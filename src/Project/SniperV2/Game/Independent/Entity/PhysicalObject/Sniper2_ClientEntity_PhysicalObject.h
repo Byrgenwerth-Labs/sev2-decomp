@@ -4,6 +4,7 @@
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Core/Asura_Classified_List.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
+#include "Physics/Asura_Physics_Object.h"
 
 class Asura_AVector3;
 class Asura_Animation;
@@ -29,113 +30,296 @@ class Sniper2_Message_ActorPhysicalObject_ClientUpdate;
 class Sniper2_Message_PhysicalObject_ClientUpdate;
 class Sniper2_Vertebrate_AnimationHandler;
 
-// pdbx: 0x247E2, 424 bytes, vtable 0x019DE020
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 2 complete definitions; of the class's 56 functions here and 94 in all, each declares:
+//   0xD1E4  420 bytes  52 here, 74 in all
+//   0x247E2  424 bytes  56 here, 92 in all  (written)
+// pdbx: vtable for Asura_Entity_Client
+// vtable: 0x019DDEF8
+// pdbx: vtable for Asura_Entity
+// vtable: 0x019DDFB0
+// vtable: 0x019DE020
+// 0x247E2: 424 bytes, unique name VSniper2_ClientEntity_PhysicalObject@@, property 0x0236
 class Sniper2_ClientEntity_PhysicalObject : virtual public Asura_ClientEntity_PhysicalObject {
+    // vbase Asura_ClientEntity_PhysicalObject at 4 (vbptr offset; virtual base index in vtoff)
+    // ivbase Asura_Entity at 4 (vbptr offset; virtual base index in vtoff)
+    /* 0x0000 */ // vfptr (<vtshape 44> *)
 public:
-    static Sniper2_ClientEntity_PhysicalObject *FindEntity(unsigned int uGUID, bool bIgnoreDestroyedEntities);
+    // match: 0x014D5B40
+    // Sniper2_ClientEntity_PhysicalObject::FindEntity
+    static Sniper2_ClientEntity_PhysicalObject *FindEntity(unsigned int uGUID, bool bIgnoreDestroyedEntities) { return Sniper2_ClientEntity_PhysicalObject::s_xList.FindObject(uGUID, bIgnoreDestroyedEntities); }
     // match: 0x01744970
-    static Sniper2_ClientEntity_PhysicalObject *FindObject(unsigned int uGUID, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGUID, bIgnoreDestroyedEntities); }
+    // Sniper2_ClientEntity_PhysicalObject::FindObject
+    static Sniper2_ClientEntity_PhysicalObject *FindObject(unsigned int uGUID, bool bIgnoreDestroyedEntities) { return Sniper2_ClientEntity_PhysicalObject::s_xList.FindObject(uGUID, bIgnoreDestroyedEntities); }
     // match: 0x01742F70
-    static Asura_Classified_List<Sniper2_ClientEntity_PhysicalObject> *GetList() { return &s_xList; }
+    // Sniper2_ClientEntity_PhysicalObject::GetList
+    static Asura_Classified_List<Sniper2_ClientEntity_PhysicalObject> *GetList() { return &Sniper2_ClientEntity_PhysicalObject::s_xList; }
     static void Create(const Asura_Message *);
-    virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x00
-    virtual bool HandleMessage(const Asura_Message *pxMsg);
+    virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &, float); // vtable +0x00
+    virtual bool HandleMessage(const Asura_Message *);
     virtual void Update();
     virtual void Render();
-    virtual bool LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData);
-    bool DetailedLOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData, Asura_Vector_3 xOffset);
+    virtual bool LOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *);
+    bool DetailedLOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *, const Asura_Vector_3);
     void SetLinVelocity(const Asura_Vector_3 &);
-    virtual int GetPhysicsObjectHandle() const; // vtable +0x04
-    virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
+    // match: 0x0152E5E0
+    // Sniper2_ClientEntity_PhysicalObject::GetPhysicsObjectHandle
+    virtual int GetPhysicsObjectHandle() const { return m_pxDynamicObject ? m_pxDynamicObject->GetHandle() : -1; }  // vtable +0x04
+    virtual void TeleportTo(const Asura_Vector_3 &, const Asura_Matrix_3x3 &);
     virtual const Asura_Vector_3 &GetCurrentPosition() const;
     virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
-    virtual void GetCurrentVelocity(Asura_Vector_3 &xVelocity) const;
-    virtual bool DoesntUpdateRemotePositionWhenDeadAndIsDead() const; // vtable +0x08
-    virtual bool IsLocalPlayer() const; // vtable +0x0C
-    void SetIgnoreForSurfaceReorientation(bool bIgnore);
-    bool IsIgnoredForSurfaceReorientation() const;
-    static bool CanUseForSurfaceReorientation(unsigned int uGuid);
-    bool GetObjectSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
-    bool GetWorldSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
+    virtual void GetCurrentVelocity(Asura_Vector_3 &) const;
+
+
+    // match: 0x0152E660
+    // Sniper2_ClientEntity_PhysicalObject::DoesntUpdateRemotePositionWhenDeadAndIsDead
+    virtual bool DoesntUpdateRemotePositionWhenDeadAndIsDead() const { return false; }  // vtable +0x08
+    // match: 0x0152E6A0
+    // Sniper2_ClientEntity_PhysicalObject::IsLocalPlayer
+    virtual bool IsLocalPlayer() const { return false; }  // vtable +0x0C
+    void SetIgnoreForSurfaceReorientation(bool);
+    // match: 0x01535FE0
+    // Sniper2_ClientEntity_PhysicalObject::IsIgnoredForSurfaceReorientation
+    bool IsIgnoredForSurfaceReorientation() const { return m_uFlags & 1; }
+    static bool CanUseForSurfaceReorientation(unsigned int);
+    bool GetObjectSpaceMarkerPoint(const unsigned int, Asura_Vector_3 *, Asura_Matrix_3x3 *) const;
+    bool GetWorldSpaceMarkerPoint(const unsigned int, Asura_Vector_3 *, Asura_Matrix_3x3 *) const;
     // match: 0x015272D0
+    // Sniper2_ClientEntity_PhysicalObject::GetPhysicsObject
     Asura_Physics_Object *GetPhysicsObject() const { return m_pxDynamicObject; }
     Asura_Physics_Object *GetControllingPhysicsObject() const;
     virtual void PostCreateInitialise();
-    virtual bool MakeRagdoll(const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition, const Asura_Vector_3 *pxRagdollPosOverride, const Asura_Matrix_3x3 *pxRagdollOriOverride); // vtable +0x10
-    virtual bool IsADeadBody() const; // vtable +0x14
-    virtual bool IsRagDollAsleep() const; // vtable +0x18
-    virtual void WakeUpRagdoll() const; // vtable +0x1C
-    bool IsDestructible() const;
+
+
+
+    // match: 0x0152E6E0
+    // Sniper2_ClientEntity_PhysicalObject::MakeRagdoll
+    virtual bool MakeRagdoll(const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition, const Asura_Vector_3 *pxRagdollPosOverride, const Asura_Matrix_3x3 *pxRagdollOriOverride) { return false; }  // vtable +0x10
+    // match: 0x0152E720
+    // Sniper2_ClientEntity_PhysicalObject::IsADeadBody
+    virtual bool IsADeadBody() const { return false; }  // vtable +0x14
+    // match: 0x0152E760
+    // Sniper2_ClientEntity_PhysicalObject::IsRagDollAsleep
+    virtual bool IsRagDollAsleep() const { return false; }  // vtable +0x18
+    // match: 0x0152E7A0
+    // Sniper2_ClientEntity_PhysicalObject::WakeUpRagdoll
+    virtual void WakeUpRagdoll() const { }  // vtable +0x1C
+    // match: 0x016D4460
+    // Sniper2_ClientEntity_PhysicalObject::IsDestructible
+    bool IsDestructible() const { return m_uFlags >> 2 & 1; }
     void SetDestructible(bool);
-    bool IsInitialised() const;
-    virtual unsigned int GetPlayerInfoGuid() const; // vtable +0x20
-    virtual unsigned int GetSurfaceTypeHash() const; // vtable +0x24
-    virtual unsigned int GetCFXHash() const; // vtable +0x28
-    virtual void SetSurfaceTypeHash(const unsigned int uHash); // vtable +0x2C
-    virtual void SetCFXHash(const unsigned int uHash); // vtable +0x30
-    unsigned int GetAllegianceBPHashID() const;
+    // match: 0x0155A2A0
+    // Sniper2_ClientEntity_PhysicalObject::IsInitialised
+    bool IsInitialised() const { return m_uFlags >> 3 & 1; }
+    // match: 0x0152E7E0
+    // Sniper2_ClientEntity_PhysicalObject::GetPlayerInfoGuid
+    virtual unsigned int GetPlayerInfoGuid() const { return 999u; }  // vtable +0x20
+    // match: 0x0152E820
+    // Sniper2_ClientEntity_PhysicalObject::GetSurfaceTypeHash
+    virtual unsigned int GetSurfaceTypeHash() const { return m_uSurfaceTypeHash; }  // vtable +0x24
+    // match: 0x0152E860
+    // Sniper2_ClientEntity_PhysicalObject::GetCFXHash
+    virtual unsigned int GetCFXHash() const { return m_uCFXHash; }  // vtable +0x28
+    // match: 0x0152E8A0
+    // Sniper2_ClientEntity_PhysicalObject::SetSurfaceTypeHash
+    virtual void SetSurfaceTypeHash(const unsigned int uHash) { m_uSurfaceTypeHash = uHash; }  // vtable +0x2C
+    // match: 0x0152E8F0
+    // Sniper2_ClientEntity_PhysicalObject::SetCFXHash
+    virtual void SetCFXHash(const unsigned int uHash) { m_uCFXHash = uHash; }  // vtable +0x30
+    // match: 0x0154CE60
+    // Sniper2_ClientEntity_PhysicalObject::GetAllegianceBPHashID
+    unsigned int GetAllegianceBPHashID() const { return m_uAllegianceBPHashID; }
     bool GetDoBulletCam() const;
-    const Asura_Vector_3 &GetSmoothedVelocity() const;
-    static void SetPredictiveLOS(const Asura_Vector_3 &xOrigin, float fSpeed, bool bFullDetail);
+    // match: 0x015319B0
+    // Sniper2_ClientEntity_PhysicalObject::GetSmoothedVelocity
+    const Asura_Vector_3 &GetSmoothedVelocity() const { return m_xSmoothedVelocity; }
+    static void SetPredictiveLOS(const Asura_Vector_3 &, float, bool);
     static void UnsetPredictiveLOS();
-    static void SetLOSIgnoreGuid(unsigned int uIgnore);
+    static void SetLOSIgnoreGuid(unsigned int);
     static void UnsetLOSIgnoreGuid();
-    static const Asura_Vector_3 &GetLastPredictiveLOSHitEntityPos();
-    const Sniper2_DetailedLOS_Result *GetLastDetailedLOS_Result() const;
-    static void ReportTagToPlayerTaggingSystem(const Sniper2_ClientEntity_PhysicalObject *pxPhysObj);
+    // match: 0x016D44B0
+    // Sniper2_ClientEntity_PhysicalObject::GetLastPredictiveLOSHitEntityPos
+    static const Asura_Vector_3 &GetLastPredictiveLOSHitEntityPos() { return Sniper2_ClientEntity_PhysicalObject::s_xLastPredictiveLOSHitEntityPos; }
+    // match: 0x016D44F0
+    // Sniper2_ClientEntity_PhysicalObject::GetLastDetailedLOS_Result
+    const Sniper2_DetailedLOS_Result *GetLastDetailedLOS_Result() const { return m_pxDetailedLOS_Result; }
+    static void ReportTagToPlayerTaggingSystem(const Sniper2_ClientEntity_PhysicalObject *);
     static void CreateConsoleVars();
     unsigned int GetBulletCamBlueprintHash() const;
-    virtual void GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &xPreferredDir, const Asura_Vector_3 &xImpactPos) const; // vtable +0x34
-    virtual bool ChangeToNewWeapon(const bool bInstant, unsigned int uExtendAnimHash, unsigned int uExtendDeltaAnimHash); // vtable +0x38
-    virtual bool IsPlayer() const; // vtable +0x3C
-    virtual bool IsAIActor() const; // vtable +0x40
-    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const; // vtable +0x44
-    virtual unsigned int GetCurrentAlertState() const; // vtable +0x48
-    virtual Sniper2_Inventory_System *GetInventorySystem() const; // vtable +0x4C
-    virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const; // vtable +0x50
-    virtual const Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() const; // vtable +0x58
-    virtual Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler(); // vtable +0x54
+    virtual void GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &, const Asura_Vector_3 &) const; // vtable +0x34
+    // match: 0x0152E940
+    // Sniper2_ClientEntity_PhysicalObject::ChangeToNewWeapon
+    virtual bool ChangeToNewWeapon(const bool bInstant, unsigned int uExtendAnimHash, unsigned int uExtendDeltaAnimHash) { return false; }  // vtable +0x38
+    // match: 0x0152E980
+    // Sniper2_ClientEntity_PhysicalObject::IsPlayer
+    virtual bool IsPlayer() const { return false; }  // vtable +0x3C
+    // match: 0x0152E9C0
+    // Sniper2_ClientEntity_PhysicalObject::IsAIActor
+    virtual bool IsAIActor() const { return false; }  // vtable +0x40
+    // match: 0x0152EA00
+    // Sniper2_ClientEntity_PhysicalObject::GetCurrentAIVisionTimer
+    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const { return 0.0f; }  // vtable +0x44
+    // match: 0x0152EA40
+    // Sniper2_ClientEntity_PhysicalObject::GetCurrentAlertState
+    virtual unsigned int GetCurrentAlertState() const { return 0u; }  // vtable +0x48
+    // match: 0x0152EA80
+    // Sniper2_ClientEntity_PhysicalObject::GetInventorySystem
+    virtual Sniper2_Inventory_System *GetInventorySystem() const { return NULL; }  // vtable +0x4C
+    // match: 0x0152EAC0
+    // Sniper2_ClientEntity_PhysicalObject::GetCurrentWeapon
+    virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const { return NULL; }  // vtable +0x50
+    // match: 0x0152EB00
+    // Sniper2_ClientEntity_PhysicalObject::GetAnimationHandler
+    virtual const Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() const { return NULL; }  // vtable +0x58
+    // match: 0x0152EB40
+    // Sniper2_ClientEntity_PhysicalObject::GetAnimationHandler
+    virtual Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() { return NULL; }  // vtable +0x54
     virtual Asura_Animation *GetAnimation() const;
-    virtual bool BeginWeaponActivation(); // vtable +0x5C
-    virtual bool EndWeaponActivation(); // vtable +0x60
-    virtual bool BeginWeaponDeactivation(unsigned int uDeactivationAnim, unsigned int uDeactivationDeltaAnim, const bool bCalculateMovement); // vtable +0x64
-    virtual bool EndWeaponDeactivation(); // vtable +0x68
-    virtual void GetAimDirection(Asura_AVector3 &xAimDir) const; // vtable +0x6C
-    virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const; // vtable +0x70
-    virtual bool SupportsTagging() const; // vtable +0x74
-    bool HasBeenTagged() const;
-    void SetTagged(bool bTagged);
+    // match: 0x0152EB80
+    // Sniper2_ClientEntity_PhysicalObject::BeginWeaponActivation
+    virtual bool BeginWeaponActivation() { return true; }  // vtable +0x5C
+    // match: 0x0152EBC0
+    // Sniper2_ClientEntity_PhysicalObject::EndWeaponActivation
+    virtual bool EndWeaponActivation() { return true; }  // vtable +0x60
+    // match: 0x0152EC00
+    // Sniper2_ClientEntity_PhysicalObject::BeginWeaponDeactivation
+    virtual bool BeginWeaponDeactivation(unsigned int uDeactivationAnim, unsigned int uDeactivationDeltaAnim, const bool bCalculateMovement) { return true; }  // vtable +0x64
+    // match: 0x0152EC40
+    // Sniper2_ClientEntity_PhysicalObject::EndWeaponDeactivation
+    virtual bool EndWeaponDeactivation() { return true; }  // vtable +0x68
+    // match: 0x0152EC80
+    // Sniper2_ClientEntity_PhysicalObject::GetAimDirection
+    virtual void GetAimDirection(Asura_AVector3 &xAimDir) const { xAimDir = Asura_Maths::ZeroAVector3; }  // vtable +0x6C
+    // match: 0x0152ECE0
+    // Sniper2_ClientEntity_PhysicalObject::IsAttachWeakSpot
+    virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const { return false; }  // vtable +0x70
+    // match: 0x0152ED20
+    // Sniper2_ClientEntity_PhysicalObject::SupportsTagging
+    virtual bool SupportsTagging() const { return false; }  // vtable +0x74
+    // match: 0x01530B10
+    // Sniper2_ClientEntity_PhysicalObject::HasBeenTagged
+    bool HasBeenTagged() const { return m_uFlags >> 4 & 1; }
+    // match: 0x01530B60
+    // Sniper2_ClientEntity_PhysicalObject::SetTagged
+    void SetTagged(bool bTagged) { m_uFlags = m_uFlags & 0xFFFFFFEF | (bTagged & 1) << 4; }
     const Sniper2_Animation_ProjectData &GetAnimProjectData() const;
-    Sniper2_Animation_ProjectData &GetAnimProjectData();
-    virtual unsigned int GetEntryWoundFromBoneID(int iBoneID) const; // vtable +0x78
-    virtual unsigned int GetExitWoundFromBoneID(int iBoneID) const; // vtable +0x7C
-    virtual bool IsXRaySupported() const; // vtable +0x80
-    virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration); // vtable +0x84
-    virtual void UnregisterControlledByBulletCam(); // vtable +0x88
-    bool IsControlledByBulletCam() const;
+    // match: 0x016E3840
+    // Sniper2_ClientEntity_PhysicalObject::GetAnimProjectData
+    Sniper2_Animation_ProjectData &GetAnimProjectData() { return m_xAnimProjectData; }
+    // match: 0x0152ED60
+    // Sniper2_ClientEntity_PhysicalObject::GetEntryWoundFromBoneID
+    virtual unsigned int GetEntryWoundFromBoneID(int iBoneID) const { return 0u; }  // vtable +0x78
+    // match: 0x0152EDA0
+    // Sniper2_ClientEntity_PhysicalObject::GetExitWoundFromBoneID
+    virtual unsigned int GetExitWoundFromBoneID(int iBoneID) const { return 0u; }  // vtable +0x7C
+    // match: 0x0152EDE0
+    // Sniper2_ClientEntity_PhysicalObject::IsXRaySupported
+    virtual bool IsXRaySupported() const { return false; }  // vtable +0x80
+    // match: 0x0152EE20
+    // Sniper2_ClientEntity_PhysicalObject::RegisterControlledByBulletCam
+    virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration)  // vtable +0x84
+    {
+        m_bControlledByBulletCam = true;
+    }
+    // match: 0x0152EE60
+    // Sniper2_ClientEntity_PhysicalObject::UnregisterControlledByBulletCam
+    virtual void UnregisterControlledByBulletCam() { m_bControlledByBulletCam = false; }  // vtable +0x88
+    // match: 0x015880E0
+    // Sniper2_ClientEntity_PhysicalObject::IsControlledByBulletCam
+    bool IsControlledByBulletCam() const { return m_bControlledByBulletCam; }
     // match: 0x01498AF0
-    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision) { s_bUseIgnoreForAIVisionFlagInLOSTest = bUseIgnoreForAIVision; }
-    static bool UseIgnoreForAIVisionFlagInLOSTest();
-    virtual bool IsHostileToPlayer(bool bCheckAlive) const; // vtable +0x8C
+    // Sniper2_ClientEntity_PhysicalObject::SetUseIgnoreForAIVisionFlagInLOSTest
+    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision) { Sniper2_ClientEntity_PhysicalObject::s_bUseIgnoreForAIVisionFlagInLOSTest = bUseIgnoreForAIVision; }
+    // match: 0x01542400
+    // Sniper2_ClientEntity_PhysicalObject::UseIgnoreForAIVisionFlagInLOSTest
+    static bool UseIgnoreForAIVisionFlagInLOSTest() { return Sniper2_ClientEntity_PhysicalObject::s_bUseIgnoreForAIVisionFlagInLOSTest; }
+    // match: 0x0152EEA0
+    // Sniper2_ClientEntity_PhysicalObject::IsHostileToPlayer
+    virtual bool IsHostileToPlayer(bool bCheckAlive) const { return false; }  // vtable +0x8C
 protected:
-    Sniper2_ClientEntity_PhysicalObject(unsigned short usClassification);
+    Sniper2_ClientEntity_PhysicalObject(unsigned short);
     virtual ~Sniper2_ClientEntity_PhysicalObject();
-    void ProcessClientUpdate(const Sniper2_Message_PhysicalObject_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri);
-    void ProcessClientUpdate(const Sniper2_Message_ActorPhysicalObject_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri);
-    virtual void OnDeath(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x90
-    virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied); // vtable +0x94
-    virtual void ApplyExitEffect(const Sniper2_EntityDamage_ApplyExit_ToEntity &xExitEffect); // vtable +0x98
-    virtual void SetupDynamicObject(unsigned int uPhysicalObjectFlags); // vtable +0x9C
-    bool PlaySoundEvent(unsigned int uHashID, float fVol, int *pxHandle, const Asura_Vector_3 *pxSoundPos);
-    virtual bool ShouldCreateDamageEffect(const Sniper2_EntityDamage_ApplyDirectional &xDamage) const; // vtable +0xA0
+    void ProcessClientUpdate(const Sniper2_Message_PhysicalObject_ClientUpdate *, float, bool);
+    void ProcessClientUpdate(const Sniper2_Message_ActorPhysicalObject_ClientUpdate *, float, bool);
+    // match: 0x0152EEE0
+    // Sniper2_ClientEntity_PhysicalObject::OnDeath
+    virtual void OnDeath(const Sniper2_EntityDamage_ApplyToEntity &xDamage) { }  // vtable +0x90
+    virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &, const bool); // vtable +0x94
+    virtual void ApplyExitEffect(const Sniper2_EntityDamage_ApplyExit_ToEntity &); // vtable +0x98
+    // match: 0x0152EF20
+    // Sniper2_ClientEntity_PhysicalObject::SetupDynamicObject
+    virtual void SetupDynamicObject(unsigned int uPhysicalObjectFlags) { }  // vtable +0x9C
+    bool PlaySoundEvent(unsigned int, float, int *, const Asura_Vector_3 *);
+    // match: 0x0152EF60
+    // Sniper2_ClientEntity_PhysicalObject::ShouldCreateDamageEffect
+    virtual bool ShouldCreateDamageEffect(const Sniper2_EntityDamage_ApplyDirectional &xDamage) const { return true; }  // vtable +0xA0
     virtual bool InitialiseMovementSystem(); // vtable +0xA4
     virtual Axon_GS2_AnimSequenceData_Handler *CreateAnimSequenceHandler();
     void UpdateSmoothedVelocity();
-    virtual unsigned int SetDetailedLOSSkin(); // vtable +0xA8
-    virtual void UnsetDetailedLOSSkin(); // vtable +0xAC
+    // match: 0x0152EFA0
+    // Sniper2_ClientEntity_PhysicalObject::SetDetailedLOSSkin
+    virtual unsigned int SetDetailedLOSSkin() { return 3u; }  // vtable +0xA8
+    // match: 0x0152EFE0
+    // Sniper2_ClientEntity_PhysicalObject::UnsetDetailedLOSSkin
+    virtual void UnsetDetailedLOSSkin() { }  // vtable +0xAC
     /* 0x0008 */ Asura_Vector_3 m_xSmoothedVelocity;
     /* 0x0014 */ Asura_Vector_3 m_xLastPosForSmoothedVelocity;
-    static const unsigned int uVELOCITYSMOOTHINGFRAMES;
+    static const unsigned int uVELOCITYSMOOTHINGFRAMES = 2;
     /* 0x0020 */ Asura_Vector_3 m_axSmoothedVelocitySamples[2];
     /* 0x0038 */ unsigned int m_uNextVelocitySmoothSample;
     /* 0x003C */ float m_fVelocitySmoothSampleTimer;
@@ -171,19 +355,22 @@ private:
     static Asura_Classified_List<Sniper2_ClientEntity_PhysicalObject> s_xList;
 };
 
-// guess: Sniper2_DetailedLOS_Result: out-of-line functions in Sniper2_ClientEntity_PhysicalObject.cpp (10)
-// pdbx: 0x23676, 80 bytes
+// guess: Sniper2_DetailedLOS_Result: its out-of-line functions are in sniper2_cliententity_physicalobject.cpp (10)
+// pdbx: 2 complete definitions; of the class's 0 functions here and 11 in all, each declares:
+//   0xD241  72 bytes  0 here, 10 in all
+//   0x23676  80 bytes  0 here, 10 in all  (written)
+// 0x23676: 80 bytes, unique name VSniper2_DetailedLOS_Result@@, property 0x0226
 class Sniper2_DetailedLOS_Result {
 public:
     Sniper2_DetailedLOS_Result();
     ~Sniper2_DetailedLOS_Result();
-    void Reset(unsigned int uNumBones);
+    void Reset(unsigned int);
     void PruneIntersectionList();
     const Sniper2_DetailedLOS_BoneSurfaceIntersection *GetFirstBoneImpact() const;
     const Sniper2_DetailedLOS_BoneSurfaceIntersection *GetLastBoneExit() const;
     Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > BeginBoneIntersectionIteration();
     Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > BeginBoneIntersectionIteration() const;
-    void AddBoneIntersection(Sniper2_DetailedLOS_BoneSurfaceIntersection *pxIntersection, Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > &xIterator);
+    void AddBoneIntersection(Sniper2_DetailedLOS_BoneSurfaceIntersection *, Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > &);
     /* 0x0000 */ Asura_Vector_3 m_xFinalExitPoint;
     /* 0x000C */ unsigned int m_uImpactSurface;
     /* 0x0010 */ unsigned int m_uExitSurface;
@@ -198,3 +385,12 @@ private:
     void ClearBoneIntersections();
     /* 0x0030 */ Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *> m_xBoneIntersections;
 };
+
+// pdbx: c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\sniper2_cliententity_physicalobject.h
+// pdbx: 56 inline functions in 56 definitions; modules that read it: 215
+// pdbx: a class's inline functions are written in its body, in the order of its field list
+// (overloads in declaration order), each on its line where the lines before it allow, else with
+// its line in a comment; the PDB does not tell a body written in the class from an inline
+// definition after it. Member templates, free functions and the functions of classes without a
+// complete type are written at their lines, qualified. A template's definition is written as one
+// of its instances.
