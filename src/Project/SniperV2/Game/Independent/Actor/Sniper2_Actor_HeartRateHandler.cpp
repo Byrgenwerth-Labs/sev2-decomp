@@ -243,9 +243,9 @@ void Sniper2_Actor_HeartRateHandler::UpdateHeartRate()
         m_fHeartRate = m_fMaxHeartRate;
     }
 }
+
 // match: 0x016F1EE0
-void Sniper2_Actor_HeartRateHandler::Update()
-{
+void Sniper2_Actor_HeartRateHandler::Update() {
 
     float fCurrentHealth = m_xOwner.GetHealth();
 

@@ -6,18 +6,18 @@
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
-template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;
 
-// pdbx: 0x11DC8, 40 bytes, vtable 0x019554C0
+// vtable: 0x019554C0
 class Asura_ServerEntity_Activatable : public Asura_Entity_Server {
 public:
     typedef Asura_Entity_Server PARENT;
     Asura_ServerEntity_Activatable(unsigned short usClassification, bool bActive);
     Asura_ServerEntity_Activatable(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Asura_ServerEntity_Activatable();
+    // match: 0x00E61000
+    virtual ~Asura_ServerEntity_Activatable() {}
     // match: 0x00DC9C20
     virtual bool HasClientEntities() const { return false; }
     virtual bool HandleMessage(const Asura_Message *pxMessage);

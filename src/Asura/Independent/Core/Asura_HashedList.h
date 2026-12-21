@@ -409,11 +409,6 @@ public:
 
 
 
-
-
-
-
-
 template<typename T>
 class Asura_Hashed_List_Deleter_It {
     Asura_Hashed_List_Deleter_It(const Asura_Hashed_List_Deleter_It<T> &);
@@ -431,9 +426,11 @@ private:
     unsigned int m_uHashIndex;
     Asura_Hashed_Node<T> *m_pxCurrentNode;
 };
+// match: 0x0113A0F0
 template<typename T>
 Asura_Hashed_List_Deleter_It<T>::Asura_Hashed_List_Deleter_It(Asura_Hashed_List<T> *pxList)
 {
+
     ASURA_ASSERT(pxList, "");
     m_pxList = pxList;
     Restart();
@@ -444,24 +441,38 @@ Asura_Hashed_List_Deleter_It<T>::Asura_Hashed_List_Deleter_It(Asura_Hashed_List<
 
 
 
+// match: 0x0113A1B0
 template<typename T>
 T *Asura_Hashed_List_Deleter_It<T>::GetCurrent() const
 {
-
     ASURA_ASSERT(m_pxCurrentNode, "");
     return m_pxCurrentNode->m_pxObject;
+}
+// match: 0x01890380
+template<typename T>
+void Asura_Hashed_List_Deleter_It<T>::DeleteCurrent()
+{
+    ASURA_ASSERT(m_pxCurrentNode, "");
+    Asura_Hashed_Node<T> *pxToDelete = m_pxCurrentNode;
+    Next();
+    m_pxList->RemoveFromList(pxToDelete->m_pxObject);
 }
 // match: 0x0113A260
 template<typename T>
 void Asura_Hashed_List_Deleter_It<T>::Next()
 {
-    if (m_pxCurrentNode) {
-        goto ReEnterLoop; // RULE-EXCEPTION: R14, the PDB records ReEnterLoop at the step to m_pxNext.
-    }
+
+    if (m_pxCurrentNode) goto ReEnterLoop; // RULE-EXCEPTION: R14, the PDB records ReEnterLoop at the step to m_pxNext.
+
     for (; m_uHashIndex < m_pxList->m_uHashSize; ++m_uHashIndex) {
+
         m_pxCurrentNode = m_pxList->m_ppxHeadOfList[m_uHashIndex];
+
         while (m_pxCurrentNode) {
             return;
+
+
+
         ReEnterLoop:
             m_pxCurrentNode = m_pxCurrentNode->m_pxNext;
         }
@@ -469,15 +480,14 @@ void Asura_Hashed_List_Deleter_It<T>::Next()
 }
 // match: 0x0113A310
 template<typename T>
-bool Asura_Hashed_List_Deleter_It<T>::Done() const
-{
-    return m_pxCurrentNode == NULL;
-}
+bool Asura_Hashed_List_Deleter_It<T>::Done() const { return m_pxCurrentNode == NULL; }
 // match: 0x0113A5D0
 template<typename T>
 void Asura_Hashed_List_Deleter_It<T>::Restart()
 {
+
     m_uHashIndex = 0u;
     m_pxCurrentNode = NULL;
+
     Next();
 }

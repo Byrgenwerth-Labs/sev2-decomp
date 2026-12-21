@@ -690,8 +690,8 @@ bool Asura_Physics_Pairing::FindContactPoints_MPR_Concave(Asura_Physics_RigidBod
     }
     return true;
 }
-
 // match: 0x01107030
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_Pairing::FindContactPoints_MPR()
 {
     Asura_AVector3 xVelocityA = m_pxInstanceA->m_xBodyState.m_xCentreOfMass - m_pxInstanceA->m_xBodyState.m_xPreviousCentreOfMass;

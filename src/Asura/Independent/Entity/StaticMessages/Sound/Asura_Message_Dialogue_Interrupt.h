@@ -16,7 +16,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetDefaults();
     void SetImmediate(bool);
-    bool GetImmediate() const;
+    // match: 0x00E623F0
+    bool GetImmediate() const { return m_bImmediate; }
 private:
     /* 0x0000 */ bool m_bImmediate;
 public:

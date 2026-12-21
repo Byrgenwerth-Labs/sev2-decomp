@@ -269,8 +269,8 @@ void Asura_Entity::OnStatusChanged(Asura_Entity::Status xOldStatus, Asura_Entity
 
 
 
-
 // match: 0x00D6E810
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Entity::GetProperty
 bool Asura_Entity::GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const
 {
