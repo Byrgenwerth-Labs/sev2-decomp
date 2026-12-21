@@ -1274,3 +1274,533 @@ float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement
 
     return fOffset;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FD5930
+const Asura_Bounding_Rectangle &Asura_GUIMenu_Widget_ListBox::CalculateDisplayArea()
+{
+    m_xDisplayAreaInPixels = PARENT::CalculateDisplayArea();
+
+
+    if (m_uEntryCount)
+    {
+        m_xDisplayAreaInPixels.Reset();
+
+        for (unsigned int u = 0; u < m_uEntryCount; ++u)
+        {
+            Asura_Bounding_Rectangle xEntryDisplayArea = m_pxEntries[u].GetScaledWorldBounds();
+
+            m_xDisplayAreaInPixels.Set(xEntryDisplayArea.GetTopLeft());
+            m_xDisplayAreaInPixels.Set(xEntryDisplayArea.GetBottomRight());
+        }
+    }
+
+
+    m_xDisplayAreaInPixels.MinX -= GetListDisplayAreaPadding().x;
+    m_xDisplayAreaInPixels.MinY -= GetListDisplayAreaPadding().y;
+
+    m_xDisplayAreaInPixels.MaxX += GetListDisplayAreaPadding().x;
+    m_xDisplayAreaInPixels.MaxY += GetListDisplayAreaPadding().y;
+
+    return m_xDisplayAreaInPixels;
+}
+// match: 0x00FD5BF0
+void Asura_GUIMenu_Widget_ListBox::Copy(const Asura_GUIMenu_Root *pxSource)
+{
+    PARENT::Copy(pxSource);
+
+    const Asura_GUIMenu_Widget_ListBox *pxSourceListBox = static_cast<const Asura_GUIMenu_Widget_ListBox *>(pxSource);
+
+    SetListEntrySpacing(pxSourceListBox->GetListEntrySpacing());
+    SetMaxAllowedEntries(pxSourceListBox->GetMaxAllowedEntries());
+
+    m_xCommandManager.Copy(&pxSourceListBox->m_xCommandManager);
+
+
+
+    m_xOffsetVector = pxSourceListBox->m_xOffsetVector;
+    SetListDisplayAreaPadding(pxSourceListBox->GetListDisplayAreaPadding());
+    SetEntryDisplayAreaPadding(pxSourceListBox->GetEntryDisplayAreaPadding());
+
+    SetFlashColour(pxSourceListBox->m_xFlashColour);
+    SetFlashTime(pxSourceListBox->m_fFlashTimerStartVal);
+
+    m_xInitValueVar.Copy(&pxSourceListBox->m_xInitValueVar);
+    m_xCurrentValueVar.Copy(&pxSourceListBox->m_xCurrentValueVar);
+    m_xProjectSpecificOffset.Copy(&pxSourceListBox->m_xProjectSpecificOffset);
+    m_uListBoxFlags = pxSourceListBox->m_uListBoxFlags;
+}
+
+
+
+// match: 0x00FD5F90
+void Asura_GUIMenu_Widget_ListBox::UpdateEntryPositions()
+{
+    for (unsigned int u = 0; u < m_uEntryCount; ++u)
+    {
+        const float fScroll = CalculateElementOffset(u);
+        const Asura_GUIMenu_Widget_ListBoxEntry *pxEntryTemplate = GetEntryTemplateFromEntryIndex_Cached(u);
+
+        m_pxEntries[u].SetUnscaledLocalPos(m_xOffsetVector * fScroll + pxEntryTemplate->GetUnscaledLocalPos());
+    }
+
+    SetScaledWorldBounds(GetScaledWorldBounds());
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FD6490
+void Asura_GUIMenu_Widget_ListBox::UpdateFlashingElements()
+{
+    if (m_fDecFlashTimerCountdown > 0.0f)
+    {
+        m_fDecFlashTimerCountdown -= m_fElapsedTime;
+    }
+
+    if (m_fIncFlashTimerCountdown > 0.0f)
+    {
+        m_fIncFlashTimerCountdown -= m_fElapsedTime;
+    }
+}
+// match: 0x00FD6550
+void Asura_GUIMenu_Widget_ListBox::StartDecrementFlash()
+{
+    m_fDecFlashTimerCountdown = GetFlashTime();
+}
+// match: 0x00FD65F0
+void Asura_GUIMenu_Widget_ListBox::StartIncrementFlash()
+{
+    m_fIncFlashTimerCountdown = GetFlashTime();
+}
+// match: 0x00FD6650
+void Asura_GUIMenu_Widget_ListBox::SetName(const Asura_String &xName)
+{
+    PARENT::SetName(xName);
+
+    Asura_String xTemplateName(xName);
+    xTemplateName += "_DefaultEntry";
+
+    Asura_GUIMenu_Widget_ListBoxEntry *pxEntry = GetDefaultEntryTemplate();
+    ASURA_ASSERT(pxEntry, "Expected entry template");
+
+    pxEntry->SetName(xTemplateName);
+}
+
+
+// match: 0x00FD67A0
+void Asura_GUIMenu_Widget_ListBox::SetName(const char *szName)
+{
+    PARENT::SetName(szName);
+
+    char szTemp[128];
+    Asura_PrintfToBfr(szTemp, "%s_DefaultEntry", 128, true, szName);
+
+    Asura_GUIMenu_Widget_ListBoxEntry *pxEntry = GetDefaultEntryTemplate();
+    ASURA_ASSERT(pxEntry, "Expected entry template");
+
+    pxEntry->SetName(szTemp);
+}
+
+
+// match: 0x00FD6910
+bool Asura_GUIMenu_Widget_ListBox::HandleInputAutoRepeat(bool bHeldValue)
+{
+    bool bRetVal = bHeldValue;
+
+    if (bHeldValue == true)
+    {
+        switch (m_uButtonRepeatPhase)
+        {
+            case 1:
+                m_fCurrentRepeatDelay -= m_fElapsedTime;
+                if (0.0f > m_fCurrentRepeatDelay)
+                {
+                    m_fCurrentRepeatDelay += m_fSecondaryRepeatDelay;
+                    m_uButtonRepeatPhase++;
+                }
+                else
+                {
+                    bRetVal = false;
+                }
+                break;
+
+            case 2:
+                m_fCurrentRepeatDelay -= m_fElapsedTime;
+                if (0.0f > m_fCurrentRepeatDelay)
+                {
+                    m_fCurrentRepeatDelay += m_fSecondaryRepeatDelay;
+                }
+                else
+                {
+                    bRetVal = false;
+                }
+                break;
+
+            default:
+
+                m_uButtonRepeatPhase++;
+                m_fCurrentRepeatDelay = m_fInitialRepeatDelay;
+        }
+
+    }
+    else
+    {
+        m_uButtonRepeatPhase = 0;
+        m_fCurrentRepeatDelay = 0.0f;
+    }
+
+    return bRetVal;
+}
+// match: 0x00FD6B00
+float Asura_GUIMenu_Widget_ListBox::GetMaxListOffset() const
+{
+    float fOffset = 0.0f;
+
+
+
+    for (unsigned int u = 0; u < m_uEntryCount; ++u)
+    {
+        const Asura_GUIMenu_Widget_ListBoxEntry *pxEntryTemplate = GetEntryTemplateFromEntryIndex_Cached(u);
+        if (pxEntryTemplate)
+        {
+            if (m_xOffsetVector.x > m_xOffsetVector.y)
+            {
+                fOffset += pxEntryTemplate->GetUnscaledLocalBounds().GetWidth();
+            }
+            else
+            {
+                fOffset += pxEntryTemplate->GetUnscaledLocalBounds().GetHeight();
+            }
+        }
+
+        fOffset += m_fListEntrySpacing;
+    }
+
+    return fOffset;
+}
