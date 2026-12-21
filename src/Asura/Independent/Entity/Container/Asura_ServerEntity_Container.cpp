@@ -2204,77 +2204,77 @@ void Asura_ServerEntity_Container::FillPhysicsParam(Asura_Container_PhysicsParam
         ASURA_ASSERT(uNumToWrite == 0, "Failed to write all of the container physics parameters");
     }
 }
-#if 0
+// match: 0x00F2B080
 // Asura_ServerEntity_Container::FillPhysicsParam
 unsigned int Asura_ServerEntity_Container::FillPhysicsParam(Asura_Container_Create_Stream &xStream) const
 {
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(m_pxServerInstance || m_uNumPhysicsParam==0, "Null server instance");
-    if (m_pxServerInstance != NULL && m_uNumPhysicsParam > 0u) {
+    if (m_pxServerInstance && m_uNumPhysicsParam > 0u) {
+
         xStream.ResetNumWritten();
         m_pxServerInstance->FillPhysicsParam(xStream);
+
+
+
+
         ASURA_ASSERTF(xStream.GetNumWritten() == m_uNumPhysicsParam, "Failed to write all of the container physics parameters (wrote %u out of %u)", xStream.GetNumWritten(), m_uNumPhysicsParam); // @L2220
+
         return xStream.GetNumWritten();
     }
     return 0u;
 }
+
+
+
+
+
 // match: 0x00F2B250
 // Asura_ServerEntity_Container::FillFloatParam
 unsigned int Asura_ServerEntity_Container::FillFloatParam(Asura_Container_Create_Stream &xStream) const
 {
-
-
-
-
-
-
-
-
     ASURA_ASSERT(m_pxServerInstance || m_uNumFloatParamTotal==0, "Null server instance");
-    if (m_pxServerInstance != NULL && m_uNumFloatParamTotal > 0u) {
+    if (m_pxServerInstance && m_uNumFloatParamTotal > 0u) {
+
         xStream.ResetNumWritten();
         m_pxServerInstance->FillFloatParam(xStream);
+
+
+
+
         ASURA_ASSERTF(xStream.GetNumWritten() <= m_uNumFloatParamTotal, "Too many float params (wrote %u out of %u)", xStream.GetNumWritten(), m_uNumFloatParamTotal); // @L2244
+
         return xStream.GetNumWritten();
     }
     return 0u;
 }
+
+
 // match: 0x00F2B420
 // Asura_ServerEntity_Container::FillForcedOffInstanceParam
 unsigned int Asura_ServerEntity_Container::FillForcedOffInstanceParam(Asura_Container_Create_Stream &xStream) const
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(m_pxServerInstance || m_uNumForcedOffInstanceParam==0, "Null server instance");
-    if (m_pxServerInstance != NULL && m_uNumForcedOffInstanceParam > 0u) {
+    if (m_pxServerInstance && m_uNumForcedOffInstanceParam > 0u) {
+
         xStream.ResetNumWritten();
         m_pxServerInstance->FillForcedOffInstanceParam(xStream);
+
+
+
+
         ASURA_ASSERTF(xStream.GetNumWritten() == m_uNumForcedOffInstanceParam, "Failed to write all of the container forced-off parameters (wrote %u out of %u)", xStream.GetNumWritten(), m_uNumForcedOffInstanceParam); // @L2265
+
         return xStream.GetNumWritten();
     }
     return 0u;
 }
+
+
+
+
+
+
+#if 0
 // match: 0x00F2B5F0
 // Asura_ServerEntity_Container::FindBlueprint
 const Asura_Container_Blueprint *Asura_ServerEntity_Container::FindBlueprint(unsigned int uBlueprintTypeHash, bool bIncludeDisabled) const
