@@ -199,7 +199,7 @@ public:
     ConstIterator GetEnd() const;
     Iterator GetEnd();
 
-
+    // match: 0x011796E0
     const T *GetBack() const { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
     T *GetBack() { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
     const T *GetFront() const { return (m_uSize == 0) ? NULL : m_pxData; }

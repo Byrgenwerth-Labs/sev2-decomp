@@ -70,7 +70,7 @@ public:
     // match: 0x01333B50
     virtual void SetTargetValue(const T &xTargetValue) { m_xTargetValue = xTargetValue; }
 
-
+    // match: 0x00E4ECB0
     void SetCurve(Asura_Interpolate::CURVE_TYPE eCurveType) { m_eParametricCurve = eCurveType; }
 
 
@@ -233,7 +233,7 @@ public:
 protected:
 
 
-
+    // match: 0x00E4C9F0
     virtual Asura_Quat InterpolateInternal() const
     {
         return Interpolate(m_xStartValue, m_xTargetValue, GetLambda());
@@ -280,7 +280,7 @@ protected:
 
 
 
-
+    // match: 0x0147A3F0
     virtual T InterpolateInternal() const { return this->m_xCurrentValue; }
     Asura_Quat m_xRotationQuat;
 };
