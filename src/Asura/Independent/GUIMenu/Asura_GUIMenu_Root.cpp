@@ -825,7 +825,7 @@ void Asura_GUIMenu_Root::InitialiseHideAnimations()
     }
 
 
-    if (IsHiddenByConditionVar()) {
+    if (IsHiddenByConditionVar() == true) {
 
         m_fHideTimer = 0.0f;
         ChangeFlag(256, true);
@@ -844,12 +844,12 @@ void Asura_GUIMenu_Root::InitialiseHideAnimations()
 
                     if (pxTrigger) {
 
-                        if (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_FORWARD)) {
+                        if (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_FORWARD) == true) {
 
                             m_ppxAnimators[u]->ProcessTriggerEvent(Asura_GUIMenu_Trigger::ENTER_HIDE);
                             m_ppxAnimators[u]->Finish();
                         }
-                        else if (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_BACKWARD)) {
+                        else if (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_BACKWARD) == true) {
 
                             m_ppxAnimators[u]->ProcessTriggerEvent(Asura_GUIMenu_Trigger::ENTER_HIDE);
                             m_ppxAnimators[u]->Start();
@@ -4256,21 +4256,21 @@ bool Asura_GUIMenu_Root::CopyModifier(Asura_GUIMenu_Modifier *pxModifier)
 // match: 0x00FAE200
 int Asura_GUIMenu_Root::CreateModifier(unsigned int uStateToModify, ASURA_GUIMENU_MODIFY_TYPE eModifyType)
 {
-    int iRetIndex;
-    iRetIndex = -1;
+    int iRetIndex = -1;
+
     if (m_ucModifierCount < m_ucMaxModifierCount && m_ppxModifiers != NULL) {
+
         m_ppxModifiers[m_ucModifierCount] = new Asura_GUIMenu_Modifier;
+
         m_ppxModifiers[m_ucModifierCount]->SetStateToModify(uStateToModify);
         m_ppxModifiers[m_ucModifierCount]->SetModifyType(eModifyType);
+
         iRetIndex = m_ucModifierCount;
-        m_ucModifierCount = static_cast<unsigned char>(m_ucModifierCount + 1);
+        m_ucModifierCount++;
     }
+
     return iRetIndex;
 }
-
-
-
-
 
 
 
@@ -4877,8 +4877,8 @@ void Asura_GUIMenu_Root::ApplyAnchoringFlagsToChildren()
 // Asura_GUIMenu_ToolComment::ReadFromChunkStream
 void Asura_GUIMenu_ToolComment::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
-    unsigned int uVersion;
     char acBuffer[1024];
+    unsigned int uVersion;
 
     xStream >> uVersion;
 
