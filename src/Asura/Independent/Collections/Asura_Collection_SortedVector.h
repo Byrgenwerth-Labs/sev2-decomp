@@ -67,7 +67,7 @@ public:
     // match: 0x00CADB00
     T2 &operator[](const unsigned int uIndex) { return m_xMyCollection[uIndex]; }
     const T2 &operator[](const unsigned int uIndex) const { return m_xMyCollection[uIndex]; }
-    T2 *GetBack();
+    T2 *GetBack(); bool Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey);
     const T2 *GetBack() const;
     T2 *GetFront();
     const T2 *GetFront() const;
@@ -95,3 +95,11 @@ private:
     /* 0x0004 */ Asura_Collection_Vector<T2> m_xMyCollection;
     // pdbx: omitted 16 method(s) with varying/trait-dependent signatures
 };
+
+template <typename T1, typename T2, typename T3>
+inline bool Asura_Collection_SortedVector<T1, T2, T3>::Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey)
+{
+    Iterator xIterator = FindIterator(xKey);
+
+    return m_xMyCollection.Erase(xIterator);
+}

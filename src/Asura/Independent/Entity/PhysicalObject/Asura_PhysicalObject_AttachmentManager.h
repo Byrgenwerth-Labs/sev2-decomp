@@ -142,17 +142,3 @@ protected:
     /* 0x001C */ Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup> m_xGroups;
     /* 0x002C */ Asura_Collection_Map<unsigned int,unsigned int> m_xSpawnedEntityGuids;
 };
-
-// guess: Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group: out-of-line functions in Asura_PhysicalObject_AttachmentManager.cpp (5)
-// pdbx: 0x1F7B8, 12 bytes, vtable 0x01951F84
-class Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group : public Asura_Blueprint_ParameterEnumerator_ByHash {
-public:
-    Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group(const unsigned int uAttachID, Asura_PhysicalObject_AttachmentManager &xManager);
-    virtual ~Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group();
-    virtual void BeginEnumeration();
-    virtual void EndEnumeration(const bool bSuccess);
-    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue);
-protected:
-    /* 0x0004 */ const unsigned int m_uAttachID;
-    /* 0x0008 */ Asura_PhysicalObject_AttachmentManager &m_xManager;
-};

@@ -70,7 +70,7 @@ public:
     void Clear() { m_xMyCollection.Clear(); }
     // match: 0x00D02700
     bool Erase(Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> &xIterator) { return m_xMyCollection.Erase(xIterator); }
-    T2 *GetBack();
+    T2 *GetBack(); bool Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey);
     const T2 *GetBack() const;
     T2 *GetFront();
     const T2 *GetFront() const;
@@ -150,7 +150,7 @@ public:
     bool Contains(typename Asura_Collection_Vector_Param<T1>::Type xKey) const { return m_xMyCollection.Contains(xKey); }
     void Clear() { m_xMyCollection.Clear(); }
     bool Erase(Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> &xIterator) { return m_xMyCollection.Erase(xIterator); }
-    T2 *GetBack();
+    T2 *GetBack(); bool Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey);
     const T2 *GetBack() const;
     T2 *GetFront();
     const T2 *GetFront() const;
@@ -182,3 +182,9 @@ private:
     /* 0x0000 */ T4 m_xCmp;
     /* 0x0001 */ T3 m_xReadKey;
 };
+
+template <typename T1, typename T2>
+inline bool Asura_Collection_Map<T1, T2>::Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey) { return m_xMyCollection.Erase(xKey); }
+
+template <typename T1, typename T2>
+inline bool Asura_Collection_MultiMap<T1, T2>::Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey) { return m_xMyCollection.Erase(xKey); }
