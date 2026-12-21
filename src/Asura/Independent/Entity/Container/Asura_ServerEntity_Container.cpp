@@ -2204,8 +2204,8 @@ void Asura_ServerEntity_Container::FillPhysicsParam(Asura_Container_PhysicsParam
         ASURA_ASSERT(uNumToWrite == 0, "Failed to write all of the container physics parameters");
     }
 }
+
 // match: 0x00F2B080
-// Asura_ServerEntity_Container::FillPhysicsParam
 unsigned int Asura_ServerEntity_Container::FillPhysicsParam(Asura_Container_Create_Stream &xStream) const
 {
     ASURA_ASSERT(m_pxServerInstance || m_uNumPhysicsParam==0, "Null server instance");
@@ -2228,8 +2228,8 @@ unsigned int Asura_ServerEntity_Container::FillPhysicsParam(Asura_Container_Crea
 
 
 
+
 // match: 0x00F2B250
-// Asura_ServerEntity_Container::FillFloatParam
 unsigned int Asura_ServerEntity_Container::FillFloatParam(Asura_Container_Create_Stream &xStream) const
 {
     ASURA_ASSERT(m_pxServerInstance || m_uNumFloatParamTotal==0, "Null server instance");
@@ -2249,8 +2249,8 @@ unsigned int Asura_ServerEntity_Container::FillFloatParam(Asura_Container_Create
 }
 
 
+
 // match: 0x00F2B420
-// Asura_ServerEntity_Container::FillForcedOffInstanceParam
 unsigned int Asura_ServerEntity_Container::FillForcedOffInstanceParam(Asura_Container_Create_Stream &xStream) const
 {
     ASURA_ASSERT(m_pxServerInstance || m_uNumForcedOffInstanceParam==0, "Null server instance");
@@ -2274,137 +2274,138 @@ unsigned int Asura_ServerEntity_Container::FillForcedOffInstanceParam(Asura_Cont
 
 
 
-#if 0
+
+
 // match: 0x00F2B5F0
-// Asura_ServerEntity_Container::FindBlueprint
-const Asura_Container_Blueprint *Asura_ServerEntity_Container::FindBlueprint(unsigned int uBlueprintTypeHash, bool bIncludeDisabled) const
+const Asura_Container_Blueprint *Asura_ServerEntity_Container::FindBlueprint(const unsigned int uBlueprintTypeHash, const bool bIncludeDisabled) const
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     if (bIncludeDisabled) {
+
+
         const Asura_Container *pxContainer = Asura_Container_System::FindContainer(m_uContainerHash);
-        if (pxContainer != NULL) {
-            if (pxContainer->GetClassification() == 3u) {
-                const Asura_Container_Collection *const pxCollection = pxContainer;
-                return pxCollection->FindBlueprintContainer(uBlueprintTypeHash);
-            }
+        if (pxContainer && pxContainer->GetClassification() == AsuraContainerClass_Collection) {
+
+            const Asura_Container_Collection *const pxCollection = static_cast<const Asura_Container_Collection *>(pxContainer);
+            return pxCollection->FindBlueprintContainer(uBlueprintTypeHash);
+
         }
     } else {
+
+
         const Asura_ClientContainerInstance *const pxClientInstance = GetClientInstance();
-        if (pxClientInstance != NULL) {
-            if (pxClientInstance->GetClassification() == 3u) {
-                const Asura_ClientContainerInstance_Collection *const pxClientCollection = pxClientInstance;
-                return pxClientCollection->FindBlueprint(uBlueprintTypeHash, bIncludeDisabled);
-            }
+        if (pxClientInstance && pxClientInstance->GetClassification() == AsuraContainerClass_Collection) {
+
+            const Asura_ClientContainerInstance_Collection *const pxClientCollection = static_cast<const Asura_ClientContainerInstance_Collection *>(pxClientInstance);
+            return pxClientCollection->FindBlueprint(uBlueprintTypeHash, bIncludeDisabled);
+
         }
     }
     return NULL;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00F2B6E0
-// Asura_ServerEntity_Container::GetClientInstance
 const Asura_ClientContainerInstance *Asura_ServerEntity_Container::GetClientInstance() const
 {
-
-
-
-
-
-
-
-
-
-
-
-
     if (m_xInputState.IsOff()) {
+
+
         return NULL;
+
     }
     const Asura_ClientEntity_Container *const pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient != NULL) {
+    if (pxClient) {
+
         return pxClient->GetClientInstanceRoot();
+
+
+
+
+
+
+
+
+
     }
     return NULL;
 }
 // match: 0x00F2B770
-// Asura_ServerEntity_Container::SetExternallyControlled
 void Asura_ServerEntity_Container::SetExternallyControlled(const bool bSet)
 {
+    if (static_cast<bool>(m_bExternallyControlled) != bSet) {
 
 
 
-    Asura_Message *pxMessage;
-    if ((m_uContainerFlags >> 7 & 1) != bSet) {
-        if (bSet) {
-        } else {
-        }
-        pxMessage = Asura_Network::CreateMessage(200, 0u, 0, NULL);
-        if (pxMessage != NULL) {
+        Asura_Message *pxMessage = bSet ? Asura_Network::CreateMessage(ASURA_MSG_CONTAINER_ENABLE_EXTERNAL_CONTROL, 0, 0, NULL) : Asura_Network::CreateMessage(ASURA_MSG_CONTAINER_DISABLE_EXTERNAL_CONTROL, 0, 0, NULL);
+
+
+        if (pxMessage) {
+
             pxMessage->UseGuaranteedDelivery();
             Send(pxMessage, 2u);
+
+
         }
-        m_uContainerFlags = m_uContainerFlags & 0xFFFFFF7F | (bSet & 1) << 7;
+        m_bExternallyControlled = bSet;
     }
 }
-// match: 0x00F2B880
-// Asura_ServerEntity_Container::CreateAndInitialiseBrain
+#if 0
 void Asura_ServerEntity_Container::CreateAndInitialiseBrain()
 {
+
 
 
 
@@ -2423,7 +2424,6 @@ void Asura_ServerEntity_Container::CreateAndInitialiseBrain()
     m_uContainerFlags = m_uContainerFlags & 0xFFFFFFBF;
 }
 // match: 0x00F2BA10
-// Asura_ServerEntity_Container::ShutdownAndDestroyBrain
 void Asura_ServerEntity_Container::ShutdownAndDestroyBrain()
 {
     if (GetBrain()) {
@@ -2441,9 +2441,9 @@ void Asura_ServerEntity_Container::ShutdownAndDestroyBrain()
     m_uContainerFlags = m_uContainerFlags & 0xFFFFFFBF;
 }
 // match: 0x00F2BC00
-// Asura_ServerEntity_Container::CreateBrain
 Axon_Brain *Asura_ServerEntity_Container::CreateBrain()
 {
+
     SetBrainInterface(new Asura_Container_BrainInterface(*this));
     if (GetBrainInterface()) {
         return new Axon_Brain(*GetBrainInterface());
@@ -2451,7 +2451,6 @@ Axon_Brain *Asura_ServerEntity_Container::CreateBrain()
     return NULL;
 }
 // match: 0x00F2BD40
-// Asura_ServerEntity_Container::DestroyBrain
 void Asura_ServerEntity_Container::DestroyBrain(Axon_Brain *pxBrain)
 {
     if (pxBrain != NULL) {
@@ -2460,7 +2459,6 @@ void Asura_ServerEntity_Container::DestroyBrain(Axon_Brain *pxBrain)
     }
 }
 // match: 0x00F2BDF0
-// Asura_ServerEntity_Container::SetBrainActive
 void Asura_ServerEntity_Container::SetBrainActive(const bool bActive)
 {
     if (GetBrain()) {
@@ -2472,7 +2470,6 @@ void Asura_ServerEntity_Container::SetBrainActive(const bool bActive)
     }
 }
 // match: 0x00F2BF00
-// Asura_ServerEntity_Container::SetBrainPaused
 void Asura_ServerEntity_Container::SetBrainPaused(const bool bPaused)
 {
     Asura_Message *pxMessage;
@@ -2488,9 +2485,13 @@ void Asura_ServerEntity_Container::SetBrainPaused(const bool bPaused)
     }
 }
 // match: 0x00F2BFC0
-// Asura_ServerEntity_Container::CalculateLinkToBlock
 bool Asura_ServerEntity_Container::CalculateLinkToBlock(const unsigned int uUniqueID, const Asura_Container &xContainer)
 {
+
+
+
+
+
 
 
 
@@ -2594,9 +2595,10 @@ bool Asura_ServerEntity_Container::CalculateLinkToBlock(const unsigned int uUniq
     }
 }
 // match: 0x00F2CC40
-// Asura_ServerEntity_Container::BlockLinkForInstance
 bool Asura_ServerEntity_Container::BlockLinkForInstance(const unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock)
 {
+
+
 
 
 
@@ -2707,14 +2709,13 @@ bool Asura_ServerEntity_Container::BlockLinkForInstance(const unsigned int uUniq
     return true;
 }
 // match: 0x00F2D1C0
-// Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Asura_Container_ServerFunctor_BlockLinkByActiveStatus
 Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Asura_Container_ServerFunctor_BlockLinkByActiveStatus(bool bEntityActive)
     : m_bEntityActive(bEntityActive)
 { }
 // match: 0x00F2D230
-// Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Process
 void Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Process(Asura_ServerContainerInstance *pxEntry)
 {
+
 
 
 
@@ -2740,9 +2741,9 @@ void Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Process(Asura_Server
     }
 }
 // match: 0x00F2D010
-// Asura_ServerEntity_Container::UpdateWaypointLinkBlocksOnActiveChange
 void Asura_ServerEntity_Container::UpdateWaypointLinkBlocksOnActiveChange(bool bActive)
 {
+
 
 
 
@@ -2771,9 +2772,9 @@ void Asura_ServerEntity_Container::UpdateWaypointLinkBlocksOnActiveChange(bool b
     }
 }
 // match: 0x00F2D450
-// Asura_ServerEntity_Container::GetAveragePhysicsPosition
 Asura_Vector_3 Asura_ServerEntity_Container::GetAveragePhysicsPosition() const
 {
+
 
 
 
@@ -2811,7 +2812,6 @@ Asura_Vector_3 Asura_ServerEntity_Container::GetAveragePhysicsPosition() const
     return xPosition;
 }
 // match: 0x00F2D690
-// Asura_ServerEntity_Container::ConvertToObjectSpace
 bool Asura_ServerEntity_Container::ConvertToObjectSpace(unsigned int uUniqueID, const Asura_Vector_3 &xWorldPos, const Asura_Quat &xWorldOri, Asura_Vector_3 &xObjectRelativePos, Asura_Quat &xObjectRelativeOri) const
 {
     Asura_ClientEntity_Container *pxClient;
@@ -2837,9 +2837,10 @@ bool Asura_ServerEntity_Container::ConvertToObjectSpace(unsigned int uUniqueID, 
     return true;
 }
 // match: 0x00F2D920
-// Asura_ServerEntity_Container::GetContainerStateMachine
 const Asura_ContainerStateMachine *Asura_ServerEntity_Container::GetContainerStateMachine() const
 {
+
+
 
 
 
@@ -2864,9 +2865,9 @@ const Asura_ContainerStateMachine *Asura_ServerEntity_Container::GetContainerSta
     return NULL;
 }
 // match: 0x00F2DA00
-// Asura_ServerEntity_Container::TeleportTo
 void Asura_ServerEntity_Container::TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const bool bInformClients)
 {
+
 
 
 
@@ -2888,9 +2889,11 @@ void Asura_ServerEntity_Container::TeleportTo(const Asura_Vector_3 &xPosition, c
     }
 }
 // match: 0x00F2DB70
-// Asura_ServerEntity_Container::SetPendingVelocity
 void Asura_ServerEntity_Container::SetPendingVelocity(const Asura_Vector_3 &xLinVelocity, const Asura_Vector_3 &xAngVelocity)
 {
+
+
+
 
 
 
@@ -2908,32 +2911,30 @@ void Asura_ServerEntity_Container::SetPendingVelocity(const Asura_Vector_3 &xLin
     m_uContainerFlags = m_uContainerFlags & 0xFFFFFFF7;
 }
 // match: 0x00F2DD50
-// Asura_Container_ServerFunctor_UpdateStoredAnimTimers::Asura_Container_ServerFunctor_UpdateStoredAnimTimers
 Asura_Container_ServerFunctor_UpdateStoredAnimTimers::Asura_Container_ServerFunctor_UpdateStoredAnimTimers(const Asura_ClientEntity_Container *pxClient)
     : m_pxClient(pxClient)
 { }
 // match: 0x00F2DDC0
-// Asura_Container_ServerFunctor_UpdateStoredAnimTimers::~Asura_Container_ServerFunctor_UpdateStoredAnimTimers
 Asura_Container_ServerFunctor_UpdateStoredAnimTimers::~Asura_Container_ServerFunctor_UpdateStoredAnimTimers()
 { }
 // match: 0x00F2DE20
-// Asura_Container_ServerFunctor_UpdateStoredAnimTimers::Process
 void Asura_Container_ServerFunctor_UpdateStoredAnimTimers::Process(const Asura_ServerContainerInstance *pxEntry)
 {
+
     if (pxEntry->GetClassification() == 1u) {
         ProcessMesh(pxEntry);
     }
 }
 // match: 0x00F2DE90
-// Asura_Container_ServerFunctor_UpdateStoredAnimTimers::GetTraversalFlags
 void Asura_Container_ServerFunctor_UpdateStoredAnimTimers::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
 {
+
     xFlags.Reset(AsuraContainerClass_Mesh);
 }
 // match: 0x00F2DEF0
-// Asura_Container_ServerFunctor_UpdateStoredAnimTimers::ProcessMesh
 void Asura_Container_ServerFunctor_UpdateStoredAnimTimers::ProcessMesh(const Asura_ServerContainerInstance_Mesh *pxEntry)
 {
+
 
 
 
@@ -2967,9 +2968,10 @@ void Asura_Container_ServerFunctor_UpdateStoredAnimTimers::ProcessMesh(const Asu
     }
 }
 // match: 0x00F2DC70
-// Asura_ServerEntity_Container::UpdateStoredAnimTimerData
 void Asura_ServerEntity_Container::UpdateStoredAnimTimerData() const
 {
+
+
 
 
 
@@ -2985,14 +2987,13 @@ void Asura_ServerEntity_Container::UpdateStoredAnimTimerData() const
     }
 }
 // match: 0x00F2E290
-// Asura_Container_ServerFunctor_UpdateStoredConstraintData::Asura_Container_ServerFunctor_UpdateStoredConstraintData
 Asura_Container_ServerFunctor_UpdateStoredConstraintData::Asura_Container_ServerFunctor_UpdateStoredConstraintData(const Asura_ClientEntity_Container *pxClient)
     : m_pxClient(pxClient)
 { }
 // match: 0x00F2E300
-// Asura_Container_ServerFunctor_UpdateStoredConstraintData::Process
 void Asura_Container_ServerFunctor_UpdateStoredConstraintData::Process(const Asura_ServerContainerInstance *pxEntry)
 {
+
     if (pxEntry->GetClassification() != 17u) {
         if (pxEntry->GetClassification() == 18u) {
             ProcessConstraint(pxEntry);
@@ -3000,9 +3001,9 @@ void Asura_Container_ServerFunctor_UpdateStoredConstraintData::Process(const Asu
     }
 }
 // match: 0x00F2E380
-// Asura_Container_ServerFunctor_UpdateStoredConstraintData::ProcessConstraint
 void Asura_Container_ServerFunctor_UpdateStoredConstraintData::ProcessConstraint(const Asura_ServerContainerInstance_BaseConstraint *pxServerInstance)
 {
+
 
 
 
@@ -3028,9 +3029,9 @@ void Asura_Container_ServerFunctor_UpdateStoredConstraintData::ProcessConstraint
     }
 }
 // match: 0x00F2E140
-// Asura_ServerEntity_Container::UpdateStoredConstraintData
 void Asura_ServerEntity_Container::UpdateStoredConstraintData() const
 {
+
 
 
 
@@ -3051,9 +3052,9 @@ void Asura_ServerEntity_Container::UpdateStoredConstraintData() const
     }
 }
 // match: 0x00F2E500
-// Asura_ServerEntity_Container::GetPhysicsObject
 const Asura_Physics_Object *Asura_ServerEntity_Container::GetPhysicsObject(unsigned int uUniqueID) const
 {
+
 
 
 
@@ -3075,9 +3076,9 @@ const Asura_Physics_Object *Asura_ServerEntity_Container::GetPhysicsObject(unsig
     return pxClient->GetPhysicsObject(uUniqueID);
 }
 // match: 0x00F2E5B0
-// Asura_ServerEntity_Container::GetStoredPhysicsData
 const Asura_Container_PosOrientVel *Asura_ServerEntity_Container::GetStoredPhysicsData(unsigned int uUniqueID) const
 {
+
 
 
 
@@ -3109,9 +3110,9 @@ const Asura_Container_PosOrientVel *Asura_ServerEntity_Container::GetStoredPhysi
     return NULL;
 }
 // match: 0x00F2E6F0
-// Asura_ServerEntity_Container::GetCentreOfMass
 Asura_AVector3 Asura_ServerEntity_Container::GetCentreOfMass(unsigned int uUniqueID) const
 {
+
 
 
 
@@ -3130,9 +3131,9 @@ Asura_AVector3 Asura_ServerEntity_Container::GetCentreOfMass(unsigned int uUniqu
     return Asura_AVector3(m_xPosition);
 }
 // match: 0x00F2E8E0
-// Asura_ServerEntity_Container::GetPosition
 bool Asura_ServerEntity_Container::GetPosition(unsigned int uUniqueID, Asura_Vector_3 &xPosition) const
 {
+
 
 
 
@@ -3156,9 +3157,9 @@ bool Asura_ServerEntity_Container::GetPosition(unsigned int uUniqueID, Asura_Vec
     return false;
 }
 // match: 0x00F2E9A0
-// Asura_ServerEntity_Container::GetPosition
 const Asura_Vector_3 &Asura_ServerEntity_Container::GetPosition(unsigned int uUniqueID) const
 {
+
 
 
 
@@ -3177,9 +3178,9 @@ const Asura_Vector_3 &Asura_ServerEntity_Container::GetPosition(unsigned int uUn
     return m_xPosition;
 }
 // match: 0x00F2EA40
-// Asura_ServerEntity_Container::GetOrientationQuat
 Asura_Quat Asura_ServerEntity_Container::GetOrientationQuat(unsigned int uUniqueID) const
 {
+
 
 
 
@@ -3196,7 +3197,6 @@ Asura_Quat Asura_ServerEntity_Container::GetOrientationQuat(unsigned int uUnique
     *(null) = m_xOriQuat;
 }
 // match: 0x00F2EB30
-// Asura_ServerEntity_Container::GetOrientation
 const Asura_Matrix_3x3 &Asura_ServerEntity_Container::GetOrientation(unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
@@ -3206,7 +3206,6 @@ const Asura_Matrix_3x3 &Asura_ServerEntity_Container::GetOrientation(unsigned in
     return Asura_Maths::IdentityMatrix3x3;
 }
 // match: 0x00F2EBD0
-// Asura_ServerEntity_Container::GetImpulse
 const Asura_Vector_3 &Asura_ServerEntity_Container::GetImpulse(unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
@@ -3216,7 +3215,6 @@ const Asura_Vector_3 &Asura_ServerEntity_Container::GetImpulse(unsigned int uUni
     return Asura_Maths::ZeroVector3;
 }
 // match: 0x00F2EC70
-// Asura_ServerEntity_Container::GetVelocity
 const Asura_Vector_3 &Asura_ServerEntity_Container::GetVelocity(unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
@@ -3230,9 +3228,12 @@ const Asura_Vector_3 &Asura_ServerEntity_Container::GetVelocity(unsigned int uUn
     return Asura_Maths::ZeroVector3;
 }
 // match: 0x00F2ED10
-// Asura_ServerEntity_Container::GetAngVelocity
 void Asura_ServerEntity_Container::GetAngVelocity(unsigned int uUniqueID, Asura_Vector_3 &xAng) const
 {
+
+
+
+
 
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
     if (pxPhysics != NULL) {
@@ -3248,7 +3249,6 @@ void Asura_ServerEntity_Container::GetAngVelocity(unsigned int uUniqueID, Asura_
     xAng = Asura_Maths::ZeroVector3;
 }
 // match: 0x00F2EE10
-// Asura_ServerEntity_Container::IsPhysicsObjectIgnored
 bool Asura_ServerEntity_Container::IsPhysicsObjectIgnored(unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
@@ -3258,7 +3258,6 @@ bool Asura_ServerEntity_Container::IsPhysicsObjectIgnored(unsigned int uUniqueID
     return true;
 }
 // match: 0x00F2EEA0
-// Asura_ServerEntity_Container::GetPhysicsObjectHandle
 int Asura_ServerEntity_Container::GetPhysicsObjectHandle(unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
@@ -3268,7 +3267,6 @@ int Asura_ServerEntity_Container::GetPhysicsObjectHandle(unsigned int uUniqueID)
     return -1;
 }
 // match: 0x00F2EF30
-// Asura_ServerEntity_Container::GetInvMass
 float Asura_ServerEntity_Container::GetInvMass(unsigned int uUniqueID, bool bReturnEffectiveValue) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
@@ -3281,9 +3279,9 @@ float Asura_ServerEntity_Container::GetInvMass(unsigned int uUniqueID, bool bRet
     return 1.0f;
 }
 // match: 0x00F2EFE0
-// Asura_ServerEntity_Container::GetBoundingBox
 void Asura_ServerEntity_Container::GetBoundingBox(unsigned int uUniqueID, Asura_Bounding_Box &xBB) const
 {
+
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
     if (pxPhysics != NULL) {
         xBB = pxPhysics->GetBoundingBox();
@@ -3293,9 +3291,12 @@ void Asura_ServerEntity_Container::GetBoundingBox(unsigned int uUniqueID, Asura_
     xBB.Zero();
 }
 // match: 0x00F2F090
-// Asura_ServerEntity_Container::GetMarkerLocationFromHash
 bool Asura_ServerEntity_Container::GetMarkerLocationFromHash(unsigned int uUniqueID, unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient, bool bWorldSpace) const
 {
+
+
+
+
 
 
 
@@ -3358,7 +3359,6 @@ bool Asura_ServerEntity_Container::GetMarkerLocationFromHash(unsigned int uUniqu
     return false;
 }
 // match: 0x00F2F480
-// Asura_ServerEntity_Container::WakeUpPhysics
 void Asura_ServerEntity_Container::WakeUpPhysics()
 {
     Asura_ClientEntity_Container *pxClient;
@@ -3387,9 +3387,10 @@ void Asura_ServerEntity_Container::WakeUpPhysics()
     }
 }
 // match: 0x00F2F650
-// Asura_ServerEntity_Container::WakeUpPhysics
 void Asura_ServerEntity_Container::WakeUpPhysics(const unsigned int uUniqueID)
 {
+
+
     Asura_ClientEntity_Container *pxClient;
     Asura_ClientContainerInstance *pxContainer;
     Asura_ClientContainerInstance_Collection *pxContainerCollection;
@@ -3406,9 +3407,9 @@ void Asura_ServerEntity_Container::WakeUpPhysics(const unsigned int uUniqueID)
     }
 }
 // match: 0x00F2F720
-// Asura_ServerEntity_Container::SetPhysicsHandleToIgnore
 void Asura_ServerEntity_Container::SetPhysicsHandleToIgnore(int iHandle)
 {
+
 
 
 
@@ -3433,9 +3434,9 @@ void Asura_ServerEntity_Container::SetPhysicsHandleToIgnore(int iHandle)
     }
 }
 // match: 0x00F2F870
-// Asura_ServerEntity_Container::GetDynamicPhysicsObjectHandleForMeshGroup
 int Asura_ServerEntity_Container::GetDynamicPhysicsObjectHandleForMeshGroup(unsigned int uMeshGroupHash, unsigned int uIndex) const
 {
+
 
 
 
@@ -3467,9 +3468,9 @@ int Asura_ServerEntity_Container::GetDynamicPhysicsObjectHandleForMeshGroup(unsi
     }
 }
 // match: 0x00F2F9B0
-// Asura_ServerEntity_Container::HandleEvents
 void Asura_ServerEntity_Container::HandleEvents()
 {
+
 
 
 
@@ -3482,9 +3483,9 @@ void Asura_ServerEntity_Container::HandleEvents()
     }
 }
 // match: 0x00F2FA30
-// Asura_ServerEntity_Container::InitialiseEventContext
 void Asura_ServerEntity_Container::InitialiseEventContext()
 {
+
 
 
 
@@ -3513,9 +3514,9 @@ void Asura_ServerEntity_Container::InitialiseEventContext()
     }
 }
 // match: 0x00F2FC90
-// Asura_ServerEntity_Container::RenderDebugInfo
 void Asura_ServerEntity_Container::RenderDebugInfo()
 {
+
 
 
 
@@ -3556,9 +3557,9 @@ void Asura_ServerEntity_Container::RenderDebugInfo()
     }
 }
 // match: 0x00F2FF60
-// Asura_ServerEntity_Container::DoRenderDebugInfo
 void Asura_ServerEntity_Container::DoRenderDebugInfo()
 {
+
     Asura_ServerEntity_Container *pxContainer;
     Asura_Hashed_List_It<Asura_ServerEntity_Container> xIt(Asura_ServerEntity_Container::GetList(), true);
     for (; !xIt.Done(); xIt.Next()) {
@@ -3569,7 +3570,6 @@ void Asura_ServerEntity_Container::DoRenderDebugInfo()
     }
 }
 // match: 0x00F30050
-// Asura_ServerEntity_Container::DoRenderAIControlledDebugInfo
 void Asura_ServerEntity_Container::DoRenderAIControlledDebugInfo()
 {
     Asura_ServerEntity_Container *pxContainer;
