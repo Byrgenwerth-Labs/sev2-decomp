@@ -126,22 +126,22 @@ public:
     static void BeginMRT();
     static void EndMRT();
     static void DebugClearScreenToCyclingColour();
-    static void BeginSkyboxRendering();
-    static void EndSkyboxRendering();
+
+
     // match: 0x00D43CC0
     static void AllowFullScreenRendering() { Platform_AllowFullScreenRendering(); }
     static bool SetVideoMode(int, int, bool);
 
 
 
-
-
-
-
-
-
-
-
+    // match: 0x011E5C20
+    static void BeginSkyboxRendering() {
+        Platform_BeginSkyboxRendering();
+    }
+    // match: 0x011E5C70
+    static void EndSkyboxRendering() {
+        Platform_EndSkyboxRendering();
+    }
 
 
 
