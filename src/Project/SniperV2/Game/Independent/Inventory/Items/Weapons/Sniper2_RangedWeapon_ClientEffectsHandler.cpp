@@ -655,8 +655,8 @@ unsigned int Sniper2_RangedWeapon_ClientEffectsHandler::GetActorAnimFlagsForLast
 
 
 
-
 // match: 0x016DDC80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_RangedWeapon_ClientEffectsHandler::PlayWeaponAnim
 void Sniper2_RangedWeapon_ClientEffectsHandler::PlayWeaponAnim(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect)
 {
