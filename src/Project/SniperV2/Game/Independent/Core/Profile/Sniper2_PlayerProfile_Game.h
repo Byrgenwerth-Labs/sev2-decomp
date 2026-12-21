@@ -98,11 +98,11 @@ public:
     void UnlockWeaponsFromBP(unsigned int uLoadoutBP);
     void ClearRecentUnlockWeapons();
     void ApplySettings();
-    static const unsigned int uNUM_BOTTLES;
-    static const unsigned int uNUM_LEVELS;
-    static const unsigned int uNUM_OW_LEVELS;
-    static const unsigned int uNUM_WEAPON_UNLOCKS;
-    static const unsigned int uNUM_GOLD;
+    static const unsigned int uNUM_BOTTLES = 37;
+    static const unsigned int uNUM_LEVELS = 11;
+    static const unsigned int uNUM_OW_LEVELS = 3;
+    static const unsigned int uNUM_WEAPON_UNLOCKS = 32;
+    static const unsigned int uNUM_GOLD = 100;
     bool GetBottleFound(unsigned int uBottleIndex) const;
     unsigned int GetNumBottlesFound() const;
     void FindBottle(unsigned int uBottleIndex);
