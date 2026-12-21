@@ -1321,65 +1321,65 @@ void Asura_Dynamic_Music_System::Update_Resuming()
 {
     switch (s_eResumeState) {
 
-    case RESUME_STATE_NONE:
-    case RESUME_STATE_LOADING: return;
+        case RESUME_STATE_NONE: return;
+        case RESUME_STATE_LOADING: return;
 
-
-    case RESUME_STATE_CREATING:
-        for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
-
-            if (s_pxActiveTracks[iActiveTrack] != NULL) {
-
-                s_pxActiveTracks[iActiveTrack]->CreateVoicesPostStateLoad();
-            }
-        }
-        s_eResumeState = RESUME_STATE_PREPARING;
-
-        return;
-
-
-
-
-    case RESUME_STATE_PREPARING: {
-        bool bStillResuming = false;
-
-        for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
-
-            if (s_pxActiveTracks[iActiveTrack] != NULL) {
-
-                s_pxActiveTracks[iActiveTrack]->Update();
-                if (s_pxActiveTracks[iActiveTrack]->IsPreparing() || s_pxActiveTracks[iActiveTrack]->IsSeekState_Preparing()) {
-
-                    bStillResuming = true;
-                }
-            }
-        }
-
-        if (!bStillResuming) {
-
-            s_eResumeState = RESUME_STATE_NONE;
+        case RESUME_STATE_CREATING: {
 
             for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
 
-                if (s_pxActiveTracks[iActiveTrack] != NULL && s_pxActiveTracks[iActiveTrack]->ShouldPlayAfterStateLoad()) {
+                if (s_pxActiveTracks[iActiveTrack]) {
 
-                    s_pxActiveTracks[iActiveTrack]->BeginPlayback();
+                    s_pxActiveTracks[iActiveTrack]->CreateVoicesPostStateLoad();
                 }
             }
+            s_eResumeState = RESUME_STATE_PREPARING;
+
+            return;
         }
-        return;
+
+
+        case RESUME_STATE_PREPARING: {
+
+            bool bStillResuming = false;
+
+            for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
+
+                if (s_pxActiveTracks[iActiveTrack]) {
+
+                    s_pxActiveTracks[iActiveTrack]->Update();
+                    if (s_pxActiveTracks[iActiveTrack]->IsPreparing() || s_pxActiveTracks[iActiveTrack]->IsSeekState_Preparing()) {
+
+                        bStillResuming = true;
+                    }
+                }
+            }
+
+            if (bStillResuming) {
+
+                return;
+
+            } else {
+
+                s_eResumeState = RESUME_STATE_NONE;
+
+                for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
+
+                    if (s_pxActiveTracks[iActiveTrack] && s_pxActiveTracks[iActiveTrack]->ShouldPlayAfterStateLoad()) {
+
+                        s_pxActiveTracks[iActiveTrack]->BeginPlayback();
+                    }
+                }
+            }
+
+            break;
+        }
+        default: {
+
+            ASURA_ASSERT(false, "Unhandled case in dynamic music resume state");
+            break;
+        }
     }
-    default:
-
-
-        ASURA_ASSERT(false, "Unhandled case in dynamic music resume state");
-
-
-
-    }
-
-
-
 }
 // match: 0x011A2FF0
 void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data *pxData)
