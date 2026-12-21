@@ -55,10 +55,9 @@ void Asura_ClientEntity_PFX_Effect::ReadFromClientCreateStream(Asura_Chunk_Strea
 }
 
 // match: 0x00E0BFD0
-// stop: incomplete: body not yet reconstructed
 bool Asura_ClientEntity_PFX_Effect::IsRandomRetrigger() const
 {
-    return false;
+    return m_xPFXEffectData.m_fMaxRetriggerTime != 0.0f;
 }
 
 // match: 0x00E0C050
