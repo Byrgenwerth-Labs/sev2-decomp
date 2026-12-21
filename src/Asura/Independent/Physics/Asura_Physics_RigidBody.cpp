@@ -2725,21 +2725,21 @@ void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNe
 // match: 0x01126050
 void Asura_Physics_RigidBodyInstance::WakeUp()
 {
-    Asura_Physics_Constraint_ListNode<Asura_Physics_Constraint *> *pxConstraintNode;
-    if (IsStatic()) {
-        return;
-    }
-    m_uAllBitFlags = m_uAllBitFlags & 0xFFFFFFFD;
+
+    if (IsStatic()) return;
+
+    m_bAsleep = false;
     m_fTimeMotionless = 0.0f;
-    pxConstraintNode = m_xConstraintList.GetFirstNode();
-    for (; pxConstraintNode != NULL; pxConstraintNode = pxConstraintNode->GetNext()) {
-        pxConstraintNode->GetData();
+
+
+    for (Asura_Physics_Constraint_ListNode<Asura_Physics_Constraint *> *pxConstraintNode = m_xConstraintList.GetFirstNode();
+         pxConstraintNode != NULL;
+         pxConstraintNode = pxConstraintNode->GetNext()) {
+
         pxConstraintNode->GetData()->WakeUp();
     }
-} // pdbx: the closing brace's line entry is line 2742
 
-
-
+}
 
 
 // match: 0x01126120
@@ -4084,13 +4084,13 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 // match: 0x0112A170
 void Asura_Physics_RigidBodyInstance::AddContactPosition(const Asura_AVector3 &xPosition, const Asura_AVector3 &xNormal, float fPenetration)
 {
-    // pdbx: partial lift (1 of 21 instructions unrecognised)
-    // unrec +0x002F: je 0x112a1d1
-    RegisterCollision(xNormal);
-    m_xContactClusterList.AddContactPosition(m_xBodyState.m_xCentreOfMass, xPosition, xNormal, fPenetration);
+    if (m_bReactToEnvironmentCollisions) {
+
+        RegisterCollision(xNormal);
+
+        m_xContactClusterList.AddContactPosition(m_xBodyState.m_xCentreOfMass, xPosition, xNormal, fPenetration);
+    }
 }
-
-
 
 
 
@@ -5141,6 +5141,11 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 
     return Asura_Maths::ZeroAVector3;
 }
+
+
+
+
+
 
 
 
