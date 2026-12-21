@@ -3,6 +3,7 @@
 #include "Physics/Asura_Physics.h"
 #include "Physics/Asura_Physics_Solver.h"
 #include "Physics/Asura_Physics_Island.h"
+#include "Physics/Asura_Physics_RigidBodyDefinition.h"
 #include "Physics/Asura_Physics_RestFrame.h"
 #include "Physics/Asura_Physics_CCD.h"
 #include "Physics/Asura_Physics_ContactCluster.h"
@@ -752,32 +753,23 @@ void Asura_Physics_Ragdoll::Update()
 // Asura_Physics_Ragdoll::CheckForObjectsWakingUs
 void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 {
-    // pdbx: partial lift (4 of 59 instructions unrecognised)
-    unsigned int uNearbyObjectCount;
-    const Asura_Physics_Broadphase_Entry *pxEntry;
-    if (IsAsleep() && IsAsleep()) {
-        // unrec +0x004C: je 0x110f3ea
-        // unrec +0x005A: je 0x110f3ea
-        // unrec +0x0068: je 0x110f3ea
-        // unrec +0x0076: je 0x110f3ea
-    }
-    return;
-    uNearbyObjectCount = 1u;
-    pxEntry = GetCollisionList();
-    for (; pxEntry != NULL; pxEntry = pxEntry->GetNextEntry()) {
-        uNearbyObjectCount = uNearbyObjectCount + 1;
-    }
-
-
-    if (m_usNearbyObjectCountWhenAsleep && m_usNearbyObjectCountWhenAsleep != uNearbyObjectCount) {
-
-
-        WakeUp();
-
+    if (!IsAsleep() || !m_bWakeOnContact)
+    {
         return;
     }
-    m_usNearbyObjectCountWhenAsleep = static_cast<unsigned short>(uNearbyObjectCount);
-
+    unsigned int uNearbyObjectCount = 0;
+    for (const Asura_Physics_Broadphase_Entry *pxEntry = GetCollisionList(); pxEntry; pxEntry = pxEntry->GetNextEntry())
+    {
+        ++uNearbyObjectCount;
+    }
+    if (m_usNearbyObjectCountWhenAsleep && m_usNearbyObjectCountWhenAsleep != uNearbyObjectCount)
+    {
+        WakeUp();
+    }
+    else
+    {
+        m_usNearbyObjectCountWhenAsleep = static_cast<unsigned short>(uNearbyObjectCount);
+    }
 }
 
 
@@ -1395,56 +1387,44 @@ void Asura_Physics_Ragdoll_CollisionObject::SetDrag(const float fDrag)
 // Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts
 void Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts(Asura_Physics_Ragdoll *const pxParentRagdoll)
 {
-    // pdbx: partial lift (3 of 153 instructions unrecognised)
-    const bool bDoCollisionFX;
-    Asura_Physics_EnvironmentCache_Face *pxFace;
-    float fSeparation;
-    const Asura_Physics_Ragdoll_CollisionObject &xThis;
-    Asura_AVector3 axContactPoints[10];
-    float fPenetration;
-    unsigned int uNumberOfContactPoints;
-    unsigned int u;
     m_xContactClusterList.Reset();
-    if (GetIgnoreEnvironment()) {
-        return;
-    }
-    if (pxParentRagdoll->GetIgnoreEnvironment()) {
-        return;
-    }
-    m_xEnvironmentCache.Update(m_xBroadphaseAABB, 0.100000001f);
-    if (!m_xEnvironmentCache.GetFaceList()) {
-        return;
-    }
-    Asura_Physics_MPR_Body xBody1(this);
-    bDoCollisionFX = pxParentRagdoll->GetReportEnvironmentCollisionFX();
-    pxFace = m_xEnvironmentCache.GetFaceList();
-    for (; pxFace != NULL; pxFace = pxFace->m_pxNext) {
-        Asura_Physics_Tri xTri(pxFace->m_uFaceID);
-        Asura_AVector3 xNormal;
-        xThis = *this;
-        if (Asura_Physics_CCD::MPR_Test(xThis, xTri, xNormal, fSeparation)) {
-            uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(&axContactPoints, &xBody1, xTri, xNormal);
-            if (uNumberOfContactPoints == 0u) {
-                continue;
-            }
-            Asura_AVector3 xN;
-            xTri.GetUnnormalisedNormal(xN);
-            if (0.0f > xNormal * xN) {
-                xNormal = xNormal.operator-();
-            }
-            fPenetration = -fSeparation;
-            u = 0u;
-            for (; u < uNumberOfContactPoints; u = u + 1) {
-                // unrec +0x022D: lea edx, [ebp + ecx - 0x170]
-                // unrec +0x0234: push edx
-                // unrec +0x0247: call 0xb0da2c
-            }
-            if (bDoCollisionFX) {
-                pxParentRagdoll->RegisterEnvCFX(GetLinearVelocity(), axContactPoints, xNormal, pxFace->m_uFaceID);
+    if (GetIgnoreEnvironment()) return;
+    if (pxParentRagdoll->GetIgnoreEnvironment()) return;
+    m_xEnvironmentCache.Update(m_xBroadphaseAABB, 0.1f);
+    if (m_xEnvironmentCache.GetFaceList())
+    {
+        Asura_Physics_MPR_Body xBody1(this);
+        const bool bDoCollisionFX = pxParentRagdoll->GetReportEnvironmentCollisionFX();
+        for (Asura_Physics_EnvironmentCache_Face *pxFace = m_xEnvironmentCache.GetFaceList(); pxFace; pxFace = pxFace->m_pxNext)
+        {
+            Asura_Physics_Tri xTri(pxFace->m_uFaceID);
+            Asura_AVector3 xNormal;
+            float fSeparation;
+            const Asura_Physics_Ragdoll_CollisionObject &xThis = *this;
+            if (Asura_Physics_CCD::MPR_Test(xThis, xTri, xNormal, fSeparation))
+            {
+                Asura_AVector3 axContactPoints[10];
+                unsigned int uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(axContactPoints, &xBody1, xTri, xNormal);
+                if (uNumberOfContactPoints == 0) continue;
+                Asura_AVector3 xN;
+                xTri.GetUnnormalisedNormal(xN);
+                if (xNormal * xN < 0.0f)
+                {
+                    xNormal = -xNormal;
+                }
+                const float fPenetration = -fSeparation;
+                for (unsigned int u = 0; u < uNumberOfContactPoints; ++u)
+                {
+                    m_xContactClusterList.AddContactPosition(GetPosition(), axContactPoints[u], xNormal, fPenetration);
+                }
+                if (bDoCollisionFX)
+                {
+                    pxParentRagdoll->RegisterEnvCFX(GetLinearVelocity(), axContactPoints[0], xNormal, pxFace->m_uFaceID);
+                }
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1722
+}
 // pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectPolygonFunctor::Asura_Physics_Ragdoll_ObjectPolygonFunctor is line 1749, but line 1824 is the first free one
 // match: 0x011145C0
 // Asura_Physics_Ragdoll_ObjectPolygonFunctor::Asura_Physics_Ragdoll_ObjectPolygonFunctor
@@ -1470,230 +1450,137 @@ void Asura_Physics_Ragdoll_ObjectPolygonFunctor::operator()(const unsigned int u
 // Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle
 void Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle(Asura_Physics_Tri &xTri)
 {
-    float fSeparation;
-    Asura_Bounding_Box xTriAABB;
-    const bool bDoCollisionFX;
-    const float fPenetration;
-    const float fVERTICAL_BOUNDARY;
-    const float fGravityDotNormal;
     xTri.Transform(m_xMeshOri, m_xMeshPos);
+    Asura_Bounding_Box xTriAABB;
     xTri.GetBoundingBox(xTriAABB);
-    if (!m_xCollisionRagdoll.m_xBroadphaseAABB.Intersects(xTriAABB)) {
+    if (!m_xCollisionRagdoll.m_xBroadphaseAABB.Intersects(xTriAABB))
+    {
         return;
     }
     Asura_Physics_MPR_Body xBody2(&xTri);
     Asura_AVector3 xNormal;
-    if (Asura_Physics_CCD::MPR_Test(m_xRagdollBody, xBody2, xNormal, fSeparation, false)) {
-        if (m_pxMeshObject->IsAsleep()) {
-            if (m_pxParentRagdoll->ShouldWakePartner()) {
-                m_pxMeshObject->WakeUp();
-            }
-        }
-        if (m_pxParentRagdoll->IsAsleep()) {
-            if (m_pxMeshObject->ShouldWakePartner()) {
-                m_pxParentRagdoll->WakeUp();
-            }
-        }
+    float fSeparation;
+    if (Asura_Physics_CCD::MPR_Test(m_xRagdollBody, xBody2, xNormal, fSeparation, false))
+    {
+        if (m_pxMeshObject->IsAsleep() && m_pxParentRagdoll->ShouldWakePartner()) m_pxMeshObject->WakeUp();
+        if (m_pxParentRagdoll->IsAsleep() && m_pxMeshObject->ShouldWakePartner()) m_pxParentRagdoll->WakeUp();
         Asura_AVector3 xContactPoint = m_xRagdollBody.GetSupportPoint(xNormal, false);
         Asura_AVector3 xN;
         xTri.GetUnnormalisedNormal(xN);
-        if (0.0f > xNormal * xN) {
-            xNormal = xNormal.operator-();
+        if (xNormal * xN < 0.0f)
+        {
+            xNormal = -xNormal;
         }
-        fPenetration = -fSeparation;
+        const float fPenetration = -fSeparation;
         Asura_AVector3 xRelA = xContactPoint - m_xCollisionRagdoll.GetPosition();
         Asura_AVector3 xRelB = xContactPoint - m_pxMeshObject->GetCentreOfMass();
-        m_pxSolver->AddPairingContact<Asura_Physics_Ragdoll_CollisionObject,Asura_Physics_RigidBodyInstance>(&m_xCollisionRagdoll, xRelA, m_pxMeshObject, xRelB, xNormal, fPenetration);
+        m_pxSolver->AddPairingContact(&m_xCollisionRagdoll, xRelA, m_pxMeshObject, xRelB, xNormal, fPenetration);
         m_pxParentRagdoll->SetIsInContactWithObject(true);
-        bDoCollisionFX = m_pxParentRagdoll->GetReportObjectCollisionFX();
-        if (bDoCollisionFX) {
+        const bool bDoCollisionFX = m_pxParentRagdoll->GetReportObjectCollisionFX();
+        if (bDoCollisionFX)
+        {
             m_pxParentRagdoll->RegisterEntityCFX(m_xCollisionRagdoll.GetLinearVelocity(), xContactPoint, xNormal, m_pxMeshObject->GetAssociatedEntityGuid(), m_pxMeshObject->GetHandle());
         }
-        if (m_pxMeshObject->HasOwnRestFrame()) {
-            fGravityDotNormal = xNormal.GetY();
-            fVERTICAL_BOUNDARY = 0.707106769f;
-            if (-fVERTICAL_BOUNDARY > fGravityDotNormal) {
+        if (m_pxMeshObject->HasOwnRestFrame())
+        {
+            const float fGravityDotNormal = xNormal.GetY();
+            const float fVERTICAL_BOUNDARY = 0.707106769f;
+            if (fGravityDotNormal < -fVERTICAL_BOUNDARY)
+            {
                 m_pxParentRagdoll->LinkToRestFrame(m_pxMeshObject->GetOwnedRestFrame());
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1834
+}
 // pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace is line 1865, but line 1897 is the first free one
 // match: 0x01113930
 // Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace
 void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asura_Bounding_Box &xBox, const Asura_AVector3 &xPos, const Asura_AMatrix3x3 &xOri) const
 {
-    const Asura_AVector3 &xExtents;
-    const float fRadius;
-    const float fHalfHeight;
-    const float fLength;
-    xExtents = m_pxDesc->GetCollisionExtents();
-    fRadius = xExtents.GetX();
-    if (m_pxDesc->GetCollisionProxyType() != Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_SPHERE) {
-    } else {
+    const Asura_AVector3 &xExtents = m_pxDesc->GetCollisionExtents();
+    const float fRadius = xExtents.GetX();
+    if (m_pxDesc->GetCollisionProxyType() == Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_SPHERE)
+    {
         Asura_AVector3 xRelPosition = xOri.ApplyTranspose(GetPosition() - xPos);
         xBox.SetToPoint(Asura_Vector_3(xRelPosition));
         xBox.Grow(fRadius);
-        return;
     }
-    fHalfHeight = xExtents.GetZ();
-    fLength = Asura_Maths::Max<float>(0.0f, fHalfHeight - fRadius);
-    Asura_AVector3 xCapsuleAxis = GetOrientation().GetColumn2();
-    Asura_AVector3 xOffset = xCapsuleAxis * fLength;
-    Asura_AVector3 xPoint1 = GetPosition() + xOffset;
-    Asura_AVector3 xPoint2 = GetPosition() - xOffset;
-    Asura_AVector3 xRelPosition1 = xOri.ApplyTranspose(xPoint1 - xPos);
-    Asura_AVector3 xRelPosition2 = xOri.ApplyTranspose(xPoint2 - xPos);
-    xBox.SetToPoint(Asura_Vector_3(xRelPosition1));
-    xBox.Set(Asura_Vector_3(xRelPosition2));
-    xBox.Grow(fRadius);
-} // pdbx: the closing brace's line entry is line 1912
+    else
+    {
+        const float fHalfHeight = xExtents.GetZ();
+        const float fLength = Asura_Maths::Max(0.0f, fHalfHeight - fRadius);
+        Asura_AVector3 xCapsuleAxis = GetOrientation().GetColumn2();
+        Asura_AVector3 xOffset = xCapsuleAxis * fLength;
+        Asura_AVector3 xPoint1 = GetPosition() + xOffset;
+        Asura_AVector3 xPoint2 = GetPosition() - xOffset;
+        Asura_AVector3 xRelPosition1 = xOri.ApplyTranspose(xPoint1 - xPos);
+        Asura_AVector3 xRelPosition2 = xOri.ApplyTranspose(xPoint2 - xPos);
+        xBox.SetToPoint(Asura_Vector_3(xRelPosition1));
+        xBox.Set(Asura_Vector_3(xRelPosition2));
+        xBox.Grow(fRadius);
+    }
+}
 // pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts is line 1916, but line 1927 is the first free one
 // match: 0x01113CB0
 // Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts
 void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver)
 {
-    // pdbx: partial lift (1 of 260 instructions unrecognised)
-    const bool bDoCollisionFX;
-    const Asura_Physics_Broadphase_Entry *pxFirstEntry;
-    static const float fVERTICAL_BOUNDARY;
-    const Asura_Physics_Broadphase_Entry *pxEntry;
-    const Asura_Physics_RigidBodyDefinition *pxDefn;
-    Asura_Physics_RigidBodyInstance *const pxObject;
-    static unsigned char ucIgnore;
-    const bool bSetupOK;
-    const Asura_CollisionMesh *pxMesh;
-    Asura_Bounding_Box xRagdollBBInMeshSpace;
-    Asura_AVector3 xPos;
-    Asura_AMatrix3x3 xOri;
-    const Asura_StaticBVH &xPolyTree;
-    float fSeparation;
-    float fPenetration;
-    const float fGravityDotNormal;
-    if (GetIgnoreObjects()) {
-        return;
-    }
-    pxFirstEntry = pxParentRagdoll->GetCollisionList();
-    if (pxFirstEntry == NULL) {
-        return;
-    }
+    if (GetIgnoreObjects()) return;
+    const Asura_Physics_Broadphase_Entry *pxFirstEntry = pxParentRagdoll->GetCollisionList();
+    if (!pxFirstEntry) return;
     Asura_Physics_MPR_Body xCollisionObjectMPRBody(this);
-    bDoCollisionFX = pxParentRagdoll->GetReportObjectCollisionFX();
-    pxEntry = pxFirstEntry;
-    for (; pxEntry != NULL; pxEntry = pxEntry->GetNextEntry()) {
-        pxObject = pxEntry->GetInstance();
-        if (pxObject == NULL) {
+    const bool bDoCollisionFX = pxParentRagdoll->GetReportObjectCollisionFX();
+    for (const Asura_Physics_Broadphase_Entry *pxEntry = pxFirstEntry; pxEntry; pxEntry = pxEntry->GetNextEntry())
+    {
+        Asura_Physics_RigidBodyInstance *const pxObject = pxEntry->GetInstance();
+        if (!pxObject) continue;
+        if (pxParentRagdoll->ShouldIgnoreObject(pxObject))
+        {
             continue;
         }
-        if (pxParentRagdoll->ShouldIgnoreObject(pxObject)) {
+        const Asura_Physics_RigidBodyDefinition *pxDefn = pxObject->GetDefinition();
+        if (!pxDefn)
+        {
+            ASURA_ASSERTF(pxDefn, "Found physics object for entity %d which wasn't initialised in project code - skipping", pxObject->GetAssociatedEntityGuid());
             continue;
         }
-        pxDefn = pxObject->GetDefinition();
-        if (pxDefn == NULL) {
-            AsuraAssert_CheckForInitialise();
-            if (ucIgnore != g_ucAssertIgnoreCounter && pxDefn == NULL) {
-                bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\physics\\asura_physics_ragdoll.cpp", 1916 + 34, "pxDefn", &ucIgnore);
-                if (bSetupOK) {
-                    if (Asura_AssertfFired("Found physics object for entity %d which wasn't initialised in project code - skipping", pxObject->GetAssociatedEntityGuid())) {
-                        // unrec +0x0137: int3
-                    }
-                }
-            }
-            continue;
-        }
-        if (pxObject->GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_POLYGONAL) {
-            pxMesh = pxDefn->GetCollisionMesh();
-            if (pxMesh == NULL) {
-                continue;
-            }
-            xOri.m_xC0.m_fX = pxObject->GetOrientation().m_xC0.m_fX;
-            xPos.m_fX = pxObject->GetRenderingPosition().m_fX;
-            xPos.m_fY = pxObject->GetRenderingPosition().m_fY;
-            xPos.m_fZ = pxObject->GetRenderingPosition().m_fZ;
-            xPos.m_fW = pxObject->GetRenderingPosition().m_fW;
-            pxObject->GetRenderingPosition();
+        if (pxObject->GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_POLYGONAL)
+        {
+            const Asura_CollisionMesh *pxMesh = pxDefn->GetCollisionMesh();
+            if (!pxMesh) continue;
+            Asura_AMatrix3x3 xOri = pxObject->GetOrientation();
+            Asura_AVector3 xPos = pxObject->GetRenderingPosition();
+            Asura_Bounding_Box xRagdollBBInMeshSpace;
             GetBoundingBoxInOtherObjectSpace(xRagdollBBInMeshSpace, xPos, xOri);
             Asura_Physics_Ragdoll_ObjectPolygonFunctor xFindObjectPolyFunctor(*this, xCollisionObjectMPRBody, pxParentRagdoll, *pxMesh, xPos, xOri, pxObject, pxSolver);
-            xPolyTree = pxMesh->GetPolyTree();
-            xPolyTree.TestAABB<Asura_Physics_Ragdoll_ObjectPolygonFunctor>(xRagdollBBInMeshSpace, xFindObjectPolyFunctor);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        } else {
-
+            const Asura_StaticBVH &xPolyTree = pxMesh->GetPolyTree();
+            xPolyTree.TestAABB(xRagdollBBInMeshSpace, xFindObjectPolyFunctor);
+        }
+        else
+        {
             Asura_Physics_MPR_Body xBody2(pxObject);
-
             Asura_AVector3 xNormal;
-
-
-            if (Asura_Physics_CCD::MPR_Test(xCollisionObjectMPRBody, xBody2, xNormal, fSeparation, false)) {
-
-
-                if (pxObject->IsAsleep()) {
-                    if (pxParentRagdoll->ShouldWakePartner()) {
-                        pxObject->WakeUp();
-                    }
-                }
-                if (pxParentRagdoll->IsAsleep()) {
-                    if (pxObject->ShouldWakePartner()) {
-                        pxParentRagdoll->WakeUp();
-                    }
-                }
+            float fSeparation;
+            if (Asura_Physics_CCD::MPR_Test(xCollisionObjectMPRBody, xBody2, xNormal, fSeparation, false))
+            {
+                if (pxObject->IsAsleep() && pxParentRagdoll->ShouldWakePartner()) pxObject->WakeUp();
+                if (pxParentRagdoll->IsAsleep() && pxObject->ShouldWakePartner()) pxParentRagdoll->WakeUp();
                 Asura_AVector3 xContactPoint = xCollisionObjectMPRBody.GetSupportPoint(xNormal, false);
-                fPenetration = -fSeparation;
+                float fPenetration = -fSeparation;
                 Asura_AVector3 xRelA = xContactPoint - GetPosition();
                 Asura_AVector3 xRelB = xContactPoint - pxObject->GetCentreOfMass();
-                pxSolver->AddPairingContact<Asura_Physics_Ragdoll_CollisionObject,Asura_Physics_RigidBodyInstance>(this, xRelA, pxObject, xRelB, xNormal, fPenetration);
+                pxSolver->AddPairingContact(this, xRelA, pxObject, xRelB, xNormal, fPenetration);
                 pxParentRagdoll->SetIsInContactWithObject(true);
-                if (bDoCollisionFX) {
+                if (bDoCollisionFX)
+                {
                     pxParentRagdoll->RegisterEntityCFX(GetLinearVelocity(), xContactPoint, xNormal, pxObject->GetAssociatedEntityGuid(), pxObject->GetHandle());
                 }
-                if (pxObject->HasOwnRestFrame()) {
-
-                    fGravityDotNormal = xNormal.GetY();
-
-
-                    if (-fVERTICAL_BOUNDARY > fGravityDotNormal) {
-
+                if (pxObject->HasOwnRestFrame())
+                {
+                    static const float fVERTICAL_BOUNDARY = 0.707106769f;
+                    const float fGravityDotNormal = xNormal.GetY();
+                    if (fGravityDotNormal < -fVERTICAL_BOUNDARY)
+                    {
                         pxParentRagdoll->LinkToRestFrame(pxObject->GetOwnedRestFrame());
                     }
                 }
@@ -1870,61 +1757,35 @@ void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Rag
 // Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts
 void Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver)
 {
-    Asura_Physics_Island *const pxIsland;
-    static unsigned char ucIgnore;
-    Asura_Physics_Island_RagdollNode *pxOtherRagdollNode;
-    Asura_Physics_Ragdoll *const pxOtherRagdoll;
-    const unsigned int uObjectCount;
-    unsigned int uObject;
-    Asura_Physics_Ragdoll_CollisionObject &xOtherObject;
-    float fSeparation;
-    float fPenetration;
     Asura_Physics_MPR_Body xCollisionObjectMPRBody(this);
-    pxIsland = pxParentRagdoll->GetIsland();
+    Asura_Physics_Island *const pxIsland = pxParentRagdoll->GetIsland();
     ASURA_ASSERT(pxIsland, "Unexpected NULL physics island");
-    if (pxIsland == NULL) {
-        return;
-    }
-    pxOtherRagdollNode = pxIsland->GetFirstRagdollNode();
-    for (; pxOtherRagdollNode != NULL; pxOtherRagdollNode = pxOtherRagdollNode->m_pxNextNode) {
-        pxOtherRagdoll = pxOtherRagdollNode->m_pxData;
+    if (!pxIsland) return;
+    for (Asura_Physics_Island_RagdollNode *pxOtherRagdollNode = pxIsland->GetFirstRagdollNode(); pxOtherRagdollNode; pxOtherRagdollNode = pxOtherRagdollNode->m_pxNextNode)
+    {
+        Asura_Physics_Ragdoll *const pxOtherRagdoll = pxOtherRagdollNode->m_pxData;
         ASURA_ASSERT(pxOtherRagdoll, "Unexpected NULL ragdoll pointer in island");
-        if (pxOtherRagdoll != NULL && pxOtherRagdoll != pxParentRagdoll) {
-            uObjectCount = pxOtherRagdoll->GetNumberOfObjects();
-
-            uObject = 0u;
-            for (; uObject < uObjectCount; uObject = uObject + 1) {
-                xOtherObject = pxOtherRagdoll->GetCollisionObject(uObject);
-
-
-
-
-                Asura_Physics_MPR_Body xOtherBody(&xOtherObject);
-
-                Asura_AVector3 xNormal;
-
-
-                if (Asura_Physics_CCD::MPR_Test(xCollisionObjectMPRBody, xOtherBody, xNormal, fSeparation, false)) {
-
-                    Asura_AVector3 xContactPoint = xCollisionObjectMPRBody.GetSupportPoint(xNormal, false);
-                    fPenetration = -fSeparation;
-
-                    Asura_AVector3 xRelA = xContactPoint - GetPosition();
-                    Asura_AVector3 xRelB = xContactPoint - xOtherObject.GetPosition();
-
-                    pxSolver->AddPairingContact<Asura_Physics_Ragdoll_CollisionObject,Asura_Physics_Ragdoll_CollisionObject>(this, xRelA, &xOtherObject, xRelB, xNormal, fPenetration);
+        if (pxOtherRagdoll && pxOtherRagdoll != pxParentRagdoll)
+        {
+            const unsigned int uObjectCount = pxOtherRagdoll->GetNumberOfObjects();
+            for (unsigned int uObject = 0; uObject < uObjectCount; ++uObject)
+            {
+                Asura_Physics_Ragdoll_CollisionObject &xOtherObject = pxOtherRagdoll->GetCollisionObject(uObject);
+                {
+                    Asura_Physics_MPR_Body xOtherBody(&xOtherObject);
+                    Asura_AVector3 xNormal;
+                    float fSeparation;
+                    if (Asura_Physics_CCD::MPR_Test(xCollisionObjectMPRBody, xOtherBody, xNormal, fSeparation, false))
+                    {
+                        Asura_AVector3 xContactPoint = xCollisionObjectMPRBody.GetSupportPoint(xNormal, false);
+                        float fPenetration = -fSeparation;
+                        Asura_AVector3 xRelA = xContactPoint - GetPosition();
+                        Asura_AVector3 xRelB = xContactPoint - xOtherObject.GetPosition();
+                        pxSolver->AddPairingContact(this, xRelA, &xOtherObject, xRelB, xNormal, fPenetration);
+                    }
                 }
-
-
-
-
-
-
-
-
             }
         }
-
     }
 }
 
@@ -2014,93 +1875,62 @@ Asura_Physics_Ragdoll *Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll()
 // Asura_Physics_Ragdoll_System::FindRagdollContacts
 void Asura_Physics_Ragdoll_System::FindRagdollContacts(Asura_Physics_Island *const pxIsland, Asura_Physics_Solver_Data *const pxSolver)
 {
-    // pdbx: partial lift (2 of 200 instructions unrecognised)
-    Asura_Physics_Island_RagdollNode *const pxFirstRagdoll;
-    Asura_Physics_Ragdoll *const pxOuterRagdoll;
-    Asura_Physics_Ragdoll_CollisionObject &xOuterObject;
-    static unsigned char ucIgnore;
-    Asura_Physics_Ragdoll *const pxInnerRagdoll;
-    Asura_Physics_Ragdoll_CollisionObject &xInnerObject;
-    float fSeparation;
-    float fPenetration;
-    pxFirstRagdoll = pxIsland->GetFirstRagdollNode();
-    if (pxFirstRagdoll != NULL) {
-        Asura_Physics_Ragdoll_ObjectIterator xOuterItr(pxFirstRagdoll, 0u);
-        // unrec +0x0053: jmp 0x1114aed
-        xOuterItr.operator++();
-        while (xOuterItr.IsIterating()) {
-            xOuterObject = xOuterItr.GetData();
-            if (xOuterObject.GetIgnoreObjects()) {
+    Asura_Physics_Island_RagdollNode *const pxFirstRagdoll = pxIsland->GetFirstRagdollNode();
+    if (pxFirstRagdoll)
+    {
+        for (Asura_Physics_Ragdoll_ObjectIterator xOuterItr(pxFirstRagdoll, 0); xOuterItr.IsIterating(); ++xOuterItr)
+        {
+            Asura_Physics_Ragdoll_CollisionObject &xOuterObject = xOuterItr.GetData();
+            if (xOuterObject.GetIgnoreObjects())
+            {
                 continue;
             }
-            pxOuterRagdoll = xOuterItr.GetRagdoll();
+            Asura_Physics_Ragdoll *const pxOuterRagdoll = xOuterItr.GetRagdoll();
             ASURA_ASSERT(pxOuterRagdoll, "Unexpected NULL ragdoll pointer");
-            if (!pxOuterRagdoll->GetIgnoreRagdolls()) {
+            if (!pxOuterRagdoll->GetIgnoreRagdolls())
+            {
                 Asura_Physics_MPR_Body xOuterBody(&xOuterObject);
                 Asura_Physics_Ragdoll_ObjectIterator xInnerItr(xOuterItr);
-                // unrec +0x011A: jmp 0x1114bb7
-                xInnerItr.operator++();
-                while (xInnerItr.IsIterating()) {
-                    xInnerObject = xInnerItr.GetData();
-                    pxInnerRagdoll = xInnerItr.GetRagdoll();
+                for (++xInnerItr; xInnerItr.IsIterating(); ++xInnerItr)
+                {
+                    Asura_Physics_Ragdoll_CollisionObject &xInnerObject = xInnerItr.GetData();
+                    Asura_Physics_Ragdoll *const pxInnerRagdoll = xInnerItr.GetRagdoll();
                     ASURA_ASSERT(pxInnerRagdoll, "Unexpected NULL ragdoll pointer");
-
-
-                    if (!pxOuterRagdoll->ShouldIgnoreObject(&xInnerObject, pxInnerRagdoll)) {
-
+                    if (!pxOuterRagdoll->ShouldIgnoreObject(&xInnerObject, pxInnerRagdoll))
+                    {
                         Asura_Physics_MPR_Body xInnerBody(&xInnerObject);
-
                         Asura_AVector3 xNormal;
-
-
-                        if (Asura_Physics_CCD::MPR_Test(xOuterBody, xInnerBody, xNormal, fSeparation, false)) {
-
+                        float fSeparation;
+                        if (Asura_Physics_CCD::MPR_Test(xOuterBody, xInnerBody, xNormal, fSeparation, false))
+                        {
                             Asura_AVector3 xContactPoint = xOuterBody.GetSupportPoint(xNormal, false);
-                            fPenetration = -fSeparation;
-
+                            float fPenetration = -fSeparation;
                             Asura_AVector3 xRelA = xContactPoint - xOuterObject.GetPosition();
                             Asura_AVector3 xRelB = xContactPoint - xInnerObject.GetPosition();
-
-                            pxSolver->AddPairingContact<Asura_Physics_Ragdoll_CollisionObject,Asura_Physics_Ragdoll_CollisionObject>(&xOuterObject, xRelA, &xInnerObject, xRelB, xNormal, fPenetration);
-
-
-                            if (pxInnerRagdoll->IsAsleep()) {
-                                if (pxOuterRagdoll->ShouldWakePartner()) {
-                                    pxInnerRagdoll->WakeUp();
-                                }
-                            }
-                            if (pxOuterRagdoll->IsAsleep()) {
-                                if (pxInnerRagdoll->ShouldWakePartner()) {
-                                    pxOuterRagdoll->WakeUp();
-                                }
-                            }
+                            pxSolver->AddPairingContact(&xOuterObject, xRelA, &xInnerObject, xRelB, xNormal, fPenetration);
+                            if (pxInnerRagdoll->IsAsleep() && pxOuterRagdoll->ShouldWakePartner()) pxInnerRagdoll->WakeUp();
+                            if (pxOuterRagdoll->IsAsleep() && pxInnerRagdoll->ShouldWakePartner()) pxOuterRagdoll->WakeUp();
                         }
                     }
-
                 }
             }
-
-
             xOuterObject.FindObjectContacts(xOuterItr.GetRagdoll(), pxSolver);
-
         }
     }
-} // pdbx: the closing brace's line entry is line 2464
+}
 
 // match: 0x01115440
 // Asura_Physics_Ragdoll_Constraint::Asura_Physics_Ragdoll_Constraint
 Asura_Physics_Ragdoll_Constraint::Asura_Physics_Ragdoll_Constraint(const Asura_AVector3 &xConstraintWorldPosition, const Asura_AMatrix3x3 &xConstraintWorldOrientation, const Asura_Physics_Ragdoll *const pxRagdoll, const unsigned int uCollisionObjectIndex)
     : m_uObjectIndex(uCollisionObjectIndex)
 {
-    Asura_AMatrix3x3 xInverseBodyOrientation;
-    if (pxRagdoll != NULL) {
-        xInverseBodyOrientation.m_xC0.m_fX = pxRagdoll->GetObjectOrientation(uCollisionObjectIndex).m_xC0.m_fX;
+    if (pxRagdoll)
+    {
+        Asura_AMatrix3x3 xInverseBodyOrientation = pxRagdoll->GetObjectOrientation(uCollisionObjectIndex);
         xInverseBodyOrientation.Transpose();
-
-        SetRelativePosition(xConstraintWorldPosition - pxRagdoll->GetObjectPosition(uCollisionObjectIndex) * xInverseBodyOrientation);
+        SetRelativePosition((xConstraintWorldPosition - pxRagdoll->GetObjectPosition(uCollisionObjectIndex)) * xInverseBodyOrientation);
         SetRelativeJointSpace(xConstraintWorldOrientation * xInverseBodyOrientation);
     }
-
     Reposition(xConstraintWorldPosition, xConstraintWorldOrientation);
 }
 
