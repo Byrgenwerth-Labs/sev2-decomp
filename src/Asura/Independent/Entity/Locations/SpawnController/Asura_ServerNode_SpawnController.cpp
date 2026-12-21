@@ -1281,21 +1281,21 @@ void Asura_ServerNode_SpawnController::UpdateDataAfterSpawn(Asura_ServerEntity_P
 // match: 0x00DFDEA0
 bool Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages)
 {
-    for (Asura_Hashed_List_It<Asura_ServerNode_SpawnController> pxSpawnControllerList(GetList(), true); !pxSpawnControllerList.Done(); pxSpawnControllerList.Next()) {
+
+
+    for (Asura_Hashed_List_It<Asura_ServerNode_SpawnController> pxSpawnControllerList(GetList(), true); !pxSpawnControllerList.Done(); pxSpawnControllerList.Next())
+    {
         Asura_ServerNode_SpawnController *pxSpawnController = pxSpawnControllerList.GetCurrent();
-        if (pxSpawnController != NULL && pxSpawnController->SpawnedEntityOutOfPlay(uGuid, bSendOnDeathMessages)) {
-            return true;
+        if (pxSpawnController != NULL)
+        {
+            if (pxSpawnController->SpawnedEntityOutOfPlay(uGuid, bSendOnDeathMessages))
+            {
+                return true;
+            }
         }
     }
     return false;
 }
-
-
-
-
-
-
-
 // match: 0x00DFE020
 bool Asura_ServerNode_SpawnController::SpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages)
 {
