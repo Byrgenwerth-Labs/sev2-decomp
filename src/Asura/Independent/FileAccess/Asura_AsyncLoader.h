@@ -81,3 +81,31 @@ private:
     static bool s_bLoadProgressWillBeRequired;
     static bool s_bMultithreadingDisabled;
 };
+inline void Asura_AsyncLoader::SetLoadingScreenEnabled(bool bEnabled) { Asura_AsyncLoader::s_bLoadingScreenEnabled = bEnabled; }
+inline bool Asura_AsyncLoader::IsLoadingScreenEnabled() { return Asura_AsyncLoader::s_bLoadingScreenEnabled; }
+// match: 0x014E8740
+inline void Asura_AsyncLoader::SetLoadProgressWillBeRequired(bool bWillBeRequired) { Asura_AsyncLoader::s_bLoadProgressWillBeRequired = bWillBeRequired; }
+
+
+
+
+
+// match: 0x014E8A70
+inline bool Asura_AsyncLoader::IsInactive() { return Asura_AsyncLoader::s_eState == ASURA_ASYNC_LOADING_INACTIVE; }
+// match: 0x014E6B40
+inline bool Asura_AsyncLoader::IsLoading() { return Asura_AsyncLoader::s_eState == ASURA_ASYNC_LOADING_ACTIVE; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014E8780
+inline void Asura_AsyncLoader::SetAutoFinish(bool bSet) { Asura_AsyncLoader::s_bAutoFinish = bSet; }
