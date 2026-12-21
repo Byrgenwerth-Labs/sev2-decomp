@@ -2,7 +2,6 @@
 
 #include "Collections/Asura_Collection_Vector.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
-
 class Asura_Any_Type;
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
@@ -19,11 +18,38 @@ class Asura_SpawnPointSchemeScoreFunctor;
 class Asura_SpawnTypeSchemeBaseFunctor;
 class Asura_Vector_3;
 
-// pdbx: 0x14FF0, 20 bytes, vtable 0x0194DBD8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x0194DBD8
+// 0x14FF0: 20 bytes, unique name VAsura_SpawnTypeBlueprintAndWeight@@, property 0x0226
 class Asura_SpawnTypeBlueprintAndWeight {
+    /* 0x0000 */ // vfptr (<vtshape 5> *)
 public:
-    Asura_SpawnTypeBlueprintAndWeight();
-    virtual ~Asura_SpawnTypeBlueprintAndWeight(); // vtable +0x00
+    // match: 0x00DED220
+    // Asura_SpawnTypeBlueprintAndWeight::Asura_SpawnTypeBlueprintAndWeight
+    Asura_SpawnTypeBlueprintAndWeight() { m_fWeight = 1.0f; m_uBPHashID = 0u; m_uBPTypeHashID = 0u; m_uBTHashID = 0u; }
+    // match: 0x00DED310
+    // Asura_SpawnTypeBlueprintAndWeight::~Asura_SpawnTypeBlueprintAndWeight
+    virtual ~Asura_SpawnTypeBlueprintAndWeight() { }  // vtable +0x00, pdbx: line 51
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x04
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x08
     virtual void Reset(); // vtable +0x0C
@@ -34,14 +60,24 @@ public:
     /* 0x000C */ unsigned int m_uBPTypeHashID;
     /* 0x0010 */ unsigned int m_uBTHashID;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
 
-// pdbx: 0x14FC6, 28 bytes, vtable 0x0194EB80
+
+
+
+
+
+
+// vtable: 0x0194EB80
+// 0x14FC6: 28 bytes, unique name VAsura_SpawnEntityCreationData@@, property 0x0226
 class Asura_SpawnEntityCreationData {
+    /* 0x0000 */ // vfptr (<vtshape 1> *)
 public:
     Asura_SpawnEntityCreationData();
-    virtual ~Asura_SpawnEntityCreationData(); // vtable +0x00
+    // match: 0x00DFA120
+    // Asura_SpawnEntityCreationData::~Asura_SpawnEntityCreationData
+    virtual ~Asura_SpawnEntityCreationData() { }  // vtable +0x00
     /* 0x0004 */ const Asura_ServerNode_SpawnController *m_pxController;
     /* 0x0008 */ unsigned int m_uBPTypeHashID;
     /* 0x000C */ unsigned int m_uBPHashID;
@@ -50,25 +86,24 @@ public:
     /* 0x0018 */ Asura_ServerNode_SpawnPoint *m_pxSpawnPoint;
 };
 
-// pdbx: 0x1504C, 172 bytes, vtable 0x0194EB88
+
+
+
+
+
+
+// vtable: 0x0194EB88
+// 0x1504C: 172 bytes, unique name VAsura_ServerNode_SpawnController@@, property 0x0236
 class Asura_ServerNode_SpawnController : public Asura_ServerEntity_Node {
+    // base Asura_ServerEntity_Node at 0
+    typedef Asura_ServerEntity_Node PARENT; // 0x7E7C
 public:
-    enum Asura_SpawnScheme {
-        ASURA_SPAWN_SCHEME_RANDOM = 0,
-        ASURA_SPAWN_SCHEME_CD_RANDOM = 1,
-        ASURA_SPAWN_SCHEME_SEQUENTIAL = 2,
-        FIRST_PROJECT_ASURA_SPAWN_SCHEMES = 3,
-    };
-    struct SpawnPointWeightAndScore {
-        /* 0x0000 */ unsigned int m_uSpawnerGuid;
-        /* 0x0004 */ float m_fWeight;
-        /* 0x0008 */ float m_fScore;
-    };
-    typedef Asura_ServerEntity_Node PARENT;
     Asura_ServerNode_SpawnController(unsigned short usClassification, const unsigned int uGuid);
     virtual ~Asura_ServerNode_SpawnController();
     virtual void PreDestructionShutdown();
-    virtual bool CanBeSavedToChunk() const;
+
+    // match: 0x00DFA410
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void Update();
@@ -78,40 +113,70 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
     int GetInPlayCount() const;
-    virtual int GetMaxInPlay() const; // vtable +0x84
-    virtual int GetNumToSpawnInWave() const; // vtable +0x88
-    int GetTotalSpawnedCount() const;
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DFA450
+    virtual int GetMaxInPlay() const { return m_iMaxInPlay; }  // vtable +0x84
+    // match: 0x00DFA490
+    virtual int GetNumToSpawnInWave() const { return m_iNumSpawnInWave; }  // vtable +0x88, pdbx: line 130
+    // match: 0x01623E20
+    int GetTotalSpawnedCount() const { return m_iTotalSpawnedCount; }  // pdbx: line 131
     int GetSpawnTypeSpawnSchemeID() const;
     int GetSpawnPointSpawnSchemeID() const;
-    bool GetShouldTestInsidePlayerFOV() const;
-    bool GetShouldTestOutsidePlayerFOV() const;
-    bool GetShouldTestDistFromPlayer() const;
-    float GetTestMinDistFromPlayer() const;
-    float GetTestMaxDistFromPlayer() const;
+    // match: 0x00DF8D90
+    bool GetShouldTestInsidePlayerFOV() const { return m_bInsidePlayerFOV; }  // pdbx: line 134
+    // match: 0x00DF8DE0
+    bool GetShouldTestOutsidePlayerFOV() const { return m_bOutsidePlayerFOV; }  // pdbx: line 135
+    // match: 0x00DF8E30
+    bool GetShouldTestDistFromPlayer() const { return m_bDistanceFromPlayerRestriction; }  // pdbx: line 136
+    // match: 0x00DF9290
+    float GetTestMinDistFromPlayer() const { return m_fMinDistanceFromPlayer; }  // pdbx: line 137
+    // match: 0x00DF92D0
+    float GetTestMaxDistFromPlayer() const { return m_fMaxDistanceFromPlayer; }  // pdbx: line 138
     float GetSpawnTimer() const;
-    float GetSpawnPointScore(const unsigned int uIndex);
+    // match: 0x00DF9930
+    float GetSpawnPointScore(const unsigned int uIndex) { return m_pxSpawnPoints[uIndex].m_fScore; }  // pdbx: line 140
     float GetSpawnTypeWeight(const unsigned int) const;
-    unsigned int GetNumSpawnPoints() const;
+    // match: 0x00DF9980
+    unsigned int GetNumSpawnPoints() const { return m_uNumSpawnPoints; }  // pdbx: line 142
     unsigned int GetNumSpawnTypes() const;
     unsigned int GetInPlayGuid(const int iIndex) const;
     unsigned int GetSpawnTypeBPHash(const unsigned int) const;
     unsigned int GetSpawnTypeBPTypeHash(const unsigned int) const;
     unsigned int GetSpawnTypeBTHash(const unsigned int) const;
-    virtual int GetMaxToSpawn() const; // vtable +0x8C
-    virtual void SetMaxInPlay(int iMaxInPlay); // vtable +0x90
-    virtual void SetMaxToSpawn(int iMaxToSpawn); // vtable +0x94
+    // match: 0x00DFA4D0
+    virtual int GetMaxToSpawn() const { return m_iMaxToSpawn; }  // vtable +0x8C, pdbx: line 148
+    // match: 0x00DFA510
+    virtual void SetMaxInPlay(int iMaxInPlay) { m_iMaxInPlay = iMaxInPlay; }  // vtable +0x90, pdbx: line 149
+    // match: 0x00DFA560
+    virtual void SetMaxToSpawn(int iMaxToSpawn) { m_iMaxToSpawn = iMaxToSpawn; }  // vtable +0x94, pdbx: line 150
     void ForwardMessageToSpawnedEntities(const Asura_Message *pxMessage) const;
     static Asura_ServerNode_SpawnController *FindEntity(const unsigned int);
-    static Asura_Hashed_List<Asura_ServerNode_SpawnController> *GetList();
+    // match: 0x00DFDFE0
+    static Asura_Hashed_List<Asura_ServerNode_SpawnController> *GetList() { return &s_xList; }  // pdbx: line 155
     static Asura_Entity *Create(const unsigned int uGuid);
     static bool DoSpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages);
     static void DoRenderDebugInfo();
     virtual void RenderDebugInfo();
+    enum Asura_SpawnScheme { ASURA_SPAWN_SCHEME_RANDOM = 0, ASURA_SPAWN_SCHEME_CD_RANDOM = 1, ASURA_SPAWN_SCHEME_SEQUENTIAL = 2,
+        FIRST_PROJECT_ASURA_SPAWN_SCHEMES = 3 };
     static const int iDEFAULT_MAX_TO_SPAWN;
     static const int iDEFAULT_MAX_IN_PLAY;
 protected:
-    virtual Asura_SpawnEntityCreationData *CreateEntityCreationData(); // vtable +0x98
-    virtual void DestroyEntityCreationData(Asura_SpawnEntityCreationData *pxData); // vtable +0x9C
+    // match: 0x00DFA5B0
+    virtual Asura_SpawnEntityCreationData *CreateEntityCreationData() { return new Asura_SpawnEntityCreationData; }  // vtable +0x98, pdbx: line 177
+    // match: 0x00DFA650
+    virtual void DestroyEntityCreationData(Asura_SpawnEntityCreationData *pxData) { delete pxData; }  // vtable +0x9C, pdbx: line 178
     virtual bool FillEntityCreationData(Asura_SpawnEntityCreationData &xData); // vtable +0xA0
     virtual bool FillEntityCreationDataFromMsg(Asura_SpawnEntityCreationData &xData, const Asura_Message &xMessage); // vtable +0xA4
     virtual void UpdateDataAfterSpawn(Asura_ServerEntity_PhysicalObject &xPhyObj); // vtable +0xA8
@@ -130,11 +195,16 @@ protected:
     void HandleEntityGuidOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages);
     virtual Asura_SpawnTypeBlueprintAndWeight *CreateSpawnTypeEntry(); // vtable +0xC0
     Asura_SpawnTypeBlueprintAndWeight **CreateSpawnTypeCollective(const unsigned int uEntries);
-    const Asura_SpawnTypeBlueprintAndWeight *GetSpawnType(const unsigned int uIndex) const;
-    Asura_SpawnTypeBlueprintAndWeight *GetSpawnType(const unsigned int uIndex);
-public:
-protected:
-    const Asura_ServerNode_SpawnController::SpawnPointWeightAndScore *GetSpawnPointData(const unsigned int uIndex) const;
+    // match: 0x01623F70
+    // Asura_ServerNode_SpawnController::GetSpawnType
+    const Asura_SpawnTypeBlueprintAndWeight *GetSpawnType(const unsigned int uIndex) const { return m_ppxSpawnTypes[uIndex]; }  // pdbx: line 201
+    // match: 0x00DFD7B0
+    // Asura_ServerNode_SpawnController::GetSpawnType
+    Asura_SpawnTypeBlueprintAndWeight *GetSpawnType(const unsigned int uIndex) { return m_ppxSpawnTypes[uIndex]; }  // pdbx: line 202
+    struct SpawnPointWeightAndScore { /* 0x0000 */ unsigned int m_uSpawnerGuid; /* 0x0004 */ float m_fWeight; /* 0x0008 */ float m_fScore; };
+    // match: 0x00DFD800
+    // Asura_ServerNode_SpawnController::GetSpawnPointData
+    const Asura_ServerNode_SpawnController::SpawnPointWeightAndScore *GetSpawnPointData(const unsigned int uIndex) const { return &m_pxSpawnPoints[uIndex]; }  // pdbx: line 210
     /* 0x004C */ Asura_SpawnPointSchemeBaseFunctor *m_pxSpawnPointSchemeFunctor;
     /* 0x0050 */ Asura_SpawnTypeSchemeBaseFunctor *m_pxSpawnTypeSchemeFunctor;
 private:
@@ -162,9 +232,7 @@ private:
     /* 0x007C */ float m_fMinDistanceFromPlayer;
     /* 0x0080 */ float m_fMaxDistanceFromPlayer;
     /* 0x0084 */ float m_fSpawnTimer;
-public:
-    typedef Asura_Collection_Vector<Asura_SpawnEntityCreationData *> SpawnRequestCollection;
-private:
+    typedef Asura_Collection_Vector<Asura_SpawnEntityCreationData *> SpawnRequestCollection; // 0x15046
     /* 0x0088 */ Asura_Collection_Vector<Asura_SpawnEntityCreationData *> m_xCachedSpawnRequests;
     /* 0x0098 */ int m_iInPlayArraySize;
     /* 0x009C */ int m_iInPlayCount;
@@ -172,94 +240,157 @@ private:
     /* 0x00A4 */ int m_iTotalSpawnedDeadCount;
     /* 0x00A8 */ unsigned int *m_pxInPlayGuids;
     static Asura_Hashed_List<Asura_ServerNode_SpawnController> s_xList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 6;
 };
 
-// pdbx: 0x15001, 8 bytes, vtable 0x0194D9CC
+
+// vtable: 0x0194D9CC
+// 0x15001: 8 bytes, unique name VAsura_SpawnTypeSchemeBaseFunctor@@, property 0x0226
 class Asura_SpawnTypeSchemeBaseFunctor {
+    /* 0x0000 */ // vfptr (<vtshape 2> *)
 public:
-    Asura_SpawnTypeSchemeBaseFunctor();
-    virtual ~Asura_SpawnTypeSchemeBaseFunctor(); // vtable +0x00
+    // match: 0x00DECA30
+    // Asura_SpawnTypeSchemeBaseFunctor::Asura_SpawnTypeSchemeBaseFunctor
+    Asura_SpawnTypeSchemeBaseFunctor() : m_iSchemeID(-1) { }
+    // match: 0x00DECAF0
+    // Asura_SpawnTypeSchemeBaseFunctor::~Asura_SpawnTypeSchemeBaseFunctor
+    virtual ~Asura_SpawnTypeSchemeBaseFunctor() { }  // vtable +0x00, pdbx: line 275
     virtual bool PickBlueprintType(const unsigned int, const Asura_SpawnTypeBlueprintAndWeight *const *, unsigned int &) = 0; // vtable +0x04
-    int GetSchemeID() const;
+    // match: 0x00DFB160
+    // Asura_SpawnTypeSchemeBaseFunctor::GetSchemeID
+    int GetSchemeID() const { return m_iSchemeID; }  // pdbx: line 278
 protected:
     /* 0x0004 */ int m_iSchemeID;
 };
 
-// pdbx: 0x150DD, 8 bytes, vtable 0x0194D9C0
+
+// vtable: 0x0194D9C0
+// 0x150DD: 8 bytes, unique name VAsura_SpawnTypeSchemeRandomFunctor@@, property 0x0236
 class Asura_SpawnTypeSchemeRandomFunctor : public Asura_SpawnTypeSchemeBaseFunctor {
+    // base Asura_SpawnTypeSchemeBaseFunctor at 0
+    typedef Asura_SpawnTypeSchemeBaseFunctor PARENT; // 0x14FB3
 public:
-    typedef Asura_SpawnTypeSchemeBaseFunctor PARENT;
-    Asura_SpawnTypeSchemeRandomFunctor();
-    virtual ~Asura_SpawnTypeSchemeRandomFunctor();
+    // match: 0x00DEC9C0
+    // Asura_SpawnTypeSchemeRandomFunctor::Asura_SpawnTypeSchemeRandomFunctor
+    Asura_SpawnTypeSchemeRandomFunctor() { m_iSchemeID = Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_RANDOM; }
+    // match: 0x00DECBA0
+    // Asura_SpawnTypeSchemeRandomFunctor::~Asura_SpawnTypeSchemeRandomFunctor
+    virtual ~Asura_SpawnTypeSchemeRandomFunctor() { }  // pdbx: line 296
     virtual bool PickBlueprintType(const unsigned int uNumSpawnTypes, const Asura_SpawnTypeBlueprintAndWeight *const *ppxSpawnTypes, unsigned int &uIndex);
 };
 
-// pdbx: 0x150EC, 12 bytes, vtable 0x0194D9D8
-class Asura_SpawnTypeSchemeSequentialFunctor : public Asura_SpawnTypeSchemeBaseFunctor {
+
+// guess: Asura_SpawnTypeSchemeCDRandomFunctor: its out-of-line functions are in asura_servernode_spawncontroller.cpp (3)
+// vtable: 0x0194E900
+// 0x1F948: 12 bytes, unique name VAsura_SpawnTypeSchemeCDRandomFunctor@@, property 0x0236
+class Asura_SpawnTypeSchemeCDRandomFunctor : public Asura_SpawnTypeSchemeBaseFunctor {
+    // base Asura_SpawnTypeSchemeBaseFunctor at 0
+    typedef Asura_SpawnTypeSchemeBaseFunctor PARENT; // 0x14FB3
 public:
-    typedef Asura_SpawnTypeSchemeBaseFunctor PARENT;
-    Asura_SpawnTypeSchemeSequentialFunctor();
-    virtual ~Asura_SpawnTypeSchemeSequentialFunctor();
+    Asura_SpawnTypeSchemeCDRandomFunctor(const unsigned int uNumSpawnTypes);
+    virtual ~Asura_SpawnTypeSchemeCDRandomFunctor();
+    virtual bool PickBlueprintType(const unsigned int uNumSpawnTypes, const Asura_SpawnTypeBlueprintAndWeight *const *ppxSpawnTypes, unsigned int &uIndex);
+protected:
+    /* 0x0008 */ Asura_PrimeSearch *m_pxPrimeSearch;
+};
+
+
+
+
+
+
+
+
+// vtable: 0x0194D9D8
+// 0x150EC: 12 bytes, unique name VAsura_SpawnTypeSchemeSequentialFunctor@@, property 0x0236
+class Asura_SpawnTypeSchemeSequentialFunctor : public Asura_SpawnTypeSchemeBaseFunctor {
+    // base Asura_SpawnTypeSchemeBaseFunctor at 0
+    typedef Asura_SpawnTypeSchemeBaseFunctor PARENT; // 0x14FB3
+public:
+    // match: 0x00DECC00
+    // Asura_SpawnTypeSchemeSequentialFunctor::Asura_SpawnTypeSchemeSequentialFunctor
+    Asura_SpawnTypeSchemeSequentialFunctor() : m_uSequentialIndexToUse(0u) { m_iSchemeID = Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_SEQUENTIAL; }
+    // match: 0x00DECCF0
+    // Asura_SpawnTypeSchemeSequentialFunctor::~Asura_SpawnTypeSchemeSequentialFunctor
+    virtual ~Asura_SpawnTypeSchemeSequentialFunctor() { }  // pdbx: line 333
     virtual bool PickBlueprintType(const unsigned int uNumSpawnTypes, const Asura_SpawnTypeBlueprintAndWeight *const *ppxSpawnTypes, unsigned int &uIndex);
 protected:
     /* 0x0008 */ unsigned int m_uSequentialIndexToUse;
 };
 
-// pdbx: 0x1507B, 8 bytes, vtable 0x0194EF80
+
+
+
+// vtable: 0x0194EF80
+// 0x1507B: 8 bytes, unique name VAsura_SpawnPointSchemeScoreFunctor@@, property 0x0226
 class Asura_SpawnPointSchemeScoreFunctor {
+    /* 0x0000 */ // vfptr (<vtshape 9> *)
 public:
-    Asura_SpawnPointSchemeScoreFunctor(Asura_ServerNode_SpawnController *pxOwnerController);
-    virtual ~Asura_SpawnPointSchemeScoreFunctor(); // vtable +0x00
+    // match: 0x00DFD250
+    // Asura_SpawnPointSchemeScoreFunctor::Asura_SpawnPointSchemeScoreFunctor
+    Asura_SpawnPointSchemeScoreFunctor(Asura_ServerNode_SpawnController *pxOwnerController) : m_pxOwnerController(pxOwnerController) { }
+    // match: 0x00DFD2B0
+    // Asura_SpawnPointSchemeScoreFunctor::~Asura_SpawnPointSchemeScoreFunctor
+    virtual ~Asura_SpawnPointSchemeScoreFunctor() { }  // vtable +0x00, pdbx: line 352
     virtual bool CheckCanSpawn(const Asura_ServerNode_SpawnPoint *pxSpawnPoint, const bool bIgnoreOptionalRequirements) const; // vtable +0x04
 protected:
     virtual bool CanSpawnWithFOVRestriction(const Asura_ServerEntity_PhysicalObject *pxPlayerPhyObj, const Asura_ServerNode_SpawnPoint *pxSpawnPoint, const float fFOVHalfAngle, const bool bInsideFOV) const; // vtable +0x08
     virtual bool CanSpawnWithDistanceFromPlayerRestriction(const Asura_ServerEntity_PhysicalObject *pxPlayerPhyObj, const Asura_ServerNode_SpawnPoint *pxSpawnPoint) const; // vtable +0x0C
     virtual bool CanSpawnWithVisibilityCheck(const Asura_ServerEntity_PhysicalObject *pxPlayerPhyObj, const Asura_ServerNode_SpawnPoint *pxSpawnPoint) const; // vtable +0x10
     virtual const Asura_ServerEntity_PhysicalObject *GetPlayer() const; // vtable +0x14
-    virtual void GetFOVFromPlayer(float &fHalfFOV) const; // vtable +0x18
-    virtual void GetFOVForwardVectorFromPlayer(Asura_Vector_3 &xForwardVec) const; // vtable +0x1C
-    virtual void GetFOVPositionFromPlayer(Asura_Vector_3 &xPosition) const; // vtable +0x20
+    // match: 0x00DFD2F0
+    // Asura_SpawnPointSchemeScoreFunctor::GetFOVFromPlayer
+    virtual void GetFOVFromPlayer(float &fHalfFOV) const { }  // vtable +0x18, pdbx: line 361
+    // match: 0x00DFD330
+    // Asura_SpawnPointSchemeScoreFunctor::GetFOVForwardVectorFromPlayer
+    virtual void GetFOVForwardVectorFromPlayer(Asura_Vector_3 &xForwardVec) const { }  // vtable +0x1C, pdbx: line 362
+    // match: 0x00DFD370
+    // Asura_SpawnPointSchemeScoreFunctor::GetFOVPositionFromPlayer
+    virtual void GetFOVPositionFromPlayer(Asura_Vector_3 &xPosition) const { }  // vtable +0x20, pdbx: line 363
     /* 0x0004 */ Asura_ServerNode_SpawnController *m_pxOwnerController;
 };
-
-// pdbx: 0x1508D, 12 bytes, vtable 0x0194EAF4
+// vtable: 0x0194EAF4
+// 0x1508D: 12 bytes, unique name VAsura_SpawnPointSchemeBaseFunctor@@, property 0x0226
 class Asura_SpawnPointSchemeBaseFunctor {
+    /* 0x0000 */ // vfptr (<vtshape 2> *)
 public:
-    Asura_SpawnPointSchemeBaseFunctor(Asura_ServerNode_SpawnController *pxOwnerController);
-    virtual ~Asura_SpawnPointSchemeBaseFunctor(); // vtable +0x00
+    // match: 0x00DF9AD0
+    // Asura_SpawnPointSchemeBaseFunctor::Asura_SpawnPointSchemeBaseFunctor
+    Asura_SpawnPointSchemeBaseFunctor(Asura_ServerNode_SpawnController *pxOwnerController) : m_pxOwnerController(pxOwnerController), m_iSchemeID(-1) { }  // pdbx: line 378
+    // match: 0x00DF9BA0
+    // Asura_SpawnPointSchemeBaseFunctor::~Asura_SpawnPointSchemeBaseFunctor
+    virtual ~Asura_SpawnPointSchemeBaseFunctor() { }  // vtable +0x00, pdbx: line 379
     virtual bool PickSpawner(unsigned int &) = 0; // vtable +0x04
-    int GetSchemeID() const;
+    // match: 0x00DFB1A0
+    // Asura_SpawnPointSchemeBaseFunctor::GetSchemeID
+    int GetSchemeID() const { return m_iSchemeID; }  // pdbx: line 382
 protected:
     /* 0x0004 */ Asura_ServerNode_SpawnController *m_pxOwnerController;
     /* 0x0008 */ int m_iSchemeID;
 };
 
-// pdbx: 0x150FB, 12 bytes, vtable 0x0194ED00
+// vtable: 0x0194ED00
+// 0x150FB: 12 bytes, unique name VAsura_SpawnPointSchemeRandomFunctor@@, property 0x0236
 class Asura_SpawnPointSchemeRandomFunctor : public Asura_SpawnPointSchemeBaseFunctor {
+    // base Asura_SpawnPointSchemeBaseFunctor at 0
+    typedef Asura_SpawnPointSchemeBaseFunctor PARENT; // 0x15042
 public:
-    typedef Asura_SpawnPointSchemeBaseFunctor PARENT;
-    Asura_SpawnPointSchemeRandomFunctor(Asura_ServerNode_SpawnController *pxOwnerController);
-    virtual ~Asura_SpawnPointSchemeRandomFunctor();
+    // match: 0x00DFA700
+    // Asura_SpawnPointSchemeRandomFunctor::Asura_SpawnPointSchemeRandomFunctor
+    Asura_SpawnPointSchemeRandomFunctor(Asura_ServerNode_SpawnController *pxOwnerController) : PARENT(pxOwnerController) { m_iSchemeID = Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_RANDOM; }
+    // match: 0x00DFA7F0
+    // Asura_SpawnPointSchemeRandomFunctor::~Asura_SpawnPointSchemeRandomFunctor
+    virtual ~Asura_SpawnPointSchemeRandomFunctor() { }  // pdbx: line 401
     virtual bool PickSpawner(unsigned int &uSpawnPointIndex);
 };
 
-// pdbx: 0x1510A, 16 bytes, vtable 0x0194F0F0
-class Asura_SpawnPointSchemeSequentialFunctor : public Asura_SpawnPointSchemeBaseFunctor {
-public:
-    typedef Asura_SpawnPointSchemeBaseFunctor PARENT;
-    Asura_SpawnPointSchemeSequentialFunctor(Asura_ServerNode_SpawnController *pxOwnerController);
-    virtual ~Asura_SpawnPointSchemeSequentialFunctor();
-    virtual bool PickSpawner(unsigned int &uSpawnPointIndex);
-protected:
-    /* 0x000C */ unsigned int m_uSequentialIndexToUse;
-};
-
-// guess: Asura_SpawnPointSchemeCDRandomFunctor: out-of-line functions in Asura_ServerNode_SpawnController.cpp (3)
-// pdbx: 0x1F957, 16 bytes, vtable 0x0194EAE8
+// guess: Asura_SpawnPointSchemeCDRandomFunctor: its out-of-line functions are in asura_servernode_spawncontroller.cpp (3)
+// vtable: 0x0194EAE8
+// 0x1F957: 16 bytes, unique name VAsura_SpawnPointSchemeCDRandomFunctor@@, property 0x0236
 class Asura_SpawnPointSchemeCDRandomFunctor : public Asura_SpawnPointSchemeBaseFunctor {
+    // base Asura_SpawnPointSchemeBaseFunctor at 0
+    typedef Asura_SpawnPointSchemeBaseFunctor PARENT; // 0x15042
 public:
-    typedef Asura_SpawnPointSchemeBaseFunctor PARENT;
     Asura_SpawnPointSchemeCDRandomFunctor(Asura_ServerNode_SpawnController *pxOwnerController);
     virtual ~Asura_SpawnPointSchemeCDRandomFunctor();
     virtual bool PickSpawner(unsigned int &uSpawnPointIndex);
@@ -267,14 +398,27 @@ protected:
     /* 0x000C */ Asura_PrimeSearch *m_pxPrimeSearch;
 };
 
-// guess: Asura_SpawnTypeSchemeCDRandomFunctor: out-of-line functions in Asura_ServerNode_SpawnController.cpp (3)
-// pdbx: 0x1F948, 12 bytes, vtable 0x0194E900
-class Asura_SpawnTypeSchemeCDRandomFunctor : public Asura_SpawnTypeSchemeBaseFunctor {
+
+
+
+
+
+
+
+
+// vtable: 0x0194F0F0
+// 0x1510A: 16 bytes, unique name VAsura_SpawnPointSchemeSequentialFunctor@@, property 0x0236
+class Asura_SpawnPointSchemeSequentialFunctor : public Asura_SpawnPointSchemeBaseFunctor {
+    // base Asura_SpawnPointSchemeBaseFunctor at 0
+    typedef Asura_SpawnPointSchemeBaseFunctor PARENT; // 0x15042
 public:
-    typedef Asura_SpawnTypeSchemeBaseFunctor PARENT;
-    Asura_SpawnTypeSchemeCDRandomFunctor(const unsigned int uNumSpawnTypes);
-    virtual ~Asura_SpawnTypeSchemeCDRandomFunctor();
-    virtual bool PickBlueprintType(const unsigned int uNumSpawnTypes, const Asura_SpawnTypeBlueprintAndWeight *const *ppxSpawnTypes, unsigned int &uIndex);
+    // match: 0x00DFE790
+    // Asura_SpawnPointSchemeSequentialFunctor::Asura_SpawnPointSchemeSequentialFunctor
+    Asura_SpawnPointSchemeSequentialFunctor(Asura_ServerNode_SpawnController *pxOwnerController) : PARENT(pxOwnerController), m_uSequentialIndexToUse(0u) { m_iSchemeID = Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_SEQUENTIAL; }
+    // match: 0x00DFE880
+    // Asura_SpawnPointSchemeSequentialFunctor::~Asura_SpawnPointSchemeSequentialFunctor
+    virtual ~Asura_SpawnPointSchemeSequentialFunctor() { }  // pdbx: line 438
+    virtual bool PickSpawner(unsigned int &uSpawnPointIndex);
 protected:
-    /* 0x0008 */ Asura_PrimeSearch *m_pxPrimeSearch;
+    /* 0x000C */ unsigned int m_uSequentialIndexToUse;
 };

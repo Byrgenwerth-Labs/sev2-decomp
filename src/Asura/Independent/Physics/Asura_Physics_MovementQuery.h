@@ -113,3 +113,72 @@ protected:
     /* 0x0010 */ Asura_AVector3 m_xEndPosition;
     /* 0x0020 */ Asura_AVector3 m_xLastCollisionNormal;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DA3A20
+inline Asura_Physics_MovementQuery::~Asura_Physics_MovementQuery() { }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DA3A60
+inline const Asura_AVector3 &Asura_Physics_MovementQuery_Results::GetEndPosition() const { return m_xEndPosition; }
+
+
+
+
+
+
+
+
+// match: 0x00DA3AA0
+inline Asura_Physics_MovementQuery_Results::~Asura_Physics_MovementQuery_Results() { }

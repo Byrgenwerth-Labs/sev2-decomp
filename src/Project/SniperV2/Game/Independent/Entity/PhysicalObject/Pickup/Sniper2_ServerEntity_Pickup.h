@@ -13,34 +13,58 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;
-// pdbx: 0x24D8E, 480 bytes
+// vtable: 0x019E7BB0
+// vtable: 0x019E7C48
+// vtable: 0x019E7CDC
+// vtable: 0x019E7CF8
+
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ServerEntity_Pickup : public Sniper2_ServerEntity_PhysicalObject, public Asura_ServerEntity_PickupObject {
 public:
     Sniper2_ServerEntity_Pickup(unsigned short usClassification, unsigned int uGUID);
     virtual ~Sniper2_ServerEntity_Pickup();
+
+
+
+
+    // match: 0x0150EE40
+    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_Pickup(AsuraEntityClass_PickupObject, uGUID); }
     static Sniper2_ServerEntity_Pickup *Create(unsigned int uGUID, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xImpulse, const Asura_Vector_3 &xAngularImpulse, unsigned int uPickupBPHash, int iQuantity, bool bCosmetic, bool bPhysics);
-    static Sniper2_ServerEntity_Pickup *FindEntity(unsigned int uGUID);
+
+
+
+
+
+
+    // match: 0x0157E6F0
+    static Sniper2_ServerEntity_Pickup *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ServerEntity_Pickup> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
-    // match: 0x0150EE40
-    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_Pickup(AsuraEntityClass_PickupObject, uGUID); }
-    virtual bool CanBeSavedToChunk() const;
+
+
+
+    // match: 0x015CD680
+    virtual bool CanBeSavedToChunk() const { return !m_bCosmetic; }
     virtual void PostLoadInitialise();
     unsigned int GetAmmoBPHash();
     unsigned int GetItemBPHash();
     unsigned int GetWeaponBPHash();
-    SNIPER2_PICKUP_TYPE GetPickupType();
+
+
+    // match: 0x0157E750
+    SNIPER2_PICKUP_TYPE GetPickupType() { return m_ePickupType; }
     SNIPER2_WEAPON_TYPE GetWeaponType();
     SNIPER2_PICKUP_ITEM_TYPE GetItemType();
     unsigned int GetQuantity();
-    void SetQuantity(unsigned int uQuantity);
-    int GetGoldIndex();
+    // match: 0x015CBB00
+    void SetQuantity(unsigned int uQuantity) { m_uQuantity = uQuantity; }
+    // match: 0x0157E790
+    int GetGoldIndex() { return m_iGoldIndex; }
     bool WasDropped() const;
 protected:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
@@ -65,8 +89,8 @@ private:
     /* 0x0140 */ float m_fCreateTime;
     /* 0x0144 */ bool m_bCosmetic;
     /* 0x0145 */ bool m_bDropped;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
-    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
+    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION = 0;
     static Asura_Hashed_List<Sniper2_ServerEntity_Pickup> s_xList;
     static Asura_Hashed_List<Sniper2_ServerEntity_Pickup> s_xDroppedList;
 };

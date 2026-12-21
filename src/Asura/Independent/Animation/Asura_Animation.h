@@ -217,7 +217,7 @@ protected:
     void DestroyAllControllers();
     static void PlaySoundsForLastFrame_Traverse(unsigned int uHash, const Asura_AnimationController_Animation *pxControllerAnimation);
     /* 0x0004 */ unsigned int m_uMaterialOverrideMapID;
-    friend class Asura_Animation_ControllerData;
+    friend class Asura_Animation_ControllerData; friend class Asura_Physics_Ragdoll;
     /* 0x0008 */ Asura_Animation_IK_Solver *m_pxIKSolver;
     /* 0x000C */ mutable unsigned int m_uIKUpdateStamp;
     /* 0x0010 */ bool m_bDoIKUpdates;

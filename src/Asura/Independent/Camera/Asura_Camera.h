@@ -209,60 +209,60 @@ class Asura_AMatrix4x4;
 
 class Asura_Camera {
 public:
-    static void SetCameraIndex(unsigned int);
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CEB390
+    static void SetCameraIndex(unsigned int uCamIdx)
+    {
+        ASURA_ASSERT(uCamIdx < static_cast<u_int>(s_iNumberOfCameras), "");
+
+        if (uCamIdx == s_uCameraIndex) return;
+
+        s_pxCurrentCamera = &s_axCameraStorage[uCamIdx];
+        s_uCameraIndex = uCamIdx;
+        s_ucCameraIndexBitFlag = static_cast<unsigned char>(1 << uCamIdx);
+        s_bCameraHasChanged = true;
+    }
     static void SetToDefaults();
     static void SetPosition(const Asura_Vector_3 &, bool);
-    static void SetOrientation(const Asura_Quat &);
-    static void SetOrientation(const Asura_Euler_3 &);
     static void SetOrientation(const Asura_Matrix_3x3 &, bool);
+    static void SetOrientation(const Asura_Euler_3 &);
+    static void SetOrientation(const Asura_Quat &);
     static void SetFarClip(const float);
     static void SetNearClip(const float);
+
+
+
+
+
+    // match: 0x016813E0
     static void ResetNearFarClip() { s_pxCurrentCamera->ResetNearFarClip(); }
     static void SetHorizontalFieldOfView(float, float);
     static void SetVerticalFieldOfView(float, float);
+
+
+
+
+
+
     // match: 0x00F80B40
     static void SetFieldOfView(float fHorizontalFOV, float fNormalisedXOverYAspectRatio) { SetHorizontalFieldOfView(fHorizontalFOV, fNormalisedXOverYAspectRatio); }
     static void SetStandardFOV(float);
-    static void SetViewingArea(const Asura_ViewingArea &);
     static void SetViewingArea(float, float, float, float);
+    static void SetViewingArea(const Asura_ViewingArea &);
     static void SetEntityToIgnore(unsigned int);
     static void SetNumberOfCameras(int);
     static void SetCameraActiveStatus(bool);
     static void SetCameraData(unsigned int, const Asura_CameraData &);
     static void SetCurrentCameraData(const Asura_CameraData &);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -397,8 +397,8 @@ public:
     static bool IsAABBInFrustum(const Asura_Bounding_Box &, unsigned int &, unsigned int);
     static bool IsAABBInFrustum(const Asura_Bounding_Box &);
     static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
-    static void GetForwardVector(Asura_Vector_3 &, bool);
-    static void GetRightVector(Asura_Vector_3 &, bool);
+
+
     static void GetUpVector(Asura_Vector_3 &);
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
     static void SetPhysicalScreenAspectRatio(float);
@@ -423,47 +423,47 @@ public:
 
 
 
+    // match: 0x00CEAD70
+    static void GetForwardVector(Asura_Vector_3 &xFwdVec, bool bIgnoreUp)
+    {
+        if (bIgnoreUp)
+        {
+            xFwdVec.x = s_pxCurrentCamera->m_xOrientation.e13;
+            xFwdVec.y = 0.0f;
+            xFwdVec.z = s_pxCurrentCamera->m_xOrientation.e33;
 
+            xFwdVec.Normalise();
 
+            ASURA_ASSERT(false == xFwdVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera was looking straight up!");
 
+            return;
+        }
+        xFwdVec.x = s_pxCurrentCamera->m_xOrientation.e13;
+        xFwdVec.y = s_pxCurrentCamera->m_xOrientation.e23;
+        xFwdVec.z = s_pxCurrentCamera->m_xOrientation.e33;
 
+    }
 
+    // match: 0x0176CBF0
+    static void GetRightVector(Asura_Vector_3 &xRightVec, bool bIgnoreUp)
+    {
+        if (bIgnoreUp) {
 
+            xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+            xRightVec.y = 0.0f;
+            xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
 
+            xRightVec.Normalise();
 
+            ASURA_ASSERT(false == xRightVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera right vector was straight up!");
 
+            return;
+        }
+        xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+        xRightVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e21;
+        xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
 
-
-
-
-
-
-
-
-
-
-
-
-    // 0x0176CBF0 GetRightVector (asura_camera.h:449) deferred: defining it here shifts $T numbering (temp layout: $T wrap) in Axon_BehaviourParams_BTD_Blackboard, Axon_Behaviour_BTA_LookAt, Sniper2_Asset_MetaData_Level
-    //static void GetRightVector(Asura_Vector_3 &xRightVec, bool bIgnoreUp)
-    //{
-    //    if (bIgnoreUp) {
-
-    //        xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
-    //        xRightVec.y = 0.0f;
-    //        xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
-
-    //        xRightVec.Normalise();
-
-    //        ASURA_ASSERT(false == xRightVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera right vector was straight up!");
-
-    //        return;
-    //    }
-    //    xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
-    //    xRightVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e21;
-    //    xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
-
-    //}
+    }
 
 
 

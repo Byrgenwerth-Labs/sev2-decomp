@@ -3,6 +3,7 @@
 #include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "SpecialFX/Sniper2_SkinEffect.h"
+#include "SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h"
 #include "Core/Sniper2_Game_Core.h"
 #include "Animation/Asura_AnimationController_Group.h"
 #include "Network/Sniper2_Player.h"
@@ -10,7 +11,6 @@
 #include "Network/Asura_Message.h"
 #include "Animation/Asura_Animation.h"
 #include "Blueprint/Asura_Blueprint.h"
-
 
 
 
@@ -43,8 +43,8 @@ static float dbg_fDistToPlayerThreshold = 2.0f;
 
 
 
+
 // match: 0x01643BF0
-// Sniper2_ClientEntity_GhostImage::Sniper2_ClientEntity_GhostImage
 Sniper2_ClientEntity_GhostImage::Sniper2_ClientEntity_GhostImage(unsigned short uClassification)
     : Asura_Entity(uClassification, ASURA_GUID_UNREGISTERED), Asura_Entity_Renderable(uClassification), m_bIsVisible(false), m_bCanRender(false), m_bCopyAnim(true), m_bJustCreated(false)
 {
@@ -123,15 +123,15 @@ void Sniper2_ClientEntity_GhostImage::Update()
         }
     }
 }
+
 // match: 0x01644340
-// stop: incomplete: L131-133, if (GetSkinEffect()->GetPFXEffect() != NULL) GetPFXEffect()->UpdatePosition(GetAnimation()), need class Sniper2_PFX_SkinEffect (SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h, not in src/)
 void Sniper2_ClientEntity_GhostImage::PlaySkinEffect() {
     if (m_xAnimProjectData.GetSkinEffect() != NULL) {
 
+        if (m_xAnimProjectData.GetSkinEffect()->GetPFXEffect() != NULL) {
 
-
-
-
+            m_xAnimProjectData.GetSkinEffect()->GetPFXEffect()->UpdatePosition(m_xAnimProjectData.GetAnimation());
+        }
         m_xAnimProjectData.GetSkinEffect()->Trigger();
     }
 }

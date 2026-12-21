@@ -34,3 +34,29 @@ private:
     /* 0x0011 */ bool m_bAllowSpawnWhenInactive;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DFDBE0
+inline unsigned int Asura_Message_Spawn::GetSpawnPointGuid() const { return m_uSpawnPointGuid; }
+// match: 0x00DFC5C0
+inline bool Asura_Message_Spawn::AllowSpawnWhenInactive() const { return m_bAllowSpawnWhenInactive; }

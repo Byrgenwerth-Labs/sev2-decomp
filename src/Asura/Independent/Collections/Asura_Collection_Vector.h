@@ -906,3 +906,10 @@ inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Collect
     Asura_CollectionHelper_Serialisation::ReadFromChunkStream(xVector, xStream);
     return xStream;
 }
+
+// match: 0x00E00B80
+template <class T>
+inline bool Asura_Collection_Vector<T>::PopFront()
+{
+    return EraseIndex(0);
+}

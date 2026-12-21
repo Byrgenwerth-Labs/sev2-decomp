@@ -42,6 +42,15 @@ public:
     static void Update();
     static void Shutdown();
     static SNIPER2_GAMESTATE GetState();
+
+
+
+
+
+
+
+
+
     // match: 0x017BC0E0
     static SNIPER2_GAMESTATE GetPendingState() { return s_ePendingState; }
     static void Terminate(int iNetworkDisconnectReason);
@@ -58,21 +67,30 @@ public:
     static void ContinueFromCheckPoint();
     static void ContinueToNextLevel();
     static void UpdateDisconnectionReason();
+
+
     // match: 0x017BE730
     static int GetReasonForDisconnection() { return s_iNetworkDisconnectReason; }
     static void ClearReasonForDisconnection();
     static bool ShouldShowConnectionMenu();
     static bool IsInGame();
+
     // match: 0x017BF700
     static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
     static bool IsRestartFromCheckpoint();
     static bool IsContinueToNextLevel();
-    static bool IsContinuingFromCheckpoint();
-    static unsigned int GetNumberOfObjectivesToDisplayInLoadingScreen();
-    static unsigned int GetNumberOfCompletedObjectivesInLoadingScreen();
-    static void SetNumberOfObjectivesToDisplayInLoadingScreen(unsigned int uNumberToDisplay);
-    static void SetNumberOfCompletedObjectivesInLoadingScreen(unsigned int uNumberOfCompleted);
-    static Asura_Collection_Vector<Sniper2_LoadingScreen_StartPoint> &GetPlayerCheckpointInfo();
+    // match: 0x0165D870
+    static bool IsContinuingFromCheckpoint() { return s_bContinueFromCheckPoint; }
+    // match: 0x0165B9C0
+    static unsigned int GetNumberOfObjectivesToDisplayInLoadingScreen() { return s_uNumObjectiveToDisplay; }
+    // match: 0x0165BA00
+    static unsigned int GetNumberOfCompletedObjectivesInLoadingScreen() { return s_uNumCompletedObjectives; }
+    // match: 0x0165D8B0
+    static void SetNumberOfObjectivesToDisplayInLoadingScreen(unsigned int uNumberToDisplay) { s_uNumObjectiveToDisplay = uNumberToDisplay; }
+    // match: 0x0165D8F0
+    static void SetNumberOfCompletedObjectivesInLoadingScreen(unsigned int uNumberOfCompleted) { s_uNumCompletedObjectives = uNumberOfCompleted; }
+    // match: 0x0165BA40
+    static Asura_Collection_Vector<Sniper2_LoadingScreen_StartPoint> &GetPlayerCheckpointInfo() { return s_xPlayerCheckpointData; }
     static void WritePlayerCheckpointInfoToStream(Asura_Chunk_Stream &xStream);
     static void ReadPlayerCheckpointInfoFromStream(Asura_Chunk_Stream &xStream);
     static void UpdateObjectiveAndPlayerInfoForCheckpointSave();

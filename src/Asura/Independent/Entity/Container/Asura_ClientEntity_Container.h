@@ -37,7 +37,7 @@ class Asura_Quat;
 template <typename T> class Asura_ReferenceWrapper;
 class Asura_Vector_3;
 
-// pdbx: 0x12C81, 20 bytes
+
 class Asura_Container_PhysicsBlock {
 public:
     Asura_Container_PhysicsBlock();
@@ -56,7 +56,7 @@ protected:
     /* 0x0010 */ bool m_bPhysicsObjectCullingAllowed;
 };
 
-// pdbx: 0x12CB0, 28 bytes
+
 class Asura_Container_PhysicsBlock_Storage {
 public:
     typedef Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > PhysicsBlockCollection;
@@ -96,7 +96,7 @@ private:
     static Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_Container_PhysicsBlock_Storage>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > s_xPhysicsBlockStorageCollection;
 };
 
-// pdbx: 0x12E1A, 48 bytes
+
 class Asura_Container_LinkedAnim_Data {
 public:
     Asura_Container_LinkedAnim_Data(Asura_Animation *pxLinkedAnimation);
@@ -242,7 +242,6 @@ public:
     /* 0x0008 */ T m_xData;
 };
 
-// pdbx: class template (2 instances in PDB)
 template <typename T>
 class Asura_Container_StorageArray {
 public:
@@ -258,8 +257,8 @@ protected:
     /* 0x0004 */ unsigned int m_uSize;
 };
 
-// pdbx: 0x12864, 328 bytes
 class Asura_ClientEntity_Container : public Asura_Entity_Renderable {
+    friend class Asura_Message_Container_Create; // guess: Asura_Message_Container_Create::FillOut (0x00EE9D90) writes the protected m_uContainerHash and calls the protected SetExternallyControlled
 public:
     typedef Asura_Entity_Renderable PARENT;
     Asura_ClientEntity_Container();
@@ -280,7 +279,8 @@ public:
     virtual bool LOSTest(const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput);
     bool SetInputState(const Asura_Container_InputState &xInputState, float fServerTime);
     const Asura_Container_InputState &GetInputState() const;
-    unsigned int GetNumInputs() const;
+    // match: 0x00EEA7A0
+    unsigned int GetNumInputs() const { return m_xInputState.GetNumInputs(); }
     bool AddDynamicPhysics(Asura_Physics_Object *pxPhysics, unsigned int uUniqueID_Storage, unsigned int uUniqueID_Mesh, bool bShouldInitFromShared, bool bCullingAllowed);
     Asura_Container_PhysicsBlock_Storage &GetPhysicsBlockStorage();
     const Asura_Container_PhysicsBlock_Storage &GetPhysicsBlockStorage() const;
@@ -297,7 +297,7 @@ public:
     void ProcessPhysicsParam(unsigned int uNumPhysicsParam, const Asura_Container_PhysicsParam *pxPhysicsData, float fServerTime);
     void ProcessPhysicsParam(unsigned int uNumPhysicsParam, Asura_Container_Create_Stream &xStream, float fServerTime);
     void ProcessStateChange();
-    void ProcessPFXCollisionPlane(const char *acData, float fOffset);
+    void ProcessPFXCollisionPlane(const char *const acData, const float fOffset);
     void ProcessFloatParam(unsigned int uMaxNumFloatParam, unsigned int uNumFloatParamSent, Asura_Container_Create_Stream &xStream, float fServerTime);
     void ProcessForcedOffInstanceParam(unsigned int uNumParams, Asura_Container_Create_Stream &xStream, float fServerTime);
     void ProcessOverrideStates(unsigned int uNumOverrideStates, Asura_Container_Create_Stream &xStream, float fServerTime);
