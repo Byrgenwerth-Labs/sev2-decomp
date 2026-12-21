@@ -4213,63 +4213,63 @@ void Asura_GUIMenu_System::RenderFunctionalInfo(Asura_GUIMenu_Root *pxRoot, unsi
 // match: 0x00FBB250
 void Asura_GUIMenu_System::RenderFunctionalInfo()
 {
-    unsigned int uCol;
-    unsigned int uRow;
-    Asura_GUIMenu_Menu_Page *pxFocus;
-    if (Asura_GUIMenu_System::s_bRenderFunctionalInfo) {
-        uRow = 9u;
-        uCol = 3u;
-        pxFocus = Asura_GUIMenu_System::GetFocusedMenu();
+
+
+    if (s_bRenderFunctionalInfo) {
+
+        unsigned int uRow = 9;
+        unsigned int uCol = 3;
+
+        Asura_GUIMenu_Menu_Page *pxFocus = GetFocusedMenu();
         if (pxFocus != NULL) {
-            if (pxFocus->GetActiveWidget()) {
+
+            if (pxFocus->GetActiveWidget() != NULL) {
+
                 pxFocus->GetActiveWidget()->RenderDebugBounds(0xFFFF00FF);
             }
 
-            uRow = uRow + 3;
+            uRow += 3;
 
-            Asura_GUIMenu_System::RenderFunctionalInfo(pxFocus, 0u, uRow, uCol);
+            RenderFunctionalInfo(pxFocus, 0, uRow, uCol);
         }
 
-        Asura_GUIMenu_Debug_Event_Log::RenderLog(70u, 9u);
-
-
+        Asura_GUIMenu_Debug_Event_Log::RenderLog(70, 9);
     }
+
+
 }
-
-
 // match: 0x00FBB370
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RenderAnimatorInfo()
 {
+
+
+    const unsigned int uColour_Title = 0xFF666666;
+
+    if (s_bRenderAnimatorInfo) {
+
+        unsigned int uRow = 9;
+        unsigned int uCol = 3;
+
+
+
+
+
+
+
+        Asura_DebugText::AddTextBlock(uCol, uRow, uColour_Title, 0, "%-20s%-30s%-6s%-6s%-14s%s", "Widget", "Animator", "Dur.", "Timer", "Type", "Flags");
+
+        ++uRow;
+
+        Asura_GUIMenu_Menu_Page *pxFocus = GetFocusedMenu();
+        if (pxFocus != NULL) {
+
+
+            RenderAnimatorInfo(pxFocus, uRow, uCol);
+        }
+    }
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBB4A0
 // stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RenderDebugOutput()
