@@ -8,15 +8,20 @@ class Asura_Chunk_Stream;
 class Asura_Message;
 class Asura_Message_Change_ConsoleVar;
 
-// pdbx: 0x23E8E, 64 bytes
+
+
+
+
+
+
+
+
+
+// vtable: 0x0194ABA8
+// vtable: 0x0194AC18
 class Asura_ClientEntity_ConsoleVar : public Asura_Entity_Client {
 public:
-    enum TYPE {
-        TYPE_INVALID = -1,
-        TYPE_BOOLEAN = 0,
-        TYPE_INT = 1,
-        TYPE_FLOAT = 2,
-    };
+
     typedef Asura_Entity_Client PARENT;
     Asura_ClientEntity_ConsoleVar(unsigned short usClassification, unsigned int uGuid);
 private:
@@ -27,13 +32,47 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     void HandleMessage_Change(const Asura_Message_Change_ConsoleVar *pxData);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+
+    enum TYPE {
+        TYPE_INVALID = -1,
+        TYPE_BOOLEAN = 0,
+        TYPE_INT = 1,
+        TYPE_FLOAT = 2,
+    };
     Asura_ClientEntity_ConsoleVar::TYPE GetType() const;
     void ChangeVarName(const char *szVarName, Asura_ClientEntity_ConsoleVar::TYPE eType);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00DC8330
     const char *GetVarName() const { return m_szVarName; }
-    Asura_CommandConsole_VarRepository::Var *GetVar();
+
+    // match: 0x00DC2FF0
+    Asura_CommandConsole_VarRepository::Var *GetVar()
+    {
+        return Asura_CommandConsole_VarRepository::Find(m_uVarNameHash);
+    }
     // match: 0x00DC8BD0
-    const Asura_CommandConsole_VarRepository::Var *GetVar() const { return Asura_CommandConsole_VarRepository::Find(m_uVarNameHash); }
+    const Asura_CommandConsole_VarRepository::Var *GetVar() const {
+        return Asura_CommandConsole_VarRepository::Find(m_uVarNameHash);
+    }
     static Asura_ClientEntity_ConsoleVar::TYPE ConvertType(Asura_CommandConsole_VarRepository::Var::TYPE eVarType);
     static Asura_CommandConsole_VarRepository::Var::TYPE ConvertType(Asura_ClientEntity_ConsoleVar::TYPE eType);
     static bool GetNumberOfReferences(unsigned int uVarNameHash, int &iNumber);
@@ -66,9 +105,54 @@ protected:
     /* 0x0020 */ unsigned int m_uFlags;
 public:
     static Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00DC8370
     static Asura_ClientEntity_ConsoleVar *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
-    static const Asura_Hashed_List<Asura_ClientEntity_ConsoleVar> *GetList();
+    // match: 0x00DC3050
+    static const Asura_Hashed_List<Asura_ClientEntity_ConsoleVar> *GetList() { return &s_xList; }
 private:
     static Asura_Hashed_List<Asura_ClientEntity_ConsoleVar> s_xList;
 };

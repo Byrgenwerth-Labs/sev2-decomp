@@ -690,17 +690,17 @@ inline float Asura_Vector_3::operator*(const Asura_Vector_3 &v) const
 
 
 
+// match: 0x00B3FB40
+inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float epsilon) const
+{
+    Asura_Vector_3 delta;
+    delta.x = x - v.x;
+    delta.y = y - v.y;
+    delta.z = z - v.z;
 
+    return delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < epsilon;
 
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -813,21 +813,21 @@ inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler)
     y -= xEuler.y;
     z -= xEuler.z;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00DA48E0
+inline void Asura_Euler_3::operator*=(float f)
+{
+    x *= f;
+    y *= f;
+    z *= f;
+}
+// match: 0x00DA4970
+inline void Asura_Euler_3::operator/=(float f)
+{
+    float fInv = 1.0f / f;
+    x *= fInv;
+    y *= fInv;
+    z *= fInv;
+}
 
 
 
@@ -971,12 +971,12 @@ inline Asura_Quat Asura_Quat::operator-() const
 
 
 
-
-
-
-
-
-
+// match: 0x00BD0300
+inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) const
+{
+    float cos_omega = q.w * w + q.x * x + q.y * y + q.z * z;
+    return Asura_Maths::Abs(cos_omega) >= 1.0f - epsilon;
+}
 
 
 

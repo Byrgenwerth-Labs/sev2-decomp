@@ -50,11 +50,11 @@ private:
     /* 0x0010 */ bool m_bAllowWrapForHistory;
     /* 0x0011 */ bool m_bUseCentreOfMassOffset;
     /* 0x0014 */ float m_fProcessNewDataIncrement;
-    /* 0x0018 */ Asura_Vector_3 m_xCurrentPos;
-    /* 0x0024 */ Asura_Vector_3 m_xCurrentVel;
-    /* 0x0030 */ Asura_Quat m_xCurrentOri;
-    /* 0x0040 */ float m_fCurPosTime;
-    /* 0x0044 */ float m_fCurOriTime;
+    /* 0x0018 */ mutable Asura_Vector_3 m_xCurrentPos;
+    /* 0x0024 */ mutable Asura_Vector_3 m_xCurrentVel;
+    /* 0x0030 */ mutable Asura_Quat m_xCurrentOri;
+    /* 0x0040 */ mutable float m_fCurPosTime;
+    /* 0x0044 */ mutable float m_fCurOriTime;
     /* 0x0048 */ Asura_Entity_Renderable::TimeLagType m_eTimeLagType;
     /* 0x004C */ const Asura_Collision_Object *m_pxCollisionObject;
     /* 0x0050 */ int m_iDynamicsHandleToIgnore;
@@ -64,3 +64,19 @@ private:
     bool ShouldPrintInput() const;
     bool ShouldPrintOutput() const;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DA39E0
+inline bool Asura_PosAndOriInterpolator::IsUsingCentreOfMassOffset() const { return m_bUseCentreOfMassOffset; }

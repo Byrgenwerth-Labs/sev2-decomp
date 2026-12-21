@@ -187,7 +187,7 @@ public:
         };
 
         struct Data {
-            Data();
+            Data() { uPtrVal = 0; iLowerLimit = 0; iUpperLimit = 0; }
             union {
                 unsigned int uPtrVal;
                 bool *pbData;

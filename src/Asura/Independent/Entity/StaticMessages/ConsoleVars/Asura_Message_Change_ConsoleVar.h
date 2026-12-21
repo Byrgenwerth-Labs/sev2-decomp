@@ -21,10 +21,10 @@ public:
     typedef Asura_StaticMessage_Base PARENT;
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    int GetFlags() const;
+    int GetFlags() const { return m_iFlags; }
     // match: 0x00DC9180
     void SetFlags(int iFlags) { m_iFlags = iFlags; }
-    float GetData() const;
+    float GetData() const { return m_fData; }
     // match: 0x00DC91D0
     void SetData(float fData) { m_fData = fData; }
 private:
