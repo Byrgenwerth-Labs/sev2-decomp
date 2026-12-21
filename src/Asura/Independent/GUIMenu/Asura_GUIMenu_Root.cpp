@@ -597,27 +597,40 @@ Asura_GUIMenu_Root::~Asura_GUIMenu_Root()
 void Asura_GUIMenu_Root::Copy(const Asura_GUIMenu_Root *pxSource)
 {
     ASURA_ASSERTF(GetType()==pxSource->GetType(), "Copy source (%u) should have the same type identifier as this (%u)", pxSource->GetType(), GetType());
+
     SetUnscaledLocalBounds(pxSource->GetUnscaledLocalBounds());
     m_xScaledWorldBounds = pxSource->GetScaledWorldBounds();
-
     SetFlags(pxSource->GetFlags());
     SetColour(pxSource->GetColour());
     SetTranslucencyMode(pxSource->GetTranslucencyMode());
+
     m_xDisplayConditions.Copy(&pxSource->m_xDisplayConditions);
+
     CopyModifiers(*pxSource);
     CopyAnimators(*pxSource);
+
     m_aePosMode[0] = pxSource->m_aePosMode[0];
     m_aePosMode[1] = pxSource->m_aePosMode[1];
-    m_xPosOrigin.x = pxSource->m_xPosOrigin.x;
-    m_xPosOrigin.y = pxSource->m_xPosOrigin.y;
+    m_xPosOrigin = pxSource->m_xPosOrigin;
+
     SetScalingFlags(pxSource->GetScalingFlags());
+
+
+
+
+
     if (m_pxTriggers != NULL) {
+
         m_pxTriggers->Reset();
     }
+
     if (pxSource->m_pxTriggers != NULL) {
+
         if (m_pxTriggers == NULL) {
+
             m_pxTriggers = new Asura_GUIMenu_Trigger_Collection;
         }
+
         m_pxTriggers->Copy(pxSource->m_pxTriggers);
     }
 
@@ -634,57 +647,51 @@ void Asura_GUIMenu_Root::Copy(const Asura_GUIMenu_Root *pxSource)
         m_pxFunctions->m_xPopulationFunction.Copy(&pxSource->m_pxFunctions->m_xPopulationFunction);
         m_pxFunctions->m_xVisibilityFunction.Copy(&pxSource->m_pxFunctions->m_xVisibilityFunction);
     }
+
     m_fPageTurnScale = pxSource->m_fPageTurnScale;
     m_bPageTurning = pxSource->m_bPageTurning;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FA74C0
-// Asura_GUIMenu_Root::CopySpecial
 void Asura_GUIMenu_Root::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType)
 {
     unsigned int i;
+
     if (eCopyType == COPY_ANIMATORS) {
+
+
         if (m_ppxAnimators != NULL) {
 
-            i = 0u;
-            for (; i < m_ucAnimatorCount; i = i + 1) {
+            for (i = 0; i < m_ucAnimatorCount; i++) {
+
                 delete m_ppxAnimators[i];
                 m_ppxAnimators[i] = NULL;
             }
             m_ucAnimatorCount = 0;
         }
+
         CopyAnimators(*pxSource);
-        return;
     }
-    if (eCopyType == COPY_MODIFIERS) {
+    else if (eCopyType == COPY_MODIFIERS) {
+
         if (m_ppxModifiers != NULL) {
-            i = 0u;
-            for (; i < m_ucModifierCount; i = i + 1) {
+
+            for (i = 0; i < m_ucModifierCount; i++) {
+
                 delete m_ppxModifiers[i];
                 m_ppxModifiers[i] = NULL;
             }
             m_ucModifierCount = 0;
         }
+
         CopyModifiers(*pxSource);
-        return;
     }
-    if (eCopyType == COPY_DISP_CONDS) {
+    else if (eCopyType == COPY_DISP_CONDS) {
+
         m_xDisplayConditions.Copy(&pxSource->m_xDisplayConditions);
-        return;
     }
-    if (eCopyType == COPY_POSITIONS) {
+    else if (eCopyType == COPY_POSITIONS) {
+
+
         SetUnscaledLocalBounds(pxSource->GetUnscaledLocalBounds());
         m_xScaledWorldBounds = pxSource->GetScaledWorldBounds();
 
@@ -700,18 +707,18 @@ void Asura_GUIMenu_Root::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_G
 
         m_aePosMode[0] = pxSource->m_aePosMode[0];
         m_aePosMode[1] = pxSource->m_aePosMode[1];
-        m_xPosOrigin.x = pxSource->m_xPosOrigin.x;
-        m_xPosOrigin.y = pxSource->m_xPosOrigin.y;
+        m_xPosOrigin = pxSource->m_xPosOrigin;
+
         SetScalingFlags(pxSource->GetScalingFlags());
-        return;
     }
-    if (eCopyType == COPY_MAIN) {
+    else if (eCopyType == COPY_MAIN) {
+
 
         SetColour(pxSource->GetColour());
         SetTranslucencyMode(pxSource->GetTranslucencyMode());
-        return;
     }
-    if (eCopyType == COPY_TRIGGERS) {
+    else if (eCopyType == COPY_TRIGGERS) {
+
 
         if (m_pxTriggers != NULL) {
 
@@ -729,16 +736,9 @@ void Asura_GUIMenu_Root::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_G
             }
 
             m_pxTriggers->Copy(pxSource->m_pxTriggers);
-
         }
     }
 }
-
-
-
-
-
-
 
 // match: 0x00FA79F0
 // Asura_GUIMenu_Root::GetDisplayConditionCountIncludingChildren
