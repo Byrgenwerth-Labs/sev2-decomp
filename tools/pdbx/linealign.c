@@ -9,6 +9,7 @@
 #include "pdbx.h"
 #include "sev2/config.h"
 #include "sev2/fs.h"
+#include "sev2/srcdef.h"
 
 static u64 parse_num(const char *s) {
     u64 v = 0;
@@ -119,75 +120,6 @@ static void advance_block_comment(const char *line, bool *in_block) {
     }
 }
 
-static bool find_func_braces(const StrList *lines, size_t start_idx, u32 *open_line_out, u32 *close_line_out) {
-    bool in_block = false, in_pp = false;
-    int paren_depth = 0, brace_depth = 0;
-    u32 open_line = 0;
-
-    for (size_t i = start_idx; i < lines->len; i++) {
-        const char *line = lines->data[i];
-        if (!in_block && !in_pp && brace_depth == 0 && open_line == 0 && i > start_idx && is_any_annot_line(line)) {
-            return false;
-        }
-        const char *p = line;
-        bool in_str = false, in_chr = false;
-        if (!in_block && !in_pp) {
-            if (*skip_ws(p) == '#') {
-                size_t len = strlen(line);
-                in_pp = len > 0 && line[len - 1] == '\\';
-                continue;
-            }
-        } else if (in_pp) {
-            size_t len = strlen(line);
-            in_pp = len > 0 && line[len - 1] == '\\';
-            continue;
-        }
-        while (*p) {
-            if (in_block) {
-                if (p[0] == '*' && p[1] == '/') { in_block = false; p += 2; }
-                else p++;
-                continue;
-            }
-            if (in_str) {
-                if (*p == '\\' && p[1]) p += 2;
-                else if (*p == '"') { in_str = false; p++; }
-                else p++;
-                continue;
-            }
-            if (in_chr) {
-                if (*p == '\\' && p[1]) p += 2;
-                else if (*p == '\'') { in_chr = false; p++; }
-                else p++;
-                continue;
-            }
-            if (p[0] == '/' && p[1] == '/') break;
-            if (p[0] == '/' && p[1] == '*') { in_block = true; p += 2; continue; }
-            if (*p == '"') { in_str = true; p++; continue; }
-            if (*p == '\'') { in_chr = true; p++; continue; }
-            if (brace_depth == 0) {
-                if (*p == '(') paren_depth++;
-                else if (*p == ')' && paren_depth > 0) paren_depth--;
-                else if (*p == ';' && paren_depth == 0) return false;
-                else if (*p == '{' && paren_depth == 0) {
-                    open_line = (u32)(i + 1);
-                    brace_depth = 1;
-                }
-            } else {
-                if (*p == '{') brace_depth++;
-                else if (*p == '}') {
-                    if (--brace_depth == 0) {
-                        *open_line_out = open_line;
-                        *close_line_out = (u32)(i + 1);
-                        return true;
-                    }
-                }
-            }
-            p++;
-        }
-    }
-    return false;
-}
-
 typedef struct {
     u32 va;
     u32 frow;        /* row in functions.tsv */
@@ -198,12 +130,15 @@ typedef struct {
     u32 pdb_line;    /* PDB first line */
     u32 pdb_end;     /* PDB end line (0 if absent) */
     bool nested;     /* inside a preceding annotated function */
+    u32 lead;        /* open_line minus the line VC9 records first (srcdef.h: a name's line before its `{`) */
 } AlignSpan;
 
 typedef VEC(AlignSpan) AlignSpanVec;
 
 static void scan_align_spans(const StrList *lines, const Tsv *f, const U32Map *va_to_row, int cf_line, int cf_end,
                              AlignSpanVec *out) {
+    SrcScopes scopes;
+    srcscopes_build(lines, &scopes);
     bool in_block = false;
     for (size_t i = 0; i < lines->len; i++) {
         const char *line = lines->data[i];
@@ -235,9 +170,11 @@ static void scan_align_spans(const StrList *lines, const Tsv *f, const U32Map *v
                         if (t[0] == '/' && t[1] == '/' && !is_any_annot_line(t)) { j++; continue; }
                         break;
                     }
-                    u32 open_line = 0, close_line = 0;
+                    SrcDef d;
+                    bool is_ctor = srcdef_is_ctor_name(tcell(f, fr, "name"));
                     if (j < lines->len && !is_any_annot_line(lines->data[j]) &&
-                        find_func_braces(lines, j, &open_line, &close_line)) {
+                        srcdef_find(lines, &scopes, j, is_ctor, &d)) {
+                        u32 open_line = d.open_line, close_line = d.close_line;
                         /* Walk upward over contiguous non-annotation `//` comment lines directly above `// match:`. */
                         u32 bstart = (u32)(i + 1);
                         while (bstart > 1) {
@@ -246,8 +183,8 @@ static void scan_align_spans(const StrList *lines, const Tsv *f, const U32Map *v
                             if (!pb || is_any_annot_line(prev) || is_stop_or_pending_line(prev)) break;
                             bstart--;
                         }
-                        AlignSpan sp = {va, (u32)fr, bstart, (u32)(i + 1), open_line, close_line, pdb_line, pdb_end,
-                                        false};
+                        AlignSpan sp = {va,       (u32)fr, bstart, (u32)(i + 1), open_line, close_line,
+                                        pdb_line, pdb_end, false,  open_line - d.first_line};
                         vec_push(out, sp);
                     }
                 }
@@ -255,6 +192,7 @@ static void scan_align_spans(const StrList *lines, const Tsv *f, const U32Map *v
         }
         advance_block_comment(line, &in_block);
     }
+    srcscopes_free(&scopes);
 
     /* Mark any span nested inside or overlapping an earlier span so we never edit inside a function body. */
     u32 max_close = 0;
@@ -398,8 +336,9 @@ static u8 *mark_protected_lines(const StrList *lines, const AlignSpanVec *spans)
 typedef struct {
     u32 va;
     u32 frow;
-    u32 old_open;
+    u32 old_open;  /* the line VC9 records first (srcdef.h), before and after: the `{`'s, or the name's */
     u32 new_open;
+    u32 lead;      /* the `{`'s line minus that line */
     u32 new_close;
     u32 pdb_line;
     u32 pdb_end;
@@ -436,8 +375,9 @@ static void align_lines(const StrList *orig, const AlignSpanVec *spans, StrList 
         const AlignSpan *sp = &spans->data[k];
         AlignOutcome oc = {sp->va,
                            sp->frow,
-                           sp->open_line,
-                           (u32)((i64)sp->open_line + cum_shift),
+                           sp->open_line - sp->lead,
+                           (u32)((i64)sp->open_line - sp->lead + cum_shift),
+                           sp->lead,
                            (u32)((i64)sp->close_line + cum_shift),
                            sp->pdb_line,
                            sp->pdb_end,
@@ -451,7 +391,7 @@ static void align_lines(const StrList *orig, const AlignSpanVec *spans, StrList 
             continue;
         }
 
-        i64 cur_open = (i64)sp->open_line + cum_shift;
+        i64 cur_open = (i64)sp->open_line - sp->lead + cum_shift; /* the line VC9 records first */
         i64 delta = cur_open - (i64)sp->pdb_line; /* > 0: delete blanks above; < 0: insert blanks above */
         size_t bstart = sp->block_start - 1;      /* 0-based index in `orig` */
 
@@ -476,7 +416,7 @@ static void align_lines(const StrList *orig, const AlignSpanVec *spans, StrList 
             }
             cum_shift -= (i64)deleted;
             oc.moved = -(i32)deleted;
-            oc.new_open = (u32)((i64)sp->open_line + cum_shift);
+            oc.new_open = (u32)((i64)sp->open_line - sp->lead + cum_shift);
             oc.new_close = (u32)((i64)sp->close_line + cum_shift);
             if (oc.new_open != sp->pdb_line) oc.partial = true;
         } else if (delta < 0) {
@@ -490,7 +430,7 @@ static void align_lines(const StrList *orig, const AlignSpanVec *spans, StrList 
                 if (sm->nested) continue;
                 size_t mb = sm->block_start - 1;
                 if (mb > prev_end) down_slack += pref_blanks[mb] - pref_blanks[prev_end];
-                if (sm->open_line == sm->pdb_line) {
+                if (sm->open_line - sm->lead == sm->pdb_line) {
                     i64 allow = (i64)down_slack - cum_shift;
                     if (allow < 0) allow = 0;
                     if ((u32)allow < max_ins) max_ins = (u32)allow;
@@ -510,7 +450,7 @@ static void align_lines(const StrList *orig, const AlignSpanVec *spans, StrList 
                 ins_before[ins_at] += ins;
                 cum_shift += (i64)ins;
                 oc.moved = (i32)ins;
-                oc.new_open = (u32)((i64)sp->open_line + cum_shift);
+                oc.new_open = (u32)((i64)sp->open_line - sp->lead + cum_shift);
                 oc.new_close = (u32)((i64)sp->close_line + cum_shift);
             }
             if (oc.new_open != sp->pdb_line) {
@@ -701,7 +641,8 @@ static void report_func_statements(const Tables *ts_const, const StrList *lines,
     U32Map code_lines = {0};
     bool in_block = false, in_pp = false, prev_cont = false;
     int paren_depth = 0;
-    for (u32 lno = oc->new_open; lno <= oc->new_close && lno <= lines->len; lno++) {
+    u32 body_open = oc->new_open + oc->lead; /* the `{` */
+    for (u32 lno = body_open; lno <= oc->new_close && lno <= lines->len; lno++) {
         const char *raw_line = lines->data[lno - 1];
         if (!in_block && !in_pp && *skip_ws(raw_line) == '#') {
             size_t len = strlen(raw_line);
@@ -723,7 +664,7 @@ static void report_func_statements(const Tables *ts_const, const StrList *lines,
             prev_cont = ends_cont;
         }
         bool is_lm = has_word(code, "ASURA_ASSERT") || has_word(code, "__LINE__") || has_word(code, "new");
-        if (lno > oc->new_open && lno < oc->new_close && (!starts_cont || is_lm) && is_exec_stmt(code) &&
+        if (lno > body_open && lno < oc->new_close && (!starts_cont || is_lm) && is_exec_stmt(code) &&
             !umap_get(&pdb_set, lno)) {
             SrcStmt st = {lno, xstrdup(code), is_lm};
             vec_push(&off_stmts, st);

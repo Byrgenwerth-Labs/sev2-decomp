@@ -183,8 +183,9 @@ vtables (the `??_7` publics whose contribution is the module's) that the object 
   file under `src\` changed since `<git-rev>` (default: `git merge-base HEAD main`): duplicate inline or template
   function definitions within one header (ignoring distinct overloads and mutually exclusive `#if`/`#else` branches),
   duplicate annotations (`// match:`, `// data:`, `// vtable:` within a file or across `src\`, and duplicate
-  `// addr:` in one file), and `linecheck` opening-brace / header-range shifts against the PDB. Shifts are separated
-  into pre-existing `SHIFT` lines and newly introduced `NEWSHIFT` lines (functions whose opening brace — or header
+  `// addr:` in one file), and `linecheck` first-line ([pdbx.md](pdbx.md#the-first-line-of-a-definition)) and
+  header-range shifts against the PDB. Shifts are separated into pre-existing `SHIFT` lines and newly introduced
+  `NEWSHIFT` lines (functions whose first line — or header
   range — matched the PDB at `<git-rev>` or in either parent of the merge, `HEAD`/`MERGE_HEAD` or `HEAD^1`/`HEAD^2`,
   and does not now). Exits `1` on any duplicate definition or annotation, `0` when none are found, and `2` on git
   or setup errors.
