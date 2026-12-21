@@ -297,8 +297,8 @@ Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinked
     : m_pxData(0), m_pxPrevious(0), m_pxNext(0)
 {
 }
-// match: 0x00C94040
 
+// match: 0x00C94040
 template<class T>
 Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(typename Asura_ListArgument<T>::Type xData)
     : m_xData(xData)
