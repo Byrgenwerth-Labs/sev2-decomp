@@ -683,11 +683,11 @@ public:
             uMeshUniqueID = m_auMeshID[uIndex];
 
             return;
-        }
+        } { {
         ASURA_ASSERT(0, "Invalid output index.");
         fDistance = 0.0f;
         uMeshUniqueID = uASURA_CONTAINER_UNIQUE_ID_INVALID;
-
+        } }
     }
     // match: 0x00F252A0
     virtual void Process(const Asura_ClientContainerInstance *pxEntry)
