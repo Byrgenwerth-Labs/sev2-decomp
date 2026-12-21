@@ -774,6 +774,7 @@ void Asura_Physics_RigidBodyInstance::UpdateGameTimeScaledDrag()
         m_fLastGameTimeScale = fGameTimeScale;
     }
 }
+
 // match: 0x0111E420
 void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledLinearDrag(float fGameTimeScale)
 {
@@ -826,7 +827,6 @@ int Asura_Physics_RigidBodyInstance::CreateDynamicInstance()
     pxInstance->InitialiseInstanceAfterCreation(iHandle);
     return iHandle;
 } // pdbx: the closing brace's line entry is line 830
-
 
 // match: 0x0111E750
 int Asura_Physics_RigidBodyInstance::CreateStaticInstance()
@@ -972,13 +972,13 @@ void Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances()
         xIt.GetCurrentPointer()->FlushCachedData();
     }
 } // pdbx: the closing brace's line entry is line 974
+// match: 0x0111EDD0
+Asura_AVector3 Asura_Physics_RigidBodyInstance::GetHalfExtents() const
+{
+    if (GetDefinition() == NULL) return Asura_AVector3(0.0f, 0.0f, 0.0f);
 
-
-
-
-
-
-
+    return Asura_AVector3(GetDefinition()->GetOBBHalfExtentsX(), GetDefinition()->GetOBBHalfExtentsY(), GetDefinition()->GetOBBHalfExtentsZ());
+}
 
 
 
@@ -1154,11 +1154,11 @@ void Asura_Physics_RigidBodyInstance::GetVelocitiesOfBody(Asura_AVector3 &xLinea
     xLinearVelocity = m_xBodyState.m_xLinearVelocity;
     xAngularVelocity = m_xBodyState.m_xAngularVelocity;
 } // pdbx: the closing brace's line entry is line 1156
-
-
-
-
-
+// match: 0x01120440
+Asura_AVector3 Asura_Physics_RigidBodyInstance::CalculateVelocityOfPointOnBody(const Asura_AVector3 &xPoint) const
+{
+    return Asura_AVector3(m_xBodyState.m_xLinearVelocity + (m_xBodyState.m_xAngularVelocity ^ (xPoint - m_xBodyState.m_xCentreOfMass)));
+}
 // match: 0x01120510
 void Asura_Physics_RigidBodyInstance::SetVelocitiesOfBody(const Asura_AVector3 &xLinearVelocity, const Asura_AVector3 &xAngularVelocity)
 {
@@ -1204,21 +1204,21 @@ float Asura_Physics_RigidBodyInstance::GetGravityScale() const
     return m_fGravityScale;
 } // pdbx: the closing brace's line entry is line 1205
 // match: 0x01120870
-void Asura_Physics_RigidBodyInstance::SetGravityScale(float fGravityScale)
-{
+void Asura_Physics_RigidBodyInstance::SetGravityScale(float fGravityScale) {
     m_fGravityScale = fGravityScale;
 } // pdbx: the closing brace's line entry is line 1209
+// match: 0x011208C0
+const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetGravityDirection() const
+{
+    if (m_bUseOwnGravityDirection) {
 
+        return m_xOwnGravityDirection;
 
+    } else {
 
-
-
-
-
-
-
-
-
+        return Asura_Physics_System::GetGravityDirection();
+    }
+}
 // match: 0x01120930
 const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetOwnGravityDirection() const
 {
@@ -4306,94 +4306,94 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x0112B960
-void Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal(Asura_AVector3 &xNormal, const unsigned int uFace)
+// match: 0x0112B490
+void Asura_Physics_RigidBodyInstance::CalculateRenderingPosition() const
 {
+    if (m_pxDefinition == NULL) return;
+
+    m_xInstancePosition = m_xBodyState.m_xCentreOfMass - m_pxDefinition->GetOBBCentreOffset() * m_xBodyState.m_xOrientation;
+}
+// match: 0x0112B550
+bool Asura_Physics_RigidBodyInstance::IsWideAwake() const
+{
+
+    if (IsStatic()) return false;
+
+    if (m_pxRestFrame != NULL) return true;
+
+    return m_bHasAwakePartner || fMOTIONLESS_TIME_THRESHOLD > m_fTimeMotionless;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0112B870
+const Asura_AVector3 Asura_Physics_RigidBodyInstance::GetPositionOnInstanceFace(unsigned int uFace, unsigned int uVertex)
+{
+    return m_pxObjectVertexPosition[m_pxDefinition->m_pxObjectMesh->GetVertexIndexOnFace(uFace, uVertex)];
+}
+// match: 0x0112B960
+void Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal(Asura_AVector3 &xNormal, const unsigned int uFace) {
     xNormal = m_pxDefinition->m_pxObjectMesh->GetFaceNormal(uFace) * m_xBodyState.m_xOrientation;
 } // pdbx: the closing brace's line entry is line 4398
 
@@ -4670,9 +4670,15 @@ void Asura_Physics_RigidBodyInstance::RemoveConstraint(const Asura_Physics_Const
         }
     }
 } // pdbx: the closing brace's line entry is line 4671
+
+
+
+
+
+
+
 // match: 0x0112CB10
-void Asura_Physics_RigidBodyInstance::ClearConstraints()
-{
+void Asura_Physics_RigidBodyInstance::ClearConstraints() {
     m_xConstraintList.Clear();
 } // pdbx: the closing brace's line entry is line 4676
 // match: 0x0112CB70
@@ -4700,12 +4706,6 @@ void Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass(Asu
     }
     xCentreOfMass = m_xBodyState.m_xCentreOfMass;
 } // pdbx: the closing brace's line entry is line 4694
-
-
-
-
-
-
 
 
 
@@ -5107,33 +5107,40 @@ unsigned short Asura_Physics_EnvironmentCollisionReport::GetPolyFlags() const
 
 
 
+// match: 0x0112E470
+Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
+{
+
+    if (m_pxDefinition != NULL && m_eCollisionProxy == COLLISION_PROXY_OBB) {
+
+        const float fHalfExtentX = m_pxDefinition->GetOBBHalfExtentsX();
+        const float fHalfExtentY = m_pxDefinition->GetOBBHalfExtentsY();
+        const float fHalfExtentZ = m_pxDefinition->GetOBBHalfExtentsZ();
+
+        if (fHalfExtentX >= fHalfExtentY) {
+
+            if (fHalfExtentX >= fHalfExtentZ) {
+
+                Asura_AVector3 xXOffset = GetOrientation().GetColumn0() * fHalfExtentX;
+                return xXOffset;
+            }
+
+        } else {
+
+            if (fHalfExtentY >= fHalfExtentZ) {
+
+                Asura_AVector3 xYOffset = GetOrientation().GetColumn1() * fHalfExtentY;
+                return xYOffset;
+            }
+        }
+
+        Asura_AVector3 xZOffset = GetOrientation().GetColumn2() * fHalfExtentZ;
+        return xZOffset;
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return Asura_Maths::ZeroAVector3;
+}
 
 
 
