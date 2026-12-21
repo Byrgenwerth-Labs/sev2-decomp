@@ -426,41 +426,41 @@ void Asura_Physics_Ragdoll::GetWorldSpaceBones(const Asura_Vector_3 &xBaseOffset
         return;
     }
     const unsigned int uNumberOfNodes = m_pxRagdollDesc->GetNumberOfHierarchyNodes();
+
     for (unsigned int i = 0; i < uNumberOfNodes; ++i)
     {
         Asura_Matrix_3x3 xBoneOri;
         Asura_Vector_3 xBonePos;
+
         pxTweenStorage->GetBoneData(i).GetOrientation(xBoneOri);
         pxTweenStorage->GetBoneData(i).GetPosition(xBonePos);
+
+
         if (pxTweenStorage->IsPositionDataInWorldspace())
         {
             pxPositions[i] = xBonePos;
             pxOrientations[i] = xBoneOri;
-        }
-        else
-        {
+
+        } else {
+
+
             if (i)
             {
                 const int iParentIndex = m_pxAnim->GetSkin()->ParentBone[i];
+
                 ASURA_ASSERT(iParentIndex>=0 && iParentIndex<static_cast<int>(i), "Error in hierarchy - bone has parent out of expected index range");
+
                 pxPositions[i] = xBonePos * pxOrientations[iParentIndex] + pxPositions[iParentIndex];
                 pxOrientations[i] = pxOrientations[iParentIndex] * xBoneOri;
-            }
-            else
-            {
-                pxPositions[i] = (xBonePos + xBaseOffset) * xAnimOri + xAnimPos;
-                pxOrientations[i] = xAnimOri * xBoneOri;
+
+            } else {
+
+                pxPositions[0] = (xBonePos + xBaseOffset) * xAnimOri + xAnimPos;
+                pxOrientations[0] = xAnimOri * xBoneOri;
             }
         }
     }
 }
-
-
-
-
-
-
-
 
 
 // match: 0x0110CE70
