@@ -7,8 +7,8 @@
 #include "Entity/PhysicalObject/Moves/Sniper2_Actor_Movement_System.h"
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
 #include "Entity/PhysicalObject/Vehicle/Tank/Sniper2_ServerVehicle_Tank.h"
-
-static float dbg_fOverLoadTimeout = 3.0f;
+#include "Entity/PhysicalObject/Vehicle/Truck/Sniper2_ClientVehicle_Truck.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x01A350F0
 static float dbg_fCrouchSpeed = 1.5f;
 // data: 0x01A350F4
@@ -1373,4 +1373,332 @@ void Sniper2_Move_TankCommanderUnemerge::Finish()
     }
 
     PARENT::Finish();
+}
+
+
+// match: 0x015B4050
+Sniper2_Move_AITurn::Sniper2_Move_AITurn(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x100;
+}
+
+
+// data: 0x01E646B0
+static float dbg_fTurn45Limit = Asura_Maths::DegToRad(67.5f);
+// data: 0x01E646B4
+static float dbg_fTurn90Limit = Asura_Maths::DegToRad(135.0f);
+// match: 0x015B4220
+bool Sniper2_Move_AITurn::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+    const Sniper2_Msg_MoveStart_AITurn *pxMsgData = static_cast<const Sniper2_Msg_MoveStart_AITurn *>(pxStartMsg);
+
+    if (pxMsgData == NULL) {
+
+        return false;
+    }
+
+    xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+
+
+    const float fTurnAngle = pxMsgData->GetTurnAngle();
+    ASURA_ASSERT(!Asura_Maths::IsNaN( fTurnAngle ), "Invalid turn angle for move.\n");
+
+    const float fAbsTurnAngle = Asura_Maths::Abs(fTurnAngle);
+    float fTurnAnimAngle = 0.0f;
+    unsigned int uTurnAnimHash = 0;
+
+    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = xActor.GetCurrentWeapon();
+
+    if (pxWeapon == NULL) {
+
+        return false;
+    }
+
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+    if (pxAnimHandler == NULL) {
+
+        return false;
+    }
+
+
+    const Sniper2_Actor_AnimStateData *pxAnimStateData = pxAnimHandler->GetAnimStateData(pxWeapon->GetItemBlueprintHash(), pxAnimHandler->GetCurrentAimingState(), pxAnimHandler->GetCurrentMovementState(), 0, 0, 0);
+
+    if (pxAnimStateData == NULL) {
+
+        return false;
+    }
+
+    if (dbg_fTurn45Limit > fAbsTurnAngle) {
+
+        fTurnAnimAngle = Asura_Maths::Deg90 * 0.5f;
+        uTurnAnimHash = 0.0f > fTurnAngle ? pxAnimStateData->GetTurn45LeftAnimHash() : pxAnimStateData->GetTurn45RightAnimHash();
+
+    } else if (dbg_fTurn90Limit > fAbsTurnAngle) {
+
+        fTurnAnimAngle = Asura_Maths::Deg90;
+        uTurnAnimHash = 0.0f > fTurnAngle ? pxAnimStateData->GetTurn90LeftAnimHash() : pxAnimStateData->GetTurn90RightAnimHash();
+
+    } else {
+
+        fTurnAnimAngle = Asura_Maths::Deg180;
+        uTurnAnimHash = 0.0f > fTurnAngle ? pxAnimStateData->GetTurn180LeftAnimHash() : pxAnimStateData->GetTurn180RightAnimHash();
+    }
+
+    if (uTurnAnimHash != 0) {
+
+        SetAnimHash(uTurnAnimHash);
+        SetTweenData(0.2f, 0.2f, true);
+        SetLeaveAnimAtEnd(true);
+        SetPlayInMovementGroup(true);
+        SetAnimFlags(0x8000000);
+
+    } else {
+
+
+        return false;
+    }
+
+    pxAnimHandler->StopAllFlinches(false);
+    pxAnimHandler->DisableIKSolver();
+
+    Asura_Quat xQuat;
+    Asura_Matrix_3x3 xOurOri = xActor.GetCurrentOrientation();
+
+    m_uSniperMoveFlags |= 1;
+
+    xQuat.FromMatrix(xOurOri);
+    xQuat.FromRotation(fTurnAngle, xOurOri.GetColumn1());
+    Asura_Vector_3 xFinal = xQuat.RotateVector(xOurOri.GetColumn2());
+
+    Asura_Matrix_3x3 xFinalOri;
+
+    Asura_Maths::OrientationFromDirection(xFinalOri, xFinal);
+
+    xActor.SetMovementSpeed(SNIPER2_MOVESPEED_BEGIN);
+
+    if (m_pxSniper2AnimationData != NULL) {
+
+        m_pxSniper2AnimationData->SetHoldStateOverride(SNIPER2_MOVESPEED_BEGIN, SNIPER2_AIMINGSTATE_BEGIN, SNIPER2_MOVESTATE_BEGIN, 0, 0);
+    }
+
+    ASURA_ASSERT(!xFinalOri.AnyComponentIsNaN(), "Invalid target orientation for move.\n");
+
+    m_pxSniper2OrientationInterpolation = new Asura_MoveData_OrientationInterpolation;
+    m_pxSniper2OrientationInterpolation->SetFinal(xFinalOri);
+    m_pxSniper2OrientationInterpolation->SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::STRETCH_MOVEMENT_OFFSET);
+    m_pxSniper2OrientationInterpolation->SetDuration(GetAnimationDuration() * 0.2f);
+
+
+    bool bRet = PARENT::Start(pxStartMsg);
+
+    return bRet;
+}
+
+// match: 0x015B4AD0
+bool Sniper2_Move_AITurn::ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &/*xOwner*/) const
+{
+    return true;
+}
+
+// match: 0x015B4B10
+void Sniper2_Move_AITurn::Finish()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_NOT_USED);
+    PARENT::Finish();
+}
+
+
+// match: 0x015B4B90
+Sniper2_Move_VehicleDeath::Sniper2_Move_VehicleDeath(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x400;
+}
+
+// match: 0x015B4D60
+bool Sniper2_Move_VehicleDeath::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const Sniper2_Message_VehicleDeath *pxData = static_cast<const Sniper2_Message_VehicleDeath *>(pxStartMsg);
+
+    if (pxData != NULL) {
+
+        unsigned int uAnimHash = pxData->m_uDeathAnimHashID;
+        unsigned int uNextAnimHash = pxData->m_uDeathIdleAnimHashID;
+
+        Sniper2_Move_VehicleDeathIdle *pxNextMove = static_cast<Sniper2_Move_VehicleDeathIdle *>(GetNextMove());
+
+        if (pxNextMove != NULL) {
+
+            pxNextMove->SetDeathIdleAnim(uNextAnimHash);
+        }
+
+        Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+        xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+        if (uAnimHash != 0) {
+
+            SetAnimHash(uAnimHash);
+            SetLeaveAnimAtEnd(true);
+            SetLoopAtEnd(false);
+            SetTweenData(0.2f, 0.0f, false);
+            SetPlayInMovementGroup(true);
+        }
+
+        Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+        if (pxAnimHandler != NULL) {
+
+            pxAnimHandler->StopAllFlinches(false);
+            pxAnimHandler->DisableIKSolver();
+        }
+    }
+
+    return PARENT::Start(pxStartMsg);
+}
+
+// match: 0x015B4F30
+void Sniper2_Move_VehicleDeath::Finish()
+{
+
+}
+// match: 0x015B4F70
+void Sniper2_Move_VehicleDeath::Abort()
+{
+    PARENT::Abort();
+}
+
+
+// match: 0x015B4FC0
+Sniper2_Move_VehicleDeathIdle::Sniper2_Move_VehicleDeathIdle(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x400;
+}
+
+// match: 0x015B5190
+bool Sniper2_Move_VehicleDeathIdle::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+    xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+    if (m_uDeathIdleAnim != 0) {
+
+        SetAnimHash(m_uDeathIdleAnim);
+        SetLeaveAnimAtEnd(true);
+        SetLoopAtEnd(false);
+        SetTweenData(0.0f, 0.0f, false);
+        SetPlayInMovementGroup(true);
+    }
+
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->StopAllFlinches(false);
+        pxAnimHandler->DisableIKSolver();
+    }
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+// match: 0x015B52D0
+Sniper2_Move_VehicleDeathIdleFromCheckPoint::Sniper2_Move_VehicleDeathIdleFromCheckPoint(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x400;
+}
+
+// match: 0x015B54A0
+bool Sniper2_Move_VehicleDeathIdleFromCheckPoint::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const Sniper2_Message_VehicleDeathIdleFromCheckpoint *pxData = static_cast<const Sniper2_Message_VehicleDeathIdleFromCheckpoint *>(pxStartMsg);
+
+    if (pxData != NULL) {
+
+        Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+        xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+        if (pxData->m_uDeathIdleAnimHashID != 0) {
+
+            SetAnimHash(pxData->m_uDeathIdleAnimHashID);
+            SetLeaveAnimAtEnd(true);
+            SetLoopAtEnd(false);
+            SetTweenData(0.0f, 0.0f, false);
+            SetPlayInMovementGroup(true);
+        }
+
+        Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+        if (pxAnimHandler != NULL) {
+
+            pxAnimHandler->StopAllFlinches(false);
+            pxAnimHandler->DisableIKSolver();
+        }
+    }
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+// match: 0x015B55E0
+Sniper2_Move_VehicleDeathSpecial::Sniper2_Move_VehicleDeathSpecial(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x400;
+}
+
+// match: 0x015B5770
+bool Sniper2_Move_VehicleDeathSpecial::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const Sniper2_Message_VehicleDeathSpecial *pxData = static_cast<const Sniper2_Message_VehicleDeathSpecial *>(pxStartMsg);
+
+    if (pxData != NULL) {
+
+        unsigned int uAnimHash = pxData->m_uDeathAnimHashID;
+
+        Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+        xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+        if (uAnimHash != 0) {
+
+            SetAnimHash(uAnimHash);
+            SetLeaveAnimAtEnd(true);
+            SetLoopAtEnd(false);
+            SetTweenData(0.2f, 0.0f, false);
+            SetPlayInMovementGroup(true);
+        }
+
+        Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+        if (pxAnimHandler != NULL) {
+
+            pxAnimHandler->StopAllFlinches(false);
+            pxAnimHandler->DisableIKSolver();
+        }
+    }
+
+    return PARENT::Start(pxStartMsg);
+}
+
+// match: 0x015B58C0
+void Sniper2_Move_VehicleDeathSpecial::Finish()
+{
+    PARENT::Finish();
+
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+    if (xActor.GetAnimationHandler()) {
+
+        xActor.GetAnimationHandler()->MakeRagdoll(xActor.GetCurrentPosition(), xActor.GetCurrentOrientation(), Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3);
+    }
 }
