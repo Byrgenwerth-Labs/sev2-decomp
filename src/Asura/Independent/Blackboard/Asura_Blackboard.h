@@ -227,16 +227,16 @@ inline Asura_Blackboard &Asura_Blackboard::operator=(const Asura_Blackboard &xRH
 // match: 0x00C7B7F0
 inline bool Asura_Blackboard::GetVariable(const unsigned int uHashID, Asura_Any_Type &xAnyType) const
 {
-    Asura_Blackboard::ValueAndName *pxVN;
-    pxVN = m_xValues.GetDataByHash(uHashID, true);
-    if (pxVN != NULL) {
+    Asura_Blackboard::ValueAndName *pxVN = m_xValues.GetDataByHash(uHashID, true);
+    if (pxVN != NULL)
+    {
         xAnyType = pxVN->m_xValue;
         return true;
-
     }
-
-    return false;
-
+    else
+    {
+        return false;
+    }
 }
 
 
@@ -257,14 +257,14 @@ inline bool Asura_Blackboard::GetVariable(const unsigned int uHashID, Asura_Any_
 // match: 0x00C7BA30
 inline bool Asura_Blackboard::SetVariable(const unsigned int uHashID, const Asura_Any_Type &xAnyType)
 {
-    Asura_Blackboard::ValueAndName *pxVN;
-    pxVN = m_xValues.GetDataByHash(uHashID, true);
-    if (pxVN != NULL) {
-        if (pxVN->m_xValue.GetType() == xAnyType.GetType()) {
-            pxVN->m_xValue = xAnyType;
-            return true;
-        }
+    Asura_Blackboard::ValueAndName *pxVN = m_xValues.GetDataByHash(uHashID, true);
+    if (pxVN != NULL && pxVN->m_xValue.GetType() == xAnyType.GetType())
+    {
+        pxVN->m_xValue = xAnyType;
+        return true;
     }
-    return false;
-
+    else
+    {
+        return false;
+    }
 }
