@@ -1,5 +1,5 @@
 #include "Actor/Sniper2_Turret_AnimationHandler.h"
-
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
 #include "Animation/Asura_Animation.h"
 #include "Animation/Asura_AnimationBlend.h"
 #include "Animation/Asura_AnimationController_Animation.h"
@@ -17,9 +17,9 @@
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Skin_Instance.h"
-
-
-
+#include "Collections/Asura_Collection_ArrayWrapper.h"
+#include "Core/Asura_Any_Type.h"
+#include "Core/Asura_MaterialFlags.h"
 // data: 0x01A39C90
 static float dbg_fAimGroupBlendRate = 5.0f;
 
@@ -195,8 +195,8 @@ unsigned int Sniper2_Turret_AnimationHandler::PlayAnimation(const unsigned int u
         return 0;
     }
 }
+
 // match: 0x01749380
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Turret_AnimationHandler::Update() {
     if (m_pxAnimation == NULL)
     {

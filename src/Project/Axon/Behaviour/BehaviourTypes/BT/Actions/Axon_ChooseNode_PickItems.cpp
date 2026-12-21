@@ -1,18 +1,18 @@
 #include "Behaviour/BehaviourTypes/BT/Actions/Axon_ChooseNode_PickItems.h"
-
+#include "Blackboard/Asura_Blackboard.h"
 #include "Behaviour/BehaviourTypes/BT/Actions/Axon_ChooseNode_ScoreItems.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Maths.h"
-
+#include "Blueprint/Asura_Blueprint.h"
 #include "Core/Asura_SortAndSearch.h"
 #include "Debugging/Asura_Assert.h"
-
-
-
-
-
-
-
+#include "Collections/Deprecated/Asura_List.h"
+#include "Core/Asura_Scheduler.h"
+#include "Entity/Asura_Entity_Property.h"
+#include "Rendering/Asura_Colour.h"
+#include "Behaviour/Axon_Behaviour.h"
+#include "Behaviour/Axon_BehaviourParams.h"
+#include "Core/Axon_System.h"
 
 
 
@@ -463,8 +463,8 @@ bool Axon_ChooseNode_PickItem_TopXPercent::PrePickInitialise(const Axon_Behaviou
     return m_xPercent.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) && xValue.CopyTo(m_fPercent);
 }
 
+
 // match: 0x018299A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_ChooseNode_PickItem_TopXPercent::Pick(Axon_ChooseNode_ObjectData *const axODs, const unsigned int uNumODs, unsigned int &uChosenIndex)
 {
     Asura_SortAndSearch::Quicksort(axODs, uNumODs, SortODScoresLargestToSmallest);

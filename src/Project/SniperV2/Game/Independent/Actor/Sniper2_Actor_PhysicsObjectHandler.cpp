@@ -1,5 +1,5 @@
 #include "Actor/Sniper2_Actor_PhysicsObjectHandler.h"
-
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
 #include "Core/Asura_LOS.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_PlatformMaths.h"
@@ -17,7 +17,7 @@
 #include "Physics/Asura_Physics_CollisionReport.h"
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Physics/Asura_Physics.h"
-
+#include "Animation/Asura_AnimationBlend.h"
 // data: 0x01A08B14
 static const float fASURA_PHYSICS_GRAVITY = 10.0f;
 // data: 0x01A08B20
@@ -396,8 +396,8 @@ void Sniper2_Actor_PhysicsObjectHandler::CalculateMovementUsingOrientationAndLin
 
 
 
+
 // match: 0x0173A390
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_PhysicsObjectHandler::CalculateMovementUsingAngAndLinVelocity(const float fTimeStep, const Asura_AVector3 &xCurrentAngVelocityAxis, const float fCurrentAngVelocityAngle, const Asura_AVector3 &xCurrentLinVelocity, bool bFeelsGravity, bool bIsAI)
 {
     const float fClampedTimeStep = Asura_Maths::Min(fTimeStep, dbg_fMaxClampedTimeStep);

@@ -8,10 +8,10 @@
 #include "Network/Asura_Guid.h"
 #include "Physics/Asura_Physics_MovementQuery.h"
 #include "Rendering/Asura_Font_System.h"
-
-
-
-
+#include "AI/Asura_AI_Navigation.h"
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
+#include "Animation/Asura_AnimationBlend.h"
+#include "Animation/Asura_AnimationController.h"
 // data: 0x01A3B178
 static float dbg_fMinPathfindPeriod = 1.0f;
 
@@ -78,8 +78,8 @@ void Axon_Behaviour_BTC_PhysicsCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "C(%s): %s", GetConditionString(), GetParams().GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
+
 // match: 0x0183D340
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Behaviour_BTC_PhysicsCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xBaseParams = GetParams();
