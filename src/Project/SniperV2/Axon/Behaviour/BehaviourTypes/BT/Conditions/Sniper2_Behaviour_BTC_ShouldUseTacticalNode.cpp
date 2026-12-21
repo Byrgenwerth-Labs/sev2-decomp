@@ -38,7 +38,7 @@ bool Sniper2_Behaviour_BTC_ShouldUseTacticalNode::IsBaseOrDerivativeOf(const uns
 }
 
 // match: 0x014A7780
-// stop: CRC relocation CRC only: $LN base +1 (ours $LN7..$LN9, target $LN8..$LN10); bytes and lines exact; missing header-inline COMDATs (2 ucIgnore statics, AStar mempool initializer) not compiled at current headers
+// stop: relocation CRC only: $LN base +1 (ours $LN7..$LN9, target $LN8..$LN10), one code-less label missing; an empty else at L51..L52 and `if (uVersion >= 0) {}` at L55..L57 both match, the bytes do not say which
 void Sniper2_Behaviour_BTC_ShouldUseTacticalNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
