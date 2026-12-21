@@ -108,8 +108,8 @@ int Asura_Collision_Object::FillPolyArray(int iMaxNumber, Asura_Collision_Poly *
 
     return iNumberAdded;
 }
-
 // match: 0x00D6C410
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Collision_Object::LOSTestRotatedBB(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
 {
     if (m_usOverallFlags & pxInput->m_uPolyFlagsToIgnore) {

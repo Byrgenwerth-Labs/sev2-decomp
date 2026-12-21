@@ -458,8 +458,8 @@ void Sniper2_Game_Core::CustomiseMainLoop(bool bAdd)
     }
 
 }
-
 // match: 0x014F5790
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Game_Core::Shutdown()
 {
     Sniper2_MessageBuffer::Shutdown();
