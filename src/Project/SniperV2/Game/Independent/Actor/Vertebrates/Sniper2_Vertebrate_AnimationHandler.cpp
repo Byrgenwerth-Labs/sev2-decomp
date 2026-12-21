@@ -4777,45 +4777,45 @@ void Sniper2_AnimState_ControllerAnimation::StoreAnimation(const Asura_Animation
 
 
 
+// match: 0x0175DFA0
+void Sniper2_AnimState_ControllerAnimation::CreateAnimation(Asura_Animation *pxParentAnim, Asura_AnimationBlend *pxBlendToPrevious, Asura_AnimationController_Group *pxParentGroup) const {
+
+    if (m_uAnimHash == 0u) {
+
+        delete pxBlendToPrevious;
+
+    } else {
+
+        unsigned int uFlags = GetControllerFlags();
 
 
+        Asura_AnimationController_Animation *pxAnimController = pxParentAnim->CreateControllerAnimation(m_uAnimHash, uFlags, m_uPriority, m_uAnimHash, pxBlendToPrevious, pxParentGroup);
+
+        if (pxAnimController != NULL) {
 
 
+            if (m_fDuration > 0.0f) {
 
+                pxAnimController->SetDuration(m_fDuration);
+            }
+            pxAnimController->SetParametricStartTime(m_fParametricStartTime);
+            pxAnimController->SetParametricEndTime(m_fParametricEndTime);
+            pxAnimController->SetParametricTimer(m_fParametricTimer, true);
+            if (m_bPlaying) {
 
+                pxAnimController->Play();
 
+            } else if (m_bPaused) {
 
+                pxAnimController->Pause();
 
+            } else if (m_bFinished) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                pxAnimController->Stop();
+            }
+        }
+    }
+}
 
 // match: 0x0175E170
 bool Sniper2_AnimState_ControllerAnimation::Pack(Asura_BitPacker &xBitPacker) const {
@@ -4930,80 +4930,80 @@ Sniper2_AnimState_ControllerGroup::~Sniper2_AnimState_ControllerGroup() {
 
 
 
+// match: 0x0175E9F0
+void Sniper2_AnimState_ControllerGroup::CreateGroup(Asura_Animation *pxParentAnim, Asura_AnimationBlend *pxBlendToPrevious, Asura_AnimationController_Group *pxParentGroup, Asura_AnimationController_Group *pxExistingGroup) const {
+    Asura_AnimationController_Group *pxNewAnimGroup = pxExistingGroup;
+    if (pxNewAnimGroup == NULL) {
 
+        unsigned int uFlags = GetControllerFlags();
 
 
+        pxNewAnimGroup = pxParentAnim->CreateControllerGroup(0u, uFlags, m_uPriority, pxBlendToPrevious, pxParentGroup);
+    }
 
+    const Sniper2_AnimState_Controller *pxCurrentController = m_pxFirstChildController;
+    for (unsigned int u = 0u; u < m_uNumChildControllers && pxCurrentController != NULL; ++u) {
 
 
+        Asura_AnimationBlend *pxAnimBlend = NULL;
+        const Sniper2_AnimState_Blend *pxBlend = pxCurrentController->GetBlendToPreviousController();
+        if (pxBlend != NULL) {
 
+            pxAnimBlend = pxBlend->CreateBlend();
+        }
 
+        if (pxCurrentController->IsGroup()) {
 
 
+            static_cast<const Sniper2_AnimState_ControllerGroup *>(pxCurrentController)->CreateGroup(pxParentAnim, pxAnimBlend, pxNewAnimGroup, NULL);
 
+        } else {
 
 
+            static_cast<const Sniper2_AnimState_ControllerAnimation *>(pxCurrentController)->CreateAnimation(pxParentAnim, pxAnimBlend, pxNewAnimGroup);
+        }
 
+        if (pxCurrentController->GetBlendToNextController()) {
 
+            pxCurrentController = pxCurrentController->GetBlendToNextController()->m_pxNextController;
 
+        } else {
 
+            pxCurrentController = NULL;
+        }
+    }
+}
 
 
 
+// match: 0x0175EC00
+bool Sniper2_AnimState_ControllerGroup::Pack(Asura_BitPacker &xBitPacker) const {
+    bool bSuccess = PARENT::Pack(xBitPacker);
 
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_uNumChildControllers, 4u);
 
+    const Sniper2_AnimState_Blend *pxBlend = NULL;
+    const Sniper2_AnimState_Controller *pxNextController = m_pxFirstChildController;
+    for (unsigned int u = 0u; u < m_uNumChildControllers && bSuccess; ++u) {
 
+        if (pxBlend != NULL) {
 
+            pxBlend->Pack(xBitPacker);
+        }
 
+        if (pxNextController != NULL) {
 
+            Sniper2_Compression::PackBool(xBitPacker, pxNextController->IsGroup());
 
+            bSuccess &= pxNextController->Pack(xBitPacker);
 
+            pxBlend = pxNextController->GetBlendToNextController();
+            pxNextController = pxBlend != NULL ? pxBlend->m_pxNextController : NULL;
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return bSuccess && !xBitPacker.HasOverflowed();
+}
 
 
 
