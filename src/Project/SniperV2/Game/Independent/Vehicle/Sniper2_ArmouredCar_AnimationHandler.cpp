@@ -20,7 +20,7 @@
 #include "Debugging/Asura_Assert.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Collections/Asura_Pair.h"
-// guess: the PDB lists these among the unit's headers; they give the module's hash-ID strings, A* mempool and Deg90 initialisers
+
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Actor/Sniper2_Actor_AnimStateData.h"
@@ -608,7 +608,7 @@ void Sniper2_ArmouredCar_AnimationHandler::Update()
 
             const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
 
-            if (uMovementMode == 0)
+            if (uMovementMode == Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE)
             {
                 Asura_PFX_System::StopEffect(m_uExhaustLeftPFXHandle, false);
                 Asura_PFX_System::StopEffect(m_uExhaustRightPFXHandle, false);
@@ -694,7 +694,7 @@ void Sniper2_ArmouredCar_AnimationHandler::UpdateMoveAnim()
     {
         const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
 
-        if (uMovementMode == 0)
+        if (uMovementMode == Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE)
         {
             if (m_pxMoveAnimController->IsPlaying())
             {
@@ -858,10 +858,10 @@ void Sniper2_ArmouredCar_AnimationHandler::UpdateTurretTurnAnims()
             }
         }
         break;
-        // guess: the frame descriptor's $LN numbering needs one more case label here
-        default:
+        default: // guess: no line entry; the $LN numbers in the relocation CRC need one label more than the cases give
             break;
     }
+
 
 
 
@@ -1015,7 +1015,7 @@ void Sniper2_ArmouredCar_AnimationHandler::UpdateWheelMoveAnims()
 
     switch (uMovementMode)
     {
-        case 4:
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_MOVING:
         {
             float fDurationToUse = m_fWheelsAnimDuration;
 

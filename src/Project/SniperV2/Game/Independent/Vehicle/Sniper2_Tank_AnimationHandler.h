@@ -9,6 +9,52 @@ class Asura_AnimationController_Animation;
 class Asura_Message;
 class Sniper2_ClientEntity_Vehicle;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x01A109C0
 class Sniper2_Tank_AnimationHandler : public Sniper2_Vehicle_AnimationHandler {
 public:
@@ -28,7 +74,8 @@ public:
     virtual void Update();
     virtual void Render() const;
     virtual void DestroyBoneDataModifiers();
-    float GetTurretCurrentTime() const;
+    // match: 0x015E5340
+    float GetTurretCurrentTime() const { return m_fCurrentTime; }
     virtual void RenderDebugInfo();
 private:
     void UpdateTrackAnims();
@@ -86,53 +133,6 @@ private:
     /* 0x00BC */ bool m_bIsDestroyed;
     /* 0x00C0 */ Asura_Interpolator_Lerp<float> m_fAimTime;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

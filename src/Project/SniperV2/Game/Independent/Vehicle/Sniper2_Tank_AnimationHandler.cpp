@@ -20,7 +20,7 @@
 #include "Debugging/Asura_Assert.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Collections/Asura_Pair.h"
-// guess: the PDB lists these among the unit's headers; they give the module's hash-ID strings, A* mempool and Deg90 initialisers
+
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Actor/Sniper2_Actor_AnimStateData.h"
@@ -556,7 +556,7 @@ void Sniper2_Tank_AnimationHandler::Update()
 
             const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
 
-            if (uMovementMode == 0)
+            if (uMovementMode == Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE)
             {
                 Asura_PFX_System::StopEffect(m_uLeftTracksPFXHandle, false);
                 Asura_PFX_System::StopEffect(m_uRightTracksPFXHandle, false);
@@ -709,7 +709,7 @@ void Sniper2_Tank_AnimationHandler::UpdateTrackAnims()
 
     switch (uMovementMode)
     {
-        case 4:
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_MOVING:
         {
             const float fVelocity = GetOwnerVehicle().GetVelocity();
 
@@ -721,14 +721,14 @@ void Sniper2_Tank_AnimationHandler::UpdateTrackAnims()
             else
             {
                 float fTrackSpeed = fVelocity / fMaxVelocity;
+
                 m_pxLeftTracksAnim->SetTextureAnimSpeed(fTrackSpeed);
                 m_pxRightTracksAnim->SetTextureAnimSpeed(fTrackSpeed);
             }
-        }
-        break;
-        case 1:
-        case 2:
-        case 3:
+        } break;
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE_TURNING:
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_TURNING_AWAY_FROM_ROUTE:
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_TURNING_AWAY_TURNING_TO_ROUTE:
         {
 
 
@@ -789,7 +789,7 @@ void Sniper2_Tank_AnimationHandler::UpdateWheelAnims()
 
     switch (uMovementMode)
     {
-        case 4:
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_MOVING:
         {
             float fDurationToUse = m_fWheelsAnimDuration;
 
@@ -815,16 +815,16 @@ void Sniper2_Tank_AnimationHandler::UpdateWheelAnims()
                 {
                     m_pxRightTracksAnimController->Play();
                 }
+
                 m_pxLeftTracksAnimController->SetDuration(fDurationToUse);
                 m_pxLeftTracksAnimController->SetReversed(false);
                 m_pxRightTracksAnimController->SetDuration(fDurationToUse);
                 m_pxRightTracksAnimController->SetReversed(false);
             }
-        }
-        break;
-        case 1:
-        case 2:
-        case 3:
+        } break;
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE_TURNING:
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_TURNING_AWAY_FROM_ROUTE:
+        case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_TURNING_AWAY_TURNING_TO_ROUTE:
         {
 
 
@@ -1033,7 +1033,7 @@ void Sniper2_Tank_AnimationHandler::UpdateTurretTurnAnims()
             }
         }
         break;
-        default: // guess: the frame descriptor's $LN numbering needs one more case label here
+        default: // guess: no line entry; the $LN numbers in the relocation CRC need one label more than the cases give
             break;
     }
 
@@ -1370,7 +1370,7 @@ void Sniper2_Tank_AnimationHandler::UpdateMoveAnim()
     {
         const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
 
-        if (uMovementMode == 0)
+        if (uMovementMode == Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE)
         {
             if (m_pxMoveAnimController->IsPlaying())
             {
