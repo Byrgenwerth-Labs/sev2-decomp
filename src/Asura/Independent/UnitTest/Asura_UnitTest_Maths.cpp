@@ -213,8 +213,8 @@ void IntVector2PlusEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(xTemp, Asura_IntVector_2(3, 6));
 }
 // match: 0x012F2E30
-void IntVector2SubtractionTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void IntVector2SubtractionTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, 2), Asura_IntVector_2(2, 4) - Asura_IntVector_2(1, 2));
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, -6), Asura_IntVector_2(3, 5) - Asura_IntVector_2(2, 11));
     ASURA_UNITTEST_CHECK_EQUAL(Asura_Maths::ZeroIntVector2, Asura_IntVector_2(2, 4) - Asura_IntVector_2(2, 4));
@@ -3125,8 +3125,8 @@ void OBBIntersectsTest::PerformTest()
 }
 
 
+
 // match: 0x01330AB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsHalfToFloatTest::PerformTest()
 {
 

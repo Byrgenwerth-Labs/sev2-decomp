@@ -397,8 +397,8 @@ void Asura_Audio_Debug::Render_Streaming_Bgd()
 
     Asura_StreamingBackgroundSound_System::Debug_RenderInfo(xTopLeft, xBottomRight);
 }
+
 // match: 0x01173C20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Audio_Debug::Render_Panel(Asura_Vector_2 &xTopLeft, Asura_Vector_2 &xBottomRight, const char *const szTitle)
 {
     const float fTextMargin = 5.0f;

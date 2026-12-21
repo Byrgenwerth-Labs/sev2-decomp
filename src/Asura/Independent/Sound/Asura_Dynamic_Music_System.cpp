@@ -1939,8 +1939,8 @@ void Asura_Dynamic_Music_System::CheckForImmediateStopTrigger()
         Stop();
     }
 }
-
 // match: 0x011A4830
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Dynamic_Music_System::Shutdown()
 {
     if (!s_bInitialised) {
