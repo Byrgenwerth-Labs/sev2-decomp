@@ -198,8 +198,8 @@ bool Asura_Enum_Wrapper::Project_GetValueString(Asura_String &xString)
 
     return false;
 }
+
 // match: 0x014EDAD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Enum_Wrapper::Project_EnumerateStringTypePairs(Asura_Enum_Wrapper::TypeEnumerator &xEnumerator)
 {
     xEnumerator.Enumerate(0xD36B84F3, s_szSniper2AIAlertStateDescription);
