@@ -10,7 +10,7 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Network/Sniper2_Player.h"
 #include "Entity/Sniper2_Messages.h"
-
+#include "Animation/Asura_AnimationController_Group.h"
 // data: 0x01E66E5C
 unsigned int Sniper2_MessageBuffer::s_uCurrentShotTicket = 0u;
 // data: 0x01E66E60
