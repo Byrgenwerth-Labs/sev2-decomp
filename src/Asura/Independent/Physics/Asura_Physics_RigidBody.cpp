@@ -4594,64 +4594,64 @@ void Asura_Physics_RigidBodyInstance::AddObjectCollisionReport(const Asura_Physi
     pxReport->m_pxNextReport = m_pxObjectCollisionReports;
     m_pxObjectCollisionReports = pxReport;
 }
+// match: 0x0112C6F0
+void Asura_Physics_RigidBodyInstance::AddEnvironmentCollisionReport(unsigned int uFaceID, const Asura_AVector3 &xNormal, const Asura_AVector3 &xPosition)
+{
+
+    m_bHasHitSomething = true;
+
+
+    if (GetReportEnvironmentCollisionFX() && !m_bReportedEnvCollisionFXThisFrame) {
+
+        m_bReportedEnvCollisionFXThisFrame = true;
+
+
+        Asura_AVector3 xVel = m_xBodyState.m_xCentreOfMass - m_xBodyState.m_xPreviousCentreOfMass;
+        xVel /= Asura_Physics_System::GetTimeSlice();
+        if (IsActor()) {
+
+            xVel /= Asura_Physics_System::GetActorTimeDelta();
+        }
+
+        Asura_Physics_CollisionFX_Report_System::AddReport(xPosition, xVel, xNormal, GetAssociatedEntityGuid(), GetHandle(), uFaceID);
+    }
+
+
+    if (!GetReportEnvironmentCollisions()) return;
 
 
 
 
+    {
+        const Asura_Physics_EnvironmentCollisionReport *pxReport = m_pxEnvironmentCollisionReports;
+
+        while (pxReport != NULL) {
+
+
+            if (pxReport->GetFaceID() == uFaceID) return;
+
+            pxReport = pxReport->GetNextReport();
+        }
+    }
 
 
 
+    Asura_Physics_EnvironmentCollisionReport *pxReport = static_cast<Asura_Physics_EnvironmentCollisionReport *>(g_xEnvironmentCollisionReportsPool.Allocate());
+
+    if (pxReport == NULL) {
+
+        ASURA_ASSERT(pxReport, "Code bug: out of memory?");
+        return;
+    }
 
 
+    pxReport->m_uFaceID = uFaceID;
+    pxReport->m_xNormal = xNormal;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    pxReport->m_pxNextReport = m_pxEnvironmentCollisionReports;
+    m_pxEnvironmentCollisionReports = pxReport;
+}
 // match: 0x0112CA00
 void Asura_Physics_RigidBodyInstance::AddConstraint(Asura_Physics_Constraint *const pxConstraint)
 {
@@ -5141,6 +5141,66 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 
     return Asura_Maths::ZeroAVector3;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
