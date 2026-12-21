@@ -79,3 +79,10 @@ class Asura_Sound_Event_Lookup {
 public:
     static const Asura_Sound_Event *FindEvent_CalledByMacro(unsigned int uNameHash, bool bMissingEventHandledExternally);
 };
+
+// match: 0x0143AB80
+inline void Asura_Sound_Event_System::SetSoundRegistryFunction(void (__cdecl *pfnFunction)(const unsigned int, const Asura_Vector_3 *, const unsigned int, const float), bool bIgnoresCulling)
+{
+    Asura_Sound_Event_System::s_pfnSoundRegistryFn = pfnFunction;
+    Asura_Sound_Event_System::s_bSoundRegistryIgnoresCulling = bIgnoresCulling;
+}

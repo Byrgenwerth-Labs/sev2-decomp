@@ -445,3 +445,22 @@ inline float Axon_Project_Brain::GetFriendlyFireRange() { return s_fFriendlyFire
 inline float Axon_Project_Brain::GetFriendlyFireSineHalfHorizontalConeAngle() { return s_fFriendlyFireSineHalfHorizontalConeAngle; }
 // match: 0x0148A5B0
 inline float Axon_Project_Brain::GetFriendlyFireSineHalfVerticalConeAngle() { return s_fFriendlyFireSineHalfVerticalConeAngle; }
+
+// addr: 0x01E61E6C
+extern float fSNIPER_LOW_COVER_LEFT_MOVE_AMOUNT_SIDE;
+// addr: 0x01E61E70
+extern float fSNIPER_LOW_COVER_LEFT_MOVE_AMOUNT_BACK;
+// addr: 0x01E61E74
+extern float fSNIPER_LOW_COVER_RIGHT_MOVE_AMOUNT_SIDE;
+// addr: 0x01E61E78
+extern float fSNIPER_LOW_COVER_RIGHT_MOVE_AMOUNT_BACK;
+// addr: 0x01E61E7C
+extern float fSNIPER_LOW_COVER_BEHIND_MOVE_AMOUNT_BACK;
+// addr: 0x01E61E80
+extern float fSNIPER_HIGH_COVER_LEFT_MOVE_AMOUNT_SIDE;
+// addr: 0x01E61E84
+extern float fSNIPER_HIGH_COVER_LEFT_MOVE_AMOUNT_BACK;
+// addr: 0x01E61E88
+extern float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_SIDE;
+// addr: 0x01E61E8C
+extern float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_BACK;

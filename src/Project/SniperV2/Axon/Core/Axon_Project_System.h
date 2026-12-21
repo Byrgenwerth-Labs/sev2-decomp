@@ -7,7 +7,7 @@
 class Asura_Scheduler;
 class Asura_Vector_3;
 
-// pdbx: 0x1210B, 56 bytes, vtable 0x019C6C84
+// vtable: 0x019C6C84
 class Axon_Project_Sound_Registry : public Axon_Sound_Registry {
 public:
     class ProjectSoundEntry {
@@ -37,8 +37,8 @@ protected:
     /* 0x0018 */ Asura_Collection_LinkedList<Axon_Project_Sound_Registry::ProjectSoundEntry *> m_xEntries;
 };
 
-// pdbx: 0x24C03, 4 bytes, vtable 0x019C6E70
-class Axon_Project_System : public Axon_System {
+// vtable: 0x019C6E70
+class Axon_Project_System : public Axon_System { friend class Axon_System; // guess: Axon_System::Project_CreateAxonSystem constructs this protected constructor's class
 public:
     typedef Axon_System PARENT;
     static void RegisterSound(const unsigned int uSourceGuid, const Asura_Vector_3 *pxPosition, const unsigned int uSoundType, const float fSoundRange);
@@ -132,3 +132,18 @@ private:
 
 // match: 0x0146EE40
 inline bool Axon_Project_System::GetRenderCollisionAvoidance() { return Axon_Project_System::s_bRenderCollisionAvoidance; }
+
+// match: 0x0143A0E0
+inline Axon_Project_Sound_Registry::~Axon_Project_Sound_Registry() { }
+
+// match: 0x0143A800
+inline Axon_Project_System::Axon_Project_System() { }
+
+// match: 0x0143A9D0
+inline Axon_Project_System::~Axon_Project_System() { }
+
+// match: 0x0143CFB0
+inline Axon_Project_Sound_Registry *Axon_Project_System::GetProjectSoundRegistry() { return static_cast<Axon_Project_Sound_Registry *>(Axon_System::s_pxSoundRegistry); }
+
+// match: 0x0143CFF0
+inline unsigned int Axon_Project_System::GetNextUniqueSoundID() { return Axon_Project_System::s_uNextUniqueSoundID++; }

@@ -15,7 +15,7 @@ enum Axon_Sound_Type {
     AXON_SOUND_TYPE_FIRST_PROJECT_SPECIFIC = 65536
 };
 
-// pdbx: 0x3A37, 24 bytes, vtable 0x019C6D28
+// vtable: 0x019C6D28
 class Axon_Sound_Registry {
 public:
     struct SoundEntry {
@@ -45,3 +45,9 @@ protected:
     static int s_iMempoolPageSize;
     static float s_fSoundDuration;
 };
+
+// match: 0x0143A150
+inline Axon_Sound_Registry::~Axon_Sound_Registry() { }
+
+// match: 0x0143AB40
+inline void Axon_Sound_Registry::SetSoundDuration(const float fDuration) { Axon_Sound_Registry::s_fSoundDuration = fDuration; }

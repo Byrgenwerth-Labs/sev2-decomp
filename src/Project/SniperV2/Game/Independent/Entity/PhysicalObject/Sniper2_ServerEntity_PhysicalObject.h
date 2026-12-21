@@ -139,3 +139,9 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_PhysicalObject> s_xList;
 };
+
+// match: 0x0143D0A0
+inline Sniper2_ServerEntity_PhysicalObject *Sniper2_ServerEntity_PhysicalObject::FindEntity(unsigned int uGUID) { return Sniper2_ServerEntity_PhysicalObject::s_xList.FindEntity(uGUID, true); }
+
+// match: 0x0143D100
+inline unsigned int Sniper2_ServerEntity_PhysicalObject::GetOwnerGuid() const { return m_uOwnerGuid; }

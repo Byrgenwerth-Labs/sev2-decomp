@@ -247,7 +247,7 @@ private:
 
     Node *m_pxFirstRoot;
     int m_iNumberOfNodes;
-    bool m_bTraversalInProgress;
+    mutable bool m_bTraversalInProgress;
     unsigned int m_uIterationCount;
     KEY *m_pxDeletionKeyList;
     unsigned int m_uNumberOfNodesToDelete;
@@ -662,15 +662,15 @@ void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Traverse(TraverseWithUserData
 
 
 
-
-
-
-
-
-
-
-
-
+// match: 0x013D4340
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Traverse(TraverseWithUserDataFunction_Const *pfnCallback, void *pUserData) const
+{
+    m_bTraversalInProgress = true;
+    if (m_pxFirstRoot) TraverseRecursive(m_pxFirstRoot, pfnCallback, pUserData);
+    ASURA_ASSERT(m_pxDeletionKeyList == NULL, "Cannot delete during const traversal!");
+    m_bTraversalInProgress = false;
+}
 
 
 
@@ -1912,4 +1912,40 @@ void Asura_TemplateTree_ConstIterator<T1, T2, T3>::FillItemArray(const Asura_Tem
 
         FillItemArray(pxHigher);
     }
+}
+
+// match: 0x013D3C50
+template <class KEY, class DATA, class COMPARE_CLASS>
+Asura_TemplateTree<KEY, DATA, COMPARE_CLASS> &Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::operator=(const Asura_TemplateTree &xRHS)
+{
+    Reset();
+    TraverseWithUserDataFunction_Const *pfnCallback = OperatorEquTraverseCallback;
+    xRHS.Traverse(pfnCallback, this);
+    return *this;
+}
+
+// match: 0x013D4490
+template <class KEY, class DATA, class COMPARE_CLASS>
+bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::OperatorEquTraverseCallback(KEY xKey, const DATA *pxData, void *pUserData)
+{
+    Asura_TemplateTree<KEY, DATA, COMPARE_CLASS> *pxLHS = static_cast<Asura_TemplateTree<KEY, DATA, COMPARE_CLASS> *>(pUserData);
+    pxLHS->AddNode(xKey, *pxData);
+    return true;
+}
+
+// match: 0x013D4D20
+template <class KEY, class DATA, class COMPARE_CLASS>
+bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::TraverseRecursive(Node *pxNode, TraverseWithUserDataFunction_Const *pfnFunc, void *pUserData) const
+{
+    if (pxNode->m_pxLower != NULL) {
+        if (!TraverseRecursive(pxNode->m_pxLower, pfnFunc, pUserData)) {
+            return false;
+        }
+    }
+    if (pxNode->m_pxHigher != NULL) {
+        if (!TraverseRecursive(pxNode->m_pxHigher, pfnFunc, pUserData)) {
+            return false;
+        }
+    }
+    return pfnFunc(pxNode->m_xKey, &pxNode->m_xData, pUserData);
 }

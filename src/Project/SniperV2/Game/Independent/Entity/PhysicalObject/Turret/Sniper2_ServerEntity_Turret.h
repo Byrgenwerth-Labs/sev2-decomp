@@ -67,3 +67,9 @@ private:
     /* 0x00A0 */ float m_fTimeForNextOccupancy;
 public:
 };
+
+// match: 0x0143D1A0
+inline Sniper2_ServerEntity_Turret *Sniper2_ServerEntity_Turret::FindEntity(unsigned int uGuid) { return Sniper2_ServerEntity_Turret::s_xList.FindEntity(uGuid, true); }
+
+// match: 0x0143D200
+inline unsigned int Sniper2_ServerEntity_Turret::GetOccupierGuid() const { return m_uOccupier; }

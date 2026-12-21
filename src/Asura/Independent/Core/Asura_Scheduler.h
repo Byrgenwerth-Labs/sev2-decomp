@@ -121,3 +121,6 @@ private:
     static Asura_ResizingMempool s_xQueueEntryMempool;
     static Asura_ResizingMempool s_xCallbackMempool;
 };
+
+// match: 0x0143AC80
+inline void Asura_Scheduler::SetMaxPerFrameExecutionTime(const float fTime) { m_fMaxPerFrameTime = fTime; }
