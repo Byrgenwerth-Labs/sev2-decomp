@@ -341,16 +341,16 @@ extern unsigned int uSNIPER2_COVER_LOW_POPIN_BEHIND;
 extern unsigned int uSNIPER2_COVER_HIGH_POPIN_LEFT;
 // addr: 0x01E61E68
 extern unsigned int uSNIPER2_COVER_HIGH_POPIN_RIGHT;
-
-
-
-
-
-
-
-
-
-
+// addr: 0x01E61E44
+extern unsigned int uSNIPER2_COVER_LOW_POPOUT_LEFT;
+// addr: 0x01E61E4C
+extern unsigned int uSNIPER2_COVER_LOW_POPOUT_RIGHT;
+// addr: 0x01E61E54
+extern unsigned int uSNIPER2_COVER_LOW_POPOUT_BEHIND;
+// addr: 0x01E61E5C
+extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_LEFT;
+// addr: 0x01E61E64
+extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_RIGHT;
 
 
 

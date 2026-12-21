@@ -58,7 +58,34 @@ public:
     bool GetFailedValidation() const;
     void SetFailedValidation(bool);
     static Asura_Hashed_List<Asura_ServerNode_Coverpoint> *GetList();
-    static Asura_ServerNode_Coverpoint *FindEntity(unsigned int uGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static Asura_ServerNode_Coverpoint *FindEntity(unsigned int uGuid) { return s_xValidCoverpointList.FindEntity(uGuid); }
     void SetCoverDataNumSlices(unsigned int);
     void SetCoverDataNumSegments(unsigned int);
     virtual unsigned int GetCoverDataNumSlices() const; // vtable +0x8C

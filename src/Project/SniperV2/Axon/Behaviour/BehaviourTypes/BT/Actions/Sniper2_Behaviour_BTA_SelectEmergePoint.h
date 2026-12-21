@@ -6,8 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Project_Brain;
 
-// guess: Sniper2_Behaviour_BTA_SelectEmergePoint: out-of-line functions in Sniper2_Behaviour_BTA_SelectEmergePoint.cpp (8)
-// pdbx: 0x17147, 112 bytes, vtable 0x019CDBA0
+// vtable: 0x019CDBA0
 class Sniper2_Behaviour_BTA_SelectEmergePoint : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -28,5 +27,5 @@ private:
     /* 0x006C */ bool m_bHasThreatPos;
     bool SelectEmergePoint();
     bool CalculateAnimsToUse();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
