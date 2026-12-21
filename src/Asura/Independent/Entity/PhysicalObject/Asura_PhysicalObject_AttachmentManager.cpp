@@ -57,13 +57,13 @@ class Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group : public 
 public:
 
 
-
+    // match: 0x00E22240
     Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group(const unsigned int uAttachID, Asura_PhysicalObject_AttachmentManager &xManager) : m_uAttachID(uAttachID), m_xManager(xManager) {}
     virtual ~Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group() {}
-
+    // match: 0x00E22320
     virtual void BeginEnumeration() {}
     virtual void EndEnumeration(const bool) {}
-
+    // match: 0x00E223A0
     virtual bool Enumerate(const unsigned int, const unsigned int, const Asura_Value &xValue)
     {
         m_xManager.AddAttachmentToGroup(m_uAttachID, xValue.GetHashIDValue());
@@ -774,10 +774,10 @@ bool Asura_PhysicalObject_AttachmentManager::HandleMessage(const Asura_Message *
             }
             return true;
         }
+    default: break;
     }
     return false;
 }
-
 
 
 

@@ -95,7 +95,7 @@ private:
     /* 0x0004 */ Asura_Collection_Vector<T2> m_xMyCollection;
     // pdbx: omitted 16 method(s) with varying/trait-dependent signatures
 };
-
+// match: 0x00E26B80
 template <typename T1, typename T2, typename T3>
 inline bool Asura_Collection_SortedVector<T1, T2, T3>::Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey)
 {

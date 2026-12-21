@@ -182,9 +182,9 @@ private:
     /* 0x0000 */ T4 m_xCmp;
     /* 0x0001 */ T3 m_xReadKey;
 };
-
+// match: 0x00E24340
 template <typename T1, typename T2>
 inline bool Asura_Collection_Map<T1, T2>::Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey) { return m_xMyCollection.Erase(xKey); }
-
+// match: 0x00E26080
 template <typename T1, typename T2>
 inline bool Asura_Collection_MultiMap<T1, T2>::Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey) { return m_xMyCollection.Erase(xKey); }
