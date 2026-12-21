@@ -159,6 +159,7 @@ inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetCurrentInventoryItem(
 
 
 
+
 // match: 0x01485810
 inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetItem(const unsigned int uHash) const { Sniper2_Inventory_Item **ppxItem = m_xItemTree.GetDataByHash(uHash, true); return (ppxItem == NULL) ? NULL : *ppxItem; }
 
