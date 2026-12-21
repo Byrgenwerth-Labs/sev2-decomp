@@ -1,7 +1,5 @@
 #pragma once
-
 #include "Behaviour/Axon_BehaviourParams.h"
-
 class Asura_Chunk_Stream;
 
 // pdbx: 0x7E7B, 52 bytes, vtable 0x01A1C6E0
@@ -11,8 +9,10 @@ public:
     Axon_BehaviourParams_GS2Spline(const Axon_BehaviourParams_GS2Spline &xSplineParams);
     Axon_BehaviourParams_GS2Spline(const unsigned int uBehaviourType);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x01858490
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x018584E0
+    static const char *GetTypeNameStatic() { return "GS2 Spline"; }
     // match: 0x018081C0
     unsigned int GetAnimSet() const { return m_uAnimSet; }
     // match: 0x01808200
@@ -36,5 +36,5 @@ protected:
     /* 0x002E */ bool m_bMoveExactlyToDestination;
     /* 0x0030 */ int m_iNumMovementAttemptsBeforeTeleport;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
 };
