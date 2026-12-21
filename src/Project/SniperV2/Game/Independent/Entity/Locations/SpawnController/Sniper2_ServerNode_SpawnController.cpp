@@ -13,7 +13,7 @@
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Core/Sniper2_TacticalNavigation.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 
@@ -55,7 +55,7 @@ void Sniper2_SpawnTypeBlueprintAndWeight::ReadFromChunkStream(Asura_Chunk_Stream
     }
 
     Asura_Chunk_Stream_ReadHelper<1000> xReadHelper(xStream);
-    if (!xReadHelper.ReadAndCheckVersion(1001u)) {
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
 
         ASURA_ASSERTF(false, "Sniper2_SpawnTypeBlueprintAndWeight::ReadFromChunkStream - unhandled chunk version (%u)", xReadHelper.GetVersion());
         return;
