@@ -54,43 +54,43 @@
 
 
 
+// data: 0x01BAB2F4
+bool Asura_GUIMenu_System::s_bInitialised = false;
+// data: 0x01A2E9B8
+bool Asura_GUIMenu_System::s_bLoadGenericAudioDataDuringInitialisation = true;
+// data: 0x01BAB2F8
+Asura_ControlMap *Asura_GUIMenu_System::s_pxMenuControlMaps = NULL;
+// data: 0x01BAB2FC
+unsigned int Asura_GUIMenu_System::s_uControlMapIndexInUse = 0;
+// data: 0x01BAB2F5
+bool Asura_GUIMenu_System::s_bControlMapOnStack = false;
+// data: 0x01BAB300
+unsigned int Asura_GUIMenu_System::s_uTextInputID = 0;
+// data: 0x01BAB304
+float Asura_GUIMenu_System::s_fLastHAxisValue = 0.0f;
+// data: 0x01BAB308
+float Asura_GUIMenu_System::s_fLastVAxisValue = 0.0f;
+// data: 0x01A2E9B9
+bool Asura_GUIMenu_System::s_bShouldUpdateControls = true;
+// data: 0x01BAB30C
+unsigned int Asura_GUIMenu_System::s_uButtonInput = 0;
+// data: 0x01BAB070
+Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::s_apxMenuPages[160];
+// data: 0x01BAAFD0
+unsigned char Asura_GUIMenu_System::s_aucMenuPageUsageFlags[160];
+// data: 0x01BAB314
+unsigned int Asura_GUIMenu_System::s_uMenuPageCount = 0;
+// data: 0x01BAAFAC
+Asura_GUIMenu_Defered_Menu_Link Asura_GUIMenu_System::s_axDeferedMenuPages[4];
+// data: 0x01A2E9BC
+int Asura_GUIMenu_System::s_iSelectedMenuIndex = -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BAB33D
+bool Asura_GUIMenu_System::s_bNeedToUseRenderTarget = false;
+// data: 0x01BAB344
+int Asura_GUIMenu_System::s_iOldCursorX = 0;
+// data: 0x01BAB348
+int Asura_GUIMenu_System::s_iOldCursorY = 0;
 
 
 
@@ -110,41 +110,41 @@
 
 // data: 0x01BAB380
 Asura_LinkList<Asura_GUIMenu_System::RenderUpdatePageData *> Asura_GUIMenu_System::s_xRenderUpdateMenuPages; // dynamic initializer 0x018C5EC0
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BAB310
+Asura_Mempool *Asura_GUIMenu_System::s_pxRenderUpdateDataMempool = NULL;
+// data: 0x01BAB2F6
+bool Asura_GUIMenu_System::s_bDidGUIRenderAnythingThisFrame = false;
+// data: 0x01BAAE30
+Asura_GUIMenu_System::SoundEventEntry Asura_GUIMenu_System::s_xSoundsEntries[30];
+// data: 0x01A2E9BB
+bool Asura_GUIMenu_System::s_bGUIMenuInputEnabled = true;
+// data: 0x01BAB340
+Asura_GUIMenu_RenderTargetData *Asura_GUIMenu_System::s_pxRenderTarget = NULL;
+// data: 0x01BAB33C
+bool Asura_GUIMenu_System::s_bIsCurrentlyRenderingToTarget = false;
 
 // data: 0x01BAB390
 Asura_StringBuffer<64> Asura_GUIMenu_System::s_xUniqueName; // dynamic initializer 0x018C5F20
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BAAFA8
+unsigned int Asura_GUIMenu_System::s_uUniqueMenuNumber = 0;
+// data: 0x01BAAFA4
+unsigned int Asura_GUIMenu_System::s_uUniqueWidgetNumber = 0;
+// data: 0x01BAAFA0
+unsigned int Asura_GUIMenu_System::s_uUniqueElementNumber = 0;
+// data: 0x01BAB324
+int Asura_GUIMenu_System::s_iLanguage = 0;
+// data: 0x01BAAE2C
+bool Asura_GUIMenu_System::s_bAllowBack = false;
+// data: 0x01BAAF9C
+int Asura_GUIMenu_System::s_iConsoleVar_ActiveWidget = 0;
+// data: 0x01BAAF98
+int Asura_GUIMenu_System::s_iConsoleVar_LastActiveWidget = 0;
+// data: 0x01BAB2F0
+int Asura_GUIMenu_System::s_iConsoleVar_FocusedPage = 0;
+// data: 0x01BAAE2D
+bool Asura_GUIMenu_System::s_bConsoleVar_SuppressingInput = false;
+// data: 0x01BAB2F7
+bool Asura_GUIMenu_System::s_bRenderDebugInfo = false;
 
 // data: 0x01BAB3D0
 Asura_Vector_2 Asura_GUIMenu_System::s_xAutoMenuSizeDims; // dynamic initializer 0x018C5F70
@@ -154,43 +154,43 @@ Asura_Vector_2 Asura_GUIMenu_System::s_xAutoMenuOffsetDims; // dynamic initializ
 Asura_Vector_2 Asura_GUIMenu_System::s_xVirtualResolution; // dynamic initializer 0x018C6020
 // data: 0x01BAB3E8
 Asura_Vector_2 Asura_GUIMenu_System::s_xVirtualScreenScale; // dynamic initializer 0x018C6080
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BAB31C
+bool Asura_GUIMenu_System::s_bRenderDebugBounds = false;
+// data: 0x01BAB31D
+bool Asura_GUIMenu_System::s_bRenderSafetyBorder = false;
+// data: 0x01BAB31E
+bool Asura_GUIMenu_System::s_bRenderFunctionalInfo = false;
+// data: 0x01BAB31F
+bool Asura_GUIMenu_System::s_bRenderAnimatorInfo = false;
+// data: 0x01A2E9BA
+bool Asura_GUIMenu_System::s_bRenderAnimatorInfoPlayingOnly = true;
+// data: 0x01BAB318
+void (*Asura_GUIMenu_System::s_pfMessageCallback)(const Asura_Message_GUIMenu_Notify *) = NULL;
+// data: 0x01BAB320
+bool Asura_GUIMenu_System::s_bUseCursor = false;
+// data: 0x01BAB321
+bool Asura_GUIMenu_System::s_bAllowCursorDeselect = false;
+// data: 0x01BAB322
+bool Asura_GUIMenu_System::s_bAutoMenuSizesSet = false;
 
 // data: 0x01BAB3F0
 Asura_TemplateHashTree<Asura_GUIMenu_Menu_Widget_Match> Asura_GUIMenu_System::s_xFastWidgetLookUpTree; // dynamic initializer 0x018C60E0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BAB328
+unsigned int Asura_GUIMenu_System::s_uPageHandlingInput = 0;
+// data: 0x01BAB32C
+const Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::s_pxLoadingMenu = NULL;
+// data: 0x01BAB330
+void (*Asura_GUIMenu_System::s_pfnProjectPostInitialiseCallback)() = NULL;
+// data: 0x01BAB334
+void (*Asura_GUIMenu_System::s_pfnProjectPreResetCallback)() = NULL;
+// data: 0x01BAB338
+void (*Asura_GUIMenu_System::s_pfnProjectPreShutdownCallback)() = NULL;
+// data: 0x01BAAFCC
+void (*Asura_GUIMenu_System::s_pfnMenuPageOpenCallback)(const char *) = NULL;
+// data: 0x01A2E9C0
+float Asura_GUIMenu_System::s_fMenuSystemSpeed = 1.0f;
+// data: 0x01BAB323
+bool Asura_GUIMenu_System::s_bRenderWidescreenBarsThisFrame = false;
 
 // match: 0x00FB0C80
 
