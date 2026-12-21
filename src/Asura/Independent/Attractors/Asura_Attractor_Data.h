@@ -68,8 +68,15 @@ public:
     unsigned int GetGuid() const { return m_uID; }
     // match: 0x00C16F40
     bool IsDestroyed() const { return false; }
-    bool IsActive() const;
     void SetActive(bool);
+
+
+
+
+
+
+    // match: 0x013B4970
+    bool IsActive() const { return (m_uFlags & 1u) != 0u; }
 
 private:
     friend class Asura_Chunk_Attractors;
