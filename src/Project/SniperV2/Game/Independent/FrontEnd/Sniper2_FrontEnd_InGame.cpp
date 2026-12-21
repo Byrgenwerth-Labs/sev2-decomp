@@ -377,8 +377,8 @@ void Sniper2_FrontEnd_InGame::RequestInGameScreen(GUIMENU_ID uScreenToOpen, bool
         break;
 
 
-    default:
 
+    default:
         break;
 
     }
