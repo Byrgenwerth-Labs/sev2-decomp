@@ -1943,31 +1943,31 @@ void Asura_Dynamic_Music_System::CheckForImmediateStopTrigger()
 // match: 0x011A4830
 void Asura_Dynamic_Music_System::Shutdown()
 {
-    Asura_Dynamic_Music_Trigger_Data *pxData;
     if (!s_bInitialised) {
+
         ASURA_ASSERT(false, "Dynamic music system not initialised");
         return;
     }
+
     s_eResumeState = RESUME_STATE_NONE;
+
     Asura_DMS_Automation::Shutdown();
-    Asura_Dynamic_Music_System::Stop();
+
+
+    Stop();
+
+
     while (s_xTracks.GetNumEntries()) {
-        if (s_xTracks.PopHeadObject() != NULL) {
-        } else {
-        }
+
+        delete s_xTracks.PopHeadObject();
     }
+
+
     while (!s_xTriggerDataList.IsEmpty()) {
-        pxData = s_xTriggerDataList.PopHeadObject();
-        if (pxData != NULL) {
-        } else {
-        }
+
+        Asura_Dynamic_Music_Trigger_Data *pxData = s_xTriggerDataList.PopHeadObject();
+        delete pxData;
     }
-
-
-
-
-
-
 }
 
 // match: 0x011A4B30
@@ -2120,20 +2120,20 @@ void Asura_Dynamic_Music_System::Pause()
 void Asura_Dynamic_Music_System::Unpause()
 {
     if (s_iPaused == 0) {
+
         return;
     }
-    s_iPaused = s_iPaused - 1;
-    for (int iActiveTrack = 0; iActiveTrack < 2; iActiveTrack++) {
-        if (s_pxActiveTracks[iActiveTrack] != NULL) {
-            s_pxActiveTracks[iActiveTrack]->Unpause();
+
+    if (--s_iPaused == 0) {
+
+        for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
+
+            if (s_pxActiveTracks[iActiveTrack]) {
+
+                s_pxActiveTracks[iActiveTrack]->Unpause();
+            }
         }
     }
-
-
-
-
-
-
 
 
 }
@@ -2147,36 +2147,36 @@ bool Asura_Dynamic_Music_System::IsPaused()
 // match: 0x011A5390
 void Asura_Dynamic_Music_System::Stop()
 {
-
-    Asura_Dynamic_Music_ActiveTrigger *pxTrigger;
     if (!s_bInitialised) {
+
         ASURA_ASSERT(false, "Dynamic music system not initialised");
         return;
     }
+
     Asura_DMS_Automation::StopAutomation();
-    for (int iTrack = 0; iTrack < 2; iTrack++) {
-        if (s_pxActiveTracks[iTrack] != NULL) {
+
+
+    for (int iTrack = 0; iTrack < NUM_ACTIVE_TRACKS; iTrack++) {
+
+        if (s_pxActiveTracks[iTrack]) {
+
             s_pxActiveTracks[iTrack]->Clear();
-            if (s_pxActiveTracks[iTrack] != NULL) {
-            } else {
-            }
+            delete s_pxActiveTracks[iTrack];
             s_pxActiveTracks[iTrack] = NULL;
         }
     }
+
+
     while (!s_xActiveTriggerList.IsEmpty()) {
-        pxTrigger = s_xActiveTriggerList.PopHeadObject();
-        delete (pxTrigger);
+
+        Asura_Dynamic_Music_ActiveTrigger *pxTrigger = s_xActiveTriggerList.PopHeadObject();
+        delete pxTrigger;
     }
-    delete (s_pxCurrentTrigger);
+    delete s_pxCurrentTrigger;
     s_pxCurrentTrigger = NULL;
+
+
     s_iPaused = 0;
-
-
-
-
-
-
-
 }
 
 
