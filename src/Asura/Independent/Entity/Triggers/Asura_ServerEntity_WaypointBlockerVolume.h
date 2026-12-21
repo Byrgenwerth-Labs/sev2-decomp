@@ -43,6 +43,6 @@ protected:
         /* 0x006C:0 */ unsigned int m_bBlockedLinks : 1;
     };
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2u;
     static Asura_Hashed_List<Asura_ServerEntity_WaypointBlockerVolume> s_xList;
 };
