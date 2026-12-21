@@ -296,13 +296,13 @@ private:
 
 
 // match: 0x00EE48E0
-static Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Event &xEvent)
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Event &xEvent)
 {
     xEvent.ReadFromChunkStream(xStream);
     return xStream;
 }
 // match: 0x00EE49A0
-static Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Event &xEvent)
+static inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Event &xEvent)
 {
     xEvent.WriteToChunkStream(xStream);
     return xStream;
