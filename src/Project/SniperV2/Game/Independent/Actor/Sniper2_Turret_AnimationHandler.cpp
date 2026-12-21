@@ -22,25 +22,25 @@
 #include "Core/Asura_MaterialFlags.h"
 // data: 0x01A39C90
 static float dbg_fAimGroupBlendRate = 5.0f;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "Core/Asura_TextureFlags.h"
+#include "Core/Asura_TextureManagement.h"
+#include "Core/MetaElements/Asura_MetaTag_ReferenceList.h"
+#include "Entity/Container/Asura_Container_UID.h"
+#include "Mesh/Asura_Mesh.h"
+#include "Mesh/Asura_Mesh_PolygonFlags.h"
+#include "Physics/Asura_Physics_CollisionReport.h"
+#include "Physics/Constraints/Asura_Physics_Constraint.h"
+#include "Physics/Constraints/Asura_Physics_Constraint_List.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
+#include "Actor/Sniper2_Actor_AnimationHandler.h"
+#include "Actor/Sniper2_Actor_MoveTestsHandler.h"
+#include "Animation/Sniper2_AnimationBlend.h"
+#include "Animation/Sniper2_AnimFlags.h"
+#include "Core/Sniper2_Enums.h"
+#include "Entity/Sniper2_Messages.h"
+#include "Inventory/Items/Sniper2_InventoryItem_Trap.h"
+#include "Inventory/Sniper2_Inventory_ItemTypes.h"
+#include "Inventory/Sniper2_InventoryItem_Messages.h"
 
 
 
