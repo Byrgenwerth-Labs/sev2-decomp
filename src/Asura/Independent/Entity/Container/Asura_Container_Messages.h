@@ -9,7 +9,7 @@ class Asura_NetMsg;
 class Asura_Physics_Object;
 class Asura_ServerEntity_Container;
 
-// pdbx: 0xE080, 28 bytes
+
 class Asura_Container_PosOrient {
 public:
 
@@ -71,7 +71,7 @@ public:
     /* 0x000C */ Asura_Quat m_xOrient;
 };
 
-// pdbx: 0xE08D, 52 bytes
+
 class Asura_Container_PosOrientVel : public Asura_Container_PosOrient {
 public:
     void SetDataFromPhysics(const Asura_Physics_Object *pxPhysics);
@@ -88,7 +88,7 @@ public:
     /* 0x0028 */ Asura_Vector_3 m_xAngVelocity;
 };
 
-// pdbx: 0xE099, 24 bytes
+
 class Asura_Container_Velocity {
 public:
 
@@ -106,10 +106,10 @@ public:
     /* 0x000C */ Asura_Vector_3 m_xAngVelocity;
 };
 
-// pdbx: 0xE0A6, 32 bytes
+
 class Asura_Container_PhysicsParam : public Asura_Container_PosOrient {
 public:
-    /* 0x001C */ unsigned int m_uUniqueID;
+
 
 
 
@@ -124,13 +124,13 @@ public:
         m_xOrient.Identity();
         m_uUniqueID = 0xFFFFFFFF;
     }
+    /* 0x001C */ unsigned int m_uUniqueID;
 };
 
-// pdbx: 0xE0AD, 8 bytes
 class Asura_Container_FloatParam {
 public:
-    /* 0x0000 */ unsigned int m_uUniqueID;
-    /* 0x0004 */ float m_fFloatValue;
+
+
 
 
 
@@ -144,12 +144,12 @@ public:
 
     // match: 0x00F1B6E0
     Asura_Container_FloatParam(unsigned int uUniqueID, float fFloatValue) : m_uUniqueID(uUniqueID), m_fFloatValue(fFloatValue) { }
+    /* 0x0000 */ unsigned int m_uUniqueID;
+    /* 0x0004 */ float m_fFloatValue;
 };
 
-// pdbx: 0xE0B2, 4 bytes
 class Asura_Container_ForcedOffInstanceParam {
 public:
-    /* 0x0000 */ unsigned int m_uUniqueID;
 
 
 
@@ -157,15 +157,15 @@ public:
 
     // match: 0x00ECD060
     Asura_Container_ForcedOffInstanceParam() : m_uUniqueID(0xFFFFFFFF) { }
+    /* 0x0000 */ unsigned int m_uUniqueID;
 };
 
-// pdbx: 0xE0BF, 44 bytes
 class Asura_Container_SharedMeshCachedData {
 public:
-    /* 0x0000 */ unsigned int m_uUniqueID;
-    /* 0x0004 */ Asura_Quat m_xSharedOrientQuat;
-    /* 0x0014 */ Asura_Vector_3 m_xSharedPosition_Centre;
-    /* 0x0020 */ Asura_Vector_3 m_xSharedPosition_Pivot;
+
+
+
+
 
 
 
@@ -189,15 +189,15 @@ public:
         m_xSharedPosition_Centre.Zero();
         m_xSharedPosition_Pivot.Zero();
     }
+    /* 0x0000 */ unsigned int m_uUniqueID;
+    /* 0x0004 */ Asura_Quat m_xSharedOrientQuat;
+    /* 0x0014 */ Asura_Vector_3 m_xSharedPosition_Centre;
+    /* 0x0020 */ Asura_Vector_3 m_xSharedPosition_Pivot;
 };
 
 // vtable: 0x0195D424
-// pdbx: 0xE0F0, 56 bytes
 class Asura_Container_Create_Stream : public Asura_Chunk_Memory_Stream {
 public:
-
-
-
 
 
 
@@ -232,10 +232,10 @@ public:
     Asura_Container_Create_Stream &operator>>(Asura_Message_Container_OverrideState &xParam);
     Asura_Container_Create_Stream &operator>>(Asura_Container_ForcedOffInstanceParam &xParam);
 
-private:
-    /* 0x0034 */ unsigned int m_uNumWritten;
 
-public:
+
+
+
     // match: 0x00EE9A20
     Asura_Container_Create_Stream &operator<<(const unsigned int &uParam)
     {
@@ -250,9 +250,9 @@ public:
         xStream >> uParam;
         return *this;
     }
+private:
+    /* 0x0034 */ unsigned int m_uNumWritten;
 };
-
-// pdbx: 0xE108, 8 bytes
 class Asura_Message_Container_ClientUpdate {
 public:
     void FillIn(const Asura_ServerEntity_Container *pxServer);
@@ -335,7 +335,7 @@ protected:
 
 
 
-// pdbx: 0xE11B, 40 bytes
+
 class Asura_Message_Container_ClientUpdate_Extended1 : public Asura_Message_Container_ClientUpdate {
 public:
     void FillIn(const Asura_ServerEntity_Container *pxServer);
@@ -356,7 +356,7 @@ protected:
 
 
 
-// pdbx: 0xE12F, 172 bytes
+
 class Asura_Message_Container_ClientUpdate_Extended : public Asura_Message_Container_ClientUpdate {
 public:
     void FillIn(const Asura_ServerEntity_Container *pxServer);
@@ -373,7 +373,7 @@ protected:
 };
 
 // guess: Asura_Message_Container_Create: out-of-line functions in Asura_Container_Messages.cpp (2)
-// pdbx: 0x1E897, 52 bytes
+
 class Asura_Message_Container_Create {
 public:
     void FillIn(Asura_Container_Create_Stream &xStream, const Asura_ServerEntity_Container *pxServer);
