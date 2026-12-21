@@ -851,111 +851,111 @@ unsigned int Asura_AnimationController_Animation::TweenBoundingBox(Asura_Boundin
 
 
 
+// match: 0x00BAD770
+unsigned int Asura_AnimationController_Animation::TweenBoneData(const Asura_Hierarchy_Skin &xSkin, const unsigned int uFirstBone, const unsigned int uLODLastBone, const unsigned int uRealLastBone, const float fWeight, const bool bDeltasUseBlends, Asura_AnimationController_Group *pxParentGroup)
+{
+    const bool bDontTweenRootOrientation = (m_uControllerFlags & 0x200000) != 0;
+    const bool bDontTweenRootPosition = (m_uControllerFlags & 0x100000) != 0;
 
+    Asura_Hierarchy_Tween &xToTweenStore = pxParentGroup->GetTweenStore();
+    unsigned int uLastValidBone = Asura_Maths::Min<unsigned int>(uLODLastBone, xSkin.NumberOfBones - 1);
 
 
 
+    if (!m_pxBoneReferenceTable && m_pxAnimation) {
 
+        uLastValidBone = Asura_Maths::Min<unsigned int>(uLastValidBone, m_pxAnimation->NumberOfBones - 1);
+    }
 
+    Asura_Hierarchy_Bone_RestFrame xTempRestFrame;
 
 
 
 
 
 
+    xToTweenStore.PreFetchBoneData(uFirstBone);
 
 
+    for (unsigned int uBone = uFirstBone; uBone <= uLastValidBone; ++uBone) {
 
 
+        if (uBone < uLastValidBone) {
 
+            xToTweenStore.PreFetchBoneData(uBone + 1);
+        }
 
 
+        bool bHasData = CalculateBoneRelativeData(xSkin, uBone, xTempRestFrame);
 
 
+        if (!bHasData && m_bIsDeltaAnimation && bDeltasUseBlends && xToTweenStore.IsBoneDataValid(uBone) && xToTweenStore.IsBoneDataDelta(uBone)) {
 
+            xTempRestFrame.Position.Zero();
+            xTempRestFrame.Quat.Identity();
+            bHasData = true;
+        }
 
+        if (bHasData) {
 
 
 
+            const bool bBlendBoneData = m_bIsDeltaAnimation ? (xToTweenStore.IsBoneDataDelta(uBone) ? bDeltasUseBlends : false) : true;
 
 
+            if (bBlendBoneData) {
 
+                if (bDontTweenRootPosition && uBone == 0) {
 
+                    xToTweenStore.BlendBoneData(uBone, xTempRestFrame.Position, m_bIsDeltaAnimation, 1.0f);
 
+                } else {
 
+                    xToTweenStore.BlendBoneData(uBone, xTempRestFrame.Position, m_bIsDeltaAnimation, fWeight);
+                }
 
+                if (bDontTweenRootOrientation && uBone == 0) {
 
+                    xToTweenStore.BlendBoneData(uBone, xTempRestFrame.Quat, m_bIsDeltaAnimation, 1.0f);
 
+                } else {
 
+                    xToTweenStore.BlendBoneData(uBone, xTempRestFrame.Quat, m_bIsDeltaAnimation, fWeight);
+                }
 
+            } else {
 
 
 
 
+                if (bDontTweenRootPosition && uBone == 0) {
 
+                    xToTweenStore.AddBoneData(uBone, xTempRestFrame.Position, 1.0f);
 
+                } else {
 
+                    xToTweenStore.AddBoneData(uBone, xTempRestFrame.Position, fWeight);
+                }
 
+                if (uBone == 0 && bDontTweenRootOrientation) {
 
+                    xToTweenStore.AddBoneData(uBone, xTempRestFrame.Quat, 1.0f);
 
+                } else {
 
+                    xToTweenStore.AddBoneData(uBone, xTempRestFrame.Quat, fWeight);
+                }
+            }
+        }
+    }
 
 
+    (void)uRealLastBone; // RULE-EXCEPTION: R17, parameter in the PDB with no code using it
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return 1;
+}
 
 
 
