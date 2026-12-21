@@ -183,7 +183,6 @@ private:
 
 
 
-
 template <typename T, bool bSmall = (sizeof(T) <= sizeof(void *))>
 struct Asura_CollectionParamType { typedef const T &Type; };
 template <typename T>
