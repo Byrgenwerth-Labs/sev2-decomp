@@ -56,8 +56,8 @@ Asura_Container_PhysicsBlock::Asura_Container_PhysicsBlock()
 {
 }
 // match: 0x00EC9140
-Asura_Container_PhysicsBlock::~Asura_Container_PhysicsBlock()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_Container_PhysicsBlock::~Asura_Container_PhysicsBlock() {
     delete m_pxInterpolator;
     delete m_pxPosOri;
 }
@@ -540,8 +540,8 @@ Asura_ClientEntity_Container::~Asura_ClientEntity_Container()
 }
 
 
-
 // match: 0x00ECAF30
+// stop: relocation CRC 0xB751CFDD vs 0xE381C16A (lines exact, bytes match; ucIgnore static scope ordinals differ)
 bool Asura_ClientEntity_Container::HandleMessage(const Asura_Message *pxMessage)
 {
     ASURA_ASSERT(pxMessage, "Null message");
