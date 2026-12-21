@@ -166,7 +166,13 @@ private:
 
 
 
+// match: 0x00CB3040
+inline Asura_Callback_Wrapper<void>::Asura_Callback_Wrapper<void>(const Asura_Callback_Base<void> &xCallback)
+{
 
+    m_pxCallback = NULL;
+    SetCallback(&xCallback);
+}
 
 
 
@@ -184,6 +190,16 @@ private:
 
 
 
+// match: 0x00CB2390
+inline Asura_Callback_Wrapper<void>::~Asura_Callback_Wrapper<void>()
+{
+    // pdbx: partial lift (1 of 19 instructions unrecognised)
+    if (m_pxCallback != NULL) {
+        m_pxCallback->~Asura_Callback_Base<void>();
+        // unrec +0x0060: mov dword ptr [ebp - 0xe8], eax
+        return;
+    }
+} // pdbx: the closing brace's line entry is line 197
 
 
 
@@ -192,50 +208,34 @@ private:
 
 
 
+// match: 0x00CB3170
+inline void Asura_Callback_Wrapper<void>::SetCallback(const Asura_Callback_Base<void> *pxCallback)
+{
+    MakeNull();
+    if (pxCallback != NULL) {
+        if (!pxCallback->IsNull()) {
+        } else {
+        }
+        m_pxCallback = NULL;
+    }
+} // pdbx: the closing brace's line entry is line 216
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CB3230
+inline void Asura_Callback_Wrapper<void>::MakeNull()
+{
+    // pdbx: partial lift (1 of 21 instructions unrecognised)
+    if (m_pxCallback != NULL) {
+        m_pxCallback->~Asura_Callback_Base<void>();
+        // unrec +0x0060: mov dword ptr [ebp - 0xe8], eax
+    } else {
+    }
+    m_pxCallback = NULL;
+} // pdbx: the closing brace's line entry is line 233
 
 
 
@@ -681,33 +681,33 @@ private:
 
 
 
+// match: 0x00CB1160
+inline Asura_Callback_Void<void>::Asura_Callback_Void<void>(void (__cdecl *pFnPtr)())
+    : Asura_Callback_Base<void>(8u), m_pCallbackFnPtr(pFnPtr)
+{
+}
+
+// match: 0x00CB11D0
+inline Asura_Callback_Base<void> *Asura_Callback_Void<void>::Clone() const
+{
+    return new Asura_Callback_Void<void>(m_pCallbackFnPtr);
+}
 
 
 
 
 
 
+// match: 0x00CB1320
+inline void Asura_Callback_Void<void>::Execute() const { m_pCallbackFnPtr(); }
+// match: 0x00CB1380
+inline bool Asura_Callback_Void<void>::IsNull() const { return m_pCallbackFnPtr == NULL; }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CB13D0
+inline unsigned int Asura_Callback_Void<void>::GetSize() const { return 12u; }
 
 
 

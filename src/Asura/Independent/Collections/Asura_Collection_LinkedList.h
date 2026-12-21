@@ -159,8 +159,8 @@
 
 
 
-
-
+// match: 0x00CB2F10
+inline Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >::BeginIteration() { return GetBegin(); }
 
 
 
@@ -485,13 +485,13 @@ private:
 
 
 
+// match: 0x00CB2C30
+inline bool Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >::Contains(const Asura_FunctionSequencerT<void>::FunctionNode<void> &xTarget) const
+{
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xIterator = FindIterator(xTarget);
 
-
-
-
-
-
-
+    return xIterator.IsIterating();
+}
 
 
 
@@ -545,17 +545,17 @@ private:
 
 
 
+// match: 0x00CB29E0
+inline bool Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >::Insert(Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > &xIterator, const Asura_FunctionSequencerT<void>::FunctionNode<void> &xData)
+{
+    Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > *pxNewNode;
+    pxNewNode = InsertReturningNode(xIterator, xData);
 
 
+    xIterator = Asura_CollectionIterator_Factory<Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > >::Create<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > >(*this, pxNewNode);
 
-
-
-
-
-
-
-
-
+    return pxNewNode != NULL;
+}
 
 public:
     bool PushBack(typename Asura_ListArgument<T>::Type xData)

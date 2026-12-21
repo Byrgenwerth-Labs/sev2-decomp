@@ -25,32 +25,32 @@ public:
 
 
 
+// match: 0x00CB4610
+inline Asura_Mempool::Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool)
+{
+
+    ASURA_ASSERT(uElementSize > 0, "Invalid element size.");
+    ASURA_ASSERT(uNumElements > 0, "Invalid element count.");
 
 
 
 
 
+    ASURA_ASSERT(uElementSize >= sizeof(u_char*), "Elements are too small.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    m_bAllocatedOwnPool = pucPool == NULL;
+    if (pucPool != NULL) {
+    } else {
+    }
+    m_pucPool = operator new[](uElementSize * uNumElements);
+    if (m_bAllocatedOwnPool) {
+    } else {
+    }
+    m_pbAllocatedElement = NULL;
+    m_uElementSize = uElementSize;
+    m_uNumElements = uNumElements;
+    Reset();
+} // pdbx: the closing brace's line entry is line 52
 
 
 

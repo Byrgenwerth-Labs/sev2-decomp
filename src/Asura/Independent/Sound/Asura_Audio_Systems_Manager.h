@@ -38,7 +38,7 @@ public:
     static void Initialise();
     // match: 0x00CB1070
     // Asura_Audio_Systems_Manager::Update
-    static void Update() { }
+    static void Update() { Update(0xFFFFu); }
     static void Update(const unsigned int);
     static void Shutdown();
     static void Reset();
