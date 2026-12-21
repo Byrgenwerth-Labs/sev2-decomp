@@ -20,9 +20,9 @@
 #include "Vehicle/Sniper2_ArmouredCar_AnimationHandler.h"
 #include "Vehicle/Sniper2_Tank_AnimationHandler.h"
 // data: 0x01A35D3C
-unsigned int Sniper2_ClientVehicle_ArmouredCar::s_auFuelCapMarker[6] = { 0xA6B7D574, 0xA6B7D575, 0xA6B7D576, 0xA6B7D577, 0x1D6BD276, 0x9064DD8D };
+unsigned int Sniper2_ClientVehicle_ArmouredCar::s_auFuelCapMarker[uNUM_FUELCAPS] = { 0xA6B7D574, 0xA6B7D575, 0xA6B7D576, 0xA6B7D577, 0x1D6BD276, 0x9064DD8D };
 // data: 0x01A35D54
-unsigned int Sniper2_ClientVehicle_ArmouredCar::s_auFuelCapDamagedBodyParts[6] = { 0x34219648, 0x34219649, 0x3421964A, 0x3421964B, 0x9F0F50CE, 0x9F0F50CF };
+unsigned int Sniper2_ClientVehicle_ArmouredCar::s_auFuelCapDamagedBodyParts[uNUM_FUELCAPS] = { 0x34219648, 0x34219649, 0x3421964A, 0x3421964B, 0x9F0F50CE, 0x9F0F50CF };
 // data: 0x01E64D24
 Asura_Hashed_List<Sniper2_ClientVehicle_ArmouredCar> Sniper2_ClientVehicle_ArmouredCar::s_xList(2, false);
 
@@ -295,118 +295,118 @@ void Sniper2_ClientVehicle_ArmouredCar::UpdateCarSounds()
     else {
 
 
-    if (GetVelocity() == 0.0f) {
+        if (GetVelocity() == 0.0f) {
 
 
 
-        if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE] != -1) {
+            if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE] != -1) {
 
-            Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], -1.0f, true);
-            m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE] = -1;
-        }
-
-
-
-        if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1] != -1) {
-
-            Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], -1.0f, true);
-            m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1] = -1;
-        }
-
-
-
-        if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2] != -1) {
-
-            Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], -1.0f, true);
-            m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2] = -1;
-        }
-
-
-
-        if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE])) {
-
-
-            Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], xOurPos);
-        }
-        else {
-
-            if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] != NULL) {
-
-                Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], &xOurPos, 1.0f, GetGuid(), 1.0f);
+                Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], -1.0f, true);
+                m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE] = -1;
             }
-        }
-
-    }
-    else {
 
 
 
-        if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] != -1) {
+            if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1] != -1) {
 
-            Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], -1.0f, true);
-            m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] = -1;
-        }
-
-
-
-        if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE])) {
+                Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], -1.0f, true);
+                m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1] = -1;
+            }
 
 
-            Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], xOurPos);
-            float fNewPitchScale = (GetVelocity() / fMaxVelocity) * m_fTruckMovingPitchScale;
 
-            if (fNewPitchScale > m_fActualPitchScale + fStep) {
+            if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2] != -1) {
 
-                m_fActualPitchScale += fStep;
+                Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], -1.0f, true);
+                m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2] = -1;
+            }
+
+
+
+            if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE])) {
+
+
+                Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], xOurPos);
             }
             else {
 
-                m_fActualPitchScale = fNewPitchScale;
+                if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] != NULL) {
+
+                    Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], &xOurPos, 1.0f, GetGuid(), 1.0f);
+                }
             }
 
-            m_fActualPitchScale = Asura_Maths::ClampToRange<float>(m_fActualPitchScale, m_fMinPitchScale, m_fMaxPitchScale);
-
-            Asura_Sound_Event_System::SetPitchScale(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], m_fActualPitchScale);
         }
         else {
 
-            if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_MOVE] != NULL) {
 
-                Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], &xOurPos, 1.0f, GetGuid(), 1.0f);
-                m_fTruckMovingPitchScale = Asura_Sound_Event_System::GetPitchScale(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE]);
+
+            if (m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] != -1) {
+
+                Asura_Sound_Event_System::Stop(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE], -1.0f, true);
+                m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] = -1;
+            }
+
+
+
+            if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE])) {
+
+
+                Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], xOurPos);
+                float fNewPitchScale = (GetVelocity() / fMaxVelocity) * m_fTruckMovingPitchScale;
+
+                if (fNewPitchScale > m_fActualPitchScale + fStep) {
+
+                    m_fActualPitchScale += fStep;
+                }
+                else {
+
+                    m_fActualPitchScale = fNewPitchScale;
+                }
+
+                m_fActualPitchScale = Asura_Maths::ClampToRange<float>(m_fActualPitchScale, m_fMinPitchScale, m_fMaxPitchScale);
+
+                Asura_Sound_Event_System::SetPitchScale(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], m_fActualPitchScale);
+            }
+            else {
+
+                if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_MOVE] != NULL) {
+
+                    Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE], &xOurPos, 1.0f, GetGuid(), 1.0f);
+                    m_fTruckMovingPitchScale = Asura_Sound_Event_System::GetPitchScale(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ENGINE_MOVE]);
+                }
+            }
+
+
+
+            if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1])) {
+
+
+                Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], xFrontSoundPos);
+            }
+            else {
+
+                if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1] != NULL) {
+
+                    Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], &xFrontSoundPos, 1.0f, GetGuid(), 1.0f);
+                }
+            }
+
+
+
+            if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2])) {
+
+
+                Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], xBackSoundPos);
+            }
+            else {
+
+                if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] != NULL) { // BUG: the original tests the idle event, not ADDITIONAL_MOVE_2, which it plays
+
+                    Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], &xBackSoundPos, 1.0f, GetGuid(), 1.0f);
+                }
             }
         }
-
-
-
-        if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1])) {
-
-
-            Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], xFrontSoundPos);
-        }
-        else {
-
-            if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1] != NULL) {
-
-                Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_1], &xFrontSoundPos, 1.0f, GetGuid(), 1.0f);
-            }
-        }
-
-
-
-        if (Asura_Sound_Event_System::IsPlaying(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2])) {
-
-
-            Asura_Sound_Event_System::UpdatePosition(m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], xBackSoundPos);
-        }
-        else {
-
-            if (m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ENGINE_IDLE] != NULL) {
-
-                Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], &m_aiSoundEventHandles[ARMOURED_CAR_SOUNDS_ADDITIONAL_MOVE_2], &xBackSoundPos, 1.0f, GetGuid(), 1.0f);
-            }
-        }
-    }
     }
 }
 
@@ -592,7 +592,7 @@ void Sniper2_ClientVehicle_ArmouredCar::Update()
 // match: 0x015F2C90
 void Sniper2_ClientVehicle_ArmouredCar::UpdateTurretSounds()
 {
-    Sniper2_Tank_AnimationHandler *pxTankAnimHandler = static_cast<Sniper2_Tank_AnimationHandler *>(m_pxAnimationHandler);
+    Sniper2_Tank_AnimationHandler *pxTankAnimHandler = static_cast<Sniper2_Tank_AnimationHandler *>(m_pxAnimationHandler); // BUG: the original casts to the tank's handler; PostCreateInitialise creates a Sniper2_ArmouredCar_AnimationHandler
 
     if (pxTankAnimHandler == NULL) {
 
@@ -760,7 +760,7 @@ void Sniper2_ClientVehicle_ArmouredCar::InitialiseInventorySystem()
 // match: 0x015F3610
 unsigned int Sniper2_ClientVehicle_ArmouredCar::GetFuelCapMarkerParam(unsigned int uIndex)
 {
-    if (uIndex < 6) {
+    if (uIndex < uNUM_FUELCAPS) {
 
         return s_auFuelCapMarker[uIndex];
     }
@@ -774,7 +774,7 @@ bool Sniper2_ClientVehicle_ArmouredCar::IsAttachWeakSpot(const unsigned int uAtt
 
     if (pxBlueprint != NULL) {
 
-        for (unsigned int u = 0; u < 6; ++u) {
+        for (unsigned int u = 0; u < uNUM_FUELCAPS; ++u) {
 
             if ((u <= 3 && m_bHasFrontFuelTanks) || (u == 4 && m_bHasLeftFuelTanks) || (u == 5 && m_bHasRightFuelTanks)) {
 
@@ -795,7 +795,7 @@ unsigned int Sniper2_ClientVehicle_ArmouredCar::GetDamagedBodyPartFromMarker(uns
 
     if (pxBlueprint != NULL) {
 
-        for (unsigned int u = 0; u < 6; ++u) {
+        for (unsigned int u = 0; u < uNUM_FUELCAPS; ++u) {
 
 
             if ((u <= 3 && m_bHasFrontFuelTanks) || (u == 4 && m_bHasLeftFuelTanks) || (u == 5 && m_bHasRightFuelTanks)) {

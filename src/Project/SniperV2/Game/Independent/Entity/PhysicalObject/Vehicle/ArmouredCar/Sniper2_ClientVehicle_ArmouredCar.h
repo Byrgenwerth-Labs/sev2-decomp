@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
-
+#include "Core/Sniper2_CollisionAvoidance_Controller.h"
 class Asura_AnimationAttachment_Animation;
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
@@ -60,24 +60,24 @@ public:
     void SetTargetTurnDirection(Asura_Vector_3 &);
     const Asura_Vector_3 &GetTargetTurnDirection() const;
     void SetVelocity(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetVelocityVector() const;
 
 
 
 
 
-
+    // match: 0x017C4700
+    const Asura_Vector_3 &GetVelocityVector() const { return m_xVelocity; }
     void SetMovementAngle(float);
     // match: 0x015F0F80
     virtual float GetMovementAngle() const { return m_fMovementAngle; }
     // match: 0x015F3060
     float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
-    bool GetTurretAnimDirectionIsLeft() const;
-    const Asura_Vector_3 &GetTurretAimDirection() const;
+    // match: 0x017C3070
+    bool GetTurretAnimDirectionIsLeft() const { return m_bTurretAnimDirectionIsLeft; }
+    // match: 0x017C3880
+    const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
     void SetTurretAimDirection(Asura_Vector_3 &);
     void InitialiseInventorySystem();
-
-
     // match: 0x015F0FC0
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
     virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const;
@@ -92,7 +92,7 @@ public:
     // match: 0x015F1040
     virtual bool IsAIActor() const { return true; }
     // match: 0x015F1080
-    virtual unsigned int GetCurrentAlertState() const { return 3u; }
+    virtual unsigned int GetCurrentAlertState() const { return SNIPER2_ALERT_STATE_AGGRESSIVE; }
 protected:
     void CreateSounds();
     void UpdateCarSounds();
@@ -125,9 +125,9 @@ protected:
     /* 0x01F9 */ bool m_bHasLeftFuelTanks;
     /* 0x01FA */ bool m_bHasRightFuelTanks;
 private:
-    static const unsigned int uNUM_FUELCAPS;
-    static unsigned int s_auFuelCapMarker[6];
-    static unsigned int s_auFuelCapDamagedBodyParts[6];
+    static const unsigned int uNUM_FUELCAPS = 6;
+    static unsigned int s_auFuelCapMarker[uNUM_FUELCAPS];
+    static unsigned int s_auFuelCapDamagedBodyParts[uNUM_FUELCAPS];
 public:
     typedef Sniper2_ClientEntity_Vehicle PARENT;
 private:
