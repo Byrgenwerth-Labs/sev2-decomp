@@ -2148,57 +2148,57 @@ void Sniper2_Vertebrate_AnimationHandler::RequestIKSolverReinitialisation() {
 
 
 
+// match: 0x017528E0
+void Sniper2_Vertebrate_AnimationHandler::Render() const {
+    Asura_Ragdoll_Wrapper *pxRagdollWrapper = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+    Asura_Physics_Ragdoll *pxRagdoll = NULL;
+    if (pxRagdollWrapper != NULL) {
 
 
+        if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
+
+            Asura_CPUProfile_Renderer::SetName(46, "Entity Render - Ragdoll Animation Update"); Asura_CPUProfile_Renderer::StartProfile(46);
+        }
+
+        if (!pxRagdollWrapper->IsFadingOut()) {
+
+            pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+
+            if (pxRagdoll != NULL) {
+
+                const Asura_AnimationAttachment_Sticky *pxAttachment = static_cast<const Asura_AnimationAttachment_Sticky *>(m_xOwnerVertebrate.GetParentAttachment());
+
+                if (pxAttachment != NULL) {
+
+                    const int iMarkerPointIndex = pxAttachment->GetMarkerPointIndex();
+                    const int iMarkerPointSkinIndex = pxAttachment->GetMarkerPointSkinIndex();
+                    Asura_Animation *pxParentAnimation = pxAttachment->GetParentAnimation();
+
+                    Asura_Vector_3 xPosition;
+
+                    if (pxParentAnimation->GetMarkerLocation(iMarkerPointIndex, iMarkerPointSkinIndex, &xPosition, NULL, true)) {
+
+                        const unsigned int uBoneID = pxAttachment->GetStickyBoneID();
+
+                        pxRagdoll->SetBonePosition(uBoneID, xPosition);
+                    }
+                }
+            }
+        }
+
+        pxRagdollWrapper->Update(m_pxAnimation);
+
+        if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
+
+            Asura_CPUProfile_Renderer::StopProfile(46);
+        }
 
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        Sniper2_Actor_AnimationHandler::Render();
+    }
+}
 
 
 
