@@ -120,8 +120,8 @@ Asura_Entity *Asura_ServerEntity_Affector::Create(unsigned int uGuid)
 
 
 
+
 // match: 0x00DA9F40
-// stop: CRC: bytes and referents exact; RTC-descriptor $LN labels one lower than the target's ($LN12..14 vs $LN13..15), source of the extra label not found
 // Asura_ServerEntity_Affector::ReadFromChunkStream
 void Asura_ServerEntity_Affector::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -146,10 +146,10 @@ void Asura_ServerEntity_Affector::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     if (m_iAffectorHandle == -1)
     {
         ASURA_ASSERT(false, "Failed to create affector for reading.");
-
-        return;
     }
-    {   Asura_Affector *pxAffector = Asura_Affector_System::GetAffectorPointer(m_iAffectorHandle);
+    else
+    {
+        Asura_Affector *pxAffector = Asura_Affector_System::GetAffectorPointer(m_iAffectorHandle);
 
         pxAffector->ReadFromChunkStream(xStream);
     }
