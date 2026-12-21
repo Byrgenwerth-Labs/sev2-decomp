@@ -35,8 +35,8 @@ public:
 // pdbx: 0xEE3C, 1 bytes
 class Asura_GUIMenu_ToolComment {
 public:
-    Asura_GUIMenu_ToolComment();
-    ~Asura_GUIMenu_ToolComment();
+    Asura_GUIMenu_ToolComment() {}
+    ~Asura_GUIMenu_ToolComment() {}
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 };
 
@@ -228,7 +228,7 @@ public:
     virtual void Update(float fElapsedTime); // vtable +0x0C
     virtual void Copy(const Asura_GUIMenu_Root *pxSource); // vtable +0x10
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput); // vtable +0x14
-    virtual bool HandleMessage(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0x18
+    virtual bool HandleMessage(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0x18
     virtual void CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType); // vtable +0x1C
     void ApplyDisplayConditionSettings();
     unsigned short GetType() const;
@@ -313,7 +313,7 @@ public:
     const Asura_String *GetNamePointer() const { return &m_xName; }
     bool HasName();
     const Asura_String GenerateFullyQualifiedName() const;
-    virtual bool Whisper(const Asura_Message_GUIMenu_Notify *pxNotify); // vtable +0x70
+    virtual bool Whisper(const Asura_Message_GUIMenu_Notify *pxNotify) { return false; } // vtable +0x70
     virtual void TextInputEnded(bool Cancelled); // vtable +0x74
     Asura_GUIMenu_Root *FindContainerObject(const unsigned int uHashID) const;
     virtual bool AddToThisContainer(Asura_GUIMenu_Root *pxObject); // vtable +0x78

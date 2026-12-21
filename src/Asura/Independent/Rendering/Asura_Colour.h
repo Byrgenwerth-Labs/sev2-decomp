@@ -80,7 +80,7 @@ public:
     }
 
     Asura_RGBA &FromUIntARGB(unsigned int uARGB);
-    Asura_RGBA &FromUIntRGBA(unsigned int uRGBA);
+    Asura_RGBA &FromUIntRGBA(unsigned int uRGBA) { m_fA = static_cast<int>(uRGBA & 0xFF) / 255.0f; uRGBA >>= 8; m_fB = static_cast<int>(uRGBA & 0xFF) / 255.0f; uRGBA >>= 8; m_fG = static_cast<int>(uRGBA & 0xFF) / 255.0f; uRGBA >>= 8; m_fR = static_cast<int>(uRGBA & 0xFF) / 255.0f; return *this; }
     unsigned int ToUIntABGR(bool) const;
     unsigned int ToUIntRGBA(bool bClamp) const;
 

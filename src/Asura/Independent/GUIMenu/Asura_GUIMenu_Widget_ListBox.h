@@ -157,7 +157,7 @@ public:
     void SetFlashTime(float fFlashTime);
     void StartDecrementFlash();
     void StartIncrementFlash();
-    void SetCarousel(bool bCarousel);
+    void SetCarousel(bool bCarousel) { m_bCarousel = bCarousel; }
     bool GetCarousel() const;
     virtual bool RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject);
     virtual const Asura_Bounding_Rectangle &CalculateDisplayArea();
