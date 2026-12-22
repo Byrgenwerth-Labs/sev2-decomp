@@ -44,10 +44,10 @@ public:
 
 
 
+
     // match: 0x017AB4A0
     static void SetForceEndMatch(bool bForceGameOver) { s_bForceGameOver = bForceGameOver; }
-    // match: 0x017AC940
-    static bool GetForceEndMatch() { return s_bForceGameOver; }
+    static bool GetForceEndMatch() { return s_bForceGameOver; } // match: 0x017AC940
     static const wchar_t *GetGametypeName(GameType eGameType);
 private:
     static bool s_bAutoRespawn;

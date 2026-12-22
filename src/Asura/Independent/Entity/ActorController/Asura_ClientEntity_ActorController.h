@@ -44,9 +44,9 @@ private:
 
 // match: 0x00D2D9E0
 inline unsigned int Asura_ClientEntity_ActorController::GetPuppetGuid() const { return m_uPuppetGuid; }
+
 // match: 0x00F3E550
 inline void Asura_ClientEntity_ActorController::SetLastUpdateTime(const float fTime) { m_fLastUpdateTime = fTime; }
-// match: 0x00F3E5A0
-inline float Asura_ClientEntity_ActorController::GetLastUpdateTime() const { return m_fLastUpdateTime; }
+inline float Asura_ClientEntity_ActorController::GetLastUpdateTime() const { return m_fLastUpdateTime; } // match: 0x00F3E5A0
 // match: 0x00D2DA20
 inline Asura_ClientEntity_ActorController *Asura_ClientEntity_ActorController::FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }

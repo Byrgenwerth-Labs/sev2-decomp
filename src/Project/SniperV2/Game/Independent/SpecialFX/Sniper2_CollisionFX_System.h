@@ -123,10 +123,10 @@ protected:
 
 
 
+
     // match: 0x01691D20
     Sniper2_CollisionFX_System() {}
-    // match: 0x01691F30
-    virtual ~Sniper2_CollisionFX_System() {}
+    virtual ~Sniper2_CollisionFX_System() {} // match: 0x01691F30
     virtual void InitialiseThis();
     virtual Asura_CFX_Effect *CreateEffect(const Asura_Physics_CollisionFX_Report &xCollInfo, int iType);
     static Asura_CFX_Effect *CreateEffect_Internal(unsigned int uInitialCollisionEffectHash, unsigned int uSurfaceTypeHash, int iType, const int iAttachID, bool bUseDirectSound);
