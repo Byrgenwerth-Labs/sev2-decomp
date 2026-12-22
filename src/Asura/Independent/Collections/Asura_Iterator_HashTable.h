@@ -54,7 +54,7 @@ public:
     bool IsDone() const { return m_pxNode == NULL; }
     // match: 0x00D22660
     bool IsValid() const { return IsIterating(); }
-    bool IsInvalid() const { return !IsValid(); }
+    bool IsInvalid() const { return !IsIterating(); }
     bool operator==(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
     bool operator!=(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
 
@@ -120,7 +120,7 @@ template <typename TNode>
 inline Asura_ConstIterator_HashTable<T1, T2, T3>::Asura_ConstIterator_HashTable(const T1 &xCollection, const Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<TNode> &xInitial)
     : m_pxCollection(&xCollection)
     , m_uBucketNum(xInitial.GetBucket())
-    , m_pxNode(xInitial.GetNode())
+    , m_pxNode(const_cast<T3 *>(xInitial.GetNode()))
 {
     while (m_pxNode == NULL && ++m_uBucketNum < m_pxCollection->m_uBucketsSize) {
         m_pxNode = m_pxCollection->m_ppBucketArray[m_uBucketNum];
