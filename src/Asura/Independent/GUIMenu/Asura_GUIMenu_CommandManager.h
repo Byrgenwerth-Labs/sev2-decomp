@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GUIMenu/Asura_GUIMenu_CommandConsole.h"
-
+#include "GUIMenu/Asura_GUIMenu_System.h"
 class Asura_Chunk_Stream;
 class Asura_GUIMenu_ButtonSettings;
 class Asura_GUIMenu_Widget_Button;
