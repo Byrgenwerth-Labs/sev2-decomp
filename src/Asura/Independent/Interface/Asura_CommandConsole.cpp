@@ -742,9 +742,9 @@ void Asura_CommandConsole::SetConsoleEnabled(bool bEnabled)
         ASURA_ASSERT(bEnabled, "Can't disable console since it can't be hidden.");
     }
 }
+
 // match: 0x010054E0
-void Asura_CommandConsole::Shutdown()
-{
+void Asura_CommandConsole::Shutdown() {
 
     Asura_DebugVariableSystem::Shutdown();
 
