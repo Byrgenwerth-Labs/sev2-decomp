@@ -45,7 +45,7 @@ public:
     void Shutdown();
     void Execute(unsigned int uButtonAcceptType, bool bPlaySoundEffect, Asura_GUIMenu_Widget_Button *pxOwnerButton) const;
     void Execute(unsigned int uButtonAcceptType, int iArgument, bool bPlaySoundEffect) const;
-    unsigned int GetButtonSettingsCount() const;
+    unsigned int GetButtonSettingsCount() const { return m_uNumButtonSettings; } // match: 0x00F9A590
     void SetButtonSettingsCount(unsigned int uAvailableButtonsSettings);
     Asura_GUIMenu_ButtonSettings *GetButtonSettingsData(unsigned int uIndex);
     Asura_GUIMenu_ButtonSettings *GetButtonSettingsDataFromKeyPress(unsigned int uButtonAcceptType);
