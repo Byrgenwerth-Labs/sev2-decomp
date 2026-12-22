@@ -2699,8 +2699,8 @@ void Sniper2_Actor_HUDHandler::RenderAwarenessMeter()
     }
 }
 // match: 0x016FB970
-void Sniper2_Actor_HUDHandler::RenderBuddyPosition()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Actor_HUDHandler::RenderBuddyPosition() {
     if (Sniper2_Settings::IsCoop())
     {
         Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(BUDDY_POSITION_GROUP, 8u, false, true);
@@ -2996,8 +2996,8 @@ void Sniper2_Actor_HUDHandler::RenderObjectiveIndicator()
         }
     }
 }
+
 // match: 0x016FD480
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_HUDHandler::UpdateAimingAid() {
     bool bActive = false;
 

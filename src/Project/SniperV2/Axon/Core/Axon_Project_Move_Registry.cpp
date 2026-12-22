@@ -244,8 +244,8 @@ void Sniper2_AIMoveWithPosAndOriMsgRuntimeData::ReadFromChunkStream(Asura_Chunk_
 
 
 
-
 // match: 0x01436780
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_AIMoveWithPosAndOriMsgRuntimeData::UpdateMessageData(Axon_Behaviour &xOwnerBehaviour, Asura_Msg_Move *pxMessageData)
 {
     if (!Sniper2_MoveMsgRuntimeData::UpdateMessageData(xOwnerBehaviour, pxMessageData)) {

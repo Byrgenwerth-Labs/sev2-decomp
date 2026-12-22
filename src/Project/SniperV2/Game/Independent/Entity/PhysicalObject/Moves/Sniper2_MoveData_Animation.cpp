@@ -937,9 +937,9 @@ void Sniper2_MoveData_BlendedAnimation::UpdateBlends()
         }
     }
 }
+
 // match: 0x0159B5E0
-void Sniper2_MoveData_BlendedAnimation::TweenToNewDirectionalAnimGroup(const unsigned int uAnimACW, const unsigned int uAnimCW, const float fTweenTime)
-{
+void Sniper2_MoveData_BlendedAnimation::TweenToNewDirectionalAnimGroup(const unsigned int uAnimACW, const unsigned int uAnimCW, const float fTweenTime) {
     unsigned int uModifiedFlags = m_uAnimFlags | 1 | 4;
 
     if (!m_bDontCalculateVelocity)
