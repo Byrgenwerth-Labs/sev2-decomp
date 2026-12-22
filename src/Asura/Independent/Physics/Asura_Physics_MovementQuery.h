@@ -22,8 +22,8 @@ public:
     const Asura_OBB &GetOBB() const;
     // match: 0x0172F890
     void SetCollisionProxy(Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY eProxy) { m_eCollisionProxy = eProxy; }
+
     // match: 0x010E7FF0
-    // stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
     Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     void SetStopAtFirstCollision(bool bStop);
     bool GetStopAtFirstCollision() const;
