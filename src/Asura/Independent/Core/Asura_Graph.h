@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Core/Asura_Handle.h"
 #define ASURA_GRAPH_CHUNK_FLAG_SAMPLES 0x01
 
 
