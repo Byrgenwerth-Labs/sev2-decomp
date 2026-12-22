@@ -304,8 +304,8 @@ Sniper2_Move_ExitCover::Sniper2_Move_ExitCover(Asura_Movement_System &xParentSys
     SetTweenData(0.15f, 0.2f, false);
     m_bSupportCanTweenFlag = true;
 }
+
 // match: 0x015B8FA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Move_ExitCover::Start(const Asura_Msg_Move *pxStartMsg) {
 
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
