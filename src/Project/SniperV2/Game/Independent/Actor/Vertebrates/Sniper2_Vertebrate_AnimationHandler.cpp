@@ -19,6 +19,7 @@
 #include "Core/Asura_DynamicBVH.h"
 #include "Core/Asura_Timers.h"
 #include "Core/Sniper2_Game_Core.h"
+#include "Core/Sniper2_Maths.h"
 #include "Entity/Asura_Entity_System.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
@@ -84,7 +85,6 @@ static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
 static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
 static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
 static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
-
 
 
 
@@ -967,8 +967,8 @@ static float dbg_fRotateDirectionMaxAngle = Asura_Maths::DegToRad(120.0f);
 
 
 
-
 // match: 0x0174D480
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics
 void Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics()
 {
@@ -3294,261 +3294,261 @@ unsigned int Sniper2_Vertebrate_AnimationHandler::GetFootStepFlags() const {
     }
 }
 
+// match: 0x01757850
+void Sniper2_Vertebrate_AnimationHandler::UpdateAnimBlends(const bool bLoop, const float fOSMoveDirAngle, const bool bNewStateSync) {
+    if (m_pxAnimation == NULL) { return; }
 
 
+    Asura_AnimationController_Group *pxSlowSpeedAACG = m_pxAnimation->GetControllerGroupFromHash(m_auSpeedAACGHash[0]);
+    if (pxSlowSpeedAACG != NULL) {
 
+        Asura_AnimationBlend *pxBlend = pxSlowSpeedAACG->GetBlendToNextController();
+        if (pxBlend != NULL) {
 
+            pxBlend->SetWeight(m_fCurrentBlendSpeed);
+        }
+    }
 
 
+    Asura_AnimationController_Animation *pxSlowWeaponAACA = m_pxAnimation->GetControllerAnimationFromHash(m_auWeaponAACAHash[0]);
+    if (pxSlowWeaponAACA != NULL) {
 
+        Asura_AnimationBlend *pxBlend = pxSlowWeaponAACA->GetBlendToNextController();
+        if (pxBlend != NULL) {
 
+            pxBlend->SetWeight(m_fCurrentBlendSpeed);
+        }
+    }
 
+    unsigned int uBestSpeed = m_fCurrentBlendSpeed > 0.5f ? 1u : 0u;
+    unsigned int uBestDir = 0u;
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
 
+        const Sniper2_Actor_AnimStateData *pxSpeedData = uSpeedItr == 0u ? m_pxCurrentSlowAnimData : m_pxCurrentFastAnimData;
+        if (pxSpeedData != NULL) {
 
+            if (pxSpeedData->GetNumBlendRegions() > 0u) {
 
+                unsigned int uNumInRegions = 0u;
+                int iCurrentRegionIndex = -1;
+                int iLastRegionIndex = -1;
+                int aiInRegion[2];
+                int aiInRegionACWAnimIndex[2];
+                float afInRegionParametric[2];
+                bool bInTweenRegion[2];
 
+                for (unsigned int uRegionIndexItr = 0u; uRegionIndexItr < 2u; ++uRegionIndexItr) {
 
+                    aiInRegion[uRegionIndexItr] = -1;
+                    aiInRegionACWAnimIndex[uRegionIndexItr] = -1;
+                    afInRegionParametric[uRegionIndexItr] = 0.0f;
+                    bInTweenRegion[uRegionIndexItr] = false;
+                }
 
+                for (unsigned int uRegionItr = 0u; uRegionItr < pxSpeedData->GetNumBlendRegions() && uNumInRegions < 2u; ++uRegionItr) {
 
+                    const Sniper2_Actor_AnimStateData_Directional_Region *pxRegion = pxSpeedData->GetBlendRegion(uRegionItr);
+                    if (pxRegion != NULL && pxRegion->GetNumAnims() > 1u && Sniper2_Maths::IsAngleInRange(fOSMoveDirAngle, pxRegion->GetAngle(0u), pxRegion->GetAngle(pxRegion->GetNumAnims() - 1u), NULL)) {
 
+                        bInTweenRegion[uNumInRegions] = Sniper2_Maths::IsAngleInRange(fOSMoveDirAngle, pxRegion->GetTweenAngleACW(), pxRegion->GetTweenAngleCW(), NULL);
+                        if (m_auCurrentAnimBlendRegion[uSpeedItr] == uRegionItr) {
 
+                            iCurrentRegionIndex = uNumInRegions;
+                        }
+                        if (m_auLastAnimBlendRegion[uSpeedItr] == uRegionItr) {
 
+                            iLastRegionIndex = uNumInRegions;
+                        }
+                        aiInRegion[uNumInRegions] = uRegionItr;
+                        for (unsigned int uAnimItr = 1u; uAnimItr < pxRegion->GetNumAnims(); ++uAnimItr) {
 
+                            float fParametric;
+                            if (Sniper2_Maths::IsAngleInRange(fOSMoveDirAngle, pxRegion->GetAngle(uAnimItr - 1u), pxRegion->GetAngle(uAnimItr), &fParametric)) {
 
+                                aiInRegionACWAnimIndex[uNumInRegions] = uAnimItr - 1u;
+                                afInRegionParametric[uNumInRegions] = fParametric;
+                            }
+                        }
+                        ++uNumInRegions;
+                    }
+                }
 
+                ASURA_ASSERT(!( bInTweenRegion[ 0 ] && bInTweenRegion[ 1 ] ), "Can't be in two tween regions at one, error in movement template blueprint");
+                ASURA_ASSERTF(uNumInRegions == 1 || uNumInRegions == 2, "Blended Anim Movement Blueprint not set up correctly for entity %d we have %d valid regions at angle %.0f", m_uOwnerGuid, uNumInRegions, Asura_Maths::RadToDeg(fOSMoveDirAngle));
+                bool bTweenFlagPresent = true;
+                unsigned int uNextRegionIndex = 0u;
+                bool bTweenNow = false;
+                float fTweenTime = GetDefaultDirectionBlendTweenTime();
+                int iRegionOverride = m_xMoveNextAnimOverrideData.m_uRegion;
 
 
+                if (uBestSpeed == uSpeedItr && m_xMoveNextAnimOverrideData.m_bSetRegionOverride && (aiInRegion[0] == iRegionOverride || aiInRegion[1] == iRegionOverride)) {
 
+                    bTweenNow = true;
+                    if (aiInRegion[1] == iRegionOverride) {
 
+                        uNextRegionIndex = 1u;
+                    }
+                }
+                else if (iCurrentRegionIndex < 0) {
 
+                    bTweenNow = true;
+                    if (uNumInRegions == 2u && (iLastRegionIndex == 0 || bInTweenRegion[1])) {
 
+                        uNextRegionIndex = 1u;
+                    }
+                }
+                else if (uNumInRegions == 2u && bInTweenRegion[1 - iCurrentRegionIndex] && bTweenFlagPresent) {
 
+                    bTweenNow = true;
+                    uNextRegionIndex = 1 - iCurrentRegionIndex;
+                }
+                else if (m_auCurrentACWAnimIndex[uSpeedItr] != static_cast<unsigned int>(aiInRegionACWAnimIndex[iCurrentRegionIndex])) {
 
+                    bTweenNow = true;
+                    uNextRegionIndex = iCurrentRegionIndex;
 
 
+                    if (fTweenTime < 0.1f) {
 
+                        fTweenTime = 0.1f;
+                    }
+                }
 
+                if (m_auCurrentACWAnimIndex[uSpeedItr] == 0xFFFFFFFFu) {
 
+                    bTweenNow = true;
+                    fTweenTime = 0.0f;
+                    if (!bNewStateSync) {
 
+                        m_uFootstepsAACAHash = 0u;
+                    }
+                }
 
+                if (bTweenNow) {
 
+                    const Sniper2_Actor_AnimStateData_Directional_Region *pxRegion = pxSpeedData->GetBlendRegion(aiInRegion[uNextRegionIndex]);
+                    const Sniper2_Actor_AnimStateData *pxAnimDataACW = pxRegion != NULL ? pxRegion->GetAnimData(Asura_Maths::Max(aiInRegionACWAnimIndex[uNextRegionIndex], 0)) : NULL;
+                    const Sniper2_Actor_AnimStateData *pxAnimDataCW = pxRegion != NULL ? pxRegion->GetAnimData(aiInRegionACWAnimIndex[uNextRegionIndex] + 1) : NULL;
 
+                    m_afCurrentBlendDir[uSpeedItr] = afInRegionParametric[uNextRegionIndex];
+                    m_auLastAnimBlendRegion[uSpeedItr] = m_auCurrentAnimBlendRegion[uSpeedItr];
+                    m_auCurrentAnimBlendRegion[uSpeedItr] = aiInRegion[uNextRegionIndex];
+                    m_auCurrentACWAnimIndex[uSpeedItr] = aiInRegionACWAnimIndex[uNextRegionIndex];
+                    if (pxAnimDataACW != NULL && pxAnimDataACW->GetAnimHash() != 0u && pxAnimDataCW != NULL && pxAnimDataCW->GetAnimHash() != 0u) {
 
+                        TweenToNewDirectionalAnimGroup(pxAnimDataACW, pxAnimDataCW, uSpeedItr, afInRegionParametric[uNextRegionIndex], bLoop, fTweenTime);
+                    }
+                    if (uSpeedItr == uBestSpeed) {
 
+                        uBestDir = afInRegionParametric[uNextRegionIndex] > 0.5f ? 1u : 0u;
+                    }
 
+                } else {
 
+                    Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[uSpeedItr][0]);
+                    if (pxAACA != NULL) {
 
+                        Asura_AnimationBlend *pxBlend = pxAACA->GetBlendToNextController();
+                        if (pxBlend != NULL) {
 
+                            pxBlend->SetWeight(afInRegionParametric[iCurrentRegionIndex]);
+                            m_afCurrentBlendDir[uSpeedItr] = afInRegionParametric[iCurrentRegionIndex];
+                        }
+                    }
+                    if (uSpeedItr == uBestSpeed) {
 
+                        uBestDir = afInRegionParametric[iCurrentRegionIndex] > 0.5f ? 1u : 0u;
+                    }
+                }
+            }
 
 
 
+        } else {
 
+            for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
 
+                m_aauAACAHash[uSpeedItr][uDirItr] = 0u;
+                m_aauAnimDurationModifier[uSpeedItr][uDirItr] = 1.0f;
+            }
 
+        }
+    }
 
+    m_uFootstepsAACAHash = m_aauAACAHash[uBestSpeed][uBestDir];
 
+    UpdateCanPlaySoundsFlags();
 
 
+    float fSlowDuration = -1.0f;
+    if (m_pxCurrentSlowAnimData != NULL) {
 
+        if (m_pxCurrentSlowAnimData->GetAnimHash() != 0u) {
 
+            Asura_Hierarchy_Anim *pxSlowHA = Asura_Animation_System::GetAnimByHash(m_pxCurrentSlowAnimData->GetAnimHash());
+            fSlowDuration = pxSlowHA != NULL ? pxSlowHA->GetDuration() : -1.0f;
+            fSlowDuration *= m_pxCurrentSlowAnimData->GetAnimDurationModifier();
 
+        } else {
 
+            const Asura_AnimationController_Animation *pxSlowACWAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[0][0]);
+            const Asura_Hierarchy_Anim *pxSlowACWAnim = pxSlowACWAACA != NULL ? pxSlowACWAACA->GetAnimation() : NULL;
+            float fSlowACWDuration = pxSlowACWAnim != NULL ? pxSlowACWAnim->GetDuration() : -1.0f;
+            fSlowACWDuration *= m_aauAnimDurationModifier[0][0];
 
+            const Asura_AnimationController_Animation *pxSlowCWAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[0][1]);
+            const Asura_Hierarchy_Anim *pxSlowCWAnim = pxSlowCWAACA != NULL ? pxSlowCWAACA->GetAnimation() : NULL;
+            float fSlowCWDuration = pxSlowCWAnim != NULL ? pxSlowCWAnim->GetDuration() : -1.0f;
+            fSlowCWDuration *= m_aauAnimDurationModifier[0][1];
 
+            fSlowDuration = fSlowACWDuration < 0.0f ? fSlowCWDuration : fSlowCWDuration < 0.0f ? fSlowACWDuration : Asura_Maths::Lerp(fSlowACWDuration, fSlowCWDuration, m_afCurrentBlendDir[0]);
+        }
+    }
 
+    float fFastDuration = -1.0f;
+    if (m_pxCurrentFastAnimData != NULL) {
 
+        if (m_pxCurrentFastAnimData->GetAnimHash() != 0u) {
 
+            Asura_Hierarchy_Anim *pxFastHA = Asura_Animation_System::GetAnimByHash(m_pxCurrentFastAnimData->GetAnimHash());
+            fFastDuration = pxFastHA != NULL ? pxFastHA->GetDuration() : -1.0f;
+            fFastDuration *= m_pxCurrentFastAnimData->GetAnimDurationModifier();
 
+        } else {
 
+            const Asura_AnimationController_Animation *pxFastACWAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[1][0]);
+            const Asura_Hierarchy_Anim *pxFastACWAnim = pxFastACWAACA != NULL ? pxFastACWAACA->GetAnimation() : NULL;
+            float fFastACWDuration = pxFastACWAnim != NULL ? pxFastACWAnim->GetDuration() : -1.0f;
+            fFastACWDuration *= m_aauAnimDurationModifier[1][0];
 
+            const Asura_AnimationController_Animation *pxFastCWAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[1][1]);
+            const Asura_Hierarchy_Anim *pxFastCWAnim = pxFastCWAACA != NULL ? pxFastCWAACA->GetAnimation() : NULL;
+            float fFastCWDuration = pxFastCWAnim != NULL ? pxFastCWAnim->GetDuration() : -1.0f;
+            fFastCWDuration *= m_aauAnimDurationModifier[1][1];
 
+            fFastDuration = fFastACWDuration < 0.0f ? fFastCWDuration : fFastCWDuration < 0.0f ? fFastACWDuration : Asura_Maths::Lerp(fFastACWDuration, fFastCWDuration, m_afCurrentBlendDir[1]);
+        }
+    }
 
+    float fDuration = fSlowDuration < 0.0f ? fFastDuration : fFastDuration < 0.0f ? fSlowDuration : Asura_Maths::Lerp(fSlowDuration, fFastDuration, m_fCurrentBlendSpeed);
 
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
 
+        for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
 
+            Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[uSpeedItr][uDirItr]);
+            if (pxAACA != NULL) {
 
+                ASURA_ASSERT(fDuration >= 0.0f, "Couldn't get a good duration");
+                if (fDuration >= 0.0f) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    pxAACA->SetDuration(fDuration);
+                }
+            }
+        }
+    }
+}
 
 // data: 0x01E6817C
 static float dbg_fDefaultFOV = Asura_Maths::DegToRad(53.0f);
