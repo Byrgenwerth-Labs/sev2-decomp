@@ -13,7 +13,15 @@ class Asura_Entity;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
-// pdbx: 0x15AE3, 296 bytes, vtable 0x01953A8C
+// guess: the PDB gives this enum no header; the server and the client pickup test these two bits of m_uPickupFlags
+enum {
+    ASURA_PICKUPFLAG_IS_HIDDEN = 1,
+    ASURA_PICKUPFLAG_IS_DROPPED = 2,
+};
+
+// vtable: 0x01953960
+// vtable: 0x019539F8
+// vtable: 0x01953A8C
 class Asura_ServerEntity_PickupObject : virtual public Asura_ServerEntity_PhysicalObject {
     friend class Asura_UpdateMsgData_PickupObject; // guess: Asura_UpdateMsgData_PickupObject::FillPickupObject (0x00E1E370 +0x0029) reads the protected m_uPickupFlags directly
 public:
@@ -23,7 +31,24 @@ public:
     };
     static const Asura_DynamicBVH<Asura_ServerEntity_PickupObject> &GetPickupObjectBVH();
     static Asura_ServerEntity_PickupObject *FindEntity(unsigned int);
-    static const Asura_Hashed_List<Asura_ServerEntity_PickupObject> *GetList();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E42910
+    static const Asura_Hashed_List<Asura_ServerEntity_PickupObject> *GetList() { return &s_xList; }
     static void Reset();
     static Asura_ServerEntity_PickupObject *Create(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, unsigned int uPickupHash, bool bDropped);
     static Asura_Entity *Create(unsigned int uGuid);
@@ -37,7 +62,17 @@ public:
     void SetHidden(bool bSet);
     bool IsDropped() const;
     void SetDropped(bool bSet);
-    bool IsDestructionRequested() const;
+
+
+
+
+
+
+
+
+
+    // match: 0x00E41F50
+    bool IsDestructionRequested() const { return m_fDestructTimer > 0.0f; }
     const Asura_Vector_3 &GetRespawnPosition() const;
     const Asura_Matrix_3x3 &GetRespawnOrientation() const;
     void SetRespawnPosition(const Asura_Vector_3 &);
@@ -72,15 +107,12 @@ public:
     typedef Asura_ServerEntity_PhysicalObject PARENT;
 };
 
-// guess: PickupEntityBVH_BBRetrievalWrapper: out-of-line functions in Asura_ServerEntity_PickupObject.cpp (1)
-// pdbx: 0x1F6D7, 1 bytes
+// guess: the PDB gives the next two classes no header; only Asura_ServerEntity_PickupObject.cpp defines and uses their functions
 class PickupEntityBVH_BBRetrievalWrapper {
 public:
     static void GetAABB(Asura_ServerEntity_PickupObject &xEntity, Asura_Bounding_Box &xAABB);
 };
 
-// guess: PickupEntityBVH_Iterator: out-of-line functions in Asura_ServerEntity_PickupObject.cpp (2)
-// pdbx: 0x1F6BE, 16 bytes
 class PickupEntityBVH_Iterator : public Asura_Hashed_List_It<Asura_ServerEntity_PickupObject> {
 public:
     PickupEntityBVH_Iterator(const Asura_Hashed_List<Asura_ServerEntity_PickupObject> *pxList);

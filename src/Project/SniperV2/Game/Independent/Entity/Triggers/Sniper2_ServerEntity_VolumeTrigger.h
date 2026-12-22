@@ -37,7 +37,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void PostLoadInitialise();
-    static const Asura_Hashed_List<Sniper2_ServerEntity_VolumeTrigger> *GetList();
+
     static Sniper2_ServerEntity_VolumeTrigger *FindEntity(unsigned int);
 
     unsigned int GetTriggeringEntity();
@@ -59,8 +59,8 @@ public:
 
 
 
-
-
+    // match: 0x0160ECA0
+    static const Asura_Hashed_List<Sniper2_ServerEntity_VolumeTrigger> *GetList() { return &s_xList; }
 
     // match: 0x0150EF30
     static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerEntity_VolumeTrigger(uGuid); }

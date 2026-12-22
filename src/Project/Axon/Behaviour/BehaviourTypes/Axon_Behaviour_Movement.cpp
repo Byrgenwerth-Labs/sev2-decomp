@@ -457,7 +457,7 @@ bool Axon_Behaviour_Movement::FindPathTo(const Asura_Vector_3 &xDestPos)
 
 
 
-        pxFromToFunctor = static_cast<Asura_Navigation::FromToPathFindFunctor *>(GetBrain().CreateNavigationFunctor(10));
+        pxFromToFunctor = static_cast<Asura_Navigation::FromToPathFindFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_SEARCHFUNCTOR_PATHFIND_FROMTO));
     }
     if (pxFromToFunctor == NULL) {
 
@@ -498,7 +498,7 @@ bool Axon_Behaviour_Movement::FindPathTo(const Asura_Vector_3 &xDestPos)
     if (pxRefineFunctor == NULL) {
 
 
-        pxRefineFunctor = static_cast<Asura_Navigation::PathSmoothFunctor *>(GetBrain().CreateNavigationFunctor(510));
+        pxRefineFunctor = static_cast<Asura_Navigation::PathSmoothFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_REFINEFUNCTOR_SMOOTH));
     }
     if (pxRefineFunctor != NULL) {
 
@@ -557,7 +557,7 @@ bool Axon_Behaviour_Movement::FindPathAwayFrom(const Asura_Vector_3 &xAvoidPos, 
 
 
 
-    Asura_Navigation::AwayFromPathFindFunctor *pxAwayFromFunctor = static_cast<Asura_Navigation::AwayFromPathFindFunctor *>(GetBrain().CreateNavigationFunctor(51));
+    Asura_Navigation::AwayFromPathFindFunctor *pxAwayFromFunctor = static_cast<Asura_Navigation::AwayFromPathFindFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_COMBINED));
     if (pxAwayFromFunctor == NULL) {
 
         return false;
@@ -587,7 +587,7 @@ bool Axon_Behaviour_Movement::FindPathAwayFrom(const Asura_Vector_3 &xAvoidPos, 
 
 
 
-    Asura_Navigation::PathStripAndSmoothFunctor *pxRefineFunctor = static_cast<Asura_Navigation::PathStripAndSmoothFunctor *>(GetBrain().CreateNavigationFunctor(510));
+    Asura_Navigation::PathStripAndSmoothFunctor *pxRefineFunctor = static_cast<Asura_Navigation::PathStripAndSmoothFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_REFINEFUNCTOR_SMOOTH));
     if (pxRefineFunctor != NULL) {
 
         pxRefineFunctor->SetTestParams(GetBrain().GetTestParams());
@@ -707,7 +707,7 @@ Asura_Navigation::NavigationFunctor::Status Axon_Behaviour_Movement::AsynchFindP
 
 
 
-        pxFromToFunctor = static_cast<Asura_Navigation::FromToPathFindFunctor *>(GetBrain().CreateNavigationFunctor(10));
+        pxFromToFunctor = static_cast<Asura_Navigation::FromToPathFindFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_SEARCHFUNCTOR_PATHFIND_FROMTO));
     }
     if (pxFromToFunctor == NULL) {
 
@@ -734,7 +734,7 @@ Asura_Navigation::NavigationFunctor::Status Axon_Behaviour_Movement::AsynchFindP
     if (pxRefineFunctor == NULL) {
 
 
-        pxRefineFunctor = static_cast<Asura_Navigation::PathSmoothFunctor *>(GetBrain().CreateNavigationFunctor(510));
+        pxRefineFunctor = static_cast<Asura_Navigation::PathSmoothFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_REFINEFUNCTOR_SMOOTH));
     }
     if (pxRefineFunctor != NULL) {
 
@@ -785,7 +785,7 @@ Asura_Navigation::NavigationFunctor::Status Axon_Behaviour_Movement::AsynchFindP
 
 
 
-    Asura_Navigation::AwayFromPathFindFunctor *pxAwayFromFunctor = static_cast<Asura_Navigation::AwayFromPathFindFunctor *>(GetBrain().CreateNavigationFunctor(51));
+    Asura_Navigation::AwayFromPathFindFunctor *pxAwayFromFunctor = static_cast<Asura_Navigation::AwayFromPathFindFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_COMBINED));
     if (pxAwayFromFunctor == NULL) {
 
         return Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR;
@@ -805,7 +805,7 @@ Asura_Navigation::NavigationFunctor::Status Axon_Behaviour_Movement::AsynchFindP
 
 
 
-    Asura_Navigation::PathStripAndSmoothFunctor *pxRefineFunctor = static_cast<Asura_Navigation::PathStripAndSmoothFunctor *>(GetBrain().CreateNavigationFunctor(510));
+    Asura_Navigation::PathStripAndSmoothFunctor *pxRefineFunctor = static_cast<Asura_Navigation::PathStripAndSmoothFunctor *>(GetBrain().CreateNavigationFunctor(Asura_Navigation::AXON_REFINEFUNCTOR_SMOOTH));
     if (pxRefineFunctor != NULL) {
 
         pxRefineFunctor->SetTestParams(GetBrain().GetTestParams());

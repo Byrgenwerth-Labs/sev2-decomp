@@ -37,8 +37,8 @@ public:
 
 
 
-
-
+    template <typename RF>
+    void FindAllInRange(const TPosition &xPosition, const float fRange, RF &xResultFunc) const;
 
 
 
@@ -330,6 +330,398 @@ void Asura_KDTree<T, TPosition, DIM>::SetNodeValid(const T &xData, const bool bV
         {
             m_pbNodeValid[u] = bValid;
             return;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01830630
+template <typename T, typename TPosition, int DIM>
+template <typename RF>
+void Asura_KDTree<T, TPosition, DIM>::FindAllInRange(const TPosition &xPosition, const float fRange, RF &xResultFunc) const
+{
+    if (m_pxTree == NULL || m_uNumItems == 0u) {
+
+        return;
+    }
+
+    struct StackFrame {
+        float m_fSplitAxisDelta;
+        unsigned int m_uFarIndex;
+        bool m_bTestedFarChild;
+    };
+
+    static const unsigned int uMAX_STACK_DEPTH = 32u;
+    StackFrame axStack[uMAX_STACK_DEPTH];
+    const float fRangeSq = fRange * fRange;
+    unsigned int uCurrentTreeIndex = 1u;
+    unsigned int uDepth = 0u;
+    bool bRecurseDown = true;
+    while (uCurrentTreeIndex > 0u) {
+
+        if (bRecurseDown) {
+
+
+            const unsigned int uNodeIndex = uCurrentTreeIndex - 1;
+            const Node &xNode = m_pxTree[uNodeIndex];
+            TPosition xDelta = xNode.m_xPosition - xPosition;
+
+            if (m_pbNodeValid[uNodeIndex]) {
+
+                float fDeltaRangeSq = 0.0f;
+                for (unsigned int u = 0u; u < DIM; ++u) {
+
+                    fDeltaRangeSq += xDelta.GetElement(u) * xDelta.GetElement(u);
+                }
+
+                if (fDeltaRangeSq <= fRangeSq) {
+
+                    xResultFunc.Result(xNode.m_xData);
+                }
+            }
+
+            const unsigned int uSplitAxis = uDepth % DIM;
+            const float fSplitAxisDelta = axStack[uDepth].m_fSplitAxisDelta = xDelta.GetElement(uSplitAxis);
+            ASURA_ASSERT(uDepth < uMAX_STACK_DEPTH, "FindAllInRange - stack overflow");
+
+            unsigned int uNearIndex = uCurrentTreeIndex << 1;
+            unsigned int uFarIndex = uNearIndex;
+            if (fSplitAxisDelta > 0.0f) {
+
+
+                ++uFarIndex;
+
+            } else {
+
+
+                ++uNearIndex;
+            }
+            axStack[uDepth].m_uFarIndex = uFarIndex;
+            axStack[uDepth].m_bTestedFarChild = false;
+
+            if (uNearIndex <= m_uNumItems) {
+
+
+                uCurrentTreeIndex = uNearIndex;
+                ++uDepth;
+
+            } else if (uFarIndex <= m_uNumItems && fSplitAxisDelta * fSplitAxisDelta <= fRangeSq) {
+
+
+
+                uCurrentTreeIndex = uFarIndex;
+                ++uDepth;
+
+            } else {
+
+
+                bRecurseDown = false;
+                uCurrentTreeIndex >>= 1;
+                --uDepth;
+            }
+
+        } else {
+
+
+            const float fSplitAxisDelta = axStack[uDepth].m_fSplitAxisDelta;
+            const unsigned int uFarIndex = axStack[uDepth].m_uFarIndex;
+
+
+            if (!axStack[uDepth].m_bTestedFarChild && uFarIndex <= m_uNumItems && fSplitAxisDelta * fSplitAxisDelta <= fRangeSq) {
+
+
+
+                axStack[uDepth].m_bTestedFarChild = true;
+                bRecurseDown = true;
+                uCurrentTreeIndex = uFarIndex;
+                ++uDepth;
+
+            } else {
+
+
+                uCurrentTreeIndex >>= 1;
+                --uDepth;
+            }
         }
     }
 }

@@ -873,9 +873,9 @@ template<>
 class Asura_Chunk_Stream_MinVersionHelper<0> {
 public:
     // match: 0x00B36E80
-    static bool IsVersionGuaranteed(unsigned int) { return false; }
+    static bool IsVersionGuaranteed(unsigned int uVersionChanged) { return false; }
     // match: 0x00B36CF0
-    static bool IsVersionSupported(unsigned int) { return true; }
+    static bool IsVersionSupported(unsigned int uVersionRead) { return true; }
 };
 
 
@@ -971,21 +971,21 @@ public:
         }
         return false;
     }
-    bool SkipString(unsigned int);
 
 
 
 
 
+    // match: 0x00C816B0
+    bool SkipString(unsigned int uVersionIntroduced)
+    {
+        if (Asura_Chunk_Stream_MinVersionHelper<uMinVersion>::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
 
-
-
-
-
-
-
-
-
+            m_xStream.SkipString();
+            return true;
+        }
+        return false;
+    }
 
 
     // match: 0x00CDF900

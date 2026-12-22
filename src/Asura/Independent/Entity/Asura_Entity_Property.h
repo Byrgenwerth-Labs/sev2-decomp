@@ -6,7 +6,7 @@ template <typename T1, typename T2, typename T3, typename T4, typename T5> class
 template <typename T1, typename T2, typename T3> class Asura_Callback_Wrapper_2Arg;
 template <typename T1, typename T2, typename T3, typename T4, typename T5> class Asura_Callback_Wrapper_4Arg;
 class Asura_String;
-
+const unsigned int ASURA_ENT_PROP_BP_PARAM = 329191339u;
 // pdbx: 0x1A91, 4 bytes, vtable 0x019480A0
 class Asura_Ent_Prop_Enumerator {
 public:

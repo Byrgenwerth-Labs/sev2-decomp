@@ -18,7 +18,7 @@ public:
     virtual ~Sniper2_ServerEntity_PhysicsObject();
 
     static Sniper2_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
-    static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicsObject> *GetList();
+
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -33,8 +33,8 @@ public:
     // match: 0x0150ED40
     static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_PhysicsObject(AsuraEntityClass_PhysicsObject, uGUID, true); }
 
-
-
+    // match: 0x0160EB60
+    static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicsObject> *GetList() { return &s_xList; }
 
 
 
