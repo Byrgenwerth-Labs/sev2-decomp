@@ -19,14 +19,14 @@
 <text x="885.3" y="26" font-size="11">original</text>
 <rect x="940.3" y="16" width="11" height="11" fill="url(#hatch)"/>
 <text x="955.3" y="26" font-size="11">not started</text>
-<text x="12" y="58" font-size="13">Matched (the gate claimed set): 99.3% (60526 of 60942 functions), 377 in progress</text>
+<text x="12" y="58" font-size="13">Matched (the gate claimed set): 99.3% (60527 of 60942 functions), 377 in progress</text>
 <g transform="translate(12,66)">
 <rect width="400" height="608" fill="url(#cd)"/>
 <rect y="608" width="284" height="2" fill="url(#cd)"/>
 <path fill="url(#co)" d="M202 28h2v2h-2zM294 28h2v2h-2zM360 246h4v2h-4zM366 246h2v2h-2zM372 246h6v2h-6zM382 246h4v2h-4z
 M388 246h4v2h-4zM394 246h6v2h-6zM16 248h2v2h-2zM24 248h6v2h-6zM44 248h2v2h-2zM50 248h6v2h-6zM62 248h2v2h-2z
 M140 248h4v2h-4zM150 248h2v2h-2zM172 248h2v2h-2zM214 248h2v2h-2zM86 398h2v2h-2zM98 398h2v2h-2zM136 398h2v2h-2z
-M154 574h2v2h-2zM112 586h10v2h-10zM130 606h2v2h-2z"/>
+M112 586h10v2h-10zM130 606h2v2h-2z"/>
 <path fill="url(#cp)" d="M294 0h2v2h-2zM356 0h2v2h-2zM374 0h2v2h-2zM28 2h2v2h-2zM38 2h2v2h-2zM240 4h2v2h-2z
 M266 2h2v4h-2zM156 6h2v2h-2zM390 10h2v2h-2zM212 12h2v2h-2zM162 14h2v2h-2zM70 22h2v2h-2zM336 22h2v2h-2zM340 22h2v2h-2z
 M76 24h2v2h-2zM122 26h2v2h-2zM254 26h2v2h-2zM256 28h2v2h-2zM40 30h2v2h-2zM62 30h2v2h-2zM96 30h2v2h-2zM194 30h2v2h-2z
@@ -75,7 +75,7 @@ M256 532h2v2h-2zM368 536h2v2h-2zM382 536h2v2h-2zM96 538h2v2h-2zM38 542h2v2h-2zM1
 M154 548h2v2h-2zM56 550h2v2h-2zM194 550h2v2h-2zM116 552h2v2h-2zM156 552h2v2h-2zM244 552h2v2h-2zM92 554h2v2h-2z
 M338 556h2v2h-2zM148 558h2v2h-2zM84 560h2v2h-2zM294 562h2v2h-2zM56 564h2v2h-2zM122 576h2v2h-2z"/>
 </g>
-<g><title>Asura engine (asura): 40411 of 40723 functions matched (99.2%)</title>
+<g><title>Asura engine (asura): 40412 of 40723 functions matched (99.2%)</title>
 <text x="430.0" y="78.0" font-size="12" class="lbl b">Asura engine</text>
 <text x="430.0" y="92.0" font-size="11" class="lbl m">99.2% matched, 40723 functions</text>
 </g>
@@ -1994,9 +1994,8 @@ M338 556h2v2h-2zM148 558h2v2h-2zM84 560h2v2h-2zM294 562h2v2h-2zM56 564h2v2h-2zM1
 <g><title>Asura/PC/FMV/Asura_Platform_VideoToTexture_System: 4 functions, 4 matched, 0 in progress</title>
 <rect x="857.4" y="637.7" width="4.8" height="3.5" fill="#2ea043"/>
 </g>
-<g><title>Asura/Independent/Entity/StaticMessages/GS2/Axon_Msg_GS2_Use_Node: 4 functions, 3 matched, 0 in progress</title>
-<rect x="863.3" y="637.7" width="4.8" height="3.5" fill="#59636e"/>
-<rect x="863.3" y="638.6" width="4.8" height="2.7" fill="#2ea043"/>
+<g><title>Asura/Independent/Entity/StaticMessages/GS2/Axon_Msg_GS2_Use_Node: 4 functions, 4 matched, 0 in progress</title>
+<rect x="863.3" y="637.7" width="4.8" height="3.5" fill="#2ea043"/>
 </g>
 <g><title>Asura/Independent/ChunkSystem/Asura_Chunk_Fog: 3 functions, 3 matched, 0 in progress</title>
 <rect x="869.1" y="637.7" width="3.4" height="3.5" fill="#2ea043"/>

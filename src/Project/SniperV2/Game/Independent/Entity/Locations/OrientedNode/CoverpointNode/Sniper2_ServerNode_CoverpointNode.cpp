@@ -5,7 +5,7 @@
 #include "Entity/Asura_Entity.h"
 #include "Entity/Asura_Entity_Property.h"
 #include "Entity/Sniper2_Entity_Classification.h"
-
+#include "AI/Asura_AI_Navigation.h"
 
 
 

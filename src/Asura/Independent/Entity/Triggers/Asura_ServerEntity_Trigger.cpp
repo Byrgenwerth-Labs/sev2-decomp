@@ -5,7 +5,7 @@
 #include "Entity/Asura_Entity_Event.h"
 #include "Entity/Asura_Entity_Property.h"
 #include "Entity/Asura_Entity_StaticMessageBlock.h"
-
+#include "Blueprint/Asura_Blueprint.h"
 
 
 

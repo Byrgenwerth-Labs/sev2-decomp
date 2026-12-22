@@ -71,8 +71,8 @@ void Axon_Sound_Registry::Update()
     }
 }
 // match: 0x01886DB0
-void Axon_Sound_Registry::Shutdown()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Axon_Sound_Registry::Shutdown() {
     m_xEntryList.ClearList();
     delete m_pxListEntryMempool;
     m_pxListEntryMempool = NULL;
