@@ -236,8 +236,9 @@ inline void Asura_Chunk_Stream::Write2BytePadding(const unsigned char ucPad) { W
 // match: 0x01241760
 inline void Asura_Chunk_Stream::Write4BytePadding(const unsigned char ucPad) { WritePadding((4 - m_iChunkSize) & 3, ucPad); }
 
-// match: 0x00C719A0
-inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); }
+
+inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); } // match: 0x00C719A0
+inline void Asura_Chunk_Stream::Skip4BytePadding() { SkipPadding((4 - m_iChunkSize) & 3); } // match: 0x00C02D00
 // vtable: 0x0192E400
 class Asura_Chunk_ChunkBuffer_Stream : public Asura_Chunk_Stream {
     Asura_Chunk_ChunkBuffer_Stream(const Asura_Chunk_ChunkBuffer_Stream &);
@@ -265,7 +266,6 @@ private:
     virtual void BeginPeek();
     virtual void EndPeek();
 };
-
 
 
 
