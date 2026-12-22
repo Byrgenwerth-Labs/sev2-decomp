@@ -187,7 +187,8 @@ public:
     Asura_EventContext_ClientContainerInstance() : m_pxInstance(NULL) {}
     // match: 0x00F0DBD0
     Asura_EventContext_ClientContainerInstance(const Asura_EventContext_ClientContainerInstance &xOther) : Asura_EventContext(xOther), m_pxInstance(xOther.m_pxInstance) {}
-    void SetInstance(Asura_ClientContainerInstance *pxInstance);
+    // match: 0x00EA9C10
+    void SetInstance(Asura_ClientContainerInstance *pxInstance) { m_pxInstance = pxInstance; }
     // match: 0x00EFDD30
     Asura_ClientContainerInstance *GetInstance() { return m_pxInstance; }
     const Asura_ClientContainerInstance *GetInstance() const;
@@ -198,7 +199,6 @@ public:
 private:
     Asura_EventContext_ClientContainerInstance &operator=(const Asura_EventContext_ClientContainerInstance &);
 };
-
 
 
 
@@ -263,7 +263,7 @@ public:
     Asura_EventContext_ServerContainerInstance() : m_pxInstance(NULL) {}
     // match: 0x00F0E140
     Asura_EventContext_ServerContainerInstance(const Asura_EventContext_ServerContainerInstance &xOther) : Asura_EventContext(xOther), m_pxInstance(xOther.m_pxInstance) {}
-    void SetInstance(Asura_ServerContainerInstance *pxInstance);
+    void SetInstance(Asura_ServerContainerInstance *pxInstance) { m_pxInstance = pxInstance; }
     // match: 0x00EFE060
     Asura_ServerContainerInstance *GetInstance() { return m_pxInstance; }
     const Asura_ServerContainerInstance *GetInstance() const;
@@ -339,7 +339,7 @@ public:
     Asura_EventContext_ContainerInstance_UniqueID(const Asura_EventContext_ContainerInstance_UniqueID &xOther) : Asura_EventContext(xOther), m_uUniqueID(xOther.m_uUniqueID) {}
     // match: 0x00EFDD70
     unsigned int GetUniqueID() const { return m_uUniqueID; }
-    void SetUniqueID(const unsigned int uUniqueID);
+    void SetUniqueID(const unsigned int uUniqueID) { m_uUniqueID = uUniqueID; }
 protected:
     /* 0x0004 */ unsigned int m_uUniqueID;
 public:
@@ -375,7 +375,7 @@ public:
     Asura_EventContext_Container_MeshAnimFinished(const Asura_EventContext_Container_MeshAnimFinished &xOther) : Asura_EventContext(xOther), m_uMeshContainerHash(xOther.m_uMeshContainerHash) {}
     // match: 0x00F00E60
     unsigned int GetMeshContainerHash() const { return m_uMeshContainerHash; }
-    void SetMeshContainerHash(const unsigned int uMeshContainerHash);
+    void SetMeshContainerHash(const unsigned int uMeshContainerHash) { m_uMeshContainerHash = uMeshContainerHash; }
 protected:
     /* 0x0004 */ unsigned int m_uMeshContainerHash;
 public:

@@ -253,8 +253,8 @@ public:
     // match: 0x0116D330
     void SetParent(Asura_Animation *pxParentAnimation) { m_pxParent = pxParentAnimation; }
     void SetParentEntity(unsigned int uGUID);
-
-    bool GetRespectMaterialOverrides() const;
+    // match: 0x00EA0790
+    bool GetRespectMaterialOverrides() const { return m_bRespectMaterialOverrides; }
     void SetRespectMaterialOverrides(bool bRespectMaterialOverrides, bool bPropagateToAttachments);
 
 
@@ -511,12 +511,12 @@ public:
     void SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments);
 
 
+    // match: 0x00EA3C90
+    void SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour) { m_xTextureAnimController.SetSelfIllumination(fContribution, fColourise, xColour); }
 
-    void SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour);
 
-
-
-    void SetSelfIlluminationEnable(bool bEnable);
+    // match: 0x00EA3D00
+    void SetSelfIlluminationEnable(bool bEnable) { m_xTextureAnimController.SetSelfIlluminationEnable(bEnable); }
     unsigned int GetMaterialOverrideMapID() const;
     void SetMaterialOverrideMapID(const unsigned int);
     bool GetBoneRelativePositionAndOrientation(const Asura_Vector_3 &xObjectSpacePos, const Asura_Quat &xObjectSpaceOri, int iBoneID, Asura_Vector_3 &xBoneRelativePos, Asura_Quat &xBoneRelativeOri) const;

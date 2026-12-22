@@ -1824,8 +1824,8 @@ void Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocksForAllPhysica
 
     ShutdownWaypointLinkBlockCalculations();
 }
+
 // match: 0x00E38C50
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocks() {
     if (!WaypointLinkBlockCalculationsInitialised()) {
 
@@ -3134,8 +3134,8 @@ bool Asura_ServerEntity_PhysicalObject::SetProperty(const unsigned int uProperty
 
     return PARENT::SetProperty(uProperty, xValueToSet, xAdditionalData);
 }
-
 // match: 0x00E3DDD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerEntity_PhysicalObject::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);
