@@ -12,3 +12,7 @@ public:
 class Asura_Any_Type;
 
 bool Sniper2_GetEntityProperty(const unsigned int uEntityGuid, const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData);
+
+// guess: placement: Sniper2_ServerEntity_PhysicalObject.obj reads sniper2_entity_property.h
+const unsigned int SNIPER2_ENT_PROP_ALLEGIANCE = 0xEAC16301;
+const unsigned int SNIPER2_ENT_PROP_IS_PLAYER = 0x811D042A;

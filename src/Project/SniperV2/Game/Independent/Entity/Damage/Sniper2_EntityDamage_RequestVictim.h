@@ -18,10 +18,50 @@ public:
     unsigned int GetFromMarkerPointHash() const;
 protected:
     /* 0x0020 */ unsigned int m_uFromMarkerPointHash;
-    Sniper2_EntityDamage_Request();
     Sniper2_EntityDamage_Request(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const unsigned int uParentGuid, unsigned int uDamageTicket);
     Sniper2_EntityDamage_Request(const Sniper2_EntityDamage_Request &);
     Sniper2_EntityDamage_Request &operator=(const Sniper2_EntityDamage_Request &xOther);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0153E480
+    Sniper2_EntityDamage_Request() {
+
+
+
+
+    }
 public:
     typedef Sniper2_EntityDamage PARENT;
 };
@@ -29,28 +69,28 @@ public:
 // vtable: 0x019DD820
 class Sniper2_EntityDamage_RequestVictim : public Sniper2_EntityDamage_Request {
 public:
-    Sniper2_EntityDamage_RequestVictim();
+
     Sniper2_EntityDamage_RequestVictim(const Sniper2_EntityDamage_RequestVictim &);
     Sniper2_EntityDamage_RequestVictim &operator=(const Sniper2_EntityDamage_RequestVictim &xOther);
     bool Apply();
     unsigned int GetEntityToDamage() const;
-    void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const;
-    void GetDirection(Asura_Vector_3 &xDirection) const;
-    void GetNormal(Asura_Vector_3 &xNormal) const;
-    float GetImpulseStrength() const;
-    unsigned int GetSurfaceHash() const;
-    unsigned int GetCollisionType() const;
-    int GetBoneID() const;
+
+
+
+
+
+
+
     int GetPFXBoneIDOverride() const;
-    int GetAttachmentID() const;
-    bool GetIsSilent() const;
+
+
     bool GetDoNotFlinch() const;
-    bool GetBulletCamDeath() const;
-    bool GetScoped() const;
-    bool GetHeadshot() const;
-    bool GetGutshot() const;
+
+
+
+
     void SetDoNotFlinch(bool);
-    int GetPFXAttachBoneID() const;
+
     static float GetDamageResistanceForEntity(unsigned int uVictim, unsigned int uDamageType);
     static float GetDamageResistanceFromBP(unsigned int uResistance, unsigned int uDamageType);
 protected:
@@ -83,76 +123,36 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0153E3F0
+    Sniper2_EntityDamage_RequestVictim() {}
+    // match: 0x015403D0
+    void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const { xPointOfImpact = m_xPointOfImpact; }
+    // match: 0x01540430
+    void GetDirection(Asura_Vector_3 &xDirection) const { xDirection = m_xDirection; }
+    // match: 0x01540490
+    void GetNormal(Asura_Vector_3 &xNormal) const { xNormal = m_xNormal; }
+    // match: 0x015404F0
+    float GetImpulseStrength() const { return m_fImpulseStrength; }
+    // match: 0x01540530
+    unsigned int GetSurfaceHash() const { return m_uSurfaceHash; }
+    // match: 0x01540570
+    unsigned int GetCollisionType() const { return m_uCollisionType; }
+    // match: 0x015405B0
+    int GetBoneID() const { return m_iBoneID; }
+    // match: 0x015405F0
+    int GetAttachmentID() const { return m_iAttachmentID; }
+    // match: 0x01540630
+    bool GetIsSilent() const { return m_bSilent; }
+    // match: 0x01540670
+    bool GetBulletCamDeath() const { return m_bBulletCamDeath; }
+    // match: 0x015406B0
+    bool GetScoped() const { return m_bScoped; }
+    // match: 0x015406F0
+    bool GetHeadshot() const { return m_bHeadshot; }
+    // match: 0x01540730
+    bool GetGutshot() const { return m_bGutshot; }
+    // match: 0x01540770
+    int GetPFXAttachBoneID() const { return m_iPFXBoneIDOverride >= 0 ? m_iPFXBoneIDOverride : m_iBoneID; }
     // match: 0x015275B0
     Sniper2_EntityDamage_RequestVictim(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const unsigned int uEntityToDamage, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uSurfaceHash, const unsigned int uCollisionType, const bool bSilentDamage, const float fImpulseStrength, const int iBoneID, const unsigned int uParentGuid, const int iAttachmentID, const bool bDoNotFlinch, const int iPFXBoneIDOverride, const bool bBulletCamDeath, const bool bScoped, const bool bHeadshot, const bool bGutshot, unsigned int uDamageTicket)
         : Sniper2_EntityDamage_Request(uTypeHash, uWeaponBPHash, fInitialDamage, uFromGuid, uFromMarkerPointHash, fTimeStamp, uParentGuid, uDamageTicket), m_uEntityToDamage(uEntityToDamage), m_xPointOfImpact(xPointOfImpact), m_xDirection(xDirection), m_xNormal(xNormal)

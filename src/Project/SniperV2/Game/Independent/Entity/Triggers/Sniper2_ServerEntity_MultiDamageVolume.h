@@ -21,15 +21,15 @@ public:
     Sniper2_ServerEntity_MultiDamageVolume(unsigned int uGuid);
     Sniper2_ServerEntity_MultiDamageVolume(Asura_Bounding_Box &xBox, bool bInitiallyActive);
     virtual ~Sniper2_ServerEntity_MultiDamageVolume();
-
     static const Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> *GetList();
-    static Sniper2_ServerEntity_MultiDamageVolume *FindEntity(unsigned int uGuid);
+    // match: 0x015408B0
+    static Sniper2_ServerEntity_MultiDamageVolume *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     virtual void ApplyDamage();
     // match: 0x01526DC0
     Asura_VolumeGroup *GetVolumeGroup() const { return m_pxVolumeGroup; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    bool IsInstantDeathVolume() const;
+
     bool ContainsEntity(const Sniper2_ServerEntity_PhysicalObject *pxPhysical) const;
     // match: 0x01526E00
     bool IsInverted() const { return m_bInverted; }
@@ -44,9 +44,9 @@ private:
     void Initialise();
     static Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> s_xList;
     /* 0x0064 */ float m_fTimeToNextCheck;
-
-
 public:
+    // match: 0x01540910
+    bool IsInstantDeathVolume() const { return m_bInstantDeath; }
     // match: 0x0150F150
     static Asura_Entity *Create(const unsigned int uGUID) { return new Sniper2_ServerEntity_MultiDamageVolume(uGUID); }
 }; // pdbx: 0x1596F, 4 bytes (Sniper2_ActorBVH_Damage_Callback)

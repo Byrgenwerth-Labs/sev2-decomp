@@ -200,7 +200,8 @@ public:
     void SetPolyFlagsToReturnForActorCollision(unsigned short usFlags);
     unsigned short GetPolyFlagsToReturnForActorCollision() const;
     const Asura_AVector3 &GetCentreOfMass() const;
-    const Asura_Physics_RigidBodyInstance *GetRigidBodyInstance() const;
+    // match: 0x01541AD0
+    const Asura_Physics_RigidBodyInstance *GetRigidBodyInstance() const { return m_pxRigidBodyInstance; }
 private:
     static Asura_MempoolFactory_Template<Asura_Physics_Object> s_xFactory;
     /* 0x0000 */ ASURA_PHYSICS_OBJECT_TYPE m_eType;
