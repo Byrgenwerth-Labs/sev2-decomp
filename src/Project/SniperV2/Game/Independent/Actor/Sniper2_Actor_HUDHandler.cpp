@@ -3266,84 +3266,91 @@ void Sniper2_Actor_HUDHandler::UpdateRewardPopup()
 // Sniper2_Actor_HUDHandler::UpdateAIMReticule
 void Sniper2_Actor_HUDHandler::UpdateAIMReticule()
 {
-    // pdbx: partial lift (8 of 207 instructions unrecognised)
-    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon;
-    bool bIsUsing;
-    const Sniper2_InventoryWeapon_RangedWeapon *pxRangedWeapon;
-    pxWeapon = m_xOwner.GetCurrentWeapon();
-    Sniper2_Actor_HUDHandler::s_bShowAimReticule = false;
-    Sniper2_Actor_HUDHandler::s_bFadeReticuleOnWeaponUse = false;
-    if (m_xOwner.IsMounted()) {
-        Sniper2_Actor_HUDHandler::s_bShowAimReticule = true;
-    } else {
-        // unrec +0x0082: mov eax, dword ptr [edx + 4]
-        // unrec +0x0085: mov ecx, dword ptr [eax + 8]
-        // unrec +0x008E: lea ecx, [edx + ecx + 4]
-        // unrec +0x0092: call 0xb040d5
-        // unrec +0x0097: movzx eax, al
-        // unrec +0x009A: test eax, eax
-        // unrec +0x009C: jne 0x16fe537
-        if (m_xOwner.IsInCover(false)) {
-            if (m_xOwner.GetMovementSpeed()) {
-                if (m_xOwner.GetInputHandler()) {
-                    if (!m_xOwner.GetInputHandler()->IsAimingDownSights()) {
-                        if (!g_bOnlyDisplayReiculeInADS) {
-                            if (pxWeapon != NULL) {
-                                bIsUsing = pxWeapon->IsUsing(true);
-                                if (pxWeapon->GetWeaponType() > SNIPER2_WT_UNSET) {
-                                    if (pxWeapon->GetWeaponType() > SNIPER2_WT_RPG) {
-                                    } else {
-                                        Sniper2_Actor_HUDHandler::s_bFadeReticuleOnWeaponUse = true;
-                                    }
-                                }
-                                if (pxWeapon->GetWeaponType() == SNIPER2_WT_RIFLE) {
-                                    if (m_xOwner.GetInputHandler()) {
-                                        if (!m_xOwner.GetInputHandler()->IsScoped()) {
-                                            Sniper2_Actor_HUDHandler::s_bShowAimReticule = m_xOwner.GetMovementSpeed() <= SNIPER2_MOVESPEED_SLOW;
-                                        }
-                                    }
-                                } else {
-                                    if (pxWeapon->GetWeaponType() == SNIPER2_WT_RPG) {
-                                        if (m_xOwner.GetInputHandler()) {
-                                            if (m_xOwner.GetInputHandler()->IsAimingDownSights()) {
-                                                Sniper2_Actor_HUDHandler::s_bShowAimReticule = true;
-                                            }
-                                        }
-                                    } else {
-                                        if (!bIsUsing) {
-                                            if (m_xOwner.GetMovementSpeed() == SNIPER2_MOVESPEED_SLOW) {
-                                                if (m_xOwner.IsProned()) {
-                                                    if (!m_xOwner.GetMovementSpeed()) {
-                                                        Sniper2_Actor_HUDHandler::s_bShowAimReticule = true;
-                                                    }
-                                                    // unrec +0x027A: jmp 0x16fe70b
-                                                    if (m_xOwner.IsIncapacitated()) {
+    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = m_xOwner.GetCurrentWeapon();
+    s_bShowAimReticule = false;
+    s_bFadeReticuleOnWeaponUse = false;
 
-                                                        Sniper2_Actor_HUDHandler::s_bShowAimReticule = true;
-                                                    }
+    if (m_xOwner.IsMounted())
+    {
+        s_bShowAimReticule = true;
+    }
+    else
+    {
+        if ((!m_xOwner.IsDead() && m_xOwner.IsInCover(false) && m_xOwner.GetMovementSpeed() == SNIPER2_MOVESPEED_IDLE) || (m_xOwner.GetInputHandler() && m_xOwner.GetInputHandler()->IsAimingDownSights()) || !g_bOnlyDisplayReiculeInADS)
+        {
+
+            if (pxWeapon != NULL)
+            {
+                bool bIsUsing = pxWeapon->IsUsing(true);
+
+                switch (pxWeapon->GetWeaponType())
+                {
+                    case SNIPER2_WT_RIFLE:
+                    case SNIPER2_WT_PISTOL:
+                    case SNIPER2_WT_SMG:
+                    case SNIPER2_WT_MG:
+                    case SNIPER2_WT_RPG:
+                    {
 
 
 
-                                                    pxRangedWeapon = pxWeapon;
-                                                    if (pxWeapon != NULL) {
-                                                        pxRangedWeapon = pxWeapon;
-                                                        if (pxRangedWeapon != NULL) {
-                                                            Sniper2_Actor_HUDHandler::s_fReticuleScale = pxRangedWeapon->GetCurrentSpread() / Sniper2_Actor_HUDHandler::s_fMaxCrosshairSpread;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        s_bFadeReticuleOnWeaponUse = true;
+                    }
+                }
+
+
+
+
+
+
+
+
+
+
+                if (pxWeapon->GetWeaponType() == SNIPER2_WT_RIFLE)
+                {
+                    if (m_xOwner.GetInputHandler() && !m_xOwner.GetInputHandler()->IsScoped())
+                    {
+                        s_bShowAimReticule = m_xOwner.GetMovementSpeed() <= SNIPER2_MOVESPEED_SLOW;
+                    }
+                }
+                else if (pxWeapon->GetWeaponType() == SNIPER2_WT_RPG)
+                {
+
+                    if (m_xOwner.GetInputHandler())
+                    {
+                        if (m_xOwner.GetInputHandler()->IsAimingDownSights())
+                        {
+                            s_bShowAimReticule = true;
                         }
+                    }
+                }
+                else
+                {
+
+                    if (bIsUsing || (m_xOwner.GetMovementSpeed() == SNIPER2_MOVESPEED_SLOW && !m_xOwner.IsProned()) || m_xOwner.GetMovementSpeed() == SNIPER2_MOVESPEED_IDLE)
+                    {
+                        s_bShowAimReticule = true;
                     }
                 }
             }
         }
+        else if (m_xOwner.IsIncapacitated())
+        {
+
+            s_bShowAimReticule = true;
+        }
     }
-} // pdbx: the closing brace's line entry is line 3350
+
+    if (pxWeapon != NULL)
+    {
+        const Sniper2_InventoryWeapon_RangedWeapon *pxRangedWeapon = pxWeapon;
+        if (pxRangedWeapon != NULL)
+        {
+            s_fReticuleScale = pxRangedWeapon->GetCurrentSpread() / s_fMaxCrosshairSpread;
+        }
+    }
+}
 #if 0 // WIP // match: 0x016FE800
 // Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp)
@@ -3700,57 +3707,35 @@ void Sniper2_Actor_HUDHandler::UpdateHitIndicator()
 // Sniper2_Actor_HUDHandler::CalculateHitAngle
 float Sniper2_Actor_HUDHandler::CalculateHitAngle(unsigned int uAttackerGuid, unsigned int uAttackedGuid)
 {
-    // pdbx: partial lift (29 of 136 instructions unrecognised)
-    float fAngle;
-    Sniper2_ClientEntity_Actor *pxMe;
-    Sniper2_ClientEntity_Actor *pxShooterActor;
-    Asura_Vector_3 xDirection;
-    fAngle = 0.0f;
-    if (uAttackerGuid != 999u && uAttackedGuid != 999u) {
-        pxShooterActor = Sniper2_ClientEntity_Actor::FindEntity(uAttackerGuid);
-        pxMe = Sniper2_ClientEntity_Actor::FindEntity(uAttackedGuid);
-        if (pxShooterActor != NULL && pxMe != NULL) {
+    float fAngle = 0.0f;
+
+    if (uAttackerGuid != 999u && uAttackedGuid != 999u)
+    {
+        Sniper2_ClientEntity_Actor *pxShooterActor = Sniper2_ClientEntity_Actor::FindEntity(uAttackerGuid);
+        Sniper2_ClientEntity_Actor *pxMe = Sniper2_ClientEntity_Actor::FindEntity(uAttackedGuid);
+
+        if (pxShooterActor != NULL && pxMe != NULL)
+        {
             Asura_Matrix_3x3 xOri;
             Asura_AVector3 xTemp;
             pxMe->GetAimDirection(xTemp);
-            // unrec +0x00C0: push ecx
-            // unrec +0x00C1: fstp dword ptr [esp]
-            // unrec +0x00CC: push ecx
-            // unrec +0x00CD: fstp dword ptr [esp]
-            // unrec +0x00D8: push ecx
-            // unrec +0x00D9: fstp dword ptr [esp]
-            // unrec +0x00E2: call 0xae7bb5
+            Asura_Vector_3 xDirection(xTemp.GetX(), xTemp.GetY(), xTemp.GetZ());
             Asura_Maths::OrientationFromDirection(xOri, xDirection);
-            // unrec +0x00FD: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0100: mov edx, dword ptr [ecx + 8]
-            // unrec +0x0106: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0109: mov eax, dword ptr [ecx + 8]
-            // unrec +0x010F: lea ecx, [ecx + eax + 4]
-            // unrec +0x0116: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x011C: mov eax, dword ptr [edx + 4]
-            // unrec +0x011F: call eax
-            // unrec +0x0128: push eax
-            // unrec +0x0133: mov eax, dword ptr [edx + 4]
-            // unrec +0x0136: mov ecx, dword ptr [eax + 8]
-            // unrec +0x013C: mov eax, dword ptr [edx + 4]
-            // unrec +0x013F: mov edx, dword ptr [eax + 8]
-            // unrec +0x0145: lea edx, [eax + edx + 4]
-            // unrec +0x014C: mov eax, dword ptr [eax + ecx + 4]
-            // unrec +0x0152: mov ecx, edx
-            // unrec +0x0154: mov edx, dword ptr [eax + 4]
-            // unrec +0x0157: call edx
-            // unrec +0x0160: mov ecx, eax
-            // unrec +0x0162: call 0xb18f08
-            // unrec +0x0167: push eax
-            // unrec +0x0171: call 0xae681e
+            m_xHitDirection = pxShooterActor->GetCurrentPosition() - pxMe->GetCurrentPosition();
             m_xHitDirection.y = 0.0f;
+            m_xHitDirection.Normalise();
             m_xHitDirection = xOri.ApplyTranspose(m_xHitDirection);
         }
+
+
         Asura_Vector_2 xHitDir(-m_xHitDirection.z, m_xHitDirection.x);
+        xHitDir.Normalise();
+
         fAngle = Asura_Maths::ArcTangent(xHitDir.x, xHitDir.y);
     }
+
     return fAngle;
-} // pdbx: the closing brace's line entry is line 3697
+}
 // match: 0x01700150
 // Sniper2_Actor_HUDHandler::UpdateNearMissIndicator
 void Sniper2_Actor_HUDHandler::UpdateNearMissIndicator()
