@@ -80,8 +80,8 @@ bool IsAngleInRange(float fAngle, float fAntiClockwiseBound, float fClockwiseBou
 
     return (fAngle >= fAntiClockwiseBound) && (fAngle <= fClockwiseBound);
 }
-
 // match: 0x00CC17A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void FindClosestPointOnTriangle(const Asura_AVector3 &xP, const Asura_AVector3 &xA, const Asura_AVector3 &xB, const Asura_AVector3 &xC, Asura_AVector3 &xClosestPoint)
 {
     Asura_AVector3 xAB = xB - xA;

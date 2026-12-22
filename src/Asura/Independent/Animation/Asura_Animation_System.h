@@ -210,3 +210,14 @@ inline Asura_Hierarchy_Skin *Asura_Animation_System::GetSkinByHash(unsigned int 
 {
     return s_xSkinResourceSet.GetResource(uHash);
 }
+
+extern unsigned int dvs_uRenderDebugInfoGuid;
+extern int dvs_uRenderDebugInfoMarkerIndex;
+extern bool dvs_bRenderFullAnimDebugInfo;
+extern bool dvs_bRenderAnimControllerDebugInfo;
+extern wchar_t dvs_wszRenderMarkerPointName[256];
+extern float dvs_fRenderDebugInfoScreenOffset;
+extern float dvs_fInterpolatedDebugInfoOffset;
+extern bool dvs_bRenderBoundingSpheres;
+extern bool dvs_bRenderAllBoundingSpheres;
+extern bool dvs_bRenderMarkerPoints;

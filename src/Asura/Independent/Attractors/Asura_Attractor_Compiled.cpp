@@ -108,9 +108,9 @@ void Asura_Attractor_Compiled::GetAxisDirection(Asura_Vector_3 &xDirection) cons
     xDirection = xAxis;
     xDirection.Normalise();
 }
+
 // match: 0x013B3170
-bool Asura_Attractor_Compiled::LOSTest(const Asura_Vector_3 &xPos, const Asura_Vector_3 &xDir, float fDistance) const
-{
+bool Asura_Attractor_Compiled::LOSTest(const Asura_Vector_3 &xPos, const Asura_Vector_3 &xDir, float fDistance) const {
 
     const float fRadius = GetRadius();
     if (fRadius <= 0.0f) { return false; }

@@ -360,19 +360,22 @@ private:
 template <typename T>
 class Asura_BitReference {
 public:
-    Asura_BitReference(T &, unsigned int);
+    // match: 0x00B7D270
+    Asura_BitReference(T &xCollection, unsigned int uIndex) : m_xCollection(xCollection), m_uBitIndex(uIndex) { }
     Asura_BitReference(const Asura_BitReference<T> &);
 private:
     Asura_BitReference();
 public:
-    const Asura_BitReference<T> &operator=(bool);
+    // match: 0x00B7CEF0
+    const Asura_BitReference<T> &operator=(bool bFlag) { m_xCollection.SetBit(m_uBitIndex, bFlag); return *this; }
 private:
     Asura_BitReference<T> &operator=(Asura_BitReference<T> &);
 public:
     const Asura_BitReference<T> &operator&=(bool);
     const Asura_BitReference<T> &operator|=(bool);
     const Asura_BitReference<T> &operator^=(bool);
-    operator bool() const;
+    // match: 0x00B7CF60
+    operator bool() const { return m_xCollection.GetBit(m_uBitIndex); }
 private:
     /* 0x0000 */ T &m_xCollection;
     /* 0x0004 */ unsigned int m_uBitIndex;
@@ -384,19 +387,26 @@ public:
     static const bool Copyconstructable;
     typedef unsigned int StorageDataType;
 protected:
-    Asura_BitSet_StaticMemoryPolicy();
-    unsigned int *GetStorage();
-    const unsigned int *GetStorage() const;
-    unsigned int GetCapacityImplementation() const;
-    unsigned int GetUnderlyingDataSizeInBits() const;
-    unsigned int GetStorageSize() const;
-    void operator=(const Asura_BitSet_StaticMemoryPolicy<N> &);
+    // match: 0x00B7F800
+    Asura_BitSet_StaticMemoryPolicy() : Asura_Collection(NULL) { for (unsigned int u = 0; u < GetStorageSize(); u++) { m_axStorageArray[u] = 0; } }
+    // match: 0x00B7E520
+    unsigned int *GetStorage() { return m_axStorageArray; }
+    // match: 0x00B7E560
+    const unsigned int *GetStorage() const { return m_axStorageArray; }
+    // match: 0x00B7E6C0
+    unsigned int GetCapacityImplementation() const { return N; }
+    // match: 0x00B7E5A0
+    unsigned int GetUnderlyingDataSizeInBits() const { return s_uStorageDataTypeSizeInBits; }
+    // match: 0x00B7E5E0
+    unsigned int GetStorageSize() const { return s_uStorageArraySize; }
+    // match: 0x00B7F890
+    void operator=(const Asura_BitSet_StaticMemoryPolicy<N> &xOther) { for (unsigned int u = 0; u < GetStorageSize(); u++) { m_axStorageArray[u] = xOther.m_axStorageArray[u]; } }
 public:
     typedef Asura_Collection PARENT;
 private:
-    static const unsigned int s_uStorageDataTypeSizeInBits;
-    static const unsigned int s_uStorageArraySize;
-    /* 0x0004 */ unsigned int m_axStorageArray[4];
+    static const unsigned int s_uStorageDataTypeSizeInBits = 32;
+    static const unsigned int s_uStorageArraySize = (N + s_uStorageDataTypeSizeInBits - 1) / s_uStorageDataTypeSizeInBits;
+    /* 0x0004 */ unsigned int m_axStorageArray[s_uStorageArraySize];
 };
 // pdbx: class template (2 instances in PDB); trait-varying methods omitted
 template <typename T>
@@ -435,7 +445,8 @@ public:
     void SetAllBits(bool);
     void Invert();
     bool operator[](const unsigned int) const;
-    Asura_BitReference<Asura_Collection_BitSet_Base<T> > operator[](const unsigned int);
+    // match: 0x00B7CD80
+    Asura_BitReference<Asura_Collection_BitSet_Base<T> > operator[](const unsigned int uIndex) { return Asura_BitReference<Asura_Collection_BitSet_Base<T> >(*this, uIndex); }
     // match: 0x00B6B1A0
     unsigned int GetSize() const { return this->GetCapacityImplementation(); }
     // match: 0x00B6B1F0
@@ -465,8 +476,10 @@ template <int N>
 class Asura_Collection_BitSet : public Asura_Collection_BitSet_Base<Asura_BitSet_StaticMemoryPolicy<N> > {
 public:
     typedef Asura_Collection_BitSet_Base<Asura_BitSet_StaticMemoryPolicy<N> > PARENT;
-    Asura_Collection_BitSet();
-    Asura_Collection_BitSet<N> &operator=(const Asura_Collection_BitSet<N> &);
+    // match: 0x00B7DF60
+    Asura_Collection_BitSet() { }
+    // match: 0x00B7DFC0
+    Asura_Collection_BitSet<N> &operator=(const Asura_Collection_BitSet<N> &xOther) { PARENT::operator=(xOther); return *this; }
     Asura_Collection_BitSet<N> &operator=(const Asura_Collection_BitSet_Base<Asura_BitSet_StaticMemoryPolicy<N> > &);
 };
 // pdbx: class template (2 instances in PDB)
@@ -498,19 +511,6 @@ inline Asura_Collection_BitSet_Base<T> &Asura_Collection_BitSet_Base<T>::operato
     PARENT::operator=(xOther);
     return *this;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

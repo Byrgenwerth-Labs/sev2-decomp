@@ -367,54 +367,54 @@ static inline bool IsNaN(const float fNum)
     return fNum != fNum;
 }
 }
+// match: 0x00B76120
+inline void Asura_Matrix_3x3::Transpose() {
+    float t;
+
+    t = e12;
+    e12 = e21;
+    e21 = t;
+
+    t = e13;
+    e13 = e31;
+    e31 = t;
+
+    t = e23;
+    e23 = e32;
+    e32 = t;
+}
+// match: 0x00B761F0
+inline Asura_Vector_3 Asura_Matrix_3x3::ApplyTranspose(const Asura_Vector_3 &xVec) const
+{
 
 
+    return Asura_Vector_3(e11 * xVec.x + e21 * xVec.y + e31 * xVec.z, e12 * xVec.x + e22 * xVec.y + e32 * xVec.z, e13 * xVec.x + e23 * xVec.y + e33 * xVec.z);
+}
+// match: 0x00B709F0
+inline void Asura_Matrix_3x3::Identity()
+{
+    e11 = e22 = e33 = 1.0f;
+    e12 = e13 = e21 = e23 = e31 = e32 = 0.0f;
+}
+// match: 0x00B74D40
+inline Asura_Matrix_3x3 Asura_Matrix_3x3::operator*(const Asura_Matrix_3x3 &m) const
+{
+    Asura_Matrix_3x3 result;
 
+    result.e11 = e11 * m.e11 + e12 * m.e21 + e13 * m.e31;
+    result.e21 = e21 * m.e11 + e22 * m.e21 + e23 * m.e31;
+    result.e31 = e31 * m.e11 + e32 * m.e21 + e33 * m.e31;
 
+    result.e12 = e11 * m.e12 + e12 * m.e22 + e13 * m.e32;
+    result.e22 = e21 * m.e12 + e22 * m.e22 + e23 * m.e32;
+    result.e32 = e31 * m.e12 + e32 * m.e22 + e33 * m.e32;
 
+    result.e13 = e11 * m.e13 + e12 * m.e23 + e13 * m.e33;
+    result.e23 = e21 * m.e13 + e22 * m.e23 + e23 * m.e33;
+    result.e33 = e31 * m.e13 + e32 * m.e23 + e33 * m.e33;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return result;
+}
 
 // match: 0x01315C40
 inline Asura_Matrix_3x3 Asura_Matrix_3x3::operator*(const float s) const
@@ -442,12 +442,12 @@ inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
     x = v.x;
     y = v.y;
 }
-
-
-
-
-
-
+// match: 0x00B7BE90
+inline Asura_Vector_2::Asura_Vector_2(float x0, float y0)
+{
+    x = x0;
+    y = y0;
+}
 
 
 
@@ -933,14 +933,14 @@ inline void Asura_Euler_3::Zero()
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x00B76590
+inline Asura_Quat::Asura_Quat(float x0, float y0, float z0, float w0)
+{
+    x = x0;
+    y = y0;
+    z = z0;
+    w = w0;
+}
 // match: 0x00B43910
 inline void Asura_Quat::Identity()
 {
@@ -949,13 +949,13 @@ inline void Asura_Quat::Identity()
     z = 0.0f;
     w = 1.0f;
 }
-
-
-
-
-
-
-
+// match: 0x00B7A530
+inline void Asura_Quat::Invert()
+{
+    x = -x;
+    y = -y;
+    z = -z;
+}
 
 
 
@@ -1136,9 +1136,7 @@ inline void Asura_Quat::FromMatrix(const Asura_Matrix_3x3 &m)
         z = q[Z];
         w = q[W];
     }
-
 }
-
 // match: 0x00C11260
 inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
 {
@@ -1150,6 +1148,8 @@ inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
     w = Asura_Maths::Cosine(angle);
 }
 
+// match: 0x00B750F0
+inline Asura_Vector_3 Asura_Quat::RotateVector(const Asura_Vector_3 &xPoint) const {
 
 
 
@@ -1166,10 +1166,10 @@ inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
 
 
 
+    Asura_Vector_3 xQuatVector(x, y, z);
 
-
-
-
+    return Asura_Vector_3(((xQuatVector ^ xPoint) * w + xQuatVector * (xQuatVector * xPoint) + xPoint * (w * w - 0.5f)) * 2.0f);
+}
 
 
 // match: 0x00B763C0
