@@ -58,14 +58,14 @@ private:
 
 
 
-
 class Asura_Physics_CollisionFX_Report {
     friend class Asura_Physics_CollisionFX_Report_System;
     friend class Asura_Physics_CollisionFX_Report_Iterator;
 public:
+    Asura_Physics_CollisionFX_Report();
     // match: 0x01693E80
     ~Asura_Physics_CollisionFX_Report() {}
-    Asura_Physics_CollisionFX_Report();
+
 
     bool IsObjectObjectCollision() const;
     // match: 0x011D10D0
@@ -95,18 +95,17 @@ public:
     // match: 0x011D19D0
     // Asura_Physics_CollisionFX_Report::GetNormal
     const Asura_AVector3 &GetNormal() const { return m_xNormal; }
-    // match: 0x01693EC0
-    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = Asura_AVector3(xPosition); }
     // match: 0x011D1120
     // Asura_Physics_CollisionFX_Report::GetEnvironmentFaceID
     unsigned int GetEnvironmentFaceID() const { return m_uEnvironmentFaceID; }
     void SetPosition(const Asura_AVector3 &);
-
     // match: 0x010EC100
     void SetRelVelocity(const Asura_AVector3 &xRelVel) { m_xRelVelocity = xRelVel; }
+    void SetNormal(const Asura_AVector3 &);
+    // match: 0x01693EC0
+    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = Asura_AVector3(xPosition); }
     // match: 0x01694040
     void SetRelVelocity(const Asura_Vector_3 &xRelVel) { m_xRelVelocity = Asura_AVector3(xRelVel); }
-    void SetNormal(const Asura_AVector3 &);
     // match: 0x016940C0
     void SetNormal(const Asura_Vector_3 &xNormal) { m_xNormal = Asura_AVector3(xNormal); }
     // match: 0x010EC160
@@ -117,6 +116,7 @@ public:
         SetEntity2(uEntity2Guid, iEntity2PhysicsHandle);
     }
     void SetObjectObjectCollision(const unsigned int, unsigned int);
+
     // match: 0x010EC370
     void SetEnvironmentCollision(const unsigned int uGuid, const int iPhysicsHandle, const unsigned int uFaceID)
     {

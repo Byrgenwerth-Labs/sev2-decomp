@@ -218,6 +218,17 @@ public:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019FF394
 class Asura_CollisionFX_System {
     friend class Asura_CollisionFX_List;
@@ -232,17 +243,6 @@ public:
     static bool RemoveCollision(unsigned int uGuid1, unsigned int uGuid2, int iTypeID, bool bImmediate);
     static void RemoveAllCollisions(unsigned int uGuid, bool bImmediate);
     static int GetNumCollisionFX();
-    static void SetParameters(const Asura_CollisionFX_Param &);
-    static void DebugDumpTable();
-    static void RenderDebugInfo();
-    static bool ShouldSendMessageToClients();
-    static bool ShouldSendCreateClientDecalMessages();
-    static void SendClientUpdateMessage();
-    static void HandleClientUpdateMessage(const Asura_Message *pxMessage);
-    static void HandleClientCreateDecalMessage(const Asura_Message *pxMessage);
-    static void SendClientCreateDecalMessage(const Asura_CFX_Decal_Handle &xHandle, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xNormal, const Asura_Vector_3 *pxTopDirection);
-    static void SetEnableClientUpdateMessages(bool);
-    static void SetEnableCreateClientDecalMessages(bool);
     // match: 0x01692B20
     static void SetThresholdMinSpeed(float fSpeed) {
         s_xParam.m_fThresholdMinSpeed = fSpeed;
@@ -257,19 +257,19 @@ public:
 
 
 
-
+    static void SetParameters(const Asura_CollisionFX_Param &);
     // match: 0x011D26D0
     static const Asura_CollisionFX_Param &GetParameters() { return s_xParam; }
-
-
-
-
-
-
-
-
-
-
+    static void DebugDumpTable();
+    static void RenderDebugInfo();
+    static bool ShouldSendMessageToClients();
+    static bool ShouldSendCreateClientDecalMessages();
+    static void SendClientUpdateMessage();
+    static void HandleClientUpdateMessage(const Asura_Message *pxMessage);
+    static void HandleClientCreateDecalMessage(const Asura_Message *pxMessage);
+    static void SendClientCreateDecalMessage(const Asura_CFX_Decal_Handle &xHandle, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xNormal, const Asura_Vector_3 *pxTopDirection);
+    static void SetEnableClientUpdateMessages(bool);
+    static void SetEnableCreateClientDecalMessages(bool);
 
 
 
