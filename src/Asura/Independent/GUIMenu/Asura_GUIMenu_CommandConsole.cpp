@@ -781,7 +781,7 @@ Asura_GUIMenu_ConditionVar::Asura_GUIMenu_ConditionVar()
     m_eCondition = ASURA_GUIMENU_CONDITION_NONE;
 }
 // match: 0x00F7B730
-// stop: REFERENT 2 of 10 ucIgnore statics missing from PDB S_LDATA32 (tool gap; identical data CRC 0x842E3AA6)
+// stop: relocation CRC: by solving it, one more scope before the first assert and one in each of the bool, int and float cases; no PDB block or line entry shows whose. The default braces follow the other cases; a blank line 1058 would fit too
 // Asura_GUIMenu_ConditionVar::IsConditionMet
 bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 {
@@ -1055,12 +1055,12 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
         break;
     }
     default:
-
+    {
         ASURA_ASSERT(false, "unsupported variable type");
-
-
         break;
     }
+    }
+
     return true;
 }
 // match: 0x00F7D040

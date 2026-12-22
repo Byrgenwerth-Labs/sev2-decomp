@@ -696,8 +696,8 @@ bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, co
                         pxTextElement->SetEnableSpecialEffects(uEntry == 0);
                     }
                 }
-                break;
             }
+            break;
 
             case ASURA_GUIMENU_TYPEID_ELEMENT_ANIMATION:
             {
