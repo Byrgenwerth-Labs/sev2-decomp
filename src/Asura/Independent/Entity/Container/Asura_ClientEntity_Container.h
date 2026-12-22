@@ -674,7 +674,7 @@ public:
     // Asura_Container_ClientFunctor_FindDamageableMeshes::GetNumOutput
     unsigned int GetNumOutput() const { return m_uNumOutput; }
     // match: 0x00F251A0
-    // Asura_Container_ClientFunctor_FindDamageableMeshes::GetOutput
+    // stop: relocation CRC: the CRC is exact with two more scopes before the assert; no PDB block or line entry shows whose
     void GetOutput(unsigned int uIndex, float &fDistance, unsigned int &uMeshUniqueID) const
     {
         if (uIndex < uMAX_NUM_HEALTH_PER_CONTAINER) {
@@ -683,11 +683,11 @@ public:
             uMeshUniqueID = m_auMeshID[uIndex];
 
             return;
-        } { {
+        }
         ASURA_ASSERT(0, "Invalid output index.");
         fDistance = 0.0f;
         uMeshUniqueID = uASURA_CONTAINER_UNIQUE_ID_INVALID;
-        } }
+
     }
     // match: 0x00F252A0
     virtual void Process(const Asura_ClientContainerInstance *pxEntry)

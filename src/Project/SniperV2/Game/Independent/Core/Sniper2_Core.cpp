@@ -880,8 +880,8 @@ void Sniper2_Core::ShutdownNetwork()
 
 
 
-
 // match: 0x014E77A0
+// stop: relocation CRC: ucIgnore scopes 17 and 30, ours 16 and 29; one more scope before the first assert, no PDB block or line entry shows whose
 bool Sniper2_Core::MainLoop()
 {
 
@@ -907,9 +907,9 @@ bool Sniper2_Core::MainLoop()
 
 
 
-        {
-            Asura_Audio_Systems_Manager::Update(0x81);
-        }
+
+        Asura_Audio_Systems_Manager::Update(0x81);
+
     }
 
 

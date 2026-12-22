@@ -2686,8 +2686,8 @@ bool Asura_NetMsg_Field::HasIntegerChanged(const unsigned char *pucCurrentValue,
 
     return bChanged;
 }
-
 // match: 0x0105AB80
+// stop: relocation CRC: ucIgnore scope 10, ours 8; two of the three case bodies are braced, no PDB block or line entry shows which
 bool Asura_NetMsg_Field::HasBitfieldChanged(const unsigned char *pucCurValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const {
 
     unsigned int uMask = 0xFFFFFFFF;
@@ -2715,18 +2715,18 @@ bool Asura_NetMsg_Field::HasBitfieldChanged(const unsigned char *pucCurValue, un
     switch (m_ucThresholdType)
     {
     case Asura_Threshold_AnyChange:
+
+        if (uData != uLast)
         {
-            if (uData != uLast)
-            {
-                bChanged = true;
-            }
-            break;
+            bChanged = true;
         }
+        break;
+
     case Asura_Threshold_ConstantValue:
     case Asura_Threshold_NeverSent:
-        {
-            break;
-        }
+
+        break;
+
     default:
 
             ASURA_ASSERT(false, "unhandled threshold type");
@@ -2744,8 +2744,8 @@ bool Asura_NetMsg_Field::HasBitfieldChanged(const unsigned char *pucCurValue, un
 
     return bChanged;
 }
-
 // match: 0x0105AD30
+// stop: relocation CRC: ucIgnore scope 7, ours 6; one more scope before the assert, no PDB block or line entry shows whose
 bool Asura_NetMsg_Field::HasStringChanged(const unsigned char *pucCurValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const {
 
     bool bChanged = false;
@@ -2761,7 +2761,7 @@ bool Asura_NetMsg_Field::HasStringChanged(const unsigned char *pucCurValue, unsi
 
     case Asura_Threshold_ConstantValue:
     case Asura_Threshold_NeverSent:
-        { break; }
+            break;
 
     default:
 

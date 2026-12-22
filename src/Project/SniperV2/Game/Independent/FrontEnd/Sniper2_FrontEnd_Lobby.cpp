@@ -1208,8 +1208,8 @@ bool Sniper2_FrontEnd_Lobby::CreateLobby(bool bHelp)
 
 
 
-
 // match: 0x01662960
+// stop: relocation CRC: ucIgnore scope 26, ours 25; one more scope before the assert, no PDB block or line entry shows whose
 void Sniper2_FrontEnd_Lobby::CreateLobby()
 {
     int iGameType;
@@ -1252,7 +1252,7 @@ void Sniper2_FrontEnd_Lobby::CreateLobby()
             if (iGameType == 4) {
 
 
-                { iGameType = 0; } // guess: the extra braces (ucIgnore scope number)
+                iGameType = 0;
             }
 
         } else {
