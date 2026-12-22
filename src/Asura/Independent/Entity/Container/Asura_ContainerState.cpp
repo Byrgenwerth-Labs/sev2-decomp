@@ -283,8 +283,8 @@ void Asura_ContainerStateMachine::FreeAll()
 }
 
 
-
 // match: 0x00F11160
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_ContainerStateMachine::ReadFromChunkStream
 void Asura_ContainerStateMachine::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {

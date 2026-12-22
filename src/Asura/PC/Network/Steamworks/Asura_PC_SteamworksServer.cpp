@@ -136,8 +136,8 @@ void Asura_PC_SteamworksServer::Initialise()
 
     s_szMapName[0] = '\0';
 }
+
 // match: 0x0141ADF0
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (inet_addr, ntohl)
 void Asura_PC_SteamworksServer::Create(const Asura_PC_Steamworks_ServerConfig *pxConfig)
 {
     if (!Asura_PC_Steamworks::IsInUse()) {
@@ -178,91 +178,91 @@ void Asura_PC_SteamworksServer::Create(const Asura_PC_Steamworks_ServerConfig *p
         if (bOverride) {
 
             unsigned int uTemp = inet_addr(acIP);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             if (uTemp != INADDR_NONE) {
+
                 uIP = ntohl(uTemp);
             }
         }
     }
+
     Asura_CommandConsole::Printf("SteamGameServer_Init() called.");
+
     bool bOK = SteamGameServer_Init(uIP, GetAuthPort(), GetGamePort(), 0, GetUpdatePort(), eSteamAuth, "sniperv2", "1.0.0.0");
+
+
     Asura_CommandConsole::PrintRaw(L"\n");
+
     if (!bOK) {
+
         ASURA_ASSERT(false, "Failed to initialise steam game server");
+
         Asura_CommandConsole::Printf("SteamGameServer_Init() failed");
+
         return;
     }
+
     s_bServerRunning = true;
+
+
     if (SteamGameServerUtils()) {
+
         SteamGameServerUtils()->SetWarningMessageHook(Asura_CLI_SteamDebugTextHook);
+
         Asura_CommandConsole::Printf("Universe = %d", SteamGameServerUtils()->GetConnectedUniverse());
         Asura_CommandConsole::Printf("IP Country = %s", SteamGameServerUtils()->GetIPCountry());
         Asura_CommandConsole::Printf("App ID = %d", SteamGameServerUtils()->GetAppID());
+
+
     } else {
+
         Asura_CommandConsole::Printf("couldn't hook steam debug messages");
     }
+
+
+
     if (SteamMasterServerUpdater()) {
+
+
+
+
+
+
+
+
+
+
+
+
         SteamMasterServerUpdater()->SetActive(true);
+
+
         Asura_Mem::Copy(&s_xServerConfig, pxConfig, sizeof(s_xServerConfig));
+
+
         if (s_szServerName == NULL) {
+
             s_szServerName = new char[128];
             Asura_PrintfToBfr(s_szServerName, "%s server", 128u, true, s_szGameTitle);
         }
+
         UpdateBasicServerData();
         UpdateServerStatus();
+
+
     } else {
+
         Asura_CommandConsole::Printf("SteamMasterServerUpdater() not created.");
     }
+
     static bool ls_bFirstTime = true;
+
+
     if (ls_bFirstTime) {
 
         ls_bFirstTime = false;
         LoadBanList();
     }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x0141B3F0
 void Asura_PC_SteamworksServer::UpdateNumPlayers(const unsigned short usNumPlayers)

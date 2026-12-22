@@ -362,8 +362,8 @@ bool Sniper2_Bullet_Camera::RequestNextSpline() {
 }
 
 
-
 // match: 0x0176F770
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Bullet_Camera::SetupSpline()
 {
     if (m_uLastEndPoint < m_uNumPaths - 1)

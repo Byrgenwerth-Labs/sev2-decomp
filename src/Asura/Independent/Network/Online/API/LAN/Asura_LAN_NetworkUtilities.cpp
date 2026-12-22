@@ -62,8 +62,8 @@ Asura_ReliableSocket_Client *Asura_LAN_NetworkUtilities::API_CreateReliableClien
     return new Asura_ReliableSocket_Client_TCP(SOCK_STREAM, IPPROTO_TCP);
 }
 
+
 // match: 0x010CAB20
-// stop: PCH winsock.h emits direct inet_addr call; target uses WSOCK32 import with _RTC_CheckEsp.
 const Asura_NetAddress &Asura_LAN_NetworkUtilities::API_GetLoopbackAddress() const
 {
     static Asura_NetAddress ls_xAddress;
