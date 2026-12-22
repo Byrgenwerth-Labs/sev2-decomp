@@ -41,8 +41,8 @@ protected:
 };
 // vtable: 0x0191EEC4
 // vtable: 0x01924500
-template <typename T>
-class Asura_MetaTaggedResource_Library : public Asura_MetaTaggedResource_Library_Base {
+// vtable: 0x01A11D04
+template <typename T> class Asura_MetaTaggedResource_Library : public Asura_MetaTaggedResource_Library_Base {
     typedef Asura_MetaTaggedResource_Library_Base PARENT;
 public:
     static const unsigned int MAX_META_TAGS = 32;

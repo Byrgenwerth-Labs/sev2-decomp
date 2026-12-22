@@ -2,12 +2,12 @@
 
 #include "Core/Asura_Timers.h"
 // vtable: 0x019D5B1C
+// vtable: 0x019E071C
 template <typename T>
 class Sniper2_Interpolator {
 public:
     Sniper2_Interpolator(const T &xInitialValue, float fInitialTime);
     Sniper2_Interpolator();
-
 
 
 
