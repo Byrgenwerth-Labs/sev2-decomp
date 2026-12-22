@@ -100,14 +100,14 @@ public:
         : m_pxFront(0), m_pxBack(0), m_uSize(0)
     {
     }
-    Asura_LinkList(const Asura_LinkList<T> &);
 
 
-
-
-
-
-
+    // match: 0x00DE3E50
+    Asura_LinkList(const Asura_LinkList<T> &xRHS)
+        : m_pxFront(0), m_pxBack(0), m_uSize(0)
+    {
+        operator=(xRHS);
+    }
     // match: 0x00B6C310
     ~Asura_LinkList()
     {
