@@ -393,8 +393,8 @@ const Sniper2_Rotating_Camera_Range *Sniper2_Rotating_Camera_Analyser::GetGreate
     return pxBestRange;
 }
 // match: 0x01791880
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Sniper2_Rotating_Camera_Analyser::Shutdown() {
+void Sniper2_Rotating_Camera_Analyser::Shutdown()
+{
 
     Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_Rotating_Camera_Range *>,Sniper2_Rotating_Camera_Range *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_Rotating_Camera_Range *> > xItr = s_xPositiveRotationRangesList.BeginIteration();
     while (!xItr.IsDone())
