@@ -781,7 +781,7 @@ Asura_GUIMenu_ConditionVar::Asura_GUIMenu_ConditionVar()
     m_eCondition = ASURA_GUIMENU_CONDITION_NONE;
 }
 // match: 0x00F7B730
-// stop: relocation CRC: the only scope numbers a wider search found put one more scope before the first assert and one in each of the bool, int and float cases; no PDB block or line entry shows whose
+// stop: relocation CRC: by solving it, one more scope before the first assert and one in each of the bool, int and float cases; no PDB block or line entry shows whose. The default braces follow the other cases; a blank line 1058 would fit too
 // Asura_GUIMenu_ConditionVar::IsConditionMet
 bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 {
