@@ -727,9 +727,9 @@ bool Asura_GUIMenu_Animator_Sequence::ReadFromChunkStream(Asura_Chunk_Stream &xS
     }
     xStream >> m_fDuration;
     xStream >> m_uFlags;
-    if (uVersion < 1) {
-        m_bPlayToEnd = false;
-    }
+    if (uVersion < 1) { m_bPlayToEnd = false; }
+
+
     if (uVersion >= 2) {
         m_xConsoleVar.ReadFromChunkStream(xStream);
         xStream >> m_bUseGlobalTime;
@@ -957,8 +957,8 @@ Asura_GUIMenu_Animator::~Asura_GUIMenu_Animator()
 {
 
 }
+
 // match: 0x00F70F10
-// stop: VC9 emits fld/fstp instead of movss for direct float member-to-member copies (m_fSpeed, m_fDelay, m_fDelayTimer)
 Asura_GUIMenu_Animator &Asura_GUIMenu_Animator::operator=(const Asura_GUIMenu_Animator &xOther) {
     if (this == &xOther) {
 
@@ -974,9 +974,9 @@ Asura_GUIMenu_Animator &Asura_GUIMenu_Animator::operator=(const Asura_GUIMenu_An
 
     m_pxSequence = xOther.m_pxSequence;
     m_fTimer = 0.0f;
-    m_fSpeed = xOther.m_fSpeed;
-    m_fDelay = xOther.m_fDelay;
-    m_fDelayTimer = xOther.m_fDelay;
+    m_fSpeed = (xOther.m_fSpeed);    // the parentheses give the movss copies
+    m_fDelay = (xOther.m_fDelay);
+    m_fDelayTimer = (xOther.m_fDelay);
     m_uFrameStamp = 0xFFFFFFFFu;
 
 
