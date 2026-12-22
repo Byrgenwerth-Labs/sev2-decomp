@@ -268,7 +268,7 @@ void Asura_ScreenShot_System::WriteBatchFile(int iFirstIndex, int iMag)
 
         xFileStream << ":exit\r\npause\r\n";
     } else {
-        __Asura_OutputToDebugger("Couldn't create output file. Check output dir exists.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Couldn't create output file. Check output dir exists.\n");
     }
 }
 
@@ -344,7 +344,7 @@ int Asura_ScreenShot_System::BMPTakeScreenShot(const char *szFilename, const Asu
         xFileStream.Close();
         return 1;
     } else {
-        __Asura_OutputToDebugger("Couldn't create output file. Check output dir exists.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Couldn't create output file. Check output dir exists.\n");
         return 0;
     }
 }
@@ -390,7 +390,7 @@ int Asura_ScreenShot_System::TGATakeScreenShot(const char *szFilename, const Asu
         xFileStream.Close();
         return 1;
     } else {
-        __Asura_OutputToDebugger("Couldn't create output file. Check output dir exists.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Couldn't create output file. Check output dir exists.\n");
         return 0;
     }
 }
@@ -552,7 +552,7 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
 
             const char *const szFinalFilename = s_bTakeTGAShot ? szFilenameTGA : szFilename;
 
-            __Asura_OutputToDebugger("Saving screenshot to \"%s\"... \n", szFinalFilename);
+            ASURA_OUTPUT_TO_DEBUGGER("Saving screenshot to \"%s\"... \n", szFinalFilename);
 
 
 
@@ -583,11 +583,11 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
 
                 unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
 
-                __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+                ASURA_OUTPUT_TO_DEBUGGER("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
 
             } else {
 
-                __Asura_OutputToDebugger("FAILED.\n");
+                ASURA_OUTPUT_TO_DEBUGGER("FAILED.\n");
             }
         }
         s_bTakeTGAShot = false;
@@ -613,8 +613,8 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
 
 
 
+
 // match: 0x00D69580
-// stop: CRC: ucIgnore scope 17 vs 15; lines exact and blocks per the PDB, which lists an empty block (+0x0000) after uTimeTaken: compiled-out code
 // Asura_ScreenShot_System::SaveFloatBufferAsBMP
 bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
 {
@@ -627,7 +627,7 @@ bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
 
     char szFilename[32];
     Asura_PrintfToBfr(szFilename, "sshots\\scr%05d.bmp", sizeof(szFilename), true, iIndex);
-    __Asura_OutputToDebugger("Taking Screen Shot: %s...", szFilename);
+    ASURA_OUTPUT_TO_DEBUGGER("Taking Screen Shot: %s...", szFilename);
 
 
 
@@ -676,7 +676,7 @@ bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
                 unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
 
 
-                __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+                ASURA_OUTPUT_TO_DEBUGGER("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
             }
 
 
@@ -699,7 +699,7 @@ bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
     } else {
 
 
-        __Asura_OutputToDebugger("\nCouldn't create output file. Check output dir exists.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("\nCouldn't create output file. Check output dir exists.\n");
         return false;
     }
 }
@@ -721,8 +721,8 @@ bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
 
 
 
+
 // match: 0x00D69A40
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_ScreenShot_System::RenderHiResScreenshot
 void Asura_ScreenShot_System::RenderHiResScreenshot(void (__cdecl *pfnRender)(), bool bPrompt)
 {
@@ -824,7 +824,7 @@ void Asura_ScreenShot_System::RenderHiResScreenshot(void (__cdecl *pfnRender)(),
                 for (unsigned int u = 0u; u < uNumMagnifySamples; u++) {
                     memset(g_pfBuffer, 0, uNumFloatsInBuffer * sizeof(float));
 
-                    __Asura_OutputToDebugger("Generating antialiased screenshot (%uX)...", g_uNumSubPixelOffsets);
+                    ASURA_OUTPUT_TO_DEBUGGER("Generating antialiased screenshot (%uX)...", g_uNumSubPixelOffsets);
 
                     unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
 
@@ -844,7 +844,7 @@ void Asura_ScreenShot_System::RenderHiResScreenshot(void (__cdecl *pfnRender)(),
                     }
 
                     unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
-                    __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+                    ASURA_OUTPUT_TO_DEBUGGER("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
 
                     float fNumAASamples = static_cast<float>(static_cast<int>(g_uNumSubPixelOffsets));
                     for (unsigned int uPixelCol = 0u; uPixelCol < uNumFloatsInBuffer; uPixelCol++) {
@@ -1046,7 +1046,7 @@ void Asura_ScreenShot_System::GeneratePoissonDiscSamples()
     g_uNumSubPixelOffsets = uNumSamples;
     if (dbg_bPrintSamples) {
         for (unsigned int u = 0u; u < uNumSamples; u++) {
-            __Asura_OutputToDebugger("%f\t%f\n", Asura_Maths::FtoD(g_axSubPixelOffsets[u].x), Asura_Maths::FtoD(g_axSubPixelOffsets[u].y));
+            ASURA_OUTPUT_TO_DEBUGGER("%f\t%f\n", Asura_Maths::FtoD(g_axSubPixelOffsets[u].x), Asura_Maths::FtoD(g_axSubPixelOffsets[u].y));
         }
     }
 }

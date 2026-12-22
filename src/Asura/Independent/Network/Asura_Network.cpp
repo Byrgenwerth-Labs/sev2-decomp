@@ -519,8 +519,8 @@ static void FreeMessageData(void *pData)
 
 
 
+
 // match: 0x01071500
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 void Asura_Network::Initialise(bool bExternalNetworkRequired, bool bIsServer, void (__cdecl *pfnServerMessageHandler)(const Asura_Message *), void (__cdecl *pfnClientMessageHandler)(const Asura_Message *), unsigned int uNumberOfLocalPlayers, unsigned int uMaxNumberOfPlayers, unsigned int uMaxNumberOfMachines, const char *szIPAddressToConnectTo)
 {
 
@@ -587,7 +587,7 @@ void Asura_Network::Initialise(bool bExternalNetworkRequired, bool bIsServer, vo
     s_bServer = bIsServer;
     s_bDedicatedServer = (uNumberOfLocalPlayers == 0u);
     if (s_bDedicatedServer) {
-        __Asura_OutputToDebugger("Asura_Network INFO: dedicated %s client entities\n", pfnClientMessageHandler != NULL ? "has" : "does not have");
+        ASURA_OUTPUT_TO_DEBUGGER("Asura_Network INFO: dedicated %s client entities\n", pfnClientMessageHandler != NULL ? "has" : "does not have");
     }
     if (!s_bExternalNetworkActive) {
         s_uMaxNumberOfMachines = 1u;
@@ -697,7 +697,7 @@ void Asura_Network::Initialise(bool bExternalNetworkRequired, bool bIsServer, vo
         s_bWaitingForConnection = false;
         s_bConnectionOkay = true;
     }
-    __Asura_OutputToDebugger("Network initialised. External network = %d, Internet = %d, Server = %d.\n", s_bExternalNetworkActive, s_bIsPlayingOnInternet, s_bServer);
+    ASURA_OUTPUT_TO_DEBUGGER("Network initialised. External network = %d, Internet = %d, Server = %d.\n", s_bExternalNetworkActive, s_bIsPlayingOnInternet, s_bServer);
 }
 
 
@@ -839,7 +839,7 @@ void Asura_Network::Shutdown()
     s_bExternalNetworkActive = false;
     s_bIsPlayingOnInternet = false;
     s_bMigrating = false;
-    __Asura_OutputToDebugger("Network shut down.\n");
+    ASURA_OUTPUT_TO_DEBUGGER("Network shut down.\n");
 }
 
 
@@ -2017,7 +2017,7 @@ void Asura_Network::AddMessageToQueue(Asura_Message *pxMessage)
 {
     ASURA_ASSERT(Asura_Network::IsNetworkInitialised(), "network not initialised");
     if (dbg_bPrintMessagesAddedToQueue) {
-        __Asura_OutputToDebugger("AddMessage ID = %d, From Guid %d, To Guid %d, Data Size = %d. Data = 0x%08x. %d allocated\n", pxMessage->m_usMsgID, pxMessage->From, pxMessage->To, pxMessage->m_uDataSize, pxMessage->m_uDataSize != 0u ? pxMessage->GetData() : NULL, s_pxMessagePool->GetNumAllocated());
+        ASURA_OUTPUT_TO_DEBUGGER("AddMessage ID = %d, From Guid %d, To Guid %d, Data Size = %d. Data = 0x%08x. %d allocated\n", pxMessage->m_usMsgID, pxMessage->From, pxMessage->To, pxMessage->m_uDataSize, pxMessage->m_uDataSize != 0u ? pxMessage->GetData() : NULL, s_pxMessagePool->GetNumAllocated());
     }
     if (pxMessage->GetMsgID() == 154) {
 
@@ -3136,8 +3136,8 @@ void Asura_Network::GetEntityClassificationDesc(unsigned short usEntityClassific
 
 
 
+
 // match: 0x01079E50
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore/$LN label
 void Asura_Network::LogMsgInfo(const Asura_MessageHeader &xMsgHeader, const void *pData, bool bIndent, bool bReceived, int iMachine)
 {
     const bool bGuaranteed = xMsgHeader.IsGuaranteed();
@@ -3181,7 +3181,7 @@ void Asura_Network::LogMsgInfo(const Asura_MessageHeader &xMsgHeader, const void
     const unsigned int uFrame = Asura_Timers::GetFrameNumber();
     static unsigned int uLastFrame = 0;
     if (uLastFrame != uFrame) {
-        __Asura_LogfileOutput(szLogFile, "Frame %d\n", uFrame);
+        ASURA_LOGFILE_OUTPUT(szLogFile, "Frame %d\n", uFrame);
         uLastFrame = uFrame;
     }
     char szToMachine[16] = "";
@@ -3191,10 +3191,10 @@ void Asura_Network::LogMsgInfo(const Asura_MessageHeader &xMsgHeader, const void
         szToMachinePad = "       ";
     }
     if (bIndent) {
-        __Asura_LogfileOutput(szLogFile, "%s         (%u, %s, %s) %s\n", szToMachinePad, uBytesSent, szMsgID, szEntityClassification, acFromTo);
+        ASURA_LOGFILE_OUTPUT(szLogFile, "%s         (%u, %s, %s) %s\n", szToMachinePad, uBytesSent, szMsgID, szEntityClassification, acFromTo);
     } else {
         const float fTime = Asura_Timers::GetGlobalGameTime();
-        __Asura_LogfileOutput(szLogFile, "%7.2f%s: (%u, %s, %s) %s\n", Asura_Maths::FtoD(fTime), szToMachine, uBytesSent, szMsgID, szEntityClassification, acFromTo);
+        ASURA_LOGFILE_OUTPUT(szLogFile, "%7.2f%s: (%u, %s, %s) %s\n", Asura_Maths::FtoD(fTime), szToMachine, uBytesSent, szMsgID, szEntityClassification, acFromTo);
     }
     if (usMsgID == 154 && s_eMsgLogLevel >= MSG_LOG_LEVEL_EXPAND_PACKED_MESSAGES) {
         const unsigned char *pucData = static_cast<const unsigned char *>(pData);
@@ -3262,8 +3262,8 @@ void Asura_Network::LogMsgInfo(const Asura_MessageHeader &xMsgHeader, const void
 
 
         ASURA_ASSERT(uNumSummaries <= uMAX_NETMSG_ENTRIES, "");
-        __Asura_LogfileOutput(szLogFile, "                 8 bytes, Asura Msg Header\n");
-        __Asura_LogfileOutput(szLogFile, "                 1 byte, NetMsg Header\n");
+        ASURA_LOGFILE_OUTPUT(szLogFile, "                 8 bytes, Asura Msg Header\n");
+        ASURA_LOGFILE_OUTPUT(szLogFile, "                 1 byte, NetMsg Header\n");
         unsigned int uCurEntry = 0u;
         while (uCurEntry < uNumSummaries) {
             unsigned int uHeaderSize = aucHeaderSize[uCurEntry];
@@ -3279,10 +3279,10 @@ void Asura_Network::LogMsgInfo(const Asura_MessageHeader &xMsgHeader, const void
 
 
                 ASURA_ASSERT(usDataSize == 0, "time offsets should have no data");
-                __Asura_LogfileOutput(szLogFile, "                 %u bits, Time Offset (%u ms).\n", uHeaderSize, uGuid);
+                ASURA_LOGFILE_OUTPUT(szLogFile, "                 %u bits, Time Offset (%u ms).\n", uHeaderSize, uGuid);
             } else {
-                __Asura_LogfileOutput(szLogFile, "                 %u bits, NetMsg per-message Header\n", uHeaderSize);
-                __Asura_LogfileOutput(szLogFile, "                 %u bits, %s - %s, %s -> %u\n", usDataSize, szType, szMsgID, szEntityClass, uGuid);
+                ASURA_LOGFILE_OUTPUT(szLogFile, "                 %u bits, NetMsg per-message Header\n", uHeaderSize);
+                ASURA_LOGFILE_OUTPUT(szLogFile, "                 %u bits, %s - %s, %s -> %u\n", usDataSize, szType, szMsgID, szEntityClass, uGuid);
             }
             Asura_NetDebug::RecordMessageInfo(ausMsgID[uCurEntry], ausEntClass[uCurEntry], ausDataSize[uCurEntry], false, true, ASURA_NETDEBUG_MESSAGE_UDP, bReceived ? ASURA_NETDEBUG_MESSAGE_RECV : ASURA_NETDEBUG_MESSAGE_SEND);
             ++uCurEntry;
@@ -3654,8 +3654,8 @@ Asura_Network_MessageBuffer::~Asura_Network_MessageBuffer()
 {
     delete[] m_pcBuffer;
 }
+
 // match: 0x0107BF50
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore/$LN label
 void Asura_Network_MessageBuffer::AddMessage(const Asura_Message *pxMsg)
 {
     if (m_iDestination >= 1) {
@@ -3679,7 +3679,7 @@ void Asura_Network_MessageBuffer::AddMessage(const Asura_Message *pxMsg)
         }
     }
     if (dbg_bPrintAllBufferedMessages) {
-        __Asura_OutputToDebugger("Buffer Message ID = %d, From Guid %d, To Guid %d, Data Size = %d.\n", pxMsg->GetMsgID(), pxMsg->From, pxMsg->To, pxMsg->GetDataSize());
+        ASURA_OUTPUT_TO_DEBUGGER("Buffer Message ID = %d, From Guid %d, To Guid %d, Data Size = %d.\n", pxMsg->GetMsgID(), pxMsg->From, pxMsg->To, pxMsg->GetDataSize());
     }
     if (!Asura_Core::IsMainThread()) {
         SendMessageToMyDestination(pxMsg);
@@ -3759,7 +3759,7 @@ void Asura_Network_MessageBuffer::Flush()
                 pxMsg->SentTime = xMsgHdr.m_fSentTime;
             }
             if (dbg_bPrintAllBufferedMessages) {
-                __Asura_OutputToDebugger("unbuffer Message ID = %d, From Guid %d, To Guid %d, Data Size = %d.\n", pxMsg->GetMsgID(), pxMsg->From, pxMsg->To, pxMsg->GetDataSize());
+                ASURA_OUTPUT_TO_DEBUGGER("unbuffer Message ID = %d, From Guid %d, To Guid %d, Data Size = %d.\n", pxMsg->GetMsgID(), pxMsg->From, pxMsg->To, pxMsg->GetDataSize());
             }
         }
         if (pxMsg != NULL) {

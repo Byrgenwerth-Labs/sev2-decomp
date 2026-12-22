@@ -23,8 +23,8 @@ static bool dbg_bLogResourcefileContents = false;
 
 
 
+
 // match: 0x00C55880
-// stop: CRC: every ucIgnore scope is one short (one unexplained scope before the first assert); lines exact, case braces and breaks per the line table and PDB blocks
 // Asura_Chunk_ResourceFile::Process
 bool Asura_Chunk_ResourceFile::Process(int iFileHandle)
 {
@@ -33,7 +33,7 @@ bool Asura_Chunk_ResourceFile::Process(int iFileHandle)
     if (dbg_bLogResourcefileContents) {
 
 
-        __Asura_LogfileOutput("logfiles\\loads.txt", "resourcefile loaded: '%s' (Type %u, Subtype %u)\n", szFilename, Type, SubType);
+        ASURA_LOGFILE_OUTPUT("logfiles\\loads.txt", "resourcefile loaded: '%s' (Type %u, Subtype %u)\n", szFilename, Type, SubType);
     }
 
     bool bProcessedEntireChunk;
