@@ -271,14 +271,14 @@ void Asura_GUIMenu_Element_Animation::Render(unsigned int uState, const Asura_Bo
         Asura_Camera::SetViewingArea(xView);
 
         if (dbg_bRenderViewport) {
-            Asura_Render::Overlay.SetRectXY((xCentrePos.x - xExtent.x * 0.5f) * static_cast<float>(Asura_Viewport::GetWidth()),
-                (xCentrePos.y - xExtent.y * 0.5f) * static_cast<float>(Asura_Viewport::GetHeight()),
-                static_cast<float>(Asura_Viewport::GetWidth()) * xExtent.x,
-                static_cast<float>(Asura_Viewport::GetHeight()) * xExtent.y);
+
+            Asura_Render::Overlay.SetRectXY((xCentrePos.x - xExtent.x * 0.5f) * static_cast<float>(Asura_Viewport::GetWidth()), (xCentrePos.y - xExtent.y * 0.5f) * static_cast<float>(Asura_Viewport::GetHeight()), static_cast<float>(Asura_Viewport::GetWidth()) * xExtent.x, static_cast<float>(Asura_Viewport::GetHeight()) * xExtent.y);
             Asura_Render::Overlay.TextureIndex = ASURA_TEXTURE_NONE;
             Asura_Render::Overlay.Colour = 0x3FFF0000;
             Asura_Render::Overlay.Render(true);
         }
+
+
         Asura_Render::FlushDisplay();
 
         Asura_Camera::SetViewingArea(xView);
@@ -299,8 +299,8 @@ void Asura_GUIMenu_Element_Animation::Render(unsigned int uState, const Asura_Bo
 
         m_xRenderOrient.ToMatrix(xOriMat);
 
-        bool bCulling = !Asura_Hierarchy_System::ShouldCull();
 
+        bool bCulling = !Asura_Hierarchy_System::ShouldCull();
         Asura_Hierarchy_System::SetNoCullingFlag(true);
         Asura_Render::CurrentStates.RequestZBufferWriteEnabled(true);
 
@@ -592,8 +592,8 @@ void Asura_GUIMenu_Element_Animation::ReadFromChunkStream(Asura_Chunk_Stream &xS
 
         if (m_uSkinID != 0) {
 
-            xStream >> m_uAnimID;
 
+            xStream >> m_uAnimID;
             xStream >> m_uAnimFlags;
         }
 
