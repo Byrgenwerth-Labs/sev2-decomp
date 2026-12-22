@@ -185,3 +185,9 @@ private:
     static float m_fHeight;
     static bool m_bPrintRenderedFSFX;
 };
+
+// match: 0x017764B0
+inline void Asura_FSFX_System::EnableOverrideMap(unsigned int uHash, bool bDisableAllPreviouslyEnabledMaps) { s_xTemplateContainer.EnableOverrideMap(uHash, bDisableAllPreviouslyEnabledMaps); }
+
+// match: 0x017745D0
+inline void Asura_FSFX_System::DisableAllOverrideMaps() { s_xTemplateContainer.DisableAllOverrideMaps(); }

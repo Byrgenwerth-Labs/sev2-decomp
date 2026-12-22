@@ -67,3 +67,53 @@ protected:
     static bool dvs_bIntersectCapsuleToSkin;
     static bool dvs_bIntersectInnerCapsule;
 };
+
+// match: 0x01777CD0
+inline void Sniper2_MeshRenderEffect_XRay::SetBulletPosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
+{
+    m_xBulletPosition = xPosition;
+    m_xBulletOriMatrix = xOrientation;
+    SetInnerPosition(xPosition, xOrientation);
+
+}
+
+// match: 0x017765A0
+inline void Sniper2_MeshRenderEffect_XRay::SetBulletOrigin(const Asura_Vector_3 &xOrigin)
+{
+    m_xBulletOrigin = xOrigin;
+    SetInnerOrigin(m_xBulletOrigin);
+}
+
+// match: 0x01777D50
+inline void Sniper2_MeshRenderEffect_XRay::SetInnerPosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
+{
+    m_xInnerPosition = xPosition;
+    m_xInnerOriMatrix = xOrientation;
+
+}
+
+// match: 0x01776610
+inline void Sniper2_MeshRenderEffect_XRay::SetInnerOrigin(const Asura_Vector_3 &xOrigin)
+{
+    m_xInnerOrigin = xOrigin;
+}
+
+// match: 0x01777DC0
+inline void Sniper2_MeshRenderEffect_XRay::SetBulletAnimation(Asura_Animation *pxBulletSkin)
+{
+    m_pxBulletSkin = pxBulletSkin;
+}
+
+// match: 0x01776670
+inline void Sniper2_MeshRenderEffect_XRay::SetInnerSphereScaleFactor(float fScaleFactor)
+{
+    m_fInnerSphereScaleFactor = fScaleFactor;
+
+    m_bBulletEnableInner = m_fInnerSphereScaleFactor > 0.0f;
+}
+
+// match: 0x01777E10
+inline void Sniper2_MeshRenderEffect_XRay::SetSphereScaleFactor(float fScaleFactor)
+{
+    m_fSphereScaleFactor = fScaleFactor;
+}

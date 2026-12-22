@@ -2453,8 +2453,8 @@ void Sniper2_Vertebrate_AnimationHandler::StopFlinchesInGroup(unsigned int uGrou
         }
     }
 }
+
 // match: 0x01753CD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::PlayFlinchAnimation(int iBoneHit, float fBaseWeight, const Asura_Vector_3 &xImpactDirection, bool bForceTorso, bool bDeathReplacement, bool bPlayLegFlinches) {
     const Sniper2_Actor_AnimStateData *pxState = GetCurrentAnimStateData();
     if (m_pxAnimation == NULL || pxState == NULL) {
@@ -4094,8 +4094,8 @@ void Sniper2_Vertebrate_AnimationHandler::SetIKSolverDefault()
 
     m_xIKSolver.SetRootRootBoneMaxMovement(dvs_fRootBoneMaxMovement);
 }
+
 // match: 0x0175B380
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::SetIKSolverProned() {
 
     if (true) {

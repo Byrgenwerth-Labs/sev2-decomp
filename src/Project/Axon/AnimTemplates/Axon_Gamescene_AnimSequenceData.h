@@ -116,13 +116,13 @@ public:
     // match: 0x016F06A0
     void SetUseDestructiveTweeningIn(const bool bValue) { m_bUseDestructiveTweeningIn = bValue; }
     bool ShouldUseDestructiveTweeningIn() const;
-    void SetDestroyAnimsWhenFinished(const bool bValue);
+    void SetDestroyAnimsWhenFinished(const bool bValue) { m_bDestroyAnimsWhenFinished = bValue; } // match: 0x01553780
     // match: 0x00E4B550
     bool ShouldDestroyAnimsWhenFinished() const { return m_bDestroyAnimsWhenFinished; }
     // match: 0x016F06F0
     void SetAllowAnimDestructionFromTweenOverGroup(const bool bValue) { m_bAllowAnimDestructionFromTweenOverGroup = bValue; }
     bool ShouldAllowAnimDestructionFromTweenOverGroup() const;
-    void SetDestroyGroupWhenEmpty(const bool bValue);
+    void SetDestroyGroupWhenEmpty(const bool bValue) { m_bDestroyGroupWhenEmpty = bValue; } // match: 0x0156DE30
     // match: 0x017DBF30
     bool ShouldDestroyGroupWhenEmpty() const { return m_bDestroyGroupWhenEmpty; }
     // match: 0x016F0740

@@ -177,15 +177,15 @@ public:
     float GetHealth() const;
     float GetAmount() const;
     unsigned int GetSurfaceHash() const;
-    float GetImpulseStrength() const;
-    int GetBoneID() const;
+    float GetImpulseStrength() const { return m_fImpulseStrength; } // match: 0x01562710
+    int GetBoneID() const { return m_iBoneID; } // match: 0x01562750
     int GetPFXAttachBoneID() const;
     unsigned int GetNewDestroyedSkinElementFlags() const;
     unsigned int GetGibbedSkinElementFlags() const;
     int GetAttachmentID() const;
-    bool GetIsSilent() const;
-    bool GetScoped() const;
-    bool GetHeadshot() const;
+    bool GetIsSilent() const { return m_bSilent; } // match: 0x01562FC0
+    bool GetScoped() const { return m_bScoped; } // match: 0x01563000
+    bool GetHeadshot() const { return m_bHeadshot; } // match: 0x015629B0
     void SetToDestroyAndGibBodyPart(unsigned int);
 protected:
     /* 0x0048 */ unsigned int m_uHitGuid;

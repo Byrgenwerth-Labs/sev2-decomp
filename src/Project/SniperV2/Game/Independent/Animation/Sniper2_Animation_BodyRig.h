@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_Timers.h" // guess: the body of IsTurretAboutToSettle needs Asura_Timers
 #include "Animation/Asura_Animation_BoneDataModifier.h"
 
 class Asura_AVector3;
@@ -132,7 +132,7 @@ public:
     void ResetAimDirection(const Asura_AVector3 &xDirection);
     bool IsTurnRequiredForEmerged() const;
     void GetCurrentAimDirection(Asura_AVector3 &xOutDirection) const;
-    float GetCurrentDownToUpParam() const;
+    float GetCurrentDownToUpParam() const { return m_fLookDownToUpParametric; } // match: 0x01566120
 
 
 
@@ -156,20 +156,28 @@ public:
     void SetBlinkDuration(const float);
     void SetBlinkRate(const float, const float);
     void Blink();
-    bool HasTurnLeft45Anim() const;
-    bool HasTurnRight45Anim() const;
+    bool HasTurnLeft45Anim() const { return m_uTurn45LeftAnimHash != 0; }
+    // match: 0x01728990
+    bool HasTurnRight45Anim() const { return m_uTurn45RightAnimHash != 0; }
     void RequestTurn(const float fTurnAngle);
     bool IsTurning() const;
     void UpdateCanTurn();
-    bool IsTurretAboutToSettle() const;
-    void ResetTurnIdleTimer();
+    // match: 0x017289E0
+    bool IsTurretAboutToSettle() const { return m_fIdleTimer + Asura_Timers::GetGameTimeSlice() > s_fTurnIdleTurretTime; }
+    // match: 0x01728A70
+    void ResetTurnIdleTimer() { m_fIdleTimer = 0.0f; }
     float GetTurnAnimAngVel() const;
     static void AddConsoleCmdsAndVars();
-    static float GetStartTurn90Percentage();
-    static float GetStartTurn45Percentage();
-    static float GetStartTurretBigTurnPercentage();
-    static float GetStartTurretSmallTurnPercentage();
-    static float GetStartTurretSettlePercentage();
+    // match: 0x01728AC0
+    static float GetStartTurn90Percentage() { return s_fStartTurn90Percentage; }
+    // match: 0x01728B00
+    static float GetStartTurn45Percentage() { return s_fStartTurn45Percentage; }
+    // match: 0x01728B40
+    static float GetStartTurretBigTurnPercentage() { return s_fStartTurnMountedPercentage; }
+    // match: 0x01728B80
+    static float GetStartTurretSmallTurnPercentage() { return s_fStartTurnSmallMountedPercentage; }
+    // match: 0x01728BC0
+    static float GetStartTurretSettlePercentage() { return s_fTurretSettleMinPercentage; }
     typedef Asura_Animation_BoneDataModifier PARENT;
 private:
     Sniper2_Animation_BodyRig &operator=(const Sniper2_Animation_BodyRig &);

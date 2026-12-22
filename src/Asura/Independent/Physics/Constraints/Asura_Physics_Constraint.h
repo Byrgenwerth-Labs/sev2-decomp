@@ -91,12 +91,12 @@ public:
     bool GetUseTwistLimitZ() const;
     bool GetUseCombinedSwing() const;
     void SetSeparationLimit(const float);
-    void SetSwingLimitX(const float fValue);
-    void SetSwingLimitY(const float fValue);
-    void SetTwistLimitZ(const float fValue);
-    void SetUseSwingLimitX(const bool bValue);
-    void SetUseSwingLimitY(const bool bValue);
-    void SetUseTwistLimitZ(const bool bValue);
+    void SetSwingLimitX(const float fValue) { m_fSwingLimitX = fValue; } // match: 0x01564B50
+    void SetSwingLimitY(const float fValue) { m_fSwingLimitY = fValue; } // match: 0x01564BA0
+    void SetTwistLimitZ(const float fValue) { m_fTwistLimitZ = fValue; } // match: 0x01564BF0
+    void SetUseSwingLimitX(const bool bValue) { m_bUseSwingLimitX = bValue; } // match: 0x01564C40
+    void SetUseSwingLimitY(const bool bValue) { m_bUseSwingLimitY = bValue; } // match: 0x01564CA0
+    void SetUseTwistLimitZ(const bool bValue) { m_bUseTwistLimitZ = bValue; } // match: 0x01564D00
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 protected:
