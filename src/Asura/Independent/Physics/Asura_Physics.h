@@ -48,7 +48,8 @@ public:
     // match: 0x01103800
     static unsigned int GetPhysicsUpdateCount() { return s_uPhysicsUpdateCount; }
     static void SetGravityScalar(const float);
-    static float GetGravityScalar() { return s_fPhysicsGravityScalar; } // match: 0x01112850
+    // match: 0x01112850
+    static float GetGravityScalar() { return s_fPhysicsGravityScalar; }
     static void UpdateBroadphaseIfStaticObjectsHaveChanged();
     static void SetGravityDirection(const Asura_AVector3 &xDirection);
     static const Asura_AVector3 &GetGravityDirection();
@@ -94,7 +95,6 @@ private:
     static unsigned int s_uNumActiveVehicleActors;
     static Asura_AVector3 s_xGravityDirection;
 };
-
 // guess: Asura_Animation_Sound: read by 1 modules; narrowest common header (35 readers)
 // pdbx: 0x669E, 20 bytes
 class Asura_Animation_Sound {

@@ -166,7 +166,8 @@ public:
     static Asura_Physics_Constraint_OneBody Create(Asura_Chunk_Stream &xStream);
 protected:
     void SetRelativePosition(const Asura_AVector3 &xRelativePosition) { m_xBody.SetRelativePosition(xRelativePosition); } // match: 0x011155B0
-    void SetRelativeJointSpace(const Asura_AMatrix3x3 &xRelativeJointSpace) { m_xBody.SetRelativeJointSpace(xRelativeJointSpace); } // match: 0x01115610
+    // match: 0x01115610
+    void SetRelativeJointSpace(const Asura_AMatrix3x3 &xRelativeJointSpace) { m_xBody.SetRelativeJointSpace(xRelativeJointSpace); }
 private:
     void ResetConeTwistConstraint(Asura_Physics_Solver_SingleBodyConstraint &xConstraint);
     void CheckSleepiness();
@@ -175,7 +176,6 @@ private:
     /* 0x0090 */ Asura_AMatrix3x3 m_xWorldOrientation;
 public:
 };
-
 // pdbx: 0x5B8D, 208 bytes
 class Asura_Physics_Constraint_TwoBody : public Asura_Physics_Constraint {
 public:

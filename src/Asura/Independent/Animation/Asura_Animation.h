@@ -586,8 +586,8 @@ protected:
 
 
 
-
-    void IncrementNumTimerUpdates() { ++m_xControllerData.m_uTimerUpdateStamp; } // match: 0x011100D0
+    // match: 0x011100D0
+    void IncrementNumTimerUpdates() { ++m_xControllerData.m_uTimerUpdateStamp; }
     unsigned int GetNumTimerUpdatesAtLastBoneUpdate() const { return m_xControllerData.GetBonesUpdateStamp(); } // match: 0x00B96500
     // match: 0x00B72900
     void SetLastRenderedFrameStamp(unsigned int uFrame) { m_uLastRenderedFrameStamp = uFrame; }

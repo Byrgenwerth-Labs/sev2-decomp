@@ -17,7 +17,7 @@
 
 
 
-
+// vtable: 0x0199490C
 // vtable: 0x01993DD8
 template <typename T>
 class Asura_MempoolFactory_Template {
@@ -26,7 +26,7 @@ public:
 
 
 
-
+    // match: 0x0111A9C0
     Asura_MempoolFactory_Template(const unsigned int uNumberOfInstancesPerPool)
     {
 

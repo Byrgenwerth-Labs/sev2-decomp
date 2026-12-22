@@ -61,7 +61,7 @@ public:
         return m_axData[uIndex];
     }
 
-
+    // match: 0x00BA2B80
     const T &operator[](const unsigned int uIndex) const
     {
         ASURA_ASSERT(( uIndex < uNumber ), "Asura_FixedArray:: const [] illegal index");

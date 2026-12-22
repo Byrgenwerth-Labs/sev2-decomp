@@ -187,7 +187,6 @@ public:
 
     // match: 0x01145BF0
     unsigned int GetFlags() const { return m_uFlags; }
-
     // match: 0x01024580
     const Asura_Vector_3 GetLightDirection() const {
         Asura_Vector_3 xDir;
@@ -196,7 +195,8 @@ public:
         xDir.z = -m_xOrient.e33;
         return xDir;
     }
-    void SetOrientation(const Asura_Matrix_3x3 &xOrient) { m_xOrient = xOrient; m_bBBValid = false; } // match: 0x00B9B720
+    // match: 0x00B9B720
+    void SetOrientation(const Asura_Matrix_3x3 &xOrient) { m_xOrient = xOrient; m_bBBValid = false; }
     // match: 0x00DB5500
     const Asura_Matrix_3x3 &GetOrientation() const { return m_xOrient; }
     // match: 0x010229A0

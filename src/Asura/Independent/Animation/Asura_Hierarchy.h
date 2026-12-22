@@ -86,10 +86,10 @@ public:
 private:
     /* 0x0038 */ Asura_String xName;
 };
-
 // pdbx: 0x6622, 16 bytes
 class Asura_Hierarchy_Bone_Anim {
 public:
+    // match: 0x00BB3CF0
     Asura_Hierarchy_Bone_Anim()
     {
         KeyFrames = NULL;
