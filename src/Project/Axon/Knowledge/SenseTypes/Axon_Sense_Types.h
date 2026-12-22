@@ -14,3 +14,5 @@ extern const char *s_szAXON_SENSE_TYPE_DESCRIPTION;
 
 void Axon_Sense_Type_EnumerateStringValuePairs(Asura_Enum_Wrapper::ValueEnumerator &xEnumerator);
 const char *Axon_Sense_Type_GetValueString(Axon_Sense_Type eSenseType);
+// guess: the PDB names the value; that this header defines it is inferred from its name
+const unsigned int uAXON_SENSE_TYPE_ENUM_HASH = 0x3A133CB4;
