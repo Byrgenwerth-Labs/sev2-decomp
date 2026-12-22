@@ -2,7 +2,7 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
-
+#include "Entity/PhysicalObject/Moves/Sniper2_MoveData_Animation.h"
 class Asura_Vector_3;
 class Sniper2_ClientEntity_Actor;
 // vtable: 0x019E24E4
