@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Mesh/Asura_Mesh_PolygonFlags.h"
 class Asura_AVector3;
 class Asura_Bounding_Box;
 class Asura_Collision_Object;
