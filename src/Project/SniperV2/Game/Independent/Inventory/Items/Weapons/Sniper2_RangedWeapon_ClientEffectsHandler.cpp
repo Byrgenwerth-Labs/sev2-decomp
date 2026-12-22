@@ -655,8 +655,8 @@ unsigned int Sniper2_RangedWeapon_ClientEffectsHandler::GetActorAnimFlagsForLast
 
 
 
-
 // match: 0x016DDC80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_RangedWeapon_ClientEffectsHandler::PlayWeaponAnim
 void Sniper2_RangedWeapon_ClientEffectsHandler::PlayWeaponAnim(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect)
 {
@@ -1357,8 +1357,8 @@ static float dbg_fEphemeronDefaultVerticalFOV = Asura_Maths::DegToRad(46.7000008
 
 
 
+
 // match: 0x016E01F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter
 Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter(unsigned int uSkinHash, unsigned int uMaxItems, unsigned int uOwnerGuid, bool bSphereStack)
     : m_uNextIndex(0u)

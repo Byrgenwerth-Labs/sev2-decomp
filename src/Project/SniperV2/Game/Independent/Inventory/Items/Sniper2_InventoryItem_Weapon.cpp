@@ -198,8 +198,8 @@ void Sniper2_InventoryItem_Weapon::OnStateChange(const unsigned int uOldState, c
 
 
 
+
 // match: 0x016C2FF0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_InventoryItem_Weapon::UpdateClientState
 void Sniper2_InventoryItem_Weapon::UpdateClientState()
 {
