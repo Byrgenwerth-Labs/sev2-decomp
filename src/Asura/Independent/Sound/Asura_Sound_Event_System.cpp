@@ -202,8 +202,8 @@ void Asura_Sound_Event_System::Reset()
     }
     Asura_Sound_Event_Storage::Reset();
 }
-
 // match: 0x011BDD40
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Sound_Event_System::Shutdown()
 {
 

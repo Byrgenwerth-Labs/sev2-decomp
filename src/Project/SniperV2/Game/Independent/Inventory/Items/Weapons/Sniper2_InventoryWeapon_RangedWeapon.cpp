@@ -2613,8 +2613,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
     xAimPoint += xAimPoint - xCurrentPos;
 }
+
 // match: 0x016CE560
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_InventoryWeapon_RangedWeapon::FireShot
 void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotDirection) {
     if (GetParentSystem().IsPlayer()) {

@@ -50,3 +50,9 @@ private:
     bool m_bVisible;
     static unsigned int m_auInstanceCounts[SNIPER2_MESHRENDEREFFECT_TYPE_COUNT];
 };
+
+// match: 0x01776550
+inline void Sniper2_MeshRenderEffect::SetEnabled(bool bEnabled)
+{
+    m_bEnabled = bEnabled;
+}
