@@ -39,88 +39,88 @@ public:
     /* 0x0020 */ unsigned int m_uVisibilityFrameStamp;
 };
 
-// pdbx: class templates owned here that were not generalised:
-//   Asura_DynamicBVH_TestRayFunctor_LOS (1 instance: only 1 complete instance (cannot distinguish template parameter from fixed types))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<typename T>
+class Asura_DynamicBVH_TestRayFunctor_LOS {
+public:
+    // match: 0x00D91B90
+    Asura_DynamicBVH_TestRayFunctor_LOS(const Asura_LOS_InputData &xInputData, Asura_LOS_OutputData &xOutputData) : m_xInputData(xInputData), m_xOutputData(xOutputData) {}
+
+    // match: 0x00D97140
+    bool ShouldStop() const { return false; }
+    float GetInitialMaxDistance() const { return m_xInputData.m_fInitialMaximumRange; }
+    float GetMaxDistance() const { return m_xOutputData.m_fDistanceToIntersection; }
+    // match: 0x00D98300
+    template<class O> bool ShouldIgnore(const unsigned int uGuid, const O &xObject) const {
+
+        return uGuid == xObject.GetGuid();
+    }
+    // match: 0x00D98370
+    template<class O> bool TestRay(O &xObject, const Asura_LOS_InputData &xInputData) {
+
+        return xObject.LOSTest(&xInputData, &m_xOutputData);
+    }
+private:
+    const Asura_LOS_InputData &m_xInputData;
+    Asura_LOS_OutputData &m_xOutputData;
+};
 
 // pdbx: class template (8 instances in PDB)
 template <typename T>
 class Asura_DynamicBVH {
 public:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -657,13 +657,13 @@ void Asura_DynamicBVH<T>::TestRay_Functor(const Asura_LOS_InputData &xInputData,
 
 
 
-
-
-
-
-
-
-
+// match: 0x00D8DCF0
+template<typename T>
+void Asura_DynamicBVH<T>::TestRay(const Asura_LOS_InputData &xInputData, Asura_LOS_OutputData &xOutputData) const
+{
+    Asura_DynamicBVH_TestRayFunctor_LOS<T> xFunctor(xInputData, xOutputData);
+    TestRay_Functor(xInputData, xFunctor);
+}
 // match: 0x0101F6B0
 template<class T>
 template<class F>
