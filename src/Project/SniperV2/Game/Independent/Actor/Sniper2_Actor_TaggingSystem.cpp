@@ -231,9 +231,9 @@ void Sniper2_Tag::Update()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Tag::Update_Internal is line 238, but line 236 is the first free one
 // match: 0x0173E330
-// stop: exact bytes and referents; relocation CRC mismatch (local label / RTC table symbol numbering)
 void Sniper2_Tag::Update_Internal()
 {
     Sniper2_ClientEntity_PhysicalObject *pxPhysObj;
@@ -1479,9 +1479,9 @@ void Sniper2_Actor_Tagging_System::SetRandomInfoForDisplay()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::TagAllHostileEnemies is line 1486, but line 1483 is the first free one
 // match: 0x01742E00
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Actor_Tagging_System::TagAllHostileEnemies()
 {
     Asura_Classified_List_It<Sniper2_ClientEntity_PhysicalObject> xPhysObjIt(Sniper2_ClientEntity_PhysicalObject::GetList(), true);
@@ -1996,9 +1996,9 @@ void Sniper2_Actor_Tagging_System::RemoveAllTags()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::RenderLocationIndicators is line 2003, but line 2016 is the first free one
 // match: 0x017446C0
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Actor_Tagging_System::RenderLocationIndicators()
 {
     if (Sniper2_Tag::GetList().GetNumEntries() > 0) {
