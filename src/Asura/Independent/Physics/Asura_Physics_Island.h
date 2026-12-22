@@ -276,12 +276,12 @@ public:
         Asura_Physics_Island *const pxIsland = pxInstanceA->GetIsland() ? pxInstanceA->GetIsland() : pxInstanceB->GetIsland();
 
         ASURA_ASSERT(pxIsland, "At least one of these objects should have an island");
+
         if (pxIsland && pxPairing && (!bTestForPairingDuplication || !pxIsland->IsPairingPresent(pxPairing)))
         {
             pxIsland->AddPairing(pxPairing);
         }
     }
-
     // match: 0x010D1310
     void MergeIsland(Asura_Physics_Island *pxOtherIsland)
     {

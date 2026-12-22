@@ -67,36 +67,36 @@ public:
 class Asura_Physics_Environment_Poly {
 public:
 
-    // match: 0x00BD38C0
+ // match: 0x00BD38C0
     unsigned int GetVertexID0() const
     {
         unsigned int uIndex = m_usVertexID0_High;
         return (uIndex << 16) + m_usVertexID0_Low;
     }
-    // match: 0x00BD3920
+ // match: 0x00BD3920
     unsigned int GetVertexID1() const
     {
         unsigned int uIndex = m_usVertexID1_High;
         return (uIndex << 16) + m_usVertexID1_Low;
     }
-    // match: 0x00BD3990
+ // match: 0x00BD3990
     unsigned int GetVertexID2() const
     {
         unsigned int uIndex = m_usVertexID2_High;
         return (uIndex << 16) + m_usVertexID2_Low;
     }
-    // match: 0x00BD3A00
+ // match: 0x00BD3A00
     unsigned int GetVertexID3() const
     {
         unsigned int uIndex = m_usVertexID3_High;
         return (uIndex << 16) + m_usVertexID3_Low;
     }
-
-    bool IsQuad() const { return GetVertexID3() != 0xFFFFF; } // match: 0x010EFC10
-
-    unsigned short GetPolyFlags() const { return m_usPolyFlags; } // match: 0x00BD36B0
-
-    unsigned int GetMaterialHash() const { return m_uMaterialID; } // match: 0x00BD36F0
+ // match: 0x010EFC10
+    bool IsQuad() const { return GetVertexID3() != 0xFFFFF; }
+ // match: 0x00BD36B0
+    unsigned short GetPolyFlags() const { return m_usPolyFlags; }
+ // match: 0x00BD36F0
+    unsigned int GetMaterialHash() const { return m_uMaterialID; }
 private:
     /* 0x0000 */ unsigned short m_usVertexID0_Low;
     /* 0x0002 */ unsigned short m_usVertexID1_Low;
@@ -188,7 +188,7 @@ private:
 // pdbx: 0x13D0B, 16 bytes
 class Asura_Physics_Environment_Vertex {
 public:
-    // match: 0x00BD3A70
+ // match: 0x00BD3A70
     const Asura_AVector3 &GetPosition() const
     {
         return m_xPosition;
@@ -239,13 +239,13 @@ private:
 
 
 
-// match: 0x010F2B60
+ // match: 0x010F2B60
 inline Asura_Physics_Environment_LOSPenetrationData::Asura_Physics_Environment_LOSPenetrationData(float fDistance, const unsigned int uFaceIndex)
 {
     m_fDistance = fDistance;
     m_uFaceIndex = uFaceIndex;
 }
-// match: 0x00CAFAC0
+ // match: 0x00CAFAC0
 inline Asura_Physics_Environment_LOSPenetrationData::Asura_Physics_Environment_LOSPenetrationData(const Asura_Physics_Environment_LOSPenetrationData &xOther)
 {
     m_fDistance = xOther.m_fDistance;
@@ -258,13 +258,13 @@ inline Asura_Physics_Environment_LOSPenetrationData::Asura_Physics_Environment_L
 
 
 
-// match: 0x010F2BC0
+ // match: 0x010F2BC0
 inline bool Asura_Physics_Environment_LOSPenetrationData::operator<(const Asura_Physics_Environment_LOSPenetrationData &xOther) const { return m_fDistance < xOther.m_fDistance; }
 
-// match: 0x00CAD1D0
+ // match: 0x00CAD1D0
 inline float Asura_Physics_Environment_LOSPenetrationData::GetDistance() const { return m_fDistance; }
-inline unsigned int Asura_Physics_Environment_LOSPenetrationData::GetFaceIndex() const { return m_uFaceIndex; } // match: 0x00CAD210
-
+// match: 0x00CAD210
+inline unsigned int Asura_Physics_Environment_LOSPenetrationData::GetFaceIndex() const { return m_uFaceIndex; }
 
 // pdbx: 0x13D3C, 1 bytes
 class Asura_Physics_Environment {
@@ -305,7 +305,7 @@ public:
 
 
 
-    // match: 0x00BD35C0
+ // match: 0x00BD35C0
     static unsigned short GetFaceFlags(unsigned int uFaceID)
     {
         const Asura_Physics_Environment_Poly &xPoly = s_pxPolys[uFaceID >> 1];
@@ -324,13 +324,13 @@ public:
 
 
 
-    // match: 0x00CAD250
+ // match: 0x00CAD250
     static unsigned int GetFaceMaterialResponse(unsigned int uFaceID)
     {
         return s_pxPolys[uFaceID >> 1].GetMaterialHash();
     }
 
-    // match: 0x00CAD2B0
+ // match: 0x00CAD2B0
     static void CalculateFaceNormal(unsigned int uFaceID, Asura_Vector_3 &xNormal)
     {
         const Asura_Physics_Environment_Poly &xPoly = s_pxPolys[uFaceID >> 1];
@@ -343,7 +343,7 @@ public:
         xNormal.Normalise();
     }
 
-    // match: 0x00BD3730
+ // match: 0x00BD3730
     static const Asura_AVector3 &GetFaceVertex(unsigned int uFaceID, unsigned int uVertex)
     {
         ASURA_ASSERT((uFaceID>>1) < s_uTotalNumberOfPolys, "Code bug: invalid vertex");
@@ -378,7 +378,7 @@ public:
             }
         }
     }
-    // match: 0x010D3B10
+ // match: 0x010D3B10
     static const Asura_AVector3 &GetVertex(unsigned int uVertexID)
     {
         ASURA_ASSERT(uVertexID < s_uTotalNumberOfVertices, "Code bug: invalid vertex");
