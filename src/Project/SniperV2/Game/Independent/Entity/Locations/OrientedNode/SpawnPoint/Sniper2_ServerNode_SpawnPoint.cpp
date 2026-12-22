@@ -72,8 +72,8 @@ void Sniper2_ServerNode_SpawnPoint::WriteToChunkStream(Asura_Chunk_Stream &xStre
 }
 
 
+
 // match: 0x0161F9A0
-// stop: relocation CRC: ucIgnore scope 18, ours 15; three more scopes and one $LN label before the assert, no line entry shows whose
 void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uLookAheadVersion = xStream.PeekUInt();
@@ -86,6 +86,10 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     xStream >> uVersion;
     Asura_ServerNode_SpawnPoint::ReadFromChunkStream(xStream);
 
+    if (uVersion == 1000)
+    { // RULE-EXCEPTION: R17, compiled-out block of version 1000, the one version of the chain without code: the scope numbers and $LN labels count it, the lines 91..98 leave its gap and the CRC is exact only with it
+    }
+
     if (uVersion == 1001) {
         xStream >> m_uSquadGuid;
     }
@@ -96,10 +100,6 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     }
 
     if (uVersion < 1000 && uVersion > 1002) {
-
-
-
-
 
 
 

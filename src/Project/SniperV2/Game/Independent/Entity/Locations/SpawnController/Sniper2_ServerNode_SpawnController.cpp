@@ -138,8 +138,8 @@ void Sniper2_ServerNode_SpawnController::WriteToChunkStream(Asura_Chunk_Stream &
     xStream << m_fSpawnDelayMax;
     xStream << m_fSpawnDelayTimer;
 }
+
 // match: 0x01623550
-// stop: relocation CRC: ucIgnore scope 27, ours 24; three more scopes and one $LN label before the assert, no line entry shows whose
 void Sniper2_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uLookAheadVersion = xStream.PeekUInt();
     if (uLookAheadVersion < 1000u) {
@@ -155,9 +155,9 @@ void Sniper2_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream 
 
     Asura_ServerNode_SpawnController::ReadFromChunkStream(xStream);
 
-
-
-
+    if (uVersion == 1000u)
+    { // RULE-EXCEPTION: R17, compiled-out block of version 1000, the one version of the chain without code: the scope numbers and $LN labels count it, the lines 156..162 leave its gap and the CRC is exact only with it
+    }
 
     if (uVersion == 1001u) {
 
