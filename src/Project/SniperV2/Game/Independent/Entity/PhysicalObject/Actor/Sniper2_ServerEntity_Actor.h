@@ -37,6 +37,7 @@ class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_Message_ActorPlayerCommands;
 
+
 class Sniper2_ActorLoadout {
 public:
     Sniper2_ActorLoadout();
