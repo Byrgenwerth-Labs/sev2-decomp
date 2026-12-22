@@ -469,8 +469,8 @@ Asura_Cutscene_Event *&Asura_Chunk_Cutscene::GetNextEvent()
 
 
 
+
 // match: 0x00C1B960
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Chunk_Actor::Process(int fileHandle)
 {
     ASURA_ASSERT(Version<=ASURA_CHUNK_ACTOR_VERSION, "Unknown chunk version");

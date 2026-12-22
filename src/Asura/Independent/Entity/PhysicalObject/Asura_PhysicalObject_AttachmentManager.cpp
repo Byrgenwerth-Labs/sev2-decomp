@@ -815,8 +815,8 @@ Asura_Animation *Asura_PhysicalObject_AttachmentManager::GetOwnerAnimation() con
 {
     return m_xOwner.GetAnimation();
 }
+
 // match: 0x00E21AF0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_PhysicalObject_AttachmentManager::CreateAttachment(const Asura_Blueprint *pxBlueprint, unsigned int uAttachID)
 {
     Asura_Value xValue;

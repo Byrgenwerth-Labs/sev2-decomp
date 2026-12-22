@@ -1499,7 +1499,7 @@ void Sniper2_Actor_Camera::InitialiseTransition(bool bUseTransition)
 
 }
 // match: 0x0176B050
-// Sniper2_Actor_Camera::TransitionCameraModes
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Actor &xOwnerActor) {
     float fFieldOfViewFrom = 0.0f;
     float fFieldOfViewTo = 0.0f;
