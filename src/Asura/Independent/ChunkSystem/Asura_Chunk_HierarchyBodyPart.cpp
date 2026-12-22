@@ -179,8 +179,8 @@ int Asura_Hierarchy_BodyPart_System::GetChunkBufferSize()
 
 
 
-
 // match: 0x00C36820
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Hierarchy_BodyType::LoadFromChunk(const Asura_Chunk_Header *pxChunk, const char *&pcChunkBuffer)
 {
     Asura_Chunk_ChunkBuffer_Stream xStream(pcChunkBuffer);

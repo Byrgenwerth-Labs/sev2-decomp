@@ -769,8 +769,8 @@ T *Asura_Blueprint_SmallHashedList<T, N>::GetByIndex(unsigned int uIdx) const
         return NULL;
     }
 }
+
 // match: 0x00C040D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T, int N>
 bool Asura_Blueprint_SmallHashedList<T, N>::Preallocate(unsigned int uCount)
 {
