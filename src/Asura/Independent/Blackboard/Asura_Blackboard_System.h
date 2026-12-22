@@ -1,12 +1,12 @@
 #pragma once
 
+#include "Blackboard/Asura_Blackboard.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Collections/Deprecated/Asura_HashTable.h"
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_ClassFactory.h"
 #include "Core/Asura_Mempool.h"
 
-class Asura_Blackboard;
 class Asura_Chunk_Stream;
 class Asura_FlowGraph;
 class Asura_FlowGraph_WIP;
@@ -93,6 +93,166 @@ private:
 };
 
 
+// guess: the three iterators below belong to this header: in the PDB their type records stand
+// between those of Asura_Blackboard_System and Asura_Blackboard_Fetcher
+// pdbx: 0x1764, 20 bytes
+class Asura_Blackboard_Template_Iterator {
+    Asura_Blackboard_Template_Iterator(const Asura_Blackboard_Template_Iterator &);
+public:
+    Asura_Blackboard_Template_Iterator();
+    void Restart();
+    bool Done();
+    void Next();
+    Asura_Blackboard *GetCurrent();
+    unsigned int GetCurrentHash();
+private:
+    /* 0x0000 */ Asura_TemplateHashTree_Iterator<Asura_Blackboard *> m_xBBIter;
+    Asura_Blackboard_Template_Iterator &operator=(const Asura_Blackboard_Template_Iterator &);
+};
+
+// pdbx: 0x180E, 8 bytes
+class Asura_Blackboard_Template_Var_Iterator {
+    Asura_Blackboard_Template_Var_Iterator(const Asura_Blackboard_Template_Var_Iterator &);
+public:
+    Asura_Blackboard_Template_Var_Iterator(Asura_Blackboard &);
+    ~Asura_Blackboard_Template_Var_Iterator();
+    void Restart();
+    Asura_Any_Type *GetCurrentVar() const;
+    Asura_String *GetCurrentVarName() const;
+    unsigned int GetCurrentHash() const;
+    bool Done() const;
+    void Next();
+private:
+    /* 0x0000 */ Asura_Blackboard &m_xBlackboard;
+    /* 0x0004 */ Asura_TemplateHashTree_Iterator<Asura_Blackboard::ValueAndName> *m_pxVarIter;
+    Asura_Blackboard_Template_Var_Iterator &operator=(const Asura_Blackboard_Template_Var_Iterator &);
+};
+
+// pdbx: 0x1846, 8 bytes
+class Asura_Blackboard_Template_Var_ConstIterator {
+    Asura_Blackboard_Template_Var_ConstIterator(const Asura_Blackboard_Template_Var_Iterator &);
+public:
+    Asura_Blackboard_Template_Var_ConstIterator(const Asura_Blackboard &);
+    ~Asura_Blackboard_Template_Var_ConstIterator();
+    void Restart();
+    const Asura_Any_Type *GetCurrentVar() const;
+    const Asura_String *GetCurrentVarName() const;
+    unsigned int GetCurrentHash() const;
+    bool Done() const;
+    void Next();
+private:
+    /* 0x0000 */ const Asura_Blackboard &m_xBlackboard;
+    /* 0x0004 */ Asura_TemplateHashTree_ConstIterator<Asura_Blackboard::ValueAndName> *m_pxVarIter;
+    Asura_Blackboard_Template_Var_ConstIterator &operator=(const Asura_Blackboard_Template_Var_Iterator &);
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_Blackboard_Fetcher {
 public:
     class Impl;
@@ -104,166 +264,6 @@ public:
     Asura_Blackboard_Fetcher(const Asura_FlowGraph_WIP &xFlowgraph);
     ~Asura_Blackboard_Fetcher();
     Asura_Blackboard_Fetcher &operator=(const Asura_Blackboard_Fetcher &xRHS);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     // match: 0x00E664F0
     bool operator==(const Asura_Blackboard_Fetcher &xRHS) const
