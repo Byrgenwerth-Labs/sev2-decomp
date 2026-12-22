@@ -19,9 +19,23 @@ class Asura_CollisionMesh;
 
 class Asura_Physics_RigidBody_ObjectEdge {
 public:
-    const Asura_AVector3 &GetNormal() const;
-    unsigned int GetFirstVertexIndex() const;
-    unsigned int GetSecondVertexIndex() const;
+
+
+
+    // match: 0x01128150
+    const Asura_AVector3 &GetNormal() const {
+        return m_xNormal;
+    }
+
+    // match: 0x01128190
+    unsigned int GetFirstVertexIndex() const {
+        return m_FirstVertexIndex;
+    }
+
+    // match: 0x011281D0
+    unsigned int GetSecondVertexIndex() const {
+        return m_SecondVertexIndex;
+    }
 private:
     friend class Asura_Physics_RigidBody_ObjectMesh;
 
@@ -29,20 +43,6 @@ private:
     unsigned short m_FirstVertexIndex;
     unsigned short m_SecondVertexIndex;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -69,14 +69,57 @@ public:
         delete[] pxMesh->m_pusFaceVertexIndices;
         delete pxMesh;
     }
-    unsigned int GetNumberOfVertices() const;
-    const Asura_AVector3 &GetVertexPosition(unsigned int) const;
-    const Asura_AVector3 &GetVertexNormal(unsigned int) const;
-    unsigned int GetNumberOfEdges() const;
-    const Asura_Physics_RigidBody_ObjectEdge &GetEdge(unsigned int) const;
-    unsigned int GetNumberOfFaces() const;
-    unsigned int GetVertexIndexOnFace(unsigned int, unsigned int) const;
-    const Asura_AVector3 &GetFaceNormal(unsigned int) const;
+
+
+
+
+
+
+
+    // match: 0x01120280
+    unsigned int GetNumberOfVertices() const {
+        return m_uNumberOfVertices;
+    }
+
+    // match: 0x011202C0
+    const Asura_AVector3 &GetVertexPosition(unsigned int uVertex) const {
+        return m_pxVertexPositions[uVertex];
+    }
+
+    // match: 0x01127970
+    const Asura_AVector3 &GetVertexNormal(unsigned int uVertex) const {
+        return m_pxVertexNormals[uVertex];
+    }
+
+
+
+    // match: 0x01128210
+    unsigned int GetNumberOfEdges() const {
+        return m_uNumberOfEdges;
+    }
+
+    // match: 0x01128250
+    const Asura_Physics_RigidBody_ObjectEdge &GetEdge(unsigned int uEdge) const {
+        return m_pxEdges[uEdge];
+    }
+
+
+
+    // match: 0x011285B0
+    unsigned int GetNumberOfFaces() const {
+        return m_uNumberOfFaces;
+    }
+
+    // match: 0x0112B910
+    unsigned int GetVertexIndexOnFace(unsigned int uFace, unsigned int uVertex) const {
+        return m_pusFaceVertexIndices[uFace * 3 + uVertex];
+    }
+
+    // match: 0x0112B9F0
+    const Asura_AVector3 &GetFaceNormal(unsigned int uFace) const {
+        return m_pxFaceNormals[uFace];
+    }
+
     unsigned int m_uNumberOfVertices;
     Asura_AVector3 *m_pxVertexPositions;
     Asura_AVector3 *m_pxVertexNormals;
@@ -86,49 +129,6 @@ public:
     Asura_AVector3 *m_pxFaceNormals;
     unsigned short *m_pusFaceVertexIndices;
 private:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -195,8 +195,10 @@ public:
         xAxis = Asura_AVector3(0.0f, 0.0f, GetOBBHalfExtentsZ());
         fRadius = Asura_Maths::Max(GetOBBHalfExtentsX(), GetOBBHalfExtentsY());
     }
-    const Asura_AVector3 &GetOBBCentreOffset() const;
-    bool HasCollisionMesh() const;
+    // match: 0x01120310
+    const Asura_AVector3 &GetOBBCentreOffset() const { return m_xOBBCentreOffset; }
+    // match: 0x0112D930
+    bool HasCollisionMesh() const { return m_pxCollisionMesh != NULL; }
     // match: 0x010E81A0
     // stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
     const Asura_CollisionMesh *GetCollisionMesh() const { return m_pxCollisionMesh; }
