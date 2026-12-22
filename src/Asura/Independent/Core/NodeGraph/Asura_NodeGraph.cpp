@@ -192,8 +192,8 @@ int Asura_NodeGraph::CreateNode(const unsigned int uNodeTypeHash)
     }
     return -1;
 }
+
 // match: 0x00D1FC40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_NodeGraph::Clear()
 {
     for (NodeIter xIter = m_xNodes.BeginIteration(); xIter.IsIterating(); xIter.Next()) {
