@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Collections/Asura_Collection_Vector.h" // guess: the inline ClearPageRequests needs the complete type
 #include "Core/Sniper2_Enums.h"
 
 template <typename T> class Asura_Collection_Vector;
@@ -49,7 +49,8 @@ public:
     static unsigned int GetMenuPageHash(GUIMENU_ID eMenuPage);
     static Asura_GUIMenu_Root *GetGUIMenuElement(STORED_WIDGETS eWidget, unsigned int uMenuPageHashIndex, bool bCheckMenuPageIsActive, bool bForceLookUp);
     static void ClearStoredHUDWidgets();
-    static void ClearPageRequests();
+    // match: 0x014F1140
+    static void ClearPageRequests() { s_xPageRequests.Clear(); }
     static void SetIsLastMission(bool bSet);
 private:
     static void UpdateUIObjects();

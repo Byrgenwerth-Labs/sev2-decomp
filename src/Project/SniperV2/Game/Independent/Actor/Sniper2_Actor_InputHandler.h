@@ -91,6 +91,86 @@ public:
     enum {
         CURRENT_CHUNK_VERSION = 0,
     };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Sniper2_Actor_InputHandler(const unsigned int uOwnerGuid);
 private:
     Sniper2_Actor_InputHandler();
@@ -100,16 +180,19 @@ public:
     void Reset();
     void UpdateCurrentControlMap();
     Asura_Message *Update(unsigned int uPuppetGuid);
-    void SetOwnerPuppetGuid(unsigned int uOwnerPuppetGuid);
+    // match: 0x01684E50
+    void SetOwnerPuppetGuid(unsigned int uOwnerPuppetGuid) { m_uOwnerPuppetGuid = uOwnerPuppetGuid; }
+
+
     const Asura_Vector_3 &GetMovementInput() const;
     const Asura_Vector_3 &GetUnmodifiedInput() const;
     const Asura_Euler_3 &GetLookInput() const;
     float GetControlMapValue(const unsigned int uMapping) const;
     bool GetInteractControlConsumed() const { return m_bInteractControlConsumed; } // match: 0x0154B9D0
-    void SetInteractControlConsumed();
     // match: 0x016D7D50
     bool GetFireControlConsumed() const { return m_bFireControlConsumed; }
     void SetFireControlConsumed();
+    void SetInteractControlConsumed();
     Asura_ControlMap &GetMapFirstPerson();
     Asura_ControlMap &GetMapSpectator();
     Asura_ControlMap &GetMapBulletCam();
@@ -122,17 +205,34 @@ public:
     bool IsIdle() const;
     bool IsIdleForAutoCenter() const;
     void TriggerWeaponRecoil(float fRecoilStrength);
+
+
+
+
     bool IsRunningAgainstWall() const;
     Sniper2_MovementSpeed GetInputSpeed() const;
     bool IsAimingDownSights() const { return m_eCurrentAim == AT_ADS; } // match: 0x0154BA20
     bool LookingThroughBins() const { return m_eCurrentAim == AT_BINOCULARS; } // match: 0x0154BA70
     bool IsScoped() const { return m_eCurrentAim == AT_SCOPE; } // match: 0x0154BAC0
     void SetIsUsingSpectatorOrKillCam(bool bUse) { m_bUsingSpectatorOrKillCam = bUse; } // match: 0x01554980
-    bool IsUsingSpectatorOrKillCam();
+    // match: 0x01681550
+    bool IsUsingSpectatorOrKillCam() { return m_bUsingSpectatorOrKillCam; }
+
     static void AddConsoleVars();
+
+
     void RequestAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType) { m_eRequestedAim = eType; } // match: 0x015537D0
-    void ForceAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType);
-    void ClearPendingWeaponChange();
+
+
+    // match: 0x01684B50
+    void ForceAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType) { SetAimType(eType); m_eRequestedAim = eType; }
+    // match: 0x01684BC0
+    void ClearPendingWeaponChange() { m_uCycledWeapon = 0; m_fWeaponCycleTimer = 0.0f; }
+
+
+
+
+
     Sniper2_Actor_InputHandler::AIMING_TYPE GetRequestedAim() const;
     unsigned short GetKeyOrAxisForControl(unsigned int uControlID, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID) const;
     unsigned short GetKeyOrAxisForControl(const Asura_ControlMapping &xCurrentMapping, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID) const;

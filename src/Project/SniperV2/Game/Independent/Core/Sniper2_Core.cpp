@@ -152,7 +152,7 @@ enum STARTUP_STATE {
     STARTUP_STATE_END = 11
 };
 
-static const char *szASURA_RESOURCE_BANK_NAME_COMMON = "Common";
+
 static const char *const szASURA_AUDIO_STREAMING_META_FILENAME = "Sounds\\StreamingSounds.ssm";
 static const char *szSNIPER2_PRIMITIVE_RENDER_ANIMATIONEVENT = "AnimationEvent";
 
@@ -669,8 +669,8 @@ void Sniper2_Core::Shutdown()
 
 
 
-    Asura_Resource_System::DestroyResourceBank(0xAF3F29EB);
-    Asura_Resource_System::DestroyResourceBank(0xB5EC8E12);
+    Asura_Resource_System::DestroyResourceBank(uASURA_RESOURCE_BANK_HASH_COMMON);
+    Asura_Resource_System::DestroyResourceBank(uASURA_RESOURCE_BANK_HASH_FRONTEND);
 
 
     Sniper2_PlayerProfileLoadAndSave::Shutdown();
@@ -1501,7 +1501,7 @@ bool Sniper2_Core::Startup_Update()
 
             Asura_AsyncLoader::SetLoadProgressWillBeRequired(false);
 
-            Asura_AsyncLoader::BeginLoad(0xAF3F29EB, szASURA_RESOURCE_BANK_NAME_COMMON, true);
+            Asura_AsyncLoader::BeginLoad(uASURA_RESOURCE_BANK_HASH_COMMON, szASURA_RESOURCE_BANK_NAME_COMMON, uASURA_TEXTURE_RESETTABLE_GROUP_COMMON);
             g_bStartupBegunLoad = true;
 
             g_eStartupLoadState = STARTUP_STATE_WAITING_FOR_COMMON_LOAD_1;
@@ -1572,7 +1572,7 @@ bool Sniper2_Core::Startup_Update()
             Asura_AsyncLoader::AddCallback(Asura_Callback_Void<void>(Asura_DLC_System::LoadDLCMetaData));
 
 
-            Asura_AsyncLoader::BeginLoad(0xAF3F29EB, szASURA_RESOURCE_BANK_NAME_COMMON, true);
+            Asura_AsyncLoader::BeginLoad(uASURA_RESOURCE_BANK_HASH_COMMON, szASURA_RESOURCE_BANK_NAME_COMMON, uASURA_TEXTURE_RESETTABLE_GROUP_COMMON);
             g_bStartupReadyToDisplayLegalScreen = true;
 
             g_eStartupLoadState = STARTUP_STATE_WAITING_FOR_COMMON_LOAD_2;

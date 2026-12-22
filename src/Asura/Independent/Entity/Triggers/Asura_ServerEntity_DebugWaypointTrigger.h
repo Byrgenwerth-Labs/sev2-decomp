@@ -109,7 +109,6 @@ protected:
 
 
 
-
 // vtable: 0x01957AD0
 // pdbx: 0x13FF5, 608 bytes
 class Asura_ServerEntity_DebugWaypointTrigger : public Asura_ServerEntity_Trigger {
@@ -137,7 +136,8 @@ public:
     static void SetDefaultShapeID(const unsigned int uDefaultShapeID);
     static unsigned int GetDefaultShapeID();
     void SetHidden(const bool);
-    static void SetTriggeringGuids(const unsigned int *puGuids, unsigned int uNumGuids);
+    // match: 0x014F0540
+    static void SetTriggeringGuids(const unsigned int *puGuids, unsigned int uNumGuids) { s_puTriggeringGuids = puGuids; s_uNumTriggeringGuids = uNumGuids; }
 protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();

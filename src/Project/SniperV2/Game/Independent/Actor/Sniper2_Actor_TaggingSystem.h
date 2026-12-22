@@ -261,8 +261,6 @@ public:
     static void DoRenderDebug();
     void SetOwner(unsigned int);
     unsigned int GetOwner() const;
-    void SetOwnerPuppet(unsigned int uOwner);
-    unsigned int GetOwnerPuppet() const;
     static float GetMaxTagDisplayTime();
 
 
@@ -271,8 +269,10 @@ public:
 
 
 
-
-
+    // match: 0x01684DC0
+    void SetOwnerPuppet(unsigned int uOwner) { s_uOwnerPuppetGuid = uOwner; }
+    // match: 0x01684E10
+    unsigned int GetOwnerPuppet() const { return s_uOwnerPuppetGuid; }
     // match: 0x015412B0
     static int GetKillTallyAutoTagThreshold() { return s_iKillTallyAutoTagThreshold; }
     // match: 0x0173F520
@@ -379,26 +379,28 @@ private:
 public:
     // match: 0x01745640
     ~Sniper2_Message_Tag_Complete() {}
-
-    unsigned int GetOwnerGuid() const;
-
-    unsigned int GetTagGuid() const;
+    // match: 0x01683580
+    unsigned int GetOwnerGuid() const { return s_uOwnerGuid; }
+    // match: 0x016835C0
+    unsigned int GetTagGuid() const { return m_uTagGuid; }
     bool IsNewTag() const;
-
-    bool WasTaggedByPlayer() const;
-
-    bool IsEnvironmentTag() const;
-
-    const Asura_Vector_3 &GetEnvironmentPosition() const;
+    // match: 0x01683600
+    bool WasTaggedByPlayer() const { return m_bTaggedByPlayer; }
+    // match: 0x01683650
+    bool IsEnvironmentTag() const { return m_bIsEnvironmentTag; }
+    // match: 0x016836A0
+    const Asura_Vector_3 &GetEnvironmentPosition() const { return m_xEnvironmentLookAtPosition; }
     // match: 0x01743460
     void SetEnvironmentPosition(Asura_Vector_3 xPosition) { m_xEnvironmentLookAtPosition = xPosition; }
-    const Asura_Vector_3 &GetEnvironmentDirection() const;
+
     // match: 0x017434C0
     void SetEnvironmentDirection(Asura_Vector_3 xDirection) { m_xEnvironmentLookAtDirection = xDirection; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     // match: 0x01745450
     static unsigned char GetNumFields() { return 3; }
+    // match: 0x016836E0
+    const Asura_Vector_3 &GetEnvironmentDirection() const { return m_xEnvironmentLookAtDirection; }
 private:
     Sniper2_Message_Tag_Complete &operator=(const Sniper2_Message_Tag_Complete &);
     /* 0x0000 */ unsigned int m_uTagGuid;

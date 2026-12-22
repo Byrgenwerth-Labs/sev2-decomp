@@ -55,7 +55,7 @@ bool Sniper2_FrontEnd::s_bSniperDemo = false;
 static Asura_StringBuffer<64> s_x3DFrontEndLevelPath("Envs\\3D_FrontEnd\\3D_FrontEnd");
 
 static const float g_fConnectionTimeoutDuration = 25.0f;
-static const char *szASURA_RESOURCE_BANK_NAME_FRONTEND = "Frontend";
+
 static const char *szSNIPER2_LOADING_SCREEN_FILENAME = "GUIMenu\\loading.gui";
 
 
@@ -141,7 +141,7 @@ void Sniper2_FrontEnd::Shutdown()
     }
     Sniper2_Core::Reset();
     Sniper2_FrontEnd_3DMenuHandler::Reset();
-    Asura_Resource_System::DestroyResourceBank(0xB5EC8E12);
+    Asura_Resource_System::DestroyResourceBank(uASURA_RESOURCE_BANK_HASH_FRONTEND);
     CustomiseMainLoop(false);
 }
 
@@ -320,7 +320,7 @@ void Sniper2_FrontEnd::StartAsyncLoad(bool bInitialiseAsyncLoader, bool bSetLoad
     Asura_AsyncLoader::AddFile("GUIMenu\\Options.gui");
     Asura_AsyncLoader::AddFile("GUIMenu\\global.gui");
 
-    Asura_AsyncLoader::BeginLoad(0xB5EC8E12, szASURA_RESOURCE_BANK_NAME_FRONTEND, 3u);
+    Asura_AsyncLoader::BeginLoad(uASURA_RESOURCE_BANK_HASH_FRONTEND, szASURA_RESOURCE_BANK_NAME_FRONTEND, uASURA_TEXTURE_RESETTABLE_GROUP_FRONTEND);
 }
 
 

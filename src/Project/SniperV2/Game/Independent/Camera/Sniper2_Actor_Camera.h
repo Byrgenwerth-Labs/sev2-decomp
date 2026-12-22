@@ -61,8 +61,10 @@ public:
     float GetCamHeightFactor() const;
     float GetPeekAngleLimit() const;
     const Asura_Euler_3 &GetCameraEuler() const { return m_xCameraEuler; } // match: 0x0154BB10
-    const Asura_Vector_3 &GetCameraPosition() const;
-    const Asura_Matrix_3x3 &GetCameraOrientation() const;
+    // match: 0x014F2960
+    const Asura_Vector_3 &GetCameraPosition() const { return m_xCameraPosition; }
+    // match: 0x014F29A0
+    const Asura_Matrix_3x3 &GetCameraOrientation() const { return m_xCameraOrientation; }
     virtual bool GetCameraNearClipOverride(float *pfNearClip) const; // vtable +0x08
     bool GetAudioListenerPositionOverride(Asura_Vector_3 *pxListenerPos) const;
     // match: 0x01673740
