@@ -332,12 +332,12 @@ template <typename T> void Asura_Spline<T>::CalculateLengths()
     }
     m_fInverseTotalLength = fTrackLength > 0.0f ? 1.0f / fTrackLength : 0.0f;
 }
-
-
-
-
-
-
+// match: 0x011F1FF0
+template <typename T> inline T &Asura_Spline<T>::GetPointPosition(unsigned int uIndex)
+{
+    ASURA_ASSERT(uIndex < m_uNumberOfPoints, "Index out of range");
+    return m_xPositions[uIndex];
+}
 
 
 
