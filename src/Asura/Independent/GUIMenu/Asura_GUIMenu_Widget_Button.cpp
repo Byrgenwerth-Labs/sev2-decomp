@@ -607,8 +607,7 @@ bool Asura_GUIMenu_Widget_Button::UseHotLink(Asura_GUIMenu_ButtonSettings *pxSet
         }
     } else if (IsButtonFlagSet(32u)) {
         Asura_GUIMenu_Menu_Page *pxOwnerMenu = Asura_GUIMenu_System::FindParentMenuOfObjectID(GetID());
-        if (pxOwnerMenu != NULL) {
-        if (pxOwnerMenu->CanBackOutOfThisMenu()) {
+        if (pxOwnerMenu != NULL) { if (pxOwnerMenu->CanBackOutOfThisMenu()) {
             bool bIsCodeUpdate = false;
             const Asura_GUIMenu_Modifier *pxModifier = FindModifier(ASURA_GUIMENU_MODIFY_DISABLE_GLOBAL_AUDIO);
             if (!pxModifier || !(pxModifier->GetIntData() & 4)) {
@@ -620,11 +619,9 @@ bool Asura_GUIMenu_Widget_Button::UseHotLink(Asura_GUIMenu_ButtonSettings *pxSet
             Asura_GUIMenu_Menu_Page *pxPageToBackInto = NULL;
             if (uMenuHash != 0u) {
                 pxPageToBackInto = Asura_GUIMenu_System::GetMenuPageByID(uMenuHash);
-                if (pxPageToBackInto != NULL) {
-                if (pxPageToBackInto->GetMenuPageFlags() & 0x10) {
+                if (pxPageToBackInto != NULL) { if (pxPageToBackInto->GetMenuPageFlags() & 0x10) {
                     bIsCodeUpdate = true;
-                }
-                }
+                } }
                 if (bIsCodeUpdate) {
                     Asura_GUIMenu_System::InitMenuPageData(uMenuHash, true);
                 } else {
@@ -647,8 +644,7 @@ bool Asura_GUIMenu_Widget_Button::UseHotLink(Asura_GUIMenu_ButtonSettings *pxSet
                 Asura_GUIMenu_System::DeferOpeningMenuPage(pxPageToBackInto, pxOwnerMenu, false);
             }
             return true;
-        }
-        }
+        } }
     } else if (IsButtonFlagSet(1u) == true) {
         Asura_GUIMenu_Root *pxOwnerMenuOfThis = Asura_GUIMenu_System::FindParentMenuOfObjectID(GetID());
         if (pxOwnerMenuOfThis != NULL) {

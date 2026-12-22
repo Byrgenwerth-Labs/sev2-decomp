@@ -54,8 +54,8 @@ void Sniper2_ServerNode_GS2Attractor::ReadFromChunkStream(Asura_Chunk_Stream &xS
     PARENT::ReadFromChunkStream(xStream);
 
 
-    if (iVersion == CURRENT_CHUNK_VERSION) // RULE-EXCEPTION: R17, target emits an empty branch here (line 60 holds only its jump)
-    {
+    if (iVersion == CURRENT_CHUNK_VERSION)
+    { // RULE-EXCEPTION: R17, target emits an empty branch here (line 60 holds only its jump)
     }
     else
     {
