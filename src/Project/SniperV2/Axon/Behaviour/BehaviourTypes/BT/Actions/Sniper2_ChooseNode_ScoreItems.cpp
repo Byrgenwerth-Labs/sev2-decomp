@@ -21,8 +21,8 @@
 #include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Sniper2_Entity_Property.h"
 #include "Physics/Asura_Physics.h"
-// data: 0x01A3270C
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 
 

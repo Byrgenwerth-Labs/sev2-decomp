@@ -8,8 +8,8 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Rendering/Asura_Font_System.h"
 
-// data: 0x01A3A4A8
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 
 

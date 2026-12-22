@@ -26,8 +26,8 @@
 #include "Debugging/Asura_Logfile.h"
 #include "Rendering/Asura_Primitive_Render.h"
 
-// data: 0x01991CFC
-const float fASURA_PHYSICS_GRAVITY = 10.0f;
+
+
 // data: 0x01991D0C
 const float fASURA_PHYSICS_TIMESTEP = 1.0f / 90.0f;
 

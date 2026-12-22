@@ -24,8 +24,8 @@ const unsigned int Sniper2_Behaviour_Movement::uCURRENT_CHUNK_VERSION = 1000;
 // data: 0x019CA344
 static const float s_fCos45 = 0.707f;
 
-// data: 0x01A3190C
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A31910
 static float dbg_fWalkDistance = 30.0f;
 // data: 0x01A31914

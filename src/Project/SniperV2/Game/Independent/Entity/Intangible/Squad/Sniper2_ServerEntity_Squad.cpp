@@ -21,8 +21,8 @@
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Font_System.h"
 
-// data: 0x01A368BC
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A368C0
 static float dbg_fTargetTimeout = 240.0f;
 // data: 0x01A368C4
