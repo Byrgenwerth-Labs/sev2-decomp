@@ -1450,8 +1450,8 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
 
                         case ASURA_NETDEBUG_MESSAGE_TCP:
                             {
-                                char acMachine[2];
-                                acMachine[0] = static_cast<char>('A' + uMachine); acMachine[1] = '\0';
+
+                                char acMachine[2] = { static_cast<char>('A' + uMachine), '\0' };
                                 xOutput += acMachine;
                                 break;
                             }
@@ -1461,8 +1461,8 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
                         }
                         xOutput += ",";
                     }
+                    break;
                 }
-                break;
             default:
                 break;
 
@@ -2252,8 +2252,8 @@ void Asura_NetDebug_TrafficStats::RenderBarWithMinMax(float fScaleMin, float fSc
 
 
 
+
 // match: 0x010469B0
-// stop: 0 bytes differ, relocation CRC ($LN/ucIgnore)
 Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &Asura_NetDebug_TrafficStats::GetPacketStore(Asura_NetDebug_TrafficStats::DISPLAY_MODE eMode)
 {
     switch (eMode)
@@ -2262,50 +2262,50 @@ Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &Asura_Ne
     case DISPLAY_MEAN_DATA_PER_SECOND_BY_MESSAGE_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_FRAME_BY_MESSAGE_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_MESSAGE_TYPE:
-        { return s_xPacketStoreByMessageType; }
+        return s_xPacketStoreByMessageType;
+
     case DISPLAY_MEAN_DATA_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_DATA_PER_SECOND_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_ENTITY_TYPE:
-        { return s_xPacketStoreByEntityType; }
+        return s_xPacketStoreByEntityType;
     default:
-        {
+        break;
+    }
 
 
 
 
-
-
-        ASURA_ASSERT(false, "No message store defined for this display mode, returning bymessage as default");
-        return s_xPacketStoreByMessageType; } }
+    ASURA_ASSERT(false, "No message store defined for this display mode, returning bymessage as default");
+    return s_xPacketStoreByMessageType;
 }
 // match: 0x01046AD0
-// stop: 0 bytes differ, relocation CRC ($LN/ucIgnore)
-Asura_Collection_Vector<unsigned int> &Asura_NetDebug_TrafficStats::GetFixedList(Asura_NetDebug_TrafficStats::DISPLAY_MODE eMode) {
+Asura_Collection_Vector<unsigned int> &Asura_NetDebug_TrafficStats::GetFixedList(Asura_NetDebug_TrafficStats::DISPLAY_MODE eMode)
+{
     switch (eMode)
     {
     case DISPLAY_MEAN_DATA_PER_FRAME_BY_MESSAGE_TYPE:
     case DISPLAY_MEAN_DATA_PER_SECOND_BY_MESSAGE_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_FRAME_BY_MESSAGE_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_MESSAGE_TYPE:
-        { return s_xFixedMessageList; }
+        return s_xFixedMessageList;
+
     case DISPLAY_MEAN_DATA_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_DATA_PER_SECOND_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_ENTITY_TYPE:
-        { return s_xFixedEntityList; }
+        return s_xFixedEntityList;
     default:
-        {
-
-
-
-
-
-
-        ASURA_ASSERT(false, "No fixed list defined for this display mode, returning bymessage as default");
-        return s_xFixedMessageList; }
+        break;
     }
+
+
+
+
+    ASURA_ASSERT(false, "No fixed list defined for this display mode, returning bymessage as default");
+    return s_xFixedMessageList;
 }
+
 // match: 0x01046BF0
 const char *Asura_NetDebug_TrafficStats::GetDescription(unsigned int uKey, Asura_NetDebug_TrafficStats::DISPLAY_MODE eMode) {
     static const unsigned int uDESC_LEN = 64;
@@ -2671,21 +2671,21 @@ void Asura_NetDebug_TrafficStats::LogStats()
                                     }
                                     break;
                                 }
-                            default: {
-                                ASURA_ASSERT(false, "unknown case");
-
-                                break; }
+                            default:
+                                { ASURA_ASSERT(false, "unknown case"); break; }
                             }
                         }
+
+
                         xOutput += ",";
                     }
 
-
-
-
                     break;
                 }
-            default: break; }
+            default:
+                break;
+            }
+
             if (xOutput.GetLength() != 0)
             {
                 __Asura_LogfileOutput(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
