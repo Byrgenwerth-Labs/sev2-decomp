@@ -648,8 +648,8 @@ void Asura_Dialogue_Event::DecrementBufferReferenceCount(int iEventLine) const
 
 
 
+
 // match: 0x0118CA90
-// stop: 100% byte-identical (0 bytes differ); internal ucIgnore scope numbering across 4 asserts differs (relocation CRC 0x4494A706 vs 0xD4E8CA48)
 int Asura_Dialogue_Event::GetNextLineIndexToPlay_Internal() const
 {
     const unsigned int uNumLines = m_xLines.Size();
@@ -662,10 +662,10 @@ int Asura_Dialogue_Event::GetNextLineIndexToPlay_Internal() const
         return -1;
     }
     switch (m_ePlaybackType) {
-        case ASURA_DPT_ALLSEQUENTIAL:
-            return 0;
-        case ASURA_DPT_ONEBYONE:
-            return (m_iPreviousItem + 1) % uNumLines;
+        case ASURA_DPT_ALLSEQUENTIAL: {
+            return 0; }
+        case ASURA_DPT_ONEBYONE: {
+            return (m_iPreviousItem + 1) % uNumLines; }
         case ASURA_DPT_RANDOM: {
             unsigned int uTotalWeight = 0;
             for (unsigned int i = 0; i < uNumLines; ++i) {
@@ -713,7 +713,7 @@ int Asura_Dialogue_Event::GetNextLineIndexToPlay_Internal() const
                 return 0;
             }
         }
-        case ASURA_DPT_CDPLAYERRANDOM:
+        case ASURA_DPT_CDPLAYERRANDOM: {
 
 
             ASURA_ASSERT(m_pxPrimeSearch, "no object to choose cdplayer-style random item");
@@ -724,7 +724,7 @@ int Asura_Dialogue_Event::GetNextLineIndexToPlay_Internal() const
                     m_pxPrimeSearch->Regenerate();
                 }
                 return m_pxPrimeSearch->GetNext();
-            }
+            } }
     }
 
 

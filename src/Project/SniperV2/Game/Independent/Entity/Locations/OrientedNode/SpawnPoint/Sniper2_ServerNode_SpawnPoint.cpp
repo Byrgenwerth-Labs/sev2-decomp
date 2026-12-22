@@ -72,8 +72,8 @@ void Sniper2_ServerNode_SpawnPoint::WriteToChunkStream(Asura_Chunk_Stream &xStre
 }
 
 
+
 // match: 0x0161F9A0
-// stop: byte-exact (data CRC 0xE496A380 identical); relocation CRC differs on ucIgnore/$LN scope numbering
 void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uLookAheadVersion = xStream.PeekUInt();
@@ -95,7 +95,7 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
         xStream >> m_uAnchorGuid;
     }
 
-    if (uVersion < 1000 && uVersion > 1002) {
+    if (uVersion < 1000) { if (uVersion > 1002) { // guess: two ifs, the relocation CRC needs one more braced if before the assert
 
 
 
@@ -110,7 +110,7 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 
 
         ASURA_ASSERTF(false, "Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    }
+    } }
 }
 // match: 0x0161FB60
 Asura_SpawnEntityCreationData *Sniper2_ServerNode_SpawnPoint::CreateEntityCreationData()

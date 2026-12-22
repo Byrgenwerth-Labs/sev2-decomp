@@ -42,8 +42,8 @@ Sniper2_ServerNode_GS2Attractor::~Sniper2_ServerNode_GS2Attractor()
     s_xList.RemoveFromList(this);
 }
 
+
 // match: 0x0161AA90
-// stop: byte-exact (249/249 bytes); relocation CRC differs on local static ucIgnore scope numbering (ours 6, target 8)
 void Sniper2_ServerNode_GS2Attractor::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
@@ -54,13 +54,13 @@ void Sniper2_ServerNode_GS2Attractor::ReadFromChunkStream(Asura_Chunk_Stream &xS
     PARENT::ReadFromChunkStream(xStream);
 
 
-    if (iVersion == CURRENT_CHUNK_VERSION) {
-
-
-        return;
+    if (iVersion == CURRENT_CHUNK_VERSION)
+    { // RULE-EXCEPTION: R17, target emits an empty branch here (line 60 holds only its jump)
     }
-    ASURA_ASSERTF(iVersion <= CURRENT_CHUNK_VERSION, "Sniper2_ServerNode_GS2Attractor::ReadFromChunkStream - unhandled chunk version (%d)", iVersion);
-
+    else
+    {
+        ASURA_ASSERTF(iVersion <= CURRENT_CHUNK_VERSION, "Sniper2_ServerNode_GS2Attractor::ReadFromChunkStream - unhandled chunk version (%d)", iVersion);
+    }
 }
 
 
