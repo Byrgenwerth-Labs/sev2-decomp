@@ -66,7 +66,7 @@ Asura_Cutscene::Asura_Cutscene(const Asura_String &name)
     m_uSkipNextUpdateFrameStamp = 0u;
     m_fCutsceneStartTime = 0.0f;
     CutsceneEndTime = 0.0f;
-    m_iCutsceneFlags = 516;
+    m_iCutsceneFlags = 0x204;
 
 
 
@@ -375,8 +375,8 @@ void Asura_Cutscene::Initialise(bool bDoInitialUpdate)
                 const Asura_Sound_Mixer_Channel *pxMixer = Asura_Sound_Mixer_System::FindChannel(Asura_Sound_Mixer_System::GetCutsceneChannel());
                 if (pxMixer == NULL) {
 
-                    pxMixer = Asura_Sound_Mixer_System::FindChannel(0xBF8D2A62); }
-
+                    pxMixer = Asura_Sound_Mixer_System::FindChannel(0xBF8D2A62);
+                }
                 pxVoice->SetPitchUsesTimescale(!Asura_Sound_Mixer_System::IsIgnoreGameSpeedPitch(pxMixer));
                 pxVoice->SetMasterDSPWetDry(Asura_Sound_Mixer_System::GetMixerMasterDSPWetDryMix(pxMixer));
 
@@ -400,9 +400,9 @@ void Asura_Cutscene::Initialise(bool bDoInitialUpdate)
                 }
                 else {
 
-                    pxVoice->Start(); }
+                    pxVoice->Start();
+                }
             }
-
 
             if (m_iCutsceneFlags & 0x1000) {
 
@@ -413,9 +413,9 @@ void Asura_Cutscene::Initialise(bool bDoInitialUpdate)
 
                 if (fSoundTrackLength > 0.0f) {
 
-                    SetCutsceneEndTimeFromRealTimeDuration(fSoundTrackLength); }
+                    SetCutsceneEndTimeFromRealTimeDuration(fSoundTrackLength);
+                }
             }
-
         }
         else {
 
@@ -820,8 +820,8 @@ void Asura_Cutscene::SkipToEndOfCutscene()
 
 
 
-                Update(-1.0f); }
-
+                Update(-1.0f);
+            }
 
         } else {
 
@@ -830,10 +830,10 @@ void Asura_Cutscene::SkipToEndOfCutscene()
 
             if (!ToolsPlayback) {
 
-                PerformEndOfCutsceneTasks(); }
+                PerformEndOfCutsceneTasks();
+            }
         }
     }
-
 }
 // match: 0x00D2A060
 void Asura_Cutscene::Render()
@@ -1697,38 +1697,38 @@ void Asura_Cutscene::UpdateClipPlanes(float fNearClip, float fFarClip)
 
         if (m_fInitialNearClip < 0.0f) {
 
-            m_fInitialNearClip = Asura_Camera::GetNearClip(); }
-
+            m_fInitialNearClip = Asura_Camera::GetNearClip();
+        }
         if (fNearClip < 0.0f) {
 
 
-            fNearClip = m_fInitialNearClip; }
-
+            fNearClip = m_fInitialNearClip;
+        }
 
         if (fNearClip != Asura_Camera::GetNearClip()) {
 
-            Asura_Camera::SetNearClip(fNearClip); }
+            Asura_Camera::SetNearClip(fNearClip);
+        }
     }
-
 
     if (fFarClip >= 0.0f || m_fInitialFarClip >= 0.0f) {
 
 
         if (m_fInitialFarClip < 0.0f) {
 
-            m_fInitialFarClip = Asura_Camera::GetFarClip(); }
-
+            m_fInitialFarClip = Asura_Camera::GetFarClip();
+        }
         if (fFarClip < 0.0f) {
 
 
-            fFarClip = m_fInitialFarClip; }
-
+            fFarClip = m_fInitialFarClip;
+        }
 
         if (fFarClip != Asura_Camera::GetFarClip()) {
 
-            Asura_Camera::SetFarClip(fFarClip); }
+            Asura_Camera::SetFarClip(fFarClip);
+        }
     }
-
 }
 // match: 0x00D2BC20
 void Asura_Cutscene::SetMixerPreset(unsigned int uMixerPreset)

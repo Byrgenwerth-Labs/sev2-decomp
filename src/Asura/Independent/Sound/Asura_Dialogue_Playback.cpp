@@ -305,7 +305,7 @@ void Asura_Dialogue_ActiveLine::ChangeState(Asura_Dialogue_ActiveLine::STATE eNe
         {
 
 
-
+        // guess: STATE_IDLE: the target has a case that only breaks here (+0x00CD, line 310), and no compare that tells its value
         case STATE_IDLE:
             break;
 
@@ -325,10 +325,10 @@ void Asura_Dialogue_ActiveLine::ChangeState(Asura_Dialogue_ActiveLine::STATE eNe
         case STATE_OUTRO:
 
             PlaySoundEvent(pxEventTemplate->m_uOutroSoundEvent);
+
+            break;
         }
     }
-
-
 
 
 

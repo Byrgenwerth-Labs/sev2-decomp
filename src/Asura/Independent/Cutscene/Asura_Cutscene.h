@@ -193,7 +193,7 @@ public:
     // match: 0x00D33F60
     bool IsControllingCamera() const { return m_bIsControllingCamera; }
     // match: 0x00D45F10
-    bool IsSkippable() const { return (m_iCutsceneFlags & 512) != 0; }
+    bool IsSkippable() const { return (m_iCutsceneFlags & 0x200) != 0; }
 
     // match: 0x00DAD790
     bool GetCoarseBoundingBox(Asura_Bounding_Box &xAABB) const { xAABB = m_xCoarseBoundingBox; return true; }

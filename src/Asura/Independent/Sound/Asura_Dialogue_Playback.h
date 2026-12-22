@@ -9,8 +9,8 @@ class Asura_Entity_Client;
 class Asura_Entity_Player;
 class Asura_Vector_3;
 
+
 // guess: ASURA_DIALOGUE_COMPLETION_REASON: read by 23 modules; narrowest common header (23 readers)
-// pdbx: 0x89F7, 4 bytes
 enum ASURA_DIALOGUE_COMPLETION_REASON {
     ASURA_DIALOGUE_COMPLETION_FINISHED = 0,
     ASURA_DIALOGUE_COMPLETION_INTERRUPTED = 1,
@@ -18,8 +18,8 @@ enum ASURA_DIALOGUE_COMPLETION_REASON {
     ASURA_DIALOGUE_COMPLETION_ERROR = 3,
 };
 
+
 // guess: Asura_Dialogue_ActiveEvent: out-of-line functions in Asura_Dialogue_Playback.cpp (22)
-// pdbx: 0x8966, 52 bytes
 class Asura_Dialogue_ActiveEvent {
 public:
     enum STATE {
@@ -67,8 +67,8 @@ private:
     /* 0x0030 */ bool m_bPaused;
 };
 
+
 // guess: Asura_Dialogue_ActiveLine: out-of-line functions in Asura_Dialogue_Playback.cpp (32)
-// pdbx: 0x8946, 68 bytes
 class Asura_Dialogue_ActiveLine {
 public:
     enum STATE {

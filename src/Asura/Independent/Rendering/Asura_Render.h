@@ -299,13 +299,13 @@ public:
 
 
 
-
     // match: 0x00D29CC0
-    static int GetNumberOfTrianglesRendered() {
+    static int GetNumberOfTrianglesRendered()
+    {
 
         unsigned int uTris = 0;
-        for (int i = 0; i < ASURA_RENDER_TTYPE_COUNT; i++) {
-            uTris += s_aiNumberOfTrianglesRendered[i]; }
+        for (int i = 0; i < ASURA_RENDER_TTYPE_COUNT; i++)
+            uTris += s_aiNumberOfTrianglesRendered[i];
         return uTris;
 
 

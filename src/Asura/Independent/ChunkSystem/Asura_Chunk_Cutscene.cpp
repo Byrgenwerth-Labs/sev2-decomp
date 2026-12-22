@@ -1000,14 +1000,14 @@ void Asura_Cutscene_Track::InitialiseFromChunkBuffer(const char *&pcChunkBuffer)
             xStream >> m_pxPointOrientations[i];
         }
     }
-    else {
-
+    else
+    {
         ASURA_ASSERT(iVersion <= ASURA_CHUNK_CUTSCENETRACK_VERSION, "incompatible cutscene track chunk version");
     }
 
+
     CalculateLengths();
 }
-
 // match: 0x00C1CC80
 void Asura_Cutscene_Track::LoadFromChunkBuffer(int iFileHandle, int iNumberOfPoints, int iVersion, int iChunkFlags)
 {
