@@ -83,8 +83,8 @@ public:
     unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
     // match: 0x014F9060
     bool IsSharedBulletCamActive() const { return m_xBulletCamera.IsSynchronisedSequence(); }
-
-    Sniper2_Bullet_Camera &GetBulletCamera();
+    // match: 0x014F6D90
+    Sniper2_Bullet_Camera &GetBulletCamera() { return m_xBulletCamera; }
     // match: 0x016CCB00
     const Sniper2_Bullet_Camera &GetBulletCamera() const { return m_xBulletCamera; }
     void UpdateCurrentControlMap();

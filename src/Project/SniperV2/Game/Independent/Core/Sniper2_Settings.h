@@ -101,6 +101,7 @@ public:
     static bool IsCompetitiveCoop() { return IsCoop() && s_bCompetitiveCoop; }
     // match: 0x0152A830
     static bool IsAsymmetricalCoop() { return IsCoop() && !s_bCompetitiveCoop; }
+    // match: 0x014F7140
     static bool IsAdversarialMP() { return IsMultiPlayer() && s_bAdversarialMP; }
     // match: 0x01506A20
     static void SetIsCompetitiveCoop(bool bCompetitiveCoop) { s_bCompetitiveCoop = bCompetitiveCoop; }
@@ -108,8 +109,7 @@ public:
     static void SetIsAdversarialMP(bool bAdversarialMP) { s_bAdversarialMP = bAdversarialMP; }
     // match: 0x01651FE0
     static void SetIsSinglePlayer(bool bIsSinglePlayer) { s_bIsSinglePlayer = bIsSinglePlayer; }
-    static bool IsTeamGameType(unsigned char ucGameType);
-    static void LoadPlayerProfile(const Sniper2_PlayerProfile &xPlayerProfile);
+    static bool IsTeamGameType(unsigned char ucGameType); static void LoadPlayerProfile(const Sniper2_PlayerProfile &xPlayerProfile);
     // match: 0x014E88B0
     static Sniper2_PlayerProfile &GetPlayerProfile() { return s_xPlayerProfile; }
     static void UpdatePlayerProfileAtMatchEnd(const Sniper2_PlayerInfo_Stats &xMatchEndStats, float fMatchTime);

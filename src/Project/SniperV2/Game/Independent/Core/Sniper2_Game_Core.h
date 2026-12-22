@@ -101,9 +101,9 @@ public:
     static void SendActionResponseMessage(bool bOK, Sniper2_GameState_Action eAction);
     static bool ShouldCompressPlayerCommandsMessages();
     static bool ShouldCompressDamageMessages();
-
     // match: 0x014EF250
     static void SetGameStartTime(float fGameStartTime) { s_fGameStartTime = fGameStartTime; }
+    // match: 0x014F8EA0
     static float GetGameStartTime() { return s_fGameStartTime; }
     static bool HasGameStarted() { return s_fGameStartTime != 0.0f ? true : false; }
     static void SetGameEndTime(float fGameEndTime) { s_fGameEndTime = fGameEndTime; }

@@ -655,9 +655,9 @@ public:
     bool IsBulletCamAnimUpdateAllowed() const { return m_bBulletCamAnimUpdateAllowed; } // match: 0x01588120
     void ApplyBoneDamage(const int iBoneID, const unsigned int uAttackerGuid);
     void AcquirePhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);
-    void ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);
-    void SetEmergencyIgnorePhysicsHandle(int xHandle);
-    bool IsPlayerOnGS2() const;
+    void ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject); void SetEmergencyIgnorePhysicsHandle(int xHandle);
+    // match: 0x014F6CF0
+    bool IsPlayerOnGS2() const { return m_uActorFlags >> 18 & 1; }
     bool IsPlayerThrowingGrenadeFromCover() const;
     void SetPlayerThrowingGrenadeFromCover(bool bThrow);
     void SetVehicleDismountAnim(unsigned int uAnimHash) { m_uVehicleDismountAnim = uAnimHash; } // match: 0x01553690

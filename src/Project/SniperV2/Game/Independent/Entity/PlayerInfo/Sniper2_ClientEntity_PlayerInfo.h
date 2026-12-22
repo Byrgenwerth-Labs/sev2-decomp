@@ -28,7 +28,7 @@ public:
     void SetPlayerSlot(PlayerSlot ePlayerSlot);
     PlayerSlot GetPlayerSlot() const;
 
-    const Sniper2_PlayerInfo_Stats &GetStats() const;
+
     void SetPatch(unsigned int uPatchHash);
     unsigned int GetPatchHash();
 
@@ -72,11 +72,11 @@ public:
 
 
 
+
+    // match: 0x014F6360
+    const Sniper2_PlayerInfo_Stats &GetStats() const { return m_xStats; }
     // match: 0x017AE3A0
     Sniper2_PlayerInfo_Stats &GetStats() { return m_xStats; }
-
-
-
 
     // match: 0x017AF640
     Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() { return m_xPatchIcon; }
