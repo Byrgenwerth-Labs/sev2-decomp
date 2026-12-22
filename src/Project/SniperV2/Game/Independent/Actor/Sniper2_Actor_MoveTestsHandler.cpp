@@ -1294,8 +1294,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
 
 
 
+
 // match: 0x01721B20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVolume, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, unsigned short usFlagsToIgnore, int xHandle, bool bStatic, bool bDynamic, bool bEnv)
 {
     Asura_AMatrix3x3 xOriA(xOri);
@@ -2632,8 +2632,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 }
 
 
+
 // match: 0x01727D80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xNewAim)
 {
     Sniper2_Vertebrate_AnimationHandler *pxHandler = m_xOwner.GetAnimationHandler();
@@ -3002,8 +3002,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
     Asura_Maths::OrientationFromNormalAndDirection(xTargetOri, Asura_Vector_3(xCurrentOri.e12, xCurrentOri.e22, xCurrentOri.e32).operator-(), xFacing);
     return IsProneTargetOrientationValid(xTargetOri);
 }
-
 // match: 0x0172A070
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3 &xInput)
 {
 
@@ -4059,8 +4059,8 @@ bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDi
     m_xMoveDirection = xMoveDir;
     return true;
 }
+
 // match: 0x0172EDC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckTurret() {
     Asura_Hashed_List_It<Sniper2_ClientEntity_Turret> xTurretIt(Sniper2_ClientEntity_Turret::GetList(), true);
     while (!xTurretIt.Done())
@@ -4703,8 +4703,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 }
 
 
-
 // match: 0x01732390
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
 {
 
