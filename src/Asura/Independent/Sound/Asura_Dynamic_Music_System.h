@@ -231,7 +231,7 @@ public:
 
 
 
-
+    // match: 0x011A6550
     Asura_Dynamic_Music_TrackData() { SetDefaults(); }
     ~Asura_Dynamic_Music_TrackData() {}
 
@@ -263,7 +263,7 @@ public:
 
 
 
-
+    // match: 0x011A65D0
     void SetDefaults()
     {
         m_xName = "";
@@ -473,7 +473,7 @@ public:
 
 
 
-
+    // match: 0x0119F6D0
     float GetBarDuration() const
     {
         if (m_fBPM == 0.0f) {
@@ -482,7 +482,7 @@ public:
         }
         return (60.0f / m_fBPM) * m_iBeatsPerBar;
     }
-
+    // match: 0x0119F900
     float RoundTimeToBars(float fTime)
     {
 
@@ -502,7 +502,7 @@ public:
 
         return fTime - fOffsetBase;
     }
-
+    // match: 0x011A0BD0
     float RoundTimeUpToBars(float fTime)
     {
 

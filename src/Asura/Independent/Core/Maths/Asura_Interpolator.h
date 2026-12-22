@@ -184,12 +184,12 @@ inline const T &Asura_Interpolator<T>::Update()
     return m_xCurrentValue;
 }
 
-
 // vtable: 0x01A107A0
 template <typename T>
 class Asura_Interpolator_Lerp : public Asura_Interpolator<T> {
     typedef Asura_Interpolator<T> PARENT;
 public:
+    // match: 0x017C5000
     Asura_Interpolator_Lerp(const T &xInitialValue) : PARENT(xInitialValue) { }
     static T Interpolate(const T &xValue0, const T &xValue1, const float fParametric);
     // match: 0x00D341D0

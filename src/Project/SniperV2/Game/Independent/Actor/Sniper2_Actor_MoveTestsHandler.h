@@ -73,7 +73,8 @@ public:
     bool CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Quat &xOri, Sniper2_InventoryItem_Trap::TrapType eType, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance);
     void UpdateCoverMovement(Asura_Vector_3 &xInput, bool bFireKeyPressed, bool bCoverKeyPressed, bool bSprintKeyPressed);
     void FakeEmergePos(Asura_Vector_3 &);
-    Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE GetMoveType() { return m_eMoveType; } // match: 0x01565640
+    // match: 0x01565640
+    Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE GetMoveType() { return m_eMoveType; }
     bool CanDoProneToCrouchOrStand(bool bGoToStand);
     bool CanDoCrouchToStand();
     bool CanDoStandToCrouch();
@@ -91,10 +92,13 @@ public:
     void DismountTurret();
     // match: 0x017699B0
     bool IsSideEmergePossible() const { return m_bIsSideEmergePossible; }
-    bool IsMovePending() { return m_bStartMoveMessageSent; } // match: 0x0154FC00
-    void ClearMovePendingInfo() { m_bStartMoveMessageSent = false; } // match: 0x0154FC50
+    // match: 0x0154FC00
+    bool IsMovePending() { return m_bStartMoveMessageSent; }
+    // match: 0x0154FC50
+    void ClearMovePendingInfo() { m_bStartMoveMessageSent = false; }
     Sniper2_CoverState GetNewCoverFaceState(bool bLeftInput, bool bRightInput, bool bStationary);
-    const Asura_Vector_3 &GetCoverBoundMovementDirection() { return m_xCoverBoundMovement; } // match: 0x01570320
+    // match: 0x01570320
+    const Asura_Vector_3 &GetCoverBoundMovementDirection() { return m_xCoverBoundMovement; }
     static bool CanAIGoIncapacitated(Sniper2_ServerEntity_Actor *pxActor, Asura_Vector_3 &xTargetPos);
     static bool AIMoveRequest(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, unsigned int uMoveTarget, Asura_Vector_3 *pxPos, bool bRescueFromLeft);
     static float DistanceToObject(const Asura_Vector_3 &xStartPos, float fmaxDist, const Asura_Vector_3 &xDir, unsigned short usFlagsToIgnore, int xHandle, float fStartDist, bool bEnvOnly, Asura_Vector_3 *pxOutputNormal);

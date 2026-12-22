@@ -85,7 +85,7 @@ public:
     {
         return m_axData;
     }
-
+    // match: 0x010B3EB0
     operator const void *() const
     {
         return m_axData;

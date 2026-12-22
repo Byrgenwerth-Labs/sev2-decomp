@@ -19,8 +19,8 @@ public:
     // match: 0x01500F20
     static unsigned int GetScoreLimit() { return s_uScoreLimit; }
     static void SetRespawnTimeSecs(unsigned int uRespawnTimeSecs);
-    static unsigned int GetRespawnTimeSecs() { return s_uRespawnTimeSecs; } // match: 0x015793D0
-
+    // match: 0x015793D0
+    static unsigned int GetRespawnTimeSecs() { return s_uRespawnTimeSecs; }
 
 
 

@@ -940,9 +940,10 @@ private:
     /* 0x0031 */ bool m_bIsToolsEntity;
     Asura_ContainerInterface_ClientInstance &operator=(const Asura_ContainerInterface_ClientInstance &);
 };
-// pdbx: 0x24A0C, 52 bytes, vtable 0x0196381C
+// vtable: 0x0196381C
 class Asura_Container_ClientFunctor_GetBlockedLinks : public Asura_Container_ClientFunctor_NonConst {
 public:
+    // match: 0x00F2C6F0
     Asura_Container_ClientFunctor_GetBlockedLinks(Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > &xLinks) : m_xLinks(xLinks), m_uEntityGuid(999u), m_uContainerUID(0xFFFFFFFF), m_pxPhysicsObject(NULL), m_pxVolumeGroup(NULL) { }
     virtual void Process(Asura_ClientContainerInstance *pxEntry);
     void VisitNode(unsigned int uWaypointIndex);
@@ -960,7 +961,6 @@ private:
     /* 0x0018 */ const Asura_VolumeGroup *m_pxVolumeGroup;
     /* 0x001C */ Asura_Bounding_Box m_xEnclosingAABB;
 };
-
 // guess: Asura_Container_ClientFunctor_SetIgnorePhysics: out-of-line functions in Asura_ClientContainerInstance.cpp (4)
 // vtable: 0x0195ACA8
 class Asura_Container_ClientFunctor_SetIgnorePhysics : public Asura_Container_ClientFunctor_NonConst {

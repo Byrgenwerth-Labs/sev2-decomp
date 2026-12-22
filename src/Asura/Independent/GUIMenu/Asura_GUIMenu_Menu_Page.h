@@ -138,6 +138,7 @@ protected:
 public:
     void SuppressInputUntilClosed(Asura_GUIMenu_Menu_Page *pxPage);
     bool IsSuppressingInputWhileMenuCloses();
+    // match: 0x00FAAE90
     float GetPageTurnOffset() const { return m_fPageTurnOffset; }
 protected:
     void UpdateAllowPageTurn();
@@ -190,7 +191,6 @@ private:
     /* 0x0189 */ bool m_bAllowPageTurnLeft;
     /* 0x018A */ bool m_bAllowPageTurnRight;
 };
-
 
 
 

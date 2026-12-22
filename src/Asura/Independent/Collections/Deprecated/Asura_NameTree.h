@@ -352,7 +352,8 @@ private:
         }
 
         delete nodePtr;
-    } // match: 0x00BC5FC0
+    }
+    // match: 0x00BC5FC0
     void TraverseRecursive(const Asura_NameTree_Node *nodePtr, void (__cdecl *function)(const Asura_String &, int)) const
     {
         if (nodePtr->Lower != NULL) {
@@ -373,7 +374,6 @@ private:
     Asura_NameTree_Node *FindNodeByIndexRecursive(Asura_NameTree_Node *, int) const;
     const Asura_String *FindNodeNameByIndexRecursive(const Asura_NameTree_Node *, int) const;
     bool DeleteNodeByNameInternal(const char *, int &);
-
 
 
 

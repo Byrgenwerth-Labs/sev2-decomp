@@ -25,8 +25,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
+    // match: 0x01517720
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
-
     // match: 0x014797B0
     bool GetWasSentFromCode() const { return m_bWasSentFromCode; }
     // match: 0x01584580

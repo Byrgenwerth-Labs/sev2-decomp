@@ -103,7 +103,6 @@ protected:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 // pdbx: 0x236E4, 12 bytes
 class Sniper2_Message_GiveWeapon : public Asura_StaticMessage_Base {
 public:
@@ -113,9 +112,11 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetWeapon() const { return m_uWeapon; } // match: 0x01553AA0
+    // match: 0x01553AA0
+    unsigned int GetWeapon() const { return m_uWeapon; }
     int GetQuantity() const { return m_iQuantity; } // match: 0x01553AE0
-    bool GetSpawnPickup() const { return m_bSpawnPickup; } // match: 0x01553B20
+    // match: 0x01553B20
+    bool GetSpawnPickup() const { return m_bSpawnPickup; }
 protected:
     /* 0x0000 */ unsigned int m_uWeapon;
     /* 0x0004 */ int m_iQuantity;
@@ -123,7 +124,6 @@ protected:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 // pdbx: 0x248A6, 4 bytes
 class Sniper2_Message_SetBulletCamOverrideBlueprint : public Asura_StaticMessage_Base {
 public:
