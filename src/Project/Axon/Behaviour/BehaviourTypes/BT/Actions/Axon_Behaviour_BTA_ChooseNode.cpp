@@ -61,8 +61,8 @@ bool Axon_Behaviour_BTA_ChooseNode::IsBaseOrDerivativeOf(const unsigned int uBeh
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTA_CHOOSE_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01813DC0
-// stop: CRC: $LN +1: the then-branch on lines 78..79 is empty and its else if starts on line 80 (its jmp and block record; exact CRC and line table that way); held for the ruling on empty blocks
-void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -74,10 +74,10 @@ void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 2u) { return; }
-
-
-    if (uVersion == 1u) {
+    if (uVersion == 2u)
+    { // RULE-EXCEPTION: R17, compiled-out body: the target jumps from this empty block past its else (the $LN labels and the lines 78..79 count it)
+    }
+    else if (uVersion == 1u) {
 
         unsigned int uNumScoreItems;
         xStream >> uNumScoreItems;

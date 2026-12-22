@@ -72,8 +72,8 @@ bool Axon_Behaviour_BTD_Speed::Activate()
     }
 }
 // match: 0x0184A320
-// stop: CRC: $LN +1: the then-branch on lines 89..90 is empty and its else starts on line 91 (its jmp and block record; exact CRC and line table that way); held for the ruling on empty blocks
-void Axon_Behaviour_BTD_Speed::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTD_Speed::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -85,14 +85,14 @@ void Axon_Behaviour_BTD_Speed::ReadFromChunkStream(Asura_Chunk_Stream &xStream) 
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 1) {
-
-
-        return;
+    if (uVersion == 1)
+    { // RULE-EXCEPTION: R17, compiled-out body: the target jumps from this empty block past its else (the $LN labels and the lines 89..90 count it)
     }
-    float fDummy;
-    xStream >> fDummy;
-
+    else
+    {
+        float fDummy;
+        xStream >> fDummy;
+    }
 }
 // match: 0x0184A480
 void Axon_Behaviour_BTD_Speed::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
