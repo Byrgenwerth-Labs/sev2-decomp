@@ -9,11 +9,11 @@
 #include "Blueprint/Asura_Blueprint.h"
 #include "Sound/Asura_Sound_Event_System.h"
 #include "Sound/Asura_Sound_Event_Storage.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Effect.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 // data: 0x01A35C64
 static float fStep = 0.001f;
-
-
 
 
 

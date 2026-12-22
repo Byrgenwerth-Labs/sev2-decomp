@@ -5,7 +5,23 @@ class Sniper2_FrontEnd_InGame_MissionComplete {
 public:
     static void AddCommands();
     static void AddVariables();
-    static void SetMissionCompleteSubtitleTextHashID(unsigned int uHash);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01658D40
+    static void SetMissionCompleteSubtitleTextHashID(unsigned int uHash) { s_uMissionCompleteSubtitleTextHashID = uHash; }
 private:
     static bool Cmd_OnInit(bool bHelp);
     static bool Cmd_OnUpdate(bool bHelp);

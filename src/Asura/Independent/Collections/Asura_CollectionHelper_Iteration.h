@@ -124,9 +124,9 @@ public:
     explicit Asura_IteratorAdapter_KeyDataPair(const TBaseIter &xIterator) : PARENT(xIterator) {}
     // match: 0x00D01CC0
     Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &xOther) : PARENT(xOther) {}
-    Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
 
-
+    // match: 0x017A75F0
+    Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &xOther) { PARENT::operator=(xOther); return *this; }
     // match: 0x01049B60
     template <typename TOtherBaseIter>
     operator Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>() const {

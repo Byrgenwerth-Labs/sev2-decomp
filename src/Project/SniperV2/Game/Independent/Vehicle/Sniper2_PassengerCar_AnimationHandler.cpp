@@ -19,13 +19,13 @@
 #include "Core/Asura_Timers.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Collections/Asura_Pair.h"
-
+#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 // data: 0x01A3AB40
 static float dbg_fSpeedModifier = 0.5f;
 // data: 0x01A3AB44
 static float dbg_fTimeStep = 0.025f;
-
-
 
 
 

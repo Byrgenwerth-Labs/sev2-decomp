@@ -10,14 +10,10 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Physics/Asura_Physics_Object.h"
-
-
-
-
-
-
-
-
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 
 
 
@@ -61,6 +57,7 @@ Sniper2_ClientEntity_PhysicsObject::~Sniper2_ClientEntity_PhysicsObject()
     m_pxDynamicObject = NULL;
     s_xList.RemoveFromList(this);
 }
+
 // match: 0x01593100
 // Sniper2_ClientEntity_PhysicsObject::PostCreateInitialise
 void Sniper2_ClientEntity_PhysicsObject::PostCreateInitialise()
@@ -72,6 +69,9 @@ void Sniper2_ClientEntity_PhysicsObject::PostCreateInitialise()
 
     Sniper2_ClientEntity_PhysicalObject::PostCreateInitialise();
 }
+
+
+
 
 // match: 0x015931F0
 // Sniper2_ClientEntity_PhysicsObject::SetupDynamicObject
@@ -184,6 +184,11 @@ bool Sniper2_ClientEntity_PhysicsObject::HandleMessage(const Asura_Message *pxMs
 
     return Asura_ClientEntity_PhysicsObject::HandleMessage(pxMsg) || Sniper2_ClientEntity_PhysicalObject::HandleMessage(pxMsg);
 }
+
+
+
+
+
 
 // match: 0x01593880
 // Sniper2_ClientEntity_PhysicsObject::ReadFromClientCreateStream

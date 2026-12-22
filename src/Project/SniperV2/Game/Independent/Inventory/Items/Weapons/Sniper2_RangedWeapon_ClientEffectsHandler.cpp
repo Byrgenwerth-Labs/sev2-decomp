@@ -29,6 +29,8 @@
 #include "Network/Sniper2_Player.h"
 #include "Camera/Sniper2_Bullet_Camera.h"
 #include "Camera/Sniper2_Actor_Camera.h"
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 // vtable: 0x01A03A74
 // pdbx: 0x124E8, 8 bytes
 class Sniper2_PFX_Effect_PostCreateFunctor_SetSpline : public Asura_PFX_Effect_PostCreateFunctor {
@@ -46,8 +48,6 @@ unsigned int Sniper2_BulletTrail_Manager::s_auBulletPFXID[100];
 float Sniper2_BulletTrail_Manager::s_afPFXAge[100];
 // data: 0x01E67938
 Asura_HashTable<Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData> Sniper2_RangedWeapon_ClientEffectsHandler::s_xClientDataTree(32u, false); // dynamic initializer 0x018F1810
-
-
 
 
 
