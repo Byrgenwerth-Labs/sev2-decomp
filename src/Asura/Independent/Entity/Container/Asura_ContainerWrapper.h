@@ -2,6 +2,7 @@
 
 #include "Entity/Container/Asura_ClientContainerInstance.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
+#include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 
 class Asura_Animation;
 class Asura_AnimationAttachment;
@@ -39,7 +40,6 @@ enum SNIPER2_PICKUP_TYPE {
 
 
 
-
 // vtable: 0x019519F4
 class Asura_ContainerWrapper_ClientInstance {
 public:
@@ -47,7 +47,7 @@ public:
     Asura_ContainerWrapper_ClientInstance() : m_pxParent(NULL), m_pxContainerAttachment(NULL), m_bAttachedToMarkerPoint(false), m_bReplaceSkin(false), m_bDisableWhenLinkedToParent(false), m_bDisabled(false) {}
     // match: 0x00E1A6A0
     void SetParent(Asura_ClientEntity_PhysicalObject *pxParent) { m_pxParent = pxParent; }
-    unsigned int GetGuid() const;
+    unsigned int GetGuid() const { return m_pxParent != NULL ? m_pxParent->GetGuid() : ASURA_GUID_UNREGISTERED; } // match: 0x00F138A0
     // match: 0x00E1A760
     virtual ~Asura_ContainerWrapper_ClientInstance() { Destroy(); } // vtable +0x00
     void CreateAndLinkToMarker(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, unsigned int uMarkerHash);

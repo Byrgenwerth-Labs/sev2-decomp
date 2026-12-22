@@ -523,51 +523,51 @@ bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::DeleteNode(const KEY xSearchK
         }
     }
 }
+// match: 0x00D46EF0
+template <class KEY, class DATA, class COMPARE_CLASS>
+bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Replace(const KEY xOldKey, const KEY xNewKey)
+{
+    if (m_bTraversalInProgress)
+    {
+        ASURA_ASSERT(false, "Cannot replace a binary-tree node during a traversal.");
+        return false;
+    }
+    else if (m_uIterationCount > 0)
+    {
+        ASURA_ASSERT(false, "Cannot replace a binary-tree node during iteration.");
+        return false;
+    }
+    else
+    {
+
+        if (GetData(xNewKey, true))
+        {
+            return false;
+        }
+        else
+        {
+
+            Node *pxRenamedNode = Unlink(xOldKey);
+
+            if (pxRenamedNode == NULL)
+            {
+                return false;
+            }
+            else
+            {
+
+                pxRenamedNode->m_xKey = xNewKey;
 
 
+                DATA *pxData = Insert(*pxRenamedNode);
 
 
+                return pxData != NULL;
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
