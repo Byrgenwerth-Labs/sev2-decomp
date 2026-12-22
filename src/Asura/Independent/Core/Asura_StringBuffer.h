@@ -833,13 +833,6 @@ inline int Asura_StringBuffer<BUFFER_SIZE>::ReverseFindChar(const char cChar) co
 
 
 
-
-
-
-
-
-
-
 // match: 0x00D60EA0
 template <unsigned int BUFFER_SIZE>
 inline int Asura_StringBuffer<BUFFER_SIZE>::VPrint(const char *const szFormat, va_list &xArgs)
