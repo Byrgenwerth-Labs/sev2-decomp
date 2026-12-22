@@ -616,29 +616,10 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(Co
 
             ASURA_UNITTEST_CHECK(xIt.IsIterating());
             ASURA_UNITTEST_CHECK(!xIt.IsDone());
-            unsigned int uPosition;
-            for (uPosition = 0;
 
-                xIt.IsIterating(); ++xIt, ++uPosition) {}
+            unsigned int uPosition = 0;
 
-
-            ASURA_UNITTEST_CHECK(uPosition == xCollection.GetSize());
-
-            ASURA_UNITTEST_CHECK(!xIt.IsIterating());
-            ASURA_UNITTEST_CHECK(xIt.IsDone());
-
-
-            ASURA_UNITTEST_CHECK(xIt != xBegin);
-            ASURA_UNITTEST_CHECK(xIt == xEnd);
-        }
-
-
-        {
-            ITERATOR xIt(xBegin);
-            unsigned int uPosition;
-            for (uPosition = 0;
-
-                xIt.IsIterating(); xIt++, ++uPosition) {}
+            for (; xIt.IsIterating(); ++xIt, ++uPosition) {}
 
 
             ASURA_UNITTEST_CHECK(uPosition == xCollection.GetSize());
@@ -654,10 +635,29 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(Co
 
         {
             ITERATOR xIt(xBegin);
-            unsigned int uPosition;
-            for (uPosition = 0;
 
-                xIt.IsIterating(); xIt.Next(), ++uPosition) {}
+            unsigned int uPosition = 0;
+
+            for (; xIt.IsIterating(); xIt++, ++uPosition) {}
+
+
+            ASURA_UNITTEST_CHECK(uPosition == xCollection.GetSize());
+
+            ASURA_UNITTEST_CHECK(!xIt.IsIterating());
+            ASURA_UNITTEST_CHECK(xIt.IsDone());
+
+
+            ASURA_UNITTEST_CHECK(xIt != xBegin);
+            ASURA_UNITTEST_CHECK(xIt == xEnd);
+        }
+
+
+        {
+            ITERATOR xIt(xBegin);
+
+            unsigned int uPosition = 0;
+
+            for (; xIt.IsIterating(); xIt.Next(), ++uPosition) {}
 
 
             ASURA_UNITTEST_CHECK(uPosition == xCollection.GetSize());
@@ -700,10 +700,10 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(Co
             --xIt;
 
             ASURA_UNITTEST_CHECK(xIt.IsIterating());
-            unsigned int uCount;
-            for (uCount = 0;
 
-                xIt.IsIterating(); --xIt, ++uCount) {}
+            unsigned int uCount = 0;
+
+            for (; xIt.IsIterating(); --xIt, ++uCount) {}
 
 
             ASURA_UNITTEST_CHECK(uCount == xCollection.GetSize());
@@ -718,10 +718,10 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(Co
             xIt--;
 
             ASURA_UNITTEST_CHECK(xIt.IsIterating());
-            unsigned int uCount;
-            for (uCount = 0;
 
-                xIt.IsIterating(); xIt--, ++uCount) {}
+            unsigned int uCount = 0;
+
+            for (; xIt.IsIterating(); xIt--, ++uCount) {}
 
 
             ASURA_UNITTEST_CHECK(uCount == xCollection.GetSize());
@@ -736,10 +736,10 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(Co
             xIt.Previous();
 
             ASURA_UNITTEST_CHECK(xIt.IsIterating());
-            unsigned int uCount;
-            for (uCount = 0;
 
-                xIt.IsIterating(); xIt.Previous(), ++uCount) {}
+            unsigned int uCount = 0;
+
+            for (; xIt.IsIterating(); xIt.Previous(), ++uCount) {}
 
 
             ASURA_UNITTEST_CHECK(uCount == xCollection.GetSize());
@@ -1157,7 +1157,7 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestSerialisation(Colle
         Asura_String axDataWritten[g_uTotalNumbers];
         Asura_String axDataRead[g_uTotalNumbers];
         const unsigned int uNumItemsWritten = FillDataUsingIterator<typename CollectionType::ConstIterator>(xCollection, axDataWritten, true);
-        const unsigned int uNumItemsRead = FillDataUsingIterator<typename CollectionType::ConstIterator>(xCollection, axDataRead, true);
+        const unsigned int uNumItemsRead = FillDataUsingIterator<typename CollectionType::ConstIterator>(xCollection, axDataRead, true); // BUG: the original reads xCollection again, not xNewCollection
 
 
         if (uNumItemsWritten == uNumItemsRead) {
@@ -1171,10 +1171,10 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestSerialisation(Colle
         } else {
 
             ASURA_UNITTEST_FAIL("Mismatch between data written and that read back in during collection unit-test");
-
         }
     }
 }
+
 
 
 
@@ -1263,7 +1263,6 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestCopy(CollectionType
 // match: 0x01271CC0
 template <typename CollectionType, typename KeyType>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestUnion() {
-
     {
         int aiInt1[] = { 1, 3, 5, 7, 9, 11 };
         int aiInt2[] = { 1, 1, 2, 3, 5, 8, 13 };
@@ -1296,10 +1295,10 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestUnion() {
 
         Asura_CollectionHelper_Algorithms::Union_Sorted(xIntCol1.GetBegin(), xIntCol1.GetEnd(), xIntCol2.GetBegin(), xIntCol2.GetEnd(), xIntRes);
 
-        ASURA_UNITTEST_CHECK(xIntExpRes.GetSize() == xIntRes.GetSize() && Asura_CollectionHelper_Algorithms::Equal(
+        ASURA_UNITTEST_CHECK(xIntExpRes.GetSize() == xIntRes.GetSize() &&
+            Asura_CollectionHelper_Algorithms::Equal(
             xIntExpRes.GetBegin(), xIntExpRes.GetEnd(), xIntRes.GetBegin()
             ));
-
     }
 
     const char *acChar1[] = { "a", "b", "B", "B", "f", "H" };
@@ -1331,16 +1330,17 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestUnion() {
 
 
 
-
     Asura_GeneralPurposeFunctors::String_Equal<const char *, false> xCmp;
     Asura_CollectionHelper_Algorithms::Union_Sorted(xCharCol1.GetBegin(), xCharCol1.GetEnd(), xCharCol2.GetBegin(), xCharCol2.GetEnd(), xCharRes, Asura_GeneralPurposeFunctors::String_LessThan<const char *, true>());
 
 
-    ASURA_UNITTEST_CHECK(xCharExpRes.GetSize() == xCharRes.GetSize() && Asura_CollectionHelper_Algorithms::Equal(
+    ASURA_UNITTEST_CHECK(
+        xCharExpRes.GetSize() == xCharRes.GetSize() &&
+        Asura_CollectionHelper_Algorithms::Equal(
         xCharExpRes.GetBegin(), xCharExpRes.GetEnd(), xCharRes.GetBegin(), xCmp
         ));
-
 }
+
 // match: 0x012726E0
 template <typename CollectionType, typename KeyType>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIncludes() {
