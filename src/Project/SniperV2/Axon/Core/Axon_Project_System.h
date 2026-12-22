@@ -115,13 +115,13 @@ public:
     static float GetFootstepSoundRangeMed() { return s_fFootstepSoundRangeMed; } // match: 0x015830B0
     static float GetFootstepSoundRangeHigh() { return s_fFootstepSoundRangeHigh; } // match: 0x015830F0
     static float GetFullMaskSoundTimeOut();
-    static bool ShouldRenderActorKnowledge(const unsigned int uOwnerGuid);
+
     static void SetRenderAll(bool bEnable);
 
 
 
-
-
+    // match: 0x0145E990
+    static bool ShouldRenderActorKnowledge(const unsigned int uOwnerGuid) { return uOwnerGuid == s_uRenderActorKnowledgeGuid; }
 
 
 
@@ -139,9 +139,9 @@ public:
 
     // match: 0x0143CFB0
     static Axon_Project_Sound_Registry *GetProjectSoundRegistry() { return static_cast<Axon_Project_Sound_Registry *>(s_pxSoundRegistry); }
-    static Asura_Scheduler &GetCollisionUpdateScheduler();
+    // match: 0x01451A40
+    static Asura_Scheduler &GetCollisionUpdateScheduler() { return s_xCollisionUpdateScheduler; }
 protected:
-
     // match: 0x0143A800
     Axon_Project_System() { }
     // match: 0x0143A9D0
@@ -174,3 +174,6 @@ private:
     static unsigned int s_uNextUniqueSoundID;
     static Asura_Scheduler s_xCollisionUpdateScheduler;
 };
+
+// match: 0x0145E9E0
+inline bool Axon_Project_System::GetRenderAnimation() { return s_bRenderAnimationVar; }
