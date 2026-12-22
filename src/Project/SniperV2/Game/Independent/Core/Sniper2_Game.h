@@ -74,11 +74,11 @@ public:
     static void ClearReasonForDisconnection();
     static bool ShouldShowConnectionMenu();
     static bool IsInGame();
-
+    static bool IsRestartFromCheckpoint();
     // match: 0x017BF700
     static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
-    static bool IsRestartFromCheckpoint();
-    static bool IsContinueToNextLevel();
+    // match: 0x014F1770
+    static bool IsContinueToNextLevel() { return s_bContinueToNextLevel; }
     // match: 0x0165D870
     static bool IsContinuingFromCheckpoint() { return s_bContinueFromCheckPoint; }
     // match: 0x0165B9C0

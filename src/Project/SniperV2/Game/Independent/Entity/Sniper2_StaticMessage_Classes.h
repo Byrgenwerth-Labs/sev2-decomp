@@ -6,8 +6,6 @@
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
-
-// pdbx: 0x236D1, 16 bytes
 class Sniper2_Message_EndLevel : public Asura_StaticMessage_Base {
 public:
     enum {
@@ -16,10 +14,14 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    bool GetIsSuccess() const;
-    unsigned int GetTextHashID() const;
-    unsigned int GetEndGameState() const;
-    bool GetDisableFade() const;
+    // match: 0x014F1000
+    bool GetIsSuccess() const { return m_bIsSuccess; }
+    // match: 0x014F1040
+    unsigned int GetTextHashID() const { return m_uTextHashID; }
+    // match: 0x014F1080
+    unsigned int GetEndGameState() const { return m_uEndGameState; }
+    // match: 0x014F06F0
+    bool GetDisableFade() const { return m_bDisableFade; }
     void SetIsSuccess(bool bSuccess);
     void SetTextHashID(unsigned int);
     void SetEndGameState(unsigned int uEndGameState);
@@ -31,8 +33,6 @@ private:
     /* 0x0008 */ unsigned int m_uEndGameState;
     /* 0x000C */ bool m_bDisableFade;
 };
-
-// pdbx: 0x236D6, 4 bytes
 class Sniper2_Message_ConvertPlayerToAI : public Asura_StaticMessage_Base {
 public:
     enum {

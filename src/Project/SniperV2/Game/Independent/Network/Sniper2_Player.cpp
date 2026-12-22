@@ -70,7 +70,6 @@ static float dbg_fTiltSpeed = Pi * 0.5f;
 static float dbg_fTiltLimit = Pi * 0.4f;
 
 
-
 // data: 0x01E66EB8
 Asura_Hashed_List<Sniper2_Player> Sniper2_Player::s_xList(2);
 // data: 0x01E66E90
@@ -84,6 +83,7 @@ bool Sniper2_Player::s_bConfirmedLoadout;
 // data: 0x01E66E94
 static bool dvs_bRenderPlayerLightValue;
 // match: 0x01680520
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Player::Sniper2_Player(unsigned short usClassification)
     : Asura_Entity(usClassification, ASURA_GUID_UNREGISTERED), Asura_Entity_Player(usClassification, ASURA_GUID_UNREGISTERED, false),
       m_bInitialised(false),

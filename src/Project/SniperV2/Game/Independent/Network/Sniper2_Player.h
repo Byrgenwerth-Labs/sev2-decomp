@@ -27,7 +27,7 @@ public:
     void Render_Deferred();
     void Reset();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    bool IsInitialised() const;
+
     bool IsBulletCamActive() const;
     bool IsSharedBulletCamActive() const;
 
@@ -79,8 +79,8 @@ public:
 
 
 
-
-
+    // match: 0x014EFE60
+    bool IsInitialised() const { return m_bInitialised; }
 
     // match: 0x0167E620
     unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
@@ -153,7 +153,8 @@ public:
 
     // match: 0x0165BBE0
     static void ConfirmLoadout() { s_bConfirmedLoadout = true; }
-    static bool ConfirmedLoadout();
+    // match: 0x014EF930
+    static bool ConfirmedLoadout() { return s_bConfirmedLoadout; }
 protected:
     static bool Cmd_ListRespawnTimeSeconds(unsigned int uIndex, bool bInterrogate, bool bHelp);
     static bool Cmd_RespawnTimeSeconds(bool bHelp);
@@ -181,7 +182,6 @@ private:
     static bool s_bConfirmedLoadout;
     static Asura_Hashed_List<Sniper2_Player> s_xList;
 };
-
 
 
 

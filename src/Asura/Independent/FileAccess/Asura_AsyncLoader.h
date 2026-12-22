@@ -95,10 +95,10 @@ inline bool Asura_AsyncLoader::IsInactive() { return Asura_AsyncLoader::s_eState
 // match: 0x014E6B40
 inline bool Asura_AsyncLoader::IsLoading() { return Asura_AsyncLoader::s_eState == ASURA_ASYNC_LOADING_ACTIVE; }
 
-
-
-
-
+// match: 0x014F13B0
+inline bool Asura_AsyncLoader::IsAborting() { return Asura_AsyncLoader::s_bAbort; }
+// match: 0x014F13F0
+inline void Asura_AsyncLoader::ClearAbortFlag() { Asura_AsyncLoader::s_bAbort = false; }
 
 
 
