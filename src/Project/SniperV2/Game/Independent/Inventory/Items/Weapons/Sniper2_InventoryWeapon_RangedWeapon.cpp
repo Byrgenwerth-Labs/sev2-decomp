@@ -3025,10 +3025,10 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                         }
                         xExitPath = xRicochet;
                         xExitPoint -= xCurrentPath * 0.01f;
-
-                        bCanRicochet = false;
                     }
+                    bCanRicochet = false;
                 }
+
                 const Sniper2_ClientEntity_Actor *pxActorVictim = Sniper2_ClientEntity_Actor::FindEntity(xLastImpact.m_uHitEntity);
                 bool bMakeSilent = false;
 
@@ -3423,8 +3423,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                     Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_SNIPEKILLS_MOVING, 1u);
                                 }
 
-                                for (Asura_Hashed_List_It<Sniper2_Tag> xListItr(&Sniper2_Tag::GetList(), true);
-                                     !xListItr.Done(); xListItr.Next()) {
+                                Asura_Hashed_List_It<Sniper2_Tag> xListItr(&Sniper2_Tag::GetList(), true);
+                                for (; !xListItr.Done(); xListItr.Next()) {
 
                                     const Sniper2_Tag *pxTag = xListItr.GetCurrent();
                                     xListItr.Next();
@@ -4021,9 +4021,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                             xDeflection.y *= dvs_fDeflectionUpDamp;
                         }
                         xCurrentPath = xCurrentPath * fStrengthLeft + xDeflection * fImpactStrength * fDeflectionStrength;
-
-                        xCurrentPath.Normalise();
                     }
+                    xCurrentPath.Normalise();
+
 
                     fVelocity = Asura_Maths::Max<float>(dvs_fMinBulletVel, fVelocity / fStrengthLeft * (fStrengthLeft - fImpactStrength));
 
@@ -4274,8 +4274,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
         }
 
 
-        for (Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
-             !xPlayerIt.Done(); xPlayerIt.Next()) {
+        Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
+        for (; !xPlayerIt.Done(); xPlayerIt.Next()) {
 
             const Sniper2_ClientEntity_PlayerInfo *pxPlayerToTest = xPlayerIt.GetCurrent();
 
@@ -4292,8 +4292,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
         }
 
 
-        for (Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Actor> xAIActorIt(Sniper2_ClientEntity_Actor::GetList(), true);
-             !xAIActorIt.Done(); xAIActorIt.Next()) {
+        Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Actor> xAIActorIt(Sniper2_ClientEntity_Actor::GetList(), true);
+        for (; !xAIActorIt.Done(); xAIActorIt.Next()) {
 
             const Sniper2_ClientEntity_Actor *pxAIActorToTest = xAIActorIt.GetCurrent();
 

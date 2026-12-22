@@ -55,7 +55,7 @@ public:
         /* 0x001C */ unsigned int m_uEnvMaterialHash;
     };
     /* 0x0020 */ Sniper2_BulletPathNode_DetailedEntityHit *m_pxDetailedEntityHit;
-    Sniper2_BulletPathNode() : m_uFlags(0), m_uMetaData(0), m_pxDetailedEntityHit(NULL) {}
+    Sniper2_BulletPathNode() : m_xPos(Asura_Maths::ZeroVector3), m_xNormal(Asura_Maths::ZeroVector3), m_uFlags(0), m_uMetaData(0), m_pxDetailedEntityHit(NULL) {}
     ~Sniper2_BulletPathNode();
     Sniper2_BulletPathNode &operator=(const Sniper2_BulletPathNode &xRHS);
 };
