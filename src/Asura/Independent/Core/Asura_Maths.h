@@ -996,8 +996,8 @@ inline Asura_Quat::Asura_Quat() { }
 
 
 
-
-
+// match: 0x00F1D250
+inline Asura_Quat::Asura_Quat(const Asura_AMatrix3x3 &m) { FromMatrix(m); }
 
 
 
