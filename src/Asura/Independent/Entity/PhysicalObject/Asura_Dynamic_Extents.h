@@ -2,8 +2,8 @@
 
 #define ASURA_DYNAMIC_BB_DEFAULT (-1)
 #include "Animation/Asura_Animation.h"
+#include "Entity/Asura_Entity_StaticMessageBlock.h"
 class Asura_Collision_Object;
-
 // guess: Asura_Dynamic_Extents: out-of-line functions in Asura_Dynamic_Extents.cpp (4)
 // pdbx: 0x168CC, 1 bytes
 class Asura_Dynamic_Extents {
