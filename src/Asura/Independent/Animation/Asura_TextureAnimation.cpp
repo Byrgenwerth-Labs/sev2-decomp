@@ -349,7 +349,7 @@ void Asura_TextureAnimation::Initialise(const char *pszName)
 bool Asura_TextureAnimation::GetAnimationState(const Asura_TextureAnimationController *pxController, Asura_TextureAnimationOutputComplete *pxOutput) const
 {
 
-    bool bInternalController = bool(pxController == NULL);
+    bool bInternalController = (pxController == NULL) ? true : false;
     if (pxController == NULL) {
 
         pxController = &m_xAnimController;
