@@ -3811,39 +3811,39 @@ void Asura_Network_MessageBuffer::Flush()
 // match: 0x0107C8B0
 void Asura_Network_MessageBuffer::SendMessageToMyDestination(const Asura_Message *pxMessage)
 {
+
     if (g_eForceNetworkMsgLogLevel != Asura_Network::MSG_LOG_LEVEL_NUM_LEVELS) {
+
         Asura_Network::SetMsgLogLevel(g_eForceNetworkMsgLogLevel, true, false);
         g_eForceNetworkMsgLogLevel = Asura_Network::MSG_LOG_LEVEL_NUM_LEVELS;
     }
-    if (Asura_Network::GetMsgLogLevel()) {
-        if (Asura_Network::s_bLogMessagesSent) {
-            Asura_MessageHeader xMessageHeader;
-            xMessageHeader = *pxMessage;
-            bool bIndent = false;
-            bool bReceived = false;
-            int iMachine = m_iDestination;
-            Asura_Network::LogMsgInfo(xMessageHeader, pxMessage->GetData(), bIndent, bReceived, iMachine);
-        }
+
+    if (Asura_Network::GetMsgLogLevel() && Asura_Network::s_bLogMessagesSent) {
+        Asura_MessageHeader xMessageHeader;
+
+        xMessageHeader = *pxMessage;
+        bool bIndent = false;
+        bool bReceived = false;
+        int iMachine = m_iDestination;
+        Asura_Network::LogMsgInfo(xMessageHeader, pxMessage->GetData(), bIndent, bReceived, iMachine);
     }
+
+
     if (m_iDestination == 0) {
+
         Asura_Network::Platform_SendMessageToServer(pxMessage);
-        return;
+
+
+
+
+
+
+
+    } else {
+
+        Asura_Network::Platform_SendMessageToClientMachine(pxMessage, m_iDestination);
     }
-    Asura_Network::Platform_SendMessageToClientMachine(pxMessage, m_iDestination);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x0107CA10
