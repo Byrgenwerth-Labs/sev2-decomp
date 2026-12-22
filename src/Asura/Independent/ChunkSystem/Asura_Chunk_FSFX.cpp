@@ -3,7 +3,7 @@
 #include "FSFX/Asura_FSFX_System.h"
 #include "FSFX/Asura_FSFX_Template.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 
 
 

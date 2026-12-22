@@ -229,8 +229,8 @@ bool Axon_Behaviour_BTA_TurnTo::GetTurnToPosition(Asura_Vector_3 &xPosition) con
         return true;
     }
 }
+
 // match: 0x018231B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Behaviour_BTA_TurnTo::GetTolerance(float &fTolerance) {
     if (m_fAbsoluteTolerance == LargeFloat)
     {

@@ -9,10 +9,10 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
 #include "Network/Online/Asura_Lobby.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 // data: 0x01A0FA40
 static const float fSNIPER2_TIMER_EMPTY_GAME = 2.0f;
-
 
 
 

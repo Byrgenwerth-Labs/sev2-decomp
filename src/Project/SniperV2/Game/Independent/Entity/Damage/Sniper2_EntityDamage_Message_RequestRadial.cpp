@@ -25,7 +25,7 @@
 
 #include "Visibility/Asura_Visibility_System.h"
 #include "Network/Online/Asura_Lobby_Types.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

@@ -11,7 +11,7 @@
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Entity/Damage/Sniper2_EntityDamage.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 // match: 0x016066C0
 Sniper2_Message_EntityDamage_ApplyToEnvironment::Sniper2_Message_EntityDamage_ApplyToEnvironment(const void *pData)

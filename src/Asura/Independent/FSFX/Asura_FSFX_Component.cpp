@@ -44,8 +44,8 @@
 
 
 
+
 // match: 0x00F5DF40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_FSFX_Component *Asura_FSFX_Component::CreateOfType(const Asura_FSFX_Component::Type eType)
 {
     switch (eType) {

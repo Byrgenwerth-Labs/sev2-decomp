@@ -4,7 +4,9 @@
 #include "Camera/Sniper2_Tracking_Camera_Step.h"
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Physics/Asura_Physics_MovementQuery.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 // data: 0x01A3A440
 static float dbg_fCameraRadius = 0.08f;
 
@@ -19,12 +21,10 @@ static float dbg_fTimeIncrement = 0.02f;
 
 
 
-
 // data: 0x01E6A52C
 Asura_Collection_LinkedList<Sniper2_Tracking_Camera_Interpolator *> Sniper2_Tracking_Camera_Path_Correcter::s_xInterpolatorsList;
 // data: 0x01E6A54C
 Asura_Collection_LinkedList<Sniper2_Tracking_Camera_Step *> Sniper2_Tracking_Camera_Path_Correcter::s_xStepsList;
-
 // match: 0x01799090
 void Sniper2_Tracking_Camera_Path_Correcter::AddInterpolator(Sniper2_Tracking_Camera_Interpolator *pxInterpolator)
 {

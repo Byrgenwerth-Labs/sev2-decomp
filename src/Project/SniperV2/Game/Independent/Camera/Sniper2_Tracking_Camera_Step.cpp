@@ -2,9 +2,9 @@
 
 #include "Camera/Sniper2_Tracking_Camera_Path.h"
 #include "Camera/Sniper2_Tracking_Camera_Path_Correcter.h"
-
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

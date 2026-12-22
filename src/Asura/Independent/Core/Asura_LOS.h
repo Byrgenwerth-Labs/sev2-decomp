@@ -114,7 +114,7 @@ public:
 
     bool GetUpdateAnimationBoneData() const { return m_bUpdateAnimationBoneData; } // match: 0x00B78E50
 
-    Asura_LOS_InputData &operator=(const Asura_LOS_InputData &xRhs);
+    Asura_LOS_InputData &operator=(const Asura_LOS_InputData &xRhs) { m_xOrigin = xRhs.m_xOrigin; m_xDirection = xRhs.m_xDirection; m_xBoneScale = xRhs.m_xBoneScale; m_uEntityToIgnore = xRhs.m_uEntityToIgnore; m_fInitialMaximumRange = xRhs.m_fInitialMaximumRange; m_uFlags = xRhs.m_uFlags; m_uPolyFlagsToIgnore = xRhs.m_uPolyFlagsToIgnore; m_uPolyFlagsToTestFor = xRhs.m_uPolyFlagsToTestFor; return *this; } // match: 0x0161E960
     /* 0x0000 */ Asura_Vector_3 m_xOrigin;
     /* 0x000C */ Asura_Vector_3 m_xDirection;
     /* 0x0018 */ Asura_Vector_3 m_xBoneScale;

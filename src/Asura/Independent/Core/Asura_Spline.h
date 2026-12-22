@@ -490,19 +490,18 @@ template <typename T> void Asura_Spline<T>::GetPositionInSection(unsigned int uS
         m_xPositions[uSection], m_xPositions[uSection + 1], m_xPositions[uSection + 2], m_xPositions[uSection + 3],
         fLerpValue, bStraightBefore, bStraight, bStraightAfter, xOutput);
 }
-
-// GetTangentInSection not defined: GetTangentInSection (0x00DF1CD0) needs Asura_Maths::CalcCatmullRomTangent (0x00DF1E70) in PCH header Asura_Maths.h; any addition there shifts the PCH $T count (temp-layout DIFF in MarkerPointData, FlowGraph_Nodes)
-
-
-
-
-
-
+// match: 0x00DF1CD0
+template <class T>
+void Asura_Spline<T>::GetTangentInSection(const unsigned int uSection, const float fLerpValue, T &xOutput) const {
+    const bool bStraightBefore = uSection > 0 ? (m_xSectionFlags[uSection - 1] & 1) != 0 : false;
+    const bool bStraight = (m_xSectionFlags[uSection] & 1) != 0;
+    const bool bStraightAfter = uSection < m_uNumberOfPoints - 3 ? (m_xSectionFlags[uSection + 1] & 1) != 0 : false;
 
 
-
-
-
+    Asura_Maths::CalcCatmullRomTangent<T>(
+        m_xPositions[uSection], m_xPositions[uSection + 1], m_xPositions[uSection + 2], m_xPositions[uSection + 3],
+        fLerpValue, bStraightBefore, bStraight, bStraightAfter, xOutput);
+}
 
 
 
@@ -514,6 +513,7 @@ template <typename T> void Asura_Spline<T>::GetPositionInSection(unsigned int uS
 
 
 // match: 0x00CDA260
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 float Asura_Spline<T>::GetLerpAndSectionFromDistance(float fDistance, float &fLerp, unsigned int &uSection) const
 {

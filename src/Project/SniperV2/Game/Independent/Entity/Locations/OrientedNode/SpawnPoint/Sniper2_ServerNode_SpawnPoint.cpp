@@ -9,7 +9,7 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/StaticMessages/Spawners/Sniper2_Message_Spawn.h"
 #include "Network/Asura_Message.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

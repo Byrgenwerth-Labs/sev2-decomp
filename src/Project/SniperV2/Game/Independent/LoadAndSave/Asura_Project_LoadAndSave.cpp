@@ -15,7 +15,7 @@
 #include "Entity/Sniper2_StaticMessage_Classes.h"
 #include "Actor/Sniper2_Actor_InputHandler.h"
 #include "Actor/Sniper2_Actor_AnimStateData.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

@@ -12,7 +12,7 @@
 #include "Entity/Sniper2_Entity_Classification.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Touch.h"
 #include "Knowledge/Sniper2_Knowledge.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

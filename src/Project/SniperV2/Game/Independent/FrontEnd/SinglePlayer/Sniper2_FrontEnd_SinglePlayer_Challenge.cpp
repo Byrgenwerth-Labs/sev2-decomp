@@ -6,7 +6,7 @@
 #include "Multiplayer/Sniper2_Multiplayer_GameRules.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Camera/Asura_Camera.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

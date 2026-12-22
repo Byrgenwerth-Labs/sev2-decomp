@@ -4,8 +4,8 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Actor_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_MoveData_Animation.h"
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

@@ -4,7 +4,7 @@
 #include "Core/Sniper2_Game_Core.h"
 #include "Network/Sniper2_Player.h"
 #include "Actor/Sniper2_Actor_InputHandler.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

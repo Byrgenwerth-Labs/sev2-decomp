@@ -5,7 +5,7 @@
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 
