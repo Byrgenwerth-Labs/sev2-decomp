@@ -395,8 +395,8 @@ void Asura_PFX_Effect::CalculateParticleDimensions(const Asura_Matrix_3x3 *pxEff
         xDeltaY = xCameraDeltaY;
     }
 }
+
 // match: 0x011F5EF0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateParticlePosition_Blurred(Asura_Vector_3 *pxVertexPos, const Asura_PFX_Particle *const pxParticle, const Asura_PFX_Particle_Template &xTemplate, const Asura_Vector_2 &xWidthHeight, const Asura_Vector_3 &xCameraForward, bool bIsPFXRenderSkybox, const Asura_Vector_3 &xCameraPosition)
 {
     Asura_Vector_3 xParticlePosition(pxParticle->m_xPosition);
