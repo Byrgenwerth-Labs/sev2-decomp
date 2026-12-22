@@ -623,8 +623,8 @@ void Asura_Movement_System::SetCurrentMoveVelocity(const Asura_Vector_3 &xVeloci
 
 
 
+
 // match: 0x00E52E20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Movement_System::UpdateMoveVelocityFromPosition
 void Asura_Movement_System::UpdateMoveVelocityFromPosition(const float fTimeStep, const Asura_AVector3 &xPosition, const bool bWorldSpace)
 {
