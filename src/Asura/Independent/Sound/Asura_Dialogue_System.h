@@ -250,12 +250,12 @@ private:
 
 
 
+// match: 0x01195AA0
+inline int (__cdecl *Asura_Dialogue_System::GetProjectVoiceCreateEvent())(const Asura_Dialogue_Line &, unsigned int, float)
+{
 
-
-
-
-
-
+    return s_pfnProjectVoiceCreateEvent;
+}
 
 
 
@@ -271,8 +271,8 @@ private:
 // match: 0x0119BDD0
 inline void Asura_Dialogue_System::CancelSubtitle() { Asura_Dialogue_System::s_pxCurrentDialogueLine = NULL; }
 
-
-
+// match: 0x01196AC0
+inline bool Asura_Dialogue_System::GetShowSubtitles() { return s_bShowSubtitles; }
 
 // match: 0x0150BB20
 inline void Asura_Dialogue_System::SetShowSubtitles(const bool bOnOff) { s_bShowSubtitles = bOnOff; }

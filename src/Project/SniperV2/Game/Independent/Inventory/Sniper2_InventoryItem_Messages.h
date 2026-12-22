@@ -7,14 +7,15 @@ public:
     ~Sniper2_Message_InventoryItem();
     // match: 0x016A5380
     void SetGroupHash(const unsigned int uHash) { m_uGroupHash = uHash; }
+    // match: 0x0144D040
     unsigned int GetGroupHash() const { return m_uGroupHash; }
     // match: 0x016A53D0
     void SetItemHash(const unsigned int uHash) { m_uItemHash = uHash; }
+    // match: 0x016A3EA0
     unsigned int GetItemHash() const { return m_uItemHash; }
     /* 0x0000 */ unsigned int m_uGroupHash;
     /* 0x0004 */ unsigned int m_uItemHash;
 };
-
 // pdbx: 0xAF9D, 12 bytes
 class Sniper2_Message_InventoryItem_Reload : public Sniper2_Message_InventoryItem {
 public:
@@ -27,71 +28,70 @@ public:
     /* 0x0008 */ unsigned short m_usRoundsInGun;
     /* 0x000A */ unsigned short m_usRoundsInReserve;
 };
-
 // pdbx: 0x24795, 16 bytes
 class Sniper2_Message_InventoryItem_Collect : public Sniper2_Message_InventoryItem {
 public:
     Sniper2_Message_InventoryItem_Collect();
     ~Sniper2_Message_InventoryItem_Collect();
-    void SetQuantity(const unsigned int uQuantity);
-    void SetSpawnPickup(const bool bSpawnPickup);
-    void SetFillGun(const bool bFillGun);
-    unsigned int GetQuantity() const;
-    bool GetSpawnPickup() const;
-    bool GetFillGun() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x016A5420
+    void SetQuantity(const unsigned int uQuantity) { m_uQuantity = uQuantity; }
+    // match: 0x016A5470
+    void SetSpawnPickup(const bool bSpawnPickup) { m_bSpawnPickup = bSpawnPickup; }
+    // match: 0x016A54C0
+    void SetFillGun(const bool bFillGun) { m_bFillGun = bFillGun; }
+    // match: 0x016A3EE0
+    unsigned int GetQuantity() const { return m_uQuantity; }
+    // match: 0x016A3F20
+    bool GetSpawnPickup() const { return m_bSpawnPickup; }
+    // match: 0x016A3F60
+    bool GetFillGun() const { return m_bFillGun; }
 private:
     /* 0x0008 */ unsigned int m_uQuantity;
     /* 0x000C */ bool m_bSpawnPickup;
     /* 0x000D */ bool m_bFillGun;
 };
 
-// pdbx: 0xAFB5, 12 bytes
+
 class Sniper2_Message_InventoryItem_BeginUsing : public Sniper2_Message_InventoryItem {
 public:
     Sniper2_Message_InventoryItem_BeginUsing();
     ~Sniper2_Message_InventoryItem_BeginUsing();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

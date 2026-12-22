@@ -213,10 +213,6 @@ public:
 
 
 
-
-
-
-
     // match: 0x011D5E80
     bool GetStartedState() const { return (m_uFlags & 0x01000000) != 0; }
     // match: 0x011D17A0
@@ -248,13 +244,17 @@ public:
     bool GetUpdatedPositionState();
     bool GetUpdatedNormalState();
     bool GetUpdatedVolumeState();
-
-
     // match: 0x011D6DA0
     void ClearCreatedUpdatedFlags() { m_uFlags &= ~0x7C000000u; }
     // match: 0x011D6DF0
     unsigned int GetStateFlags() const { return m_uFlags & 0xFF000000u; }
-    void SetMinMaxRepeatDelay(float, float);
+    // match: 0x01693700
+    void SetMinMaxRepeatDelay(float fMinRepeatDelay, float fMaxRepeatDelay)
+    {
+        m_fMinRepeatDelay = fMinRepeatDelay;
+        m_fMaxRepeatDelay = fMaxRepeatDelay;
+    }
+
     void SetLastFaceID(const Asura_Physics_CollisionFX_Report &);
     // match: 0x011D0D50
     // Asura_CFX_Effect::GetPFXHandle
@@ -518,17 +518,17 @@ public:
     unsigned int GetSEHash() const;
     void SetPFXHash(unsigned int);
     void SetSEHash(unsigned int);
-
-
-
-
-
-
     // match: 0x011D7A30
     void SetPFXFlag(unsigned int uFlag) { m_xPFXHandle.SetFlag(uFlag); }
     void ClearPFXFlag(unsigned int);
     void SetVolumeScale(float, bool);
-    float GetVolumeScale() const;
+
+
+
+
+    // match: 0x01692350
+    float GetVolumeScale() const { return m_xSEHandle.GetVolumeScale(); }
+
     // match: 0x011D3870
     // Asura_CFX_Effect_PFX_Sound_Event::GetPFXHandle
     virtual Asura_CFX_PFX_Handle *GetPFXHandle() { return &m_xPFXHandle; }

@@ -96,3 +96,15 @@ public:
     float m_fB;
     float m_fA;
 };
+
+// match: 0x00DBD4D0
+inline bool Asura_RGBA::operator==(const Asura_RGBA &c) const
+{
+    return m_fR == c.m_fR && m_fG == c.m_fG && m_fB == c.m_fB && m_fA == c.m_fA;
+}
+
+// match: 0x00DBD590
+inline bool Asura_RGBA::operator!=(const Asura_RGBA &c) const
+{
+    return m_fR != c.m_fR || m_fG != c.m_fG || m_fB != c.m_fB || m_fA != c.m_fA;
+}

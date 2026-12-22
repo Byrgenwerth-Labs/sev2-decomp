@@ -45,9 +45,9 @@ static inline float DegToRad(float deg) {
     return deg * DegToRadConstant;
 }
 // match: 0x0115BA20
-static inline float RadToDeg(float fRad)
+static inline float RadToDeg(float rad)
 {
-    return fRad * RadToDegConstant;
+    return rad * RadToDegConstant;
 }
 
 

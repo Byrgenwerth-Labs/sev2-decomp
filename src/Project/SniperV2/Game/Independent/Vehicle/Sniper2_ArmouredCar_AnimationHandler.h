@@ -8,7 +8,7 @@ class Asura_Message;
 class Sniper2_ClientEntity_Vehicle;
 
 // guess: Sniper2_ArmouredCar_AnimationHandler: out-of-line functions in Sniper2_ArmouredCar_AnimationHandler.cpp (23)
-// pdbx: 0xEAEA, 216 bytes, vtable 0x01A10518
+// vtable: 0x01A10518
 class Sniper2_ArmouredCar_AnimationHandler : public Sniper2_Vehicle_AnimationHandler {
 public:
     enum TurretAnimDirection {

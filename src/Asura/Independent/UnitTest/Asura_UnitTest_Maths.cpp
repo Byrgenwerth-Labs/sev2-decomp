@@ -982,8 +982,8 @@ void Asura_Vector_3AdditionTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == xVec111);
 }
 // match: 0x0130A760
-void Asura_Vector_3SubtractionTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3SubtractionTest::PerformTest() {
     Asura_Vector_3 xVector;
     xVector = Asura_Maths::ZeroVector3 - xVec100 - xVec010 - xVec001;
     ASURA_UNITTEST_CHECK(xVector == xVecMinus111);
@@ -2369,8 +2369,8 @@ void Bounding_BoxGrowTest::PerformTest()
     ASURA_UNITTEST_CHECK(xBox1.MinX == -3.0f && xBox1.MaxX == 7.0f && xBox1.MinY == 0.0f && xBox1.MaxY == 10.0f && xBox1.MinZ == -5.0f && xBox1.MaxZ == 5.0f);
 }
 // match: 0x01323E20
-void Bounding_BoxDisplaceTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Bounding_BoxDisplaceTest::PerformTest() {
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
     Asura_Vector_3 xVec2(1.0f, 2.0f, 1.0f);
 
@@ -3077,8 +3077,8 @@ void OBBGetCentreAndHalfExtentAlongAxisTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(2.12132f, fHalfExtent, 0.000001f);
 }
 // match: 0x0132FFB0
-void OBBGetExtentsAlongAxisTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void OBBGetExtentsAlongAxisTest::PerformTest() {
     Asura_OBB xObb(1.0f);
     Asura_AVector3 xHalfExtents(1.0f, 2.0f, 3.0f);
     xObb.SetHalfExtents(xHalfExtents);

@@ -195,3 +195,21 @@ private:
 
 // match: 0x0152A6F0
 inline bool Sniper2_GeneralGameSettings::TutorialsEnabled() const { return m_bTutorialsEnabled; }
+// match: 0x0170C1E0
+inline bool Sniper2_GeneralGameSettings::HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const
+{
+    if (static_cast<unsigned int>(eID) < m_uNumberOfCodeControlledPrompts)
+    {
+        return m_abTutorialPromptsDisplayed[eID];
+    }
+
+    return true;
+}
+// match: 0x0170AB10
+inline void Sniper2_GeneralGameSettings::SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed)
+{
+    if (static_cast<unsigned int>(eID) < m_uNumberOfCodeControlledPrompts)
+    {
+        m_abTutorialPromptsDisplayed[eID] = bDisplayed;
+    }
+}

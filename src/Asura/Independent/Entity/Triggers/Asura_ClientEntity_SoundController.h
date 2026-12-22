@@ -33,3 +33,36 @@ public:
 private:
     static Asura_Hashed_List<Asura_ClientEntity_SoundController> s_xList;
 };
+// match: 0x00D36FD0
+inline void Asura_ClientEntity_SoundController::Trigger() { ProcessTriggerMessage(); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D37020
+inline Asura_ClientEntity_SoundController *Asura_ClientEntity_SoundController::FindEntity(unsigned int uGUID)
+{
+    return s_xList.FindEntity(uGUID, true);
+}
