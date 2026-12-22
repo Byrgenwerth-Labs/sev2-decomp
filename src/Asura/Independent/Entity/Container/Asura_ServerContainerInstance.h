@@ -716,9 +716,6 @@ public:
 
 
 
-
-
-// pdbx: 0xE647, 40 bytes
 class Asura_ServerContainerInstance_Interface {
 public:
     // match: 0x00E41580

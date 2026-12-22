@@ -216,7 +216,7 @@ Asura_ServerEntity_PickupObject *Asura_ServerEntity_PickupObject::Create(const A
 // match: 0x00E42370
 void Asura_ServerEntity_PickupObject::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
-    xStream << static_cast<int>(CURRENT_CHUNK_VERSION);
+    xStream << CURRENT_CHUNK_VERSION;
 
     xStream << m_xRespawnPosition;
     xStream << m_xRespawnOrientation;
@@ -356,24 +356,24 @@ void Asura_ServerEntity_PickupObject::Reset()
 // match: 0x00E42A50
 bool Asura_ServerEntity_PickupObject::IsHidden() const
 {
-    return (m_uPickupFlags & 1u) != 0u;
+    return (m_uPickupFlags & ASURA_PICKUPFLAG_IS_HIDDEN) != 0;
 }
 // match: 0x00E42AA0
 void Asura_ServerEntity_PickupObject::SetHidden(bool bSet)
 {
     if (bSet) {
 
-        m_uPickupFlags |= 1u;
+        m_uPickupFlags |= ASURA_PICKUPFLAG_IS_HIDDEN;
     }
     else {
 
-        m_uPickupFlags &= ~1u;
+        m_uPickupFlags &= ~ASURA_PICKUPFLAG_IS_HIDDEN;
     }
 }
 // match: 0x00E42B10
 bool Asura_ServerEntity_PickupObject::IsDropped() const
 {
-    return (m_uPickupFlags & 2u) != 0u;
+    return (m_uPickupFlags & ASURA_PICKUPFLAG_IS_DROPPED) != 0;
 }
 // match: 0x00E42B60
 void Asura_ServerEntity_PickupObject::SetDropped(bool bSet)
@@ -381,11 +381,11 @@ void Asura_ServerEntity_PickupObject::SetDropped(bool bSet)
     if (bSet) {
 
         OnDropped();
-        m_uPickupFlags |= 2u;
+        m_uPickupFlags |= ASURA_PICKUPFLAG_IS_DROPPED;
     }
     else {
 
-        m_uPickupFlags &= ~2u;
+        m_uPickupFlags &= ~ASURA_PICKUPFLAG_IS_DROPPED;
     }
 }
 // match: 0x00E42C00

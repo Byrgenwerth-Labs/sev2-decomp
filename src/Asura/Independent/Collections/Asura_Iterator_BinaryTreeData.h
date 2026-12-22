@@ -346,7 +346,7 @@ Asura_ConstIterator_BinaryTree<TCollection, TData>::Asura_ConstIterator_BinaryTr
 
 
 
-// match: 0x00EC0FE0
+// match: 0x00EF24E0
 template <class TCollection, class TData>
 Asura_ConstIterator_BinaryTree<TCollection, TData>::Asura_ConstIterator_BinaryTree(const Asura_ConstIterator_BinaryTree &xOther)
     : m_pxCollection(xOther.m_pxCollection)

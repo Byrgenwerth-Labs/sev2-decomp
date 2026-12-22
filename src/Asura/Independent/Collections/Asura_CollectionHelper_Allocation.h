@@ -44,19 +44,19 @@ public:
     // match: 0x00CB4C70
     virtual ~Asura_CollectionHelper_Allocation() {}
     // match: 0x00B87090
-    template<class T>
-    void Allocate(T *&pxData) { pxData = static_cast<T *>(PerformAllocation(sizeof(T))); }
+    template<class T> void Allocate(T *&pxData) { pxData = static_cast<T *>(PerformAllocation(sizeof(T))); }
+    // match: 0x00E46C40
     template<class T> void Deallocate(T *&pxData) { PerformDeallocation(pxData); pxData = 0; }
     // match: 0x00C4CEA0
     template<class T> void AllocateArray(T *&pxData, const unsigned int uCount) { pxData = static_cast<T *>(PerformArrayAllocation(sizeof(T), uCount)); }
     // match: 0x00C4CF10
     template<class T> void DeallocateArray(T *&pxData) { PerformArrayDeallocation(pxData); pxData = 0; }
 
-
 protected:
-
     // match: 0x013C57D0
     Asura_CollectionHelper_Allocation() {}
+
+
     virtual void *PerformAllocation(const unsigned int) = 0;
     virtual void PerformDeallocation(void *) = 0;
     virtual void *PerformArrayAllocation(const unsigned int, const unsigned int) = 0;

@@ -216,25 +216,25 @@ public:
     // match: 0x00C7AE00
     Asura_Any_Type &operator=(const Asura_Any_Type &xRHS)
     {
-        if (m_pxAnyBase != xRHS.m_pxAnyBase) {
-
-            if (m_pxAnyBase != NULL) {
-
+        if (m_pxAnyBase != xRHS.m_pxAnyBase)
+        {
+            if (m_pxAnyBase != NULL)
+            {
                 AnyBase::Destroy(m_pxAnyBase);
             }
-            if (xRHS.m_pxAnyBase != NULL) {
-
+            if (xRHS.m_pxAnyBase != NULL)
+            {
                 m_pxAnyBase = xRHS.m_pxAnyBase->Clone();
             }
             else
-
+            {
                 m_pxAnyBase = NULL;
+            }
         }
-        return *this; }
+        return *this;
+    }
     // match: 0x00B6B530
-    template <typename T>
-    Asura_Any_Type &operator=(const T &xValue)
-    {
+    template <typename T> Asura_Any_Type &operator=(const T &xValue) {
         if (m_pxAnyBase != NULL)
         {
 
@@ -371,6 +371,7 @@ public:
             }
         }
     };
+    // vtable: 0x01931018
     template <typename T> class Any : public AnyBase {
     public:
         // match: 0x00B6B7F0
@@ -391,7 +392,6 @@ public:
             } else {
                 return false;
             }
-
         }
         // match: 0x00B6B670
         static AnyBase *Create(const T &xValue) {

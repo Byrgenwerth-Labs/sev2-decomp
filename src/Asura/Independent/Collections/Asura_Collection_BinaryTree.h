@@ -228,9 +228,9 @@ public:
     const DataType &GetData() const;
 
 
-
     // match: 0x00C40340
     void GetData(DataType *&pxData) { pxData = m_xKeyDataPair.GetPointer2(); }
+    // match: 0x00BE3A40
     void GetData(const DataType *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
     void GetData(KeyDataPair *&pxPair);
     void GetData(const KeyDataPair *&pxPair) const { pxPair = &m_xKeyDataPair; }
@@ -935,7 +935,7 @@ typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Node *Asura_Collection_
     }
 }
 
-// match: 0x00EBFE30
+// match: 0x00ED6C10
 template <class KeyT, class DataT, class CmpT>
 bool Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Insert(typename Asura_Collection_Param<KeyType>::Type xKey, typename Asura_Collection_Param<DataType>::Type xData)
 {
