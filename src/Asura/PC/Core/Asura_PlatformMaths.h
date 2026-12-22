@@ -882,8 +882,8 @@ inline void Asura_Euler_3::ToMatrix(Asura_Matrix_3x3 &m) const
     m.e32 = s2 * s3 + s1 * c2 * c3;
     m.e33 = c1 * c2;
 }
+
 // match: 0x00C0F560
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Euler_3::FromMatrix(const Asura_Matrix_3x3 &m) {
     float sx = -m.e23;
 
@@ -1022,9 +1022,7 @@ inline void Asura_Quat::ToMatrix(Asura_Matrix_3x3 &m) const
     m.e23 = yz - wx;
     m.e33 = 1.0f - (xx + yy);
 }
-
 // match: 0x00BD9420
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Quat::ToEuler(Asura_Euler_3 &xEuler) const
 {
 
@@ -1137,6 +1135,8 @@ inline void Asura_Quat::FromMatrix(const Asura_Matrix_3x3 &m)
         w = q[W];
     }
 }
+
+
 // match: 0x00C11260
 inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
 {
@@ -1170,8 +1170,6 @@ inline Asura_Vector_3 Asura_Quat::RotateVector(const Asura_Vector_3 &xPoint) con
 
     return Asura_Vector_3(((xQuatVector ^ xPoint) * w + xQuatVector * (xQuatVector * xPoint) + xPoint * (w * w - 0.5f)) * 2.0f);
 }
-
-
 // match: 0x00B763C0
 inline Asura_Quat Asura_Quat::operator*(const Asura_Quat &q) const
 {
@@ -1276,6 +1274,8 @@ inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2
 
 
 
+
+
 // match: 0x00C32D10
 inline void Asura_Comp_Quat::ToQuat(Asura_Quat &xQuat) const
 {
@@ -1345,8 +1345,8 @@ inline void Asura_Comp_Quat::FromQuat(const Asura_Quat &xQuat)
 
 const float fSQRT_2 = 1.41421356f;
 const float fONE_OVER_SQRT_2 = 1.0f / fSQRT_2;
+
 // match: 0x00B40060
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Comp_Quat_Fast::ToQuat(Asura_Quat &xQuat) const {
 
     const unsigned int uOffset = m_uBits & 3;
@@ -1364,8 +1364,8 @@ inline void Asura_Comp_Quat_Fast::ToQuat(Asura_Quat &xQuat) const {
     pfArray[(uOffset + 2) & 3] = fValue2;
     pfArray[(uOffset + 3) & 3] = fValue3;
 }
+
 // match: 0x00BBCED0
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Comp_Quat_Fast::FromQuat(const Asura_Quat &xQuat) {
 
     const float fEpsilon = 0.01f;

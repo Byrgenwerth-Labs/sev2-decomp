@@ -23,74 +23,76 @@ static bool dbg_bLogResourcefileContents = false;
 
 
 
+
 // match: 0x00C55880
-// stop: CRC relocation CRC 0x97C9FDE2 vs 0x9C915F58 (data CRC and all instructions/referents match; ucIgnore scope numbers across switch cases)
 // Asura_Chunk_ResourceFile::Process
 bool Asura_Chunk_ResourceFile::Process(int iFileHandle)
 {
     const char *const szFilename = Asura_FileAccess::ReadString(iFileHandle, NULL, 0);
 
     if (dbg_bLogResourcefileContents) {
-        __Asura_LogfileOutput("logfiles\\loads.txt", "resourcefile loaded: '%s' (Type %u, Subtype %u)\n", szFilename, Type, SubType);
+
+
+        ASURA_LOGFILE_OUTPUT("logfiles\\loads.txt", "resourcefile loaded: '%s' (Type %u, Subtype %u)\n", szFilename, Type, SubType);
     }
 
     bool bProcessedEntireChunk;
 
     switch (Type) {
+
     case 0:
-        bProcessedEntireChunk = Platform_Process(iFileHandle, szFilename);
-        break;
+        {
+            bProcessedEntireChunk = Platform_Process(iFileHandle, szFilename);
+            break;
+        }
+
+
     case 1:
+        {
+            bProcessedEntireChunk = false;
+            break;
+        }
 
 
 
-
-
-        bProcessedEntireChunk = false;
-        break;
     case 2:
+        {
+            ASURA_ASSERTF(FileSize, "Resource file texture %s is of 0 size.", szFilename);
+            if (FileSize != 0) {
 
 
-
-
-
-
-
-
-        ASURA_ASSERTF(FileSize, "Resource file texture %s is of 0 size.", szFilename);
-        if (FileSize != 0) {
             Asura_Texture_Management::LoadTextureFromResourceFile(iFileHandle, FileSize, szFilename, SubType, Flags);
         }
         bProcessedEntireChunk = true;
         break;
+        }
+
+
     case 3:
         {
-
-
-
             Asura_Chunk_File_Stream xStream(iFileHandle);
             bProcessedEntireChunk = Asura_Audio_System::LoadWave(xStream, FileSize, SubType, Flags, szFilename);
+            break;
         }
-        break;
+
     case 4:
+        {
+            bProcessedEntireChunk = false;
+            ASURA_ASSERT(false, "Sound properties chunks are obsolete");
+            break;
+        }
 
-
-
-
-        bProcessedEntireChunk = false;
-        ASURA_ASSERT(false, "Sound properties chunks are obsolete");
-        break;
     case 5:
-
-
-
-        bProcessedEntireChunk = false;
-        ASURA_ASSERT(false, "Sound mapping chunks are obsolete");
-        break;
+        {
+            bProcessedEntireChunk = false;
+            ASURA_ASSERT(false, "Sound mapping chunks are obsolete");
+            break;
+        }
     case 6:
         {
 
             bProcessedEntireChunk = true;
+
 
             char szFilenameCopy[200];
             Asura_PrintfToBfr(szFilenameCopy, "%s", sizeof(szFilenameCopy) - 1, true, szFilename);
@@ -98,43 +100,41 @@ bool Asura_Chunk_ResourceFile::Process(int iFileHandle)
             Asura_ChunkLoading_System::FixUpDirectoryPathInReferencedFile(iFileHandle, szFilenameCopy);
 
             if (Flags & FRF_LOCALISE_FILENAME) {
+
+
                 char *pcExtension = strrchr(szFilenameCopy, '.');
                 if (pcExtension == NULL) {
+
                     pcExtension = &szFilenameCopy[strlen(szFilenameCopy)];
                     *pcExtension = '.';
                 }
+
 
                 ++pcExtension;
                 strcpy(pcExtension, Asura_LocalisedText::GetTwoCharCodeForCurLang());
             }
 
+
+
+
+
+
+
             LoadAsuraFile(szFilenameCopy);
+            break;
         }
-        break;
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     default:
-        ASURA_ASSERT(0, "Unknown Resource Type");
-        bProcessedEntireChunk = false;
-        break;
+        {
+            ASURA_ASSERT(0, "Unknown Resource Type");
+            bProcessedEntireChunk = false;
+
+            break;
+        }
     }
-
-
-
     return bProcessedEntireChunk;
 }
+
 
 
 

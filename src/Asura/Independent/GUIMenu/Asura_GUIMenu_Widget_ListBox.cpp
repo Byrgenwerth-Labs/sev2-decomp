@@ -28,11 +28,11 @@ static Asura_GUIMenu_Root::ConvertOldStyleFlagsMappings g_axConvertListboxStyleF
 };
 
 // data: 0x01A2EB80
-float dbg_fDragMomentum = 1.0f;
+static float dbg_fDragMomentum = 1.0f;
 // data: 0x01A2EB84
-float dbg_fDragFriction = 20.0f;
+static float dbg_fDragFriction = 20.0f;
 // data: 0x01A2EB88
-float dbg_fMaxDragVelocity = 30.0f;
+static float dbg_fMaxDragVelocity = 30.0f;
 
 // data: 0x01A2EB8C
 bool Asura_GUIMenu_Widget_ListBox::s_bShouldUpdate = true;
@@ -558,7 +558,7 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 }
 
 // match: 0x00FD1DB0
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering in switch default assert (ours 58, target 59)
+// stop: CRC: the default case's ucIgnore scope is one short (59 in the target, 58 here, no label); lines and blocks per the PDB do not show its place
 bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate) {
     char acBuffer[12];
 
@@ -696,8 +696,8 @@ bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, co
                         pxTextElement->SetEnableSpecialEffects(uEntry == 0);
                     }
                 }
+                break;
             }
-            break;
 
             case ASURA_GUIMENU_TYPEID_ELEMENT_ANIMATION:
             {
@@ -1273,8 +1273,8 @@ float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement
     fOffset -= m_fDisplayScrollOffset;
     return fOffset;
 }
+
 // match: 0x00FD47B0
-// stop: byte-identical; relocation CRC differs (match.exe finds no ucIgnore scope / RTC $LN numbering that fits)
 void Asura_GUIMenu_Widget_ListBox::Update(float fElapsedTime) {
 
 
@@ -1803,8 +1803,8 @@ float Asura_GUIMenu_Widget_ListBox::GetMaxListOffset() const
 
     return fOffset;
 }
+
 // match: 0x00FD6C10
-// stop: byte-identical; relocation CRC differs (match.exe finds no ucIgnore scope / RTC $LN numbering that fits)
 unsigned int Asura_GUIMenu_Widget_ListBox::ProcessInputActivity(const Asura_GUIMenu_Input &xInput) {
     unsigned int uButtonsTrapped = 0;
     const unsigned int uButtonPresses = xInput.m_uButtonPresses;

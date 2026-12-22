@@ -18,8 +18,8 @@ public:
 
 
 
+
     // match: 0x017BDB10
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     virtual ~Sniper2_GUIMenu_MessageBox_Netlink_State() {}
     static Sniper2_GUIMenu_MessageBox_Netlink_State &GetInstance();
     const wchar_t *GetNetlinkText(unsigned int uStatus);
@@ -43,11 +43,11 @@ public:
 
 
 
+
     // match: 0x017BE3E0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     Sniper2_GUIMenu_MessageBox_Netlink_Prompt() : Asura_GUIMenu_MessageBox(8u, Asura_GUIMenu_MessageBox::PRIORITY_MEDIUM, 0u, NULL) {}
+
     // match: 0x017BE4C0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     virtual ~Sniper2_GUIMenu_MessageBox_Netlink_Prompt() {}
     static Sniper2_GUIMenu_MessageBox_Netlink_Prompt &GetInstance();
     virtual bool OnPopulate();

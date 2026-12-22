@@ -13,7 +13,7 @@ class Sniper2_Player;
 class Sniper2_PlayerInfo_Stats;
 
 // guess: Sniper2_GameState_Action: read by 71 modules; narrowest common header (71 readers)
-// pdbx: 0x23660, 4 bytes
+
 enum Sniper2_GameState_Action {
     SNIPER2_GAMESTATE_ACTION_RESTART_LEVEL = 0,
     SNIPER2_GAMESTATE_ACTION_RESTART_CHECKPOINT = 1,
@@ -21,7 +21,7 @@ enum Sniper2_GameState_Action {
     SNIPER2_GAMESTATE_ACTION_WAITING_FOR_OTHER_PLAYER = 3,
 };
 
-// pdbx: 0x247BB, 1 bytes
+
 class Sniper2_Game_Core {
 public:
     enum {
@@ -61,8 +61,8 @@ public:
 
 
 
+
     // match: 0x014E4A40
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Sniper2_Chunk_InputState.obj (target .obj has no .rtc contributions; byte-exact)
     static Sniper2_Player *GetPlayer() { return s_pxPlayer; }
     static Sniper2_ClientEntity_Actor *GetPlayerActor();
     static unsigned int GetPlayerGuid();

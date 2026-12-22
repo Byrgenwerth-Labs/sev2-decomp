@@ -33,26 +33,21 @@
 
 
 
-
-
-
 // match: 0x017D7AB0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (4/4 functions MATCH, target Asura_Platform_Project_Core1.obj has no .rtc contributions)
-// Asura_Core::PlatformProject_EarlyInitialise
 void Asura_Core::PlatformProject_EarlyInitialise()
 {
 
 
 
 }
-
 // match: 0x017D7AE0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (4/4 functions MATCH, target Asura_Platform_Project_Core1.obj has no .rtc contributions)
-// Asura_Core::PlatformProject_LateInitialise
 void Asura_Core::PlatformProject_LateInitialise()
 {
+
     Asura_Windows::SetPauseWhileMinimised(false);
+
 }
+
 
 
 
@@ -67,8 +62,6 @@ void Asura_Core::PlatformProject_LateInitialise()
 
 
 // match: 0x017D7B70
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (4/4 functions MATCH, target Asura_Platform_Project_Core1.obj has no .rtc contributions)
-// Sniper2_Settings::GetMenuControlMapping
 const Asura_ControlMapping *Sniper2_Settings::GetMenuControlMapping(unsigned int &uControlID, unsigned int &uCurrentControllerIndex)
 {
     Asura_ControlMap *pxCurrentControlMap;
