@@ -152,7 +152,8 @@ public:
     SNIPER2_WEAPON_TYPE GetWeaponType() const { return m_eWeaponType; }
     unsigned int GetCommonItemHash() const;
     void SetChangeOnZeroQuantity(const bool);
-    bool GetChangeOnZeroQuantity() const { return (m_uGeneralFlags & 1) != 0; }
+    // match: 0x016A46B0
+    bool GetChangeOnZeroQuantity() const { return m_bChangeOnZeroQuantity; }
     // match: 0x016C33E0
     bool HasPendingStateChange() const { return (m_uStateFlags >> 17 & 15) != (m_uStateFlags >> 4 & 15); }
     bool IsHidden() const;
@@ -286,7 +287,6 @@ private:
     bool RequestStateChange(Sniper2_Inventory_Item::State eNewState);
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
 
 
 

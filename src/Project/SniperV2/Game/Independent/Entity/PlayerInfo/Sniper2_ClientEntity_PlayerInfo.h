@@ -27,11 +27,11 @@ public:
     Sniper2_Settings::Team GetMultiplayerTeam() const;
     void SetPlayerSlot(PlayerSlot ePlayerSlot);
     PlayerSlot GetPlayerSlot() const;
-    Sniper2_PlayerInfo_Stats &GetStats();
+
     const Sniper2_PlayerInfo_Stats &GetStats() const;
     void SetPatch(unsigned int uPatchHash);
     unsigned int GetPatchHash();
-    Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon();
+
     const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() const;
     void SetAccolade(unsigned int uAccoladeHash);
     unsigned int GetAccoladeHash();
@@ -66,6 +66,20 @@ public:
     bool GetHasCheckpoint() const;
     // match: 0x01626F00
     const wchar_t *GetPlayerName() const { return m_awcPlayerName; }
+
+
+
+
+
+
+    // match: 0x017AE3A0
+    Sniper2_PlayerInfo_Stats &GetStats() { return m_xStats; }
+
+
+
+
+    // match: 0x017AF640
+    Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() { return m_xPatchIcon; }
 protected:
     void InitFromBlueprint();
     /* 0x0014 */ Sniper2_PlayerInfo_Stats &m_xStats;
