@@ -183,15 +183,15 @@ public:
     // match: 0x01684E50
     void SetOwnerPuppetGuid(unsigned int uOwnerPuppetGuid) { m_uOwnerPuppetGuid = uOwnerPuppetGuid; }
 
-
     const Asura_Vector_3 &GetMovementInput() const;
-    const Asura_Vector_3 &GetUnmodifiedInput() const;
+    // match: 0x0171E6B0
+    const Asura_Vector_3 &GetUnmodifiedInput() const { return m_xTrueInput; }
     const Asura_Euler_3 &GetLookInput() const;
     float GetControlMapValue(const unsigned int uMapping) const;
     bool GetInteractControlConsumed() const { return m_bInteractControlConsumed; } // match: 0x0154B9D0
     // match: 0x016D7D50
     bool GetFireControlConsumed() const { return m_bFireControlConsumed; }
-    void SetFireControlConsumed();
+    void SetFireControlConsumed() { m_bFireControlConsumed = true; }
     void SetInteractControlConsumed();
     Asura_ControlMap &GetMapFirstPerson();
     Asura_ControlMap &GetMapSpectator();
@@ -208,9 +208,9 @@ public:
 
 
 
-
-    bool IsRunningAgainstWall() const;
-    Sniper2_MovementSpeed GetInputSpeed() const;
+    // match: 0x0171E6F0
+    bool IsRunningAgainstWall() const { return m_bRunningAtWall; }
+    Sniper2_MovementSpeed GetInputSpeed() const { return static_cast<Sniper2_MovementSpeed>(m_eInputSpeed); }
     bool IsAimingDownSights() const { return m_eCurrentAim == AT_ADS; } // match: 0x0154BA20
     bool LookingThroughBins() const { return m_eCurrentAim == AT_BINOCULARS; } // match: 0x0154BA70
     bool IsScoped() const { return m_eCurrentAim == AT_SCOPE; } // match: 0x0154BAC0
@@ -232,8 +232,8 @@ public:
 
 
 
-
-    Sniper2_Actor_InputHandler::AIMING_TYPE GetRequestedAim() const;
+    // match: 0x01725A80
+    Sniper2_Actor_InputHandler::AIMING_TYPE GetRequestedAim() const { return m_eRequestedAim; }
     unsigned short GetKeyOrAxisForControl(unsigned int uControlID, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID) const;
     unsigned short GetKeyOrAxisForControl(const Asura_ControlMapping &xCurrentMapping, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID) const;
     static unsigned int GetControlMappingHash(unsigned int uIndex);

@@ -1654,9 +1654,9 @@ bool Sniper2_ClientEntity_Actor::IsHostileToPlayer(bool bCheckAlive) const
     return bHasWeapon && bIsAlive && bIsActive && bIsHostile;
 }
 // match: 0x0154CEA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::GetBulletImpactCamPreferredInitialDirection
-void Sniper2_ClientEntity_Actor::GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &xPreferredDir, const Asura_Vector_3 &xImpactPos) const
-{
+void Sniper2_ClientEntity_Actor::GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &xPreferredDir, const Asura_Vector_3 &xImpactPos) const {
     if (GetIsTruckDriver() || GetIsTruckTrooper4() || GetIsTruckTrooper5() || GetIsTruckTrooper6()) {
 
         Asura_Vector_3 xImpactPosOverride(GetCurrentPosition());
@@ -5248,8 +5248,8 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
         }
     }
 }
-
 // match: 0x0155E550
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Quat Sniper2_ClientEntity_Actor::UpdateOrientation() {
     if (m_pxPhysicsObjectHandler == NULL || m_pxPhysicsObjectHandler->GetPhysicsObject() == NULL) {
 
