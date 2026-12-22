@@ -116,11 +116,11 @@ bool Asura_Chunk_MaterialResponse::Process(const int iFileHandle)
 
             uSkipBytes += 5 * sizeof(unsigned int);
 
-            if (Version < 24)
+            if (Version < 24) {
 
 
                 uSkipBytes += 6 * sizeof(float);
-
+            }
 
             uSkipBytes += sizeof(unsigned int);
 
@@ -197,9 +197,9 @@ bool Asura_Chunk_MaterialResponse::Process(const int iFileHandle)
             if (Version >= 15) {
 
                 uSkipBytes += sizeof(float);
-                if (Version < 27) {
+                if (Version < 27)
                     uSkipBytes += sizeof(float);
-                }
+
             }
             if (Version >= 19) {
 
@@ -234,12 +234,12 @@ bool Asura_Chunk_MaterialResponse::Process(const int iFileHandle)
                 uSkipBytes += 2 * sizeof(float);
             }
 
-            if (Version >= 26) uSkipBytes += sizeof(float);
+            if (Version >= 26) { uSkipBytes += sizeof(float); }
 
             xStream.Skip(uSkipBytes);
 
 
-            if (Version >= 29) ++iMaterialIndex;
+            if (Version >= 29) { ++iMaterialIndex; }
             continue;
         }
 
@@ -373,12 +373,12 @@ bool Asura_Chunk_MaterialResponse::Process(const int iFileHandle)
             xStream >> pxNewMaterial->m_fNormalDetailMapUVScale;
             xStream >> pxNewMaterial->m_fNormalDetailMapValueScale;
         }
-        if (Version >= 18) {
+        if (Version >= 18)
 
             xStream >> pxNewMaterial->m_uProjectContext;
-        } else {
+        else
             pxNewMaterial->m_uProjectContext = 0;
-        }
+
 
 
         if (Version >= 17) {
@@ -400,14 +400,14 @@ bool Asura_Chunk_MaterialResponse::Process(const int iFileHandle)
 
 
             union {
-                unsigned int m_uAllFlags;
+                unsigned int m_uChunkedFlags;
                 struct {
                     unsigned int m_bDontRender : 1;
                     unsigned int m_bAlwaysCastShadows : 1;
                     unsigned int m_bDecal : 1;
                 };
             } xOldChunkedFlags;
-            Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xBitfield(xOldChunkedFlags.m_uAllFlags);
+            Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xBitfield(xOldChunkedFlags.m_uChunkedFlags);
 
             xStream >> xBitfield;
 
