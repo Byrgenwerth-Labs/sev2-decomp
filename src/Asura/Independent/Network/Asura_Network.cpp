@@ -321,18 +321,18 @@ public:
     }
 
 
+
+
+
     // match: 0x01074CF0
-    unsigned int GetNumberOfPlayers() const
+    unsigned int GetNumberOfPlayers() const { return m_uNumberOfPlayers; }
 
-
-    {
-        return m_uNumberOfPlayers;
-    }
     // match: 0x01074D30
-    unsigned int GetPlayerGuid(unsigned int uIdx) const
-    {
-        return m_auPlayerGuids[uIdx];
-    }
+    unsigned int GetPlayerGuid(unsigned int uIdx) const { return m_auPlayerGuids[uIdx]; }
+
+
+
+
 
 private:
     unsigned int m_uMaxNumberOfPlayers;
