@@ -105,7 +105,7 @@ public:
     // match: 0x014EF250
     static void SetGameStartTime(float fGameStartTime) { s_fGameStartTime = fGameStartTime; }
     static float GetGameStartTime() { return s_fGameStartTime; }
-    static bool HasGameStarted() { return s_fGameStartTime != 0.0f; }
+    static bool HasGameStarted() { return s_fGameStartTime != 0.0f ? true : false; }
     static void SetGameEndTime(float fGameEndTime) { s_fGameEndTime = fGameEndTime; }
     static float GetGameEndTime() { return s_fGameEndTime; }
     static float GetMatchTimeElapsed();

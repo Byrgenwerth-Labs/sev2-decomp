@@ -6,10 +6,10 @@ const unsigned int ASURA_GUID_PLAYER = 3u;
 const unsigned int ASURA_GUID_CLIENT_START = 1000u;
 const unsigned int ASURA_GUID_CLIENT_END = 99999u;
 const unsigned int ASURA_GUID_FIRSTPLAYER = 1000u;
-
-
-
-
+const unsigned int ASURA_GUID_CLIENT = 1u;
+const unsigned int ASURA_GUID_ALL_PLAYERS = 5u;
+const unsigned int ASURA_GUID_ALL_CLIENTMACHINES = 8u;
+const unsigned int ASURA_GUID_OTHER_PLAYERS_CLIENTMACHINES = 10u;
 
 
 
