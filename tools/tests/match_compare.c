@@ -496,6 +496,119 @@ static int test_local_statics(const char *base_dir) {
     return 0;
 }
 
+/* ---- the statics of a dropped static function ------------------------------------------------------------------ */
+
+/* Maths::Lerp is a static function the object does not define; cl kept its two initialised statics, which the PDB has
+ * at module scope in module 0. Module 1 has none. */
+static int test_dropped_statics(const char *base_dir) {
+    char *dir = path_join(base_dir, "dropped_statics");
+    REQUIRE(fs_mkdirs(dir));
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    t[0xA00] = t[0xA01] = 0;
+    REQUIRE(write_table(dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n0\tfoo.obj\tC:/foo.cpp\tC:/\t-Od\n"
+                        "1\tbar.obj\tC:/bar.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv", "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(dir, "globals.tsv",
+                        "# va\tkind\tname\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\n"
+                        "0x00401A00\tldata\tucIgnore\tunsigned char\t0\t\t1\t0\n"
+                        "0x00401A01\tldata\tucIgnore\tunsigned char\t0\t\t1\t0\n"));
+    REQUIRE(write_table(dir, "locals.tsv",
+                        "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\n"));
+    REQUIRE(write_table(dir, "contribs.tsv",
+                        "# va\tsize\tcharacteristics_hex\tmod\tdata_crc_hex\treloc_crc_hex\n"
+                        "0x00401A00\t2\t0xC0000080\t0\t\t\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "dropped_statics.exe"));
+    c.have_pe = true;
+    c.dis = dis_open();
+
+    static u8 bytes[2] = {0, 0};
+    CoffSection secs[1];
+    memset(secs, 0, sizeof secs);
+    secs[0] = (CoffSection){.name = ".bss", .raw_size = 2, .characteristics = 0xC0000080u};
+    /* the later address first: pairs go by address, not by symbol order */
+    CoffSymbol syms[2];
+    memset(syms, 0, sizeof syms);
+    syms[0] = (CoffSymbol){.name = "?ucIgnore@?BH@??Lerp@Maths@@YAMMMM@Z@4EA",
+                           .value = 1,
+                           .section = 1,
+                           .storage_class = COFF_CLASS_STATIC};
+    syms[1] = (CoffSymbol){.name = "?ucIgnore@?8??Lerp@Maths@@YAMMMM@Z@4EA",
+                           .value = 0,
+                           .section = 1,
+                           .storage_class = COFF_CLASS_STATIC};
+    Coff obj = {.sections = secs, .nsections = 1, .symbols = syms, .nsymbols = 2};
+
+    /* a true pair */
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.ndata == 2);
+    CHECK(r.data[0].status == ST_MATCH && r.data[0].va == 0x401A00 && r.data[0].sec_offset == 0);
+    CHECK(r.data[1].status == ST_MATCH && r.data[1].va == 0x401A01 && r.data[1].sec_offset == 1);
+    unit_result_free(&r);
+
+    /* a module that must not have it */
+    compare_unit(&c, &c.tabs.modules[1], &obj, &r);
+    REQUIRE(r.ndata == 2);
+    CHECK(r.data[0].status == ST_EXTRA && r.data[1].status == ST_EXTRA);
+    unit_result_free(&r);
+
+    /* a wrong count: one of ours for the PDB's two */
+    obj.nsymbols = 1;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.ndata == 3);
+    CHECK(r.data[0].status == ST_MISSING && r.data[1].status == ST_MISSING);
+    CHECK(r.data[2].status == ST_EXTRA);
+    unit_result_free(&r);
+    obj.nsymbols = 2;
+
+    /* a wrong value: the target's second byte is not zero */
+    t[0xA01] = 1;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.ndata == 2);
+    CHECK(r.data[0].status == ST_MATCH && r.data[1].status == ST_DIFF);
+    unit_result_free(&r);
+    t[0xA01] = 0;
+
+    /* a wrong section: ours is initialised data */
+    secs[0] = (CoffSection){.name = ".data", .raw_size = 2, .characteristics = 0xC0000040u, .data = bytes};
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.ndata == 2);
+    CHECK(r.data[0].status == ST_DIFF && r.data[1].status == ST_DIFF);
+    unit_result_free(&r);
+    secs[0] = (CoffSection){.name = ".bss", .raw_size = 2, .characteristics = 0xC0000080u};
+
+    /* a wrong type: ours is a bool */
+    syms[0].name = "?ucIgnore@?BH@??Lerp@Maths@@YAMMMM@Z@4_NA";
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.ndata == 2);
+    CHECK(r.data[0].status == ST_MATCH && r.data[1].status == ST_DIFF);
+    unit_result_free(&r);
+    syms[0].name = "?ucIgnore@?BH@??Lerp@Maths@@YAMMMM@Z@4EA";
+
+    /* a wrong size: ours has one byte left in its section, the target's record has four */
+    ((PdbGlobal *)&c.tabs.globals[1])->size = 4;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.ndata == 2);
+    CHECK(r.data[1].status == ST_SIZE);
+    unit_result_free(&r);
+
+    dis_close(c.dis);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(dir);
+    return 0;
+}
+
 /* ---- module-local static helper copies in SHARED functions ----------------------------------------------------- */
 
 static int test_shared_static_helpers(const char *base_dir) {
@@ -4262,6 +4375,7 @@ static int run_tests(int argc, char **argv) {
     coff_free(&obj);
 
     if (test_local_statics(dir)) return 1;
+    if (test_dropped_statics(dir)) return 1;
     if (test_shared_static_helpers(dir)) return 1;
     if (test_purecall_vtable_gate(dir)) return 1;
     if (test_template_and_operator_annotations(dir)) return 1;

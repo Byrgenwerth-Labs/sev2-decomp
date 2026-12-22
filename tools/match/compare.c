@@ -1623,7 +1623,18 @@ static bool counts_without_annotation(Ctx *c, const char *name, const PdbGlobal 
     return n && *n > 1;
 }
 
-/* The full names of the functions our object defines, for is_dropped_function_static. */
+/* ---- the statics of a static function cl dropped ----
+ * VC9 drops an unused static function but keeps those of its local statics that have an explicit initialiser, and the
+ * PDB records them at module scope (S_LDATA32 without a procedure). In our object they are function-local statics whose
+ * function the object does not define. */
+
+typedef struct {
+    const CoffSymbol *s;
+    char *name; /* the bare name ("ucIgnore") */
+    char *type; /* as undecorated ("unsigned char") */
+} DroppedStatic;
+
+/* The full names of the functions the object defines. */
 static void defined_functions(const Coff *obj, StrMap *out) {
     for (u32 i = 0; i < obj->nsymbols; i++) {
         const CoffSymbol *s = &obj->symbols[i];
@@ -1634,19 +1645,108 @@ static void defined_functions(const Coff *obj, StrMap *out) {
     }
 }
 
-/* Whether `s` is a function-local static (not a guard word) of a static function our object does not define. VC9 keeps
- * the explicitly initialised statics of a static function it drops as unused, and records them at module scope, as the
- * target's PDB has them. Then *local_out is its bare name (allocated). */
-static bool is_dropped_function_static(const CoffSymbol *s, const StrMap *defined, char **local_out) {
+static bool dropped_static(const Coff *obj, const CoffSymbol *s, const StrMap *defined, DroppedStatic *out) {
+    if (s->is_aux || s->section <= 0 || s->section > obj->nsections || s->storage_class != COFF_CLASS_STATIC) return false;
+    if (!is_data_section(&obj->sections[s->section - 1])) return false;
     char *local = NULL;
     u32 scope = 0;
-    if (s->storage_class != COFF_CLASS_STATIC || !parse_local_static(s->name, &local, &scope)) return false;
+    if (!parse_local_static(s->name, &local, &scope)) return false;
     char *enc = is_guard_name(local) ? NULL : local_static_enclosing(s->name, local, scope);
     bool yes = enc && !smap_get(defined, enc);
+    if (yes) {
+        char *full = undecorate_full(s->name);
+        const char *tick = strchr(full, '`');
+        size_t n = tick ? (size_t)(tick - full) : 0;
+        while (n && full[n - 1] == ' ') n--;
+        *out = (DroppedStatic){s, local, xstrndup(full, n)};
+        free(full);
+    } else {
+        free(local);
+    }
     free(enc);
-    if (yes) *local_out = local;
-    else free(local);
     return yes;
+}
+
+static int cmp_dropped(const void *a, const void *b) {
+    const DroppedStatic *x = a, *y = b;
+    int by_name = strcmp(x->name, y->name);
+    if (by_name) return by_name;
+    if (x->s->section != y->s->section) return x->s->section < y->s->section ? -1 : 1;
+    return x->s->value < y->s->value ? -1 : x->s->value > y->s->value;
+}
+
+static int cmp_global_va(const void *a, const void *b) {
+    const PdbGlobal *x = *(const PdbGlobal *const *)a, *y = *(const PdbGlobal *const *)b;
+    return x->va < y->va ? -1 : x->va > y->va;
+}
+
+/* Compares the statics of dropped functions with the module-scope records of their name. Those of one name pair in
+ * address order, and only when both sides have as many: otherwise ours are EXTRA (and the PDB's stay MISSING). A pair
+ * must agree in type, then in what compare_global checks: size, section and initial value. */
+static void compare_dropped_statics(Cmp *m, DataResultList *out, U32Map *taken, u32 hash_ours, u32 hash_theirs,
+                                    u32 pch_ours, u32 pch_theirs) {
+    Ctx *c = m->c;
+    const PdbTables *t = &c->tabs;
+    const Coff *obj = m->obj;
+    StrMap defined = {0};
+    defined_functions(obj, &defined);
+    DroppedStatic *ours = xcalloc(obj->nsymbols + 1, sizeof *ours);
+    const PdbGlobal **theirs = xcalloc(m->data_globals.len + 1, sizeof *theirs);
+    size_t n = 0;
+    for (u32 i = 0; i < obj->nsymbols; i++) n += dropped_static(obj, &obj->symbols[i], &defined, &ours[n]);
+    if (n) qsort(ours, n, sizeof *ours, cmp_dropped);
+    for (size_t first = 0, end; first < n; first = end) {
+        for (end = first + 1; end < n && strcmp(ours[end].name, ours[first].name) == 0;) end++;
+        size_t nt = 0;
+        for (size_t k = 0; k < m->data_globals.len; k++) {
+            const PdbGlobal *g = &t->globals[m->data_globals.data[k]];
+            if (g->has_func || g->mod != m->mod->mod || strcmp(g->kind, "ldata") != 0) continue;
+            if (strcmp(g->name, ours[first].name) == 0 && !umap_get(taken, g->va)) theirs[nt++] = g;
+        }
+        if (nt) qsort(theirs, nt, sizeof *theirs, cmp_global_va);
+        for (size_t k = first; k < end; k++) {
+            const CoffSymbol *s = ours[k].s;
+            DataResult *d = vec_push_zero(out);
+            d->kind = DATA_GLOBAL;
+            d->sym = s->name;
+            d->hash_ours = hash_ours;
+            d->hash_theirs = hash_theirs;
+            d->pch_hash_ours = pch_ours;
+            d->pch_hash_theirs = pch_theirs;
+            d->name = xstrdup(ours[k].name);
+            d->section = s->section;
+            d->sec_offset = s->value;
+            d->length = symbol_end(obj, s->section, s->value) - s->value;
+            if (nt != end - first) {
+                d->status = ST_EXTRA;
+                d->detail = xprintf("%s: ours has %zu of that name from dropped functions, the PDB %zu at module scope",
+                                    s->name, end - first, nt);
+                continue;
+            }
+            const PdbGlobal *g = theirs[k - first];
+            umap_set(taken, g->va, 1);
+            d->has_target = true;
+            d->va = g->va;
+            d->pdb = g;
+            d->auto_count = counts_without_annotation(c, d->name, g);
+            if (!name_eq_nospace(ours[k].type, g->type_name)) {
+                d->status = ST_DIFF;
+                d->detail = xprintf("ours is of type %s, the target's %s", ours[k].type, g->type_name);
+            } else if (!pdbtab_contrib_containing(t, g->va)) {
+                d->status = ST_DIFF;
+                d->detail = xstrdup("no contribution of the target holds it: its section is unknown");
+            } else {
+                compare_global(m, d, s);
+            }
+        }
+    }
+    for (size_t k = 0; k < n; k++) {
+        free(ours[k].name);
+        free(ours[k].type);
+    }
+    free(ours);
+    free(theirs);
+    smap_free(&defined);
 }
 
 static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash_theirs, u32 pch_ours,
@@ -1655,16 +1755,12 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
     const PdbTables *t = &c->tabs;
     const Coff *obj = m->obj;
     U32Map taken = {0};
-    StrMap defined = {0};
-    defined_functions(obj, &defined);
     for (u32 i = 0; i < obj->nsymbols; i++) {
         const CoffSymbol *s = &obj->symbols[i];
         if (s->is_aux || s->section <= 0 || s->section > obj->nsections) continue;
         if (s->storage_class != COFF_CLASS_EXTERNAL && s->storage_class != COFF_CLASS_STATIC) continue;
         if (is_section_symbol(s) || ((s->type >> 4) & 3) == 2) continue;
-        if (!is_data_section(&obj->sections[s->section - 1])) continue;
-        char *dropped = NULL; /* the bare name of a dropped function's static */
-        if (!is_dropped_function_static(s, &defined, &dropped) && is_referent_data(s->name)) continue;
+        if (!is_data_section(&obj->sections[s->section - 1]) || is_referent_data(s->name)) continue;
         DataResult *d = vec_push_zero(out);
         d->kind = DATA_GLOBAL;
         d->sym = s->name;
@@ -1673,9 +1769,7 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
         d->pch_hash_ours = pch_ours;
         d->pch_hash_theirs = pch_theirs;
         char *guard = NULL;
-        char *und = dropped                               ? dropped
-                    : parse_guard_symbol(s->name, &guard) ? xstrdup(guard)
-                                                          : undecorate_name(s->name);
+        char *und = parse_guard_symbol(s->name, &guard) ? xstrdup(guard) : undecorate_name(s->name);
         free(guard);
         const PdbGlobal *g = NULL;
         bool found = false, ambiguous = false;
@@ -1693,10 +1787,6 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
             for (size_t k = 0; k < m->data_globals.len; k++) {
                 const PdbGlobal *gg = &t->globals[m->data_globals.data[k]];
                 if (umap_get(&taken, gg->va) || !name_eq_nospace(gg->name, und)) continue;
-                if (dropped) { /* several of one name: in address order */
-                    if (g && g->va < gg->va) continue;
-                    n = 0;
-                }
                 g = gg;
                 n++;
             }
@@ -1730,6 +1820,7 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
         d->auto_count = counts_without_annotation(c, d->name, g);
         compare_global(m, d, s);
     }
+    compare_dropped_statics(m, out, &taken, hash_ours, hash_theirs, pch_ours, pch_theirs);
     for (size_t k = 0; k < m->data_globals.len; k++) {
         const PdbGlobal *g = &t->globals[m->data_globals.data[k]];
         if (umap_get(&taken, g->va)) continue;
@@ -1745,7 +1836,6 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
         d->detail = xprintf("%s: not defined by the unit", *g->type_name ? g->type_name : g->kind);
     }
     umap_free(&taken);
-    smap_free(&defined);
 }
 
 /* The target's 4-byte field at va through its base relocation, minus addend, followed through the ILT; 0 when va
