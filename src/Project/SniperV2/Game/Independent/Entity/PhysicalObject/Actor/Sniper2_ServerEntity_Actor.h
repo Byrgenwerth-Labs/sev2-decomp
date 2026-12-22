@@ -10,7 +10,7 @@
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 #include "Inventory/Items/Sniper2_InventoryItem_Weapon.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 class Asura_AVector3;
 class Asura_Any_Type;
 class Asura_Blueprint;
