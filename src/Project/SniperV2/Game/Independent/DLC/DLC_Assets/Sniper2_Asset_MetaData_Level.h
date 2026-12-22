@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DLC/Sniper2_Asset_MetaData.h"
-
+#include "Collections/Asura_Collection_Map.h"
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Collection_LinkedList;
 template <typename T1, typename T2> class Asura_Collection_Map;
