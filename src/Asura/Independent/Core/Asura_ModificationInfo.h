@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_Time_System.h"
 class Asura_Chunk_Stream;
 
 class Asura_ModificationInfo {

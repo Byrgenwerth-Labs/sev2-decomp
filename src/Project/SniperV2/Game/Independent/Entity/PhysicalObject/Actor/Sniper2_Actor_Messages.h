@@ -4,7 +4,7 @@
 #include "AnimTemplates/Axon_Gamescene_AnimSequenceData.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Sniper2_PhysicalObject_Messages.h"
-
+#include "Actor/Sniper2_Actor_HUDHandler.h"
 class Asura_BitPacker;
 class Asura_BitUnpacker;
 class Asura_NetMsg;

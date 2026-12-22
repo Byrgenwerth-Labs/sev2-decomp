@@ -44,8 +44,8 @@
 #define SNIPER2_LOBBY_MAX_TEAMS 2
 #define SNIPER2_LOBBY_MAX_PLAYERS 2
 
-// data: 0x01A3A624
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 
 

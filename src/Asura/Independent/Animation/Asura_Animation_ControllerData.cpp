@@ -321,8 +321,8 @@ Asura_AnimationController_Group *Asura_Animation_ControllerData::CreateControlle
 
 
 
+
 // match: 0x00B82F00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AnimationController_Animation *Asura_Animation_ControllerData::CreateControllerAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim)
 {
 

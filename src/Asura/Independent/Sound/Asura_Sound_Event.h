@@ -4,7 +4,7 @@
 #include "Core/Asura_ModificationInfo.h"
 #include "Core/Asura_String.h"
 #include "Sound/Asura_Audio_Voice.h"
-
+#include "Core/Asura_Graph.h"
 class Asura_Audio_Graph;
 class Asura_PrimeSearch;
 class Asura_Sound_Mixer_Channel;

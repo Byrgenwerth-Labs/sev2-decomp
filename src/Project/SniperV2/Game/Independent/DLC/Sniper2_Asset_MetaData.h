@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Network/DLC/Asura_DLC_Asset.h"
+#include "Actor/Sniper2_Actor_HUDHandler.h"
 // vtable: 0x019D67D8
 template <typename T>
 class Sniper2_Asset_MetaData : public Asura_DLC_Asset<T> {
@@ -10,7 +11,6 @@ public:
 private:
     unsigned int GetUIntParam(unsigned int) const;
 };
-
 
 
 

@@ -3,7 +3,7 @@
 #include "Camera/Asura_Camera.h"
 #include "Core/Asura_Timers.h"
 #include "Visibility/Asura_Visibility_System.h"
-
+#include "Core/Asura_LOS.h"
 template <typename T> class Asura_DynamicBVH_Node;
 class Asura_LOS_InputData;
 class Asura_LOS_OutputData;

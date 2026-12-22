@@ -100,8 +100,8 @@ static float dbg_fActorVehicle_CoMDistanceShiftY = 0.0f;
 static void Render4VectorLine(const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, unsigned int uColour) {
     Asura_Primitive_Render::DrawLineWorld(xV0, xV1, uColour);
 }
-
 // match: 0x0112DAA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void RenderEllipsoid(const Asura_AVector3 &xPosition, float fRadiusX, float fRadiusY, const unsigned int uARGB, const Asura_AMatrix3x3 *pxOrientation) {
     const int iNumSegments = 8;
     const int iNumSlices = 4;
@@ -1108,8 +1108,8 @@ unsigned int Asura_Physics_RigidBodyInstance::GetSupportFeature(Asura_AVector3 *
     }
 }
 
-
 // match: 0x0111FEA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::InitialiseFromDefinition() {
     if (IsStatic()) {
 
@@ -1269,8 +1269,8 @@ void Asura_Physics_RigidBodyInstance::SetAngularDrag(float fAngularDrag)
 
 
 }
-
 // match: 0x01120B00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::MoveBase() {
 
     const unsigned int uNumberOfObjectVertices = m_pxDefinition->m_pxObjectMesh->GetNumberOfVertices();
@@ -4237,8 +4237,8 @@ void Asura_Physics_RigidBodyInstance::HandleOrientationConstraints() {
     }
 }
 
+
 // match: 0x0112AE00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::SetCollisionTestAABB(bool bUpdateEnvCache) {
 
     m_xBoundingBox.Reset();
@@ -4703,8 +4703,8 @@ static void RenderBoundingBox(const Asura_Bounding_Box &xBB, const unsigned int 
 
 
 
+
 // match: 0x0112CCD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::DebuggingRender() {
 
 

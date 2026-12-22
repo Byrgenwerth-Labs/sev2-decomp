@@ -4,7 +4,7 @@
 #include "GUIMenu/Asura_GUIMenu_CommandManager.h"
 #include "GUIMenu/Asura_GUIMenu_Root.h"
 #include "GUIMenu/Asura_GUIMenu_Widget_Base.h"
-
+#include "GUIMenu/Asura_GUIMenu_Menu_Page.h"
 class Asura_Chunk_Stream;
 class Asura_GUIMenu_Menu_Page;
 struct Asura_Message_GUIMenu_Notify;

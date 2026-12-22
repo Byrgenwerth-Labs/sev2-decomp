@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Teleport/Asura_Teleport_System.h"
 class Asura_Euler_3;
 class Asura_Matrix_3x3;
 class Asura_Quat;

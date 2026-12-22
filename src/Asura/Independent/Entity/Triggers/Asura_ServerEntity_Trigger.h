@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Entity/Triggers/Asura_ServerEntity_Activatable.h"
-
+#include "Entity/Asura_Entity_StaticMessageBlock.h"
 class Asura_Any_Type;
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;

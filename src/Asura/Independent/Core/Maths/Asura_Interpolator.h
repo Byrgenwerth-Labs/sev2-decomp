@@ -2,6 +2,7 @@
 
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_Timers.h"
+#include "Rendering/asura_colour.h"
 class Asura_Interpolate {
 public:
     enum CURVE_TYPE {
@@ -11,7 +12,6 @@ public:
         CURVE_HERMITE_BLEND = 3,
         NUM_CURVE_TYPES = 4,
     };
-
     static float GetCurveValue(float fInput, CURVE_TYPE eCurveType);
     static float GetInverseCurveValue(float fInput, CURVE_TYPE eCurveType);
     static const char *s_aszCurveTypeStrings[NUM_CURVE_TYPES];

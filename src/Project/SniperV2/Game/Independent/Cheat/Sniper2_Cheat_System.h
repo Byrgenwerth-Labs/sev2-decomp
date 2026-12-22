@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Collections/Asura_Collection_Map.h"
 template <typename T1, typename T2> class Asura_Collection_Map;
 
 // guess: Sniper2_Cheat_System: out-of-line functions in Sniper2_Cheat_System.cpp (6)

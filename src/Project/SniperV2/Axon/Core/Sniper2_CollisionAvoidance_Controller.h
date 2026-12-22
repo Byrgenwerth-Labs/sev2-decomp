@@ -1,10 +1,11 @@
 #pragma once
-
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Actor/Sniper2_Actor_MoveTestsHandler.h"
+#include "Knowledge/KnowledgeSystemTypes/Axon_Knowledge_System_Standard.h"
+#include "Entity/PhysicalObject/Moves/Asura_MoveData_OrientationInterpolation.h"
+#include "Core/Axon_Brain.h"
 class Axon_Project_Brain;
 class Sniper2_Brain_Vehicle;
-
 // guess: SNIPER2_AI_ALERT_STATE: read by 169 modules; narrowest common header (169 readers)
 // pdbx: 0xD0A0, 4 bytes
 enum SNIPER2_AI_ALERT_STATE {
@@ -14,7 +15,6 @@ enum SNIPER2_AI_ALERT_STATE {
     SNIPER2_ALERT_STATE_AGGRESSIVE = 3,
     SNIPER2_ALERT_STATE_NUM_ENTRIES = 4,
 };
-
 // vtable: 0x019C7178
 class Sniper2_CollisionAvoider {
 public:

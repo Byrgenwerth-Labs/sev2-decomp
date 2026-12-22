@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_HashedList.h"
 class Asura_ResizingMempool;
 
 // guess: Asura_ClassifiedList_System: out-of-line functions in Asura_ClassifiedList_System.cpp (7)

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GUIMenu/Asura_GUIMenu_CommandConsole.h"
-
+#include "Collections/Deprecated/Asura_List.h"
 class Asura_Chunk_Stream;
 class Asura_GUIMenu_Animator_Sequence;
 struct Asura_GUIMenu_UV_Set;

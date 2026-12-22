@@ -2,6 +2,7 @@
 #include "FacialAnimation/Asura_FacialAnimation_FaceAnimation.h"
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "FacialAnimation/Asura_FacialAnimation_Face.h"
+#include "FacialAnimation/Asura_FacialAnimation_AnimationHandler.h"
 class Asura_Chunk_Stream;
 class Asura_FacialAnimation_AnimationHandler;
 class Asura_FacialAnimation_FaceAnimation;
@@ -9,7 +10,6 @@ template <typename T1, typename T2, int N1> class Asura_ResourceSet;
 template <typename T> class Asura_TemplateHashTree;
 template <typename T> class Asura_TemplateHashTree_ConstIterator;
 template <typename T> class Asura_TemplateHashTree_Iterator;
-
 // pdbx: 0x11074, 1 bytes
 class Asura_FacialAnimation_System {
 public:

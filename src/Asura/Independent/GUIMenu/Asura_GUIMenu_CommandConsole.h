@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Interface/Asura_CommandConsole.h"
-
+#include "Core/Asura_Graph.h"
 #define ASURA_GUIMENU_CONSOLEVAR_NONE " *None* "
 #define ASURA_GUIMENU_CONSOLEVAR_NONE_HASH 0x6bf01af8
 class Asura_Chunk_Stream;

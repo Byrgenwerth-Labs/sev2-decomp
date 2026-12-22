@@ -5,11 +5,11 @@
 #include "Collections/Asura_Pair.h"
 #include "Core/Asura_Maths.h"
 #include <new>
+#include "Collections/Asura_CollectionHelper_Serialisation.h"
 #ifdef new
 #define ASURA_HASHTABLE_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOff.h"
 #endif
-
 
 // guess: parameter-passing trait matching PDB's by-value for scalars/pointers and const-ref for aggregates.
 template <class T> struct Asura_Collection_HashTable_Param { typedef const T &Type; };

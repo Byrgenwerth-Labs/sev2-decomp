@@ -28,8 +28,8 @@
 
 
 
-// data: 0x01A33C40
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // match: 0x014ED620
 bool Asura_Enum_Wrapper::Project_GetValueString(Asura_String &xString)
 {

@@ -1245,8 +1245,8 @@ static inline float ApproxAbsArcTan2(float fY, float fX)
 
 
 
-
 // match: 0x01141390
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename TJoint, typename TBody>
 inline void Asura_Physics_SetupConeTwistConstraint(Asura_Physics_Solver_ConeTwistConstraint &xConstraint, const TJoint &xJoint, const TBody &xObjectA, Asura_Physics_Solver_Body *const pxBodyA, const TBody &xObjectB, Asura_Physics_Solver_Body *const pxBodyB)
 {

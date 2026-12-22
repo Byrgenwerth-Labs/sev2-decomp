@@ -32,8 +32,8 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 
-// data: 0x01A36968
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A3696C
 static unsigned int dbg_uMinSquadSizeForResuscitation = 3;
 

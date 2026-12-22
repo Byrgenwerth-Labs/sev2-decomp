@@ -37,8 +37,8 @@
 
 
 
-// data: 0x01A35A74
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A35A78
 static float dbg_fGravityScale = 5.0f;
 

@@ -28,8 +28,8 @@
 // data: 0x01E66048
 Asura_Hashed_List<Sniper2_ServerEntity_AnchorPoint> Sniper2_ServerEntity_AnchorPoint::s_xList(3);
 
-// data: 0x01A36810
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 // data: 0x01A36814
 const char *Sniper2_ServerEntity_AnchorPoint::s_aszOAATypeNames[4] = { "Remain Anchored", "Forget Anchor", "New Anchor", "Attach To GS2 Node" };

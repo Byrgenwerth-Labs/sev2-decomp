@@ -2,15 +2,15 @@
 
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_String.h"
-
+#include "Physics/Asura_Physics_Contact.h"
+#include "Collections/Deprecated/Asura_List.h"
+#include "Core/Asura_MempoolFactory_Template.h"
 class Asura_Chunk_Stream;
 class Asura_Physics_Ragdoll_Desc_CollisionObject;
 class Asura_Physics_Ragdoll_Desc_HierarchyNode;
 class Asura_Physics_Ragdoll_Desc_Joint;
-
 const float fASURA_RAGDOLL_ALLOWED_JOINT_SEPERATION_THRESHOLD = 0.001f;
 const float fASURA_RAGDOLL_DEFAULT_COLLOBJECT_DRAG = 0.008f;
-
 // pdbx: 0x5C79, 36 bytes
 class Asura_Physics_Ragdoll_Description {
 public:

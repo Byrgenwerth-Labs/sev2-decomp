@@ -2,7 +2,7 @@
 
 #include "Core/Asura_BitPacker.h"
 #include "Entity/Damage/Sniper2_EntityDamage_RequestVictim.h"
-
+#include "Entity/Sniper2_Messages.h"
 class Sniper2_Message_EntityDamage_RequestVictim_Cache_Entry;
 
 // pdbx: 0x12F1F, 140 bytes

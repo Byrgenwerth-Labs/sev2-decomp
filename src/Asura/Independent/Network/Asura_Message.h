@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Network/Asura_Network.h"
 enum ASURA_MSG_ID {
     ASURA_MSG_INVALID = 0,
     ASURA_MSG_INITIALISE = 1,

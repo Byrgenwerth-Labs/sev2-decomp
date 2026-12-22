@@ -3,7 +3,8 @@
 #include "Collections/Asura_Collection_HashTable.h"
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Sniper2_Enums.h"
-
+#include "Core/Sniper2_Settings.h"
+#include "Core/Asura_HashedList.h"
 class Asura_Blueprint;
 class Asura_ClientEntity_Objective;
 class Asura_Skin_Instance;
@@ -14,7 +15,6 @@ class Sniper2_ClientEntity_Actor;
 class Sniper2_ClientEntity_ObjectiveMarker;
 class Sniper2_ClientEntity_PhysicalObject;
 class Sniper2_Message_Incoming_Wave_Description;
-
 
 
 

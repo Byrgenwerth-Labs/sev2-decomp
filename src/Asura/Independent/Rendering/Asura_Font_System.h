@@ -3,7 +3,7 @@
 #include "Core/Asura_Maths.h"
 #include "Rendering/Asura_DF_Font_Settings.h"
 #include "Rendering/Asura_RenderStates.h"
-
+#include "Rendering/Asura_Render.h"
 class Asura_Font;
 class Asura_Font_Special_Effects;
 

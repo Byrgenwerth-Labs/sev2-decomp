@@ -1,5 +1,5 @@
 #pragma once
-
+#include "ChunkSystem/Asura_Chunk_Stream.h"
 class Asura_Chunk_Stream;
 
 

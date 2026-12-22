@@ -2,7 +2,7 @@
 
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
 #include "Core/Asura_HashedList.h"
-
+#include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
 class Asura_Any_Type;
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
