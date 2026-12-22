@@ -120,17 +120,17 @@ Asura_AnimationController_Group::Asura_AnimationController_Group(const unsigned 
 // match: 0x00BB46D0
 Asura_AnimationController_Group::~Asura_AnimationController_Group()
 {
+
     m_pxAsuraAnimation->m_xControllerData.m_xControllerGroupContainer.Erase(m_uControllerHash);
+
 
     DestroyAllChildControllers();
 
     if (m_bNeedsToDeleteTweenStore) {
+
         delete m_pxTweenStore;
     }
 }
-
-
-
 
 
 
@@ -360,18 +360,18 @@ bool Asura_AnimationController_Group::DestroyChildController(Asura_AnimationCont
 // match: 0x00BB5270
 bool Asura_AnimationController_Group::DestroyAllChildControllers()
 {
+
     delete m_pxFirstChildController;
+
+
     m_pxFirstChildController = NULL;
     m_pxLastChildController = NULL;
+
     m_uNumChildControllers = 0;
     m_bIsUsingSubsetOfBones = 0;
+
     return true;
 }
-
-
-
-
-
 
 
 
@@ -412,9 +412,9 @@ bool Asura_AnimationController_Group::DestroyChildControllers(bool (__cdecl *pfn
 // match: 0x00BB5450
 void Asura_AnimationController_Group::CloneTweenStore(const Asura_AnimationController_Group &xGroup)
 {
+
     m_pxTweenStore->Copy(&xGroup.GetTweenStore());
 }
-
 
 
 
@@ -429,11 +429,11 @@ void Asura_AnimationController_Group::CloneTweenStore(const Asura_AnimationContr
 void Asura_AnimationController_Group::Deactivate()
 {
     if (!(m_uControllerFlags & 0x20000)) {
+
         m_pxTweenStore->DeleteTweenStore();
     }
     Asura_AnimationController::Deactivate();
 }
-
 
 
 
@@ -877,62 +877,62 @@ bool Asura_AnimationController_Group::SetBlendWeights(const float *pfWeights, co
 
 
 
+
 // match: 0x00BB7B80
-// stop: relocation CRC 0xA1A3029C vs 0x72CF0669 (data CRC and all instructions/referents identical; ucIgnore scope numbering)
 bool Asura_AnimationController_Group::SetControllerWeights(const float *pfWeights, const unsigned int uNumControllers)
 {
+
     if (uNumControllers == GetNumChildControllers()) {
+
+
         if (uNumControllers < 2) {
+
             return true;
+
         } else {
+
             Asura_AnimationController *pxCurrentController = m_pxLastChildController;
             const float *pfCurrentWeight = pfWeights + uNumControllers - 1;
-            float fTotal = 0.0f;
-            for (unsigned int u = 0; u < uNumControllers; ++u) {
-                fTotal += pfWeights[u];
+
+            {
+
+                float fTotal = 0.0f;
+
+
+                for (unsigned int u = 0; u < uNumControllers; ++u) {
+
+                    fTotal += pfWeights[u];
+                }
+
+                ASURA_ASSERT(Asura_Maths::Abs(fTotal - 1.0f) < 0.0001f, "Specified weights do not add up to 1.0f.");
             }
 
 
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT(Asura_Maths::Abs(fTotal - 1.0f) < 0.0001f, "Specified weights do not add up to 1.0f.");
 
             float fOneMinusCumulative = 1.0f;
             while (pxCurrentController != NULL) {
+
                 Asura_AnimationBlend *pxPreviousBlend = pxCurrentController->GetBlendToPreviousController();
-                if (pxPreviousBlend == NULL) {
-                    break;
-                }
+
+
+                if (pxPreviousBlend == NULL) { break; }
+
                 Asura_AnimationController *pxPreviousController = pxPreviousBlend->GetPreviousController();
                 float fCurrentWeight = (fOneMinusCumulative <= 0.0f) ? 0.0f : (*pfCurrentWeight / fOneMinusCumulative);
                 fOneMinusCumulative -= *pfCurrentWeight;
+
+
                 pxPreviousBlend->SetWeight(fCurrentWeight);
+
+
                 pxCurrentController = pxPreviousController;
                 --pfCurrentWeight;
             }
+
             return true;
         }
+
     } else {
-
-
-
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(false, "Mismatch between blend-weight counts for this group.");
         return false;
@@ -995,8 +995,8 @@ bool Asura_AnimationController_Group::GetVelocity(Asura_Vector_3 &xOutput) const
 
 
 
+
 // match: 0x00BB8160
-// stop: relocation CRC 0x4860E41E vs 0xBC4A0F33 (data CRC 0xBACECEA7 and all instructions/referents identical; internal $LN label numbering)
 void Asura_AnimationController_Group::PrintDebugInfo(unsigned int &uRow, unsigned int &uCol, float &fAlpha, const Asura_AnimationController_Group *pxParentGroup, const char *szFilename) const
 {
     float fOriginalFade = fAlpha;
@@ -1051,10 +1051,8 @@ void Asura_AnimationController_Group::PrintDebugInfo(unsigned int &uRow, unsigne
     while (pxController != NULL) {
         float fAboveBlendFade = fAlpha;
         Asura_AnimationBlend *pxNextBlend = pxController->GetBlendToNextController();
-        if (pxNextBlend != NULL) {
-            if (!pxNextBlend->IsAdditiveBlend(this) && !(pxNextBlend->GetNextController()->GetControllerFlags() & 0x40000)) {
-                fAboveBlendFade = 1.0f - pxNextBlend->GetWeight();
-            }
+        if (pxNextBlend != NULL && !pxNextBlend->IsAdditiveBlend(this) && !(pxNextBlend->GetNextController()->GetControllerFlags() & 0x40000)) {
+            fAboveBlendFade = 1.0f - pxNextBlend->GetWeight();
         }
         fAboveBlendFade *= fOriginalFade;
 
@@ -1090,6 +1088,8 @@ void Asura_AnimationController_Group::PrintDebugInfo(unsigned int &uRow, unsigne
     }
     uCol -= dbg_uGroupNumIndentationChars;
 }
+
+
 
 
 
