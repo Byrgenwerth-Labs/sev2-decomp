@@ -60,14 +60,15 @@ private:
 // pdbx: 0x7C93, 56 bytes
 class Asura_Msg_Move_Start_AnimTemplateAnim : public Asura_Msg_Move {
 public:
-    unsigned int GetControllerGroupHash() const;
-    unsigned int GetAnimTemplateUniqueID() const;
-    unsigned int GetAnimPriority() const;
-    float GetTemplateStartTime() const;
-    const Asura_Vector_3 &GetPosition() const;
-    const Asura_Quat &GetOrientQ() const;
-    bool GetIsStartNotDestPosOri() const;
-    bool GetOwnerIsExternalControl() const;
+    unsigned int GetControllerGroupHash() const { return m_uControllerGroupHash; } // match: 0x01538490
+    unsigned int GetAnimTemplateUniqueID() const { return m_uAnimTemplateUniqueID; } // match: 0x015384D0
+    unsigned int GetAnimPriority() const { return m_uAnimPriority; } // match: 0x01538510
+    float GetTemplateStartTime() const { return m_fTemplateStartTime; } // match: 0x01538550
+    const Asura_Vector_3 &GetPosition() const { return m_xPos; } // match: 0x01538590
+    const Asura_Quat &GetOrientQ() const { return m_xOriQ; } // match: 0x015385D0
+    bool GetIsStartNotDestPosOri() const { return m_bIsStartNotDestPosOri; } // match: 0x01538610
+    // match: 0x01538650
+    bool GetOwnerIsExternalControl() const { return m_bOwnerIsExternalControl; }
     // match: 0x017DE230
     void SetControllerGroupHash(const unsigned int uControllerGroupHash) { m_uControllerGroupHash = uControllerGroupHash; }
     // match: 0x017DE280
@@ -94,7 +95,6 @@ private:
     /* 0x0034 */ bool m_bIsStartNotDestPosOri;
     /* 0x0035 */ bool m_bOwnerIsExternalControl;
 };
-
 // vtable: 0x019548AC
 class Asura_Movement_System {
 public:

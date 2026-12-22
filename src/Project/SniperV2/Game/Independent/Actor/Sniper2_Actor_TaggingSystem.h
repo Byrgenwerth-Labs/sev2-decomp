@@ -383,7 +383,7 @@ public:
     unsigned int GetOwnerGuid() const { return s_uOwnerGuid; }
     // match: 0x016835C0
     unsigned int GetTagGuid() const { return m_uTagGuid; }
-    bool IsNewTag() const;
+    bool IsNewTag() const { return m_bIsNewTag; } // match: 0x01530FE0
     // match: 0x01683600
     bool WasTaggedByPlayer() const { return m_bTaggedByPlayer; }
     // match: 0x01683650

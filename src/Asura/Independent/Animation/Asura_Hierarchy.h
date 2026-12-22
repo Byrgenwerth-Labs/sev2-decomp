@@ -316,8 +316,6 @@ public:
     /* 0x0000 */ float m_fFOVScaledDistance;
     /* 0x0004 */ int m_iMaxBone;
 };
-
-
 // vtable: 0x0192182C
 // pdbx: 0x5FCA, 176 bytes
 class Asura_Hierarchy_Skin {
@@ -326,6 +324,8 @@ public:
     typedef bool __cdecl MaterialMatchesProperyFn(const unsigned int);
     Asura_Hierarchy_Skin();
     virtual ~Asura_Hierarchy_Skin(); // vtable +0x00
+    // match: 0x01533F70
+    int GetNumberOfBones() const { return NumberOfBones; }
  // match: 0x00B7BEF0
     const char *GetName() const { return Name.GetString(); }
     // match: 0x00B6FD70
@@ -334,7 +334,7 @@ public:
     unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
     // match: 0x00B8BAA0
     unsigned int GetBoneHashID(int iBoneID) const { return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u; }
-    int GetNumberOfBones() const;
+
  // match: 0x00C2FBF0
     void Initialise(int numberOfVertices, int numberOfBones) {
         ASURA_ASSERT(!m_pxBoneRestPoseTransforms && !m_pxBoneRestPoseInverseTransforms, "Already initialised");

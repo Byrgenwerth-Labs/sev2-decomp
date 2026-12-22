@@ -91,7 +91,7 @@ public:
     void ClearAnimFlags(const unsigned int uFlagsToClear) { m_uAnimFlags &= ~uFlagsToClear; }
     void SetAnimPriority(const unsigned int uPriority) { m_uAnimPriority = uPriority; }
     void SetControllerGroupHash(const unsigned int uHash) { m_uControllerGroupHash = uHash; }
-    void SetLeaveAnimAtEnd(const bool bValue);
+    void SetLeaveAnimAtEnd(const bool bValue) { m_bLeaveAnimAtEnd = bValue; } // match: 0x01538690
     void SetWaitForCompletion(const bool bValue) { m_bWaitForCompletion = bValue; }
     void SetDontCalculateVelocity(const bool bValue) { m_bDontCalculateVelocity = bValue; }
     void SetDontCalculateAngularVelocity(const bool bValue) { m_bDontCalculateAngularVelocity = bValue; }
@@ -212,8 +212,10 @@ public:
     // match: 0x00E4ABE0
     virtual void SetAnimHash(const unsigned int uHash) { ASURA_ASSERT(false, "SetAnimHash - not applicable to Asura_MoveData_GS2AnimationTemplate"); }
     virtual float GetParametricTimer() const;
-    void SetTemplateTime(const float fTime);
-    const Axon_Gamescene_AnimTemplate_Entry *GetCurrentEntry() const;
+    // match: 0x015386F0
+    void SetTemplateTime(const float fTime) { m_fTemplateTime = fTime; }
+    // match: 0x01538C60
+    const Axon_Gamescene_AnimTemplate_Entry *GetCurrentEntry() const { return m_pxCurrentEntry; }
 private:
     bool PlayAnimForEntry(const Axon_Gamescene_AnimTemplate_Entry &xEntry, const float fTimeRemainder, Asura_Animation &xAnimation);
     /* 0x003C */ Asura_ClientEntity_PhysicalObject &m_xOwner;
