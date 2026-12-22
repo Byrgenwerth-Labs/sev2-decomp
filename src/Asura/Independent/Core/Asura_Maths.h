@@ -1487,8 +1487,8 @@ public:
         m_xD = xPos0;
     }
 
+
     // match: 0x00DA35E0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPosition(float fTime, Asura_Vector_3 &xOutput) const
     {
         ASURA_ASSERT(fTime >= 0.0f && fTime <= 1.0f, "cubic spline parameter out of range");
@@ -2673,8 +2673,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
+
     // match: 0x00DA5E30
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);

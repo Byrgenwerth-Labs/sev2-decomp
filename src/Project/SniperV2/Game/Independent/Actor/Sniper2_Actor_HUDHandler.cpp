@@ -3516,8 +3516,8 @@ void Sniper2_Actor_HUDHandler::RegisterNearMiss(const Asura_Vector_3 &xPos)
     }
 }
 // match: 0x016FF6C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Sniper2_Actor_HUDHandler::UpdateIncapacitationAndResuscitation() {
+void Sniper2_Actor_HUDHandler::UpdateIncapacitationAndResuscitation()
+{
     const bool bBeingResuscitated = m_xOwner.IsBeingResuscitated();
     const bool bDead = m_xOwner.IsDead();
     const bool bIncap = m_xOwner.IsIncapacitated();
