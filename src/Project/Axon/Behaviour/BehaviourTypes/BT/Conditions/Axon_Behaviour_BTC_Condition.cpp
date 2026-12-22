@@ -61,10 +61,11 @@ bool Axon_Behaviour_BTC_Condition::IsBaseOrDerivativeOf(const unsigned int uBeha
     return (uBehaviourType == 907u) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x018352A0
-// stop: CRC: ucIgnore scope 5 vs 6 (extra scope in ASURA_ASSERTF); bytes and referents identical
+// stop: CRC: $LN base +5 with the lines exact; if/else chains in place of the early returns reach +4 at most
 void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
+
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_Condition::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
@@ -73,21 +74,20 @@ void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStre
 
     Axon_Behaviour_BTC_Base::ReadFromChunkStream(xStream);
 
-    if (uVersion == 4u) {
-        return;
-    }
+    if (uVersion == 4u) { return; }
+
 
     if (uVersion == 3u) {
-        Axon_MetaValue xLHS;
-        Axon_MetaValue xRHS;
-        int iCompareType;
+
+        Axon_MetaValue xLHS, xRHS;
         xLHS.ReadFromChunkStream(xStream);
+        int iCompareType;
         xStream >> iCompareType;
         xRHS.ReadFromChunkStream(xStream);
-        return;
-    }
-
+        return; }
     if (uVersion == 2u) {
+
+
         Asura_Blackboard_Var_Ref xLHSBlackboardVarRef;
         unsigned int uLHSPropertyHashID;
         bool bRHSIsVarNotConstant;
@@ -95,20 +95,20 @@ void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStre
         unsigned int uRHSPropertyHashID;
         Asura_Any_Type xRHSConstant;
         int iCompareType;
-
         xStream >> xLHSBlackboardVarRef.m_uBlackboardTemplateHashID;
         xStream >> xLHSBlackboardVarRef.m_uBlackboardVarHashID;
         xStream >> uLHSPropertyHashID;
+
         xStream >> iCompareType;
         xStream >> bRHSIsVarNotConstant;
         xStream >> xRHSBlackboardVarRef.m_uBlackboardTemplateHashID;
         xStream >> xRHSBlackboardVarRef.m_uBlackboardVarHashID;
         xStream >> uRHSPropertyHashID;
         xRHSConstant.ReadFromChunkStream(xStream);
-        return;
-    }
-
+        return; }
     if (uVersion == 1u) {
+
+
         Asura_Blackboard_Var_Ref xLHSBlackboardVarRef;
         unsigned int uLHSPropertyHashID;
         bool bRHSIsVarNotConstant;
@@ -116,10 +116,10 @@ void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStre
         unsigned int uRHSPropertyHashID;
         Asura_Any_Type xRHSConstant;
         int iCompareType;
-
         xStream >> xLHSBlackboardVarRef.m_uBlackboardTemplateHashID;
         xStream >> xLHSBlackboardVarRef.m_uBlackboardVarHashID;
         xStream >> uLHSPropertyHashID;
+
         xStream >> iCompareType;
         xStream >> bRHSIsVarNotConstant;
         xStream >> xRHSBlackboardVarRef.m_uBlackboardTemplateHashID;
@@ -127,10 +127,10 @@ void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStre
         xStream >> uRHSPropertyHashID;
         xRHSConstant.OldReadFromChunkStream(xStream);
     }
+
+
+
 }
-
-
-
 // match: 0x01835880
 void Axon_Behaviour_BTC_Condition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -663,10 +663,11 @@ bool Axon_Behaviour_BTC_ExprCondition::IsBaseOrDerivativeOf(const unsigned int u
     return (uBehaviourType == 920u) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x018379F0
-// stop: CRC: ucIgnore scope 5 vs 6 (extra scope in ASURA_ASSERTF); bytes and referents identical
+// stop: CRC: if (uVersion == 2u) {} else {...} gives bytes, lines and CRC exact, but it is an empty branch with no dropped call: not applied
 void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
+
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_Condition::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
@@ -676,15 +677,14 @@ void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &x
     Axon_Behaviour_BTC_Base::ReadFromChunkStream(xStream);
 
     if (uVersion == 2u) {
+
+
         return;
     }
-
     Asura_Any_Expression xExpression;
     xExpression.ReadFromChunkStream(xStream);
+
 }
-
-
-
 // match: 0x01837B70
 void Axon_Behaviour_BTC_ExprCondition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
