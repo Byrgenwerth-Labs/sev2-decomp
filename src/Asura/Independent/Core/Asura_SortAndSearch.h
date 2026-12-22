@@ -81,8 +81,8 @@ template <> int Asura_SortAndSearch::SortAscending<int>(const void *pData1, cons
 template <> int Asura_SortAndSearch::SortDescending<int>(const void *pData1, const void *pData2);
 template <> int Asura_SortAndSearch::SortAscending<float>(const void *pData1, const void *pData2);
 template <> int Asura_SortAndSearch::SortDescending<float>(const void *pData1, const void *pData2);
+// vtable: 0x019C7260
 // vtable: 0x01A12E70
-// pdbx: class template (2 instances in PDB)
 template <typename T1, typename T2>
 class Asura_AStarSearch {
 public:

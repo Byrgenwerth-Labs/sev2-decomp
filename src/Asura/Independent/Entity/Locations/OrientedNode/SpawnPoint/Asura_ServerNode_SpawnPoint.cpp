@@ -81,8 +81,8 @@ Asura_ServerNode_SpawnPoint::Asura_ServerNode_SpawnPoint(unsigned short usClassi
     s_xList.AddToList(this, true);
 }
 // match: 0x00DEAAA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-Asura_ServerNode_SpawnPoint::~Asura_ServerNode_SpawnPoint() {
+Asura_ServerNode_SpawnPoint::~Asura_ServerNode_SpawnPoint()
+{
     for (unsigned int u = 0u; u < m_uNumSpawnTypes; ++u) {
 
         delete m_ppxSpawnTypes[u];
