@@ -56,8 +56,8 @@ public:
     bool IsPaused() const { return m_bIsPaused; }
     // match: 0x016261D0
     void SetAllowToRespawn(bool bAllowToRespawn) { m_bAllowToRespawn = bAllowToRespawn; }
-    // match: 0x01582A20
-    bool GetAllowToRespawn() const { return m_bAllowToRespawn; }
+    bool GetAllowToRespawn() const { return m_bAllowToRespawn; } // match: 0x01582A20
+
     // match: 0x01626220
     void SetPaused(bool bIsPaused) { m_bIsPaused = bIsPaused; }
     // match: 0x01626270

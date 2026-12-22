@@ -2,6 +2,7 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
+
 class Asura_AnimationController_Animation;
 class Asura_Matrix_3x3;
 class Asura_Message;
@@ -11,6 +12,7 @@ class Asura_Vector_3;
 class Sniper2_GenericProjectileData;
 class Sniper2_Inventory_Group;
 class Sniper2_Projectile_Arc;
+
 // vtable: 0x01A02208
 class Sniper2_InventoryItem_Projectile : public Sniper2_Inventory_Item {
 public:
@@ -41,10 +43,8 @@ public:
     // match: 0x01714F60
     // Sniper2_InventoryItem_Projectile::HasArc
     bool HasArc() const { return m_pxProjectileArc != NULL; }
-    // match: 0x01562790
-    bool SentThrowMessage() { return m_bSentThrowMessage; }
-    // match: 0x015627D0
-    void DropProjectile() { m_bDropProjectile = true; }
+    bool SentThrowMessage() { return m_bSentThrowMessage; } // match: 0x01562790
+    void DropProjectile() { m_bDropProjectile = true; } // match: 0x015627D0
     Asura_Vector_3 GetPredictedProjectileImpactPos() const;
     Asura_Vector_3 GetArcPosAtTime(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xStartVel, const float fTime, const float fGravity) const;
     virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const;

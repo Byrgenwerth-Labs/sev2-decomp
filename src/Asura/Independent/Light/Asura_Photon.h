@@ -79,11 +79,11 @@ public:
 
 
 
+
     // match: 0x010244C0
     bool IsActive() const { return m_bActive; }
     bool IsTooFaintToRender() const;
-    // match: 0x00B9B6B0
-    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; m_bBBValid = false; }
+    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; m_bBBValid = false; } // match: 0x00B9B6B0
     int GetProjCubeTextureIndex() const;
     int GetProjCubeBlurredTextureIndex() const;
     const float *GetRGB() const;
