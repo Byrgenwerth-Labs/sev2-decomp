@@ -122,7 +122,6 @@ enum ASURA_LOBBY_SLOT_TYPE {
     ASURA_LOBBY_SLOT_PRIVATE = 0,
     ASURA_LOBBY_SLOT_PUBLIC = 1,
 };
-
 // guess: ASURA_LOBBY_STATE: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0x9CDC, 4 bytes
 enum ASURA_LOBBY_STATE {
@@ -147,16 +146,17 @@ enum ASURA_LOBBY_STATE {
     ASURA_LOBBY_STATE_RETURNING_TO_LOBBY = 18,
     ASURA_LOBBY_STATE_TERMINATING = 19,
 };
-
 // pdbx: 0xA001, 52 bytes
 class Asura_Lobby_Attributes {
 public:
     Asura_Lobby_Attributes();
-    void SetIntAttribute(unsigned int uAttributeIndex, int iData) { m_aiAttributes[uAttributeIndex] = iData; } // match: 0x016662E0
+    // match: 0x016662E0
+    void SetIntAttribute(unsigned int uAttributeIndex, int iData) { m_aiAttributes[uAttributeIndex] = iData; }
     // match: 0x010C6B70
     int GetIntAttribute(unsigned int uAttributeIndex) const { return m_aiAttributes[uAttributeIndex]; }
     void SetBinaryData(const void *pData);
-    const void *GetBinaryData() const { return m_aucAttributeData; } // match: 0x016620F0
+    // match: 0x016620F0
+    const void *GetBinaryData() const { return m_aucAttributeData; }
     void Project_ChangeByteOrder();
     // match: 0x010AFD90
     bool operator==(const Asura_Lobby_Attributes &xAttributes) const { return Asura_Mem::Compare(m_aiAttributes, xAttributes.m_aiAttributes, 20) == 0 && Asura_Mem::Compare(m_aucAttributeData, xAttributes.m_aucAttributeData, 32) == 0; }
@@ -303,7 +303,8 @@ public:
     static bool IsStartingGame();
     // match: 0x01036D00
     static bool IsInitialised() { return s_bInitialised; }
-    static bool IsInvitationPending() { return s_bInvitationPending; } // match: 0x01665E60
+    // match: 0x01665E60
+    static bool IsInvitationPending() { return s_bInvitationPending; }
     // match: 0x0166A210
     static bool WasInvitedToGame() { return s_bInvitedToGame; }
     static bool IsPlayingOnline();
@@ -322,7 +323,8 @@ public:
     static bool ChangeMaxPlayers(unsigned int uMaxPlayers);
     static bool IsReadyToJoinGame();
     static bool IsReadyToLoadGame();
-    static float GetStateTime() { return s_fStateTime; } // match: 0x01660E80
+    // match: 0x01660E80
+    static float GetStateTime() { return s_fStateTime; }
     static const char *GetStateDebugText(ASURA_LOBBY_STATE *peState);
     static bool IsStableState(const ASURA_LOBBY_STATE *peState);
     static const char *GetMessageDebugText(unsigned int uMsgID);
@@ -398,7 +400,8 @@ public:
     static bool IsForcingTeamBalancingPreGame() { return s_bForceTeamBalancingPreGame; }
     // match: 0x010AB330
     static bool IsForcingTeamBalancingInGame() { return s_bForceTeamBalancingInGame; }
-    static void SetForceTeamBalancingPreGame(bool bForce) { s_bForceTeamBalancingPreGame = bForce; } // match: 0x01669750
+    // match: 0x01669750
+    static void SetForceTeamBalancingPreGame(bool bForce) { s_bForceTeamBalancingPreGame = bForce; }
     static void SetForceTeamBalancingInGame(bool);
     static bool ChangeNumberOfTeams(unsigned char ucNumTeams);
     static void SetUseRankedLobbies(bool bUseRankedLobbies);
@@ -409,17 +412,20 @@ public:
     // match: 0x0109C200
     static bool IsJoiningGameInProgress() { return s_bJoiningGameInProgress; }
     static bool IsGameInProgress();
-    static void SetAllowReturnToLobbyAfterGame(bool bAllowReturnToLobbyAfterGame) { s_bAllowReturnToLobbyAfterGame = bAllowReturnToLobbyAfterGame; } // match: 0x016600A0
+    // match: 0x016600A0
+    static void SetAllowReturnToLobbyAfterGame(bool bAllowReturnToLobbyAfterGame) { s_bAllowReturnToLobbyAfterGame = bAllowReturnToLobbyAfterGame; }
     static bool GetAllowReturnToLobbyAfterGame();
     // match: 0x014F1F10
     static void SetDontReturnToLobbyOnce(bool bDontReturnToLobbyOnce) { s_bDontReturnToLobbyOnce = bDontReturnToLobbyOnce; }
     static bool GetDontReturnToLobbyOnce();
     static void SetNeedUDPConnection(bool);
     static void SetLobbyAttributes(const Asura_Lobby_Attributes &xAttributes);
-    static const char *GetGameAddress() { return s_bPlatformInitialisingGameConnectionDone ? s_acGameAddress : NULL; } // match: 0x01666080
+    // match: 0x01666080
+    static const char *GetGameAddress() { return s_bPlatformInitialisingGameConnectionDone ? s_acGameAddress : NULL; }
     static Asura_ReliableSocket_Listener *GetHostSocket();
     static Asura_ReliableSocket_Client *GetClientSocket();
-    static void SetTCPListenPort(unsigned short uListenTCPPort);
+    // match: 0x010C5C90
+    static void SetTCPListenPort(unsigned short uListenTCPPort) { s_uListenTCPPort = uListenTCPPort; }
     static unsigned short GetTCPListenPort();
     static unsigned short GetBoundTCPPort();
     static unsigned int GetNumPlayers();
@@ -436,7 +442,6 @@ public:
     static void SetMOTD(const wchar_t *wszMessage, unsigned char ucChannel);
     static const wchar_t *GetMOTD();
     static void SetServerBlacklistSize(unsigned int uSize);
-
     // match: 0x0108E020
     static bool IsHostingDedicatedServer() { return s_bIsHostingDedicatedServer; }
     // match: 0x0109C240
@@ -496,11 +501,6 @@ protected:
 public:
     virtual void API_FillConnectData(Asura_Lobby_ConnectData &) = 0; // vtable +0x9C
     virtual unsigned __int64 API_GetLobbyID(const Asura_Lobby_ListEntry &) const = 0; // vtable +0xA0
-
-
-
-
-
 
 
 
@@ -1364,7 +1364,8 @@ public:
 class Asura_Lobby_Player {
 public:
     Asura_Lobby_Player(Asura_Lobby &xLobbyParent);
-    virtual ~Asura_Lobby_Player(); // vtable +0x00
+    // match: 0x010C8B10
+    virtual ~Asura_Lobby_Player() {} // vtable +0x00
     void Initialise(const Asura_Lobby_PlayerData *pxData);
     void UpdateData(const Asura_Lobby_ClientStatusMsg *pxData);
     void UpdateData(const Asura_Lobby_PlayerStatusMsg *pxData);
@@ -1480,7 +1481,6 @@ protected:
     /* 0x00B4 */ ASURA_LOBBY_NATTYPE m_eNATType;
     static bool s_bShowDebugOutputProjectData;
 };
-
 // match: 0x010C88A0
 inline Asura_Lobby_Player::Asura_Lobby_Player(Asura_Lobby &xLobbyParent)
     : m_xLobbyParent(xLobbyParent)
@@ -1869,15 +1869,6 @@ inline const Asura_Lobby_Attributes &Asura_Lobby_ListEntry::GetAttributes() cons
 
 
 
-
-
-
-
-
-
-
-
-
 // match: 0x0109B110
 inline Asura_Lobby_SearchCriterion::Asura_Lobby_SearchCriterion()
 {
@@ -1895,5 +1886,7 @@ inline void Asura_Lobby_SearchCriterion::Set(unsigned int uAttributeID, ASURA_LO
 }
 // match: 0x010C6BD0
 inline unsigned int Asura_Lobby_SearchCriterion::GetAttributeID() const { return m_uAttributeID; }
+// match: 0x010C6C10
+inline ASURA_LOBBY_SEARCH_OPERATOR Asura_Lobby_SearchCriterion::GetSearchOperator() const { return m_eOperator; }
 // match: 0x010C6C50
 inline int Asura_Lobby_SearchCriterion::GetValue() const { return m_iValue; }

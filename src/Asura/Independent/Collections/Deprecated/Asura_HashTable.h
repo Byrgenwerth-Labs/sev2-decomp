@@ -26,15 +26,15 @@ private:
     Asura_HashTable(const Asura_HashTable<T> &);
     Asura_HashTable<T> &operator=(const Asura_HashTable<T> &);
 public:
-    T *AddUniqueObject(T *, bool);
     const T *FindObject(const T &) const;
     T *FindObjectByHashID(const unsigned int);
-    const T *FindObjectByHashID(const unsigned int) const;
     T *RemoveObjectByHashID(const unsigned int);
-    bool IsEmpty() const;
 protected:
     Asura_HashTable_Node<T> *FindNodeByHashID(const unsigned int) const;
 public:
+
+
+
 
 
 
@@ -168,24 +168,24 @@ public:
 
 
 
+    // match: 0x00E23A90
+    T *AddUniqueObject(T *pxObject, bool bAssertAboutDuplicates)
+    {
+        ASURA_ASSERT(pxObject, "Null pointer inserted");
+        if (pxObject != NULL)
+        {
+            Asura_HashTable_Node<T> *pxNode = FindNode(*pxObject);
+            if (pxNode != NULL)
+            {
+                ASURA_ASSERT(!bAssertAboutDuplicates, "Duplicate entry!");
+                return pxNode->m_pxObject;
+            }
 
+            AddObject(pxObject);
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return pxObject;
+    }
 
 
     // match: 0x011DA2F0
@@ -204,12 +204,12 @@ public:
 
 
 
-
-
-
-
-
-
+    // match: 0x00E23CF0
+    const T *FindObjectByHashID(const unsigned int uHashID) const
+    {
+        const Asura_HashTable_Node<T> *pxNode = FindNodeByHashID(uHashID);
+        return (pxNode != NULL) ? pxNode->m_pxObject : NULL;
+    }
 
 
 
@@ -252,8 +252,8 @@ public:
         ASURA_ASSERT(m_iNumEntries == 0, "Unexpected number of entries");
         m_iNumEntries = 0;
     }
-
-
+    // match: 0x00E23E20
+    bool IsEmpty() const { return m_iNumEntries == 0; }
     // match: 0x011DA510
     int GetNumEntries() const { return m_iNumEntries; }
     // match: 0x011DAA40

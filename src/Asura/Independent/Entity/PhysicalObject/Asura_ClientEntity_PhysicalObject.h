@@ -130,11 +130,11 @@ public:
 
 
 
-
+    const Asura_Movement_System *GetMovementSystem() const;
     // match: 0x00E10DA0
     virtual bool CanCurrentlyUseMoves() const { return m_pxMovementSystem != NULL; } // vtable +0x60
-    Asura_Movement_System *GetMovementSystem();
-    const Asura_Movement_System *GetMovementSystem() const;
+    // match: 0x00E3DCB0
+    Asura_Movement_System *GetMovementSystem() { return m_pxMovementSystem; }
     virtual const Asura_Vector_3 &GetCurrentPosition() const;
     virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
     virtual void GetCurrentVelocity(Asura_Vector_3 &xVelocity) const;

@@ -34,13 +34,22 @@ enum SNIPER2_PICKUP_TYPE {
     PICKUP_TYPE_NUM_PICKUPS = 6,
 };
 
-// pdbx: 0x11FFA, 16 bytes, vtable 0x019519F4
+
+
+
+
+
+
+// vtable: 0x019519F4
 class Asura_ContainerWrapper_ClientInstance {
 public:
-    Asura_ContainerWrapper_ClientInstance();
-    void SetParent(Asura_ClientEntity_PhysicalObject *pxParent);
+    // match: 0x00E1A620
+    Asura_ContainerWrapper_ClientInstance() : m_pxParent(NULL), m_pxContainerAttachment(NULL), m_bAttachedToMarkerPoint(false), m_bReplaceSkin(false), m_bDisableWhenLinkedToParent(false), m_bDisabled(false) {}
+    // match: 0x00E1A6A0
+    void SetParent(Asura_ClientEntity_PhysicalObject *pxParent) { m_pxParent = pxParent; }
     unsigned int GetGuid() const;
-    virtual ~Asura_ContainerWrapper_ClientInstance(); // vtable +0x00
+    // match: 0x00E1A760
+    virtual ~Asura_ContainerWrapper_ClientInstance() { Destroy(); } // vtable +0x00
     void CreateAndLinkToMarker(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, unsigned int uMarkerHash);
     void CreateAndLinkToBone(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, int iBone, bool bReplaceSkin);
     void Destroy();
@@ -48,9 +57,35 @@ public:
     void ChangeAnim(unsigned int uOldSkinHash, unsigned int uNewAnimHash);
     void ChangeSkinAndAnim(unsigned int uOldSkinHash, unsigned int uNewSkinHash, unsigned int uNewAnimHash);
     void Update();
-    bool HasBeenCreated() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E1AAC0
+    bool HasBeenCreated() const { return m_pxContainerAttachment != NULL; }
     bool IsAttachedToMarker() const;
-    void SetDisableWhenLinkedToParentEntity(bool bFlag);
+
+
+    // match: 0x00E1B080
+    void SetDisableWhenLinkedToParentEntity(bool bFlag) { m_bDisableWhenLinkedToParent = bFlag; }
     void SetHideMeshes();
     unsigned int GetInputStateHash(unsigned int uIndex) const;
     void RegisterShadow(bool bShadowsDisabled, bool bCSMShadowsDisabled);
@@ -65,41 +100,6 @@ protected:
     /* 0x000E */ bool m_bDisableWhenLinkedToParent;
     /* 0x000F */ bool m_bDisabled;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

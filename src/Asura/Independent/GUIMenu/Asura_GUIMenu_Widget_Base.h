@@ -29,7 +29,6 @@ enum Asura_GUIMenu_Widget_State {
     ASURA_GUIMENU_WIDGET_STATE_HILIGHTED = 32,
     ASURA_GUIMENU_WIDGET_STATE_EDITING = 1024,
 };
-
 // vtable: 0x0196F890
 class Asura_GUIMenu_Widget_Base : public Asura_GUIMenu_Root {
 public:
@@ -42,7 +41,8 @@ public:
     virtual void CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType);
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual void SetHiddenByConditionVar(bool bTF);
-    bool IsSelectable() const { return m_bIsAlwaysSelectable || (m_bSelectable && m_bCanBeSelectable); } // match: 0x00F987D0
+    // match: 0x00F987D0
+    bool IsSelectable() const { return m_bIsAlwaysSelectable || (m_bSelectable && m_bCanBeSelectable); }
     // match: 0x00FC3210
     void SetSelectable(bool bTF) { m_bSelectable = bTF; }
     void SetCanBeSelectable(bool bTF);
