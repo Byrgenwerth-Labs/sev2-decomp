@@ -235,8 +235,8 @@ Sniper2_Animation_BodyRig::Sniper2_Animation_BodyRig(Sniper2_ClientEntity_Actor 
     Asura_AVector3 xInitialFwdVec(xOri.e13, xOri.e23, xOri.e33);
     ResetAimDirection(xInitialFwdVec);
 }
+
 // match: 0x014D8280
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Animation_BodyRig::~Sniper2_Animation_BodyRig() {
     delete m_pxAimDirInterpolator;
 }
