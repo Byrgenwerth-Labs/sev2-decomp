@@ -253,112 +253,112 @@ int Asura_Texture_Management::AddTexture(const char *szName, int originalIndex, 
 // stop: CRC ucIgnore scope ids differ (0 bytes differ; likely disabled debug-timer macro before assert)
 // Asura_Texture_Management::AddTextureWithResetGroup
 int Asura_Texture_Management::AddTextureWithResetGroup(const char *szName, unsigned int uGroup, bool *pbWasNew) {
+
     int iID;
-    if (szName == NULL || *szName == '\0') {
-        return ASURA_TEXTURE_NONE;
-    }
+    if (szName == NULL || *szName == '\0') { return ASURA_TEXTURE_NONE; }
+
     Asura_Texture_Management::s_xMutex.Lock();
+
 
     ASURA_ASSERTF(( Asura_StringUtil::Contains( szName, "/" ) == false ), "Textures must not contain '/' in them %s", szName);
 
+
+
+
+
+
     const unsigned int uBackup = Asura_Texture_Management::GetTextureResetGroup();
     Asura_Texture_Management::SetTextureResetGroup(uGroup);
+
+
+
+
+
+
     iID = Asura_Texture_Management::GetTextureIndex(szName);
-    if (pbWasNew != NULL) {
-        *pbWasNew = (iID == ASURA_TEXTURE_NONE);
-    }
+
+    if (pbWasNew != NULL) { *pbWasNew = (iID == ASURA_TEXTURE_NONE); }
+
+
     if (iID == ASURA_TEXTURE_NONE) {
+
         if (Asura_Texture_Management::NumberOfTextures < 2048) {
+
+
             unsigned int uHash = Asura_Texture_Management::GetInternalHash(szName, uGroup);
             Asura_TextureTreeData *pxData = Asura_Texture_Management::s_pxTextureTree->AddNode(uHash);
+
             if (pxData != NULL) {
+
+
                 Asura_Texture_Management::s_pxTextureHandleList->GetNewHandle(iID);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERT(iID != ASURA_TEXTURE_NONE, "Failed to get new texture DI");
+
 
                 pxData->m_iTextureID = iID;
                 pxData->m_uInternalHash = uHash;
                 pxData->m_xFilename = szName;
                 pxData->m_iFileSize = 0;
 
-
                 ASURA_ASSERT(Loaded[iID] == ASURA_TEXTURE_UNUSED, "Index already in use in Loaded array");
                 Asura_Texture_Management::NumberOfTextures++;
                 Asura_Texture_Management::Loaded[iID] = ASURA_TEXTURE_NOT_LOADED;
                 Asura_Texture_Management::TextureFlags[iID] = 0;
 
+
                 Asura_Texture_Management::s_bTexturesAddedSinceLastLoad = true;
                 Asura_Texture_Management::s_iLastAddedTextureID = iID;
+
+
             } else {
-
-
-
 
                 ASURA_ASSERT(0, "Texture has some hash ID as an earlier texture");
             }
-        } else {
 
+        } else {
 
             ASURA_ASSERTF(false, "Too many textures loaded. %d maximum.", 2048);
         }
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Asura_Texture_Management::SetTextureResetGroup(uBackup);
+
     Asura_Texture_Management::s_xMutex.Unlock();
     return iID;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00CECA60
-// Asura_Texture_Management::GetTextureName
 const Asura_String *Asura_Texture_Management::GetTextureName(int iIndex)
 {
     Asura_TextureTreeData *pxData = Asura_Texture_Management::GetTextureTreeDataFromID(iIndex);

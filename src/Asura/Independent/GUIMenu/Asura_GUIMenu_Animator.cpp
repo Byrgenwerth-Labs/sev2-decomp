@@ -2523,17 +2523,17 @@ void Asura_GUIMenu_Animator_Storage::AddSequenceToTree(Asura_GUIMenu_Animator_Se
     ASURA_ASSERT(!FindSequence(xSequence.GetHashID()), "Sequence already exists in tree");
     g_xSequenceTree.AddNode(xSequence.GetHashID(), &xSequence);
 }
-// match: 0x00F74BC0
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering
-void Asura_GUIMenu_Animator_Storage::RemoveSequenceFromTree(const Asura_GUIMenu_Animator_Sequence &xSequence) {
-    if (g_bShuttingDown) {
-        return;
-    }
-    bool bOK = g_xSequenceTree.DeleteNodeByHash(xSequence.GetHashID());
 
+// match: 0x00F74BC0
+void Asura_GUIMenu_Animator_Storage::RemoveSequenceFromTree(const Asura_GUIMenu_Animator_Sequence &xSequence) {
+
+    if (g_bShuttingDown) return;
+
+
+
+    bool bOK = g_xSequenceTree.DeleteNodeByHash(xSequence.GetHashID());
     ASURA_ASSERT(bOK, "failed to delete node from hash tree");
 }
-
 
 
 
