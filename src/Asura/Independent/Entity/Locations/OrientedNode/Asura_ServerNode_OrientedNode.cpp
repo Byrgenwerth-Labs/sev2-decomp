@@ -161,34 +161,34 @@ void Asura_ServerNode_OrientedNode::CreateFromChunkStream(unsigned int uGuid, As
         pxObject->ReadFromChunkStream(xStream);
     }
 }
+
 // match: 0x00DDABC0
-// stop: relocation CRC (bytes exact, ucIgnore/$LN label numbering differs)
 void Asura_ServerNode_OrientedNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+
     int iVersion;
     xStream >> iVersion;
+
+
     Asura_ServerEntity_Node::ReadFromChunkStream(xStream);
 
+
     if (iVersion == 1) {
+
         xStream >> m_xOrientCQF;
-        return;
-    }
-    if (iVersion == 0) {
+
+    } else if (iVersion == 0) {
+
         Asura_Euler_3 xOrientE;
         xStream >> xOrientE;
         Asura_Quat xOrientQ;
         xOrientQ.FromEuler(xOrientE);
         m_xOrientCQF.FromQuat(xOrientQ);
-        return;
+
+    } else {
+
+        ASURA_ASSERTF(false, "Asura_ServerNode_OrientedNode::ReadFromChunkStream - unhandled chunk version (%d)", iVersion);
     }
-
-
-
-
-
-
-    ASURA_ASSERTF(false, "Asura_ServerNode_OrientedNode::ReadFromChunkStream - unhandled chunk version (%d)", iVersion);
 }
-
 // match: 0x00DDADF0
 void Asura_ServerNode_OrientedNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
