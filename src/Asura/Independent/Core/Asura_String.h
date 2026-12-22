@@ -499,7 +499,7 @@ public:
     bool operator==(const char *) const;
     bool operator!=(const Asura_String &) const;
 
-    bool EndsWith(const char *, bool) const;
+
 
 
 
@@ -555,7 +555,7 @@ public:
         return Asura_StringUtil::StartsWith(Buffer, szPrefix, bIgnoreCase);
     }
 
-
+    bool EndsWith(const char *, bool) const;
 
 
 

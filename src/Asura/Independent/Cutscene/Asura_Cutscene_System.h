@@ -272,17 +272,17 @@ public:
     static bool ShouldPauseStreamsForCutsceneSoundTrack();
     static void SetCutscenePlayingSoundTrack(Asura_Cutscene *pxCutscene, bool bSet);
 
-    static void ResetEnabledEventFlags();
-    static bool CheckAndRequestSkipCutscenes(float fMinPlayingTime);
-    static bool GetCanSkipCutscenes(float fMinPlayingTime);
-    static void RequestSkipCutscenes();
-    static void SetFSFX(const Asura_FSFX_Template *pxTemplate, float fIntensity);
-    static const Asura_FSFX_Template *GetFSFX();
-    static void RenderFSFX();
-    static void TraverseAllCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
-    static void TraverseAllCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
-    static void TraverseCurrentCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
-    static void TraverseCurrentCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -303,17 +303,17 @@ public:
     // match: 0x01196650
     static Asura_Cutscene_Actor *FindCutsceneActor(unsigned int uGuid) { return GetCurrentHandler().FindCutsceneActor(uGuid); }
 
-
-
-
-
-
-
-
-
-
-
-
+    static void ResetEnabledEventFlags();
+    static bool CheckAndRequestSkipCutscenes(float fMinPlayingTime);
+    static bool GetCanSkipCutscenes(float fMinPlayingTime);
+    static void RequestSkipCutscenes();
+    static void SetFSFX(const Asura_FSFX_Template *pxTemplate, float fIntensity);
+    static const Asura_FSFX_Template *GetFSFX();
+    static void RenderFSFX();
+    static void TraverseAllCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
+    static void TraverseAllCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
+    static void TraverseCurrentCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
+    static void TraverseCurrentCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
 
 
 
