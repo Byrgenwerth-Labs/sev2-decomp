@@ -17,6 +17,50 @@ public:
     typedef Asura_StaticMessage_Base PARENT;
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00F24CD0
     const unsigned int *GetStateHashes() const { return m_auStateHash; }
     unsigned int GetStateHash(unsigned int) const;
