@@ -827,8 +827,8 @@ void Asura_AMatrix3x3InqualityTest::PerformTest() {
 }
 
 
-
 // match: 0x01363820
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatRotateVectorAlignedTest::PerformTest() {
     Asura_AVector3 xTemp = Asura_Maths::IdentityQuat.RotateVector(xVec123);
     ASURA_UNITTEST_CHECK(xVec123 == xTemp);

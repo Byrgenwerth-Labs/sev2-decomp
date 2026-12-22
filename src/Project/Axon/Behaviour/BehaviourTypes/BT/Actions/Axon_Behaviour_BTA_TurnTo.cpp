@@ -168,8 +168,8 @@ float Axon_Behaviour_BTA_TurnTo::OrientateToPosition(Asura_Vector_3 xPositionToT
 
     return OrientateToDirection(xVecToTarget);
 }
-
 // match: 0x01822D80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Axon_Behaviour_BTA_TurnTo::OrientateToDirection(Asura_Vector_3 xDirectionToTurnTo) {
 
     Asura_Matrix_3x3 xOwnerOrient(Asura_Maths::IdentityMatrix3x3);

@@ -432,8 +432,8 @@ void Asura_PFX_Effect::CalculateParticlePosition_Blurred(Asura_Vector_3 *pxVerte
     pxVertexPos[2] = xParticlePosition + xDeltaX - xDeltaY;
     pxVertexPos[3] = xPrevPosition - xDeltaX - xDeltaY;
 }
-
 // match: 0x011F6250
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateParticlePosition_Rotated(Asura_Vector_3 *pxVertexPos, const Asura_PFX_Particle *const pxParticle, const Asura_PFX_Particle_Template &xTemplate, const float fTheta, const Asura_Vector_2 &xWidthHeight, const Asura_Vector_3 &xDeltaX, const Asura_Vector_3 &xDeltaY, bool bIsPFXRenderSkybox, const Asura_Vector_3 &xCameraPosition)
 {
     Asura_Vector_3 xParticlePosition(pxParticle->m_xPosition);

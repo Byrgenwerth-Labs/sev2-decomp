@@ -261,8 +261,8 @@ void Axon_Behaviour_BTD_SetVariable::Update(const float fTimeslice)
     }
 }
 // match: 0x01849220
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-bool Axon_Behaviour_BTD_SetVariable::SetBBVarForEvent(const unsigned int uEvent) {
+bool Axon_Behaviour_BTD_SetVariable::SetBBVarForEvent(const unsigned int uEvent)
+{
     const Axon_BehaviourParams &xParams = GetParams();
     if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTD_SET_VARIABLE)) {
 

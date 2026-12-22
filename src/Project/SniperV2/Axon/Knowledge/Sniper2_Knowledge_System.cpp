@@ -498,8 +498,8 @@ Sniper2_Sense_Touch *Sniper2_Knowledge_System::CreateTouchSense()
     return new Sniper2_Sense_Touch(this);
 }
 // match: 0x014BF4B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Sniper2_Knowledge_System::DestroyTouchSense(Sniper2_Sense_Touch *&pxSense) {
+void Sniper2_Knowledge_System::DestroyTouchSense(Sniper2_Sense_Touch *&pxSense)
+{
     delete pxSense;
     pxSense = NULL;
 }
