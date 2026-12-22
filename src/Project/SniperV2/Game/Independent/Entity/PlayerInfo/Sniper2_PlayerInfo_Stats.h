@@ -19,12 +19,90 @@ public:
     void SetPlayerGuid(unsigned int);
     void SetPlayerName(const wchar_t *pwszPlayerName);
     unsigned int GetGuid();
-    bool IsDestroyed();
+
     void Update();
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void RecordScore(unsigned int uTicket, float fScore, unsigned int uKills, bool bIsScoped);
     const Sniper2_ShotScoreTracker *GetShotScoreTracker() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014F9E60
+    bool IsDestroyed() { return false; }
 protected:
     /* 0x0000 */ Sniper2_ShotScoreTracker *m_pxShotScoreTracker;
     /* 0x0004 */ unsigned int m_uPlayerGuid;
@@ -35,7 +113,6 @@ protected:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
-
 // guess: Sniper2_ShotScoreTracker: out-of-line functions in Sniper2_PlayerInfo_Stats.cpp (4)
 // pdbx: 0xBADC, 644 bytes
 class Sniper2_ShotScoreTracker {
@@ -57,57 +134,11 @@ private:
     /* 0x0000 */ Sniper2_ShotScoreTracker::Node m_axData[32];
     /* 0x0280 */ unsigned int m_uNextNode;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01629300
 inline PlayerSlot Sniper2_PlayerInfo_Stats::GetPlayerSlot() const { return m_ePlayerSlot; }
-
 // match: 0x01626850
 inline Sniper2_Settings::Team Sniper2_PlayerInfo_Stats::GetMultiplayerTeam() const { return m_eMultiplayerTeam; }
-
-
-
-
-
 // match: 0x014F9D30
 inline unsigned int Sniper2_PlayerInfo_Stats::GetGuid() { return m_uPlayerGuid; }
-
-
-
-
-
-
-
 // match: 0x014F60F0
 inline const Sniper2_ShotScoreTracker *Sniper2_PlayerInfo_Stats::GetShotScoreTracker() const { return m_pxShotScoreTracker; }

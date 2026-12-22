@@ -243,7 +243,6 @@ enum Sniper2_CoverState {
     SNIPER2_COVER_FACE_RIGHT = 13,
     SNIPER2_NUM_COVER_STATES = 14,
 };
-
 // guess: Sniper2_Fall_Type: read by 212 modules; narrowest common header (212 readers); moved here to break include cycle with Sniper2_Actor_MoveTestsHandler.h
 // pdbx: 0xD0AA, 4 bytes
 enum Sniper2_Fall_Type {
@@ -254,7 +253,6 @@ enum Sniper2_Fall_Type {
     SNIPER2_DEADLY_FALL = 4,
     SNIPER2_NUM_FALL_TYPES = 5,
 };
-
 // pdbx: 0x249ED, 1312 bytes, vtable 0x019DF1D8
 class Sniper2_ClientEntity_Actor : public Sniper2_ClientEntity_PhysicalObject {
 public:
@@ -318,6 +316,8 @@ public:
         FOOT_FRONT_RIGHT = 3,
         MAX_NUM_FEET = 4,
     };
+    // match: 0x014F9910
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList() { return &s_xList; }
     static ASURA_STATIC_ASSERTION_FAILURE<1> ASURA_STATIC_ASSERT_FAILED_14;
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     static SNIPER2_BODY_PART GetBodyPartFromBoneID(int iBoneID);
@@ -574,7 +574,7 @@ public:
     void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const;
     float GetCameraFOV() const;
     static Sniper2_ClientEntity_Actor *FindEntity(unsigned int uGUID);
-    static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList();
+
     static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetRagdolledList();
     unsigned int GetDogTagThiefId() const;
     bool GetHUDInfoShowDogTagTheftMessage() const;

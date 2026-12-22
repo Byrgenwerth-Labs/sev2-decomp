@@ -2,7 +2,6 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Entity/StaticMessages/Asura_StaticMessage_ClassesBase.h"
-
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
@@ -22,11 +21,12 @@ public:
     unsigned int GetEndGameState() const { return m_uEndGameState; }
     // match: 0x014F06F0
     bool GetDisableFade() const { return m_bDisableFade; }
-    void SetIsSuccess(bool bSuccess);
     void SetTextHashID(unsigned int);
     void SetEndGameState(unsigned int uEndGameState);
     void SetDisableFade(bool);
     typedef Asura_StaticMessage_Base PARENT;
+    // match: 0x014F8C00
+    void SetIsSuccess(bool bSuccess) { m_bIsSuccess = bSuccess; }
 private:
     /* 0x0000 */ bool m_bIsSuccess;
     /* 0x0004 */ unsigned int m_uTextHashID;

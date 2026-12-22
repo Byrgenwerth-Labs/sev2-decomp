@@ -51,7 +51,36 @@ public:
     static void ClearStoredHUDWidgets();
     // match: 0x014F1140
     static void ClearPageRequests() { s_xPageRequests.Clear(); }
-    static void SetIsLastMission(bool bSet);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014F7AB0
+    static void SetIsLastMission(bool bSet) { s_bIsLastMission = bSet; }
 private:
     static void UpdateUIObjects();
     static unsigned int s_auHashed_GUIMenuNames[11];

@@ -236,11 +236,11 @@ public:
     // match: 0x00BA3180
     Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) { return m_xControllerData.GetControllerGroupFromHash(uHash); }
     Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
+    // match: 0x014F9A20
+    Asura_Animation_ControllerData &GetControllerData() { return m_xControllerData; }
     // match: 0x00B78190
     Asura_Hierarchy_Tween *GetTweenStore() { return m_xControllerData.GetTweenStore(); }
-    Asura_Animation_ControllerData &GetControllerData();
     void SetSkin(unsigned int uHashSkin, unsigned int uSkinIndex);
-
 
 
 

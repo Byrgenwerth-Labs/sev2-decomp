@@ -41,7 +41,7 @@ public:
     unsigned int GetAccoladeTextHash() const;
     static Sniper2_ClientEntity_PlayerInfo *Create(const Asura_Message *pxCreateMessage, Sniper2_PlayerInfo_Stats &xStats);
     static Asura_Entity *Create(const Asura_Message *pxCreateMessage);
-    static Sniper2_ClientEntity_PlayerInfo *FindEntity(unsigned int uGuid);
+
     // match: 0x014EEF80
     static Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> *GetList() { return &s_xList; }
     void InitialisePlayerData(const wchar_t *pwcCurrentPlayerName);
@@ -57,16 +57,16 @@ public:
     // match: 0x016261D0
     void SetAllowToRespawn(bool bAllowToRespawn) { m_bAllowToRespawn = bAllowToRespawn; }
     bool GetAllowToRespawn() const { return m_bAllowToRespawn; } // match: 0x01582A20
-
     // match: 0x01626220
     void SetPaused(bool bIsPaused) { m_bIsPaused = bIsPaused; }
+    // match: 0x014F7480
+    bool IsPaused() const { return m_bIsPaused; }
+    // match: 0x014F9380
+    bool GetHasCheckpoint() const { return m_bHasCheckpoint; }
     // match: 0x01626270
     void SetHasCheckpoint(bool bHasCheckpoint) { m_bHasCheckpoint = bHasCheckpoint; }
-    bool IsPaused() const;
-    bool GetHasCheckpoint() const;
     // match: 0x01626F00
     const wchar_t *GetPlayerName() const { return m_awcPlayerName; }
-
 
 
 
@@ -80,6 +80,21 @@ public:
 
     // match: 0x017AF640
     Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() { return m_xPatchIcon; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014F63A0
+    static Sniper2_ClientEntity_PlayerInfo *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
 protected:
     void InitFromBlueprint();
     /* 0x0014 */ Sniper2_PlayerInfo_Stats &m_xStats;
