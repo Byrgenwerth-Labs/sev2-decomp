@@ -12,8 +12,8 @@
 #include "FrontEnd/Sniper2_FrontEnd_Lobby.h"
 #include "Network/Sniper2_Stats.h"
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
+
 // data: 0x019FA03C
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 static const float fRANDOM_STAT_TIMEOUT = 5.0f;
 
 
@@ -25,26 +25,26 @@ static const float fRANDOM_STAT_TIMEOUT = 5.0f;
 
 
 
+
 // data: 0x01A377A4
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int g_auExtraStats[7] = {
     1015, 1018, 1016, 1011, 1019, 1022, 1032,
 };
 
+
 // data: 0x01E66C58
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 float g_fTimeToSwapStats = 0.0f;
 
+
 // data: 0x01E66C5C
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int g_auRandomisedStatsIDs[7];
 
+
 // data: 0x01E66C78
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int Sniper2_FrontEnd_InGame_MissionComplete::s_uMissionCompleteSubtitleTextHashID = 0;
 
+
 // data: 0x01E66C88
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Asura_PrimeSearch g_xRandomIterator(7);
 
 
@@ -57,15 +57,7 @@ Asura_PrimeSearch g_xRandomIterator(7);
 
 
 
-
-
-
-
-
-
-
 // match: 0x01671740
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_FrontEnd_InGame_MissionComplete::AddCommands()
 {
     Asura_CommandConsole::AddCmd(L"Frontend.InGame.MissionComplete.OnInit", Cmd_OnInit);
@@ -92,12 +84,10 @@ void Sniper2_FrontEnd_InGame_MissionComplete::AddCommands()
     Asura_CommandConsole::AddCmd(L"Frontend.InGame.MissionComplete.PopulateCombinedStat3", Cmd_PopulateThirdCombinedStatValue);
 }
 // match: 0x01671900
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_FrontEnd_InGame_MissionComplete::AddVariables()
 {
 }
 // match: 0x01671930
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnInit(bool bHelp)
 {
     if (!bHelp) {
@@ -122,7 +112,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnInit(bool bHelp)
 
 
 // match: 0x016719F0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnUpdate(bool bHelp)
 {
     if (!bHelp) {
@@ -156,21 +145,19 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnUpdate(bool bHelp)
 
 
 // match: 0x01671B10
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnDeInit(bool bHelp)
 {
+
+
+
+
+
+
+
+
     return true;
 }
-
-
-
-
-
-
-
-
 // match: 0x01671B40
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateTitleText(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) {
@@ -201,7 +188,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateTitleText(unsigned int
 
 
 // match: 0x01671CA0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateSubtitleText(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) {
@@ -230,7 +216,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateSubtitleText(unsigned 
 
 
 // match: 0x01671DB0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_MissionCleared(bool bHelp)
 {
     if (bHelp) {
@@ -246,7 +231,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_MissionCleared(bool bHelp)
 
 
 // match: 0x01671E60
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_ContinueToNextLevel(bool bHelp)
 {
     if (bHelp) {
@@ -260,7 +244,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_ContinueToNextLevel(bool bHelp
 
 
 // match: 0x01671ED0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateRandomStatName(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) {
@@ -276,43 +259,41 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateRandomStatName(unsigne
 }
 
 // match: 0x01671F70
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateRandomStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) {
+
         return true;
     }
+
     if (g_fTimeToSwapStats == fRANDOM_STAT_TIMEOUT) {
         Asura_CommandConsole::PrintRaw(L" ");
+
         return true;
     }
+
     if (uIndex < 3u) {
         unsigned int uStatID = g_auRandomisedStatsIDs[uIndex];
         unsigned int uStatValue = Sniper2_Leaderboards::GetStatResultById(uStatID, 999u);
+
         if (uStatID != 1022u) {
+
             Asura_CommandConsole::Printf(L"%d", uStatValue);
         } else {
+
             unsigned int uHours = uStatValue / 3600;
             unsigned int uRemainingTime = uStatValue % 3600;
             unsigned int uMinutes = uRemainingTime / 60;
             unsigned int uSeconds = uRemainingTime % 60;
             Asura_CommandConsole::Printf(L"%02d:%02d:%02d", uHours, uMinutes, uSeconds);
         }
+
         return true;
     }
+
     return false;
 }
-
-
-
-
-
-
-
-
-
 // match: 0x016720D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateFixedStatHeader(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) {
@@ -346,7 +327,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateFixedStatHeader(unsign
 
 
 // match: 0x01672230
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulatePlayerName(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) {
@@ -365,55 +345,48 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulatePlayerName(unsigned in
 
 
 // match: 0x016722D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateFirstStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) return true;
+
     return PopulateStatValue(uIndex, 0u);
 }
-
 // match: 0x01672340
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateSecondStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) return true;
+
     return PopulateStatValue(uIndex, 1u);
 }
-
 // match: 0x016723B0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateThirdStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) return true;
+
     return PopulateStatValue(uIndex, 2u);
 }
-
 // match: 0x01672420
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateFirstCombinedStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) return true;
+
     return PopulateCombinedStatValue(0u);
 }
-
 // match: 0x01672490
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateSecondCombinedStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) return true;
+
     return PopulateCombinedStatValue(1u);
 }
-
 // match: 0x01672500
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateThirdCombinedStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bInterrogate || bHelp) return true;
+
     return PopulateCombinedStatValue(2u);
 }
-
 // match: 0x01672570
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateStatValue(unsigned int uPlayerIndex, unsigned int StatIndex)
 {
     bool bIsLocalPlayer = true;
@@ -485,7 +458,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateStatValue(unsigned int uPl
 }
 
 // match: 0x01672800
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateCombinedStatValue(unsigned int StatIndex)
 {
     ASURA_ASSERT(Sniper2_Settings::GetGameType() <= SNIPER2_NUM_GAMETYPES, "Invalid game type");

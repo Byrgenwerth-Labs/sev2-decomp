@@ -20,8 +20,8 @@
 
 
 
+
 // match: 0x01658400
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 // Sniper2_FrontEnd_Coop::AddCommands
 void Sniper2_FrontEnd_Coop::AddCommands()
 {
@@ -29,8 +29,8 @@ void Sniper2_FrontEnd_Coop::AddCommands()
     Asura_CommandConsole::AddCmd(L"FrontEnd.Coop.OnUpdate", Sniper2_FrontEnd_Coop::Cmd_OnUpdate);
     Asura_CommandConsole::AddCmd(L"FrontEnd.Coop.OnDeInit", Sniper2_FrontEnd_Coop::Cmd_OnDeInit);
 }
+
 // match: 0x01658490
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 // Sniper2_FrontEnd_Coop::Cmd_OnInit
 bool Sniper2_FrontEnd_Coop::Cmd_OnInit(bool bHelp)
 {
@@ -41,8 +41,8 @@ bool Sniper2_FrontEnd_Coop::Cmd_OnInit(bool bHelp)
 
     return true;
 }
+
 // match: 0x016584F0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 // Sniper2_FrontEnd_Coop::Cmd_OnUpdate
 bool Sniper2_FrontEnd_Coop::Cmd_OnUpdate(bool bHelp)
 {
@@ -63,8 +63,8 @@ bool Sniper2_FrontEnd_Coop::Cmd_OnUpdate(bool bHelp)
     }
     return true;
 }
+
 // match: 0x016585D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 // Sniper2_FrontEnd_Coop::Cmd_OnDeInit
 bool Sniper2_FrontEnd_Coop::Cmd_OnDeInit(bool bHelp)
 {
