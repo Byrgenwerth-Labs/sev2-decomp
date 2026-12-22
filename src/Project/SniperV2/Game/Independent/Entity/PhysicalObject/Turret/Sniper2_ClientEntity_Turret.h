@@ -35,7 +35,7 @@ public:
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
     // match: 0x014DA920
     static Sniper2_ClientEntity_Turret *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
-    static const Asura_Hashed_List<Sniper2_ClientEntity_Turret> *GetList();
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Turret> *GetList() { return &s_xList; }
     void GetMountPosition(Asura_Vector_3 &xPos);
     void GetMountOrientation(Asura_Matrix_3x3 &xOri);
     float GetMaxHorizontalAngle();

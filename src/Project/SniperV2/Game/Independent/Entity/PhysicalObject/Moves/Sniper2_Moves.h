@@ -632,8 +632,8 @@ public:
     // match: 0x014DC950
     void SetAnimParamHashID(unsigned int uHash) { m_uAnimParamHash = uHash; }
     void SetMoveBPHashID(unsigned int uHash);
-    void SetTeleportWeaponOnStart(bool bTeleport);
-    void SetRevertPhysicsObject(bool bRevert);
+    void SetTeleportWeaponOnStart(bool bTeleport) { m_bTeleportWhenStarting = bTeleport; }
+    void SetRevertPhysicsObject(bool bRevert) { m_bRevertPhysics = bRevert; }
     void SetTargetGuidForMove(unsigned int uGuid);
     const Asura_Vector_3 GetBaseDirection() const;
     const Asura_Vector_3 GetSecondaryDirection() const;

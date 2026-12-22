@@ -398,7 +398,7 @@ public:
     virtual void StartNoChangeToRunTimer(); // vtable +0xF8
     void SetCarryingBodyGuid(unsigned int uGuid);
     void SetBeingCarriedByGuid(unsigned int uGuid);
-    unsigned int GetStealthKillTargetGuid() const;
+    unsigned int GetStealthKillTargetGuid() const { return m_uStealthKillTargetGuid; }
     void SetStealthKillTargetGuid(unsigned int uGuid);
     unsigned int GetStealthKillerGuid() const { return m_uStealthKillerGuid; } // match: 0x01562640
     void SetStealthKillerGuid(unsigned int uGuid);
@@ -420,7 +420,7 @@ public:
     void SetCoverState(Sniper2_CoverState eState);
     bool IsBeginningExitCover() const;
     bool IsFinishingExitCover() const { return GetCoverState(false) == SNIPER2_COVER_END_EXIT; }
-    bool IsBeginningEnterCover() const;
+    bool IsBeginningEnterCover() const { return GetCoverState(false) == SNIPER2_COVER_BEGIN_ENTER; }
     // match: 0x014DA700
     bool IsEmergedFromCover() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_TOP || GetCoverState(false) == SNIPER2_COVER_EMERGED_LEFT || GetCoverState(false) == SNIPER2_COVER_EMERGED_RIGHT; }
     bool IsEmergedTop() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_TOP; } // match: 0x0155D380
@@ -693,7 +693,8 @@ public:
     bool GetHighPriorityRagdoll() const { return static_cast<bool>(m_bHighPriorityRagdoll); }
     bool Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly);
     bool IsAISniper() const { return m_bIsAISniper; } // match: 0x01553730
-    unsigned int GetCurrentAITargetGuid() const;
+    // match: 0x01734170
+    unsigned int GetCurrentAITargetGuid() const { return m_uCurrentAITarget; }
     bool GetIsTankCommander() const { return m_bIsTankCommander; } // match: 0x01572ED0
     bool GetIsTruckDriver() const { return m_bIsTruckDriver; } // match: 0x0154D220
     bool GetIsTruckFrontPassenger() const { return m_bIsTruckFrontPassenger; } // match: 0x0154D270
@@ -988,7 +989,6 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
-
 // match: 0x01776010
 inline void Sniper2_ClientEntity_Actor::SetSuppressDamageEffectMessages(bool bSuppress) { m_bSuppressDamageEffectMessages = bSuppress ? 1 : 0; }
 
