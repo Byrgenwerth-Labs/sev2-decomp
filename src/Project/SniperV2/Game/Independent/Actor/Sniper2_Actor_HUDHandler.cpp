@@ -1272,32 +1272,18 @@ void Sniper2_Actor_HUDHandler::Render()
 void Sniper2_Actor_HUDHandler::Reset()
 {
 } // pdbx: the closing brace's line entry is line 1257
-#if 0 // WIP // match: 0x016F6880
+// match: 0x016F6880
 // Sniper2_Actor_HUDHandler::GetActorBlueprint
 const Asura_Blueprint *Sniper2_Actor_HUDHandler::GetActorBlueprint() const
 {
-    // pdbx: partial lift (6 of 13 instructions unrecognised)
-    // unrec +0x0035: mov eax, dword ptr [edx + 4]
-    // unrec +0x0038: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0041: lea ecx, [edx + ecx + 4]
-    // unrec +0x0045: call 0xaf845b
-    // unrec +0x004A: push eax
-    // unrec +0x0050: call 0xb0544e
-} // pdbx: the closing brace's line entry is line 1267
-#endif // WIP
-#if 0 // WIP // match: 0x016F6910
+    return Asura_Blueprint_System::GetBlueprintByHashID(0x766161D2, m_xOwner.GetBlueprintHashID());
+}
+// match: 0x016F6910
 // Sniper2_Actor_HUDHandler::GetPlayerBlueprint
 const Asura_Blueprint *Sniper2_Actor_HUDHandler::GetPlayerBlueprint() const
 {
-    // pdbx: partial lift (6 of 13 instructions unrecognised)
-    // unrec +0x0035: mov eax, dword ptr [edx + 4]
-    // unrec +0x0038: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0041: lea ecx, [edx + ecx + 4]
-    // unrec +0x0045: call 0xaf845b
-    // unrec +0x004A: push eax
-    // unrec +0x0050: call 0xb0544e
-} // pdbx: the closing brace's line entry is line 1276
-#endif // WIP
+    return Asura_Blueprint_System::GetBlueprintByHashID(0xE294C1B2, m_xOwner.GetBlueprintHashID());
+}
 // match: 0x016F69A0
 // Sniper2_Actor_HUDHandler::SetFSFXValue
 bool Sniper2_Actor_HUDHandler::SetFSFXValue(const unsigned int uFSFXParameterHash, const float fValue, const float fTime)
@@ -1341,21 +1327,14 @@ void Sniper2_Actor_HUDHandler::SetHUDEnabled(const bool bSet, GUIMENU_ID uHUDPag
         Sniper2_FrontEnd_InGame::ReleaseBinocularsScreen(true, false);
     }
 }
-#if 0 // WIP // match: 0x016F6B20
+// match: 0x016F6B20
 // Sniper2_Actor_HUDHandler::CanEnableHUD
 bool Sniper2_Actor_HUDHandler::CanEnableHUD()
 {
-    const bool bBulletCamActive;
-    if (Sniper2_Game_Core::GetPlayer()) {
-        bBulletCamActive = Sniper2_Game_Core::GetPlayer()->IsBulletCamActive();
-        if (!bBulletCamActive) {
-            if (!Asura_Render::GetCutsceneHasCameraControl()) {
-            }
-        }
-    }
-    return !Sniper2_Settings::GetIsGameEnding();
-} // pdbx: the closing brace's line entry is line 1340
-#endif // WIP
+    const bool bBulletCamActive = Sniper2_Game_Core::GetPlayer() && Sniper2_Game_Core::GetPlayer()->IsBulletCamActive();
+
+    return !bBulletCamActive && !Asura_Render::GetCutsceneHasCameraControl() && !Sniper2_Settings::GetIsGameEnding();
+}
 // match: 0x016F6BF0
 // Sniper2_Actor_HUDHandler::SetInScope
 void Sniper2_Actor_HUDHandler::SetInScope(bool bInScope)
@@ -1921,26 +1900,31 @@ bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderObjectiveTimer(int iValue, bool 
     return false;
 } // pdbx: the closing brace's line entry is line 1906
 #endif // WIP
-#if 0 // WIP // match: 0x016F8D20
+// match: 0x016F8D20
 // Sniper2_Actor_HUDHandler::ConsoleCmd_RenderObjectiveInfo
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderObjectiveInfo(int iValue, bool bInterrogate, bool bHelp)
 {
-    const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *pxSniper2_Objective;
-    if (bInterrogate) {
-        if (bHelp && Sniper2_Actor_HUDHandler::s_pxHUDHandler != NULL && Sniper2_Actor_HUDHandler::s_bDisplayObjectiveInfo) {
-            if (iValue < Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.GetNumberOfRenderedObjectives()) {
-                pxSniper2_Objective = Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.FindRenderedObjective(iValue);
-                if (pxSniper2_Objective != NULL) {
-                    return pxSniper2_Objective->Render();
-                }
-            } else {
-                return false;
+    if ((!bInterrogate || bHelp) && s_pxHUDHandler != NULL && s_bDisplayObjectiveInfo)
+    {
+
+        if (static_cast<unsigned int>(iValue) < s_xRenderedObjectivesCollection.GetNumberOfRenderedObjectives())
+        {
+
+            const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *pxSniper2_Objective = s_xRenderedObjectivesCollection.FindRenderedObjective(iValue);
+
+            if (pxSniper2_Objective != NULL)
+            {
+                return pxSniper2_Objective->Render();
             }
         }
+        else
+        {
+            return false;
+        }
     }
+
     return false;
-} // pdbx: the closing brace's line entry is line 1929
-#endif // WIP
+}
 #if 0 // WIP // match: 0x016F8DE0
 // Sniper2_Actor_HUDHandler::ConsoleCmd_CanRenderObjectiveInfoForHUD
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_CanRenderObjectiveInfoForHUD(int iValue, bool bInterrogate, bool bHelp)
@@ -2178,38 +2162,38 @@ bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderWaveDescriptionImage(unsigned in
     return true;
 } // pdbx: the closing brace's line entry is line 2191
 #endif // WIP
-#if 0 // WIP // match: 0x016F9880
+// match: 0x016F9880
 // Sniper2_Actor_HUDHandler::ConsoleCmd_RenderWaveDescriptionCount
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderWaveDescriptionCount(unsigned int uValue, bool bInterrogate, bool bHelp)
 {
-    // pdbx: partial lift (2 of 30 instructions unrecognised)
-    const unsigned int uDescriptionCount;
-    const Enemy_Description *pxDescriptionList;
-    const unsigned int uCount;
-    if (!bHelp && !bInterrogate && Sniper2_Actor_HUDHandler::s_pxHUDHandler != NULL) {
-        uDescriptionCount = Sniper2_Actor_HUDHandler::s_pxHUDHandler->m_uDescriptionsCount;
-        pxDescriptionList = Sniper2_Actor_HUDHandler::s_pxHUDHandler->m_pxWaveDescription;
-        if (pxDescriptionList != NULL && uValue < uDescriptionCount) {
-            // unrec +0x006A: mov edx, dword ptr [ecx + eax + 8]
-            // unrec +0x006E: mov dword ptr [ebp - 0x20], edx
+    if (!bHelp && !bInterrogate && s_pxHUDHandler != NULL)
+    {
+        const unsigned int uDescriptionCount = s_pxHUDHandler->m_uDescriptionsCount;
+        const Enemy_Description *pxDescriptionList = s_pxHUDHandler->m_pxWaveDescription;
+
+        if (pxDescriptionList != NULL && uValue < uDescriptionCount)
+        {
+            const unsigned int uCount = pxDescriptionList[uValue].m_uEnemyCount;
+
             Asura_CommandConsole::Printf(L"%u", uCount);
         }
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 2208
-#endif // WIP
-#if 0 // WIP // match: 0x016F9940
+}
+// match: 0x016F9940
 // Sniper2_Actor_HUDHandler::ConsoleCmd_CanDisplayEnemyDescription
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_CanDisplayEnemyDescription(unsigned int uValue, bool bInterrogate, bool bHelp)
 {
-    const unsigned int uDescriptionCount;
-    if (!bHelp && !bInterrogate && Sniper2_Actor_HUDHandler::s_pxHUDHandler != NULL) {
-        uDescriptionCount = Sniper2_Actor_HUDHandler::s_pxHUDHandler->m_uDescriptionsCount;
+    if (!bHelp && !bInterrogate && s_pxHUDHandler != NULL)
+    {
+        const unsigned int uDescriptionCount = s_pxHUDHandler->m_uDescriptionsCount;
         Asura_CommandConsole::Printf(uValue < uDescriptionCount ? L"1" : L"0");
     }
+
+
     return true;
-} // pdbx: the closing brace's line entry is line 2219
-#endif // WIP
+}
 #if 0 // WIP // match: 0x016F99F0
 // Sniper2_Actor_HUDHandler::ConsoleCmd_DisplayRemainingEnemies
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_DisplayRemainingEnemies(unsigned int uValue, bool bInterrogate, bool bHelp)
@@ -2565,19 +2549,21 @@ bool Sniper2_Actor_HUDHandler::OpenRewardPopup(const wchar_t *wszName, float fPr
     Asura_PrintfToBfr(m_wszRewardPopupProgress, L"%.1f / %.1f", 32u, true, fProgress, fTarget);
     return true;
 }
-#if 0 // WIP // match: 0x016FAE70
+// match: 0x016FAE70
 // Sniper2_Actor_HUDHandler::OpenRewardPopup
 bool Sniper2_Actor_HUDHandler::OpenRewardPopup(const wchar_t *wszName, unsigned int uProgress, unsigned int uTarget)
 {
-    if (Sniper2_Actor_HUDHandler::s_bDisplayShotScore) {
+
+    if (s_bDisplayShotScore)
+    {
         return false;
     }
     m_fRewardPopupTimer = dvs_fRewardPopupTime;
     m_wszRewardPopupName = wszName;
-    Asura_PrintfToBfr(&m_wszRewardPopupProgress, L"%u / %u", 32u, true, uProgress, uTarget);
+
+    Asura_PrintfToBfr(m_wszRewardPopupProgress, L"%u / %u", 32u, true, uProgress, uTarget);
     return true;
-} // pdbx: the closing brace's line entry is line 2547
-#endif // WIP
+}
 #if 0 // WIP // match: 0x016FAF20
 // Sniper2_Actor_HUDHandler::RenderAwarenessMeter
 void Sniper2_Actor_HUDHandler::RenderAwarenessMeter()
@@ -4164,6 +4150,24 @@ bool Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective::operator
     }
     return false;
 } // pdbx: the closing brace's line entry is line 4130
+// data: 0x01A051F8
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_PAGE_HASH_SHOT_SCORE_TEXT_PAGE = 0x0033155F;
+// data: 0x01A051FC
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MOVING_TARGET = 0xE6BD2F5F;
+// data: 0x01A05200
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MOVING_TARGET_SPECIAL = 0x845C47D9;
+// data: 0x01A05204
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MULTI_KILL = 0xE1E2FAFA;
+// data: 0x01A05208
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_KILL = 0x6D023434;
+// data: 0x01A0520C
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_HEAD = 0x7BF00814;
+// data: 0x01A05210
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_VITAL = 0x02D85C58;
+// data: 0x01A05214
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_DETONATION = 0x077E1437;
+// data: 0x01A05218
+const unsigned int Sniper2_HUD_ShotScoreTracker::s_uShotLocationTextIDs[4] = { 0, s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_HEAD, s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_VITAL, s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_DETONATION };
 // data: 0x01E67D2C
 Sniper2_HUD_ShotScoreTracker::Shot Sniper2_HUD_ShotScoreTracker::s_xQualifiedShotResult; // dynamic initializer 0x018F2440
 // data: 0x01E67D40
@@ -4209,18 +4213,15 @@ void Sniper2_HUD_ShotScoreTracker::QualifyShot(const float fScore)
         Sniper2_Actor_HUDHandler::DisplayShotScore(true);
     }
 }
-#if 0 // WIP // match: 0x01701D60
+// match: 0x01701D60
 // Sniper2_HUD_ShotScoreTracker::GetMovingTargetString
-const wchar_t *Sniper2_HUD_ShotScoreTracker::GetMovingTargetString(const Sniper2_HUD_ShotScoreTracker::Shot &xCurrentShot)
+const wchar_t *Sniper2_HUD_ShotScoreTracker::GetMovingTargetString(const Shot &xCurrentShot)
 {
-    // pdbx: partial lift (3 of 12 instructions unrecognised)
-    const unsigned int uStringHash;
-    // unrec +0x0028: and ecx, 0x6260e786
-    // unrec +0x002E: add ecx, 0x845c47d9
-    // unrec +0x0034: mov dword ptr [ebp - 8], ecx
-    return Asura_HashedLocalisedText::GetString(0x33155F, uStringHash);
-} // pdbx: the closing brace's line entry is line 4206
-#endif // WIP
+
+    const unsigned int uStringHash = xCurrentShot.m_eShotLocation != SL_INVALID ? s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MOVING_TARGET : s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MOVING_TARGET_SPECIAL;
+
+    return Asura_HashedLocalisedText::GetString(s_uSNIPER2_PAGE_HASH_SHOT_SCORE_TEXT_PAGE, uStringHash);
+}
 // match: 0x01701DE0
 // Sniper2_HUD_ShotScoreTracker::GetMuliKillString
 const wchar_t *Sniper2_HUD_ShotScoreTracker::GetMuliKillString()
