@@ -1,6 +1,6 @@
 #include "Network/Sniper2_Player.h"
 #include "SpecialFX/PFX/Asura_PFX_Enums.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

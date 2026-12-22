@@ -1,9 +1,9 @@
 #include "ChunkSystem/Sniper2_Chunk_AnimStateData.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 static const unsigned int g_uChunkVersion = 2;
-
 
 
 

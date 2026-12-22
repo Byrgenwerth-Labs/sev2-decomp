@@ -1,7 +1,7 @@
 #include "Animation/IK/Asura_Animation_IK_Template_Chain.h"
 #include "Animation/IK/Asura_Animation_IK_Chain.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Animation/IK/Asura_Animation_IK_Solver.h"
 
 
 

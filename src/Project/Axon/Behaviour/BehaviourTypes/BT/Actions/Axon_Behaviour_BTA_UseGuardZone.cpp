@@ -7,6 +7,7 @@
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Font_System.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 // data: 0x01A3B0AC
 static const char *s_aszStateStrings[4] = {
@@ -15,7 +16,6 @@ static const char *s_aszStateStrings[4] = {
     "WAITING_AT_GUARD_POINT",
     "MOVING_TO_GUARD_POINT"
 };
-
 
 
 

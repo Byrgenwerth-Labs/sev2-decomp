@@ -10,7 +10,7 @@
 #include "Network/Asura_NetLinkManager.h"
 #include "Network/Online/Asura_Matchmaking_System.h"
 #include "FrontEnd/Sniper2_FrontEnd_HashIDs.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

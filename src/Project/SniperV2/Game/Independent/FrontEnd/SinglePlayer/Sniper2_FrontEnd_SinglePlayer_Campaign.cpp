@@ -14,9 +14,9 @@
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
 #include "Network/Sniper2_Leaderboards.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 // data: 0x01E66C0C
 bool Sniper2_FrontEnd_SinglePlayer_Campaign::s_bCanContinue = false;
-
 
 
 

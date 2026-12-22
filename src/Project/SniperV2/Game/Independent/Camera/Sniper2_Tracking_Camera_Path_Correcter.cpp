@@ -6,12 +6,12 @@
 #include "Physics/Asura_Physics_MovementQuery.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 // data: 0x01A3A440
 static float dbg_fCameraRadius = 0.08f;
 
 // data: 0x01A3A444
 static float dbg_fTimeIncrement = 0.02f;
-
 
 
 
