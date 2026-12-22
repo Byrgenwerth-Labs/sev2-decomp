@@ -9,7 +9,7 @@ class Asura_Entity_Server;
 class Asura_Vector_3;
 class Axon_Behaviour;
 
-// guess: the header that defines it is unknown; the Sniper2 score items hold its values
+
 enum Sniper2_ChooseNode_ScoreItemTypes {
     SNIPER2_CN_SIT_SNIPERPOINT_EXPOSURE = AXON_CN_SIT_FIRST_PROJECT_SPECIFIC,
     SNIPER2_CN_SIT_SNIPERPOINT_SCORE = 100001,
@@ -21,7 +21,7 @@ enum Sniper2_ChooseNode_ScoreItemTypes {
     SNIPER2_CN_SIT_IS_DEAD = 100007,
 };
 
-// guess: the header that defines it is unknown; the Sniper2 ObjectType score item holds its values
+
 enum Sniper2_ObjectVar_Types {
     SNIPER2_OVT_ACTOR_OBJECT = AX_OVT_BEGIN_PROJECT_TYPES,
     SNIPER2_OVT_TACTICAL_NODE = 1001,

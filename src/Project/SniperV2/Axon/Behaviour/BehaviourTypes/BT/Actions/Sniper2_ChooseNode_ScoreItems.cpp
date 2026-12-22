@@ -471,14 +471,14 @@ float Sniper2_ChooseNode_ScoreItem_IsConnectedTo::ScoreNode(const Axon_Behaviour
                 }
             }
         }
+
+        break;
     }
 
-    default: break;
+    default:
+
+        break;
     }
-
-
-
-
 
     return -1.0f;
 }
@@ -1006,12 +1006,12 @@ class Sniper2NodeResultFunctor {
 public:
 
 
-// match: 0x0149D9C0
+    // match: 0x0149D9C0
     Sniper2NodeResultFunctor(Axon_ChooseNode_ObjectData *pxODs, unsigned int &uNumODs, const unsigned int uMaxNumODs, const bool bIncludeOccupiedNodes, const Sniper2_ServerEntity_AnchorPoint *pxAnchorPoint)
         : m_pxODs(pxODs), m_uNumODs(uNumODs), m_uMaxNumODs(uMaxNumODs), m_bIncludeOccupiedNodes(bIncludeOccupiedNodes), m_pxAnchorPoint(pxAnchorPoint)
     {
     }
-// match: 0x0149F3A0
+    // match: 0x0149F3A0
     void Result(const Asura_ServerEntity_Node *pxNode) {
         if (!pxNode->IsEntityActive() || pxNode->IsDestroyed()) {
 

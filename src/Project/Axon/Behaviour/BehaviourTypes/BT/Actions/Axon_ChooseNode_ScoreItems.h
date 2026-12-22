@@ -10,7 +10,7 @@ class Asura_Vector_3;
 class Axon_Behaviour;
 
 
-// guess: the header that defines it is unknown; the ObjectType score item holds its values
+// guess: that this header defines it; Sniper2_ChooseNode_ScoreItems.h starts SNIPER2_OVT_ACTOR_OBJECT from it, and the ObjectType score item holds its values
 enum Axon_ObjectVar_Types {
     AX_OVT_BASE_OBJECT = 0,
     AX_OVT_TRIGGER_OBJECT = 1,

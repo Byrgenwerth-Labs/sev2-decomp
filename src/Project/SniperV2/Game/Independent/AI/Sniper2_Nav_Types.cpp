@@ -279,18 +279,18 @@ void Asura_Navigation::Sniper2FromToWithThreatLOFDataPathFindFunctor::FillNFPara
 // match: 0x0179ED10
 Asura_Navigation::Sniper2PositionEvalFunctor::Sniper2PositionEvalFunctor()
 {
-    for (int i = 0; i != MAX_STORED_BEST_WAYPOINTS; ++i)
-    {
-        m_uBestScores[i] = 0;
-        m_uBestWaypoints[i] = ASURA_INVALID_WAYPOINT_ID; }
+    for (int i = 0; i != MAX_STORED_BEST_WAYPOINTS; ++i) {
 
+        m_uBestScores[i] = 0;
+        m_uBestWaypoints[i] = ASURA_INVALID_WAYPOINT_ID;
+    }
 
 }
 
 
 
 // match: 0x0179EEF0
-Asura_Navigation::Sniper2PositionEvalFunctor::Sniper2PositionEvalFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_PosEvalParams xParams, unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_PosEvalParams))
+Asura_Navigation::Sniper2PositionEvalFunctor::Sniper2PositionEvalFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_PosEvalParams xParams, WaypointScoringFn *pfnWaypointScoringFn)
     : m_pfnWaypointScoringFn(pfnWaypointScoringFn), m_xPosEvalParams(xParams)
 {
     SetStartWPID(uStartWPID);
@@ -362,7 +362,7 @@ void Asura_Navigation::Sniper2PositionEvalFunctor::SetTestParams(Asura_Navigatio
 
 }
 // match: 0x0179F440
-void Asura_Navigation::Sniper2PositionEvalFunctor::SetScoreFunctor(unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_PosEvalParams))
+void Asura_Navigation::Sniper2PositionEvalFunctor::SetScoreFunctor(WaypointScoringFn *pfnWaypointScoringFn)
 {
     m_pfnWaypointScoringFn = pfnWaypointScoringFn;
 }
@@ -490,18 +490,18 @@ void Asura_Navigation::Sniper2PositionEvalFunctor::DestroyList()
 // match: 0x0179FA90
 Asura_Navigation::Sniper2FindLeastExposureFunctor::Sniper2FindLeastExposureFunctor()
 {
-    for (int i = 0; i != MAX_STORED_BEST_WAYPOINTS; ++i)
-    {
-        m_uBestScores[i] = 0;
-        m_uBestWaypoints[i] = ASURA_INVALID_WAYPOINT_ID; }
+    for (int i = 0; i != MAX_STORED_BEST_WAYPOINTS; ++i) {
 
+        m_uBestScores[i] = 0;
+        m_uBestWaypoints[i] = ASURA_INVALID_WAYPOINT_ID;
+    }
 
 }
 
 
 
 // match: 0x0179FC60
-Asura_Navigation::Sniper2FindLeastExposureFunctor::Sniper2FindLeastExposureFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_FindPositionParams xParams, unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_FindPositionParams))
+Asura_Navigation::Sniper2FindLeastExposureFunctor::Sniper2FindLeastExposureFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_FindPositionParams xParams, WaypointScoringFn *pfnWaypointScoringFn)
     : m_pfnWaypointScoringFn(pfnWaypointScoringFn), m_xPosEvalParams(xParams)
 {
     SetStartWPID(uStartWPID);
@@ -575,7 +575,7 @@ void Asura_Navigation::Sniper2FindLeastExposureFunctor::SetTestParams(Asura_Navi
 
 }
 // match: 0x017A00F0
-void Asura_Navigation::Sniper2FindLeastExposureFunctor::SetScoreFunctor(unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_FindPositionParams))
+void Asura_Navigation::Sniper2FindLeastExposureFunctor::SetScoreFunctor(WaypointScoringFn *pfnWaypointScoringFn)
 {
     m_pfnWaypointScoringFn = pfnWaypointScoringFn;
 }
@@ -1027,8 +1027,8 @@ void Asura_Navigation::Sniper2_BreadthFirst_WithLOFInDirectionAtRange_Functor::F
 {
     PARENT::FillNFParams(xParams);
 
-    xParams.IsBaseOrDerivativeOf(SNIPER2_NAVFUNCTORPARAMS_BREADTHFIRST_WITHLOFINDIRECTIONATRANGE);
-
+    if (xParams.IsBaseOrDerivativeOf(SNIPER2_NAVFUNCTORPARAMS_BREADTHFIRST_WITHLOFINDIRECTIONATRANGE)) { // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone
+    }
 
 
 

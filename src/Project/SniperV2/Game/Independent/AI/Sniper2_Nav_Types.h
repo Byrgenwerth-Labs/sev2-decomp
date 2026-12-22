@@ -167,11 +167,11 @@ public:
     typedef Asura_Navigation::BreadthFirstFunctor PARENT;
     typedef unsigned int __cdecl WaypointScoringFn(Asura_Navigation::Sniper2_PosEvalParams);
     Sniper2PositionEvalFunctor();
-    Sniper2PositionEvalFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_PosEvalParams xParams, unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_PosEvalParams));
+    Sniper2PositionEvalFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_PosEvalParams xParams, WaypointScoringFn *pfnWaypointScoringFn);
     virtual ~Sniper2PositionEvalFunctor();
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
     void SetTestParams(Asura_Navigation::Sniper2_PosEvalParams xParams);
-    void SetScoreFunctor(unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_PosEvalParams));
+    void SetScoreFunctor(WaypointScoringFn *pfnWaypointScoringFn);
     unsigned int GetBestWaypointID();
     unsigned int GetBestWaypointID(unsigned int);
     static void RenderWpInfo();
@@ -179,7 +179,7 @@ public:
 protected:
     virtual bool VisitNode(const Asura_Navigation::NavigationFunctor::RunningSearchData &xData);
 private:
-    /* 0x0034 */ unsigned int (__cdecl *m_pfnWaypointScoringFn)(Asura_Navigation::Sniper2_PosEvalParams);
+    /* 0x0034 */ WaypointScoringFn *m_pfnWaypointScoringFn;
     /* 0x0038 */ Asura_Navigation::Sniper2_PosEvalParams m_xPosEvalParams;
     /* 0x005C */ unsigned int m_uBestScores[2];
     /* 0x0064 */ unsigned int m_uBestWaypoints[2];
@@ -273,17 +273,17 @@ public:
     typedef Asura_Navigation::BreadthFirstFunctor PARENT;
     typedef unsigned int __cdecl WaypointScoringFn(Asura_Navigation::Sniper2_FindPositionParams);
     Sniper2FindLeastExposureFunctor();
-    Sniper2FindLeastExposureFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_FindPositionParams xParams, unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_FindPositionParams));
+    Sniper2FindLeastExposureFunctor(const unsigned int uStartWPID, const float fRange, Asura_Navigation::Sniper2_FindPositionParams xParams, WaypointScoringFn *pfnWaypointScoringFn);
     virtual ~Sniper2FindLeastExposureFunctor();
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
     void SetTestParams(Asura_Navigation::Sniper2_FindPositionParams xParams);
-    void SetScoreFunctor(unsigned int (__cdecl *pfnWaypointScoringFn)(Asura_Navigation::Sniper2_FindPositionParams));
+    void SetScoreFunctor(WaypointScoringFn *pfnWaypointScoringFn);
     unsigned int GetBestWaypointID();
     unsigned int GetBestWaypointID(unsigned int);
 protected:
     virtual bool VisitNode(const Asura_Navigation::NavigationFunctor::RunningSearchData &xData);
 private:
-    /* 0x0034 */ unsigned int (__cdecl *m_pfnWaypointScoringFn)(Asura_Navigation::Sniper2_FindPositionParams);
+    /* 0x0034 */ WaypointScoringFn *m_pfnWaypointScoringFn;
     /* 0x0038 */ Asura_Navigation::Sniper2_FindPositionParams m_xPosEvalParams;
     /* 0x0058 */ unsigned int m_uBestScores[2];
     /* 0x0060 */ unsigned int m_uBestWaypoints[2];

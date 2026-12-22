@@ -1814,7 +1814,7 @@ void Axon_ChooseNode_ScoreItem_Direction::WriteToChunkStream(Asura_Chunk_Stream 
     m_xMaxAngle.WriteToChunkStream(xStream);
 }
 // match: 0x0182E640
-// stop: CRC: bytes and referents exact; the target's $LN labels run one higher here (a construct that emits no code)
+// stop: relocation CRC only: the target's $LN labels run one higher; only a branch without code adds one (an empty else, or an if on a constant), and neither the lines nor the block records show which or where
 bool Axon_ChooseNode_ScoreItem_Direction::PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour) {
     if (!Axon_ChooseNode_ScoreItem::PreScoreInitialise(xOwnerBehaviour)) {
 
