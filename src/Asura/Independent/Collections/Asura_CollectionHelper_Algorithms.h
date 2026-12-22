@@ -618,35 +618,40 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2, TCmp 
 template <typename TCollection, typename TData>
 inline bool Shift(TCollection &xCollection, const unsigned int uCapacity, const unsigned int uBegin, const unsigned int uEnd, const int iShift)
 {
-    if (uBegin > uEnd) {
+    if (uBegin > uEnd)
+    {
         ASURA_ASSERT(false, "Invalid range specified");
         return false;
-    } else {
-        if (iShift == 0) {
+    }
+    else
+    {
+        if (iShift == 0)
+        {
             return true;
-        } else {
+        }
+        else
+        {
             const int iMinIndex = uBegin + iShift;
             const int iMaxIndex = uEnd + iShift;
 
-
-
-
-
-
-
-            if (iShift < 0 && iMinIndex < 0) {
+            if (iShift < 0 && iMinIndex < 0)
+            {
                 ASURA_ASSERT(false, "Shift value outside of array-bounds.");
                 return false;
-            } else if (iShift > 0 && iMaxIndex > static_cast<int>(uCapacity)) {
-
-
+            }
+            else if (iShift > 0 && iMaxIndex > static_cast<int>(uCapacity))
+            {
                 ASURA_ASSERT(false, "Shift value outside of array-bounds.");
                 return false;
-            } else {
+            }
+            else
+            {
                 void *pxSource = &xCollection[uBegin];
                 void *pxDest = &xCollection[iMinIndex];
                 const unsigned int uNumIndices = uEnd - uBegin;
                 const unsigned int uSize = uNumIndices * sizeof(TData);
+
+
 
                 Asura_Mem::Move(pxDest, pxSource, uSize);
                 return true;
@@ -654,11 +659,6 @@ inline bool Shift(TCollection &xCollection, const unsigned int uCapacity, const 
         }
     }
 }
-
-
-
-
-
 
 
 
@@ -1378,9 +1378,9 @@ void Impl_AdjustHeap(const TIterator &xStart, int iHole, int iBottom, typename T
 {
     int iTop = iHole;
     int iIndex = 2 * iHole + 2;
-    for (; iIndex < iBottom; iIndex = 2 * iHole + 2)
+    for (; iIndex < iBottom; iIndex = 2 * iIndex + 2)
     {
-        if ((xStart + iIndex).GetData() < (xStart + (iIndex - 1)).GetData())
+        if ((xStart + iIndex).GetData() < (xStart + iIndex - 1).GetData())
         {
             --iIndex;
         }
@@ -1391,7 +1391,7 @@ void Impl_AdjustHeap(const TIterator &xStart, int iHole, int iBottom, typename T
 
     if (iIndex == iBottom)
     {
-        (xStart + iHole).GetData() = (xStart + (iBottom - 1)).GetData();
+        (xStart + iHole).GetData() = (xStart + iBottom - 1).GetData();
         iHole = iBottom - 1;
     }
 
@@ -1569,7 +1569,7 @@ void Impl_Median(TIterator xStart, TIterator xMid, TIterator xEnd)
         const unsigned int iStep = (xEnd - xStart + 1) / 8;
         Impl_Median3(xStart, xStart + iStep, xStart + 2 * iStep);
         Impl_Median3(xMid - iStep, xMid, xMid + iStep);
-        Impl_Median3(xEnd - 2 * iStep, xEnd - iStep, xEnd);
+        Impl_Median3(xEnd - 2 * iStep, xEnd - iStep, xStart);
         Impl_Median3(xStart + iStep, xMid, xEnd - iStep);
     }
     else
@@ -1869,7 +1869,7 @@ void Impl_QuickSort(TIterator xStart, TIterator xEnd, int iMaxPartition)
 template <typename TIterator>
 void Sort(TIterator &xStart, TIterator &xEnd, Asura_IteratorTag_RandomAccess)
 {
-    Impl_QuickSort(xStart, xEnd, xEnd - xStart);
+    Impl_QuickSort(xStart, xEnd, xStart - xEnd);
 }
 
 

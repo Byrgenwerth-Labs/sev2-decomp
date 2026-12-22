@@ -84,7 +84,7 @@ class String_LessThan {
 public:
 
     // match: 0x012CACD0
-    bool operator()(const T xLHS, const T xRHS) const
+    bool operator()(T xLHS, T xRHS) const
     {
         return Asura_StringUtil::Compare(xLHS, xRHS, bIGNORE_CASE) < 0;
     }
@@ -102,7 +102,7 @@ class String_Equal {
 public:
 
     // match: 0x012B2F50
-    bool operator()(const T xLHS, const T xRHS) const
+    bool operator()(T xLHS, T xRHS) const
     {
         return Asura_StringUtil::Compare(xLHS, xRHS, bIGNORE_CASE) == 0;
     }

@@ -43,7 +43,7 @@ static const char *g_szInvalidString = "Invalid";
 
 
 // data: 0x01E596C0
-static const unsigned int g_uInvalidHash = Asura_GetHashID(g_szInvalidString);
+static const unsigned int g_uInvalidHash = Asura_GetHashID("Invalid");
 
 
 
@@ -447,11 +447,11 @@ unsigned int Asura_UnitTest_Collection<TCollection, TKey>::FillDataUsingIterator
 {
     unsigned int uIndex = 0;
 
+
     for (unsigned int u = 0; u < g_uTotalNumbers; u++)
     {
         axData[u].MakeBlank();
     }
-
 
 
     for (TIterator xIterator(xCollection.GetBegin()); xIterator.IsIterating(); xIterator.Next(), uIndex++)
@@ -669,8 +669,8 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestIteratorCatagory(TCollect
         ASURA_UNITTEST_CHECK(xIt != xBegin);
         ASURA_UNITTEST_CHECK(xIt == xEnd);
     }
-}
 
+}
 // match: 0x01297460
 template <typename TCollection, typename TKey> template <typename TIterator>
 void Asura_UnitTest_Collection<TCollection, TKey>::TestIteratorCatagory(TCollection &xCollection, Asura_IteratorTag_Bidirectional)
@@ -744,8 +744,8 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestIteratorCatagory(TCollect
 
         ASURA_UNITTEST_CHECK(uCount == xCollection.GetSize());
     }
-}
 
+}
 // match: 0x0129BA00
 template <typename TCollection, typename TKey> template <typename TIterator>
 void Asura_UnitTest_Collection<TCollection, TKey>::TestIteratorCatagory(TCollection &xCollection, Asura_IteratorTag_RandomAccess)
@@ -833,8 +833,8 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestIteratorCatagory(TCollect
         ASURA_UNITTEST_CHECK(( xIt - xBegin ) == iPosition);
         ASURA_UNITTEST_CHECK(( xIt - xEnd ) == ( iPosition - static_cast< int >( xCollection.GetSize() ) ));
     }
-}
 
+}
 
 
 
@@ -912,6 +912,7 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestErase(TCollection &xColle
     InitialiseFull(xCollection);
 
 
+
     for (unsigned int u = 0; u < uNumToErase; )
     {
         const unsigned int uIndex = Asura_Random::GetIntU(0, g_uTotalNumbers - 1);
@@ -943,7 +944,6 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestErase(TCollection &xColle
     for (unsigned int u = 0; u < g_uTotalNumbers; u++)
     {
         bool bCheckThisIndex = true;
-
 
 
         for (unsigned int v = 0; bCheckThisIndex && v < uNumToErase; v++)
@@ -1170,12 +1170,12 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestSerialisation(TCollection
         }
         else
         {
-            m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, "Mismatch between data written and that read back in during collection unit-test"));
-            __debugbreak();
-            return;
+            m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, "Mismatch between data written and that read back in during collection unit-test")); __debugbreak(); return;
         }
     }
 }
+
+
 
 
 
@@ -1252,13 +1252,13 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestCopy(TCollection &xCollec
             while (xIterator.IsIterating() && xCopiedIterator.IsIterating())
             {
                 ASURA_UNITTEST_CHECK(xCopiedIterator.GetData() == xIterator.GetData());
+
                 xIterator.Next();
                 xCopiedIterator.Next();
             }
         }
     }
 }
-
 // match: 0x01271CC0
 template <typename TCollection, typename TKey>
 void Asura_UnitTest_Collection<TCollection, TKey>::TestUnion()
@@ -1275,17 +1275,17 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestUnion()
         Asura_Collection_Vector<int> xIntCol1(iNumInt1);
         for (int i = 0; i < iNumInt1; ++i)
         {
-            xIntCol1.PushBack(aiInt1[i]);
+            xIntCol1.Insert(aiInt1[i]);
         }
         Asura_Collection_Vector<int> xIntCol2(iNumInt2);
         for (int i = 0; i < iNumInt2; ++i)
         {
-            xIntCol2.PushBack(aiInt2[i]);
+            xIntCol2.Insert(aiInt2[i]);
         }
         Asura_Collection_Vector<int> xIntExpRes(iNumIntRes);
         for (int i = 0; i < iNumIntRes; ++i)
         {
-            xIntExpRes.PushBack(aiIntRes[i]);
+            xIntExpRes.Insert(aiIntRes[i]);
         }
         Asura_Collection_Vector<int> xIntRes(iNumIntRes);
 
@@ -1312,17 +1312,17 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestUnion()
     Asura_Collection_Vector<const char *> xCharCol1(iNumChar1);
     for (int i = 0; i < iNumChar1; ++i)
     {
-        xCharCol1.PushBack(acChar1[i]);
+        xCharCol1.Insert(acChar1[i]);
     }
     Asura_Collection_Vector<const char *> xCharCol2(iNumChar2);
     for (int i = 0; i < iNumChar2; ++i)
     {
-        xCharCol2.PushBack(acChar2[i]);
+        xCharCol2.Insert(acChar2[i]);
     }
     Asura_Collection_Vector<const char *> xCharExpRes(iNumCharRes);
     for (int i = 0; i < iNumCharRes; ++i)
     {
-        xCharExpRes.PushBack(acCharRes[i]);
+        xCharExpRes.Insert(acCharRes[i]);
     }
     Asura_Collection_Vector<const char *> xCharRes(iNumCharRes);
 
@@ -1361,32 +1361,32 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestIncludes()
     Asura_Collection_Vector<int> xIntCol1(iNumInt1);
     for (int i = 0; i < iNumInt1; ++i)
     {
-        xIntCol1.PushBack(aiInt1[i]);
+        xIntCol1.Insert(aiInt1[i]);
     }
     Asura_Collection_Vector<int> xIntCol2(iNumInt2);
     for (int i = 0; i < iNumInt2; ++i)
     {
-        xIntCol2.PushBack(aiInt2[i]);
+        xIntCol2.Insert(aiInt2[i]);
     }
     Asura_Collection_Vector<int> xIntCol3(iNumInt3);
     for (int i = 0; i < iNumInt3; ++i)
     {
-        xIntCol3.PushBack(aiInt3[i]);
+        xIntCol3.Insert(aiInt3[i]);
     }
     Asura_Collection_Vector<int> xIntCol4(iNumInt4);
     for (int i = 0; i < iNumInt4; ++i)
     {
-        xIntCol4.PushBack(aiInt4[i]);
+        xIntCol4.Insert(aiInt4[i]);
     }
     Asura_Collection_Vector<int> xIntCol5(iNumInt5);
     for (int i = 0; i < iNumInt5; ++i)
     {
-        xIntCol5.PushBack(aiInt5[i]);
+        xIntCol5.Insert(aiInt5[i]);
     }
     Asura_Collection_Vector<int> xIntCol6(iNumInt6);
     for (int i = 0; i < iNumInt6; ++i)
     {
-        xIntCol6.PushBack(aiInt6[i]);
+        xIntCol6.Insert(aiInt6[i]);
     }
 
     ASURA_UNITTEST_CHECK(
@@ -1527,11 +1527,11 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestTransform()
     Asura_Collection_Vector<int> xExpectedOutput(iNumInts);
     for (int i = 0; i < iNumInts; ++i)
     {
-        xInput.PushBack(aiInts[i]);
-        xExpectedOutput.PushBack(aiInts[i] + 1);
+        xInput.Insert(aiInts[i]);
+        xExpectedOutput.Insert(aiInts[i] + 1);
     }
-
     Asura_Collection_Vector<int> xOutput(iNumInts);
+
     Asura_CollectionHelper_Algorithms::Transform(xInput.GetBegin(), xInput.GetEnd(), xOutput, AddOne);
     ASURA_UNITTEST_CHECK(
         xExpectedOutput.GetSize() == xOutput.GetSize() &&
@@ -1548,7 +1548,7 @@ class CollectionsLinkedListTest : public Asura_UnitTest_Collection<Asura_Collect
     typedef Asura_UnitTest_Collection<Asura_Collection_LinkedList<Asura_String>, void> PARENT;
 public:
     // match: 0x012DEF60
-    CollectionsLinkedListTest() : PARENT("Collections: LinkedList") {} protected: virtual void PerformTest(); }; // match: 0x01246030
+    CollectionsLinkedListTest() : PARENT("Collections: LinkedList") {} protected: virtual void PerformTest(); } CollectionsLinkedListInstance; // match: 0x01246030
 void CollectionsLinkedListTest::PerformTest() {
     Asura_Collection_LinkedList<Asura_String> xCollection;
 
@@ -1577,7 +1577,7 @@ void CollectionsLinkedListTest::PerformTest() {
     TestAlgorithmSort(xCollection);
 
     {
-        // data: 0x019A7648
+
         static const unsigned int uCAPACITY = 20;
         Asura_Mempool xMempool(16, uCAPACITY, NULL);
         Asura_CollectionHelper_AllocationMemPool xMempoolHelper(xMempool);
@@ -1595,8 +1595,8 @@ void CollectionsLinkedListTest::PerformTest() {
     }
 
 }
-// data: 0x01E596C4
-static CollectionsLinkedListTest CollectionsLinkedListInstance;
+
+
 
 
 
@@ -1656,7 +1656,7 @@ class CollectionsVectorTest : public Asura_UnitTest_Collection<Asura_Collection_
     typedef Asura_UnitTest_Collection<Asura_Collection_Vector<Asura_String>, void> PARENT;
 public:
     // match: 0x012DF460
-    CollectionsVectorTest() : PARENT("Collections: Vector") {} protected: virtual void PerformTest(); }; // match: 0x01246960
+    CollectionsVectorTest() : PARENT("Collections: Vector") {} protected: virtual void PerformTest(); } CollectionsVectorInstance; // match: 0x01246960
 void CollectionsVectorTest::PerformTest() {
     Asura_Collection_Vector<Asura_String> xCollection;
 
@@ -1694,8 +1694,8 @@ void CollectionsVectorTest::PerformTest() {
 
     TestAlgorithmSort(xCollection);
 }
-// data: 0x01E59704
-static CollectionsVectorTest CollectionsVectorInstance;
+
+
 
 
 
@@ -1740,7 +1740,7 @@ class CollectionsSortedVectorTest : public Asura_UnitTest_Collection<Asura_Colle
     typedef Asura_UnitTest_Collection<Asura_Collection_SortedVector<Asura_String, Asura_String, Asura_GeneralPurposeFunctors::LessThan<Asura_String> >, Asura_String> PARENT;
 public:
     // match: 0x012DF960
-    CollectionsSortedVectorTest() : PARENT("Collections: SortedVector") {} protected: virtual void PerformTest(); }; // match: 0x01246CE0
+    CollectionsSortedVectorTest() : PARENT("Collections: SortedVector") {} protected: virtual void PerformTest(); } CollectionsSortedVectorInstance; // match: 0x01246CE0
 void CollectionsSortedVectorTest::PerformTest() {
     Asura_Collection_SortedVector<Asura_String, Asura_String, Asura_GeneralPurposeFunctors::LessThan<Asura_String> > xCollection;
 
@@ -1768,8 +1768,8 @@ void CollectionsSortedVectorTest::PerformTest() {
 
 
 }
-// data: 0x01E59744
-static CollectionsSortedVectorTest CollectionsSortedVectorInstance;
+
+
 
 
 
@@ -1779,7 +1779,7 @@ class CollectionsMultiMapTest : public Asura_UnitTest_Collection<Asura_Collectio
     typedef Asura_UnitTest_Collection<Asura_Collection_MultiMap<unsigned int, Asura_String>, unsigned int> PARENT;
 public:
     // match: 0x012DFBE0
-    CollectionsMultiMapTest() : PARENT("Collections: MultiMap") {} protected: virtual void PerformTest(); }; // match: 0x01246E80
+    CollectionsMultiMapTest() : PARENT("Collections: MultiMap") {} protected: virtual void PerformTest(); } CollectionsMultiMapInstance; // match: 0x01246E80
 void CollectionsMultiMapTest::PerformTest() {
     Asura_Collection_MultiMap<unsigned int, Asura_String> xCollection;
 
@@ -1804,8 +1804,8 @@ void CollectionsMultiMapTest::PerformTest() {
 
 
 }
-// data: 0x01E59764
-static CollectionsMultiMapTest CollectionsMultiMapInstance;
+
+
 
 
 
@@ -1844,7 +1844,7 @@ class CollectionsMapTest : public Asura_UnitTest_Collection<Asura_Collection_Map
     typedef Asura_UnitTest_Collection<Asura_Collection_Map<unsigned int, Asura_String>, unsigned int> PARENT;
 public:
     // match: 0x012DFE60
-    CollectionsMapTest() : PARENT("Collections: Map") {} protected: virtual void PerformTest(); }; // match: 0x01247080
+    CollectionsMapTest() : PARENT("Collections: Map") {} protected: virtual void PerformTest(); } CollectionsMapInstance; // match: 0x01247080
 void CollectionsMapTest::PerformTest() {
     Asura_Collection_Map<unsigned int, Asura_String> xCollection;
 
@@ -1869,8 +1869,8 @@ void CollectionsMapTest::PerformTest() {
 
 
 }
-// data: 0x01E59784
-static CollectionsMapTest CollectionsMapInstance;
+
+
 
 
 
@@ -1909,7 +1909,7 @@ class CollectionsBinaryTreeTest : public Asura_UnitTest_Collection<Asura_Collect
     typedef Asura_UnitTest_Collection<Asura_Collection_BinaryTree<unsigned int, Asura_String, Asura_GeneralPurposeFunctors::LessThan<unsigned int> >, unsigned int> PARENT;
 public:
     // match: 0x012E00E0
-    CollectionsBinaryTreeTest() : PARENT("Collections: BinaryTree") {} protected: virtual void PerformTest(); }; // match: 0x01247220
+    CollectionsBinaryTreeTest() : PARENT("Collections: BinaryTree") {} protected: virtual void PerformTest(); } CollectionsBinaryTreeInstance; // match: 0x01247220
 void CollectionsBinaryTreeTest::PerformTest() {
     Asura_Collection_BinaryTree<unsigned int, Asura_String, Asura_GeneralPurposeFunctors::LessThan<unsigned int> > xCollection;
 
@@ -1927,8 +1927,8 @@ void CollectionsBinaryTreeTest::PerformTest() {
 
 
 }
-// data: 0x01E597A4
-static CollectionsBinaryTreeTest CollectionsBinaryTreeInstance;
+
+
 
 
 
@@ -1957,9 +1957,9 @@ class CollectionsHashTableTest : public Asura_UnitTest_Collection<Asura_Collecti
     typedef Asura_UnitTest_Collection<Asura_Collection_HashTable<unsigned int, Asura_String, Asura_Default_Hash<unsigned int> >, unsigned int> PARENT;
 public:
     // match: 0x012E05E0
-    CollectionsHashTableTest() : PARENT("Collections: HashTable") {} protected: virtual void PerformTest(); }; // match: 0x01247500
+    CollectionsHashTableTest() : PARENT("Collections: HashTable") {} protected: virtual void PerformTest(); } CollectionsHashTableInstance; // match: 0x01247500
 void CollectionsHashTableTest::PerformTest() {
-    Asura_Collection_HashTable<unsigned int, Asura_String, Asura_Default_Hash<unsigned int> > xCollection;
+    Asura_Collection_HashTable<unsigned int, Asura_String, Asura_Default_Hash<unsigned int> > xCollection(256);
 
 
     TestClear(xCollection);
@@ -1973,5 +1973,3 @@ void CollectionsHashTableTest::PerformTest() {
 
     TestSerialisation(xCollection, false);
 }
-// data: 0x01E597E4
-static CollectionsHashTableTest CollectionsHashTableInstance;
