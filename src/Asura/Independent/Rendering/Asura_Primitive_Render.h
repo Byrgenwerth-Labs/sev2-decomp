@@ -346,21 +346,21 @@ inline void Asura_Primitive_Render::DrawLineWorld(const Asura_AVector3 &xStart, 
     const bool bIgnoreZBuffer = !s_bUseZBuffer;
     Internal_AddLine(bWorldSpace, bIgnoreZBuffer, xStart3, xEnd3, uARGB);
 }
+// match: 0x00BB8E90
+inline void Asura_Primitive_Render::DrawLineScreen(const Asura_Vector_2 &xStart, const Asura_Vector_2 &xEnd, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    Asura_Vector_3 xStart3(xStart.x, xStart.y, 0.0f);
+    Asura_Vector_3 xEnd3(xEnd.x, xEnd.y, 0.0f);
+    const bool bWorldSpace = false;
+    const bool bIgnoreZBuffer = true;
+    Internal_AddLine(bWorldSpace, bIgnoreZBuffer, xStart3, xEnd3, uARGB);
+}
 
 // match: 0x00CAB260
 inline void Asura_Primitive_Render::DrawArrowWorld(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, const unsigned int uARGB, const float fHeadProportion, const float fCrossSize)

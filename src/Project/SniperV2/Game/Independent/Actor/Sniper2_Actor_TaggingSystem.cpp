@@ -314,8 +314,8 @@ void Sniper2_Tag::RenderLocation()
 
 
 // pdbx: overlap: the first line entry of Sniper2_Tag::RenderLocation_Internal is line 320, but line 326 is the first free one
-
 // match: 0x0173E820
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Tag::RenderLocation_Internal
 void Sniper2_Tag::RenderLocation_Internal() {
     if (Sniper2_Actor_Tagging_System::s_pxTaggingSystem != NULL) {

@@ -274,8 +274,8 @@ unsigned int Sniper2_Navigation_System::DetermineLargestNavigationFunctorSize()
     return uLargestNavigationFunctorSize;
 }
 #include "Core/Asura_MemoryManagement_DebugOff.h"
-
 // match: 0x017A3530
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Navigation::NavigationFunctor *Sniper2_Navigation_System::CreateNavigationFunctorHere(const int iType, void *pMemory) {
     switch (iType)
     {

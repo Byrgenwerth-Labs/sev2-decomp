@@ -2358,8 +2358,8 @@ void Sniper2_Vertebrate_AnimationHandler::SetCurrentAnimStateLooped(const bool b
 
 
 
+
 // match: 0x017536D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Sniper2_Vertebrate_AnimationHandler::RecreateFlinchGroup(unsigned int uGroupHash, const char *szGroupName, Asura_AnimationController_Group *&pxGroup, unsigned int uPriority)
 {
     unsigned int uGroupControllerHash = 0u;
