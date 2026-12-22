@@ -3327,8 +3327,8 @@ Asura_NetMsg_MasterInstance::Asura_NetMsg_MasterInstance(unsigned int uGuid, con
 
     pxNetMsg->AddToMasterInstanceList(this);
 }
-
 // match: 0x0105C690
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_NetMsg_MasterInstance::~Asura_NetMsg_MasterInstance()
 {
     delete[] m_pucCurrentData;

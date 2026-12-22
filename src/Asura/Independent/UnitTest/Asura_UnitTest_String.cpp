@@ -372,8 +372,8 @@ void StringGeneralTestsTest::PerformTest()
     }
 }
 // match: 0x0139BD10
-void StringBufferGeneralTestsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void StringBufferGeneralTestsTest::PerformTest() {
     Asura_String xTestString("Australia.guff");
     Asura_StringBuffer<64> xTest1(xTestString.GetString());
 

@@ -3355,8 +3355,8 @@ void Asura_DebugVariableSystem::AddCmd(const wchar_t *wszName, Asura_CommandCons
     }
 }
 // match: 0x0100DE40
-void Asura_DebugVariableSystem::DelVar(const wchar_t *wszName)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_DebugVariableSystem::DelVar(const wchar_t *wszName) {
     wchar_t *wszConvertedName = ConvertName(wszName);
     DVS_Item *pxNode = FindItem(wszConvertedName);
     if (pxNode && pxNode->m_pxVariable) {
