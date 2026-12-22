@@ -189,8 +189,8 @@ void Sniper2_BulletCam_Phase::InitialiseFromMainBlueprint(const Asura_Blueprint 
 
 
 
+
 // match: 0x0177C6D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_BulletCam_Phase::ValidateCameraPath(const Asura_Vector_3 &xInitialCamPos, const Asura_Vector_3 &xFinalCamPos, const Asura_Vector_3 &xLookAtTarget, const Sniper2_ClientEntity_PhysicalObject &xIgnoreEntity, Asura_Vector_3 &xAdjustedInitialPos, Asura_Vector_3 &xAdjustedFinalPos) const
 {
     xAdjustedInitialPos = xInitialCamPos;
@@ -2139,8 +2139,8 @@ bool Sniper2_BulletCam_HitPhase_CircleImpact::Validate(const Sniper2_BulletPathN
 
 
 
-
 // match: 0x017861C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_BulletCam_HitPhase_CircleImpact::GetXRayPosition(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri, float &fRadius) const
 {
     const Asura_Vector_3 &xBulletPos = m_xOwner.GetBulletPos();
