@@ -135,7 +135,7 @@ Asura_CollisionMesh::Asura_CollisionMesh(const char *&pcChunkBuffer)
     ReadFromChunkStream(xStream, true, NULL);
 }
 // match: 0x0102AD40
-// stop: CRC relocation CRC only (0 bytes differ, data CRC 0xEC41E85A identical, $LN label numbering)
+// stop: CRC: $LN base +1 with the lines exact; no construct with byte or line evidence adds the label
 void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool bConvertMaterialIDs, int *piOutputVersion) {
     Asura_Chunk_Stream_ReadHelper<10> xReadHelper(xStream);
 
@@ -149,7 +149,9 @@ void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool 
         xReadHelper.Read(0, m_uNumberOfPolys);
         xReadHelper.Read(0, uHasFlagsArray);
         xReadHelper.Read(2, uHasMaterialArray);
+
         xReadHelper.Read(9, uHasMaterialResponseArray);
+
 
         int iOverallFlags = 0;
         xReadHelper.ReadOld(0, 3, iOverallFlags);
@@ -157,6 +159,8 @@ void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool 
         xReadHelper.Read(3, m_usOverallFlags);
 
         xReadHelper.Read(2, m_sOverallMaterial);
+
+
         if (m_sOverallMaterial != -1 && m_sOverallMaterial < 1000 && bConvertMaterialIDs)
         {
             m_sOverallMaterial = static_cast<short>(Asura_Material_System::ConvertIndex(m_sOverallMaterial));
@@ -168,10 +172,6 @@ void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool 
         xReadHelper.Read(0, m_fBoundingRadius);
 
         ResetBB();
-
-
-
-
 
         if (m_uNumberOfVertices > 0)
         {
@@ -196,15 +196,15 @@ void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool 
                 for (unsigned int u = 0; u < m_uNumberOfPolys; ++u)
                 {
                     xReadHelper.Read(2, m_psMaterialIDs[u]);
+
+
+
                     if (m_psMaterialIDs[u] != -1 && m_psMaterialIDs[u] < 1000 && bConvertMaterialIDs)
                     {
                         m_psMaterialIDs[u] = static_cast<short>(Asura_Material_System::ConvertIndex(m_psMaterialIDs[u]));
                     }
                 }
             }
-
-
-
 
             if (uHasMaterialResponseArray)
             {
@@ -215,22 +215,49 @@ void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool 
 
         unsigned int uToolsOverallFlags = 0;
         unsigned int uHasToolsFlags = 0;
+
         xReadHelper.Read(8, uToolsOverallFlags);
+
+
+
+
+
         xReadHelper.Read(8, uHasToolsFlags);
 
+        if (uHasToolsFlags) {
 
+            if (m_uNumberOfPolys > 0) {
 
-
-
-
-
-
-
-        if (uHasToolsFlags) { if (m_uNumberOfPolys > 0)
-        {
             unsigned int *puToolsPolygonFlags = new unsigned int[m_uNumberOfPolys];
+
             xReadHelper.ReadArray(0, m_uNumberOfPolys, puToolsPolygonFlags);
-        } }
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (xReadHelper.GetVersion() < 13)
         {
@@ -240,6 +267,8 @@ void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool 
             if (xReadHelper.GetVersion() == 12)
             {
                 Asura_LBAABB_Tree xLBAABBTree;
+
+
                 xLBAABBTree.ReadTreeAndNodesFromChunkStream(xStream);
                 xLBAABBTree.DeleteNodes();
             }
@@ -250,41 +279,12 @@ void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool 
         }
     }
 
+
     if (piOutputVersion)
     {
         *piOutputVersion = xReadHelper.GetVersion();
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
