@@ -464,7 +464,7 @@ private:
 
 
 
-
+// vtable: 0x0197665C
 template<class R, class U1>
 class Asura_Callback_UserData : public Asura_Callback_Base<R> {
     typedef R (__cdecl *CallbackFnPtr)(U1);
@@ -1096,7 +1096,7 @@ public:
 
 
 
-
+// vtable: 0x019764E8
 template<class R, class A1>
 class Asura_Callback_Void_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
     typedef R (__cdecl *CallbackFnPtr)(A1);
@@ -1321,9 +1321,9 @@ public:
 private:
     CallbackFnPtr m_pCallbackFnPtr;
 };
-
-
-
+// vtable: 0x01976560
+// vtable: 0x01976598
+// vtable: 0x019765D0
 // vtable: 0x01976528
 template<class R, class A1, class A2, class A3>
 class Asura_Callback_Base_3Arg {
@@ -1476,11 +1476,11 @@ private:
 
 
 
-
-
-
-
-
+// vtable: 0x01976544
+// vtable: 0x0197657C
+// vtable: 0x019765B4
+// vtable: 0x019765EC
+// vtable: 0x01976624
 // vtable: 0x0197650C
 template<class R, class A1, class A2, class A3>
 class Asura_Callback_Void_3Arg : public Asura_Callback_Base_3Arg<R, A1, A2, A3> {

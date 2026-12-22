@@ -644,10 +644,10 @@ bool Asura_CommandConsole::KeyPressOverride(wchar_t wcKey)
             UseInputHistoryEntry(INPUT_HISTORY_DELTA_FORWARD);
             return true;
         }
+        default: {
+            break;
+        }
     }
-
-
-
 
 
 
@@ -877,10 +877,10 @@ void Asura_CommandConsole::PrintRaw(const wchar_t *wszString)
 // match: 0x010058C0
 void Asura_CommandConsole::Printf(const wchar_t *wszFormat, ...)
 {
-
     va_list xArgs;
-    wchar_t wszBfr[128];
     va_start(xArgs, wszFormat);
+    wchar_t wszBfr[128];
+
     Asura_PrintfToBfr(wszBfr, wszFormat, xArgs, 128, true);
 
     Asura_StringUtil::StripWhitespace(wszBfr, Asura_StringUtil::STRIP_TRAILING);
@@ -906,8 +906,8 @@ void Asura_CommandConsole::Printf(const wchar_t *wszFormat, ...)
 void Asura_CommandConsole::Printf(const char *szFormat, ...)
 {
     va_list xArgs;
-    char szBfr[128];
     va_start(xArgs, szFormat);
+    char szBfr[128];
 
     Asura_PrintfToBfr(szBfr, szFormat, xArgs, 128, true);
 
@@ -955,18 +955,18 @@ bool Asura_CommandConsole::ConsoleCmd_SetDVSBorder(float fBorder, bool bInterrog
 
         Printf("sets amount of screen on each side left as border (0.0 to 0.2)");
 
-
-
-    } else if (fBorder >= 0.0f && fBorder <= 0.2f) {
-
-        Asura_CommandConsole_IO_Default::SetDVSBorder(fBorder);
-
     } else {
 
-        Printf("must be from 0.0 to 0.2");
-        return false;
-    }
+        if (fBorder >= 0.0f && fBorder <= 0.2f) {
 
+            Asura_CommandConsole_IO_Default::SetDVSBorder(fBorder);
+
+        } else {
+
+            Printf("must be from 0.0 to 0.2");
+            return false;
+        }
+    }
     return true;
 }
 
@@ -981,18 +981,18 @@ bool Asura_CommandConsole::ConsoleCmd_SetBorder(float fBorder, bool bInterrogate
 
         Printf(L"cur border is %.1f.", Asura_Maths::FtoD(g_pxIO->GetBorderX()));
 
-    } else if (fBorder >= 0.0f && fBorder <= 10.0f) {
-
-        g_pxIO->SetBorderX(fBorder);
-
     } else {
 
-        Printf(L"value must be between 0.0 and 10.0");
+        if (fBorder >= 0.0f && fBorder <= 10.0f) {
 
-        return false;
+            g_pxIO->SetBorderX(fBorder);
+
+        } else {
+
+            Printf(L"value must be between 0.0 and 10.0");
+            return false;
+        }
     }
-
-
     return true;
 }
 // match: 0x01005F80
@@ -1002,8 +1002,8 @@ bool Asura_CommandConsole::ConsoleCmd_SetFont(int iFont, bool bInterrogate, bool
 
         Printf(L"sets font handle. out-of-range values will cause default font to be used");
 
-
     } else {
+
         return g_pxIO->SetFont(iFont);
     }
     return true;
@@ -1016,20 +1016,20 @@ bool Asura_CommandConsole::ConsoleCmd_Quit(bool bHelp)
 
         Printf(L"Closes the application.");
 
-    } else if (Project_RequestQuit()) {
+    } else {
 
-        Printf(L"Bye!");
+        if (Project_RequestQuit()) {
 
-        if (IsConsoleDown()) {
+            Printf(L"Bye!");
 
-            Hide(true, true);
+            if (IsConsoleDown()) {
+
+                Hide(true, true);
+            }
+
+            Asura_DebugVariableSystem::CloseDisplayDVS();
         }
-
-
-
-        Asura_DebugVariableSystem::CloseDisplayDVS();
     }
-
 
     return true;
 }
@@ -1715,15 +1715,15 @@ bool Asura_CommandConsole_VarRepository::Remove(const wchar_t *wszVarName, const
 
             ASURA_ASSERTF(false, "Trying to remove console var '%S', but it doesn't exist.", wszVarName);
             return false;
+
+        } else {
+
+
+            UnlinkVar(*pxNodeToRemove);
+            delete pxNodeToRemove;
+            return true;
         }
-
-
-
-        UnlinkVar(*pxNodeToRemove);
-        delete pxNodeToRemove;
-        return true;
     }
-
 }
 // match: 0x01009090
 bool Asura_CommandConsole_VarRepository::IsVarReadOnly(const wchar_t *wszVarName)
@@ -1984,10 +1984,10 @@ bool Asura_CommandConsole_VarRepository::ReportValue(const wchar_t *wszVarName)
             Asura_CommandConsole::Printf(L"%s: %s", pxVar->GetName(), pxVar->m_xData.wszData);
             break;
         }
+        default: {
+            break;
+        }
     }
-
-
-
     return true;
 }
 // match: 0x0100A5E0
@@ -2017,10 +2017,10 @@ bool Asura_CommandConsole_VarRepository::ReportRange(const wchar_t *wszVarName)
             Asura_CommandConsole::Printf(L"Allowed length of %s: %d characters", pxVar->GetName(), pxVar->m_xData.uBfrSize - 1);
             break;
         }
+        default: {
+            break;
+        }
     }
-
-
-
 
 
 
@@ -2065,7 +2065,7 @@ bool Asura_CommandConsole_VarRepository::SetValue(const wchar_t *wszVarName, con
         return false;
     }
 
-
+    Var::Data &xData = pxVar->m_xData;
     bool bError = false;
     bool bOutOfRange = false;
     bool bModified = false;
@@ -2103,11 +2103,11 @@ bool Asura_CommandConsole_VarRepository::SetValue(const wchar_t *wszVarName, con
 
             if (Asura_StringUtil::GetFloatValue(wszValue, &fValue)) {
 
-                if (fValue >= pxVar->m_xData.fLowerLimit && fValue <= pxVar->m_xData.fUpperLimit) {
+                if (fValue >= xData.fLowerLimit && fValue <= xData.fUpperLimit) {
 
-                    if (*pxVar->m_xData.pfData != fValue) {
+                    if (*xData.pfData != fValue) {
 
-                        *pxVar->m_xData.pfData = fValue;
+                        *xData.pfData = fValue;
                         bModified = true;
                     }
                     bError = false;
@@ -2129,11 +2129,11 @@ bool Asura_CommandConsole_VarRepository::SetValue(const wchar_t *wszVarName, con
 
             if (Asura_StringUtil::GetIntValue(wszValue, &iValue)) {
 
-                if (iValue >= pxVar->m_xData.iLowerLimit && iValue <= pxVar->m_xData.iUpperLimit) {
+                if (xData.iLowerLimit <= iValue && iValue <= xData.iUpperLimit) {
 
-                    if (*pxVar->m_xData.piData != iValue) {
+                    if (*xData.piData != iValue) {
 
-                        *pxVar->m_xData.piData = iValue;
+                        *xData.piData = iValue;
                         bModified = true;
                     }
                     bError = false;
@@ -2158,17 +2158,17 @@ bool Asura_CommandConsole_VarRepository::SetValue(const wchar_t *wszVarName, con
 
 
 
-            if (uLen + 1 > pxVar->m_xData.uBfrSize) {
+            if (uLen + 1 > xData.uBfrSize) {
 
-                uLen = pxVar->m_xData.uBfrSize - 1;
+                uLen = xData.uBfrSize - 1;
                 bError = true;
                 wszTypeDesc = L"string";
                 wszExactErr = L"too long";
                 bOutOfRange = true;
             }
-            bModified = wcsncmp(pxVar->m_xData.wszData, wszValue, uLen) != 0;
-            wcsncpy(pxVar->m_xData.wszData, wszValue, uLen);
-            pxVar->m_xData.wszData[uLen] = L'\0';
+            bModified = wcsncmp(xData.wszData, wszValue, uLen) != 0;
+            wcsncpy(xData.wszData, wszValue, uLen);
+            xData.wszData[uLen] = L'\0';
             break;
         }
         case Var::TYPE_INVALID: {
@@ -2863,8 +2863,8 @@ static bool ParseCommandBuffer(const wchar_t *wszCmdBfr, bool bEcho, bool bInput
                     }
                     break;
                 case PARSESTATE_BETWEEN_CMD_AND_VALUE:
-                    if (iswspace(wNext)) { // RULE-EXCEPTION: R17, the target has an empty true branch
 
+                    if (iswspace(wNext)) { // RULE-EXCEPTION: R17, the target has an empty true branch
 
 
 
@@ -2875,10 +2875,10 @@ static bool ParseCommandBuffer(const wchar_t *wszCmdBfr, bool bEcho, bool bInput
                     }
                     break;
                 case PARSESTATE_INSIDE_PARAMETER:
+
                     *wszParamOut++ = wNext;
                     break;
                 default:
-
 
                     ASURA_ASSERT(false, "Invalid syntax position.");
             }

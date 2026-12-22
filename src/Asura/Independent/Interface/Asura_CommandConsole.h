@@ -783,8 +783,8 @@ private:
 
 
 
-
-
+// vtable: 0x01976678
+// vtable: 0x019766A8
 template <typename T>
 class Asura_CommandConsole_HelperObject {
 public:
