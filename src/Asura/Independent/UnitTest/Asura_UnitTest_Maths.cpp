@@ -63,8 +63,8 @@ void SegmentGetMinDistSqdBetweenLineSegmentAndRayTest::PerformTest()
     Asura_Vector_3 xLineSegmentVector(0.0f, 0.0f, 1.0f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, Asura_Maths::GetMinDistSqdBetweenLineSegmentAndRay(xRayOrigin, xRayDirection, xLineSegmentOrigin, xLineSegmentVector), 0.000001f);
 }
+
 // match: 0x012EFCD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SegmentRayIntersectsTest::PerformTest() {
     Asura_Vector_3 xAlpha(0.0f, 0.0f, 0.0f);
     Asura_Vector_3 xBeta(0.0f, 0.0f, 1.0f);
@@ -212,8 +212,8 @@ void IntVector2PlusEqualsTest::PerformTest()
     xTemp += Asura_IntVector_2(1, 2);
     ASURA_UNITTEST_CHECK_EQUAL(xTemp, Asura_IntVector_2(3, 6));
 }
-
 // match: 0x012F2E30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void IntVector2SubtractionTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, 2), Asura_IntVector_2(2, 4) - Asura_IntVector_2(1, 2));
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, -6), Asura_IntVector_2(3, 5) - Asura_IntVector_2(2, 11));
@@ -328,8 +328,8 @@ void Asura_MathsSignTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-999));
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-INT_MAX));
 }
+
 // match: 0x012F6BC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsMinAndMaxTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::Min(0.0f, 0.0f));
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Min(1.0f, 1.0f));
@@ -437,8 +437,8 @@ void Asura_MathsClampToRangeTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(12.0f, Asura_Maths::ClampToRange(22.0f, 2.0f, 12.0f));
     ASURA_UNITTEST_CHECK_EQUAL(12.0f, Asura_Maths::ClampToRange(12.0f, 2.0f, 15.0f));
 }
-
 // match: 0x012FDAD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsSmoothStepTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::SmoothStep<float>(1.0f, 2.0f, 3.0f));
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::SmoothStep<float>(2.0f, 2.0f, 3.0f));
@@ -1378,8 +1378,8 @@ void Asura_Matrix_3x3OriFromDirectionTest::PerformTest() {
     ASURA_UNITTEST_CHECK_VECTOR3(Asura_Vector_3(xResultMatrix.e12, xResultMatrix.e22, xResultMatrix.e32) ^ Asura_Vector_3(xResultMatrix.e13, xResultMatrix.e23, xResultMatrix.e33), Asura_Vector_3(xResultMatrix.e11, xResultMatrix.e21, xResultMatrix.e31), fEPSILON);
     ASURA_UNITTEST_CHECK_VECTOR3(Asura_Vector_3(xResultMatrix.e13, xResultMatrix.e23, xResultMatrix.e33) ^ Asura_Vector_3(xResultMatrix.e11, xResultMatrix.e21, xResultMatrix.e31), Asura_Vector_3(xResultMatrix.e12, xResultMatrix.e22, xResultMatrix.e32), fEPSILON);
 }
+
 // match: 0x01313CD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Matrix_3x3OriFromNormalTest::PerformTest() {
     Asura_Matrix_3x3 xResultMatrix;
     Asura_Vector_3 xNormal(1.0f, 2.0f, 3.0f);
@@ -2041,8 +2041,8 @@ void Asura_QuatDotTest::PerformTest()
     ASURA_UNITTEST_CHECK(xQuat1.Dot(xQuat2) == (2.0f + 6.0f + 15.0f));
     ASURA_UNITTEST_CHECK(xQuat2.Dot(xQuat3) == (2.0f + 6.0f + 15.0f - 1.0f));
 }
+
 // match: 0x0131F850
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatSlerpTest::PerformTest() {
     Asura_Quat xQuat;
     Asura_Quat xQuat1(2.0f, 3.0f, 5.0f, -1.0f);
@@ -2838,8 +2838,8 @@ void SphericalHarmonics_3IntegrateTest::PerformTest()
     float f = xSH1.Integrate(xSH2);
     ASURA_UNITTEST_CHECK_FLOAT(0.716228f, f, 0.000001f);
 }
+
 // match: 0x0132B460
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SphericalHarmonics_3ScaleTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     xSH[0] = 1.0f; xSH[1] = 2.0f;
