@@ -38,10 +38,12 @@ public:
 private:
     static bool Filter_DeInit(bool bHelp);
 public:
-    static void RequestLobbyEntry();
+    // match: 0x01656550
+    static void RequestLobbyEntry() { s_bRequestLobbyEntry = true; }
     // match: 0x01656590
     static void ClearLobbyRequest() { s_bRequestLobbyEntry = false; }
-    static bool IsLobbyEntryRequested();
+    // match: 0x016565D0
+    static bool IsLobbyEntryRequested() { return s_bRequestLobbyEntry; }
     static void SetupTeamNames();
     static bool RequestMap(const unsigned int uMapHash);
     static void RequestGametype(const unsigned char ucGametype);
