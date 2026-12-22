@@ -231,11 +231,11 @@ void Asura_ServerContainerInstance::ReadAllData(Asura_Chunk_Stream &xStream, Asu
 // Asura_ServerContainerInstance::SkipAllData
 void Asura_ServerContainerInstance::SkipAllData(Asura_Chunk_Stream &xStream, int iVersion)
 {
-    int iTerminator;
     while ((1 & 1) != 0) {
 
-        if (xStream.PeekInt() == -1) {
 
+        if (xStream.PeekInt() == -1) {
+            int iTerminator;
 
             xStream >> iTerminator;
             return;
@@ -261,10 +261,10 @@ void Asura_ServerContainerInstance::SkipAllData(Asura_Chunk_Stream &xStream, int
 // Asura_ServerContainerInstance::WriteAllData
 void Asura_ServerContainerInstance::WriteAllData(Asura_Chunk_Stream &xStream, Asura_ServerContainerInstance *pxInstance)
 {
-    int iZero;
     if (pxInstance == NULL) {
 
-        iZero = 0;
+
+        int iZero = 0;
         xStream << iZero;
         return;
     }

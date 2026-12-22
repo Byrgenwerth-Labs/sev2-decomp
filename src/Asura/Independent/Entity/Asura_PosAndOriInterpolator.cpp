@@ -384,8 +384,8 @@ void Asura_PosAndOriInterpolator::GetPosAndVel(Asura_Vector_3 &xPosOutput, Asura
 
             Asura_Matrix_3x3 xCurrentOutputMat;
             GetCurrentOrientation(xCurrentOutputMat);
-
             // guess: two ifs on one line: with && the scope number of the last assert's static is one short (relocation CRC)
+
             if (bExtrapolatingForward) if (xDeltaCOM.MagnitudeSquared() != 0.0f)
             {
                 Asura_AVector3 xStartPos(xLastPosCOM);
@@ -434,14 +434,14 @@ void Asura_PosAndOriInterpolator::GetPosAndVel(Asura_Vector_3 &xPosOutput, Asura
             OutputFrameAndTime();
             ASURA_OUTPUT_TO_DEBUGGER("output pos: {% 3.4f,% 3.4f,% 3.4f}, last = {% 3.4f,% 3.4f,% 3.4f}:% 3.4f, prev = {% 3.4f,% 3.4f,% 3.4f}:% 3.4f, speed = % 3.4f, td1 = % 3.4f, td2 = % 3.4f.\n", Asura_Maths::FtoD(xPosOutput.x), Asura_Maths::FtoD(xPosOutput.y), Asura_Maths::FtoD(xPosOutput.z), Asura_Maths::FtoD(xLastReportedPosition.x), Asura_Maths::FtoD(xLastReportedPosition.y), Asura_Maths::FtoD(xLastReportedPosition.z), fLastReportedServerTimestamp, Asura_Maths::FtoD(xPrevReportedPosition.x), Asura_Maths::FtoD(xPrevReportedPosition.y), Asura_Maths::FtoD(xPrevReportedPosition.z), fPrevReportedServerTimestamp, Asura_Maths::FtoD(xVelOutput.Magnitude()), Asura_Maths::FtoD(fTimeDelta), Asura_Maths::FtoD(fTimeDelta2));
         }
-
-
-        return;
     }
-    ASURA_ASSERT(false, "out-of-order or duplicate entry, this shouldn't happen");
-    xPosOutput = xLastReportedPosition;
-    xVelOutput.Zero();
 
+    else
+    {
+        ASURA_ASSERT(false, "out-of-order or duplicate entry, this shouldn't happen");
+        xPosOutput = xLastReportedPosition;
+        xVelOutput.Zero();
+    }
 }
 // match: 0x00DA3B60
 void Asura_PosAndOriInterpolator::GetCurrentOrientation(Asura_Matrix_3x3 &xOutputMat) const

@@ -488,8 +488,8 @@ void Asura_AsyncLoader::DestroyLoadingScreen()
         Asura_Render::BeginFrame();
         Asura_Render::ClearScreen(0xFF000000);
         Asura_Render::EndFrame();
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIterator = Asura_AsyncLoader::s_xLoadedMenuPages.GetBegin();
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIterator = Asura_AsyncLoader::s_xLoadedMenuPages.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
+
             const unsigned int uMenuHash = xIterator.GetData();
             Asura_GUIMenu_Menu_Page *pxPage = Asura_GUIMenu_System::GetMenuPageByID(uMenuHash);
             if (pxPage != NULL) {

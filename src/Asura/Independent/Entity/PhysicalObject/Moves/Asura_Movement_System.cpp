@@ -174,86 +174,86 @@ Asura_Movement_System::~Asura_Movement_System()
 void Asura_Movement_System::Update()
 {
     if (s_bUseDeferredUpdate && !s_bRunningDeferredUpdate) {
+
+
         s_xDeferredUpdateTree.AddNode(GetOwnerGuid(), this);
         return;
     }
+
     const Asura_Move *pxActiveMove = m_pxCurrentMove;
+
+
+
     if (m_xOwner.CanCurrentlyUseMoves()) {
+
         m_bUpdatingCurrentMove = true;
+
         while (m_bUpdatingCurrentMove) {
+
             const Asura_Move *pxOldMove = m_pxCurrentMove;
+
+
             m_pxCurrentMove = m_pxCurrentMove != NULL ? m_pxCurrentMove->Update() : NULL;
             m_bUpdatingCurrentMove = false;
+
+
+
             if (m_pxPendingMoveMessage != NULL) {
+
                 HandleMessage(m_pxPendingMoveMessage);
                 Asura_Network::DestroyMessage(m_pxPendingMoveMessage);
                 m_pxPendingMoveMessage = NULL;
             }
+
             if (m_pxCurrentMove != NULL) {
+
                 m_bUpdatingCurrentMove = pxOldMove != m_pxCurrentMove;
+
             } else {
+
+
                 Asura_Move *pxMoveToStart = NULL;
-                Asura_List_It<Asura_Move> xIt(&m_xInitialMoveList);
-                for (; !xIt.Done(); xIt.Next()) {
+
+                for (Asura_List_It<Asura_Move> xIt(&m_xInitialMoveList); !xIt.Done(); xIt.Next()) {
+
                     Asura_Move *pxMove = xIt.GetCurrent();
                     if (pxMove != pxOldMove && !pxMove->StartedThisFrame() && pxMove->ShouldStart()) {
+
                         pxMoveToStart = pxMove;
                         break;
                     }
                 }
+
                 if (pxMoveToStart != NULL) {
+
                     m_bUpdatingCurrentMove = StartMove(*pxMoveToStart, NULL);
                 }
             }
         }
+
     } else {
+
         if (m_pxCurrentMove != NULL) {
+
             m_pxCurrentMove->Abort();
             m_pxCurrentMove = NULL;
         }
+
+
+
         if (m_pxPendingMoveMessage != NULL) {
+
             Asura_Network::DestroyMessage(m_pxPendingMoveMessage);
             m_pxPendingMoveMessage = NULL;
         }
     }
+
     if (pxActiveMove != NULL && m_pxCurrentMove == NULL) {
+
+
         SendChainCompleteMessage(pxActiveMove->GetHash());
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -491,19 +491,19 @@ void Asura_Movement_System::AddMove(Asura_Move *pxMove)
 {
     if (pxMove == NULL)
         return;
-
-    if (m_xMasterMoveTree.GetDataByHash(pxMove->m_uHash, true)) {
+    if (m_xMasterMoveTree.GetDataByHash(pxMove->m_uHash, true))
+    {
         ASURA_ASSERT(false, "Move is already registered with movement-system");
-        return;
     }
-    Asura_Move **ppxNewMove = m_xMasterMoveTree.AddNode(pxMove->m_uHash);
-    if (ppxNewMove != NULL) {
-        *ppxNewMove = pxMove;
+    else
+    {
+        Asura_Move **ppxNewMove = m_xMasterMoveTree.AddNode(pxMove->m_uHash);
+        if (ppxNewMove != NULL) {
+
+            *ppxNewMove = pxMove;
+        }
     }
 }
-
-
-
 
 
 

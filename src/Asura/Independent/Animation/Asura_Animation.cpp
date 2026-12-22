@@ -2137,7 +2137,7 @@ bool Asura_Animation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matri
 
 
     ASURA_ASSERTF(m_apxSkins[0]->m_pxSectionBoundingBoxData, "no bounding box data for skin '%s'", m_apxSkins[0]->Name.GetString());
-    if (!m_apxSkins[0]->m_pxSectionBoundingBoxData) { return false; }
+    if (!m_apxSkins[0]->m_pxSectionBoundingBoxData) return false;
 
 
 
@@ -2151,172 +2151,172 @@ bool Asura_Animation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matri
 
     if (pxInput->GetUpdateAnimationBoneData())
     {
-        m_xControllerData.UpdateBones(this, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_NORMAL_LOD); }
-
+        m_xControllerData.UpdateBones(this, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_NORMAL_LOD);
+    }
     m_xBoundsData.UpdateCoarseBoundingSphere(this);
     float fDistance;
     bool bLOSHit = false;
-
-
-
-
-
-
-
-
-    ASURA_ASSERT(m_xBoundsData.GetCoarseBoundingSphereRadius() >= 0.f, "Bounding sphere uninitialised?");
-
-
-
-
-    if (Asura_Maths::RayIntersectsSphere(pxInput->m_xOrigin, pxInput->m_xDirection, m_xBoundsData.GetBoundingSphereCentre(), m_xBoundsData.GetCoarseBoundingSphereRadius(), &fDistance))
     {
-        if (pxInput->m_bBoundingSphereOnly)
+
+
+
+
+
+
+
+        ASURA_ASSERT(m_xBoundsData.GetCoarseBoundingSphereRadius() >= 0.f, "Bounding sphere uninitialised?");
+
+
+
+
+        if (Asura_Maths::RayIntersectsSphere(pxInput->m_xOrigin, pxInput->m_xDirection, m_xBoundsData.GetBoundingSphereCentre(), m_xBoundsData.GetCoarseBoundingSphereRadius(), &fDistance))
         {
-            if (pxOutput->m_fDistanceToIntersection > fDistance)
+            if (pxInput->m_bBoundingSphereOnly)
             {
-
-                pxOutput->m_iHitBoneID = -1;
-                pxOutput->m_iHitAttachmentID = -1;
-                Asura_Vector_3 xSphereHitPosition = pxInput->m_xOrigin + pxInput->m_xDirection * fDistance;
-                pxOutput->m_xNormal = xSphereHitPosition - m_xBoundsData.GetBoundingSphereCentre();
-                pxOutput->m_xNormal.Normalise();
-                pxOutput->m_fDistanceToIntersection = fDistance;
-                pxOutput->m_usPolyFlags = 0;
-
-                pxOutput->m_uMaterialResponseHashID = 0;
-
-                bLOSHit = true;
-            }
-        }
-
-        else {
-            UpdateBoneWorkspace(*pxTweenStore, xPosition, xOrient);
-
-            for (int iSkinIndex = 0; iSkinIndex < ASURA_ANIMATION_SKIN_COUNT; iSkinIndex++)
-            {
-                if (m_apxSkins[iSkinIndex])
-                {
-                    for (int i = 0; i < m_apxSkins[0]->NumberOfBones; i++)
-                    {
-                        if (m_xIgnoreBoneForLOSFlags[i])
-                        {
-                            continue; }
-
-
-                        if (m_apxSkins[iSkinIndex]->SectionData && m_apxSkins[iSkinIndex]->SectionData[i].m_pxLOSMesh)
-                        {
-                            if (m_apxSkins[iSkinIndex]->SectionData[i].m_pxLOSMesh->LOSTest(g_xBonePositionWorkspace[i], g_xBoneOrientationWorkspace[i], pxInput, pxOutput))
-                            {
-
-
-                                pxOutput->m_iHitBoneID = i;
-                                pxOutput->m_iHitAttachmentID = -1;
-                                bLOSHit = true;
-                            }
-
-                        }
-
-                        else if (m_apxSkins[iSkinIndex]->m_pxSectionBoundingBoxData[i].m_uValid)
-                        {
-
-                            Asura_Vector_3 xAlpha = pxInput->m_xOrigin;
-                            Asura_Vector_3 xBeta = pxInput->m_xDirection;
-                            xAlpha -= g_xBonePositionWorkspace[i];
-
-                            Asura_Matrix_3x3 xMat = g_xBoneOrientationWorkspace[i];
-                            xMat.Transpose();
-
-                            xAlpha = xAlpha * xMat;
-                            xBeta = xBeta * xMat;
-
-                            Asura_Vector_3 xTempNormal;
-                            float fTempDist;
-                            bool bStartedInside;
-                            bool bIntersects;
-
-                            if (pxInput->m_bUseBoneScale)
-                            {
-
-                                Asura_Bounding_Box xBoundingBox = m_apxSkins[iSkinIndex]->m_pxSectionBoundingBoxData[i].m_xBB;
-
-                                xBoundingBox.Scale(pxInput->m_xBoneScale);
-
-                                bIntersects = Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, xBoundingBox, &fTempDist, NULL, &bStartedInside, &xTempNormal);
-
-                            }
-                            else
-                            {
-                                const Asura_Bounding_Box &xBoundingBox = m_apxSkins[iSkinIndex]->m_pxSectionBoundingBoxData[i].m_xBB;
-
-                                bIntersects = Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, xBoundingBox, &fTempDist, NULL, &bStartedInside, &xTempNormal);
-                            }
-
-                            if (bIntersects)
-                            {
-                                if (pxOutput->m_fDistanceToIntersection > fTempDist)
-                                {
-
-                                    pxOutput->m_iHitBoneID = i;
-                                    pxOutput->m_iHitAttachmentID = -1;
-                                    pxOutput->m_fDistanceToIntersection = fTempDist;
-                                    pxOutput->m_xNormal = xTempNormal * g_xBoneOrientationWorkspace[i];
-
-                                    pxOutput->m_uMaterialResponseHashID = 0;
-
-                                    pxOutput->m_usPolyFlags = 0;
-                                    pxOutput->m_bStartedInside = bStartedInside;
-                                    bLOSHit = true;
-                                }
-                            }
-                        }
-
-                    }
-                }
-            }
-        }
-    }
-
-
-
-
-    Asura_AnimationAttachment *pxAttachment = m_pxFirstAttachment;
-    while (pxAttachment)
-    {
-        if (pxAttachment->CanBeTestedForLOS())
-        {
-
-            Asura_Vector_3 xWorldPosition;
-            Asura_Matrix_3x3 xWorldOrientation;
-
-            if (pxAttachment->GetWorldRelativePosition(&xWorldPosition, &xWorldOrientation))
-            {
-
-                bool bHitAttachment = pxAttachment->LOSTest(xWorldPosition, xWorldOrientation, pxInput, pxOutput);
-                if (bHitAttachment)
+                if (pxOutput->m_fDistanceToIntersection > fDistance)
                 {
 
+                    pxOutput->m_iHitBoneID = -1;
+                    pxOutput->m_iHitAttachmentID = -1;
+                    Asura_Vector_3 xSphereHitPosition = pxInput->m_xOrigin + pxInput->m_xDirection * fDistance;
+                    pxOutput->m_xNormal = xSphereHitPosition - m_xBoundsData.GetBoundingSphereCentre();
+                    pxOutput->m_xNormal.Normalise();
+                    pxOutput->m_fDistanceToIntersection = fDistance;
+                    pxOutput->m_usPolyFlags = 0;
 
-                    pxOutput->m_iHitBoneID = pxAttachment->GetBoneID();
+                    pxOutput->m_uMaterialResponseHashID = 0;
 
-
-
-
-
-
-                    if (pxOutput->m_iHitAttachmentID == -1)
-                    {
-                        pxOutput->m_iHitAttachmentID = pxAttachment->GetID();
-                    }
                     bLOSHit = true;
                 }
             }
+            else {
+
+                UpdateBoneWorkspace(*pxTweenStore, xPosition, xOrient);
+
+                for (int iSkinIndex = 0; iSkinIndex < ASURA_ANIMATION_SKIN_COUNT; iSkinIndex++)
+                {
+                    if (m_apxSkins[iSkinIndex])
+                    {
+                        for (int i = 0; i < m_apxSkins[0]->NumberOfBones; i++)
+                        {
+                            if (m_xIgnoreBoneForLOSFlags[i])
+                            {
+                                continue; }
+
+
+                            if (m_apxSkins[iSkinIndex]->SectionData && m_apxSkins[iSkinIndex]->SectionData[i].m_pxLOSMesh)
+                            {
+                                if (m_apxSkins[iSkinIndex]->SectionData[i].m_pxLOSMesh->LOSTest(g_xBonePositionWorkspace[i], g_xBoneOrientationWorkspace[i], pxInput, pxOutput))
+                                {
+
+
+                                    pxOutput->m_iHitBoneID = i;
+                                    pxOutput->m_iHitAttachmentID = -1;
+                                    bLOSHit = true;
+                                }
+
+                            }
+
+                            else if (m_apxSkins[iSkinIndex]->m_pxSectionBoundingBoxData[i].m_uValid)
+                            {
+
+                                Asura_Vector_3 xAlpha = pxInput->m_xOrigin;
+                                Asura_Vector_3 xBeta = pxInput->m_xDirection;
+                                xAlpha -= g_xBonePositionWorkspace[i];
+
+                                Asura_Matrix_3x3 xMat = g_xBoneOrientationWorkspace[i];
+                                xMat.Transpose();
+
+                                xAlpha = xAlpha * xMat;
+                                xBeta = xBeta * xMat;
+
+                                Asura_Vector_3 xTempNormal;
+                                float fTempDist;
+                                bool bStartedInside;
+                                bool bIntersects;
+
+                                if (pxInput->m_bUseBoneScale)
+                                {
+
+                                    Asura_Bounding_Box xBoundingBox = m_apxSkins[iSkinIndex]->m_pxSectionBoundingBoxData[i].m_xBB;
+
+                                    xBoundingBox.Scale(pxInput->m_xBoneScale);
+
+                                    bIntersects = Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, xBoundingBox, &fTempDist, NULL, &bStartedInside, &xTempNormal);
+                                }
+                                else
+                                {
+
+                                    const Asura_Bounding_Box &xBoundingBox = m_apxSkins[iSkinIndex]->m_pxSectionBoundingBoxData[i].m_xBB;
+
+                                    bIntersects = Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, xBoundingBox, &fTempDist, NULL, &bStartedInside, &xTempNormal);
+                                }
+
+                                if (bIntersects)
+                                {
+                                    if (pxOutput->m_fDistanceToIntersection > fTempDist)
+                                    {
+
+                                        pxOutput->m_iHitBoneID = i;
+                                        pxOutput->m_iHitAttachmentID = -1;
+                                        pxOutput->m_fDistanceToIntersection = fTempDist;
+                                        pxOutput->m_xNormal = xTempNormal * g_xBoneOrientationWorkspace[i];
+
+                                        pxOutput->m_uMaterialResponseHashID = 0;
+
+                                        pxOutput->m_usPolyFlags = 0;
+                                        pxOutput->m_bStartedInside = bStartedInside;
+                                        bLOSHit = true;
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+            }
         }
 
 
-        pxAttachment = pxAttachment->m_pxNextAttachment;
-    }
 
+
+        Asura_AnimationAttachment *pxAttachment = m_pxFirstAttachment;
+        while (pxAttachment)
+        {
+            if (pxAttachment->CanBeTestedForLOS())
+            {
+
+                Asura_Vector_3 xWorldPosition;
+                Asura_Matrix_3x3 xWorldOrientation;
+
+                if (pxAttachment->GetWorldRelativePosition(&xWorldPosition, &xWorldOrientation))
+                {
+
+                    bool bHitAttachment = pxAttachment->LOSTest(xWorldPosition, xWorldOrientation, pxInput, pxOutput);
+                    if (bHitAttachment)
+                    {
+
+
+                        pxOutput->m_iHitBoneID = pxAttachment->GetBoneID();
+
+
+
+
+
+
+                        if (pxOutput->m_iHitAttachmentID == -1)
+                        {
+                            pxOutput->m_iHitAttachmentID = pxAttachment->GetID();
+                        }
+                        bLOSHit = true;
+                    }
+                }
+            }
+
+
+            pxAttachment = pxAttachment->m_pxNextAttachment;
+        }
+    }
 
 
     return bLOSHit;
