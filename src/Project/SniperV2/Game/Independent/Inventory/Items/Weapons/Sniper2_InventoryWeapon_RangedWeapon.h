@@ -55,7 +55,7 @@ public:
         /* 0x001C */ unsigned int m_uEnvMaterialHash;
     };
     /* 0x0020 */ Sniper2_BulletPathNode_DetailedEntityHit *m_pxDetailedEntityHit;
-    Sniper2_BulletPathNode();
+    Sniper2_BulletPathNode() : m_uFlags(0), m_uMetaData(0), m_pxDetailedEntityHit(NULL) {}
     ~Sniper2_BulletPathNode();
     Sniper2_BulletPathNode &operator=(const Sniper2_BulletPathNode &xRHS);
 };
@@ -111,15 +111,15 @@ public:
     unsigned int GetClickHash() const { return m_uClickHash; }
     unsigned int GetClickHashDirect() const { return m_uClickHashDirect; }
     Asura_Graph<float> *GetWeaponRecoil() const;
-    virtual unsigned int GetAmmoType() const;
+    virtual unsigned int GetAmmoType() const { return m_uAmmoType; }
     Sniper2_AmmoType *GetAmmoTypePtr() const;
-    virtual unsigned int GetCurrentAmmoQuantity() const;
+    virtual unsigned int GetCurrentAmmoQuantity() const { return m_uCurrentAmmoQuantity; }
     virtual void SetCurrentAmmoQuantity(const unsigned int uQuantity);
     virtual unsigned int IncreaseAmmoQuantity(const unsigned int uQuantity);
     virtual unsigned int DecreaseAmmoQuantity(const unsigned int uQuantity);
-    virtual unsigned int GetMagazineSize() const; // vtable +0x108
-    virtual bool IsEmpty() const;
-    virtual bool IsFull() const;
+    virtual unsigned int GetMagazineSize() const { return m_uMagazineSize; } // vtable +0x108
+    virtual bool IsEmpty() const { return m_uCurrentAmmoQuantity == 0; }
+    virtual bool IsFull() const { return m_uCurrentAmmoQuantity >= m_uMagazineSize; }
     virtual unsigned int IncreaseQuantityFromPickup(const unsigned int uQuantity, const bool bFillGun);
     virtual bool CanIncreaseFromPickup(const bool bFillGun);
     bool ReadyToAutoReloadNow() const;
@@ -133,7 +133,7 @@ public:
     unsigned int GetBurstSize() const;
     const Asura_Vector_3 &GetTargetPosition() const { return m_xTargetPosition; }
     const Asura_Vector_3 &GetPreviousTargetPosition() const;
-    virtual const Sniper2_RangedWeapon_ClientEffectsHandler *GetClientEffectsHandler() const; // vtable +0x10C
+    virtual const Sniper2_RangedWeapon_ClientEffectsHandler *GetClientEffectsHandler() const { return m_pxClientEffectsHandler; } // vtable +0x10C
     void PlayZoomSound(bool bZoomInSound);
     void PlayWeaponSound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect);
     void PlayGlintEffect() const;
@@ -360,3 +360,9 @@ public:
 private:
     /* 0x0024 */ Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *> m_xBoneIntersections;
 };
+
+// match: 0x016D4300
+inline Sniper2_BulletPathNode::~Sniper2_BulletPathNode()
+{
+    delete m_pxDetailedEntityHit;
+}
