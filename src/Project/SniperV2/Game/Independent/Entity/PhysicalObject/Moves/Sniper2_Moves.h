@@ -652,17 +652,18 @@ protected:
     /* 0x0038 */ bool m_bTeleportWhenStarting;
     /* 0x0039 */ bool m_bRevertPhysics;
 };
-
 // pdbx: 0x114BC, 36 bytes
 class Sniper2_Msg_Move_MovementStateTransition_Start : public Asura_Msg_Move {
 public:
-    void SetAnimHash(const unsigned int uAnimHash);
-    void SetTargetMovementHeading(const float fHeading);
-    void SetTargetMovementSpeed(Sniper2_MovementSpeed eSpeed);
-    void SetHoldAnimAimingState(Sniper2_AimingState eAim);
-    void SetHoldAnimMovementState(Sniper2_MovementState eStance);
-    void SetHoldAnimRegion(const unsigned int uRegion);
-    void SetHoldAnimIndex(const unsigned int uAnimIndex);
+    // match: 0x0175D1A0
+    void SetAnimHash(const unsigned int uAnimHash) { m_uAnimHash = uAnimHash; }
+    void SetTargetMovementHeading(const float fHeading) { m_fTargetMovementHeading = fHeading; }
+    void SetTargetMovementSpeed(Sniper2_MovementSpeed eSpeed) { m_eTargetMovementSpeed = eSpeed; }
+    void SetHoldAnimAimingState(Sniper2_AimingState eAim) { m_eHoldAnimAimingState = eAim; }
+    void SetHoldAnimMovementState(Sniper2_MovementState eStance) { m_eHoldAnimMovementState = eStance; }
+    void SetHoldAnimRegion(const unsigned int uRegion) { m_uHoldAnimRegion = uRegion; }
+    // match: 0x0175D380
+    void SetHoldAnimIndex(const unsigned int uAnimIndex) { m_uHoldAnimIndex = uAnimIndex; }
     unsigned int GetAnimHash() const;
     float GetTargetMovementHeading() const;
     Sniper2_MovementSpeed GetTargetMovementSpeed() const;
@@ -681,7 +682,6 @@ protected:
 public:
     typedef Asura_Msg_Move PARENT;
 };
-
 // pdbx: 0x114DF, 108 bytes
 class Sniper2_Msg_AIMoveStart_WithTargetPosAndOri : public Asura_Msg_Move {
 public:

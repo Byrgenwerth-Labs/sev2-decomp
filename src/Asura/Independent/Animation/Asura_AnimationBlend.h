@@ -73,7 +73,8 @@ public:
     void SetSlerpVelocity(const bool bSet) { m_bSlerpVelocity = bSet; }
     // match: 0x00BB6490
     bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
-    bool GetSyncToNext() const;
+    // match: 0x0175F1A0
+    bool GetSyncToNext() const { return static_cast<bool>(m_bSyncToNext); }
     void SetWeight(const float fWeight);
     void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
     virtual Asura_AnimationBlend *Duplicate() const; // vtable +0x10
@@ -98,7 +99,6 @@ protected:
 private:
     Asura_AnimationBlend &operator=(const Asura_AnimationBlend &);
 };
-
 
 
 
