@@ -15,11 +15,11 @@
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Skin_Instance.h"
-
-
-
-
-
+#include "Core/Sniper2_TacticalNavigation.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "Entity/Container/Asura_ContainerState.h"
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 // match: 0x017D3090

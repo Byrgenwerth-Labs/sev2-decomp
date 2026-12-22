@@ -4,9 +4,9 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Knowledge/Sniper2_Knowledge_System.h"
-
-
-
+#include "Core/Sniper2_TacticalNavigation.h"
+#include "Animation/Asura_Hierarchy_Tween.h"
+#include "Entity/Container/Asura_ContainerState.h"
 
 
 

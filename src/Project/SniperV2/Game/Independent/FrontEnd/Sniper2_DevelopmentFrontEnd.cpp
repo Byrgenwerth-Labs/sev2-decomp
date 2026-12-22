@@ -3,7 +3,7 @@
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
-#include "Core/Asura_Hash.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_Multithread.h"
 #include "Core/Asura_String.h"
@@ -29,7 +29,7 @@
 #include "Rendering/Asura_Viewport.h"
 #include "Rendering/Sniper2_Font_System.h"
 #include "Sound/Asura_Dynamic_Music_System.h"
-
+#include "Actor/Sniper2_Actor_AnimStateData.h"
 // data: 0x01A36BC0
 static const char *aszPENDING_TEXT[4] = { "    ", ".  ", ".. ", "..." };
 // data: 0x01A36BD0

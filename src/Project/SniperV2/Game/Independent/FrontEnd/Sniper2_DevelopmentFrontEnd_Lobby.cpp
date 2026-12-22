@@ -12,8 +12,8 @@
 #include "Rendering/Asura_Render.h"
 #include "Rendering/Asura_Viewport.h"
 #include "Rendering/Sniper2_Font_System.h"
-
-
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 // data: 0x01E6649C
 bool Sniper2_DevelopmentFrontEnd_Lobby::s_bInitialised = false;
 
