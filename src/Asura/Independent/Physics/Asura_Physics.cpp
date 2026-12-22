@@ -966,8 +966,8 @@ bool Asura_Physics_System::RayIntersectsTri(const Asura_AVector3 &alpha, const A
     distance = lambda;
     return true;
 }
+
 // match: 0x010D3EB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::SmallestVectorBetweenTwoLines(const Asura_AVector3 &a1, const Asura_AVector3 &a2, const Asura_AVector3 &b1, const Asura_AVector3 &b2, float &out_along_a, float &out_along_b)
 {
     const Asura_AVector3 &B0 = a1;

@@ -38,9 +38,6 @@
 
 
 
-
-
-
 class Asura_NetAPIManager {
 public:
     static bool Initialise(int &);
@@ -49,6 +46,8 @@ public:
     // match: 0x010BF8D0
     static unsigned int GetAPI(int &iType) { return ChooseAPI(iType); }
     static unsigned int GetActiveAPI();
+    template <class T>
+    static T *GetAPI();
     static const char *GetAPIName(unsigned int);
     static const char *GetAPIName(int);
 
@@ -68,7 +67,6 @@ public:
             pxInstance = NULL;
         }
     };
-
     static void AddConsoleCmdsAndVars();
     static bool ConsoleCmd_CurrentAPI(bool);
 
@@ -84,6 +82,8 @@ class Asura_NetAPIManager_Instance {
 public:
     static bool CreateAPI(unsigned int uAPI);
     static bool ReleaseAPI();
+    // match: 0x010B5B10
+    static T *GetAPI() { return s_pxAPI; }
 private:
     static T *s_pxAPI;
 };
@@ -122,4 +122,11 @@ bool Asura_NetAPIManager_Instance<T>::ReleaseAPI()
     }
 
     return (s_pxAPI == NULL);
+}
+
+// match: 0x010B4180
+template <class T>
+inline T *Asura_NetAPIManager::GetAPI()
+{
+    return Asura_NetAPIManager_Instance<T>::GetAPI();
 }

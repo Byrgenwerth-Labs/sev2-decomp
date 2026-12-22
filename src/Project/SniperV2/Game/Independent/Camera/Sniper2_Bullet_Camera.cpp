@@ -335,9 +335,9 @@ void Sniper2_Bullet_Camera::Setup(const Sniper2_Actor_Camera &xExistingCam)
     m_fFSFXFadeOutTime = 0.0f;
     m_fFSFXFadeTime = 0.0f;
 }
+
 // match: 0x0176F5F0
-bool Sniper2_Bullet_Camera::RequestNextSpline()
-{
+bool Sniper2_Bullet_Camera::RequestNextSpline() {
     m_uCurrentSpline++;
 
     bool bSuccess = SetupSpline();

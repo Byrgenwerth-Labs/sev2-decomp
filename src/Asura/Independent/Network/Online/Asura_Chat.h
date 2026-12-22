@@ -265,10 +265,12 @@ public:
     static bool SetPlayerChannelsByGuid(ASURA_CHAT_TYPE eType, unsigned int uClientGuid, unsigned char ucChannels);
     static void RefreshLocalMuteFlags();
     static void BuildLocalMuteFlags(Asura_Lobby_MuteFlags &xMuteFlag);
-    static void ClearLocalMuteFlags();
+    // match: 0x0109F1F0
+    static void ClearLocalMuteFlags() { s_xLocalPlayerData.m_xMuteFlags.Clear(); }
     static unsigned char GetLocalPlayersConnectedChannels(ASURA_CHAT_TYPE eType);
     static unsigned char GetLocalPlayersActiveChannel(ASURA_CHAT_TYPE eType);
-    static const Asura_Chat_Data &GetLocalPlayersChatData();
+    // match: 0x010A7E30
+    static const Asura_Chat_Data &GetLocalPlayersChatData() { return s_xLocalPlayerData; }
     static bool IsInitialised();
     static bool IsPlayerMuted(const Asura_NetPlayerID &xPlayerID);
     // match: 0x0108EF90
@@ -329,8 +331,6 @@ protected:
     static unsigned int s_uLastHistoryEntry;
     static unsigned int s_uNumMessages;
     static Asura_Chat_System *s_pxInstance;
-
-
 
 
 

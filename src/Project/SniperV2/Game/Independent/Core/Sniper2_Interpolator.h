@@ -71,18 +71,18 @@ public:
 
 
 
+// match: 0x01576010
+template <typename T>
+Sniper2_Interpolator<T>::Sniper2_Interpolator(const T &xInitialValue, float fInitialTime) : m_xCurrentValue(xInitialValue), m_uFrameStamp(0), m_uNextSlot(1)
 
+{
+    m_afTimes[0] = fInitialTime < 0.0f ? Asura_Timers::GetServerAbsoluteTime() : fInitialTime;
+    m_axValues[0] = xInitialValue;
+    for (unsigned int uItr = 1; uItr < 2; ++uItr) {
 
-
-
-
-
-
-
-
-
-
-
+        m_afTimes[uItr] = -1.0f;
+    }
+}
 
 // match: 0x014DD500
 template <typename T>
@@ -173,8 +173,8 @@ void Sniper2_Interpolator<T>::Reset(const T &xNewValue, float fTime)
     }
     m_uNextSlot = 1;
 }
+
 // match: 0x014DDA30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 void Sniper2_Interpolator<T>::Interpolate(const T &xFromVal, const T &xToVal, const float fFromTime, const float fToTime, const float fCurrentTime, T &xOutVal) const {
     float fParametric = Asura_Maths::ClampToRange<float>((fCurrentTime - fToTime) / (fToTime - fFromTime), 0.0f, 1.0f);
