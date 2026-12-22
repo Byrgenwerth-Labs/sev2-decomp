@@ -35,7 +35,7 @@ public:
     bool GetDismountPassengers06() const;
     bool GetDismountPassengers07() const;
     bool GetDismountPassengers08() const;
-    bool GetDismountPassengerX(unsigned int uIndex) const;
+    bool GetDismountPassengerX(unsigned int uPassengerNum) const;
 
 private:
     int m_iBitFlags;
@@ -44,3 +44,17 @@ private:
         CURRENT_VERSION = 0
     };
 };
+
+
+
+// match: 0x015DD780
+inline bool Sniper2_Message_DismountPassengers::GetDismountAllPassengers() const { return (m_iBitFlags & 1) ? true : false; }
+
+
+
+
+
+
+
+// match: 0x015DD7D0
+inline bool Sniper2_Message_DismountPassengers::GetDismountPassengerX(unsigned int uPassengerNum) const { return (m_iBitFlags & (1 << uPassengerNum)) ? true : false; }

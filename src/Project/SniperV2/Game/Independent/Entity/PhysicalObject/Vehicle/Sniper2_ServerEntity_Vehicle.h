@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
+#include "Core/BrainTypes/Sniper2_Brain_Vehicle.h"
 
 class Asura_Blueprint;
 class Asura_Chunk_Memory_Stream;
@@ -9,15 +10,14 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_OBB;
-class Asura_ServerEntity_PhysicalObject;
 class Asura_Vector_3;
 class Axon_Brain;
-class Sniper2_Brain_Vehicle;
 class Sniper2_Collision_Descriptor;
 class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_ServerEntity_Actor;
-
-
+// vtable: 0x019E8CD0
+// vtable: 0x019E8D68
+// vtable: 0x019E8E00
 class Sniper2_ServerEntity_Vehicle : public Sniper2_ServerEntity_PhysicalObject {
 public:
     enum {
@@ -63,19 +63,19 @@ public:
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformClients);
     virtual void CreateAndAddPassenger(unsigned int uPassengerGuid, unsigned int uPassengerBPHashID, unsigned int uPassengerIndex); // vtable +0x58
     virtual void ReAddPassenger(Sniper2_ServerEntity_Actor *pxPassenger, unsigned int uPassengerIndex); // vtable +0x5C
-    virtual void SetMovementAngle(float fAngle); // vtable +0x60
-    virtual float GetMovementAngle() const; // vtable +0x64
-    virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir); // vtable +0x68
-    virtual const Asura_Vector_3 &GetTargetTurnDirection() const; // vtable +0x6C
     void GetSurfaceNormalOurPosition(Asura_Vector_3 &xSurfaceNormal);
-    Sniper2_Brain_Vehicle *GetVehicleBrain() const;
     const Asura_OBB &GetCollisionAvoidanceOBB() const;
 
-
-
-
-
-
+    // match: 0x015D94E0
+    virtual void SetMovementAngle(float fAngle) {} // vtable +0x60
+    // match: 0x015D9520
+    virtual float GetMovementAngle() const { return 0.0f; } // vtable +0x64
+    // match: 0x015D9560
+    virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir) {} // vtable +0x68
+    // match: 0x015D95A0
+    virtual const Asura_Vector_3 &GetTargetTurnDirection() const { return Asura_Maths::ZeroVector3; } // vtable +0x6C
+    // match: 0x015E03A0
+    Sniper2_Brain_Vehicle *GetVehicleBrain() const { return static_cast<Sniper2_Brain_Vehicle *>(GetBrain()); }
 
 
 
@@ -88,19 +88,19 @@ public:
     void SetMovementMode(unsigned int uMoveMode) { m_eMovementState = uMoveMode; }
     unsigned int GetMovementMode() const;
     void PassengerHasDismounted(unsigned int uPassengerGuid);
-    virtual void DriverIsDismounting(bool bIsFastMethod); // vtable +0x70
-    virtual void FrontPassengerIsDismounting(bool bIsFastMethod); // vtable +0x74
-    virtual void PassengerIsDismounting(bool bIsFastMethod, bool bIsLeft, bool bIsBack); // vtable +0x78
+
+    // match: 0x015D95E0
+    virtual void DriverIsDismounting(bool bIsFastMethod) {} // vtable +0x70
+    // match: 0x015D9620
+    virtual void FrontPassengerIsDismounting(bool bIsFastMethod) {} // vtable +0x74
+    // match: 0x015D9660
+    virtual void PassengerIsDismounting(bool bIsFastMethod, bool bIsLeft, bool bIsBack) {} // vtable +0x78
     bool IsVehicleDestroyed() const;
     void DismountAllPassengers();
     unsigned int GetPassengerGuid(unsigned int uIndex) const;
     void SetPassengerGuid(unsigned int, unsigned int);
     virtual bool IsAPassenger(const unsigned int uGuid) const; // vtable +0x7C
     virtual unsigned int CountPassengers() const; // vtable +0x80
-
-
-
-
 
 
 
@@ -123,12 +123,14 @@ public:
 
     // match: 0x01476D50
     void SetBehaviourVelocity(float fVelocity) { m_fBehaviourVelocity = fVelocity; }
-    float GetBehaviourVelocity() const;
+    // match: 0x015DACD0
+    float GetBehaviourVelocity() const { return m_fBehaviourVelocity; }
 protected:
     Sniper2_ServerEntity_Vehicle(unsigned short usClassification, unsigned int uGUID);
     virtual ~Sniper2_ServerEntity_Vehicle();
-    virtual void RemovePassenger(unsigned int uGuid); // vtable +0x84
     virtual void MakeClientUpdateMessage();
+    // match: 0x015D96A0
+    virtual void RemovePassenger(unsigned int uGuid) {} // vtable +0x84
     void SetPassengersToDismount(bool *bPassengersTodismount);
     void DismountPassengers();
     void DismountDriverAndFrontPassenger();
@@ -149,23 +151,21 @@ protected:
 
 
 
-
-
-
-
+    // match: 0x015D96E0
+    virtual unsigned int GetNumberOfWheels() const { return 4u; } // vtable +0x90
     // match: 0x015EF670
     void SetDismountHasStarted(bool bVal) { m_bDismountStarted = bVal; }
-    virtual unsigned int GetNumberOfWheels() const; // vtable +0x90
-    virtual void DetachPassengers(); // vtable +0x94
-    virtual void AttachPassengers(); // vtable +0x98
-    virtual unsigned int GetNumberOfFuelCaps() const; // vtable +0x9C
-    virtual unsigned int GetCapHash(unsigned int uIndex) const; // vtable +0xA0
+    // match: 0x015D9720
+    virtual void DetachPassengers() {} // vtable +0x94
+    // match: 0x015D9760
+    virtual void AttachPassengers() {} // vtable +0x98
+    // match: 0x015D97A0
+    virtual unsigned int GetNumberOfFuelCaps() const { return 0u; } // vtable +0x9C
+    // match: 0x015D97E0
+    virtual unsigned int GetCapHash(unsigned int uIndex) const { return 0u; } // vtable +0xA0
     virtual void FillCollisionAvoidanceData(); // vtable +0xA4
     virtual void ProcessCollisions(); // vtable +0xA8
     virtual unsigned int GetInitialStateForDestroyedContainer(bool bFuelCapKill, unsigned int uFuelCapIndex); // vtable +0xAC
-
-
-
 
     // match: 0x015EEA70
     unsigned int GetDestroyedVehicleContainerGuid() { return m_uDestroyedVehicleContainerGuid; }

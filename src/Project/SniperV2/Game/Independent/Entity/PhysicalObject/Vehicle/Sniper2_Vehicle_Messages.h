@@ -13,11 +13,11 @@ class Sniper2_ServerVehicle_Truck;
 
 class Sniper2_Message_Vehicle_ClientUpdate : public Sniper2_Message_ActorPhysicalObject_ClientUpdate {
 public:
-    Sniper2_Message_Vehicle_ClientUpdate();
+
 private:
     Sniper2_Message_Vehicle_ClientUpdate(const Sniper2_Message_Vehicle_ClientUpdate &);
 public:
-    ~Sniper2_Message_Vehicle_ClientUpdate();
+
     void FillVehicle(const Sniper2_ServerEntity_Vehicle &xVehicle);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
@@ -41,10 +41,10 @@ public:
 
 
 
-
-
-
-
+    // match: 0x015DDD40
+    Sniper2_Message_Vehicle_ClientUpdate() {}
+    // match: 0x015DDDA0
+    ~Sniper2_Message_Vehicle_ClientUpdate() {}
 
 
 
