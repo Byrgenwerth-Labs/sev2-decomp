@@ -178,18 +178,17 @@
 
 
 
-// guess: pointer and unsigned int instances pass xData by value, class instances by const reference.
-template<class T> struct Asura_ListArgument {
-    typedef const T &Type;
-};
 
-template<class T> struct Asura_ListArgument<T *> {
-    typedef T *const Type;
-};
 
-template<> struct Asura_ListArgument<unsigned int> {
-    typedef const unsigned int Type;
-};
+
+
+
+
+
+
+
+
+
 
 
 
@@ -228,15 +227,16 @@ template<class T>
 class Asura_CollectionNode_DoublyLinkedList_Base {
 public:
     Asura_CollectionNode_DoublyLinkedList_Base();
-    void SetData(const T &);
-
+    void SetData(typename Asura_Collection_Param<T>::Type);
+    const T &GetData() const;
+    const T *GetDataPointer() const;
     // match: 0x010CBFF0
     void SetPrevious(Asura_CollectionNode_DoublyLinkedList_Base *pxNode) { m_pxPrevious = pxNode; }
     // match: 0x010CC040
     void SetNext(Asura_CollectionNode_DoublyLinkedList_Base *pxNode) { m_pxNext = pxNode; }
-    const T &GetData() const;
+    // match: 0x00B4BDE0
     T &GetData() { return *m_pxData; }
-    const T *GetDataPointer() const;
+    // match: 0x00C79EF0
     T *GetDataPointer() { return m_pxData; }
     const Asura_CollectionNode_DoublyLinkedList_Base *GetPrevious() const;
     // match: 0x010CC670
@@ -259,7 +259,7 @@ class Asura_CollectionNode_DoublyLinkedList : public Asura_CollectionNode_Doubly
     typedef Asura_CollectionNode_DoublyLinkedList_Base<T> PARENT;
 
 public:
-    Asura_CollectionNode_DoublyLinkedList(typename Asura_ListArgument<T>::Type xData);
+    Asura_CollectionNode_DoublyLinkedList(typename Asura_Collection_Param<T>::Type xData);
 
 private:
     Asura_CollectionNode_DoublyLinkedList();
@@ -300,7 +300,7 @@ Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinked
 
 // match: 0x00C94040
 template<class T>
-Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(typename Asura_ListArgument<T>::Type xData)
+Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(typename Asura_Collection_Param<T>::Type xData)
     : m_xData(xData)
 {
     m_pxData = &m_xData;
@@ -331,26 +331,26 @@ public:
     typedef ConstIterator SaveIterator;
     typedef Asura_CollectionNode_DoublyLinkedList<T> NodeType;
 
-    Asura_Collection_LinkedList(const THIS_CLASS &);
-    THIS_CLASS &operator=(const THIS_CLASS &);
     friend class Asura_ConstIterator_List<THIS_CLASS, DataType, NodeBaseType>;
-    bool Insert(const DataType &);
+
+    // match: 0x01294310
+    bool Insert(typename Asura_Collection_Param<T>::Type xData) { return PushBack(xData); }
     // match: 0x00C92340
-    bool Insert(Iterator &xIterator, typename Asura_ListArgument<T>::Type xData)
+    bool Insert(Iterator &xIterator, typename Asura_Collection_Param<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertReturningNode(xIterator, xData);
         xIterator = Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
         return pxNewNode != NULL;
     }
 
-
-
+    // match: 0x00C79E40
+    DataType *GetBack() { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
     // match: 0x00C98CC0
     ~Asura_Collection_LinkedList()
     {
         Clear();
     }
-    bool PopBack();
+
 
     // match: 0x00C98E60
     bool Erase(Iterator &xIterator)
@@ -359,12 +359,14 @@ public:
         xIterator.Next();
         return EraseNode(pxCurrentNode);
     }
-    DataType *GetBack();
+    // match: 0x01536900
     const DataType *GetBack() const { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
+    // match: 0x00C97B60
     DataType *GetFront() { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
+    // match: 0x01536960
     const DataType *GetFront() const { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
     // match: 0x018100A0
-    Iterator FindIterator(typename Asura_ListArgument<T>::Type xTarget)
+    Iterator FindIterator(typename Asura_Collection_Param<T>::Type xTarget)
     {
         Iterator xIterator = GetBegin();
 
@@ -379,22 +381,28 @@ public:
 
         return xIterator;
     }
-    ConstIterator FindIterator(const DataType &) const;
-    bool Contains(const DataType &) const;
+    ConstIterator FindIterator(typename Asura_Collection_Param<T>::Type) const;
+    bool Contains(typename Asura_Collection_Param<T>::Type) const;
+    // match: 0x00B4A630
     unsigned int GetSize() const { return m_uSize; }
     // match: 0x010353F0
     bool IsEmpty() const { return m_uSize == 0; }
     // match: 0x00C923E0
     Iterator GetBegin() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this); }
+    // match: 0x00B6AD00
     ConstIterator GetBegin() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this); }
+    // match: 0x00B7DA90
     Iterator GetEnd() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetBackSentinel()); }
+    // match: 0x017923D0
     ConstIterator GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetBackSentinel()); }
+    // match: 0x00B7CD20
     Iterator BeginIteration() { return GetBegin(); }
+    // match: 0x00B694C0
     ConstIterator BeginIteration() const { return GetBegin(); }
-    SaveIterator BeginSaveIteration() const;
-
-
-
+    // match: 0x012B73B0
+    SaveIterator BeginSaveIteration() const {
+        return Asura_CollectionIterator_Factory<SaveIterator>::Create(*this);
+    }
     // match: 0x010CC710
     void Clear()
     {
@@ -424,7 +432,7 @@ private:
     // match: 0x010354B0
     NodeBaseType *GetFrontSentinel() const { return &m_xFrontSentinel; }
     // match: 0x00C92840
-    NodeBaseType *InsertReturningNode(Iterator &xIterator, typename Asura_ListArgument<T>::Type xData)
+    NodeBaseType *InsertReturningNode(Iterator &xIterator, typename Asura_Collection_Param<T>::Type xData)
     {
         NodeBaseType *const pxCurrentNode = xIterator.GetCurrentNode();
         NodeBaseType *pxNewNode = NULL;
@@ -463,16 +471,8 @@ private:
 
 
 
-
-
-
-
-
-
-
-
     // match: 0x01810510
-    NodeBaseType *FindNode(typename Asura_ListArgument<T>::Type xTarget)
+    NodeBaseType *FindNode(typename Asura_Collection_Param<T>::Type xTarget)
     {
         for (Iterator xIterator = GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
 
@@ -499,7 +499,7 @@ private:
 
 
     // match: 0x010CBEE0
-    NodeBaseType *InsertBetweenNodes(NodeBaseType *pxPreviousNode, NodeBaseType *pxNextNode, typename Asura_ListArgument<T>::Type xData)
+    NodeBaseType *InsertBetweenNodes(NodeBaseType *pxPreviousNode, NodeBaseType *pxNextNode, typename Asura_Collection_Param<T>::Type xData)
     {
         ASURA_ASSERT(pxPreviousNode != pxNextNode, "Previous and Next node pointers should be different");
 
@@ -537,7 +537,7 @@ private:
 
 public:
     // match: 0x00D97630
-    Iterator InsertReturningIterator(typename Asura_ListArgument<T>::Type xData)
+    Iterator InsertReturningIterator(typename Asura_Collection_Param<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertBetweenNodes(m_xBackSentinel.GetPrevious(), GetBackSentinel(), xData);
         return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
@@ -558,7 +558,7 @@ private:
 
 public:
     // match: 0x00C98D20
-    bool PushBack(typename Asura_ListArgument<T>::Type xData)
+    bool PushBack(typename Asura_Collection_Param<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertBetweenNodes(m_xBackSentinel.GetPrevious(), &m_xBackSentinel, xData);
 
@@ -566,7 +566,7 @@ public:
     }
 
     // match: 0x010CBE60
-    bool PushFront(typename Asura_ListArgument<T>::Type xData)
+    bool PushFront(typename Asura_Collection_Param<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertBetweenNodes(&m_xFrontSentinel, m_xFrontSentinel.GetNext(), xData);
 
@@ -574,48 +574,48 @@ public:
     }
 
 
+    // match: 0x01296020
+    Asura_Collection_LinkedList(const THIS_CLASS &xOther)
+        : PARENT(xOther),
+          m_uSize(0)
+    {
+        InitialiseSentinels();
 
 
+        for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
+
+            const DataType &xData = xIterator.GetData();
+
+            PushBack(xData);
+        }
+    }
+
+    // match: 0x01296140
+    THIS_CLASS &operator=(const THIS_CLASS &xOther)
+    {
+
+        if (this != &xOther) {
 
 
+            PARENT::operator=(xOther);
 
 
+            Clear();
 
 
+            for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
 
+                const DataType &xData = xIterator.GetData();
 
+                PushBack(xData);
+            }
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return *this;
+    }
 
     // match: 0x01810020
-    bool FindAndErase(typename Asura_ListArgument<T>::Type xTarget)
+    bool FindAndErase(typename Asura_Collection_Param<T>::Type xTarget)
     {
         NodeBaseType *pxCurrentNode = FindNode(xTarget);
 
@@ -630,10 +630,10 @@ public:
     }
 
 
-
-
-
-
+    // match: 0x00C7A190
+    bool PopBack() {
+        return EraseNode(m_xBackSentinel.GetPrevious());
+    }
     // match: 0x0119E550
     bool PopFront()
     {
@@ -645,7 +645,7 @@ private:
 
 
     // match: 0x010CC090
-    NodeBaseType *AllocateNode(typename Asura_ListArgument<T>::Type xData)
+    NodeBaseType *AllocateNode(typename Asura_Collection_Param<T>::Type xData)
     {
         NodeType *pxNewNode;
 
