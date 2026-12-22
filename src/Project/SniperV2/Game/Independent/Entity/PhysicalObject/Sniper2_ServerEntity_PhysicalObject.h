@@ -104,7 +104,7 @@ public:
     // match: 0x0144AA60
     unsigned int GetAllegianceBPHashID() const { return m_uAllegianceBPHashID; }
 
-    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); } // match: 0x0150EB60 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); } // match: 0x0150EB60
     // match: 0x0153CB80
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return NULL; } // vtable +0x2C
     // match: 0x0153CBC0

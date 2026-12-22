@@ -2113,8 +2113,8 @@ void Asura_QuatNLerpTest::PerformTest() {
     xQuat.NLerp(xQuat3, xQuat6, 1.0f);
     ASURA_UNITTEST_CHECK(xQuat.ApproximatelyEquals(xQuat6));
 }
+
 // match: 0x01320620
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatPakTest::PerformTest()
 {
     Asura_Quat xQ1(1.5f, 0.2f, 0.4f, 0.2f);

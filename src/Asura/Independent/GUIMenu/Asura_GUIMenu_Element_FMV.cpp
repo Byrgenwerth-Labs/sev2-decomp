@@ -118,8 +118,8 @@ void Asura_GUIMenu_FMV_System::Update()
 
 
 
+
 // match: 0x00F82700
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 int Asura_GUIMenu_FMV_System::RegisterFMV(Asura_String xFilename, int iTextureRTIndex, unsigned int uSoundTrackIndex, bool bPlaySound, bool bLoop, bool bAlpha)
 {
     unsigned int uFlags = 0u;

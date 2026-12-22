@@ -202,8 +202,8 @@ Sniper2_SkinEffect *Sniper2_SkinEffect::CreateFromBlueprint(const Asura_Blueprin
 
     return pxSkinEffect;
 }
+
 // match: 0x01696CA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Sniper2_SkinEffect::GetTransitionValue(const bool bForSkeleton) const {
 
     return (1.0f + m_xParameters.m_fTransitionScale + fSMALL_VALUE) * (bForSkeleton ? Asura_Maths::ClampToRange<float>(2.0f * m_fTransitionValue - 1.0f, -1.0f, 1.0f) : Asura_Maths::ClampToRange<float>(2.0f * m_fTransitionValue + 1.0f, -1.0f, 1.0f));
