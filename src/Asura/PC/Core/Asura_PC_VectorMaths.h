@@ -1238,8 +1238,8 @@ public:
         return Asura_SoA_Vector_3(xOutX, xOutY, xOutZ);
     }
 };
+
 // match: 0x00D60860
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Quat::ToMatrix(Asura_AMatrix3x3 &m) const {
 
 

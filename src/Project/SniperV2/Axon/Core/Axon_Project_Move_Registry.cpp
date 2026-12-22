@@ -120,8 +120,8 @@ bool Sniper2_PlayerMoveMsgRuntimeData::UpdateMessageData(Axon_Behaviour &xOwnerB
 
 
 
+
 // match: 0x01435CF0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_AIMoveWithPosAndOriMsgRuntimeData::Sniper2_AIMoveWithPosAndOriMsgRuntimeData()
     : m_xDestinationPosition(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
     , m_xDestinationOrientation(Asura_Maths::IdentityQuat, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)

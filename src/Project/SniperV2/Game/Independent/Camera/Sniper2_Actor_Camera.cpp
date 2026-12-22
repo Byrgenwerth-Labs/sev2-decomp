@@ -679,8 +679,8 @@ void Sniper2_Actor_Camera::AddConsoleCmdsAndVars() {
     Asura_CommandConsole::AddVar(L"Player.Camera.CollisionFloorMinRadius", &dvs_fCameraCollisionFloorMinRadius, 0.0f, 100.0f);
 
 }
+
 // match: 0x01766D10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_Camera::Update() {
     Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
     if (pxOwnerActor == NULL)

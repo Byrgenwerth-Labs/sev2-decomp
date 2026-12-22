@@ -184,8 +184,8 @@ const Asura_RGBA &Asura_RenderAnalysis::GetHeatPFXColour(bool bHeatHaze)
     xCol.Set(fIntensity, fIntensity, fIntensity, 1.0f);
     return xCol;
 }
+
 // match: 0x00D666C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_RenderAnalysis::RenderLegend() {
     if (IsMode(PFX_COMPLEXITY)) {
 

@@ -1073,8 +1073,8 @@ void Asura_Dynamic_Music_ActiveTrack::CreateVoicesPostStateLoad()
     }
 }
 
+
 // match: 0x011A1D10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Dynamic_Music_ActiveTrack::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight, const bool bReducedInfo)
 { unsigned int uProgressChars;
     uProgressChars = 8;
