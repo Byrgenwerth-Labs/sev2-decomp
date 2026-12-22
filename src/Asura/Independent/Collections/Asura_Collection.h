@@ -42,16 +42,16 @@ template <typename T>
 class Asura_ReferenceWrapper {
 public:
     // match: 0x00C3E950
-    Asura_ReferenceWrapper(T &xData) : m_pxReference(&xData) {}
+    Asura_ReferenceWrapper(T &xData) : m_xData(xData) {}
     // match: 0x00C3EB30
-    Asura_ReferenceWrapper(const Asura_ReferenceWrapper<T> &xOther) : m_pxReference(xOther.m_pxReference) {}
-    operator T &() { return *m_pxReference; }
-    operator const T &() const { return *m_pxReference; }
+    Asura_ReferenceWrapper(const Asura_ReferenceWrapper<T> &xOther) : m_xData(xOther.m_xData) {}
+    operator T &() { return m_xData; }
+    operator const T &() const { return m_xData; }
 private:
-    T *m_pxReference;
+    Asura_ReferenceWrapper();
+    Asura_ReferenceWrapper &operator=(const Asura_ReferenceWrapper &);
+    T &m_xData;
 };
-
-
 
 
 
@@ -171,10 +171,10 @@ public:
     // match: 0x018023D0
     bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return m_xData == xOther.m_xData; }
 private:
+    Asura_ConstReferenceWrapper();
     Asura_ConstReferenceWrapper &operator=(const Asura_ConstReferenceWrapper &);
     const T &m_xData;
 };
-
 
 
 

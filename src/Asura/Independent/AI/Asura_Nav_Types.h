@@ -174,8 +174,6 @@ public:
     NavigationFunctor() : m_eStatus(STATUS_OK), m_pxTestParams(s_xDefaultTestParams.Clone()), m_pxAPParams(s_xDefaultAPParams.Clone()) {}
     // match: 0x00B46BD0
     virtual ~NavigationFunctor() { delete m_pxTestParams; delete m_pxAPParams; } // vtable +0x00
-    void SetTestParams(const Asura_Navigation::TestParams &xParams);
-    void SetAPParams(const Asura_Navigation::APParams &xParams);
 
 
 
@@ -261,16 +259,18 @@ public:
 
 
 
-
-
-
-
-
-
-
+    // match: 0x014819F0
+    void SetTestParams(const Asura_Navigation::TestParams &xParams) {
+        delete m_pxTestParams;
+        m_pxTestParams = xParams.Clone();
+    }
+    // match: 0x01481AC0
+    void SetAPParams(const Asura_Navigation::APParams &xParams) {
+        delete m_pxAPParams;
+        m_pxAPParams = xParams.Clone();
+    }
     // match: 0x00B5D640
-    const Asura_Navigation::TestParams &GetTestParams() const
-    {
+    const Asura_Navigation::TestParams &GetTestParams() const {
         ASURA_ASSERT(m_pxTestParams, "GetTestParams - this should never be NULL");
         return *m_pxTestParams;
     }

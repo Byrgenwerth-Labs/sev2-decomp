@@ -1120,9 +1120,9 @@ void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xCl
 
 
 
+
 // match: 0x0170FF20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-// Sniper2_Actor_InputHandler::UpdateMovementInput
+// stop: [ebp-X] displacements only, source unchanged since it matched on fd22decc; probably temp layout, match.exe doesn't label it, no start offset found (39 of 1024 tried)
 void Sniper2_Actor_InputHandler::UpdateMovementInput(Sniper2_ClientEntity_Actor &xClient)
 {
     m_bRunningAtWall = 0;

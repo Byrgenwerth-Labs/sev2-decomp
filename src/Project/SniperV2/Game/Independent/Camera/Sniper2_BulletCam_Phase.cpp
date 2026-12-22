@@ -473,8 +473,8 @@ void Sniper2_BulletCam_TravelPhase::InitialiseFromBlueprints(const Asura_Bluepri
         m_fInFlightSoundDelay = pxTravelBlueprint->GetParameterAsFloat(uParamHash, 0.0f);
     }
 }
+
 // match: 0x0177E340
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_BulletCam_TravelPhase::InitialiseFromSequence(const Sniper2_BulletCam_Phase *pxPredecessor, const Sniper2_BulletCam_Phase *pxSuccessor)
 {
 
@@ -1142,8 +1142,8 @@ static float SetupTemporaryTrackingPath(const Sniper2_BulletPathNode *pxNodes, u
 }
 
 
-
 // match: 0x01781730
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_BulletCam_TravelPhase_Chase::Validate(const Sniper2_BulletPathNode *pxNodes, unsigned int uFirstRelevantNode, unsigned int uLastRelevantNode, bool bMPSync)
 {
     if (!PARENT::Validate(pxNodes, uFirstRelevantNode, uLastRelevantNode, bMPSync))

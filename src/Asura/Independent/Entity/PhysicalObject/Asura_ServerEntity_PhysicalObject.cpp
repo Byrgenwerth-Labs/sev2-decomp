@@ -2367,9 +2367,9 @@ void Asura_ServerEntity_PhysicalObject::CreateAndInitialiseBrain()
             m_bHasBrain = false;
         } }
 }
+
 // match: 0x00E3B280
-void Asura_ServerEntity_PhysicalObject::ShutdownAndDestroyBrain()
-{
+void Asura_ServerEntity_PhysicalObject::ShutdownAndDestroyBrain() {
     if (GetBrain()) {
 
         GetBrain()->Shutdown();

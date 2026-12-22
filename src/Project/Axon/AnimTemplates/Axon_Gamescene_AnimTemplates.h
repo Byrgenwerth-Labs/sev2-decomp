@@ -121,9 +121,12 @@ public:
     virtual ~Axon_Gamescene_AnimTemplate(); // vtable +0x00
     // match: 0x017DCA40
     TemplateType GetType() const { return m_eTemplateType; }
-    unsigned int GetUniqueID() const;
-    unsigned int GetHashID() const;
-    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const;
+    // match: 0x017E09B0
+    unsigned int GetUniqueID() const { return m_uUniqueID; }
+    // match: 0x017E2E70
+    unsigned int GetHashID() const { return m_uUniqueID; }
+    // match: 0x017E2EB0
+    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagList; }
     void Clear();
 
     typedef Asura_Collection_Vector<Axon_Gamescene_AnimTemplate_Entry *> EntryCollection;

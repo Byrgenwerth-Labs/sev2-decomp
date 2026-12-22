@@ -46,7 +46,7 @@ public:
     typedef Asura_Collection_HashTable<Asura_MetaTag_QueryCacheKey, Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> >, Asura_Default_Hash<Asura_MetaTag_QueryCacheKey> > CachedResults;
 private:
     /* 0x0000 */ const Asura_MetaTaggedResource_Library<T> &m_xLibrary;
-    /* 0x0004 */ Asura_Collection_HashTable<Asura_MetaTag_QueryCacheKey, Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> >, Asura_Default_Hash<Asura_MetaTag_QueryCacheKey> > m_xCachedResults;
+    /* 0x0004 */ mutable Asura_Collection_HashTable<Asura_MetaTag_QueryCacheKey, Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> >, Asura_Default_Hash<Asura_MetaTag_QueryCacheKey> > m_xCachedResults;
     static const unsigned int s_uChunkVersion;
     Asura_MetaTaggedResource_QueryCache<T> &operator=(const Asura_MetaTaggedResource_QueryCache<T> &);
 };
@@ -266,5 +266,104 @@ inline bool Asura_MetaTaggedResource_QueryCache<T>::ReadFromChunkStream(Asura_Ch
     else
     {
         return false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017F1A30
+template <typename T>
+inline const Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> > *Asura_MetaTaggedResource_QueryCache<T>::FindResources(const Asura_MetaTag_Query &xQuery) const
+{
+
+    Asura_MetaTag_QueryCacheKey xKey(xQuery, 0u);
+
+    const Results *pxResults = m_xCachedResults.Find(xKey);
+
+    if (pxResults != NULL)
+    {
+
+
+        return pxResults;
+    }
+    else
+    {
+        Results xTempResults;
+
+
+        m_xLibrary.FindResources(xQuery, xTempResults);
+
+        { // PDB block +0x87..+0x15D, xNewIterator
+
+            Asura_ConstIterator_HashTable<CachedResults, Results, Asura_CollectionNode_HashTable<Asura_MetaTag_QueryCacheKey, Results> > xNewIterator(m_xCachedResults.InsertReturningIterator(xKey, xTempResults));
+
+            if (xNewIterator.IsValid())
+            {
+                const Results &xInsertedResults = xNewIterator.GetData();
+
+
+
+                return &xInsertedResults;
+            }
+            else
+            {
+                ASURA_ASSERT(false, "Failed to add results to meta-tagged resource query-cache.");
+
+                return NULL;
+            }
+        }
     }
 }

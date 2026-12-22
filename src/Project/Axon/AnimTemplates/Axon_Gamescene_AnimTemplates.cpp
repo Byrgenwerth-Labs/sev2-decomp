@@ -94,83 +94,83 @@ Axon_Gamescene_AnimTemplate_Entry::Axon_Gamescene_AnimTemplate_Entry()
 
 
 
+
 // match: 0x017EB110
-// stop: CRC: 1st ucIgnore scope 8 vs 9 (1 extra empty scope before ASURA_ASSERTF); bytes identical
 void Axon_Gamescene_AnimTemplate_Entry::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Axon_Gamescene_AnimTemplate &xParentTemplate, unsigned int uOldType)
 {
     unsigned int uOldEntryVersion = 0;
     if (uOldType != 0xFFFFFFFFu) {
+
+
         xStream >> uOldEntryVersion;
     }
+
+
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
     if (!xReadHelper.ReadAndCheckVersion(8u)) {
-
-
-
-
 
         ASURA_ASSERTF(false, "Axon_Gamescene_AnimTemplate_Entry::ReadFromChunkStream - unhandled chunk version (%u)", xReadHelper.GetVersion());
         return;
     }
+
+
+
+
     Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uAnimTemplateFlags);
     xReadHelper.Read(0u, xFlagsBitfield);
-    if (xReadHelper.GetVersion() < 6u) {
-        m_bHasMovement = true;
-    }
+    if (xReadHelper.GetVersion() < 6u) { m_bHasMovement = true; }
+
     xReadHelper.Read(3u, m_xLoopTimeCount.m_uLoopCount);
+
     xReadHelper.Read(3u, m_uTweenType, static_cast<unsigned int>(m_bTween_Deprecated ? TT_STANDARD : TT_ANIMATED));
     xReadHelper.Read(1u, m_fTweenInTime);
     xReadHelper.Read(8u, m_uTweenInCurve, 0u);
     xReadHelper.Read(5u, m_fTweenOutTime, 0.0f);
     xReadHelper.Read(8u, m_uTweenOutCurve, 0u);
+
     xReadHelper.Read(5u, m_fMinBlendWeight, 0.0f);
     xReadHelper.Read(5u, m_fMaxBlendWeight, 1.0f);
+
     xReadHelper.Read(0u, m_uAnimHashID);
     xReadHelper.Read(0u, m_uAnimFilenameHashID);
+
     unsigned int uFidgetTemplate = 0xFFFFFFFFu;
     xReadHelper.ReadOld(3u, 4u, uFidgetTemplate);
     unsigned int uDummy;
+
+
+
+
+
+
+
     xReadHelper.ReadOld(0u, 2u, uDummy);
     xReadHelper.ReadOld(0u, 2u, uDummy);
+
     unsigned int uNumTags = 0;
     xReadHelper.Read(7u, uNumTags);
     m_xMetaTagList.Reserve(uNumTags);
     for (unsigned int u = 0; u < uNumTags; ++u) {
         unsigned int uMetaTagHash;
+
         xReadHelper.Read(7u, uMetaTagHash);
         m_xMetaTagList.PushBack(uMetaTagHash);
     }
+
     if (xReadHelper.GetVersion() <= 1u) {
+
         m_bContainsAnim = true;
     }
-    if (xReadHelper.GetVersion() <= 2u && uOldType != 0xFFFFFFFFu) {
-        ConvertFromOldEntryType(xStream, uOldEntryVersion, xParentTemplate, uOldType);
+
+    if (xReadHelper.GetVersion() <= 2u) {
+
+        if (uOldType != 0xFFFFFFFFu) {
+
+
+            ConvertFromOldEntryType(xStream, uOldEntryVersion, xParentTemplate, uOldType);
+        }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -560,83 +560,83 @@ unsigned int Axon_Gamescene_AnimTemplate_Entry::GetAnimHashID() const
 }
 
 
+
 // match: 0x017EC230
-// stop: CRC: ucIgnore scope numbering; bytes identical
 void Axon_Gamescene_AnimTemplate_Entry::ConvertFromOldEntryType(Asura_Chunk_Stream &xStream, const unsigned int uVersion, Axon_Gamescene_AnimTemplate & /*xParentTemplate*/, const unsigned int uOldType)
 {
     switch (uOldType) {
-    case 0:
+    case 0: {
+
+
         if (uVersion == 0u) {
+
             xStream >> m_xLoopTimeCount.m_fLoopTime;
             unsigned int uFidgetTemplateID;
             xStream >> uFidgetTemplateID;
+
+
+
+
+
+
+
         } else {
-
-
-
-
-
-
-
-
-
-
 
 
 
             ASURA_ASSERTF(false, "Axon_Gamescene_AnimTemplate_Entry::ConvertFromOldEntryType - unhandled static entry chunk version (%u)", uVersion);
         }
-        break;
-    case 1:
+
+        break; }
+    case 1: {
+
+
+
         if (uVersion == 0u) {
+
             xStream >> m_xLoopTimeCount.m_fLoopTime;
+
         } else {
-
-
-
-
-
-
 
 
 
             ASURA_ASSERTF(false, "Axon_Gamescene_AnimTemplate_Entry::ConvertFromOldEntryType - unhandled looping entry chunk version (%u)", uVersion);
         }
-        break;
-    case 2:
+
+        break; }
+    case 2: {
+
+
+
         if (uVersion == 1u) { // RULE-EXCEPTION: R17, version 1 intentionally has no rigid offset data
+
+
         } else if (uVersion == 0u) {
+
             Asura_Matrix_3x3 xOrientationOffset;
             Asura_Vector_3 xPositionOffset;
             xStream >> xOrientationOffset;
             xStream >> xPositionOffset;
+
         } else {
-
-
-
-
-
-
-
 
 
 
             ASURA_ASSERTF(false, "Axon_Gamescene_AnimTemplate_Entry::ConvertFromOldEntryType - unhandled rigid entry chunk version (%u)", uVersion);
         }
-        break;
-    default:
 
+        break; }
+    default: {
 
 
 
 
 
         ASURA_ASSERTF(false, "Axon_Gamescene_AnimTemplate_Entry::ConvertFromOldEntryType - bad old type value (%u)", uOldType);
-        break;
+        break; }
     }
+
 }
-
-
 
 
 

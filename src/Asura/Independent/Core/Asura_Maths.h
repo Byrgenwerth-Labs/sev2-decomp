@@ -2060,10 +2060,10 @@ inline void ResolveToPlane(const T &xPlaneNormal, const T &xVectorIn, T &xVector
 
 namespace Asura_Maths {
 // match: 0x00B50510
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue,
-    const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput)
-{
+    const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput) {
     ASURA_ASSERT(0.0f <= fLerpValue && fLerpValue <= 1.0f, "CalcCatmullRomPosition - interpolation parameter out of range");
 
     if (bStraight) {
@@ -2113,8 +2113,8 @@ void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &x
 
 
 namespace Asura_Maths {
+
 // match: 0x00DF1E70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 void CalcCatmullRomTangent(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue, const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput) {
     ASURA_ASSERT(0.0f <= fLerpValue && fLerpValue <= 1.0f, "CalcCatmullRomTangent - interpolation parameter out of range");
@@ -2672,8 +2672,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
+
     // match: 0x00DA5E30
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
@@ -2697,8 +2697,8 @@ public:
         m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
         SetOrientation(xOrientation);
     }
-
     // match: 0x00E2D250
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);

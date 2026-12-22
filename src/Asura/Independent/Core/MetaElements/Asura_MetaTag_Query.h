@@ -213,11 +213,11 @@ inline Asura_MetaTag_Query::ConstIterator Asura_MetaTag_Query::GetEnd() const
 
 
 
-
-
-
-
-
+// match: 0x017EBC60
+inline Asura_MetaTag_Query::Asura_MetaTag_Query(const unsigned int uCapacity) : m_uNumElements(0u)
+{
+    ASURA_ASSERTF(uCapacity < ASURA_METATAG_QUERY_MAX_SIZE, "ASURA_METATAG_QUERY_MAX_SIZE not big enough for %d elements", uCapacity);
+}
 
 
 

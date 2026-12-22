@@ -8,6 +8,7 @@ class Asura_Font;
 class Asura_Font_Special_Effects;
 
 struct Asura_Font_Glyph {
+    enum { INVALID_KERNING_IDX = 65535 };
     float u;
     float v;
     float width;
@@ -16,7 +17,6 @@ struct Asura_Font_Glyph {
     wchar_t wcThisChar;
     unsigned short usKerningIndex;
 };
-
 union Asura_Font_KerningData {
     unsigned short usCount;
     wchar_t wFollowingChar;
