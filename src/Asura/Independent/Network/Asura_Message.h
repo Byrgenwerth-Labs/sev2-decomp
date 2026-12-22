@@ -509,10 +509,10 @@ inline void Asura_Message::UseGuaranteedDelivery()
 {
     m_bGuaranteed = 1;
 }
-
+// match: 0x010520F0
 inline bool Asura_Message::IsUsingGuaranteedDelivery() const
 {
-    return m_bGuaranteed != 0;
+    return m_bGuaranteed;
 }
 
 
