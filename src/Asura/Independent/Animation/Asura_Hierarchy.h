@@ -754,15 +754,15 @@ public:
     // match: 0x00BC7590
     void SlowGetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const
     {
-        if (BoneAnims != NULL) {
+        if (BoneAnims != NULL)
+        {
             ASURA_ASSERT(BoneAnims[uBone].KeyFrames, "no keyframes");
             xQuat = BoneAnims[uBone].KeyFrames[uFrameNumber].Quat;
-
         }
-        else {
+        else
+        {
             GetKeyFrameQuat(xQuat, uBone, uFrameNumber);
         }
-
     }
     float GetKeyFrameTime(const unsigned int, const unsigned int) const;
 
