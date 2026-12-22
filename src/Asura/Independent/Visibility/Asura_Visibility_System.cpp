@@ -87,8 +87,8 @@ void Asura_Visibility_System::Reset()
     delete s_pxOcclusionMap;
     s_pxOcclusionMap = NULL;
 }
+
 // match: 0x013A7F00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Visibility_System::Shutdown
 void Asura_Visibility_System::Shutdown() {
     delete g_pxUpdateTask;

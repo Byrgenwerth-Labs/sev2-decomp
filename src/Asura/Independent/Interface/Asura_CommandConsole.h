@@ -1,68 +1,129 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Core/Asura_Callback.h"
+
+
 class Asura_CommandConsole_IO;
 class Asura_ControlMap;
 class Asura_CommandConsole_VarRepository;
 class Asura_CommandConsole_CmdList;
-template <typename T> class Asura_TemplateHashTree;
-template <class R, class A1> class Asura_Callback_Base_1Arg;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class Asura_CommandConsole {
 public:
+    class VarBase;
+    class CmdBase;
     enum REMOVE {
         REMOVE_AT_SHUTDOWN = 0,
         REMOVE_AT_RESET = 1
-    };
-
-    class CmdBase {
-    public:
-        ~CmdBase();
-        // match: 0x01006930
-        CmdBase &SetRemoveType(REMOVE eRemove) { m_eRemove = eRemove; return *this; }
-        CmdBase &SetRestrictions(unsigned int uRestrict) { m_uRestrictions = uRestrict; return *this; }
-        // match: 0x00FA03B0
-        CmdBase &SetArgumentClass(unsigned int) { return *this; }
-        bool IsValid();
-        static CmdBase &GetDummy() { return s_xDummy; }
-    protected:
-        CmdBase(REMOVE eRemove, unsigned int uRestrictions, unsigned int uArgClass);
-    private:
-        CmdBase();
-        CmdBase(CmdBase &);
-    protected:
-        REMOVE m_eRemove;
-        unsigned int m_uRestrictions;
-    private:
-        const CmdBase &operator=(const CmdBase &);
-        static CmdBase s_xDummy;
-    };
-    class VarBase {
-    public:
-        ~VarBase();
-        VarBase &SetPointerToModifiedFlag(bool *pbModified);
-        VarBase &MakeReadOnly();
-        VarBase &SetHelpText(const char *);
-        // match: 0x00BD7A00
-        // Asura_CommandConsole::VarBase::SetRemoveType
-        VarBase &SetRemoveType(REMOVE eRemove) { m_eRemove = eRemove; return *this; }
-        VarBase &SetRestrictions(unsigned int);
-        // match: 0x00DC3740
-        bool IsValid() { return this != &s_xDummy; }
-        static VarBase &GetDummy() { return s_xDummy; }
-    protected:
-        VarBase(bool *pbModified, bool bReadOnly, const char *szDesc, REMOVE eRemove, unsigned int uRestrictions);
-    private:
-        VarBase();
-        VarBase(VarBase &);
-    protected:
-        bool *m_pbModified;
-        bool m_bReadOnly;
-        const char *m_szDesc;
-        REMOVE m_eRemove;
-        unsigned int m_uRestrictions;
-    private:
-        const VarBase &operator=(const VarBase &);
-        static VarBase s_xDummy;
     };
     static const unsigned int uARG_CLASS_NONE;
     static const unsigned int uARG_CLASS_BOOL;
@@ -70,6 +131,7 @@ public:
     static const unsigned int uARG_CLASS_UINT;
     static const unsigned int uARG_CLASS_FLOAT;
     static const unsigned int uARG_CLASS_STRING;
+
     static void EarlyInitialise();
     static void LateInitialise();
     static void Reset();
@@ -82,33 +144,36 @@ public:
     static bool IsHandlingInput();
     static bool Hide(bool, bool);
     static bool CanBeHidden();
-    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(const wchar_t *, bool, bool));
-    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(const char *, bool, bool));
-    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(float, bool, bool));
-    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(unsigned int, bool, bool));
-    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(int, bool, bool));
-    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(bool, bool, bool));
-    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(bool));
+
     static CmdBase &AddCmd(const wchar_t *, const Asura_Callback_Base_1Arg<bool, bool> &);
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(bool, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(int, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(unsigned int, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(float, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(const char *, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(const wchar_t *, bool, bool));
     static bool RemoveCmd(const wchar_t *);
-    static bool CmdExists(const char *);
     static bool CmdExists(const wchar_t *);
-    static VarBase &AddVar(const wchar_t *, wchar_t *, unsigned int);
-    static VarBase &AddVar(const wchar_t *, float *, float, float);
-    static VarBase &AddVar(const wchar_t *, unsigned int *, unsigned int, unsigned int);
-    static VarBase &AddVar(const wchar_t *, int *, int, int);
+    static bool CmdExists(const char *);
+
     static VarBase &AddVar(const wchar_t *, bool *);
+    static VarBase &AddVar(const wchar_t *, int *, int, int);
+    static VarBase &AddVar(const wchar_t *, unsigned int *, unsigned int, unsigned int);
+    static VarBase &AddVar(const wchar_t *, float *, float, float);
+    static VarBase &AddVar(const wchar_t *, wchar_t *, unsigned int);
     static bool RemoveVar(const wchar_t *, const bool);
-    static bool VarExists(const char *);
     static bool VarExists(const wchar_t *);
-    static void Printf(const wchar_t *, ...);
+    static bool VarExists(const char *);
+
     static void Printf(const char *, ...);
+    static void Printf(const wchar_t *, ...);
     static void PrintRaw(const wchar_t *);
     static void TimedShowOutputLine(float);
     static void SetFontScale(float);
     static float GetFontScale();
-    static void SetFont(int);
     static void SetFont(const char *);
+    static void SetFont(int);
     static void GetInputBfrInfo(const wchar_t **, unsigned int *);
     static void GetOutputBfrInfo(const wchar_t *const **, unsigned int *, unsigned int *, unsigned int *);
     static bool Execute(const wchar_t *, bool * = NULL, void (__cdecl *)(const wchar_t *) = DefaultExecuteOutputCallback);
@@ -139,45 +204,442 @@ private:
     static void ResetLineTimers();
 };
 
-template <typename T>
-class Asura_CommandConsole_HelperObject {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_CommandConsole::CmdBase {
 public:
-    Asura_CommandConsole_HelperObject(const T &, T &, Asura_CommandConsole_HelperObject<T> *&, unsigned int &, T);
-    virtual ~Asura_CommandConsole_HelperObject();
+
+    // match: 0x01008020
+    ~CmdBase() { }
+
+
+    // match: 0x01006930
+    CmdBase &SetRemoveType(REMOVE eRemove)
+    {
+        m_eRemove = eRemove;
+        return *this;
+    }
+    // match: 0x01006980
+    CmdBase &SetRestrictions(unsigned int uRestrict)
+    {
+        m_uRestrictions = uRestrict;
+        return *this;
+    }
+
+
+    // match: 0x00FA03B0
+    CmdBase &SetArgumentClass(unsigned int uArgClass)
+    {
+
+
+
+
+        return *this;
+    }
+    bool IsValid();
+
+
+
+
+
+
+    // match: 0x010069D0
+    static CmdBase &GetDummy()
+    {
+        return s_xDummy;
+    }
+protected:
+
+
+
+
+
+
+    // match: 0x01007EE0
+    CmdBase(REMOVE eRemove, unsigned int uRestrictions, unsigned int uArgClass) : m_eRemove(eRemove), m_uRestrictions(uRestrictions) { }
 private:
-    Asura_CommandConsole_HelperObject<T> *m_pxParent;
-    T m_xLocalValue;
-    const T &m_xDefaultValue;
-    T &m_xGlobalValue;
-    Asura_CommandConsole_HelperObject<T> *&m_pxCurHelper;
-    unsigned int &m_uNumHelpers;
+    CmdBase();
+    CmdBase(CmdBase &);
+protected:
+    REMOVE m_eRemove;
+    unsigned int m_uRestrictions;
+private:
+    const CmdBase &operator=(const CmdBase &);
+    static CmdBase s_xDummy;
 };
 
-class Asura_CommandConsole_RemoveType : public Asura_CommandConsole_HelperObject<Asura_CommandConsole::REMOVE> {
-    typedef Asura_CommandConsole_HelperObject<Asura_CommandConsole::REMOVE> PARENT;
+
+
+
+
+
+
+
+
+
+class Asura_CommandConsole::VarBase {
 public:
-    Asura_CommandConsole_RemoveType(Asura_CommandConsole::REMOVE);
-    virtual ~Asura_CommandConsole_RemoveType();
+
+    // match: 0x01008520
+    ~VarBase() { }
+
+
+    // match: 0x01660C70
+    VarBase &SetPointerToModifiedFlag(bool *pbModified)
+    {
+        ASURA_ASSERT(pbModified, "NULL pointer to modified flag");
+
+        m_pbModified = pbModified;
+        return *this;
+    }
+    // match: 0x00CB2660
+    VarBase &MakeReadOnly()
+    {
+        ASURA_ASSERT(!m_pbModified, "shouldn't have modified flag on read-only var");
+        m_bReadOnly = true;
+        return *this;
+    }
+    VarBase &SetHelpText(const char *);
+
+    // match: 0x00BD7A00
+    VarBase &SetRemoveType(REMOVE eRemove)
+    {
+        m_eRemove = eRemove;
+        return *this;
+    }
+    VarBase &SetRestrictions(unsigned int);
+
+
+
+
+
+
+
+
+
+    // match: 0x00DC3740
+    bool IsValid()
+    {
+        return this != &s_xDummy;
+    }
+
+
+    // match: 0x01008AB0
+    static VarBase &GetDummy()
+    {
+        return s_xDummy;
+    }
+protected:
+
+
+
+
+
+
+
+
+
+
+    // match: 0x010083B0
+    VarBase(bool *pbModified, bool bReadOnly, const char *szDesc, REMOVE eRemove, unsigned int uRestrictions) : m_pbModified(pbModified), m_bReadOnly(bReadOnly), m_szDesc(szDesc), m_eRemove(eRemove), m_uRestrictions(uRestrictions) { }
+private:
+    VarBase();
+    VarBase(VarBase &);
+protected:
+    bool *m_pbModified;
+    bool m_bReadOnly;
+    const char *m_szDesc;
+    REMOVE m_eRemove;
+    unsigned int m_uRestrictions;
+private:
+    const VarBase &operator=(const VarBase &);
+    static VarBase s_xDummy;
 };
-// vtable: 0x019356C4
-class Asura_CommandConsole_Restrictions : public Asura_CommandConsole_HelperObject<unsigned int> {
-    typedef Asura_CommandConsole_HelperObject<unsigned int> PARENT;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_CommandConsole_CmdList {
 public:
-    Asura_CommandConsole_Restrictions(unsigned int);
-    virtual ~Asura_CommandConsole_Restrictions();
-    static bool IsAllowedInConsole(unsigned int);
-    static bool IsAllowed(unsigned int, unsigned int);
-    static bool IsAllowedInDVS(unsigned int);
-    static void SetAllowDVSInConsole(bool);
-    static bool GetAllowDVSInConsole();
-    static void SetAllowGUIMenuInDVS(bool);
-    static bool GetAllowGUIMenuInDVS();
+
+
+    // vtable: 0x01974AB8
+    class Node : public Asura_CommandConsole::CmdBase {
+    public:
+
+
+
+        virtual ~Node();
+        virtual bool IsValid() const = 0;
+        virtual bool Execute(const wchar_t *, bool) const = 0;
+
+        // match: 0x01002BF0
+        virtual bool IsAvailableFromDVS() const { return false; }
+        virtual void AddDVSText(wchar_t *, const unsigned int) const;
+        virtual void AddInterogateText(wchar_t *, const unsigned int) const;
+
+        // match: 0x01006A10
+        const wchar_t *GetName() const { return m_wszName; }
+        // match: 0x01008140
+        Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
+        // match: 0x0100B6D0
+        unsigned int GetRestrictions() const { return m_uRestrictions; }
+        // match: 0x01007CB0
+        const Node *GetNext() const { return m_pxNext; }
+        // match: 0x01006A50
+        Node *GetNext() { return m_pxNext; }
+
+        // match: 0x01006A90
+        void SetNext(Asura_CommandConsole_CmdList::Node *pxNext) { m_pxNext = pxNext; }
+    protected:
+        Node(const wchar_t *, unsigned int);
+    private:
+        const Node &operator=(const Node &);
+        Node *m_pxNext;
+        wchar_t *m_wszName;
+    };
+
+
+
+
+
+
+    // vtable: 0x01973EC8
+    class Node_NoParams : public Node {
+    public:
+        // match: 0x01002580
+        Node_NoParams(const wchar_t *wszName, bool (__cdecl *pfnCallback)(bool)) : Node(wszName, 0x136A1328), m_xCallback(Asura_Callback_Void_1Arg<bool, bool>(pfnCallback)) { }
+        // match: 0x01002250
+        Node_NoParams(const wchar_t *wszName, const Asura_Callback_Base_1Arg<bool, bool> &xCallback) : Node(wszName, 0x136A1328), m_xCallback(&xCallback) { }
+        // match: 0x010022D0
+        virtual bool IsValid() const { return m_xCallback.IsValid(); }
+        // match: 0x01002330
+        virtual bool IsAvailableFromDVS() const { return true; }
+        virtual bool Execute(const wchar_t *, bool) const;
+        virtual void AddDVSText(wchar_t *, const unsigned int) const;
+        virtual void AddInterogateText(wchar_t *, const unsigned int) const;
+    private:
+        Asura_Callback_Wrapper_1Arg<bool, bool> m_xCallback;
+    };
+    // vtable: 0x01973EE4
+    class Node_ParamBool : public Node {
+    public:
+        // match: 0x010027B0
+        Node_ParamBool(const wchar_t *wszName, bool (__cdecl *pfnCallback)(bool, bool, bool)) : Node(wszName, 0x13649EDA), m_xCallback(Asura_Callback_Void_3Arg<bool, bool, bool, bool>(pfnCallback)) { }
+        Node_ParamBool(const wchar_t *, const Asura_Callback_Base_3Arg<bool, bool, bool, bool> &);
+        // match: 0x01002850
+        virtual bool IsValid() const { return m_xCallback.IsValid(); }
+        virtual bool Execute(const wchar_t *, bool) const;
+        // match: 0x010028B0
+        virtual bool IsAvailableFromDVS() const { return true; }
+        virtual void AddDVSText(wchar_t *, const unsigned int) const;
+    private:
+        Asura_Callback_Wrapper_3Arg<bool, bool, bool, bool> m_xCallback;
+    };
+
+    // vtable: 0x01973F00
+    class Node_ParamInt : public Node {
+    public:
+        // match: 0x01002B50
+        Node_ParamInt(const wchar_t *wszName, bool (__cdecl *pfnCallback)(int, bool, bool)) : Node(wszName, 0x5B76F5FF), m_xCallback(Asura_Callback_Void_3Arg<bool, int, bool, bool>(pfnCallback)) { }
+        Node_ParamInt(const wchar_t *, const Asura_Callback_Base_3Arg<bool, int, bool, bool> &);
+        // match: 0x01002C30
+        virtual bool IsValid() const { return m_xCallback.IsValid(); }
+        virtual bool Execute(const wchar_t *, bool) const;
+    private:
+        Asura_Callback_Wrapper_3Arg<bool, int, bool, bool> m_xCallback;
+    };
+
+    // vtable: 0x01973F1C
+    class Node_ParamUInt : public Node {
+    public:
+        // match: 0x01002EF0
+        Node_ParamUInt(const wchar_t *wszName, bool (__cdecl *pfnCallback)(unsigned int, bool, bool)) : Node(wszName, 0x136D2B4A), m_xCallback(Asura_Callback_Void_3Arg<bool, unsigned int, bool, bool>(pfnCallback)) { }
+        Node_ParamUInt(const wchar_t *, const Asura_Callback_Base_3Arg<bool, unsigned int, bool, bool> &);
+        // match: 0x01002F90
+        virtual bool IsValid() const { return m_xCallback.IsValid(); }
+        virtual bool Execute(const wchar_t *, bool) const;
+    private:
+        Asura_Callback_Wrapper_3Arg<bool, unsigned int, bool, bool> m_xCallback;
+    };
+
+    // vtable: 0x01973F38
+    class Node_ParamFloat : public Node {
+    public:
+        // match: 0x01003250
+        Node_ParamFloat(const wchar_t *wszName, bool (__cdecl *pfnCallback)(float, bool, bool)) : Node(wszName, 0x59663C6C), m_xCallback(Asura_Callback_Void_3Arg<bool, float, bool, bool>(pfnCallback)) { }
+        Node_ParamFloat(const wchar_t *, const Asura_Callback_Base_3Arg<bool, float, bool, bool> &);
+        // match: 0x010032F0
+        virtual bool IsValid() const { return m_xCallback.IsValid(); }
+        virtual bool Execute(const wchar_t *, bool) const;
+    private:
+        Asura_Callback_Wrapper_3Arg<bool, float, bool, bool> m_xCallback;
+    };
+
+    // vtable: 0x01973F54
+    class Node_ParamString : public Node {
+    public:
+        // match: 0x010035B0
+        Node_ParamString(const wchar_t *wszName, bool (__cdecl *pfnCallback)(const char *, bool, bool)) : Node(wszName, 0xEA028801), m_xCallback(Asura_Callback_Void_3Arg<bool, const char *, bool, bool>(pfnCallback)) { }
+        Node_ParamString(const wchar_t *, const Asura_Callback_Base_3Arg<bool, const char *, bool, bool> &);
+        // match: 0x01003650
+        virtual bool IsValid() const { return m_xCallback.IsValid(); }
+        virtual bool Execute(const wchar_t *, bool) const;
+    private:
+        Asura_Callback_Wrapper_3Arg<bool, const char *, bool, bool> m_xCallback;
+    };
+
+    // vtable: 0x01973F70
+    class Node_ParamWString : public Node {
+    public:
+        // match: 0x01003910
+        Node_ParamWString(const wchar_t *wszName, bool (__cdecl *pfnCallback)(const wchar_t *, bool, bool)) : Node(wszName, 0xEA028801), m_xCallback(Asura_Callback_Void_3Arg<bool, const wchar_t *, bool, bool>(pfnCallback)) { }
+        Node_ParamWString(const wchar_t *, const Asura_Callback_Base_3Arg<bool, const wchar_t *, bool, bool> &);
+        // match: 0x010039B0
+        virtual bool IsValid() const { return m_xCallback.IsValid(); }
+        virtual bool Execute(const wchar_t *, bool) const;
+    private:
+        Asura_Callback_Wrapper_3Arg<bool, const wchar_t *, bool, bool> m_xCallback;
+    };
+
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static Asura_CommandConsole::CmdBase &Add(const wchar_t *, Node *, Asura_CommandConsole::REMOVE, unsigned int);
+    static bool Remove(const wchar_t *);
+    static bool Remove(Node *const);
+    static bool Exec(const wchar_t *, const wchar_t *, bool, bool *);
+    static const Node *Find(const wchar_t *, bool);
+    static const Node *Find(const char *, bool);
+
+
+
+    // match: 0x0100B710
+    static const Node *GetRootNode() { return s_pxRoot; }
+private:
+    static Node *s_pxRoot;
+    static Asura_TemplateHashTree<Node *> s_xNodeTree;
 };
+
+
+
+
+
+
+
+
+
+
+
+
 
 class Asura_CommandConsole_VarRepository {
 public:
     class Var : private Asura_CommandConsole::VarBase {
     public:
+
+
+
         enum TYPE {
             TYPE_INVALID = -1,
             TYPE_BOOLEAN = 0,
@@ -185,9 +647,12 @@ public:
             TYPE_FLOAT = 2,
             TYPE_STRING = 3
         };
+
+
         struct Data {
+
             // match: 0x00DC3950
-            Data() { uPtrVal = 0; iLowerLimit = 0; iUpperLimit = 0; }
+            Data() : uPtrVal(0), iLowerLimit(0), iUpperLimit(0) { }
             union {
                 unsigned int uPtrVal;
                 bool *pbData;
@@ -205,29 +670,46 @@ public:
                 unsigned int uBfrSize;
             };
         };
+
+
+
+
+
+
         ~Var();
-        void SetData(wchar_t *);
-        void SetData(float *);
-        void SetData(unsigned int *);
-        void SetData(int *);
+
+
         void SetData(bool *);
+        void SetData(int *);
+        void SetData(unsigned int *);
+        void SetData(float *);
+        void SetData(wchar_t *);
+
         // match: 0x00DC41B0
         void SetModified() { if (m_pbModified != NULL) { *m_pbModified = true; } }
         bool HasData();
         // match: 0x00DC3FB0
         unsigned int GetRestrictions() const { return m_uRestrictions; }
+        // match: 0x01008FE0
         Var *GetNext() const { return m_pxNext; }
-        const wchar_t *GetName() const;
+        // match: 0x00F7A1A0
+        const wchar_t *GetName() const { return m_wszName; }
         // match: 0x0100BAE0
         const char *GetHelpText() const { return m_szDesc; }
         // match: 0x00DC3300
         TYPE GetType() const { return m_eType; }
+        // match: 0x0100A960
         Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
         // match: 0x00DC3FF0
         bool IsReadOnly() const { return m_bReadOnly; }
         Data m_xData;
-        static Var *Create(wchar_t *, const char *, bool, bool *, TYPE, Asura_CommandConsole::REMOVE,
-            const Data &, unsigned int, Asura_CommandConsole::VarBase *&);
+        // match: 0x01008AF0
+        static Var *Create(wchar_t *wszName, const char *szDesc, bool bReadOnly, bool *pbModified, TYPE eType, Asura_CommandConsole::REMOVE eRemove, const Data &xData, unsigned int uRestrictions, Asura_CommandConsole::VarBase *&pxVarBase)
+        {
+            Var *pxVar = new Var(wszName, szDesc, bReadOnly, pbModified, eType, eRemove, xData, uRestrictions);
+            pxVarBase = pxVar;
+            return pxVar;
+        }
     protected:
         Var(wchar_t *, const char *, bool, bool *, TYPE, Asura_CommandConsole::REMOVE, const Data &, unsigned int);
     private:
@@ -236,84 +718,151 @@ public:
         const TYPE m_eType;
         Var *m_pxNext;
     };
+
+
+
+
+
+
+
+
     static void Initialise();
     static void Reset();
     static void Shutdown();
     static Asura_CommandConsole::VarBase &Add(const wchar_t *, Var::TYPE, const Var::Data &, Asura_CommandConsole::REMOVE, bool);
     static bool Remove(const wchar_t *, const bool);
     static bool IsVarReadOnly(const wchar_t *);
+
+    // match: 0x0100B750
     static const Var *GetRootNode() { return s_pxRoot; }
-    static bool GetBoolValue(const unsigned int);
+
     static bool GetBoolValue(const char *);
-    static int GetIntValue(const unsigned int);
-    static int GetIntValue(const wchar_t *);
+    static bool GetBoolValue(const unsigned int);
     static int GetIntValue(const char *);
-    static float GetFloatValue(const unsigned int);
+    static int GetIntValue(const wchar_t *);
+    static int GetIntValue(const unsigned int);
     static float GetFloatValue(const char *);
-    static const wchar_t *GetUnicodeStringValue(const unsigned int);
+    static float GetFloatValue(const unsigned int);
     static const wchar_t *GetUnicodeStringValue(const char *);
+    static const wchar_t *GetUnicodeStringValue(const unsigned int);
+
     static bool SetBoolValue(const char *, bool);
     static bool SetIntValue(const char *, int);
     static bool SetFloatValue(const char *, float);
     static bool SetUnicodeStringValue(const char *, const wchar_t *);
+
     static bool ReportValue(const wchar_t *);
     static bool ReportRange(const wchar_t *);
-    static bool SetValue(const char *, const wchar_t *, bool *);
+
     static bool SetValue(const wchar_t *, const wchar_t *, bool *);
-    static Var *Find(const unsigned int);
-    static Var *Find(const char *);
+    static bool SetValue(const char *, const wchar_t *, bool *);
+
     static Var *Find(const wchar_t *);
-    static unsigned int GetVersionCount();
+    static Var *Find(const char *);
+    static Var *Find(const unsigned int);
+
+
+
+
+
+
+
+    // match: 0x00F7B3A0
+    static unsigned int GetVersionCount() { return s_uVersionCount; }
 private:
     static void UnlinkVar(Var &);
     static Var *s_pxRoot;
     static Asura_TemplateHashTree<Var *> s_xVarTree;
     static unsigned int s_uVersionCount;
 };
-class Asura_CommandConsole_CmdList {
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+class Asura_CommandConsole_HelperObject {
 public:
-    class Node : public Asura_CommandConsole::CmdBase {
-    public:
-        virtual ~Node();
-        virtual bool IsValid() const = 0;
-        virtual bool Execute(const wchar_t *, bool) const = 0;
-        virtual bool IsAvailableFromDVS() const;
-        virtual void AddDVSText(wchar_t *, const unsigned int) const;
-        virtual void AddInterogateText(wchar_t *, const unsigned int) const;
-        const wchar_t *GetName() const { return m_wszName; }
-        Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
-        unsigned int GetRestrictions() const { return m_uRestrictions; }
-        Node *GetNext() { return m_pxNext; }
-        const Node *GetNext() const { return m_pxNext; }
-        void SetNext(Asura_CommandConsole_CmdList::Node *pxNext) { m_pxNext = pxNext; }
-    protected:
-        Node(const wchar_t *, unsigned int);
-    private:
-        const Node &operator=(const Node &);
-        Node *m_pxNext;
-        wchar_t *m_wszName;
-    };
-    class Node_NoParams;
-    class Node_ParamBool;
-    class Node_ParamInt;
-    class Node_ParamUInt;
-    class Node_ParamFloat;
-    class Node_ParamString;
-    class Node_ParamWString;
-    static void Initialise();
-    static void Reset();
-    static void Shutdown();
-    static Asura_CommandConsole::CmdBase &Add(const wchar_t *, Node *, Asura_CommandConsole::REMOVE, unsigned int);
-    static bool Remove(Node *const);
-    static bool Remove(const wchar_t *);
-    static bool Exec(const wchar_t *, const wchar_t *, bool, bool *);
-    static const Node *Find(const char *, bool);
-    static const Node *Find(const wchar_t *, bool);
-    static const Node *GetRootNode() { return s_pxRoot; }
+    Asura_CommandConsole_HelperObject(const T &, T &, Asura_CommandConsole_HelperObject<T> *&, unsigned int &, T);
+    virtual ~Asura_CommandConsole_HelperObject();
 private:
-    static Node *s_pxRoot;
-    static Asura_TemplateHashTree<Node *> s_xNodeTree;
+    Asura_CommandConsole_HelperObject<T> *m_pxParent;
+    T m_xLocalValue;
+    const T &m_xDefaultValue;
+    T &m_xGlobalValue;
+    Asura_CommandConsole_HelperObject<T> *&m_pxCurHelper;
+    unsigned int &m_uNumHelpers;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019356C4
+class Asura_CommandConsole_Restrictions : public Asura_CommandConsole_HelperObject<unsigned int> {
+    typedef Asura_CommandConsole_HelperObject<unsigned int> PARENT;
+public:
+    Asura_CommandConsole_Restrictions(unsigned int);
+
+    // match: 0x00CB2710
+    virtual ~Asura_CommandConsole_Restrictions() { }
+    static bool IsAllowedInConsole(unsigned int);
+    static bool IsAllowed(unsigned int, unsigned int);
+    static bool IsAllowedInDVS(unsigned int);
+    static void SetAllowDVSInConsole(bool);
+    static bool GetAllowDVSInConsole();
+    static void SetAllowGUIMenuInDVS(bool);
+    static bool GetAllowGUIMenuInDVS();
+};
+
+
+
+
+
+
+
+
+// vtable: 0x019764E4
+class Asura_CommandConsole_RemoveType : public Asura_CommandConsole_HelperObject<Asura_CommandConsole::REMOVE> {
+    typedef Asura_CommandConsole_HelperObject<Asura_CommandConsole::REMOVE> PARENT;
+public:
+    Asura_CommandConsole_RemoveType(Asura_CommandConsole::REMOVE);
+
+    // match: 0x01010B40
+    virtual ~Asura_CommandConsole_RemoveType() { }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_DebugVariableSystem {
 public:
     enum KEYMAP {
@@ -331,37 +880,54 @@ public:
     };
 
     class DVS_Item;
+
+
     static void EarlyInitialise();
     static void LateInitialise();
     static void Shutdown();
+
     static Asura_ControlMap &GetControlMap();
+
     static void Update();
     static void UpdatePostRender();
+
+
     static void SetOpen(const bool);
+
     // match: 0x00D83A90
     static bool IsOpen() { return s_bShowDVS; }
-    static bool ShouldCollapse();
+    // match: 0x0101C9D0
+    static bool ShouldCollapse() { return s_bCollapseDVS; }
+    // match: 0x00D83D00
     static const wchar_t *GetSelectedPath() { return s_wszSelectedPath; }
-    static void GetIncrementValues(unsigned int &, float &);
+    // match: 0x0101CA10
+    static void GetIncrementValues(unsigned int &uIntIncrement, float &fFloatIncrement) { uIntIncrement = s_uIntIncrement; fFloatIncrement = s_fFloatIncrement; }
+    // match: 0x0101A350
+    static void CursorPosOnIncreaseValue() { s_bCursorIsOnIncreaseValue = true; }
+    // match: 0x0101A390
+    static void CursorPosOnDecreaseValue() { s_bCursorIsOnDecreaseValue = true; }
+    // match: 0x0101A3D0
+    static void CursorPosOnIncreaseIncrement() { s_bCursorIsOnIncreaseIncrement = true; }
+    // match: 0x0101A410
+    static void CursorPosOnDecreaseIncrement() { s_bCursorIsOnDecreaseIncrement = true; }
+    // match: 0x0101A450
+    static void CursorPosOnScrollUp() { s_bCursorIsOnScrollUp = true; }
+    // match: 0x0101A490
+    static void CursorPosOnScrollDown() { s_bCursorIsOnScrollDown = true; }
     static void SetCurrentItem(const DVS_Item &, unsigned int);
-    static void CursorPosOnIncreaseValue();
-    static void CursorPosOnDecreaseValue();
-    static void CursorPosOnIncreaseIncrement();
-    static void CursorPosOnDecreaseIncrement();
-    static void CursorPosOnScrollUp();
-    static void CursorPosOnScrollDown();
     static unsigned int *GetDebugVarCategoryLevelScrollY();
     static float &GetDebugVarScrollX();
     static void OpenDisplayDVS();
     static void CloseDisplayDVS();
+
+    // match: 0x0100EF50
+    static DVS_Item *RootItem() { return s_pxRootDVSItem; }
     static void AddVar(const wchar_t *, Asura_CommandConsole_VarRepository::Var *);
     static void AddCmd(const wchar_t *, Asura_CommandConsole_CmdList::Node *);
     static void DelVar(const wchar_t *);
     static void DelCmd(const wchar_t *);
-    static DVS_Item *FindItem(const unsigned int);
     static DVS_Item *FindItem(const wchar_t *);
-    // match: 0x0100EF50
-    static DVS_Item *RootItem() { return s_pxRootDVSItem; }
+    static DVS_Item *FindItem(const unsigned int);
     static wchar_t *ConvertName(const wchar_t *);
     static void GetVariableValue(const Asura_CommandConsole_VarRepository::Var *, wchar_t *, unsigned int);
 private:
@@ -401,6 +967,16 @@ private:
     static DVS_Item *s_pxRootDVSItem;
     static Asura_TemplateHashTree<DVS_Item *> s_xItemTree;
 };
+
+
+
+
+
+
+
+
+
+
 class Asura_DebugVariableSystem::DVS_Item {
 public:
     DVS_Item(wchar_t *, Asura_CommandConsole_VarRepository::Var *, Asura_CommandConsole_CmdList::Node *);
@@ -411,526 +987,3 @@ public:
     Asura_CommandConsole_CmdList::Node *m_pxCommand;
     DVS_Item *m_pxNext;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00F7A1A0
-// Asura_CommandConsole_VarRepository::Var::GetName
-inline const wchar_t *Asura_CommandConsole_VarRepository::Var::GetName() const { return m_wszName; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00F7B3A0
-// Asura_CommandConsole_VarRepository::GetVersionCount
-inline unsigned int Asura_CommandConsole_VarRepository::GetVersionCount() { return s_uVersionCount; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00CB2710
-inline Asura_CommandConsole_Restrictions::~Asura_CommandConsole_Restrictions() { }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x0101C9D0
-inline bool Asura_DebugVariableSystem::ShouldCollapse() { return s_bCollapseDVS; }
-
-// match: 0x0101CA10
-inline void Asura_DebugVariableSystem::GetIncrementValues(unsigned int &uIntIncrement, float &fFloatIncrement)
-{
-    uIntIncrement = s_uIntIncrement;
-    fFloatIncrement = s_fFloatIncrement;
-}
-
-// match: 0x0101A350
-inline void Asura_DebugVariableSystem::CursorPosOnIncreaseValue() { s_bCursorIsOnIncreaseValue = true; }
-// match: 0x0101A390
-inline void Asura_DebugVariableSystem::CursorPosOnDecreaseValue() { s_bCursorIsOnDecreaseValue = true; }
-// match: 0x0101A3D0
-inline void Asura_DebugVariableSystem::CursorPosOnIncreaseIncrement() { s_bCursorIsOnIncreaseIncrement = true; }
-// match: 0x0101A410
-inline void Asura_DebugVariableSystem::CursorPosOnDecreaseIncrement() { s_bCursorIsOnDecreaseIncrement = true; }
-// match: 0x0101A450
-inline void Asura_DebugVariableSystem::CursorPosOnScrollUp() { s_bCursorIsOnScrollUp = true; }
-// match: 0x0101A490
-inline void Asura_DebugVariableSystem::CursorPosOnScrollDown() { s_bCursorIsOnScrollDown = true; }

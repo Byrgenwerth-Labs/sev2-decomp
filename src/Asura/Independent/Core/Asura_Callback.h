@@ -739,8 +739,8 @@ template<class R, class A1>
 class Asura_Callback_Wrapper_1Arg {
 public:
     Asura_Callback_Wrapper_1Arg(const Asura_Callback_Wrapper_1Arg &);
-    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> &);
-    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> *);
+
+
 
 
 
@@ -762,19 +762,19 @@ public:
     {
         m_pxCallback = NULL;
     }
+    // match: 0x01010BA0
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> *pxCallback)
+    {
+        m_pxCallback = NULL;
+        SetCallback(pxCallback);
+    }
+    // match: 0x01010C10
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> &xCallback)
+    {
+        m_pxCallback = NULL;
+        SetCallback(&xCallback);
+    }
     const Asura_Callback_Wrapper_1Arg &operator=(const Asura_Callback_Wrapper_1Arg &);
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1324,7 +1324,19 @@ private:
 
 
 
+// vtable: 0x01976528
+template<class R, class A1, class A2, class A3>
+class Asura_Callback_Base_3Arg {
+public:
+    // match: 0x01012510
 
+    virtual ~Asura_Callback_Base_3Arg() { }
+    virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone() const = 0;
+    virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone(void *) const = 0;
+    virtual R Execute(A1, A2, A3) const = 0;
+    virtual bool IsNull() const = 0;
+    virtual unsigned int GetSize() const = 0;
+};
 
 
 
@@ -1337,11 +1349,24 @@ private:
 
 
 
+template<class R, class A1, class A2, class A3>
+class Asura_Callback_Wrapper_3Arg {
+public:
+    Asura_Callback_Wrapper_3Arg();
+    Asura_Callback_Wrapper_3Arg(const Asura_Callback_Base_3Arg<R, A1, A2, A3> *);
 
 
 
 
 
+    // match: 0x01010E40
+    Asura_Callback_Wrapper_3Arg(const Asura_Callback_Base_3Arg<R, A1, A2, A3> &xCallback)
+    {
+        m_pxCallback = NULL;
+        SetCallback(&xCallback);
+    }
+    Asura_Callback_Wrapper_3Arg(const Asura_Callback_Wrapper_3Arg &);
+    const Asura_Callback_Wrapper_3Arg &operator=(const Asura_Callback_Wrapper_3Arg &);
 
 
 
@@ -1354,15 +1379,45 @@ private:
 
 
 
+    // match: 0x01010EB0
+    ~Asura_Callback_Wrapper_3Arg()
+    {
+        delete m_pxCallback;
+    }
+    bool operator==(Asura_Callback_Wrapper_3Arg &) const;
 
 
 
 
 
+    // match: 0x010142A0
+    void SetCallback(const Asura_Callback_Base_3Arg<R, A1, A2, A3> *pxCallback)
+    {
+        MakeNull();
+        m_pxCallback = pxCallback && !pxCallback->IsNull() ? pxCallback->Clone() : NULL;
+    }
+    const Asura_Callback_Base_3Arg<R, A1, A2, A3> *GetCallback() const { return m_pxCallback; }
 
+    // match: 0x01010F60
+    bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
+    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
 
 
+    // match: 0x01015960
+    void MakeNull()
+    {
+        delete m_pxCallback;
+        m_pxCallback = NULL;
+    }
 
+    // match: 0x01011000
+    R Execute(A1 xArg1, A2 xArg2, A3 xArg3) const
+    {
+        return m_pxCallback->Execute(xArg1, xArg2, xArg3);
+    }
+private:
+    Asura_Callback_Base_3Arg<R, A1, A2, A3> *m_pxCallback;
+};
 
 
 
@@ -1426,91 +1481,36 @@ private:
 
 
 
+// vtable: 0x0197650C
+template<class R, class A1, class A2, class A3>
+class Asura_Callback_Void_3Arg : public Asura_Callback_Base_3Arg<R, A1, A2, A3> {
+    typedef R (__cdecl *CallbackFnPtr)(A1, A2, A3);
+public:
+    Asura_Callback_Void_3Arg();
 
+    // match: 0x01012240
+    Asura_Callback_Void_3Arg(CallbackFnPtr pFnPtr) : m_pCallbackFnPtr(pFnPtr) { }
+    void SetCallback(CallbackFnPtr);
+    // match: 0x010122B0
+    virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone() const
+    {
+        return new(__FILE__, __LINE__, 0) Asura_Callback_Void_3Arg<R, A1, A2, A3>(m_pCallbackFnPtr);
+    }
+    virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone(void *pMemory) const
+    {
 
+        return new(pMemory) Asura_Callback_Void_3Arg<R, A1, A2, A3>(m_pCallbackFnPtr);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
+    // match: 0x01012400
+    virtual R Execute(A1 xArg1, A2 xArg2, A3 xArg3) const { return m_pCallbackFnPtr(xArg1, xArg2, xArg3); }
+    // match: 0x01012480
+    virtual bool IsNull() const { return m_pCallbackFnPtr == NULL; }
+    // match: 0x010124D0
+    virtual unsigned int GetSize() const { return sizeof(*this); }
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+};
 
 
 

@@ -420,8 +420,8 @@ bool Asura_ServerEntity_PhysicalObject::HandleMessage(const Asura_Message *pxMes
 
     return PARENT::HandleMessage(pxMessage);
 }
+
 // match: 0x00E33580
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerEntity_PhysicalObject::OnApplyLinearImpulseFromMsg(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, unsigned int uFromGuid)
 {
     if (HasPhysicsObject()) {
