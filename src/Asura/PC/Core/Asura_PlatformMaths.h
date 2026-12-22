@@ -686,10 +686,10 @@ inline Asura_Vector_3 Asura_Vector_3::operator*(const Asura_Matrix_3x3 &m) const
 
     return result;
 }
-
-
-
-
+// match: 0x00B5EEB0
+inline bool Asura_Vector_3::operator==(const Asura_Vector_3 &v) const {
+    return x == v.x && y == v.y && z == v.z;
+}
 // match: 0x00B3FB40
 inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float epsilon) const
 {
@@ -701,10 +701,10 @@ inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float e
     return delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < epsilon;
 
 }
-
-
-
-
+// match: 0x00B617C0
+inline bool Asura_Vector_3::operator!=(const Asura_Vector_3 &v) const {
+    return x != v.x || y != v.y || z != v.z;
+}
 
 // match: 0x01025320
 inline Asura_Vector_3 Asura_Vector_3::Vector_Multiply(const Asura_Vector_3 &v1) const {
