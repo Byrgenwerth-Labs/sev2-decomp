@@ -2,7 +2,6 @@
 
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_Timers.h"
-
 class Asura_AVector3;
 class Asura_Message;
 class Asura_MoveData;
@@ -13,7 +12,7 @@ class Asura_Movement_System;
 class Asura_Msg_Move;
 class Asura_Quat;
 
-// pdbx: 0x7B59, 76 bytes, vtable 0x01954FD0
+// vtable: 0x01954FD0
 class Asura_Move {
     friend class Asura_Movement_System;
 public:
@@ -29,7 +28,8 @@ public:
         NUM_POSITION_USAGES = 3,
     };
     Asura_Move(Asura_Movement_System &xParentSystem, const unsigned int uHash);
-    virtual ~Asura_Move(); // vtable +0x00
+    // match: 0x00E5DA10
+    virtual ~Asura_Move() {} // vtable +0x00
     void AddNextMove(Asura_Move *pxNext);
     void AddNextMove(const unsigned int uHash);
     void __cdecl SetNextMoves(unsigned int uCount, ...);
@@ -37,10 +37,10 @@ public:
     void ResetNextMoves();
     bool IsNextMove(unsigned int uHash) const;
     virtual bool HasFinished() const; // vtable +0x04
-    virtual bool CanBeAborted(const Asura_Msg_Move *pxStartMsg) const; // vtable +0x08
-    virtual bool CanBeStarted(const Asura_Msg_Move *pxStartMsg) const; // vtable +0x0C
-    virtual const char *GetName() const; // vtable +0x10
-    Asura_Movement_System &GetParentSystem();
+
+
+
+
     // match: 0x00E49680
     const Asura_Movement_System &GetParentSystem() const { return m_xParentSystem; }
     void SetGravityIgnored(const bool bSet);
@@ -54,10 +54,10 @@ public:
     bool IsGravityIgnored() const;
     bool IsPlayingAnimation() const;
     float GetAnimationParametricTimer() const;
-    bool ShouldNextMoveIgnoreMovePos() const;
-    bool ShouldNextMoveIgnoreMoveOri() const;
-    Asura_Move::OrientationUsage GetOrientationUsage() const;
-    Asura_Move::PositionUsage GetPositionUsage() const;
+
+
+
+
     Asura_MoveData_Animation *GetAnimationData();
     // match: 0x017515D0
     const Asura_MoveData_Animation *GetAnimationData() const { return m_pxAnimationData; }
@@ -68,9 +68,27 @@ public:
     // match: 0x00E522F0
     bool GetSuppressAbortMessage() const { return m_bSuppressAbortMessage; }
     bool GetSuppressFinishMessage() const;
-    void UpdateFrameStamp();
+
     // match: 0x00E51C20
     bool StartedThisFrame() const { return m_uFrameStamp >= Asura_Timers::GetFrameNumber(); }
+    // match: 0x00E5D830
+    virtual bool CanBeAborted(const Asura_Msg_Move *pxStartMsg) const { return true; } // vtable +0x08
+    // match: 0x00E5D870
+    virtual bool CanBeStarted(const Asura_Msg_Move *pxStartMsg) const { return true; } // vtable +0x0C
+    // match: 0x00E5D8B0
+    virtual const char *GetName() const { return "<UNKNOWN MOVE>"; } // vtable +0x10
+    // match: 0x00E5DFC0
+    Asura_Movement_System &GetParentSystem() { return m_xParentSystem; }
+    // match: 0x00E59D40
+    bool ShouldNextMoveIgnoreMovePos() const { return !GetPositionInterpolationData(); }
+    // match: 0x00E59DA0
+    bool ShouldNextMoveIgnoreMoveOri() const { return !GetOrientationInterpolationData(); }
+    Asura_Move::OrientationUsage GetOrientationUsage() const;
+
+    // match: 0x00E18CB0
+    Asura_Move::PositionUsage GetPositionUsage() const { return static_cast<PositionUsage>(m_ePositionUsage); }
+    // match: 0x00E59E00
+    void UpdateFrameStamp() { m_uFrameStamp = Asura_Timers::GetFrameNumber(); }
     static void SetDebugRenderGuid(unsigned int uGuid, int iIndex);
     typedef Asura_TemplateHashTree<Asura_Move *> NextMoveList;
 protected:
@@ -82,7 +100,8 @@ protected:
     void InitialiseOrientationInterpolation(Asura_MoveData_OrientationInterpolation &xOrientationInterpolationData);
     void InitialisePositionInterpolation(Asura_MoveData_PositionInterpolation &xPositionInterpolationData);
     virtual void Reset(); // vtable +0x14
-    virtual bool ShouldStart() const; // vtable +0x18
+    // match: 0x00E5D8F0
+    virtual bool ShouldStart() const { return CanBeStarted(NULL); } // vtable +0x18
     virtual bool Start(const Asura_Msg_Move *pxStartMsg); // vtable +0x1C
     virtual Asura_Move *Update(); // vtable +0x20
     virtual void Render() const; // vtable +0x24
@@ -96,14 +115,19 @@ protected:
     virtual bool CalculatePosition(const float fTimeStep, Asura_AVector3 &xPosition) const; // vtable +0x44
     virtual bool CalculateOrientation(const float fTimeStep, Asura_Quat &xOrientation) const; // vtable +0x48
     virtual bool CalculateVelocity(const float fTimeStep, Asura_AVector3 &xVelocity) const; // vtable +0x4C
-    virtual bool ShouldCheckInitialMovesForInterrupt() const; // vtable +0x50
-    void SetOrientationUsage(Asura_Move::OrientationUsage eMethod);
-    void SetPositionUsage(Asura_Move::PositionUsage eMethod);
+    // match: 0x00E5D960
+    virtual bool ShouldCheckInitialMovesForInterrupt() const { return false; } // vtable +0x50
+    // match: 0x00E589F0
+    void SetOrientationUsage(Asura_Move::OrientationUsage eMethod) { m_eOrientationUsage = eMethod; }
+    // match: 0x00E59140
+    void SetPositionUsage(Asura_Move::PositionUsage eMethod) { m_ePositionUsage = eMethod; }
     bool IsReadyToStart(const Asura_MoveData &xMoveData) const;
     Asura_MoveData_PositionInterpolation *GetPositionInterpolationData();
-    const Asura_MoveData_PositionInterpolation *GetPositionInterpolationData() const;
+    // match: 0x00E59E60
+    const Asura_MoveData_PositionInterpolation *GetPositionInterpolationData() const { return m_pxPositionInterpolationData; }
     Asura_MoveData_OrientationInterpolation *GetOrientationInterpolationData();
-    const Asura_MoveData_OrientationInterpolation *GetOrientationInterpolationData() const;
+    // match: 0x00E59EA0
+    const Asura_MoveData_OrientationInterpolation *GetOrientationInterpolationData() const { return m_pxOrientationInterpolationData; }
     virtual bool StartAnimation(); // vtable +0x54
     virtual bool UpdateAnimation(const float fTimeStep); // vtable +0x58
     virtual void FinishAnimation(); // vtable +0x5C

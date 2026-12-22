@@ -10,8 +10,8 @@ class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_String;
 
-// guess: Asura_ClientEntity_AnimPreviewObject: out-of-line functions in Asura_ClientEntity_AnimPreviewObject.cpp (17)
-// pdbx: 0x1FC49, 212 bytes
+// vtable: 0x0194AA38
+// vtable: 0x0194AAA8
 class Asura_ClientEntity_AnimPreviewObject : public Asura_Entity_Renderable {
 public:
     typedef Asura_Entity_Renderable PARENT;

@@ -102,32 +102,32 @@ public:
         }
     }
 
+    // match: 0x00D2E8E0
+    void RemoveName(int index) {
+        ASURA_ASSERT(0 <= index && index < m_iNumEntriesAllocated, "invalid index");
+        if (index >= 0 && index < m_iNumEntriesAllocated)
+        {
+            ASURA_ASSERT(!m_pxList[index].IsNull(), "");
+            if (!m_pxList[index].IsNull())
+            {
+                m_pxList[index].MakeNull();
+                --m_iNumEntries;
+            }
+        }
+    }
 
-    void RemoveName(int iIndex);
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_String &GetName(int iIndex);
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00D2EDB0
+    Asura_String &GetName(int index) {
+        ASURA_ASSERT(0 <= index && index < m_iNumEntriesAllocated, "invalid index, using first name found");
+        if (index >= 0 && index < m_iNumEntriesAllocated)
+        {
+            return m_pxList[index];
+        }
+        else
+        {
+            return m_pxList[0];
+        }
+    }
     const Asura_String &GetName(int iIndex) const;
 
 

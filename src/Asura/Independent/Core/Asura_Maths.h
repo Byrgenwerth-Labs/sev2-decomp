@@ -971,8 +971,8 @@ inline float Asura_Euler_3::operator[](unsigned int u) const
 
 
 
-
-
+// match: 0x00DB42C0
+inline float &Asura_Euler_3::operator[](unsigned int u) { return Element[u]; }
 
 
 

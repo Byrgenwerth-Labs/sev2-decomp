@@ -2,10 +2,10 @@
 
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
 #include "Physics/Asura_Physics_Object.h"
-
+#include "Core/Asura_HashedList.h" // guess: the body of FindEntity needs the complete list
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
+
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;
@@ -33,8 +33,8 @@ class Sniper2_ClientEntity_Turret : public Sniper2_ClientEntity_PhysicalObject {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
-
-    static Sniper2_ClientEntity_Turret *FindEntity(unsigned int uGUID);
+    // match: 0x014DA920
+    static Sniper2_ClientEntity_Turret *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientEntity_Turret> *GetList();
     void GetMountPosition(Asura_Vector_3 &xPos);
     void GetMountOrientation(Asura_Matrix_3x3 &xOri);
@@ -57,7 +57,8 @@ public:
     virtual void Update();
     // match: 0x015FBA80
     virtual int GetPhysicsObjectHandle() const { return (m_pxDynamicObject != NULL) ? m_pxDynamicObject->GetHandle() : m_xPhysObjHandle; }
-    unsigned int GetActorSettleAnim(bool bLeft) const;
+    // match: 0x014DA980
+    unsigned int GetActorSettleAnim(bool bLeft) const { return bLeft ? m_uActorSettleLeft : m_uActorSettleRight; }
     unsigned int GetActorMountAnim() const;
     unsigned int GetActorDismountAnim() const;
 protected:

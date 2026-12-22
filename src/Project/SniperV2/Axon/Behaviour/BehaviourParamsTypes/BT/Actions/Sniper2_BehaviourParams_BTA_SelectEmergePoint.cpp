@@ -20,8 +20,8 @@
 
 
 
+
 // match: 0x014B1E80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_BehaviourParams_BTA_SelectEmergePoint::Sniper2_BehaviourParams_BTA_SelectEmergePoint
 Sniper2_BehaviourParams_BTA_SelectEmergePoint::Sniper2_BehaviourParams_BTA_SelectEmergePoint(const unsigned int uBehaviourType)
     : PARENT(SNIPER2_BP_TYPE_BTA_SELECTEMERGEPOINT, uBehaviourType)
