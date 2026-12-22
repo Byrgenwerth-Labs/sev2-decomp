@@ -259,8 +259,7 @@ public:
     virtual void SendOnDeathMessages();
     // match: 0x01582900
     void SetOccupiedTurretGuid(unsigned int uGuid) { m_uOccupiedTurret = uGuid; }
-    // match: 0x01456E00
-    unsigned int GetOccupiedTurretGuid() const { return m_uOccupiedTurret; }
+
     Axon_Project_Brain *GetProjectBrain() const;
     Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const { return static_cast<Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE>(m_eGroundType); }
     // match: 0x01579190
@@ -268,14 +267,15 @@ public:
     // match: 0x015791E0
     virtual bool IsAIActor() const { return !m_bIsPlayer; }
     virtual bool IsControlledByAnyPlayer() const; // vtable +0x68
+
     // match: 0x015407E0
     bool IsMounted() const { return m_uOccupiedTurret != ASURA_GUID_UNREGISTERED; }
+    // match: 0x01456E00
+    unsigned int GetOccupiedTurretGuid() const { return m_uOccupiedTurret; }
 
 
-
-
-
-
+    // match: 0x0144EF80
+    Sniper2_ActorStance GetStance() const { return m_eActorStance; }
     // match: 0x014CFAE0
     bool IsProned() const { return m_eActorStance == SNIPER2_PRONE; }
     // match: 0x01469030
@@ -288,7 +288,7 @@ public:
     // match: 0x014690C0
     bool IsIncapacitated() const { return m_eActorStance == SNIPER2_INCAPACITATED; }
     void SetStance(Sniper2_ActorStance eStance, Asura_Vector_3 *pxPos, bool bDontPlayAnim);
-    Sniper2_ActorStance GetStance() const;
+
     void SetFalling(bool bSet) { m_bFalling = bSet; } // match: 0x01586510
     bool IsFalling() const { return m_bFalling; }
     void SetAiming(bool bSet);
@@ -362,7 +362,8 @@ public:
     float GetAIBecomeIncapacitatedProbability() const { return m_fAIBecomeIncapacitatedProbability; }
     // match: 0x01540870
     float GetMinDelayBeforeNewAIIncapacitated() const { return m_fMinDelayBeforeNewAIIncapacitated; }
-    float GetAIIncapacitatedResusOnTheSpotProbability() const;
+    // match: 0x01456770
+    float GetAIIncapacitatedResusOnTheSpotProbability() const { return m_fAIIncapacitatedResusOnTheSpotProbability; }
 
 
 
@@ -370,9 +371,8 @@ public:
 
 
 
-
-
-
+    // match: 0x0144AAA0
+    unsigned int GetSquadGuid() const { return m_uSquadGuid; }
     // match: 0x014987D0
     unsigned short GetFlagsToIgnore() const { return m_usFlagsToIgnore; }
     void SetReady(bool);
@@ -382,18 +382,15 @@ public:
     void SetInventoryFullAmmoInfo(bool);
     void SetInventoryFullHealthInfo(bool);
     void DropWeaponPickup(unsigned int uWeaponHash, bool bDropAmmo, Sniper2_InventoryItem_Weapon::WeaponLocationType eDropFrom);
-    // match: 0x0144AAA0
-    unsigned int GetSquadGuid() const { return m_uSquadGuid; }
+
     // match: 0x01579300
     virtual void SetSquadGuid(unsigned int uGuid) { m_uSquadGuid = uGuid; } // vtable +0x6C
     // match: 0x015782B0
     void SetDefaultBehaviourHash(unsigned int uHash) { m_uDefaultBehaviourID = uHash; }
-    // match: 0x0144A4B0
-    unsigned int GetDefaultBehaviourHash() const { return m_uDefaultBehaviourID; }
+
     bool IsElite() const;
     bool IsPreferredCloser() const;
-    // match: 0x014589A0
-    bool IsAISniper() const { return m_bIsAISniper; }
+
     // match: 0x0157B040
     void SetShouldForceMovementDirection(bool bVal) { m_bForceMovementDirection = bVal; }
     bool GetShouldForceMovementDirection() const { return m_bForceMovementDirection; }
@@ -401,12 +398,15 @@ public:
     void ClearAllAnchorPoints();
     void AddAnchorPoint(unsigned int uGuid);
     void RemoveAnchorPoint(unsigned int uGuid);
+
     unsigned int GetCurrentSound() const;
     float GetAllowedSoundRange() const;
+    // match: 0x0144A4B0
+    unsigned int GetDefaultBehaviourHash() const { return m_uDefaultBehaviourID; }
+    // match: 0x014589A0
+    bool IsAISniper() const { return m_bIsAISniper; }
     // match: 0x014517A0
     unsigned int GetCurrentAnchor() const { return m_uAnchorPointGuid; }
-
-
 
 
 
@@ -420,28 +420,28 @@ public:
     virtual float GetAngularVelocityMovement() const; // vtable +0x70
     virtual float GetAngularVelocityMovementNewResolve() const; // vtable +0x74
     virtual float GetAngularVelocityMovementResolvingCollision() const; // vtable +0x78
-
-
+    // match: 0x014533C0
+    static const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *GetList() { return &s_xList; }
     // match: 0x0143FB60
     static Sniper2_ServerEntity_Actor *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
-    static const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *GetList();
+
     static const Asura_DynamicBVH<Sniper2_ServerEntity_Actor> &GetBVH();
     static void *AllocateBVHResultsNode();
     static void DeallocateBVHResultsNode(void *pxPtr);
     static void ResetBVH();
     void SetShouldBeRescued(bool bShouldBeRescued) { m_bShouldBeRescued = bShouldBeRescued; }
     bool CanBeRescued() const { return m_bShouldBeRescued && (m_bCanBeRescuedFromLeft || m_bCanBeRescuedFromRight); }
-    // match: 0x01456610
-    bool CanBeRescuedFromLeft() const { return m_bCanBeRescuedFromLeft; }
     // match: 0x01456660
     bool CanBeRescuedFromRight() const { return m_bCanBeRescuedFromRight; }
     const Asura_Vector_3 GetRescuePositionFromLeft() const;
     const Asura_Vector_3 GetRescuePositionFromRight() const;
     const Asura_Vector_3 GetRescueApproachPositionFromLeft() const;
     const Asura_Vector_3 GetRescueApproachPositionFromRight() const;
+
+    // match: 0x01456610
+    bool CanBeRescuedFromLeft() const { return m_bCanBeRescuedFromLeft; }
     // match: 0x01456B50
     void SetIsBeingRescued(const bool bIsBeingRescued) { m_bIsBeingRescued = bIsBeingRescued; }
-
     // match: 0x014A8EF0
     bool IsBeingRescued() const { return m_bIsBeingRescued; }
     void InitialiseResuscitation(unsigned int uRescuer, bool bAIRescuer, float fRequestTimestamp);
@@ -844,10 +844,3 @@ inline void Sniper2_ServerEntity_Actor::OnOutOfWorld()
 {
     MakeDead();
 }
-
-// match: 0x0144EF80
-inline Sniper2_ActorStance Sniper2_ServerEntity_Actor::GetStance() const { return m_eActorStance; }
-// match: 0x01456770
-inline float Sniper2_ServerEntity_Actor::GetAIIncapacitatedResusOnTheSpotProbability() const { return m_fAIIncapacitatedResusOnTheSpotProbability; }
-// match: 0x014533C0
-inline const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *Sniper2_ServerEntity_Actor::GetList() { return &s_xList; }
