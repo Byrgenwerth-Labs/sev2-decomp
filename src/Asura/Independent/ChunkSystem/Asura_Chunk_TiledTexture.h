@@ -10,7 +10,7 @@ class Asura_String;
 class Asura_Chunk_TiledTexture : public Asura_Chunk_Header {
 public:
     bool Process(int xFileHandle) const;
-    bool Process(Asura_Chunk_Stream &xStream, Asura_String *const pxTileNameBegin, Asura_String *const pxTileNameEnd) const;
+    bool Process(Asura_Chunk_Stream &xStream, Asura_String *const pxTileNameBegin = NULL, Asura_String *const pxTileNameEnd = NULL) const;
     /* 0x0010 */ int m_iNTiles;
 };
 
