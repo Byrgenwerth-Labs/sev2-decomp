@@ -2190,7 +2190,7 @@ void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
 
                         AttachBodyPartContainer(u, pxBP, pxAnim, xInput);
                     }
-
+                    // vtable: 0x01A0C3DC
                     class UnhideImmediateSkinElementEnumerator : public Asura_Blueprint_ParameterEnumerator_ByHash {
                     public:
                         // match: 0x01776710
