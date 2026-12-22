@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_HashTree.h"
-
+#include "Core/Asura_OrientedVolume.h"
 class Asura_Sound_Event;
 class Asura_VolumeGroup;
 
