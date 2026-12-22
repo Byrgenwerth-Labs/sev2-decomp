@@ -336,3 +336,10 @@ private:
     /* 0x00A8 */ float m_fResuscitationEndTime;
     Sniper2_Message_Actor_ClientUpdate &operator=(const Sniper2_Message_Actor_ClientUpdate &);
 };
+
+// guess: Sniper2_Message_CreatePlayerActor: used by Sniper2_ServerEntity_Actor.cpp; its header is not in the line records
+// pdbx: 0x141E7, 1 bytes
+class Sniper2_Message_CreatePlayerActor {
+public:
+    /* 0x0000 */ bool m_bRespawn;
+};

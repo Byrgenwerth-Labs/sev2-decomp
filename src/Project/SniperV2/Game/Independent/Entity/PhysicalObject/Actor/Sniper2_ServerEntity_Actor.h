@@ -37,7 +37,14 @@ class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_Message_ActorPlayerCommands;
 
-
+// guess: SNIPER_SKIN_SLOT (0x995A, with INTERNALS): used by Sniper2_ServerEntity_Actor.cpp; its header is not in the line records
+enum SNIPER_SKIN_SLOT {
+    SNIPER_SKIN_SLOT_BODY = 0,
+    SNIPER_SKIN_SLOT_HEAD = 1,
+    SNIPER_SKIN_SLOT_INTERNALS = 2,
+    SNIPER_SKIN_SLOT_NUM_CUSTOMISABLE = 2,
+    SNIPER_SKIN_SLOT_NUMSLOTS = 3
+};
 class Sniper2_ActorLoadout {
 public:
     Sniper2_ActorLoadout();
@@ -67,7 +74,7 @@ public:
     void PushItemCountOverride(unsigned int uOverrideCount);
     unsigned int GetItemCountOverride(unsigned int uItemIndex);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 4;
     /* 0x0000 */ unsigned int m_uItemCount;
     /* 0x0004 */ bool m_bOverridesSet;
     /* 0x0008 */ unsigned int m_uLoadoutBP;
