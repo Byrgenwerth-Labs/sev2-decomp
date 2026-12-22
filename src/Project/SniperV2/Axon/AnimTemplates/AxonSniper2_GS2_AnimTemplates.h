@@ -12,7 +12,7 @@ public:
     Sniper2_GS2_AnimSequenceData_Handler();
     virtual bool CanBeDestroyed() const;
     void DestroyAttachment();
-    unsigned int GetAttachmentID() const;
+    unsigned int GetAttachmentID() const { return m_uAttachmentID; } // match: 0x015740A0
 protected:
     virtual void UpdateFromAnimFlags();
     virtual bool CanPlayExitAnim();

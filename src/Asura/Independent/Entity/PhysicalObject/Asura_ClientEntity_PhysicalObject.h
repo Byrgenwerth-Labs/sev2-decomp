@@ -107,7 +107,7 @@ public:
     virtual bool LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, const unsigned int uBoneID, const Asura_Vector_3 &xPosition, float fServerTime); // vtable +0x50
     virtual bool UnlinkFromParent(float fServerTime); // vtable +0x5C
     unsigned int GetParentGuid() const;
-    Asura_AnimationAttachment *GetParentAttachment();
+    Asura_AnimationAttachment *GetParentAttachment() { return m_pxParentAttachment; } // match: 0x0155BD40
     const Asura_AnimationAttachment *GetParentAttachment() const { return m_pxParentAttachment; } // match: 0x01589A00
     float GetParentLinkServerTime() const;
     bool IsAttachedWithPhysics() const;
@@ -215,7 +215,7 @@ protected:
     void ForceUpdate();
     float GetHealthTimestamp() const;
     float GetSkinAnimTimestamp() const;
-    void SetClientControlsSkinAndAnim(bool bSet);
+    void SetClientControlsSkinAndAnim(bool bSet) { m_bClientControlsSkinAndAnim = bSet; } // match: 0x01547E60
     bool GetClientControlsSkinAndAnim() const;
     bool GetIgnoreForLOS() const;
 
