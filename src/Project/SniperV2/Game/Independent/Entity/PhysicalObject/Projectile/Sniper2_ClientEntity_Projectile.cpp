@@ -4,6 +4,7 @@
 #include "Core/Asura_HashedList.h"
 #include "Network/Asura_Message.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
 
 
 
@@ -36,7 +37,6 @@
 
 // data: 0x01E6475C
 Asura_Hashed_List<Sniper2_ClientEntity_Projectile> Sniper2_ClientEntity_Projectile::s_xList(6u, false);
-
 
 
 
