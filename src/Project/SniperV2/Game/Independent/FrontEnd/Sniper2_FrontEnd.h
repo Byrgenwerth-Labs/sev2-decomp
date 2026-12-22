@@ -48,7 +48,7 @@ public:
     static bool GetHasPassedThroughMainMenu();
     static void SetRequestedIIS(bool);
 
-    static bool GetCheatUnlockLevels();
+    static bool GetCheatUnlockLevels() { return s_bCheatUnlockLevels; } // match: 0x01663D00
 
     // match: 0x014F5A50
     static bool GetHasRequestedIIS() { return s_bRequestedIIS; }

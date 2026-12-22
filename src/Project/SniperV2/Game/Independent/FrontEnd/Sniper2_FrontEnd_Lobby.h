@@ -79,7 +79,7 @@ private:
     static bool UpdateMatchmaking();
     static void UpdateLobbySettings();
     static void UpdateLobbyAttributes();
-    static void RequestLobbyAttributesUpdate();
+    static void RequestLobbyAttributesUpdate() { s_bRequestLobbyAttributesUpdate = true; } // match: 0x01666910
     static void InitialiseGameSettings();
     static void CopyGameSettingsToAttributes(Asura_Lobby_Attributes &xAttributes);
     static bool SetupGameFromLobbyAttributes(const Asura_Lobby_Attributes &xAttributes);
@@ -260,7 +260,7 @@ public:
     static void SetDefaultMaxPlayers(unsigned int uPlayers) { s_uDefaultMaxPlayers = uPlayers; }
     // match: 0x01652060
     static void SetDefaultGametype(unsigned char ucGameType) { s_ucDefaultGametype = ucGameType; }
-    static unsigned char GetDefaultGametype();
+    static unsigned char GetDefaultGametype() { return s_ucDefaultGametype; } // match: 0x01662D30
     /* 0x0000 */ unsigned int m_uMaxPlayers;
     /* 0x0004 */ unsigned int m_uPrivateSlots;
     /* 0x0008 */ unsigned char m_ucQuickmatch;
