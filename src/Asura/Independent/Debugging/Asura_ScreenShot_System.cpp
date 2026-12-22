@@ -614,95 +614,95 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
 
 
 // match: 0x00D69580
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
+// stop: CRC: ucIgnore scope 17 vs 15; lines exact and blocks per the PDB, which lists an empty block (+0x0000) after uTimeTaken: compiled-out code
 // Asura_ScreenShot_System::SaveFloatBufferAsBMP
 bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
 {
-    unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
-    Asura_DebugFileStream xFileStream;
-    char szFilename[32];
 
+    unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
+
+
+    Asura_DebugFileStream xFileStream;
+
+
+    char szFilename[32];
     Asura_PrintfToBfr(szFilename, "sshots\\scr%05d.bmp", sizeof(szFilename), true, iIndex);
     __Asura_OutputToDebugger("Taking Screen Shot: %s...", szFilename);
 
+
+
+
+
+
+
+
+
     if (xFileStream.OpenForWriting(szFilename, true)) {
+
+
         const float *pfInput = g_pfBuffer;
         unsigned char *pucOutput = static_cast<unsigned char *>(static_cast<void *>(g_pfBuffer));
         unsigned int uTotalBytesWritten = 0u;
 
         Asura_IntVector_2 xScreenSize;
+
+
         Platform_GetScreenDimensions(NULL, &xScreenSize, NULL);
+
 
         WriteBMPHeader(xFileStream, xScreenSize);
 
-        const unsigned int uExpectedBytesToWrite = xScreenSize.iX * xScreenSize.iY * 3;
+        {
+            const unsigned int uExpectedBytesToWrite = xScreenSize.iX * xScreenSize.iY * 3;
 
-        for (unsigned int i = 0u; i < uExpectedBytesToWrite; i += 3) {
-            int iBlue = Asura_Maths::FloatToInt(*pfInput++);
-            int iGreen = Asura_Maths::FloatToInt(*pfInput++);
-            int iRed = Asura_Maths::FloatToInt(*pfInput++);
-            *pucOutput++ = static_cast<unsigned char>(iBlue);
-            *pucOutput++ = static_cast<unsigned char>(iGreen);
-            *pucOutput++ = static_cast<unsigned char>(iRed);
+
+            for (unsigned int i = 0u; i < uExpectedBytesToWrite; i += 3) {
+
+                int iBlue = Asura_Maths::FloatToInt(*pfInput++);
+                int iGreen = Asura_Maths::FloatToInt(*pfInput++);
+                int iRed = Asura_Maths::FloatToInt(*pfInput++);
+
+
+                *pucOutput++ = static_cast<unsigned char>(iBlue);
+                *pucOutput++ = static_cast<unsigned char>(iGreen);
+                *pucOutput++ = static_cast<unsigned char>(iRed);
+            }
+
+
+            uTotalBytesWritten = xFileStream.WriteData(uExpectedBytesToWrite, g_pfBuffer);
+
+
+            {
+                unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
+
+
+                __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+            }
+
+
+
+            if (uTotalBytesWritten == uExpectedBytesToWrite) {
+
+
+                return true;
+
+
+            } else {
+
+
+                ASURA_ASSERT((uTotalBytesWritten == uExpectedBytesToWrite), "failed to write BMP file");
+                return false;
+            }
         }
 
-        uTotalBytesWritten = xFileStream.WriteData(uExpectedBytesToWrite, g_pfBuffer);
 
-        unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
-        __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
-
-        if (uTotalBytesWritten == uExpectedBytesToWrite) {
-            return true;
-        } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT((uTotalBytesWritten == uExpectedBytesToWrite), "failed to write BMP file");
-            return false;
-        }
     } else {
+
+
         __Asura_OutputToDebugger("\nCouldn't create output file. Check output dir exists.\n");
         return false;
     }
 }
-
-
-
-
-
 
 
 
