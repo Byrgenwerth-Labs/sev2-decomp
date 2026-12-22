@@ -2673,8 +2673,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
+
     // match: 0x00DA5E30
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
@@ -2690,8 +2690,8 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
+
     // match: 0x00E29CA0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
@@ -3159,4 +3159,13 @@ namespace Asura_Maths {
             return xBits.m_u | 0x80000000;
         }
     }
+}
+
+namespace Asura_Maths {
+// match: 0x00F313D0
+template <typename T>
+inline T Square(const T xValue)
+{
+    return xValue * xValue;
+}
 }

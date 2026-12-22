@@ -314,10 +314,10 @@ void Sniper2_Tag::RenderLocation()
 
 
 // pdbx: overlap: the first line entry of Sniper2_Tag::RenderLocation_Internal is line 320, but line 326 is the first free one
+
 // match: 0x0173E820
 // Sniper2_Tag::RenderLocation_Internal
-void Sniper2_Tag::RenderLocation_Internal()
-{
+void Sniper2_Tag::RenderLocation_Internal() {
     if (Sniper2_Actor_Tagging_System::s_pxTaggingSystem != NULL) {
         const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid);
         if (pxPlayer != NULL) {

@@ -11,7 +11,7 @@ class Sniper2_Knowledge_System_Actor;
 class Sniper2_ServerEntity_Actor;
 
 // guess: Sniper2_Sense_Vision_Actor: out-of-line functions in Sniper2_Sense_Vision_Actor.cpp (28)
-// pdbx: 0x24D75, 72 bytes, vtable 0x019D5178
+// vtable: 0x019D5178
 class Sniper2_Sense_Vision_Actor : public Sniper2_Sense_Vision {
 public:
     class Sniper2_ActorThreatInfo;

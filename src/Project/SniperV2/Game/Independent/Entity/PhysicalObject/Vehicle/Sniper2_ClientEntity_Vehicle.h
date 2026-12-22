@@ -16,7 +16,9 @@ class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_Message_Vehicle_ClientUpdate;
 class Sniper2_Vehicle_AnimationHandler;
 
-// pdbx: 0x247D2, 540 bytes, vtable 0x019E8AB0
+// vtable: 0x019E8988
+// vtable: 0x019E8A40
+// vtable: 0x019E8AB0
 class Sniper2_ClientEntity_Vehicle : public Sniper2_ClientEntity_PhysicalObject {
 public:
     enum MOVEMENT_MODE {
@@ -27,8 +29,23 @@ public:
         MOVEMENT_MODE_MOVING = 4,
         MOVEMENT_MODE_MAX_MOVEMENT_MODES = 5,
     };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x014C6AE0
-    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return Sniper2_ClientEntity_Vehicle::s_xList.FindEntity(uGUID, true); }
+    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientEntity_Vehicle> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -39,24 +56,40 @@ public:
     virtual void PreDestructionShutdown();
     void ProcessClientUpdate(const Sniper2_Message_Vehicle_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    float GetVelocity() const;
-    float GetAngVelocity() const;
-    unsigned int GetMovementMode() const;
-    virtual float GetLeftSideVelocity() const; // vtable +0xB0
-    virtual float GetRightSideVelocity() const; // vtable +0xB4
-    virtual float GetMovementAngle() const; // vtable +0xB8
+    virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration);
+    virtual void UnregisterControlledByBulletCam();
+    // match: 0x015D64D0
+    float GetVelocity() const { return m_fVelocity; }
+    // match: 0x015E4640
+    float GetAngVelocity() const { return m_fAngVelocity; }
+    // match: 0x015D7EB0
+    unsigned int GetMovementMode() const { return m_eMovementMode; }
+    // match: 0x015D6480
+    virtual float GetLeftSideVelocity() const { return GetVelocity(); } // vtable +0xB0
+    // match: 0x015D6510
+    virtual float GetRightSideVelocity() const { return GetVelocity(); } // vtable +0xB4
+    // match: 0x015D6560
+    virtual float GetMovementAngle() const { return 0.0f; } // vtable +0xB8
     // match: 0x015EB850
     bool IsVehicleDestroyed() const { return m_bIsDestroyed; }
     // match: 0x01740FE0
     unsigned int GetNumberOfPassengers() const { return m_uPassengerCount; }
+    // match: 0x015D65A0
+    virtual bool SupportsTagging() const { return true; }
+    // match: 0x015D65E0
+    virtual unsigned int GetPassengerFlinchBPHash(Sniper2_ClientEntity_Actor &xActor) { return 0; } // vtable +0xBC
+    // match: 0x015D6620
+    virtual bool GetCanGenerateShake() const { return false; } // vtable +0xC0
+    // match: 0x015D6660
+    virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const { return 0; } // vtable +0xC4
     virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
-    virtual bool SupportsTagging() const;
-    virtual unsigned int GetPassengerFlinchBPHash(Sniper2_ClientEntity_Actor &xActor); // vtable +0xBC
-    virtual bool GetCanGenerateShake() const; // vtable +0xC0
-    virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const; // vtable +0xC4
-    virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration);
-    virtual void UnregisterControlledByBulletCam();
-    virtual bool IsXRaySupported() const;
+
+
+
+
+
+    // match: 0x015D66A0
+    virtual bool IsXRaySupported() const { return true; }
 protected:
     Sniper2_ClientEntity_Vehicle(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_Vehicle();
@@ -67,7 +100,14 @@ protected:
     void SetupPhysics();
     void SetDestroyed(unsigned int xAttackerGuid, unsigned int uAttackerParentGuid);
     void HandleVehicleDestructionFromMessage(const Asura_Message *pxMsg);
-    virtual void StopAllSounds(); // vtable +0xC8
+
+
+
+
+
+
+    // match: 0x015D66E0
+    virtual void StopAllSounds() { } // vtable +0xC8
     /* 0x007C */ Sniper2_Vehicle_AnimationHandler *m_pxAnimationHandler;
     /* 0x0080 */ bool m_bIsDestroyed;
     /* 0x0084 */ Sniper2_Interpolator<float> m_xAIVisionTimerInterp_P1;

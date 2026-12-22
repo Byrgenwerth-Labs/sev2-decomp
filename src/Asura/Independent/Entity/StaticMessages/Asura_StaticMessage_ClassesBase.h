@@ -202,3 +202,79 @@ public:
 private:
     const char *m_szNameOverride;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_StaticMessageDesc_NoData : public Asura_StaticMessageNode {
+    typedef Asura_StaticMessageNode PARENT;
+public:
+    // match: 0x00F43240
+    Asura_StaticMessageDesc_NoData(int iMessageID, const char *szName) : PARENT(iMessageID), m_szName(szName) {}
+    // match: 0x00F43570
+    virtual ~Asura_StaticMessageDesc_NoData() {}  // pdbx: line 267
+
+    // match: 0x00F43400
+    virtual int GetMessageID() const { return m_iMessageID; }  // pdbx: line 269
+    // match: 0x00F43440
+    virtual void ReadMessageFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage) const {}  // pdbx: line 270
+    // match: 0x00F43480
+    virtual int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return 0; }  // pdbx: line 271
+    // match: 0x00F434C0
+    virtual void InitialiseMessageData(Asura_StaticMessage *pxStaticMessage) const {}  // pdbx: line 272
+private:
+    const char *m_szName;
+};

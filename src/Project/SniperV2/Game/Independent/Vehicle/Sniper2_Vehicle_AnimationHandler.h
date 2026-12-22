@@ -142,3 +142,10 @@ private:
 public:
     typedef Sniper2_Vehicle_BoneDataModifier PARENT;
 };
+
+// match: 0x017C1E70
+inline void Sniper2_Vehicle_BoneDataModifier::SetCompressionLimit(float fLimit) { m_fCompressionLimit = fLimit; }
+// match: 0x017C1EC0
+inline void Sniper2_Vehicle_BoneDataModifier::SetExtensionLimit(float fLimit) { m_fExtensionLimit = fLimit; }
+// match: 0x017C1F10
+inline void Sniper2_Vehicle_BoneDataModifier::SetResultOffset(float fOffset) { m_fResultOffset = fOffset; }

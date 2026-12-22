@@ -1,5 +1,5 @@
 #include "Entity/Locations/OrientedNode/GamesceneNode/Asura_ServerNode_GS2Node.h"
-
+#include "AI/Asura_AI_Navigation.h"
 #include "Behaviour/Axon_BehaviourParams.h"
 #include "BehaviourTrees/Axon_BehaviourTree_System.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
@@ -12,25 +12,25 @@
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "Collections/Asura_Collection_BitSet.h"
 // data: 0x01BA2D48
 Asura_Hashed_List<Asura_ServerNode_GS2Node> Asura_ServerNode_GS2Node::s_xList(7);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "Core/Asura_KDTree.h"
+#include "Core/Asura_Spline.h"
+#include "Core/Asura_StaticBVH.h"
+#include "Entity/ASURA_ENTITY_EVENT.h"
+#include "Entity/Asura_Entity_Renderable.h"
+#include "Entity/Asura_Entity_StaticMessageBlock.h"
+#include "Entity/Asura_StaticMessage_System.h"
+#include "Entity/Asura_StaticMessageBlock.h"
+#include "Rendering/Asura_Overlay_Quad.h"
+#include "Rendering/Asura_Render.h"
+#include "Rendering/Asura_Viewport.h"
+#include "Behaviour/Axon_Behaviour.h"
+#include "Behaviour/BehaviourParamsTypes/Axon_BehaviourParams_GS2Node.h"
+#include "Behaviour/BehaviourTypes/Axon_Behaviour_GS2Interface.h"
+#include "Behaviour/BehaviourTypes/Axon_Behaviour_GS2Node.h"
+#include "Core/Axon_Messages.h"
 
 
 
