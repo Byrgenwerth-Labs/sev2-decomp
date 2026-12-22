@@ -2,6 +2,7 @@
 #include "Animation/Asura_Animation_MarkerPointData.h"
 #include "Animation/Asura_Animation_ModelSpaceTransforms.h"
 #include "Collections/Asura_Collection_BitSet.h"
+#include "Animation/Asura_TextureAnimation.h"
 class Asura_Animation;
 class Asura_Bounding_Box;
 class Asura_Vector_3;
