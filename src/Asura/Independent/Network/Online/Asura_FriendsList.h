@@ -40,10 +40,10 @@ public:
     static void ShowFriendsGUI();
     static bool IsFriendsGUIActive();
     static void FriendsGUIDeactivated();
-    static bool IsPlayerAFriend(const Asura_Lobby_Player &);
+    // match: 0x010A8C70
+    static bool IsPlayerAFriend(const Asura_Lobby_Player &xPlayer) { return s_pxInstance->API_IsPlayerAFriend(xPlayer); }
     // match: 0x0108FA80
     static bool IsPlayerBlocked(const Asura_Lobby_Player &xPlayer) { return s_pxInstance->API_IsPlayerBlocked(xPlayer); }
-
 protected:
     Asura_FriendsList();
     virtual void API_Initialise() = 0;

@@ -11,7 +11,7 @@ class Sniper2_Actor_Movement_System : public Asura_Movement_System {
 public:
     typedef Asura_Movement_System PARENT;
     Sniper2_Actor_Movement_System(Sniper2_ClientEntity_Actor &xOwner);
-    Sniper2_ClientEntity_Actor &GetActorOwner();
+    Sniper2_ClientEntity_Actor &GetActorOwner() { return m_xOwner; } // match: 0x015683F0
     const Sniper2_ClientEntity_Actor &GetActorOwner() const;
     virtual bool IsControlledByAnyPlayer(const unsigned int uGUID) const;
     virtual bool IsControlledByLocalPlayer(const unsigned int uGUID) const;

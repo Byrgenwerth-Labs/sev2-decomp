@@ -136,7 +136,7 @@ public:
     typedef Asura_ConstIterator_RandomAccess<TCollection> PARENT;
     typedef TCollection CollectionType;
     typedef typename TCollection::DataType DataType;
-
+    typedef const DataType DataTypeWithConst;
 
 
 
@@ -176,16 +176,16 @@ public:
 
 
 
-
-
+    CollectionType *GetCollection();
+    const CollectionType *GetCollection() const;
 
     // match: 0x00D22E30
     DataType *GetDataPointer() const { return this->m_pxCollection->GetPointerToBegin() + this->m_uCurrent; }
     // match: 0x00D22A30
     DataType &GetData() const { return *GetDataPointer(); }
+private:
+    Asura_Iterator_RandomAccess();
 protected:
-
-
 
     // match: 0x00D25BF0
     Asura_Iterator_RandomAccess(const bool bValid, TCollection &xCollection) : PARENT(bValid, xCollection) {}
@@ -247,8 +247,8 @@ inline Asura_ConstIterator_RandomAccess<CollectionType>::Asura_ConstIterator_Ran
 template <class CollectionType>
 inline Asura_ConstIterator_RandomAccess<CollectionType> &Asura_ConstIterator_RandomAccess<CollectionType>::operator=(const THIS_CLASS &xOther)
 {
-    if (this != &xOther)
-    {
+    if (this != &xOther) {
+
         m_pxConstCollection = xOther.m_pxConstCollection;
         m_uCurrent = xOther.m_uCurrent;
     }
@@ -361,7 +361,7 @@ inline Asura_Iterator_RandomAccess<CollectionType> Asura_Iterator_RandomAccess<C
 {
     THIS_CLASS xReturn(*this);
     operator++();
-    return *this;
+    return *this; // BUG: the original returns the advanced iterator, not xReturn
 }
 
 // match: 0x012CC150

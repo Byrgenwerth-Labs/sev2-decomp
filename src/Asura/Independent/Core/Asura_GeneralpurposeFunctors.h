@@ -50,7 +50,7 @@ struct LessThan {
 
 template <typename T>
 struct Equal {
-    // match: 0x00BC3430
+
     bool operator()(const T &xLHS, const T &xRHS) const
     {
         return xLHS == xRHS;

@@ -1297,8 +1297,8 @@ void Asura_Matrix_3x3ArrayOperatorsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xVec456 == xMatrix[1]);
     ASURA_UNITTEST_CHECK(xVec789 == xMatrix[2]);
 }
+
 // match: 0x01312030
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Matrix_3x3TransposeTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     xMatrix.Transpose();
@@ -2768,8 +2768,8 @@ void Hermite_SplineGetTest::PerformTest()
     ASURA_UNITTEST_CHECK(xOut5 == xTargetVel);
 }
 
-
 // match: 0x01329AD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SphericalHarmonics_3ZeroTest::PerformTest()
 {
     Asura_SphericalHarmonics_Order3 xSH;

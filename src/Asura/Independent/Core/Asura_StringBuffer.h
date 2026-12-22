@@ -51,7 +51,7 @@ public:
     void RemovePrefix(const unsigned int);
     void Truncate(const unsigned int);
     void StripWhitespace(const unsigned int);
-    void ReplaceAllChars(const char, const char);
+    void ReplaceAllChars(const char cSearch, const char cReplace);
     void Copy(const char *const);
     void NCopy(const char *const, const unsigned int);
     void Cat(const char *const);
@@ -688,6 +688,13 @@ inline void Asura_StringBuffer<uLength>::StripWhitespace(const unsigned int uStr
     m_szData[uNewLen] = '\0';
 }
 
+// match: 0x010B5960
+template <unsigned int BUFFER_SIZE>
+inline void Asura_StringBuffer<BUFFER_SIZE>::ReplaceAllChars(const char cSearch, const char cReplace)
+{
+    Asura_StringUtil::ReplaceAllChars(m_szData, cSearch, cReplace);
+}
+
 // match: 0x013A2170
 template <unsigned int BUFFER_SIZE>
 inline void Asura_StringBuffer<BUFFER_SIZE>::Copy(const char *const szFrom)
@@ -770,13 +777,6 @@ inline int Asura_StringBuffer<BUFFER_SIZE>::ReverseFindChar(const char cChar) co
     }
     return -1;
 }
-
-
-
-
-
-
-
 
 
 

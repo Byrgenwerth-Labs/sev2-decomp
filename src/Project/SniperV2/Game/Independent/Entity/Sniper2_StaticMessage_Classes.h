@@ -93,9 +93,9 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetTarget() const;
-    float GetCone() const;
-    bool GetLockCamera() const;
+    unsigned int GetTarget() const { return m_uTarget; } // match: 0x015539E0
+    float GetCone() const { return m_fCone; } // match: 0x01553A20
+    bool GetLockCamera() const { return m_bLockCamera; } // match: 0x01553A60
 protected:
     /* 0x0000 */ unsigned int m_uTarget;
     /* 0x0004 */ float m_fCone;
@@ -113,9 +113,9 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetWeapon() const;
-    int GetQuantity() const;
-    bool GetSpawnPickup() const;
+    unsigned int GetWeapon() const { return m_uWeapon; } // match: 0x01553AA0
+    int GetQuantity() const { return m_iQuantity; } // match: 0x01553AE0
+    bool GetSpawnPickup() const { return m_bSpawnPickup; } // match: 0x01553B20
 protected:
     /* 0x0000 */ unsigned int m_uWeapon;
     /* 0x0004 */ int m_iQuantity;
@@ -398,13 +398,13 @@ public:
     void ForceStance(bool);
     void ForceAiming(bool);
     void ForceWeapon(bool);
-    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const;
-    bool GetAimingState() const;
-    Sniper2_ActorStance GetStanceToUse() const;
-    bool IsForcingStance() const;
-    bool IsForcingAiming() const;
-    bool IsForcingWeapon() const;
-    bool IsInstantTransition() const;
+    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const { return static_cast<SNIPER2_WEAPON_SLOT>(m_uWeaponSlot); } // match: 0x01553820
+    bool GetAimingState() const { return m_bAiming; } // match: 0x01553860
+    Sniper2_ActorStance GetStanceToUse() const { return static_cast<Sniper2_ActorStance>(m_uStance); } // match: 0x015538A0
+    bool IsForcingStance() const { return m_bForceStance; } // match: 0x015538E0
+    bool IsForcingAiming() const { return m_bForceADS; } // match: 0x01553920
+    bool IsForcingWeapon() const { return m_bForceWeapon; } // match: 0x01553960
+    bool IsInstantTransition() const { return m_bInstantTransition; } // match: 0x015539A0
 private:
     /* 0x0000 */ unsigned int m_uWeaponSlot;
     /* 0x0004 */ unsigned int m_uStance;

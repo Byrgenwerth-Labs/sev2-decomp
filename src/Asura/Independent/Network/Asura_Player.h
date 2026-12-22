@@ -15,13 +15,13 @@ public:
 protected:
     virtual void MakeCommandMessageForServer() = 0; // vtable +0x08
 public:
-    static Asura_Entity_Player *FindEntity(unsigned int uGuid);
+    // match: 0x00D821D0
+    static Asura_Entity_Player *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     // match: 0x00D43F40
     static const Asura_Hashed_List<Asura_Entity_Player> *GetList() { return &s_xList; }
 private:
     static Asura_Hashed_List<Asura_Entity_Player> s_xList;
 };
-
 // guess: Asura_MsgData_PlayerConnected: read by 62 modules; narrowest common header (70 readers)
 // pdbx: 0xB2C7, 4 bytes
 class Asura_MsgData_PlayerConnected {

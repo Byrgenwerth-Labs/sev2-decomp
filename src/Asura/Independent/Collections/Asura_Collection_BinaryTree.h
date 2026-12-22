@@ -10,7 +10,7 @@
 #include <new>
 
 class Asura_Chunk_Stream;
-struct Asura_CollectionTag_SortedKeyData;
+
 
 template <class KeyType, class DataType, class CmpType = Asura_GeneralPurposeFunctors::LessThan<KeyType> >
 class Asura_CollectionNode_BinaryTree;
@@ -227,12 +227,12 @@ public:
     DataType &GetData();
     const DataType &GetData() const;
 
-
+    void GetData(KeyDataPair *&pxPair);
     // match: 0x00C40340
     void GetData(DataType *&pxData) { pxData = m_xKeyDataPair.GetPointer2(); }
     // match: 0x00BE3A40
     void GetData(const DataType *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
-    void GetData(KeyDataPair *&pxPair);
+    // match: 0x012B7300
     void GetData(const KeyDataPair *&pxPair) const { pxPair = &m_xKeyDataPair; }
     // match: 0x00BE6480
     Asura_CollectionNode_BinaryTree *GetLowerNode() { return m_pxLower; }

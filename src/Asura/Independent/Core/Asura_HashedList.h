@@ -339,7 +339,7 @@ template <typename T> T *Asura_Hashed_List_It<T>::GetCurrent() const
     ASURA_ASSERT(m_pxCurrentNode, "");
     return m_pxCurrentNode->m_pxObject;
 }
-
+// match: 0x00D8B980
 template <typename T> T *Asura_Hashed_List_It<T>::operator()() const { return GetCurrent(); }
 
 // match: 0x00CAD980

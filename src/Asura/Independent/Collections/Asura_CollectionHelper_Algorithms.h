@@ -191,7 +191,7 @@ TItr Find(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TCompari
 
 
 
-// match: 0x00BC1BC0
+
 template <typename TItr>
 TItr Find(const TItr &xBegin, const TItr &xEnd, const typename TItr::DataType &xKey)
 {
@@ -499,8 +499,8 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2, TComp
 
             return false;
         }
-
     }
+
 
     return true;
 }
@@ -1348,8 +1348,8 @@ template <typename TIterator>
 void Impl_PushHeap(const TIterator &xStart, int iHole, int iTop, typename TIterator::DataType xData)
 {
     for (int iIndex = (iHole - 1) / 2;
-
-        iTop < iHole && (xStart + iIndex).GetData() < xData; iIndex = (iHole - 1) / 2) {
+        iTop < iHole && (xStart + iIndex).GetData() < xData;
+        iIndex = (iHole - 1) / 2) {
 
         (xStart + iHole).GetData() = (xStart + iIndex).GetData();
         iHole = iIndex;
@@ -1569,7 +1569,7 @@ void Impl_Median(TIterator xStart, TIterator xMid, TIterator xEnd)
         unsigned int iStep = (xEnd - xStart + 1) / 8;
         Impl_Median3(xStart, xStart + iStep, xStart + iStep * 2);
         Impl_Median3(xMid - iStep, xMid, xMid + iStep);
-        Impl_Median3(xEnd - iStep * 2, xEnd - iStep, xStart);
+        Impl_Median3(xEnd - iStep * 2, xEnd - iStep, xStart); // BUG: the original passes xStart, not the last element
         Impl_Median3(xStart + iStep, xMid, xEnd - iStep);
 
     } else {
@@ -1626,11 +1626,12 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
 
 
         for (; xScanForward != xEnd; xScanForward.Next()) {
-            // RULE-EXCEPTION: R17, the target jumps over the else chain from this empty then-block
+            // RULE-EXCEPTION: R17, empty block: its jump past the else chain has no line entry of its own
             if (xPivotStart.GetData() < xScanForward.GetData()) {
 
-            } else if (xScanForward.GetData() < xPivotStart.GetData()) {
 
+
+            } else if (xScanForward.GetData() < xPivotStart.GetData()) {
 
                 break;
 
@@ -1642,7 +1643,7 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
         }
 
         for (; xStart != xScanBackward; xScanBackward.Previous()) {
-            // RULE-EXCEPTION: R17, the target jumps over the else chain from this empty then-block
+            // RULE-EXCEPTION: R17, empty block: its jump past the else chain has no line entry of its own
             if ((xScanBackward - 1).GetData() < xPivotStart.GetData()) {
 
 
@@ -1662,7 +1663,6 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
 
             return Asura_Pair<TIterator, TIterator>(xPivotStart, xPivotEnd);
         }
-
 
 
         if (xScanBackward == xStart) {
@@ -1869,7 +1869,7 @@ void Impl_QuickSort(TIterator xStart, TIterator xEnd, int iMaxPartition)
 template <typename TIterator>
 void Sort(TIterator &xStart, TIterator &xEnd, Asura_IteratorTag_RandomAccess)
 {
-    Impl_QuickSort(xStart, xEnd, xStart - xEnd);
+    Impl_QuickSort(xStart, xEnd, xStart - xEnd); // BUG: negative, so Impl_QuickSort never partitions
 }
 
 
