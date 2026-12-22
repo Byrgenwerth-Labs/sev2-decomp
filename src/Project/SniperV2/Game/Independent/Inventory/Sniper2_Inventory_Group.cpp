@@ -1580,8 +1580,8 @@ Sniper2_Inventory_Item *Sniper2_Inventory_Group::CreateItemFromType(const int iT
     }
 }
 // match: 0x016A65D0
-const Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetItemByType(Sniper2InventoryItemType eWeaponType) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+const Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetItemByType(Sniper2InventoryItemType eWeaponType) const {
     Asura_TemplateHashTree_ConstIterator<Sniper2_Inventory_Item *> xIterator(m_xItemTree);
 
     while (!xIterator.Done()) {

@@ -2740,8 +2740,8 @@ void Asura_GUIMenu_Widget_ListBox::FixForScrollbar()
         m_pxScrollBar->FixUpForScrollbar();
     }
 }
+
 // match: 0x00FD9F10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Widget_ListBox::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion) {
     float fWidth = 0.0f;
     float fHeight = 0.0f;
