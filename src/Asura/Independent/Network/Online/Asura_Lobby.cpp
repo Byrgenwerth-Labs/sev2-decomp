@@ -601,7 +601,7 @@ float Asura_Lobby_HostScoreCalculator_Item_QoS::CalculateScore()
     bool bOutsideRange = uBucket > m_uNumBuckets - 2;
     float fPara = bOutsideRange ? 0.0f : static_cast<float>(uUploadBandwidth - GetBucketAsKBits(uBucket - 1)) / static_cast<float>(GetBucketAsKBits(uBucket) - GetBucketAsKBits(uBucket - 1));
     const float fBucketValue = 1.0f / static_cast<float>(m_uNumBuckets - 2);
-    return static_cast<float>(Asura_Maths::Min<unsigned int>(uBucket - 1, 8)) * fBucketValue + fPara * fBucketValue;
+    return fPara * fBucketValue + static_cast<float>(Asura_Maths::Min<unsigned int>(uBucket - 1, 8)) * fBucketValue;
 }
 // match: 0x010997A0
 bool Asura_Lobby_HostScoreCalculator_Item_QoS::HasScoreChanged()
@@ -682,10 +682,10 @@ float Asura_Lobby_HostScoreCalculator_Item_NAT::CalculateScore()
             return fASURA_LOBBY_HOSTSCORE_NAT_SHOULDNOTHOST;
         }
 
+    } else {
+
+        return fASURA_LOBBY_HOSTSCORE_NAT_SHOULDNOTHOST;
     }
-
-    return fASURA_LOBBY_HOSTSCORE_NAT_SHOULDNOTHOST;
-
 }
 // match: 0x01099D10
 bool Asura_Lobby_HostScoreCalculator_Item_NAT::HasScoreChanged()
@@ -720,11 +720,11 @@ void Asura_Lobby_HostScoreCalculator_Item_NAT::UpdateDebugOutput(unsigned int &u
 
 
 
-
-
 // match: 0x0109A020
 Asura_Lobby_ServerBlacklist::Asura_Lobby_ServerBlacklist(unsigned int uMaxEntries)
-: m_uCurrentEntry(8), m_uNumEntries(0), m_uMaxEntries(uMaxEntries)
+    : m_uCurrentEntry(8), m_uNumEntries(0), m_uMaxEntries(uMaxEntries)
+
+
 {
     ASURA_ASSERT(uMaxEntries, "invalid value");
     m_puEntries = new unsigned __int64[uMaxEntries];
@@ -1053,37 +1053,37 @@ template <class TEAM> void Asura_Lobby_System::AddTeamConsoleCmdsAndVars()
 {
     wchar_t awcBuffer[256];
 
-    Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.GetPlayerNameTeam", 0);
+    Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.GetPlayerNameTeam", TEAM::INDEX);
 
     if (!Asura_CommandConsole::CmdExists(awcBuffer)) {
 
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerNameByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerReadyTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerReadyTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerReadyStatusByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerInGameTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerInGameTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerInGameStatusByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerNotReadyTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerNotReadyTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerNotReadyStatusByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerAFriendTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerAFriendTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerIsFriendByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerTalkingTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerTalkingTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerIsTalkingByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerMutedTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsPlayerMutedTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerIsMutedByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsMicAttachedTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.IsMicAttachedTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetPlayerHasMicByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.DoPlayerListActionTeam", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.DoPlayerListActionTeam", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, DoPlayerListActionByTeam<TEAM>);
 
-        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.GetTeamName", 0);
+        Asura_PrintfToBfr(awcBuffer, L"%s%d", 256, true, L"Network.Lobby.GetTeamName", TEAM::INDEX);
         Asura_CommandConsole::AddCmd(awcBuffer, GetTeamName<TEAM>);
     }
 
@@ -2171,7 +2171,7 @@ bool Asura_Lobby_System::ConsoleCmd_InviteFriends(bool bHelp)
 bool Asura_Lobby_System::CanInviteFriends()
 {
 
-    return (s_pxLobby == NULL || !s_bUseRankedLobbies) && ((s_pxLobby != NULL && !GetAllowJoinInProgress()) ? s_eLobbyState == ASURA_LOBBY_STATE_PRE_GAME : true);
+    return (s_pxLobby == NULL || !s_bUseRankedLobbies) && (s_pxLobby == NULL || GetAllowJoinInProgress() || s_eLobbyState == ASURA_LOBBY_STATE_PRE_GAME);
 }
 // match: 0x0109FC30
 bool Asura_Lobby_System::InviteFriends()
@@ -2287,7 +2287,7 @@ void Asura_Lobby_System::ClientMessageHandler(unsigned short usMsgID, unsigned s
 
         ASURA_ASSERT(s_eLobbyState != ASURA_LOBBY_STATE_INVALID, "Client message handler receiving message in inappropriate state");
 
-        return; } if (IsHost()) { return; }
+    } else if (!IsHost()) {
 
     switch (usMsgID) {
         case 0: {
@@ -2438,7 +2438,7 @@ void Asura_Lobby_System::ClientMessageHandler(unsigned short usMsgID, unsigned s
             ASURA_ASSERT(bHandled, "unexpected message recived by lobby client");
         }
     }
-
+    }
 
 }
 // match: 0x010A0790
@@ -3436,8 +3436,8 @@ void Asura_Lobby_System::ExecuteState_Registering()
 
     if (IsHost()) {
 
-        Asura_Lobby_Player *apxUnregisteredPlayers[ASURA_LOBBY_MAX_PLAYERS];
         unsigned int uNumUnregistered = 0;
+        Asura_Lobby_Player *apxUnregisteredPlayers[ASURA_LOBBY_MAX_PLAYERS];
 
         for (unsigned int u = 0; u < s_pxLobby->GetNumPlayers(); u++) {
 
@@ -3566,7 +3566,7 @@ void Asura_Lobby_System::ExecuteState_InitialisingGameConnection()
 
 
         s_bPlatformInitialisingGameConnectionDone = g_pxInstance->API_UpdateInitialisingGameConnection(); }
-    // data: 0x01A2F62C
+
     static ASURA_LOBBY_STATE eNextState = ASURA_LOBBY_STATE_STARTING_GAME;
 
     if (s_bMigratingGame) {
@@ -3602,7 +3602,7 @@ void Asura_Lobby_System::ExecuteState_InitialisingGameConnection()
                         const Asura_Lobby_Player &xPlayer = s_pxLobby->GetPlayerByIndex(u);
                         if (!xPlayer.GetHasClientGuid()) {
 
-                            ASURA_RELIABLE_SOCKET_DISCONNECT_REASON eDisconnectReason = ASURA_RS_DISCONNECT_TIMEOUT;
+                            const ASURA_RELIABLE_SOCKET_DISCONNECT_REASON eDisconnectReason = ASURA_RS_DISCONNECT_TIMEOUT;
 
                             Asura_ReliableConnectionID xID = xPlayer.GetID();
                             if (s_pxLobby->RemovePlayer(xID, eDisconnectReason)) {
@@ -3748,7 +3748,7 @@ void Asura_Lobby_System::ExecuteState_PlayingGame()
 
                     if (IsHost()) {
 
-                        ASURA_RELIABLE_SOCKET_DISCONNECT_REASON eDisconnectReason = ASURA_RS_DISCONNECT_REJECTED;
+                        const ASURA_RELIABLE_SOCKET_DISCONNECT_REASON eDisconnectReason = ASURA_RS_DISCONNECT_REJECTED;
 
                         Asura_ReliableConnectionID xID = xPlayer.GetID();
                         if (s_pxLobby->RemovePlayer(xID, eDisconnectReason)) {
@@ -3942,7 +3942,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
 
     s_fStateTimer -= Asura_Timers::GetFrameTime();
-    const bool bTimeout = s_bFinishedPostGameState ? s_fStateTimer <= 0.0f : false;
+    const bool bTimeout = s_bFinishedPostGameState && s_fStateTimer <= 0.0f;
 
     if (IsHost()) {
 
@@ -4016,7 +4016,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
 
 
-    const bool bReturnToLobby = (s_pxLobby != NULL && !s_bDontReturnToLobbyOnce && s_bAllowReturnToLobbyAfterGame && !s_bUseRankedLobbies && s_iNetworkDisconnectReason == 0) ? (Asura_Network::GetReasonForDisconnection() == ASURA_NDR_NOTDISCONNECTED || Asura_Network::GetReasonForDisconnection() == ASURA_NDR_SERVERQUIT) : false;
+    const bool bReturnToLobby = s_pxLobby != NULL && !s_bDontReturnToLobbyOnce && s_bAllowReturnToLobbyAfterGame && !s_bUseRankedLobbies && s_iNetworkDisconnectReason == 0 && (Asura_Network::GetReasonForDisconnection() == ASURA_NDR_NOTDISCONNECTED || Asura_Network::GetReasonForDisconnection() == ASURA_NDR_SERVERQUIT);
 
 
     if (g_bShouldWritePostGameWaitDebug) {
@@ -4090,7 +4090,7 @@ bool Asura_Lobby_System::ReadyToReturnToLobby()
 
 
 
-    return (eGameState != ASURA_LOBBY_GAMESTATE_INVALID && !bGameStillInProgress) && (eGameState == ASURA_LOBBY_GAMESTATE_ENDING || bGameStillInProgress);
+    return !(eGameState != ASURA_LOBBY_GAMESTATE_INVALID && !bGameStillInProgress && (eGameState == ASURA_LOBBY_GAMESTATE_ENDING || bGameStillInProgress));
 }
 // match: 0x010A5B40
 void Asura_Lobby_System::ExecuteState_ReturningToLobby()
@@ -4369,8 +4369,8 @@ void Asura_Lobby_System::ExecuteClientMigrationState_FindHost()
 
 
 
-        return;
     } else {
+
 
 
         Asura_NetAddress xAddress;
@@ -4767,10 +4767,10 @@ unsigned char Asura_Lobby_System::AllocateTeam(const Asura_NetPlayerID *pxPartyH
 
 
 
-    unsigned char aucSmallestTeam[4];
+    unsigned int auTeamSize[4]; unsigned char aucSmallestTeam[4];
     unsigned int uNumSmallestTeams = 0;
     unsigned int uSmallestTeamSize = uMaxTeamSize;
-    unsigned int auTeamSize[4];
+
     Asura_Mem::Set(auTeamSize, 0, sizeof(auTeamSize));
 
     for (unsigned char ucTeam = 0; ucTeam < uNumTeams; ucTeam++) {
@@ -5025,7 +5025,7 @@ bool Asura_Lobby_System::ConsoleCmd_TogglePlayerMuted(unsigned int uPlayerIndex,
 
             Asura_Lobby_Player &xPlayer = s_pxLobby->GetPlayerByIndex(uPlayerIndex);
             const bool bIsMuted = xPlayer.IsMuted();
-            xPlayer.SetMuteStatus(bIsMuted == bIsMuted);
+            xPlayer.SetMuteStatus(!bIsMuted);
             return true; }
     }
 
@@ -5207,7 +5207,7 @@ template <class TEAM> bool Asura_Lobby_System::GetTeamName(unsigned int uListbox
     if (bHelp || bInterrogate) { return false; }
     if (s_pxLobby != NULL && uListboxEntry == 0) {
 
-        Asura_CommandConsole::Printf(L"%s", s_pxLobby->GetTeamName(0));
+        Asura_CommandConsole::Printf(L"%s", s_pxLobby->GetTeamName(TEAM::INDEX));
         return true; }
 
     return false;
@@ -5418,10 +5418,10 @@ void Asura_Lobby_System::RemovePlayer(unsigned int uPlayerIndex, int iNetworkDis
         if (s_pxLobby->RemovePlayer(xID, ConvertDisconnectReason(iNetworkDisconnectionReason))) {
 
 
-            s_pxHostSocket->SendMessageToAllExcept(4, sizeof(xID), &xID, xID); }
+            s_pxHostSocket->SendMessageToAllExcept(4, sizeof(xID), &xID, xID);
 
 
-        s_pxHostSocket->Disconnect(xID, ConvertDisconnectReason(iNetworkDisconnectionReason));
+            s_pxHostSocket->Disconnect(xID, ConvertDisconnectReason(iNetworkDisconnectionReason)); }
     }
 
 }
@@ -5991,7 +5991,7 @@ bool Asura_Lobby_System::ChangeNumberOfTeams(unsigned char ucNumTeams)
                             s_ucLocalPlayerRequestedTeam = static_cast<unsigned char>(xPlayer.GetTeamIndex());
                         }
 
-                        ucNextTeam++; if (ucNextTeam >= ucNumTeams) { ucNextTeam = 0; }
+                        if (++ucNextTeam >= ucNumTeams) { ucNextTeam = 0; }
                     }
                 }
             }
@@ -6124,7 +6124,7 @@ void Asura_Lobby_System::SetInvitation(const Asura_Lobby_ListEntry &xInvitationD
 
         s_uNumSearchResults = 1;
 
-        s_pxSearchResults->m_xSteamData.m_uLobbySteamID = xInvitationDetails.m_xSteamData.m_uLobbySteamID;
+        s_pxSearchResults[0] = xInvitationDetails;
     }
 }
 // match: 0x010AC430
@@ -6388,13 +6388,13 @@ void Asura_Lobby_Attributes::SetBinaryData(const void *pData)
 
 
 
-
-
-
-
 // match: 0x010AD5F0
 Asura_Lobby::Asura_Lobby(unsigned int uMaxPlayers, unsigned int uPrivateSlots, const Asura_Lobby_Attributes &xAttributes, Asura_Lobby_HostScoreCalculator_Item **s_ppxHostCalculatorItems, bool bAllowJoinInProgress)
     : m_xLocalHostScore(s_ppxHostCalculatorItems), m_bDataChanged(false), m_bAttributesChanged(false), m_xLastAttribUpdate(0)
+
+
+
+
 {
     if (uMaxPlayers == 0) {
 
@@ -6842,7 +6842,7 @@ bool Asura_Lobby::ChangeMaxPlayers(unsigned int uMaxPlayers)
         }
     }
 
-    if (m_xData.m_ucMaxPlayers != uMaxPlayers) {
+    if (m_xData.m_ucMaxPlayers != static_cast<unsigned char>(uMaxPlayers)) {
 
         ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Changing Max Players from %u to %u\n", m_xData.m_ucMaxPlayers, uMaxPlayers);
         m_xData.m_ucMaxPlayers = static_cast<unsigned char>(uMaxPlayers);
@@ -7409,7 +7409,7 @@ void Asura_Lobby_Player::UpdateData(const Asura_Lobby_PlayerStatusMsg *pxData)
     SetPartyReservedSlots(pxData->GetPartyReservedSlots());
 
 
-    m_ucPlayerFlags = static_cast<unsigned char>(m_ucPlayerFlags & 0xFFFFFFFD);
+    m_bDataChanged = false;
 }
 // match: 0x010B2200
 void Asura_Lobby_Player::UpdateTimer()
@@ -7431,20 +7431,20 @@ bool Asura_Lobby_Player::GetReadyStatus() const
 bool Asura_Lobby_Player::IsBetterHost(const Asura_Lobby_Player *pxOther) const
 {
     ASURA_ASSERT(pxOther, "No player to compare host score with");
-    if (pxOther == NULL) {
+    if (pxOther == NULL) { return false; }
 
-        return false;
-    }
     if (m_xData.m_cHostScore > pxOther->GetHostScore()) {
 
         return true;
-    }
-    if (m_xData.m_cHostScore < pxOther->GetHostScore()) {
+
+    } else if (m_xData.m_cHostScore < pxOther->GetHostScore()) {
 
         return false;
-    }
-    return m_xData.m_xID < pxOther->GetID();
 
+    } else {
+
+        return m_xData.m_xID < pxOther->GetID();
+    }
 }
 // match: 0x010B2490
 bool Asura_Lobby_Player::IsABestHost() const
@@ -7492,7 +7492,7 @@ void Asura_Lobby_Player::SetProjectClientData(const void *pData)
         if (Asura_Mem::Compare(&m_xData.m_aucProjectClientData, pData, 16)) {
 
             Asura_Mem::Copy(&m_xData.m_aucProjectClientData, pData, 16);
-            m_ucPlayerFlags = static_cast<unsigned char>(m_ucPlayerFlags | 2);
+            m_bDataChanged = true;
         }
     }
 }
@@ -7504,7 +7504,7 @@ void Asura_Lobby_Player::SetProjectServerData(const void *pData)
         if (Asura_Mem::Compare(&m_xData.m_aucProjectServerData, pData, 1)) {
 
             Asura_Mem::Copy(&m_xData.m_aucProjectServerData, pData, 1);
-            m_ucPlayerFlags = static_cast<unsigned char>(m_ucPlayerFlags | 2);
+            m_bDataChanged = true;
         }
     }
 }

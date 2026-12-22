@@ -38,9 +38,6 @@
 
 
 
-
-
-
 class Asura_NetAPIManager {
 public:
     static bool Initialise(int &);
@@ -70,6 +67,9 @@ public:
             pxInstance = NULL;
         }
     };
+
+
+
 
     static void AddConsoleCmdsAndVars();
     static bool ConsoleCmd_CurrentAPI(bool);

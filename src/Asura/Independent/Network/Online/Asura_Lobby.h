@@ -1337,7 +1337,7 @@ public:
 
 
 
-            const bool bPasswordOK = xConnectData.m_uPassword == Asura_Lobby_System::GetPrivateSlotPassword() || Asura_Lobby_System::GetPrivateSlotPassword() == 0;
+            const bool bPasswordOK = !(xConnectData.m_uPassword != Asura_Lobby_System::GetPrivateSlotPassword() && Asura_Lobby_System::GetPrivateSlotPassword() != ASURA_HASH_ID_UNSET);
             ASURA_ASSERT(bPasswordOK || (xConnectData.m_uPassword == ASURA_HASH_ID_UNSET), "Invalid private slot password supplied");
             m_eAllowedSlotType = bPasswordOK ? ASURA_LOBBY_SLOT_PRIVATE : ASURA_LOBBY_SLOT_PUBLIC;
         }
@@ -1661,6 +1661,7 @@ inline bool Asura_Lobby::HaveAttribsChanged() { return m_bAttributesChanged; }
 
 
 
+
 // pdbx: 0xA208, 16 bytes
 class Asura_Lobby_Team {
 public:
@@ -1705,7 +1706,6 @@ inline const wchar_t *Asura_Lobby_Team::GetTeamName() const { return m_wszTeamNa
 
 
 
-
 // match: 0x010A7A20
 inline Asura_Lobby_PlayerStatusMsg::Asura_Lobby_PlayerStatusMsg(const Asura_Lobby_Player &xPlayer)
 {
@@ -1719,11 +1719,11 @@ inline Asura_Lobby_PlayerStatusMsg::Asura_Lobby_PlayerStatusMsg(const Asura_Lobb
     Asura_Mem::Copy(&m_aucProjectClientData, xPlayer.GetProjectClientData(), 16u);
     Asura_Mem::Copy(&m_aucProjectServerData, xPlayer.GetProjectServerData(), 1u);
     m_xChatData = xPlayer.GetChatData();
-    xPlayer.GetChatData();
     m_xID = xPlayer.GetID();
     m_cHostScore = static_cast<char>(xPlayer.GetHostScore());
     m_ucPartyReservedSlots = static_cast<unsigned char>(xPlayer.GetPartyReservedSlots());
     m_ucPartySize = static_cast<unsigned char>(xPlayer.GetPartyReservedSlots() + 1);
+
 
 
 }
