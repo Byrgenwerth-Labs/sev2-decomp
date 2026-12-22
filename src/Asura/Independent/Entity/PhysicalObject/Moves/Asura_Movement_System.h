@@ -111,22 +111,22 @@ public:
     bool IsControlledByAnyPlayer() const;
     // match: 0x00E515C0
     virtual bool IsControlledByLocalPlayer(const unsigned int uGuid) const { return false; } // vtable +0x18
-
-    void GetCurrentMoveOrientation(Asura_Matrix_3x3 &xOrientation) const;
-
+    // match: 0x00E18E40
+    void GetCurrentMoveOrientation(Asura_Matrix_3x3 &xOrientation) const { m_xCurrentMoveOrientation.ToMatrix(xOrientation); }
+    void GetPreviousMovePosition(Asura_Vector_3 &) const;
     void GetPreviousMoveOrientation(Asura_Matrix_3x3 &) const;
     void GetPreviousMoveOrientation(Asura_Quat &) const;
     // match: 0x017698F0
     void GetInitialMoveOrientation(Asura_Matrix_3x3 &xOrientation) const { m_xInitialMoveOrientation.ToMatrix(xOrientation); }
     void GetInitialMoveOrientation(Asura_Quat &) const;
-    void GetCurrentMovePosition(Asura_Vector_3 &xPosition) const;
-
-    void GetPreviousMovePosition(Asura_Vector_3 &) const;
-
+    // match: 0x00E18BC0
+    void GetCurrentMovePosition(Asura_Vector_3 &xPosition) const { xPosition = m_xCurrentMovePosition; }
+    // match: 0x00E18C60
+    bool IsMoveInProgress() const { return m_pxCurrentMove != NULL; }
     // match: 0x01769950
     void GetInitialMovePosition(Asura_Vector_3 &xPosition) const { xPosition = m_xInitialMovePosition; }
-    void GetInitialMovePosition(Asura_AVector3 &) const;
-    void GetCurrentMoveVelocity(Asura_Vector_3 &xVelocity) const;
+    // match: 0x00E18FC0
+    void GetCurrentMoveVelocity(Asura_Vector_3 &xVelocity) const { xVelocity = m_xCurrentMoveVelocity; }
     // match: 0x00E52FE0
     void GetCurrentMoveVelocity(Asura_AVector3 &xVelocity) const { xVelocity = m_xCurrentMoveVelocity; }
     void GetInitialMoveVelocity(Asura_Vector_3 &) const;
@@ -137,7 +137,7 @@ public:
 
     // match: 0x00E18C20
     const Asura_Move *GetCurrentMove() const { return m_pxCurrentMove; }
-    bool IsMoveInProgress() const;
+    void GetInitialMovePosition(Asura_AVector3 &) const;
     const Asura_Move *GetMove(const unsigned int uHashID) const;
     Asura_Move *GetMove(const unsigned int uHashID);
     void UpdateMoveVelocityFromPosition(const float fTimeStep, const Asura_AVector3 &xPosition, const bool bWorldSpace);

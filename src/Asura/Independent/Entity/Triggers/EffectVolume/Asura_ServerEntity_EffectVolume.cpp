@@ -127,8 +127,8 @@ void Asura_ServerEntity_EffectVolume::WriteToClientCreateStream(Asura_Chunk_Memo
 
 
 
-
 // match: 0x00E99C80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_EffectVolume_Effect *Asura_ServerEntity_EffectVolume::AddEffect(int iEffectType)
 {
     Asura_EffectVolume_Effect *pxNewEffect = NULL;

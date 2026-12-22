@@ -126,11 +126,14 @@ public:
     void ClearPendingVelocity();
     Asura_Vector_3 GetAveragePhysicsPosition() const;
     unsigned int GetNumPhysicsParam() const;
-    void IncrementNumPhysicsParam();
+    // match: 0x00F19270
+    void IncrementNumPhysicsParam() { m_uNumPhysicsParam++; }
     unsigned int GetNumFloatParamTotal() const;
-    void IncrementNumOverrideStatesToSend();
+    // match: 0x00F192C0
+    void IncrementNumOverrideStatesToSend() { m_uNumOverrideStatesToSend++; }
     unsigned int FillOverrideStates(Asura_Container_Create_Stream &xStream) const;
-    void IncrementNumSharedMeshCachedData();
+    // match: 0x00F19310
+    void IncrementNumSharedMeshCachedData() { m_uNumSharedMeshCachedData++; }
     unsigned int FillSharedMeshCachedData(Asura_Container_Create_Stream &xStream) const;
     void FillPhysicsParam(Asura_Container_PhysicsParam *&pxPhysicsData, unsigned int uNumToWrite) const;
     unsigned int FillPhysicsParam(Asura_Container_Create_Stream &xStream) const;
@@ -274,7 +277,8 @@ protected:
 public:
     // match: 0x00D89390
     static Asura_ServerEntity_Container *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindEntity(uGuid, bIgnoreDestroyedEntities); }
-    static Asura_ServerEntity_Container *FindEntityIncludingDestroyed(unsigned int uGuid);
+    // match: 0x00F160D0
+    static Asura_ServerEntity_Container *FindEntityIncludingDestroyed(unsigned int uGuid) { return s_xList.FindObject(uGuid, false); }
     // match: 0x00D86BB0
     static const Asura_Hashed_List<Asura_ServerEntity_Container> *GetList() { return &s_xList; }
 protected:

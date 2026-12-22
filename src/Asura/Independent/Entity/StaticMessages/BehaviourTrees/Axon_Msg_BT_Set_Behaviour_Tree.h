@@ -23,7 +23,43 @@ public:
     bool IsActionAdd() const;
     bool IsActionReplace() const;
     void SetBTHashID(unsigned int);
-    unsigned int GetBTHashID() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x017FBB20
+    unsigned int GetBTHashID() const { return m_uBTHashID; }
 private:
     /* 0x0000 */ int m_iAction;
     /* 0x0004 */ unsigned int m_uBTHashID;

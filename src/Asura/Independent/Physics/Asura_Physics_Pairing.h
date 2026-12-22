@@ -95,7 +95,26 @@ public:
         }
     }
     void DeleteNode(T *);
-    void RemoveNodesUsingInstance(const Asura_Physics_RigidBodyInstance *pxInstance);
+    // match: 0x0112EAA0
+    void RemoveNodesUsingInstance(const Asura_Physics_RigidBodyInstance *pxInstance)
+    {
+        Asura_MempoolHashListTemplate_Node<T> **ppxNextNode = &m_pxHead;
+        while (*ppxNextNode != NULL)
+        {
+            Asura_MempoolHashListTemplate_Node<T> *pxNode = *ppxNextNode;
+            bool bShouldDelete = pxNode->m_xData.UsesInstance(pxInstance);
+            if (bShouldDelete)
+            {
+                *ppxNextNode = pxNode->m_pxNext;
+                pxNode->m_xData.OnDeletion(true);
+                m_xMempool.Deallocate(pxNode);
+            }
+            else
+            {
+                ppxNextNode = &pxNode->m_pxNext;
+            }
+        }
+    }
 protected:
     // match: 0x010D7970
     void FreeAll()
@@ -129,7 +148,8 @@ public:
     static void Shutdown() { s_xPairingsList.Reset(); }
     static unsigned int GetNumberOfActivePairings();
     static Asura_Physics_Pairing *GetOrCreatePairing(Asura_Physics_RigidBodyInstance *, Asura_Physics_RigidBodyInstance *, bool);
-    static void RemovePairingsUsingInstance(const Asura_Physics_RigidBodyInstance *pxInstance);
+    // match: 0x0111EC30
+    static void RemovePairingsUsingInstance(const Asura_Physics_RigidBodyInstance *pxInstance) { s_xPairingsList.RemoveNodesUsingInstance(pxInstance); }
     static bool AreAnyInstancesPairedWithThisOneWideAwake(Asura_Physics_RigidBodyInstance *);
     static void RemoveBrokenParings();
     bool Update(Asura_Physics_Solver_Data *);

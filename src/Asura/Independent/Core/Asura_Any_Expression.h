@@ -41,7 +41,7 @@ public:
     bool Evaluate(Asura_Any_Type &xResult, const Asura_Any_Expression::Context &xContext) const;
     void GetExpressionString(char *szBuffer, unsigned int uBufferSize, const Asura_Any_Expression::Context &xContext) const;
 private:
-    static const unsigned int uCHUNK_VERSION;
+    static const unsigned int uCHUNK_VERSION = 0u;
     static void WriteTreeToStream(Asura_Any_Expression_Node *pxExpression, Asura_Chunk_Stream &xStream);
     static Asura_Any_Expression_Node *CreateTreeFromStream(Asura_Chunk_Stream &xStream);
     static Asura_Any_Expression_Node *CreateTreeNode(unsigned int uType);
@@ -50,7 +50,7 @@ private:
 };
 
 // guess: Asura_Any_Expression_Node: out-of-line functions in Asura_Any_Expression.cpp (17)
-// pdbx: 0x4D43, 16 bytes, vtable 0x01930BB4
+// vtable: 0x01930BB4
 class Asura_Any_Expression_Node {
 public:
     Asura_Any_Expression_Node();
@@ -81,6 +81,8 @@ private:
     /* 0x0004 */ Asura_Any_Expression_Node *m_pxParentExpr;
     /* 0x0008 */ Asura_Any_Expression_Node *m_pxChildExpr;
     /* 0x000C */ Asura_Any_Expression_Node *m_pxSiblingExpr;
+    friend class Asura_Any_Expression;        // guess: WriteTreeToStream calls its protected members
+    friend class Asura_Any_Expression_Walker; // guess: the walker reads the child and sibling links
 };
 
 // guess: Asura_Any_Expression_Walker: out-of-line functions in Asura_Any_Expression.cpp (8)

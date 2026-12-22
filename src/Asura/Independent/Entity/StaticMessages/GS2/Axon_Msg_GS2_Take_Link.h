@@ -51,7 +51,8 @@ public:
 
     // match: 0x0181A170
     void SetLinkGuid(unsigned int uLinkGuid) { m_uLinkGuid = uLinkGuid; }
-    unsigned int GetLinkGuid() const;
+    // match: 0x017FBC60
+    unsigned int GetLinkGuid() const { return m_uLinkGuid; }
 private:
     /* 0x0000 */ unsigned int m_uLinkGuid;
     static Axon_Msg_GS2_Take_Link *s_pxTakeLinkMessage;

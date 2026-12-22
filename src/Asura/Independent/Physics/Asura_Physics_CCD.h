@@ -83,6 +83,16 @@ private:
 
 const unsigned int uASURA_MAX_NUMBER_OF_SPHERES_IN_SPHEREGROUP = 4;
 
+// guess: Asura_Physics_CollisionData: the PDB does not name its header; this one declares its users
+// pdbx: 0x1CEEB, 32 bytes
+class Asura_Physics_CollisionData {
+public:
+    /* 0x0000 */ Asura_AVector3 m_xNormal;
+    /* 0x0010 */ unsigned int m_uPolyFlags;
+    /* 0x0014 */ unsigned int m_uPolyID;
+    /* 0x0018 */ bool m_bIsEdge;
+};
+
 // guess: Asura_Physics_SphereGroup: out-of-line functions in Asura_Physics_CCD.cpp (8)
 // pdbx: 0x1CEE2, 80 bytes
 class Asura_Physics_SphereGroup {

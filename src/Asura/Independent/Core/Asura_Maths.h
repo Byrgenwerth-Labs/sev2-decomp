@@ -1487,8 +1487,8 @@ public:
         m_xD = xPos0;
     }
 
-
     // match: 0x00DA35E0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPosition(float fTime, Asura_Vector_3 &xOutput) const
     {
         ASURA_ASSERT(fTime >= 0.0f && fTime <= 1.0f, "cubic spline parameter out of range");
@@ -1496,9 +1496,9 @@ public:
         float fTime3 = fTime2 * fTime;
         xOutput = m_xA * fTime3 + m_xB * fTime2 + m_xC * fTime + m_xD;
     }
+
     // match: 0x00DA3770
-    void GetVelocity(float fTime, Asura_Vector_3 &xVelOutput) const
-    {
+    void GetVelocity(float fTime, Asura_Vector_3 &xVelOutput) const {
         ASURA_ASSERT(fTime >= 0.0f && fTime <= 1.0f, "cubic spline parameter out of range");
 
 

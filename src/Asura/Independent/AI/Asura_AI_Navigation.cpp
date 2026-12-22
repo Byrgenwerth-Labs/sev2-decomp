@@ -894,8 +894,8 @@ Asura_AI_NavVertex *Asura_AI_Navigation_System::GetNearestWaypoint(const Asura_V
     }
 }
 // match: 0x00B43000
-void Asura_AI_Navigation_System::UpdateNearestWaypointID(const Asura_Vector_3 &xPosition, unsigned int &uCurrentWaypointID, const Asura_Navigation::TestParams &xParams)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AI_Navigation_System::UpdateNearestWaypointID(const Asura_Vector_3 &xPosition, unsigned int &uCurrentWaypointID, const Asura_Navigation::TestParams &xParams) {
     if (uCurrentWaypointID == ASURA_INVALID_WAYPOINT_ID)
     {
 
@@ -1165,8 +1165,8 @@ bool Asura_AI_Navigation_System::AtPosition(const Asura_Vector_3 &xCurrentPositi
 
 
 
-
 // match: 0x00B566C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Vector_3 &xCylinderStart, const Asura_Vector_3 &xCylinderNormal, const float fCylinderHeight, const float fCylinderRadius, float *fMin, float *fMax)
 {
 

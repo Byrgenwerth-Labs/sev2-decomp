@@ -314,10 +314,10 @@ private:
 
 
 
-
-
-
-
+// match: 0x00BE28B0
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_String &xString) { ReadString(&xString); return *this; }
+// match: 0x00BE1E60
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_String &xString) { WriteString(xString); return *this; }
 
 
 
@@ -614,9 +614,6 @@ private:
 class Asura_Chunk_Memory_Stream : public Asura_Chunk_Stream {
     Asura_Chunk_Memory_Stream(const Asura_Chunk_Memory_Stream &);
 public:
-    Asura_Chunk_Memory_Stream(const unsigned int, const void *);
-    Asura_Chunk_Memory_Stream(const unsigned int, void *);
-    Asura_Chunk_Memory_Stream(const unsigned int, const bool);
     virtual ~Asura_Chunk_Memory_Stream();
     virtual unsigned int Read(unsigned int, void *);
     virtual unsigned int Skip(unsigned int);
@@ -633,6 +630,49 @@ public:
     void *GetEndAddress();
     unsigned int GetMemorySize() const;
     unsigned char *TakeOwnershipOfMemory();
+
+
+
+    // match: 0x00C72B30
+    Asura_Chunk_Memory_Stream(const unsigned int uInitialSizeOfBlock, const bool bAllowResize) {
+
+        m_pucStartOfBlock = new unsigned char[uInitialSizeOfBlock];
+        m_uCurrentPosition = 0;
+        m_uSizeOfBlock = uInitialSizeOfBlock;
+        m_uPrePeekCurrentPosition = 0;
+        m_iPrePeekChunkSize = 0;
+        m_bPeekEnabled = false;
+        m_bReadOnly = false;
+        m_bOwnsBuffer = true;
+        m_bCanResize = bAllowResize;
+    }
+    // match: 0x00C67620
+    Asura_Chunk_Memory_Stream(const unsigned int uSizeOfBlock, void *pStartOfBlock) {
+
+        m_pucStartOfBlock = static_cast<unsigned char *>(pStartOfBlock);
+        m_uCurrentPosition = 0;
+        m_uSizeOfBlock = uSizeOfBlock;
+        m_uPrePeekCurrentPosition = 0;
+        m_iPrePeekChunkSize = 0;
+        m_bPeekEnabled = false;
+        m_bReadOnly = false;
+        m_bOwnsBuffer = false;
+        m_bCanResize = false;
+    }
+
+    // match: 0x00C26AF0
+    Asura_Chunk_Memory_Stream(const unsigned int uSizeOfBlock, const void *pStartOfBlock) {
+
+        m_pucStartOfBlock = static_cast<unsigned char *>(const_cast<void *>(pStartOfBlock));
+        m_uCurrentPosition = 0;
+        m_uSizeOfBlock = uSizeOfBlock;
+        m_uPrePeekCurrentPosition = 0;
+        m_iPrePeekChunkSize = 0;
+        m_bPeekEnabled = false;
+        m_bReadOnly = true;
+        m_bOwnsBuffer = false;
+        m_bCanResize = false;
+    }
 private:
     void BeginPeek();
     void EndPeek();
@@ -648,46 +688,6 @@ private:
     /* 0x0033 */ bool m_bCanResize;
     Asura_Chunk_Memory_Stream &operator=(const Asura_Chunk_Memory_Stream &);
 };
-// match: 0x00C67620
-inline Asura_Chunk_Memory_Stream::Asura_Chunk_Memory_Stream(const unsigned int uSizeOfBlock, void *pStartOfBlock)
-    : m_pucStartOfBlock(static_cast<unsigned char *>(pStartOfBlock)),
-      m_uCurrentPosition(0),
-      m_uSizeOfBlock(uSizeOfBlock),
-      m_uPrePeekCurrentPosition(0),
-      m_iPrePeekChunkSize(0),
-      m_bPeekEnabled(false),
-      m_bReadOnly(false),
-      m_bOwnsBuffer(false),
-      m_bCanResize(false)
-{
-}
-
-// match: 0x00C26AF0
-inline Asura_Chunk_Memory_Stream::Asura_Chunk_Memory_Stream(const unsigned int uSizeOfBlock, const void *pStartOfBlock)
-    : m_pucStartOfBlock(static_cast<unsigned char *>(const_cast<void *>(pStartOfBlock))),
-      m_uCurrentPosition(0),
-      m_uSizeOfBlock(uSizeOfBlock),
-      m_uPrePeekCurrentPosition(0),
-      m_iPrePeekChunkSize(0),
-      m_bPeekEnabled(false),
-      m_bReadOnly(true),
-      m_bOwnsBuffer(false),
-      m_bCanResize(false)
-{
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -802,34 +802,34 @@ inline void *Asura_Chunk_Memory_Stream::GetStartAddress() { return m_pucStartOfB
 
 
 
-
-
-
+// vtable: 0x019306BC
 class Asura_Chunk_Dummy_Stream : public Asura_Chunk_Stream {
-    Asura_Chunk_Dummy_Stream(const Asura_Chunk_Dummy_Stream &);
 public:
-    Asura_Chunk_Dummy_Stream();
-    virtual ~Asura_Chunk_Dummy_Stream();
-    virtual unsigned int Read(unsigned int, void *);
-    virtual unsigned int Skip(unsigned int);
-    virtual unsigned int Write(unsigned int, const void *, unsigned int);
-    virtual unsigned int Write(unsigned int, const void *);
-    virtual unsigned int GetPosition() const;
+    // match: 0x00C72C20
+    Asura_Chunk_Dummy_Stream() : m_uCurrentPosition(0), m_bPeekEnabled(false), m_uPrePeekCurrentPosition(0) {
+
+
+    }
+    // match: 0x00C72CA0
+    virtual ~Asura_Chunk_Dummy_Stream() {}
+
+    // match: 0x00C72D00
+    virtual unsigned int Read(unsigned int uNumberOfBytes, void *pData) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; }
+    // match: 0x00C72D60
+    virtual unsigned int Skip(unsigned int uNumberOfBytes) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; }
+    // match: 0x00C72DC0
+    virtual unsigned int Write(unsigned int uNumberOfBytes, const void *pData) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; }
+    // match: 0x00C72E20
+    virtual unsigned int Write(unsigned int uNumberOfBytes, const void *pData, unsigned int iPosition) { return uNumberOfBytes; }
+    // match: 0x00C72E60
+    virtual unsigned int GetPosition() const { return m_uCurrentPosition; }
     virtual int PeekInt();
 private:
     /* 0x001C */ unsigned int m_uCurrentPosition;
     /* 0x0020 */ bool m_bPeekEnabled;
     /* 0x0024 */ unsigned int m_uPrePeekCurrentPosition;
+    Asura_Chunk_Dummy_Stream(const Asura_Chunk_Dummy_Stream &);
     Asura_Chunk_Dummy_Stream &operator=(const Asura_Chunk_Dummy_Stream &);
-
-
-
-
-
-
-
-
-
 
 
 
