@@ -2,7 +2,7 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
-
+#include "Blueprint/Asura_Blueprint_System.h"
 class Sniper2_Inventory_Group;
 class Sniper2_Message_CreateTrap;
 class Sniper2_ServerEntity_Trap;
