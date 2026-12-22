@@ -209,8 +209,8 @@ void Asura_PosAndOriInterpolator::GetCurrentPosition(Asura_Vector_3 &xOutputPos,
     xOutputPos = m_xCurrentPos;
     xOutputVel = m_xCurrentVel;
 }
+
 // match: 0x00DA2430
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PosAndOriInterpolator::GetPosAndVel(Asura_Vector_3 &xPosOutput, Asura_Vector_3 &xVelOutput, float fTime, float fMaxExtrapolation) const
 {
 

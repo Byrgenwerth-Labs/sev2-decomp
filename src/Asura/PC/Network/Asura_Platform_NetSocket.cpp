@@ -23,8 +23,8 @@
 
 
 
+
 // match: 0x013F8060
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (htons, sendto, WSAGetLastError).
 bool Asura_NetSocket::Platform_SendTo(const Asura_NetSocket_MessageInfo *pxMessageInfo)
 {
 
@@ -47,7 +47,7 @@ bool Asura_NetSocket::Platform_SendTo(const Asura_NetSocket_MessageInfo *pxMessa
                                       reinterpret_cast<const sockaddr *>(&xAddress), sizeof(xAddress)); // RULE-EXCEPTION: R4, WinSock sendto requires a generic sockaddr for the IPv4 endpoint.
         if (uResult == SOCKET_ERROR) {
 
-            ASURA_ASSERTF(false, "wsa = %d", WSAGetLastError());
+            ASURA_ASSERTF(false, "wsa =  %d", WSAGetLastError());
             return false;
         }
 
@@ -58,8 +58,8 @@ bool Asura_NetSocket::Platform_SendTo(const Asura_NetSocket_MessageInfo *pxMessa
 bool Asura_NetSocket::Platform_GetData(const char *&pcMessage, int &iLength) {
     return true;
 }
+
 // match: 0x013F8340
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (ioctlsocket).
 bool Asura_NetSocket::Platform_SetToNonBlocking()
 {
     unsigned long dwNonBlocking = 1;

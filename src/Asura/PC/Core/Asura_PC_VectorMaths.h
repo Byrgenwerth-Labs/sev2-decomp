@@ -1239,8 +1239,8 @@ public:
     }
 };
 // match: 0x00D60860
-inline void Asura_Quat::ToMatrix(Asura_AMatrix3x3 &m) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+inline void Asura_Quat::ToMatrix(Asura_AMatrix3x3 &m) const {
 
 
     float s = 2.0f;
