@@ -3,6 +3,7 @@
 #include "Core/Asura_Timers.h"
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_Animation.h"
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_OrientationInterpolation.h"
+#include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 class Asura_AVector3;
 class Asura_Message;
 class Asura_MoveData;
