@@ -775,3 +775,28 @@ inline Asura_MaterialResponse_OverrideMap *Asura_MaterialResponse_System::GetOve
         return NULL;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BD3640
+inline unsigned short Asura_MaterialResponse_System::GetCurrentPolygonFlags(const unsigned int uMaterialHash)
+{
+    unsigned short *pusData = s_xMaterialPolygonFlags.Find(uMaterialHash);
+
+    if (pusData)
+    {
+        return *pusData;
+
+    } else {
+
+        return 0;
+    }
+}
