@@ -3295,9 +3295,9 @@ bool Axon_Project_Brain::HasGrenade() const
 
     return false;
 }
+
 // match: 0x01456330
-void Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight()
-{
+void Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight() {
     if (GetActorToRescueGuid() == ASURA_GUID_UNREGISTERED) {
 
         ASURA_ASSERT(false, "Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight(): No actor to rescue has been setup");

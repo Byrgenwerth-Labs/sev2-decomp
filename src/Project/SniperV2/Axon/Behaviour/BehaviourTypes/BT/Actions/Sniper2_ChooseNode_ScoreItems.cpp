@@ -407,8 +407,8 @@ void Sniper2_ChooseNode_ScoreItem_IsConnectedTo::WriteToChunkStream(Asura_Chunk_
     m_xObject.WriteToChunkStream(xStream);
 }
 
+
 // match: 0x0149B7F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ChooseNode_ScoreItem_IsConnectedTo::PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour) {
     if (!Axon_ChooseNode_ScoreItem::PreScoreInitialise(xOwnerBehaviour)) {
 

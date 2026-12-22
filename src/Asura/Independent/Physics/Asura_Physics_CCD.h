@@ -28,7 +28,13 @@ public:
     void GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const;
     unsigned int GetSupportFeature(Asura_AVector3 *pxSupportPoints, const Asura_AVector3 &xAxis) const;
     Asura_AVector3 GetSupportPoint(const Asura_AVector3 &xAxis) const;
-    void GetBoundingBox(Asura_Bounding_Box &xBox);
+    // match: 0x0111A1C0
+    void GetBoundingBox(Asura_Bounding_Box &xBox)
+    {
+        xBox.SetToPoint(Asura_Vector_3(m_xV[0]));
+        xBox.Set(Asura_Vector_3(m_xV[1]));
+        xBox.Set(Asura_Vector_3(m_xV[2]));
+    }
 private:
     /* 0x0000 */ Asura_AVector3 m_xV[3];
 };

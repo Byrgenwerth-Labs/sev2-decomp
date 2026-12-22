@@ -937,9 +937,9 @@ void Sniper2_MoveData_BlendedAnimation::UpdateBlends()
         }
     }
 }
+
 // match: 0x0159B5E0
-void Sniper2_MoveData_BlendedAnimation::TweenToNewDirectionalAnimGroup(const unsigned int uAnimACW, const unsigned int uAnimCW, const float fTweenTime)
-{
+void Sniper2_MoveData_BlendedAnimation::TweenToNewDirectionalAnimGroup(const unsigned int uAnimACW, const unsigned int uAnimCW, const float fTweenTime) {
     unsigned int uModifiedFlags = m_uAnimFlags | 1 | 4;
 
     if (!m_bDontCalculateVelocity)
@@ -1021,8 +1021,8 @@ void Sniper2_MoveData_BlendedAnimation::TweenToNewDirectionalAnimGroup(const uns
         }
     }
 }
+
 // match: 0x0159BB70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Blueprint_ParameterEnumerator_MoveData_BlendedAnimation_Region::Enumerate(const unsigned int uIndex, const char *const szName, const Asura_Value &xValue) {
     bool bOK = (uIndex < SNIPER2_MOVEDATA_MAX_BLEND_REGIONS);
     ASURA_ASSERT(uIndex < SNIPER2_MOVEDATA_MAX_BLEND_REGIONS, "Too many blend regions in state blueprint");

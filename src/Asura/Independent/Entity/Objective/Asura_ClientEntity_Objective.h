@@ -96,11 +96,20 @@ public:
     static const Asura_List<Asura_ClientEntity_Objective> *GetSortedList() { return &s_xSortedList; }
     static Asura_ClientEntity_Objective *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     typedef void __cdecl ObjectiveChangedCallback(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int);
-    static void SetObjectiveChangedCallback(void (__cdecl *pfnChangeCallbackFunction)(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int));
+
     typedef void __cdecl ObjectiveTimerChangeCallback(const Asura_ClientEntity_Objective *, bool);
-    static void SetTimerChangeCallback(void (__cdecl *pfnTimerChangeFunction)(const Asura_ClientEntity_Objective *, bool));
+    // match: 0x014F47D0
+    static void SetObjectiveChangedCallback(void (__cdecl *pfnChangeCallbackFunction)(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int)) { s_pfnChangeCallbackFunction = pfnChangeCallbackFunction; }
+
     typedef void __cdecl ObjectiveMarkerVolumeTestPositionCallback(Asura_Vector_3 &);
-    static void SetObjectiveMarkerVolumeTestPositionCallback(void (__cdecl *pfnGetPositionFunction)(Asura_Vector_3 &));
+
+    // match: 0x014F4810
+    static void SetTimerChangeCallback(void (__cdecl *pfnTimerChangeFunction)(const Asura_ClientEntity_Objective *, bool)) { s_pfnTimerChangeCallback = pfnTimerChangeFunction; }
+
+
+
+    // match: 0x014F4850
+    static void SetObjectiveMarkerVolumeTestPositionCallback(void (__cdecl *pfnGetPositionFunction)(Asura_Vector_3 &)) { s_pfnGetPositionCallback = pfnGetPositionFunction; }
 protected:
     Asura_ClientEntity_Objective(unsigned short usClassification);
     virtual void OnEntityActivate();

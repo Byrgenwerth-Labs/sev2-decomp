@@ -2698,9 +2698,9 @@ void Sniper2_Actor_HUDHandler::RenderAwarenessMeter()
         }
     }
 }
+
 // match: 0x016FB970
-void Sniper2_Actor_HUDHandler::RenderBuddyPosition()
-{
+void Sniper2_Actor_HUDHandler::RenderBuddyPosition() {
     if (Sniper2_Settings::IsCoop())
     {
         Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(BUDDY_POSITION_GROUP, 8u, false, true);

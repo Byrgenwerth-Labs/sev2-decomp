@@ -82,8 +82,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x10
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream); // vtable +0x14
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const; // vtable +0x18
-    bool RequestActivation(const bool bInstant, const unsigned int uTransitionType);
-    bool RequestBeginUsage(const unsigned int uUsageType, const unsigned int uTransitionType);
+    bool RequestActivation(const bool bInstant, const unsigned int uTransitionType); bool RequestBeginUsage(const unsigned int uUsageType, const unsigned int uTransitionType);
     virtual bool RequestEndUsage(const bool bInstant, const unsigned int uTransitionType); // vtable +0x1C
     bool RequestDeactivation(const bool bInstant, const unsigned int uTransitionType);
     // match: 0x016AAC30
@@ -106,8 +105,10 @@ public:
 protected:
     bool IsInactive(Sniper2_Inventory_Item::State eState) const { return eState == INACTIVE; }
 public:
+    // match: 0x014F6B90
     bool IsActivating() const { return IsActivating(GetCurrentState()); }
 protected:
+    // match: 0x014F6C50
     bool IsActivating(Sniper2_Inventory_Item::State eState) const { return eState == ACTIVATING; }
 public:
     // match: 0x014856A0
@@ -126,8 +127,7 @@ protected:
     // match: 0x014F6CA0
     bool IsDeactivating(Sniper2_Inventory_Item::State eState) const { return eState == DEACTIVATING; }
 public:
-    unsigned int GetPickupBlueprintHash() const;
-    Sniper2_Inventory_System &GetParentSystem() const;
+    unsigned int GetPickupBlueprintHash() const; Sniper2_Inventory_System &GetParentSystem() const;
     void SetEntityGuid(const unsigned int);
     // match: 0x016D4220
     Sniper2_Inventory_Group &GetParentGroup() const { return m_xParentGroup; }

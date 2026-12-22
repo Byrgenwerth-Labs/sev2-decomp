@@ -47,8 +47,11 @@ public:
     static void RequestIIS();
     static bool GetHasPassedThroughMainMenu();
     static void SetRequestedIIS(bool);
-    static bool GetHasRequestedIIS();
+
     static bool GetCheatUnlockLevels();
+
+    // match: 0x014F5A50
+    static bool GetHasRequestedIIS() { return s_bRequestedIIS; }
 private:
     // match: 0x016552F0
     static void RequestState(Sniper2_FrontEnd::SNIPER2_FRONTEND_STATE eState) { s_ePendingState = eState; }
