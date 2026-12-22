@@ -34,8 +34,8 @@ Asura_Animation_IK_Template::Asura_Animation_IK_Template(const char *szName)
     Asura_Animation_IK_Template_System::AddTemplateToTree(*this);
 }
 // match: 0x00BDD070
-Asura_Animation_IK_Template::~Asura_Animation_IK_Template()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_Animation_IK_Template::~Asura_Animation_IK_Template() {
     for (unsigned int i = 0; i < m_uNumIKChains; i++) {
         delete m_ppxIKChains[i];
     }
