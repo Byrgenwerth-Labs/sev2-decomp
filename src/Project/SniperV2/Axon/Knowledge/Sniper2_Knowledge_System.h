@@ -116,3 +116,6 @@ public:
 };
 Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Sniper2_Knowledge_System::TargetPriority &xValue);
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Sniper2_Knowledge_System::TargetPriority &xValue);
+
+// match: 0x0145A490
+inline const Sniper2_Knowledge_Settings &Sniper2_Knowledge_System::GetSettings() const { return m_xSettings; }
