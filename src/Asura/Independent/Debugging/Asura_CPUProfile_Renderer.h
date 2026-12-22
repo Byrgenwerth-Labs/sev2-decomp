@@ -36,7 +36,8 @@ public:
     // Asura_CPUProfile_Renderer::IsPaused
     static bool IsPaused() { return s_bPaused; }
     static float GetYOffset();
-    static bool IsDetailedEntityRender();
+    // match: 0x00B71FE0
+    static bool IsDetailedEntityRender() { return s_bDetailedEntityRender; }
     static bool IsDetailedSpecialFX();
     static float GetLastFrameTotalTime();
 private:
@@ -56,7 +57,6 @@ private:
     static float s_fCPUProfileHistoryTime;
     static float s_fLastFrameTotalTime;
 };
-
 // guess: Asura_CPUProfile_Scoped_Pause: out-of-line functions in Asura_CPUProfile_Renderer.cpp (2)
 // pdbx: 0x18F3A, 1 bytes
 class Asura_CPUProfile_Scoped_Pause {

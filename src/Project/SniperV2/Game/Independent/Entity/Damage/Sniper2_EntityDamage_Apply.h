@@ -131,7 +131,11 @@ class Sniper2_EntityDamage_ApplyExit_ToEntity : public Sniper2_EntityDamage_Appl
     friend class Sniper2_Message_EntityDamage_ApplyExit_ToEntity;
 public:
     Sniper2_EntityDamage_ApplyExit_ToEntity();
-    Sniper2_EntityDamage_ApplyExit_ToEntity(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uHitGuid, const unsigned int uSurfaceHash, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uCollisionType, const unsigned int uParentGuid, unsigned int uDamageTicket);
+    // match: 0x016D4840
+    Sniper2_EntityDamage_ApplyExit_ToEntity(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uHitGuid, const unsigned int uSurfaceHash, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uCollisionType, const unsigned int uParentGuid, unsigned int uDamageTicket)
+        : Sniper2_EntityDamage_ApplyDirectional(uTypeHash, uWeaponBPHash, 0.0f, uFromGuid, fTimeStamp, xPointOfImpact, xDirection, xNormal, uCollisionType, uParentGuid, uDamageTicket), m_uHitGuid(uHitGuid), m_uSurfaceHash(uSurfaceHash)
+    {
+    }
     Sniper2_EntityDamage_ApplyExit_ToEntity(const Sniper2_EntityDamage_ApplyExit_ToEntity &);
     // match: 0x01605FB0
     Sniper2_EntityDamage_ApplyExit_ToEntity &operator=(const Sniper2_EntityDamage_ApplyExit_ToEntity &xOther)
