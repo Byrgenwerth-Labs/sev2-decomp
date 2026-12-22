@@ -16,16 +16,16 @@ enum ASURA_CHAT_TYPE {
 
 #define ASURA_CHAT_MAX_CHANNELS 8
 
-
-
-
-
-
-
-
-
-
-
+// guess: ASURA_CHAT_DATA_TYPE: named after this header; the PDB does not show whether the header or Asura_Chat.cpp has it
+// pdbx: 0x1D46C, 4 bytes
+enum ASURA_CHAT_DATA_TYPE {
+    ASURA_CHAT_DATA_NONE = 1,
+    ASURA_CHAT_DATA_HAS_MIC = 2,
+    ASURA_CHAT_DATA_MUTE_FLAGS = 4,
+    ASURA_CHAT_DATA_ACTIVE_CHANNEL = 8,
+    ASURA_CHAT_DATA_CONNECTED_CHANNELS = 16,
+    ASURA_CHAT_DATA_ALL = 31,
+};
 
 
 
