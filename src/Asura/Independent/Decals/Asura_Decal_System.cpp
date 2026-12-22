@@ -1243,19 +1243,24 @@ static unsigned int ClipPolyToV(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Ver
 
 
 // match: 0x013CA440
-// stop: CRC relocation CRC only (0 bytes differ, data CRC 0xA10E1637 identical; ucIgnore scope / $LN label numbering)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, bool bUseWrappedProjection)
 {
-    if (!xParams.IsDataValid()) { return; }
+    if (!xParams.IsDataValid())
+    {
+        return;
+    }
 
     const Asura_Decal_Template &xDecalTemplate = xParams.GetDecalTemplate();
-    if (xDecalTemplate.m_iDecalMaterialIndex == 0) { return; }
-
+    if (xDecalTemplate.m_iDecalMaterialIndex == 0)
+    {
+        return;
+    }
     const float fScale = xParams.GetScale();
-
     Asura_Vector_3 xSurfaceNormal;
     Asura_Vector_3 xPosition;
     Asura_Matrix_3x3 xOrient;
+
     xParams.GetPosition(xPosition);
     xParams.GetSurfaceNormal(xSurfaceNormal);
     xParams.GetOrientation(xOrient);
@@ -1270,14 +1275,9 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
 
     s_xCurrentDecalNormal = xSurfaceNormal;
 
+
     if (dvs_bRenderDebugInfo)
     {
-
-
-
-
-
-
         DecalDebugInstance *pxDebugDecal = new DecalDebugInstance(xParams, bUseWrappedProjection);
         if (pxDebugDecal)
         {
@@ -1287,105 +1287,124 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
         }
     }
 
+
+
     xUOffset *= fWidth;
     xVOffset *= fHeight;
     xNOffset *= fDepth;
 
     Asura_Bounding_Box xBox;
-    xBox.Reset();
-    Asura_Vector_3 xVertex1 = -xUOffset - xVOffset + xNOffset;
-    Asura_Vector_3 xVertex2 =  xUOffset - xVOffset + xNOffset;
-    Asura_Vector_3 xVertex3 = -xUOffset - xVOffset - xNOffset;
-    Asura_Vector_3 xVertex4 =  xUOffset - xVOffset - xNOffset;
-    Asura_Vector_3 xVertex5 = -xUOffset + xVOffset + xNOffset;
-    Asura_Vector_3 xVertex6 =  xUOffset + xVOffset + xNOffset;
-    Asura_Vector_3 xVertex7 = -xUOffset + xVOffset - xNOffset;
-    Asura_Vector_3 xVertex8 =  xUOffset + xVOffset - xNOffset;
-
-    xBox.Set(xVertex1);
-    xBox.Set(xVertex2);
-    xBox.Set(xVertex3);
-    xBox.Set(xVertex4);
-    xBox.Set(xVertex5);
-    xBox.Set(xVertex6);
-    xBox.Set(xVertex7);
-    xBox.Set(xVertex8);
-    xBox.Displace(xPosition);
-
-    if (dvs_bRenderDebugInfo && g_pxDebugDecals)
     {
-        g_pxDebugDecals->m_xBB = xBox;
+        xBox.Reset();
+
+        Asura_Vector_3 xVertex1 = -xUOffset - xVOffset + xNOffset;
+        Asura_Vector_3 xVertex2 =  xUOffset - xVOffset + xNOffset;
+        Asura_Vector_3 xVertex3 = -xUOffset - xVOffset - xNOffset;
+        Asura_Vector_3 xVertex4 =  xUOffset - xVOffset - xNOffset;
+        Asura_Vector_3 xVertex5 = -xUOffset + xVOffset + xNOffset;
+        Asura_Vector_3 xVertex6 =  xUOffset + xVOffset + xNOffset;
+        Asura_Vector_3 xVertex7 = -xUOffset + xVOffset - xNOffset;
+        Asura_Vector_3 xVertex8 =  xUOffset + xVOffset - xNOffset;
+
+        xBox.Set(xVertex1);
+        xBox.Set(xVertex2);
+        xBox.Set(xVertex3);
+        xBox.Set(xVertex4);
+        xBox.Set(xVertex5);
+        xBox.Set(xVertex6);
+        xBox.Set(xVertex7);
+        xBox.Set(xVertex8);
+
+        xBox.Displace(xPosition);
     }
+
+    if (dvs_bRenderDebugInfo)
+    {
+        if (g_pxDebugDecals)
+        {
+            g_pxDebugDecals->m_xBB = xBox;
+        }
+    }
+
 
     xUOffset.Normalise();
     xVOffset.Normalise();
     xNOffset.Normalise();
 
+
+
+
     Asura_Physics_EnvironmentCache xCache;
+
+
     xCache.SetFlagsOfPolysToIgnore(2);
-    if (xDecalTemplate.m_uFlags & 0x10)
+    if ((xDecalTemplate.m_uFlags & 0x10) && xParams.HasMatchingMaterialID())
     {
-        if (xParams.HasMatchingMaterialID())
-        {
-            const unsigned int uMatchingMaterialResponseID = xParams.GetMatchingMaterialID();
-            xCache.SetMatchingMaterialResponseID(uMatchingMaterialResponseID);
-        }
+        const unsigned int uMatchingMaterialResponseID = xParams.GetMatchingMaterialID();
+
+        xCache.SetMatchingMaterialResponseID(uMatchingMaterialResponseID);
     }
+
     xCache.SetFacesOnly(true);
     xCache.Update(xBox, 0.0f);
 
     const Asura_Physics_EnvironmentCache_Face *pxFace = xCache.GetFaceList();
 
-    if (dvs_bRenderDebugInfo && g_pxDebugDecals)
-    {
-        unsigned int uNumFaces = 0;
-        for (const Asura_Physics_EnvironmentCache_Face *pxFace2 = pxFace; pxFace2; pxFace2 = pxFace2->m_pxNext)
+    if (dvs_bRenderDebugInfo)
+
+        if (g_pxDebugDecals)
         {
-            ++uNumFaces;
+            unsigned int uNumFaces = 0;
+            for (const Asura_Physics_EnvironmentCache_Face *pxFace2 = pxFace; pxFace2; pxFace2 = pxFace2->m_pxNext)
+            {
+                ++uNumFaces;
+            }
+            g_pxDebugDecals->m_pxFaces = new DecalDebugInstance::Face[uNumFaces];
         }
+    for (;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-        g_pxDebugDecals->m_pxFaces = new DecalDebugInstance::Face[uNumFaces];
-    }
-
-    for (; pxFace; pxFace = pxFace->m_pxNext)
+         pxFace; pxFace = pxFace->m_pxNext)
     {
         const Asura_AVector3 &xV0 = Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 0);
         const Asura_AVector3 &xV1 = Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 1);
         const Asura_AVector3 &xV2 = Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 2);
 
-        if (dvs_bRenderDebugInfo && g_pxDebugDecals)
+
+        if (dvs_bRenderDebugInfo)
         {
-            g_pxDebugDecals->m_uNumFaces++;
-            g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xV0 = xV0;
-            g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xV1 = xV1;
-            g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xV2 = xV2;
-            g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_uNumClippedVerts = 0;
-            Asura_Mem::Set(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVerts, 0, sizeof(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVerts));
-            Asura_Mem::Set(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVertUVs, 0, sizeof(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVertUVs));
+            if (g_pxDebugDecals)
+            {
+                g_pxDebugDecals->m_uNumFaces++;
+                g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xV0 = xV0;
+                g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xV1 = xV1;
+                g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xV2 = xV2;
+                g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_uNumClippedVerts = 0;
+                Asura_Mem::Set(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVerts, 0, sizeof(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVerts));
+                Asura_Mem::Set(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVertUVs, 0, sizeof(g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVertUVs));
+            }
         }
 
+
+
         Asura_Vector_3 xNormal;
+
         xNormal = (xV1 - xV0) ^ (xV2 - xV0);
+
         xNormal.Normalise();
+
 
         const float fSurfaceAngle = xSurfaceNormal * xNormal;
 
+
+
+
+
         if (bUseWrappedProjection)
+
         {
             if (fSurfaceAngle <= -0.7f) { continue; }
         }
@@ -1394,54 +1413,74 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
             if (fSurfaceAngle <= dvs_fNormalDotThreshold) { continue; }
         }
 
+
+
         Asura_Decal_Vertex xVertexBufferA[13];
         Asura_Decal_Vertex xVertexBufferB[13];
+
         unsigned int uNumberOfVertices = 3;
 
         xVertexBufferA[0].m_xPosition = xV0;
         xVertexBufferA[1].m_xPosition = xV1;
         xVertexBufferA[2].m_xPosition = xV2;
 
+
         float fD = xPosition * xUOffset;
+
         uNumberOfVertices = ClipPolyToPlane(xVertexBufferA, uNumberOfVertices, xVertexBufferB, xUOffset, fWidth - fD);
-        if (uNumberOfVertices == 0) { continue; }
+        if (uNumberOfVertices == 0) continue;
+
 
         Asura_Vector_3 xPlaneNormal = -xUOffset;
+
         uNumberOfVertices = ClipPolyToPlane(xVertexBufferB, uNumberOfVertices, xVertexBufferA, xPlaneNormal, fWidth + fD);
-        if (uNumberOfVertices == 0) { continue; }
+        if (uNumberOfVertices == 0) continue;
+
 
         fD = xPosition * xVOffset;
+
         uNumberOfVertices = ClipPolyToPlane(xVertexBufferA, uNumberOfVertices, xVertexBufferB, xVOffset, fHeight - fD);
-        if (uNumberOfVertices == 0) { continue; }
+        if (uNumberOfVertices == 0) continue;
+
 
         xPlaneNormal = -xVOffset;
+
         uNumberOfVertices = ClipPolyToPlane(xVertexBufferB, uNumberOfVertices, xVertexBufferA, xPlaneNormal, fHeight + fD);
-        if (uNumberOfVertices == 0) { continue; }
+        if (uNumberOfVertices == 0) continue;
+
 
         fD = xPosition * xNOffset;
+
         uNumberOfVertices = ClipPolyToPlane(xVertexBufferA, uNumberOfVertices, xVertexBufferB, xNOffset, fDepth - fD);
-        if (uNumberOfVertices == 0) { continue; }
+        if (uNumberOfVertices == 0) continue;
+
 
         xPlaneNormal = -xNOffset;
+
         uNumberOfVertices = ClipPolyToPlane(xVertexBufferB, uNumberOfVertices, xVertexBufferA, xPlaneNormal, fDepth + fD);
-        if (uNumberOfVertices == 0) { continue; }
+        if (uNumberOfVertices == 0) continue;
 
         if (bUseWrappedProjection)
         {
             for (unsigned int v = 0; v < uNumberOfVertices; ++v)
             {
                 Asura_Vector_3 xDisp = xVertexBufferA[v].m_xPosition - xPosition;
+
                 float fDecalDispZ = xDisp * xSurfaceNormal;
                 xDisp -= xNormal * fDecalDispZ;
+
+
                 xVertexBufferA[v].m_fU = (xDisp * xUOffset) * 0.5f / fWidth + 0.5f;
                 xVertexBufferA[v].m_fV = (xDisp * xVOffset) * 0.5f / fHeight + 0.5f;
             }
 
             uNumberOfVertices = ClipPolyToU(xVertexBufferA, xVertexBufferB, uNumberOfVertices);
-            if (uNumberOfVertices == 0) { continue; }
+            if (uNumberOfVertices == 0) continue;
 
             uNumberOfVertices = ClipPolyToV(xVertexBufferA, xVertexBufferB, uNumberOfVertices);
-            if (uNumberOfVertices == 0) { continue; }
+            if (uNumberOfVertices == 0) continue;
+
+
 
             for (unsigned int v = 0; v < uNumberOfVertices; ++v)
             {
@@ -1454,12 +1493,15 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
             for (unsigned int v = 0; v < uNumberOfVertices; ++v)
             {
                 Asura_Vector_3 xDisp = xVertexBufferA[v].m_xPosition - xPosition;
+
                 float fU = (xDisp * xUOffset) * 0.5f / fWidth + 0.5f;
                 float fV = (xDisp * xVOffset) * 0.5f / fHeight + 0.5f;
+
                 xVertexBufferA[v].m_fU = fU * xDecalTemplate.m_fDeltaU + xDecalTemplate.m_fU;
                 xVertexBufferA[v].m_fV = fV * xDecalTemplate.m_fDeltaV + xDecalTemplate.m_fV;
             }
         }
+
 
         Asura_SphericalHarmonics_Order2_RGB xStaticIrradiance;
         if (xDecalTemplate.m_uFlags & 4)
@@ -1467,104 +1509,62 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
             Asura_GI_Solution::GetStaticIrradiance(xStaticIrradiance, xPosition);
         }
         else
+
         {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(0, "Decal isn't being lit by static irradiance. Is this wrong?");
         }
 
-        unsigned int u = 0;
-        unsigned int v = 0;
-        unsigned int w = uNumberOfVertices - 1;
-        xVertexBufferB[u++] = xVertexBufferA[v++];
-        while (true)
-        {
-            xVertexBufferB[u++] = xVertexBufferA[v++];
-            if (u == uNumberOfVertices) break;
-            xVertexBufferB[u++] = xVertexBufferA[w--];
-            if (u == uNumberOfVertices) break;
-        }
 
-        if (dvs_bRenderDebugInfo && g_pxDebugDecals)
+
+
         {
-            g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_uNumClippedVerts = uNumberOfVertices;
-            for (unsigned int uClippedIndex = 0; uClippedIndex < uNumberOfVertices; ++uClippedIndex)
+            unsigned int u = 0;
+            unsigned int v = 0;
+            unsigned int w = uNumberOfVertices - 1;
+
+            xVertexBufferB[u++] = xVertexBufferA[v++];
+
+            while (true)
             {
-                g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVerts[uClippedIndex] = xVertexBufferB[uClippedIndex].m_xPosition;
-                g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVertUVs[uClippedIndex] = Asura_Vector_2(xVertexBufferB[uClippedIndex].m_fU, xVertexBufferB[uClippedIndex].m_fV);
+                xVertexBufferB[u++] = xVertexBufferA[v++];
+                if (u == uNumberOfVertices) break;
+
+                xVertexBufferB[u++] = xVertexBufferA[w--];
+                if (u == uNumberOfVertices) break;
             }
         }
 
+        if (dvs_bRenderDebugInfo)
+        {
+            if (g_pxDebugDecals)
+            {
+                g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_uNumClippedVerts = uNumberOfVertices;
+                for (unsigned int uClippedIndex = 0; uClippedIndex < uNumberOfVertices; ++uClippedIndex)
+                {
+                    g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVerts[uClippedIndex] = xVertexBufferB[uClippedIndex].m_xPosition;
+
+                    g_pxDebugDecals->m_pxFaces[g_pxDebugDecals->m_uNumFaces - 1].m_xClippedVertUVs[uClippedIndex] = Asura_Vector_2(xVertexBufferB[uClippedIndex].m_fU, xVertexBufferB[uClippedIndex].m_fV);
+                }
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
         GetCurrentHandler().Platform_AddStrip(xVertexBufferB, uNumberOfVertices, xStaticIrradiance, &xDecalTemplate);
+
     }
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
