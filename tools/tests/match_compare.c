@@ -707,6 +707,82 @@ static int test_purecall_vtable_gate(const char *base_dir) {
     return 0;
 }
 
+/* ---- copies of a claimed header static (INSTANCE) ---------------------------------------------------------------- */
+
+static int test_header_static_copies(const char *base_dir) {
+    char *dir = path_join(base_dir, "static_copies");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(write_table(dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n0\tu.obj\tC:/u.cpp\tC:/\t-Od\n1\tv.obj\tC:/v.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(
+        dir, "functions.tsv",
+        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tsig\tnparams\n"
+        "0x00402000\t16\t16\tlproc\tMaths::Abs\t\t1\tv.obj\tc:\\\\maths.h\t50\tfloat (float)\t1\n"
+        "0x00402020\t16\t16\tlproc\tMaths::Abs\t\t0\tu.obj\tc:\\\\maths.h\t50\tfloat (float)\t1\n"   /* the copy */
+        "0x00402040\t16\t16\tlproc\tMaths::Abs\t\t0\tu.obj\tc:\\\\maths.h\t60\tint (int)\t1\n"       /* an overload */
+        "0x00402060\t16\t16\tlproc\tMaths::Sqrt\t\t1\tv.obj\tc:\\\\maths.h\t70\tfloat (float)\t1\n"
+        "0x00402080\t16\t16\tlproc\tMaths::Sqrt\t\t0\tu.obj\tc:\\\\maths.h\t70\tfloat (float)\t1\n"  /* not MATCH */
+        "0x004020A0\t16\t16\tlproc\tMaths::Min\t\t1\tv.obj\tc:\\\\maths.h\t80\tint (int, int)\t2\n"
+        "0x004020C0\t16\t16\tlproc\tMaths::Min\t\t0\tu.obj\tc:\\\\maths.h\t80\tint (int, int)\t2\n"  /* stopped */
+        "0x004020E0\t16\t16\tgproc\tMaths::Max\t?m1\t1\tv.obj\tc:\\\\maths.h\t90\tint (int, int)\t2\n"
+        "0x00402100\t16\t16\tgproc\tMaths::Max\t?m2\t0\tu.obj\tc:\\\\maths.h\t90\tint (int, int)\t2\n" /* no static */
+        "0x00402120\t16\t16\tlproc\tHelper\t\t0\tu.obj\tc:\\\\u.cpp\t10\tvoid ()\t0\n"));             /* unannotated */
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+
+    char *path = path_join(dir, "maths.h");
+    static const char src[] = "// match: 0x00402000\n"
+                              "static inline float Abs(float x) { return x < 0.0f ? -x : x; }\n"
+                              "// match: 0x00402060\n"
+                              "static inline float Sqrt(float x) { return x; }\n"
+                              "// match: 0x004020A0\n"
+                              "// stop: a reason\n"
+                              "static inline int Min(int a, int b) { return a < b ? a : b; }\n"
+                              "// match: 0x004020E0\n"
+                              "inline int Max(int a, int b) { return a > b ? a : b; }\n";
+    REQUIRE(fs_write_atomic(path, src, sizeof src - 1));
+    AnnotList annots = {0};
+    StrList errors = {0};
+    REQUIRE(annot_scan(path, &annots, &errors));
+    CHECK_U64(errors.len, 0);
+    REQUIRE(annots.len == 4);
+
+    /* unit u's own copies: only the MATCH copy of the claimed static counts */
+    static const u32 vas[] = {0x00402020, 0x00402040, 0x00402080, 0x004020C0, 0x00402100, 0x00402120};
+    FuncResult funcs[6];
+    memset(funcs, 0, sizeof funcs);
+    for (size_t i = 0; i < 6; i++) {
+        const PdbFunc *f = pdbtab_func_at(&c.tabs, vas[i]);
+        REQUIRE(f);
+        funcs[i] = (FuncResult){.pdb = f, .va = vas[i], .status = vas[i] == 0x00402080 ? ST_DIFF : ST_MATCH};
+    }
+    UnitResult r;
+    memset(&r, 0, sizeof r);
+    r.funcs = funcs;
+    r.nfuncs = 6;
+    Unit u = {0};
+    u.path = "u.cpp";
+    u.mod = &c.tabs.modules[0];
+    CHECK_U64(annot_check(&c, &u, &annots, &r, &errors), 0);
+    CHECK_U64(errors.len, 0);
+    CHECK(!funcs[0].claimed && funcs[0].instance && funcs[0].instance_of == 0x00402000);
+    for (size_t i = 1; i < 6; i++) CHECK(!funcs[i].claimed && !funcs[i].instance);
+    annot_list_free(&annots);
+    strlist_free(&errors);
+    pdbtab_free(&c.tabs);
+    free(path);
+    free(dir);
+    return 0;
+}
+
 /* ---- template annotations (with INSTANCE reporting) and all C++03 operator names ------------------------------- */
 
 static int test_template_and_operator_annotations(const char *base_dir) {
@@ -4189,6 +4265,7 @@ static int run_tests(int argc, char **argv) {
     if (test_shared_static_helpers(dir)) return 1;
     if (test_purecall_vtable_gate(dir)) return 1;
     if (test_template_and_operator_annotations(dir)) return 1;
+    if (test_header_static_copies(dir)) return 1;
     if (test_guard_and_sehtable(dir)) return 1;
     if (test_shared_comdat_rtc(dir)) return 1;
     if (test_pch_linevar_hash(dir)) return 1;

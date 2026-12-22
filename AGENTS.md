@@ -224,8 +224,9 @@ global is a defect (`REFERENT`); a relocation nobody resolved makes the function
   `` `dynamic initializer for 'x'' ``, or no line entries in the PDB: implicit members), a constant that a header gives
   every object including it (an internal-linkage global whose name the PDB records in several modules, such as
   `LargeFloat`), and the compiler's `$initializer$` pointers. A template's other instantiations count with the one
-  its `// match:` line names: an `INSTANCE` (a `MATCH` instantiation of a claimed template definition) counts, under
-  the code rules of that definition's body.
+  its `// match:` line names, and a header `static` function's copies in other modules with the claimed one: an
+  `INSTANCE` (a `MATCH` instantiation of a claimed template definition, or a `MATCH` copy of a claimed header static)
+  counts, under the code rules of that definition's body.
 - Write "matched" only from the tool's printed result, never from memory, a score or an agent's verdict.
 
 ## Workflow

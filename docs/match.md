@@ -56,7 +56,7 @@ PDB nowhere).
 | `MISSING` | a procedure (`gproc`, `lproc`) the PDB places in the module that the object does not hold |
 | `EXTRA` | a function of the object that the PDB has nowhere (or not unambiguously) |
 | `SHARED` | a function of the object whose kept copy the PDB places in another module (header inline functions, template instances, a function defined in the wrong unit): compared against that copy, the detail gives its status; it does not count for the unit |
-| `INSTANCE` | another `MATCH` instantiation of a claimed template definition (not the address its `// match:` names): reported separately, and it counts (`--gate` splices it, under the code rules of the definition's body) |
+| `INSTANCE` | another `MATCH` instantiation of a claimed template definition, or another module's `MATCH` copy of a claimed header `static` (not the address its `// match:` names): reported separately, and it counts (`--gate` splices it, under the code rules of the definition's body) |
 
 Example (`src/Asura/PC/Debugging/Asura_PlatformLogfile.cpp` while only one function is written):
 
@@ -375,7 +375,8 @@ declaration that follows (a function's or a variable's). A `// match:` line befo
 template or a member of a class template, written with its generic template parameters) claims the instance whose
 address it names: the name check accepts the generic name against the PDB instance once template arguments are set
 aside, and checks the parameter count against the PDB's `nparams`; other `MATCH` instantiations of the same
-annotated template definition (same generic name, parameter count, and defining file and line) are reported as
+annotated template definition (same generic name, parameter count, and defining file and line), and other modules'
+`MATCH` copies of an annotated header `static` (same name, signature, and defining file and line), are reported as
 `INSTANCE`, and count when the annotation is claimed (no `stop:` or `pending:`). A `// data:` address must be a global of the PDB
 (`globals.tsv`), its name the definition's, and a `// data:` line of the unit must name a global of the unit's
 module; a `// vtable:` address must be a vtable's public, of the class defined next (a class with multiple vtables
@@ -398,8 +399,8 @@ or without `stop:`/`pending:`). The unit's own functions, the header inline func
 and `SHARED` copies follow the linker's rule: the owning module's copy decides when that module is a unit under
 `src\` (a run without that unit reports the function `OWNER`; its own copy not `MATCH`, or missing, drops it), else a
 `MATCH` copy in any unit does. A function compiled from a definition that another annotated address shares (another
-instantiation of the same template definition, another module's copy of the same header `static`) is dropped: a template's is,
-or would be, an `INSTANCE` of that address; a header static's other copies do not count until the owner rules on them. Of the rest, one address per definition is chosen (a unit's own copy
+instantiation of the same template definition, another module's copy of the same header `static`) is dropped: it is, or would
+be, an `INSTANCE` of that address. Of the rest, one address per definition is chosen (a unit's own copy
 first, then the lowest address); the others are its instances (listed with `--verbose`). Each chosen function's
 definition is found from our object's line table (the file and line of its first line entry): the lines above that
 line that continue the definition (return type, template header, declarator, an initializer list before a blank line
@@ -659,8 +660,9 @@ target's addresses, each item that counts:
 - a function that is `MATCH` and claimed, or that no source can annotate: a compiler-generated function (a name with
   a backquote, `` `dynamic initializer for 'x'' ``, `` `scalar deleting destructor' ``, or no line entries: implicit
   members) counts when `MATCH`;
-- an `INSTANCE`: another `MATCH` instantiation of a claimed template definition, checked against the code rules of
-  that definition's body;
+- an `INSTANCE`: another `MATCH` instantiation of a claimed template definition, or another module's `MATCH` copy of a
+  claimed header `static` (the same name, signature, file and line), checked against the code rules of that
+  definition's body;
 - a global that is `MATCH` and claimed, or one that counts without a `// data:` line (above);
 - a vtable that is `MATCH` and claimed;
 - the `.rtc` sections of a unit that claims anything, when `MATCH`.
