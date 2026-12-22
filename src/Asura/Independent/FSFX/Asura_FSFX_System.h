@@ -13,8 +13,8 @@ class Asura_FSFX_HandlerItem {
 public:
     // match: 0x00F6ADB0
     Asura_FSFX_HandlerItem() { Reset(); SetViewport(0.0f, 0.0f, 1.0f, 1.0f); }
+
     // match: 0x00F6ACB0
-    // stop: incomplete: caller Asura_TemplateTree::AddNode(Key, Asura_Chunk_Stream &) not yet defined in Asura_TemplateTree.h
     Asura_FSFX_HandlerItem(unsigned int xTemplateHash, Asura_Chunk_Stream &xStream) { ReadFromChunkStream(xStream); }
 private:
     Asura_FSFX_HandlerItem(const Asura_FSFX_HandlerItem &);

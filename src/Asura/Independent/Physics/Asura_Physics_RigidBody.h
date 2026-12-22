@@ -394,8 +394,8 @@ inline Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::GetInst
 {
     return GetPool()->GetPointer(iHandle);
 }
+
  // match: 0x010E8030
-// stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetRenderingPosition() const
 {
     CalculateRenderingPosition();
