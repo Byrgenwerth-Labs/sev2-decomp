@@ -92,67 +92,67 @@ void Asura_ServerEntity_FMVController::CreateFromChunkStream(unsigned int uGuid,
 
 
 
+
 // match: 0x00F38550
-// stop: relocation CRC 0x18CB4B81 vs 0xB31D98AD (data CRC and all instructions/referents identical; ucIgnore scope numbering)
 void Asura_ServerEntity_FMVController::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
+
     xStream << static_cast<int>(CURRENT_CHUNK_VERSION);
+
     PARENT::WriteToChunkStream(xStream);
+
+
+
+
+
+
 
     xStream << m_uFlags;
     xStream << m_xFMVName;
+
     xStream << m_xLinkedSpeakerGuids.GetNumberOfNodes();
 
     Asura_TemplateTree_ConstIterator<unsigned int, unsigned int, Asura_TemplateTree_FastCompareFunction31Bit> xIterator(m_xLinkedSpeakerGuids);
+
     while (!xIterator.Done()) {
+
         const unsigned int *puSpeakerGuid = xIterator.GetCurrent();
+
         if (puSpeakerGuid != NULL) {
+
+
             Asura_ServerEntity_FMVSpeaker *pxSpeaker = Asura_ServerEntity_FMVSpeaker::FindEntity(*puSpeakerGuid);
             if (pxSpeaker != NULL) {
+
                 xStream << *puSpeakerGuid;
+
             } else {
+
                 xStream << static_cast<unsigned int>(ASURA_GUID_UNREGISTERED);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERTF(false, "FMV Controller linked to non-existent Speaker Guid [%u]", *puSpeakerGuid);
             }
         }
+
         xIterator.Next();
     }
 
     float fPlayedTime = -1.0f;
+
+
+
     Asura_ClientEntity_FMVController *pxClient = Asura_ClientEntity_FMVController::FindEntity(GetGuid());
-    if (pxClient != NULL && pxClient->m_pxVideoRenderer != NULL) {
-        fPlayedTime = pxClient->m_pxVideoRenderer->GetPlayedTimeInSeconds();
+    if (pxClient != NULL) {
+
+        if (pxClient->m_pxVideoRenderer != NULL) {
+
+            fPlayedTime = pxClient->m_pxVideoRenderer->GetPlayedTimeInSeconds();
+        }
     }
     xStream << fPlayedTime;
 
     xStream << m_uMixerChannel;
     xStream << m_uMixerPreset;
 }
-
-
-
-
-
-
-
-
 
 
 

@@ -13,24 +13,24 @@
 #include "Rendering/Asura_Viewport.h"
 #include "Rendering/Sniper2_Font_System.h"
 
+
 // data: 0x01E6649C
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::s_bInitialised = false;
+
 // data: 0x01E6649D
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::s_bLastHighlightActionIncrement = false;
+
 // data: 0x01A36CF8
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 SNIPER2_DFEL_OPTIONS Sniper2_DevelopmentFrontEnd_Lobby::s_eCurrentlyHighlightedOption = NUM_SNIPER2_DFEL_OPTIONS;
 
+
 // data: 0x01A36CFC
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 static float dbg_fFontSize = 0.0015f;
+
 // data: 0x01A36D00
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 static float dbg_fYPositionSpacing = 0.075f;
+
 // data: 0x01A36D04
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 static float dbg_fYPositionStart = 0.15f;
 
 
@@ -42,8 +42,8 @@ static float dbg_fYPositionStart = 0.15f;
 
 
 
+
 // match: 0x01653F50
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 static bool IsDebouncedKeyPressed(SNIPER2_DFE_BUTTON eButton)
 {
     return Asura_Input::IsDebouncedKeyPressed(0u, Sniper2_DevelopmentFrontEnd::s_auDFEControls[eButton]);
@@ -52,8 +52,8 @@ static bool IsDebouncedKeyPressed(SNIPER2_DFE_BUTTON eButton)
 
 
 
+
 // match: 0x01653FB0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Render()
 {
     Asura_Render::BeginFrame();
@@ -181,8 +181,8 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Render()
 
 
 
+
 // match: 0x016545B0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::Update()
 {
     Asura_Input::Update();
@@ -205,8 +205,8 @@ bool Sniper2_DevelopmentFrontEnd_Lobby::Update()
 
 
 
+
 // match: 0x01654690
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Update_KeyControls()
 {
     if (IsDebouncedKeyPressed(SNIPER2_DFE_BUTTON_CANCEL)) {
@@ -233,8 +233,8 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Update_KeyControls()
 
 
 
+
 // match: 0x016547A0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Update_HighlightedOption()
 {
     int iOption = s_eCurrentlyHighlightedOption;
@@ -257,8 +257,8 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Update_HighlightedOption()
 
 
 
+
 // match: 0x01654890
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::OnAccept()
 {
     switch (s_eCurrentlyHighlightedOption) {
@@ -291,8 +291,8 @@ void Sniper2_DevelopmentFrontEnd_Lobby::OnAccept()
 
 
 
+
 // match: 0x01654920
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Leave()
 {
     if (Asura_Lobby_System::GetErrorCode()) {
@@ -302,8 +302,8 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Leave()
 }
 
 
+
 // match: 0x01654980
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::IsOptionSelectable(SNIPER2_DFEL_OPTIONS eOption)
 {
     if (Asura_Lobby_System::IsStableState(NULL)) {
@@ -322,8 +322,8 @@ bool Sniper2_DevelopmentFrontEnd_Lobby::IsOptionSelectable(SNIPER2_DFEL_OPTIONS 
     }
     return false;
 }
+
 // match: 0x01654A30
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int Sniper2_DevelopmentFrontEnd_Lobby::GetOptionColour(SNIPER2_DFEL_OPTIONS eOption)
 {
     if (s_eCurrentlyHighlightedOption == eOption) {
@@ -336,8 +336,8 @@ unsigned int Sniper2_DevelopmentFrontEnd_Lobby::GetOptionColour(SNIPER2_DFEL_OPT
 
 
 
+
 // match: 0x01654AB0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::Initialise(int iLobbyToJoin)
 {
     if (!s_bInitialised) {
@@ -378,8 +378,8 @@ bool Sniper2_DevelopmentFrontEnd_Lobby::Initialise(int iLobbyToJoin)
 
 
 
+
 // match: 0x01654C70
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Shutdown()
 {
     if (s_bInitialised) {
@@ -391,20 +391,20 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Shutdown()
 }
 
 
+
 // match: 0x01654CE0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::IsRequestingGame()
 {
     return Asura_Lobby_System::IsReadyToJoinGame();
 }
+
 // match: 0x01654D30
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::IsRequestingLobby()
 {
     return Asura_Lobby_System::GetLobby() != NULL;
 }
+
 // match: 0x01654D80
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Browse_Init()
 {
     if (!Sniper2_FrontEnd_Lobby::IsInitialised()) {
@@ -413,14 +413,14 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Browse_Init()
     Browse_Refresh();
 }
 
+
 // match: 0x01654DE0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Browse_Refresh()
 {
     Sniper2_FrontEnd_Lobby::Browse_Refresh(false);
 }
+
 // match: 0x01654E30
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Browse_Cancel()
 {
     Asura_Lobby_System::CancelSearch();
@@ -429,20 +429,20 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Browse_Cancel()
     }
 }
 
+
 // match: 0x01654E90
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::Browse_IsRefreshing()
 {
     return Asura_Lobby_System::GetSearchState() == ASURA_LOBBY_SEARCHSTATE_SEARCHING;
 }
+
 // match: 0x01654EF0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_DevelopmentFrontEnd_Lobby::Browse_CanSelect()
 {
     return !Browse_IsRefreshing();
 }
+
 // match: 0x01654F50
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_DevelopmentFrontEnd_Lobby::Browse_OnAccept()
 {
     if (Asura_Lobby_System::GetNumSearchResults() > 0) {
@@ -454,8 +454,8 @@ void Sniper2_DevelopmentFrontEnd_Lobby::Browse_OnAccept()
 
 
 
+
 // match: 0x01654FB0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 const char *Sniper2_DevelopmentFrontEnd_Lobby::Browse_GetListingDesc(int iListing, bool bExtended)
 {
     static const unsigned int ls_uDescriptionLength = 40;
@@ -502,8 +502,8 @@ const char *Sniper2_DevelopmentFrontEnd_Lobby::Browse_GetListingDesc(int iListin
 
 
 
+
 // match: 0x016551C0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 int Sniper2_DevelopmentFrontEnd_Lobby::Browse_GetNumResults()
 {
     return Asura_Lobby_System::GetNumSearchResults();

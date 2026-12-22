@@ -113,8 +113,8 @@ m_pucBuffer = new unsigned char[ASURA_PHYSICS_SPATIALHASHSIZE];
         m_fLargestObjectExtent = 0.0f;
         m_fBestGuessSpatialHashScale = 0.125f;
     }
+
     // match: 0x010DB230
-    // stop: 4-byte codegen diff in 1.0f / m_fLargestObjectExtent (target loads denom into xmm0 then 1.0f into xmm1; ours emits divss xmm0, [eax+0x80c])
     void Reset()
     {
         for (unsigned int u = 0; u < uHASH_ENTRIES; u++)
@@ -126,7 +126,7 @@ m_pucBuffer = new unsigned char[ASURA_PHYSICS_SPATIALHASHSIZE];
         m_pucFreeMem = m_pucBuffer;
         if (m_fLargestObjectExtent != 0.0f)
         {
-            m_fBestGuessSpatialHashScale = 1.0f / m_fLargestObjectExtent;
+            m_fBestGuessSpatialHashScale = 1.0f / (m_fLargestObjectExtent);    // the parentheses give the load order
         }
         else
         {

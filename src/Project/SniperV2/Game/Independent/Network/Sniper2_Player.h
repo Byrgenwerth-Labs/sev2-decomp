@@ -99,8 +99,8 @@ public:
 
 
 
+
     // match: 0x014E4A80
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Sniper2_Chunk_InputState.obj (target .obj has no .rtc contributions; byte-exact)
     Sniper2_Actor_InputHandler *GetInputHandler() { return m_pxInputHandler; }
     // match: 0x01675B70
     const Sniper2_Actor_InputHandler *GetInputHandler() const { return m_pxInputHandler; }

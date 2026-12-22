@@ -92,8 +92,8 @@ bool Sniper2_Actor_FidgetAnimHandler::IsPlayingFidget() const
     const float fIdleTimeBeforeFidget = m_xOwner.IsAIActor() ? dbg_fAIIdleTimeBeforeFidget : dbg_fIdleTimeBeforeFidget;
     return (m_fIdleTimer >= fIdleTimeBeforeFidget) && (m_pxAnimSequenceHandler != NULL) && m_pxAnimSequenceHandler->IsPlayingAnimSequence();
 }
+
 // match: 0x016EF6B0
-// stop: CRC relocation CRC only (data CRC exact, 0 of 543 lines differ; RTC $LN label numbering)
 void Sniper2_Actor_FidgetAnimHandler::Update()
 {
     if (m_xOwner.IsDead() || m_xOwner.IsCarryingBody()) {
@@ -131,10 +131,10 @@ void Sniper2_Actor_FidgetAnimHandler::Update()
     }
 
     const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = m_xOwner.GetCurrentWeapon();
-    if (pxCurrentWeapon != NULL) {
-        if (!m_xOwner.GetIsTankCommander()) {
-            bIsIdle &= pxCurrentWeapon->IsIdling(true);
-        }
+    if (pxCurrentWeapon != NULL && !m_xOwner.GetIsTankCommander()) {
+
+        bIsIdle &= pxCurrentWeapon->IsIdling(true);
+
     }
 
     const Sniper2_Inventory_Item *pxCurrentItem = m_xOwner.GetCurrentItem();
@@ -147,10 +147,10 @@ void Sniper2_Actor_FidgetAnimHandler::Update()
 
     Asura_Iterator_RandomAccess<Asura_MetaTag_Query> xCurrentIt = xMetaTagContext.GetBegin();
     Asura_Iterator_RandomAccess<Asura_MetaTag_Query> xLastIt = m_xLastContext.GetBegin();
-    while (xLastIt.IsValid() && xCurrentIt.IsValid() && (xLastIt.GetData() == xCurrentIt.GetData())) {
-        xLastIt.Next();
-        xCurrentIt.Next();
-    }
+    while (xLastIt.IsValid() && xCurrentIt.IsValid() && (xLastIt.GetData() == xCurrentIt.GetData())) { xLastIt.Next(); xCurrentIt.Next(); }
+
+
+
     if (xLastIt.IsValid() || xCurrentIt.IsValid()) {
         bIsIdle = false;
         m_xLastContext.Clear();
@@ -170,11 +170,11 @@ void Sniper2_Actor_FidgetAnimHandler::Update()
 
     if (m_pxAnimSequenceHandler == NULL && uFidgetAnimTemplateID != 0xFFFFFFFF) {
         CreateAnimSequenceHandler();
-        if (m_xOwner.IsPlayer()) {
-            if (m_xOwner.GetAnimationHandler() != NULL) {
-                m_xOwner.GetAnimationHandler()->ChangeWeaponLoweredTimer();
-                m_xOwner.GetAnimationHandler()->ResetRestTweenTimer();
-            }
+        if (m_xOwner.IsPlayer() && m_xOwner.GetAnimationHandler() != NULL) {
+
+            m_xOwner.GetAnimationHandler()->ChangeWeaponLoweredTimer();
+            m_xOwner.GetAnimationHandler()->ResetRestTweenTimer();
+
         }
     }
 
@@ -196,10 +196,10 @@ void Sniper2_Actor_FidgetAnimHandler::Update()
 
         if (!m_pxAnimSequenceHandler->IsPlayingAnimSequence()) {
             DestroyAnimSequenceHandler();
-            if (m_xOwner.IsPlayer()) {
-                if (m_xOwner.GetAnimationHandler() != NULL) {
-                    m_xOwner.GetAnimationHandler()->ResetRestTweenTimer();
-                }
+            if (m_xOwner.IsPlayer() && m_xOwner.GetAnimationHandler() != NULL) {
+
+                m_xOwner.GetAnimationHandler()->ResetRestTweenTimer();
+
             }
         }
     }

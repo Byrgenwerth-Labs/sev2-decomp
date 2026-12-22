@@ -10,7 +10,7 @@
 #include "Network/Asura_Message.h"
 
 // data: 0x01A2D758
-float dbg_fCONSOLE_VAR_UPDATE_TIME = 0.1f;
+static float dbg_fCONSOLE_VAR_UPDATE_TIME = 0.1f;
 
 
 
@@ -36,6 +36,9 @@ float dbg_fCONSOLE_VAR_UPDATE_TIME = 0.1f;
 // data: 0x01BA2B84
 Asura_Hashed_List<Asura_ServerEntity_ConsoleVar> Asura_ServerEntity_ConsoleVar::s_xList(4);
 
+
+
+
 // match: 0x00DC7ED0
 Asura_ServerEntity_ConsoleVar::Asura_ServerEntity_ConsoleVar(unsigned short usClassification, unsigned int uGuid)
     : Asura_Entity_Server(usClassification, uGuid)
@@ -47,14 +50,11 @@ Asura_ServerEntity_ConsoleVar::Asura_ServerEntity_ConsoleVar(unsigned short usCl
     s_xList.AddToList(this, true);
     SetNeverUpdateClient();
 }
-
 // match: 0x00DC8050
 Asura_ServerEntity_ConsoleVar::~Asura_ServerEntity_ConsoleVar()
 {
     s_xList.RemoveFromList(this);
 }
-
-
 // match: 0x00DC80C0
 Asura_Entity *Asura_ServerEntity_ConsoleVar::Create(unsigned int uGuid)
 {
@@ -146,6 +146,14 @@ void Asura_ServerEntity_ConsoleVar::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     }
 }
 
+
+
+
+
+
+
+
+
 // match: 0x00DC8610
 bool Asura_ServerEntity_ConsoleVar::HandleMessage(const Asura_Message *pxMessage)
 {
@@ -159,21 +167,32 @@ bool Asura_ServerEntity_ConsoleVar::HandleMessage(const Asura_Message *pxMessage
     return Asura_Entity_Server::HandleMessage(pxMessage);
 }
 
+
+
+
 // match: 0x00DC86C0
 void Asura_ServerEntity_ConsoleVar::Update()
 {
     Asura_Entity::Update();
+
     if (m_uEntityToTrackGuid != 999u) {
+
         UpdateFromTrackedEntity();
     }
+
+
     const Asura_CommandConsole_VarRepository::Var *pxVar = GetVar();
     if (pxVar != NULL) {
+
         if (pxVar->GetType() == Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN) {
             const bool bPrevious = (m_uFlags & FLAG_PREVIOUS_BOOLEAN_VALUE) != 0;
             const bool bCurrent = *(pxVar->m_xData.pbData);
+
             if (bPrevious != bCurrent) {
+
                 if (bCurrent) {
                     SendMessagesForEvent(2);
+
                     m_uFlags |= FLAG_PREVIOUS_BOOLEAN_VALUE;
                 } else {
                     SendMessagesForEvent(4);
@@ -187,49 +206,36 @@ void Asura_ServerEntity_ConsoleVar::Update()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DC87D0
 void Asura_ServerEntity_ConsoleVar::UpdateFromTrackedEntity()
 {
     const Asura_Entity_Server *pxServer = Asura_Entity_Server::FindEntity(m_uEntityToTrackGuid, true);
     ASURA_ASSERT(pxServer, "Couldn't find entity to track");
     if (pxServer == NULL) {
+
         return;
     }
+
     const unsigned int uClass = pxServer->GetClassification();
     switch (uClass) {
     default:
-
-
 
         ASURA_ASSERT(0, "Asura_ServerEntity_ConsoleVar: Unexpected classification for entity to track!");
         break;
     case 1:
         {
+
             const Asura_ServerEntity_TimeTrigger *pxTime = static_cast<const Asura_ServerEntity_TimeTrigger *>(pxServer);
+
             if (IsTimeCountUp()) {
+
+
                 const float fElapsedTime = pxTime->GetElapsedTime();
                 SetData(fElapsedTime, true);
             } else {
                 const float fTimeRemaining = pxTime->GetRemainingTime();
+
+
                 SetData(fTimeRemaining, true);
             }
             break;
@@ -237,21 +243,15 @@ void Asura_ServerEntity_ConsoleVar::UpdateFromTrackedEntity()
     case 13:
         {
             const Asura_ServerEntity_CountedTrigger *pxCounted = static_cast<const Asura_ServerEntity_CountedTrigger *>(pxServer);
+
             const int iCount = pxCounted->GetCount();
+
             SetData(iCount);
             break;
         }
     }
+
 }
-
-
-
-
-
-
-
-
-
 
 
 
@@ -261,43 +261,42 @@ const Asura_CommandConsole_VarRepository::Var *Asura_ServerEntity_ConsoleVar::Ge
 {
     const Asura_ClientEntity_ConsoleVar *pxClient = Asura_ClientEntity_ConsoleVar::FindEntity(GetGuid());
     ASURA_ASSERT(pxClient, "Asura_ServerEntity_ConsoleVar: Couldn't find client entity");
+
     return (pxClient != NULL) ? pxClient->GetVar() : NULL;
 }
 
 
 
-
 // match: 0x00DC8C30
-// stop: byte-exact (342/342 bytes); relocation CRC differs (ours 0x7F9BFE58 vs 0x88A14C72)
 void Asura_ServerEntity_ConsoleVar::SetData(int iData)
 {
     const Asura_CommandConsole_VarRepository::Var *pxVar = GetVar();
-    if (pxVar == NULL) {
-        return;
-    }
+    if (pxVar == NULL) return;
+
+
     const Asura_CommandConsole_VarRepository::Var::Data &xData = pxVar->m_xData;
     bool bChanged = false;
     switch (pxVar->GetType()) {
     case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
-        if (xData.pbData != NULL) {
-            if (*xData.pbData != (iData != 0)) {
-                bChanged = true;
-            }
+        if (xData.pbData != NULL && *xData.pbData != (iData != 0)) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_INT:
-        if (xData.piData != NULL) {
-            if (*xData.piData != iData) {
-                bChanged = true;
-            }
+        if (xData.piData != NULL && *xData.piData != iData) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_FLOAT:
-        if (xData.pfData != NULL) {
-            if (*xData.pfData != static_cast<float>(iData)) {
-                bChanged = true;
-            }
+        if (xData.pfData != NULL && *xData.pfData != static_cast<float>(iData)) {
+            bChanged = true;
         }
+
+
         break;
     default:
 
@@ -315,37 +314,39 @@ void Asura_ServerEntity_ConsoleVar::SetData(int iData)
 
 
 
+
+
+
 // match: 0x00DC8DE0
-// stop: byte-exact (399/399 bytes); relocation CRC differs (ours 0x050E429D vs 0x66AE22EE)
 void Asura_ServerEntity_ConsoleVar::SetData(float fData, bool bChangesEveryFrame)
 {
     const Asura_CommandConsole_VarRepository::Var *pxVar = GetVar();
-    if (pxVar == NULL) {
-        return;
-    }
+    if (pxVar == NULL) return;
+
+
     const Asura_CommandConsole_VarRepository::Var::Data &xData = pxVar->m_xData;
     bool bChanged = false;
     switch (pxVar->GetType()) {
     case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
-        if (xData.pbData != NULL) {
-            if (*xData.pbData != (fData != 0.0f)) {
-                bChanged = true;
-            }
+        if (xData.pbData != NULL && *xData.pbData != (fData != 0.0f)) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_INT:
-        if (xData.piData != NULL) {
-            if (*xData.piData != Asura_Maths::FloatToInt_Near(fData)) {
-                bChanged = true;
-            }
+        if (xData.piData != NULL && *xData.piData != Asura_Maths::FloatToInt_Near(fData)) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_FLOAT:
-        if (xData.pfData != NULL) {
-            if (*xData.pfData != fData) {
-                bChanged = true;
-            }
+        if (xData.pfData != NULL && *xData.pfData != fData) {
+            bChanged = true;
         }
+
+
         break;
     default:
 
@@ -359,18 +360,25 @@ void Asura_ServerEntity_ConsoleVar::SetData(float fData, bool bChangesEveryFrame
     }
 }
 
+
+
+
+
+
+
+
+
 // match: 0x00DC9060
-// stop: byte-exact (229/229 bytes); relocation CRC differs (ours 0x0C68E79D vs 0xFB58927E)
 void Asura_ServerEntity_ConsoleVar::SendChangeMessage(float fData, bool bGuarantee)
 {
-    if (!bGuarantee) {
-        if (Asura_Network::IsExternalNetworkActive()) {
-            const float fDelta = Asura_Timers::GetServerAbsoluteTime() - m_fTimeOfLastChangeMessage;
-            if (fDelta >= 0.0f && fDelta < dbg_fCONSOLE_VAR_UPDATE_TIME) {
-                return;
-            }
+    if (!bGuarantee && Asura_Network::IsExternalNetworkActive()) {
+        const float fDelta = Asura_Timers::GetServerAbsoluteTime() - m_fTimeOfLastChangeMessage;
+        if (fDelta >= 0.0f && fDelta < dbg_fCONSOLE_VAR_UPDATE_TIME) {
+            return;
         }
     }
+
+
     Asura_Message *pxMessage = Asura_Network::CreateMessage(88, sizeof(Asura_Message_Change_ConsoleVar), 0, NULL);
     if (pxMessage != NULL) {
         Asura_Message_Change_ConsoleVar *pxData = static_cast<Asura_Message_Change_ConsoleVar *>(pxMessage->GetData());

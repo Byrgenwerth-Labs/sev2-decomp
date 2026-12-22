@@ -39,45 +39,45 @@ Sniper2_Vehicle_AnimationHandler::~Sniper2_Vehicle_AnimationHandler()
 }
 
 
+
 // match: 0x017D3220
-// stop: relocation CRC 0xD3CA4D07 vs 0x75587F2E (exact bytes; ucIgnore/label numbering)
 void Sniper2_Vehicle_AnimationHandler::Initialise()
 {
     Asura_Blueprint *pxBlueprint = m_xOwnerVehicle.GetBlueprint();
+
     if (pxBlueprint == NULL) {
 
-
         ASURA_ASSERTF(false, "Cannot find the blueprint for vehicle %d - initialisation failed.", m_uOwnerGuid);
-        return;
-    }
-    Asura_Value xValue;
-    if (pxBlueprint->GetParameterValueByHashID(0x35E57Du, xValue)) {
-        m_uSkinHash = xValue.GetHashIDValue();
+
     } else {
 
 
+        Asura_Value xValue;
 
+        if (pxBlueprint->GetParameterValueByHashID(0x35E57Du, xValue)) {
 
+            m_uSkinHash = xValue.GetHashIDValue();
 
+        } else {
 
-        ASURA_ASSERTF(false, "Cannot find the skin parameter in blueprint for vehicle %d - initialisation failed.", m_uOwnerGuid);
-    }
-    Asura_Skin_Instance &xShapeInstance = m_xOwnerVehicle.GetSkinInstance();
+            ASURA_ASSERTF(false, "Cannot find the skin parameter in blueprint for vehicle %d - initialisation failed.", m_uOwnerGuid);
+        }
 
+        Asura_Skin_Instance &xShapeInstance = m_xOwnerVehicle.GetSkinInstance();
 
-    m_pxAnimation = new Asura_Animation(m_uSkinHash);
-    m_pxAnimation->SetParentEntity(m_xOwnerVehicle.GetGuid());
-    const Asura_Hierarchy_Skin *pxNewSkin = Asura_Animation_System::GetSkinByHash(m_uSkinHash);
-    if (pxNewSkin != NULL) {
-        m_pxAnimation->SetSkin(m_uSkinHash, 0u);
-        xShapeInstance.SetAnimationPointer(m_pxAnimation);
-        m_xOwnerVehicle.GetAnimProjectData().SetAnimation(m_pxAnimation);
+        m_pxAnimation = new Asura_Animation(m_uSkinHash);
+        m_pxAnimation->SetParentEntity(m_xOwnerVehicle.GetGuid());
+
+        const Asura_Hierarchy_Skin *pxNewSkin = Asura_Animation_System::GetSkinByHash(m_uSkinHash);
+
+        if (pxNewSkin != NULL) {
+
+            m_pxAnimation->SetSkin(m_uSkinHash, 0u);
+            xShapeInstance.SetAnimationPointer(m_pxAnimation);
+            m_xOwnerVehicle.GetAnimProjectData().SetAnimation(m_pxAnimation);
+        }
     }
 }
-
-
-
-
 
 
 // match: 0x017D3580
@@ -483,8 +483,8 @@ Sniper2_Vehicle_BoneDataModifier_TracksPairedWheel::Sniper2_Vehicle_BoneDataModi
 }
 
 
+
 // match: 0x017D5720
-// stop: relocation CRC 0xBE69FEC8 vs 0x4F04A735 (exact bytes; $LN label numbering)
 void Sniper2_Vehicle_BoneDataModifier_TracksPairedWheel::UpdateGroundPosition(bool bLOSPermitted)
 {
     Asura_Vector_3 xLinkBonePos;
@@ -520,47 +520,47 @@ void Sniper2_Vehicle_BoneDataModifier_TracksPairedWheel::UpdateGroundPosition(bo
         m_fLastExtremeTargetYOffset = fLinkBoneOffset;
         m_fTrailingWheelChangeDelay = 0.0f;
         m_bWasTravellingForwards = true;
-        return;
-    }
-    if (bForwardMovement != m_bWasTravellingForwards) {
-        m_fFrontWheelTargetYOffset = fLinkBoneOffset;
-        m_fBackWheelTargetYOffset = fLinkBoneOffset;
-        m_fLastExtremeTargetYOffset = fLinkBoneOffset;
-        m_fTrailingWheelChangeDelay = 0.0f;
-        m_bWasTravellingForwards = bForwardMovement;
-        return;
-    }
-    float fDelay = dbg_fTrailingWheelDelayTime;
-    Asura_Vector_3 xFrontBonePos;
-    Asura_Vector_3 xBackBonePos;
-    if (m_pxAnimation->GetBoneLocation(m_iFrontWheelBone, &xFrontBonePos, NULL, false) && m_pxAnimation->GetBoneLocation(m_iBackWheelBone, &xBackBonePos, NULL, false)) {
-        const float fForwardOffset = xFrontBonePos.z - xBackBonePos.z;
-        if (fForwardOffset > 0.001f) {
-            fDelay = Asura_Maths::Abs(fForwardVelocity / fForwardOffset);
-        }
-    }
-    float &fLeadingTarget = bForwardMovement ? m_fFrontWheelTargetYOffset : m_fBackWheelTargetYOffset;
-    float &fTrailingTarget = bForwardMovement ? m_fBackWheelTargetYOffset : m_fFrontWheelTargetYOffset;
-    if (m_fTrailingWheelChangeDelay <= 0.0f && Asura_Maths::Abs(fLeadingTarget - fLinkBoneOffset) > 0.001f) {
-        m_fLastExtremeTargetYOffset = fLinkBoneOffset;
-        m_fTrailingWheelChangeDelay = fDelay;
     } else {
-        if ((m_fLastExtremeTargetYOffset - fLinkBoneOffset) * Asura_Maths::Sign(m_fLastExtremeTargetYOffset) > dbg_fEarlyExtremeChangeAmount) {
-            fTrailingTarget = m_fLastExtremeTargetYOffset;
+        if (bForwardMovement != m_bWasTravellingForwards) {
+            m_fFrontWheelTargetYOffset = fLinkBoneOffset;
+            m_fBackWheelTargetYOffset = fLinkBoneOffset;
             m_fLastExtremeTargetYOffset = fLinkBoneOffset;
-            m_fTrailingWheelChangeDelay = fDelay;
+            m_fTrailingWheelChangeDelay = 0.0f;
+            m_bWasTravellingForwards = bForwardMovement;
         } else {
-            if (Asura_Maths::Abs(m_fLastExtremeTargetYOffset) < Asura_Maths::Abs(fLinkBoneOffset)) {
+            float fDelay = dbg_fTrailingWheelDelayTime;
+            Asura_Vector_3 xFrontBonePos;
+            Asura_Vector_3 xBackBonePos;
+            if (m_pxAnimation->GetBoneLocation(m_iFrontWheelBone, &xFrontBonePos, NULL, false) && m_pxAnimation->GetBoneLocation(m_iBackWheelBone, &xBackBonePos, NULL, false)) {
+                const float fForwardOffset = xFrontBonePos.z - xBackBonePos.z;
+                if (fForwardOffset > 0.001f) {
+                    fDelay = Asura_Maths::Abs(fForwardVelocity / fForwardOffset);
+                }
+            }
+            float &fLeadingTarget = bForwardMovement ? m_fFrontWheelTargetYOffset : m_fBackWheelTargetYOffset;
+            float &fTrailingTarget = bForwardMovement ? m_fBackWheelTargetYOffset : m_fFrontWheelTargetYOffset;
+            if (m_fTrailingWheelChangeDelay <= 0.0f && Asura_Maths::Abs(fLeadingTarget - fLinkBoneOffset) > 0.001f) {
                 m_fLastExtremeTargetYOffset = fLinkBoneOffset;
+                m_fTrailingWheelChangeDelay = fDelay;
+            } else {
+                if ((m_fLastExtremeTargetYOffset - fLinkBoneOffset) * Asura_Maths::Sign(m_fLastExtremeTargetYOffset) > dbg_fEarlyExtremeChangeAmount) {
+                    fTrailingTarget = m_fLastExtremeTargetYOffset;
+                    m_fLastExtremeTargetYOffset = fLinkBoneOffset;
+                    m_fTrailingWheelChangeDelay = fDelay;
+                } else {
+                    if (Asura_Maths::Abs(m_fLastExtremeTargetYOffset) < Asura_Maths::Abs(fLinkBoneOffset)) {
+                        m_fLastExtremeTargetYOffset = fLinkBoneOffset;
+                    }
+                    m_fTrailingWheelChangeDelay -= Asura_Timers::GetGameTimeSlice();
+                    if (m_fTrailingWheelChangeDelay <= 0.0f) {
+                        fTrailingTarget = m_fLastExtremeTargetYOffset;
+                        m_fTrailingWheelChangeDelay = 0.0f;
+                    }
+                }
             }
-            m_fTrailingWheelChangeDelay -= Asura_Timers::GetGameTimeSlice();
-            if (m_fTrailingWheelChangeDelay <= 0.0f) {
-                fTrailingTarget = m_fLastExtremeTargetYOffset;
-                m_fTrailingWheelChangeDelay = 0.0f;
-            }
+            fLeadingTarget = fLinkBoneOffset;
         }
     }
-    fLeadingTarget = fLinkBoneOffset;
 }
 
 

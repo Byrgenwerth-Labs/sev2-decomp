@@ -106,8 +106,8 @@ void Sniper2_CameraVolumeData::Reset()
 
 
 
+
 // match: 0x01603D70
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Sniper2_CameraVolumeData::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << 2;
@@ -160,8 +160,8 @@ void Sniper2_CameraVolumeData::WriteToChunkStream(Asura_Chunk_Stream &xStream) c
 
 
 
+
 // match: 0x016040D0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Sniper2_CameraVolumeData::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;

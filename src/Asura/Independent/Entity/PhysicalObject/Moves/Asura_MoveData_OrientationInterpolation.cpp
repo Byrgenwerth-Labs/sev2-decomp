@@ -6,16 +6,17 @@
 // data: 0x01A2DB04
 static float dbg_fSingularityAngleThreshold = 3.14f;
 // match: 0x00E4C720
-// stop: relocation CRC only ($LN label numbering; bytes identical)
 // Asura_MoveData_OrientationInterpolation::CalculateWSSlerp
 void Asura_MoveData_OrientationInterpolation::CalculateWSSlerp(const float fParametricTimer, const Asura_Quat &xFinalOrientation, Asura_Quat &xCurrentOrientation) const
 {
-    if (m_fSingularityAngle != 0.0f && m_bHasSingularityHintAxis) {
-        const float fRotationRequired = m_fSingularityAngle * fParametricTimer;
-        Asura_Quat xRotation;
-        xRotation.FromRotation(fRotationRequired, m_xSingularityAxis);
-        xCurrentOrientation = m_xInitial * xRotation;
-        return;
+    if (m_fSingularityAngle != 0.0f) {
+        if (m_bHasSingularityHintAxis) {
+            const float fRotationRequired = m_fSingularityAngle * fParametricTimer;
+            Asura_Quat xRotation;
+            xRotation.FromRotation(fRotationRequired, m_xSingularityAxis);
+            xCurrentOrientation = m_xInitial * xRotation;
+            return;
+        }
     }
 
     if (IsHermiteBlend()) {
@@ -27,7 +28,6 @@ void Asura_MoveData_OrientationInterpolation::CalculateWSSlerp(const float fPara
         xCurrentOrientation.Slerp(m_xInitial, xFinalOrientation, fParametricTimer);
     }
 }
-
 // match: 0x00E4CB30
 // Asura_MoveData_OrientationInterpolation::UpdateDurationBased
 bool Asura_MoveData_OrientationInterpolation::UpdateDurationBased()

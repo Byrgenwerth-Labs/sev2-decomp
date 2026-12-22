@@ -85,7 +85,6 @@ void Asura_ServerEntity_Template::CreateFromChunkStream(unsigned int uGuid, Asur
     pxEntity->ReadFromChunkStream(xStream);
 }
 // match: 0x00E6A090
-// stop: 2-byte xor eax,eax emitted before cmp/setne al for m_bMaster = (iMaster != 0) (+ 2-byte pad)
 void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
@@ -99,16 +98,17 @@ void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     int iVersion = xReadHelper.GetVersion();
     int iMaster;
     xStream >> iMaster;
-    m_bMaster = (iMaster != 0);
+    m_bMaster = bool(iMaster != 0);
+
 
     xStream >> m_iNumInputs;
     m_pxInputs = (m_iNumInputs != 0) ? new Asura_TemplateEntityMessage[m_iNumInputs] : NULL;
     for (int i = 0; i < m_iNumInputs; i++) {
         xStream >> m_pxInputs[i].m_uNameHash;
         m_pxInputs[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 13);
-        if (iVersion < 9) {
-            xStream.Skip(2u);
-        }
+        if (iVersion < 9) { xStream.Skip(2u); }
+
+
     }
 
     xStream >> m_iNumOutputs;
@@ -116,9 +116,8 @@ void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     for (int i = 0; i < m_iNumOutputs; i++) {
         xStream >> m_pxOutputs[i].m_uNameHash;
         m_pxOutputs[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 13);
-        if (iVersion < 9) {
-            xStream.Skip(2u);
-        }
+        if (iVersion < 9) { xStream.Skip(2u); }
+
     }
 
     if (iVersion >= 8) {
@@ -160,6 +159,7 @@ void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
         SetNeverUpdates(true);
     }
 }
+
 
 // match: 0x00E6A770
 Asura_ServerEntity_Template::~Asura_ServerEntity_Template()
@@ -267,376 +267,376 @@ void Asura_ServerEntity_Template::OnStatusChanged(Asura_Entity::Status xOldStatu
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E6AF40
-// stop: byte-exact CRC (switch jump table relocation symbol)
 bool Asura_ServerEntity_Template::HandleMessage(const Asura_Message *pxMessage)
 {
-    if (IsDestroyed()) {
+    if (IsDestroyed()) { return true; }
+
+    switch (pxMessage->GetMsgID()) {
+
+
+
+    case 17: {
+        const Asura_Message_Template_Trigger *pxMessageData = static_cast<const Asura_Message_Template_Trigger *>(pxMessage->GetData());
+
+        TriggerInput(pxMessageData->GetNameHash());
+
         return true;
     }
 
-    switch (pxMessage->GetMsgID()) {
-    case 17: {
-        const Asura_Message_Template_Trigger *pxMessageData = static_cast<const Asura_Message_Template_Trigger *>(pxMessage->GetData());
-        TriggerInput(pxMessageData->GetNameHash());
-        return true;
-    }
+
+
     case 18: {
         const Asura_Message_Template_Trigger *pxMessageData = static_cast<const Asura_Message_Template_Trigger *>(pxMessage->GetData());
+
+
         for (int i = 0; i < m_iNumOutputs; i++) {
+
             if (m_pxOutputs[i].m_uNameHash == pxMessageData->GetNameHash()) {
+
+
                 m_pxOutputs[i].m_xMessageBlock.SendMessages(GetGuid(), 0.0f);
                 break;
             }
         }
+
         return true;
     }
+
+
     case 2: {
         SetAsDestroyed();
+
         for (unsigned int u = 0u; u < m_xChildGuids.Size(); u++) {
+
             Asura_Network::Forward(pxMessage, m_xChildGuids[u], 999u, false, true);
         }
         return true;
     }
+
+
     case 143:
     case 144:
     case 145: {
         HandleProxyTriggerMessage(pxMessage);
         return true;
     }
-    }
 
+
+    default:
+        break;
+    }
     return Asura_Entity_Server::HandleMessage(pxMessage);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E6B260
 void Asura_ServerEntity_Template::HandleProxyTriggerMessage(const Asura_Message *pxSourceMessage)
 {

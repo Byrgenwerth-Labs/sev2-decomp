@@ -231,41 +231,41 @@ void Sniper2_Tag::Update()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Tag::Update_Internal is line 238, but line 236 is the first free one
 // match: 0x0173E330
-// stop: exact bytes and referents; relocation CRC mismatch (local label / RTC table symbol numbering)
 void Sniper2_Tag::Update_Internal()
 {
     Sniper2_ClientEntity_PhysicalObject *pxPhysObj;
     m_fTagLifeSpan = m_fTagLifeSpan - Asura_Timers::GetGameTimeSlice();
     if (0.0f >= m_fTagLifeSpan) {
         RequestState(TS_INVALID);
-        return;
-    }
-    if (IsDead()) {
+    } else if (IsDead()) {
         RequestState(TS_DEAD);
-        return;
-    }
-    pxPhysObj = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uTagGuid, true);
-    if (pxPhysObj != NULL && Sniper2_Actor_Tagging_System::s_pxTaggingSystem != NULL) {
-        if (pxPhysObj->GetControllingPhysicsObject()) {
-            const Asura_Bounding_Box &xPhysicsBox = pxPhysObj->GetControllingPhysicsObject()->GetBoundingBox();
-            Asura_Vector_3 xExtents = xPhysicsBox.CalculateExtents();
-            m_xRenderPosition = xPhysicsBox.CalculateCentre();
-            m_xRenderPosition.y = m_xRenderPosition.y - xExtents.y * 0.5f;
+    } else {
+        pxPhysObj = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uTagGuid, true);
+        if (pxPhysObj != NULL && Sniper2_Actor_Tagging_System::s_pxTaggingSystem != NULL) {
+            if (pxPhysObj->GetControllingPhysicsObject()) {
+                const Asura_Bounding_Box &xPhysicsBox = pxPhysObj->GetControllingPhysicsObject()->GetBoundingBox();
+                Asura_Vector_3 xExtents = xPhysicsBox.CalculateExtents();
+                m_xRenderPosition = xPhysicsBox.CalculateCentre();
+                m_xRenderPosition.y = m_xRenderPosition.y - xExtents.y * 0.5f;
 
 
-            m_bIsInFrustrum = Asura_Camera::IsAABBInFrustum(pxPhysObj->GetControllingPhysicsObject()->GetBoundingBox());
+                m_bIsInFrustrum = Asura_Camera::IsAABBInFrustum(pxPhysObj->GetControllingPhysicsObject()->GetBoundingBox());
+            }
+
+            const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid);
+            if (pxPlayer != NULL) {
+                m_fDistance = (pxPlayer->GetCurrentPosition() - pxPhysObj->GetCurrentPosition()).Magnitude();
+            }
+        } else {
+            RequestState(TS_INVALID);
         }
-
-        const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid);
-        if (pxPlayer != NULL) {
-            m_fDistance = (pxPlayer->GetCurrentPosition() - pxPhysObj->GetCurrentPosition()).Magnitude();
-        }
-        return;
     }
-    RequestState(TS_INVALID);
 } // pdbx: the closing brace's line entry is line 278
+
+
 
 
 
@@ -651,9 +651,9 @@ bool Sniper2_Tag_Actor::IsDead()
     }
     return false;
 } // pdbx: the closing brace's line entry is line 654
+
 // pdbx: overlap: the first line entry of Sniper2_Tag_Actor::RenderInfo is line 657, but line 664 is the first free one
 // match: 0x01740060
-// stop: exact bytes and referents; relocation CRC mismatch (switch table local label numbering)
 void Sniper2_Tag_Actor::RenderInfo(int iRowID)
 {
     const Sniper2_ClientEntity_Actor *pxActor;
@@ -674,10 +674,8 @@ void Sniper2_Tag_Actor::RenderInfo(int iRowID)
             }
             case 1: {
                 const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = pxActor->GetCurrentWeapon();
-                if (pxWeapon != NULL) {
-                    if (pxWeapon->GetItemName()) {
-                        Asura_CommandConsole::Printf(pxWeapon->GetItemName());
-                    }
+                if (pxWeapon != NULL && pxWeapon->GetItemName()) {
+                    Asura_CommandConsole::Printf(pxWeapon->GetItemName());
                 }
                 break;
             }
@@ -775,8 +773,10 @@ void Sniper2_Tag_Actor::RenderInfo(int iRowID)
 
 
 
+
+
+
 // match: 0x017403F0
-// stop: exact bytes and referents; relocation CRC mismatch (switch table / assert local label numbering)
 Sniper2_Tag_Vehicle::Sniper2_Tag_Vehicle(unsigned int uActorGuid, float fLifeSpan)
     : Sniper2_Tag(uActorGuid, fLifeSpan)
     , m_xInfoDisplayList(static_cast<Asura_CollectionHelper_Allocation *>(NULL))
@@ -791,10 +791,8 @@ Sniper2_Tag_Vehicle::Sniper2_Tag_Vehicle(unsigned int uActorGuid, float fLifeSpa
         }
         STORED_WIDGETS uWidget = IsFriendly() ? TAG_POSITION_INDICATOR_FRIENDLY : TAG_POSITION_INDICATOR_VEHICLE;
         Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uWidget, 7u, false, true);
-        if (pxRoot != NULL) {
-            if (pxRoot->GetType() == 1001) {
-                m_pxIndicator->Copy(pxRoot);
-            }
+        if (pxRoot != NULL && pxRoot->GetType() == 1001) {
+            m_pxIndicator->Copy(pxRoot);
         }
         switch (pxVehicle->GetClassification()) {
             case SNIPER2_ENTITYCLASS_TANK:
@@ -836,6 +834,8 @@ Sniper2_Tag_Vehicle::Sniper2_Tag_Vehicle(unsigned int uActorGuid, float fLifeSpa
 
     Sniper2_Tag_Vehicle::s_xList.AddToList(this, true);
 }
+
+
 
 
 
@@ -1008,8 +1008,8 @@ void Sniper2_Tag_Vehicle::RenderInfo(int iRowID)
 
 
 
+
 // match: 0x01741020
-// stop: exact bytes and referents; relocation CRC mismatch (assert ucIgnore block numbering)
 Sniper2_Tag_Environment::Sniper2_Tag_Environment(unsigned int uActorGuid, float fLifeSpan, Asura_Vector_3 xPosition, Asura_Vector_3 xOrientation)
     : Sniper2_Tag(uActorGuid, fLifeSpan)
     , m_uPFXID(0u)
@@ -1019,26 +1019,26 @@ Sniper2_Tag_Environment::Sniper2_Tag_Environment(unsigned int uActorGuid, float 
     unsigned int uPFXHASH;
     m_xRenderPosition = xPosition;
     pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(LOOKAT_ARROW, 7u, false, true);
-    if (pxRoot != NULL) {
-        if (pxRoot->GetType() == 1001) {
-            m_pxIndicator->Copy(pxRoot);
-        }
+    if (pxRoot != NULL && pxRoot->GetType() == 1001) {
+        m_pxIndicator->Copy(pxRoot);
     }
+
+
     pxTaggingBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xA3B4CCB5, 0x2E06D1);
     if (pxTaggingBlueprint != NULL) {
         uPFXHASH = 0u;
         if (uActorGuid == 501u) {
             uPFXHASH = pxTaggingBlueprint->GetParameterAsHash(0x801009E9, 0u);
+        } else if (uActorGuid == 502u) {
+            uPFXHASH = pxTaggingBlueprint->GetParameterAsHash(0xCD56552E, 0u);
+
         } else {
-            if (uActorGuid == 502u) {
-                uPFXHASH = pxTaggingBlueprint->GetParameterAsHash(0xCD56552E, 0u);
-
-            } else {
 
 
-                ASURA_ASSERT(0, "Creating an environment tag with an invalid guid");
-            }
+
+            ASURA_ASSERT(0, "Creating an environment tag with an invalid guid");
         }
+
         if (uPFXHASH != 0u) {
 
             m_uPFXID = Asura_PFX_Effect::Create(m_xRenderPosition, xOrientation, uPFXHASH, NULL, 15, 999u, NULL);
@@ -1078,50 +1078,50 @@ void Sniper2_Tag_Environment::Update_Internal()
 
     m_bIsInFrustrum = xViewport.Contains(Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y)) && xMarkerPosition.z > 0.0f;
 } // pdbx: the closing brace's line entry is line 1080
+
 // pdbx: overlap: the first line entry of Sniper2_Tag_Environment::RenderLocation_Internal is line 1083, but line 1083 is the first free one
 // match: 0x01741760
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Tag_Environment::RenderLocation_Internal()
 {
     Asura_Vector_3 xMarkerPosition(m_xRenderPosition);
     Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xMarkerPosition);
-    if (!m_bIsInFrustrum && m_pxIndicator != NULL) {
-        Asura_Bounding_Rectangle xRenderBounds;
-        const Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(TAG_INDICATOR_CUSTOM, 7u, false, true);
-        if (pxRoot != NULL) {
-            xRenderBounds = pxRoot->GetScaledWorldBounds();
+    if (!m_bIsInFrustrum) {
+        if (m_pxIndicator != NULL) {
+            Asura_Bounding_Rectangle xRenderBounds;
+            const Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(TAG_INDICATOR_CUSTOM, 7u, false, true);
+            if (pxRoot != NULL) {
+                xRenderBounds = pxRoot->GetScaledWorldBounds();
+            }
+            float fHalfViewportWidth = xRenderBounds.GetWidth() * 0.5f;
+            float fHalfViewportHeight = xRenderBounds.GetHeight() * 0.5f;
+            Asura_Vector_2 xScreenCentre = xRenderBounds.GetTopLeft() + xRenderBounds.GetDimension() * 0.5f;
+            xMarkerPosition.x = xMarkerPosition.x - xScreenCentre.x;
+            xMarkerPosition.y = xMarkerPosition.y - xScreenCentre.y;
+            float fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+
+            Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
+
+
+            xMarkerPosition.x = Asura_Maths::ClampToRange<float>(xMarkerPosition.x, -fHalfViewportWidth + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportWidth - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
+            xMarkerPosition.y = Asura_Maths::ClampToRange<float>(xMarkerPosition.y, -fHalfViewportHeight + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportHeight - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
+
+            fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+            m_pxIndicator->SetRotation(-fRotation);
+
+
+            xMarkerPosition.x = xMarkerPosition.x + xScreenCentre.x;
+            xMarkerPosition.y = xMarkerPosition.y + xScreenCentre.y;
+
+
+            xMarkerPosition.x = xMarkerPosition.x - m_pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
+            xMarkerPosition.y = xMarkerPosition.y - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
+
+            m_pxIndicator->Reposition(xMarkerPosition.x, xMarkerPosition.y);
+            m_pxIndicator->Render(0u, m_pxIndicator->GetScaledWorldBounds());
+
         }
-        float fHalfViewportWidth = xRenderBounds.GetWidth() * 0.5f;
-        float fHalfViewportHeight = xRenderBounds.GetHeight() * 0.5f;
-        Asura_Vector_2 xScreenCentre = xRenderBounds.GetTopLeft() + xRenderBounds.GetDimension() * 0.5f;
-        xMarkerPosition.x = xMarkerPosition.x - xScreenCentre.x;
-        xMarkerPosition.y = xMarkerPosition.y - xScreenCentre.y;
-        float fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-
-        Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
-
-
-        xMarkerPosition.x = Asura_Maths::ClampToRange<float>(xMarkerPosition.x, -fHalfViewportWidth + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportWidth - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
-        xMarkerPosition.y = Asura_Maths::ClampToRange<float>(xMarkerPosition.y, -fHalfViewportHeight + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportHeight - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
-
-        fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-        m_pxIndicator->SetRotation(-fRotation);
-
-
-        xMarkerPosition.x = xMarkerPosition.x + xScreenCentre.x;
-        xMarkerPosition.y = xMarkerPosition.y + xScreenCentre.y;
-
-
-        xMarkerPosition.x = xMarkerPosition.x - m_pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
-        xMarkerPosition.y = xMarkerPosition.y - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
-
-        m_pxIndicator->Reposition(xMarkerPosition.x, xMarkerPosition.y);
-        m_pxIndicator->Render(0u, m_pxIndicator->GetScaledWorldBounds());
-
     }
 }
-
-
 
 
 
@@ -1292,60 +1292,60 @@ void Sniper2_Actor_Tagging_System::AddCmdsAndVars()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::ProcessPlayerInput is line 1299, but line 1300 is the first free one
 // match: 0x01742760
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Actor_Tagging_System::ProcessPlayerInput()
 {
     m_eCurrentInputState = TIS_INVALID;
     const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid);
-    if (pxPlayer != NULL) {
-        if (pxPlayer->IsLocalPlayer()) {
-            const Sniper2_Actor_InputHandler *pxInputHandler = pxPlayer->GetInputHandler();
-            const bool bPhysicalTagHeld = pxInputHandler->GetControlMapValue(Sniper2_Actor_InputHandler::PRIMARY_ATTACK) > 0.0f;
-            const Sniper2_ClientEntity_PhysicalObject *pxClosestPotentialTag = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uPotentialTag, true);
-            if (pxClosestPotentialTag != NULL && bPhysicalTagHeld) {
-                if (m_bCanBeginTag) {
-                    const bool bNewTag = !pxClosestPotentialTag->HasBeenTagged();
-                    if (pxClosestPotentialTag->HasBeenTagged()) {
-                        RemoveTag(pxClosestPotentialTag->GetGuid());
-                    } else {
-                        AddTag(pxClosestPotentialTag->GetGuid(), false, true);
-                        Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_TAGS, 1u);
-                        Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxPlayer->GetPlayerInfoGuid());
-                        if (pxPlayerInfo != NULL) {
-                            if (pxPlayerInfo->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER) {
-                                Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_TAGS_COOP, 1u);
-                            }
-                        }
-                        Sniper2_Actor_HUDPromptHandler::RemoveTutorialPrompt(HP_ID_TAG);
+    if (pxPlayer != NULL && pxPlayer->IsLocalPlayer()) {
+        const Sniper2_Actor_InputHandler *pxInputHandler = pxPlayer->GetInputHandler();
+        const bool bPhysicalTagHeld = pxInputHandler->GetControlMapValue(Sniper2_Actor_InputHandler::PRIMARY_ATTACK) > 0.0f;
+        const Sniper2_ClientEntity_PhysicalObject *pxClosestPotentialTag = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uPotentialTag, true);
+        if (pxClosestPotentialTag != NULL && bPhysicalTagHeld) {
+            if (m_bCanBeginTag) {
+                const bool bNewTag = !pxClosestPotentialTag->HasBeenTagged();
+                if (pxClosestPotentialTag->HasBeenTagged()) {
+                    RemoveTag(pxClosestPotentialTag->GetGuid());
+                } else {
+                    AddTag(pxClosestPotentialTag->GetGuid(), false, true);
+                    Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_TAGS, 1u);
+                    Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxPlayer->GetPlayerInfoGuid());
+                    if (pxPlayerInfo != NULL && pxPlayerInfo->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER) {
+                        Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_TAGS_COOP, 1u);
                     }
-                    CreateTagMessage(pxClosestPotentialTag->GetGuid(), bNewTag);
-                    m_bCanBeginTag = false;
+
+
+                    Sniper2_Actor_HUDPromptHandler::RemoveTutorialPrompt(HP_ID_TAG);
                 }
-            } else {
-                if (!m_bCanBeginTag && !bPhysicalTagHeld) {
-                    m_bCanBeginTag = true;
-                }
+                CreateTagMessage(pxClosestPotentialTag->GetGuid(), bNewTag);
+                m_bCanBeginTag = false;
             }
-            if (Sniper2_Settings::IsCoop()) {
-                if ((pxInputHandler->IsScoped() && Sniper2_FrontEnd_InGame::IsScopeMenuOpen(false)) ||
-                    (pxPlayer->IsLookingThroughBins() && Sniper2_FrontEnd_InGame::IsBinocularsMenuOpen(false))) {
-                    if (pxInputHandler->GetControlMapValue(Sniper2_Actor_InputHandler::ENVIRONMENTAL_TAG) != 0.0f) {
-                        const Sniper2_Actor_Camera *pxCamera = pxPlayer->GetActorCamera();
-                        if (pxCamera != NULL) {
-                            Asura_Vector_3 xLookAtPosition(0.0f, 0.0f, 0.0f);
-                            Asura_Vector_3 xLookAtOrientation(0.0f, 0.0f, 0.0f);
-                            if (PerformLOSTestForEnvironmentTag(pxCamera->GetCameraPosition(), pxCamera->GetCameraDirection(), Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid, &xLookAtPosition, &xLookAtOrientation)) {
-                                AddLocalEnvironmentTag(xLookAtPosition, xLookAtOrientation);
-                                CreateEnvironmentTagMessage(xLookAtPosition, xLookAtOrientation);
-                            }
-                        }
-                    }
+        } else {
+            if (!m_bCanBeginTag && !bPhysicalTagHeld) {
+                m_bCanBeginTag = true;
+            }
+        }
+        if (Sniper2_Settings::IsCoop() && ((pxInputHandler->IsScoped() && Sniper2_FrontEnd_InGame::IsScopeMenuOpen(false)) || (pxPlayer->IsLookingThroughBins() && Sniper2_FrontEnd_InGame::IsBinocularsMenuOpen(false))) && pxInputHandler->GetControlMapValue(Sniper2_Actor_InputHandler::ENVIRONMENTAL_TAG) != 0.0f) {
+            const Sniper2_Actor_Camera *pxCamera = pxPlayer->GetActorCamera();
+            if (pxCamera != NULL) {
+                Asura_Vector_3 xLookAtPosition(0.0f, 0.0f, 0.0f);
+                Asura_Vector_3 xLookAtOrientation(0.0f, 0.0f, 0.0f);
+                if (PerformLOSTestForEnvironmentTag(pxCamera->GetCameraPosition(), pxCamera->GetCameraDirection(), Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid, &xLookAtPosition, &xLookAtOrientation)) {
+                    AddLocalEnvironmentTag(xLookAtPosition, xLookAtOrientation);
+                    CreateEnvironmentTagMessage(xLookAtPosition, xLookAtOrientation);
                 }
             }
         }
+
+
+
+
+
     }
+
+
 } // pdbx: the closing brace's line entry is line 1367
 
 
@@ -1479,25 +1479,25 @@ void Sniper2_Actor_Tagging_System::SetRandomInfoForDisplay()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::TagAllHostileEnemies is line 1486, but line 1483 is the first free one
 // match: 0x01742E00
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Actor_Tagging_System::TagAllHostileEnemies()
 {
     Asura_Classified_List_It<Sniper2_ClientEntity_PhysicalObject> xPhysObjIt(Sniper2_ClientEntity_PhysicalObject::GetList(), true);
     while (!xPhysObjIt.Done()) {
         const Sniper2_ClientEntity_PhysicalObject *pxPhysicalObject = xPhysObjIt.GetCurrent();
         xPhysObjIt.Next();
-        if (pxPhysicalObject->SupportsTagging()) {
-            if (pxPhysicalObject->IsHostileToPlayer(true)) {
-                if (!pxPhysicalObject->HasBeenTagged()) {
-                    AddTag(pxPhysicalObject->GetGuid(), false, false);
-                }
-            }
+        if (pxPhysicalObject->SupportsTagging() && pxPhysicalObject->IsHostileToPlayer(true) && !pxPhysicalObject->HasBeenTagged()) {
+            AddTag(pxPhysicalObject->GetGuid(), false, false);
         }
     }
     Sniper2_Actor_Tagging_System::s_bTaggedAllowHostileEnemies = false;
 } // pdbx: the closing brace's line entry is line 1500
+
+
+
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::Cmd_PopulateTagInfo is line 1503, but line 1509 is the first free one
 // match: 0x01742FB0
 // Sniper2_Actor_Tagging_System::Cmd_PopulateTagInfo
@@ -1516,47 +1516,47 @@ bool Sniper2_Actor_Tagging_System::Cmd_PopulateTagInfo(int iValue, bool bInterog
     return false;
 } // pdbx: the closing brace's line entry is line 1520
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::Update is line 1523, but line 1529 is the first free one
 // match: 0x01743070
-// stop: c1xx 15.00.30729.01 emits 2-byte xor ecx,ecx before cmp/setne cl for bool assignment (359 vs 357 bytes)
 void Sniper2_Actor_Tagging_System::Update()
 {
     if (Sniper2_Actor_Tagging_System::s_uOwnerGuid != 999u) {
+
+
         ASURA_ASSERT(s_uOwnerPuppetGuid != ASURA_GUID_UNREGISTERED, "The puppet Guid isn't set, ensure SetOwnerPuppet() is correctly called.");
+
         UpdatePotentialTag();
         ProcessPlayerInput();
+
         m_uCurrentTag = 999u;
+
+
         UpdateCurrentTags();
-        Sniper2_Actor_Tagging_System::s_bLookingAtTag = (m_uCurrentTag != 999u);
+
+
+        Sniper2_Actor_Tagging_System::s_bLookingAtTag = bool(m_uCurrentTag != 999u);
+
         UpdateInfoDisplayConditions();
-        if (Sniper2_Actor_Tagging_System::s_bTaggedAllowHostileEnemies) {
-            if (Sniper2_Settings::IsMultiPlayer()) {
-                if (Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_KILL_TALLY) {
-                    const int iRemainingEnemies = Sniper2_Multiplayer_Game::GetRemainingHostileAI();
-                    if (iRemainingEnemies <= Sniper2_Actor_Tagging_System::s_iKillTallyAutoTagThreshold && iRemainingEnemies > 0) {
-                        TagAllHostileEnemies();
-                    }
-                }
+
+
+        if (Sniper2_Actor_Tagging_System::s_bTaggedAllowHostileEnemies && Sniper2_Settings::IsMultiPlayer() && Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_KILL_TALLY) {
+
+            const int iRemainingEnemies = Sniper2_Multiplayer_Game::GetRemainingHostileAI();
+
+
+            if (iRemainingEnemies <= Sniper2_Actor_Tagging_System::s_iKillTallyAutoTagThreshold && iRemainingEnemies > 0) {
+
+                TagAllHostileEnemies();
             }
         }
+
     } else {
+
         ASURA_ASSERT(0, "The tagging system does not have the local player assigned as its owner, it therefore won't update. Ensure SetOwner() is correctly called");
     }
 } // pdbx: the closing brace's line entry is line 1558
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::CreateTagMessage is line 1561, but line 1562 is the first free one
 // match: 0x01743230
-// Sniper2_Actor_Tagging_System::CreateTagMessage
 void Sniper2_Actor_Tagging_System::CreateTagMessage(unsigned int uTagGuid, bool bNewTag) const
 {
     Asura_Message *pxMsg;
@@ -1602,61 +1602,83 @@ void Sniper2_Actor_Tagging_System::CreateEnvironmentTagMessage(const Asura_Vecto
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::UpdatePotentialTag is line 1609, but line 1611 is the first free one
 // match: 0x01743520
-// stop: exact bytes and referents; relocation CRC mismatch (switch table / assert local label numbering)
 void Sniper2_Actor_Tagging_System::UpdatePotentialTag()
 {
+
     m_uPotentialTag = 999u;
+
     const Asura_Blueprint *pxTacticalDiff = Sniper2_Settings::GetDifficultyBPTactical();
     const bool bEnabled = Sniper2_Blueprint_Helpers::GetParameterAsBool(pxTacticalDiff, 0x40E965F9, true);
+
     if (bEnabled) {
+
         const Sniper2_ClientEntity_PhysicalObject *pxClosestPotentialTag = NULL;
         const Sniper2_ClientEntity_Actor *pxOwner = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid);
-        if (pxOwner != NULL) {
-            if (pxOwner->GetActorCamera()) {
-                if (pxOwner->GetInputHandler()) {
-                    if (pxOwner->GetInputHandler()->LookingThroughBins()) {
-                        const Sniper2_Actor_Camera *pxCamera = pxOwner->GetActorCamera();
+
+        if (pxOwner != NULL && pxOwner->GetActorCamera() && pxOwner->GetInputHandler() && pxOwner->GetInputHandler()->LookingThroughBins()) {
+
+            const Sniper2_Actor_Camera *pxCamera = pxOwner->GetActorCamera();
+            ASURA_ASSERT(pxCamera, "Cannot get actor camera for player");
+
+            if (pxCamera != NULL) {
 
 
+                if (PerformLOSTestForPhysicalTag(pxCamera->GetCameraPosition(), pxCamera->GetCameraDirection(), Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid, &m_uPotentialTag)) {
 
-                        ASURA_ASSERT(pxCamera, "Cannot get actor camera for player");
-                        if (pxCamera != NULL) {
-                            if (PerformLOSTestForPhysicalTag(pxCamera->GetCameraPosition(), pxCamera->GetCameraDirection(), Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid, &m_uPotentialTag)) {
-                                pxClosestPotentialTag = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uPotentialTag, true);
-                            }
-                        }
-                    }
+                    pxClosestPotentialTag = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uPotentialTag, true);
                 }
             }
         }
+
+
         if (pxClosestPotentialTag != NULL) {
+
             if (pxClosestPotentialTag != NULL) {
+
                 if (Sniper2_Actor_HUDPromptHandler::CanAddCodeControlledTutorialPrompt(HP_ID_TAG)) {
+
                     Sniper2_Actor_HUDPromptHandler::AddCodeControlledTutorialPrompt(HP_ID_TAG, 999u);
+
                 } else {
+
                     Sniper2_Actor_HUDPromptHandler::AddPrompt(HP_TYPE_ACTION, HP_ID_TAG, NULL, 999u);
                 }
             }
+
             switch (pxClosestPotentialTag->GetClassification()) {
+
+
                 case SNIPER2_ENTITYCLASS_ACTOR: {
                     const Sniper2_ClientEntity_Actor *pxActor = static_cast<const Sniper2_ClientEntity_Actor *>(pxClosestPotentialTag);
+
                     if (!pxActor->IsIncapacitated()) {
+
                         pxActor->GetEyesPosition(m_xPotentialTagRenderPosition, true);
                     }
+
                     break;
                 }
+
+
                 case SNIPER2_ENTITYCLASS_TANK:
                 case SNIPER2_ENTITYCLASS_TRUCK:
                 case SNIPER2_ENTITYCLASS_PASSENGERCAR:
                 case SNIPER2_ENTITYCLASS_ARMOUREDCAR:
                     if (pxClosestPotentialTag->GetControllingPhysicsObject()) {
+
                         const Asura_Bounding_Box &xPhysicsBox = pxClosestPotentialTag->GetControllingPhysicsObject()->GetBoundingBox();
                         Asura_Vector_3 xExtents = xPhysicsBox.CalculateExtents();
+
                         m_xPotentialTagRenderPosition = xPhysicsBox.CalculateCentre();
                         m_xPotentialTagRenderPosition.y = m_xPotentialTagRenderPosition.y - xExtents.y * 0.5f;
                     }
+
+
+
+
                     break;
                 default:
                     break;
@@ -1664,29 +1686,7 @@ void Sniper2_Actor_Tagging_System::UpdatePotentialTag()
         }
     }
 } // pdbx: the closing brace's line entry is line 1688
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::UpdateCurrentTags is line 1691, but line 1690 is the first free one
 // match: 0x01743900
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Actor_Tagging_System::UpdateCurrentTags()
 {
     const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid);
@@ -1695,11 +1695,9 @@ void Sniper2_Actor_Tagging_System::UpdateCurrentTags()
     for (; !xListItr.Done(); xListItr.Next()) {
         Sniper2_Tag *pxTag = xListItr.GetCurrent();
         pxTag->Update();
-        if (m_uPotentialTag != 0u && pxPlayer != NULL) {
-            if (pxPlayer->IsLookingThroughBins()) {
-                if (m_uPotentialTag == pxTag->GetGuid()) {
-                    m_uCurrentTag = pxTag->GetGuid();
-                }
+        if (m_uPotentialTag != 0u && pxPlayer != NULL && pxPlayer->IsLookingThroughBins()) {
+            if (m_uPotentialTag == pxTag->GetGuid()) {
+                m_uCurrentTag = pxTag->GetGuid();
             }
         }
         if (pxTag->GetCurrentState() == Sniper2_Tag::TS_INVALID) {
@@ -1719,6 +1717,8 @@ void Sniper2_Actor_Tagging_System::UpdateCurrentTags()
     }
     xTagsToRemove.Clear();
 } // pdbx: the closing brace's line entry is line 1742
+
+
 
 
 
@@ -1835,46 +1835,46 @@ void Sniper2_Actor_Tagging_System::UpdateInfoDisplayConditions()
 
 
 
+
 // match: 0x01743D30
-// stop: exact bytes and referents; relocation CRC mismatch (switch table local label numbering)
 void Sniper2_Actor_Tagging_System::AddTag(const Sniper2_ClientEntity_PhysicalObject *pxActor, bool bTaggedByBuddy, bool)
 {
-
     Sniper2_Tag *pxTag = NULL;
-    if (pxActor != NULL) {
-        if (!Sniper2_Tag::FindEntity(pxActor->GetGuid())) {
-            switch (pxActor->GetClassification()) {
-                case SNIPER2_ENTITYCLASS_ACTOR:
+
+    if (pxActor != NULL && !Sniper2_Tag::FindEntity(pxActor->GetGuid())) {
+
+        switch (pxActor->GetClassification()) {
+            case SNIPER2_ENTITYCLASS_ACTOR:
 
 
-                    pxTag = new Sniper2_Tag_Actor(pxActor->GetGuid(), m_fTageLifeSpan);
-                    break;
-                case SNIPER2_ENTITYCLASS_TANK:
-                case SNIPER2_ENTITYCLASS_TRUCK:
-                case SNIPER2_ENTITYCLASS_PASSENGERCAR:
-                case SNIPER2_ENTITYCLASS_ARMOUREDCAR:
+                pxTag = new Sniper2_Tag_Actor(pxActor->GetGuid(), m_fTageLifeSpan);
+                break;
+            case SNIPER2_ENTITYCLASS_TANK:
+            case SNIPER2_ENTITYCLASS_TRUCK:
+            case SNIPER2_ENTITYCLASS_PASSENGERCAR:
+            case SNIPER2_ENTITYCLASS_ARMOUREDCAR:
 
 
 
-                    pxTag = new Sniper2_Tag_Vehicle(pxActor->GetGuid(), m_fTageLifeSpan);
-                    break;
-                default:
-                    break;
-            }
+                pxTag = new Sniper2_Tag_Vehicle(pxActor->GetGuid(), m_fTageLifeSpan);
+
+
+
+
+
+                break;
+            default:
+                break;
         }
     }
     if (pxTag != NULL) {
+
         pxTag->SetTaggedByBuddy(bTaggedByBuddy);
     }
+
+
 } // pdbx: the closing brace's line entry is line 1876
-
-
-
-
-
-// pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::AddTag is line 1879, but line 1895 is the first free one
 // match: 0x01743FE0
-// Sniper2_Actor_Tagging_System::AddTag
 void Sniper2_Actor_Tagging_System::AddTag(unsigned int uActor, bool bTaggedByBuddy, bool bPlayerTag)
 {
     const Sniper2_ClientEntity_PhysicalObject *pxActor;
@@ -1996,9 +1996,9 @@ void Sniper2_Actor_Tagging_System::RemoveAllTags()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::RenderLocationIndicators is line 2003, but line 2016 is the first free one
 // match: 0x017446C0
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Actor_Tagging_System::RenderLocationIndicators()
 {
     if (Sniper2_Tag::GetList().GetNumEntries() > 0) {
@@ -2011,25 +2011,25 @@ void Sniper2_Actor_Tagging_System::RenderLocationIndicators()
         }
     }
     const Sniper2_ClientEntity_PhysicalObject *pxPotentialTag = Sniper2_ClientEntity_PhysicalObject::FindObject(m_uPotentialTag, true);
-    if (pxPotentialTag != NULL) {
-        if (!pxPotentialTag->HasBeenTagged()) {
-            Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(PRE_TAG_MARKER, 7u, false, true);
-            if (pxRootObject != NULL) {
-                if (pxRootObject->GetType() == 1001) {
-                    Asura_GUIMenu_Element_Image *pxImage = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
-                    Asura_Vector_3 xRenderPosition(m_xPotentialTagRenderPosition);
-                    float fMaxIndicatorHeight = Sniper2_Actor_Tagging_System::s_pxTaggingSystem->m_fIndicatorOffset;
-                    Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xRenderPosition);
-                    xRenderPosition.y = xRenderPosition.y - (float)Asura_Viewport::GetHeight() * fMaxIndicatorHeight;
-                    xRenderPosition.x = xRenderPosition.x - pxImage->GetScaledWorldBounds().GetWidth() * 0.5f;
-                    xRenderPosition.y = xRenderPosition.y - pxImage->GetScaledWorldBounds().GetHeight() * 0.5f;
-                    pxImage->Reposition(xRenderPosition.x, xRenderPosition.y);
-                    pxImage->Render(0u, pxImage->GetScaledWorldBounds());
-                }
-            }
+    if (pxPotentialTag != NULL && !pxPotentialTag->HasBeenTagged()) {
+        Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(PRE_TAG_MARKER, 7u, false, true);
+        if (pxRootObject != NULL && pxRootObject->GetType() == 1001) {
+            Asura_GUIMenu_Element_Image *pxImage = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+            Asura_Vector_3 xRenderPosition(m_xPotentialTagRenderPosition);
+            float fMaxIndicatorHeight = Sniper2_Actor_Tagging_System::s_pxTaggingSystem->m_fIndicatorOffset;
+            Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xRenderPosition);
+            xRenderPosition.y = xRenderPosition.y - (float)Asura_Viewport::GetHeight() * fMaxIndicatorHeight;
+            xRenderPosition.x = xRenderPosition.x - pxImage->GetScaledWorldBounds().GetWidth() * 0.5f;
+            xRenderPosition.y = xRenderPosition.y - pxImage->GetScaledWorldBounds().GetHeight() * 0.5f;
+            pxImage->Reposition(xRenderPosition.x, xRenderPosition.y);
+            pxImage->Render(0u, pxImage->GetScaledWorldBounds());
         }
     }
 } // pdbx: the closing brace's line entry is line 2039
+
+
+
+
 
 
 

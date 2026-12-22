@@ -25,8 +25,8 @@
 
 
 
+
 // match: 0x014E49A0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 // Sniper2_Chunk_InputState::WriteToChunkStream
 void Sniper2_Chunk_InputState::WriteToChunkStream(Asura_Chunk_Stream &xChunkStream)
 {
@@ -38,8 +38,8 @@ void Sniper2_Chunk_InputState::WriteToChunkStream(Asura_Chunk_Stream &xChunkStre
         }
     }
 }
+
 // match: 0x014E4AC0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 // Sniper2_Chunk_InputState::ReadFromChunkStream
 bool Sniper2_Chunk_InputState::ReadFromChunkStream(Asura_Chunk_Stream &xChunkStream)
 {

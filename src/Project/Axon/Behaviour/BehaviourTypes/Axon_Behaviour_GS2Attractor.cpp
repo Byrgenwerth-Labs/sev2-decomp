@@ -336,7 +336,7 @@ void Axon_Behaviour_GS2AttractorEnRoute::RenderDebugInfo(Asura_Vector_2 &xTextPo
 
 
 // match: 0x01804F10
-// stop: CRC relocation mismatch (0x0361F956 vs 0xC2269AF3) on RTC $LN labels; bytes and all referents identical
+// stop: CRC: three $LN labels short; blocks per the PDB; the line gaps (356-370, 418-436) suggest compiled-out code
 void Axon_Behaviour_GS2AttractorEnRoute::SwitchToState(const int iState)
 {
     switch (m_iState) {
@@ -375,7 +375,6 @@ void Axon_Behaviour_GS2AttractorEnRoute::SwitchToState(const int iState)
 
                     m_xTargetPosition += xRandomVector;
                 }
-
                 if (pxAttractor->ShouldFollowSurface(false)) {
                     Asura_Vector_3 xDown = Asura_Vector_3(0.0f, 1.0f, 0.0f) * xTargetOrient;
                     float fDistanceToIntersection = 0.0f;
@@ -384,14 +383,15 @@ void Axon_Behaviour_GS2AttractorEnRoute::SwitchToState(const int iState)
                         m_xTargetPosition += xDown * fDistanceToIntersection;
                     }
                 }
-
                 Axon_Behaviour_Movement *pxMovementBehaviour = static_cast<Axon_Behaviour_Movement *>(CreateChildWithType(AXON_BEHAVIOUR_TYPE_MOVEMENT, NULL, true));
-                if (pxMovementBehaviour != NULL && pxMovementBehaviour->FindPathToWithOri(m_xTargetPosition, xTargetOrient)) {
-                    pxMovementBehaviour->StartPathTraversal();
+                if (pxMovementBehaviour != NULL) {
+                    if (pxMovementBehaviour->FindPathToWithOri(m_xTargetPosition, xTargetOrient)) {
+                        pxMovementBehaviour->StartPathTraversal();
+                    }
                 }
             }
+            break;
         }
-        break;
     case FINISHED:
         SetFinished(true);
         break;

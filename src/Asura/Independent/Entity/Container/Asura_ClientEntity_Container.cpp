@@ -540,8 +540,8 @@ Asura_ClientEntity_Container::~Asura_ClientEntity_Container()
 }
 
 
+
 // match: 0x00ECAF30
-// stop: relocation CRC 0xB751CFDD vs 0xE381C16A (lines exact, bytes match; ucIgnore static scope ordinals differ)
 bool Asura_ClientEntity_Container::HandleMessage(const Asura_Message *pxMessage)
 {
     ASURA_ASSERT(pxMessage, "Null message");
@@ -680,12 +680,12 @@ bool Asura_ClientEntity_Container::HandleMessage(const Asura_Message *pxMessage)
 
 
 
+    default:
+        break;
     }
 
     return PARENT::HandleMessage(pxMessage);
 }
-
-
 
 // match: 0x00ECB9E0
 void Asura_ClientEntity_Container::SendRequestCreateMessage(unsigned int uGuid)

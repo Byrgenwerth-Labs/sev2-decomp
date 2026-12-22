@@ -49,8 +49,8 @@ public:
     const Asura_LightShaft_Parameters &GetParams() const { return m_xParams; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+
     // match: 0x00DD41B0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_ServerEntity_Lightshaft.obj
     virtual bool CanBeSavedToChunk() const { return true; }
     static Asura_ServerEntity_LightShaft *FindEntity(unsigned int);
     // match: 0x00D86C30
@@ -58,7 +58,6 @@ public:
     // match: 0x00D8FFD0
     float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xParams.m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
     // match: 0x00DD41F0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_ServerEntity_Lightshaft.obj
     virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual void MakeClientUpdateMessage();
@@ -73,6 +72,7 @@ private:
 public:
     typedef Asura_Entity_Server PARENT;
 };
+
 
 // match: 0x00DD2490
 inline Asura_LightShaft_Parameters::Asura_LightShaft_Parameters()

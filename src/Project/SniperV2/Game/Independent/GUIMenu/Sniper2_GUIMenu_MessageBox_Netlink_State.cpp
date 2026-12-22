@@ -31,13 +31,11 @@
 
 
 // match: 0x017BDA20
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Sniper2_GUIMenu_MessageBox_Netlink_State::Sniper2_GUIMenu_MessageBox_Netlink_State()
     : Asura_GUIMenu_MessageBox(64u, Asura_GUIMenu_MessageBox::PRIORITY_VERY_HIGH, 0u, NULL), m_uInitialNetlinkStatus(0u), m_uInitialNetlinkLevel(0u)
 {
 }
 // match: 0x017BDB70
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 const wchar_t *Sniper2_GUIMenu_MessageBox_Netlink_State::GetNetlinkText(unsigned int uStatus)
 {
     switch (uStatus) {
@@ -60,7 +58,6 @@ const wchar_t *Sniper2_GUIMenu_MessageBox_Netlink_State::GetNetlinkText(unsigned
 
 
 // match: 0x017BDC20
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_GUIMenu_MessageBox_Netlink_State::OnPopulate()
 {
     const wchar_t *wszText = GetNetlinkText(m_uInitialNetlinkStatus);
@@ -82,59 +79,59 @@ bool Sniper2_GUIMenu_MessageBox_Netlink_State::OnPopulate()
 
 
 // match: 0x017BDD50
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_State::OnUpdate()
 {
     if (Asura_NetLinkManager::GetError() == ASURA_NETLINK_ERROR_FAILED_PROMPT_REJECTED) {
+
         return Asura_GUIMenu_MessageBox::RETV_JUST_CLOSE_MSGBOX;
     }
+
+
     if (Sniper2_PlayerProfileLoadAndSave::IsActive()) {
+
         return Asura_GUIMenu_MessageBox::RETV_JUST_CLOSE_MSGBOX;
     }
+
     switch (Asura_NetLinkManager::GetStatus()) {
     case ASURA_NETLINK_DISCONNECTED:
     case ASURA_NETLINK_CONNECTED:
+
+
+
         if (!Asura_NetLinkManager::HasError()) {
+
+
             if (GetTimeOpened() + 1000 < Asura_Timers::GetMSecsSinceStart()) {
+
                 return Asura_GUIMenu_MessageBox::RETV_JUST_CLOSE_MSGBOX;
             }
         }
+
+
+
+
+
+
+
+
         break;
     }
     if (Asura_NetLinkManager::HasError()) {
         m_uInitialNetlinkStatus = Asura_NetLinkManager::GetError();
+
         SetFlags(2u);
     } else {
         SetFlags(64u);
     }
+
     return Asura_GUIMenu_MessageBox::RETV_CONTINUE_UPDATING;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017BDEA0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_State::OnClickOK()
 {
     Asura_NetLinkManager::ResetError(false);
+
+
 
     Asura_Lobby_System::ClearErrorCode();
 
@@ -142,17 +139,15 @@ Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_State:
 
     return Asura_GUIMenu_MessageBox::RETV_JUST_CLOSE_MSGBOX;
 }
-
-
 // match: 0x017BDF10
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_GUIMenu_MessageBox_Netlink_State::OnOpen()
 {
 }
 // match: 0x017BDF50
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_GUIMenu_MessageBox_Netlink_State::ShouldOpen()
 {
+
+
     if (!Asura_AsyncLoader::IsComplete() ||
         !Asura_GUIMenu_System::GetFocusedMenuHashID() ||
         Asura_GUIMenu_System::IsMenuPageClosingByID(Asura_GUIMenu_System::GetFocusedMenuHashID())) {
@@ -161,68 +156,65 @@ bool Sniper2_GUIMenu_MessageBox_Netlink_State::ShouldOpen()
     m_uInitialNetlinkStatus = Asura_NetLinkManager::GetStatus();
     m_uInitialNetlinkLevel = Asura_NetLinkManager::GetLastTargetLevel();
     if (Asura_NetLinkManager::IsConnecting() || Asura_NetLinkManager::IsDisconnecting()) {
+
         if (Asura_NetLinkManager::GetTargetLevel() == ASURA_NETLINK_FULL) {
+
             return true;
         }
+
         if (Sniper2_FrontEnd_Main::RequestedBasicConnection()) {
+
             return true;
         }
     }
+
     if (Asura_NetLinkManager::HasConnectionDropped()) {
+
+
         if (m_uInitialNetlinkLevel == 1u) {
+
             return true;
         }
+
         if (Sniper2_FrontEnd_Main::RequestedBasicConnection()) {
+
             return true;
         }
     }
+
+
     if (Asura_NetLinkManager::HasConnectionFailed()) {
+
         if (Asura_NetLinkManager::GetError() != ASURA_NETLINK_ERROR_FAILED_PROMPT_REJECTED) {
+
             if (Asura_NetLinkManager::GetError() == ASURA_NETLINK_ERROR_FAILED_PARENTAL_CONTROL) {
+
                 return true;
             }
+
+
             if (Asura_NetLinkManager::GetError() == ASURA_NETLINK_ERROR_FAILED_NOT_SIGNED_IN || Asura_NetLinkManager::GetError() == ASURA_NETLINK_ERROR_FAILED_GENERIC) {
+
                 if (m_uInitialNetlinkLevel == 1u) {
+
                     return true;
                 }
+
                 if (Sniper2_FrontEnd_Main::RequestedBasicConnection()) {
+
                     return true;
                 }
             }
         }
     }
+
     return false;
 }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017BE0F0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnPopulate()
 {
     const wchar_t *wszLocalText = NULL;
@@ -244,32 +236,27 @@ bool Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnPopulate()
 
 
 // match: 0x017BE200
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnUpdate()
 {
     return ShouldOpen() ? Asura_GUIMenu_MessageBox::RETV_CONTINUE_UPDATING : Asura_GUIMenu_MessageBox::RETV_JUST_CLOSE_MSGBOX;
 }
 // match: 0x017BE270
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnClickOK()
 {
     Asura_NetLinkManager::SetPromptReply(Asura_NetLinkManager::REPLY_YES);
     return Asura_GUIMenu_MessageBox::RETV_CONTINUE_UPDATING;
 }
 // match: 0x017BE2D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnClickCancel()
 {
     Asura_NetLinkManager::SetPromptReply(Asura_NetLinkManager::REPLY_NO);
     return Asura_GUIMenu_MessageBox::RETV_CONTINUE_UPDATING;
 }
 // match: 0x017BE330
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnOpen()
 {
 }
 // match: 0x017BE370
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_GUIMenu_MessageBox_Netlink_Prompt::ShouldOpen()
 {
     if (Sniper2_Core::GetGamestate() != SNIPER2_GAMESTATE_FRONT_END || Sniper2_FrontEnd::IsLoading()) {
@@ -278,10 +265,10 @@ bool Sniper2_GUIMenu_MessageBox_Netlink_Prompt::ShouldOpen()
     return Asura_NetLinkManager::ShouldShowPrompt();
 }
 
+
 // data: 0x01E6AACC
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Sniper2_GUIMenu_MessageBox_Netlink_State Sniper2_GUIMenu_MessageBox_Netlink_State::s_xNetlinkMsgBox;
 
+
 // data: 0x01E6AAF4
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Sniper2_GUIMenu_MessageBox_Netlink_Prompt Sniper2_GUIMenu_MessageBox_Netlink_Prompt::s_xNetlinkMsgBox;

@@ -46,60 +46,60 @@ Axon_Behaviour_BTA_ChooseNode::Axon_Behaviour_BTA_ChooseNode(Axon_Brain &xBrain)
 bool Axon_Behaviour_BTA_ChooseNode::Activate()
 {
     if (!Axon_Behaviour::Activate()) {
+
         return false;
     }
+
     const bool bChosenNode = ChooseNode();
     SetFinished(true);
     SetInError(!bChosenNode);
     return bChosenNode;
 }
-
-
 // match: 0x01813D40
 bool Axon_Behaviour_BTA_ChooseNode::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTA_CHOOSE_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
+
 // match: 0x01813DC0
-// stop: relocation CRC 0x96E9A400 vs 0x9F9ADDC6 (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
-void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
-    }
+    } else {
+        PARENT::ReadFromChunkStream(xStream);
 
-    PARENT::ReadFromChunkStream(xStream);
+        if (uVersion == 2u) { return; }
 
-    if (uVersion == 2u) {
-        return;
-    }
-    if (uVersion == 1u) {
-        unsigned int uNumScoreItems;
-        xStream >> uNumScoreItems;
-        for (unsigned int u = 0u; u < uNumScoreItems; ++u) {
-            unsigned int uScoreItemType;
-            xStream >> uScoreItemType;
-            Axon_ChooseNode_ScoreItem *pxScoreItem = Axon_ChooseNode_ScoreItem::Create(uScoreItemType);
-            if (pxScoreItem != NULL) {
-                pxScoreItem->ReadFromChunkStream(xStream);
+
+        if (uVersion == 1u) {
+            unsigned int uNumScoreItems;
+            xStream >> uNumScoreItems;
+            for (unsigned int u = 0u; u < uNumScoreItems; ++u) {
+                unsigned int uScoreItemType;
+                xStream >> uScoreItemType;
+                Axon_ChooseNode_ScoreItem *pxScoreItem = Axon_ChooseNode_ScoreItem::Create(uScoreItemType);
+                if (pxScoreItem != NULL) {
+                    pxScoreItem->ReadFromChunkStream(xStream);
+                }
             }
-        }
-        Asura_Blackboard_Var_Ref xBlackboardVarNode;
-        xStream >> xBlackboardVarNode.m_uBlackboardTemplateHashID;
-        xStream >> xBlackboardVarNode.m_uBlackboardVarHashID;
-        return;
-    }
+            Asura_Blackboard_Var_Ref xBlackboardVarNode;
+            xStream >> xBlackboardVarNode.m_uBlackboardTemplateHashID;
+            xStream >> xBlackboardVarNode.m_uBlackboardVarHashID;
 
-    unsigned int uNodeType;
-    unsigned int uNodeGuid;
-    xStream >> uNodeType;
-    xStream >> uNodeGuid;
+        } else {
+            unsigned int uNodeType;
+            unsigned int uNodeGuid;
+            xStream >> uNodeType;
+            xStream >> uNodeGuid;
+        }
+    }
 }
+
+
 
 
 
@@ -118,12 +118,12 @@ void Axon_Behaviour_BTA_ChooseNode::WriteToChunkStream(Asura_Chunk_Stream &xStre
 void Axon_Behaviour_BTA_ChooseNode::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
+
+
+
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s", GetParams().GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
-
-
-
 
 // match: 0x018141D0
 bool Axon_Behaviour_BTA_ChooseNode::ChooseNode()

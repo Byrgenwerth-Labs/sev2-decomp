@@ -254,8 +254,8 @@ float Asura_RandomGenerator::GetNormalFloat()
 
 
 
+
 // match: 0x013EC250
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 Asura_Vector_2 Asura_Vector_2::ChooseRandomDirectionInSegment(const float fMaxTheta, const float fMinTheta) const
 {
     if (x * x + y * y < 0.000001f) {
@@ -300,8 +300,8 @@ Asura_Vector_2 Asura_Vector_2::ChooseRandomVectorInSegment(const float fMaxTheta
 
 
 
+
 // match: 0x013EC560
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 Asura_Vector_2 Asura_Vector_2::ChooseRandomDirectionInSegmentSeeded(const float fMaxTheta, const float fMinTheta) const
 {
     if (x * x + y * y < 0.000001f) {

@@ -187,8 +187,8 @@ bool Asura_ServerEntity_Teleporter::SetActive(const bool bActive)
     }
 }
 
+
 // match: 0x00DD12B0
-// stop: byte-exact (657/657 bytes); relocation CRC differs (ours 0x1838652C vs 0x7BD75547)
 bool Asura_ServerEntity_Teleporter::HandleMessage(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
@@ -237,6 +237,7 @@ bool Asura_ServerEntity_Teleporter::HandleMessage(const Asura_Message *pxMessage
             }
         }
         return true;
+    default: break;
     }
     return Asura_Entity_Server::HandleMessage(pxMessage);
 }

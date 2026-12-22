@@ -121,8 +121,8 @@ Asura_StaticMessageBlock::~Asura_StaticMessageBlock()
 
 
 
+
 // match: 0x00DA9020
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_StaticMessageBlock::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     ASURA_ASSERT(m_uNumMessages == 0, "Calling ReadFromChunkStream on a non-empty Asura_StaticMessageBlock");

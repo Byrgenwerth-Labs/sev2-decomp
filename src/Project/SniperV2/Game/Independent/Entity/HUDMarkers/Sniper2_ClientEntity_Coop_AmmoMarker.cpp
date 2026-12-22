@@ -16,12 +16,12 @@
 
 
 
+
 // data: 0x01E66204
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
 Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> Sniper2_ClientEntity_AmmoMarker::s_xList(4);
 
+
 // match: 0x0164B050
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
 Sniper2_ClientEntity_AmmoMarker::Sniper2_ClientEntity_AmmoMarker(unsigned short usClassification)
     : Asura_Entity(usClassification, 999)
     , Asura_Entity_Renderable(usClassification)
@@ -30,14 +30,14 @@ Sniper2_ClientEntity_AmmoMarker::Sniper2_ClientEntity_AmmoMarker(unsigned short 
     s_xList.AddToList(this, true);
 }
 
+
 // match: 0x0164B210
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
 Sniper2_ClientEntity_AmmoMarker::~Sniper2_ClientEntity_AmmoMarker()
 {
     s_xList.RemoveFromList(this);
 }
+
 // match: 0x0164B2C0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
 Asura_Entity *Sniper2_ClientEntity_AmmoMarker::CreateFromCreateMessage(const Asura_Message *pxMessage)
 {
     ASURA_ASSERT(pxMessage, "No message to create from!");
@@ -63,8 +63,8 @@ Asura_Entity *Sniper2_ClientEntity_AmmoMarker::CreateFromCreateMessage(const Asu
 
 
 
+
 // match: 0x0164B510
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
 void Sniper2_ClientEntity_AmmoMarker::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float /*fServerTime*/)
 {
     xStream >> m_xPosition;
@@ -96,8 +96,8 @@ bool Sniper2_ClientEntity_AmmoMarker::HandleMessage(const Asura_Message *pxMessa
     return Asura_Entity::HandleMessage(pxMessage);
 }
 
+
 // match: 0x0164B770
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
 void Sniper2_ClientEntity_AmmoMarker::OnCreate()
 {
 }

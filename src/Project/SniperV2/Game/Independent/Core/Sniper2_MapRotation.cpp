@@ -9,15 +9,15 @@
 #include "Multiplayer/Sniper2_Multiplayer_GameRules.h"
 #include "Network/DLC/Asura_DLC_Asset.h"
 
+
 // data: 0x01A33F08
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 const char *szTIME_LIMIT_TOKEN = "TL=";
+
 // data: 0x01A33F0C
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 const char *szSCORE_LIMIT_TOKEN = "SL=";
 
+
 // data: 0x01A33F10
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 const char *Sniper2_MapRotation::s_aszGametypeAbbreviatedNames[4] = {
     "COOP",
     NULL,
@@ -25,8 +25,8 @@ const char *Sniper2_MapRotation::s_aszGametypeAbbreviatedNames[4] = {
     NULL,
 };
 
+
 // data: 0x01A33F20
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::s_abValidGametype[4] = {
     true,
     false,
@@ -34,29 +34,22 @@ bool Sniper2_MapRotation::s_abValidGametype[4] = {
     false,
 };
 
+
 // data: 0x01E63058
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int Sniper2_MapRotation::s_uNumMapsInRotation = 0;
+
 // data: 0x01E6305C
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int Sniper2_MapRotation::s_uCurrentMapInRotation = 0;
 
+
 // data: 0x01E63070
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Sniper2_MapRotationEntry Sniper2_MapRotation::s_axMapRotationSlots[64];
 
 
-
-
-
-
-
-
-
 // match: 0x014FF350
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_MapRotation::AddConsoleCmdsAndVars()
 {
+
     Asura_CommandConsole::AddCmd(L"MapRotation.AddMap", Cmd_AddMapToRotation);
     Asura_CommandConsole::AddCmd(L"MapRotation.RemoveMap", Cmd_RemoveMapRotation);
     Asura_CommandConsole::AddCmd(L"MapRotation.RotateMapIndex", Cmd_RotateMapIndex);
@@ -64,20 +57,18 @@ void Sniper2_MapRotation::AddConsoleCmdsAndVars()
 
     Asura_CommandConsole::AddCmd(L"MapRotation.ListMapRotation", Cmd_ListMapRotation);
     Asura_CommandConsole::AddCmd(L"MapRotation.ListMaps", Cmd_ListMaps);
+
+
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x014FF420
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::AddMapToRotation(unsigned int uMapHashID, unsigned char ucGametype, unsigned int uTimeLimit, unsigned int uScoreLimit, unsigned char uNumOfTeams)
 {
     const Sniper2_Asset_MetaData_Level *pxMapHeader = Sniper2_Asset_MetaData_Level::GetEnvironmentHeader(uMapHashID, (GameType)ucGametype);
@@ -110,7 +101,6 @@ bool Sniper2_MapRotation::AddMapToRotation(unsigned int uMapHashID, unsigned cha
 
 
 // match: 0x014FF630
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_MapRotation::RemoveMapRotationSlot(unsigned int uMapRotationSlot)
 {
     ASURA_ASSERT(uMapRotationSlot < GetNumMapsInRotation(), "Invalid map rotation slot.");
@@ -150,109 +140,100 @@ void Sniper2_MapRotation::RemoveMapRotationSlot(unsigned int uMapRotationSlot)
 
 
 // match: 0x014FF830
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_MapRotation::ResetMapRotations()
 {
     s_uNumMapsInRotation = 0u;
 }
 // match: 0x014FF870
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_MapRotation::RotateMap()
 {
     if (GetNumMapsInRotation() > 0) {
+
         RotateMapIndex((s_uCurrentMapInRotation + 1) % GetNumMapsInRotation());
     }
 }
-
 // match: 0x014FF8E0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Sniper2_MapRotation::RotateMapIndex(unsigned int uIndex)
 {
     if (GetNumMapsInRotation() > 0) {
+
+
         Cmd_RotateMapIndex(uIndex, false, false);
     }
 }
-
-
 // match: 0x014FF940
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int Sniper2_MapRotation::GetMapRotationMapHashID(unsigned int uMapRotationSlot)
 {
     ASURA_ASSERT(uMapRotationSlot < GetNumMapsInRotation(), "Invalid map rotation slot.");
     if (uMapRotationSlot < GetNumMapsInRotation()) {
+
         return s_axMapRotationSlots[uMapRotationSlot].m_uMapHash;
     }
+
     return 0u;
 }
-
-
 // match: 0x014FFA00
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 GameType Sniper2_MapRotation::GetMapRotationGametype(unsigned int uMapRotationSlot)
 {
+
+
     if (Sniper2_Core::GetGamestate() == SNIPER2_GAMESTATE_FRONT_END_DEVELOPMENT) {
+
+
         return Sniper2_Settings::GetGameType();
     }
 
 
-
-
-
-
     ASURA_ASSERT(uMapRotationSlot < GetNumMapsInRotation(), "Invalid map rotation slot.");
     if (uMapRotationSlot < GetNumMapsInRotation()) {
+
         return (GameType)s_axMapRotationSlots[uMapRotationSlot].m_ucGametype;
     }
+
     return SNIPER2_NUM_GAMETYPES;
 }
-
-
 // match: 0x014FFB20
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int Sniper2_MapRotation::GetMapRotationTimeLimit(unsigned int uMapRotationSlot)
 {
     ASURA_ASSERT(uMapRotationSlot < GetNumMapsInRotation(), "Invalid map rotation slot.");
     if (uMapRotationSlot < GetNumMapsInRotation()) {
+
         return s_axMapRotationSlots[uMapRotationSlot].m_uTimeLimit;
     }
+
     return 0u;
 }
-
-
 // match: 0x014FFBE0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned int Sniper2_MapRotation::GetMapRotationScoreLimit(unsigned int uMapRotationSlot)
 {
     ASURA_ASSERT(uMapRotationSlot < GetNumMapsInRotation(), "Invalid map rotation slot.");
     if (uMapRotationSlot < GetNumMapsInRotation()) {
+
         return s_axMapRotationSlots[uMapRotationSlot].m_uScoreLimit;
     }
+
     return 0u;
 }
-
-
 // match: 0x014FFCA0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 unsigned char Sniper2_MapRotation::GetMapRotationNumOfTeams(unsigned int uMapRotationSlot)
 {
+
+
     if (Sniper2_Core::GetGamestate() == SNIPER2_GAMESTATE_FRONT_END_DEVELOPMENT) {
+
         return 0;
     }
 
 
-
-
-
     ASURA_ASSERT(uMapRotationSlot < GetNumMapsInRotation(), "Invalid map rotation slot.");
     if (uMapRotationSlot < GetNumMapsInRotation()) {
+
         return s_axMapRotationSlots[uMapRotationSlot].m_uNumOfTeams;
     }
+
     return 0;
 }
-
-
 // match: 0x014FFD80
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 GameType Sniper2_MapRotation::GetGametypeFromAbbreviatedName(const char *szGametype)
 {
     for (int i = 0; i < SNIPER2_NUM_GAMETYPES; ++i) {
@@ -274,93 +255,133 @@ GameType Sniper2_MapRotation::GetGametypeFromAbbreviatedName(const char *szGamet
 
 
 // match: 0x014FFE50
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 const char *Sniper2_MapRotation::GetGametypeAbbreviatedName(GameType eGametype)
 {
     ASURA_ASSERT(eGametype >= 0 && eGametype < SNIPER2_NUM_GAMETYPES, "Invalid gametype");
     if (eGametype >= SNIPER2_GAMETYPE_COOP && eGametype < SNIPER2_NUM_GAMETYPES) {
+
         return s_aszGametypeAbbreviatedNames[eGametype];
     }
+
     return "";
 }
 
-
-
 // match: 0x014FFF20
-// stop: relocation CRC 0x9A066DCE vs 0xEB904FD8 ($LN label numbers; data CRC and all instructions/referents identical) and EXTRA .rtc
 bool Sniper2_MapRotation::Cmd_AddMapToRotation(const char *szDetails, bool bInterrogate, bool bHelp)
 {
     if (bHelp || bInterrogate) {
+
         Asura_CommandConsole::Printf("Adds map on specified gametype, with optional setting of time limit and score limit");
         Asura_CommandConsole::Printf("Syntax: %S \"<map>\" <gametype> [%s<timelimit>] [%s<scorelimit>]", L"MapRotation.AddMap", szTIME_LIMIT_TOKEN, szSCORE_LIMIT_TOKEN);
+
     } else {
+
         char acMapName[256];
         unsigned int uCounter = 0u;
+
+
         const char *szTemp = szDetails;
         if (szTemp != NULL && *szTemp == '"') {
+
+
             ++szTemp;
             while (*szTemp && *szTemp != '"' && uCounter < 255u) {
+
                 acMapName[uCounter++] = *szTemp++;
             }
+
+
             if (*szTemp == '"') {
+
                 ++szTemp;
             }
+
         } else {
+
             while (*szTemp && *szTemp != ' ' && uCounter < 255u) {
+
                 acMapName[uCounter++] = *szTemp++;
             }
         }
+
         acMapName[uCounter] = '\0';
+
 
         GameType eGametypeToSet = SNIPER2_NUM_GAMETYPES;
         if (*szTemp) {
+
+
             while (*szTemp == ' ') {
+
                 ++szTemp;
             }
+
             eGametypeToSet = GetGametypeFromAbbreviatedName(szTemp);
         }
+
+
         if (eGametypeToSet == SNIPER2_NUM_GAMETYPES) {
+
             Asura_CommandConsole::Printf("Must specify a valid gametype.");
             return false;
         }
 
         int iPos = 0;
+
         unsigned int uTimeLimit = 0xFFFFFFFF;
         if (Asura_StringUtil::Contains(szTemp, szTIME_LIMIT_TOKEN, &iPos)) {
+
             const char *szTimeLimit = szTemp + (Asura_StringUtil::GetLength(szTIME_LIMIT_TOKEN) + iPos);
+
             int iValue = 0;
             if (Asura_StringUtil::GetIntValue(szTimeLimit, &iValue, false) && iValue >= 0) {
+
                 uTimeLimit = iValue;
+
             } else {
+
                 Asura_CommandConsole::Printf("Invalid timelimit.");
             }
         }
 
         unsigned int uScoreLimit = 0xFFFFFFFF;
         if (Asura_StringUtil::Contains(szTemp, szSCORE_LIMIT_TOKEN, &iPos)) {
+
             const char *szScoreLimit = szTemp + (Asura_StringUtil::GetLength(szSCORE_LIMIT_TOKEN) + iPos);
             int iValue = 0;
             if (Asura_StringUtil::GetIntValue(szScoreLimit, &iValue, false) && iValue >= 0) {
+
                 uScoreLimit = iValue;
+
             } else {
+
                 Asura_CommandConsole::Printf("Invalid scorelimit.");
             }
         }
 
+
         Asura_StringBuffer<256> xMapNameForHash(acMapName);
         unsigned int uRequestedMap = Asura_GetHashID(xMapNameForHash.GetString());
+
+
         const Sniper2_Asset_MetaData_Level *pxRequestedMapHeader = Sniper2_Asset_MetaData_Level::GetEnvironmentHeader(uRequestedMap, static_cast<unsigned char>(eGametypeToSet));
 
         if (pxRequestedMapHeader == NULL) {
+
             Asura_StringBuffer<256> xLocalisedName;
             const unsigned int uNumHeaders = Asura_DLC_Asset<Sniper2_Asset_MetaData_Level>::GetNumEntries();
             for (unsigned int u = 0u; u < uNumHeaders; ++u) {
+
                 const Sniper2_Asset_MetaData_Level *pxMapHeader = Asura_DLC_Asset<Sniper2_Asset_MetaData_Level>::GetEntryByIndex(u);
                 if (pxMapHeader == NULL) {
+
                     continue;
                 }
+
                 xLocalisedName.Print("%S", pxMapHeader->GetLocalisedName());
+
                 if (uRequestedMap == Asura_GetHashID(xLocalisedName.GetString())) {
+
                     uRequestedMap = pxMapHeader->GetMissionHash();
                     pxRequestedMapHeader = Sniper2_Asset_MetaData_Level::GetEnvironmentHeader(uRequestedMap, static_cast<unsigned char>(eGametypeToSet));
                     break;
@@ -369,95 +390,52 @@ bool Sniper2_MapRotation::Cmd_AddMapToRotation(const char *szDetails, bool bInte
         }
 
         if (pxRequestedMapHeader != NULL) {
+
             if (AddMapToRotation(uRequestedMap, (unsigned char)eGametypeToSet, uTimeLimit, uScoreLimit, 2)) {
+
                 return true;
             }
+
             if (GetNumMapsInRotation() >= 64u) {
+
                 Asura_CommandConsole::Printf("Map rotation queue is full, cannot add %s", acMapName);
+
             } else {
+
                 Asura_CommandConsole::Printf("Failed to add map %s to rotation", acMapName);
             }
+
             return false;
+
         } else {
+
             bool bMapExists = false;
             for (unsigned int u = 0u; u < Asura_DLC_Asset<Sniper2_Asset_MetaData_Level>::GetNumEntries(); ++u) {
+
                 pxRequestedMapHeader = Asura_DLC_Asset<Sniper2_Asset_MetaData_Level>::GetEntryByIndex(u);
-                if (pxRequestedMapHeader != NULL) {
-                    if (pxRequestedMapHeader->GetMissionHash() == uRequestedMap) {
-                        bMapExists = true;
-                        break;
-                    }
+                if (pxRequestedMapHeader != NULL && pxRequestedMapHeader->GetMissionHash() == uRequestedMap) {
+
+                    bMapExists = true;
+                    break;
                 }
             }
+
             if (bMapExists) {
+
                 Asura_CommandConsole::Printf("Map %s cannot be used with gametype %S", acMapName, GetGametypeAbbreviatedName(eGametypeToSet));
+
             } else {
+
                 Asura_CommandConsole::Printf("Unknown map %s", acMapName);
             }
+
             return false;
         }
     }
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01500710
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_RemoveMapRotation(unsigned int uSlot, bool bInterrogate, bool bHelp)
 {
     if (bHelp || bInterrogate) {
@@ -486,7 +464,6 @@ bool Sniper2_MapRotation::Cmd_RemoveMapRotation(unsigned int uSlot, bool bInterr
 
 
 // match: 0x015007D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_RotateMapIndex(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp) {
@@ -549,7 +526,6 @@ bool Sniper2_MapRotation::Cmd_RotateMapIndex(unsigned int uIndex, bool bInterrog
 
 
 // match: 0x01500A30
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_ClearMapRotation(bool bHelp)
 {
     if (bHelp) {
@@ -565,7 +541,6 @@ bool Sniper2_MapRotation::Cmd_ClearMapRotation(bool bHelp)
 
 
 // match: 0x01500AB0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_ListMapRotation(bool bHelp)
 {
     if (bHelp) {
@@ -659,7 +634,6 @@ bool Sniper2_MapRotation::Cmd_ListMapRotation(bool bHelp)
 
 
 // match: 0x01500F60
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_ListMaps(bool bHelp)
 {
     if (bHelp) {
@@ -729,7 +703,6 @@ bool Sniper2_MapRotation::Cmd_ListMaps(bool bHelp)
 
 
 // match: 0x01501260
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_PopulateMapName(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp || bInterrogate) {
@@ -766,7 +739,6 @@ bool Sniper2_MapRotation::Cmd_PopulateMapName(unsigned int uElementIndex, bool b
 
 
 // match: 0x01501360
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_PopulateMapGametype(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp || bInterrogate) {
@@ -796,7 +768,6 @@ bool Sniper2_MapRotation::Cmd_PopulateMapGametype(unsigned int uElementIndex, bo
 
 
 // match: 0x01501470
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_PopulateMapTimeLimit(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp || bInterrogate) {
@@ -818,7 +789,6 @@ bool Sniper2_MapRotation::Cmd_PopulateMapTimeLimit(unsigned int uElementIndex, b
 
 
 // match: 0x01501510
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Sniper2_MapRotation::Cmd_PopulateMapScoreLimit(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp || bInterrogate) {

@@ -12,8 +12,8 @@ class Asura_String;
 class Asura_DMS_FlowGraphNodeFactory : public Asura_FlowGraph_DefaultNodeFactory {
 public:
     Asura_DMS_FlowGraphNodeFactory();
+
     // match: 0x011A8E20
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
     virtual ~Asura_DMS_FlowGraphNodeFactory() {}
     virtual Asura_FlowGraph_Node *CreateNode(const unsigned int uNodeType) const;
 };
@@ -22,8 +22,8 @@ public:
 class Asura_FlowGraph_ActivateTriggerNode : public Asura_FlowGraph_Node {
 public:
     static const unsigned int uTYPE_HASH = 0xBD0E9965u;
+
     // match: 0x011A89A0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
     virtual unsigned int GetTypeHash() const { return uTYPE_HASH; }
     Asura_FlowGraph_ActivateTriggerNode();
 protected:
@@ -46,8 +46,8 @@ public:
     void Stop();
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream);
+
     // match: 0x011A9C20
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
     Asura_String *GetName() { return &m_xName; }
 private:
     static const unsigned int uCHUNK_VERSION = 0u;

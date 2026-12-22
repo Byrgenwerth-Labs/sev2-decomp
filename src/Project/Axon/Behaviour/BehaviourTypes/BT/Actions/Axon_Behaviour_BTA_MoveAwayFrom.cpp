@@ -113,8 +113,8 @@ void Axon_Behaviour_BTA_MoveAwayFrom::WriteToChunkStream(Asura_Chunk_Stream &xSt
 
 
 
+
 // match: 0x0181B970
-// stop: relocation CRC 0x64282EB6 vs 0xBAD9C846 (data CRC and all instructions/referents identical; $LN label numbering)
 bool Axon_Behaviour_BTA_MoveAwayFrom::Activate()
 {
     bool bOk = Axon_Behaviour::Activate();
@@ -144,10 +144,8 @@ bool Axon_Behaviour_BTA_MoveAwayFrom::Activate()
             bOk = false;
         }
 
-        if (bOk) {
-            if (!RePathfind(m_xPathfindBasePos)) {
-                bOk = false;
-            }
+        if (bOk && !RePathfind(m_xPathfindBasePos)) {
+            bOk = false;
         }
     }
 
@@ -161,6 +159,8 @@ bool Axon_Behaviour_BTA_MoveAwayFrom::Activate()
     }
     return bOk;
 }
+
+
 
 
 

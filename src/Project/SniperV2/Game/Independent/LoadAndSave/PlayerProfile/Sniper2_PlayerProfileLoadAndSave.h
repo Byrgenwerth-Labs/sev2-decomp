@@ -54,16 +54,16 @@ public:
     static bool DoesAutosaveHaveValidMemoryStick();
     static bool ShouldBeginProfileFlow();
     static bool ProfileFlowFinished();
+
     // match: 0x017BEB40
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static bool IsCreating() { return Platform_IsCreating(); }
     // match: 0x01676DC0
     static bool IsSaving() { return Platform_IsSaving(); }
+
     // match: 0x017BEB90
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static bool IsLoading() { return Platform_IsLoading(); }
+
     // match: 0x017BEC40
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static bool IsInProfileFlow() { return s_bProfileFlowStarted; }
     static void SetAutoSave(bool);
     static void RequestCheckPointSave();

@@ -123,8 +123,8 @@ void Sniper2_Spectator_Camera::InitialiseDeathCam(const Sniper2_EntityDamage_App
 
 
 
+
 // match: 0x017939D0
-// stop: relocation CRC 0x8617DC87 vs 0xEB359759 (exact bytes; $LN label numbering in loop)
 void Sniper2_Spectator_Camera::UpdateFollowPlayer()
 {
     if (!m_bIsFollowCam) {
@@ -135,11 +135,9 @@ void Sniper2_Spectator_Camera::UpdateFollowPlayer()
     if (pxLocalPlayer != NULL) {
         eMyTeam = pxLocalPlayer->GetMultiplayerTeam();
         Sniper2_Player *pxPlayer = Sniper2_Game_Core::GetPlayer();
-        if (pxPlayer != NULL && pxPlayer->IsLocalPlayer(m_uOwnerGuid)) {
-            if (pxPlayer->GetInputHandler() && pxPlayer->GetRespawnTimeSecs() == 0.0f && pxLocalPlayer->GetAllowToRespawn()) {
-                if (pxPlayer->GetInputHandler()->GetControlMapValue(0x2B) != 0.0f) {
-                    pxPlayer->RequestRespawn();
-                }
+        if (pxPlayer != NULL && pxPlayer->IsLocalPlayer(m_uOwnerGuid) && pxPlayer->GetInputHandler() && pxPlayer->GetRespawnTimeSecs() == 0.0f && pxLocalPlayer->GetAllowToRespawn()) {
+            if (pxPlayer->GetInputHandler()->GetControlMapValue(0x2B) != 0.0f) {
+                pxPlayer->RequestRespawn();
             }
         }
     }
@@ -215,6 +213,8 @@ void Sniper2_Spectator_Camera::UpdateFollowPlayer()
         m_uOwnerGuid = uBackup;
     }
 }
+
+
 
 
 
@@ -374,7 +374,7 @@ void Sniper2_Spectator_Camera::UpdateViewPoint()
 
 
 // match: 0x01794A30
-// stop: relocation CRC 0xBA7CC6F9 vs 0xF448D456 (exact bytes; $LN/ucIgnore label numbering in switch)
+// stop: CRC: the line table puts the GetInputHandler tests in one condition and nests the respawn test; with that the $LN match and the ucIgnore scope is 3 short, unexplained
 void Sniper2_Spectator_Camera::UpdateDeathCam()
 {
     Asura_Matrix_3x3 xAimOri;
@@ -661,90 +661,137 @@ void Sniper2_Spectator_Camera::Update()
     }
 }
 
+
 // match: 0x017960E0
-// stop: relocation CRC 0x3096957F vs 0x6F654E6C (exact bytes; $LN label numbering in nested conditionals)
 void Sniper2_Spectator_Camera::UpdateTracking(const Sniper2_ClientEntity_ViewPoint *pxView, Asura_Matrix_3x3 &xOrientation)
 {
     Asura_Matrix_3x3 xViewOri;
     Asura_Vector_3 xLookAtDir(0.0f, 0.0f, 0.0f);
     Asura_Vector_3 xTrackDir(0.0f, 0.0f, 0.0f);
+
     if (m_eSpectatorMode == VIEWPOINT_CAM) {
+
         xViewOri = pxView->GetOrientation();
         xLookAtDir = Asura_Vector_3(xViewOri.e13, xViewOri.e23, xViewOri.e33);
         xLookAtDir.Normalise();
     }
+
     float fDistForFinalLOSTest = 999.0f;
     Sniper2_ClientEntity_Actor *pxActor = Sniper2_ClientEntity_Actor::FindEntity(m_uTrackingActorGuid);
+
     if (m_fTrackingTargetHiddenTimer > 2.0f && m_eDeathCamPhase != TRACK_KILLER) {
+
+
         m_fTrackingTargetHiddenTimer = 0.0f;
         m_uTrackingActorGuid = 999u;
+
     } else if (pxActor == NULL) {
+
+
         m_uTrackingActorGuid = 999u;
+
     } else {
+
         Asura_Vector_3 xMarkerPos;
         pxActor->GetMarkerLocationFromHash(0xE5A85D03u, &xMarkerPos, NULL, true, -1, false);
+
         if (pxActor->IsDead()) {
+
             Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = pxActor->GetAnimationHandler();
             if (pxAnimHandler != NULL && pxAnimHandler->IsRagDollAsleep()) {
+
                 if (m_eSpectatorMode != DEATH_CAM) {
+
+
                     m_uTrackingActorGuid = 999u;
+
                 } else {
+
                     xTrackDir = xMarkerPos - GetCameraPosition();
                     fDistForFinalLOSTest = xTrackDir.Normalise();
                 }
+
             } else if (pxAnimHandler != NULL) {
+
+
                 xTrackDir = xMarkerPos - GetCameraPosition();
                 fDistForFinalLOSTest = xTrackDir.Normalise();
             }
+
         } else {
+
+
             Asura_Vector_3 xDirection = xMarkerPos - GetCameraPosition();
             fDistForFinalLOSTest = xDirection.Normalise();
             if (m_eSpectatorMode == VIEWPOINT_CAM) {
+
                 if (IsVectorInViewVolume(pxView->GetOrientation(), xDirection)) {
+
                     xTrackDir = xDirection;
+
                 } else {
+
+
                     m_uTrackingActorGuid = 999u;
                     fDistForFinalLOSTest = 999.0f;
                 }
+
             } else {
+
                 xTrackDir = xDirection;
                 if (m_bFirstUpdate && m_eDeathCamPhase == TRACK_KILLER) {
+
                     m_xDeathCamLastGoodDir = xTrackDir;
                     m_bFirstUpdate = false;
                 }
             }
         }
     }
+
+
     if (Sniper2_ClientEntity_PlayerInfo::GetList()->GetNumEntries() > 1 && m_uTrackingActorGuid == 999u && m_eSpectatorMode == VIEWPOINT_CAM) {
+
         Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
         float fNearest = 999.0f;
         while (!xPlayerIt.Done()) {
+
             const Sniper2_ClientEntity_PlayerInfo *pxPlayer = xPlayerIt.GetCurrent();
             Sniper2_ClientEntity_Actor *pxActor2 = Sniper2_ClientEntity_Actor::FindEntity(pxPlayer->GetPuppetGuid());
             if (pxActor2 != NULL && pxActor2->GetGuid() != m_uOwnerGuid) {
+
+
                 bool bCheckThisActor = false;
                 if (!pxActor2->IsDead()) {
+
                     bCheckThisActor = true;
+
                 } else {
+
                     Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = pxActor2->GetAnimationHandler();
                     if (pxAnimHandler != NULL && !pxAnimHandler->IsRagDollAsleep()) {
+
                         bCheckThisActor = true;
                     }
                 }
+
                 if (bCheckThisActor) {
+
                     Asura_Vector_3 xMarkerPos;
                     pxActor2->GetMarkerLocationFromHash(0xE5A85D03u, &xMarkerPos, NULL, true, -1, false);
                     Asura_Vector_3 xDirection = xMarkerPos - pxView->GetPosition();
                     float fDist = xDirection.Normalise();
-                    if (fDist < fNearest) {
-                        if (IsVectorInViewVolume(pxView->GetOrientation(), xDirection)) {
-                            Asura_LOS_InputData xInput(pxView->GetPosition(), xDirection, m_uOwnerGuid, fDist + 0.25f);
-                            Asura_LOS_OutputData xOutput(*Asura_LOS::TestAgainstEverything(&xInput));
-                            if (!xOutput.m_bHitEnvironment && xOutput.m_uHitEntity == pxActor2->GetGuid()) {
-                                m_uTrackingActorGuid = pxActor2->GetGuid();
-                                fNearest = fDist;
-                                xTrackDir = xDirection;
-                            }
+
+                    if (fDist < fNearest && IsVectorInViewVolume(pxView->GetOrientation(), xDirection)) {
+
+
+                        Asura_LOS_InputData xInput(pxView->GetPosition(), xDirection, m_uOwnerGuid, fDist + 0.25f);
+                        Asura_LOS_OutputData xOutput(*Asura_LOS::TestAgainstEverything(&xInput));
+                        if (!xOutput.m_bHitEnvironment && xOutput.m_uHitEntity == pxActor2->GetGuid()) {
+
+
+                            m_uTrackingActorGuid = pxActor2->GetGuid();
+                            fNearest = fDist;
+                            xTrackDir = xDirection;
                         }
                     }
                 }
@@ -753,13 +800,21 @@ void Sniper2_Spectator_Camera::UpdateTracking(const Sniper2_ClientEntity_ViewPoi
         }
         fDistForFinalLOSTest = fNearest;
     }
+
     if (m_uTrackingActorGuid != 999u) {
+
         if (m_eSpectatorMode == VIEWPOINT_CAM || m_eDeathCamPhase == TRACK_KILLER) {
+
+
+
             Asura_LOS_InputData xInput(m_xCameraPosition, xTrackDir, m_uOwnerGuid, fDistForFinalLOSTest + 0.25f);
             xInput.m_uFlags |= 1u;
             Asura_LOS_OutputData xOutput(*Asura_LOS::TestAgainstEverything(&xInput));
             if (xOutput.m_bHitEnvironment || xOutput.m_uHitEntity != m_uTrackingActorGuid) {
+
+
                 if (pxActor != NULL) {
+
                     Asura_Vector_3 xMarkerPos;
                     pxActor->GetMarkerLocationFromHash(0xE5A85D04u, &xMarkerPos, NULL, true, -1, false);
                     xInput.m_xDirection = xMarkerPos - m_xCameraPosition;
@@ -767,94 +822,39 @@ void Sniper2_Spectator_Camera::UpdateTracking(const Sniper2_ClientEntity_ViewPoi
                     xInput.m_fInitialMaximumRange = fDistForFinalLOSTest;
                     xOutput = Asura_LOS_OutputData(*Asura_LOS::TestAgainstEverything(&xInput));
                     if (xOutput.m_bHitEnvironment || xOutput.m_uHitEntity != m_uTrackingActorGuid) {
+
                         m_fTrackingTargetHiddenTimer += Asura_Timers::GetGameTimeSlice();
+
                     } else {
+
+
                         m_fTrackingTargetHiddenTimer = 0.0f;
                         m_xDeathCamLastGoodDir = xTrackDir;
                     }
+
                 } else {
+
                     m_fTrackingTargetHiddenTimer += Asura_Timers::GetGameTimeSlice();
                 }
+
             } else {
+
+
                 m_fTrackingTargetHiddenTimer = 0.0f;
                 m_xDeathCamLastGoodDir = xTrackDir;
             }
         }
+
         if (m_eSpectatorMode == VIEWPOINT_CAM || m_eDeathCamPhase == LOOK_AT_CORPSE) {
+
             Asura_Maths::OrientationFromDirection(xOrientation, xTrackDir);
+
         } else if (m_eDeathCamPhase == TRACK_KILLER) {
+
             Asura_Maths::OrientationFromDirection(xOrientation, m_xDeathCamLastGoodDir);
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01796D30
 bool Sniper2_Spectator_Camera::IsVectorInViewVolume(const Asura_Matrix_3x3 &xViewOri, const Asura_Vector_3 &xDirection)
 {

@@ -237,79 +237,109 @@ const Sniper2_InventoryItem_Projectile *Sniper2_InventoryItem_Projectile::GetCli
     return NULL;
 }
 
+
 // match: 0x016B6A10
-// stop: CRC on switch $LN label numbering only (0 bytes differ)
 // Sniper2_InventoryItem_Projectile::OnStateChange
 void Sniper2_InventoryItem_Projectile::OnStateChange(const unsigned int uOldState, const unsigned int uNewState)
 {
+
     Sniper2_Inventory_Item::OnStateChange(uOldState, uNewState);
+
     if (uNewState != USING && m_pxProjectileArc != NULL) {
+
         delete m_pxProjectileArc;
         m_pxProjectileArc = NULL;
     }
+
     switch (uOldState) {
+
     case END_USING:
     {
         if (GetParentSystem().IsClientSide()) {
+
             Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
             if (pxActor != NULL) {
+
+
                 pxActor->SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_ITEM, Sniper2_ClientEntity_Actor::AIM_DIRECTION_NOT_USED);
+
                 if (m_bWeaponStowed) {
+
                     pxActor->DrawWeaponFromMarkerPoint(false);
                 }
             }
         }
+
+
         break;
     }
     default:
         break;
     }
     switch (uNewState) {
+
     case BEGIN_USING:
     {
         m_uProjectileAACAHash = 0u;
         m_uProjectileDeltaAACAHash = 0u;
         m_uCurrentProjectileGuid = ASURA_GUID_UNREGISTERED;
         m_fTimer = 0.0f;
+
         m_bSentCreateMessage = false;
         m_bSentThrowMessage = false;
         m_bWeaponStowed = false;
         m_bQuickThrow = false;
+
         if (GetParentSystem().IsClientSide()) {
+
             Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
+
             if (pxActor != NULL) {
+
                 pxActor->TeleportWeaponToStorageMarkerPoint(false);
                 m_bWeaponStowed = true;
             }
+
             bool bIsInCover = (pxActor != NULL && pxActor->IsLocalPlayer() && pxActor->IsInCover(false));
+
             if (!bIsInCover) {
+
                 PlayAnimation(uNewState);
             }
         }
+
         break;
     }
     case USING:
     {
         const Sniper2_GenericProjectileData *pxGPD = Sniper2_GenericProjectileData::GetDataByHash(GetItemBlueprintHash(), 0x2D6282F8, GetItemBlueprintHash());
         m_fTimer = pxGPD->GetTimer();
-        if (GetParentSystem().IsClientSide() && !m_bQuickThrow) {
-            if (GetCurrentTransitionType() < 2u) {
-                PlayAnimation(uNewState);
-            }
+
+        if (GetParentSystem().IsClientSide() && !m_bQuickThrow && GetCurrentTransitionType() < 2u) {
+
+            PlayAnimation(uNewState);
         }
+
         break;
     }
     case END_USING:
     {
         if (GetCurrentTransitionType() < 2u) {
+
+
             if (GetParentSystem().IsClientSide() && !m_bDropProjectile) {
+
                 PlayAnimation(uNewState);
             }
+
             Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
             if (pxActor != NULL) {
+
+
                 pxActor->SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_ITEM, Sniper2_ClientEntity_Actor::AIM_DIRECTION_LOCK);
             }
         }
+
         break;
     }
     case IDLING:
@@ -318,53 +348,23 @@ void Sniper2_InventoryItem_Projectile::OnStateChange(const unsigned int uOldStat
         m_uProjectileDeltaAACAHash = 0u;
         m_uCurrentProjectileGuid = ASURA_GUID_UNREGISTERED;
         m_fTimer = 0.0f;
+
         m_bSentCreateMessage = false;
         m_bSentThrowMessage = false;
         Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
         if (pxActor != NULL && pxActor->IsPlayerThrowingGrenadeFromCover()) {
+
             pxActor->SetPlayerThrowingGrenadeFromCover(false);
         }
+
+
+
         break;
     }
     default:
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x016B7010
 // Sniper2_InventoryItem_Projectile::PlayAnimation

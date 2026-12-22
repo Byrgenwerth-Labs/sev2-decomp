@@ -16,9 +16,9 @@
 
 
 // data: 0x01A3594C
-float dbg_fTripMineTriggerBoxGrowAmount = 0.025f;
+static float dbg_fTripMineTriggerBoxGrowAmount = 0.025f;
 // data: 0x01A35950
-float dbg_fTripMineTriggerBoxOffGroundDistance = 0.2f;
+static float dbg_fTripMineTriggerBoxOffGroundDistance = 0.2f;
 
 
 
@@ -126,7 +126,7 @@ Asura_Entity *Sniper2_ServerEntity_TripMine::CreateForChunkRead(unsigned int uGu
 
 
 // match: 0x015D5040
-// stop: relocation CRC 0x6943399B vs 0xDB5D7D78 (data CRC and all instructions/referents identical; ucIgnore scope numbering)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; 3 slots)
 void Sniper2_ServerEntity_TripMine::GetTriggerOBB(Asura_OBB &xOBB) const
 {
     Asura_Vector_3 xOffset = m_xWireEndPosition - GetPosition();

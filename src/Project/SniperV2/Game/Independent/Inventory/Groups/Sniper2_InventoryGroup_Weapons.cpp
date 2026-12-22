@@ -65,37 +65,46 @@ Sniper2_Inventory_Item *Sniper2_InventoryGroup_Weapons::CreateItemFromType(const
 }
 
 
-
-
 // match: 0x016B3880
-// stop: relocation CRC 0x4C0581E5 vs 0x8C6D9A5B (data CRC and all instructions/referents identical; $LN label numbering)
 // Sniper2_InventoryGroup_Weapons::AddNewItem
 bool Sniper2_InventoryGroup_Weapons::AddNewItem(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup)
 {
     Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(FindItemByBlueprintHash(uHash));
+
     bool bSwappingSame = true;
+
     if (pxWeapon == NULL) {
+
         pxWeapon = Sniper2_InventoryWeapon_RangedWeapon::CreateWeaponFromBlueprint(uHash, *this);
         bSwappingSame = false;
     }
-
     if (pxWeapon != NULL) {
+
         Sniper2_InventoryWeapon_RangedWeapon *pxOutgoingWeapon = NULL;
+
         if (bSwappingSame) {
+
             pxOutgoingWeapon = pxWeapon;
+
         } else {
+
             Asura_TemplateHashTree_Iterator<Sniper2_Inventory_Item *> xIterator(m_xItemTree);
             while (!xIterator.Done()) {
+
                 Sniper2_Inventory_Item **ppxCurrentItem = xIterator.GetCurrent();
                 if (ppxCurrentItem != NULL) {
+
                     Sniper2_Inventory_Item *pxCurrentItem = *ppxCurrentItem;
-                    if (pxCurrentItem != NULL) {
-                        if (pxCurrentItem->GetItemBlueprintHash() != uHash) {
-                            const unsigned int uCurrentPriority = pxCurrentItem->GetPriority();
-                            if (uCurrentPriority == pxWeapon->GetPriority()) {
-                                pxOutgoingWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(pxCurrentItem);
-                                break;
-                            }
+
+
+                    if (pxCurrentItem != NULL && pxCurrentItem->GetItemBlueprintHash() != uHash) {
+
+                        const unsigned int uCurrentPriority = pxCurrentItem->GetPriority();
+
+                        if (uCurrentPriority == pxWeapon->GetPriority()) {
+
+                            pxOutgoingWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(pxCurrentItem);
+                            break;
                         }
                     }
                 }
@@ -104,34 +113,41 @@ bool Sniper2_InventoryGroup_Weapons::AddNewItem(const unsigned int uHash, unsign
         }
 
         if (pxOutgoingWeapon != NULL) {
+
             bool bDropAmmo = true;
+
             if (pxOutgoingWeapon->GetAmmoType() == pxWeapon->GetAmmoType()) {
+
                 bDropAmmo = false;
             }
 
             if (GetParentSystem().IsServerSide() && bSpawnPickup) {
+
                 Sniper2_ServerEntity_Actor *pxActor = GetParentSystem().GetParentServerActor();
                 if (pxActor != NULL) {
+
                     Sniper2_InventoryItem_Weapon::WeaponLocationType eDropFrom = Sniper2_InventoryItem_Weapon::LT_RIGHTHAND;
                     if (pxOutgoingWeapon->GetItemBlueprintHash() != m_uCurrentItemHash) {
+
                         eDropFrom = Sniper2_InventoryItem_Weapon::LT_HOLSTERED;
                     }
                     pxActor->DropWeaponPickup(pxOutgoingWeapon->GetItemBlueprintHash(), bDropAmmo, eDropFrom);
                 }
             }
-
             if (bDropAmmo) {
+
                 Sniper2_AmmoType *pxAmmo = pxOutgoingWeapon->GetAmmoTypePtr();
                 if (pxAmmo != NULL) {
+
                     pxAmmo->SetAmmoQuantity(0u);
                 }
             }
-
             if (pxOutgoingWeapon->GetItemBlueprintHash() == m_uCurrentItemHash) {
+
                 m_uCurrentItemHash = 0u;
             }
-
             if (pxOutgoingWeapon != pxWeapon) {
+
                 pxOutgoingWeapon->Shutdown();
                 DestroyItemIfExists(pxOutgoingWeapon->GetItemBlueprintHash());
             }
@@ -139,21 +155,27 @@ bool Sniper2_InventoryGroup_Weapons::AddNewItem(const unsigned int uHash, unsign
 
         unsigned int uCollectedAmmo = 0u;
         if (uQuantity < pxWeapon->GetMagazineSize()) {
+
             pxWeapon->SetCurrentAmmoQuantity(uQuantity);
             uCollectedAmmo = uQuantity;
+
         } else {
+
             pxWeapon->SetCurrentAmmoQuantity(pxWeapon->GetMagazineSize());
             uCollectedAmmo = pxWeapon->GetMagazineSize();
             Sniper2_AmmoStore *pxAmmoStore = GetParentSystem().GetAmmoStore();
             if (pxAmmoStore != NULL) {
+
                 unsigned int uAmmoBefore = 0u;
                 Sniper2_AmmoType *pxAmmo = pxWeapon->GetAmmoTypePtr();
                 if (pxAmmo != NULL) {
+
                     uAmmoBefore = pxAmmo->GetAmmoQuantity();
                 }
                 pxAmmoStore->AddAmmoQuantity(uQuantity - pxWeapon->GetMagazineSize(), pxWeapon->GetAmmoType());
                 pxAmmo = pxWeapon->GetAmmoTypePtr();
                 if (pxAmmo != NULL) {
+
                     uCollectedAmmo += pxAmmo->GetAmmoQuantity() - uAmmoBefore;
                 }
             }
@@ -161,6 +183,7 @@ bool Sniper2_InventoryGroup_Weapons::AddNewItem(const unsigned int uHash, unsign
         uQuantity = uCollectedAmmo;
 
         if (!bSwappingSame) {
+
             pxWeapon->PostLoadInitialise();
         }
 
@@ -168,31 +191,8 @@ bool Sniper2_InventoryGroup_Weapons::AddNewItem(const unsigned int uHash, unsign
 
         return true;
     }
-
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -301,8 +301,8 @@ void Sniper2_InventoryGroup_Weapons::AutoSetDefaultWeapon()
     }
 }
 
+
 // match: 0x016B4120
-// stop: relocation CRC 0xE453A947 vs 0x48689515 (data CRC and all instructions/referents identical; $LN label numbering)
 // Sniper2_InventoryGroup_Weapons::GetItemOfType
 const Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetItemOfType(Sniper2InventoryItemType eType) const
 {
@@ -310,15 +310,15 @@ const Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetI
     while (!xIterator.Done()) {
         const Sniper2_Inventory_Item *const *ppxCurrentItem = xIterator.GetCurrent();
         const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = (ppxCurrentItem != NULL) ? static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem) : NULL;
-        if (pxCurrentWeapon != NULL) {
-            if (pxCurrentWeapon->GetItemType() == eType) {
-                return pxCurrentWeapon;
-            }
+        if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetItemType() == eType) {
+            return pxCurrentWeapon;
         }
         xIterator.Next();
     }
     return NULL;
 }
+
+
 
 // match: 0x016B4270
 // Sniper2_InventoryGroup_Weapons::GetWeaponBySlot
@@ -351,8 +351,8 @@ Sniper2_InventoryGroup_Weapons::Sniper2_InventoryGroup_Weapons(Sniper2_Inventory
     SetGroupType(Sniper2_Inventory_Group::WEAPON);
 }
 
+
 // match: 0x016B45A0
-// stop: relocation CRC 0xB786D742 vs 0xA1BDD74D (data CRC and all instructions/referents identical; $LN label numbering)
 // Sniper2_InventoryGroup_Weapons::GetItemByAmmoType
 const Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetItemByAmmoType(const unsigned int uAmmoType) const
 {
@@ -361,18 +361,18 @@ const Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetI
         Sniper2_Inventory_Item *const *ppxCurrentItem = xIterator.GetCurrent();
         if (ppxCurrentItem != NULL) {
             const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem);
-            if (pxCurrentWeapon != NULL) {
-                if (pxCurrentWeapon->GetAmmoType() == uAmmoType) {
-                    return pxCurrentWeapon;
-                }
+            if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetAmmoType() == uAmmoType) {
+                return pxCurrentWeapon;
             }
         }
         xIterator.Next();
     }
     return NULL;
 }
+
+
+
 // match: 0x016B46E0
-// stop: relocation CRC 0xCFD3AA43 vs 0xB2063507 (data CRC and all instructions/referents identical; $LN label numbering)
 // Sniper2_InventoryGroup_Weapons::GetItemByAmmoType
 Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetItemByAmmoType(const unsigned int uAmmoType)
 {
@@ -381,18 +381,18 @@ Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetItemByA
         Sniper2_Inventory_Item **ppxCurrentItem = xIterator.GetCurrent();
         if (ppxCurrentItem != NULL) {
             Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem);
-            if (pxCurrentWeapon != NULL) {
-                if (pxCurrentWeapon->GetAmmoType() == uAmmoType) {
-                    return pxCurrentWeapon;
-                }
+            if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetAmmoType() == uAmmoType) {
+                return pxCurrentWeapon;
             }
         }
         xIterator.Next();
     }
     return NULL;
 }
+
+
+
 // match: 0x016B4820
-// stop: relocation CRC 0x7675F429 vs 0x5C9D8429 (data CRC and all instructions/referents identical; $LN label numbering)
 // Sniper2_InventoryGroup_Weapons::GetWeaponByWeaponType
 Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetWeaponByWeaponType(SNIPER2_WEAPON_TYPE eWeaponType)
 {
@@ -401,16 +401,16 @@ Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetWeaponB
         Sniper2_Inventory_Item **ppxCurrentItem = xIterator.GetCurrent();
         if (ppxCurrentItem != NULL) {
             Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem);
-            if (pxCurrentWeapon != NULL) {
-                if (pxCurrentWeapon->GetWeaponType() == eWeaponType) {
-                    return pxCurrentWeapon;
-                }
+            if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == eWeaponType) {
+                return pxCurrentWeapon;
             }
         }
         xIterator.Next();
     }
     return NULL;
 }
+
+
 // match: 0x016B4950
 // Sniper2_InventoryGroup_Weapons::IsPrimaryWeapon
 bool Sniper2_InventoryGroup_Weapons::IsPrimaryWeapon(unsigned int uWeaponHash) const

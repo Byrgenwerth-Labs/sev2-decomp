@@ -719,16 +719,16 @@ Asura_Container_Handle Asura_Container_System::RegisterClientInstanceInterface(A
     return s_xCurrentClientInstanceInterfaceHandle;
 }
 
+
 // match: 0x00EEDF10
-// stop: Asura_Collection_BinaryTree takes the Asura_Container_Handle key (and data) by value; the target passes them by const reference
 // Asura_Container_System::UnregisterClientInstanceInterface
 bool Asura_Container_System::UnregisterClientInstanceInterface(Asura_Container_Handle xInstanceHandle)
 {
     return s_xClientInstanceInterfaces.Erase(xInstanceHandle);
 }
 
+
 // match: 0x00EEDF60
-// stop: Asura_Collection_BinaryTree takes the Asura_Container_Handle key (and data) by value; the target passes them by const reference
 // Asura_Container_System::FindClientInstanceInterface
 Asura_ContainerInterface_ClientInstance *Asura_Container_System::FindClientInstanceInterface(const Asura_Container_Handle &xHandle)
 {

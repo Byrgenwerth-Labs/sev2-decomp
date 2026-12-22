@@ -41,8 +41,8 @@ bool Axon_Behaviour_BTC_OrientationCheck::IsBaseOrDerivativeOf(const unsigned in
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_ORIENTATION_CHECK) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
+
 // match: 0x0183C3B0
-// stop: relocation CRC only ($LN base +1: one code-less label in the line gap 57-60; `if (uVersion < uCURRENT_CHUNK_VERSION) { }` there, always false at version 0, gives the target's CRC, the original statement unknown)
 void Axon_Behaviour_BTC_OrientationCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
@@ -50,11 +50,11 @@ void Axon_Behaviour_BTC_OrientationCheck::ReadFromChunkStream(Asura_Chunk_Stream
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_OrientationCheck::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
+    } else {
+
+
+        PARENT::ReadFromChunkStream(xStream);
     }
-
-    PARENT::ReadFromChunkStream(xStream);
-
 
 
 

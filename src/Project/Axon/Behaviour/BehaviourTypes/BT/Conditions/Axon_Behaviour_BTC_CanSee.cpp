@@ -49,33 +49,32 @@ bool Axon_Behaviour_BTC_CanSee::IsBaseOrDerivativeOf(const unsigned int uBehavio
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_CAN_SEE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
+
 // match: 0x01834B00
-// stop: relocation CRC 0x055F43B4 vs 0xCCB3E95E (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
-void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
-    }
+    } else {
+        PARENT::ReadFromChunkStream(xStream);
 
-    PARENT::ReadFromChunkStream(xStream);
+        if (uVersion == 1) { return; }
 
-    if (uVersion == 1) {
-        return;
-    }
 
-    if (uVersion == 0) {
 
-        Axon_MetaValue xMetaValue;
-        xMetaValue.ReadFromChunkStream(xStream);
-        xMetaValue.ReadFromChunkStream(xStream);
-        xMetaValue.ReadFromChunkStream(xStream);
+        if (uVersion == 0) {
+
+            Axon_MetaValue xMetaValue;
+            xMetaValue.ReadFromChunkStream(xStream);
+            xMetaValue.ReadFromChunkStream(xStream);
+            xMetaValue.ReadFromChunkStream(xStream);
+        }
     }
 }
+
 // match: 0x01834CA0
 void Axon_Behaviour_BTC_CanSee::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -83,7 +82,6 @@ void Axon_Behaviour_BTC_CanSee::WriteToChunkStream(Asura_Chunk_Stream &xStream) 
 
     PARENT::WriteToChunkStream(xStream);
 }
-
 // match: 0x01834D10
 void Axon_Behaviour_BTC_CanSee::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
