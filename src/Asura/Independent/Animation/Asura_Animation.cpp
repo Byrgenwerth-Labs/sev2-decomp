@@ -884,33 +884,33 @@ void Asura_Animation::PlaySound(const int iSoundID, const Asura_Hierarchy_Anim &
 
 
                 }
-
-                else if (uSoundMarkerFlags & 9)
-                {
-
-
-                    Asura_Animation_SoundInstance *pxInstance = Asura_Animation_System::AllocateSoundInstance();
-                    if (pxInstance)
+                else {
+                    if (uSoundMarkerFlags & 9)
                     {
 
-                        pxInstance->m_iAnimSoundID = iSoundID;
-                        pxInstance->m_uEventHash = uSoundEvent;
-                        pxInstance->m_uAnimHash = xAnimation.GetHashID();
-                        pxInstance->m_pxNext = m_pxFirstSoundInstance;
-                        pxInstance->m_bFollowSkin = (uSoundMarkerFlags & 1) ? true : false;
-                        pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) ? true : false;
-                        m_pxFirstSoundInstance = pxInstance;
 
-                        Asura_Sound_Event_System::PlayEvent(pxEvent, &pxInstance->m_iHandle, &xPosition, 1.0f, GetParentEntityGUID(), 1.0f);
+                        Asura_Animation_SoundInstance *pxInstance = Asura_Animation_System::AllocateSoundInstance();
+                        if (pxInstance)
+                        {
+
+                            pxInstance->m_iAnimSoundID = iSoundID;
+                            pxInstance->m_uEventHash = uSoundEvent;
+                            pxInstance->m_uAnimHash = xAnimation.GetHashID();
+                            pxInstance->m_pxNext = m_pxFirstSoundInstance;
+                            pxInstance->m_bFollowSkin = (uSoundMarkerFlags & 1) ? true : false;
+                            pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) ? true : false;
+                            m_pxFirstSoundInstance = pxInstance;
+
+                            Asura_Sound_Event_System::PlayEvent(pxEvent, &pxInstance->m_iHandle, &xPosition, 1.0f, GetParentEntityGUID(), 1.0f);
+                        }
+
                     }
-
-                }
-                else {
-                    Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, &xPosition, 1.0f, GetParentEntityGUID(), 1.0f);
+                    else {
+                        Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, &xPosition, 1.0f, GetParentEntityGUID(), 1.0f);
+                    }
                 }
             }
         }
-
 
 
         if (pxSoundProp->m_uDialogueEvent)
@@ -1706,7 +1706,7 @@ const Asura_Bounding_Box *Asura_Animation::GetBoneBB(int iBoneIdx) const
 
 
 
-    if (!m_apxSkins[0]) return NULL;
+    if (!m_apxSkins[0]) { return NULL; }
 
     if (m_uSkinCount == 1)
     {
@@ -1729,7 +1729,7 @@ const Asura_Bounding_Box *Asura_Animation::GetBoneBB(int iBoneIdx) const
 // match: 0x00B76A70
 const Asura_Bounding_Box *Asura_Animation::GetManualBoneBB(int iBoneIdx) const
 {
-    if (!m_apxSkins[0]) return NULL;
+    if (!m_apxSkins[0]) { return NULL; }
 
 
 
@@ -2137,7 +2137,7 @@ bool Asura_Animation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matri
 
 
     ASURA_ASSERTF(m_apxSkins[0]->m_pxSectionBoundingBoxData, "no bounding box data for skin '%s'", m_apxSkins[0]->Name.GetString());
-    if (!m_apxSkins[0]->m_pxSectionBoundingBoxData) return false;
+    if (!m_apxSkins[0]->m_pxSectionBoundingBoxData) { return false; }
 
 
 
@@ -2188,8 +2188,8 @@ bool Asura_Animation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matri
 
                 bLOSHit = true;
             }
-
         }
+
         else {
             UpdateBoneWorkspace(*pxTweenStore, xPosition, xOrient);
 
@@ -3235,268 +3235,3 @@ bool Asura_AnimationFromPose_RootPosAndOriFunctor_ActorRagdollToFloor::Calculate
         return false; }
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
