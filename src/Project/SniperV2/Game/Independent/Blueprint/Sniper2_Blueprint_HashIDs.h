@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Sniper2_Enums.h"
 static const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_ANGLE_INITIAL = "Camera.Angle.Initial";
 static const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_ANGLE_FINAL = "Camera.Angle.Final";
 static const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_OFFSET_INITIAL = "Camera.Offset.Initial";
