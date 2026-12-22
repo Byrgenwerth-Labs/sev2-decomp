@@ -11,7 +11,7 @@ class Asura_Cutscene_Actor;
 class Asura_Cutscene_Actor_Camera;
 class Asura_Cutscene_Event;
 class Asura_Bounding_Rectangle;
-
+const float fASURA_DEFAULT_SUBTITLE_FADE_TIME = 0.25f;
 // guess: declared with the class it types (GetCutsceneType)
 enum Asura_Cutscene_Type {
     ACT_StandardCutscene = 0,

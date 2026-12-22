@@ -21,8 +21,8 @@
 #include "Core/Asura_Maths.h"
 
 
-// data: 0x0193CFB8
-static const float fASURA_DEFAULT_SUBTITLE_FADE_TIME = 0.25f;
+
+
 // data: 0x01A2D0A8
 static float dbg_fCutsceneForceFrameTime = -1.0f;
 // data: 0x01A2D0AC
