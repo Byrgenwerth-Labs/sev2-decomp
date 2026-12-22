@@ -633,8 +633,8 @@ void Sniper2_ClientEntity_PhysicalObject::Render()
     }
 }
 // match: 0x015314B0
-bool Sniper2_ClientEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_ClientEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData) {
     if (GetIgnoreForLOS()) return false;
 
     if (s_bUseIgnoreForAIVisionFlagInLOSTest && m_bIgnoreForAIVisionLOS)

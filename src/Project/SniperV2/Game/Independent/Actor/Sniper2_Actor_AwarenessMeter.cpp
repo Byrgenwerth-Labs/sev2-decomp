@@ -448,8 +448,8 @@ bool Sniper2_Actor_AwarenessMeter::IsPointerActive(const unsigned int uGuid) {
 
     return false;
 }
+
 // match: 0x016ED3F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_AwarenessMeter::AddPointer(unsigned int uAIGuid, AWARENESS_STATE eState, bool bIsVehicle) {
     if (s_pxAwarenessMeter != NULL) {
 
