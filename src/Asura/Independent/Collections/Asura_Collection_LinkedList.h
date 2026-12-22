@@ -223,18 +223,18 @@
 
 
 
-
 template<class T>
 class Asura_CollectionNode_DoublyLinkedList_Base {
 public:
     Asura_CollectionNode_DoublyLinkedList_Base();
     void SetData(const T &);
+    const T &GetData() const;
     const T *GetDataPointer() const;
     // match: 0x010CBFF0
     void SetPrevious(Asura_CollectionNode_DoublyLinkedList_Base *pxNode) { m_pxPrevious = pxNode; }
     // match: 0x010CC040
     void SetNext(Asura_CollectionNode_DoublyLinkedList_Base *pxNode) { m_pxNext = pxNode; }
-    const T &GetData() const;
+    // match: 0x00B4BDE0
     T &GetData() { return *m_pxData; }
     // match: 0x00C79EF0
     T *GetDataPointer() { return m_pxData; }
@@ -359,9 +359,11 @@ public:
         xIterator.Next();
         return EraseNode(pxCurrentNode);
     }
-
+    // match: 0x01536900
     const DataType *GetBack() const { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
+    // match: 0x00C97B60
     DataType *GetFront() { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
+    // match: 0x01536960
     const DataType *GetFront() const { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
     // match: 0x018100A0
     Iterator FindIterator(typename Asura_Collection_Param<T>::Type xTarget)
@@ -381,15 +383,21 @@ public:
     }
     ConstIterator FindIterator(const DataType &) const;
     bool Contains(const DataType &) const;
+    // match: 0x00B4A630
     unsigned int GetSize() const { return m_uSize; }
     // match: 0x010353F0
     bool IsEmpty() const { return m_uSize == 0; }
     // match: 0x00C923E0
     Iterator GetBegin() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this); }
+    // match: 0x00B6AD00
     ConstIterator GetBegin() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this); }
+    // match: 0x00B7DA90
     Iterator GetEnd() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetBackSentinel()); }
+    // match: 0x017923D0
     ConstIterator GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetBackSentinel()); }
+    // match: 0x00B7CD20
     Iterator BeginIteration() { return GetBegin(); }
+    // match: 0x00B694C0
     ConstIterator BeginIteration() const { return GetBegin(); }
     SaveIterator BeginSaveIteration() const;
 
@@ -453,14 +461,6 @@ private:
             return true;
         }
     }
-
-
-
-
-
-
-
-
 
 
 
