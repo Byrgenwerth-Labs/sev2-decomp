@@ -2538,29 +2538,29 @@ float Asura_Font_System::GetFontHeight()
 
 
 
+
 // match: 0x011596E0
-// stop: CRC ucIgnore scope id differs (0 bytes differ)
 // Asura_Font_System::DestroyFont
 void Asura_Font_System::DestroyFont(int iFontHandle)
 {
-    const Asura_Font *pxFont;
-    pxFont = Asura_Font_System::GetFont(iFontHandle);
+    const Asura_Font *pxFont = Asura_Font_System::GetFont(iFontHandle);
 
 
 
 
 
 
-    ASURA_ASSERT(pxFont->m_uNumGlyphPages == 1, "");
-    const Asura_Font_GlyphPage &xFontGlyphPage = *pxFont->m_pxGlyphPages;
+    {
+        ASURA_ASSERT(pxFont->m_uNumGlyphPages == 1, "");
+        const Asura_Font_GlyphPage &xFontGlyphPage = *pxFont->m_pxGlyphPages;
 
-    Asura_Texture_Management::DestroyTexture(xFontGlyphPage.m_iFontTextureIndex);
+        Asura_Texture_Management::DestroyTexture(xFontGlyphPage.m_iFontTextureIndex);
+
+    }
 
     delete Asura_Font_System::s_apxFontStorage[iFontHandle];
     Asura_Font_System::s_apxFontStorage[iFontHandle] = NULL;
 } // pdbx: the closing brace's line entry is line 2563
-
-
 
 
 
