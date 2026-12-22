@@ -397,8 +397,8 @@ public:
 
 
 
-    float GetFOV() const;
-    void SetFOV(float fFOV);
+    float GetFOV() const { return m_fCurrentFOV; } // match: 0x00D3D190
+    void SetFOV(float fFOV) { m_fCurrentFOV = fFOV; } // match: 0x00D3D4C0
     float GetInitialFOV() const;
     void SetInitialFOV(float);
     float GetInitialNearClip() const;
@@ -428,10 +428,10 @@ public:
 
 
 
-    float GetPlayerControlYawLimit() const;
-    float GetPlayerControlPitchLimit() const;
-    void SetPlayerControlYawLimit(float fLimit);
-    void SetPlayerControlPitchLimit(float fLimit);
+    float GetPlayerControlYawLimit() const { return m_fPlayerControlYawLimit; } // match: 0x00D3FD00
+    float GetPlayerControlPitchLimit() const { return m_fPlayerControlPitchLimit; } // match: 0x00D3FD40
+    void SetPlayerControlYawLimit(float fLimit) { m_fPlayerControlYawLimit = fLimit; } // match: 0x00D3FD80
+    void SetPlayerControlPitchLimit(float fLimit) { m_fPlayerControlPitchLimit = fLimit; } // match: 0x00D3FDD0
 protected:
     void UpdateAsuraCamera() const;
     /* 0x0070 */ Asura_String m_xTargetName;
