@@ -930,8 +930,8 @@ bool Asura_AnimationController_Group::SetControllerWeights(const float *pfWeight
             }
 
             return true;
-        }
 
+        }
     } else {
 
         ASURA_ASSERT(false, "Mismatch between blend-weight counts for this group.");
@@ -1037,9 +1037,9 @@ void Asura_AnimationController_Group::PrintDebugInfo(unsigned int &uRow, unsigne
 
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
-                ASURA_LOGFILE_OUTPUT(szFilename, " ");
+                __Asura_LogfileOutput(szFilename, " ");
             }
-            ASURA_LOGFILE_OUTPUT(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash);
+            __Asura_LogfileOutput(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash);
         }
 
     } else {
@@ -1064,9 +1064,9 @@ void Asura_AnimationController_Group::PrintDebugInfo(unsigned int &uRow, unsigne
 
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
-                ASURA_LOGFILE_OUTPUT(szFilename, " ");
+                __Asura_LogfileOutput(szFilename, " ");
             }
-            ASURA_LOGFILE_OUTPUT(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x \"%s\"\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash, m_szName);
+            __Asura_LogfileOutput(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x \"%s\"\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash, m_szName);
         }
     }
 
@@ -1178,9 +1178,7 @@ int Asura_AnimationController_Group::GetFlagsForLastFrame() const
     int iFlags = 0;
     const Asura_AnimationController *pxController = m_pxFirstChildController;
     while (pxController != NULL) {
-
         iFlags |= pxController->GetFlagsForLastFrame();
-
         const Asura_AnimationBlend *pxNextBlend = pxController->GetBlendToNextController();
         pxController = (pxNextBlend != NULL) ? pxNextBlend->GetNextController() : NULL;
     }
