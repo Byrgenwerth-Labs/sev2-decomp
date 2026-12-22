@@ -18,7 +18,7 @@ class Sniper2_ClientEntity_Pickup : public Sniper2_ClientEntity_PhysicalObject, 
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID);
-    static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList();
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList() { return &s_xList; }
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
     unsigned int GetAmmoBPHash() const;
@@ -32,7 +32,7 @@ public:
     bool GetCollected() const;
     void SetCollected(bool bCollected);
     bool IsCrate() const;
-    bool WasDropped() const;
+    bool WasDropped() const { return m_bDropped; }
     bool IsCosmetic() const;
     unsigned int GetSoundEvent() const;
     unsigned int GetSoundEventDirect() const;

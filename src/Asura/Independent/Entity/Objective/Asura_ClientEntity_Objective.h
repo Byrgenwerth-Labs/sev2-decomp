@@ -63,7 +63,7 @@ public:
     bool IsFailed() const { return m_eObjectiveState == ASURA_OBJECTIVE_FAILED; }
     // match: 0x00E02CD0
     bool IsSkipped() const { return m_eObjectiveState == ASURA_OBJECTIVE_SKIPPED; }
-    ASURA_OBJECTIVE_STATE GetState() const;
+    ASURA_OBJECTIVE_STATE GetState() const { return m_eObjectiveState; }
     // match: 0x00E02580
     unsigned int GetObjectiveNumber() const { return m_uObjectiveNumber; }
     const wchar_t *GetObjectiveText() const;
@@ -72,16 +72,16 @@ public:
     // match: 0x0166A7A0
     unsigned int GetTextPage() const { return m_uTextPage; }
     unsigned int GetMarker(unsigned int uIndex) const;
-    unsigned int GetCurrentVolumeMarker() const;
+    unsigned int GetCurrentVolumeMarker() const { return m_uCurrentVolumeMarker; }
     // match: 0x00E026B0
     unsigned int GetTargetValue() const { return m_uTargetValue; }
     // match: 0x00E026F0
     unsigned int GetCurrentValue() const { return m_uCurrentValue; }
-    bool CanDisplay() const;
-    bool GetIsPermanentDisplay() const;
-    bool HasBreadcrumbs() const;
+    bool CanDisplay() const { return m_bDisplayPermanently || m_bDisplayOnUpdate; }
+    bool GetIsPermanentDisplay() const { return m_bDisplayPermanently; }
+    bool HasBreadcrumbs() const { return m_bFollowingBreadcrumbs; }
     float GetObjectiveTime() const;
-    bool IsUpdatingTimer() const;
+    bool IsUpdatingTimer() const { return m_bObjectiveTimerRunning; }
     void SetTimerRunning(bool bRunning);
     void SetEndTime(float fEndTime, float fAssociatedTimeScale);
     void SetObjectiveTime(float fObjectiveTime);
@@ -94,7 +94,7 @@ public:
     virtual void OnCreate(); // vtable +0x54
     // match: 0x0166A7E0
     static const Asura_List<Asura_ClientEntity_Objective> *GetSortedList() { return &s_xSortedList; }
-    static Asura_ClientEntity_Objective *FindEntity(unsigned int uGUID);
+    static Asura_ClientEntity_Objective *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     typedef void __cdecl ObjectiveChangedCallback(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int);
     static void SetObjectiveChangedCallback(void (__cdecl *pfnChangeCallbackFunction)(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int));
     typedef void __cdecl ObjectiveTimerChangeCallback(const Asura_ClientEntity_Objective *, bool);
