@@ -192,39 +192,48 @@ Asura_ReliableSocket_Listener_Steamworks_TCP::Asura_ReliableSocket_Listener_Stea
     m_bAuthenticate = false;
 }
 // match: 0x0141A4E0
-// stop: CRC relocation symbol numbering in switch ($LN/ucIgnore scopes; bytes and referents identical)
+// stop: CRC: ucIgnore scope 10 vs 9 with $LN exact; only a second pair of braces in the case would give it, no evidence for that
 void Asura_ReliableSocket_Listener_Steamworks_TCP::MessageCallbackOverride(Asura_ReliableConnectionID xConnectionID, unsigned short usMsgID, unsigned short usMsgBodySize, const char *pcMsgBody, void *pUserData)
 {
+
+
     if (IsSteamTCPMessage(usMsgID)) {
+
         switch (usMsgID) {
+
+
+
         case ASURA_RSSTCP_MSG_CLIENT_DETAILS:
             {
                 __Asura_OutputToDebugger("[Steam TCP Socket Listener] Got client details\n");
+
                 const Asura_RSSTCP_Msg_ClientDetails *pxMsgData = static_cast<const Asura_RSSTCP_Msg_ClientDetails *>(static_cast<const void *>(pcMsgBody));
+
+
                 Asura_PC_SteamworksServer::RegisterCallback_ClientAccept(SteamAuthCallback_Accept, pUserData);
                 Asura_PC_SteamworksServer::RegisterCallback_ClientReject(SteamAuthCallback_Reject, pUserData);
+
                 Asura_ReliableSocket_Listener_Steamworks_TCP *pxThis = static_cast<Asura_ReliableSocket_Listener_Steamworks_TCP *>(pUserData);
+
                 Asura_TCPSocket_Connection *pxConnection = pxThis->m_xTCPSocket.GetConnection(xConnectionID);
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERT(pxConnection, "Failed to find connection");
+
                 if (pxConnection != NULL) {
+
+
                     pxConnection->SetRemoteSteamID(CSteamID(pxMsgData->uSteamID));
+
+
+
                     char szBuffer[32];
                     Asura_Mem::Copy(szBuffer, pxMsgData->uAppIDs, sizeof(szBuffer));
+
                     Asura_Encrypt::TEA_SetKey(ASURA_RSSTCP_ENCRYPTION_KEY, 16);
                     Asura_Encrypt::TEA_Decrypt(szBuffer, sizeof(szBuffer));
                     Asura_Encrypt::TEA_ResetKey();
+
                     unsigned int *puAppIDs = static_cast<unsigned int *>(static_cast<void *>(szBuffer));
+
                     Asura_PC_SteamworksServer::HandleUserConnection(
                         CSteamID(pxMsgData->uSteamID),
                         pxConnection->GetRemoteAddress(),
@@ -235,24 +244,15 @@ void Asura_ReliableSocket_Listener_Steamworks_TCP::MessageCallbackOverride(Asura
                         pxMsgData->ucNumAppIDs);
                 }
             }
+
             break;
         }
-        return;
+    } else {
+
+
+        Asura_ReliableSocket_Listener_TCP::MessageCallback(xConnectionID, usMsgID, usMsgBodySize, pcMsgBody, pUserData);
     }
-            Asura_ReliableSocket_Listener_TCP::MessageCallback(xConnectionID, usMsgID, usMsgBodySize, pcMsgBody, pUserData);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0141A8A0
 void Asura_ReliableSocket_Listener_Steamworks_TCP::DisconnectCallbackOverride(Asura_ReliableConnectionID xConnectionID, ASURA_TCP_DISCONNECT_REASON eReason, void *pUserData)
 {
