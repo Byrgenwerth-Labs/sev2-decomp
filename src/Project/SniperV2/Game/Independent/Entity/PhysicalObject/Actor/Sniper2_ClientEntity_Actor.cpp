@@ -1848,8 +1848,8 @@ void Sniper2_ClientEntity_Actor::UpdateFocusDistances()
 
     }
 }
-
 // match: 0x0154E040
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::Update
 void Sniper2_ClientEntity_Actor::Update()
 {
@@ -2489,8 +2489,8 @@ void Sniper2_ClientEntity_Actor::UpdateAnimation()
         }
     }
 }
+
 // match: 0x01550CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
@@ -3406,8 +3406,8 @@ bool Sniper2_ClientEntity_Actor::LOSTest(const Asura_LOS_InputData *pxInputData,
 
     return PARENT::LOSTest(pxInputData, pxOutputData);
 }
-
 // match: 0x01554CB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime) {
     PARENT::ReadFromClientCreateStream(xStream, fServerTime);
 
@@ -4939,8 +4939,8 @@ void Sniper2_ClientEntity_Actor::SetEmergencyIgnorePhysicsHandle(int xHandle)
 static float dbg_fConstrainedMovementMaxCorrectionSpeed = 0.3f; // data: 0x01A34AE8
 static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed; // data: 0x01E6437C
 static float dbg_fGravitySlideCompensation = -0.125f; // data: 0x01A34AEC
+
 // match: 0x0155C700
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateMovement() {
 
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
@@ -5113,8 +5113,8 @@ void Sniper2_ClientEntity_Actor::UpdateMovement() {
         }
     }
 }
+
 // match: 0x0155D470
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
     Asura_AVector3 xAimDir;
     Asura_Euler_3 xFlatEuler(0.0f, GetCurrentOrientation().Heading(), 0.0f);
@@ -9484,8 +9484,8 @@ float Sniper2_ClientEntity_Actor::GetCurrentAIVisionTimer(unsigned int uPlayer) 
         }
     }
 }
-
 // match: 0x01570480
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera
 void Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera(Asura_AVector3 &xAimDir, const Asura_AMatrix3x3 &xClientOri) {
     if (m_pxActorCamera != NULL) {

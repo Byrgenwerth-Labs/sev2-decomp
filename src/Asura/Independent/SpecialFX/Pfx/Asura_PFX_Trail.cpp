@@ -524,8 +524,8 @@ void Asura_PFX_Trail::Teleport(const Asura_AVector3 &xDelta)
 
 
 
+
 // match: 0x012142E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PFX_Trail::SetPath
 void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned int uNumPositions, const Asura_Vector_3 *pxDirections)
 {

@@ -250,8 +250,8 @@ bool Asura_Collection_SortedVector<T1, T2, T3>::Insert(const T2 &xData)
 
     return m_xMyCollection.Insert(xLocation, xData);
 }
+
 // match: 0x017B9400
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T1, typename T2, typename T3>
 typename Asura_Collection_SortedVector<T1, T2, T3>::Iterator Asura_Collection_SortedVector<T1, T2, T3>::InsertReturningIterator(const T2 &xData) {
     Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xData, T3());

@@ -706,8 +706,8 @@ void Asura_GUIMenu_Widget_Grid::CalculateOriginOffset(Asura_Bounding_Rectangle x
     m_xOriginPosOffset.x = -xMoveDims.x * m_xOrigin.x;
     m_xOriginPosOffset.y = -xMoveDims.y * m_xOrigin.y;
 }
+
 // match: 0x00FCDE30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Widget_Grid::LayoutTemplateGroups()
 {
     if (m_pxGroupTemplate == NULL) {

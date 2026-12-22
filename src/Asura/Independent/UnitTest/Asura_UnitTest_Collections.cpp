@@ -589,8 +589,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIterators(Collectio
     TestIteratorCatagory<typename CollectionType::ConstIterator>(xCollection, typename CollectionType::ConstIterator::CategoryType());
     TestIteratorCatagory<typename CollectionType::Iterator>(xCollection, typename CollectionType::Iterator::CategoryType());
 }
-
 // match: 0x012B7E50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename CollectionType, typename KeyType> template <typename ITERATOR>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(CollectionType &xCollection, Asura_IteratorTag_Forward) {
 
@@ -901,8 +901,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestGetFrontAndBack(Col
 
 
 
+
 // match: 0x012676D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename CollectionType, typename KeyType>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestErase(CollectionType &xCollection) {
     const unsigned int uNumToErase = 5;

@@ -70,24 +70,24 @@ void Sniper2_BoneDataModifier_TargetRelative::TweenIn(const float fTweenTime)
     m_bTweenIn = true;
     m_fInvTweenTime = (fTweenTime == 0.0f) ? LargeFloat : (1.0f / fTweenTime);
 }
-
 // match: 0x014E07C0
 void Sniper2_BoneDataModifier_TargetRelative::TweenOut(const float fTweenTime)
 {
     m_bTweenIn = false;
     m_fInvTweenTime = (fTweenTime == 0.0f) ? LargeFloat : (1.0f / fTweenTime);
 }
-
 // match: 0x014E0870
 void Sniper2_BoneDataModifier_TargetRelative::UpdateTimers(const float fTime)
 {
     float fDelta = fTime * m_fInvTweenTime;
-    if (m_bTweenIn) {
+    if (m_bTweenIn)
+    {
         fDelta *= -1.0f;
     }
     m_fBlend = Asura_Maths::ClampToRange(m_fBlend - fDelta, 0.0f, 1.0f);
 }
 // match: 0x014E0960
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_BoneDataModifier_TargetRelative::UpdateBoneData(const int iFirstBone, const int iLastBone) {
     ASURA_ASSERT(m_pxAnimation && m_pxAnimation->GetSkin(), "UpdateBoneData() failed - NULL Skin pointer");
     if (!m_pxAnimation || !m_pxAnimation->GetSkin()) {
