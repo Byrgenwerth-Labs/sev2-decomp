@@ -13,10 +13,14 @@
 #include "GUIMenu/Asura_GUIMenu_Widget_ListBox.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "SpecialFX/Pfx/Asura_PFX_System.h"
-static float s_fSPAMBOX_MSG_TIME_INGAME = 5.0f; // data: 0x01A3A6F4
-static float s_fCHALLENGE_MSG_TIME = 5.0f; // data: 0x01A3A6F8
-static float s_fEXPERIENCE_MSG_TIME = 10.0f; // data: 0x01A3A6FC
-static float s_fBADGE_MSG_TIME = 5.0f; // data: 0x01A3A700
+// data: 0x01A3A6F4
+static float s_fSPAMBOX_MSG_TIME_INGAME = 5.0f;
+// data: 0x01A3A6F8
+static float s_fCHALLENGE_MSG_TIME = 5.0f;
+// data: 0x01A3A6FC
+static float s_fEXPERIENCE_MSG_TIME = 10.0f;
+// data: 0x01A3A700
+static float s_fBADGE_MSG_TIME = 5.0f;
 
 // data: 0x01E6A7C8
 Sniper2_Multiplayer_GameMessageSystem::Sniper2_SpamMsg_Lobby_Queue *Sniper2_Multiplayer_GameMessageSystem::s_pxSpamMessagesLobby = NULL;
@@ -44,14 +48,10 @@ const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon Sniper2_Multiplaye
 const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon Sniper2_Multiplayer_GameMessageSystem::DefaultTeam4MessageEntryIcon(0xB9C5B2C3, 0.625f, 0.125f, 0.75f, 0.25f);
 
 
-
-
-
-Asura_Collection_ArrayWrapper<wchar_t,71> Sniper2_Multiplayer_GameMessageSystem::s_aswzSpamMessageTempBuffer; // data: 0x01E6A858
-Asura_Collection_ArrayWrapper<wchar_t,12> Sniper2_Multiplayer_GameMessageSystem::s_aswzExtraInfoTempBuffer; // data: 0x01E6A8E8
-
-
-
+// data: 0x01E6A858
+Asura_Collection_ArrayWrapper<wchar_t,71> Sniper2_Multiplayer_GameMessageSystem::s_aswzSpamMessageTempBuffer;
+// data: 0x01E6A8E8
+Asura_Collection_ArrayWrapper<wchar_t,12> Sniper2_Multiplayer_GameMessageSystem::s_aswzExtraInfoTempBuffer;
 // match: 0x017B0010
 void Sniper2_Multiplayer_GameMessageSystem::Initialise()
 {

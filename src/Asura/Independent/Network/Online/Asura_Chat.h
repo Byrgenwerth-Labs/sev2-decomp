@@ -317,7 +317,8 @@ protected:
     static bool s_bInitialised;
     static bool s_bShowDebugOutput;
 public:
-    static void SetProjectTextMessageCallback(void (__cdecl *pfnCallback)(const Asura_Chat_Text_Data &)) { s_pfnProjectTextMessageCallback = pfnCallback; } // match: 0x017B01E0
+    // match: 0x017B01E0
+    static void SetProjectTextMessageCallback(void (__cdecl *pfnCallback)(const Asura_Chat_Text_Data &)) { s_pfnProjectTextMessageCallback = pfnCallback; }
 protected:
     static Asura_Lobby *s_pxLobby;
     static Asura_Chat_Data s_xLocalPlayerData;
@@ -333,7 +334,6 @@ protected:
     static unsigned int s_uLastHistoryEntry;
     static unsigned int s_uNumMessages;
     static Asura_Chat_System *s_pxInstance;
-
 
 
 

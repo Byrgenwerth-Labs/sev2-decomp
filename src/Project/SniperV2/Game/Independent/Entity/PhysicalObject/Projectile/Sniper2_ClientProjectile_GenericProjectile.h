@@ -62,12 +62,12 @@ private:
 
 
 public:
-
-    unsigned int GetTargetGuid() { return m_uTargetGuid; } // match: 0x017B0640
-
-    const Sniper2_GenericProjectileData *GetProjectileData() const { return m_pxProjectileData; } // match: 0x0155C480
-
-
-    static Sniper2_ClientProjectile_GenericProjectile *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); } // match: 0x0155C4C0
-    static const Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile> *GetList() { return &s_xList; } // match: 0x016FF220
+    // match: 0x017B0640
+    unsigned int GetTargetGuid() { return m_uTargetGuid; }
+    // match: 0x0155C480
+    const Sniper2_GenericProjectileData *GetProjectileData() const { return m_pxProjectileData; }
+    // match: 0x0155C4C0
+    static Sniper2_ClientProjectile_GenericProjectile *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
+    // match: 0x016FF220
+    static const Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile> *GetList() { return &s_xList; }
 };

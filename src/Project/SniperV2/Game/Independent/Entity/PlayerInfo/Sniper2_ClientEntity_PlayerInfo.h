@@ -80,8 +80,8 @@ public:
 
     // match: 0x017AF640
     Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() { return m_xPatchIcon; }
-    const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() const { return m_xPatchIcon; } // match: 0x017B2E10
-
+    // match: 0x017B2E10
+    const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() const { return m_xPatchIcon; }
 
 
 

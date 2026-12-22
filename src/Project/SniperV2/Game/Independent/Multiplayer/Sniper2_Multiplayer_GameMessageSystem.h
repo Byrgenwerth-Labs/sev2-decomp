@@ -53,8 +53,8 @@ template <typename T1, typename T2>
 class Sniper2_Message_Queue {
 public:
 
-
-    Sniper2_Message_Queue() : m_uFront(0), m_uBack(0), m_uSize(0) {} // match: 0x017B3030
+    // match: 0x017B3030
+    Sniper2_Message_Queue() : m_uFront(0), m_uBack(0), m_uSize(0) {}
 
     void PushBackForce(const T2 &);
     bool PopBack();
@@ -73,14 +73,14 @@ public:
 
 
 
-
-
-    unsigned int GetSize() const { return m_uSize; } // match: 0x017B30B0
-    unsigned int GetCapacity() const { return m_xMessageBuffer.GetCapacity(); } // match: 0x017B30F0
-    bool IsEmpty() const { return m_uSize == 0; } // match: 0x017B42F0
-    bool IsFull() const { return m_uSize == GetCapacity(); } // match: 0x017B4340
-
-
+    // match: 0x017B30B0
+    unsigned int GetSize() const { return m_uSize; }
+    // match: 0x017B30F0
+    unsigned int GetCapacity() const { return m_xMessageBuffer.GetCapacity(); }
+    // match: 0x017B42F0
+    bool IsEmpty() const { return m_uSize == 0; }
+    // match: 0x017B4340
+    bool IsFull() const { return m_uSize == GetCapacity(); }
 private:
     void Increment(unsigned int &) const;
     void Decrement(unsigned int &) const;
@@ -112,14 +112,14 @@ public:
     class MessageEntryIcon {
     public:
 
-
-        MessageEntryIcon() : m_uTextureNameHash(0) { m_xTopLeftUV.Zero(); m_xBottomRightUV.Zero(); } // match: 0x017B2870
-
-        MessageEntryIcon(unsigned int uTextureNameHash) : m_uTextureNameHash(uTextureNameHash) { m_xTopLeftUV.Zero(); m_xBottomRightUV.Zero(); } // match: 0x017B4FF0
+        // match: 0x017B2870
+        MessageEntryIcon() : m_uTextureNameHash(0) { m_xTopLeftUV.Zero(); m_xBottomRightUV.Zero(); }
+        // match: 0x017B4FF0
+        MessageEntryIcon(unsigned int uTextureNameHash) : m_uTextureNameHash(uTextureNameHash) { m_xTopLeftUV.Zero(); m_xBottomRightUV.Zero(); }
 
         MessageEntryIcon(unsigned int, Asura_GUIMenu_UV, Asura_GUIMenu_UV);
-
-        MessageEntryIcon(unsigned int uTextureNameHash, float fTLu, float fTLv, float fBRu, float fBRv) : m_uTextureNameHash(uTextureNameHash) { m_xTopLeftUV.u = fTLu; m_xTopLeftUV.v = fTLv; m_xBottomRightUV.u = fBRu; m_xBottomRightUV.v = fBRv; } // match: 0x017B5060
+        // match: 0x017B5060
+        MessageEntryIcon(unsigned int uTextureNameHash, float fTLu, float fTLv, float fBRu, float fBRv) : m_uTextureNameHash(uTextureNameHash) { m_xTopLeftUV.u = fTLu; m_xTopLeftUV.v = fTLv; m_xBottomRightUV.u = fBRu; m_xBottomRightUV.v = fBRv; }
 
         void Reset();
         /* 0x0000 */ unsigned int m_uTextureNameHash;
