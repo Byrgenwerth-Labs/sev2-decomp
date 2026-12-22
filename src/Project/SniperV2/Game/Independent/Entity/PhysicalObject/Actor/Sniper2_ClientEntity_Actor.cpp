@@ -2316,8 +2316,8 @@ static void RenderSingleBoneData(const Asura_Animation *pxAnimation, const Asura
                 }
             }
         }
-
-    } else if (pxSkin->m_pxSectionBoundingBoxData[iBone].m_uValid) {
+    }
+    else if (pxSkin->m_pxSectionBoundingBoxData[iBone].m_uValid) {
 
         const Asura_Bounding_Box &xBB = pxSkin->m_pxSectionBoundingBoxData[iBone].m_xBB;
 
@@ -8250,8 +8250,8 @@ void Sniper2_ClientEntity_Actor::SetAimDirectionLimitAngle(Sniper2_ClientEntity_
 
                 m_afAimDirectionLimitAngle[eReq][uItr] = fAngle;
             }
-
-        } else {
+        }
+        else {
 
             m_afAimDirectionLimitAngle[eReq][eLimit] = fAngle;
         }

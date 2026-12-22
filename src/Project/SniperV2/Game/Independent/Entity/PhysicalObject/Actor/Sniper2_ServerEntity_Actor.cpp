@@ -3351,9 +3351,9 @@ void Sniper2_ServerEntity_Actor::SetupInventory()
 
                 AddItem(uItemHash, uItemCount);
             }
+        }
 
-
-        } else if (pxLoadoutBP != NULL) {
+        else if (pxLoadoutBP != NULL) {
 
 
             unsigned int uRockBP = pxLoadoutBP->GetParameterAsHash(0xE1232EE3, 0);
