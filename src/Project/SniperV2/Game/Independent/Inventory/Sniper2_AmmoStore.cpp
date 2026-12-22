@@ -6,7 +6,7 @@
 #include "Core/Asura_Maths.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

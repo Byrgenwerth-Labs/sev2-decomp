@@ -1418,8 +1418,8 @@ bool Sniper2_BulletCam_TravelPhase_Chase::GetEndsRightOfLine() const
         return fZeroCentredAngle <= 0.0f;
     }
 }
-
 // match: 0x01782DE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_BulletCam_TravelPhase_Chase::InitialiseFromMainBlueprint(const Asura_Blueprint *pxMainBlueprint)
 {
     if (pxMainBlueprint)

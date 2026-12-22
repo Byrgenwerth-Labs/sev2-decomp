@@ -458,10 +458,10 @@ inline Asura_Vector_2::Asura_Vector_2(float x0, float y0)
 
 
 
-
-
-
-
+// match: 0x00F71F10
+inline Asura_Vector_2 Asura_Vector_2::operator*(float fScale) const {
+    return Asura_Vector_2(x * fScale, y * fScale);
+}
 // match: 0x00D5C520
 inline Asura_Vector_2 Asura_Vector_2::operator+(const Asura_Vector_2 &v) const
 {
@@ -473,25 +473,19 @@ inline void Asura_Vector_2::operator+=(const Asura_Vector_2 &v) {
     y += v.y;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00F71FA0
+inline Asura_Vector_2 Asura_Vector_2::operator-(const Asura_Vector_2 &v) const {
+    return Asura_Vector_2(x - v.x, y - v.y);
+}
 
 // match: 0x00F8AFE0
-inline void Asura_Vector_2::operator-=(const Asura_Vector_2 &xOther)
-{
+inline void Asura_Vector_2::operator-=(const Asura_Vector_2 &xOther) {
     x -= xOther.x;
     y -= xOther.y;
 }
+
+
+
 
 // match: 0x01308900
 inline void Asura_Vector_2::operator/=(float f)
@@ -500,6 +494,12 @@ inline void Asura_Vector_2::operator/=(float f)
     x *= fInv;
     y *= fInv;
 }
+
+// match: 0x0103DB00
+inline bool Asura_Vector_2::operator==(const Asura_Vector_2 &v) const {
+    return x == v.x && y == v.y;
+}
+
 // match: 0x00FAFA40
 inline bool Asura_Vector_2::operator!=(const Asura_Vector_2 &v) const {
     return x != v.x || y != v.y;
@@ -579,10 +579,10 @@ inline float Asura_Vector_2::MagnitudeSquared() const
     return (x * x) + (y * y);
 }
 
-
-
-
-
+// match: 0x00C97080
+inline void Asura_Vector_2::Zero() {
+    x = y = 0.0f;
+}
 
 
 
@@ -706,10 +706,10 @@ inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float e
 
 
 
-
-
-
-
+// match: 0x01025320
+inline Asura_Vector_3 Asura_Vector_3::Vector_Multiply(const Asura_Vector_3 &v1) const {
+    return Asura_Vector_3(v1.x * x, v1.y * y, v1.z * z);
+}
 
 
 
@@ -978,10 +978,10 @@ inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) 
     return Asura_Maths::Abs(cos_omega) >= 1.0f - epsilon;
 }
 
-
-
-
-
+// match: 0x00C87760
+inline bool Asura_Quat::operator==(const Asura_Quat &q) const {
+    return x == q.x && y == q.y && z == q.z && w == q.w;
+}
 // match: 0x00BBD3E0
 inline float Asura_Quat::MagnitudeSquared() const
 {
@@ -1560,16 +1560,16 @@ inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const As
         return false;
     }
 }
+// match: 0x00B3C050
+inline bool Asura_Bounding_Box::IntersectsSphere(const Asura_Vector_3 &centre, const float radius) const {
+    if (MaxX >= centre.x - radius && centre.x + radius >= MinX &&
+        MaxY >= centre.y - radius && centre.y + radius >= MinY &&
+        MaxZ >= centre.z - radius && centre.z + radius >= MinZ)
 
-
-
-
-
-
-
-
-
-
+        return true;
+    else
+        return false;
+}
 
 
 

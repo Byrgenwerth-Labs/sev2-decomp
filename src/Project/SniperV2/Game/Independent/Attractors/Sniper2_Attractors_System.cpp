@@ -2,7 +2,7 @@
 #include "Attractors/Asura_Attractor_System.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Blueprint/Asura_Blueprint.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

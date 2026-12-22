@@ -260,8 +260,8 @@ Sniper2_Actor_AnimationHandler::~Sniper2_Actor_AnimationHandler()
 
 }
 
-
 // match: 0x016E2D50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_AnimationHandler::Initialise()
 {
     Asura_Blueprint *pxBlueprint = m_xOwnerActor.GetBlueprint();

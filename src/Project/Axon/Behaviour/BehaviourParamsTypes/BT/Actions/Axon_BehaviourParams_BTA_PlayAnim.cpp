@@ -1,6 +1,6 @@
 #include "Axon_BehaviourParams_BTA_PlayAnim.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

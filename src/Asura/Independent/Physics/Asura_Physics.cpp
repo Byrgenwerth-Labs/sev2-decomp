@@ -2012,8 +2012,8 @@ float Asura_Physics_System::SquaredDistanceBetweenLineSegments(const Asura_AVect
 
     return xV.MagnitudeSquared();
 }
-
 // match: 0x010D61C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::MoveParticle(Asura_Vector_3 &xPosition, Asura_Vector_3 &xVelocity, float fElasticity, unsigned short usFlagsOfPolysToIgnore)
 {
     bool bCollisionOccurred = false;

@@ -317,8 +317,8 @@ void Asura_StringUtilGeneralTestsTest::PerformTest()
 
 }
 // match: 0x0139A690
-void StringGeneralTestsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void StringGeneralTestsTest::PerformTest() {
     const char *const szTestString = "Australia";
     Asura_String xString(szTestString);
     ASURA_UNITTEST_CHECK_HEX_EQUAL(0x37AA8980, Asura_GetHashID(szTestString));

@@ -21,7 +21,7 @@
 #include "Entity/PhysicalObject/Trap/Sniper2_Trap_Messages.h"
 #include "Inventory/Sniper2_Inventory_System.h"
 #include "Rewards/Sniper2_Rewards_System.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 
 
 

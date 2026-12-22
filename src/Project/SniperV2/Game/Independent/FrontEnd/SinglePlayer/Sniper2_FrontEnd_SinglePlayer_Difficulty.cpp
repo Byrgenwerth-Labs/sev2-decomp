@@ -22,7 +22,7 @@
 #include "FrontEnd/SinglePlayer/Sniper2_FrontEnd_SinglePlayer_Mission_Select.h"
 #include "GUIMenu/Sniper2_GUIMenu_MessageBox_Confirm.h"
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

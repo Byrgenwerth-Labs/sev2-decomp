@@ -12,6 +12,7 @@
 #include "Network/Sniper2_Player.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Camera/Sniper2_Spectator_Camera.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 
@@ -29,7 +30,6 @@
 Sniper2_PlayerStats Sniper2_PlayerStats_System::s_xSessionStats;
 // data: 0x01E63760
 Sniper2_PlayerStats Sniper2_PlayerStats_System::s_xPreviousLocalStats;
-
 // match: 0x015053B0
 void Sniper2_PlayerStats_System::IncrementStat(SNIPER2_STATS_DISCRETE eStat, unsigned int uDelta)
 {
