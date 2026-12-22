@@ -2,7 +2,7 @@
 
 #include "Collections/Deprecated/Asura_List.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
-
+#include "Volume/Asura_Volume.h"
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
