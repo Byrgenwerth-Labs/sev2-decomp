@@ -112,8 +112,8 @@ public:
     typedef Axon_System PARENT;
     static void RegisterSound(const unsigned int uSourceGuid, const Asura_Vector_3 *pxPosition, const unsigned int uSoundType, const float fSoundRange);
     static float GetFootstepSoundRangeLow();
-    static float GetFootstepSoundRangeMed();
-    static float GetFootstepSoundRangeHigh();
+    static float GetFootstepSoundRangeMed() { return s_fFootstepSoundRangeMed; } // match: 0x015830B0
+    static float GetFootstepSoundRangeHigh() { return s_fFootstepSoundRangeHigh; } // match: 0x015830F0
     static float GetFullMaskSoundTimeOut();
     static bool ShouldRenderActorKnowledge(const unsigned int uOwnerGuid);
     static void SetRenderAll(bool bEnable);

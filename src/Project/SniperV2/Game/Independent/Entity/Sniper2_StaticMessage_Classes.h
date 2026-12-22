@@ -41,7 +41,7 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetGS2NodeGuid() const;
+    unsigned int GetGS2NodeGuid() const { return m_uGS2NodeGuid; } // match: 0x0157E530
     typedef Asura_StaticMessage_Base PARENT;
 private:
     /* 0x0000 */ unsigned int m_uGS2NodeGuid;

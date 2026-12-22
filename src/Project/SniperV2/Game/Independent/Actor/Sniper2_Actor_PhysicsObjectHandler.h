@@ -52,7 +52,7 @@ public:
     // match: 0x016FC4F0
     const Asura_Physics_Object *GetPhysicsObject() const { return m_pxPhysicsObject; }
     bool IsReorienting() const;
-    unsigned int GetExtCtrlRequests() const;
+    unsigned int GetExtCtrlRequests() const { return m_ucExternalControlRequests; } // match: 0x0157A460
     // match: 0x0170FEE0
     // Sniper2_Actor_PhysicsObjectHandler::GetOrientationPassedIntoPhysics
     const Asura_Quat &GetOrientationPassedIntoPhysics() const { return m_xOrientationPassedIntoPhysics; }

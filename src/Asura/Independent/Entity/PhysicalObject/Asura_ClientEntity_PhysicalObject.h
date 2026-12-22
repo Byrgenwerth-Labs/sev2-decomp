@@ -62,7 +62,7 @@ public:
     virtual bool UnlinkFromParent(float fServerTime); // vtable +0x5C
     unsigned int GetParentGuid() const;
     Asura_AnimationAttachment *GetParentAttachment();
-    const Asura_AnimationAttachment *GetParentAttachment() const;
+    const Asura_AnimationAttachment *GetParentAttachment() const { return m_pxParentAttachment; } // match: 0x01589A00
     float GetParentLinkServerTime() const;
     bool IsAttachedWithPhysics() const;
     void SetParentLinkServerTime(float);
