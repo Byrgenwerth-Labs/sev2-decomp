@@ -3171,8 +3171,8 @@ Asura_AnimationFromPose_RootPosAndOriFunctor_ActorRagdollToFloor::Asura_Animatio
 }
 
 
+
 // match: 0x00B7C7E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_AnimationFromPose_RootPosAndOriFunctor_ActorRagdollToFloor::CalculatePosAndOri(Asura_Vector_3 &xPos, Asura_Quat &xOri, const Asura_Hierarchy_Tween &xPose, const Asura_Animation &xParentAnim) const
 {
     if (xPose.IsPositionDataInWorldspace())

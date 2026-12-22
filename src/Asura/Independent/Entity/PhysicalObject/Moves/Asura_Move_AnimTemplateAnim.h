@@ -75,9 +75,9 @@ Asura_Move_AnimTemplateAnim<T>::~Asura_Move_AnimTemplateAnim()
     delete m_pxAnimTemplateAnimationData;
 }
 // match: 0x01576840
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
-bool Asura_Move_AnimTemplateAnim<T>::Start(const Asura_Msg_Move *pxStartMsg)
-{
+bool Asura_Move_AnimTemplateAnim<T>::Start(const Asura_Msg_Move *pxStartMsg) {
     if (pxStartMsg == NULL) {
 
         return false;

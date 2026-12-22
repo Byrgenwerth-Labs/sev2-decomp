@@ -1254,8 +1254,8 @@ int Sniper2_Server::ChooseStartPointCoop(Sniper2_ServerEntity_PlayerInfo *pxPlay
     return iIndex;
 }
 // match: 0x0168B710
-int Sniper2_Server::ChooseStartPointNoTeam(unsigned int uActorGuid, int iNumSP)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+int Sniper2_Server::ChooseStartPointNoTeam(unsigned int uActorGuid, int iNumSP) {
     int iIndex = 0;
     Asura_Vector_3 *axStartPositionPos = new Asura_Vector_3[iNumSP];
     float *afMinDistance = new float[iNumSP];
