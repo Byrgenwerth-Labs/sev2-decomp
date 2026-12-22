@@ -861,7 +861,8 @@ public:
     float GetDrag() const { return GetBlueprintParameter(0x2F2D34, m_xParam.m_fDrag); }
     float GetAngularDrag() const { return GetBlueprintParameter(0x80C53A16, m_xParam.m_fAngularDrag); }
     float GetMass() const { return GetBlueprintParameter(0x3306F4, m_xParam.m_fMass); }
-    float GetInvMass() const { const float fMass = GetMass(); return (fMass > 0.0f) ? 1.0f / fMass : 10.0f; } // match: 0x00EA18A0
+    // match: 0x00EA18A0
+    float GetInvMass() const { const float fMass = GetMass(); return (fMass > 0.0f) ? 1.0f / fMass : 10.0f; }
 protected:
     /* 0x0014 */ Asura_Container_Physics_Param m_xParam;
 };

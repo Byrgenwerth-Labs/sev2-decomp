@@ -135,18 +135,18 @@ public:
 
 
 
-
     // match: 0x0174ACC0
     void SetReportEnvironmentCollisionFX(bool bReport) { m_bReportEnvironmentCollisionFX = bReport; }
-    bool GetReportEnvironmentCollisionFX() const { return m_bReportEnvironmentCollisionFX; } // match: 0x0110BDF0
+    // match: 0x0110BDF0
+    bool GetReportEnvironmentCollisionFX() const { return m_bReportEnvironmentCollisionFX; }
     void SetReportObjectCollisionFX(bool);
     // match: 0x0110BE40
     bool GetReportObjectCollisionFX() const { return m_bReportObjectCollisionFX; }
 
     // match: 0x0174AD20
     void SetAssociatedEntityGuid(unsigned int uGuid) { m_uEntityGuid = uGuid; }
-    unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; } // match: 0x010DBE10
-
+    // match: 0x010DBE10
+    unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
     const Asura_Physics_Ragdoll_Description *GetRagdollDescription() const;
     const Asura_Bounding_Box &GetBoundingBox() const;
     const Asura_Bounding_Box &GetBroadphaseAABB() const;
@@ -172,15 +172,15 @@ public:
     void ApplyImpulseToAll(const Asura_AVector3 &xImpulse, const bool bIgnoreMass);
     void ApplyImpulseToNearbyNodes(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse);
     void ApplyImpulseToNearestObject(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse);
-
     // match: 0x00E60670
     void ApplyImpulseToAll(const Asura_Vector_3 &xImpulse, const bool bIgnoreMass) { ApplyImpulseToAll(Asura_AVector3(xImpulse), bIgnoreMass); }
-    void ApplyImpulseToNearbyNodes(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse) { ApplyImpulseToNearbyNodes(Asura_AVector3(xPosition), Asura_AVector3(xImpulse)); } // match: 0x00E60800
-    void ApplyImpulseToNearestObject(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse) { ApplyImpulseToNearestObject(Asura_AVector3(xPosition), Asura_AVector3(xImpulse)); } // match: 0x0155A340
+    // match: 0x00E60800
+    void ApplyImpulseToNearbyNodes(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse) { ApplyImpulseToNearbyNodes(Asura_AVector3(xPosition), Asura_AVector3(xImpulse)); }
+    // match: 0x0155A340
+    void ApplyImpulseToNearestObject(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse) { ApplyImpulseToNearestObject(Asura_AVector3(xPosition), Asura_AVector3(xImpulse)); }
     void SetDrag(float fDrag);
     void SetDrag(float fDrag, unsigned int uIndex);
     float GetDrag(unsigned int uIndex) const;
-
     // match: 0x01133410
     Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *GetFirstConstraint() { return m_xConstraintList.GetFirstNode(); }
     Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *AddConstraint(const Asura_Physics_Ragdoll_Constraint &xConstraint);
@@ -195,19 +195,19 @@ public:
 
     // match: 0x00E5FB30
     bool IsAsleep() const { return m_bAsleep; }
-    bool ShouldWakePartner() const { return IsMoving() && !IsAsleep(); } // match: 0x01114310
-
+    // match: 0x01114310
+    bool ShouldWakePartner() const { return IsMoving() && !IsAsleep(); }
     // match: 0x010D0E10
     bool IsIgnore() const { return false; }
     bool IsStatic() const;
-    bool IsDynamic() const { return true; } // match: 0x010DDA00
+    // match: 0x010DDA00
+    bool IsDynamic() const { return true; }
     bool IsExternallyControlled() const;
     // match: 0x010D0E50
     Asura_Physics_Island *GetIsland() const { return m_pxIsland; }
     void SetIsland(Asura_Physics_Island *const pxIsland);
     void CreateIsland();
     void FindEnvironmentContacts(Asura_Physics_Solver_Data *const, Asura_Physics_Solver_Body *);
-
 
 
     // match: 0x011143A0
@@ -259,19 +259,19 @@ public:
 
     // match: 0x011136F0
     bool GetIgnoreEnvironment() const { return m_bIgnoreEnvironment; }
-    void SetIgnoreEnvironment(bool bIgnore) { m_bIgnoreEnvironment = bIgnore; } // match: 0x00B99B90
-
+    // match: 0x00B99B90
+    void SetIgnoreEnvironment(bool bIgnore) { m_bIgnoreEnvironment = bIgnore; }
     bool GetWakeOnContact() const;
 
     // match: 0x0155B670
     void SetWakeOnContact(bool bWake) { m_bWakeOnContact = bWake; }
     // match: 0x0110F170
     bool GetIsInContactWithObject() const { return m_bIsInContactWithObject; }
-    void SetIsInContactWithObject(bool bFlag) { m_bIsInContactWithObject = bFlag; } // match: 0x010D0F80
+    // match: 0x010D0F80
+    void SetIsInContactWithObject(bool bFlag) { m_bIsInContactWithObject = bFlag; }
     int GetHandleToIgnore() const;
     void SetHandleToIgnore(int);
     void DebugRender();
-
 
 
     // match: 0x00B991E0
@@ -285,15 +285,15 @@ public:
     bool SetBonePosition(const unsigned int uBoneID, const Asura_Vector_3 &xPosition) { return false; }
     // match: 0x0174ADC0
     void SetCollisionGroups(unsigned int uGroups) { m_uCollisionGroupsBelongedTo = uGroups; }
-    unsigned int GetCollisionGroups() const { return m_uCollisionGroupsBelongedTo; } // match: 0x010DD0E0
+    // match: 0x010DD0E0
+    unsigned int GetCollisionGroups() const { return m_uCollisionGroupsBelongedTo; }
     // match: 0x0174AE10
     void SetCollisionGroupsToCollideWith(unsigned int uGroups) { m_uCollisionGroupsToCollideWith = uGroups; }
-    unsigned int GetCollisionGroupsToCollideWith() const { return m_uCollisionGroupsToCollideWith; } // match: 0x010DD120
-
+    // match: 0x010DD120
+    unsigned int GetCollisionGroupsToCollideWith() const { return m_uCollisionGroupsToCollideWith; }
     // match: 0x010DCFD0
     bool CollisionGroupsAllowCollision(const Asura_Physics_RigidBodyInstance *pxRigidBody) const
     {
-
         if ((GetCollisionGroupsToCollideWith() & pxRigidBody->GetCollisionGroups()) == 0) { return false; }
 
 
@@ -542,24 +542,24 @@ public:
     // match: 0x01119910
     Asura_Physics_BodyState *GetBodyState() { return &m_xBodyState; }
     const Asura_Physics_BodyState *GetBodyState() const;
-
     // match: 0x01110030
     const Asura_AMatrix3x3 &GetOrientation() const { return m_xBodyState.m_xOrientation; }
     // match: 0x010E6B80
     const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; }
-    const Asura_AVector3 &GetPosition() const { return GetCentreOfMass(); } // match: 0x010E6B30
-    const Asura_AVector3 &GetPreviousPosition() const { return m_xBodyState.m_xPreviousCentreOfMass; } // match: 0x010E6BC0
+    // match: 0x010E6B30
+    const Asura_AVector3 &GetPosition() const { return GetCentreOfMass(); }
+    // match: 0x010E6BC0
+    const Asura_AVector3 &GetPreviousPosition() const { return m_xBodyState.m_xPreviousCentreOfMass; }
     // match: 0x011138A0
     const Asura_AVector3 &GetLinearVelocity() const { return m_xBodyState.m_xLinearVelocity; }
-    const Asura_AVector3 &GetAngularVelocity() const { return m_xBodyState.m_xAngularVelocity; } // match: 0x0110F220
+    // match: 0x0110F220
+    const Asura_AVector3 &GetAngularVelocity() const { return m_xBodyState.m_xAngularVelocity; }
     // match: 0x01119520
     const Asura_AMatrix3x3 &GetWorldInvInertiaTensor() const { return m_xBodyState.m_xWorldInvInertiaTensor; }
-
     void Integrate();
     void ZeroMomentum();
     void CalculateWorldInvInertiaTensor();
     void UpdateGameTimeScaledDrag();
-
 
 
 

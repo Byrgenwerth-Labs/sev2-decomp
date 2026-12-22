@@ -8,7 +8,7 @@
 #include "Collections/Asura_Collection_ArrayWrapper.h"
 #include "Animation/Asura_Hierarchy.h"
 #include "Core/Asura_StaticBVH.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 // data: 0x01BA62EC
 Asura_Message_Objective_AttachMarkerToEntity *Asura_Message_Objective_AttachMarkerToEntity::s_pxData;
 // data: 0x01BA62F0

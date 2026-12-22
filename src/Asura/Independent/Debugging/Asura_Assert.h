@@ -24,7 +24,7 @@ unsigned int AsuraAssert_RenderDebugTextAssert(const char *szTitleString, const 
 // guess: each assertion has its own ucIgnore and stringized condition.
 #define ASURA_ASSERT(condition, desc) \
     { \
-        static unsigned char ucIgnore; \
+        static unsigned char ucIgnore = 0; \
         AsuraAssert_CheckForInitialise(); \
         if (ucIgnore != g_ucAssertIgnoreCounter) { \
             if (!(condition)) { \
@@ -39,7 +39,7 @@ unsigned int AsuraAssert_RenderDebugTextAssert(const char *szTitleString, const 
 // argument leaves a $T flag); scope count as ASURA_ASSERT.
 #define ASURA_ASSERTF(condition, ...) \
     { \
-        static unsigned char ucIgnore; \
+        static unsigned char ucIgnore = 0; \
         AsuraAssert_CheckForInitialise(); \
         if (ucIgnore != g_ucAssertIgnoreCounter) { \
             if (!(condition)) { \

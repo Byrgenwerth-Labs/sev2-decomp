@@ -19,7 +19,7 @@
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Sound/Asura_Sound_Event_System.h"
 #include "Animation/Asura_Hierarchy.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 #define ASURA_PFX_MAX_ACTIVE_EFFECTS 1024
 
 

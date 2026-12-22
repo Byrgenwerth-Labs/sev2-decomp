@@ -69,8 +69,8 @@ public:
     static unsigned int GetEndGameState() { return s_uEndGameState; }
     // match: 0x01678D40
     static void SetEndGameState(unsigned int uEndGameState) { s_uEndGameState = uEndGameState; }
-    static void SetEndGameMessageSent() { s_bEndGameMessageSent = true; } // match: 0x01687DE0
-
+    // match: 0x01687DE0
+    static void SetEndGameMessageSent() { s_bEndGameMessageSent = true; }
     static bool CheckOtherPlayerBackInLobby();
     static bool CheckOtherPlayerLeftLobby();
     static bool CheckOtherPlayerLobbyState(unsigned int uLobbyState);
@@ -89,16 +89,16 @@ public:
 
 
 
-
-
-
     // match: 0x0166B760
     static Sniper2_Settings::Team GetWinningTeam() { return m_eWinningTeam; }
     // match: 0x01700500
     static void ResetRemainingEnemies() { s_iRemainingEnemies = -1; }
-    static void SetRemainingEnemies(int iRemainingEnemies) { s_iRemainingEnemies = iRemainingEnemies; } // match: 0x01563B60
-    static int GetRemainingHostileAI() { return s_iRemainingEnemies; } // match: 0x015361C0
-    static int GetKillTallyAutoTagThreshold() { return s_iKillTallyAutoTagThreshold; } // match: 0x01536200
+    // match: 0x01563B60
+    static void SetRemainingEnemies(int iRemainingEnemies) { s_iRemainingEnemies = iRemainingEnemies; }
+    // match: 0x015361C0
+    static int GetRemainingHostileAI() { return s_iRemainingEnemies; }
+    // match: 0x01536200
+    static int GetKillTallyAutoTagThreshold() { return s_iKillTallyAutoTagThreshold; }
 protected:
     static bool ShouldEndMultiplayerMatch();
     static bool CheckTimeLimit();
@@ -178,16 +178,16 @@ public:
 
 
 
-
     // match: 0x017AC110
     void DataUpdated() { m_bRequestUpdate = true; }
     // match: 0x017AC4D0
     unsigned int GetNumPlayers() const { return m_uNumPlayersInTeam; }
-
     // match: 0x017AC0A0
     void IncreaseTeamPoints(unsigned int uPoints) { m_uTeamPoints += uPoints; DataUpdated(); }
-    unsigned int GetTeamPoints() { return m_uTeamPoints; } // match: 0x017ABE10
-    unsigned int GetTeamColour() { return m_uTeamColour; } // match: 0x017ABF60
+    // match: 0x017ABE10
+    unsigned int GetTeamPoints() { return m_uTeamPoints; }
+    // match: 0x017ABF60
+    unsigned int GetTeamColour() { return m_uTeamColour; }
 private:
     void SortPlayerMapping();
     static int LocalSortComparator(const void *pData1, const void *pData2);

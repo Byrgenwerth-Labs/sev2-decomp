@@ -1890,8 +1890,8 @@ bool Sniper2_BulletCam_HitPhase_CircleImpact::Update(float &fRemainingTimeslice)
 
 
 
-
 // match: 0x017852F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_BulletCam_HitPhase_CircleImpact::UpdatePositions(Asura_Vector_3 &xBulletPos, Asura_Vector_3 &xCameraPos, Asura_Matrix_3x3 &xCameraOri)
 {
     if (m_fDuration > fEPSILON)

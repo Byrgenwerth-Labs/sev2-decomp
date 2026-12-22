@@ -15,7 +15,7 @@ class Asura_Vector_3;
 class Asura_PhotonFunctor {
 public:
     // match: 0x00EB4420
-    virtual ~Asura_PhotonFunctor() { } // match: 0x00EB4420 // vtable +0x00
+    virtual ~Asura_PhotonFunctor() { } // vtable +0x00
     virtual void Execute(Asura_Photon &) = 0; // vtable +0x04
 protected:
     // match: 0x00EB4360
@@ -79,11 +79,11 @@ public:
 
 
 
-
     // match: 0x010244C0
     bool IsActive() const { return m_bActive; }
     bool IsTooFaintToRender() const;
-    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; m_bBBValid = false; } // match: 0x00B9B6B0
+    // match: 0x00B9B6B0
+    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; m_bBBValid = false; }
     int GetProjCubeTextureIndex() const;
     int GetProjCubeBlurredTextureIndex() const;
     const float *GetRGB() const;
