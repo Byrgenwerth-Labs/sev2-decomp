@@ -79,8 +79,8 @@ Asura_FlowGraph_DefaultNodeFactory::Asura_FlowGraph_DefaultNodeFactory()
     AddSupportedType(Asura_FlowGraph_FlowGraphNode::uTYPE_HASH);
 }
 // match: 0x00C9BBB0
-Asura_FlowGraph_Node *Asura_FlowGraph_DefaultNodeFactory::CreateNode(const unsigned int uNodeType) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_FlowGraph_Node *Asura_FlowGraph_DefaultNodeFactory::CreateNode(const unsigned int uNodeType) const {
     switch (uNodeType) {
 
     case Asura_FlowGraph_PauseNode::uTYPE_HASH: return new Asura_FlowGraph_PauseNode;

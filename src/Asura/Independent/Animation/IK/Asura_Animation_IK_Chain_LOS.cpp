@@ -102,8 +102,8 @@ Asura_Animation_IK_Chain_LOS::~Asura_Animation_IK_Chain_LOS()
     delete m_pxExternalLOSFunctorWrapper;
 }
 // match: 0x00BD50E0
-bool Asura_Animation_IK_Chain_LOS::CalculateTarget()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_Animation_IK_Chain_LOS::CalculateTarget() {
     Asura_AVector3 xEndPos = m_pxLastLink->GetPosition();
     if (xEndPos.GetX() > 1.0e20f) {
         xEndPos = m_pxLastLink->GetAnimPosition();
