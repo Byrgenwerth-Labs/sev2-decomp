@@ -669,7 +669,6 @@ inline void Asura_Entity_Server::DestroyAllEntities()
 
 
 
-
 // match: 0x00D81FB0
 inline bool Asura_Entity_Server::SentBaseEventMessage() const { return m_bSentBaseEventMessage; }
 
@@ -739,7 +738,6 @@ inline void Asura_Entity_Client::DestroyAllEntities()
         s_xUpdateableList.Reset();
     }
 }
-
 
 
 

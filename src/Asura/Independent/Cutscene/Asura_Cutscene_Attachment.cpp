@@ -246,8 +246,8 @@ Asura_Cutscene_Attachment_Hierarchy::~Asura_Cutscene_Attachment_Hierarchy()
 
 }
 // match: 0x00D357C0
-void Asura_Cutscene_Attachment_Hierarchy::Initialise()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Cutscene_Attachment_Hierarchy::Initialise() {
 
     if (!IsPlayingOnServer())
     {

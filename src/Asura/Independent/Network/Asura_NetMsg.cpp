@@ -1472,8 +1472,8 @@ bool Asura_NetMsg_System::EndMessage(bool bAddEndOfDataField, bool bSkippedLastU
 
 }
 
+
 // match: 0x010546C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_NetMsg_System::EntityDestroyed
 void Asura_NetMsg_System::EntityDestroyed(unsigned int uGuid)
 {

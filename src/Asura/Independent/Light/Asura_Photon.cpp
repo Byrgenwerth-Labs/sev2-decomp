@@ -797,8 +797,8 @@ bool Asura_Photon::IsVisible() const
     }
     return true;
 }
+
 // match: 0x010236A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Photon::RecalculateBoundingBox() const
 {
     if (m_bIsSunlight) {
