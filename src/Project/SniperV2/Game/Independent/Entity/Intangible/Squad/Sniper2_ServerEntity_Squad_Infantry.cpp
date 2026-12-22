@@ -863,8 +863,8 @@ void Sniper2_ServerEntity_Squad_Infantry::UpdateResuscitation()
     }
 }
 // match: 0x0163F260
-void Sniper2_ServerEntity_Squad_Infantry::UpdateTurretUse()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_ServerEntity_Squad_Infantry::UpdateTurretUse() {
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTurret *> > xTurretIt = m_xTurrets.BeginIteration(); xTurretIt.IsIterating(); xTurretIt.Next()) {
 
         if (xTurretIt.GetData()->GetAssignedUserGuid() != 999u) {
