@@ -97,7 +97,7 @@
 #include "Network/Asura_Network.h"
 #include "Network/Asura_ReliableSocket.h"
 #include "Network/Online/Asura_Lobby.h"
-#include "Network/Online/Asura_Lobby_Types.h"
+#include "Network/Asura_NetSocket.h"
 #include "Network/Sniper2_Player.h"
 #include "Network/Sniper2_Server.h"
 #include "Physics/Asura_Physics.h"
@@ -110,8 +110,8 @@
 #include "Rendering/Asura_Render.h"
 #include "Rewards/Sniper2_Rewards_System.h"
 #include "sound/Sniper2_Sound_HashID_Constants.h"
+#include "SpecialFX/Sniper2_SkinEffect.h"
 #include "Volume/Asura_Volume.h"
-
 
 // data: 0x019E0808
 static const unsigned int s_auDialogueHashIDs[47] = {
@@ -3499,7 +3499,7 @@ void Sniper2_ServerEntity_Actor::InitialiseSkinsFromBlueprint(const Asura_Bluepr
 
 
     SetSkinHashIDByIndex(xBlueprint.GetParameterAsHash(0x76B57373, 0), SNIPER_SKIN_SLOT_BODY);
-    SetSkinHashIDByIndex(xBlueprint.GetParameterAsHash(0x4CB25225, 0), SNIPER_SKIN_SLOT_INTERNALS);
+    SetSkinHashIDByIndex(xBlueprint.GetParameterAsHash(0x4CB25225, 0), SNIPER_SKIN_SLOT_TEMPORARY);
 
     unsigned int uBodyBPHash = xBlueprint.GetParameterAsHash(0x76B57373, 0);
     Asura_Blueprint *pxBodyBP = Asura_Blueprint_System::GetBlueprintByHashID(0xD26329EF, uBodyBPHash);
@@ -4028,8 +4028,8 @@ bool Sniper2_ServerEntity_Actor::GetClientAnimVelocityOS(const Sniper2_ClientEnt
     return true;
 }
 // match: 0x01588170
-bool Sniper2_ServerEntity_Actor::GetClientAnimAngularVelocityOS(const Sniper2_ClientEntity_Actor &xClient, float &fAngleOut, Asura_AVector3 &xAngVelyAxisOut) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_ServerEntity_Actor::GetClientAnimAngularVelocityOS(const Sniper2_ClientEntity_Actor &xClient, float &fAngleOut, Asura_AVector3 &xAngVelyAxisOut) const {
     const Sniper2_Actor_AnimationHandler *pxAnimHandler = static_cast<const Sniper2_Actor_AnimationHandler *>(xClient.GetAnimationHandler());
     if (pxAnimHandler == NULL) {
 

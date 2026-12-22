@@ -878,13 +878,3 @@ inline void Sniper2_ServerEntity_Actor::OnOutOfWorld()
 {
     MakeDead();
 }
-
-// guess: SNIPER_SKIN_SLOT (0x995A, with INTERNALS): used by Sniper2_ServerEntity_Actor.cpp; its header is not in the line records
-// RULE-EXCEPTION: R1, the PDB holds two enums of this name: 0x995A here, 0x24720 (TEMPORARY for INTERNALS) in Sniper2_SkinEffect.h
-enum SNIPER_SKIN_SLOT {
-    SNIPER_SKIN_SLOT_BODY = 0,
-    SNIPER_SKIN_SLOT_HEAD = 1,
-    SNIPER_SKIN_SLOT_INTERNALS = 2,
-    SNIPER_SKIN_SLOT_NUM_CUSTOMISABLE = 2,
-    SNIPER_SKIN_SLOT_NUMSLOTS = 3
-};

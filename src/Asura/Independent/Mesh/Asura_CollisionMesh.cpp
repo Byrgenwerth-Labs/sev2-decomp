@@ -301,8 +301,8 @@ void Asura_CollisionMesh::PolyTree_TestRayFunctor::operator()(const unsigned int
         m_bHitPoly = true;
     }
 }
-
 // match: 0x0102BBD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_CollisionMesh::LOSTestPolygons(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
 {
     const unsigned int uFlagsToIgnore = pxInput->m_uPolyFlagsToIgnore;

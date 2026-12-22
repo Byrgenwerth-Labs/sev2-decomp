@@ -184,8 +184,8 @@ static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3
 
 
 
-
 // match: 0x010DF2C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipPolyToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, unsigned int uNumberOfClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
 

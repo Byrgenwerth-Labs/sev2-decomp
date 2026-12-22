@@ -2593,8 +2593,8 @@ bool Asura_ServerEntity_Container::CalculateLinkToBlock(const unsigned int uUniq
 
 
 
-
 // match: 0x00F2CC40
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_ServerEntity_Container::BlockLinkForInstance(const unsigned int uUniqueID, const Asura_Container &xContainer, const bool bBlock)
 {
     if (!xContainer.ShouldBlockWaypointLinks() && !xContainer.ShouldBlockWaypointLinksAtRuntime()) {
