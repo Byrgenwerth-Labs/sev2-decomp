@@ -1352,11 +1352,11 @@ public:
         MinX *= fScale;
         MinY *= fScale;
         MinZ *= fScale;
+
         MaxX *= fScale;
         MaxY *= fScale;
         MaxZ *= fScale;
     }
-
     // match: 0x00B78C70
     void Scale(const Asura_Vector_3 &xScale)
     {
