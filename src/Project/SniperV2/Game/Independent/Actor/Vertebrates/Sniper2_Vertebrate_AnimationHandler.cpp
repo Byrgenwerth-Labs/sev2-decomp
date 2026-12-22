@@ -17,6 +17,7 @@
 #include "Core/Asura_BitPacker.h"
 #include "Core/Asura_DynamicBVH.h"
 #include "Core/Asura_Timers.h"
+#include "Core/Sniper2_Game_Core.h"
 #include "Entity/Asura_Entity_System.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
@@ -31,6 +32,7 @@
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Network/Sniper2_Message_Compression.h"
+#include "Network/Sniper2_Player.h"
 #include "Physics/Asura_Physics_Ragdoll.h"
 #include "Rendering/Asura_Skin_Instance.h"
 
@@ -78,8 +80,6 @@ static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
 static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
 static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
 static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
-
-
 
 
 
@@ -582,151 +582,151 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateSkin()
 }
 
 
+// match: 0x0174C1A0
+// Sniper2_Vertebrate_AnimationHandler::Update
+void Sniper2_Vertebrate_AnimationHandler::Update()
+{
 
 
 
+    if (0.0f >= Asura_Timers::GetGameTimeScale()) { return; }
 
+    if (!m_xOwnerActor.IsDead() && !IsRagdoll() && !m_bHasRecreatedState) {
 
+        UpdateMovementParametrics();
+        Sniper2_MovementState ePrevious = m_eMovementState;
+        UpdateAnimState();
+        UpdateWeaponAnims(ePrevious);
+        UpdateAimAndTurnAnims();
 
+        EnableFacialAnimation();
+    }
 
+    else if (IsRagdoll()) {
 
 
+        DisableFacialAnimation();
+    }
 
 
 
+    if (!m_xOwnerActor.GetGroundType() || (m_xOwnerActor.IsDead() && !m_xOwnerActor.IsMoveInProgress())) {
 
+        if (m_xOwnerActor.IsDead()) {
 
+            m_xIKSolver.DisableRootBoneShift();
+        }
 
+        m_xIKSolver.DisableRootBoneMovement(dbg_fIKBlendOutTime);
 
+    } else {
 
+        m_xIKSolver.EnableRootBoneMovement(dbg_fIKBlendOutTime);
+    }
 
 
+    if (m_xOwnerActor.IsDead() && m_iRagdollHandle == -1) {
 
+        bool bDontRagdollNow = false;
+        if (m_xOwnerActor.IsLocalPlayer()) {
 
+            Sniper2_Player *pxPlayer = Sniper2_Game_Core::GetPlayer();
+            if (pxPlayer != NULL && pxPlayer->IsBulletCamActive()) {
 
+                bDontRagdollNow = true;
+            }
+        }
 
+        if (!bDontRagdollNow) {
 
+            if (m_uDeathAnimController != 0u) {
 
 
+                const Asura_AnimationController_Animation *pxController = m_pxAnimation->GetControllerAnimationFromHash(m_uDeathAnimController);
+                if (pxController == NULL || pxController->IsFinished()) {
 
+                    m_xOwnerActor.MakeRagdoll(Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3, NULL, NULL);
+                }
+            }
+        }
+    }
 
+    if (IsRagdoll()) {
 
+        Asura_Ragdoll_Wrapper *pxRagdollWrapper = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+        if (m_pxAnimation != NULL && pxRagdollWrapper != NULL && pxRagdollWrapper->IsFadingOut()) {
 
+            UpdateRagdollFading(pxRagdollWrapper);
+        }
 
+        if (pxRagdollWrapper != NULL) {
 
+            StartRagdollFadingIfAppropriate(pxRagdollWrapper);
+        }
+    }
 
+    Sniper2_Actor_AnimationHandler::Update();
 
+    UpdateIKChainsStatus(false);
 
+    if (!AreAnyFlinchPlaying() && m_uNumHits != 0u) {
 
+        m_fSpeedRestrictionTimer -= Asura_Timers::GetGameTimeSlice();
+        if (0.0f >= m_fSpeedRestrictionTimer) {
 
+            m_uNumHits = 0u;
+            m_fSpeedRestrictionTimer = 0.0f;
+        }
+    }
 
+    if (m_xOwnerActor.IsPlayer() && GetCurrentAnimStateData()) {
 
+        float fMin = GetCurrentAnimStateData()->GetWeaponLoweredMinTimer();
+        float fMax = GetCurrentAnimStateData()->GetWeaponLoweredMaxTimer();
+        bool bKindOfTween = true;
 
+        if (m_pxFidgetAnimHandler != NULL && m_pxFidgetAnimHandler->IsPlayingFidget()) {
 
+            fMin = Sniper2_Actor_FidgetAnimHandler::GetRestMinTimerOverride();
+            fMax = Sniper2_Actor_FidgetAnimHandler::GetRestMaxTimerOverride();
 
+        } else {
 
 
+            if (m_xOwnerActor.GetCurrentWeapon() && m_xOwnerActor.GetCurrentWeapon()->IsUsing(false) && m_xOwnerActor.GetCurrentWeapon()->GetUsageType() != 1u) {
 
+                bKindOfTween = false;
+                m_fFidgetRestFakeTweenTimer = dgb_fRestFidgetTweenDuration;
+            }
+        }
 
+        float fTimer = (fMax - fMin) * m_fWeaponLoweredTimerProportion + fMin;
 
+        Asura_AnimationController_Animation *pxController = m_pxAnimation ? m_pxAnimation->GetControllerAnimationFromHash(m_uRestAnimControllerHash) : NULL;
+        if (pxController != NULL) {
 
+            float fCurrent = pxController->GetParametricTimer();
+            if (fTimer != fCurrent) {
 
+                if (bKindOfTween && dgb_fRestFidgetTweenDuration > m_fFidgetRestFakeTweenTimer) {
 
+                    float fTimeLeft = dgb_fRestFidgetTweenDuration - m_fFidgetRestFakeTweenTimer;
+                    float fSlice = Asura_Timers::GetGameTimeSlice();
+                    fTimeLeft = Asura_Maths::Max(fSlice, fTimeLeft);
+                    fTimer = Asura_Maths::Lerp(fCurrent, fTimer, fSlice / fTimeLeft);
+                    m_fFidgetRestFakeTweenTimer += fSlice;
+                }
+                pxController->SetParametricTimer(fTimer, true);
+            }
+        } else {
+            if (dgb_fRestFidgetTweenDuration > m_fFidgetRestFakeTweenTimer) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                m_fFidgetRestFakeTweenTimer += Asura_Timers::GetGameTimeSlice();
+            }
+        }
+    }
+    UpdateFacialExpression();
+}
 
 
 
