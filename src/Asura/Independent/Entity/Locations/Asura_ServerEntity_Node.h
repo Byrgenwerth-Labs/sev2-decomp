@@ -39,16 +39,16 @@ public:
 
 
 
+    static Asura_Entity *Create(const unsigned int uGuid);
     // match: 0x00DD57F0
     virtual bool HasClientEntities() const { return false; }
-    static Asura_Entity *Create(const unsigned int uGuid);
     // match: 0x00DD5830
     virtual bool IsAvailable() const { return IsValid() && IsEntityActive() && !IsOccupied(); }
     // match: 0x00DD58D0
     bool IsOccupied() const { return m_bIsOccupied; }
+    bool IsSmoothOverNode() const;
     // match: 0x00DD5920
     bool IsValid() const { return m_bIsValid; }
-    bool IsSmoothOverNode() const;
     // match: 0x00B3FCC0
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     // match: 0x00DD5970

@@ -703,7 +703,6 @@ private:
 template<class T>
 class Asura_TrackingHandlePool_Node {
 public:
-
     // match: 0x011DC1A0
     static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle) {
         Asura_TrackingHandlePool_Node *pxNode = new Asura_TrackingHandlePool_Node;
@@ -809,6 +808,7 @@ public:
 
 
 
+
     // match: 0x011DBEC0
     Asura_TrackingHandlePool_Iterator(Asura_TrackingHandlePool<T> *pxObjectToIterate)
     {
@@ -819,7 +819,6 @@ public:
     }
 
     Asura_TrackingHandlePool_Iterator();
-
 
 
 
@@ -904,13 +903,13 @@ private:
 template<class T> class Asura_TrackingHandlePool {
 public:
     typedef Asura_TrackingHandlePool_Iterator<T> Iterator;
+
     // match: 0x011DB920
     Asura_TrackingHandlePool(unsigned int uNumberOfElementsPerPool, int iStartHandle)
     {
 
         m_pxHeadOfPoolList = NULL;
         m_uNumberOfElementsPerPool = uNumberOfElementsPerPool;
-
         m_iStartHandle = iStartHandle;
     }
     // match: 0x011DB980

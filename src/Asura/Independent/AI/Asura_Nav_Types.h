@@ -264,6 +264,10 @@ public:
 
 
 
+
+
+
+
     // match: 0x00B5D640
     const Asura_Navigation::TestParams &GetTestParams() const
     {
@@ -323,7 +327,6 @@ public:
     typedef Asura_Navigation::NavigationFunctor PARENT;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191BF20
 class AStarFunctor : public Asura_Navigation::SearchFunctor {
@@ -370,7 +373,6 @@ public:
     typedef Asura_Navigation::SearchFunctor PARENT;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191C068
 class FromToPathFindFunctor : public Asura_Navigation::AStarFunctor {
@@ -402,7 +404,6 @@ public:
     typedef Asura_Navigation::AStarFunctor PARENT;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191C2B8
 class FromToWithRangePathFindFunctor : public Asura_Navigation::FromToPathFindFunctor {
@@ -433,7 +434,6 @@ public:
     typedef Asura_Navigation::FromToPathFindFunctor PARENT;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191C310
 class AwayFromPathFindFunctor : public Asura_Navigation::AStarFunctor {
