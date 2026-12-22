@@ -10,9 +10,9 @@ class Asura_Message;
 // pdbx: 0x14F45, 160 bytes
 class Asura_ServerEntity_PhysicsObject : virtual public Asura_ServerEntity_PhysicalObject {
 public:
-    static Asura_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
+    // match: 0x00E879F0
+    static Asura_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Asura_ServerEntity_PhysicsObject> *GetList();
-
 
 
 
