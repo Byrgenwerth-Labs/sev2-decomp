@@ -77,7 +77,7 @@ public:
 
     // match: 0x017BF700
     static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
-    static bool IsRestartFromCheckpoint();
+    static bool IsRestartFromCheckpoint() { return s_bCheckpointRestart; } // match: 0x01585620
     static bool IsContinueToNextLevel();
     // match: 0x0165D870
     static bool IsContinuingFromCheckpoint() { return s_bContinueFromCheckPoint; }

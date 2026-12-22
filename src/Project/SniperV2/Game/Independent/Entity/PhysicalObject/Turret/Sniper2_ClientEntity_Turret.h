@@ -45,8 +45,8 @@ public:
     void SetOccupierGuid(unsigned int uOccupier);
     // match: 0x015FCD20
     unsigned int GetOccupierGuid() const { return m_uOccupier; }
-
-    bool IsOccupied() const;
+    // match: 0x016CBC50
+    bool IsOccupied() const { return m_uOccupier != 999u; }
     bool IsDirectionInFieldOfFire(const Asura_Vector_3 &xDirection) const;
     virtual bool IsLocalPlayer() const;
     // match: 0x015FBA40

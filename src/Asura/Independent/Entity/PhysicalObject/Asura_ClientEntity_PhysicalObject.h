@@ -62,7 +62,7 @@ public:
     virtual bool UnlinkFromParent(float fServerTime); // vtable +0x5C
     unsigned int GetParentGuid() const;
     Asura_AnimationAttachment *GetParentAttachment();
-    const Asura_AnimationAttachment *GetParentAttachment() const;
+    const Asura_AnimationAttachment *GetParentAttachment() const { return m_pxParentAttachment; } // match: 0x01589A00
     float GetParentLinkServerTime() const;
     bool IsAttachedWithPhysics() const;
     void SetParentLinkServerTime(float);
@@ -79,8 +79,9 @@ public:
     // match: 0x00E10DF0
     // Asura_ClientEntity_PhysicalObject::CreateAttachmentManager
     virtual Asura_PhysicalObject_AttachmentManager *CreateAttachmentManager() { return CreateDefaultAttachmentManager(); } // vtable +0x64
-    Asura_PhysicalObject_AttachmentManager *GetAttachmentManager();
-    const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const;
+    Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() { return m_pxAttachmentManager; }
+    // match: 0x016C7B50
+    const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const { return m_pxAttachmentManager; }
     // match: 0x00E4B490
     Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() { return m_pxGS2SequenceHandler; }
     const Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() const;

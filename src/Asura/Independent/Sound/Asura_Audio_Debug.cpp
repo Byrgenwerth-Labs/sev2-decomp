@@ -163,8 +163,8 @@ unsigned int Asura_Audio_Debug::GetColour2(const float fOpacityFraction)
     const unsigned int uOpacity = static_cast<unsigned int>(fOpacity * 255.0f) << 24;
     return uOpacity | 0xADA9A1;
 }
+
 // match: 0x01172170
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Audio_Debug::Render_Overview()
 {
     const float fWidth = 420.0f;

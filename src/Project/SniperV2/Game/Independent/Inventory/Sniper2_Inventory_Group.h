@@ -74,7 +74,7 @@ public:
     void FakeActivate();
     unsigned int GetPendingItem() const;
     unsigned int GetDefaultItem() const;
-    void SetDefaultItem(const unsigned int uHash);
+    void SetDefaultItem(const unsigned int uHash) { m_uDefaultItemHash = uHash; } // match: 0x01585660
     void SetCurrentItemToDefaultItem(const bool bInstant);
     Sniper2_Inventory_Item *GetCurrentInventoryItem();
     const Sniper2_Inventory_Item *GetCurrentInventoryItem() const;

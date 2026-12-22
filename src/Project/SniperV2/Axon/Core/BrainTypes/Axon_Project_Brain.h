@@ -184,7 +184,7 @@ public:
     void GetBurstFireTurretMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
     bool HasForcedTarget() const;
     bool IsForcedTargetAnActor() const;
-    unsigned int GetFidgetTemplateOverride() const;
+    unsigned int GetFidgetTemplateOverride() const { return m_uFidgetTemplateOverride; } // match: 0x0158AF50
     // match: 0x01496100
     void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
     // match: 0x01491050

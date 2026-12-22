@@ -185,8 +185,8 @@ void Asura_OcclusionMap::Platform_RenderTriangle(const Asura_Occ_SSVertex &xV1, 
     m_bIsBlank = false;
 }
 
+
 // match: 0x01424C60
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_OcclusionMap::Platform_TestQuad(const Asura_Occ_SSVertex &xV1, const Asura_Occ_SSVertex &xV2, const Asura_Occ_SSVertex &xV3, const Asura_Occ_SSVertex &xV4, unsigned int uBufferToRead) const
 {
     const int iX1 = xV1.m_iX;

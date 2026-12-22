@@ -66,6 +66,7 @@ public:
     void SetIgnoreForSurfaceReorientation(bool bIgnore);
     // match: 0x01541F80
     bool IsIgnoredForSurfaceReorientation() const { return m_bIgnoreForSurfaceReorientation; }
+    const Asura_Collision_Object *GetCollisionObject() const { return m_pxDynamicObject == NULL ? NULL : m_pxDynamicObject->GetCollisionObject(); } // match: 0x0158BDC0
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     virtual void SendDamageMessageToClient(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x0C
     // match: 0x015C4310

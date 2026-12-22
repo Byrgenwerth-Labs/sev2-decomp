@@ -107,7 +107,8 @@ public:
     float GetControlMapValue(const unsigned int uMapping) const;
     bool GetInteractControlConsumed() const;
     void SetInteractControlConsumed();
-    bool GetFireControlConsumed() const;
+    // match: 0x016D7D50
+    bool GetFireControlConsumed() const { return m_bFireControlConsumed; }
     void SetFireControlConsumed();
     Asura_ControlMap &GetMapFirstPerson();
     Asura_ControlMap &GetMapSpectator();

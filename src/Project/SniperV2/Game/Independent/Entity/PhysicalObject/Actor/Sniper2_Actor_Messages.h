@@ -34,21 +34,21 @@ public:
     void FillActor(const Sniper2_ClientEntity_Actor &xActor);
     void Pack(Asura_BitPacker &xPacker) const;
     void Unpack(Asura_BitUnpacker &xUnpacker);
-    const Asura_Vector_3 &GetAimDirection() const;
-    const Asura_Vector_3 &GetVelocity() const;
-    const Asura_Vector_3 &GetPosition() const;
-    const Asura_Quat &GetOrientation() const;
-    Sniper2_MovementSpeed GetMovementSpeed() const;
-    Sniper2_CoverState GetCoverState() const;
-    bool IsCrouching() const;
-    bool IsProne() const;
-    bool IsIncapacitated() const;
-    bool IsAiming() const;
-    bool IsFalling() const;
-    bool IsUsingBinoculars() const;
-    bool IsIdleForFidget() const;
-    bool IsAtWindow() const;
-    Sniper2_ActorStance GetStanceCoverTransitionPending() const;
+    const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; } // match: 0x01586630
+    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; } // match: 0x01586670
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; } // match: 0x015866B0
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; } // match: 0x015866F0
+    Sniper2_MovementSpeed GetMovementSpeed() const { return m_eMovementSpeed; } // match: 0x01586730
+    Sniper2_CoverState GetCoverState() const { return m_eCoverState; } // match: 0x01586770
+    bool IsCrouching() const { return m_bCrouching; } // match: 0x015867B0
+    bool IsProne() const { return m_bProne; } // match: 0x015867F0
+    bool IsIncapacitated() const { return m_bIncapacitated; } // match: 0x01586830
+    bool IsAiming() const { return m_bAiming; } // match: 0x01586870
+    bool IsFalling() const { return m_bFalling; } // match: 0x015868B0
+    bool IsUsingBinoculars() const { return m_bIsUsingBinoculars; } // match: 0x015868F0
+    bool IsIdleForFidget() const { return m_bIsIdleForFidget; } // match: 0x01586930
+    bool IsAtWindow() const { return m_bAtWindow; } // match: 0x01586970
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const { return m_eStanceCoverTransition; } // match: 0x015869B0
 protected:
     /* 0x0000 */ Asura_Vector_3 m_xAimDirection;
     /* 0x000C */ Asura_Vector_3 m_xVelocity;
@@ -75,17 +75,17 @@ public:
     void SetClassification(unsigned short uClassification);
     unsigned short GetClassification() const;
     void SetGuid(unsigned int uGuid);
-    unsigned int GetGuid() const;
+    unsigned int GetGuid() const { return m_uGuid; } // match: 0x0157E570
     void SetPosition(const Asura_Vector_3 &xPosition);
-    const Asura_Vector_3 &GetPosition() const;
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; } // match: 0x0157E5B0
     void SetOrientation(const Asura_Quat &xOrientation);
-    const Asura_Quat &GetOrientation() const;
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; } // match: 0x0157E5F0
     void SetVelocity(const Asura_Vector_3 &xVelocity);
-    const Asura_Vector_3 &GetVelocity() const;
+    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; } // match: 0x0157E630
     void SetDamageMultiplier(float fMultiplier);
-    float GetDamageMultiplier() const;
+    float GetDamageMultiplier() const { return m_fDamageMultiplier; } // match: 0x0157E670
     void SetTimer(float fTimer);
-    float GetTimer() const;
+    float GetTimer() const { return m_fTimer; } // match: 0x0157E6B0
 private:
     /* 0x0000 */ unsigned short m_uClassification;
     /* 0x0004 */ unsigned int m_uGuid;
@@ -335,4 +335,11 @@ private:
     /* 0x00A4 */ float m_fIncapacitationEndTime;
     /* 0x00A8 */ float m_fResuscitationEndTime;
     Sniper2_Message_Actor_ClientUpdate &operator=(const Sniper2_Message_Actor_ClientUpdate &);
+};
+
+// guess: Sniper2_Message_CreatePlayerActor: used by Sniper2_ServerEntity_Actor.cpp; its header is not in the line records
+// pdbx: 0x141E7, 1 bytes
+class Sniper2_Message_CreatePlayerActor {
+public:
+    /* 0x0000 */ bool m_bRespawn;
 };

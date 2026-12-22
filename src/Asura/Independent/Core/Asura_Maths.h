@@ -104,9 +104,9 @@ public:
     Asura_Vector_3 GetColumn0() const;
     Asura_Vector_3 GetColumn1() const;
     Asura_Vector_3 GetColumn2() const;
-    void SetColumn0(const Asura_Vector_3 &);
-    void SetColumn1(const Asura_Vector_3 &);
-    void SetColumn2(const Asura_Vector_3 &);
+    void SetColumn0(const Asura_Vector_3 &xVec) { e11 = xVec.x; e21 = xVec.y; e31 = xVec.z; } // match: 0x01582700
+    void SetColumn1(const Asura_Vector_3 &xVec) { e12 = xVec.x; e22 = xVec.y; e32 = xVec.z; } // match: 0x01582770
+    void SetColumn2(const Asura_Vector_3 &xVec) { e13 = xVec.x; e23 = xVec.y; e33 = xVec.z; } // match: 0x015827E0
     void Transpose();
     Asura_Vector_3 ApplyTranspose(const Asura_Vector_3 &) const;
     void Identity();
@@ -760,8 +760,8 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomVector() { return RandomVector(Asur
 
 
 
-
-
+// match: 0x00B78E00
+inline float Asura_Vector_3::operator[](unsigned int u) const { return (&x)[u]; }
 // match: 0x00C71800
 inline float Asura_Vector_3::GetElement(unsigned int u) const
 { return (&x)[u]; }
@@ -770,8 +770,8 @@ inline float Asura_Vector_3::GetElement(unsigned int u) const
 
 
 
-
-
+// match: 0x00B7CBD0
+inline void Asura_Vector_3::SetY(float fY) { y = fY; }
 
 
 
@@ -851,24 +851,24 @@ inline Asura_Matrix_3x3::Asura_Matrix_3x3() { }
 
 
 
+// match: 0x00B70390
+inline void Asura_Matrix_3x3::operator=(const Asura_Matrix_3x3 &xOtherMat)
+{
+    e11 = xOtherMat.e11;
+    e12 = xOtherMat.e12;
+    e13 = xOtherMat.e13;
+    e21 = xOtherMat.e21;
+    e22 = xOtherMat.e22;
+    e23 = xOtherMat.e23;
+    e31 = xOtherMat.e31;
+    e32 = xOtherMat.e32;
+    e33 = xOtherMat.e33;
+}
+// match: 0x00B75090
+inline Asura_Matrix_3x3::Asura_Matrix_3x3(const Asura_Matrix_3x3 &xOther) {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    *this = xOther; }
 // match: 0x01223630
 inline float *Asura_Matrix_3x3::operator[](int iIdx)
 {
@@ -1306,7 +1306,6 @@ inline bool Asura_Bounding_Box::IsValidAndSensiblySized() const
 
 
 
-
 // match: 0x013AA560
 // stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)
 inline void Asura_Bounding_Box::Shrink(const float fDecrease)
@@ -1357,19 +1356,20 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
 
 
 
+// match: 0x00B78C70
+// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Scale in-class at line 1361 (Asura_Bounding_Box is at line 315 in shared PCH)
+inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale)
+{
+    ASURA_ASSERT(((xScale[0] > 0.0f) && (xScale[1] > 0.0f) && (xScale[2] > 0.0f)), "Must scale by a +ve amount");
 
+    MinX *= xScale[0];
+    MinY *= xScale[1];
+    MinZ *= xScale[2];
 
-
-
-
-
-
-
-
-
-
-
-
+    MaxX *= xScale[0];
+    MaxY *= xScale[1];
+    MaxZ *= xScale[2];
+}
 
 
 
@@ -1450,11 +1450,11 @@ inline float Asura_Bounding_Box::CalculateRadius() const
 {
     return CalculateExtents().Magnitude() * 0.5f;
 }
+// match: 0x00B72C40
+inline Asura_Vector_3 Asura_Bounding_Box::GetMax() const { return Asura_Vector_3(MaxX, MaxY, MaxZ); }
 
-
-
-
-
+// match: 0x00B72CC0
+inline Asura_Vector_3 Asura_Bounding_Box::GetMin() const { return Asura_Vector_3(MinX, MinY, MinZ); }
 
 
 
@@ -2673,8 +2673,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
-
     // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
@@ -2690,8 +2690,8 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
-
     // match: 0x00E29CA0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
@@ -2834,8 +2834,8 @@ public:
 
 
 
+
     // match: 0x010E6440
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
     {
         if (GetHalfExtentX() > GetHalfExtentY()) {
