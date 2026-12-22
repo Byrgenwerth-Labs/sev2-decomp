@@ -45,10 +45,10 @@ public:
     // match: 0x00B69D30
     Asura_ListElt(const T &xNew, Asura_ListElt<T> *pxNext, Asura_ListElt<T> *pxPrev) : m_pxNext(pxNext), m_pxPrev(pxPrev), m_xData(xNew)
     {
-
         if (m_pxNext) m_pxNext->m_pxPrev = this;
         if (m_pxPrev) m_pxPrev->m_pxNext = this;
     }
+    Asura_ListElt();
     // match: 0x00B69780
     Asura_ListElt<T> *Next() const { return m_pxNext; }
     // match: 0x00B697C0
