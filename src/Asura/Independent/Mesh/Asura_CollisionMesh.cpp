@@ -135,7 +135,7 @@ Asura_CollisionMesh::Asura_CollisionMesh(const char *&pcChunkBuffer)
     ReadFromChunkStream(xStream, true, NULL);
 }
 // match: 0x0102AD40
-// stop: CRC: $LN base +1 with the lines exact; no construct with byte or line evidence adds the label
+// stop: CRC: $LN base +1 (one label short), exact with an empty else after the tools flags (235..261) or an empty if on the version 8 read (219..224); lines and blocks per the PDB
 void Asura_CollisionMesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool bConvertMaterialIDs, int *piOutputVersion) {
     Asura_Chunk_Stream_ReadHelper<10> xReadHelper(xStream);
 
@@ -1266,11 +1266,13 @@ void Asura_CollisionMesh::PolyTree_TestRayFunctor::operator()(const unsigned int
 // match: 0x0102BBD0
 bool Asura_CollisionMesh::LOSTestPolygons(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
 {
+
     const unsigned int uFlagsToIgnore = pxInput->m_uPolyFlagsToIgnore;
     if (m_usOverallFlags & uFlagsToIgnore)
     {
         return false;
     }
+
 
     float fDistance;
     Asura_Vector_3 xCentre = xPosition + m_xBoundingBox.CalculateCentre() * xOrient;
@@ -1288,22 +1290,33 @@ bool Asura_CollisionMesh::LOSTestPolygons(const Asura_Vector_3 &xPosition, const
 
             xAlpha = xAlpha * xMat;
             xBeta = xBeta * xMat;
-
             if (Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, m_xBoundingBox, &fDistance, NULL, NULL, NULL) && fDistance < pxOutput->m_fDistanceToIntersection)
+
+
+
+
+
             {
                 float fLowest = pxOutput->m_fDistanceToIntersection;
+
                 PolyTree_TestRayFunctor xFunctor(*this, xAlpha, xBeta, uFlagsToIgnore, fLowest);
+
+
                 m_xPolyTree.TestRay(xFunctor);
 
                 if (xFunctor.DidHitPoly())
                 {
                     const unsigned int uClosestPoly = xFunctor.GetHitPolyIndex();
 
+
                     pxOutput->m_fDistanceToIntersection = fLowest;
                     pxOutput->m_iHitBoneID = -1;
                     pxOutput->m_iHitAttachmentID = -1;
+
                     pxOutput->m_usPolyFlags = GetFlags(uClosestPoly);
+
                     pxOutput->m_uMaterialResponseHashID = GetMaterialResponseHashID(uClosestPoly);
+
 
                     Asura_Vector_3 xTemp;
                     GetNormal(uClosestPoly, xTemp);
@@ -1314,21 +1327,8 @@ bool Asura_CollisionMesh::LOSTestPolygons(const Asura_Vector_3 &xPosition, const
             }
         }
     }
-
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1339,24 +1339,32 @@ bool Asura_CollisionMesh::LOSTestPolygons(const Asura_Vector_3 &xPosition, const
 // match: 0x0102C310
 int Asura_CollisionMesh::FillPolyArray(int iMaxNumber, Asura_Collision_Poly *&pxPolyPtr, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 *pxOrient) const
 {
+
     if (iMaxNumber <= 0) return 0;
     if (pxPolyPtr == NULL) return 0;
 
+
     int iNumberAdded = 0;
-
-
 
     ASURA_ASSERTF(m_uNumberOfPolys < 200, "ARTIST WARNING: Collision mesh of object at (X: %f Y: %f Z: %f) has large number of polygons. This will cause huge slowdown in the dynamics.", Asura_Maths::FtoD(xPosition.x), Asura_Maths::FtoD(xPosition.y), Asura_Maths::FtoD(xPosition.z));
 
     for (unsigned int uPoly = 0; uPoly < m_uNumberOfPolys; ++uPoly)
     {
         if (iMaxNumber == iNumberAdded) break;
+
+
+
+
         if (GetFlags(uPoly) & 4) continue;
+
+
+
+
 
         Asura_Vector_3 axVertex[4];
         GetVertices(axVertex, uPoly);
-        const int iVert = GetNumVerticesInPoly(uPoly);
 
+        const int iVert = GetNumVerticesInPoly(uPoly);
         for (int i = 0; i < iVert; ++i)
         {
             if (pxOrient)
@@ -1366,22 +1374,33 @@ int Asura_CollisionMesh::FillPolyArray(int iMaxNumber, Asura_Collision_Poly *&px
             axVertex[i] += xPosition;
         }
 
+
         for (int i = 0; i < 3; ++i)
         {
             pxPolyPtr->Vertex[i] = axVertex[i];
         }
+
+
         pxPolyPtr->Normal = (axVertex[1] - axVertex[0]) ^ (axVertex[2] - axVertex[0]);
         pxPolyPtr->Normal.Normalise();
+
         const Asura_Vector_3 &xFirstNormal = pxPolyPtr->Normal;
+
         pxPolyPtr++;
         iNumberAdded++;
+
 
         if (IsQuad(uPoly))
         {
             if (iMaxNumber == iNumberAdded) break;
+
+
+
+
             pxPolyPtr->Vertex[0] = axVertex[2];
             pxPolyPtr->Vertex[1] = axVertex[3];
             pxPolyPtr->Vertex[2] = axVertex[0];
+
             pxPolyPtr->Normal = xFirstNormal;
             pxPolyPtr++;
             iNumberAdded++;
@@ -1390,25 +1409,6 @@ int Asura_CollisionMesh::FillPolyArray(int iMaxNumber, Asura_Collision_Poly *&px
 
     return iNumberAdded;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1954,6 +1954,7 @@ Asura_CollisionMesh::PolyTree_CreationFunctor::PolyTree_CreationFunctor(Asura_Co
       m_xPolyBBs(m_uNumberOfPolys, NULL),
       m_xPolyCentres(m_uNumberOfPolys, NULL)
 {
+
     for (unsigned int u = 0; u < m_uNumberOfPolys; ++u)
     {
         const Asura_CollisionMesh_Poly &xPoly = m_xCollisionMesh.m_pxPolys[u];
@@ -1961,15 +1962,19 @@ Asura_CollisionMesh::PolyTree_CreationFunctor::PolyTree_CreationFunctor(Asura_Co
         const Asura_Vector_3 &xVertex1 = m_xCollisionMesh.m_pxVertices[xPoly.m_usVertexID[1]];
         const Asura_Vector_3 &xVertex2 = m_xCollisionMesh.m_pxVertices[xPoly.m_usVertexID[2]];
 
+
         Asura_Bounding_Box xPolyBB;
         xPolyBB.SetToPoint(xVertex0);
         xPolyBB.Set(xVertex1);
         xPolyBB.Set(xVertex2);
+
         if (xPoly.IsQuad())
         {
             const Asura_Vector_3 &xVertex3 = m_xCollisionMesh.m_pxVertices[xPoly.m_usVertexID[3]];
+
             xPolyBB.Set(xVertex3);
         }
+
 
         m_xPolys.PushBack(xPoly);
         m_xPolyBBs.PushBack(xPolyBB);
@@ -1979,6 +1984,12 @@ Asura_CollisionMesh::PolyTree_CreationFunctor::PolyTree_CreationFunctor(Asura_Co
         {
             m_xPolygonFlags.PushBack(m_xCollisionMesh.m_pusPolygonFlags[u]);
         }
+
+
+
+
+
+
         if (m_xCollisionMesh.m_puMaterialResponseHashIDs)
         {
             m_xMaterialResponseHashIDs.PushBack(m_xCollisionMesh.m_puMaterialResponseHashIDs[u]);
@@ -1992,28 +2003,27 @@ Asura_CollisionMesh::PolyTree_CreationFunctor::PolyTree_CreationFunctor(Asura_Co
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0102CEF0
 void Asura_CollisionMesh::PolyTree_CreationFunctor::ReorderItems(unsigned int *puNewOrder)
 {
+
     for (unsigned int u = 0; u < m_uNumberOfPolys; ++u)
     {
         const unsigned int uMappedIndex = puNewOrder[u];
+
+
         m_xCollisionMesh.m_pxPolys[u] = m_xPolys[uMappedIndex];
+
         if (m_xCollisionMesh.m_pusPolygonFlags)
         {
             m_xCollisionMesh.m_pusPolygonFlags[u] = m_xPolygonFlags[uMappedIndex];
         }
+
+
+
+
+
+
         if (m_xCollisionMesh.m_puMaterialResponseHashIDs)
         {
             m_xCollisionMesh.m_puMaterialResponseHashIDs[u] = m_xMaterialResponseHashIDs[uMappedIndex];
