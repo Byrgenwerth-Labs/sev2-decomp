@@ -885,9 +885,9 @@ T Asura_Graph<T>::GetMaxDiscreteValue(const float fGraphProportion) const
     return tMax;
 }
 // match: 0x00DBCE60
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
-T Asura_Graph<T>::GetAreaUnderGraph(float fEndX) const
-{
+T Asura_Graph<T>::GetAreaUnderGraph(float fEndX) const {
 
 
 

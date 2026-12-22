@@ -8030,8 +8030,8 @@ void Asura_ClientContainerInstance_LinearForce::OnPositionChange(const Asura_Vec
 
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
-
 // match: 0x00EB8AE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned int uContextHash) {
     switch (uContextHash) {
         case 0x666307F6: {

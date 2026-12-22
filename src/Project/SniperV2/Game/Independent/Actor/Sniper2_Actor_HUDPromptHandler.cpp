@@ -983,8 +983,8 @@ void Sniper2_Actor_HUDPromptHandler::AddPrompt(SNIPER2_HUD_PROMPT_TYPE eType, SN
     }
 }
 // match: 0x0170AFB0
-void Sniper2_Actor_HUDPromptHandler::AddPrompt_Internal(HUD_Prompt &xNewPrompt)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Actor_HUDPromptHandler::AddPrompt_Internal(HUD_Prompt &xNewPrompt) {
     if (s_pxPromptHandler != NULL)
     {
 

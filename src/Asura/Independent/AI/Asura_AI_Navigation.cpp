@@ -1165,8 +1165,8 @@ bool Asura_AI_Navigation_System::AtPosition(const Asura_Vector_3 &xCurrentPositi
 
 
 
+
 // match: 0x00B566C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Vector_3 &xCylinderStart, const Asura_Vector_3 &xCylinderNormal, const float fCylinderHeight, const float fCylinderRadius, float *fMin, float *fMax)
 {
 
