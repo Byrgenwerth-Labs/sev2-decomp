@@ -781,7 +781,6 @@ public:
 
 
 
-
     // match: 0x00BC76B0
     unsigned int GetBoneFirstKeyframeIndex(const unsigned int uBone) const
     {
