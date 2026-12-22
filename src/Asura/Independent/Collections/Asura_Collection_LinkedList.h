@@ -178,7 +178,7 @@
 
 
 
-// guess: pointer and unsigned int instances pass xData by value, class instances by const reference.
+// guess: pointer, unsigned int and Asura_ConstReferenceWrapper instances pass xData by value, other class instances by const reference.
 template<class T> struct Asura_ListArgument {
     typedef const T &Type;
 };
@@ -191,9 +191,9 @@ template<> struct Asura_ListArgument<unsigned int> {
     typedef const unsigned int Type;
 };
 
-
-
-
+template<class T> struct Asura_ListArgument<Asura_ConstReferenceWrapper<T> > {
+    typedef const Asura_ConstReferenceWrapper<T> Type;
+};
 
 
 
