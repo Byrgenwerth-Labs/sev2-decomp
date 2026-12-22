@@ -198,17 +198,17 @@ public:
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00EBDBC0
+    Asura_ListElt<T> *FindByGuid(const unsigned int uGuid) const {
+        for (Asura_ListElt<T> *pxElt = m_pxFront; pxElt != NULL; pxElt = pxElt->Next())
+        {
+            if (pxElt->Data().GetGuid() == uGuid)
+            {
+                return pxElt;
+            }
+        }
+        return NULL;
+    }
 
 
 

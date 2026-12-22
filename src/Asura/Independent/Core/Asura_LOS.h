@@ -27,7 +27,7 @@ public:
     void SetIncludeBackfacingTris(bool);
     bool GetIncludeBackfacingTris() const;
     void SetIgnoreNonStaticContainers(bool);
-    bool GetIgnoreNonStaticContainers() const;
+    bool GetIgnoreNonStaticContainers() const { return m_bIgnoreNonStaticContainers; } // match: 0x00EA4150
     void SetUpdateAnimationBoneData(bool);
     // match: 0x00B78E50
     bool GetUpdateAnimationBoneData() const { return m_bUpdateAnimationBoneData; }
