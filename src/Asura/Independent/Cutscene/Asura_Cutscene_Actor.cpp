@@ -73,8 +73,8 @@ Asura_Cutscene_Actor::Asura_Cutscene_Actor(Asura_Cutscene *pxCutscene, int iType
 
 }
 // match: 0x00D2C720
-Asura_Cutscene_Actor::~Asura_Cutscene_Actor()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_Cutscene_Actor::~Asura_Cutscene_Actor() {
     int i;
     for (i = 0; i < NumberOfTracks; ++i)
     {
@@ -1170,8 +1170,8 @@ void Asura_ClientCutscene_Actor_Hierarchy::InitialiseAttachments()
         m_ppxAttachments[i]->Initialise();
     }
 }
+
 // match: 0x00D30210
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ClientCutscene_Actor_Hierarchy::Finish() {
     Asura_Cutscene_Actor_Hierarchy::Finish();
 

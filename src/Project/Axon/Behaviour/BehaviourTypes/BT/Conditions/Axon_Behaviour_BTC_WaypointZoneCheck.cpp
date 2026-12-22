@@ -147,8 +147,8 @@ void Axon_Behaviour_BTC_WaypointZoneCheck::RenderDebugInfo(Asura_Vector_2 &xText
 
 
 
+
 // match: 0x01841AC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Behaviour_BTC_WaypointZoneCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xParams = GetParams();
