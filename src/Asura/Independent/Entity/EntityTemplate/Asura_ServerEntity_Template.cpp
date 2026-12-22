@@ -85,7 +85,6 @@ void Asura_ServerEntity_Template::CreateFromChunkStream(unsigned int uGuid, Asur
     pxEntity->ReadFromChunkStream(xStream);
 }
 // match: 0x00E6A090
-// stop: 2-byte xor eax,eax emitted before cmp/setne al for m_bMaster = (iMaster != 0) (+ 2-byte pad)
 void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
@@ -99,16 +98,17 @@ void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     int iVersion = xReadHelper.GetVersion();
     int iMaster;
     xStream >> iMaster;
-    m_bMaster = (iMaster != 0);
+    m_bMaster = bool(iMaster != 0);
+
 
     xStream >> m_iNumInputs;
     m_pxInputs = (m_iNumInputs != 0) ? new Asura_TemplateEntityMessage[m_iNumInputs] : NULL;
     for (int i = 0; i < m_iNumInputs; i++) {
         xStream >> m_pxInputs[i].m_uNameHash;
         m_pxInputs[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 13);
-        if (iVersion < 9) {
-            xStream.Skip(2u);
-        }
+        if (iVersion < 9) { xStream.Skip(2u); }
+
+
     }
 
     xStream >> m_iNumOutputs;
@@ -116,9 +116,8 @@ void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     for (int i = 0; i < m_iNumOutputs; i++) {
         xStream >> m_pxOutputs[i].m_uNameHash;
         m_pxOutputs[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 13);
-        if (iVersion < 9) {
-            xStream.Skip(2u);
-        }
+        if (iVersion < 9) { xStream.Skip(2u); }
+
     }
 
     if (iVersion >= 8) {
@@ -160,6 +159,7 @@ void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
         SetNeverUpdates(true);
     }
 }
+
 
 // match: 0x00E6A770
 Asura_ServerEntity_Template::~Asura_ServerEntity_Template()
