@@ -122,27 +122,27 @@ bool Asura_FlowGraph_StartNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in flow graph node");
         return false;
     }
+
     const bool bOk = Asura_FlowGraph_Node::ReadFromChunkStream(xStream);
+
+
+
     return bOk;
 }
-
-
-
-
 
 // match: 0x00C9C270
 void Asura_FlowGraph_StartNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
 }
-
 
 
 
@@ -190,27 +190,27 @@ bool Asura_FlowGraph_EndNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in flow graph node");
         return false;
     }
+
     const bool bOk = Asura_FlowGraph_Node::ReadFromChunkStream(xStream);
+
+
+
     return bOk;
 }
-
-
-
-
 
 // match: 0x00C9C5B0
 void Asura_FlowGraph_EndNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
 }
-
 
 
 
@@ -288,40 +288,40 @@ bool Asura_FlowGraph_FlowGraphNode::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in flow graph node");
         return false;
     }
+
     if (!Asura_FlowGraph_Node::ReadFromChunkStream(xStream)) {
+
         return false;
     }
+
     m_pxChildFlowGraph = CreateFlowGraph();
-
-
-
     ASURA_ASSERT(m_pxChildFlowGraph, "Expected flow graph");
     if (m_pxChildFlowGraph == NULL) {
+
         return false;
     }
+
     m_pxChildFlowGraph->SetParentFlowGraph(m_pxParentFlowGraph);
     m_pxChildFlowGraph->SetOwnerGuid(GetOwnerGuid());
+
     return m_pxChildFlowGraph->ReadFromChunkStream(xStream);
 }
-
-
-
 
 // match: 0x00C9CBC0
 void Asura_FlowGraph_FlowGraphNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
+
     m_pxChildFlowGraph->WriteToChunkStream(xStream);
 }
-
-
 // match: 0x00C9CC50
 bool Asura_FlowGraph_FlowGraphNode::HandleMessage(const Asura_Message *pxMessage)
 {
@@ -456,13 +456,13 @@ bool Asura_FlowGraph_GuideNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xStream >> iVersion;
 
     ASURA_ASSERT(iVersion <= iCHUNK_VERSION, "Unexpected chunk version in guide node");
+
     if (iVersion <= iCHUNK_VERSION) {
+
         return Asura_FlowGraph_Node::ReadFromChunkStream(xStream);
     }
     return false;
 }
-
-
 // match: 0x00C9D090
 void Asura_FlowGraph_GuideNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -510,79 +510,79 @@ void Asura_FlowGraph_PauseNode::OnEnterNode()
 {
     if (m_bPauseIndefinite) {
         m_pxParentFlowGraph->Pause();
+
     } else if (m_bUseGameTimescale) {
+
         m_fStartTime = Asura_Timers::GetLocalScaledTime();
+
     } else {
+
         m_fStartTime = Asura_Timers::GetLocalUnscaledTime();
     }
+
 }
-
-
-
-
-
 // match: 0x00C9D3C0
 void Asura_FlowGraph_PauseNode::OnUpdateNode()
 {
     if (m_bPauseIndefinite) {
+
+
         Finish(-1);
+
         return;
     }
     float fCurrentTime = 0.0f;
     if (m_bUseGameTimescale) {
+
         fCurrentTime = Asura_Timers::GetLocalScaledTime();
+
     } else {
+
         fCurrentTime = Asura_Timers::GetLocalUnscaledTime();
     }
+
     if (fCurrentTime - m_fStartTime >= m_fPauseDuration) {
+
         Finish(-1);
     }
+
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00C9D480
 bool Asura_FlowGraph_PauseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in flow graph node");
         return false;
     }
+
     if (!Asura_FlowGraph_Node::ReadFromChunkStream(xStream)) {
+
         return false;
     }
+
     xStream >> m_fStartTime;
     xStream >> m_fPauseDuration;
     xStream >> m_bUseGameTimescale;
     xStream >> m_bPauseIndefinite;
+
     return true;
 }
-
-
-
-
 // match: 0x00C9D5F0
 void Asura_FlowGraph_PauseNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
+
     xStream << m_fStartTime;
     xStream << m_fPauseDuration;
     xStream << m_bUseGameTimescale;
     xStream << m_bPauseIndefinite;
 }
-
-
 
 
 
@@ -692,25 +692,25 @@ Asura_FlowGraph_RandomNode::~Asura_FlowGraph_RandomNode()
 void Asura_FlowGraph_RandomNode::OnEnterNode()
 {
     if (GetNumOutputs() == 0) {
+
         return;
     }
+
+
     const float fRandomWeight = Asura_Random::GetFloat(0.0f, CalcTotalWeight());
     float fCumulativeWeight = 0.0f;
     unsigned int uOutputIndex = 0;
     for (Asura_Collection_Vector<float>::ConstIterator xIter = m_xOutputWeights.BeginIteration(); xIter.IsIterating(); xIter.Next()) {
+
+
+
         fCumulativeWeight += xIter.GetData();
         if (fCumulativeWeight >= fRandomWeight) {
+
             break;
         }
         ++uOutputIndex;
     }
-
-
-
-
-
-
-
 
     ASURA_ASSERT(uOutputIndex < GetNumOutputs(), "Asura_FlowGraph_RandomNode::OnEnterNode - bad algorithm or data");
     Finish(GetOutput(uOutputIndex));
@@ -720,57 +720,57 @@ bool Asura_FlowGraph_RandomNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCURRENT_CHUNK_VERSION) {
 
+    if (iVersion > iCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in flow graph node");
         return false;
     }
+
     if (!Asura_FlowGraph_Node::ReadFromChunkStream(xStream)) {
+
         return false;
     }
+
     unsigned int uNumWeights;
     xStream >> uNumWeights;
     m_xOutputWeights.Reserve(uNumWeights);
     while (uNumWeights--) {
+
         float fWeight;
         xStream >> fWeight;
         m_xOutputWeights.PushBack(fWeight);
     }
+
     return true;
 }
-
-
-
-
-
 // match: 0x00C9DC10
 void Asura_FlowGraph_RandomNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCURRENT_CHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
+
     xStream << m_xOutputWeights.GetSize();
     for (Asura_Collection_Vector<float>::ConstIterator xIter = m_xOutputWeights.BeginIteration(); xIter.IsIterating(); xIter.Next()) {
+
+
+
         xStream << xIter.GetData();
     }
 }
-
-
-
-
-
 // match: 0x00C9DD20
 float Asura_FlowGraph_RandomNode::CalcTotalWeight() const
 {
     float fSum = 0.0f;
     for (Asura_Collection_Vector<float>::ConstIterator xIter = m_xOutputWeights.BeginIteration(); xIter.IsIterating(); xIter.Next()) {
+
+
+
         fSum += xIter.GetData();
     }
     return fSum;
 }
-
-
-
 
 
 
@@ -907,35 +907,35 @@ bool Asura_FlowGraph_SendMsgNode::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in send message node");
         return false;
     }
+
     if (!Asura_FlowGraph_Node::ReadFromChunkStream(xStream)) {
+
         return false;
     }
+
     m_xMessageBlock.ReadFromChunkStream(xStream, false);
+
+
+
+
+
     return true;
 }
-
-
-
-
-
-
-
-
 // match: 0x00C9E150
 void Asura_FlowGraph_SendMsgNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
+
     m_xMessageBlock.WriteToChunkStream(xStream);
 }
-
-
 
 
 
@@ -1044,53 +1044,53 @@ Asura_FlowGraph_BranchNode::~Asura_FlowGraph_BranchNode()
 void Asura_FlowGraph_BranchNode::OnEnterNode()
 {
     const unsigned int uTrueOutput = m_bTrueIsFirstOutput ? 0 : 1;
+
     Asura_Any_Type xResult;
     Asura_Any_Expression::Context xContext(m_pxParentFlowGraph->GetOwnerGuid(), *m_pxParentFlowGraph);
     m_xCondition.Evaluate(xResult, xContext);
+
     bool *pbResult = xResult.ToPtr<bool>();
+
     if (pbResult != NULL && *pbResult) {
+
         Finish(GetOutput(uTrueOutput));
         return;
     }
+
     Finish(GetOutput(!uTrueOutput));
 }
-
-
-
-
-
 // match: 0x00C9E610
 bool Asura_FlowGraph_BranchNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in send message node");
         return false;
     }
+
     if (!Asura_FlowGraph_Node::ReadFromChunkStream(xStream)) {
+
         return false;
     }
+
     xStream >> m_bTrueIsFirstOutput;
+
     return m_xCondition.ReadFromChunkStream(xStream);
 }
-
-
-
-
 // match: 0x00C9E760
 void Asura_FlowGraph_BranchNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
+
     xStream << m_bTrueIsFirstOutput;
+
     m_xCondition.WriteToChunkStream(xStream);
 }
-
-
-
 
 
 
@@ -1276,29 +1276,29 @@ bool Asura_FlowGraph_AssignNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in send message node");
         return false;
     }
+
     if (!Asura_FlowGraph_Node::ReadFromChunkStream(xStream)) {
+
         return false;
     }
+
     return m_xExpression.ReadFromChunkStream(xStream);
 }
-
-
-
 // match: 0x00C9EBB0
 void Asura_FlowGraph_AssignNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
+
     m_xExpression.WriteToChunkStream(xStream);
 }
-
-
 
 
 
@@ -1392,98 +1392,98 @@ void Asura_FlowGraph_AssignNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 // match: 0x00C9EC30
 void Asura_FlowGraph_SwitchNode::OnEnterNode()
 {
+
+
     Asura_Any_Expression::Context xContext(m_pxParentFlowGraph->GetOwnerGuid(), *m_pxParentFlowGraph);
     const unsigned int uNumToEvaluate = m_bUseDefault ? (GetNumOutputs() - 1) : GetNumOutputs();
     for (unsigned int u = 0; u < uNumToEvaluate; ++u) {
+
         Asura_Any_Type xResult;
         bool bResult;
         if (m_pxConditionOutputs[u].m_xCondition.Evaluate(xResult, xContext) && xResult.CopyTo<bool>(bResult) && bResult) {
+
             Finish(m_pxConditionOutputs[u].m_iOutputHandle);
             return;
         }
-
     }
+
     if (m_bUseDefault) {
+
         Finish(m_pxConditionOutputs[GetNumOutputs() - 1].m_iOutputHandle);
     }
+
+
 }
-
-
-
-
-
-
-
 // match: 0x00C9EE40
 void Asura_FlowGraph_SwitchNode::OnUpdateNode()
 {
+
+
+
     Asura_Any_Expression::Context xContext(m_pxParentFlowGraph->GetOwnerGuid(), *m_pxParentFlowGraph);
     for (unsigned int u = 0; u < GetNumOutputs(); ++u) {
+
         Asura_Any_Type xResult;
         bool bResult;
         if (m_pxConditionOutputs[u].m_xCondition.Evaluate(xResult, xContext) && xResult.CopyTo<bool>(bResult) && bResult) {
+
             Finish(m_pxConditionOutputs[u].m_iOutputHandle);
             return;
         }
-
     }
 }
-
-
-
-
 // match: 0x00C9EFE0
 bool Asura_FlowGraph_SwitchNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
-    if (iVersion > iCHUNK_VERSION) {
 
+    if (iVersion > iCHUNK_VERSION) {
 
         ASURA_ASSERT(false, "Wrong chunk version in switch node");
         return false;
     }
+
     if (!Asura_FlowGraph_Node::ReadFromChunkStream(xStream)) {
+
         return false;
     }
+
     unsigned int uNumOutputs;
     xStream >> uNumOutputs;
     if (uNumOutputs != 0) {
 
-
-
-
         m_pxConditionOutputs = new ConditionOutput[uNumOutputs];
         for (unsigned int u = 0; u < uNumOutputs; ++u) {
+
             if (!m_pxConditionOutputs[u].m_xCondition.ReadFromChunkStream(xStream)) {
+
                 return false;
             }
             xStream >> m_pxConditionOutputs[u].m_iOutputHandle;
         }
     }
+
     xStream >> m_bUseDefault;
+
     return true;
 }
-
-
-
-
 // match: 0x00C9F400
 void Asura_FlowGraph_SwitchNode::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 {
     xStream << iCHUNK_VERSION;
+
     Asura_FlowGraph_Node::WriteToChunkStream(xStream);
+
     xStream << GetNumOutputs();
     for (unsigned int u = 0; u < GetNumOutputs(); ++u) {
+
         m_pxConditionOutputs[u].m_xCondition.WriteToChunkStream(xStream);
         xStream << m_pxConditionOutputs[u].m_iOutputHandle;
     }
+
     xStream << m_bUseDefault;
 }
-
-
-
-
 
 // match: 0x00C9F4F0
 Asura_FlowGraph_SwitchNode::Asura_FlowGraph_SwitchNode()

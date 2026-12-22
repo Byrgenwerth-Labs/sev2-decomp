@@ -156,16 +156,16 @@ static void DumpControllers()
 {
     const char *szLogfile = "logfiles\\SoundEvents.txt";
     Asura_Mempool_ConstIterator xIterator(g_xSoundEventControllerMempool);
-    __Asura_LogfileOutput(szLogfile, " >> Start dump of sound event controllers \n\n ");
-    __Asura_LogfileOutput(szLogfile, "%d sound-event controllers present:\n", g_xSoundEventControllerMempool.GetNumAllocated());
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> Start dump of sound event controllers \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, "%d sound-event controllers present:\n", g_xSoundEventControllerMempool.GetNumAllocated());
     while (!xIterator.Done()) {
         const unsigned char *pucElement = xIterator.GetCurrent();
         const Asura_Sound_Event_Controller *pxController = reinterpret_cast<const Asura_Sound_Event_Controller *>(pucElement); // RULE-EXCEPTION: R4, Asura_Mempool_ConstIterator::GetCurrent returns raw const unsigned char * slot pointer
         const Asura_Sound_Event *pxEvent = pxController->GetEvent();
-        __Asura_LogfileOutput(szLogfile, "- %s\n", pxEvent->GetName());
+        ASURA_LOGFILE_OUTPUT(szLogfile, "- %s\n", pxEvent->GetName());
         xIterator.Next();
     }
-    __Asura_LogfileOutput(szLogfile, " >> End dump of sound event controllers \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> End dump of sound event controllers \n\n ");
 }
 
 

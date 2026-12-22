@@ -204,14 +204,14 @@ static float ConvertBytesToKilobits(unsigned int uSent, unsigned int uReceived)
     float fValue = 0.0f;
     if (Asura_Network::GetMsgLogSent()) { fValue += static_cast<float>(uSent); }
     if (Asura_Network::GetMsgLogReceived()) { fValue += static_cast<float>(uReceived); }
+
     fValue *= 8.0f;
     fValue /= 1000.0f;
 
-
     ASURA_ASSERT(fValue >= 0.0f, "Negative value.");
+
     return fValue;
 }
-
 
 
 
@@ -219,33 +219,34 @@ static float ConvertBytesToKilobits(unsigned int uSent, unsigned int uReceived)
 static const char *GetBuildStamp()
 {
     ASURA_ASSERT(Asura_Thread_System::IsMainThread(), "This fn is not multithread safe");
+
+
     Asura_StringUtil::Copy(g_acScratchBuffer, szASURA_VERSION_STRING ? szASURA_VERSION_STRING : Asura_BuildTimeAndDate, sizeof(g_acScratchBuffer));
+
+
     Asura_StringUtil::ReplaceAllChars(g_acScratchBuffer, ',', ' ');
+
     return g_acScratchBuffer;
 }
-
-
-
-
-
 // match: 0x01041EB0
 static const char *GetCurrentDateAndTimeString()
 {
     ASURA_ASSERT(Asura_Thread_System::IsMainThread(), "This fn is not multithread safe");
+
     const wchar_t *wszTime = Asura_Time_System::GetCurrentTimeString(true);
     const wchar_t *wszDate = Asura_Time_System::GetCurrentDateString(ASURA_DATE_SHORT);
     Asura_PrintfToBfr(g_acScratchBuffer, "%S %S", sizeof(g_acScratchBuffer), true, wszTime, wszDate);
+
+
     Asura_StringUtil::ReplaceAllChars(g_acScratchBuffer, ',', ' ');
+
     return g_acScratchBuffer;
 }
-
-
-
-
 // match: 0x0103D0C0
 float GetExternalMonitorPeriod()
 {
     float fResult = 0.0f;
+
     if (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_UDP)
     {
         fResult = Asura_NetTransport_System::GetTimeBetweenBandwidthCalculations();
@@ -254,10 +255,9 @@ float GetExternalMonitorPeriod()
     {
         fResult = static_cast<float>(Asura_ReliableSocket_Info::GetTimeBetweenUpdates()) / 1000.0f;
     }
+
     return fResult;
 }
-
-
 
 
 
@@ -266,18 +266,18 @@ float GetExternalMonitorPeriod()
 void Asura_NetDebug::Initialise()
 {
     Asura_NetDebug_TrafficStats::Initialise();
+
     AddConsoleCmdsAndVars();
+
     ClearData();
+
     SetDisplayParameters(0.05f, 0.05f, 0.9f, 0.9f);
     SetScaling(0.1f, 0.01f, 1.0f, 0.1f);
+
+
+
+
 }
-
-
-
-
-
-
-
 // match: 0x0103D2F0
 void Asura_NetDebug::ClearData()
 {
@@ -289,22 +289,22 @@ void Asura_NetDebug::ClearData()
 void Asura_NetDebug::AddConsoleCmdsAndVars()
 {
     Asura_NetDebug_TrafficStats::AddConsoleCmdsAndVars();
+
+
     Asura_CommandConsole::AddVar(L"Network.Stats.Tool.TimeScale", &s_fScalePixelsPerSec, 0.0f, 10.0f);
     Asura_CommandConsole::AddVar(L"Network.Stats.Tool.RightHandScale", &s_fRightHandScale, 0.1f, 10.0f);
     Asura_CommandConsole::AddVar(L"Network.Stats.Tool.LeftHandScale", &s_fLeftHandScale, 0.1f, 10.0f);
     Asura_CommandConsole::AddVar(L"Network.Stats.Tool.ShowKey", &s_bShowKey);
     Asura_CommandConsole::AddVar(L"Network.Stats.Tool.RenderDataStatic", &s_bStaticData);
     Asura_CommandConsole::AddCmd(L"Network.Stats.Tool.AddTrackedMessage", ConsoleCmd_AddTrackedMessage);
+
     Asura_CommandConsole::AddCmd(L"Network.Stats.SetMonitorPeriod", ConsoleCmd_SetMonitorPeriod);
     Asura_CommandConsole::AddCmd(L"Network.Stats.SetExternalMonitorPeriod", ConsoleCmd_SetExternalMonitorPeriod);
     Asura_CommandConsole::AddVar(L"Network.Stats.RemoveInactiveTrackedMessages", &s_bRemoveInactiveTrackedMessages);
     Asura_CommandConsole::AddCmd(L"Network.Stats.ToggleTransportType", ConsoleCmd_ToggleTransportType);
+
+
 }
-
-
-
-
-
 // match: 0x0103D590
 void Asura_NetDebug::Shutdown()
 {
@@ -350,9 +350,9 @@ void Asura_NetDebug::SetScaling(float fScaleBytes, float fScaleBytesPerSec, floa
 // match: 0x0103D8E0
 bool Asura_NetDebug::IsActive()
 {
+
     return Asura_NetDebug_TrafficStats::GetDisplayMode() == Asura_NetDebug_TrafficStats::DISPLAY_TOOL && Asura_NetDebug_TrafficStats::IsEnabled();
 }
-
 // match: 0x0103D9E0
 void Asura_NetDebug::DrawLineScreen(Asura_Vector_2 xStart, Asura_Vector_2 xEnd, unsigned int uARGB)
 {
@@ -376,17 +376,18 @@ void Asura_NetDebug::Label(float fX, float fY, unsigned int uColour, const char 
     va_start(ap, pszLabel);
     Asura_PrintfToBfr(pszText, pszLabel, ap, sizeof(pszText), true);
     va_end(ap);
-
     Asura_Vector_2 xIndent;
     xIndent.x = static_cast<float>(s_uIndentX);
     xIndent.y = static_cast<float>(s_uIndentY);
     xStart += xIndent;
+
     Asura_Font_System::Print(xStart.x, xStart.y, s_fFontScale, uColour, 0, pszText);
 }
 // match: 0x0103DD60
 void Asura_NetDebug::RenderTicks(unsigned int uValueInterval, float fTickInterval, unsigned int uTickSubdivisions, float fTickScale, float fX, const char *szLabel)
 {
     uTickSubdivisions = Asura_Maths::Max<unsigned int>(uTickSubdivisions, 1);
+
     unsigned int uValue = uValueInterval;
     unsigned int uInterval = uTickSubdivisions;
     const float fTickYInterval = fTickInterval * fTickScale * s_fHeight;
@@ -394,28 +395,27 @@ void Asura_NetDebug::RenderTicks(unsigned int uValueInterval, float fTickInterva
     while ((fTickY -= fTickYInterval / static_cast<float>(uTickSubdivisions)) >= 0.0f)
     {
         if (--uInterval != 0)
+
         {
             Asura_Vector_2 xScaleTickStart(fX + -10.0f, fTickY);
             Asura_Vector_2 xScaleTickEnd(fX + -1.0f, fTickY);
             DrawLineScreen(xScaleTickStart, xScaleTickEnd, s_uColourBox);
         }
         else
+
         {
             Asura_Vector_2 xScaleTickStart(fX + -20.0f, fTickY);
             Asura_Vector_2 xScaleTickEnd(fX + -1.0f, fTickY);
             DrawLineScreen(xScaleTickStart, xScaleTickEnd, s_uColourBox);
             Label(fX + -25.0f, fTickY, 0xFFFFFFFF, "%d", uValue);
+
             uValue += uValueInterval;
             uInterval = uTickSubdivisions;
         }
     }
+
     Label(fX, -20.0f, 0xFFFFFFFF, szLabel);
 }
-
-
-
-
-
 // match: 0x0103E090
 void Asura_NetDebug::Update()
 {
@@ -841,10 +841,10 @@ void Asura_NetDebug::RecordMessageInfo(unsigned int uMsgID, unsigned int uClassi
 bool Asura_NetDebug::AddTrackedMessage(unsigned int uMsgID, unsigned int uClassification, unsigned int uARGB, ASURA_NETDEBUG_MESSAGE_TRANSPORT_TYPE eType)
 {
     if (s_uNumTrackedMessages + 1 >= 8)
+
     {
         return false;
     }
-
 
     Asura_NetDebug_TrackedMessage *pxNewArray = static_cast<Asura_NetDebug_TrackedMessage *>(Asura_Allocate((s_uNumTrackedMessages + 1) * sizeof(Asura_NetDebug_TrackedMessage), __FILE__, __LINE__, 0));
     Asura_Mem::Copy(pxNewArray, s_pxTrackedMessages, s_uNumTrackedMessages * sizeof(Asura_NetDebug_TrackedMessage));
@@ -856,12 +856,13 @@ bool Asura_NetDebug::AddTrackedMessage(unsigned int uMsgID, unsigned int uClassi
     s_pxTrackedMessages[s_uNumTrackedMessages].s_uARGB = uARGB;
     s_pxTrackedMessages[s_uNumTrackedMessages].s_eType = eType;
     ++s_uNumTrackedMessages;
+
     return true;
 }
-
 // match: 0x0103FDB0
 bool Asura_NetDebug::ConsoleCmd_SetMonitorPeriod(float fMonitorPeriod, bool bInterrogate, bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Sets the number of frames over which to collect stats");
@@ -876,14 +877,14 @@ bool Asura_NetDebug::ConsoleCmd_SetMonitorPeriod(float fMonitorPeriod, bool bInt
         }
         Asura_CommandConsole::Printf(L"Monitor period: %.2f", s_fMonitorPeriod);
     }
+
+
     return true;
 }
-
-
-
 // match: 0x0103FE80
 bool Asura_NetDebug::ConsoleCmd_SetExternalMonitorPeriod(float fMonitorPeriod, bool bInterrogate, bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Sets the number of frames over which to collect stats");
@@ -903,14 +904,13 @@ bool Asura_NetDebug::ConsoleCmd_SetExternalMonitorPeriod(float fMonitorPeriod, b
                 Asura_ReliableSocket_Info::SetTimeBetweenUpdates(Asura_Maths::FloatToInt_Chop(fMonitorPeriod * 1000.0f));
             }
         }
+
         Asura_CommandConsole::Printf(L"Monitor period: %.2f", GetExternalMonitorPeriod());
     }
+
+
     return true;
 }
-
-
-
-
 // match: 0x01040000
 bool Asura_NetDebug::ConsoleCmd_AddTrackedMessage(const wchar_t *wszInput, bool bInterrogate, bool bHelp)
 {
@@ -929,11 +929,13 @@ bool Asura_NetDebug::ConsoleCmd_AddTrackedMessage(const wchar_t *wszInput, bool 
         if (swscanf(wszInput, L"%d %d %x", &uMsgID, &uClassification, &uColour) > 0)
         {
             if (AddTrackedMessage(uMsgID, uClassification, uColour, s_eTransportMode))
+
             {
                 Asura_CommandConsole::Printf(L"Added MsgID: %d, Classification: %d, Colour 0x%08x", uMsgID, uClassification, uColour);
                 Asura_CommandConsole::Printf(L"Now %d tracked message(s)", s_uNumTrackedMessages);
             }
             else
+
             {
                 Asura_CommandConsole::Printf("Could not add tracked message, maximum of %d reached. Consider increasing ASURA_NETDEBUG_MAXTRACKEDMESSAGES", 8);
             }
@@ -944,38 +946,36 @@ bool Asura_NetDebug::ConsoleCmd_AddTrackedMessage(const wchar_t *wszInput, bool 
             ConsoleCmd_AddTrackedMessage(NULL, true, true);
         }
     }
+
     return true;
 }
-
-
-
 
 // match: 0x01040200
 const char *Asura_NetDebug::GetMessageDescription(unsigned int uMsgID)
 {
     if (GetTransportMode() == ASURA_NETDEBUG_MESSAGE_TCP)
+
     {
         return Asura_Lobby_System::GetMessageDebugText(uMsgID);
     }
+
+
+
     else
     {
         return Asura_Network::GetMsgIDDesc(uMsgID);
     }
 }
-
-
-
-
 // match: 0x01040270
 float Asura_NetDebug::GetLocalTime()
 {
+
+
+
+
+
     return static_cast<float>(Asura_Timers::GetMSecsSinceStart_Continuous()) / 1000.0f;
 }
-
-
-
-
-
 // match: 0x010402E0
 bool Asura_NetDebug::ConsoleCmd_ToggleTransportType(bool bHelp)
 {
@@ -992,17 +992,17 @@ bool Asura_NetDebug::ConsoleCmd_ToggleTransportType(bool bHelp)
         else
         {
             s_eTransportMode = static_cast<ASURA_NETDEBUG_MESSAGE_TRANSPORT_TYPE>(s_eTransportMode ^ 1);
+
             ClearData();
+
             Asura_NetDebug_TrafficStats::ClearAllStats();
         }
     }
 
     Asura_CommandConsole::Printf("Logging %s data.", s_eTransportMode == ASURA_NETDEBUG_MESSAGE_TCP ? "TCP" : "UDP");
+
     return true;
 }
-
-
-
 
 
 
@@ -1030,33 +1030,33 @@ void Asura_NetDebug_PacketStat::RecordMessageInfo(unsigned int uSizeInBytes, boo
 // match: 0x01040540
 void Asura_NetDebug_TrafficStats::Initialise()
 {
+
+
+
     s_xPreviousMsgLogSettings.Reset();
 }
-
-
-
 // match: 0x010405D0
 void Asura_NetDebug_TrafficStats::AddConsoleCmdsAndVars()
 {
+
     Asura_CommandConsole::AddCmd(L"Network.Stats.Enable", ConsoleCmd_EnableTrafficStats);
     Asura_CommandConsole::AddCmd(L"Network.Stats.EnableLogging", ConsoleCmd_EnableTrafficLogging);
     Asura_CommandConsole::AddCmd(L"Network.Stats.DisplayMode", ConsoleCmd_SetDisplayMode);
     Asura_CommandConsole::AddCmd(L"Network.Stats.NextDisplayMode", ConsoleCmd_NextDisplayMode);
     Asura_CommandConsole::AddCmd(L"Network.Stats.Pause", ConsoleCmd_PauseUpdate);
+
 }
-
-
 // match: 0x01040680
 void Asura_NetDebug_TrafficStats::Shutdown()
 {
+
     EnableTrafficLogging(false);
+
     if (s_bAllocatedStores)
     {
         FreePacketStores();
     }
 }
-
-
 // match: 0x010406E0
 void Asura_NetDebug_TrafficStats::Reset()
 {
@@ -1158,32 +1158,33 @@ void Asura_NetDebug_TrafficStats::RecordMessageInfo(unsigned int uMsgID, unsigne
 // match: 0x01040B20
 void Asura_NetDebug_TrafficStats::RecordMessageInfo_Internal(Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &xPacketStore, Asura_Collection_Vector<unsigned int> &xFixedList, unsigned int uValue, unsigned int uSizeInBytes, bool bGuaranteed, bool bNetMsg)
 {
+
     Collection_Map_PacketStat::Iterator xIterator = xPacketStore.FindIterator(uValue);
     if (xIterator.IsValid())
     {
         xIterator.GetData().RecordMessageInfo(s_uActiveBufferIndex, uSizeInBytes, bGuaranteed, bNetMsg);
     }
+
+
     else
     {
         Asura_NetDebug_PacketStatContainer xNewPacketStatContainer;
         xNewPacketStatContainer.RecordMessageInfo(s_uActiveBufferIndex, uSizeInBytes, bGuaranteed, bNetMsg);
         xPacketStore.Insert(uValue, xNewPacketStatContainer);
 
+
         if (!xFixedList.Contains(uValue))
+
         {
             xFixedList.PushBack(uValue);
         }
     }
+
 }
-
-
-
-
-
-
 // match: 0x010410C0
 bool Asura_NetDebug_TrafficStats::ConsoleCmd_EnableTrafficStats(bool bEnable, bool bInterrogate, bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Enables or disables the NetDebug Traffic Stats");
@@ -1198,14 +1199,14 @@ bool Asura_NetDebug_TrafficStats::ConsoleCmd_EnableTrafficStats(bool bEnable, bo
         Asura_CommandConsole::Printf(L"Traffic Stats: %ls", s_bTrafficStatsEnabled ? L"Enabled" : L"Disabled");
         Asura_CommandConsole::Printf(L"%d / %d machines.", Asura_Network::GetNumberOfMachines(), Asura_Network::GetMaxNumberOfMachines());
     }
+
+
     return true;
 }
-
-
-
 // match: 0x010411B0
 bool Asura_NetDebug_TrafficStats::ConsoleCmd_EnableTrafficLogging(bool bEnable, bool bInterrogate, bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Enables or disables the logging of traffic stats");
@@ -1219,14 +1220,14 @@ bool Asura_NetDebug_TrafficStats::ConsoleCmd_EnableTrafficLogging(bool bEnable, 
         }
         Asura_CommandConsole::Printf(L"Traffic logging: %ls", s_bLoggingEnabled ? L"Enabled" : L"Disabled");
     }
+
+
     return true;
 }
-
-
-
 // match: 0x01041280
 bool Asura_NetDebug_TrafficStats::ConsoleCmd_SetDisplayMode(unsigned int uMode, bool bInterrogate, bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Sets the network traffic stats display mode.");
@@ -1253,14 +1254,14 @@ bool Asura_NetDebug_TrafficStats::ConsoleCmd_SetDisplayMode(unsigned int uMode, 
         }
         Asura_CommandConsole::Printf(L"Traffic Stats display mode is: %d", s_eDisplayMode);
     }
+
+
     return true;
 }
-
-
-
 // match: 0x010413B0
 bool Asura_NetDebug_TrafficStats::ConsoleCmd_NextDisplayMode(bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Selects the next diplay mode for network traffic stats.");
@@ -1271,14 +1272,14 @@ bool Asura_NetDebug_TrafficStats::ConsoleCmd_NextDisplayMode(bool bHelp)
         NextDisplayMode();
         Asura_CommandConsole::Printf(L"Traffic Stats: %ud", s_eDisplayMode);
     }
+
+
     return true;
 }
-
-
-
 // match: 0x01041440
 bool Asura_NetDebug_TrafficStats::ConsoleCmd_PauseUpdate(bool bPause, bool bInterrogate, bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Pauses or unpauses the stats update. Useful if you wish to keep some important stats on screen.");
@@ -1292,14 +1293,14 @@ bool Asura_NetDebug_TrafficStats::ConsoleCmd_PauseUpdate(bool bPause, bool bInte
         }
         Asura_CommandConsole::Printf(L"Traffic stats are: %ls", s_bUpdateIsPaused ? L"PAUSED" : L"ACTIVE");
     }
+
+
     return true;
 }
-
-
-
 // match: 0x01041510
 bool Asura_NetDebug_TrafficStats::ConsoleCmd_SetTargetBandwidth(float fBandwidth, bool bInterrogate, bool bHelp)
 {
+
     if (bHelp)
     {
         Asura_CommandConsole::Printf(L"Set the target bandwidth for badnwidth prediction graph, in Kbits/sec.");
@@ -1312,24 +1313,23 @@ bool Asura_NetDebug_TrafficStats::ConsoleCmd_SetTargetBandwidth(float fBandwidth
         }
         Asura_CommandConsole::Printf(L"Target bandiwdth is now: %2.2f Kbits/sec", s_fTargetBandwidth);
     }
+
+
     return true;
 }
-
-
-
 // match: 0x010415B0
 void Asura_NetDebug_TrafficStats::BeginRecording()
 {
     if (!s_bAllocatedStores)
     {
         AllocPacketStores();
+
         ClearAllStats();
+
         s_axCaptureMetrics[s_uActiveBufferIndex].m_fCaptureStartTime = Asura_NetDebug::GetLocalTime();
         s_axCaptureMetrics[s_uActiveBufferIndex].m_uCaptureStartFrame = Asura_Timers::GetFrameNumber();
     }
 }
-
-
 // match: 0x01041640
 void Asura_NetDebug_TrafficStats::EnableTrafficStats(bool bEnable)
 {
@@ -1448,9 +1448,9 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
 
 
 
+
                         case ASURA_NETDEBUG_MESSAGE_TCP:
                             {
-
                                 char acMachine[2] = { static_cast<char>('A' + uMachine), '\0' };
                                 xOutput += acMachine;
                                 break;
@@ -1463,14 +1463,14 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
                     }
                     break;
                 }
+
+
             default:
                 break;
-
             }
-
             if (xOutput.GetLength() != 0)
             {
-                __Asura_LogfileOutput(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
+                ASURA_LOGFILE_OUTPUT(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
             }
         }
     }
@@ -1521,15 +1521,15 @@ void Asura_NetDebug_TrafficStats::StopWritingLogs()
                 }
                 break;
 
+
+
             default:
                 break;
-
-
             }
             xOutput += "\n\nLocal End Time, ";
             xOutput += GetCurrentDateAndTimeString();
 
-            __Asura_LogfileOutput(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
+            ASURA_LOGFILE_OUTPUT(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
         }
     }
 }
@@ -1541,43 +1541,43 @@ void Asura_NetDebug_TrafficStats::EnableTrafficLogging(bool bEnable)
         if (bEnable)
         {
             BeginRecording();
+
             StartWritingLogs();
         }
         else
         {
             StopWritingLogs();
         }
+
         s_bLoggingEnabled = bEnable;
+
         CheckNetworkMsgLogSettings();
     }
 }
-
-
-
 // match: 0x01042360
 void Asura_NetDebug_TrafficStats::CheckNetworkMsgLogSettings()
 {
     if ((s_bLoggingEnabled || s_bTrafficStatsEnabled) && !s_xPreviousMsgLogSettings.m_bValid)
+
     {
         s_xPreviousMsgLogSettings.m_bValid = true;
         s_xPreviousMsgLogSettings.m_bLogSent = Asura_Network::GetMsgLogSent();
         s_xPreviousMsgLogSettings.m_bLogReceived = Asura_Network::GetMsgLogReceived();
         s_xPreviousMsgLogSettings.m_uLogLevel = Asura_Network::GetMsgLogLevel();
+
+
         Asura_Network::SetMsgLogLevel(Asura_Network::MSG_LOG_LEVEL_EXPAND_NETMSG_CONTENTS, true, false);
     }
     else if (!s_bLoggingEnabled && !s_bTrafficStatsEnabled && s_xPreviousMsgLogSettings.m_bValid)
+
+
+
+
     {
         Asura_Network::SetMsgLogLevel(static_cast<Asura_Network::MSG_LOG_LEVEL>(s_xPreviousMsgLogSettings.m_uLogLevel), s_xPreviousMsgLogSettings.m_bLogSent, s_xPreviousMsgLogSettings.m_bLogReceived);
         s_xPreviousMsgLogSettings.Reset();
     }
 }
-
-
-
-
-
-
-
 // match: 0x010424B0
 void Asura_NetDebug_TrafficStats::SetDisplayMode(Asura_NetDebug_TrafficStats::DISPLAY_MODE eMode)
 {
@@ -1590,12 +1590,12 @@ void Asura_NetDebug_TrafficStats::SetDisplayMode(Asura_NetDebug_TrafficStats::DI
 void Asura_NetDebug_TrafficStats::NextDisplayMode()
 {
     unsigned int uModeInt = static_cast<unsigned int>(s_eDisplayMode);
+
     ++uModeInt;
     uModeInt %= DISPLAY_MODE_MAX;
+
     s_eDisplayMode = static_cast<DISPLAY_MODE>(uModeInt);
 }
-
-
 // match: 0x01042560
 void Asura_NetDebug_TrafficStats::SetIgnoreThreshold(float fIgnoreThreshold)
 {
@@ -1609,60 +1609,60 @@ void Asura_NetDebug_TrafficStats::AllocPacketStores()
 {
     ASURA_ASSERT(s_xPacketStoreByMessageType.GetCapacity() == 0, "Message store already appears to be allocated!");
     ASURA_ASSERT(s_xPacketStoreByEntityType.GetCapacity() == 0, "Entity store already appears to be allocated!");
+
     s_xPacketStoreByEntityType.Reserve(25);
     s_xPacketStoreByMessageType.Reserve(25);
+
     s_xFixedEntityList.Reserve(25);
     s_xFixedMessageList.Reserve(25);
+
     s_bAllocatedStores = true;
 }
-
-
-
 // match: 0x01042720
 void Asura_NetDebug_TrafficStats::FreePacketStores()
 {
     ASURA_ASSERT(s_bAllocatedStores, "No stores allocated");
+
     s_xPacketStoreByEntityType.Clear();
     s_xPacketStoreByMessageType.Clear();
+
     s_xFixedEntityList.Clear();
     s_xFixedMessageList.Clear();
+
     s_xPacketStoreByEntityType.Release();
     s_xPacketStoreByMessageType.Release();
+
     s_xFixedEntityList.Release();
     s_xFixedMessageList.Release();
+
     s_bAllocatedStores = false;
 }
-
-
-
-
-
 // match: 0x01042830
 void Asura_NetDebug_TrafficStats::SwitchBuffer(Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &xPacketStore)
 {
+
     for (Collection_Map_PacketStat::Iterator xIterator = xPacketStore.BeginIteration(); !xIterator.IsDone(); xIterator.Next())
+
     {
         Asura_NetDebug_PacketStatContainer &xContainer = xIterator.GetData();
         xContainer.SwitchBuffer(s_uActiveBufferIndex, s_axCaptureMetrics, s_fIgnoreThreshold);
     }
+
 }
-
-
-
 // match: 0x010430F0
 void Asura_NetDebug_TrafficStats::ClearAllStats()
 {
     s_uCaptureFramesCount = 0;
     s_uActiveBufferIndex = 0;
+
     s_xPacketStoreByMessageType.Clear();
     s_xPacketStoreByEntityType.Clear();
+
     for (int i = 0; i < 2; ++i)
     {
         s_axCaptureMetrics[i].Reset();
     }
 }
-
-
 // match: 0x01043230
 void Asura_NetDebug_TrafficStats::Render()
 {
@@ -2059,59 +2059,59 @@ void Asura_NetDebug_TrafficStats::RenderScale(float fMin, float fMax, float fMon
     float fBarRight = s_fWindowRight - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER;
     unsigned int uARGB = 0xFFFFFFFF;
 
+
     if (fMonitorPeriod >= 0.0f)
+
+
+
     {
         Asura_DebugText::AddTextBlock(static_cast<unsigned int>(s_fWindowLeft / 10.0f) + 15, static_cast<unsigned int>(s_fBarYPos / 14.0f) + 2, uARGB, 0, "Period: %.2fs", fMonitorPeriod);
     }
 
+
+
+
+
     Asura_DebugText::AddTextBlock(static_cast<unsigned int>(s_fWindowLeft / 10.0f) + 15, static_cast<unsigned int>(s_fBarYPos / 14.0f), uARGB, 0, szScaleName);
+
+
+
+
     Asura_DebugText::AddTextBlock(static_cast<unsigned int>(fBarLeft / 10.0f) + 1, static_cast<unsigned int>(s_fBarYPos / 14.0f) + 2, uARGB, 0, "%2.2f %s", fMin, szScaleUnits);
+
+
+
+
+
+
+
+
+
+
     Asura_DebugText::AddTextBlock(static_cast<unsigned int>(fBarRight / 10.0f) - 20, static_cast<unsigned int>(s_fBarYPos / 14.0f) + 2, uARGB, 0, "%2.2f %s", fMax, szScaleUnits);
 
     s_fBarYPos += fASURA_NETDEBUG_TRAFFICSTATS_BAR_HEIGHT + fASURA_NETDEBUG_TRAFFICSTATS_BAR_SPACING;
 
+
     Asura_Render::Render2DLine(fBarLeft, s_fBarYPos, fBarRight, s_fBarYPos, uARGB);
+
     Asura_Render::Render2DLine(fBarLeft, s_fWindowBottom - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER, fBarRight, s_fWindowBottom - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER, uARGB);
+
     Asura_Render::Render2DLine(fBarLeft, s_fBarYPos, fBarLeft, s_fWindowBottom - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER, uARGB);
+
     Asura_Render::Render2DLine(fBarRight, s_fBarYPos, fBarRight, s_fWindowBottom - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER, uARGB);
 
+
     uARGB = 0x3FFFFFFF;
+
     Asura_Render::Render2DLine((fBarRight - fBarLeft) * 0.25f + fBarLeft, s_fBarYPos, (fBarRight - fBarLeft) * 0.25f + fBarLeft, s_fWindowBottom - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER, uARGB);
+
     Asura_Render::Render2DLine((fBarRight - fBarLeft) * 0.5f + fBarLeft, s_fBarYPos, (fBarRight - fBarLeft) * 0.5f + fBarLeft, s_fWindowBottom - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER, uARGB);
+
     Asura_Render::Render2DLine((fBarRight - fBarLeft) * 0.75f + fBarLeft, s_fBarYPos, (fBarRight - fBarLeft) * 0.75f + fBarLeft, s_fWindowBottom - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER, uARGB);
 
     s_fBarYPos += fASURA_NETDEBUG_TRAFFICSTATS_BAR_SPACING;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01045BB0
 void Asura_NetDebug_TrafficStats::RenderBar(float fScaleMin, float fScaleMax, float fMinVal, float fMaxVal, const char *szLabel, unsigned int uARGB, float fPeakVal)
 {
@@ -2121,12 +2121,17 @@ void Asura_NetDebug_TrafficStats::RenderBar(float fScaleMin, float fScaleMax, fl
     float fMinValPercent = (fMinVal - fScaleMin) / (fScaleMax - fScaleMin);
     float fMaxValPercent = (fMaxVal - fScaleMin) / (fScaleMax - fScaleMin);
     float fPeakLeft = 0.0f;
-    char szBuffer[256];
 
+
+    char szBuffer[256];
     if (szLabel == NULL)
     {
         szLabel = "UNKNOWN";
     }
+
+
+
+
 
     Asura_Render::Overlay.SetRectXY((fBarRight - fBarLeft) * fMinValPercent + fBarLeft + fASURA_NETDEBUG_TRAFFICSTATS_SHADOW_OFFSET, s_fBarYPos + fASURA_NETDEBUG_TRAFFICSTATS_SHADOW_OFFSET, (fBarRight - fBarLeft) * (fMaxValPercent - fMinValPercent), fBarHeight);
     Asura_Render::Overlay.Colour = 0x7F000000;
@@ -2134,18 +2139,27 @@ void Asura_NetDebug_TrafficStats::RenderBar(float fScaleMin, float fScaleMax, fl
     Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
     Asura_Render::Overlay.Render(true);
 
+
+
+
     Asura_Render::Overlay.SetRectXY((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, s_fBarYPos, (fBarRight - fBarLeft) * (fMaxValPercent - fMinValPercent), fBarHeight);
     Asura_Render::Overlay.Colour = 0x7F000000 | (static_cast<unsigned int>(255.0f * fMaxValPercent) << 16) | (static_cast<unsigned int>((1.0f - fMaxValPercent) * 255.0f) << 8);
     Asura_Render::Overlay.TextureIndex = -1;
     Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
     Asura_Render::Overlay.Render(true);
 
+
     if (fPeakVal > 0.0f)
     {
         float fMinPeakPercent = (fPeakVal - fScaleMin) / (fScaleMax - fScaleMin);
         float fMaxPeakPercent = (fPeakVal - fScaleMin) / (fScaleMax - fScaleMin) + fASURA_NETDEBUG_TRAFFICSTATS_BAR_PEAK_WIDTH;
+
         fMaxPeakPercent = Asura_Maths::ClampToRange<float>(fMaxPeakPercent, 0.0f, 1.0f);
+
         fPeakLeft = (fBarRight - fBarLeft) * fMinPeakPercent + fBarLeft;
+
+
+
         Asura_Render::Overlay.SetRectXY(fPeakLeft, s_fBarYPos, (fBarRight - fBarLeft) * (fMaxPeakPercent - fMinPeakPercent), fBarHeight);
         Asura_Render::Overlay.Colour = 0xFFFFFFFF;
         Asura_Render::Overlay.TextureIndex = -1;
@@ -2153,57 +2167,43 @@ void Asura_NetDebug_TrafficStats::RenderBar(float fScaleMin, float fScaleMax, fl
         Asura_Render::Overlay.Render(true);
     }
 
+
+
     Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, s_fBarYPos, (fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, s_fBarYPos, uARGB);
+
     Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, s_fBarYPos + fBarHeight, (fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, s_fBarYPos + fBarHeight, uARGB);
+
     Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, s_fBarYPos, (fBarRight - fBarLeft) * fMinValPercent + fBarLeft, s_fBarYPos + fBarHeight, uARGB);
+
     Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, s_fBarYPos, (fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, s_fBarYPos + fBarHeight, uARGB);
+
+
+
+
 
     Asura_DebugText::AddTextBlock(static_cast<unsigned int>(s_fWindowLeft / 10.0f) + 2, static_cast<unsigned int>(s_fBarYPos / 14.0f) + 1, uARGB, 8, szLabel);
 
+
     Asura_PrintfToBfr(szBuffer, "%2.2f", sizeof(szBuffer), true, fMaxVal);
+
+
+
     Asura_DebugText::AddTextBlock(static_cast<unsigned int>(fBarLeft / 10.0f) - 6, static_cast<unsigned int>(s_fBarYPos / 14.0f) + 1, uARGB, 0, szBuffer);
+
 
     if (fPeakLeft != 0.0f)
     {
         Asura_PrintfToBfr(szBuffer, "%2.2f", sizeof(szBuffer), true, fPeakVal);
+
+
+
         Asura_DebugText::AddTextBlock(static_cast<unsigned int>(fPeakLeft / 10.0f) + 2, static_cast<unsigned int>(s_fBarYPos / 14.0f) + 1, uARGB, 0, szBuffer);
     }
 
+
+
     s_fBarYPos += fBarHeight + fASURA_NETDEBUG_TRAFFICSTATS_BAR_SPACING;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01046510
 void Asura_NetDebug_TrafficStats::RenderBarWithMinMax(float fScaleMin, float fScaleMax, float fValue, float fMin, float fMax, const char *szLabel, unsigned int uARGB)
 {
@@ -2212,11 +2212,18 @@ void Asura_NetDebug_TrafficStats::RenderBarWithMinMax(float fScaleMin, float fSc
     float fBarRight = s_fWindowRight - fASURA_NETDEBUG_TRAFFICSTATS_GRAPH_BORDER;
     const float fBarHeight = fASURA_NETDEBUG_TRAFFICSTATS_BAR_HEIGHT;
 
+
     RenderBar(fScaleMin, fScaleMax, 0.0f, fValue, szLabel, uARGB, -1.0f);
+
 
     float fMinValPercent = fMin / (fScaleMax - fScaleMin);
     float fMaxValPercent = fMax / (fScaleMax - fScaleMin);
+
     if (fMaxValPercent - fMinValPercent > s_fIgnoreThreshold)
+
+
+
+
     {
         Asura_Render::Overlay.SetRectXY((fBarRight - fBarLeft) * fMinValPercent + fBarLeft + fASURA_NETDEBUG_TRAFFICSTATS_SHADOW_OFFSET, fBarHeight * 0.5f + fBarYSave + fASURA_NETDEBUG_TRAFFICSTATS_SHADOW_OFFSET, (fBarRight - fBarLeft) * (fMaxValPercent - fMinValPercent), fBarHeight * 0.5f);
         Asura_Render::Overlay.Colour = 0x7F000000;
@@ -2224,35 +2231,28 @@ void Asura_NetDebug_TrafficStats::RenderBarWithMinMax(float fScaleMin, float fSc
         Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
         Asura_Render::Overlay.Render(true);
 
+
+
         Asura_Render::Overlay.SetRectXY((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, fBarHeight * 0.5f + fBarYSave, (fBarRight - fBarLeft) * (fMaxValPercent - fMinValPercent), fBarHeight * 0.5f);
         Asura_Render::Overlay.Colour = 0x7F7F7F7F;
         Asura_Render::Overlay.TextureIndex = -1;
         Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
         Asura_Render::Overlay.Render(true);
 
+
+
         Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, fBarYSave, (fBarRight - fBarLeft) * fMinValPercent + fBarLeft, fBarYSave + fBarHeight, uARGB);
+
+
         Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, fBarYSave, (fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, fBarYSave + fBarHeight, uARGB);
+
+
         Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, fBarHeight * 0.5f + fBarYSave, (fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, fBarHeight * 0.5f + fBarYSave, uARGB);
+
+
         Asura_Render::Render2DLine((fBarRight - fBarLeft) * fMinValPercent + fBarLeft, fBarYSave + fBarHeight, (fBarRight - fBarLeft) * fMaxValPercent + fBarLeft, fBarYSave + fBarHeight, uARGB);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010469B0
 Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &Asura_NetDebug_TrafficStats::GetPacketStore(Asura_NetDebug_TrafficStats::DISPLAY_MODE eMode)
 {
@@ -2269,13 +2269,13 @@ Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &Asura_Ne
     case DISPLAY_MEAN_MESSAGES_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_ENTITY_TYPE:
         return s_xPacketStoreByEntityType;
+
+
+
+
     default:
         break;
     }
-
-
-
-
     ASURA_ASSERT(false, "No message store defined for this display mode, returning bymessage as default");
     return s_xPacketStoreByMessageType;
 }
@@ -2295,13 +2295,13 @@ Asura_Collection_Vector<unsigned int> &Asura_NetDebug_TrafficStats::GetFixedList
     case DISPLAY_MEAN_MESSAGES_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_ENTITY_TYPE:
         return s_xFixedEntityList;
+
+
+
+
     default:
         break;
     }
-
-
-
-
     ASURA_ASSERT(false, "No fixed list defined for this display mode, returning bymessage as default");
     return s_xFixedMessageList;
 }
@@ -2324,6 +2324,8 @@ const char *Asura_NetDebug_TrafficStats::GetDescription(unsigned int uKey, Asura
             szDesc = "[All Guaranteed]";
         }
         else if (uKey == 155)
+
+
         {
             Asura_PrintfToBfr(ls_acDesc, "%s\n%s", uDESC_LEN, true, Asura_NetDebug::GetMessageDescription(uKey), Asura_NetMsg_System::IsUsingLODUpdates() ? "NetMsg LOD On" : "NetMsg LOD Off");
             szDesc = ls_acDesc;
@@ -2334,12 +2336,15 @@ const char *Asura_NetDebug_TrafficStats::GetDescription(unsigned int uKey, Asura
         }
         }
         break;
+
+
     case DISPLAY_MEAN_DATA_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_DATA_PER_SECOND_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_FRAME_BY_ENTITY_TYPE:
     case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_ENTITY_TYPE:
         {
         if (uKey == 0xFFFFFFFE)
+
         {
             Asura_PrintfToBfr(ls_acDesc, "%s\n%s", uDESC_LEN, true, "[Packed NetMsg Data]", Asura_NetMsg_System::IsUsingLODUpdates() ? "NetMsg LOD On" : "NetMsg LOD Off");
             szDesc = ls_acDesc;
@@ -2350,18 +2355,13 @@ const char *Asura_NetDebug_TrafficStats::GetDescription(unsigned int uKey, Asura
         }
         }
         break;
+
+
+
+
+
     default:
         {
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERTF(false, "Unknown mode %d for description", eMode);
         }
         break;
@@ -2373,49 +2373,51 @@ const char *Asura_NetDebug_TrafficStats::GetDescription(unsigned int uKey, Asura
 float Asura_NetDebug_TrafficStats::GetDataValue(Asura_NetDebug_PeakPacketStat::VALUE eValue, const Asura_NetDebug_PacketStat &xStat, const Asura_NetDebug_CaptureMetrics &xMetrics)
 {
     float fResult = 0.0f;
+
     const float fCaptureFramesPeriod = Asura_Maths::Max<float>(static_cast<float>(xMetrics.GetNumberOfFrames()), 1.0f);
     const float fCaptureTimePeriod = Asura_Maths::Max<float>(xMetrics.GetTimePeriod(), 0.001f);
 
     switch (eValue)
+
     {
     case Asura_NetDebug_PeakPacketStat::VALUE_DATA_PER_FRAME:
         { fResult = static_cast<float>(xStat.GetTotalSize()) / fCaptureFramesPeriod; }
         break;
+
+
     case Asura_NetDebug_PeakPacketStat::VALUE_MESSAGES_PER_FRAME:
         { fResult = static_cast<float>(xStat.GetPacketCount()) / fCaptureFramesPeriod; }
         break;
+
+
     case Asura_NetDebug_PeakPacketStat::VALUE_DATA_PER_SECOND:
         { fResult = static_cast<float>(xStat.GetTotalSize()) / fCaptureTimePeriod; }
         break;
+
+
     case Asura_NetDebug_PeakPacketStat::VALUE_MESSAGES_PER_SECOND:
         { fResult = static_cast<float>(xStat.GetPacketCount()) / fCaptureTimePeriod; }
         break;
+
     default:
         {
-
-
-
-
-
-
-
-
-
         ASURA_ASSERTF(false, "Scale type %d not implemented", eValue);
         }
         break;
     }
-
     return fResult;
 }
 // match: 0x01047100
 float Asura_NetDebug_TrafficStats::GetAbsolutePeak(const Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &xPacketStore, Asura_NetDebug_PeakPacketStat::VALUE eValue)
 {
     float fMax = 0.0f;
+
     for (Collection_Map_PacketStat::ConstIterator xIterator = xPacketStore.BeginIteration(); !xIterator.IsDone(); xIterator.Next())
+
     {
         fMax = Asura_Maths::Max<float>(fMax, xIterator.GetData().GetAbsolutePeakData().GetValue(eValue));
     }
+
     return fMax;
 }
 // match: 0x01047260
@@ -2423,41 +2425,39 @@ float Asura_NetDebug_TrafficStats::GetMaxMaxSizePerMessageID()
 {
     unsigned int uBufferIndex = s_uActiveBufferIndex ^ 1;
     float fMax = 0.0f;
+
     for (Collection_Map_PacketStat::ConstIterator xIterator = s_xPacketStoreByMessageType.BeginIteration(); !xIterator.IsDone(); xIterator.Next())
+
     {
         const Asura_NetDebug_PacketStat &xData = xIterator.GetData().GetBuffer(uBufferIndex);
+
         if (static_cast<float>(xData.GetMaxSize()) > fMax)
         {
             fMax = static_cast<float>(xData.GetMaxSize());
         }
     }
+
     return fMax;
 }
-
-
 // match: 0x010473D0
 float Asura_NetDebug_TrafficStats::GetMaxMaxSizePerEntityClass()
 {
     unsigned int uBufferIndex = s_uActiveBufferIndex ^ 1;
     float fMax = 0.0f;
+
     for (Collection_Map_PacketStat::ConstIterator xIterator = s_xPacketStoreByEntityType.BeginIteration(); !xIterator.IsDone(); xIterator.Next())
+
     {
         const Asura_NetDebug_PacketStat &xData = xIterator.GetData().GetBuffer(uBufferIndex);
+
         if (static_cast<float>(xData.GetMaxSize()) > fMax)
         {
             fMax = static_cast<float>(xData.GetMaxSize());
         }
     }
+
     return fMax;
 }
-
-
-
-
-
-
-
-
 // match: 0x01047540
 void Asura_NetDebug_TrafficStats::LogStats()
 {
@@ -2679,16 +2679,16 @@ void Asura_NetDebug_TrafficStats::LogStats()
 
                         xOutput += ",";
                     }
-
                     break;
                 }
+
+
             default:
                 break;
             }
-
             if (xOutput.GetLength() != 0)
             {
-                __Asura_LogfileOutput(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
+                ASURA_LOGFILE_OUTPUT(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
             }
         }
     }

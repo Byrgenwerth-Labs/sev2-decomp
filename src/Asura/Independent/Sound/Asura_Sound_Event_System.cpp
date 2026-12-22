@@ -1387,7 +1387,7 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
     bHasDumpedInstances = true;
 
     const char *szLogfile = "logfiles\\SoundEvents.txt";
-    __Asura_LogfileOutput(szLogfile, " >> Start dump of sound event instances \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> Start dump of sound event instances \n\n ");
 
     const Asura_Sound_Event_Instance *apxSortedEvents[300];
     unsigned int uNumEvents = 0u;
@@ -1409,8 +1409,8 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
     }
 
     Asura_SortAndSearch::Quicksort<const Asura_Sound_Event_Instance *>(apxSortedEvents, uNumEvents, CompareEventInstances);
-    __Asura_LogfileOutput(szLogfile, "Handles used by range culled events {R}:  %u\n", uNumRangeCulledEvents);
-    __Asura_LogfileOutput(szLogfile, "Handles waiting for release :  %u\n", uNumUnreleasedHandles);
+    ASURA_LOGFILE_OUTPUT(szLogfile, "Handles used by range culled events {R}:  %u\n", uNumRangeCulledEvents);
+    ASURA_LOGFILE_OUTPUT(szLogfile, "Handles waiting for release :  %u\n", uNumUnreleasedHandles);
 
     unsigned int uTotalControllers = 0u;
     unsigned int uPrevEventHash = 0u;
@@ -1439,9 +1439,9 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
             const char *szName = "";
             szName = pxEvent->GetName();
             if (uNumInstances > 1u) {
-                __Asura_LogfileOutput(szLogfile, "[%u] %s %s\n", uNumInstances, szName, bRangeCulled ? "{R}" : "");
+                ASURA_LOGFILE_OUTPUT(szLogfile, "[%u] %s %s\n", uNumInstances, szName, bRangeCulled ? "{R}" : "");
             } else {
-                __Asura_LogfileOutput(szLogfile, "%s %s\n", szName, bRangeCulled ? "{R}" : "");
+                ASURA_LOGFILE_OUTPUT(szLogfile, "%s %s\n", szName, bRangeCulled ? "{R}" : "");
             }
             unsigned int uNumPlayables = pxEvent->GetNumPlayables();
             for (unsigned int n = 0u; n < uNumPlayables; ++n) {
@@ -1449,12 +1449,12 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
                 if (pxPlayable->IsEvent()) {
                     const Asura_Sound_Event *pxChildEvent = static_cast<const Asura_Sound_Event *>(pxPlayable);
                     if (pxChildEvent != NULL) {
-                        __Asura_LogfileOutput(szLogfile, ">> %s\n", pxChildEvent->GetName());
+                        ASURA_LOGFILE_OUTPUT(szLogfile, ">> %s\n", pxChildEvent->GetName());
                     }
                 }
             }
         }
     }
-    __Asura_LogfileOutput(szLogfile, "%u/%u Event Controllers used\n", uTotalControllers, 128);
-    __Asura_LogfileOutput(szLogfile, " >> End dump of sound event instances \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, "%u/%u Event Controllers used\n", uTotalControllers, 128);
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> End dump of sound event instances \n\n ");
 }
