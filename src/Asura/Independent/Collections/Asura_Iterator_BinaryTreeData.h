@@ -192,15 +192,15 @@ protected:
         m_pxCurrentElement->VisitNode();
     }
 
-    Asura_ConstIterator_BinaryTree(const bool bBegin, const CollectionType &xCollection)
-        : m_pxCollection(&xCollection), m_uNumNodes(0), m_pxCurrentElement(NULL)
-    {
-        if (bBegin && !xCollection.IsEmpty()) {
-            m_pxCurrentElement = &m_xNodeStack[m_uNumNodes];
-            m_xNodeStack[m_uNumNodes++] = StackElement(xCollection.m_pxFirstRoot);
-            Next();
-        }
-    }
+    Asura_ConstIterator_BinaryTree(const bool bValid, const CollectionType &xCollection);
+
+
+
+
+
+
+
+
 
     const CollectionType *m_pxCollection;
     unsigned int m_uNumNodes;
@@ -257,3 +257,29 @@ protected:
     // match: 0x00BEAF20
     Asura_Iterator_BinaryTree(const bool bValid, CollectionType &xCollection) : PARENT(bValid, xCollection) {}
 };
+
+// match: 0x00E46790
+template <class CollectionType, class ValueType>
+Asura_ConstIterator_BinaryTree<CollectionType, ValueType>::Asura_ConstIterator_BinaryTree(const bool bValid, const CollectionType &xCollection)
+    : m_pxCollection(&xCollection), m_uNumNodes(0)
+{
+    if (bValid) {
+        NodeType *pxNode = m_pxCollection->m_pxFirstRoot;
+        if (pxNode == NULL) {
+            m_pxCurrentElement = NULL;
+        } else {
+            bool bLoop = true;
+            while (bLoop) {
+                m_pxCurrentElement = &m_xNodeStack[m_uNumNodes];
+                m_xNodeStack[m_uNumNodes++] = pxNode;
+                pxNode = m_pxCurrentElement->VisitLowerNode();
+                if (pxNode == NULL) {
+                    m_pxCurrentElement->VisitNode();
+                    bLoop = false;
+                }
+            }
+        }
+    } else {
+        m_pxCurrentElement = NULL;
+    }
+}

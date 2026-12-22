@@ -66,12 +66,68 @@ protected:
     /* 0x000F */ bool m_bDisabled;
 };
 
-// pdbx: 0x12010, 52 bytes, vtable 0x01953AC0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01953AC0
 class Asura_ContainerWrapper_ServerInstance {
 public:
-    Asura_ContainerWrapper_ServerInstance();
-    virtual ~Asura_ContainerWrapper_ServerInstance(); // vtable +0x00
-    void SetParent(Asura_ServerEntity_PhysicalObject *pxParent);
+    // match: 0x00E41500
+    Asura_ContainerWrapper_ServerInstance() : m_pxParent(NULL), m_pxServerInstance(NULL) {}
+    // match: 0x00E416C0
+    virtual ~Asura_ContainerWrapper_ServerInstance() { Destroy(); } // vtable +0x00
+    // match: 0x00E41600
+    void SetParent(Asura_ServerEntity_PhysicalObject *pxParent) { m_pxParent = pxParent; }
     unsigned int GetGuid() const;
     void Create(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, bool bReplaceSkin);
     void Destroy();

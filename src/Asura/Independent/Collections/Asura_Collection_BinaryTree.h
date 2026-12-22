@@ -170,20 +170,20 @@ private:
     Asura_CollectionNode_BinaryTree &operator=(const Asura_CollectionNode_BinaryTree &);
     int Compare(const KeyType xKey, const int iComparison) const
     {
-        if (iComparison == 0) {
-            CmpType xCompare;
-            if (xCompare(xKey, m_xKeyDataPair.GetValue1())) {
-                return -1;
-            }
-            if (xCompare(m_xKeyDataPair.GetValue1(), xKey)) {
-                return 1;
-            }
-            return 0;
-        }
         if (iComparison < 0) {
             return m_pxLower != NULL ? -1 : 0;
+        } else if (iComparison > 0) {
+            return m_pxHigher != NULL ? 1 : 0;
+        } else {
+            CmpType xCompare;
+            if (xCompare(xKey, GetKey())) {
+                return -1;
+            } else if (xCompare(GetKey(), xKey)) {
+                return 1;
+            } else {
+                return 0;
+            }
         }
-        return m_pxHigher != NULL ? 1 : 0;
     }
     // match: 0x00CBFF80
     static void RotateOnceLeft(Node *&pxRoot)
@@ -397,77 +397,77 @@ private:
         pxOldRoot->UpdateBalanceFactorAndDepth();
         pxRoot->UpdateBalanceFactorAndDepth();
     }
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00CC0180
-    // stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering
     static void RotateTwiceLeft(Node *&pxRoot)
     {
         Node *pxOldRoot = pxRoot;
         Node *pxOldOtherDirectionSubTree = pxRoot->m_pxHigher;
+
         if (pxOldRoot->m_pxHigher->m_pxLower == NULL) {
 
+            ASURA_ASSERT(false, "Unexpected NULL pointer in Asura_CollectionNode_BinaryTree");
 
-
-
-
-
-
-
-
-
-
-
+        } else if (pxOldOtherDirectionSubTree == NULL) {
 
             ASURA_ASSERT(false, "Unexpected NULL pointer in Asura_CollectionNode_BinaryTree");
-            return;
+
+        } else {
+
+
+            pxRoot = pxOldRoot->m_pxHigher->m_pxLower;
+
+
+            pxOldRoot->m_pxHigher = pxRoot->m_pxLower;
+            pxRoot->m_pxLower = pxOldRoot;
+
+
+            pxOldOtherDirectionSubTree->m_pxLower = pxRoot->m_pxHigher;
+            pxRoot->m_pxHigher = pxOldOtherDirectionSubTree;
+
+
+            pxRoot->m_pxLower->UpdateBalanceFactorAndDepth();
+            pxRoot->m_pxHigher->UpdateBalanceFactorAndDepth();
+            pxRoot->UpdateBalanceFactorAndDepth();
         }
-        if (pxOldOtherDirectionSubTree == NULL) {
-            ASURA_ASSERT(false, "Unexpected NULL pointer in Asura_CollectionNode_BinaryTree");
-            return;
-        }
-        pxRoot = pxOldRoot->m_pxHigher->m_pxLower;
-        pxOldRoot->m_pxHigher = pxRoot->m_pxLower;
-        pxRoot->m_pxLower = pxOldRoot;
-        pxOldOtherDirectionSubTree->m_pxLower = pxRoot->m_pxHigher;
-        pxRoot->m_pxHigher = pxOldOtherDirectionSubTree;
-        pxRoot->m_pxLower->UpdateBalanceFactorAndDepth();
-        pxRoot->m_pxHigher->UpdateBalanceFactorAndDepth();
-        pxRoot->UpdateBalanceFactorAndDepth();
     }
+
     // match: 0x00CC0330
-    // stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering
     static void RotateTwiceRight(Node *&pxRoot)
     {
         Node *pxOldRoot = pxRoot;
         Node *pxOldOtherDirectionSubTree = pxRoot->m_pxLower;
+
         if (pxOldRoot->m_pxLower->m_pxHigher == NULL) {
 
+            ASURA_ASSERT(false, "Unexpected NULL pointer in Asura_CollectionNode_BinaryTree");
 
-
-
-
-
-
-
-
-
+        } else if (pxOldOtherDirectionSubTree == NULL) {
 
             ASURA_ASSERT(false, "Unexpected NULL pointer in Asura_CollectionNode_BinaryTree");
-            return;
+
+        } else {
+            pxRoot = pxOldRoot->m_pxLower->m_pxHigher;
+            pxOldRoot->m_pxLower = pxRoot->m_pxHigher;
+            pxRoot->m_pxHigher = pxOldRoot;
+            pxOldOtherDirectionSubTree->m_pxHigher = pxRoot->m_pxLower;
+            pxRoot->m_pxLower = pxOldOtherDirectionSubTree;
+            pxRoot->m_pxLower->UpdateBalanceFactorAndDepth();
+            pxRoot->m_pxHigher->UpdateBalanceFactorAndDepth();
+            pxRoot->UpdateBalanceFactorAndDepth();
         }
-        if (pxOldOtherDirectionSubTree == NULL) {
-            ASURA_ASSERT(false, "Unexpected NULL pointer in Asura_CollectionNode_BinaryTree");
-            return;
-        }
-        pxRoot = pxOldRoot->m_pxLower->m_pxHigher;
-        pxOldRoot->m_pxLower = pxRoot->m_pxHigher;
-        pxRoot->m_pxHigher = pxOldRoot;
-        pxOldOtherDirectionSubTree->m_pxHigher = pxRoot->m_pxLower;
-        pxRoot->m_pxLower = pxOldOtherDirectionSubTree;
-        pxRoot->m_pxLower->UpdateBalanceFactorAndDepth();
-        pxRoot->m_pxHigher->UpdateBalanceFactorAndDepth();
-        pxRoot->UpdateBalanceFactorAndDepth();
     }
-
     // match: 0x00CBF480
     static void ReBalance(Node *&pxRoot)
     {
@@ -539,13 +539,13 @@ public:
     {
         const bool bAutoBalancing = m_bAutoBalancing;
         SetAutoBalancing(false);
-        for (Iterator xIterator = BeginIteration(); xIterator.IsIterating(); Erase(xIterator)) {
+        {
+            for (Iterator xIterator = BeginIteration(); xIterator.IsIterating(); Erase(xIterator)) {}
+            m_pxFirstRoot = NULL;
+            m_iNumberOfNodes = 0;
         }
-        m_pxFirstRoot = NULL;
-        m_iNumberOfNodes = 0;
         SetAutoBalancing(bAutoBalancing);
     }
-
     // match: 0x00CBB210
     bool Erase(const KeyType xKey)
     {
