@@ -223,18 +223,18 @@ Asura_Navigation::NavigationFunctorParams *Sniper2_Navigation_System::CreateNavi
     switch (iType)
     {
 
-    case 1000:
+    case Asura_Navigation::SNIPER2_NAVFUNCTORPARAMS_FROMTOWITHTHREATLOF:
         return new Asura_Navigation::Sniper2FromToWithThreatLOFNFParams;
 
 
 
-    case 1001:
-        return new Asura_Navigation::Sniper2_BreadthFirst_WithLOFAtRange_NFParams(1001);
+    case Asura_Navigation::SNIPER2_NAVFUNCTORPARAMS_BREADTHFIRST_WITHLOFATRANGE:
+        return new Asura_Navigation::Sniper2_BreadthFirst_WithLOFAtRange_NFParams(Asura_Navigation::SNIPER2_NAVFUNCTORPARAMS_BREADTHFIRST_WITHLOFATRANGE);
 
 
 
-    case 1002:
-        return new Asura_Navigation::Sniper2_BreadthFirst_WithLOFInDirectionAtRange_NFParams(1002);
+    case Asura_Navigation::SNIPER2_NAVFUNCTORPARAMS_BREADTHFIRST_WITHLOFINDIRECTIONATRANGE:
+        return new Asura_Navigation::Sniper2_BreadthFirst_WithLOFInDirectionAtRange_NFParams(Asura_Navigation::SNIPER2_NAVFUNCTORPARAMS_BREADTHFIRST_WITHLOFINDIRECTIONATRANGE);
     default:
         return PARENT::CreateNavigationFunctorParams(iType);
     }
@@ -279,17 +279,17 @@ unsigned int Sniper2_Navigation_System::DetermineLargestNavigationFunctorSize()
 Asura_Navigation::NavigationFunctor *Sniper2_Navigation_System::CreateNavigationFunctorHere(const int iType, void *pMemory) {
     switch (iType)
     {
-    case 2000:
+    case Asura_Navigation::SNIPER2_SEARCHFUNCTOR_POSITIONEVALUATION:
         return new (pMemory) Asura_Navigation::Sniper2PositionEvalFunctor;
-    case 2001:
+    case Asura_Navigation::SNIPER2_SEARCHFUNCTOR_FROMTO_WITH_THREAT_LOFDATAPATHFIND:
         return new (pMemory) Asura_Navigation::Sniper2FromToWithThreatLOFDataPathFindFunctor;
-    case 2002:
+    case Asura_Navigation::SNIPER2_SEARCHFUNCTOR_FIND_LEAST_EXPOSURE_FROM_TARGET:
         return new (pMemory) Asura_Navigation::Sniper2FindLeastExposureFunctor;
-    case 2004:
+    case Asura_Navigation::SNIPER2_SEARCHFUNCTOR_BREADTHFIRST_WITHLOFATRANGE:
         return new (pMemory) Asura_Navigation::Sniper2_BreadthFirst_WithLOFAtRange_Functor;
-    case 2005:
+    case Asura_Navigation::SNIPER2_SEARCHFUNCTOR_BREADTHFIRST_WITHLOFINDIRECTIONATRANGE:
         return new (pMemory) Asura_Navigation::Sniper2_BreadthFirst_WithLOFInDirectionAtRange_Functor;
-    case 2003:
+    case Asura_Navigation::SNIPER2_SEARCHFUNCTOR_BREADTHFIRSTPOSITION_BASE:
         return new (pMemory) Asura_Navigation::Sniper2_BreadthFirst_PositionSelector_Functor;
     default:
         return PARENT::CreateNavigationFunctorHere(iType, pMemory);

@@ -22,7 +22,7 @@ public:
     Sniper2_ServerEntity_MultiDamageVolume(Asura_Bounding_Box &xBox, bool bInitiallyActive);
     virtual ~Sniper2_ServerEntity_MultiDamageVolume();
 
-    static const Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> *GetList();
+
     static Sniper2_ServerEntity_MultiDamageVolume *FindEntity(unsigned int uGuid);
     virtual void ApplyDamage();
     // match: 0x01526DC0
@@ -44,9 +44,9 @@ private:
     void Initialise();
     static Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> s_xList;
     /* 0x0064 */ float m_fTimeToNextCheck;
-
-
 public:
+    // match: 0x0160EBA0
+    static const Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> *GetList() { return &s_xList; }
     // match: 0x0150F150
     static Asura_Entity *Create(const unsigned int uGUID) { return new Sniper2_ServerEntity_MultiDamageVolume(uGUID); }
 }; // pdbx: 0x1596F, 4 bytes (Sniper2_ActorBVH_Damage_Callback)

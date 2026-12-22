@@ -26,7 +26,7 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 
     static Sniper2_ServerNode_GuardZone *FindEntity(unsigned int);
-    static const Asura_Hashed_List<Sniper2_ServerNode_GuardZone> *GetList();
+
     Sniper2_ServerNode_OrientedNode *GetNearestGuardPoint(const Asura_Vector_3 &xPosition);
     Sniper2_ServerNode_OrientedNode *GetRandomGuardPoint();
     Sniper2_ServerNode_OrientedNode *GetNextLoopingGuardPoint(const unsigned int uCurrentGPGuid);
@@ -46,4 +46,6 @@ private:
 public:
     // match: 0x0150EA20
     static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_GuardZone(SNIPER2_ENTITYCLASS_GUARDZONE, uGuid); }
+    // match: 0x0160F5A0
+    static const Asura_Hashed_List<Sniper2_ServerNode_GuardZone> *GetList() { return &s_xList; }
 };

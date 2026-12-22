@@ -2177,8 +2177,8 @@ void Asura_ComplexAddTest::PerformTest()
     ASURA_UNITTEST_CHECK(xC3.GetR() == 3.0f && xC3.GetI() == 7.0f);
 }
 // match: 0x013217B0
-void Asura_ComplexAddEqualsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_ComplexAddEqualsTest::PerformTest() {
     Asura_Complex xC1(1.0f, 3.0f);
     Asura_Complex xC2(2.0f, 4.0f);
 
