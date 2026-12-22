@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Collections/Asura_CollectionHelper_Iteration_DeferredOp.h"
 class Asura_Animation;
 class Asura_ClientContainerInstance;
 template <typename T1, typename T2, typename T3> class Asura_Collection_BinaryTree;
