@@ -967,8 +967,8 @@ static float dbg_fRotateDirectionMaxAngle = Asura_Maths::DegToRad(120.0f);
 
 
 
-
 // match: 0x0174D480
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics
 void Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics()
 {
@@ -2837,8 +2837,8 @@ void Sniper2_Vertebrate_AnimationHandler::PlayFlinchAnimation(int iBoneHit, floa
         }
     }
 }
+
 // match: 0x01755DC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::AddHandsPose(unsigned int uRightHandPoseAnimHash, unsigned int uLeftHandPoseAnimHash, bool bInstant) {
     unsigned int uFlags = 0x8000Du;
 
@@ -4094,8 +4094,8 @@ void Sniper2_Vertebrate_AnimationHandler::SetIKSolverDefault()
 
     m_xIKSolver.SetRootRootBoneMaxMovement(dvs_fRootBoneMaxMovement);
 }
+
 // match: 0x0175B380
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::SetIKSolverProned() {
 
     if (true) {

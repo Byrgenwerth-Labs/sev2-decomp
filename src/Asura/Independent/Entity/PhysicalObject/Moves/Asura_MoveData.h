@@ -66,24 +66,24 @@ public:
 
 
 
-
+    void SetStartType(const StartType);
     // match: 0x00E48C90
     virtual void Reset() { m_pxParentMove = NULL; }
-    void SetStartType(const StartType);
-    StartType GetStartType() const;
-    void SetParentMove(const Asura_Move *);
-
+    // match: 0x00E5D6A0
+    StartType GetStartType() const { return static_cast<StartType>(m_eStartType); }
+    // match: 0x00E59680
+    void SetParentMove(const Asura_Move *pxParentMove) { m_pxParentMove = pxParentMove; }
     // match: 0x00E499F0
     const Asura_Move *GetParentMove() const { return m_pxParentMove; }
-    State GetState() const;
-    bool IsWaiting() const;
-    bool IsUpdating() const;
-    bool IsFinished() const;
-
+    // match: 0x00E58050
+    State GetState() const { return static_cast<State>(m_eState); }
+    // match: 0x00E5D6E0
+    bool IsWaiting() const { return m_eState == WAITING; }
+    // match: 0x00E59020
+    bool IsUpdating() const { return m_eState == STARTING || m_eState == UPDATING; }
+    // match: 0x00E5CF50
+    bool IsFinished() const { return m_eState == FINISHED; }
 protected:
-
-
-
     // match: 0x00E48C30
     Asura_MoveData() : m_pxParentMove(NULL), m_uMoveDataFlags(0u) {}
     // match: 0x00E48D50
