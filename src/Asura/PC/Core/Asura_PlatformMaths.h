@@ -982,11 +982,11 @@ inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) 
 
 
 
-
-
-
-
-
+// match: 0x00BBD3E0
+inline float Asura_Quat::MagnitudeSquared() const
+{
+    return (x * x) + (y * y) + (z * z) + (w * w);
+}
 // match: 0x00B3FDF0
 inline void Asura_Quat::ToMatrix(Asura_Matrix_3x3 &m) const
 {
@@ -1276,19 +1276,6 @@ inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C32D10
 inline void Asura_Comp_Quat::ToQuat(Asura_Quat &xQuat) const
 {
@@ -1414,6 +1401,19 @@ inline void Asura_Comp_Quat_Fast::FromQuat(const Asura_Quat &xQuat) {
     m_uBits |= Asura_Maths::FloatToInt_Near((fONE_OVER_SQRT_2 + fValue1) * (fSQRT_2 * 1022.0f / 2.0f)) << 12;
     m_uBits |= Asura_Maths::FloatToInt_Near((fONE_OVER_SQRT_2 + fValue2) * (fSQRT_2 * 1022.0f / 2.0f)) << 2;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
