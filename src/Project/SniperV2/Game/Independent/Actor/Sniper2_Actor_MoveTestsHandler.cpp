@@ -1585,8 +1585,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
 static float dbg_fHorizontalDeadzone = 0.3f;
 // data: 0x01A3998C
 static float dbg_fUseFormerCoverPosLimit = 0.5f;
-
 // match: 0x017230B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput, bool bFireKeyPressed, bool bCoverKeyPressed, bool bSprintKeyPressed)
 {
     if (!m_xOwner.GetInputHandler())
@@ -2255,8 +2255,8 @@ Sniper2_CoverState Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState(bool bLe
 
     return m_xOwner.GetCoverState(false);
 }
-
 // match: 0x01725E20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput) {
 
     Asura_Vector_3 xStartPos = m_xPosForTests - m_xFacingDir * (s_fDistanceToCover * 0.95f) - Asura_Vector_3(0.0f, s_fCoverMinimumHeight / 2.0f, 0.0f);
@@ -2632,8 +2632,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 }
 
 
-
 // match: 0x01727D80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xNewAim)
 {
     Sniper2_Vertebrate_AnimationHandler *pxHandler = m_xOwner.GetAnimationHandler();
@@ -2749,8 +2749,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
     }
 }
 // match: 0x01728C00
-bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProportion)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProportion) {
     Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(m_xOwner.GetOccupiedTurretGuid());
     if (pxTurret && m_xOwner.GetPhysicsObject() && m_xOwner.GetPhysicsObject()->GetCollisionObject())
     {
@@ -2802,8 +2802,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProp
     return false;
 }
 
-
 // match: 0x017290F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_Matrix_3x3 &xTargetOri)
 {
     m_uExtraFlagsToIgnore = 8192;
@@ -3698,8 +3698,8 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
     return true;
 }
 // match: 0x0172D080
-float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, Asura_Vector_3 xTestDir, Sniper2_ActorStance eStance)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, Asura_Vector_3 xTestDir, Sniper2_ActorStance eStance) {
     float fDistAdjust = 0.0f;
     Asura_OBB xOBB(s_fAllowanceFromMetric);
     Asura_Matrix_3x3 xTestOri;
@@ -3751,8 +3751,8 @@ bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3
     return Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(xStartPos, xStartDir, m_xDirForTests, m_uExtraFlagsToIgnore, m_xOwnerPhysHandle, xInOutFloorNormal, fDistCheck, pfAdjustment);
 }
 
-
-
+// data: 0x01A399B0
+static float dbg_fDropSprintThreshold = 0.8f;
 
 
 
@@ -3870,9 +3870,9 @@ Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_V
 // data: 0x01E67EFC
 static float dbg_fNormalDirVsInputDirAngle = Asura_Maths::DegToRad(80.0f);
 static float dbg_fSlopeDirVsInputDirAngle = Asura_Maths::DegToRad(15.0f);
-// data: 0x01A399B0
-static float dbg_fDropSprintThreshold = 0.8f;
+
 // match: 0x0172E020
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, float fLookDist, Asura_Vector_3 *pxOutputDir) {
     if (!m_xOwner.GetPhysicsObject()) return SNIPER2_MOVESPEED_IDLE;
 
@@ -5289,8 +5289,8 @@ bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
         return xMoveResults.GetAllowedDisplacement().Magnitude() > s_fCoverExitDistance;
     }
 }
-
 // match: 0x017350E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
 {
     s_uCurrentColour = s_uMoveColours[SNIPER2_ENTER_COVER];

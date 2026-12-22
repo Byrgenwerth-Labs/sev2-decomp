@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_Timers.h" // guess: the body of IsTurretAboutToSettle needs Asura_Timers
 #include "Animation/Asura_Animation_BoneDataModifier.h"
 
 class Asura_AVector3;
