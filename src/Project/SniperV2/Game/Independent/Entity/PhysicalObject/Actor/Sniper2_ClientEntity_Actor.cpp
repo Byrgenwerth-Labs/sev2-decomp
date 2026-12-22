@@ -5931,8 +5931,8 @@ void Sniper2_ClientEntity_Actor::OnEntityDeactivate()
     Asura_ClientEntity_PhysicalObject::OnEntityDeactivate();
 }
 // match: 0x01561830
-void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied)
-{
+// stop: relocation CRC: ucIgnore scopes 104 and 116, ours 102 and 114, and one $LN label short; an empty else gives the exact CRC but the line gap 6126..6145 does not show which if has it
+void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied) {
     bool bDontFlinch = false;
 
     if (GetAnimSequenceHandler() != NULL) {
@@ -6124,8 +6124,8 @@ void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyT
 
                                 Asura_Decal_CreationParams xParams(xHit, pxOutput->m_xNormal, xProperties);
                                 Asura_Decal_System::AddDecal(xParams, true);
-                            } else { // RULE-EXCEPTION: R17, an empty else (the ucIgnore scopes and the $LN labels count one here)
                             }
+
                         }
                     }
 

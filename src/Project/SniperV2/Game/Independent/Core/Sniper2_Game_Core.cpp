@@ -1201,7 +1201,7 @@ Asura_Entity *Sniper2_Game_Core::CreateServerPlayerInfo(const unsigned int uGuid
         pxServerPlayerInfo->SetMultiplayerTeam(static_cast<Sniper2_Settings::Team>(iRequestedMultiplayerTeam));
 
 
-        if (Sniper2_Settings::IsMultiPlayer()) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later ucIgnore is 3 scopes on
+        if (Sniper2_Settings::IsMultiPlayer()) { } // RULE-EXCEPTION: R17, the result is discarded, no line entry between 1204 and 1211, and the next ucIgnore is 3 scopes on (35 without it, 38 in the target)
 
 
 
