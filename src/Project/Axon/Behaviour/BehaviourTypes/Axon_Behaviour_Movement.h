@@ -126,7 +126,7 @@ protected:
     // match: 0x0180F6A0
     bool GetIsAtFinalDestination() const { return m_bAtFinalDestination; }
     // match: 0x0146FC70
-    void SetIsAtFinalDestination() { m_bAtFinalDestination = 1; }
+    void SetIsAtFinalDestination() { m_bAtFinalDestination = true; }
     void RegisterTraverser(Axon_LinkTraverser *pxTraverser);
     void RegisterTraverserBefore(const Axon_LinkTraverser *pxTraverser, Axon_LinkTraverser *pxTraverserToRegister);
     void RegisterTraverserAfter(const Axon_LinkTraverser *pxTraverser, Axon_LinkTraverser *pxTraverserToRegister);

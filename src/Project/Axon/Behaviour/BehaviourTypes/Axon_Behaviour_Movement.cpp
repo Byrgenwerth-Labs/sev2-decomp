@@ -4,8 +4,8 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_ModifyPathFind.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Axon_Brain.h"
+#include "Physics/Asura_Physics_Object.h"
 #include "Rendering/Asura_Font_System.h"
-
 
 
 
@@ -962,7 +962,7 @@ void Axon_Behaviour_Movement::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "Movement: %s", s_pszStateStrings[m_iState]);
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
     Asura_Navigation::RenderPath(m_xPath, 0u);
 
@@ -1078,7 +1078,7 @@ void Axon_Behaviour_Movement::SwitchToState(int iNextState)
 
 
 
-        GetBrain().PushOwnerPhysicsObjectType(1);
+        GetBrain().PushOwnerPhysicsObjectType(ASURA_PHYSICS_OBJECT_ACTOR);
 
 
         StartTraversingRoute();
@@ -1310,7 +1310,7 @@ void Axon_Behaviour_Movement::UpdateTraversingRoute(const float fTimeslice)
             SetInError(true);
             SetFinished(true);
             SwitchToState(IDLE);
-                return;
+            return;
 
         } else if (m_pxCurrTraverser->IsStuck()) {
 
@@ -1327,7 +1327,7 @@ void Axon_Behaviour_Movement::UpdateTraversingRoute(const float fTimeslice)
             SetInError(true);
             SetFinished(true);
             SwitchToState(IDLE);
-                return;
+            return;
 
         } else if (m_pxCurrTraverser->IsFinished()) {
 

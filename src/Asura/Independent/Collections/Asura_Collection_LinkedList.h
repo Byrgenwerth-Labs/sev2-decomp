@@ -305,9 +305,9 @@ Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(
 {
     m_pxData = &m_xData;
 }
-template<class T> struct Asura_Collection_LinkedList_Param { typedef const T &Type; }; // guess: the same argument types as Asura_ListArgument
-template<> struct Asura_Collection_LinkedList_Param<unsigned int> { typedef const unsigned int Type; };
-template<class T> struct Asura_Collection_LinkedList_Param<T *> { typedef T *const Type; };
+
+
+
 template<class T>
 class Asura_Collection_LinkedList : public Asura_Collection {
 public:
@@ -615,7 +615,7 @@ public:
 
 
     // match: 0x01810020
-    bool FindAndErase(typename Asura_Collection_LinkedList_Param<DataType>::Type xTarget)
+    bool FindAndErase(typename Asura_ListArgument<T>::Type xTarget)
     {
         NodeBaseType *pxCurrentNode = FindNode(xTarget);
 
