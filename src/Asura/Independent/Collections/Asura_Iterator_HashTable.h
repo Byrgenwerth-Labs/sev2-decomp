@@ -54,10 +54,10 @@ public:
     bool IsDone() const { return m_pxNode == NULL; }
     // match: 0x00D22660
     bool IsValid() const { return IsIterating(); }
+    // match: 0x00EC1DC0
     bool IsInvalid() const { return !IsIterating(); }
     bool operator==(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
     bool operator!=(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
-
 protected:
     Asura_ConstIterator_HashTable(const bool bValid, const T1 &xCollection);
     template <typename TNode>

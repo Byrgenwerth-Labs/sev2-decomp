@@ -215,13 +215,13 @@ private:
     float m_fFadeDuration;
     Asura_DebugLineRender_TimedLineSet &operator=(const Asura_DebugLineRender_TimedLineSet &);
 };
-
 class Asura_DebugLineRender {
 public:
     static void Initialise();
     static void Shutdown();
     static void Reset();
-    static Asura_DebugLineRender_LineSet *CreateOneShotLineSet(const unsigned int);
+    // match: 0x00EB9900
+    static Asura_DebugLineRender_LineSet *CreateOneShotLineSet(const unsigned int) { return NULL; }
     static Asura_DebugLineRender_LineSet *CreateTimedLineSet(const unsigned int, const float, const float);
     static bool DestroyLineSet(Asura_DebugLineRender_LineSet *);
     static void Update();

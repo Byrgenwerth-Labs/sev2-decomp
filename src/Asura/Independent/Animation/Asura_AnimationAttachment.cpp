@@ -2,7 +2,7 @@
 #include "SpecialFX/Asura_Corona_System.h"
 #include "Core/Asura_Maths.h"
 #include "SpecialFX/Pfx/Asura_PFX_System.h"
-#include "Entity/Container/Asura_ContainerInstance.h"
+#include "Entity/Container/Asura_Container.h"
 #include "Animation/Asura_Animation.h"
 #include "Core/Asura_Mempool.h"
 #include "Light/Asura_Photon.h"
@@ -17,7 +17,7 @@
 #include "Collections/Deprecated/Asura_FixedArray.h"
 #include "Physics/Asura_Physics_Ragdoll.h"
 #include "Core/Asura_MempoolFactory_Template.h"
-#include "Entity/Container/Asura_Container.h"
+#include "Entity/Container/Asura_ContainerInstance.h"
 #include "Network/Asura_Network.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 #include "Entity/Container/Asura_ClientContainerInstance.h"
@@ -1134,9 +1134,9 @@ Asura_Physics_Ragdoll *Asura_AnimationAttachment_Ragdoll::GetRagdoll()
 {
     return Asura_Physics_Ragdoll_System::GetRagdollPointer(m_iRagdollHandle);
 }
+
 // match: 0x00B99760
-void Asura_AnimationAttachment_Ragdoll::CreateConstraint()
-{
+void Asura_AnimationAttachment_Ragdoll::CreateConstraint() {
     DestroyConstraint();
 
     ASURA_ASSERT(!m_pxConstraint, "Failed to destroy existing constraint");

@@ -2,40 +2,40 @@
 
 #include "Collections/Asura_CollectionHelper_Iteration.h"
 #include "Core/Asura_GeneralPurposeFunctors.h"
-#include "Core/Asura_Maths.h"
 #include "Collections/Asura_Pair.h"
-
-struct Asura_CollectionTag_UnsortedData;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Asura_CollectionHelper_Algorithms {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // match: 0x012985E0
@@ -49,15 +49,15 @@ void SwapIteratorData(TIterator xFirst, TIterator xSecond)
 
 
 
-template <typename TIterator1, typename TIterator2, typename TCategory>
-struct CompareIterators_LessThan;
-template <typename TIterator1, typename TIterator2>
-struct CompareIterators_LessThan<TIterator1, TIterator2, Asura_CollectionTag_UnsortedData> {
 
+
+
+template <typename TItr1, typename TItr2, typename TCategory>
+struct CompareIterators_LessThan {
     // match: 0x012C9350
-    bool operator()(const typename TIterator1::PARENT &xIterator1, const typename TIterator2::PARENT &xIterator2)
+    bool operator()(const typename TItr1::CollectionType::ConstIterator &xIterator1, const typename TItr2::CollectionType::ConstIterator &xIterator2)
     {
-        Asura_GeneralPurposeFunctors::LessThan<typename TIterator1::DataType> xCmp;
+        Asura_GeneralPurposeFunctors::LessThan<typename TItr1::DataType> xCmp;
 
         return xCmp(xIterator1.GetData(), xIterator2.GetData());
     }
@@ -101,24 +101,24 @@ struct CompareIterators_LessThan<TIterator1, TIterator2, Asura_CollectionTag_Uns
 
 
 
-template <typename TIterator1, typename TIterator2, typename TCmp, typename TCategory>
-class CompareIterators_Comparitor;
-template <typename TIterator1, typename TIterator2, typename TCmp>
-class CompareIterators_Comparitor<TIterator1, TIterator2, TCmp, Asura_CollectionTag_UnsortedData> {
+
+template <typename TItr1, typename TItr2, typename TComparisonFunctor, typename TCategory>
+class CompareIterators_Comparitor {
 public:
 
 
+
     // match: 0x012B43E0
-    CompareIterators_Comparitor(TCmp xCmp) : m_xCmp(xCmp) {}
+    CompareIterators_Comparitor(TComparisonFunctor xCmp) : m_xCmp(xCmp) {}
 
 
     // match: 0x012C93F0
-    bool operator()(const typename TIterator1::PARENT &xIterator1, const typename TIterator2::PARENT &xIterator2)
+    bool operator()(const typename TItr1::CollectionType::ConstIterator &xIterator1, const typename TItr2::CollectionType::ConstIterator &xIterator2)
     {
         return m_xCmp(xIterator1.GetData(), xIterator2.GetData());
     }
 private:
-    TCmp m_xCmp;
+    TComparisonFunctor m_xCmp;
 };
 
 
@@ -169,21 +169,21 @@ private:
 
 
 
-template <typename TItr>
-TItr Find(const TItr &xBegin, const TItr &xEnd, const typename TItr::DataType &xKey)
-{
-    return Find(xBegin, xEnd, xKey, Asura_GeneralPurposeFunctors::Equal<typename TItr::DataType>());
-}
+
+
+
+
+
 
 // match: 0x00BF97D0
 template <typename TItr, typename TKey, typename TComparisonFunctor>
 TItr Find(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
 {
     TItr xItr(xBegin);
+
     if (xBegin.IsIterating()) {
+
         for (; xItr != xEnd && !xComparisonFunctor(xItr.GetData(), xKey); xItr.Next()) {}
-
-
 
     }
     return xItr;
@@ -192,11 +192,11 @@ TItr Find(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TCompari
 
 
 
-
-
-
-
-
+template <typename TItr>
+TItr Find(const TItr &xBegin, const TItr &xEnd, const typename TItr::DataType &xKey)
+{
+    return Find(xBegin, xEnd, xKey, Asura_GeneralPurposeFunctors::Equal<typename TItr::DataType>());
+}
 
 
 
@@ -216,12 +216,12 @@ template <typename TItr, typename TKey, typename TComparisonFunctor>
 TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor, Asura_IteratorTag_Forward)
 {
     TItr xItr(xBegin);
+
     if (xItr.IsIterating()) {
+
         for (; xItr != xEnd && xComparisonFunctor(xItr.GetData(), xKey); xItr.Next()) {}
 
-
     }
-
     return xItr;
 }
 
@@ -238,49 +238,49 @@ template <typename TIterator, typename TKey, typename TCompare>
 inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, const TKey &xKey, const TCompare &xComparisonFunctor, Asura_IteratorTag_RandomAccess)
 {
     TIterator xItr(xBegin);
+
     if (xItr.IsIterating()) {
+
+
         TIterator xLow(xBegin);
         TIterator xHigh(xEnd);
+
         unsigned int xLength = xHigh - xLow;
+
+
+
         do {
             xItr = xLow + (xLength >> 1);
+
+
             if (xComparisonFunctor(xItr.GetData(), xKey)) {
+
                 xLow = xItr;
+
+
             } else {
+
                 xHigh = xItr;
+
             }
             xLength = xHigh - xLow;
+
         } while (xLength > 1u);
 
+
+
         if (xComparisonFunctor(xLow.GetData(), xKey)) {
+
             xItr = xHigh;
+
         } else {
+
             xItr = xLow;
         }
     }
+
     return xItr;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -434,8 +434,8 @@ TItr BinarySearch(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const 
 
 
 
-    if (xRtn.IsIterating() && xComparisonFunctor(xKey, xRtn.GetData()))
-    {
+    if (xRtn.IsIterating() && xComparisonFunctor(xKey, xRtn.GetData())) {
+
         xRtn = xEnd;
     }
 
@@ -471,10 +471,12 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2)
     TItr2 xIt2(xStart2);
 
 
+
     for (TItr1 xIt1(xStart1); xIt1 != xEnd1; xIt1.Next(), xIt2.Next()) {
 
-
         if (xIt2.IsInvalid() || xIt1.GetData() != xIt2.GetData()) {
+
+
             return false;
         }
     }
@@ -482,19 +484,19 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2)
 
     return true;
 }
-
-
 // match: 0x0129D770
-template <typename TItr1, typename TItr2, typename TCmp>
-bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2, TCmp xCmp)
+template <typename TItr1, typename TItr2, typename TComparisonFunctor>
+bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2, TComparisonFunctor xCmp)
 {
     TItr2 xIt2(xStart2);
 
 
+
     for (TItr1 xIt1(xStart1); xIt1 != xEnd1; xIt1.Next(), xIt2.Next()) {
 
-
         if (xIt2.IsInvalid() || !xCmp(xIt1.GetData(), xIt2.GetData())) {
+
+
             return false;
         }
     }
@@ -502,8 +504,6 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2, TCmp 
 
     return true;
 }
-
-
 
 
 
@@ -618,34 +618,34 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2, TCmp 
 template <typename TCollection, typename TData>
 inline bool Shift(TCollection &xCollection, const unsigned int uCapacity, const unsigned int uBegin, const unsigned int uEnd, const int iShift)
 {
-    if (uBegin > uEnd)
-    {
+    if (uBegin > uEnd) {
+
         ASURA_ASSERT(false, "Invalid range specified");
         return false;
-    }
-    else
-    {
-        if (iShift == 0)
-        {
+
+    } else {
+
+        if (iShift == 0) {
+
             return true;
-        }
-        else
-        {
+
+        } else {
+
             const int iMinIndex = uBegin + iShift;
             const int iMaxIndex = uEnd + iShift;
 
-            if (iShift < 0 && iMinIndex < 0)
-            {
+            if (iShift < 0 && iMinIndex < 0) {
+
                 ASURA_ASSERT(false, "Shift value outside of array-bounds.");
                 return false;
-            }
-            else if (iShift > 0 && iMaxIndex > static_cast<int>(uCapacity))
-            {
+
+            } else if (iShift > 0 && iMaxIndex > static_cast<int>(uCapacity)) {
+
                 ASURA_ASSERT(false, "Shift value outside of array-bounds.");
                 return false;
-            }
-            else
-            {
+
+            } else {
+
                 void *pxSource = &xCollection[uBegin];
                 void *pxDest = &xCollection[iMinIndex];
                 const unsigned int uNumIndices = uEnd - uBegin;
@@ -660,22 +660,22 @@ inline bool Shift(TCollection &xCollection, const unsigned int uCapacity, const 
     }
 }
 
-
-
-
-
-
 namespace Implementation {
+
+
+
+
+
+
+
+
+
+
+
+
+
 template <typename TCategory, typename TCollection, typename TIterator>
-struct InsertDataHeldByIterator;
-template <typename TCollection, typename TIterator>
-struct InsertDataHeldByIterator<Asura_CollectionTag_UnsortedData, TCollection, TIterator> {
-
-
-
-
-
-
+struct InsertDataHeldByIterator {
     // match: 0x012C9AB0
     bool operator()(TCollection &xCollection, const TIterator &xIterator)
     {
@@ -721,8 +721,8 @@ void Copy(const TIterator &xBeginIterator, const TIterator &xEndIterator, TColle
 {
     InsertDataHeldByIterator<typename TCollection::CategoryType, TCollection, TIterator> xInsert;
 
-    for (TIterator xIterator(xBeginIterator); xIterator != xEndIterator; xIterator.Next())
-    {
+    for (TIterator xIterator(xBeginIterator); xIterator != xEndIterator; xIterator.Next()) {
+
         xInsert(xResult, xIterator);
     }
 }
@@ -732,22 +732,22 @@ void Copy(const TIterator &xBeginIterator, const TIterator &xEndIterator, TColle
 
 
 // match: 0x012CE420
-template <typename TIterator, typename TIteratorCmp>
-void AdvanceIteratorAndVerifyOrder(TIterator &xIterator, TIteratorCmp xIteratorCmp)
+template <typename TIterator, typename TComparisonFunctor>
+void AdvanceIteratorAndVerifyOrder(TIterator &xIterator, TComparisonFunctor xIteratorCmp)
 {
 
     TIterator xOldIterator(xIterator);
 
 
     xIterator.Next();
-    if (xIterator.IsValid())
-    {
+    if (xIterator.IsValid()) {
+
         ASURA_ASSERT(!xIteratorCmp(xIterator, xOldIterator), "Iterator is not from a sorted-collection.");
+
+
+
+
     }
-
-
-
-
 }
 
 
@@ -928,28 +928,28 @@ void AdvanceIteratorAndVerifyOrder(TIterator &xIterator, TIteratorCmp xIteratorC
 
 
 // match: 0x012BDB70
-template <typename TIterator1, typename TIterator2, typename TCollection, typename TIteratorCmp>
-void Union_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndIterator1, const TIterator2 &xBeginIterator2, const TIterator2 &xEndIterator2, TCollection &xResult, TIteratorCmp xIteratorCmp)
+template <typename TIterator1, typename TIterator2, typename TCollection, typename TComparisonFunctor>
+void Union_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndIterator1, const TIterator2 &xBeginIterator2, const TIterator2 &xEndIterator2, TCollection &xResult, TComparisonFunctor xIteratorCmp)
 {
     InsertDataHeldByIterator<typename TCollection::CategoryType, TCollection, TIterator1> xInsert;
     TIterator1 xIterator1(xBeginIterator1);
     TIterator2 xIterator2(xBeginIterator2);
 
 
-    while (xIterator1 != xEndIterator1 && xIterator2 != xEndIterator2)
-    {
-        if (xIteratorCmp(xIterator1, xIterator2))
-        {
+    while (xIterator1 != xEndIterator1 && xIterator2 != xEndIterator2) {
+
+        if (xIteratorCmp(xIterator1, xIterator2)) {
+
             xInsert(xResult, xIterator1);
             AdvanceIteratorAndVerifyOrder(xIterator1, xIteratorCmp);
-        }
-        else if (xIteratorCmp(xIterator2, xIterator1))
-        {
+
+        } else if (xIteratorCmp(xIterator2, xIterator1)) {
+
             xInsert(xResult, xIterator2);
             AdvanceIteratorAndVerifyOrder(xIterator2, xIteratorCmp);
-        }
-        else
-        {
+
+        } else {
+
 
             xInsert(xResult, xIterator1);
             AdvanceIteratorAndVerifyOrder(xIterator1, xIteratorCmp);
@@ -958,12 +958,12 @@ void Union_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndItera
     }
 
 
-    if (xIterator1 != xEndIterator1)
-    {
+    if (xIterator1 != xEndIterator1) {
+
         Copy(xIterator1, xEndIterator1, xResult);
-    }
-    else if (xIterator2 != xEndIterator2)
-    {
+
+    } else if (xIterator2 != xEndIterator2) {
+
         Copy(xIterator2, xEndIterator2, xResult);
     }
 }
@@ -971,32 +971,32 @@ void Union_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndItera
 
 
 // match: 0x012BE340
-template <typename TIterator1, typename TIterator2, typename TIteratorCmp>
-bool Includes_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndIterator1, const TIterator2 &xBeginIterator2, const TIterator2 &xEndIterator2, TIteratorCmp xIteratorCmp)
+template <typename TIterator1, typename TIterator2, typename TComparisonFunctor>
+bool Includes_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndIterator1, const TIterator2 &xBeginIterator2, const TIterator2 &xEndIterator2, TComparisonFunctor xIteratorCmp)
 {
     TIterator1 xIterator1(xBeginIterator1);
     TIterator2 xIterator2(xBeginIterator2);
 
 
-    while (xIterator1 != xEndIterator1 && xIterator2 != xEndIterator2)
-    {
-        if (xIteratorCmp(xIterator1, xIterator2))
-        {
+    while (xIterator1 != xEndIterator1 && xIterator2 != xEndIterator2) {
+
+        if (xIteratorCmp(xIterator1, xIterator2)) {
+
 
             AdvanceIteratorAndVerifyOrder(xIterator1, xIteratorCmp);
-        }
-        else if (xIteratorCmp(xIterator2, xIterator1))
-        {
+
+        } else if (xIteratorCmp(xIterator2, xIterator1)) {
+
 
 
             return false;
-        }
-        else
-        {
+
+        } else {
+
+
             AdvanceIteratorAndVerifyOrder(xIterator1, xIteratorCmp);
             AdvanceIteratorAndVerifyOrder(xIterator2, xIteratorCmp);
         }
-
     }
 
     return xIterator2 == xEndIterator2;
@@ -1144,10 +1144,10 @@ void Union_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndItera
 
 
 // match: 0x0129D6B0
-template <typename TIterator1, typename TIterator2, typename TCollection, typename TCmp>
-void Union_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndIterator1, const TIterator2 &xBeginIterator2, const TIterator2 &xEndIterator2, TCollection &xResult, TCmp xCmp)
+template <typename TIterator1, typename TIterator2, typename TCollection, typename TComparisonFunctor>
+void Union_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndIterator1, const TIterator2 &xBeginIterator2, const TIterator2 &xEndIterator2, TCollection &xResult, TComparisonFunctor xCmp)
 {
-    CompareIterators_Comparitor<TIterator1, TIterator2, TCmp, typename TCollection::CategoryType> xIteratorCmp(xCmp);
+    CompareIterators_Comparitor<TIterator1, TIterator2, TComparisonFunctor, typename TCollection::CategoryType> xIteratorCmp(xCmp);
 
     Implementation::Union_Sorted(xBeginIterator1, xEndIterator1, xBeginIterator2, xEndIterator2, xResult, xIteratorCmp);
 }
@@ -1203,8 +1203,8 @@ bool Includes_Sorted(const TIterator1 &xBeginIterator1, const TIterator1 &xEndIt
 template <typename TIterator, typename TCollection, typename TTransform>
 TTransform Transform(const TIterator &xBeginIterator, const TIterator &xEndIterator, TCollection &xResult, TTransform xTransform)
 {
-    for (TIterator xIterator(xBeginIterator); xIterator != xEndIterator; xIterator.Next())
-    {
+    for (TIterator xIterator(xBeginIterator); xIterator != xEndIterator; xIterator.Next()) {
+
         xResult.Insert(xTransform(xIterator.GetData()));
     }
     return xTransform;
@@ -1280,21 +1280,21 @@ TTransform Transform(const TIterator &xBeginIterator, const TIterator &xEndItera
 template <typename TIterator>
 void InsertionSort(const TIterator &xStart, const TIterator &xEnd)
 {
-    if (xStart != xEnd)
-    {
+    if (xStart != xEnd) {
+
         TIterator xIter(xStart);
 
         xIter.Next();
-        while (xIter != xEnd)
-        {
-            TIterator xIterPrev(xIter);
-            xIterPrev.Previous();
+        while (xIter != xEnd) {
 
-            if (xIter.GetData() < xIterPrev.GetData())
-            {
+            TIterator xIterPrev(xIter); xIterPrev.Previous();
+
+
+            if (xIter.GetData() < xIterPrev.GetData()) {
+
                 typename TIterator::DataType xVal(xIter.GetData());
-                for (; xIter != xStart && xVal < xIterPrev.GetData(); xIter.Previous(), xIterPrev.Previous())
-                {
+                for (; xIter != xStart && xVal < xIterPrev.GetData(); xIter.Previous(), xIterPrev.Previous()) {
+
                     xIter.GetData() = xIterPrev.GetData();
                 }
 
@@ -1306,41 +1306,41 @@ void InsertionSort(const TIterator &xStart, const TIterator &xEnd)
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Implementation {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // match: 0x012DE8C0
@@ -1349,8 +1349,8 @@ void Impl_PushHeap(const TIterator &xStart, int iHole, int iTop, typename TItera
 {
     for (int iIndex = (iHole - 1) / 2;
         iTop < iHole && (xStart + iIndex).GetData() < xData;
-        iIndex = (iHole - 1) / 2)
-    {
+        iIndex = (iHole - 1) / 2) {
+
         (xStart + iHole).GetData() = (xStart + iIndex).GetData();
         iHole = iIndex;
     }
@@ -1378,10 +1378,10 @@ void Impl_AdjustHeap(const TIterator &xStart, int iHole, int iBottom, typename T
 {
     int iTop = iHole;
     int iIndex = 2 * iHole + 2;
-    for (; iIndex < iBottom; iIndex = 2 * iIndex + 2)
-    {
-        if ((xStart + iIndex).GetData() < (xStart + iIndex - 1).GetData())
-        {
+    for (; iIndex < iBottom; iIndex = 2 * iIndex + 2) {
+
+        if ((xStart + iIndex).GetData() < (xStart + iIndex - 1).GetData()) {
+
             --iIndex;
         }
         (xStart + iHole).GetData() = (xStart + iIndex).GetData();
@@ -1389,8 +1389,8 @@ void Impl_AdjustHeap(const TIterator &xStart, int iHole, int iBottom, typename T
     }
 
 
-    if (iIndex == iBottom)
-    {
+    if (iIndex == iBottom) {
+
         (xStart + iHole).GetData() = (xStart + iBottom - 1).GetData();
         iHole = iBottom - 1;
     }
@@ -1428,10 +1428,10 @@ void Impl_AdjustHeap(const TIterator &xStart, int iHole, int iBottom, typename T
 template <typename TIterator>
 void MakeHeap(const TIterator &xStart, const TIterator &xEnd)
 {
-    const int iBottom = xEnd - xStart;
+    int iBottom = xEnd - xStart;
 
-    for (int iHole = iBottom / 2 - 1; iHole >= 0; --iHole)
-    {
+    for (int iHole = iBottom / 2 - 1; iHole >= 0; --iHole) {
+
         Implementation::Impl_AdjustHeap(xStart, iHole, iBottom, (xStart + iHole).GetData());
     }
 }
@@ -1474,13 +1474,13 @@ void MakeHeap(const TIterator &xStart, const TIterator &xEnd)
 template <typename TIterator>
 void PopHeap(TIterator xStart, TIterator xEnd)
 {
-    if (xEnd - xStart <= 1)
-    {
+    if (xEnd - xStart <= 1) {
+
         return;
     }
     typename TIterator::DataType xValue((xEnd - 1).GetData());
     (xEnd - 1).GetData() = xStart.GetData();
-    Implementation::Impl_AdjustHeap(xStart, 0, xEnd - 1 - xStart, xValue);
+    Implementation::Impl_AdjustHeap(xStart, 0, (xEnd - 1) - xStart, xValue);
 }
 
 
@@ -1498,24 +1498,24 @@ void PopHeap(TIterator xStart, TIterator xEnd)
 template <typename TIterator>
 void SortHeap(TIterator xStart, TIterator xEnd)
 {
-    for (; xEnd - xStart > 1; xEnd.Previous())
-    {
+    for (; xEnd - xStart > 1; xEnd.Previous()) {
+
         PopHeap(xStart, xEnd);
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
 namespace Implementation {
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1523,18 +1523,18 @@ namespace Implementation {
 template <typename TIterator>
 void Impl_Median3(TIterator xStart, TIterator xMid, TIterator xEnd)
 {
-    if (xMid.GetData() < xStart.GetData())
-    {
+    if (xMid.GetData() < xStart.GetData()) {
+
         SwapIteratorData(xMid, xStart);
     }
 
-    if (xEnd.GetData() < xMid.GetData())
-    {
+    if (xEnd.GetData() < xMid.GetData()) {
+
         SwapIteratorData(xEnd, xMid);
     }
 
-    if (xMid.GetData() < xStart.GetData())
-    {
+    if (xMid.GetData() < xStart.GetData()) {
+
         SwapIteratorData(xMid, xStart);
     }
 }
@@ -1564,16 +1564,16 @@ void Impl_Median3(TIterator xStart, TIterator xMid, TIterator xEnd)
 template <typename TIterator>
 void Impl_Median(TIterator xStart, TIterator xMid, TIterator xEnd)
 {
-    if (xEnd - xStart > 40)
-    {
-        const unsigned int iStep = (xEnd - xStart + 1) / 8;
-        Impl_Median3(xStart, xStart + iStep, xStart + 2 * iStep);
+    if (xEnd - xStart > 40) {
+
+        unsigned int iStep = (xEnd - xStart + 1) / 8;
+        Impl_Median3(xStart, xStart + iStep, xStart + iStep * 2);
         Impl_Median3(xMid - iStep, xMid, xMid + iStep);
-        Impl_Median3(xEnd - 2 * iStep, xEnd - iStep, xStart);
+        Impl_Median3(xEnd - iStep * 2, xEnd - iStep, xStart); // BUG: the original passes xStart, not the last element
         Impl_Median3(xStart + iStep, xMid, xEnd - iStep);
-    }
-    else
-    {
+
+    } else {
+
         Impl_Median3(xStart, xMid, xEnd);
     }
 }
@@ -1603,92 +1603,92 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
     Impl_Median(xStart, xPivotStart, xEnd - 1);
     TIterator xPivotEnd = xPivotStart + 1;
 
-    while (
-        xStart != xPivotStart &&
-        !(xPivotStart.GetData() < (xPivotStart - 1).GetData()) &&
-        !((xPivotStart - 1).GetData() < xPivotStart.GetData()))
-    {
+
+
+
+    while (xStart != xPivotStart && !(xPivotStart.GetData() < (xPivotStart - 1).GetData()) && !((xPivotStart - 1).GetData() < xPivotStart.GetData())) {
+
         xPivotStart.Previous();
     }
 
-    while (xPivotEnd != xEnd &&
-        !(xPivotEnd.GetData() < xPivotStart.GetData()) &&
-        !(xPivotStart.GetData() < xPivotEnd.GetData()))
-    {
+
+
+    while (xPivotEnd != xEnd && !(xPivotEnd.GetData() < xPivotStart.GetData()) && !(xPivotStart.GetData() < xPivotEnd.GetData())) {
+
         xPivotEnd.Next();
     }
 
     TIterator xScanForward(xPivotEnd);
     TIterator xScanBackward(xPivotStart);
 
-    while (true)
-    {
+    while (true) {
 
 
-        for (; xScanForward != xEnd; xScanForward.Next())
-        {
-            if (xPivotStart.GetData() < xScanForward.GetData())
-            { // RULE-EXCEPTION: R17, target +0x01B5 is a jmp to the end of the loop body
 
-            }
-            else if (xScanForward.GetData() < xPivotStart.GetData())
-            {
+        for (; xScanForward != xEnd; xScanForward.Next()) {
+            // RULE-EXCEPTION: R17, empty block: its jump past the else chain has no line entry of its own
+            if (xPivotStart.GetData() < xScanForward.GetData()) {
+
+
+
+            } else if (xScanForward.GetData() < xPivotStart.GetData()) {
+
                 break;
-            }
-            else
-            {
+
+            } else {
+
                 SwapIteratorData(xScanForward, xPivotEnd);
                 xPivotEnd.Next();
             }
         }
 
-        for (; xStart != xScanBackward; xScanBackward.Previous())
-        {
-            if ((xScanBackward - 1).GetData() < xPivotStart.GetData())
-            { // RULE-EXCEPTION: R17, target +0x025B is a jmp to the end of the loop body
+        for (; xStart != xScanBackward; xScanBackward.Previous()) {
+            // RULE-EXCEPTION: R17, empty block: its jump past the else chain has no line entry of its own
+            if ((xScanBackward - 1).GetData() < xPivotStart.GetData()) {
 
-            }
-            else if (xPivotStart.GetData() < (xScanBackward - 1).GetData())
-            {
+
+
+            } else if (xPivotStart.GetData() < (xScanBackward - 1).GetData()) {
+
                 break;
-            }
-            else
-            {
+
+            } else {
+
                 SwapIteratorData(xScanBackward - 1, xPivotStart);
                 xPivotStart.Previous();
             }
         }
 
-        if (xScanBackward == xStart && xScanForward == xEnd)
-        {
+        if (xScanBackward == xStart && xScanForward == xEnd) {
+
             return Asura_Pair<TIterator, TIterator>(xPivotStart, xPivotEnd);
         }
 
 
-        if (xScanBackward == xStart)
-        {
-            if (xScanForward != xPivotEnd)
-            {
+        if (xScanBackward == xStart) {
+
+            if (xScanForward != xPivotEnd) {
+
                 SwapIteratorData(xPivotStart, xPivotEnd);
                 xPivotEnd.Next();
             }
             SwapIteratorData(xPivotStart, xScanForward);
             xPivotStart.Next();
             xScanForward.Next();
-        }
-        else if (xScanForward == xEnd)
-        {
+
+        } else if (xScanForward == xEnd) {
+
             xScanBackward.Previous();
             xPivotStart.Previous();
-            if (xScanBackward != xPivotStart)
-            {
+            if (xScanBackward != xPivotStart) {
+
                 SwapIteratorData(xScanBackward, xPivotEnd);
             }
             xPivotEnd.Previous();
             SwapIteratorData(xPivotStart, xPivotEnd);
-        }
-        else
-        {
+
+        } else {
+
             xScanBackward.Previous();
             SwapIteratorData(xScanForward, xScanBackward);
             xScanForward.Next();
@@ -1704,30 +1704,30 @@ template <typename TIterator>
 void Impl_QuickSort(TIterator xStart, TIterator xEnd, int iMaxPartition)
 {
     int iDelta;
-    while ((iDelta = xEnd - xStart) > 32 && iMaxPartition > 0)
-    {
-        iMaxPartition /= 2, iMaxPartition += iMaxPartition / 2;
+    while ((iDelta = xEnd - xStart) > 32 && iMaxPartition > 0) {
+
+        iMaxPartition /= 2; iMaxPartition += iMaxPartition / 2;
         Asura_Pair<TIterator, TIterator> xMidPair = Impl_QuickSortPartition(xStart, xEnd);
-        if (xMidPair.GetValue1() - xStart > xEnd - xMidPair.GetValue2())
-        {
+        if (xMidPair.GetValue1() - xStart > xEnd - xMidPair.GetValue2()) {
+
             Impl_QuickSort(xStart, xMidPair.GetValue1(), iMaxPartition);
             xStart = xMidPair.GetValue2();
-        }
-        else
-        {
+
+        } else {
+
             Impl_QuickSort(xMidPair.GetValue2(), xEnd, iMaxPartition);
             xEnd = xMidPair.GetValue1();
         }
     }
 
 
-    if (iDelta > 32)
-    {
+    if (iDelta > 32) {
+
         MakeHeap(xStart, xEnd);
         SortHeap(xStart, xEnd);
-    }
-    else if (iDelta > 1)
-    {
+
+    } else if (iDelta > 1) {
+
         InsertionSort(xStart, xEnd);
     }
 }
@@ -1869,7 +1869,7 @@ void Impl_QuickSort(TIterator xStart, TIterator xEnd, int iMaxPartition)
 template <typename TIterator>
 void Sort(TIterator &xStart, TIterator &xEnd, Asura_IteratorTag_RandomAccess)
 {
-    Impl_QuickSort(xStart, xEnd, xStart - xEnd);
+    Impl_QuickSort(xStart, xEnd, xStart - xEnd); // BUG: negative, so Impl_QuickSort never partitions
 }
 
 
@@ -1892,7 +1892,7 @@ void Sort(TIterator &xStart, TIterator &xEnd, Asura_IteratorTag_Bidirectional)
 
 // match: 0x01298420
 template <typename TIterator>
-void Sort(TIterator xStart, TIterator xEnd)
+inline void Sort(TIterator xStart, TIterator xEnd)
 {
     Implementation::Sort(xStart, xEnd, typename TIterator::CategoryType());
 }

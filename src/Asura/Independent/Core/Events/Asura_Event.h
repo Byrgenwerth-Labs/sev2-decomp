@@ -121,49 +121,6 @@ protected:
     // match: 0x00D074D0
     Asura_EventAction &operator=(const Asura_EventAction &xOther) { return *this; }
 };
-// pdbx: 0xE215, 8 bytes
-class Asura_Event {
-public:
-    class Cache {
-    public:
-        // match: 0x00D05420
-        static unsigned int GetStaticClassHash() { return 0x224B6B95u; }
-        unsigned int GetClassHash() const;
-        // match: 0x00D05500
-        Cache() : m_pxCondition(NULL), m_pxAction(NULL) {}
-        Cache(const Asura_Event::Cache &xOther);
-        Cache(const Asura_Event &xEvent, const Asura_EventContextCollection &xContexts);
-        ~Cache();
-        bool Handle(Asura_EventContextCollection &xContexts) const;
-    private:
-        /* 0x0000 */ Asura_EventCondition::Cache *m_pxCondition;
-        /* 0x0004 */ Asura_EventAction::Cache *m_pxAction;
-        static const unsigned int s_uChunkVersion;
-        Asura_Event::Cache &operator=(const Asura_Event::Cache &);
-    };
-    // match: 0x00D05850
-    static unsigned int GetStaticClassHash() { return 0xE0518C0Du; }
-    unsigned int GetClassHash() const;
-    bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    Asura_Event();
-    Asura_Event(Asura_Chunk_Stream &xStream);
-    Asura_Event(const Asura_Event &xOther);
-    ~Asura_Event();
-    Asura_Event &operator=(const Asura_Event &xOther);
-    bool CanCreateCache(const Asura_EventContextCollection &xContexts) const;
-    Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const;
-    static void DestroyCache(Asura_Event::Cache *&pxCache);
-    // match: 0x00CFF680
-    const Asura_EventCondition *GetCondition() const { return m_pxCondition; }
-    // match: 0x00CFF6C0
-    const Asura_EventAction *GetAction() const { return m_pxAction; }
-private:
-    /* 0x0000 */ Asura_EventCondition *m_pxCondition;
-    /* 0x0004 */ Asura_EventAction *m_pxAction;
-    static const unsigned int s_uChunkVersion;
-};
-
 // pdbx: 0xE23A, 8 bytes
 class Asura_EventAction_CacheIdentifier {
 public:
@@ -281,6 +238,49 @@ private:
 
 
 
+
+// pdbx: 0xE215, 8 bytes
+class Asura_Event {
+public:
+    class Cache {
+    public:
+        // match: 0x00D05420
+        static unsigned int GetStaticClassHash() { return 0x224B6B95u; }
+        unsigned int GetClassHash() const;
+        // match: 0x00D05500
+        Cache() : m_pxCondition(NULL), m_pxAction(NULL) {}
+        Cache(const Asura_Event::Cache &xOther);
+        Cache(const Asura_Event &xEvent, const Asura_EventContextCollection &xContexts);
+        ~Cache();
+        bool Handle(Asura_EventContextCollection &xContexts) const;
+    private:
+        /* 0x0000 */ Asura_EventCondition::Cache *m_pxCondition;
+        /* 0x0004 */ Asura_EventAction::Cache *m_pxAction;
+        static const unsigned int s_uChunkVersion;
+        Asura_Event::Cache &operator=(const Asura_Event::Cache &);
+    };
+    // match: 0x00D05850
+    static unsigned int GetStaticClassHash() { return 0xE0518C0Du; }
+    unsigned int GetClassHash() const;
+    bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    Asura_Event();
+    Asura_Event(Asura_Chunk_Stream &xStream);
+    Asura_Event(const Asura_Event &xOther);
+    ~Asura_Event();
+    Asura_Event &operator=(const Asura_Event &xOther);
+    bool CanCreateCache(const Asura_EventContextCollection &xContexts) const;
+    Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const { return new Asura_Event::Cache(*this, xContexts); } // match: 0x00EA9B20
+    static void DestroyCache(Asura_Event::Cache *&pxCache) { delete pxCache; pxCache = NULL; } // match: 0x00EA7C50
+    // match: 0x00CFF680
+    const Asura_EventCondition *GetCondition() const { return m_pxCondition; }
+    // match: 0x00CFF6C0
+    const Asura_EventAction *GetAction() const { return m_pxAction; }
+private:
+    /* 0x0000 */ Asura_EventCondition *m_pxCondition;
+    /* 0x0004 */ Asura_EventAction *m_pxAction;
+    static const unsigned int s_uChunkVersion;
+};
 
 
 
