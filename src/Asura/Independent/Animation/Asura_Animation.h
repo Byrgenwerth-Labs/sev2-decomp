@@ -90,7 +90,7 @@ public:
     float GetTightBoundingSphereRadius() const;
     float GetCoarseBoundingSphereRadius() const;
     const Asura_Vector_3 &GetBoundingSphereCentre() const;
-    const Asura_Bounding_Box &GetObjectSpaceAABB() const;
+    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); } // match: 0x0154A320
     void GetCoarseBoundingBox(Asura_Bounding_Box &xAABB);
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
     // match: 0x00B75A50
@@ -144,7 +144,7 @@ public:
     Asura_AnimationController_Group *CreateControllerGroup(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup) { return m_xControllerData.CreateControllerGroup(uControllerHash, uInitialFlags, uPriority, pxBlend, pxParentGroup, this); }
     Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup);
     Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup);
-    Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup);
+    Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup) { return m_xControllerData.CreateControllerAnimationFromCurrentPose(uControllerHash, uInitialFlags, uPriority, pxBlend, *this, pxCompassPositionOut, pxCompassOrientationOut, pxPosAndOriFunctor, pxParentGroup); } // match: 0x0155AB50
     // match: 0x00BB4F70
     bool DestroyController(const unsigned int uControllerHash) { return m_xControllerData.DestroyController(uControllerHash); }
     bool SetControllerAnimationID(const unsigned int, const unsigned int);

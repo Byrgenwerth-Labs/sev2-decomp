@@ -115,7 +115,7 @@ public:
     void ResetAimDirection(const Asura_AVector3 &xDirection);
     bool IsTurnRequiredForEmerged() const;
     void GetCurrentAimDirection(Asura_AVector3 &xOutDirection) const;
-    float GetCurrentDownToUpParam() const;
+    float GetCurrentDownToUpParam() const { return m_fLookDownToUpParametric; } // match: 0x01566120
     // match: 0x01751960
     void SetMaxAimDownUp(float fMaxDownUp) { m_fMaxAimDownUp = fMaxDownUp; }
     // match: 0x017519B0

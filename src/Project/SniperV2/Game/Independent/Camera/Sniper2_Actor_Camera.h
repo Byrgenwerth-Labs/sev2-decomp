@@ -53,14 +53,14 @@ public:
     // match: 0x01714E70
     // Sniper2_Actor_Camera::GetPreviousMode
     Sniper2_Actor_Camera::Camera_Mode GetPreviousMode() const { return m_ePreviousMode; }
-    float GetCameraFOV() const;
+    float GetCameraFOV() const { return m_fCameraFOV; } // match: 0x0156CE40
     // match: 0x01716110
     // Sniper2_Actor_Camera::GetDefaultCameraFOV
     float GetDefaultCameraFOV() const { return m_fDefaultCameraFOV; }
     float GetMoveEulerY() const;
     float GetCamHeightFactor() const;
     float GetPeekAngleLimit() const;
-    const Asura_Euler_3 &GetCameraEuler() const;
+    const Asura_Euler_3 &GetCameraEuler() const { return m_xCameraEuler; } // match: 0x0154BB10
     const Asura_Vector_3 &GetCameraPosition() const;
     const Asura_Matrix_3x3 &GetCameraOrientation() const;
     virtual bool GetCameraNearClipOverride(float *pfNearClip) const; // vtable +0x08
@@ -72,8 +72,8 @@ public:
     float GetTransitionProgression() const { return m_fADSProgression; }
     bool GetInScopeTransition() const;
     bool GetInADSTransition() const;
-    const Asura_Vector_3 &GetCameraDirection() const;
-    const Asura_Vector_3 &GetPreviousCameraDirection() const;
+    const Asura_Vector_3 &GetCameraDirection() const { return m_xCameraDirection; } // match: 0x0155B4C0
+    const Asura_Vector_3 &GetPreviousCameraDirection() const { return m_xPreviousCameraDirection; } // match: 0x01570EA0
     void SetCameraDirection(const Asura_Vector_3 &xDirection);
     void InitialiseCameraDirection(const Asura_Vector_3 &xDirection);
     void PostSetCamera();

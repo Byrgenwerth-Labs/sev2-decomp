@@ -16,7 +16,7 @@ public:
     // match: 0x01715A00
     // Sniper2_Actor_HeartRateHandler::GetRestingHeartRate
     float GetRestingHeartRate() const { return m_fRestingHeartRate; }
-    bool GetIsEmptyLung() const;
+    bool GetIsEmptyLung() const { return m_bIsEmptyLung; } // match: 0x01564090
     void SetIsEmptyLung(bool bSet);
     // match: 0x016F8600
     bool GetTargetAssist() const { return m_bTargetAssist; }

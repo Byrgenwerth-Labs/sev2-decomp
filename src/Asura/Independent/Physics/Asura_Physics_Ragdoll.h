@@ -88,7 +88,7 @@ public:
     void ApplyImpulseToAll(const Asura_Vector_3 &xImpulse, const bool bIgnoreMass);
     void ApplyImpulseToNearbyNodes(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse);
     void ApplyImpulseToNearbyNodes(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse);
-    void ApplyImpulseToNearestObject(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse);
+    void ApplyImpulseToNearestObject(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse) { ApplyImpulseToNearestObject(Asura_AVector3(xPosition), Asura_AVector3(xImpulse)); } // match: 0x0155A340
     void ApplyImpulseToNearestObject(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse);
     void SetDrag(float fDrag);
     void SetDrag(float fDrag, unsigned int uIndex);
@@ -136,7 +136,7 @@ public:
     bool GetIgnoreEnvironment() const;
     void SetIgnoreEnvironment(bool bIgnore);
     bool GetWakeOnContact() const;
-    void SetWakeOnContact(bool bWake);
+    void SetWakeOnContact(bool bWake) { m_bWakeOnContact = bWake; } // match: 0x0155B670
     bool GetIsInContactWithObject() const;
     // match: 0x010D0F80
     void SetIsInContactWithObject(bool bFlag) { m_bIsInContactWithObject = bFlag; }

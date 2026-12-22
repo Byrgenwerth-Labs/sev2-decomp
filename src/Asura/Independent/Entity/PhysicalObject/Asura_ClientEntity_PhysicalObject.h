@@ -123,7 +123,7 @@ protected:
     void ForceUpdate();
     float GetHealthTimestamp() const;
     float GetSkinAnimTimestamp() const;
-    void SetClientControlsSkinAndAnim(bool bSet);
+    void SetClientControlsSkinAndAnim(bool bSet) { m_bClientControlsSkinAndAnim = bSet; } // match: 0x01547E60
     bool GetClientControlsSkinAndAnim() const;
     bool GetIgnoreForLOS() const;
     // match: 0x00E11020

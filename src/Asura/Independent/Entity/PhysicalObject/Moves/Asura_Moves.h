@@ -51,7 +51,7 @@ public:
     void SetSuppressAbortMessage(const bool bSet) { m_bSuppressAbortMessage = bSet; }
     void SetSuppressFinishMessage(const bool);
     void SetSuppressAllMessages(const bool);
-    bool IsGravityIgnored() const;
+    bool IsGravityIgnored() const { return m_bGravityIgnored; } // match: 0x0155D3E0
     bool IsPlayingAnimation() const;
     float GetAnimationParametricTimer() const;
     bool ShouldNextMoveIgnoreMovePos() const;

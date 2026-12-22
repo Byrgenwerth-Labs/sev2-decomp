@@ -43,7 +43,7 @@ public:
     float GetRadialDamageAtNearRange() const;
     float GetRadialImpulseAtNearRange() const;
     float GetRadialNearRange() const;
-    float GetRadialFarRange() const;
+    float GetRadialFarRange() const { return m_fRadialFarRange; } // match: 0x0155C520
     float GetVibrationInnerRadius() const;
     float GetVibrationOuterRadius() const;
     float GetElasticity() const;
