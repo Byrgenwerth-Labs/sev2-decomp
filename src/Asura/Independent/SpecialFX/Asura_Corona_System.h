@@ -144,6 +144,15 @@ public:
 
 
 
+// match: 0x00B98480
+inline void Asura_Corona_System::SetPosition(const int iHandle, const Asura_Vector_3 &xPosition)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
+
+    pxCorona->m_xPosition = xPosition;
+    UpdateBVH(*pxCorona);
+}
 
 
 
@@ -153,23 +162,14 @@ public:
 
 
 
+// match: 0x00B98500
+inline void Asura_Corona_System::SetDirection(const int iHandle, const Asura_Vector_3 &xDirection)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    pxCorona->m_xDirection = xDirection;
+}
 // match: 0x00D37800
 inline void Asura_Corona_System::SetRadius(const int iHandle, float fRadius)
 {

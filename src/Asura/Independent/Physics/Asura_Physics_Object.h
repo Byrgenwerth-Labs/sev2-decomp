@@ -63,8 +63,8 @@ public:
 
 
 
-
-    ASURA_PHYSICS_OBJECT_TYPE GetType() const;
+    // match: 0x00BA0460
+    ASURA_PHYSICS_OBJECT_TYPE GetType() const { return m_eType; }
     void ChangeType(ASURA_PHYSICS_OBJECT_TYPE eType);
 
 

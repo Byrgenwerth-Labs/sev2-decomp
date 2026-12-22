@@ -5,7 +5,6 @@
 #define uASURA_CONTAINER_UNIQUE_ID_ROOT 0u // guess: named by the root collection asserts in Asura_ClientContainerInstance_Collection; not a PDB global
 class Asura_Container;
 class Asura_Vector_2;
-
 // pdbx: 0xE4DB, 12 bytes
 class Asura_ContainerTraversalFlags {
 public:
@@ -14,6 +13,7 @@ public:
         RENDER = 2,
         UPDATE = 4,
     };
+    // match: 0x00BA1240
     Asura_ContainerTraversalFlags() { Reset(); }
     Asura_ContainerTraversalFlags(const unsigned int uFlags) { Reset(uFlags); }
     Asura_ContainerTraversalFlags(const ASURA_CONTAINER_CLASSIFICATION);
@@ -50,7 +50,7 @@ private:
         };
     };
 };
-// pdbx: 0xE4ED, 8 bytes, vtable 0x0191FC1C
+// vtable: 0x0191FC1C
 class Asura_Container_Functor {
 public:
     virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const { xFlags.Reset(); } // vtable +0x00
@@ -99,6 +99,7 @@ public:
     void DebugRender_DefaultBase(Asura_Vector_2 &xTextPosition, const char *szElementName, bool bOff) const;
     // match: 0x00EA7AB0
     void SetUniqueID(const unsigned int uUniqueID) { m_uUniqueID = uUniqueID; }
+    // match: 0x00BA0420
     unsigned int GetUniqueID() const { return m_uUniqueID; }
     // match: 0x00E9D4D0
     bool GetFlag(const unsigned int uFlag) const { return (m_uInstanceFlags & uFlag) != 0; }
@@ -130,3 +131,25 @@ protected:
 private:
     Asura_ContainerInstance &operator=(const Asura_ContainerInstance &);
 };
+// match: 0x00B9EF50
+inline bool Asura_ContainerTraversalFlags::CanTraverse(const Asura_ContainerTraversalFlags &xOther) const
+{
+    if (!(m_bFlagsValid && xOther.m_bFlagsValid) || (m_uFlags & xOther.m_uFlags)) {
+
+        if (!(m_bClassificationBitsValid && xOther.m_bClassificationBitsValid) || (m_uClassificationBits & xOther.m_uClassificationBits)) {
+
+
+            return true;
+
+        } else {
+
+
+            return false;
+        }
+
+    } else {
+
+
+        return false;
+    }
+}

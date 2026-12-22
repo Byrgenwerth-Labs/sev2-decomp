@@ -293,7 +293,8 @@ public:
     void SetAllMaterialIDs(short iMaterialID);
     void SetAllMaterialResponseHashIDs(unsigned int uMaterialResponseHashID);
     const Asura_Vector_3 *GetVertexArray();
-    const Asura_StaticBVH &GetPolyTree() const;
+    // match: 0x01114580
+    const Asura_StaticBVH &GetPolyTree() const { return m_xPolyTree; }
 private:
     /* 0x0028 */ unsigned int m_uNumberOfVertices;
     /* 0x002C */ Asura_Vector_3 *m_pxVertices;
@@ -307,7 +308,6 @@ private:
     bool RayIntersectsPolygon(const Asura_Vector_3 &xAlpha, const Asura_Vector_3 &xBeta, const unsigned int uPolyIndex, const unsigned int uFlagsToIgnore, float &fMaxDistance) const;
 public:
 };
-
 // match: 0x0102FF60
 inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_CollisionMesh_Poly &xPoly)
 {
