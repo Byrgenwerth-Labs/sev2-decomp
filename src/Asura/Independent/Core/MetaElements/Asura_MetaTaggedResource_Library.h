@@ -107,9 +107,55 @@ public:
     typedef Asura_Collection_Vector<Asura_MetaTag_RunTime_Library::MetaTagNode> MetaTagAncestorsVector;
     typedef Asura_Collection_HashTable<unsigned int, Asura_MetaTag_RunTime_Library::MetaTagRTData, Asura_Default_Hash<unsigned int> > MetaTagsRTTable;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     struct Ordering {
         unsigned int m_uOrder;
         int m_iIndex;
+        // match: 0x00BE9480
         bool operator<(const Ordering &xOther) const { return m_uOrder < xOther.m_uOrder; }
     };
     typedef Asura_Collection_Vector<Ordering> OrderVector;
@@ -149,52 +195,6 @@ private:
     mutable Asura_Collection_Vector<unsigned int> m_xCurrentQuery;
     Asura_Collection_HashTable<unsigned int, Asura_Collection_Vector<unsigned int>, Asura_Default_Hash<unsigned int> > m_xMetaTagsListToHashVerify;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -735,8 +735,8 @@ inline void Asura_MetaTaggedResource_Library<T>::Sort(Asura_Collection_Vector<un
 
         Ordering xOrdering;
         xOrdering.m_uOrder = pxMetaTagData->m_uOrderIndex;
-        xOrdering.m_iIndex = iPos;
-        ++iPos;
+        xOrdering.m_iIndex = iPos++;
+
         m_xOrdering.PushBack(xOrdering);
     }
     Sort(m_xOrdering);
@@ -768,13 +768,15 @@ inline unsigned int Asura_MetaTaggedResource_Library<T>::MetaTagsListToHash(Asur
 
     return uTagsHash;
 }
+
+
 // match: 0x017E4290
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::UpdateAnimationRegisterForTag(unsigned int uTag, bool bRegister)
 {
-
     MetaTagNode xMetaTagNode;
     xMetaTagNode.m_uTag = uTag;
+
     for (Asura_Iterator_HashTable<MetaTagsRTTable, MetaTagData, Asura_CollectionNode_HashTable<unsigned int, MetaTagData> > xTableIter = Asura_MetaTag_RunTime_Library::GetTable().GetBegin(); xTableIter.IsIterating(); xTableIter.Next())
     {
         MetaTagData &xMetaTagData = xTableIter.GetData();
@@ -797,8 +799,6 @@ inline void Asura_MetaTaggedResource_Library<T>::UpdateAnimationRegisterForTag(u
         }
     }
 }
-
-
 
 
 
@@ -1082,6 +1082,7 @@ inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const 
 
 
         xErrorString.CatPrint("0x%08X >", xIter.GetData());
+
     }
 
     xErrorString += "Have the same hash value. Change one of the tags names.";

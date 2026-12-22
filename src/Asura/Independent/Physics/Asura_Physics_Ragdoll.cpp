@@ -660,8 +660,8 @@ void Asura_Physics_Ragdoll::Initialise(Asura_Animation *pxAnim, const Asura_Phys
     UpdateAnimation();
 }
 // match: 0x0110E2F0
-void Asura_Physics_Ragdoll::Shutdown()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Physics_Ragdoll::Shutdown() {
     UnlinkFromRestFrame();
 
     m_xConstraintList.Clear();
@@ -987,8 +987,8 @@ void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 
 
 
-
 // match: 0x0110F500
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll::UpdateAnimation()
 {
 

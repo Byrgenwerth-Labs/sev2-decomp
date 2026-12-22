@@ -575,8 +575,8 @@ public:
     {
         return (m_pxBPIter != NULL) ? m_pxBPIter->IsDone() : true;
     }
+
     // match: 0x00C07080
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void Next() {
         if (m_pxBPIter == NULL) {
             return;

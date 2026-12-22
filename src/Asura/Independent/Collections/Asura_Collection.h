@@ -166,7 +166,7 @@ public:
     // match: 0x00CBB4E0
     Asura_ConstReferenceWrapper(const Asura_ConstReferenceWrapper<T> &xOther) : m_xData(xOther.m_xData) {}
 
-    // match: 0x00BE2730
+
     operator T const &() const { return m_xData; }
     bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return &m_xData == &xOther.m_xData; }
 private:

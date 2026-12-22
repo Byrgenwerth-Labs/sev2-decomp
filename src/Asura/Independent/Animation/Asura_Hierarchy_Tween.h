@@ -262,9 +262,9 @@ inline void Asura_Hierarchy_TweenStore_BoneData::SetOrientation(const Asura_Matr
 }
 // match: 0x00B77B50
 inline void Asura_Hierarchy_TweenStore_BoneData::GetOrientation(Asura_Matrix_3x3 &xOrientation) const
-
-
-
+{
+    m_xOrientation.ToMatrix(xOrientation);
+}
 // match: 0x00B8A5A0
 inline void Asura_Hierarchy_TweenStore_BoneData::GetTransform(Asura_AMatrix4x4 &xTransform) const
 {

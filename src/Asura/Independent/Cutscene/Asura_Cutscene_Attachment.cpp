@@ -245,8 +245,8 @@ Asura_Cutscene_Attachment_Hierarchy::~Asura_Cutscene_Attachment_Hierarchy()
     ASURA_ASSERT(m_pxAnimAttachment == 0, "Expecting animation attachment to be deleted by now");
 
 }
+
 // match: 0x00D357C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Cutscene_Attachment_Hierarchy::Initialise() {
 
     if (!IsPlayingOnServer())

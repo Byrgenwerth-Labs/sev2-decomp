@@ -255,8 +255,8 @@ void Sniper2_ClientVehicle_ArmouredCar::CreateSounds()
 
 
 
-
 // match: 0x015F18E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientVehicle_ArmouredCar::UpdateCarSounds()
 {
     Asura_Vector_3 xFrontSoundPos(GetCurrentPosition());
