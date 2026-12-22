@@ -1013,8 +1013,8 @@ void Asura_Cutscene_Handler::CutsceneProfileRequestedByClient(unsigned int uCuts
     if (pxCutscene == NULL) {
         return;
     }
-    Asura_Classified_List_Const_It<Asura_Entity_Server> xIt(Asura_Entity_Server::GetList(), true);
-    for (; !xIt.Done(); xIt.Next()) {
+
+    for (Asura_Classified_List_Const_It<Asura_Entity_Server> xIt(Asura_Entity_Server::GetList(), true); !xIt.Done(); xIt.Next()) {
         const Asura_Entity_Server *pxEntity = xIt.GetCurrent();
         if (pxEntity->GetClassification() != 3) {
             continue;

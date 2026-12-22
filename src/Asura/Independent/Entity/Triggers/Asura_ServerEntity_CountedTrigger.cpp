@@ -410,7 +410,8 @@ void Asura_ServerEntity_CountedTrigger::WriteToChunkStream(Asura_Chunk_Stream &x
         xBitfieldWrapper.Add(m_pxMessageBlocks[i].m_bRetriggerable, 1);
         xStream << xBitfieldWrapper;
     }
-
-    int iToolsDataSize = 0;
-    xStream << iToolsDataSize;
+    {
+        int iToolsDataSize = 0;
+        xStream << iToolsDataSize;
+    }
 }

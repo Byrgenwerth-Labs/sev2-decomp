@@ -443,11 +443,11 @@ int Asura_TiledTextureManagement::MakeTileIDList(unsigned int *puContainer, cons
         xIter.Next();
     }
 
-    Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int, Asura_InternalTileGroupingInfo *, Asura_Default_Hash<unsigned int> >, Asura_InternalTileGroupingInfo *, Asura_CollectionNode_HashTable<unsigned int, Asura_InternalTileGroupingInfo *> > xBucketIter = xTextureBuckets.BeginIteration();
-    for (; xBucketIter.IsIterating(); xBucketIter.Next()) {
+
+    for (Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int, Asura_InternalTileGroupingInfo *, Asura_Default_Hash<unsigned int> >, Asura_InternalTileGroupingInfo *, Asura_CollectionNode_HashTable<unsigned int, Asura_InternalTileGroupingInfo *> > xBucketIter = xTextureBuckets.BeginIteration(); xBucketIter.IsIterating(); xBucketIter.Next()) {
         Asura_InternalTileGroupingInfo *pxTileInfo = xBucketIter.GetData();
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xGroupIter = pxTileInfo->xTileHashIDList.BeginIteration();
-        for (; xGroupIter.IsIterating(); xGroupIter.Next()) {
+
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xGroupIter = pxTileInfo->xTileHashIDList.BeginIteration(); xGroupIter.IsIterating(); xGroupIter.Next()) {
             const unsigned int uTileHashID = xGroupIter.GetData();
             if (iID < iSize) {
                 puContainer[iID] = uTileHashID;

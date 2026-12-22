@@ -523,8 +523,8 @@ void Sniper2_Bullet_Camera::TriggerVictimExit(unsigned int uPathIndex)
     }
 }
 // match: 0x01770210
-void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffectIndex)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffectIndex) {
     if (uMaxEffectIndex >= m_uNextExpectedVictimEffect)
 
     {

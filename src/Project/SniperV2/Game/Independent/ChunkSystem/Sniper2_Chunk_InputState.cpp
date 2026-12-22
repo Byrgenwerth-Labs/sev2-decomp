@@ -5,7 +5,7 @@
 #include "Actor/Sniper2_Actor_InputHandler.h"
 #include "Camera/Asura_Camera.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
+#include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
 
 
 

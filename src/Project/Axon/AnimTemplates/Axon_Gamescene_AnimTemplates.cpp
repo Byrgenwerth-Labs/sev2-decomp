@@ -755,8 +755,8 @@ Axon_Gamescene_AnimTemplate::~Axon_Gamescene_AnimTemplate()
 // match: 0x017ECBB0
 void Axon_Gamescene_AnimTemplate::ReadFromChunkStream(Asura_Chunk_Stream &xStream, const unsigned int uOldType)
 {
-    unsigned int uOldEntryVersion;
     if (uOldType != 0xFFFFFFFFu) {
+        unsigned int uOldEntryVersion;
         xStream >> uOldEntryVersion;
     }
     unsigned int uVersion;
@@ -1162,8 +1162,8 @@ void Axon_Gamescene_AnimTemplate::Clear()
 const Axon_Gamescene_AnimTemplate_Entry *Axon_Gamescene_AnimTemplate::GetCurrentEntry(float fTime, const Asura_MetaTag_Query &xMetaTagContext, float &fTimeRemainder) const
 {
     fTimeRemainder = 0.0f;
-    EntryConstIterator xIter = m_xEntries.BeginIteration();
-    while (xIter.IsIterating()) {
+    for (EntryConstIterator xIter = m_xEntries.BeginIteration(); xIter.IsIterating();) {
+
         const Axon_Gamescene_AnimTemplate_Entry *pxCurrent = xIter.GetData();
         xIter.Next();
         const Axon_Gamescene_AnimTemplate_Entry *pxNext = xIter.IsIterating() ? xIter.GetData() : NULL;
@@ -1251,8 +1251,8 @@ const Axon_Gamescene_AnimTemplate_Entry *Axon_Gamescene_AnimTemplate::GetExitEnt
 float Axon_Gamescene_AnimTemplate::GetDuration(const Asura_MetaTag_Query &xMetaTagContext) const
 {
     float fTotalDuration = 0.0f;
-    EntryConstIterator xIter = m_xEntries.BeginIteration();
-    while (xIter.IsIterating()) {
+    for (EntryConstIterator xIter = m_xEntries.BeginIteration(); xIter.IsIterating();) {
+
         const Axon_Gamescene_AnimTemplate_Entry *pxCurrent = xIter.GetData();
         xIter.Next();
         const Axon_Gamescene_AnimTemplate_Entry *pxNext = xIter.IsIterating() ? xIter.GetData() : NULL;
@@ -1301,8 +1301,8 @@ bool Axon_Gamescene_AnimTemplate::GetMovementOffset(float fTime, const Asura_Met
     xOriOffsetQ.Identity();
     Asura_Vector_3 xMovementPos;
     Asura_Quat xMovementOriQ;
-    EntryConstIterator xIter = m_xEntries.BeginIteration();
-    while (xIter.IsIterating()) {
+    for (EntryConstIterator xIter = m_xEntries.BeginIteration(); xIter.IsIterating();) {
+
         const Axon_Gamescene_AnimTemplate_Entry *pxCurrent = xIter.GetData();
         xIter.Next();
         const Axon_Gamescene_AnimTemplate_Entry *pxNext = xIter.IsIterating() ? xIter.GetData() : NULL;
@@ -1450,8 +1450,8 @@ bool Axon_Gamescene_AnimTemplate::GetAverageVelocity(const Asura_MetaTag_Query &
 {
     xVelocity.Zero();
     unsigned int uNumResults = 0;
-    EntryConstIterator xIter = m_xEntries.BeginIteration();
-    while (xIter.IsIterating()) {
+    for (EntryConstIterator xIter = m_xEntries.BeginIteration(); xIter.IsIterating();) {
+
         const Axon_Gamescene_AnimTemplate_Entry *pxCurrent = xIter.GetData();
         xIter.Next();
         const Axon_Gamescene_AnimTemplate_Entry *pxNext = xIter.IsIterating() ? xIter.GetData() : NULL;
@@ -2190,40 +2190,40 @@ const Axon_Gamescene_FidgetAnimTemplate_Entry *Axon_Gamescene_FidgetAnimTemplate
 {
     switch (m_uFidgetSelectionMethod) {
     case FSM_WEIGHTED_RANDOM:
-    default:
+    default: {
         if (m_fTotalWeighting == 0.0f) {
             return NULL;
         }
-        {
-            unsigned int uMaxLoops = 10u;
-            const Axon_Gamescene_FidgetAnimTemplate_Entry *pxFidget = NULL;
-            do {
-                float fRandom = Asura_Random::GetFloat(0.0f, 1.0f) * m_fTotalWeighting;
-                for (EntryConstIterator xIter = GetEntryIterator(); xIter.IsIterating(); xIter.Next()) {
-                    pxFidget = static_cast<const Axon_Gamescene_FidgetAnimTemplate_Entry *>(xIter.GetData());
-                    fRandom -= pxFidget->GetFidgetWeight();
-                    if (fRandom < 0.0f) {
-                        break;
-                    }
+
+        unsigned int uMaxLoops = 10u;
+        const Axon_Gamescene_FidgetAnimTemplate_Entry *pxFidget = NULL;
+        do {
+            float fRandom = Asura_Random::GetFloat(0.0f, 1.0f) * m_fTotalWeighting;
+            for (EntryConstIterator xIter = GetEntryIterator(); xIter.IsIterating(); xIter.Next()) {
+                pxFidget = static_cast<const Axon_Gamescene_FidgetAnimTemplate_Entry *>(xIter.GetData());
+                fRandom -= pxFidget->GetFidgetWeight();
+                if (fRandom < 0.0f) {
+                    break;
                 }
-            } while (GetNumEntries() > 1u && pxFidget != NULL && pxFidget == xSelectionData.m_pxPrevFidget && uMaxLoops-- > 0u);
-            xSelectionData.m_pxPrevFidget = pxFidget;
-            return pxFidget;
-        }
-    case FSM_CD_RANDOM:
+            }
+        } while (GetNumEntries() > 1u && pxFidget != NULL && pxFidget == xSelectionData.m_pxPrevFidget && uMaxLoops-- > 0u);
+        xSelectionData.m_pxPrevFidget = pxFidget;
+        return pxFidget;
+    }
+    case FSM_CD_RANDOM: {
         if (xSelectionData.m_pxCDRandomSearch->Done()) {
             xSelectionData.m_pxCDRandomSearch->Regenerate();
         }
-        {
-            int iIndex = xSelectionData.m_pxCDRandomSearch->GetNext();
-            if (iIndex > -1) {
-                xSelectionData.m_pxPrevFidget = static_cast<const Axon_Gamescene_FidgetAnimTemplate_Entry *>(GetEntries()[iIndex]);
-                return xSelectionData.m_pxPrevFidget;
-            } else {
-                return NULL;
-            }
+
+        int iIndex = xSelectionData.m_pxCDRandomSearch->GetNext();
+        if (iIndex > -1) {
+            xSelectionData.m_pxPrevFidget = static_cast<const Axon_Gamescene_FidgetAnimTemplate_Entry *>(GetEntries()[iIndex]);
+            return xSelectionData.m_pxPrevFidget;
+        } else {
+            return NULL;
         }
-    case FSM_SEQUENTIAL:
+    }
+    case FSM_SEQUENTIAL: {
         if (xSelectionData.m_pxPrevFidget != NULL) {
             EntryConstIterator xEntryIter = GetEntries().FindIterator(const_cast<Axon_Gamescene_FidgetAnimTemplate_Entry *>(xSelectionData.m_pxPrevFidget));
             xEntryIter.Next();
@@ -2232,15 +2232,15 @@ const Axon_Gamescene_FidgetAnimTemplate_Entry *Axon_Gamescene_FidgetAnimTemplate
                 return xSelectionData.m_pxPrevFidget;
             }
         }
-        {
-            EntryConstIterator xEntryIter = GetEntryIterator();
-            if (xEntryIter.IsValid()) {
-                xSelectionData.m_pxPrevFidget = static_cast<const Axon_Gamescene_FidgetAnimTemplate_Entry *>(xEntryIter.GetData());
-            } else {
-                xSelectionData.m_pxPrevFidget = NULL;
-            }
-            return xSelectionData.m_pxPrevFidget;
+
+        EntryConstIterator xEntryIter = GetEntryIterator();
+        if (xEntryIter.IsValid()) {
+            xSelectionData.m_pxPrevFidget = static_cast<const Axon_Gamescene_FidgetAnimTemplate_Entry *>(xEntryIter.GetData());
+        } else {
+            xSelectionData.m_pxPrevFidget = NULL;
         }
+        return xSelectionData.m_pxPrevFidget;
+    }
     }
 }
 

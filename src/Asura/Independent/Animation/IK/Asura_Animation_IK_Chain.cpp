@@ -365,93 +365,93 @@ bool Asura_Animation_IK_Chain::GetBoneDataFromAnim(const Asura_Animation &xAnim,
 bool Asura_Animation_IK_Chain::PushBoneDataToAnim(const Asura_Animation &xAnim, Asura_Hierarchy_Tween &xTweenStore, const float fSolverLerp)
 {
     if (IsActive()) {
-        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
-            Asura_AVector3 xPos = pxLink->GetPosition();
-            if (g_bRenderDebugInfo) {
-                Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.0f, 0.0f, 0.03f), xPos + Asura_AVector3(0.0f, 0.0f, 0.03f), 0xFF800080);
-                Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.0f, 0.03f, 0.0f), xPos + Asura_AVector3(0.0f, 0.03f, 0.0f), 0xFF800080);
-                Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.03f, 0.0f, 0.0f), xPos + Asura_AVector3(0.03f, 0.0f, 0.0f), 0xFF800080);
-                if (pxLink->GetPrevLink()) {
-                    Asura_DebugLineRender::AddLine(xPos, pxLink->GetPrevLink()->GetPosition(), 0xFF800080);
-                }
-            }
 
+        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
+
+
+            {
+                Asura_AVector3 xPos = pxLink->GetPosition();
+                if (g_bRenderDebugInfo) {
+
+                    Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.0f, 0.0f, 0.03f), xPos + Asura_AVector3(0.0f, 0.0f, 0.03f), 0xFF800080);
+                    Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.0f, 0.03f, 0.0f), xPos + Asura_AVector3(0.0f, 0.03f, 0.0f), 0xFF800080);
+                    Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.03f, 0.0f, 0.0f), xPos + Asura_AVector3(0.03f, 0.0f, 0.0f), 0xFF800080);
+
+                    if (pxLink->GetPrevLink()) {
+
+                        Asura_DebugLineRender::AddLine(xPos, pxLink->GetPrevLink()->GetPosition(), 0xFF800080);
+                    }
+                }
+
+
+            }
             Asura_Quat xBoneQuat;
             xTweenStore.GetBoneData(pxLink->GetBoneID()).GetOrientation(xBoneQuat);
             Asura_Quat xInvOldQuat = xBoneQuat;
             xInvOldQuat.Invert();
-
             Asura_Quat xNewQuat;
             if (!xTweenStore.IsPositionDataInWorldspace()) {
+
                 if (pxLink->GetPrevLink()) {
+
                     xNewQuat = pxLink->GetPrevLink()->GetQuat();
+
                 } else {
+
                     xNewQuat = m_xChainOri;
                 }
                 xNewQuat.Invert();
                 xNewQuat = xNewQuat * pxLink->GetQuat();
+
             } else {
+
                 xNewQuat = pxLink->GetQuat();
             }
-
             xBoneQuat.Slerp(xNewQuat, GetCurrentLerp() * fSolverLerp);
             xTweenStore.GetBoneData(pxLink->GetBoneID()).SetOrientation(xBoneQuat);
-
             int iTwistBoneID = pxLink->GetTwistBoneID();
             if (iTwistBoneID != -1) {
+
                 Asura_Quat xTwistBoneQuat;
                 xTweenStore.GetBoneData(iTwistBoneID).GetOrientation(xTwistBoneQuat);
                 xTwistBoneQuat = xBoneQuat * xInvOldQuat * xTwistBoneQuat;
                 xTweenStore.GetBoneData(iTwistBoneID).SetOrientation(xTwistBoneQuat);
             }
 
+
             if (g_bRenderDebugInfo) {
+
                 Asura_Vector_3 xPos;
                 Asura_Vector_3 xTwistPos;
                 Asura_Matrix_3x3 xOri;
                 Asura_Matrix_3x3 xTwistOri;
                 xAnim.GetBoneLocation(pxLink->GetBoneID(), &xPos, &xOri, true);
+
+
+
                 if (pxLink->GetTwistBoneID() != -1) {
+
                     xAnim.GetBoneLocation(pxLink->GetTwistBoneID(), &xTwistPos, &xTwistOri, true);
                 }
             }
+
         }
 
         bool bOK = true;
         for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChildChain; pxChain != NULL; pxChain = pxChain->m_pxNextChain) {
+
             if (!pxChain->PushBoneDataToAnim(xAnim, xTweenStore, fSolverLerp)) {
+
                 bOK = false;
             }
         }
         return bOK;
+
     } else {
+
         return false;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00BCFCE0
 const Asura_AVector3 &Asura_Animation_IK_Chain::GetBasePosition() const
 {

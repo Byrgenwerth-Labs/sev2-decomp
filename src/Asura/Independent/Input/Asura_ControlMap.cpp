@@ -1437,13 +1437,13 @@ void Asura_ControlMap::SetMappingKey_Internal(Asura_ControlMapping *pxMapping, u
         if (pxMapping->GetType() == ASURA_CONTROL_MAPPING_AXIS) {
             Asura_ControlMapping_Axis *pxAxis = static_cast<Asura_ControlMapping_Axis *>(pxMapping);
             pxAxis->SetKeyId(uKey, bAltPart);
-            return;
+        } else {
+
+            Asura_ControlMapping_Key *pxKey = static_cast<Asura_ControlMapping_Key *>(pxMapping);
+            pxKey->SetControlID(uKey);
         }
-        Asura_ControlMapping_Key *pxKey = static_cast<Asura_ControlMapping_Key *>(pxMapping);
-        pxKey->SetControlID(uKey);
     }
 }
-
 // match: 0x00FF9060
 void Asura_ControlMap::AddNewMapping(const unsigned int uMapping, const Asura_Blueprint *pxMappingBlueprint)
 {

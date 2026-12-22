@@ -206,8 +206,8 @@ void Axon_Behaviour_BTA_UseGuardZone::Update(const float fTimeslice)
             } else {
                 SwitchToState(WAITING_FOR_GUARD_POINT, NULL);
             }
+            break;
         }
-        break;
     default:
         m_uGuardZoneGuid = 999u;
         break;
@@ -270,8 +270,8 @@ void Axon_Behaviour_BTA_UseGuardZone::SwitchToState(int iNextState, Asura_Server
                 pxOldGuardPoint->SetIsOccupied(false);
             }
             m_uGuardPointGuid = 999u;
+            break;
         }
-        break;
     case MOVING_TO_GUARD_POINT:
         {
             if (iNextState != WAITING_AT_GUARD_POINT) {

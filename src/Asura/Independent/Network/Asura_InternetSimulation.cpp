@@ -184,30 +184,30 @@ bool Asura_InternetSimulation::AddToBuffer(const char *pcMessage, int iLength, A
     Asura_Mem::Copy(pxNewHdr + 1, pcMessage, iLength);
 
     unsigned int uDeliveryTime = Asura_Timers::GetMSecsSinceStart_Continuous() + uAddedLatency;
+    {
+        Asura_NetSim_PacketHeader *pxNextHdr = g_pxPacketHead;
+        Asura_NetSim_PacketHeader *pxPrevHdr = NULL;
+        while (pxNextHdr) {
+            if (pxNextHdr->m_uDeliveryTime > uDeliveryTime) {
+                break;
+            } else {
+                pxPrevHdr = pxNextHdr;
+                pxNextHdr = pxNextHdr->m_pxNext;
+            }
+        }
 
-    Asura_NetSim_PacketHeader *pxNextHdr = g_pxPacketHead;
-    Asura_NetSim_PacketHeader *pxPrevHdr = NULL;
-    while (pxNextHdr) {
-        if (pxNextHdr->m_uDeliveryTime > uDeliveryTime) {
-            break;
-        } else {
-            pxPrevHdr = pxNextHdr;
-            pxNextHdr = pxNextHdr->m_pxNext;
+        pxNewHdr->m_pxPrev = pxPrevHdr;
+        pxNewHdr->m_pxNext = pxNextHdr;
+        if (pxPrevHdr) {
+            pxPrevHdr->m_pxNext = pxNewHdr;
+        }
+        if (pxNextHdr) {
+            pxNextHdr->m_pxPrev = pxNewHdr;
+        }
+        if (pxNextHdr == g_pxPacketHead) {
+            g_pxPacketHead = pxNewHdr;
         }
     }
-
-    pxNewHdr->m_pxPrev = pxPrevHdr;
-    pxNewHdr->m_pxNext = pxNextHdr;
-    if (pxPrevHdr) {
-        pxPrevHdr->m_pxNext = pxNewHdr;
-    }
-    if (pxNextHdr) {
-        pxNextHdr->m_pxPrev = pxNewHdr;
-    }
-    if (pxNextHdr == g_pxPacketHead) {
-        g_pxPacketHead = pxNewHdr;
-    }
-
     pxNewHdr->m_uDeliveryTime = uDeliveryTime;
     pxNewHdr->m_iLength = iLength;
     pxNewHdr->m_xAddress = xAddress;
@@ -253,10 +253,10 @@ void Asura_InternetSimulation::Update(void *pInstance, bool (__cdecl *pfCallback
 // match: 0x01036090
 unsigned int Asura_InternetSimulation::GetAddedLatency()
 {
-    float s, x1, v1, v2;
+    float s, x1, v1;
     while (true) {
         v1 = Asura_Random::GetFloat(-1.0f, 1.0f);
-        v2 = Asura_Random::GetFloat(-1.0f, 1.0f);
+        float v2 = Asura_Random::GetFloat(-1.0f, 1.0f);
         s = v1 * v1 + v2 * v2;
         if (s <= 1.0f) {
             break;

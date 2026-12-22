@@ -371,95 +371,95 @@ Asura_TCPSocket_Connection *Asura_TCPSocket_Listener::GetConnection(CSteamID xSt
     return NULL;
 }
 
+
 // match: 0x01089330
-// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 void Asura_TCPSocket_Listener::Update()
 {
     ASURA_ASSERT(m_xSocketHandle != INVALID_SOCKET, "Invalid socket");
     fd_set xFDSet;
     FD_ZERO(&xFDSet);
     FD_SET(m_xSocketHandle, &xFDSet);
-    timeval timeout;
-    timeout.tv_sec = 0;
-    timeout.tv_usec = 0;
+    timeval timeout = { 0, 0 };
+
+
     int iSelectResult = 0;
     do {
-        iSelectResult = select(0, &xFDSet, NULL, NULL, &timeout);
+
+        iSelectResult = select(FD_SETSIZE, &xFDSet, NULL, NULL, &timeout);
         if (iSelectResult > 0) {
+
             if (m_uNumConnections < 32) {
+
+
                 Asura_TCPSocket_Connection *pxConnection = m_apxConnections[m_uNumConnections];
                 ASURA_ASSERT(pxConnection, "No connection");
-                if (pxConnection != NULL) {
-                    if (pxConnection->Accept(*this, s_xNextConnectionID++)) {
-                        ++m_uNumConnections;
-                    }
+                if (pxConnection && pxConnection->Accept(*this, s_xNextConnectionID)) {
+
+                    m_uNumConnections++;
                 }
+                s_xNextConnectionID++;
+
             } else {
+
+
                 Asura_TCP_AddressUnion xSockAddr;
+
                 int xAddressSize = sizeof(xSockAddr);
+
+
+
                 SOCKET xSocketHandle = accept(m_xSocketHandle, &xSockAddr.xSockAddr, &xAddressSize);
+
+
                 closesocket(xSocketHandle);
+
+
                 Asura_NetAddress xAddress;
                 xAddress = xSockAddr.xSockAddrIn.sin_addr.s_addr;
-                if (GetLoggingLevel() >= ASURA_TCP_LOG_ERRORS) {
-                    __Asura_LogfileOutput(szASURA_TCP_LOGFILE, "rejected new connection from %s: already maxed out\n", Asura_NetworkUtilities::GetStringFromAddress(xAddress, 0));
-                }
+
+
+
+
+                ASURA_TCP_LOG(ASURA_TCP_LOG_ERRORS, "rejected new connection from %s: already maxed out\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, xSockAddr.xSockAddrIn.sin_port));
             }
         }
     } while (iSelectResult > 0);
 
+
     if (iSelectResult < 0) {
+
         int iLastError = WSAGetLastError();
         ASURA_ASSERTF(false, "TCP Listener: Error %d calling select", iLastError);
     }
 
-    for (unsigned int u = m_uNumConnections; u-- > 0;) {
+
+
+
+    unsigned int u = m_uNumConnections;
+    while (u--) {
+
         Asura_TCPSocket_Connection *pxConnection = m_apxConnections[u];
         ASURA_ASSERT(pxConnection, "No connection");
-        if (pxConnection != NULL) {
+        if (pxConnection) {
+
             pxConnection->Update();
             if (!pxConnection->IsActive()) {
-                if (GetLoggingLevel() >= ASURA_TCP_LOG_EVENTS) {
-                    __Asura_LogfileOutput(szASURA_TCP_LOGFILE, "closing connection %u (no longer active)\n", pxConnection->GetIDAsInt());
-                }
-                --m_uNumConnections;
+
+
+                ASURA_TCP_LOG(ASURA_TCP_LOG_EVENTS, "closing connection %u (no longer active)\n", pxConnection->GetIDAsInt());
+
+
+
+                m_uNumConnections--;
                 Asura_TCPSocket_Connection *pxTemp = m_apxConnections[m_uNumConnections];
                 m_apxConnections[m_uNumConnections] = m_apxConnections[u];
                 m_apxConnections[u] = pxTemp;
             }
         }
     }
+
     UpdateSuspectList();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01089B00
 void Asura_TCPSocket_Listener::Close()
 {
@@ -617,90 +617,90 @@ Asura_TCPSocket_Connection::~Asura_TCPSocket_Connection()
     Asura_Deallocate(m_pConnectionData, __FILE__, __LINE__);
 }
 // match: 0x0108A610
-// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 void Asura_TCPSocket_Connection::Update()
 {
     ASURA_ASSERT(IsActive(), "Should not be updating connection if not connected");
     ASURA_ASSERT(m_xSocketHandle != INVALID_SOCKET, "Invalid socket");
     if (m_xSocketHandle == INVALID_SOCKET) {
+
         return;
     }
+
     switch (m_eState) {
-    case STATE_CONNECTING:
+
+        case STATE_CONNECTING:
         {
-            timeval xTimeout;
-            xTimeout.tv_sec = 0;
-            xTimeout.tv_usec = 0;
+
+            timeval xTimeout = { 0, 0 };
             fd_set xWriteFDSet;
+            fd_set xExceptFDSet;
             FD_ZERO(&xWriteFDSet);
             FD_SET(m_xSocketHandle, &xWriteFDSet);
-            fd_set xExceptFDSet;
             FD_ZERO(&xExceptFDSet);
             FD_SET(m_xSocketHandle, &xExceptFDSet);
-            int iRet = select(0, NULL, &xWriteFDSet, &xExceptFDSet, &xTimeout);
+
+            int iRet = select(FD_SETSIZE, NULL, &xWriteFDSet, &xExceptFDSet, &xTimeout);
+
             if (iRet < 0) {
+
                 int iLastError = WSAGetLastError();
                 ASURA_ASSERTF(false, "TCP Connection: Error %d calling select", iLastError);
             }
+
+
             if (iRet > 0) {
+
                 if (FD_ISSET(m_xSocketHandle, &xExceptFDSet)) {
+
+
                     Asura_Deallocate(m_pConnectionData, __FILE__, __LINE__);
                     m_pConnectionData = NULL;
                     m_usConnectionDataSize = 0;
                     Disconnect(true, ASURA_TCP_DISCONNECT_CONNECTION_TIMEOUT);
+
                 } else if (FD_ISSET(m_xSocketHandle, &xWriteFDSet)) {
+
+
                     m_eState = STATE_REQUESTING;
                     ASURA_ASSERT(m_usConnectionDataSize && m_pConnectionData, "no connection data?");
                     SendMessageA(ASURA_TCP_MESSAGE_CONNECT_REQUEST, m_usConnectionDataSize, m_pConnectionData);
+
                     Asura_Deallocate(m_pConnectionData, __FILE__, __LINE__);
                     m_pConnectionData = NULL;
                     m_usConnectionDataSize = 0;
                 }
             }
+            return;
         }
-        return;
-    case STATE_DISCONNECTING:
+
+
+        case STATE_DISCONNECTING:
         {
+
             const unsigned int uCurTicks = Asura_Timers::GetMSecsSinceStart();
             const unsigned int uTimeToDisconnect = m_uTimeOfLastRecv + 15000;
-            if (uCurTicks > uTimeToDisconnect && m_uTimeOfLastRecv < uTimeToDisconnect) {
-                if (Asura_Timers::GetFrameNumber() > m_uFrameNumberOfLastRecv + 100) {
-                    Disconnect(true, ASURA_TCP_DISCONNECT_SHUTDOWN);
-                }
+
+
+
+            if (uCurTicks > uTimeToDisconnect && m_uTimeOfLastRecv < uTimeToDisconnect && Asura_Timers::GetFrameNumber() > m_uFrameNumberOfLastRecv + 100) {
+
+                Disconnect(true, ASURA_TCP_DISCONNECT_SHUTDOWN);
             }
+            break;
         }
-        break;
-    default:
-        break;
+
+        default:
+            break;
     }
+
+
     UpdateKeepAlive();
     UpdateIncomingData();
+
+
+
     HandleMessages();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0108AC30
 void Asura_TCPSocket_Connection::UpdateIncomingData()
 {
@@ -1046,108 +1046,108 @@ bool Asura_TCPSocket_Connection::SendMessageA(unsigned short usMsgID, unsigned s
 }
 
 
+
 // match: 0x0108BDB0
-// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 bool Asura_TCPSocket_Connection::Connect(unsigned int uAddress, const Asura_NetPort &xPort, unsigned short usConnectionDataSize, const void *pConnectionData)
 {
     CreateSocket();
+
     m_uRemoteAddress = uAddress;
     m_usRemotePort = xPort.GetPort();
+
     Asura_NetAddress xAddress;
     xAddress = m_uRemoteAddress;
+
     Asura_ReliableSocket_Info::RegisterMachine(xAddress);
+
     Asura_TCP_AddressUnion xSockAddr;
     InitialiseSockAddr(xSockAddr.xSockAddrIn, uAddress, xPort);
     const int iConnectResult = connect(m_xSocketHandle, &xSockAddr.xSockAddr, sizeof(xSockAddr.xSockAddr));
     const int iLastError = WSAGetLastError();
+
+
+
     ASURA_ASSERTF(iConnectResult >= 0 || iLastError == WSAEWOULDBLOCK || iLastError == WSAEINPROGRESS, "connect() returned an error: %i", iLastError);
     if (iConnectResult < 0 && iLastError != WSAEWOULDBLOCK && iLastError != WSAEINPROGRESS) {
-        if (GetLoggingLevel() >= ASURA_TCP_LOG_ERRORS) {
-            __Asura_LogfileOutput(szASURA_TCP_LOGFILE, "connect() failed: 0x%08x\n", iLastError);
-        }
+
+        ASURA_TCP_LOG(ASURA_TCP_LOG_ERRORS, "connect() failed: 0x%08x\n", iLastError);
         Disconnect(true, ASURA_TCP_DISCONNECT_SOCKET_ERROR);
         return false;
+
+    } else {
+
+        m_xID.Invalidate();
+        m_eState = STATE_CONNECTING;
+
+
+        m_usConnectionDataSize = static_cast<unsigned short>(usConnectionDataSize + sizeof(unsigned int));
+        m_pConnectionData = Asura_Allocate(m_usConnectionDataSize, __FILE__, __LINE__, 0);
+        unsigned int *puVersion = static_cast<unsigned int *>(m_pConnectionData);
+        *puVersion = Asura_NetTransport_System::Project_GetVersionID();
+
+        Asura_Mem::Copy(puVersion + 1, pConnectionData, usConnectionDataSize);
+
+        m_xIncomingDataBuffer.Reset();
+        m_bWaitingForMessageBody = false;
+        return true;
     }
-    m_xID.Invalidate();
-    m_eState = STATE_CONNECTING;
-    m_usConnectionDataSize = static_cast<unsigned short>(usConnectionDataSize + sizeof(unsigned int));
-    m_pConnectionData = Asura_Allocate(m_usConnectionDataSize, __FILE__, __LINE__, 0);
-    unsigned int *puVersion = static_cast<unsigned int *>(m_pConnectionData);
-    *puVersion = Asura_NetTransport_System::Project_GetVersionID();
-    Asura_Mem::Copy(puVersion + 1, pConnectionData, usConnectionDataSize);
-    m_xIncomingDataBuffer.Reset();
-    m_bWaitingForMessageBody = false;
-    return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0108C0B0
-// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 bool Asura_TCPSocket_Connection::Accept(Asura_TCPSocket_Listener &xListenerSocket, Asura_ReliableConnectionID xID)
 {
+
     Asura_TCP_AddressUnion xSockAddr;
     int xAddressSize = sizeof(xSockAddr);
+
+
+
+
     m_xID = xID;
     m_xSocketHandle = accept(xListenerSocket.GetSocket(), &xSockAddr.xSockAddr, &xAddressSize);
     ASURA_ASSERT(m_xSocketHandle != INVALID_SOCKET, "Invalid socket");
     m_eState = STATE_AWAITING_REQUEST;
-    bool bOK = (m_xSocketHandle != INVALID_SOCKET);
+    bool bOK = m_xSocketHandle != INVALID_SOCKET;
     if (bOK) {
-        if (m_pxListener != NULL && m_pxListener->AddressIsBanned(xSockAddr.xSockAddrIn.sin_addr.s_addr)) {
+
+        if (m_pxListener && m_pxListener->AddressIsBanned(xSockAddr.xSockAddrIn.sin_addr.s_addr)) {
+
+
             Asura_NetAddress xAddress;
             xAddress = xSockAddr.xSockAddrIn.sin_addr.s_addr;
-            if (GetLoggingLevel() >= ASURA_TCP_LOG_ERRORS) {
-                __Asura_LogfileOutput(szASURA_TCP_LOGFILE, "rejected connection from %s: address is banned\n", Asura_NetworkUtilities::GetStringFromAddress(xAddress, 0));
-            }
+
+
+
+
+            ASURA_TCP_LOG(ASURA_TCP_LOG_ERRORS, "rejected connection from %s: address is banned\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, xSockAddr.xSockAddrIn.sin_port));
             bOK = false;
             CloseSocket();
+
         } else {
+
             m_uRemoteAddress = xSockAddr.xSockAddrIn.sin_addr.s_addr;
             m_usRemotePort = xSockAddr.xSockAddrIn.sin_port;
+
             Asura_NetAddress xRemoteAddress;
             xRemoteAddress = m_uRemoteAddress;
-            if (GetLoggingLevel() >= ASURA_TCP_LOG_EVENTS) {
-                __Asura_LogfileOutput(szASURA_TCP_LOGFILE, "accepted new connection (%u) from %s\n", m_xID.AsInt(), Asura_NetworkUtilities::GetStringFromAddress(xRemoteAddress, 0));
-            }
+
+
+            ASURA_TCP_LOG(ASURA_TCP_LOG_EVENTS, "accepted new connection (%u) from %s\n", xID.AsInt(), Asura_NetTransport_System::GetStringFromAddress(xRemoteAddress, m_usRemotePort));
+
             Asura_ReliableSocket_Info::RegisterMachine(xRemoteAddress);
         }
+
     } else {
+
+
         Asura_NetAddress xAddress;
         xAddress = xSockAddr.xSockAddrIn.sin_addr.s_addr;
-        if (GetLoggingLevel() >= ASURA_TCP_LOG_ERRORS) {
-            __Asura_LogfileOutput(szASURA_TCP_LOGFILE, "rejected connection from %s: accept failed\n", Asura_NetworkUtilities::GetStringFromAddress(xAddress, 0));
-        }
+
+
+
+        ASURA_TCP_LOG(ASURA_TCP_LOG_ERRORS, "rejected connection from %s: accept failed\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, xSockAddr.xSockAddrIn.sin_port));
     }
     return bOK;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0108C4C0
 bool Asura_TCPSocket_Connection::Send(const void *pData, unsigned int uBytes)
 {

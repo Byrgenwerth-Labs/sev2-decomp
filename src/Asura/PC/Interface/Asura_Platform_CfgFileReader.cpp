@@ -126,11 +126,11 @@ Asura_CfgFileReader::READRES Asura_Platform_CfgFileReader::ReadLine(wchar_t *wsz
     }
 
     READRES eReadRes = READRES_OK;
-    wchar_t *const wszEOB = wszBfr + (uBfrSize - 1);
+
+    for (wchar_t *const wszEOB = wszBfr + (uBfrSize - 1); wszBfr < wszEOB; )
 
 
 
-    while (wszBfr < wszEOB)
     {
         const wchar_t wNext = m_bUnicode ? (*m_wszData++) : static_cast<wchar_t>(static_cast<unsigned char>(*m_szData++));
         if (!wNext)

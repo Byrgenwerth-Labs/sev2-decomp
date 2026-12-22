@@ -3,7 +3,7 @@
 #include "Entity/Asura_Entity_Classification.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "Attractors/Asura_Attractor_System.h"
 
 
 

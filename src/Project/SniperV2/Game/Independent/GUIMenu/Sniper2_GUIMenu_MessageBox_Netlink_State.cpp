@@ -11,8 +11,8 @@
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
 #include "Network/Asura_NetLinkManager.h"
 #include "Network/Online/Asura_Lobby.h"
-
-
+#include "FrontEnd/Sniper2_FrontEnd_HashIDs.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 
