@@ -387,7 +387,7 @@ public:
     bool IsTurningOnTurret() const;
     bool IsStanceTransitioning() const;
     bool IsFallingToDeath() const { return m_bIsFallingToDeath; } // match: 0x0156B4F0
-    bool IsCarryingBody() const;
+    bool IsCarryingBody() const { return m_bIsCarryingBody; } // match: 0x01493800
     // match: 0x01550480
     bool IsBeingCarried() const { return m_eCarryState == SNIPER2_CARRY_CARRIED; }
     bool IsBeingStealthKilled() const;
