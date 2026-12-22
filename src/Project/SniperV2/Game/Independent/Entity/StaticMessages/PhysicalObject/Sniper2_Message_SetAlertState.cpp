@@ -1,8 +1,8 @@
 #include "Entity/StaticMessages/PhysicalObject/Sniper2_Message_SetAlertState.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Animation/Asura_Hierarchy.h"
-
-
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 
 
 
