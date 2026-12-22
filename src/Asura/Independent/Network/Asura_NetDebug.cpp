@@ -1474,15 +1474,18 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
 }
 
 
+
 // match: 0x01041FC0
-// stop: 0 bytes differ, relocation CRC ($LN)
 void Asura_NetDebug_TrafficStats::StopWritingLogs()
 {
     Asura_StringBuffer<2048> xOutput;
+
     for (int iMode = 0; iMode < DISPLAY_MODE_MAX; ++iMode)
     {
         const Asura_NetDebug_Mode_Info &xMode = axASURA_NETDEBUG_MODE_INFO[iMode];
+
         xOutput.MakeBlank();
+
         if (xMode.m_szLogFileName != NULL)
         {
             switch (iMode)
@@ -1494,45 +1497,42 @@ void Asura_NetDebug_TrafficStats::StopWritingLogs()
                 {
                     const Collection_Vector_Identifier &xFixedList = GetFixedList(static_cast<DISPLAY_MODE>(iMode));
                     const char *szFilename = axASURA_NETDEBUG_MODE_INFO[iMode].m_szLogFileName;
+
                     if (szFilename != NULL)
                     {
                         xOutput += "ServerTime";
                         xOutput += ",";
+
                         xOutput += "Frame";
                         xOutput += ",";
-                        for (Collection_Vector_Identifier::ConstIterator xListIt = xFixedList.BeginIteration(); !xListIt.IsDone(); xListIt.Next())
+
+                        Collection_Vector_Identifier::ConstIterator xListIt = xFixedList.BeginIteration();
+                        for (; !xListIt.IsDone(); xListIt.Next())
                         {
                             const char *szDesc = GetDescription(xListIt.GetData(), static_cast<DISPLAY_MODE>(iMode));
                             if (szDesc != NULL)
                             {
                                 xOutput += szDesc;
                             }
+
                             xOutput += ",";
                         }
                     }
                 }
                 break;
-            }
 
+            default:
+                break;
+
+
+            }
             xOutput += "\n\nLocal End Time, ";
             xOutput += GetCurrentDateAndTimeString();
+
             __Asura_LogfileOutput(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010422E0
 void Asura_NetDebug_TrafficStats::EnableTrafficLogging(bool bEnable)
 {
