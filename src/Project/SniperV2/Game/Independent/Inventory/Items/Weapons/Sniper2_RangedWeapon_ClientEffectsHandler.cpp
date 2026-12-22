@@ -81,51 +81,51 @@ void Sniper2_BulletTrail_Manager::Shutdown()
 unsigned int Sniper2_BulletTrail_Manager::GetNewSplineIndex()
 {
     for (unsigned int i = 0u; i < 100u; i = i + 1) {
+
         if (Sniper2_BulletTrail_Manager::s_auBulletPFXID[i] == 0u) {
+
             return i;
         }
     }
+
+
     float fMaxAge = -1.0f;
     unsigned int uIndex = 100u;
+
+
     for (unsigned int i = 0u; i < 100u; i = i + 1) {
+
         if (Sniper2_BulletTrail_Manager::s_afPFXAge[i] > fMaxAge) {
+
             uIndex = i;
             fMaxAge = Sniper2_BulletTrail_Manager::s_afPFXAge[i];
         }
     }
+
+
     Asura_PFX_System::DestroyEffect(Sniper2_BulletTrail_Manager::s_auBulletPFXID[uIndex]);
     Sniper2_BulletTrail_Manager::s_auBulletPFXID[uIndex] = 0u;
     Sniper2_BulletTrail_Manager::s_afPFXAge[uIndex] = 0.0f;
+
     return uIndex;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x016DBE00
 // Sniper2_BulletTrail_Manager::ConvertNodesToPositions
 unsigned int Sniper2_BulletTrail_Manager::ConvertNodesToPositions(const Sniper2_BulletPathNode *pxPath, unsigned int uPoints, Asura_Vector_3 *pxPositions)
 {
     unsigned int uRicochetPoint = uPoints;
+
     for (unsigned int u = 0u; u < uPoints; u = u + 1) {
+
         pxPositions[u] = pxPath[u].m_xPos;
         if (pxPath[u].m_eType == 4) {
+
             uRicochetPoint = u;
         }
     }
     return uRicochetPoint;
 }
-
-
-
 
 
 
@@ -184,8 +184,8 @@ void Sniper2_BulletTrail_Manager::CleanUnusedPFX(bool bClearAll)
 {
     for (unsigned int i = 0u; i < 100u; ++i) {
 
-
         if (!Asura_PFX_System::DoesEffectExist(Sniper2_BulletTrail_Manager::s_auBulletPFXID[i])) {
+
             Sniper2_BulletTrail_Manager::s_auBulletPFXID[i] = 0u;
             Sniper2_BulletTrail_Manager::s_auBulletPFXID[i] = 0u;
             Sniper2_BulletTrail_Manager::s_afPFXAge[i] = 0.0f;
@@ -349,16 +349,16 @@ Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientEffectsHan
     if (m_pxClientData == NULL) {
 
         m_pxClientData = new Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData(xParentWeapon.GetBlueprint());
+
         Sniper2_RangedWeapon_ClientEffectsHandler::s_xClientDataTree.AddObject(m_pxClientData);
     }
 
     for (unsigned int uEffectItr = 0u; uEffectItr < 19u; uEffectItr = uEffectItr + 1) {
+
         Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffectItr = static_cast<Sniper2_RangedWeapon_ClientEffectsHandler::EffectType>(uEffectItr);
         m_aiSoundHandles[eEffectItr] = -1;
     }
 }
-
-
 
 // match: 0x016DCCC0
 Sniper2_RangedWeapon_ClientEffectsHandler::~Sniper2_RangedWeapon_ClientEffectsHandler() { StopSound(EFFECT_ANY); }
@@ -810,9 +810,9 @@ float Sniper2_RangedWeapon_ClientEffectsHandler::GetWeaponAnimDuration(Sniper2_R
     unsigned int uHash = GetWeaponAnimForEffectType(eEffect);
     if (uHash != 0u) {
 
-
         const Asura_Hierarchy_Anim *pxAnim = Asura_Animation_System::GetAnimByHash(uHash);
         if (pxAnim != NULL) {
+
             return pxAnim->GetDuration();
         }
     }

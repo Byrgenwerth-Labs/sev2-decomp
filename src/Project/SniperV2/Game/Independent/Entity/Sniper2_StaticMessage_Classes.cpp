@@ -393,12 +393,12 @@ void Sniper2_Message_EndLevel::ReadFromChunkStream(Asura_Chunk_Stream &xStream, 
 
 
                 xStream.Skip(3u);
-
-
             }
         }
     }
 } // pdbx: the closing brace's line entry is line 399
+
+
 
 
 
@@ -513,7 +513,9 @@ void Sniper2_Message_Squad_AddOrRemove_Member::WriteToChunkStream(Asura_Chunk_St
 void Sniper2_Message_Squad_AddOrRemove_Member::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage) {
     unsigned int uVersion;
     xStream >> uVersion;
+
     if (uVersion <= 2u) {
+
         xStream >> m_bAdd;
         if (uVersion < 2u) {
 
@@ -523,8 +525,6 @@ void Sniper2_Message_Squad_AddOrRemove_Member::ReadFromChunkStream(Asura_Chunk_S
         xStream >> m_uGuidOfEntity;
     }
 }
-
-
 
 
 
@@ -615,10 +615,10 @@ void Sniper2_Message_SquadOrAI_Use_Turret::ReadFromChunkStream(Asura_Chunk_Strea
     unsigned int uVersion;
     xStream >> uVersion;
     if (uVersion <= 0u) {
+
         xStream >> m_uTurretToUseGuid;
     }
 } // pdbx: the closing brace's line entry is line 621
-
 
 
 
@@ -804,10 +804,10 @@ void Sniper2_Message_ForceState::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 
 
             xStream.Skip(3u);
-
         }
     }
 } // pdbx: the closing brace's line entry is line 809
+
 
 
 
@@ -1116,7 +1116,9 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 {
     unsigned int uVersion;
     xStream >> uVersion;
+
     if (uVersion == 0u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1149,6 +1151,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         m_bPriorityPrompt = false;
     }
     else if (uVersion == 1u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1189,6 +1192,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         m_bPriorityPrompt = false;
     }
     else if (uVersion == 2u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1234,6 +1238,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         m_bPriorityPrompt = false;
     }
     else if (uVersion == 3u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1270,6 +1275,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         m_bPriorityPrompt = false;
     }
     else if (uVersion == 4u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1307,6 +1313,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         m_bPriorityPrompt = false;
     }
     else if (uVersion == 5u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1340,6 +1347,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         m_bPriorityPrompt = false;
     }
     else if (uVersion == 6u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1372,6 +1380,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         m_bPriorityPrompt = false;
     }
     else if (uVersion == 7u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1404,6 +1413,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         xStream >> m_uTextHash;
     }
     else if (uVersion == 8u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1434,6 +1444,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         xStream >> m_uTextHash;
     }
     else if (uVersion == 9u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1458,6 +1469,7 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
         xStream >> m_uTextHash;
     }
     else if (uVersion == 10u) {
+
         xStream >> m_uPromptID;
         xStream >> m_bUseCustomText;
         xStream >> m_bUseTimer;
@@ -1465,21 +1477,9 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
         xStream >> m_uPageHash;
         xStream >> m_uTextHash;
-
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1829,8 +1829,8 @@ void Sniper2_Message_LockZoom::ReadFromChunkStream(Asura_Chunk_Stream &xStream, 
 
         m_bLockCamera = false;
     }
-
 }
+
 
 
 
@@ -2019,7 +2019,6 @@ void Sniper2_Message_Incoming_Wave_Description::ReadFromChunkStream(Asura_Chunk_
         xStream >> m_uWaveCount;
     }
 
-
     for (unsigned int u = 0; u < m_uDescriptionCount; ++u) {
 
         xStream >> m_axEnemyDescriptionList[u].m_uEnemyBP;
@@ -2034,8 +2033,9 @@ void Sniper2_Message_Incoming_Wave_Description::ReadFromChunkStream(Asura_Chunk_
         xStream.SkipPadding(uAmountToSkip);
     }
 
-
 }
+
+
 
 
 
@@ -2187,9 +2187,9 @@ void Sniper2_Message_SetBulletCamOverrideBlueprint::Initialise(Asura_StaticMessa
 void Sniper2_Message_SetBulletCamOverrideBlueprint::WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const
 {
     xStream << 0u;
+
     xStream << m_uOverrideBlueprint;
 } // pdbx: the closing brace's line entry is line 2192
-
 // pdbx: overlap: the first line entry of Sniper2_Message_SetBulletCamOverrideBlueprint::ReadFromChunkStream is line 2196, but line 2195 is the first free one
 // match: 0x01514040
 void Sniper2_Message_SetBulletCamOverrideBlueprint::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage)

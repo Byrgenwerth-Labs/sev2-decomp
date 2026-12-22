@@ -56,11 +56,14 @@ void Sniper2_SoundSettings::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xStream >> uVersion;
 
     switch (uVersion) {
+
     case 2:
         {
             unsigned char u8MixerCount;
             xStream >> u8MixerCount;
+
             for (unsigned char u = 0; u < u8MixerCount; ++u) {
+
                 xStream >> m_afVolume[u];
             }
             break;
@@ -69,21 +72,18 @@ void Sniper2_SoundSettings::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         {
             unsigned char u8MixerCount;
             xStream >> u8MixerCount;
+
             unsigned char ucUnused;
             for (unsigned char u = 0; u < u8MixerCount; ++u) {
+
                 xStream >> ucUnused;
                 m_afVolume[u] = 1.0f;
             }
             break;
         }
+
     default:
         {
-
-
-
-
-
-
             ASURA_ASSERT((uVersion <= CURRENT_CHUNK_VERSION) && (uVersion > INVALID_CHUNK_VERSION), "Unhandled Game Sound Options Cloud Version.");
         }
         break;

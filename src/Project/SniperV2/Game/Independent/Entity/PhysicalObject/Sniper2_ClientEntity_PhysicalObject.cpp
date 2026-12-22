@@ -1021,10 +1021,10 @@ bool Sniper2_ClientEntity_PhysicalObject::DetailedLOSTest(const Asura_LOS_InputD
 
                                 m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
                             }
-
                         }
                         else
                         {
+
 
                             Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
                             if (pxExit)
@@ -1107,10 +1107,10 @@ bool Sniper2_ClientEntity_PhysicalObject::DetailedLOSTest(const Asura_LOS_InputD
 
                                 m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
                             }
-
                         }
                         else
                         {
+
 
                             Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
                             if (pxExit)

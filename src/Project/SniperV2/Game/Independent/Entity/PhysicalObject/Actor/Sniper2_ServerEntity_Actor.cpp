@@ -515,9 +515,9 @@ void Sniper2_ServerEntity_Actor::ReadFromChunkStream(Asura_Chunk_Stream &xStream
     unsigned int uPlayerGuid = 1000;
     unsigned int uExtCtrlRequests = 0;
     int iStance = SNIPER2_CROUCH;
+
+
     {
-
-
         Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xBitfield(m_uChunkingFlags);
         xReadHelper.Read(3, xBitfield);
 
@@ -612,10 +612,10 @@ void Sniper2_ServerEntity_Actor::ReadFromChunkStream(Asura_Chunk_Stream &xStream
         SetHealth(GetMaxHealth());
 
     } else {
+
         MakeAI(ASURA_GUID_UNREGISTERED);
         uPhyObjHandlerType = Sniper2_Actor_PhysicsObjectHandler::TYPE_FREE_AI;
     }
-
 
 
     if (m_pxPhysicsObjectHandler != NULL && uPhyObjHandlerType != Sniper2_Actor_PhysicsObjectHandler::TYPE_COUNT) {
@@ -935,6 +935,7 @@ void Sniper2_ServerEntity_Actor::PostLoadInitialise()
             m_uBeingCarriedByGuid = ASURA_GUID_UNREGISTERED;
 
         } else {
+
             m_bSkipUpdatingCheck = true;
 
 
@@ -952,7 +953,6 @@ void Sniper2_ServerEntity_Actor::PostLoadInitialise()
             }
         }
     }
-
 
 
     if (m_uCarryingBodyGuid != ASURA_GUID_UNREGISTERED && !IsPlayer()) {
@@ -1876,6 +1876,8 @@ void Sniper2_ServerEntity_Actor::TakeDamageExtended(const Sniper2_EntityDamage_R
         if (!ShouldTankCommanderTakeDamage(xDamage, bIsExplosive)) {
 
             return;
+
+
         }
 
     } else if (GetIsVehiclePassenger() && bIsExplosive) {
@@ -1895,14 +1897,13 @@ void Sniper2_ServerEntity_Actor::TakeDamageExtended(const Sniper2_EntityDamage_R
 
 
 
-
-
     if (m_bGS2CalledKill) {
 
         PARENT::TakeDamageExtended(xDamage, true, bSendMessageToClient);
         m_bGS2CalledKill = false;
 
     } else {
+
         PARENT::TakeDamageExtended(xDamage, bForceFatal, bSendMessageToClient);
     }
 
@@ -1920,7 +1921,6 @@ void Sniper2_ServerEntity_Actor::TakeDamageExtended(const Sniper2_EntityDamage_R
             }
         }
     }
-
 
 
     if (bSeenAttacker && IsDead()) {
@@ -2207,42 +2207,42 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
 
             return true;
         }
+
         case 0xF0226B0D:
         {
-
             Asura_GuidAndUserData xGuid(GetOccupiedTurretGuid(), SNIPER2_ENTITYCLASS_TURRET);
             xValue = xGuid;
             return true;
         }
+
         case 0xBD989904:
         {
-
             Asura_GuidAndUserData xGuid(GetSquadGuid(), SNIPER2_ENTITYCLASS_SQUAD_INFANTRY);
             xValue = xGuid;
             return true;
         }
+
         case 0xBFF55F7C:
         {
-
             Asura_GuidAndUserData xGuid(GetCurrentAnchor(), SNIPER2_ENTITYCLASS_ANCHORPOINT);
             xValue = xGuid;
             return true;
         }
+
         case 0x57692A30:
         {
-
             xValue = GetIsInAnchor();
             return true;
         }
+
         case 0x17A2FCFC:
         {
-
             xValue = IsAiming();
             return true;
         }
+
         case 0xEA2890DC:
         {
-
             if (IsPlayer()) {
 
                 Sniper2_CoverState eState = GetCoverState();
@@ -2254,12 +2254,13 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
                 xValue = eState != SNIPER2_COVER_NONE && eState != SNIPER2_COVER_EMERGED_TOP && eState != SNIPER2_COVER_EMERGED_LEFT && eState != SNIPER2_COVER_EMERGED_RIGHT && eState != SNIPER2_COVER_END_EXIT && eState != SNIPER2_COVER_BEGIN_ENTER;
 
             } else {
+
                 xValue = false;
                 if (GetProjectBrain() != NULL) {
 
-
                     unsigned int uCurrentCoverpoint;
                     Asura_Any_Type xCoverAny;
+
 
                     if (GetProjectBrain()->GetProperty(0x294716CA, xCoverAny, Asura_Any_Type::s_xEmpty) && xCoverAny.CopyTo(uCurrentCoverpoint) && uCurrentCoverpoint != ASURA_GUID_UNREGISTERED) {
 
@@ -2273,12 +2274,11 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
                     }
                 }
             }
-
             return true;
         }
+
         default:
         {
-
             if (PARENT::GetProperty(uProperty, xValue, xAdditionalData)) {
 
                 return true;
@@ -2525,6 +2525,7 @@ void Sniper2_ServerEntity_Actor::Update() {
         if (pxClient != NULL && pxClient->GetAnimation() != NULL) {
 
             m_pxGhostImageHandler = new Sniper2_Actor_GhostImageHandler(GetGuid());
+
         }
     } else if (m_pxGhostImageHandler != NULL) {
 
@@ -2541,9 +2542,9 @@ void Sniper2_ServerEntity_Actor::Update() {
 
 
     if (IsAIActor() && Sniper2_Settings::IsMultiPlayer()) {
-
         if ((pxClient == NULL || pxClient->IsRagdoll() || !pxClient->IsEntityActive())
             && !Sniper2_Settings::GetIsGameEnding()) {
+
 
             bool bAllowToRespawn = false;
             Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(GetPlayerInfoGuid());
@@ -2571,7 +2572,6 @@ void Sniper2_ServerEntity_Actor::Update() {
             }
         }
     }
-
 
     if (m_bRestoreHealth) {
 
@@ -2668,8 +2668,8 @@ void Sniper2_ServerEntity_Actor::Update() {
 
 
 
-
                 } else {
+
                     xForward.Normalise();
                     Asura_Vector_3 xDown(0.0f, 1.0f, 0.0f);
                     Asura_Vector_3 xRight = xDown ^ xForward;
@@ -2682,6 +2682,7 @@ void Sniper2_ServerEntity_Actor::Update() {
                         m_xDeadOri.SetColumn2(xCol1);
 
                     } else {
+
                         xRight.Normalise();
                         xDown = xForward ^ xRight;
                         m_xDeadOri.SetColumn0(xRight);
@@ -2691,7 +2692,6 @@ void Sniper2_ServerEntity_Actor::Update() {
                 }
 
             } else {
-
 
                 const Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = pxClient->GetAnimationHandler();
 

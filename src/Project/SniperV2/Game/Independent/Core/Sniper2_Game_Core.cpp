@@ -1308,9 +1308,9 @@ void Sniper2_Game_Core::SendActionQueryMessage(Sniper2_GameState_Action eAction)
 
 
 
-
     Sniper2_Message_ActionQuery xActionQueryData;
     xActionQueryData.m_ucAction = static_cast<unsigned char>(eAction);
+
 
     Asura_Message *pxMessage = Asura_Network::CreateMessage(0x8061, 1, 0, &xActionQueryData);
     if (pxMessage) {
@@ -1359,18 +1359,21 @@ void Sniper2_Game_Core::SendActionResponseMessage(bool bOK, Sniper2_GameState_Ac
 
 
 
+
         s_bProcessingPlayerResquest = true;
     }
 }
-
 // match: 0x014F87A0
 void Sniper2_Game_Core::AddConsoleCommands()
 {
     Asura_CommandConsole::AddCmd(L"Sniper2.Checkpoint.Load", Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint);
     Asura_CommandConsole::AddCmd(L"Sniper2.Checkpoint.Save", Sniper2_Game_Core::ConsoleCmd_SaveCheckpoint);
+
     Asura_CommandConsole::AddCmd(L"Sniper2.HUD.SubtitlesPopFn", Sniper2_Game_Core::ConsoleCmd_SubtitlesPopFn);
     Asura_CommandConsole::AddVar(L"Sniper2.HUD.ShowSubtitles", &Sniper2_Game_Core::s_bShowSubtitles);
+
     Asura_CommandConsole::AddCmd(L"Sniper2.Checkpoint.OnCheckpointRestartPressed", Sniper2_Game_Core::ConsoleCmd_OnCheckpointRestartPressed);
+
     Asura_CommandConsole::AddCmd(L"Sniper2.Cheat.SkipLevel", Sniper2_Game_Core::ConsoleCmd_SkipLevel);
 
     Asura_CommandConsole::AddCmd(L"Sniper2.Game.ContinuingFromCheckpoint", Sniper2_Game::Cmd_IsContinuingFromCheckpoint);
@@ -1384,9 +1387,6 @@ void Sniper2_Game_Core::AddConsoleCommands()
 
     Asura_CommandConsole::AddVar(L"FrontEnd.InGame.Pause.DoesCheckpointSaveExist", &Sniper2_Game_Core::s_bCheckpointSaveExists);
 }
-
-
-
 // match: 0x014F88C0
 void Sniper2_Game_Core::SetObjectiveVolumeTestPosition(Asura_Vector_3 &xPosition)
 {
@@ -1429,25 +1429,25 @@ bool Sniper2_Game_Core::Project_TeleportServerEntity(const unsigned int uGuidToT
 bool Sniper2_Game_Core::ConsoleCmd_SaveCheckpoint(bool bHelp)
 {
     if (bHelp) {
+
         return false;
     }
+
     Sniper2_Game_Core::RequestCheckPointSave();
     return true;
 }
-
-
 // match: 0x014F8AA0
 bool Sniper2_Game_Core::ConsoleCmd_OnCheckpointRestartPressed(bool bHelp)
 {
     if (bHelp) {
+
         return false;
     }
+
     Sniper2_GUIMenu_MessageBox_Confirm::GetInstance().OpenConfirmExecute(Sniper2_Game_Core::LoadCheckpoint, NULL, Asura_GUIMenu_MessageBox::BUTTON_YESNO, false);
     Sniper2_GUIMenu_MessageBox_Confirm::GetInstance().SetConfirmationText(0x902DC4CB);
     return true;
 }
-
-
 // match: 0x014F8B30
 bool Sniper2_Game_Core::ConsoleCmd_SkipLevel(bool bHelp)
 {
@@ -1482,13 +1482,13 @@ void Sniper2_Game_Core::LoadCheckpoint()
 bool Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint(bool bHelp)
 {
     if (bHelp) {
+
         return false;
     }
+
     Sniper2_Game_Core::LoadCheckpoint();
     return true;
 }
-
-
 // match: 0x014F8D50
 bool Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages()
 {
@@ -1503,14 +1503,14 @@ bool Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages()
 // match: 0x014F8DC0
 bool Sniper2_Game_Core::ShouldCompressDamageMessages()
 {
+
     if (Sniper2_Settings::IsMultiPlayer()) {
+
         return true;
     }
+
     return false;
 }
-
-
-
 // match: 0x014F8E20
 float Sniper2_Game_Core::GetMatchTimeElapsed()
 {
@@ -1518,9 +1518,9 @@ float Sniper2_Game_Core::GetMatchTimeElapsed()
 
         return Asura_Timers::GetServerAbsoluteTime() - GetGameStartTime();
     }
+
     return 0.0f;
 }
-
 // match: 0x014F8EE0
 bool Sniper2_Game_Core::IsBulletCamActive()
 {
@@ -1535,44 +1535,44 @@ bool Sniper2_Game_Core::IsSharedBulletCamActive()
 void Sniper2_Game_Core::RenderDialogueSubtitles(const wchar_t *wszText)
 {
     if (Asura_Render::GetCutsceneHasCameraControl()) {
+
         Asura_FMVSubtitles::RenderSubtitle(wszText, 1.0f);
+
         return;
     }
     Asura_StringUtil::Copy(s_aswzSubtitles, wszText, 512u);
     Sniper2_Game_Core::s_bShowSubtitles = true;
+
 }
-
-
-
 // match: 0x014F9190
 bool Sniper2_Game_Core::ConsoleCmd_SubtitlesPopFn(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp) {
+
         return true;
     }
+
     Asura_CommandConsole::PrintRaw(s_aswzSubtitles);
     return true;
 }
-
-
 // match: 0x014F91F0
 void Sniper2_Game_Core::HandleObjectiveChanged(const Asura_ClientEntity_Objective *pxObjective, bool bCreated, unsigned int uCurrentState, unsigned int uPreviousState, unsigned int uCurrentValue, unsigned int uPreviousValue)
 {
+
     Sniper2_Actor_HUDHandler::HandleObjectiveChanged(pxObjective, bCreated, uCurrentState, uPreviousState, uCurrentValue, uPreviousValue);
+
+
+
 }
-
-
-
-
 // match: 0x014F9260
 void Sniper2_Game_Core::HandleObjectiveTimerChanges(const Asura_ClientEntity_Objective *pxObjective, bool bStarted)
 {
+
     Sniper2_Actor_HUDHandler::HandleObjectiveTimerChanges(pxObjective, bStarted);
+
+
+
 }
-
-
-
-
 // match: 0x014F92C0
 void Sniper2_Game_Core::UpdateCheckpointSaveExistence()
 {

@@ -27,34 +27,34 @@ void Sniper2_Tracking_Camera_Step::FindCorrectResult()
             STEP_RESULT eNextStepResult = m_pxNextStep->GetResult();
             switch (eNextStepResult)
             {
+
             case STEP_NEUTRAL_POSITIVE:
             case STEP_NEUTRAL_NEGATIVE:
             case STEP_NEUTRAL_NEUTRAL:
                 eConstraint = END_STEP_RESULT_CONSTRAINT_NEUTRAL;
                 break;
+
+
             case STEP_POSITIVE_POSITIVE:
             case STEP_POSITIVE_NEGATIVE:
             case STEP_POSITIVE_NEUTRAL:
                 eConstraint = END_STEP_RESULT_CONSTRAINT_POSITIVE;
                 break;
+
+
             case STEP_NEGATIVE_POSITIVE:
             case STEP_NEGATIVE_NEGATIVE:
             case STEP_NEGATIVE_NEUTRAL:
                 eConstraint = END_STEP_RESULT_CONSTRAINT_NEGATIVE;
+
+
                 break;
             }
         }
     }
-
     FilterCorrectResults(eConstraint);
     PickResult();
 }
-
-
-
-
-
-
 
 
 // match: 0x0179C3A0
@@ -143,26 +143,26 @@ void Sniper2_Tracking_Camera_Step::AddToCorrectResults(STEP_RESULT eResult)
     {
         switch (eResult)
         {
+
         case STEP_POSITIVE_NEGATIVE:
         case STEP_NEGATIVE_POSITIVE:
             m_xHighPriorityCorrectResults.PushBack(eResult);
             break;
+
+
         case STEP_POSITIVE_NEUTRAL:
         case STEP_NEGATIVE_NEUTRAL:
             m_xMediumPriorityCorrectResults.PushBack(eResult);
             break;
+
+
         default:
             m_xLowPriorityCorrectResults.PushBack(eResult);
+
             break;
         }
     }
 }
-
-
-
-
-
-
 // match: 0x0179CCF0
 void Sniper2_Tracking_Camera_Step::FilterCorrectResults(END_STEP_RESULT_CONSTRAINT eConstraint)
 {

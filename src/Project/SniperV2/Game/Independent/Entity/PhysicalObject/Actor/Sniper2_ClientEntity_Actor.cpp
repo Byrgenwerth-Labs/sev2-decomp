@@ -9415,8 +9415,8 @@ bool Sniper2_ClientEntity_Actor::TestRayAgainstTargetingSpheres(const Asura_Vect
                 Asura_DebugLineRender::AddSphere(xSphereCentre, fOuterSphereRadius, uColour, 16, 8);
                 Asura_DebugLineRender::AddArrow(xRayOrigin, xSphereCentre + xOffset, uColour, 0.125f, 0.0f);
             }
-        }
 
+        }
     }
     return bHit;
 }

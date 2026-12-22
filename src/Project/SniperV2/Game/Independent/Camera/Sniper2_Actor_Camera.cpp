@@ -593,9 +593,9 @@ void Sniper2_Actor_Camera::SetCurrentMode(Sniper2_Actor_Camera::Camera_Mode eMod
         Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
 
 
-
         if (!((m_ePreviousMode == THIRD_PERSON_CAM && m_eCurrentMode == THROW_CAM) || (m_ePreviousMode == THROW_CAM && m_eCurrentMode == THIRD_PERSON_CAM)) ||
             (pxOwnerActor != NULL && pxOwnerActor->IsPlayerThrowingGrenadeFromCover())) {
+
             InitialiseTransition(bUseTransition);
         }
     }
@@ -1013,9 +1013,9 @@ void Sniper2_Actor_Camera::UpdateThirdPerson(const Sniper2_ClientEntity_Actor &x
             xTargetPivot = m_xPivotOffsetCrouching;
             xTargetCollision = m_xCollisionPointCrouchMoving;
         }
+
         else
         {
-
             xTargetCamOffset = m_xCameraOffsetCrouching;
             xTargetPivot = m_xPivotOffsetCrouching;
             xTargetCollision = m_xCollisionPointCrouching;
@@ -1133,8 +1133,8 @@ void Sniper2_Actor_Camera::UpdateThirdPerson(const Sniper2_ClientEntity_Actor &x
             m_xCameraOffset += xBobVector;
             m_xLastCameraOffset = xBobVector;
         }
-
     }
+
     else
     {
         m_xCameraOffset.Lerp(xTargetCamOffset, fHeightInterp);
@@ -1338,37 +1338,37 @@ void Sniper2_Actor_Camera::UpdateADSCam(const Sniper2_ClientEntity_Actor &xOwner
 // Sniper2_Actor_Camera::UpdateFirstPerson
 void Sniper2_Actor_Camera::UpdateFirstPerson(const Sniper2_ClientEntity_Actor &xOwnerActor)
 {
-
-
     Asura_Vector_3 xForwardVector(m_xCameraDirection);
     xForwardVector.y = 0.0f;
     Asura_Matrix_3x3 xOri;
     Asura_Maths::OrientationFromDirection(xOri, xForwardVector);
+
     m_xCameraPosition = xOwnerActor.GetCurrentPosition() + m_xCameraOffset * xOri;
-
-
-
-
-
-
-
-
-
-
 
     m_xCameraEuler = m_xNewCameraEuler;
     m_xCameraEuler.ToMatrix(m_xCameraOrientation);
+
     const float fTimeSlice = Asura_Timers::GetGameTimeSlice();
+
+
     const float fHeightInterp = Asura_Maths::ClampToRange<float>(m_fHeightInterpRate * fTimeSlice, 0.0f, 1.0f);
+
     Asura_Vector_3 xTargetOffset = GetFirstPersonCameraOffset(xOwnerActor);
     if (xOwnerActor.IsAimingOverLedge()) {
+
         xTargetOffset += m_xCameraOffsetWindow;
     }
+
     m_xCameraOffset.Lerp(xTargetOffset, fHeightInterp);
+
     const float fNewZoom = GetZoomFromScale();
+
     const float fLerpRate = Asura_Maths::ClampToRange<float>(fTimeSlice * m_fZoomLerpRate, 0.0f, 1.0f);
+
     m_fCurrentZoom = Asura_Maths::Lerp(m_fCurrentZoom, fNewZoom, fLerpRate);
+
     m_fCameraFOV = Asura_Maths::DegToRad(m_fCurrentZoom);
+
     m_fLastSprintBOBFOVAdjust = 0.0f;
     m_fSprintBOBFOVDelayTimer = 0.0f;
     m_fSprintBOBFOVTimer = 0.0f;
@@ -1442,16 +1442,23 @@ void Sniper2_Actor_Camera::InitialiseTransition(bool bUseTransition)
     m_bInTransition = true;
     m_bTransitionFirstUpdate = true;
 
-
     Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
     if (bUseTransition) {
+
         if (m_eCurrentMode == FIRST_PERSON_CAM) {
+
             if (pxOwnerActor != NULL && pxOwnerActor->GetCurrentWeapon()) {
+
                 float fZoomScale = pxOwnerActor->GetCurrentWeapon()->GetCurrentWeaponZoom();
                 SetZoomScale(fZoomScale, true);
+
+
                 if (pxOwnerActor->GetMovementSpeed() > 0) {
+
                     m_fCameraTransitionTime = m_fFP_CameraTransitionTimeMoving;
+
                 } else {
+
                     m_fCameraTransitionTime = m_fFP_CameraTransitionTimeStationary;
                 }
             }
@@ -1460,43 +1467,36 @@ void Sniper2_Actor_Camera::InitialiseTransition(bool bUseTransition)
 
 
             if (m_ePreviousMode == ADS_CAM && m_fADSProgression > 0.0f && 1.0f > m_fADSProgression && pxOwnerActor->GetMovementSpeed() > 0) {
+
                 m_ePreviousMode = THIRD_PERSON_CAM;
             }
         } else {
+
             if (m_eCurrentMode == ADS_CAM && m_ePreviousMode == FIRST_PERSON_CAM) {
+
+
                 if ((float)pxOwnerActor->GetMovementSpeed() > 0.0f) {
+
                     m_fCameraTransitionTime = m_fFP_CameraTransitionTimeMoving;
+
                 } else {
+
                     m_fCameraTransitionTime = m_fFP_CameraTransitionTimeStationary;
                 }
+
+
             } else {
+
                 m_fCameraTransitionTime = m_fADS_CameraTransitionTimeStationary;
             }
         }
     } else {
+
         m_fCameraTransitionTime = 0.0f;
     }
+
     m_fTransitionTimer = 0.0f;
     m_fADSProgression = 0.0f;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 // match: 0x0176B050
@@ -1960,49 +1960,59 @@ void Sniper2_Actor_Camera::UpdatePhysics(const Sniper2_ClientEntity_Actor &xOwne
     Asura_Vector_3 xStartPoint(xCollisionPoint);
     Asura_OBB xOBB(dvs_fCameraCollisionRadius);
     Asura_Vector_3 xDesiredPos(xDesiredOffsetPos);
+
     if (xDesiredPos.y > xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor) {
+
         if (xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor > xCollisionPoint.y) {
+
             const float fFactor = (xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor - xCollisionPoint.y) / (xDesiredPos.y - xCollisionPoint.y);
             xDesiredPos -= xCollisionPoint;
             const float fOldMag = xDesiredPos.Normalise();
             xDesiredPos *= fOldMag * fFactor;
             Asura_Vector_3 xHorizOffset(xDesiredPos.x, 0.0f, xDesiredPos.z);
             const float fHorizOffset = xHorizOffset.Normalise();
+
             if (!xOwnerActor.IsProned() && dvs_fCameraCollisionFloorMinRadius > fHorizOffset) {
+
                 xHorizOffset *= dvs_fCameraCollisionFloorMinRadius;
                 xDesiredPos.x = xHorizOffset.x;
                 xDesiredPos.z = xHorizOffset.z;
             }
             xDesiredPos += xCollisionPoint;
+
         } else {
+
             xDesiredPos.y = Asura_Maths::Min<float>(xDesiredPos.y, xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor);
         }
     }
+
     const Sniper2_Actor_PhysicsObjectHandler *pxPhysHandler = xOwnerActor.GetPhysicsObjectHandler();
+
     if (pxPhysHandler == NULL) {
+
+
         if (xOwnerActor.IsPlayerOnGS2() && Sniper2_Settings::GetIsServer()) {
             {
                 const Sniper2_ServerEntity_Actor *pxServer = Sniper2_ServerEntity_Actor::FindEntity(xOwnerActor.GetGuid());
-
-
-
-
-
-
                 if (pxServer != NULL) {
+
                     pxPhysHandler = pxServer->GetPhysicsObjectHandler();
                 }
             }
         }
     }
     if (pxPhysHandler != NULL) {
+
         const Asura_Physics_Object *pxPhysObj = pxPhysHandler->GetPhysicsObject();
         if (pxPhysObj != NULL) {
+
             iOwnerHandle = pxPhysObj->GetHandle();
         }
     }
+
     Asura_AVector3 xDisplacement(xDesiredPos - xStartPoint);
     Asura_AVector3 xAlignedStartPos(xStartPoint);
+
     Asura_Physics_MovementQuery xMoveQuery(xAlignedStartPos, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_OBB, 4, true, false, false, false, true, false, 0xFFFFFFFFu, 0xFFFFFFFFu);
     xMoveQuery.SetCollisionProxy(Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE);
     xMoveQuery.SetHandleToIgnore(iOwnerHandle);
@@ -2013,22 +2023,12 @@ void Sniper2_Actor_Camera::UpdatePhysics(const Sniper2_ClientEntity_Actor &xOwne
     xMoveQuery.SetCollideWithEnvironment(true);
     xMoveQuery.SetFlagsToIgnore(68);
     xMoveQuery.SetIgnoreInitialOverlapIfMovingAway(true);
+
     Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
+
     xDirection = Asura_Vector_3(xMoveResults.GetAllowedDisplacement());
+
     fAllowedDist = xDirection.Normalise();
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 // match: 0x0176D620
 // Sniper2_Actor_Camera::InterpolatePosition
@@ -2098,25 +2098,29 @@ void Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime(const float fPinchFOVAng
 const Asura_Vector_3 Sniper2_Actor_Camera::GetFirstPersonCameraOffset(const Sniper2_ClientEntity_Actor &xActor) const
 {
     if (xActor.IsCrouching() || (xActor.IsInCover(false) && xActor.IsEmergedFromCover())) {
+
         return m_xCameraOffsetFPCrouching;
+
     } else if (xActor.IsProned()) {
+
         return m_xCameraOffsetFPProne;
+
     } else {
+
         return m_xCameraOffsetFPStanding;
     }
-
-
-
-
-
 }
 // match: 0x0176DAC0
 // Sniper2_Actor_Camera::GetAudioListenerPositionOverride
 bool Sniper2_Actor_Camera::GetAudioListenerPositionOverride(Asura_Vector_3 *pxListenerPos) const
 {
+
+
     if (m_eCurrentMode != FIRST_PERSON_CAM) {
+
         const Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
         if (pxOwnerActor != NULL) {
+
             Asura_Euler_3 xFlattenedEuler(0.0f, pxOwnerActor->GetCurrentOrientation().Heading(), 0.0f);
             Asura_Matrix_3x3 xActorOri;
             xFlattenedEuler.ToMatrix(xActorOri);
@@ -2124,141 +2128,137 @@ bool Sniper2_Actor_Camera::GetAudioListenerPositionOverride(Asura_Vector_3 *pxLi
             return true;
         }
     }
+
     return false;
-
-
-
-
-
 }
 // match: 0x0176DCB0
 // Sniper2_Actor_Camera::GetCameraNearClipOverride
 bool Sniper2_Actor_Camera::GetCameraNearClipOverride(float *pfNearClip) const
 {
 
+
+
     if (m_eCurrentMode == FIRST_PERSON_CAM && !m_bInTransition) {
+
+
+
         Asura_Collision_Box xTestBox(-dvs_fSniper2_NearClipSafety_HalfWidth, dvs_fSniper2_NearClipSafety_HalfWidth, -dvs_fSniper2_NearClipSafety_HalfHeight, dvs_fSniper2_NearClipSafety_HalfHeight, 0.0f, dvs_fSniper2_NearClipSafety_Depth);
         if (Asura_Physics_System::CanPlaceObjectAt(m_xCameraPosition, m_xCameraOrientation, xTestBox, 2, -1, 65535, false, false)) {
+
             const float fLerp = Asura_Maths::ClampToRange<float>((m_fCurrentZoom - m_fMinZoom) / (m_fMaxZoom - m_fMinZoom), 0.0f, 1.0f);
             *pfNearClip = Asura_Maths::Lerp(dbg_fNearClipAtMinZoom, dbg_fNearClipAtMaxZoom, fLerp);
             return true;
         }
     }
+
     return false;
-
-
-
-
-
-
-
 }
 // match: 0x0176DEF0
 // Sniper2_Actor_Camera::Cmd_SetCameraGuid
 bool Sniper2_Actor_Camera::Cmd_SetCameraGuid(unsigned int uGuid, bool bInterrogate, bool bHelp) {
     if (bHelp) {
 
-
         Asura_CommandConsole::PrintRaw(L"Set the local player camera owner");
+
     } else if (bInterrogate) {
+
         Sniper2_ClientEntity_Actor *pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
         if (pxPlayerPuppet != NULL) {
+
             Sniper2_Actor_Camera *pxActorCamera = pxPlayerPuppet->GetActorCamera();
             if (pxActorCamera != NULL) {
+
                 Asura_CommandConsole::Printf("Local player camera following actor %d", pxActorCamera->GetOwnerGuid());
             }
         }
+
     } else {
+
         Sniper2_Actor_Camera::SetFollowGuid(uGuid, false);
     }
-
-
     return true;
-
-
-
 }
 // match: 0x0176E010
 // Sniper2_Actor_Camera::Cmd_UseRemoteCamera
 bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate, bool bHelp) {
     if (bHelp) {
 
-
-
-
-
-
-
         Asura_CommandConsole::PrintRaw(L"Set the remote camera active/inactive");
+
     } else if (bInterrogate) {
+
         Sniper2_ClientEntity_Actor *pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
         if (pxPlayerPuppet != NULL) {
+
             Sniper2_Actor_Camera *pxActorCamera = pxPlayerPuppet->GetActorCamera();
             if (pxActorCamera != NULL) {
+
                 bool bRemoteCameraActive = pxActorCamera->GetOwnerGuid() != pxPlayerPuppet->GetGuid();
-
-
-
-
-
                 Asura_CommandConsole::Printf("Remote camera is %s", bRemoteCameraActive ? "ON" : "OFF");
             }
         }
+
     } else {
+
+
         unsigned int uGuid = 999u;
+
         if (bActivate) {
+
+
             unsigned int uOtherPlayerGuid = Sniper2_Game_Core::FindOtherPlayerGuid();
             Sniper2_ClientEntity_PlayerInfo *pxOtherPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(uOtherPlayerGuid);
             if (pxOtherPlayerInfo != NULL) {
+
                 uGuid = pxOtherPlayerInfo->GetPuppetGuid();
             }
         }
+
+
         Sniper2_Actor_Camera::SetFollowGuid(uGuid, true);
     }
-
-
     return true;
 }
 // match: 0x0176E190
 // Sniper2_Actor_Camera::SetFollowGuid
 void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDirection) {
-
     Sniper2_ClientEntity_Actor *pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
     if (pxPlayerPuppet == NULL) {
+
         return;
     }
 
 
-
     if (!Sniper2_ClientEntity_Actor::FindEntity(uGuid)) {
+
         if (uGuid != 999u) {
+
+
             return;
+
         } else {
+
 
             uGuid = pxPlayerPuppet->GetGuid();
             bFollowLookDirection = false;
-
-
-
         }
     }
+
     Sniper2_Actor_Camera *pxActorCamera = pxPlayerPuppet->GetActorCamera();
     if (pxActorCamera != NULL) {
+
         pxActorCamera->SetOwnerGuid(uGuid);
         bool bShouldFollowActor = Sniper2_Game_Core::GetPlayerGuid() != uGuid;
         if (bFollowLookDirection) {
+
             pxActorCamera->SetRemoteCam(bShouldFollowActor);
             pxActorCamera->SetFollowCam(false);
+
             return;
         }
         pxActorCamera->SetRemoteCam(false);
         pxActorCamera->SetFollowCam(bShouldFollowActor);
     }
-
-
-
-
-
 
 }
 
