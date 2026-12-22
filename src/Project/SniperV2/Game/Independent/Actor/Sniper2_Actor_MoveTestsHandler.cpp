@@ -1585,8 +1585,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
 static float dbg_fHorizontalDeadzone = 0.3f;
 // data: 0x01A3998C
 static float dbg_fUseFormerCoverPosLimit = 0.5f;
-
 // match: 0x017230B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput, bool bFireKeyPressed, bool bCoverKeyPressed, bool bSprintKeyPressed)
 {
     if (!m_xOwner.GetInputHandler())
@@ -2632,8 +2632,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 }
 
 
+
 // match: 0x01727D80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xNewAim)
 {
     Sniper2_Vertebrate_AnimationHandler *pxHandler = m_xOwner.GetAnimationHandler();
@@ -4494,8 +4494,8 @@ void Sniper2_Actor_MoveTestsHandler::DismountTurret()
 }
 
 
+
 // match: 0x01731630
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 {
     s_uCurrentColour = s_uMoveColours[SNIPER2_VAULT];

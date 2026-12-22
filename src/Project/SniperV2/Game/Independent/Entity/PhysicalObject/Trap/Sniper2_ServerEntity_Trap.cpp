@@ -212,8 +212,8 @@ void Sniper2_ServerEntity_Trap::Update()
     }
 }
 
-
 // match: 0x015D2150
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Sniper2_ServerEntity_Trap::GetTriggeringGuid() const
 {
     if (m_eTrapType == Sniper2_InventoryItem_Trap::SNIPER2_TNT)
@@ -275,8 +275,8 @@ unsigned int Sniper2_ServerEntity_Trap::GetTriggeringGuid() const
     return ASURA_GUID_UNREGISTERED;
 }
 
-
 // match: 0x015D2900
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerEntity_Trap::GetTriggerOBB(Asura_OBB &xOBB) const
 {
     xOBB.SetHalfExtents(m_xBoomBox);

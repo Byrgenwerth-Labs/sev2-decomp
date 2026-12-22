@@ -125,8 +125,8 @@ Asura_Entity *Sniper2_ServerEntity_TripMine::CreateForChunkRead(unsigned int uGu
 
 
 
-
 // match: 0x015D5040
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerEntity_TripMine::GetTriggerOBB(Asura_OBB &xOBB) const
 {
     Asura_Vector_3 xOffset = m_xWireEndPosition - GetPosition();
