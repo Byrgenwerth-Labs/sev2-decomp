@@ -374,7 +374,7 @@ void Sniper2_Spectator_Camera::UpdateViewPoint()
 
 
 // match: 0x01794A30
-// stop: relocation CRC 0xBA7CC6F9 vs 0xF448D456 (exact bytes; $LN/ucIgnore label numbering in switch)
+// stop: CRC: the line table puts the GetInputHandler tests in one condition and nests the respawn test; with that the $LN match and the ucIgnore scope is 3 short, unexplained
 void Sniper2_Spectator_Camera::UpdateDeathCam()
 {
     Asura_Matrix_3x3 xAimOri;
