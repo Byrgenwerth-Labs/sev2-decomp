@@ -372,8 +372,8 @@ public:
         }
     };
     // vtable: 0x01931018
-    template <typename T> class Any : public AnyBase {
-    public:
+    // vtable: 0x019ED47C
+    template <typename T> class Any : public AnyBase { public:
         // match: 0x00B6B7F0
         Any(const T &xValue) : m_xValue(xValue) {}
         // match: 0x00B6B870

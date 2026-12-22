@@ -334,6 +334,15 @@ public:
     }
 };
 // vtable: 0x019A8F70
+// vtable: 0x019A8FB4
+// vtable: 0x019A8FE4
+// vtable: 0x019A9024
+// vtable: 0x019A905C
+// vtable: 0x019A9090
+// vtable: 0x019A90BC
+// vtable: 0x019A90F0
+// vtable: 0x019A9134
+// vtable: 0x019A9168
 template <typename CollectionType, typename KeyType>
 class Asura_UnitTest_Collection : public Asura_UnitTest_Test {
 protected:
@@ -352,15 +361,6 @@ protected:
 
 
     // match: 0x012DF0E0
-
-
-
-
-
-
-
-
-
 
 
     Asura_UnitTest_Collection(const char *szName) : Asura_UnitTest_Test(szName) {}
