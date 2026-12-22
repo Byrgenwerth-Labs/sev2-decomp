@@ -5,7 +5,7 @@
 #include "Core/Asura_LOS.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

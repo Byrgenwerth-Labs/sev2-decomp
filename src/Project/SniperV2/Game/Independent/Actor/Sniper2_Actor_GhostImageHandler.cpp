@@ -6,7 +6,7 @@
 #include "Knowledge/SenseTypes/Axon_Sense_Types.h"
 #include "Core/Sniper2_Settings.h"
 #include "Blueprint/Sniper2_Blueprint.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

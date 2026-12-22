@@ -63,8 +63,8 @@ void SegmentGetMinDistSqdBetweenLineSegmentAndRayTest::PerformTest()
     Asura_Vector_3 xLineSegmentVector(0.0f, 0.0f, 1.0f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, Asura_Maths::GetMinDistSqdBetweenLineSegmentAndRay(xRayOrigin, xRayDirection, xLineSegmentOrigin, xLineSegmentVector), 0.000001f);
 }
-
 // match: 0x012EFCD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SegmentRayIntersectsTest::PerformTest() {
     Asura_Vector_3 xAlpha(0.0f, 0.0f, 0.0f);
     Asura_Vector_3 xBeta(0.0f, 0.0f, 1.0f);
@@ -328,8 +328,8 @@ void Asura_MathsSignTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-999));
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-INT_MAX));
 }
-
 // match: 0x012F6BC0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsMinAndMaxTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::Min(0.0f, 0.0f));
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Min(1.0f, 1.0f));
@@ -393,8 +393,8 @@ void Asura_MathsMinAndMaxTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Max(-1, -2));
     ASURA_UNITTEST_CHECK_EQUAL(-998, Asura_Maths::Max(-998, -999));
 }
+
 // match: 0x012FB7E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsPowerTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Power(0.0f, 0.0f));
 
@@ -2041,8 +2041,8 @@ void Asura_QuatDotTest::PerformTest()
     ASURA_UNITTEST_CHECK(xQuat1.Dot(xQuat2) == (2.0f + 6.0f + 15.0f));
     ASURA_UNITTEST_CHECK(xQuat2.Dot(xQuat3) == (2.0f + 6.0f + 15.0f - 1.0f));
 }
-
 // match: 0x0131F850
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatSlerpTest::PerformTest() {
     Asura_Quat xQuat;
     Asura_Quat xQuat1(2.0f, 3.0f, 5.0f, -1.0f);
@@ -2838,8 +2838,8 @@ void SphericalHarmonics_3IntegrateTest::PerformTest()
     float f = xSH1.Integrate(xSH2);
     ASURA_UNITTEST_CHECK_FLOAT(0.716228f, f, 0.000001f);
 }
-
 // match: 0x0132B460
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SphericalHarmonics_3ScaleTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     xSH[0] = 1.0f; xSH[1] = 2.0f;

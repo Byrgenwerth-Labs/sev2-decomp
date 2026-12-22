@@ -1,6 +1,7 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Decorators/Sniper2_BehaviourParams_BTD_SetFidgetOverride.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Debugging/Asura_Assert.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 // data: 0x01A331E4
 const char *Sniper2_BehaviourParams_BTD_SetFidgetOverride::s_aszEventStrings[EVENT_NUMEVENTS] = {
@@ -9,7 +10,6 @@ const char *Sniper2_BehaviourParams_BTD_SetFidgetOverride::s_aszEventStrings[EVE
     "On Success",
     "On Failure"
 };
-
 
 
 

@@ -1,7 +1,7 @@
 #include "Sniper2_BehaviourParams_BTA_SetFidgetOverride.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

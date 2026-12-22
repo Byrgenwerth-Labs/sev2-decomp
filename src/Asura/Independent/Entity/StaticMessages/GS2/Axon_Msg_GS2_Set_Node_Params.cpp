@@ -1,9 +1,9 @@
 #include "Entity/StaticMessages/GS2/Axon_Msg_GS2_Set_Node_Params.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 // data: 0x01BA6258
 bool Axon_Msg_GS2_Set_Node_Params::s_bRequestRefreshMessageOverlay = false;
-
 
 
 

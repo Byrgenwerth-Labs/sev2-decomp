@@ -1,6 +1,6 @@
 #include "Dynamics/Asura_Collision_Object.h"
 #include "Core/Asura_LOS.h"
-
+#include "Entity/Container/Asura_ContainerState.h"
 // data: 0x01944F64
 static const float g_fPaneThickness = 0.025f;
 

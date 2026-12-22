@@ -51,7 +51,7 @@
 #include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad.h"
 #include "Core/Asura_Timers.h"
 #include "Rendering/Asura_Render.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x01A33340
 static float dbg_fTimeForKnowledgeToBeHistoricalBeforeDialogueConsidered = 2.0f;
 
