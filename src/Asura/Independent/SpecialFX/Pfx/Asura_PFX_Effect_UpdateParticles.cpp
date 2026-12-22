@@ -580,8 +580,8 @@ void Asura_PFX_Effect::CalculateParticleTextureCoords(Asura_Vector_2 *pxUV, Asur
         }
     }
 }
-
 // match: 0x011F7100
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateTrailElementPosition(Asura_AVector3 &xPos, const float fElementParametric, const float fTurbulenceTime, const Asura_PFX_Trail_Template *pxTemplate, const Asura_AVector3 &xSkyboxOffset)
 {
     if (pxTemplate->m_bUseGravity)
@@ -604,8 +604,8 @@ void Asura_PFX_Effect::CalculateTrailElementPosition(Asura_AVector3 &xPos, const
 
     xPos += xSkyboxOffset;
 }
-
 // match: 0x011F73A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateTrailElementColour(Asura_RGBA &xColour, const float fElementParametric, const float fTrailAge, const Asura_AVector3 &xElementPos, const Asura_AVector3 &xCameraPos, const Asura_RGBA &xLightColour, const Asura_PFX_Trail_Template *pxTemplate)
 {
     xColour = pxTemplate->m_xColour.GetValueAtTime_Discrete(fElementParametric);
@@ -683,8 +683,8 @@ void Asura_PFX_Effect::CalculateTrailElementTexCoords(Asura_Vector_2 *pxUV, Asur
     pxUV2[1].x = fFrame1U;
     pxUV2[1].y = fFrame1V1;
 }
+
 // match: 0x011F7BE0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateTrailElementVertexPositions(Asura_AVector3 *pxPositions, Asura_RGBA &xColour, const Asura_AVector3 &xElementPos, Asura_AVector3 &xAxis, const Asura_AVector3 &xCameraPos, const float fElementParametric, const float fTrailAge, const Asura_PFX_Trail_Template *pxTemplate)
 {
     const float fParametric = pxTemplate->m_bUniform ? fTrailAge : fElementParametric;

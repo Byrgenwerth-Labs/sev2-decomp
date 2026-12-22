@@ -4,7 +4,7 @@
 #include "Collections/Asura_Collection_HashTable.h"
 #include "Collections/Asura_Collection_BinaryTree.h"
 #include "Core/Asura_Maths.h"
-
+#include "Collections/Asura_Collection_ArrayWrapper.h"
 class Asura_Animation;
 template <typename T> class Asura_ConstReferenceWrapper;
 class Asura_TextureAnimationController;

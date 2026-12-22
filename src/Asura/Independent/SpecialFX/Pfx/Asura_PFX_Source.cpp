@@ -110,8 +110,8 @@ Asura_PFX_Particle_Source::~Asura_PFX_Particle_Source()
 }
 
 
+
 // match: 0x011FB880
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     UpdateTemplates();

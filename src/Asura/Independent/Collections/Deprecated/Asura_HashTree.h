@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_TemplateTree.h"
-
+#include "Core/Asura_Handle.h"
 class Asura_Handle_List;
 
 // pdbx: 0x1132, 16 bytes

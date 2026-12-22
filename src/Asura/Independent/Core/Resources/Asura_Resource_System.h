@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_TextureManagement.h"
 class Asura_ResourceSet_Base;
 struct Asura_ResourceSet_EfficencyReport;
 class Asura_String;
