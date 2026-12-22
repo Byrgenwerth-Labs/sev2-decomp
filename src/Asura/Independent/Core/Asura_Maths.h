@@ -971,8 +971,8 @@ inline float Asura_Euler_3::operator[](unsigned int u) const
 
 
 
-
-
+// match: 0x00DB42C0
+inline float &Asura_Euler_3::operator[](unsigned int u) { return Element[u]; }
 
 
 
@@ -2673,8 +2673,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
+
     // match: 0x00DA5E30
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);

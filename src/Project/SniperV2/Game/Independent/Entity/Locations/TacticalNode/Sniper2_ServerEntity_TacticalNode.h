@@ -2,7 +2,6 @@
 
 #include "Collections/Deprecated/Asura_List.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
-
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
@@ -22,7 +21,8 @@ public:
     const Asura_List<unsigned int> &GetConnectionList() const;
     Asura_List<unsigned int> &GetConnectionList();
     const Asura_List<unsigned int> &GetObservationNodeList() const;
-    Asura_List<unsigned int> &GetObservationNodeList();
+    // match: 0x0149BAF0
+    Asura_List<unsigned int> &GetObservationNodeList() { return m_xObservationNodes; }
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
 protected:
     Sniper2_ServerEntity_TacticalNode(unsigned short usClassification, unsigned int uGuid);

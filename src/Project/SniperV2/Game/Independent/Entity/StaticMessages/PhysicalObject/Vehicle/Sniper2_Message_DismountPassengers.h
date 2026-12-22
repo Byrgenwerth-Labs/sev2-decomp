@@ -8,6 +8,26 @@ class Sniper2_Message_DismountPassengers : public Asura_StaticMessage_Base {
     typedef Asura_StaticMessage_Base PARENT;
 
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    void Initialise(Asura_StaticMessage *pxMessage);
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
+    // match: 0x015179B0
+    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
+
     enum Flags {
         FLAG_DISMOUNT_ALL_PASSSENGERS = 0,
         FLAG_DISMOUNT_PASSENGER_01 = 1,
@@ -21,21 +41,23 @@ public:
         FLAG_END_ENUM = 9
     };
 
-    void Initialise(Asura_StaticMessage *pxMessage);
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
 
-    bool GetDismountAllPassengers() const;
+
+
+
+
+
+    // match: 0x015DD780
+    bool GetDismountAllPassengers() const { return (m_iBitFlags & 1) ? true : false; }
     bool GetDismountPassengers01() const;
     bool GetDismountPassengers02() const;
     bool GetDismountPassengers03() const;
     bool GetDismountPassengers04() const;
     bool GetDismountPassengers05() const;
     bool GetDismountPassengers06() const;
-    bool GetDismountPassengers07() const;
-    bool GetDismountPassengers08() const;
-    bool GetDismountPassengerX(unsigned int uIndex) const;
+    bool GetDismountPassengers07() const; bool GetDismountPassengers08() const;
+    // match: 0x015DD7D0
+    bool GetDismountPassengerX(unsigned int uPassengerNum) const { return (m_iBitFlags & (1 << uPassengerNum)) ? true : false; }
 
 private:
     int m_iBitFlags;

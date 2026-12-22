@@ -2837,9 +2837,9 @@ void Sniper2_Vertebrate_AnimationHandler::PlayFlinchAnimation(int iBoneHit, floa
         }
     }
 }
+
 // match: 0x01755DC0
-void Sniper2_Vertebrate_AnimationHandler::AddHandsPose(unsigned int uRightHandPoseAnimHash, unsigned int uLeftHandPoseAnimHash, bool bInstant)
-{
+void Sniper2_Vertebrate_AnimationHandler::AddHandsPose(unsigned int uRightHandPoseAnimHash, unsigned int uLeftHandPoseAnimHash, bool bInstant) {
     unsigned int uFlags = 0x8000Du;
 
     uFlags |= 0x10000u;

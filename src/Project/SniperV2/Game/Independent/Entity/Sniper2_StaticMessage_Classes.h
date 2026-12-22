@@ -398,9 +398,9 @@ public:
     void ForceStance(bool);
     void ForceAiming(bool);
     void ForceWeapon(bool);
-    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const { return m_uWeaponSlot; } // match: 0x01553820
+    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const { return static_cast<SNIPER2_WEAPON_SLOT>(m_uWeaponSlot); } // match: 0x01553820
     bool GetAimingState() const { return m_bAiming; } // match: 0x01553860
-    Sniper2_ActorStance GetStanceToUse() const { return m_uStance; } // match: 0x015538A0
+    Sniper2_ActorStance GetStanceToUse() const { return static_cast<Sniper2_ActorStance>(m_uStance); } // match: 0x015538A0
     bool IsForcingStance() const { return m_bForceStance; } // match: 0x015538E0
     bool IsForcingAiming() const { return m_bForceADS; } // match: 0x01553920
     bool IsForcingWeapon() const { return m_bForceWeapon; } // match: 0x01553960

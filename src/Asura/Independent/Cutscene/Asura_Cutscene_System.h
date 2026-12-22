@@ -247,8 +247,8 @@ public:
 
 
 
-
-    static float GetTargetFullscreenRatio();
+    // match: 0x00D33FE0
+    static float GetTargetFullscreenRatio() { return s_fTargetFullscreenRatio; }
     static void SetWidescreenRatio(float fX, float fY);
     static float GetWidescreenRatio();
     static float GetWidescreenBarHeight();

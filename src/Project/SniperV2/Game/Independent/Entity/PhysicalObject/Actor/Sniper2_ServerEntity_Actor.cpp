@@ -2344,8 +2344,8 @@ bool Sniper2_ServerEntity_Actor::SetProperty(const unsigned int uProperty, const
         }
     }
 }
-
 // match: 0x015807C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_Actor::EnumerateProperties
 void Sniper2_ServerEntity_Actor::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
@@ -4027,8 +4027,8 @@ bool Sniper2_ServerEntity_Actor::GetClientAnimVelocityOS(const Sniper2_ClientEnt
 
     return true;
 }
+
 // match: 0x01588170
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ServerEntity_Actor::GetClientAnimAngularVelocityOS(const Sniper2_ClientEntity_Actor &xClient, float &fAngleOut, Asura_AVector3 &xAngVelyAxisOut) const {
     const Sniper2_Actor_AnimationHandler *pxAnimHandler = static_cast<const Sniper2_Actor_AnimationHandler *>(xClient.GetAnimationHandler());
     if (pxAnimHandler == NULL) {

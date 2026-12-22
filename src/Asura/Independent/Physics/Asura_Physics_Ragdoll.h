@@ -88,8 +88,8 @@ public:
     void ApplyImpulseToAll(const Asura_Vector_3 &xImpulse, const bool bIgnoreMass);
     void ApplyImpulseToNearbyNodes(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse);
     void ApplyImpulseToNearbyNodes(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse);
-    void ApplyImpulseToNearestObject(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse) { ApplyImpulseToNearestObject(Asura_AVector3(xPosition), Asura_AVector3(xImpulse)); } // match: 0x0155A340
-    void ApplyImpulseToNearestObject(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse);
+    void ApplyImpulseToNearestObject(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse);
+    void ApplyImpulseToNearestObject(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xImpulse) { ApplyImpulseToNearestObject(Asura_AVector3(xPosition), Asura_AVector3(xImpulse)); } // match: 0x0155A340
     void SetDrag(float fDrag);
     void SetDrag(float fDrag, unsigned int uIndex);
     float GetDrag(unsigned int uIndex) const;

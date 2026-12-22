@@ -49,7 +49,8 @@ public:
     int GetTextureIndex() const;
     void SetAlpha(const float);
     float GetAlpha() const;
-    void SetAnimTimestep(const float fAnimTimestep);
+    // match: 0x014D8580
+    void SetAnimTimestep(const float fAnimTimestep) { m_fAnimTimestep = fAnimTimestep; }
     float GetAnimTimestep() const { return m_fAnimTimestep; } // match: 0x01554550
     void SetAnimEndTime(const float fAnimEndTime);
     float GetAnimEndTime() const;

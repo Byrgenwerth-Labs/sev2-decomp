@@ -1,13 +1,35 @@
 #pragma once
 
 #include "Core/Asura_Timers.h"
-
+// vtable: 0x019D5B1C
 template <typename T>
 class Sniper2_Interpolator {
 public:
     Sniper2_Interpolator(const T &xInitialValue, float fInitialTime);
     Sniper2_Interpolator();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // RULE-EXCEPTION: R13, template destructor ~Sniper2_Interpolator<T> is named with template arguments in the PDB
+    // match: 0x014DD280
     virtual ~Sniper2_Interpolator() { }
 
     void Update(const T &xNewValue, float fTime);
@@ -18,8 +40,8 @@ public:
 private:
     T m_axValues[2];
     float m_afTimes[2];
-    mutable T m_xCurrentValue;
-    mutable unsigned int m_uFrameStamp;
+    mutable T m_xCurrentValue; // mutable: the const GetCurrent writes it
+    mutable unsigned int m_uFrameStamp; // mutable: the const GetCurrent writes it
     unsigned int m_uNextSlot;
 };
 
@@ -37,35 +59,13 @@ public:
 class Sniper2_Direction_Interpolator : public Sniper2_Interpolator<Asura_AVector3> {
 public:
     typedef Sniper2_Interpolator<Asura_AVector3> PARENT;
-
     Sniper2_Direction_Interpolator(const Asura_AVector3 &xInitialValue, float fInitialTime);
+    // match: 0x014D80E0
     Sniper2_Direction_Interpolator() { }
+    // match: 0x014D81B0
     virtual ~Sniper2_Direction_Interpolator() { }
     virtual void Interpolate(const Asura_AVector3 &xFromVal, const Asura_AVector3 &xToVal, const float fFromTime, const float fToTime, const float fCurrentTime, Asura_AVector3 &xOutVal) const;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -84,17 +84,17 @@ Sniper2_Interpolator<T>::Sniper2_Interpolator(const T &xInitialValue, float fIni
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-// match: 0x01576120
+// match: 0x014DD500
+template <typename T>
+Sniper2_Interpolator<T>::Sniper2_Interpolator()
+    : m_uFrameStamp(0), m_uNextSlot(0)
+{
+    for (unsigned int uItr = 0; uItr < 2; uItr++)
+    {
+        m_afTimes[uItr] = -1.0f;
+    }
+}
+// match: 0x014DD5D0
 template <typename T>
 void Sniper2_Interpolator<T>::Update(const T &xNewValue, float fTime)
 {
@@ -119,7 +119,7 @@ void Sniper2_Interpolator<T>::Update(const T &xNewValue, float fTime)
         }
     }
 }
-// match: 0x01576220
+// match: 0x014DD6D0
 template <typename T>
 void Sniper2_Interpolator<T>::GetCurrent(T &xOutValue) const
 {
@@ -133,11 +133,11 @@ void Sniper2_Interpolator<T>::GetCurrent(T &xOutValue) const
             uPrevSlot = 1;
         }
 
-        ASURA_ASSERT(m_afTimes[uPrevSlot] > 0.0f, "No data in interpolator");
+        ASURA_ASSERT(m_afTimes[ uPrevSlot ] > 0.0f, "No data in interpolator");
         if (m_afTimes[uPrevSlot] > 0.0f) {
 
             bool bDone = false;
-            for (unsigned int uItr = m_uNextSlot; uItr != uPrevSlot && !bDone;) {
+            for (unsigned int uItr = m_uNextSlot; uItr != uPrevSlot && !bDone; ) {
 
                 if (m_afTimes[uItr] > 0.0f && m_afTimes[uItr] > fTime - 5.0f) {
 
@@ -160,24 +160,24 @@ void Sniper2_Interpolator<T>::GetCurrent(T &xOutValue) const
     }
     xOutValue = m_xCurrentValue;
 }
-// match: 0x01576470
+// match: 0x014DD930
 template <typename T>
 void Sniper2_Interpolator<T>::Reset(const T &xNewValue, float fTime)
 {
     m_xCurrentValue = xNewValue;
     m_axValues[0] = xNewValue;
     m_afTimes[0] = fTime < 0.0f ? Asura_Timers::GetServerAbsoluteTime() : fTime;
-    for (unsigned int uItr = 1; uItr < 2; ++uItr) {
+    for (unsigned int uItr = 1; uItr < 2; uItr++) {
 
         m_afTimes[uItr] = -1.0f;
     }
     m_uNextSlot = 1;
 }
-// match: 0x01576560
+
+// match: 0x014DDA30
 template <typename T>
-void Sniper2_Interpolator<T>::Interpolate(const T &xFromVal, const T &xToVal, const float fFromTime, const float fToTime, const float fCurrentTime, T &xOutVal) const
-{
+void Sniper2_Interpolator<T>::Interpolate(const T &xFromVal, const T &xToVal, const float fFromTime, const float fToTime, const float fCurrentTime, T &xOutVal) const {
     float fParametric = Asura_Maths::ClampToRange<float>((fCurrentTime - fToTime) / (fToTime - fFromTime), 0.0f, 1.0f);
     xOutVal = xFromVal * (1.0f - fParametric);
-    xOutVal += xToVal * fParametric;
+    xOutVal = xOutVal + xToVal * fParametric;
 }

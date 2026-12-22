@@ -192,7 +192,7 @@ class Asura_Interpolator_Lerp : public Asura_Interpolator<T> {
 public:
     Asura_Interpolator_Lerp(const T &xInitialValue) : PARENT(xInitialValue) { }
     static T Interpolate(const T &xValue0, const T &xValue1, const float fParametric);
-
+    // match: 0x00D341D0
     static T Interpolate(const T &xValue0, const T &xValue1, const float fParametric, Asura_Interpolate::CURVE_TYPE eCurveType)
     {
         return Interpolate(xValue0, xValue1, Asura_Interpolate::GetCurveValue(fParametric, eCurveType));
@@ -295,7 +295,7 @@ class Asura_Interpolator_RotateMatrix : public Asura_Interpolator<T> {
 public:
     Asura_Interpolator_RotateMatrix(const T &xInitialValue) : PARENT(xInitialValue) { }
     static T Interpolate(const T &xValue0, const T &xValue1, const float fParametric);
-
+    // match: 0x00D34250
     static T Interpolate(const T &xValue0, const T &xValue1, const float fParametric, Asura_Interpolate::CURVE_TYPE eCurveType)
     {
         return Interpolate(xValue0, xValue1, Asura_Interpolate::GetCurveValue(fParametric, eCurveType));

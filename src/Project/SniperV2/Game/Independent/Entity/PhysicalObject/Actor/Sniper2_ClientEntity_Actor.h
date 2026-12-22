@@ -377,7 +377,8 @@ public:
     bool IsPlayingFallMove() const;
     bool IsMounting() const;
     bool IsDismounting() const;
-    bool IsInCover(bool bIgnoreMoveOverride) const;
+    // match: 0x014DA6A0
+    bool IsInCover(bool bIgnoreMoveOverride) const { return GetCoverState(bIgnoreMoveOverride) != SNIPER2_COVER_NONE; }
     bool IsEmergingFromCover() const;
     bool IsEnteringCover() const;
     bool IsExitingCover() const;
@@ -420,7 +421,8 @@ public:
     bool IsBeginningExitCover() const;
     bool IsFinishingExitCover() const { return GetCoverState(false) == SNIPER2_COVER_END_EXIT; }
     bool IsBeginningEnterCover() const;
-    bool IsEmergedFromCover() const;
+    // match: 0x014DA700
+    bool IsEmergedFromCover() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_TOP || GetCoverState(false) == SNIPER2_COVER_EMERGED_LEFT || GetCoverState(false) == SNIPER2_COVER_EMERGED_RIGHT; }
     bool IsEmergedTop() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_TOP; } // match: 0x0155D380
     // match: 0x015B88A0
     bool IsEmergedRight() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_RIGHT; }
@@ -452,7 +454,8 @@ public:
     void UpdateSoundPresets();
     virtual const Asura_Vector_3 &GetCurrentPosition() const;
     virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
-    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const;
+    // match: 0x014DA7A0
+    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const { return static_cast<Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE>(m_eGroundType); }
     Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler();
     const Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler() const { return GetControllingPhysicsObjectHandlerHelper(); }
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
@@ -544,10 +547,12 @@ public:
     void GetFlinchBlend(int iBone, const Asura_Vector_3 &xDir, Sniper2_Flinch_Blend &xBlend);
     void OnPickup(Sniper2_ClientEntity_Pickup *);
     void SetOccupiedTurretGuid(unsigned int uGuid) { m_uOccupiedTurretGuid = uGuid; } // match: 0x0156B740
-    unsigned int GetOccupiedTurretGuid() const;
+    // match: 0x014DA7F0
+    unsigned int GetOccupiedTurretGuid() const { return m_uOccupiedTurretGuid; }
     unsigned int GetTargetTurretGuid() const { return m_uTargetTurret; } // match: 0x0156B790
     void SetTargetTurretGuid(unsigned int uGuid) { m_uTargetTurret = uGuid; } // match: 0x0156B7D0
-    bool IsMounted() const;
+    // match: 0x014D96F0
+    bool IsMounted() const { return m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED; }
     void ForceDismountTurret();
     virtual bool IsADeadBody() const { return m_bDeadBody; } // match: 0x015485F0
     virtual bool IsRagdoll() const; // vtable +0x12C
@@ -557,8 +562,10 @@ public:
     virtual void WakeUpRagDoll() const; // vtable +0x134
     void UnmakeRagdoll(const Asura_AnimationFromPose_RootPosAndOriFunctor *pxRagdollPosAndOriFunctor);
     bool HasDroppedWeapon() const { return m_bDroppedWeapon; } // match: 0x015828C0
-    bool IsReorienting() const;
-    void SetTurnAnimAngularVelocityMultiplier(const float fScale);
+    // match: 0x014DA830
+    bool IsReorienting() const { return m_pxPhysicsObjectHandler ? m_pxPhysicsObjectHandler->IsReorienting() : false; }
+    // match: 0x014DC860
+    void SetTurnAnimAngularVelocityMultiplier(const float fScale) { m_fTurnAnimAngVelScale = fScale; }
     Asura_Vector_3 GetDownVector() const;
     Asura_Vector_3 GetForwardVector() const;
     float GetTurnAnimAngVelScale() const { return m_fTurnAnimAngVelScale; } // match: 0x01588390

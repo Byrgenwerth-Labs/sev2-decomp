@@ -22,53 +22,79 @@ public:
     unsigned int GetContainerTrailHash() const { return m_uContainerTrailHash; }
     // match: 0x015BF3A0
     unsigned int GetTrailPFX() const { return m_uPFXTrail; }
-    unsigned int GetExplosionFX() const;
+    // match: 0x015C83B0
+    unsigned int GetExplosionFX() const { return m_uExplosionFX; }
     unsigned int GetPreviewArcPFX() const;
     // match: 0x015BF3E0
     unsigned int GetTrailMarkerPoint() const { return m_uMarkerPointTrail; }
-    unsigned int GetLinkMarkerPoint() const;
+    // match: 0x015C5910
+    unsigned int GetLinkMarkerPoint() const { return m_uMarkerPointLink; }
     // match: 0x015BEA40
     unsigned int GetRestAnim() const { return m_uRestAnim; }
     // match: 0x015BF5E0
     unsigned int GetSoundEventHash() const { return m_uSoundEventHash; }
-    unsigned int GetProjectileHash() const;
-    unsigned int GetCameraShakeHash() const;
+    // match: 0x015C83F0
+    unsigned int GetProjectileHash() const { return m_uHashID; }
+    // match: 0x015C8430
+    unsigned int GetCameraShakeHash() const { return m_uCameraShakeHash; }
     unsigned int GetVibrationHash() const;
-    unsigned int GetImpactDamageType() const;
-    float GetImpactDamageAtNearRange() const;
-    float GetImpactImpulseAtNearRange() const;
+    // match: 0x015C78A0
+    unsigned int GetImpactDamageType() const { return m_uImpactDamageTypeHash; }
+    // match: 0x015C78E0
+    float GetImpactDamageAtNearRange() const { return m_fImpactDamageAtNearRange; }
+    // match: 0x015C7920
+    float GetImpactImpulseAtNearRange() const { return m_fImpactImpulseAtNearRange; }
     float GetImpactNearRange() const;
     float GetImpactFarRange() const;
-    unsigned int GetRadialDamageType() const;
-    float GetRadialDamageAtNearRange() const;
-    float GetRadialImpulseAtNearRange() const;
-    float GetRadialNearRange() const;
-    float GetRadialFarRange() const { return m_fRadialFarRange; } // match: 0x0155C520
+    // match: 0x015C8470
+    unsigned int GetRadialDamageType() const { return m_uRadialDamageTypeHash; }
+    // match: 0x015C84B0
+    float GetRadialDamageAtNearRange() const { return m_fRadialDamageAtNearRange; }
+    // match: 0x015C84F0
+    float GetRadialImpulseAtNearRange() const { return m_fRadialImpulseAtNearRange; }
+    // match: 0x015C8530
+    float GetRadialNearRange() const { return m_fRadialNearRange; }
+    // match: 0x0155C520
+    float GetRadialFarRange() const { return m_fRadialFarRange; }
     float GetVibrationInnerRadius() const;
     float GetVibrationOuterRadius() const;
-    float GetElasticity() const;
-    float GetMaxBounceVelocity() const;
-    float GetFriction() const;
-    float GetGravityScale() const;
-    float GetMass() const;
-    float GetMuzzleVelocity() const;
+    // match: 0x015C6720
+    float GetElasticity() const { return m_fElasticity; }
+    // match: 0x015C7410
+    float GetMaxBounceVelocity() const { return m_fMaxBounceVelocity; }
+    // match: 0x015C6760
+    float GetFriction() const { return m_fFriction; }
+    // match: 0x015C67A0
+    float GetGravityScale() const { return m_fGravityScale; }
+    // match: 0x015C67E0
+    float GetMass() const { return m_fMass; }
+    // match: 0x015C5950
+    float GetMuzzleVelocity() const { return m_fMuzzleVelocity; }
     float GetPitchAdjustment() const;
     float GetMinPitch() const;
     float GetMaxPitch() const;
-    float GetTimer() const;
+    // match: 0x015C5990
+    float GetTimer() const { return m_fTimer; }
     float GetCoverTopAngleLimit() const;
     float GetCoverLeftThrowAngleLimitRight() const;
     float GetCoverLeftThrowAngleLimitLeft() const;
-    Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const;
+    // match: 0x015C6820
+    Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     // match: 0x0153B3A0
     const Asura_Collision_Box *GetCollisionBox() const { return m_pxCollisionBox; }
-    Sniper2_GenericProjectileData::ImpactType GetImpactType() const;
+    // match: 0x015C6860
+    Sniper2_GenericProjectileData::ImpactType GetImpactType() const { return m_eImpactType; }
     bool GetDoBallisticAdjustment() const;
-    bool GetAvoidedByAI() const;
-    bool GetForwardPredictedByAI() const;
-    bool GetUseRenderMeshForCollisions() const;
-    float GetSafety() const;
-    unsigned int GetPickupHash() const;
+    // match: 0x015C8860
+    bool GetAvoidedByAI() const { return m_bAvoidedByAI; }
+    // match: 0x015C8950
+    bool GetForwardPredictedByAI() const { return m_bForwardPredictedByAI; }
+    // match: 0x015C59D0
+    bool GetUseRenderMeshForCollisions() const { return m_bUseRenderMeshForCollisions; }
+    // match: 0x015C7450
+    float GetSafety() const { return m_fSafety; }
+    // match: 0x015C7080
+    unsigned int GetPickupHash() const { return m_uPickupHash; }
     static const Sniper2_GenericProjectileData *GetDataByHash(const unsigned int uHash, const unsigned int uTypeHash, const unsigned int uMyBPHash);
     static void ResetStorage();
 private:

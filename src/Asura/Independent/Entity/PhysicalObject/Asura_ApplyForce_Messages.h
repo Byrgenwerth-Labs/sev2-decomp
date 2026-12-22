@@ -10,7 +10,7 @@ public:
     float GetDamageAtFarRange() const;
     float GetImpulseAtNearRange() const { return m_fImpulseAtNearRange; }
     float GetImpulseAtFarRange() const;
-    unsigned int GetDamageTypeBPHash() const;
+
     unsigned int GetPlayPFXHash() const;
     unsigned int GetPlaySoundHash() const;
     // match: 0x0160AFB0
@@ -23,6 +23,20 @@ public:
     float CalculateImpulsePower(float fLength) const;
     float CalculateDamagePower(float fLength) const;
     bool FillFromBlueprint(const unsigned int uExtraInfoBPHash);
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015410A0
+    unsigned int GetDamageTypeBPHash() const { return m_uDamageTypeBPHash; }
 protected:
     /* 0x0000 */ float m_fDamageAtNearRange;
     /* 0x0004 */ float m_fDamageAtFarRange;
