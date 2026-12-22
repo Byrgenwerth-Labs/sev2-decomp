@@ -7,7 +7,7 @@
 #include "Core/Asura_MaterialResponse_System.h"
 #include "Core/MetaElements/Asura_MetaTaggedResource_Library.h"
 #include "Dynamics/Asura_Collision_Object.h"
-#include "Entity/Container/Asura_ContainerState.h"
+#include "Entity/Container/Asura_ContainerState.h" // guess: the PDB has this object's copy of uASURA_MAX_NUM_CONTAINER_INPUTS; which header brought it in is not known
 #include "Mesh/Asura_CollisionMesh.h"
 #include "Physics/Asura_Physics.h"
 #include "Rendering/Asura_Render.h"
