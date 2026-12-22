@@ -3555,7 +3555,7 @@ static float dbg_fDefaultFOV = Asura_Maths::DegToRad(53.0f);
 // match: 0x01758F30
 void Sniper2_Vertebrate_AnimationHandler::TweenToNewDirectionalAnimGroup(const Sniper2_Actor_AnimStateData *pxAnimDataACW, const Sniper2_Actor_AnimStateData *pxAnimDataCW, const unsigned int uSpeedItr, const float fDirBlendWeight, const bool bLoop, const float fTweenTime)
 {
-    if (m_pxAnimation == NULL) return;
+    if (m_pxAnimation == NULL) { return; }
 
     unsigned int uGroupFlags = 7u;
     unsigned int uAnimFlags = 13u;
@@ -3876,13 +3876,13 @@ void Sniper2_Vertebrate_AnimationHandler::InitialiseIKSolver()
         {
 
             bShouldInitialise = true;
+            break;
+        }
+        default:
+        {
+            break;
         }
     }
-
-
-
-
-
 
 
     if (bShouldInitialise || m_bIKSolverInitRequested) {
