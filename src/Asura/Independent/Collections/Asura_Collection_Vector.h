@@ -680,12 +680,16 @@ inline bool Asura_Collection_Vector<T>::PopBack()
     }
     else {
 
-        return false; } }
+        return false;
+    }
+}
 // match: 0x00D23FF0
 template <class T>
 inline void Asura_Collection_Vector<T>::Clear()
 {
+
     for (unsigned int u = 0u; u < m_uSize; ++u) {
+
         ElementDestructor(m_pxData, u);
     }
     m_uSize = 0u;
@@ -694,25 +698,21 @@ inline void Asura_Collection_Vector<T>::Clear()
 
 
 
-
-
-
 // match: 0x01850A50
 template <class T>
 inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned int &uIndex) const
 {
+
     for (unsigned int u = 0u; u < m_uSize; ++u) {
+
         if (m_pxData[u] == xTarget) {
+
             uIndex = u;
             return true;
         }
     }
     return false;
 }
-
-
-
-
 // match: 0x012066A0
 template <class T>
 inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::FindIterator(ParamType xTarget)

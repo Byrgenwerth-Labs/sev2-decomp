@@ -12,23 +12,23 @@ template<class R> class Asura_Callback_Base;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+enum Asura_CallbackTypes {
+    ASURA_CT_MF = 0,
+    ASURA_CT_MFUD = 1,
+    ASURA_CT_MF2UD = 2,
+    ASURA_CT_MF3UD = 3,
+    ASURA_CT_UD = 4,
+    ASURA_CT_2UD = 5,
+    ASURA_CT_3UD = 6,
+    ASURA_CT_4UD = 7,
+    ASURA_CT_V = 8,
+    ASURA_CT_MF_1ARG = 9,
+    ASURA_CT_MFUD_1ARG = 10,
+    ASURA_CT_UD_1ARG = 11,
+    ASURA_CT_2UD_1ARG = 12,
+    ASURA_CT_3UD_1ARG = 13,
+    ASURA_CT_V_1ARG = 14,
+};
 
 
 
@@ -327,7 +327,7 @@ public:
 
     Asura_Callback_MemberFunctionWithUserData();
     // match: 0x01883350
-    Asura_Callback_MemberFunctionWithUserData(T *pxObject, CallbackFnPtr pFnPtr, A1 xUserData) : Asura_Callback_Base<R>(1), m_pCallbackFnPtr(pFnPtr), m_pxObject(pxObject), m_xUserData(xUserData) {
+    Asura_Callback_MemberFunctionWithUserData(T *pxObject, CallbackFnPtr pFnPtr, A1 xUserData) : Asura_Callback_Base<R>(ASURA_CT_MFUD), m_pCallbackFnPtr(pFnPtr), m_pxObject(pxObject), m_xUserData(xUserData) {
     }
     void SetCallback(T *pxObject, CallbackFnPtr pFnPtr, A1 xUserData);
 
@@ -471,13 +471,13 @@ class Asura_Callback_UserData : public Asura_Callback_Base<R> {
 public:
 
     // match: 0x014EBF20
-    Asura_Callback_UserData() : Asura_Callback_Base<R>(4), m_pCallbackFnPtr(NULL)
+    Asura_Callback_UserData() : Asura_Callback_Base<R>(ASURA_CT_UD), m_pCallbackFnPtr(NULL)
     {
     }
 
 
     // match: 0x014ECAA0
-    Asura_Callback_UserData(CallbackFnPtr pFnPtr, U1 xUserData) : Asura_Callback_Base<R>(4), m_xUserData(xUserData), m_pCallbackFnPtr(pFnPtr)
+    Asura_Callback_UserData(CallbackFnPtr pFnPtr, U1 xUserData) : Asura_Callback_Base<R>(ASURA_CT_UD), m_xUserData(xUserData), m_pCallbackFnPtr(pFnPtr)
     {
     }
     void SetCallback(CallbackFnPtr pFnPtr, U1 xUserData) { m_xUserData = xUserData; m_pCallbackFnPtr = pFnPtr; }
@@ -522,7 +522,7 @@ class Asura_Callback_2UserData : public Asura_Callback_Base<R> {
 public:
     // match: 0x00CFD330
     Asura_Callback_2UserData(CallbackFnPtr pFnPtr, U1 xUserData1, U2 xUserData2)
-        : Asura_Callback_Base<R>(5), m_xUserData1(xUserData1), m_xUserData2(xUserData2), m_pCallbackFnPtr(pFnPtr)
+        : Asura_Callback_Base<R>(ASURA_CT_2UD), m_xUserData1(xUserData1), m_xUserData2(xUserData2), m_pCallbackFnPtr(pFnPtr)
     {
     }
     Asura_Callback_2UserData();
@@ -860,7 +860,7 @@ public:
 
     Asura_Callback_MemberFunction_1Arg();
     // match: 0x01882BD0
-    Asura_Callback_MemberFunction_1Arg(T *pxObject, CallbackFnPtr pFnPtr) : Asura_Callback_Base_1Arg<R, A1>(9), m_pCallbackFnPtr(pFnPtr), m_pxObject(pxObject) {
+    Asura_Callback_MemberFunction_1Arg(T *pxObject, CallbackFnPtr pFnPtr) : Asura_Callback_Base_1Arg<R, A1>(ASURA_CT_MF_1ARG), m_pCallbackFnPtr(pFnPtr), m_pxObject(pxObject) {
     }
     void SetCallback(T *pxObject, CallbackFnPtr pFnPtr);
 
@@ -953,7 +953,7 @@ class Asura_Callback_UserData_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
 public:
     // match: 0x00CFCE50
     Asura_Callback_UserData_1Arg(CallbackFnPtr pFnPtr, U1 xUserData)
-        : Asura_Callback_Base_1Arg<R, A1>(11), m_xUserData(xUserData), m_pCallbackFnPtr(pFnPtr)
+        : Asura_Callback_Base_1Arg<R, A1>(ASURA_CT_UD_1ARG), m_xUserData(xUserData), m_pCallbackFnPtr(pFnPtr)
     {
     }
     Asura_Callback_UserData_1Arg();
@@ -1106,7 +1106,7 @@ public:
 
 
     // match: 0x014EB570
-    Asura_Callback_Void_1Arg(CallbackFnPtr pFnPtr) : Asura_Callback_Base_1Arg<R, A1>(14), m_pCallbackFnPtr(pFnPtr)
+    Asura_Callback_Void_1Arg(CallbackFnPtr pFnPtr) : Asura_Callback_Base_1Arg<R, A1>(ASURA_CT_V_1ARG), m_pCallbackFnPtr(pFnPtr)
     {
     }
     void SetCallback(CallbackFnPtr);

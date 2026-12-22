@@ -274,7 +274,7 @@ public:
 
     // match: 0x00FF3450
     const T *GetHeadObject() const { return m_pxHead == NULL ? NULL : m_pxHead->m_pxObject; }
-
+    const T *GetTailObject() const;
     // match: 0x00FF34C0
     T *PopHeadObject()
     {
@@ -310,7 +310,7 @@ public:
 
         return pxObject;
     }
-    const T *GetTailObject() const; T *GetTailObject();
+    T *GetTailObject();
     // match: 0x01882640
     T *PopTailObject() {
         if (m_pxTail == NULL) {

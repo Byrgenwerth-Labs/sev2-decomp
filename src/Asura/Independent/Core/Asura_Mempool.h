@@ -443,7 +443,7 @@ public:
         Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
         Asura_ResizingMempool_Node **ppxPrevious = &m_pxHeadOfPoolList;
 
-        const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+        unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
 
         while (pxNode)
         {
@@ -451,7 +451,7 @@ public:
             {
 
                 {
-                    const unsigned int uOffset = static_cast<unsigned char *>(pMem) - pxNode->m_pucMemoryPool;
+                    unsigned int uOffset = static_cast<unsigned char *>(pMem) - pxNode->m_pucMemoryPool;
                     ASURA_ASSERT((uOffset / m_uElementSize) * m_uElementSize == uOffset, "Pointer not on element boundary!");
                 }
 
