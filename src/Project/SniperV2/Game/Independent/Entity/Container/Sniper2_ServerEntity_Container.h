@@ -79,7 +79,7 @@ public:
     // match: 0x0160B070
     unsigned int GetLastDamageType() const { return m_uLastDamageType; }
     void SetLastDamage(const Sniper2_EntityDamage_RequestVictim &xDamage);
-    virtual void BlockLinkForInstanceProjectFlags(const Asura_AI_NavConnection_Index &xNavConnection, unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock);
+    virtual void BlockLinkForInstanceProjectFlags(const Asura_AI_NavConnection_Index &xNavConnection, const unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock);
 
 
 
