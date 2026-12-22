@@ -1623,18 +1623,48 @@ static bool counts_without_annotation(Ctx *c, const char *name, const PdbGlobal 
     return n && *n > 1;
 }
 
+/* The full names of the functions our object defines, for is_dropped_function_static. */
+static void defined_functions(const Coff *obj, StrMap *out) {
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (s->is_aux || s->section <= 0 || ((s->type >> 4) & 3) != 2) continue;
+        char *full = undecorate_full(s->name);
+        smap_set(out, full, 1);
+        free(full);
+    }
+}
+
+/* Whether `s` is a function-local static (not a guard word) of a static function our object does not define. VC9 keeps
+ * the explicitly initialised statics of a static function it drops as unused, and records them at module scope, as the
+ * target's PDB has them. Then *local_out is its bare name (allocated). */
+static bool is_dropped_function_static(const CoffSymbol *s, const StrMap *defined, char **local_out) {
+    char *local = NULL;
+    u32 scope = 0;
+    if (s->storage_class != COFF_CLASS_STATIC || !parse_local_static(s->name, &local, &scope)) return false;
+    char *enc = is_guard_name(local) ? NULL : local_static_enclosing(s->name, local, scope);
+    bool yes = enc && !smap_get(defined, enc);
+    free(enc);
+    if (yes) *local_out = local;
+    else free(local);
+    return yes;
+}
+
 static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash_theirs, u32 pch_ours,
                             u32 pch_theirs) {
     Ctx *c = m->c;
     const PdbTables *t = &c->tabs;
     const Coff *obj = m->obj;
     U32Map taken = {0};
+    StrMap defined = {0};
+    defined_functions(obj, &defined);
     for (u32 i = 0; i < obj->nsymbols; i++) {
         const CoffSymbol *s = &obj->symbols[i];
         if (s->is_aux || s->section <= 0 || s->section > obj->nsections) continue;
         if (s->storage_class != COFF_CLASS_EXTERNAL && s->storage_class != COFF_CLASS_STATIC) continue;
         if (is_section_symbol(s) || ((s->type >> 4) & 3) == 2) continue;
-        if (!is_data_section(&obj->sections[s->section - 1]) || is_referent_data(s->name)) continue;
+        if (!is_data_section(&obj->sections[s->section - 1])) continue;
+        char *dropped = NULL; /* the bare name of a dropped function's static */
+        if (!is_dropped_function_static(s, &defined, &dropped) && is_referent_data(s->name)) continue;
         DataResult *d = vec_push_zero(out);
         d->kind = DATA_GLOBAL;
         d->sym = s->name;
@@ -1643,7 +1673,9 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
         d->pch_hash_ours = pch_ours;
         d->pch_hash_theirs = pch_theirs;
         char *guard = NULL;
-        char *und = parse_guard_symbol(s->name, &guard) ? xstrdup(guard) : undecorate_name(s->name);
+        char *und = dropped                               ? dropped
+                    : parse_guard_symbol(s->name, &guard) ? xstrdup(guard)
+                                                          : undecorate_name(s->name);
         free(guard);
         const PdbGlobal *g = NULL;
         bool found = false, ambiguous = false;
@@ -1661,6 +1693,10 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
             for (size_t k = 0; k < m->data_globals.len; k++) {
                 const PdbGlobal *gg = &t->globals[m->data_globals.data[k]];
                 if (umap_get(&taken, gg->va) || !name_eq_nospace(gg->name, und)) continue;
+                if (dropped) { /* several of one name: in address order */
+                    if (g && g->va < gg->va) continue;
+                    n = 0;
+                }
                 g = gg;
                 n++;
             }
@@ -1709,6 +1745,7 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
         d->detail = xprintf("%s: not defined by the unit", *g->type_name ? g->type_name : g->kind);
     }
     umap_free(&taken);
+    smap_free(&defined);
 }
 
 /* The target's 4-byte field at va through its base relocation, minus addend, followed through the ILT; 0 when va
