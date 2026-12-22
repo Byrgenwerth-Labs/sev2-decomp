@@ -273,13 +273,13 @@ public:
 
 
 
-
-
+    // match: 0x015412B0
+    static int GetKillTallyAutoTagThreshold() { return s_iKillTallyAutoTagThreshold; }
     // match: 0x0173F520
     static float GetTagInitialLifeSpan() { return s_pxTaggingSystem ? s_pxTaggingSystem->m_fTageLifeSpan : 0.0f; }
     // match: 0x0173F590
     static float GetTaggedBulletCamLimit() { return s_fTaggedBulletCamLimit; }
-    static int GetKillTallyAutoTagThreshold();
+
     void AddTag(const Sniper2_ClientEntity_PhysicalObject *pxActor, bool bTaggedByBuddy, bool bPlayerTag);
     void AddTag(unsigned int uActor, bool bTaggedByBuddy, bool bPlayerTag);
     void AddLocalEnvironmentTag(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xOrientation);
@@ -357,16 +357,16 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0153E230
+    void SetOwnerGuid(unsigned int uGuid) { s_uOwnerGuid = uGuid; }
+    // match: 0x0153E280
+    void SetTagGuid(unsigned int uGuid) { m_uTagGuid = uGuid; }
+    // match: 0x0153E2D0
+    void SetIsNewTag(bool bNewTag) { m_bIsNewTag = bNewTag; }
+    // match: 0x0153E330
+    void SetTaggedByPlayer(bool bTaggedByPlayer) { m_bTaggedByPlayer = bTaggedByPlayer; }
+    // match: 0x0153E390
+    void SetAsEnvironmentTag(bool bEnvironmentTag) { m_bIsEnvironmentTag = bEnvironmentTag; }
     // match: 0x017455A0
     Sniper2_Message_Tag_Complete()
         : m_uTagGuid(999u)
@@ -379,16 +379,16 @@ private:
 public:
     // match: 0x01745640
     ~Sniper2_Message_Tag_Complete() {}
-    void SetOwnerGuid(unsigned int uGuid);
+
     unsigned int GetOwnerGuid() const;
-    void SetTagGuid(unsigned int uGuid);
+
     unsigned int GetTagGuid() const;
     bool IsNewTag() const;
-    void SetIsNewTag(bool bNewTag);
+
     bool WasTaggedByPlayer() const;
-    void SetTaggedByPlayer(bool bTaggedByPlayer);
+
     bool IsEnvironmentTag() const;
-    void SetAsEnvironmentTag(bool bEnvironmentTag);
+
     const Asura_Vector_3 &GetEnvironmentPosition() const;
     // match: 0x01743460
     void SetEnvironmentPosition(Asura_Vector_3 xPosition) { m_xEnvironmentLookAtPosition = xPosition; }
