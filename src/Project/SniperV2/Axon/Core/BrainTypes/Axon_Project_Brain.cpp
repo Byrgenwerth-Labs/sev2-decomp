@@ -41,58 +41,58 @@
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Movement.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
 #include "AI/Asura_Nav_Types.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_CreateTacticalRoute.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_ChangeWeapon.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_FireWeapon.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_ReloadWeapon.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Beahviour_BTA_IncrementTacticalRouteIndex.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_SetKnowledgeState.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_ThrowGrenade.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_FindPositionBehindNode.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_SelectEmergePoint.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_GetSquadTargetingData.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_MountTurret.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_DismountTurret.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_PickupIncapacitatedAI.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_DropIncapacitatedAI.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_PlayerPostGS2.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_SetAtSniperPoint.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_LeaveSniperPoint.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_PassiveSniping.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_AlertSniping.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_PlayDialogue.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_Strafe.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_ReactToGrenade.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_SetFidgetOverride.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_ActiveAvoidance.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_StopMove.h"
+#include "Behaviour/BehaviourTypes/BT/Conditions/Sniper2_Behaviour_BTC_IsAtEmergePoint.h"
+#include "Behaviour/BehaviourTypes/BT/Conditions/Sniper2_Behaviour_BTC_CanHear.h"
+#include "Behaviour/BehaviourTypes/BT/Conditions/Sniper2_Behaviour_BTC_CanChoosePosition.h"
+#include "Behaviour/BehaviourTypes/BT/Decorators/Sniper2_Behaviour_BTD_Attach.h"
+#include "Behaviour/BehaviourTypes/BT/Decorators/Sniper2_Behaviour_BTD_LockRescue.h"
+#include "Behaviour/BehaviourTypes/BT/Decorators/Sniper2_Behaviour_BTD_ModifyTraversal.h"
+#include "Behaviour/BehaviourTypes/BT/Decorators/Sniper2_Behaviour_BTD_SetFidgetOverride.h"
+#include "Behaviour/BehaviourTypes/BT/Managers/Sniper2_Behaviour_BTM_Cover.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_LookAt.h"
+#include "Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_PlayMove.h"
+#include "Behaviour/BehaviourTypes/BT/Conditions/Sniper2_Behaviour_BTC_HasThreat.h"
+#include "Behaviour/BehaviourTypes/BT/Conditions/Sniper2_Behaviour_BTC_LOSCheck.h"
+#include "Behaviour/BehaviourTypes/Sniper2_Behaviour_GS2Actor.h"
+#include "Behaviour/BehaviourTypes/Sniper2_Behaviour_Movement.h"
+#include "Behaviour/Sniper2_Behaviour_Types.h"
+#include "Core/Asura_Scheduler.h"
+#include "Core/Axon_System.h"
+#include "Core/Axon_Project_System.h"
+#include "Core/Asura_Callback.h"
+#include "Entity/AnchorPoint/Sniper2_ServerNode_AnchorPoint.h"
+#include "Blackboard/Asura_Blackboard.h"
+#include "Blackboard/Asura_Blackboard_System.h"
+#include "Knowledge/Sniper2_Knowledge_System_Actor.h"
+#include "Knowledge/SenseTypes/Sniper2_Sense_Hearing_Actor.h"
+#include "Knowledge/SenseTypes/Sniper2_Sense_Vision_Actor.h"
+#include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad_Infantry.h"
 
 
 
@@ -1941,5 +1941,622 @@ bool Axon_Project_Brain::IsPosAndOriContextHigherPriority(unsigned int uCurrentC
     } else {
 
         return PARENT::IsPosAndOriContextHigherPriority(uCurrentContext, uRequestedContext);
+    }
+}
+
+// match: 0x0144F760
+unsigned int Axon_Project_Brain::GetBehaviourSize(const unsigned int uBehaviourType) const
+{
+    switch (uBehaviourType) {
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_CREATE_TACTICAL_ROUTE: return sizeof(Sniper2_Behaviour_BTA_CreateTacticalRoute);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_CHANGEWEAPON: return sizeof(Sniper2_Behaviour_BTA_ChangeWeapon);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON: return sizeof(Sniper2_Behaviour_BTA_FireWeapon);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON: return sizeof(Sniper2_Behaviour_BTA_ReloadWeapon);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_INCREMNT_TACTICAL_ROUTE_INDEX: return sizeof(Sniper2_Behaviour_BTA_IncrementTacticalRouteIndex);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETKNOWLEDGESTATE: return sizeof(Sniper2_Behaviour_BTA_SetKnowledgeState);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_THROWGRENADE: return sizeof(Sniper2_Behaviour_BTA_ThrowGrenade);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_FINDPOSITIONBEHINDNODE: return sizeof(Sniper2_Behaviour_BTA_FindPositionBehindNode);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SELECTEMERGEPOINT: return sizeof(Sniper2_Behaviour_BTA_SelectEmergePoint);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_GETSQUADTARGETINGDATA: return sizeof(Sniper2_Behaviour_BTA_GetSquadTargetingData);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_MOUNTTURRET: return sizeof(Sniper2_Behaviour_BTA_MountTurret);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_DISMOUNTTURRET: return sizeof(Sniper2_Behaviour_BTA_DismountTurret);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PICKUPINCAPACITATEDAI: return sizeof(Sniper2_Behaviour_BTA_PickupIncapacitatedAI);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_DROPINCAPACITATEDAI: return sizeof(Sniper2_Behaviour_BTA_DropIncapacitatedAI);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_RESUSCITATEINCAPACITATEDAI: return sizeof(Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PLAYERPOSTGS2: return sizeof(Sniper2_Behaviour_BTA_PlayerPostGS2);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETATSNIPERPOINT: return sizeof(Sniper2_Behaviour_BTA_SetAtSniperPoint);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_LEAVESNIPERPOINT: return sizeof(Sniper2_Behaviour_BTA_LeaveSniperPoint);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PASSIVESNIPING: return sizeof(Sniper2_Behaviour_BTA_PassiveSniping);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_ALERTSNIPING: return sizeof(Sniper2_Behaviour_BTA_AlertSniping);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PLAY_DIALOGUE: return sizeof(Sniper2_Behaviour_BTA_PlayDialogue);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_STRAFE: return sizeof(Sniper2_Behaviour_BTA_Strafe);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_REACTTOGRENADE: return sizeof(Sniper2_Behaviour_BTA_ReactToGrenade);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETFIDGETOVERRIDE: return sizeof(Sniper2_Behaviour_BTA_SetFidgetOverride);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_ACTIVEAVOIDANCE: return sizeof(Sniper2_Behaviour_BTA_ActiveAvoidance);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_STOPMOVE: return sizeof(Sniper2_Behaviour_BTA_StopMove);
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_IS_AT_EMERGE_POINT: return sizeof(Sniper2_Behaviour_BTC_IsAtEmergePoint);
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_CAN_HEAR: return sizeof(Sniper2_Behaviour_BTC_CanHear);
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_CAN_CHOOSE_POSITION: return sizeof(Sniper2_Behaviour_BTC_CanChoosePosition);
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_ATTACH: return sizeof(Sniper2_Behaviour_BTD_Attach);
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_LOCK_RESCUE: return sizeof(Sniper2_Behaviour_BTD_LockRescue);
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_MODIFYTRAVERSAL: return sizeof(Sniper2_Behaviour_BTD_ModifyTraversal);
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_SETFIDGETOVERRIDE: return sizeof(Sniper2_Behaviour_BTD_SetFidgetOverride);
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTM_COVER: return sizeof(Sniper2_Behaviour_BTM_Cover);
+
+
+
+        case AXON_BEHAVIOUR_TYPE_BTA_LOOK_AT: return sizeof(Sniper2_Behaviour_BTA_LookAt);
+        case AXON_BEHAVIOUR_TYPE_BTA_PLAY_MOVE: return sizeof(Sniper2_Behaviour_BTA_PlayMove);
+
+        case AXON_BEHAVIOUR_TYPE_BTC_HAS_THREAT: return sizeof(Sniper2_Behaviour_BTC_HasThreat);
+        case AXON_BEHAVIOUR_TYPE_BTC_LOS_CHECK: return sizeof(Sniper2_Behaviour_BTC_LOSCheck);
+
+        case AXON_BEHAVIOUR_TYPE_GS2_ACTOR: return sizeof(Sniper2_Behaviour_GS2Actor);
+        case AXON_BEHAVIOUR_TYPE_MOVEMENT: return sizeof(Sniper2_Behaviour_Movement);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        default: return PARENT::GetBehaviourSize(uBehaviourType);
+    }
+}
+
+// match: 0x0144FCB0
+Asura_String Axon_Project_Brain::GetBehaviourName(const unsigned int uBehaviourType) const
+{
+    switch (uBehaviourType) {
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_CREATE_TACTICAL_ROUTE: return Asura_String("Sniper2_Behaviour_BTA_CreateTacticalRoute");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_CHANGEWEAPON: return Asura_String("Sniper2_Behaviour_BTA_ChangeWeapon");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON: return Asura_String("Sniper2_Behaviour_BTA_FireWeapon");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON: return Asura_String("Sniper2_Behaviour_BTA_ReloadWeapon");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_INCREMNT_TACTICAL_ROUTE_INDEX: return Asura_String("Sniper2_Behaviour_BTA_IncrementTacticalRouteIndex");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETKNOWLEDGESTATE: return Asura_String("Sniper2_Behaviour_BTA_SetKnowledgeState");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_THROWGRENADE: return Asura_String("Sniper2_Behaviour_BTA_ThrowGrenade");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_FINDPOSITIONBEHINDNODE: return Asura_String("Sniper2_Behaviour_BTA_FindPositionBehindNode");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SELECTEMERGEPOINT: return Asura_String("Sniper2_Behaviour_BTA_SelectEmergePoint");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_GETSQUADTARGETINGDATA: return Asura_String("Sniper2_Behaviour_BTA_GetSquadTargetingData");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_MOUNTTURRET: return Asura_String("Sniper2_Behaviour_BTA_MountTurret");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_DISMOUNTTURRET: return Asura_String("Sniper2_Behaviour_BTA_DismountTurret");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PICKUPINCAPACITATEDAI: return Asura_String("Sniper2_Behaviour_BTA_PickupIncapacitatedAI");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_DROPINCAPACITATEDAI: return Asura_String("Sniper2_Behaviour_BTA_DropIncapacitatedAI");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_RESUSCITATEINCAPACITATEDAI: return Asura_String("Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PLAYERPOSTGS2: return Asura_String("Sniper2_Behaviour_BTA_PlayerPostGS2");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETATSNIPERPOINT: return Asura_String("Sniper2_Behaviour_BTA_SetAtSniperPoint");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_LEAVESNIPERPOINT: return Asura_String("Sniper2_Behaviour_BTA_LeaveSniperPoint");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PASSIVESNIPING: return Asura_String("Sniper2_Behaviour_BTA_PassiveSniping");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_ALERTSNIPING: return Asura_String("Sniper2_Behaviour_BTA_AlertSniping");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PLAY_DIALOGUE: return Asura_String("Sniper2_Behaviour_BTA_PlayDialogue");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_STRAFE: return Asura_String("Sniper2_Behaviour_BTA_Strafe");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_REACTTOGRENADE: return Asura_String("Sniper2_Behaviour_BTA_ReactToGrenade");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETFIDGETOVERRIDE: return Asura_String("Sniper2_Behaviour_BTA_SetFidgetOverride");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_ACTIVEAVOIDANCE: return Asura_String("Sniper2_Behaviour_BTA_ActiveAvoidance");
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_STOPMOVE: return Asura_String("Sniper2_Behaviour_BTA_StopMove");
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_IS_AT_EMERGE_POINT: return Asura_String("Sniper2_Behaviour_BTC_IsAtEmergePoint");
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_CAN_HEAR: return Asura_String("Sniper2_Behaviour_BTC_CanHear");
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_CAN_CHOOSE_POSITION: return Asura_String("Sniper2_Behaviour_BTC_CanChoosePosition");
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_ATTACH: return Asura_String("Sniper2_Behaviour_BTD_Attach");
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_LOCK_RESCUE: return Asura_String("Sniper2_Behaviour_BTD_LockRescue");
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_MODIFYTRAVERSAL: return Asura_String("Sniper2_Behaviour_BTD_ModifyTraversal");
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_SETFIDGETOVERRIDE: return Asura_String("Sniper2_Behaviour_BTD_SetFidgetOverride");
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTM_COVER: return Asura_String("Sniper2_Behaviour_BTM_Cover");
+
+
+
+        case AXON_BEHAVIOUR_TYPE_BTA_LOOK_AT: return Asura_String("Sniper2_Behaviour_BTA_LookAt");
+        case AXON_BEHAVIOUR_TYPE_BTA_PLAY_MOVE: return Asura_String("Sniper2_Behaviour_BTA_PlayMove");
+
+        case AXON_BEHAVIOUR_TYPE_BTC_HAS_THREAT: return Asura_String("Sniper2_Behaviour_BTC_HasThreat");
+        case AXON_BEHAVIOUR_TYPE_BTC_LOS_CHECK: return Asura_String("Sniper2_Behaviour_BTC_LOSCheck");
+
+        case AXON_BEHAVIOUR_TYPE_GS2_ACTOR: return Asura_String("Sniper2_Behaviour_GS2Actor");
+        case AXON_BEHAVIOUR_TYPE_MOVEMENT: return Asura_String("Sniper2_Behaviour_Movement");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        default: return PARENT::GetBehaviourName(uBehaviourType);
+    }
+}
+
+#include "Core/Asura_MemoryManagement_DebugOff.h"
+// match: 0x01450450
+Axon_Behaviour *Axon_Project_Brain::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory)
+{
+    switch (uBehaviourType) {
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_CREATE_TACTICAL_ROUTE: return new (pMemory) Sniper2_Behaviour_BTA_CreateTacticalRoute(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_CHANGEWEAPON: return new (pMemory) Sniper2_Behaviour_BTA_ChangeWeapon(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON: return new (pMemory) Sniper2_Behaviour_BTA_FireWeapon(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON: return new (pMemory) Sniper2_Behaviour_BTA_ReloadWeapon(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_INCREMNT_TACTICAL_ROUTE_INDEX: return new (pMemory) Sniper2_Behaviour_BTA_IncrementTacticalRouteIndex(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETKNOWLEDGESTATE: return new (pMemory) Sniper2_Behaviour_BTA_SetKnowledgeState(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_THROWGRENADE: return new (pMemory) Sniper2_Behaviour_BTA_ThrowGrenade(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_FINDPOSITIONBEHINDNODE: return new (pMemory) Sniper2_Behaviour_BTA_FindPositionBehindNode(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SELECTEMERGEPOINT: return new (pMemory) Sniper2_Behaviour_BTA_SelectEmergePoint(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_GETSQUADTARGETINGDATA: return new (pMemory) Sniper2_Behaviour_BTA_GetSquadTargetingData(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_MOUNTTURRET: return new (pMemory) Sniper2_Behaviour_BTA_MountTurret(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_DISMOUNTTURRET: return new (pMemory) Sniper2_Behaviour_BTA_DismountTurret(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PICKUPINCAPACITATEDAI: return new (pMemory) Sniper2_Behaviour_BTA_PickupIncapacitatedAI(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_DROPINCAPACITATEDAI: return new (pMemory) Sniper2_Behaviour_BTA_DropIncapacitatedAI(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_RESUSCITATEINCAPACITATEDAI: return new (pMemory) Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PLAYERPOSTGS2: return new (pMemory) Sniper2_Behaviour_BTA_PlayerPostGS2(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETATSNIPERPOINT: return new (pMemory) Sniper2_Behaviour_BTA_SetAtSniperPoint(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_LEAVESNIPERPOINT: return new (pMemory) Sniper2_Behaviour_BTA_LeaveSniperPoint(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PASSIVESNIPING: return new (pMemory) Sniper2_Behaviour_BTA_PassiveSniping(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_ALERTSNIPING: return new (pMemory) Sniper2_Behaviour_BTA_AlertSniping(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_PLAY_DIALOGUE: return new (pMemory) Sniper2_Behaviour_BTA_PlayDialogue(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_STRAFE: return new (pMemory) Sniper2_Behaviour_BTA_Strafe(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_REACTTOGRENADE: return new (pMemory) Sniper2_Behaviour_BTA_ReactToGrenade(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_SETFIDGETOVERRIDE: return new (pMemory) Sniper2_Behaviour_BTA_SetFidgetOverride(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_ACTIVEAVOIDANCE: return new (pMemory) Sniper2_Behaviour_BTA_ActiveAvoidance(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTA_STOPMOVE: return new (pMemory) Sniper2_Behaviour_BTA_StopMove(*this);
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_IS_AT_EMERGE_POINT: return new (pMemory) Sniper2_Behaviour_BTC_IsAtEmergePoint(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_CAN_HEAR: return new (pMemory) Sniper2_Behaviour_BTC_CanHear(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTC_CAN_CHOOSE_POSITION: return new (pMemory) Sniper2_Behaviour_BTC_CanChoosePosition(*this);
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_ATTACH: return new (pMemory) Sniper2_Behaviour_BTD_Attach(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_LOCK_RESCUE: return new (pMemory) Sniper2_Behaviour_BTD_LockRescue(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_MODIFYTRAVERSAL: return new (pMemory) Sniper2_Behaviour_BTD_ModifyTraversal(*this);
+        case SNIPER2_BEHAVIOUR_TYPE_BTD_SETFIDGETOVERRIDE: return new (pMemory) Sniper2_Behaviour_BTD_SetFidgetOverride(*this);
+
+
+        case SNIPER2_BEHAVIOUR_TYPE_BTM_COVER: return new (pMemory) Sniper2_Behaviour_BTM_Cover(*this);
+
+
+
+        case AXON_BEHAVIOUR_TYPE_BTA_LOOK_AT: return new (pMemory) Sniper2_Behaviour_BTA_LookAt(*this);
+        case AXON_BEHAVIOUR_TYPE_BTA_PLAY_MOVE: return new (pMemory) Sniper2_Behaviour_BTA_PlayMove(*this);
+
+        case AXON_BEHAVIOUR_TYPE_BTC_HAS_THREAT: return new (pMemory) Sniper2_Behaviour_BTC_HasThreat(*this);
+        case AXON_BEHAVIOUR_TYPE_BTC_LOS_CHECK: return new (pMemory) Sniper2_Behaviour_BTC_LOSCheck(*this);
+
+        case AXON_BEHAVIOUR_TYPE_GS2_ACTOR: return new (pMemory) Sniper2_Behaviour_GS2Actor(*this);
+        case AXON_BEHAVIOUR_TYPE_MOVEMENT: return new (pMemory) Sniper2_Behaviour_Movement(*this);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        default: return PARENT::CreateBehaviourHere(uBehaviourType, pMemory);
+    }
+}
+#include "Core/Asura_MemoryManagement_DebugOn.h"
+// match: 0x01451630
+void Axon_Project_Brain::InitialiseTestParams(const Asura_Blueprint &xBlueprint)
+{
+    m_xTestParams.m_uPathfinderFlags = 3u;
+    m_xTestParams.m_bAllowLinearSearch = false;
+    m_xTestParams.m_bRejectIsolatedWPs = true;
+}
+// match: 0x01451690
+const Asura_Navigation::TestParams &Axon_Project_Brain::GetTestParams() const
+{
+    m_xTestParams.m_pxActor = Sniper2_ServerEntity_Actor::FindEntity(GetOwnerGuid());
+
+    if (m_xTestParams.m_pxActor) {
+
+        if (m_xTestParams.m_pxActor->GetCurrentAnchor() != ASURA_GUID_UNREGISTERED) {
+
+            Sniper2_ServerEntity_AnchorPoint *pxAnchor = Sniper2_ServerEntity_AnchorPoint::FindEntity(m_xTestParams.m_pxActor->GetCurrentAnchor());
+
+            if (pxAnchor) {
+
+                m_xTestParams.m_pxActorAnchor = pxAnchor;
+
+            } else {
+
+                m_xTestParams.m_pxActorAnchor = NULL;
+            }
+
+        } else {
+
+            m_xTestParams.m_pxActorAnchor = NULL;
+        }
+
+    } else {
+
+        m_xTestParams.m_pxActorAnchor = NULL;
+    }
+
+    return m_xTestParams;
+}
+// match: 0x01451840
+void Axon_Project_Brain::RegisterCallbacks()
+{
+    PARENT::RegisterCallbacks();
+    if (m_iKnowledgeUpdateHandle == -1) {
+
+        Asura_Scheduler &xKnowledgeUpdateScheduler = Axon_System::GetKnowledgeUpdateScheduler();
+        Asura_Callback_MemberFunction_1Arg<void, float, Axon_Project_Brain> xKnowledgeCallback(this, &Axon_Project_Brain::DoKnowledgeUpdate);
+        m_iKnowledgeUpdateHandle = xKnowledgeUpdateScheduler.RegisterCallback(0.3f, &xKnowledgeCallback);
+    }
+
+    if (m_iCollisionUpdateHandle == -1) {
+
+        Asura_Scheduler &xCollisionUpdateScheduler = Axon_Project_System::GetCollisionUpdateScheduler();
+        Asura_Callback_MemberFunction_1Arg<void, float, Sniper2_CollisionAvoider_Actor> xCollisionCallback(&m_xCollisionAvoider, &Sniper2_CollisionAvoider_Actor::Update);
+        m_iCollisionUpdateHandle = xCollisionUpdateScheduler.RegisterCallback(0.5f, &xCollisionCallback);
+    }
+}
+// match: 0x01451B20
+void Axon_Project_Brain::UnregisterCallbacks()
+{
+    if (m_iKnowledgeUpdateHandle != -1) {
+
+        Axon_System::GetKnowledgeUpdateScheduler().UnregisterCallback(m_iKnowledgeUpdateHandle);
+        m_iKnowledgeUpdateHandle = -1;
+    }
+
+    if (m_iCollisionUpdateHandle != -1) {
+
+        Axon_Project_System::GetCollisionUpdateScheduler().UnregisterCallback(m_iCollisionUpdateHandle);
+        m_iCollisionUpdateHandle = -1;
+    }
+
+    PARENT::UnregisterCallbacks();
+}
+// match: 0x01451BF0
+Asura_Blackboard *Axon_Project_Brain::GetBlackboard(const unsigned int uBlackboardTemplateHashID) const
+{
+    if (m_pxBlackboard && m_pxBlackboard->GetTemplateHashID() == uBlackboardTemplateHashID) {
+
+        return m_pxBlackboard;
+
+    } else {
+
+
+        return NULL;
+    }
+}
+// match: 0x01451C70
+bool Axon_Project_Brain::GetBlackboardVar(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_Any_Type &xAnyType) const
+{
+    if (m_pxBlackboard && m_pxBlackboard->GetTemplateHashID() == xBlackboardVarRef.m_uBlackboardTemplateHashID) {
+
+        return m_pxBlackboard->GetVariable(xBlackboardVarRef.m_uBlackboardVarHashID, xAnyType);
+
+    } else {
+
+
+        return false;
+    }
+}
+// match: 0x01451D10
+bool Axon_Project_Brain::SetBlackboardVar(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, const Asura_Any_Type &xAnyType)
+{
+    if (m_pxBlackboard && m_pxBlackboard->GetTemplateHashID() == xBlackboardVarRef.m_uBlackboardTemplateHashID) {
+
+        return m_pxBlackboard->SetVariable(xBlackboardVarRef.m_uBlackboardVarHashID, xAnyType);
+
+    } else {
+
+
+        return false;
+    }
+}
+// match: 0x01451DB0
+bool Axon_Project_Brain::GetBlackboardVarName(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_String &xName) const
+{
+    if (m_pxBlackboard && m_pxBlackboard->GetTemplateHashID() == xBlackboardVarRef.m_uBlackboardTemplateHashID) {
+
+        const Asura_String *pxName = m_pxBlackboard->GetVariableName(xBlackboardVarRef.m_uBlackboardVarHashID);
+        if (pxName) {
+
+            xName = *pxName;
+            return true;
+        }
+    }
+
+
+    return false;
+}
+// match: 0x01451E60
+Sniper2_Knowledge_System_Actor *Axon_Project_Brain::CreateKnowledgeSystem()
+{
+    return new Sniper2_Knowledge_System_Actor(*this);
+}
+
+// match: 0x01451F10
+Sniper2_Knowledge_System_Actor *Axon_Project_Brain::GetActorKnowledgeSystem() const
+{
+    return m_pxKnowledgeSystem;
+}
+// match: 0x01451F50
+void Axon_Project_Brain::CreateInitialKnowledge(bool bPlayerKnowledge)
+{
+    if (!GetActorKnowledgeSystem()) { return; }
+
+
+    m_bInitiallyAlerted = false;
+
+    if (GetAlertState() == SNIPER2_ALERT_STATE_PASSIVE) { return; }
+
+
+    Sniper2_ServerEntity_Actor *pxNearestEnemy = NULL;
+    float fDistance = LargeFloat;
+    Asura_Vector_3 xOwnerPosition;
+    m_xOwnerInterface.GetPosition(xOwnerPosition, 0u);
+    for (Asura_Hashed_List_It<Sniper2_ServerEntity_Actor> xIt(Sniper2_ServerEntity_Actor::GetList(), true); !xIt.Done(); xIt.Next()) {
+
+        Sniper2_ServerEntity_Actor *pxCurrent = xIt.GetCurrent();
+
+
+
+        if (pxCurrent && pxCurrent->IsEntityActive() && pxCurrent->GetAllegianceBPHashID() != GetActor().GetAllegianceBPHashID() && !pxCurrent->IsDead()) {
+
+
+            if ((bPlayerKnowledge && pxCurrent->IsPlayer()) || (!bPlayerKnowledge && pxCurrent->IsAIActor())) {
+
+                float fNewDistance = (xOwnerPosition - pxCurrent->GetPosition()).MagnitudeSquared();
+                if (fNewDistance < fDistance) {
+
+                    pxNearestEnemy = pxCurrent;
+                    fDistance = fNewDistance;
+                }
+            }
+        }
+    }
+
+    if (!pxNearestEnemy) { return; }
+    Asura_Vector_3 xDirection = pxNearestEnemy->GetPosition() - xOwnerPosition;
+
+    switch (GetAlertState()) {
+
+        case SNIPER2_ALERT_STATE_SUSPICIOUS: {
+
+
+            Sniper2_Sense_Hearing_Actor *pxHearing = GetActorKnowledgeSystem()->GetActorHearingSense();
+            if (pxHearing) {
+
+
+                Sniper2_Knowledge *pxExistingKnowledge = pxHearing->FindExistingKnowledge(pxNearestEnemy->GetGuid(), SNIPER2_SOUND_TYPE_LOUD_FOOTSTEP, 0u);
+                if (pxExistingKnowledge) {
+
+                    pxExistingKnowledge->m_uTypeInformation = SNIPER2_SOUND_TYPE_LOUD_FOOTSTEP;
+                    pxExistingKnowledge->m_fAge = 0.0f;
+                    pxExistingKnowledge->m_fAgeSinceCurrent = 0.0f;
+                    pxExistingKnowledge->m_fAgeForOwnKnowledge = 0.0f;
+                    pxExistingKnowledge->m_xPosition = pxHearing->GetPositionOffsetForSoundType(pxNearestEnemy->GetPosition(), SNIPER2_SOUND_TYPE_LOUD_FOOTSTEP);
+                    pxExistingKnowledge->m_xFootPosition = pxNearestEnemy->GetPosition();
+                    pxExistingKnowledge->m_fDistance = xDirection.Normalise();
+                    pxExistingKnowledge->m_xDirection = xDirection;
+                    pxExistingKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+                    pxExistingKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_CURRENT;
+                    pxExistingKnowledge->m_fThreatValue = 0.0f;
+                    pxExistingKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(pxNearestEnemy->GetGuid());
+
+                } else {
+
+                    Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->CreateKnowledge();
+                    if (pxKnowledge) {
+
+                        pxKnowledge->m_uKnowledgeID = GetActorKnowledgeSystem()->GetNewKnowledgeID();
+                        pxKnowledge->m_uSourceGuid = pxNearestEnemy->GetGuid();
+                        pxKnowledge->m_uSourceClassification = pxNearestEnemy->GetClassification();
+                        pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_HEARING;
+                        pxKnowledge->m_uTypeInformation = SNIPER2_SOUND_TYPE_LOUD_FOOTSTEP;
+                        pxKnowledge->m_fAge = 0.0f;
+                        pxKnowledge->m_fAgeSinceCurrent = 0.0f;
+                        pxKnowledge->m_fAgeForOwnKnowledge = 0.0f;
+                        pxKnowledge->m_xPosition = pxHearing->GetPositionOffsetForSoundType(pxNearestEnemy->GetPosition(), SNIPER2_SOUND_TYPE_LOUD_FOOTSTEP);
+                        pxKnowledge->m_xFootPosition = pxNearestEnemy->GetPosition();
+                        pxKnowledge->m_fDistance = xDirection.Normalise();
+                        pxKnowledge->m_xDirection = xDirection;
+                        pxKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+                        pxKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_CURRENT;
+                        pxKnowledge->m_fThreatValue = 0.0f;
+                        pxKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(pxNearestEnemy->GetGuid());
+
+                        ASURA_ASSERT(pxHearing->GetList(), "Why does this return a pointer?!");
+                        pxHearing->GetList()->AddToList(pxKnowledge, true);
+                    }
+                }
+            }
+            break;
+        }
+
+        case SNIPER2_ALERT_STATE_ALERT: {
+
+
+            Sniper2_Sense_Hearing_Actor *pxHearing = GetActorKnowledgeSystem()->GetActorHearingSense();
+            if (pxHearing) {
+
+
+                Sniper2_Knowledge *pxExistingKnowledge = pxHearing->FindExistingKnowledge(pxNearestEnemy->GetGuid(), AXON_SOUND_TYPE_GUNFIRE, 0u);
+                if (pxExistingKnowledge) {
+
+                    pxExistingKnowledge->m_uTypeInformation = AXON_SOUND_TYPE_GUNFIRE;
+                    pxExistingKnowledge->m_fAge = 0.0f;
+                    pxExistingKnowledge->m_fAgeSinceCurrent = 0.0f;
+                    pxExistingKnowledge->m_fAgeForOwnKnowledge = 0.0f;
+                    pxExistingKnowledge->m_xPosition = pxHearing->GetPositionOffsetForSoundType(pxNearestEnemy->GetPosition(), AXON_SOUND_TYPE_GUNFIRE);
+                    pxExistingKnowledge->m_xFootPosition = pxNearestEnemy->GetPosition();
+                    pxExistingKnowledge->m_fDistance = xDirection.Normalise();
+                    pxExistingKnowledge->m_xDirection = xDirection;
+                    pxExistingKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+                    pxExistingKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_CURRENT;
+                    pxExistingKnowledge->m_fThreatValue = 0.0f;
+                    pxExistingKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(pxNearestEnemy->GetGuid());
+
+
+                    Sniper2_ServerEntity_Squad_Infantry *pxSquad = GetSquad();
+                    if (pxSquad) {
+
+                        pxSquad->AddTargetKnowledge(pxExistingKnowledge, GetOwnerGuid());
+                    }
+
+                } else {
+
+                    Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->CreateKnowledge();
+                    if (pxKnowledge) {
+
+                        pxKnowledge->m_uKnowledgeID = GetActorKnowledgeSystem()->GetNewKnowledgeID();
+                        pxKnowledge->m_uSourceGuid = pxNearestEnemy->GetGuid();
+                        pxKnowledge->m_uSourceClassification = pxNearestEnemy->GetClassification();
+                        pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_HEARING;
+                        pxKnowledge->m_uTypeInformation = AXON_SOUND_TYPE_GUNFIRE;
+                        pxKnowledge->m_fAge = 0.0f;
+                        pxKnowledge->m_fAgeSinceCurrent = 0.0f;
+                        pxKnowledge->m_fAgeForOwnKnowledge = 0.0f;
+                        pxKnowledge->m_xPosition = pxHearing->GetPositionOffsetForSoundType(pxNearestEnemy->GetPosition(), AXON_SOUND_TYPE_GUNFIRE);
+                        pxKnowledge->m_xFootPosition = pxNearestEnemy->GetPosition();
+                        pxKnowledge->m_fDistance = xDirection.Normalise();
+                        pxKnowledge->m_xDirection = xDirection;
+                        pxKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+                        pxKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_CURRENT;
+                        pxKnowledge->m_fThreatValue = 0.0f;
+                        pxKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(pxNearestEnemy->GetGuid());
+
+                        ASURA_ASSERT(pxHearing->GetList(), "Why does this return a pointer?!");
+                        pxHearing->GetList()->AddToList(pxKnowledge, true);
+
+
+                        Sniper2_ServerEntity_Squad_Infantry *pxSquad = GetSquad();
+                        if (pxSquad) {
+
+                            pxSquad->AddTargetKnowledge(pxKnowledge, GetOwnerGuid());
+                        }
+                    }
+                }
+            }
+            break;
+        }
+
+        case SNIPER2_ALERT_STATE_AGGRESSIVE: {
+
+
+            Sniper2_Sense_Vision_Actor *pxVision = GetActorKnowledgeSystem()->GetActorVisionSense();
+            if (pxVision) {
+
+                Sniper2_Knowledge *pxExistingKnowledge = pxVision->GetVisionKnowledgeOfActor(pxNearestEnemy->GetGuid());
+                if (pxExistingKnowledge) {
+
+                    pxExistingKnowledge->m_fAge = 0.0f;
+                    pxExistingKnowledge->m_fAgeSinceCurrent = 0.0f;
+                    pxExistingKnowledge->m_fAgeForOwnKnowledge = 0.0f;
+                    pxExistingKnowledge->m_xFootPosition = pxNearestEnemy->GetPosition();
+                    pxExistingKnowledge->m_xPosition = pxExistingKnowledge->m_xFootPosition;
+                    pxExistingKnowledge->m_xPosition.y -= 1.2f;
+                    pxExistingKnowledge->m_fDistance = xDirection.Normalise();
+                    pxExistingKnowledge->m_xDirection = xDirection;
+                    pxExistingKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+                    pxExistingKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_HISTORICAL;
+                    pxExistingKnowledge->m_fThreatValue = 0.0f;
+                    pxExistingKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(pxNearestEnemy->GetGuid());
+
+
+                    Sniper2_ServerEntity_Squad_Infantry *pxSquad = GetSquad();
+                    if (pxSquad) {
+
+                        pxSquad->AddTargetKnowledge(pxExistingKnowledge, GetOwnerGuid());
+                    }
+
+                } else {
+
+                    Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->CreateKnowledge();
+                    if (pxKnowledge) {
+
+                        pxKnowledge->m_uKnowledgeID = GetActorKnowledgeSystem()->GetNewKnowledgeID();
+                        pxKnowledge->m_uSourceGuid = pxNearestEnemy->GetGuid();
+                        pxKnowledge->m_uSourceClassification = pxNearestEnemy->GetClassification();
+                        pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_VISION;
+                        pxKnowledge->m_uTypeInformation = 1u;
+                        pxKnowledge->m_fAge = 0.0f;
+                        pxKnowledge->m_fAgeSinceCurrent = 0.0f;
+                        pxKnowledge->m_fAgeForOwnKnowledge = 0.0f;
+                        pxKnowledge->m_xFootPosition = pxNearestEnemy->GetPosition();
+                        pxKnowledge->m_xPosition = pxKnowledge->m_xFootPosition;
+                        pxKnowledge->m_xPosition.y -= 1.2f;
+                        pxKnowledge->m_fDistance = xDirection.Normalise();
+                        pxKnowledge->m_xDirection = xDirection;
+                        pxKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+                        pxKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_HISTORICAL;
+                        pxKnowledge->m_fThreatValue = 0.0f;
+                        pxKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(pxNearestEnemy->GetGuid());
+
+                        ASURA_ASSERT(pxVision->GetList(), "Why does this return a pointer?!");
+                        pxVision->GetList()->AddToList(pxKnowledge, true);
+
+                        Sniper2_ServerEntity_Squad_Infantry *pxSquad = GetSquad();
+                        if (pxSquad) {
+
+                            pxSquad->AddTargetKnowledge(pxKnowledge, GetOwnerGuid());
+                        }
+                    }
+                }
+            }
+        }
+        default: break;
+    }
+
+
+
+
+
+
+
+    if (GetActorKnowledgeSystem()) {
+
+
+        GetActorKnowledgeSystem()->Update(0.0f);
     }
 }

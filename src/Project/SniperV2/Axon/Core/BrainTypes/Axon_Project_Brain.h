@@ -247,7 +247,7 @@ private:
     /* 0x014C */ Asura_Blackboard *m_pxBlackboard;
     /* 0x0150 */ Sniper2_Actor_BrainInterface &m_xActorInterface;
     /* 0x0154 */ Sniper2_ClientEntity_Actor *m_pxClientOwnerActor;
-    /* 0x0158 */ Asura_Navigation::Sniper2_TestParams m_xTestParams;
+    /* 0x0158 */ mutable Asura_Navigation::Sniper2_TestParams m_xTestParams;
     /* 0x019C */ Asura_Vector_3 m_xCurrentAimDirection;
     /* 0x01A8 */ Asura_Vector_3 m_xDesiredAimDirection;
     /* 0x01B4 */ float m_fMaxAimDirAngularVelocity;
