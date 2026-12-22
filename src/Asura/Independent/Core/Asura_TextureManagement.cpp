@@ -49,7 +49,7 @@ Asura_Mutex Asura_Texture_Management::s_xMutex;
 // match: 0x00CEBAF0
 void Asura_Texture_Management::Initialise()
 {
-    int i;
+
     Asura_Texture_Streaming_System::Initialise();
 
 
@@ -62,8 +62,8 @@ void Asura_Texture_Management::Initialise()
     Asura_Texture_Management::ConversionListSize = 0;
     Asura_Texture_Management::s_uCurResetGroup = ASURA_TEXTURE_RESETTABLE_GROUP_DEFAULT;
 
-    i = 0;
-    for (; i < 2048; i = i + 1) {
+    for (int i = 0; i < 2048; ++i)
+    {
         Asura_Texture_Management::Loaded[i] = ASURA_TEXTURE_UNUSED;
         Asura_Texture_Management::TextureFlags[i] = 0;
     }
@@ -74,11 +74,11 @@ void Asura_Texture_Management::Initialise()
 // match: 0x00CEBC90
 void Asura_Texture_Management::DestroyTexture(int iTexID)
 {
-    Asura_TextureTreeData *pxData;
+
     Asura_Texture_Management::s_xMutex.Lock();
     if (Asura_Texture_Management::s_pxTextureTree != NULL) {
 
-        pxData = Asura_Texture_Management::GetTextureTreeDataFromID(iTexID);
+        Asura_TextureTreeData *pxData = Asura_Texture_Management::GetTextureTreeDataFromID(iTexID);
         if (pxData != NULL) {
 
 
@@ -122,31 +122,31 @@ void Asura_Texture_Management::DestroyTexture(int iTexID)
 
 void Asura_Texture_Management::Reset()
 {
-    int i;
+
     Asura_Texture_Streaming_System::Reset();
 
 
 
 
     Asura_Texture_Management::s_xMutex.Lock();
-
-    for (i = 0; i < 2048; i++) {
-        if (Asura_Texture_Management::Loaded[i] >= ASURA_TEXTURE_RESETTABLE_GROUP_COMMON ||
-            Asura_Texture_Management::Loaded[i] == ASURA_TEXTURE_NOT_LOADED ||
-            Asura_Texture_Management::Loaded[i] == ASURA_TEXTURE_INVALID) {
-            Asura_Texture_Management::DestroyTexture(i);
+    {
+        for (int i = 0; i < 2048; i++) {
+            if (Asura_Texture_Management::Loaded[i] >= ASURA_TEXTURE_RESETTABLE_GROUP_COMMON ||
+                Asura_Texture_Management::Loaded[i] == ASURA_TEXTURE_NOT_LOADED ||
+                Asura_Texture_Management::Loaded[i] == ASURA_TEXTURE_INVALID) {
+                Asura_Texture_Management::DestroyTexture(i);
+            }
         }
-    }
 
-    if (Asura_Texture_Management::ConversionList != NULL) {
-        delete[] Asura_Texture_Management::ConversionList;
+        if (Asura_Texture_Management::ConversionList != NULL) {
+            delete[] Asura_Texture_Management::ConversionList;
+        }
+        Asura_Texture_Management::ConversionList = NULL;
+        Asura_Texture_Management::ConversionListSize = 0;
+        Asura_Texture_Management::Platform_Reset();
     }
-    Asura_Texture_Management::ConversionList = NULL;
-    Asura_Texture_Management::ConversionListSize = 0;
-    Asura_Texture_Management::Platform_Reset();
     Asura_Texture_Management::s_xMutex.Unlock();
 }
-
 
 
 
@@ -154,23 +154,23 @@ void Asura_Texture_Management::Reset()
 
 void Asura_Texture_Management::Reset(int iGroup)
 {
-    int i;
+
     Asura_Texture_Management::s_xMutex.Lock();
-    for (i = 0; i < 2048; i++) {
-        if (Asura_Texture_Management::Loaded[i] == iGroup) {
-            Asura_Texture_Management::DestroyTexture(i);
+    {
+        for (int i = 0; i < 2048; i++) {
+            if (Asura_Texture_Management::Loaded[i] == iGroup) {
+                Asura_Texture_Management::DestroyTexture(i);
+            }
         }
+        if (Asura_Texture_Management::ConversionList != NULL) {
+            delete[] Asura_Texture_Management::ConversionList;
+        }
+        Asura_Texture_Management::ConversionList = NULL;
+        Asura_Texture_Management::ConversionListSize = 0;
+        Asura_Texture_Management::Platform_Reset();
     }
-    if (Asura_Texture_Management::ConversionList != NULL) {
-        delete[] Asura_Texture_Management::ConversionList;
-    }
-    Asura_Texture_Management::ConversionList = NULL;
-    Asura_Texture_Management::ConversionListSize = 0;
-    Asura_Texture_Management::Platform_Reset();
     Asura_Texture_Management::s_xMutex.Unlock();
 }
-
-
 
 // match: 0x00CEBFE0
 void Asura_Texture_Management::Shutdown()
@@ -468,16 +468,16 @@ void Asura_Texture_Management::LoadTexturesCallback(unsigned int /*uHash*/, Asur
 // match: 0x00CECD80
 void Asura_Texture_Management::UnloadTextures()
 {
-    int i;
+
     Asura_Texture_Management::s_xMutex.Lock();
+    {
+        for (int i = 0; i < 2048; i++) {
+            Asura_Texture_Management::DestroyTexture(i);
+        }
 
-    for (i = 0; i < 2048; i++) {
-        Asura_Texture_Management::DestroyTexture(i);
     }
-
     Asura_Texture_Management::s_xMutex.Unlock();
 }
-
 
 
 // match: 0x00CECE10
