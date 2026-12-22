@@ -881,14 +881,3 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
-// guess: PickupSearchFunctor: out-of-line functions in Sniper2_ClientEntity_Actor.cpp (2)
-// pdbx: 0x1621A, 112 bytes
-class PickupSearchFunctor {
-public:
-    bool ShouldStop() const;
-    void operator()(Asura_ClientEntity_PickupObject &xEnginePickup);
-    /* 0x0000 */ float m_fNearestPickupDistance;
-    /* 0x0004 */ Sniper2_ClientEntity_Pickup *m_pxNearestPickup;
-    /* 0x0010 */ Asura_OBB m_xTestBB;
-    /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
-};
