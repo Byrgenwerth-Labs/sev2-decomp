@@ -152,26 +152,18 @@ private:
 };
 
 
-
-
-
-
-
-
-
 // match: 0x00D57F70
 inline void Asura_Render_States::RequestZBufferEnabled(bool b)
 {
     if (ZBufferEnabled != b) { SetZBufferEnabled(b); }
 }
-
-
-
-
-// match: 0x00D57FE0
+inline void Asura_Render_States::RequestZBufferCompareMode(ASURA_ZBUFFERCMP_ID mode)
+{
+    if (ZBufferCompareMode != mode) { SetZBufferCompareMode(mode); } // match: 0x00F80A10
+}
 inline void Asura_Render_States::RequestZBufferWriteEnabled(bool b)
 {
-    if (ZBufferWriteEnabled != b) { SetZBufferWriteEnabled(b); }
+    if (ZBufferWriteEnabled != b) { SetZBufferWriteEnabled(b); } // match: 0x00D57FE0
 }
 
 
@@ -203,6 +195,7 @@ inline void Asura_Render_States::RequestZBufferWriteEnabled(bool b)
 
 
 // match: 0x011E6FA0
+
 inline void Asura_Render_States::RequestStencilEnabled(bool b)
 {
     if (StencilEnabled != b) {

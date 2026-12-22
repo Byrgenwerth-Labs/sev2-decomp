@@ -6,24 +6,76 @@ class Asura_Bounding_Rectangle;
 class Asura_Chunk_Stream;
 struct Asura_Message_GUIMenu_Notify;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0xF2C6, 8 bytes
 struct Asura_GUIMenu_UV {
     // match: 0x00FE47A0
-    void Zero() { u = 0.0f; v = 0.0f; }
+    void Zero()
+    {
+        u = 0.0f;
+        v = 0.0f;
+    }
     bool operator==(const Asura_GUIMenu_UV &xOther) const;
     bool operator!=(const Asura_GUIMenu_UV &xOther) const;
     /* 0x0000 */ float u;
     /* 0x0004 */ float v;
 };
 
+
 // pdbx: 0xF2BD, 16 bytes
 struct Asura_GUIMenu_UV_Set {
     // match: 0x00FE4740
-    void Zero() { xUV0.Zero(); xUV1.Zero(); }
+    void Zero()
+    {
+        xUV0.Zero();
+        xUV1.Zero();
+    }
     void Identity();
     /* 0x0000 */ Asura_GUIMenu_UV xUV0;
     /* 0x0008 */ Asura_GUIMenu_UV xUV1;
 };
+
+
+
+
+
+
+
 
 // vtable: 0x01969C18
 class Asura_GUIMenu_Element_Base : public Asura_GUIMenu_Root {
@@ -50,8 +102,38 @@ public:
     void SetClipToParentFlag(bool bShouldClip);
     void SetStateOverride(unsigned int uState);
     unsigned int GetStateOverride() const;
-    virtual bool OnInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xB8
-    virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xBC
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    virtual bool OnInit(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xB8, match: 0x00F7FB10
+    virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xBC, match: 0x00F7FB50
 protected:
     /* 0x00A8 */ unsigned int m_uStateOverride;
     /* 0x00AC */ bool m_bClipToParent;
