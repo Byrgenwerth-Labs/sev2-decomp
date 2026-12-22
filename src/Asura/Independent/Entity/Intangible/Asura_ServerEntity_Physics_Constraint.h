@@ -56,174 +56,7 @@ public:
     // match: 0x00DCB720
     virtual bool HasClientEntities() const { return false; }
     static Asura_Hashed_List<Asura_ServerEntity_Physics_Constraint> *GetList();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x00F2AE60
-    static Asura_ServerEntity_Physics_Constraint *FindEntity(unsigned int uGuid)
-    {
-        return s_xList.FindEntity(uGuid);
-    }
+    static Asura_ServerEntity_Physics_Constraint *FindEntity(unsigned int uGuid);
 protected:
     Asura_ServerEntity_Physics_Constraint(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_Physics_Constraint();
@@ -386,11 +219,11 @@ public:
 
 
 
-
-
-
-
-
+// match: 0x00F2AE60
+inline Asura_ServerEntity_Physics_Constraint *Asura_ServerEntity_Physics_Constraint::FindEntity(unsigned int uGuid)
+{
+    return s_xList.FindEntity(uGuid);
+}
 
 
 
