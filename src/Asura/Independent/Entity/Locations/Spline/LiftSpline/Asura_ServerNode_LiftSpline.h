@@ -80,7 +80,7 @@ public:
 
 
 
-
 // match: 0x00E2E630
 inline Asura_Hashed_List<Asura_ServerNode_LiftSpline> *Asura_ServerNode_LiftSpline::GetList() { return &Asura_ServerNode_LiftSpline::s_xLiftSplineList; }
-inline Asura_ServerNode_LiftSpline *Asura_ServerNode_LiftSpline::FindEntity(const unsigned int uGuid) { return Asura_ServerNode_LiftSpline::s_xLiftSplineList.FindEntity(uGuid, true); } // match: 0x00E2D780
+// match: 0x00E2D780
+inline Asura_ServerNode_LiftSpline *Asura_ServerNode_LiftSpline::FindEntity(const unsigned int uGuid) { return Asura_ServerNode_LiftSpline::s_xLiftSplineList.FindEntity(uGuid, true); }
