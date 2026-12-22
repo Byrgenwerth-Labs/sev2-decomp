@@ -3295,8 +3295,8 @@ bool Axon_Project_Brain::HasGrenade() const
 
     return false;
 }
+
 // match: 0x01456330
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight() {
     if (GetActorToRescueGuid() == ASURA_GUID_UNREGISTERED) {
 
