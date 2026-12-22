@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Profile/Sniper2_PlayerProfile_Game.h"
-
+#include "Actor/Sniper2_Actor_InputHandler.h"
 class Sniper2_ClientEntity_Pickup;
 
 // guess: SNIPER2_HUD_PROMPT_TYPE: read by 11 modules; narrowest common header (11 readers)
