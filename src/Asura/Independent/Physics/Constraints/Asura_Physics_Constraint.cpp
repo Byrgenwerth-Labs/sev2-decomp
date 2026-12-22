@@ -453,8 +453,8 @@ void Asura_Physics_Constraint_OneBody::Update()
 
 
 
-
 // match: 0x0113D8C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Constraint_OneBody::SetupConeTwist(Asura_Physics_Solver_SingleBodyConstraint &xConstraint, Asura_Physics_Solver_Body *pxBody)
 {
     if (pxBody != NULL && pxBody->m_pxParentBody != NULL)

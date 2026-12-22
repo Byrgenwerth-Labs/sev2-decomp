@@ -3296,8 +3296,8 @@ bool Axon_Project_Brain::HasGrenade() const
     return false;
 }
 // match: 0x01456330
-void Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight() {
     if (GetActorToRescueGuid() == ASURA_GUID_UNREGISTERED) {
 
         ASURA_ASSERT(false, "Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight(): No actor to rescue has been setup");
