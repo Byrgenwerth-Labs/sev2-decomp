@@ -158,8 +158,8 @@ public:
 
 
 
-
-    bool GetIgnoreBoneForLOS(const unsigned int uBone);
+    // match: 0x01533FF0
+    bool GetIgnoreBoneForLOS(const unsigned int uBone) { return m_xIgnoreBoneForLOSFlags[uBone]; }
     float GetCachedTightBoundingSphereRadius() const;
 
 
@@ -176,11 +176,11 @@ public:
     void GetCachedMovementOffset(Asura_Vector_3 *, Asura_Quat *) const;
     int GetCachedFlagsForAllAnimsLastFrame() const;
 
-
-    const Asura_Animation_BoundsData &GetCachedBoundsData() const;
+    // match: 0x01534060
+    const Asura_Animation_BoundsData &GetCachedBoundsData() const { return m_xBoundsData; }
     // match: 0x00B87A60
     const Asura_Animation_ControllerData &GetCachedControllerData() const { return m_xControllerData; }
-    const Asura_Animation_ModelSpaceTransforms &GetCachedModelSpaceTransforms() const;
+    const Asura_Animation_ModelSpaceTransforms &GetCachedModelSpaceTransforms() const { return m_xModelSpaceTransforms; } // match: 0x015340A0
 
 
 
@@ -215,11 +215,11 @@ public:
     // match: 0x00B75BB0
     unsigned int GetSkinHashID(unsigned int uSkin) const { return m_apxSkins[uSkin] ? m_apxSkins[uSkin]->GetHashID() : 0; }
 
-
-    unsigned int GetSkinCount() const;
-
-    unsigned int GetRenderSkinCount() const;
-    const Asura_Animation *GetParent() const;
+    // match: 0x01534160
+    unsigned int GetSkinCount() const { return m_uSkinCount; }
+    // match: 0x015340E0
+    unsigned int GetRenderSkinCount() const { return GetSkinCount() > 1 ? 3 : GetSkinCount(); }
+    const Asura_Animation *GetParent() const { return m_pxParent; } // match: 0x01535110
     Asura_Animation *GetParent();
     // match: 0x00B728C0
     unsigned int GetParentEntityGUID() const { return m_uParentEntityGuid; }

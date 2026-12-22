@@ -2489,8 +2489,8 @@ void Sniper2_ClientEntity_Actor::UpdateAnimation()
         }
     }
 }
-
 // match: 0x01550CC0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
@@ -5248,8 +5248,8 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
         }
     }
 }
-
 // match: 0x0155E550
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Quat Sniper2_ClientEntity_Actor::UpdateOrientation() {
     if (m_pxPhysicsObjectHandler == NULL || m_pxPhysicsObjectHandler->GetPhysicsObject() == NULL) {
 

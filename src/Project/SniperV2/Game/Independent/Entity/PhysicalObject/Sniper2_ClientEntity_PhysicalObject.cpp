@@ -851,11 +851,34 @@ void Sniper2_DetailedLOS_Result::ClearBoneIntersections()
     }
 }
 
+// match: 0x015322B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// Sniper2_ClientEntity_PhysicalObject::DetailedLOSTest
+bool Sniper2_ClientEntity_PhysicalObject::DetailedLOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData, const Asura_Vector_3 xOffset)
+{
+    Asura_Animation *pxAnim = GetAnimation();
 
+    if (!pxAnim)
+    {
+        return false;
+    }
 
+    unsigned int uNumberofBones = 0;
+    for (unsigned int u = 0; u < pxAnim->GetRenderSkinCount(); ++u)
+    {
+        const Asura_Hierarchy_Skin *pxSkin = pxAnim->GetSkin(u);
 
 
+        if (pxSkin && pxSkin->SectionData && pxSkin->GetNumberOfBones() > 0)
+        {
+            uNumberofBones = Asura_Maths::Max<unsigned int>(uNumberofBones, pxSkin->GetNumberOfBones());
+        }
+    }
 
+    if (uNumberofBones == 0)
+    {
+        return false;
+    }
 
 
 
@@ -863,428 +886,405 @@ void Sniper2_DetailedLOS_Result::ClearBoneIntersections()
 
 
 
+    float fDistanceToSphere;
+    if (!Asura_Maths::RayIntersectsSphere(pxInputData->m_xOrigin - xOffset, pxInputData->m_xDirection, pxAnim->GetCachedBoundsData().GetBoundingSphereCentre(), pxAnim->GetCachedBoundsData().GetCoarseBoundingSphereRadius(), &fDistanceToSphere, false))
+    {
+        return false;
+    }
+    if (fDistanceToSphere > pxOutputData->m_fDistanceToIntersection)
+    {
 
+        return false;
+    }
 
+    if (!m_pxDetailedLOS_Result)
+    {
+        m_pxDetailedLOS_Result = new Sniper2_DetailedLOS_Result;
+    }
 
+    m_pxDetailedLOS_Result->Reset(uNumberofBones);
 
 
 
 
 
 
+    const Asura_Animation_ModelSpaceTransforms &xTransforms = s_bFullDetailPredictiveLOS ? pxAnim->GetModelSpaceTransforms() : pxAnim->GetCachedModelSpaceTransforms();
 
+    unsigned int uSpecificSkinIndex = 3;
+    if (s_bFullDetailPredictiveLOS)
+    {
+        uSpecificSkinIndex = SetDetailedLOSSkin();
+    }
 
 
+    const unsigned int uSkinLowerBound = uSpecificSkinIndex != 3 ? uSpecificSkinIndex : 0;
 
+    const unsigned int uSkinUpperBound = uSpecificSkinIndex != 3 ? uSpecificSkinIndex + 1 : pxAnim->GetRenderSkinCount();
 
+    bool bHit = false;
 
+    for (unsigned int u = 0; u < uNumberofBones; ++u)
+    {
+        if (pxAnim->GetIgnoreBoneForLOS(u))
+        {
+            continue;
+        }
 
 
+        Asura_AMatrix4x4 xResult;
+        xTransforms.GetBaseTransform().Apply(xTransforms.GetBoneTransform(u), xResult);
 
+        Asura_Vector_3 xBonePos = xResult.GetTranslation() + xOffset;
+        Asura_Matrix_3x3 xBoneOri;
+        xResult.ToMatrix(xBoneOri);
 
+        for (unsigned int v = uSkinLowerBound; v < uSkinUpperBound; ++v)
+        {
+            const Asura_Hierarchy_Skin *pxSkin = pxAnim->GetSkin(v);
+            if (pxSkin)
+            {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                if (pxSkin->SectionData && static_cast<int>(u) < pxSkin->GetNumberOfBones() && pxSkin->SectionData[u].m_pxLOSMesh)
+                {
+                    Asura_LOS_OutputData xLOSResult;
+                    xLOSResult.Reset(pxInputData->m_fInitialMaximumRange);
+                    if (pxSkin->SectionData[u].m_pxLOSMesh->LOSTest(xBonePos, xBoneOri, pxInputData, &xLOSResult))
+                    {
+
+
+                        Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>, Sniper2_DetailedLOS_BoneSurfaceIntersection *, Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = m_pxDetailedLOS_Result->BeginBoneIntersectionIteration();
+
+                        m_pxDetailedLOS_Result->m_bBoneHit = true;
+                        m_pxDetailedLOS_Result->m_pbBonesHit[u] = true;
+
+
+                        Sniper2_DetailedLOS_BoneSurfaceIntersection *pxImpact = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+                        if (pxImpact)
+                        {
+                            pxImpact->m_bIsExit = false;
+
+                            pxImpact->m_xPosition = pxInputData->m_xOrigin + pxInputData->m_xDirection * xLOSResult.m_fDistanceToIntersection;
+                            pxImpact->m_xNormal = xLOSResult.m_xNormal;
+                            pxImpact->m_uSurface = GetSurfaceTypeHash();
+                            pxImpact->m_iBoneID = u;
+                            pxImpact->m_fDistanceToIntersection = xLOSResult.m_fDistanceToIntersection;
+                            if (xLOSResult.m_uMaterialResponseHashID)
+                            {
+                                const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(xLOSResult.m_uMaterialResponseHashID, true);
+                                if (pxMaterial && pxMaterial->GetSurfaceTypeHash())
+                                {
+                                    pxImpact->m_uSurface = pxMaterial->GetSurfaceTypeHash();
+                                }
+                            }
+
+                            m_pxDetailedLOS_Result->AddBoneIntersection(pxImpact, xIterator);
+                            xIterator.Next();
+                        }
+                        if (xLOSResult.m_fDistanceToIntersection < pxOutputData->m_fDistanceToIntersection)
+                        {
+                            *pxOutputData = xLOSResult;
+                            pxOutputData->m_iHitBoneID = u;
+                            pxOutputData->m_iHitAttachmentID = -1;
+                            pxOutputData->m_uHitEntity = GetGuid();
+                            bHit = true;
+                        }
+
+
+
+                        Asura_LOS_InputData xLOSSettings(pxInputData->m_xOrigin + pxInputData->m_xDirection * pxInputData->m_fInitialMaximumRange, -pxInputData->m_xDirection, pxInputData->m_uEntityToIgnore, pxInputData->m_fInitialMaximumRange);
+                        xLOSResult.Reset(pxInputData->m_fInitialMaximumRange);
+                        if (pxSkin->SectionData[u].m_pxLOSMesh->LOSTest(xBonePos, xBoneOri, &xLOSSettings, &xLOSResult))
+                        {
+
+                            Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+                            if (pxExit)
+                            {
+                                pxExit->m_bIsExit = true;
+
+                                pxExit->m_xPosition = xLOSSettings.m_xOrigin + xLOSSettings.m_xDirection * xLOSResult.m_fDistanceToIntersection;
+                                pxExit->m_xNormal = xLOSResult.m_xNormal;
+                                pxExit->m_uSurface = GetSurfaceTypeHash();
+                                pxExit->m_iBoneID = u;
+
+                                pxExit->m_fDistanceToIntersection = pxInputData->m_fInitialMaximumRange - xLOSResult.m_fDistanceToIntersection;
+                                if (xLOSResult.m_uMaterialResponseHashID)
+                                {
+                                    const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(xLOSResult.m_uMaterialResponseHashID, true);
+                                    if (pxMaterial && pxMaterial->GetSurfaceTypeHash())
+                                    {
+                                        pxExit->m_uSurface = pxMaterial->GetSurfaceTypeHash();
+                                    }
+                                }
+
+                                m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
+                            }
+
+                        }
+                        else
+                        {
+
+                            Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+                            if (pxExit)
+                            {
+                                pxExit->m_bIsExit = true;
+                                pxExit->m_xPosition = pxImpact->m_xPosition;
+                                pxExit->m_xNormal = -pxImpact->m_xNormal;
+                                pxExit->m_uSurface = pxImpact->m_uSurface;
+                                pxExit->m_iBoneID = u;
+
+                                pxExit->m_fDistanceToIntersection = pxImpact->m_fDistanceToIntersection;
+
+                                m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
+                            }
+                        }
+                    }
+                }
+
+                else if (pxSkin->m_pxSectionBoundingBoxData[u].m_uValid)
+                {
+
+                    Asura_Vector_3 xLocalOrigin = xBoneOri.ApplyTranspose(pxInputData->m_xOrigin - xBonePos);
+                    Asura_Vector_3 xLocalDirection = xBoneOri.ApplyTranspose(pxInputData->m_xDirection);
+
+                    const Asura_Bounding_Box &xBoundingBox = pxSkin->m_pxSectionBoundingBoxData[u].m_xBB;
+                    bool bStartsInside;
+                    float fDistanceToBB;
+                    Asura_Vector_3 xInboundNormal;
+                    Asura_Vector_3 xImpactPoint;
+
+                    if (Asura_Maths::RayIntersectsBoundingBox(xLocalOrigin, xLocalDirection, xBoundingBox, &fDistanceToBB, &xImpactPoint, &bStartsInside, &xInboundNormal) && fDistanceToBB < pxInputData->m_fInitialMaximumRange)
+                    {
+
+
+                        Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>, Sniper2_DetailedLOS_BoneSurfaceIntersection *, Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = m_pxDetailedLOS_Result->BeginBoneIntersectionIteration();
+
+                        m_pxDetailedLOS_Result->m_bBoneHit = true;
+                        m_pxDetailedLOS_Result->m_pbBonesHit[u] = true;
+
+
+                        Sniper2_DetailedLOS_BoneSurfaceIntersection *pxImpact = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+                        if (pxImpact)
+                        {
+                            pxImpact->m_bIsExit = false;
+                            pxImpact->m_xPosition = xImpactPoint * xBoneOri + xBonePos;
+                            pxImpact->m_xNormal = xInboundNormal * xBoneOri;
+                            pxImpact->m_uSurface = GetSurfaceTypeHash();
+                            pxImpact->m_iBoneID = u;
+                            pxImpact->m_fDistanceToIntersection = fDistanceToBB;
+
+                            m_pxDetailedLOS_Result->AddBoneIntersection(pxImpact, xIterator);
+                        }
+                        if (fDistanceToBB < pxOutputData->m_fDistanceToIntersection)
+                        {
+                            pxOutputData->m_iHitBoneID = u;
+                            pxOutputData->m_iHitAttachmentID = -1;
+                            pxOutputData->m_fDistanceToIntersection = fDistanceToBB;
+                            pxOutputData->m_xNormal = xInboundNormal * xBoneOri;
+                            pxOutputData->m_uMaterialResponseHashID = 0;
+                            pxOutputData->m_usPolyFlags = 0;
+                            pxOutputData->m_bStartedInside = bStartsInside;
+                            pxOutputData->m_uHitEntity = GetGuid();
+                            bHit = true;
+                        }
+                        xLocalOrigin += xLocalDirection * pxInputData->m_fInitialMaximumRange;
+                        xLocalDirection *= -1.0f;
+                        if (Asura_Maths::RayIntersectsBoundingBox(xLocalOrigin, xLocalDirection, xBoundingBox, &fDistanceToBB, &xImpactPoint, &bStartsInside, &xInboundNormal))
+                        {
+
+                            Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+                            if (pxExit)
+                            {
+                                pxExit->m_bIsExit = true;
+                                pxExit->m_xPosition = xImpactPoint * xBoneOri + xBonePos;
+                                pxExit->m_xNormal = xInboundNormal * xBoneOri;
+                                pxExit->m_uSurface = GetSurfaceTypeHash();
+                                pxExit->m_iBoneID = u;
+
+                                pxExit->m_fDistanceToIntersection = pxInputData->m_fInitialMaximumRange - fDistanceToBB;
+
+                                m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
+                            }
+
+                        }
+                        else
+                        {
+
+                            Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+                            if (pxExit)
+                            {
+                                pxExit->m_bIsExit = true;
+                                pxExit->m_xPosition = pxImpact->m_xPosition;
+                                pxExit->m_xNormal = -pxImpact->m_xNormal;
+                                pxExit->m_uSurface = pxImpact->m_uSurface;
+                                pxExit->m_iBoneID = u;
+
+                                pxExit->m_fDistanceToIntersection = pxImpact->m_fDistanceToIntersection;
+
+                                m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    m_pxDetailedLOS_Result->PruneIntersectionList();
+
+    if (s_bFullDetailPredictiveLOS)
+    {
+        UnsetDetailedLOSSkin();
+    }
+
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxFirstImpact = m_pxDetailedLOS_Result->GetFirstBoneImpact();
+    if (pxFirstImpact)
+    {
+        m_pxDetailedLOS_Result->m_uImpactSurface = pxFirstImpact->m_uSurface;
+    }
+
+    float fFurthestExit = pxInputData->m_fInitialMaximumRange;
+
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxLastExit = m_pxDetailedLOS_Result->GetLastBoneExit();
+    if (pxLastExit)
+    {
+        m_pxDetailedLOS_Result->m_xFinalExitPoint = pxLastExit->m_xPosition;
+        fFurthestExit -= pxLastExit->m_fDistanceToIntersection;
+        m_pxDetailedLOS_Result->m_uExitSurface = pxLastExit->m_uSurface;
+    }
+
+
+    Asura_Vector_3 xSkinPos = xTransforms.GetBaseTransform().GetTranslation() + xOffset;
+    Asura_Matrix_3x3 xSkinOri;
+    xTransforms.GetBaseTransform().ToMatrix(xSkinOri);
+
+    Asura_AnimationAttachment *pxAttachment = pxAnim->GetFirstAttachment();
+    while (pxAttachment)
+    {
+        if (pxAttachment->CanBeTestedForLOS())
+        {
+
+            Asura_Vector_3 xWorldPosition;
+            Asura_Matrix_3x3 xWorldOrientation;
+            if (pxAttachment->GetWorldRelativePosition(&xWorldPosition, &xWorldOrientation))
+            {
+                xWorldPosition += xOffset;
+
+                unsigned int auMaterials[8];
+                bool bGotMaterials = false;
+
+
+                Asura_LOS_OutputData xLOSResultIn;
+                xLOSResultIn.Reset(pxInputData->m_fInitialMaximumRange);
+                bool bHitAttachment = pxAttachment->LOSTest(xWorldPosition, xWorldOrientation, pxInputData, &xLOSResultIn);
+                if (bHitAttachment)
+                {
+
+
+
+
+
+                    if (xLOSResultIn.m_iHitAttachmentID == -1)
+                    {
+                        xLOSResultIn.m_iHitAttachmentID = pxAttachment->GetID();
+                    }
+
+                    if (xLOSResultIn.m_fDistanceToIntersection < pxOutputData->m_fDistanceToIntersection)
+                    {
+                        *pxOutputData = xLOSResultIn;
+                        pxOutputData->m_uHitEntity = GetGuid();
+                        bHit = true;
+
+
+
+                        pxOutputData->m_iHitBoneID = pxAttachment->GetBoneID();
+
+                        m_pxDetailedLOS_Result->m_uImpactSurface = 0;
+                        if (pxAttachment->GetAttachedAnimation())
+                        {
+                            const Asura_Hierarchy_Skin *pxAttachedSkin = pxAttachment->GetAttachedAnimation()->GetSkin();
+                            if (pxAttachedSkin)
+                            {
+                                if (pxAttachedSkin->GetMaterials(8, auMaterials, false))
+                                {
+                                    pxOutputData->m_uMaterialResponseHashID = auMaterials[0];
+                                    if (auMaterials[0])
+                                    {
+
+                                        const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(auMaterials[0], true);
+                                        if (pxMaterial)
+                                        {
+                                            m_pxDetailedLOS_Result->m_uImpactSurface = pxMaterial->GetSurfaceTypeHash();
+                                        }
+                                    }
+                                    bGotMaterials = true;
+                                }
+                            }
+                        }
+                    }
+
+                    if (xLOSResultIn.m_fDistanceToIntersection < m_pxDetailedLOS_Result->m_fFirstAttachDist)
+                    {
+                        m_pxDetailedLOS_Result->m_fFirstAttachDist = xLOSResultIn.m_fDistanceToIntersection;
+                        m_pxDetailedLOS_Result->m_iFirstAttachID = xLOSResultIn.m_iHitAttachmentID;
+                    }
+
+
+
+
+                    Asura_LOS_InputData xLOSSettings(pxInputData->m_xOrigin + pxInputData->m_xDirection * pxInputData->m_fInitialMaximumRange, -pxInputData->m_xDirection, pxInputData->m_uEntityToIgnore, pxInputData->m_fInitialMaximumRange);
+                    Asura_LOS_OutputData xLOSResultOut;
+                    xLOSResultOut.Reset(pxInputData->m_fInitialMaximumRange);
+                    if (pxAttachment->LOSTest(xWorldPosition, xWorldOrientation, &xLOSSettings, &xLOSResultOut))
+                    {
+                        if (xLOSResultOut.m_fDistanceToIntersection < fFurthestExit)
+                        {
+                            fFurthestExit = xLOSResultOut.m_fDistanceToIntersection;
+                            m_pxDetailedLOS_Result->m_xFinalExitPoint = xLOSSettings.m_xOrigin + xLOSSettings.m_xDirection * fFurthestExit;
+
+
+
+                            m_pxDetailedLOS_Result->m_iExitAttachID = xLOSResultOut.m_iHitAttachmentID == -1 ? pxAttachment->GetID() : xLOSResultOut.m_iHitAttachmentID;
+
+                            m_pxDetailedLOS_Result->m_uExitSurface = 0;
+                            if (!bGotMaterials)
+                            {
+                                if (pxAttachment->GetAttachedAnimation())
+                                {
+
+                                    const Asura_Hierarchy_Skin *pxAttachedSkin = pxAttachment->GetAttachedAnimation()->GetSkin();
+                                    if (pxAttachedSkin)
+                                    {
+                                        if (pxAttachedSkin->GetMaterials(8, auMaterials, false))
+                                        {
+                                            bGotMaterials = true;
+                                        }
+                                    }
+                                }
+                            }
+                            if (bGotMaterials && auMaterials[0])
+                            {
+
+                                const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(auMaterials[0], true);
+                                if (pxMaterial)
+                                {
+                                    m_pxDetailedLOS_Result->m_uExitSurface = pxMaterial->GetSurfaceTypeHash();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+
+        pxAttachment = pxAttachment->GetNextAttachment();
+    }
+
+    return bHit;
+}
 // match: 0x01534200
 // Sniper2_ClientEntity_PhysicalObject::SetPredictiveLOS
 void Sniper2_ClientEntity_PhysicalObject::SetPredictiveLOS(const Asura_Vector_3 &xOrigin, float fSpeed, bool bFullDetail)

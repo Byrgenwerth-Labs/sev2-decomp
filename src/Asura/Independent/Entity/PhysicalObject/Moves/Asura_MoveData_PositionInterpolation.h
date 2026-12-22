@@ -85,15 +85,15 @@ public:
     void SetInitial(const Asura_Vector_3 &xInitial) { m_bInitialSet = true; m_xInitial = xInitial; m_xCurrent = m_xInitial; m_xActual = m_xInitial; }
     // match: 0x00E50430
     void SetInitial(const Asura_AVector3 &xInitial) { m_bInitialSet = true; m_xInitial = xInitial; m_xCurrent = m_xInitial; m_xActual = m_xInitial; }
-    void SetFinal(const Asura_Vector_3 &);
+    void SetFinal(const Asura_Vector_3 &xFinal) { m_bFinalSet = true; m_xFinal = xFinal; } // match: 0x01538920
     void SetFinal(const Asura_AVector3 &xFinal) { m_bFinalSet = true; m_xFinal = xFinal; }
-    void SetDuration(const float);
+    void SetDuration(const float fDuration) { m_bDurationBased = true; m_fDuration = fDuration; } // match: 0x01538AB0
     void SetSpeed(const float);
     // match: 0x00E5BEB0
     bool IsDurationBased() const { return static_cast<bool>(m_bDurationBased); }
     // match: 0x00E5BF00
     bool IsSpeedBased() const { return static_cast<bool>(m_bSpeedBased); }
-    void SetMovementOffsetOperation(const MovementOffsetOperation);
+    void SetMovementOffsetOperation(const MovementOffsetOperation eOperation) { m_eMovementOffsetOperation = eOperation; } // match: 0x01538B20
     // match: 0x00E580A0
     MovementOffsetOperation GetMovementOffsetOperation() const { return static_cast<MovementOffsetOperation>(m_eMovementOffsetOperation); }
     void SetVelocityOperation(const VelocityOperation);

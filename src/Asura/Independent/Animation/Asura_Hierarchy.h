@@ -60,7 +60,6 @@ public:
     /* 0x000C */ Asura_Matrix_3x3 Matrix;
     /* 0x0030 */ int BoneIndex;
     /* 0x0034 */ unsigned int uNameHash;
-    void SetName(const char *szName);
 
 
 
@@ -102,7 +101,8 @@ public:
 
 
 
-
+ // match: 0x00C309E0
+    void SetName(const char *szName) { xName = szName; uNameHash = Asura_GetHashID(szName); }
  // match: 0x00B88560
     Asura_String &GetName() { return xName; }
     const Asura_String &GetName() const;
@@ -198,7 +198,6 @@ public:
 // pdbx: 0x662A, 28 bytes
 class Asura_Hierarchy_SectionBoundingBox {
 public:
-    Asura_Hierarchy_SectionBoundingBox();
     /* 0x0000 */ Asura_Bounding_Box m_xBB;
     union {
         struct {
@@ -207,42 +206,43 @@ public:
         };
         /* 0x0018 */ unsigned int m_uFlags;
     };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ // match: 0x00C30EE0
+    Asura_Hierarchy_SectionBoundingBox()
+    {
+
+        m_xBB.Reset();
+        m_uFlags = 0;
+    }
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -316,8 +316,6 @@ public:
     /* 0x0000 */ float m_fFOVScaledDistance;
     /* 0x0004 */ int m_iMaxBone;
 };
-
-
 // vtable: 0x0192182C
 // pdbx: 0x5FCA, 176 bytes
 class Asura_Hierarchy_Skin {
@@ -326,6 +324,8 @@ public:
     typedef bool __cdecl MaterialMatchesProperyFn(const unsigned int);
     Asura_Hierarchy_Skin();
     virtual ~Asura_Hierarchy_Skin(); // vtable +0x00
+    // match: 0x01533F70
+    int GetNumberOfBones() const { return NumberOfBones; }
  // match: 0x00B7BEF0
     const char *GetName() const { return Name.GetString(); }
     // match: 0x00B6FD70
@@ -334,30 +334,30 @@ public:
     unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
     // match: 0x00B8BAA0
     unsigned int GetBoneHashID(int iBoneID) const { return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u; }
-    int GetNumberOfBones() const;
+
+ // match: 0x00C2FBF0
+    void Initialise(int numberOfVertices, int numberOfBones) {
+        ASURA_ASSERT(!m_pxBoneRestPoseTransforms && !m_pxBoneRestPoseInverseTransforms, "Already initialised");
+        ASURA_ASSERT(!ParentBone && !BoneRestPose, "Already initialised");
+        NumberOfVertices = numberOfVertices;
+        NumberOfBones = numberOfBones;
+        for (unsigned int uItr = 0; uItr < 3; uItr++)
+        {
+            m_axBoneLODLevels[uItr].m_iMaxBone = Asura_Maths::Min<int>(m_axBoneLODLevels[uItr].m_iMaxBone, numberOfBones - 1);
+        }
+
+        if (Asura_PlatformHierarchy_NeedIndependentSkinData() && numberOfVertices != 0)
+        {
+            VertexData = new Asura_Hierarchy_Skin_Vertex[numberOfVertices];
+        }
+
+        ParentBone = (numberOfBones > 0) ? new int[numberOfBones] : NULL;
+        BoneRestPose = (NumberOfBones > 0) ? new Asura_Hierarchy_Bone_RestFrame[NumberOfBones] : NULL;
+
+        m_pxBoneRestPoseInverseTransforms = (NumberOfBones > 0) ? new Asura_AMatrix4x4[NumberOfBones] : NULL;
+        m_pxBoneRestPoseTransforms = (NumberOfBones > 0) ? new Asura_AMatrix4x4[NumberOfBones] : NULL;
+    }
     void Reset();
-    void Initialise(int numberOfVertices, int numberOfBones);
-private:
-    void Initialise();
-public:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
  // match: 0x00BBB9A0
     bool IsSkinnedModel() const { return NumberOfVertices != 0; }
 
@@ -365,6 +365,9 @@ public:
  // match: 0x00BB96E0
     virtual int GetMirroredBone(int iBone) const { return (m_piMirroredBone != NULL) ? m_piMirroredBone[iBone] : iBone; } // vtable +0x04
     virtual void ApplyMirroring(int iBone, bool bDeltaAnim, Asura_Quat &xQuat, Asura_Vector_3 &xPos) const; // vtable +0x08
+private:
+    void Initialise();
+public:
     /* 0x0004 */ int NumberOfBones;
     /* 0x0008 */ int NumberOfVertices;
     /* 0x000C */ Asura_Hierarchy_Skin_Vertex *VertexData;
@@ -372,9 +375,6 @@ public:
     /* 0x0014 */ Asura_Hierarchy_Section *SectionData;
     /* 0x0018 */ Asura_Hierarchy_SectionBoundingBox *m_pxSectionBoundingBoxData;
     void SetupBB();
-
-
-
 
 
 
@@ -882,7 +882,8 @@ public:
     const Asura_Bounding_Box *GetBB() const { return m_pxBB; }
     void SetBB(const Asura_Bounding_Box *pxBB);
     float GetBoundingRadius() const;
-    void SetLoopPoint(float fLoopPoint);
+ // match: 0x00C32C30
+    void SetLoopPoint(float fLoopPoint) { m_fLoopPoint = Asura_Maths::ClampToRange<float>(fLoopPoint, 0.0f, 1.0f); }
     float GetLoopPoint() const;
     void MakeCompressedKeyFrames();
     void RemakeCompressedKeyFrames();
@@ -925,12 +926,10 @@ public:
 
 
 
-
  // match: 0x00D311D0
     bool HasFacialAnimation() const { return m_bHasFacialAnimation; }
     bool GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const;
     bool GetPositionOfFlagEnd(int iFlag, float &fParametricPosition) const;
-    Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList();
     const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagReferenceList; }
     /* 0x0000 */ Asura_String Name;
     /* 0x000C */ unsigned int m_uHashID;
@@ -951,6 +950,8 @@ public:
     /* 0x003C */ Asura_Animation_Sound *m_pxAnimationSounds;
     /* 0x0040 */ int m_iNumberOfSoundDefns;
     /* 0x0044 */ Asura_Hierarchy_Sound *m_pxSoundDefns;
+ // match: 0x00C32CD0
+    Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() { return m_xMetaTagReferenceList; }
     /* 0x0048 */ bool m_bHasMovementData;
     /* 0x004C */ Asura_Hierarchy_Bone *m_pxCompressedBoneData;
     /* 0x0050 */ unsigned int m_uTotalNumberOfCompressedKeyFrames;
@@ -966,7 +967,6 @@ private:
     /* 0x0074 */ unsigned int *m_puBoneIDs;
     /* 0x0078 */ Asura_Collection_Vector<unsigned int> m_xMetaTagReferenceList;
 };
-
 
 
 

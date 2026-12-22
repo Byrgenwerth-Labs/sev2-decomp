@@ -37,12 +37,18 @@ public:
     void FlushCachedData();
     static void FlushCachedDataForAllInstances();
     static Asura_Physics_RigidBodyInstance *GetInstancePointer(int iHandle);
-    bool IsIgnore() const { return m_bIgnore; } // match: 0x010CFA30
-    bool IsDynamic() const { return !IsStatic() && !IsExternallyControlled(); } // match: 0x010D0AD0
-    bool IsActor() const { return m_bActor; } // match: 0x010CFA80
-    bool IsExternallyControlled() const { return m_bExternallyControlled; } // match: 0x010D0B60
-    bool IsStatic() const { return m_bStatic; } // match: 0x010D0BB0
-    bool IsAsleep() const { return m_bAsleep; } // match: 0x010CFAD0
+ // match: 0x010CFA30
+    bool IsIgnore() const { return m_bIgnore; }
+ // match: 0x010D0AD0
+    bool IsDynamic() const { return !IsStatic() && !IsExternallyControlled(); }
+ // match: 0x010CFA80
+    bool IsActor() const { return m_bActor; }
+ // match: 0x010D0B60
+    bool IsExternallyControlled() const { return m_bExternallyControlled; }
+ // match: 0x010D0BB0
+    bool IsStatic() const { return m_bStatic; }
+ // match: 0x010CFAD0
+    bool IsAsleep() const { return m_bAsleep; }
     bool IsWideAwake() const;
  // match: 0x0110A920
     bool ShouldWakePartner() const { return (!m_bMotionless && !m_bAsleep); }
@@ -51,7 +57,8 @@ public:
     const Asura_AVector3 &GetForceEffect() const;
     const Asura_AMatrix3x3 &GetOrientation() const;
     const Asura_AVector3 &GetRenderingPosition() const;
-    const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; } // match: 0x00EB9AE0
+ // match: 0x00EB9AE0
+    const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; }
  // match: 0x010E6830
     const Asura_AVector3 &GetPreviousCentreOfMass() const { return m_xBodyState.m_xPreviousCentreOfMass; }
     const Asura_AVector3 &GetCollisionMeshCentre() const;
@@ -72,15 +79,8 @@ public:
     void SetActorSuperSlidyOnFloor(bool bSuperSlidy);
     bool GetActorSuperSlidyOnFloor() const;
     void SetActorShouldTreatSteepSlopesAsVertical(bool bVertical);
-    bool GetActorShouldTreatSteepSlopesAsVertical() const;
-    void SetActorMoveAsVehicle(bool bMoveAsVehicle);
-    bool GetActorMoveAsVehicle() const { return m_bActor_MoveAsVehicle; } // match: 0x010D0C00
-    void SetActorDontPushActors(bool bDontPushActors);
-    bool GetActorDontPushActors() const;
-    void SetLockYAxisToBeVertical(bool);
-    void SetAllSurfacesWalkable(bool bSet);
-    bool GetAllSurfacesWalkable() const;
-    void SetNotWalkableSurfaceFlags(unsigned short usFlags);
+ // match: 0x010D0C00
+    bool GetActorMoveAsVehicle() const { return m_bActor_MoveAsVehicle; }
     unsigned short GetNotWalkableSurfaceFlags() const;
     void SetPolyFlagsToReturnForActorCollision(unsigned short usFlags);
     unsigned short GetPolyFlagsToReturnForActorCollision() const;
@@ -380,14 +380,20 @@ public:
             *m_ppxPrevInstanceNextPointer = m_pxNextInstance;
         }
     }
+    bool GetActorShouldTreatSteepSlopesAsVertical() const;
+    void SetActorMoveAsVehicle(bool bMoveAsVehicle);
+    void SetActorDontPushActors(bool bDontPushActors);
+    bool GetActorDontPushActors() const;
+    void SetLockYAxisToBeVertical(bool);
+    void SetAllSurfacesWalkable(bool bSet);
+    bool GetAllSurfacesWalkable() const;
+    void SetNotWalkableSurfaceFlags(unsigned short usFlags);
 };
-
  // match: 0x010F9380
 inline Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::GetInstancePointer(int iHandle)
 {
     return GetPool()->GetPointer(iHandle);
 }
-
  // match: 0x010E8030
 // stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetRenderingPosition() const
@@ -395,28 +401,22 @@ inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetRenderingPositi
     CalculateRenderingPosition();
     return m_xInstancePosition;
 }
-
  // match: 0x010F9760
 inline float Asura_Physics_RigidBodyInstance::GetInvMass(bool bReturnEffectiveValue) const
 {
     return (bReturnEffectiveValue && (m_bStatic || m_bExternallyControlled)) ? 0.0f : m_fInvMass;
 }
-
  // match: 0x010FC500
 inline void Asura_Physics_RigidBodyInstance::Sleep()
 {
     m_bAsleep = 1;
 }
-
  // match: 0x010FCA60
 inline void Asura_Physics_RigidBodyInstance::SetActorIsSuperSlidy(bool bSuperSlidy) { m_bActor_SuperSlidy = bSuperSlidy; }
-
  // match: 0x010FC950
 inline bool Asura_Physics_RigidBodyInstance::GetActorIsSuperSlidy() const { return m_bActor_SuperSlidy; }
-
  // match: 0x010FCCA0
 inline void Asura_Physics_RigidBodyInstance::SetActorSuperSlidyOnFloor(bool bSuperSlidy) { m_bActor_SuperSlidyOnFloor = bSuperSlidy; }
-
  // match: 0x010FCB90
 inline bool Asura_Physics_RigidBodyInstance::GetActorSuperSlidyOnFloor() const { return m_bActor_SuperSlidyOnFloor; }
 
@@ -608,3 +608,23 @@ inline Asura_Physics_RigidBodyInstance::Asura_Physics_RigidBodyInstance() {}
 
  // match: 0x0112F480
 inline Asura_Physics_RigidBodyInstance::~Asura_Physics_RigidBodyInstance() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0110B380
+inline Asura_Physics_BodyState *Asura_Physics_RigidBodyInstance::GetBodyState()
+{
+    return &m_xBodyState;
+}
