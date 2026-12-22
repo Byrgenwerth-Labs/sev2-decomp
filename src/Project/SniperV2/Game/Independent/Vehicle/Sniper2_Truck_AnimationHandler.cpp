@@ -183,8 +183,8 @@ void Sniper2_Truck_AnimationHandler::Shutdown()
     Asura_PFX_System::DestroyEffect(m_uRightBackWheelPFXHandle);
 }
 
-
 // match: 0x017CF8B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Truck_AnimationHandler::UpdateSkin()
 {
     Sniper2_Vehicle_AnimationHandler::UpdateSkin();
