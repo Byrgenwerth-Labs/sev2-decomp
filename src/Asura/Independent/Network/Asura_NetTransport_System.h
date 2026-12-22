@@ -270,47 +270,47 @@ private:
     static bool s_bPortSetExternally;
     static int s_iPacketHeaderSize;
 };
-// pdbx: 0x9BAF, 68 bytes
-class Asura_Network_MachineInfo {
-public:
-    Asura_Network_MachineInfo();
-    void SetConnectionHandle(Asura_NetConnection *pxConnection);
-    Asura_NetConnection *GetConnectionHandle() { return m_pxConnectionHandle; } // match: 0x01044E40
-    void ClearConnection();
-    bool IsValid() const { return m_pxConnectionHandle != NULL; } // match: 0x01044E80
-    unsigned int GetPing() const;
-    unsigned int GetTimeOfLastPing() const { return m_uTimeOfLastPing; } // match: 0x0106C360
-    void SetTimeOfLastPing(unsigned int uTime) { m_uTimeOfLastPing = uTime; } // match: 0x0106C3A0
-    void InitPing(unsigned int uPing) { unsigned int u; m_uPing = uPing; u = 0u; for (; u < 4u; u = u + 1) { m_auPingTable[u] = uPing; } } // match: 0x0106DE60
-    void SetPing(unsigned int uPing);
-    unsigned int GetIdleTime() const;
-    void AddSentBytes(unsigned int uNumBytes);
-    // match: 0x010670A0
-    void AddReceivedBytes(unsigned int uNumBytes) { m_uRecvBytes += Asura_NetTransport_System::GetPacketHeaderSize() + uNumBytes; }
-    void GetNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const { uSentBPS = m_uSentBPS; uRecvBPS = m_uRecvBPS; } // match: 0x01044F80
-    // match: 0x01044FE0
-    void GetPeakNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const { uSentBPS = m_uPeakSentBPS; uRecvBPS = m_uPeakRecvBPS; }
-    void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv);
-    void IncrementNumRetries();
-    void AddAcks(unsigned int uNumAcks);
-    float GetPacketLossPercent() const;
-    void ResetPacketLossStats();
-private:
-    /* 0x0000 */ Asura_NetConnection *m_pxConnectionHandle;
-    /* 0x0004 */ unsigned int m_uPing;
-    /* 0x0008 */ unsigned int m_auPingTable[4];
-    /* 0x0018 */ unsigned int m_uPingTableEntry;
-    /* 0x001C */ unsigned int m_uTimeOfLastPing;
-    /* 0x0020 */ float m_fClearTimestamp;
-    /* 0x0024 */ unsigned int m_uSentBytes;
-    /* 0x0028 */ unsigned int m_uRecvBytes;
-    /* 0x002C */ unsigned int m_uSentBPS;
-    /* 0x0030 */ unsigned int m_uRecvBPS;
-    /* 0x0034 */ unsigned int m_uPeakSentBPS;
-    /* 0x0038 */ unsigned int m_uPeakRecvBPS;
-    /* 0x003C */ unsigned int m_uNumRetries;
-    /* 0x0040 */ unsigned int m_uNumAcks;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x9A6A, 128 bytes
 class Asura_Network_SessionInfo {
 public:
@@ -386,20 +386,373 @@ inline unsigned int Asura_NetTransport_System::GetPasswordHash() { return s_uPas
 inline unsigned int Asura_NetTransport_System::GetMaxPlayersPerMachine() { return s_uMaxPlayersPerMachine; }
 // match: 0x0103C160
 inline int Asura_NetTransport_System::GetPacketHeaderSize() { return s_iPacketHeaderSize; }
-// match: 0x0103A050
-inline void Asura_Network_MachineInfo::SetPing(unsigned int uPing)
-{
-    m_auPingTable[m_uPingTableEntry++] = uPing;
-    m_uPingTableEntry &= 3;
-    unsigned int uPingSum = 0;
-    for (unsigned int u = 0; u < 4; ++u) {
-        uPingSum += m_auPingTable[u];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x9BAF, 68 bytes
+class Asura_Network_MachineInfo {
+public:
+
+    Asura_Network_MachineInfo();
+    void SetConnectionHandle(Asura_NetConnection *pxConnection);
+    void ClearConnection();
+
+    Asura_NetConnection *GetConnectionHandle() { return m_pxConnectionHandle; } // match: 0x01044E40
+    unsigned int GetIdleTime() const;
+
+
+    bool IsValid() const { return m_pxConnectionHandle != NULL; } // match: 0x01044E80
+
+
+    // match: 0x01044ED0
+    unsigned int GetPing() const {
+        ASURA_ASSERT(IsValid(), "ping of invalid connection requested");
+        return m_uPing;
     }
-    m_uPing = uPingSum >> 2;
-}
-// match: 0x0103C100
-inline void Asura_Network_MachineInfo::AddSentBytes(unsigned int uNumBytes) { m_uSentBytes += uNumBytes + Asura_NetTransport_System::GetPacketHeaderSize(); }
-// match: 0x0103C9B0
-inline void Asura_Network_MachineInfo::IncrementNumRetries() { ++m_uNumRetries; }
-// match: 0x01039C10
-inline void Asura_Network_MachineInfo::AddAcks(unsigned int uNumAcks) { m_uNumAcks += uNumAcks; }
+    unsigned int GetTimeOfLastPing() const { return m_uTimeOfLastPing; } // match: 0x0106C360
+    void SetTimeOfLastPing(unsigned int uTime) { m_uTimeOfLastPing = uTime; } // match: 0x0106C3A0
+    // match: 0x0106DE60
+    void InitPing(unsigned int uPing) {
+        m_uPing = uPing;
+        for (unsigned int u = 0; u < 4; ++u)
+        {
+            m_auPingTable[u] = uPing;
+        }
+    }
+    // match: 0x0103A050
+    void SetPing(unsigned int uPing) {
+        m_auPingTable[m_uPingTableEntry++] = uPing;
+        m_uPingTableEntry &= 3;
+        unsigned int uPingSum = 0;
+        for (unsigned int u = 0; u < 4; ++u)
+        {
+            uPingSum += m_auPingTable[u];
+        }
+        m_uPing = uPingSum >> 2;
+    }
+
+    void ResetPacketLossStats();
+
+
+
+
+    // match: 0x0103C100
+    void AddSentBytes(unsigned int uNumBytes) { m_uSentBytes += uNumBytes + Asura_NetTransport_System::GetPacketHeaderSize(); }
+    void AddReceivedBytes(unsigned int uNumBytes) { m_uRecvBytes += Asura_NetTransport_System::GetPacketHeaderSize() + uNumBytes; } // match: 0x010670A0
+    // match: 0x01044F80
+    void GetNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const {
+        uSentBPS = m_uSentBPS;
+        uRecvBPS = m_uRecvBPS;
+    }
+    // match: 0x01044FE0
+    void GetPeakNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const {
+        uSentBPS = m_uPeakSentBPS;
+        uRecvBPS = m_uPeakRecvBPS;
+    }
+
+    void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0103C9B0
+    void IncrementNumRetries() { ++m_uNumRetries; }
+    void AddAcks(unsigned int uNumAcks) { m_uNumAcks += uNumAcks; } // match: 0x01039C10
+    // match: 0x01045040
+    float GetPacketLossPercent() const {
+        if (m_uNumAcks != 0)
+        {
+            return (m_uNumRetries * 100.0f) / (m_uNumAcks + m_uNumRetries);
+
+        }
+        else
+        {
+            return m_uNumRetries != 0 ? 100.0f : 0.0f;
+        }
+    }
+
+private:
+    /* 0x0000 */ Asura_NetConnection *m_pxConnectionHandle;
+    /* 0x0004 */ unsigned int m_uPing;
+    /* 0x0008 */ unsigned int m_auPingTable[4];
+    /* 0x0018 */ unsigned int m_uPingTableEntry;
+    /* 0x001C */ unsigned int m_uTimeOfLastPing;
+    /* 0x0020 */ float m_fClearTimestamp;
+    /* 0x0024 */ unsigned int m_uSentBytes;
+    /* 0x0028 */ unsigned int m_uRecvBytes;
+    /* 0x002C */ unsigned int m_uSentBPS;
+    /* 0x0030 */ unsigned int m_uRecvBPS;
+    /* 0x0034 */ unsigned int m_uPeakSentBPS;
+    /* 0x0038 */ unsigned int m_uPeakRecvBPS;
+    /* 0x003C */ unsigned int m_uNumRetries;
+    /* 0x0040 */ unsigned int m_uNumAcks;
+};

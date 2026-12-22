@@ -1,6 +1,6 @@
 #pragma once
 #include "Network/Asura_Platform_NetSocket.h"
-template <typename T1, typename T2> class Asura_Collection_Map;
+#include "Collections/Asura_Collection_Map.h"
 template <typename T> class Asura_Collection_Vector;
 template <typename T> class Asura_ConstIterator_RandomAccess;
 template <typename T1, typename T2> class Asura_IteratorAdapter_KeyDataPair;
@@ -144,8 +144,8 @@ public:
         }
         // match: 0x01080870
         void RecordData(unsigned int uSize) { m_uData += uSize; }
-        unsigned int GetDataRate() const;
-        unsigned int GetPeakDataRate() const;
+        unsigned int GetDataRate() const { return m_uDataRate; } // match: 0x01045160
+        unsigned int GetPeakDataRate() const { return m_uPeakDataRate; } // match: 0x010451A0
     private:
         /* 0x0000 */ unsigned int m_uData;
         /* 0x0004 */ unsigned int m_uDataRate;
@@ -239,7 +239,7 @@ public:
                 m_axData[eDirection].RecordData(uSize);
             }
         }
-        const Asura_ReliableSocket_Info::Data *GetData() const;
+        const Asura_ReliableSocket_Info::Data *GetData() const { return m_axData; } // match: 0x010451E0
         /* 0x0000 */ char m_cReferenceCount;
     private:
         /* 0x0004 */ Asura_ReliableSocket_Info::Data m_axData[2];
@@ -250,10 +250,10 @@ public:
     static void RegisterMachine(const Asura_NetAddress &xDestination);
     static void UnregisterMachine(const Asura_NetAddress &xDestination);
     static void Update();
-    static Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<Asura_NetAddress,Asura_ReliableSocket_Info::Machine> > >,Asura_ReliableSocket_Info::Machine const > GetMachineIterator();
-    static const Asura_ReliableSocket_Info::Data *GetTotals();
+    static Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<Asura_NetAddress,Asura_ReliableSocket_Info::Machine> > >,Asura_ReliableSocket_Info::Machine const > GetMachineIterator() { return s_xMachines.BeginIteration(); } // match: 0x01045220
+    static const Asura_ReliableSocket_Info::Data *GetTotals() { return s_axTotalData; } // match: 0x010452A0
     static void SetTimeBetweenUpdates(unsigned int uTime);
-    static unsigned int GetTimeBetweenUpdates();
+    static unsigned int GetTimeBetweenUpdates() { return s_uTimeBetweenUpdates; } // match: 0x0103D1E0
 private:
     static bool CheckDirection(Asura_ReliableSocket_Info::DIRECTION eDirection);
     static const int iMAX_MACHINES_TO_LOG = 32;
