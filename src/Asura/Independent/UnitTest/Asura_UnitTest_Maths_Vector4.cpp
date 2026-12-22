@@ -534,8 +534,8 @@ void Asura_AVector4SetXYZWTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec4 == xVec4567);
 }
 // match: 0x01376790
-void Asura_AVector4GetElementTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector4GetElementTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec1234.GetElement(0u), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec1234.GetElement(1u), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(3.0f, xVec1234.GetElement(2u), 0.0f);
@@ -1128,8 +1128,8 @@ void Asura_AMatrix4x4ZeroTest::PerformTest()
     }
 }
 // match: 0x01384680
-void Asura_AMatrix4x4EqualityTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AMatrix4x4EqualityTest::PerformTest() {
     Asura_AMatrix4x4 xMatrix0(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatrix1(0.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatrix2(1.0f, 0.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
@@ -1303,8 +1303,8 @@ void Asura_AMatrix4x4IdentityTransformTest::PerformTest()
     xVec = xVec1234 * Asura_Maths::IdentityAMatrix4x4;
     ASURA_UNITTEST_CHECK(xVec == xVec1234);
 }
+
 // match: 0x013899B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix4x4TranslationTest::PerformTest() {
     Asura_AMatrix4x4 xTransMat;
     Asura_AVector3 xVec3;
@@ -1338,8 +1338,8 @@ void Asura_AMatrix4x4RotationTest::PerformTest()
     xRotMat.FromMatrix(xRotMat3x3);
     ASURA_UNITTEST_CHECK(Asura_AVector4(0, -1, 0, 1).ApproximatelyEquals(Asura_AVector4(0, 1, 0, 1) * xRotMat));
 }
+
 // match: 0x0138A420
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix4x4MultiplySequenceTest::PerformTest() {
     Asura_AMatrix4x4 xTransMat;
     xTransMat.Identity();

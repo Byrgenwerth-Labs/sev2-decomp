@@ -686,10 +686,10 @@ inline Asura_Vector_3 Asura_Vector_3::operator*(const Asura_Matrix_3x3 &m) const
 
     return result;
 }
-
-
-
-
+// match: 0x00B5EEB0
+inline bool Asura_Vector_3::operator==(const Asura_Vector_3 &v) const {
+    return x == v.x && y == v.y && z == v.z;
+}
 // match: 0x00B3FB40
 inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float epsilon) const
 {
@@ -701,10 +701,10 @@ inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float e
     return delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < epsilon;
 
 }
-
-
-
-
+// match: 0x00B617C0
+inline bool Asura_Vector_3::operator!=(const Asura_Vector_3 &v) const {
+    return !(x == v.x && y == v.y && z == v.z);
+}
 
 // match: 0x01025320
 inline Asura_Vector_3 Asura_Vector_3::Vector_Multiply(const Asura_Vector_3 &v1) const {
@@ -1592,6 +1592,7 @@ inline bool Asura_Bounding_Box::IntersectsSphere(const Asura_Vector_3 &centre, c
 
 
 
+
 // match: 0x00B42E20
 inline void Asura_Bounding_Box::Displace(const Asura_Vector_3 &displacement)
 {
@@ -1602,23 +1603,22 @@ inline void Asura_Bounding_Box::Displace(const Asura_Vector_3 &displacement)
     MaxZ += displacement.z;
     MinZ += displacement.z;
 }
-// match: 0x01322310
-inline Asura_Complex &Asura_Complex::operator*=(const Asura_Complex &xOther)
+
+
+
+
+// match: 0x00BCB900
+inline float Asura_RandomGenerator::GetFloat()
 {
-
-    float fAC = m_fR * xOther.m_fR;
-    float fAD = m_fR * xOther.m_fI;
-    float fBC = m_fI * xOther.m_fR;
-    float fBD = m_fI * xOther.m_fI;
-    m_fR = fAC - fBD;
-    m_fI = fAD + fBC;
-    return *this;
+    return static_cast<int>(GetIntU()) / 2147483648.0f;
 }
+// match: 0x00BCB830
+inline float Asura_RandomGenerator::GetFloat(float fMin, float fMax)
+{
+    ASURA_ASSERT(fMax >= fMin, "Asura_RandomGenerator::GetFloat: fMax<fMin");
 
-
-
-
-
+    return GetFloat() * (fMax - fMin) + fMin;
+}
 // match: 0x00BF2AA0
 inline int Asura_RandomGenerator::GetInt(int iMin, int iMax)
 {
@@ -1639,6 +1639,23 @@ inline unsigned int Asura_RandomGenerator::GetIntU(unsigned int uMin, unsigned i
     return GetInt(uMin, uMax);
 }
 
+
+
+
+
+
+// match: 0x01322310
+inline Asura_Complex &Asura_Complex::operator*=(const Asura_Complex &xOther)
+{
+
+    float fAC = m_fR * xOther.m_fR;
+    float fAD = m_fR * xOther.m_fI;
+    float fBC = m_fI * xOther.m_fR;
+    float fBD = m_fI * xOther.m_fI;
+    m_fR = fAC - fBD;
+    m_fI = fAD + fBC;
+    return *this;
+}
 // match: 0x01321970
 inline Asura_Complex &Asura_Complex::operator+=(const Asura_Complex &xOther)
 {

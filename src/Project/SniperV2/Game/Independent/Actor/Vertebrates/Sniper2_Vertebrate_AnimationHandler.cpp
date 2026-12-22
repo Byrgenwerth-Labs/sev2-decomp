@@ -1532,8 +1532,8 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateAnimState()
         UpdateAnimStateData(pxAnimSlow, pxAnimFast, true, m_fSpeedParametric, m_fMoveAngle, fTweenTime, bSync);
     }
 }
-
 // match: 0x0174FE10
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::UpdateAnimStateData(const Sniper2_Actor_AnimStateData *pxAnimDataSlow, const Sniper2_Actor_AnimStateData *pxAnimDataFast, const bool bLoop, float fBlendSpeed, const float fOSMoveDirAngle, float fTweenTime, const bool bSynch) {
     if (m_pxAnimation == NULL) {
 
@@ -4094,8 +4094,8 @@ void Sniper2_Vertebrate_AnimationHandler::SetIKSolverDefault()
 
     m_xIKSolver.SetRootRootBoneMaxMovement(dvs_fRootBoneMaxMovement);
 }
+
 // match: 0x0175B380
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::SetIKSolverProned() {
 
     if (true) {

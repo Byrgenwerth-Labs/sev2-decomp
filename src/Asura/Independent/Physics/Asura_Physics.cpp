@@ -1138,8 +1138,8 @@ void Asura_Physics_System::DebugRenderCanPlaceAtTest(const Asura_Vector_3 &xPosi
 
 
 
+
 // match: 0x010D25B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, const Asura_Collision_Object &xObject, const unsigned short usFlagsOfPolysToIgnore, const int iHandleOfObjectToIgnore, const unsigned short usFlagsOfPolysToTestFor, bool bConsiderStaticObjects, bool bConsiderDynamicObjects)
 {
     if (bConsiderDynamicObjects || bConsiderStaticObjects)
@@ -1213,8 +1213,8 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
 
 
 
+
 // match: 0x010D2AD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Collision_Object &xObject, const unsigned short usFlagsOfPolysToIgnore, const int iHandleOfObjectToIgnore, const unsigned short usFlagsOfPolysToTestFor, bool bConsiderStaticObjects, bool bConsiderDynamicObjects)
 {
     if (bConsiderDynamicObjects || bConsiderStaticObjects)
@@ -1293,8 +1293,8 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
 
 
 
+
 // match: 0x010D2FB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::CanPlaceSphereStackAt(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, unsigned short usFlagsOfPolysToIgnore, float fAllowedPenetration)
 {
 
@@ -1548,8 +1548,8 @@ Asura_AVector3 Asura_Physics_System::ClampToEdge(const Asura_AVector3 &xEdgePoin
 
 
 
+
 // match: 0x010D43D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::SweptSphereIntersectsTri(const Asura_AVector3 &xOrigin, const Asura_AVector3 &xDirection, const float fRadius, const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, const Asura_AVector3 &xV2, const Asura_AVector3 &xNormal, const Asura_Physics_EnvironmentCache *const pxEnvCache, const float fMaxAllowedDistance, bool &bFacingToward, float &fDistanceToIntersection, bool &bHitEdge, Asura_AVector3 &xContactNormal)
 {
     const float fEpsilon = 0.00001f;

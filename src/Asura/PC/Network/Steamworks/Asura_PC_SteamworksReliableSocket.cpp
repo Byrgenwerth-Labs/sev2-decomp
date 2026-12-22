@@ -1051,7 +1051,6 @@ bool Asura_SteamReliableSocket_Connection::IsLocalUser() const
 
 
 // match: 0x01415A40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_SteamReliableSocket_Listener::Asura_SteamReliableSocket_Listener()
 {
     if (!Asura_PC_Steamworks::IsInitialised()) {

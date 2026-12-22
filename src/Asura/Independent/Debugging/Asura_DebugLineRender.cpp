@@ -173,8 +173,8 @@ unsigned int Asura_DebugLineRender_LineSet::AddLine(const Asura_AVector3 &xStart
         return 0;
     }
 }
-
 // match: 0x00D53EB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_DebugLineRender_LineSet::AddArrow
 unsigned int Asura_DebugLineRender_LineSet::AddArrow(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, const unsigned int uARGB, const float fHeadProportion, const float fCrossSize)
 {

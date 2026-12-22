@@ -539,8 +539,8 @@ unsigned int Asura_Physics_CCD::FindContactPointsFromSupportFeatures(Asura_AVect
 
 
 }
+
 // match: 0x010DFD70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, float &fPenetration, Asura_AVector3 &xAxis) {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
     const Asura_AMatrix3x3 &xObjectBOrient = xObjectB.GetOrientation();
@@ -2609,8 +2609,8 @@ Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body 
     return xV0;
 }
 
+
 // match: 0x010E8880
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fSeparation, bool bWarmStart)
 {
 

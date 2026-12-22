@@ -244,8 +244,8 @@ void Asura_Animation_IK_Chain::SetBonesArrays(const int *piBonesArray, const int
         ASURA_ASSERT(*piItr == -1, "Not enough space in chain for data in array.");
     }
 }
+
 // match: 0x00BCDD10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation_IK_Chain::GetBoneDataFromAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTweenStore) {
     m_iAnimFlagsForLastFrame = xAnim.GetFlagsForAllAnimsLastFrame();
 
@@ -472,8 +472,8 @@ void Asura_Animation_IK_Chain::SetTargetLerp(float fLerp, bool bNow)
         m_fLerp = fLerp;
     }
 }
-
 // match: 0x00BCFEE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Animation_IK_Chain::MoveEverything(const Asura_AVector3 &xPosDelta, const Asura_Quat &xRotQuat, const Asura_AVector3 &xRotCentre)
 {
     if (xRotQuat.ApproximatelyEquals(Asura_Maths::IdentityQuat, 0.01f)) {
