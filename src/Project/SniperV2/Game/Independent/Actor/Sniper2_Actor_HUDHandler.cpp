@@ -298,8 +298,7 @@ bool Sniper2_Actor_HUDHandler::s_bBuddyIncapModifier;
 bool Sniper2_Actor_HUDHandler::s_bDisplaySearchProgressBar;
 // match: 0x016F2E70
 // Sniper2_Actor_HUDHandler::Sniper2_Actor_HUDHandler
-Sniper2_Actor_HUDHandler::Sniper2_Actor_HUDHandler(const Sniper2_ClientEntity_Actor &xClient)
-    : m_fLeft(static_cast<float>(Asura_Viewport::GetWidth()) * Asura_Camera::GetViewingArea()->m_fXOffset),
+Sniper2_Actor_HUDHandler::Sniper2_Actor_HUDHandler(const Sniper2_ClientEntity_Actor &xClient) : m_fLeft(static_cast<float>(Asura_Viewport::GetWidth()) * Asura_Camera::GetViewingArea()->m_fXOffset),
     m_fTop(static_cast<float>(Asura_Viewport::GetHeight()) * Asura_Camera::GetViewingArea()->m_fYOffset),
     m_fRight(m_fLeft + m_fWidth),
     m_fBottom(m_fTop + m_fHeight),
@@ -329,6 +328,7 @@ Sniper2_Actor_HUDHandler::Sniper2_Actor_HUDHandler(const Sniper2_ClientEntity_Ac
     m_uDescriptionsCount(0u),
     m_bPulseHealth(false),
     m_bMaskNoiseMeterSounds(false)
+
 {
     m_uOwnerGuid = xClient.GetGuid();
 
@@ -539,38 +539,40 @@ Asura_Vector_2 Sniper2_Actor_HUDHandler::GetScreenCoordinatesFrom3DPosition(Asur
 // Sniper2_Actor_HUDHandler::SetCanNotChangeStance
 void Sniper2_Actor_HUDHandler::SetCanNotChangeStance(unsigned int uStance)
 {
-    // pdbx: partial lift (3 of 23 instructions unrecognised)
-    unsigned int u;
-    u = 0u;
-    for (; u < 4u; u = u + 1) {
-        // unrec +0x003E: mov byte ptr [eax + 0x1e67bd8], 0
-        // unrec +0x0048: mov byte ptr [eax + 0x1e67bdc], 0
+    for (unsigned int u = 0; u < 4; u++)
+    {
+        s_bNoStanceChange[u] = false;
+        s_bStance[u] = false;
     }
-    // unrec +0x0054: mov byte ptr [eax + 0x1e67bd8], 1
-    if (m_fNoStanceChangeIconTimer == 0.0f) {
+    s_bNoStanceChange[uStance] = true;
+
+    if (m_fNoStanceChangeIconTimer == 0.0f)
+    {
         m_fNoStanceChangeIconTimer = 2.0f;
     }
-} // pdbx: the closing brace's line entry is line 552
+}
+
 // match: 0x016F3E10
 // Sniper2_Actor_HUDHandler::SetStance
 void Sniper2_Actor_HUDHandler::SetStance(unsigned int uStance)
 {
-    // pdbx: partial lift (5 of 21 instructions unrecognised)
-    bool bCanDisplay;
-    unsigned int u;
-    bCanDisplay = true;
-    u = 0u;
-    for (; u < 4u; u = u + 1) {
-        // unrec +0x0042: mov byte ptr [eax + 0x1e67bdc], 0
-        // unrec +0x004C: movzx ecx, byte ptr [eax + 0x1e67bd8]
-        // unrec +0x0053: test ecx, ecx
-        // unrec +0x0055: je 0x16f3e6b
-        bCanDisplay = false;
+    bool bCanDisplay = true;
+    for (unsigned int u = 0; u < 4; u++)
+    {
+        s_bStance[u] = false;
+
+
+        if (s_bNoStanceChange[u])
+        {
+            bCanDisplay = false;
+        }
     }
-    if (bCanDisplay) {
-        // unrec +0x0068: mov byte ptr [eax + 0x1e67bdc], 1
+
+    if (bCanDisplay)
+    {
+        s_bStance[uStance] = true;
     }
-} // pdbx: the closing brace's line entry is line 572
+}
 #if 0 // WIP // match: 0x016F3EB0
 // Sniper2_Actor_HUDHandler::Update
 void Sniper2_Actor_HUDHandler::Update()
@@ -840,162 +842,167 @@ void Sniper2_Actor_HUDHandler::SetActionPromptIndex(unsigned int uIndex, unsigne
 // Sniper2_Actor_HUDHandler::UpdateHeartRate
 void Sniper2_Actor_HUDHandler::UpdateHeartRate()
 {
-    // pdbx: partial lift (16 of 153 instructions unrecognised)
-    const Sniper2_Actor_HeartRateHandler *pxHeartRateHandler;
-    const Sniper2_Actor_InputHandler *pxInputHandler;
-    float fBeatsPerSecond;
-    static float fMaxFlashesPerSecond;
-    float xAngle;
-    float fBlinkRate;
-    float fTime;
-    float fOutput;
-    pxHeartRateHandler = m_xOwner.GetHeartRateHandler();
-    if (pxHeartRateHandler != NULL) {
-        Sniper2_Actor_HUDHandler::s_bHeartBeat = pxHeartRateHandler->ShouldHeartBeat();
-        // unrec +0x0050: fnstcw word ptr [ebp - 0x146]
-        // unrec +0x0056: movzx eax, word ptr [ebp - 0x146]
-        // unrec +0x005D: or eax, 0xc00
-        // unrec +0x0062: mov dword ptr [ebp - 0x14c], eax
-        // unrec +0x0068: fldcw word ptr [ebp - 0x14c]
-        // unrec +0x006E: fistp qword ptr [ebp - 0x154]
-        // unrec +0x0074: fldcw word ptr [ebp - 0x146]
-        // unrec +0x007A: mov eax, dword ptr [ebp - 0x154]
-        // unrec +0x0080: mov dword ptr [0x1e67bd4], eax
-        if (pxHeartRateHandler->CanEmptyLung()) {
-            Sniper2_Actor_HUDHandler::s_bEmptyLung = true;
-        } else {
-            Sniper2_Actor_HUDHandler::s_bEmptyLung = false;
+    const Sniper2_Actor_HeartRateHandler *pxHeartRateHandler = m_xOwner.GetHeartRateHandler();
+    if (pxHeartRateHandler != NULL)
+    {
+        s_bHeartBeat = pxHeartRateHandler->ShouldHeartBeat();
+        s_uHeartRate = static_cast<unsigned int>(pxHeartRateHandler->GetHeartRate());
+
+        if (pxHeartRateHandler->CanEmptyLung())
+        {
+            s_bEmptyLung = true;
         }
-        pxInputHandler = m_xOwner.GetInputHandler();
-        if (pxInputHandler != NULL) {
-            if (pxInputHandler->IsScoped() && !Sniper2_Actor_HUDHandler::s_bEmptyLung) {
-                if (pxHeartRateHandler->IsHit()) {
-                    m_bPulseHealth = true;
-                }
-            } else {
-                m_bPulseHealth = false;
-            }
-            if (Sniper2_FrontEnd_InGame::IsScopeMenuOpen(false)) {
-                // unrec +0x011E: mov eax, dword ptr [edx + 4]
-                // unrec +0x0121: mov ecx, dword ptr [eax + 8]
-                // unrec +0x012A: lea ecx, [edx + ecx + 4]
-                // unrec +0x012E: call 0xb040d5
-                // unrec +0x0133: movzx eax, al
-                // unrec +0x0136: test eax, eax
-                // unrec +0x0138: jne 0x16f4fd4
-                fBeatsPerSecond = m_xOwner.GetHeartRateHandler()->GetHeartRate() / 60.0f;
-                Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer = Asura_Timers::GetGameTimeSlice() * fBeatsPerSecond + Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer;
-                if (Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer > 1.0f) {
-                    Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer = Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer - 1.0f;
-                }
-            } else {
-                if (Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer != 0.0f) {
-                    Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer = 0.0f;
-                }
-            }
-            if (m_bPulseHealth) {
-                fBlinkRate = fMaxFlashesPerSecond;
-                fTime = Asura_Timers::GetLocalScaledTime();
-                fBlinkRate = 2.0f * Pi * fBlinkRate;
-                xAngle = fTime * fBlinkRate;
-                fOutput = Asura_Maths::Sine(xAngle);
-                if (fOutput >= 0.0f) {
-                    Sniper2_Actor_HUDHandler::s_bHeartBeatOn = true;
-                } else {
-                    Sniper2_Actor_HUDHandler::s_bHeartBeatOn = false;
-                }
-            } else {
-                Sniper2_Actor_HUDHandler::s_bHeartBeatOn = true;
-            }
+        else
+        {
+            s_bEmptyLung = false;
+        }
 
-            Sniper2_Actor_HUDHandler::s_bCanEmptyLungModifier = pxHeartRateHandler->CanEmptyLung();
-            Sniper2_Actor_HUDHandler::s_bCanTargetAssistModifier = pxHeartRateHandler->CanTargetAssist();
-            Sniper2_Actor_HUDHandler::s_bCanFocusTimeModifier = pxHeartRateHandler->CanFocusTime();
+        const Sniper2_Actor_InputHandler *pxInputHandler = m_xOwner.GetInputHandler();
+        if (pxInputHandler != NULL && pxInputHandler->IsScoped() && !s_bEmptyLung)
+        {
 
-            if (Sniper2_Actor_HUDHandler::s_fEmptyLungSaturateAtDuration > 0.0f) {
+            if (pxHeartRateHandler->IsHit())
+                m_bPulseHealth = true;
+        }
+        else
+        {
+            m_bPulseHealth = false;
+        }
 
-                Sniper2_Actor_HUDHandler::s_fEmptyLungDurationParametric = Asura_Maths::ClampToRange<float>(pxHeartRateHandler->GetEmptyLungDuration() / Sniper2_Actor_HUDHandler::s_fEmptyLungSaturateAtDuration, 0.0f, 1.0f);
+        if (Sniper2_FrontEnd_InGame::IsScopeMenuOpen(false) && !m_xOwner.IsDead())
+        {
 
+            float fBeatsPerSecond = m_xOwner.GetHeartRateHandler()->GetHeartRate() / 60.0f;
+
+            s_fHeartRateAnimTimer += Asura_Timers::GetGameTimeSlice() * fBeatsPerSecond;
+            if (s_fHeartRateAnimTimer > 1.0f)
+            {
+                s_fHeartRateAnimTimer -= 1.0f;
             }
+        }
+        else if (s_fHeartRateAnimTimer != 0.0f)
+        {
+
+            s_fHeartRateAnimTimer = 0.0f;
+        }
+
+
+        if (m_bPulseHealth)
+        {
+            static float fMaxFlashesPerSecond = 1.5f;
+            float fBlinkRate = fMaxFlashesPerSecond;
+            float fTime = Asura_Timers::GetLocalScaledTime();
+
+            fBlinkRate = 2.0f * Pi * fBlinkRate;
+            float xAngle = fTime * fBlinkRate;
+
+            float fOutput = Asura_Maths::Sine(xAngle);
+
+            if (fOutput >= 0.0f)
+            {
+                s_bHeartBeatOn = true;
+            }
+            else
+            {
+                s_bHeartBeatOn = false;
+            }
+        }
+        else
+        {
+            s_bHeartBeatOn = true;
+        }
+
+
+
+        s_bCanEmptyLungModifier = pxHeartRateHandler->CanEmptyLung();
+        s_bCanTargetAssistModifier = pxHeartRateHandler->CanTargetAssist();
+        s_bCanFocusTimeModifier = pxHeartRateHandler->CanFocusTime();
+
+        if (s_fEmptyLungSaturateAtDuration > 0.0f)
+        {
+            s_fEmptyLungDurationParametric = Asura_Maths::ClampToRange<float>(pxHeartRateHandler->GetEmptyLungDuration() / s_fEmptyLungSaturateAtDuration, 0.0f, 1.0f);
         }
     }
-} // pdbx: the closing brace's line entry is line 925
+
+}
 // match: 0x016F53F0
 // Sniper2_Actor_HUDHandler::UpdateWind
 void Sniper2_Actor_HUDHandler::UpdateWind()
 {
-    // pdbx: partial lift (3 of 108 instructions unrecognised)
-    float fWindDP;
-    float fHUDWindIndicator;
-    float fMaxWindSpeed;
-    if (Sniper2_Settings::IsWindEnabled()) {
-        if (Sniper2_ClientEntity_Affector_Wind::GetAffectorInstance()) {
-            Sniper2_Actor_HUDHandler::s_bDisplayWindMeter = true;
-            Asura_Vector_3 xWindVelocity(Sniper2_ClientEntity_Affector_Wind::GetVelocity());
-            Asura_Vector_3 xWindDirection(xWindVelocity);
-            m_fWindSpeedForPlayer = xWindDirection.Normalise();
-            Asura_AVector3 xAimDirection;
-            m_xOwner.GetAimDirection(xAimDirection);
-            Asura_Vector_3 xForward(xAimDirection);
-            xForward.y = 0.0f;
-            Asura_Matrix_3x3 xOri;
-            Asura_Maths::OrientationFromDirection(xOri, xForward);
+    if (Sniper2_Settings::IsWindEnabled() && Sniper2_ClientEntity_Affector_Wind::GetAffectorInstance())
+    {
+        s_bDisplayWindMeter = true;
 
-            Asura_Vector_3 xRight(xOri.e11, xOri.e21, xOri.e31);
+        Asura_Vector_3 xWindVelocity(Sniper2_ClientEntity_Affector_Wind::GetVelocity());
+        Asura_Vector_3 xWindDirection(xWindVelocity);
+        m_fWindSpeedForPlayer = xWindDirection.Normalise();
+
+        Asura_AVector3 xAimDirection;
+
+        m_xOwner.GetAimDirection(xAimDirection);
+
+        Asura_Vector_3 xForward(xAimDirection);
+        xForward.y = 0.0f;
+        xForward.Normalise();
 
 
+        Asura_Matrix_3x3 xOri;
+        Asura_Maths::OrientationFromDirection(xOri, xForward);
 
 
-            fWindDP = xRight * xWindDirection;
-            m_fWindSpeedForPlayer = m_fWindSpeedForPlayer * fWindDP;
-
-            fMaxWindSpeed = Sniper2_ClientEntity_Affector_Wind::GetMaxWindSpeed();
-
-            fHUDWindIndicator = 0.5f;
-
-            if (fMaxWindSpeed > 0.0f) {
-
-                fHUDWindIndicator = m_fWindSpeedForPlayer / fMaxWindSpeed;
-                fHUDWindIndicator = fHUDWindIndicator * 0.5f;
-                fHUDWindIndicator = fHUDWindIndicator + 0.5f;
-            }
-
-            Sniper2_Actor_HUDHandler::s_fWindSpeed = fHUDWindIndicator;
+        Asura_Vector_3 xRight(xOri.e11, xOri.e21, xOri.e31);
 
 
 
-            // unrec +0x01C9: comisd xmm0, xmmword ptr [0x1a05360]
-            // unrec +0x01D1: jbe 0x16f55d5
-            Sniper2_Actor_HUDHandler::s_fWindDirection = 1.0f;
-            // unrec +0x01E3: jmp 0x16f560d
-            if (0.5 > Sniper2_Actor_HUDHandler::s_fWindSpeed) {
 
-                Sniper2_Actor_HUDHandler::s_fWindDirection = -1.0f;
+        float fWindDP = xRight * xWindDirection;
+        m_fWindSpeedForPlayer *= fWindDP;
 
-            } else {
+        float fMaxWindSpeed = Sniper2_ClientEntity_Affector_Wind::GetMaxWindSpeed();
 
-                Sniper2_Actor_HUDHandler::s_fWindDirection = 0.0f;
-            }
+        float fHUDWindIndicator = 0.5f;
 
-            return;
+        if (fMaxWindSpeed > 0.0f)
+        {
+            fHUDWindIndicator = m_fWindSpeedForPlayer / fMaxWindSpeed;
+            fHUDWindIndicator *= 0.5f;
+            fHUDWindIndicator += 0.5f;
+        }
+
+
+        s_fWindSpeed = fHUDWindIndicator;
+
+
+
+        if (s_fWindSpeed > 0.5)
+        {
+            s_fWindDirection = 1.0f;
+        }
+        else if (0.5 > s_fWindSpeed)
+        {
+
+            s_fWindDirection = -1.0f;
+        }
+        else
+        {
+
+            s_fWindDirection = 0.0f;
         }
     }
-    Sniper2_Actor_HUDHandler::s_bDisplayWindMeter = false;
+    else
+    {
+        s_bDisplayWindMeter = false;
+    }
 }
 // match: 0x016F5800
 // Sniper2_Actor_HUDHandler::UpdateAwarenessMeterColour
 unsigned int Sniper2_Actor_HUDHandler::UpdateAwarenessMeterColour(const Sniper2_ClientEntity_PhysicalObject &xAttacker, float fMaxVisionTimer)
 {
-    float fWeight;
-    float fR;
-    float fB;
-    float fA;
-    float fG;
-    fWeight = xAttacker.GetCurrentAIVisionTimer(Sniper2_Game_Core::GetPlayerGuid()) / fMaxVisionTimer;
-    fR = 1.0f;
-    fG = Asura_Maths::Lerp(0.0f, 1.0f, fWeight);
-    fB = 0.0f;
-    fA = 1.0f;
+    float fWeight = xAttacker.GetCurrentAIVisionTimer(Sniper2_Game_Core::GetPlayerGuid()) / fMaxVisionTimer;
+    float fR = 1.0f;
+    float fG = Asura_Maths::Lerp(0.0f, 1.0f, fWeight);
+    float fB = 0.0f;
+    float fA = 1.0f;
     Asura_RGBA xCurrentAwarenessColour(fR, fG, fB, fA);
     return xCurrentAwarenessColour.ToUIntRGBA(false);
 } // pdbx: the closing brace's line entry is line 1003
@@ -1098,7 +1105,6 @@ bool Sniper2_Actor_HUDHandler::ShouldHudBeDisplayed()
 void Sniper2_Actor_HUDHandler::HandleObjectiveChanged(const Asura_ClientEntity_Objective *pxObjective, bool bCreated, unsigned int uCurrentState, unsigned int uPreviousState, unsigned int uCurrentValue, unsigned int uPreviousValue)
 {
     const Asura_Blueprint *pxHUDBP;
-    static unsigned char ucIgnore;
     unsigned int uMaxObjectivesDisplayed;
     const Asura_Sound_Event *pxEvent;
     bool bUpdate;
@@ -1173,7 +1179,6 @@ void Sniper2_Actor_HUDHandler::HandleObjectiveTimerChanges(const Asura_ClientEnt
 {
     // pdbx: partial lift (6 of 119 instructions unrecognised)
     const Asura_Blueprint *pxHUDBP;
-    static unsigned char ucIgnore;
     unsigned int uMaxObjectivesDisplayed;
     const Asura_Sound_Event *pxEvent;
     if (!Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.GetMaximumRenderedObjectives()) {
@@ -1534,7 +1539,6 @@ void Sniper2_Actor_HUDHandler::AddConsoleVars()
 // Sniper2_Actor_HUDHandler::InitialiseNoiseMeterVars
 void Sniper2_Actor_HUDHandler::InitialiseNoiseMeterVars()
 {
-    static unsigned char ucIgnore;
     Sniper2_Actor_HUDHandler::s_pxNoiseMeterBP = Asura_Blueprint_System::GetBlueprintByHashID(0x194F7, 0x528BE4AF);
     ASURA_ASSERT(s_pxNoiseMeterBP, "Cannot access NoiseMeter BP");
     if (Sniper2_Actor_HUDHandler::s_pxNoiseMeterBP != NULL) {
@@ -1610,16 +1614,20 @@ bool Sniper2_Actor_HUDHandler::ConsoleCmd_ItemName(unsigned int uElementIndex, b
 // Sniper2_Actor_HUDHandler::ConsoleCmd_ItemImage
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_ItemImage(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
-    const Asura_TiledTextureInfo *pxTileInfo;
-    if (!bInterrogate && !bHelp && Sniper2_Actor_HUDHandler::s_uItemImageHash != 0u) {
+    if (!bInterrogate && !bHelp)
+    {
+        if (s_uItemImageHash != 0u)
+        {
 
-        pxTileInfo = Asura_TiledTextureManagement::GetTileInfoByHash(Sniper2_Actor_HUDHandler::s_uItemImageHash);
-        if (pxTileInfo != NULL) {
-
-            Asura_GUIMenu_ImageDesc xImageDesc(*pxTileInfo);
-            Asura_GUIMenu_Widget_ListBoxEntry::AddImageElementCallback(xImageDesc);
+            const Asura_TiledTextureInfo *pxTileInfo = Asura_TiledTextureManagement::GetTileInfoByHash(s_uItemImageHash);
+            if (pxTileInfo != NULL)
+            {
+                Asura_GUIMenu_ImageDesc xImageDesc(*pxTileInfo);
+                Asura_GUIMenu_Widget_ListBoxEntry::AddImageElementCallback(xImageDesc);
+            }
         }
     }
+
 
 
 
@@ -2337,15 +2345,16 @@ bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderShotScore(bool bHelp)
 // Sniper2_Actor_HUDHandler::ConsoleCmd_RenderBleedoutTimer
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderBleedoutTimer(unsigned int uValue, bool bInterrogate, bool bHelp)
 {
-    int iSeconds;
-    int iMinutes;
-    if (!bHelp && !bInterrogate) {
-        iMinutes = Asura_Maths::FloatToInt_Chop(Sniper2_Actor_HUDHandler::s_fIncapacitatedTime / 60.0f);
-        iSeconds = Asura_Maths::FloatToInt_Chop(Sniper2_Actor_HUDHandler::s_fIncapacitatedTime - (float)(iMinutes * 60));
+    if (!bHelp && !bInterrogate)
+    {
+        int iMinutes = Asura_Maths::FloatToInt_Chop(s_fIncapacitatedTime / 60.0f);
+        int iSeconds = Asura_Maths::FloatToInt_Chop(s_fIncapacitatedTime - static_cast<float>(iMinutes * 60));
         Asura_CommandConsole::Printf(L"%02d:%02d", iMinutes, iSeconds);
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 2388
+
+}
 #if 0 // WIP // match: 0x016FA0F0
 // Sniper2_Actor_HUDHandler::ConsoleCmd_RenderCoopAmmoIndicators
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderCoopAmmoIndicators(bool bHelp)
@@ -3904,7 +3913,6 @@ void Sniper2_Collection_RenderedObjectives::AddRenderedObjective(const Asura_Cli
     // pdbx: partial lift (5 of 152 instructions unrecognised)
     unsigned int uIndex;
     Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &xObjective;
-    static unsigned char ucIgnore;
     Sniper2_Actor_HUDHandler::SetObjectiveInfoDisplayConditions(true);
     Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective xNewObjective;
     // unrec +0x0038: mov ecx, dword ptr [eax + 4]
@@ -3962,7 +3970,6 @@ void Sniper2_Collection_RenderedObjectives::AddRenderedObjective(const Asura_Cli
 Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *Sniper2_Collection_RenderedObjectives::FindRenderedObjective(int iIndex) const
 {
     // pdbx: partial lift (1 of 43 instructions unrecognised)
-    static unsigned char ucIgnore;
     const bool bSetupOK;
     AsuraAssert_CheckForInitialise();
     if (ucIgnore != g_ucAssertIgnoreCounter) {
@@ -4029,7 +4036,6 @@ bool Sniper2_Collection_RenderedObjectives::FindAndEraseRenderedObjective(const 
 void Sniper2_Collection_RenderedObjectives::ResetTimerAtIndex(unsigned int uObjectiveIndex)
 {
     // pdbx: partial lift (1 of 65 instructions unrecognised)
-    static unsigned char ucIgnore;
     const bool bSetupOK;
     Asura_ClientEntity_Objective *pxObjective;
     AsuraAssert_CheckForInitialise();
