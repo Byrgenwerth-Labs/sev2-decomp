@@ -5265,8 +5265,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
     }
 }
 // match: 0x01734DF0
-bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover() {
     if (m_xOwner.IsEmergedFromCover())
     {
         return true;

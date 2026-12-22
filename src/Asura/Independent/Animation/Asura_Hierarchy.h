@@ -1,28 +1,14 @@
 #pragma once
-
 #include "ChunkSystem/Asura_Chunk_Hierarchy.h"
 #include "Mesh/Asura_CollisionMesh.h"
 #include "Animation/Asura_PlatformHierarchy.h"
 #include "Collections/Asura_Collection_Vector.h"
-
 class Asura_AMatrix4x4;
 class Asura_Animation;
 class Asura_Animation_Flag_Interval;
 class Asura_Animation_Sound;
 class Asura_Bounding_Box;
 class Asura_Cached_KeyFrame;
-
-
-
-
-
-
-
-
-
-
-
-
 class Asura_CollisionMesh;
 class Asura_Collision_Object;
 class Asura_Comp_Quat_Fast;
@@ -36,7 +22,6 @@ class Asura_NameTree;
 class Asura_Quat;
 class Asura_String;
 class Asura_Vector_3;
-
 // guess: the header of the hierarchy render flags; no line information names it
 enum Asura_HierarchyRenderFlags {
     ASURA_HIERARCHY_RENDER_MASK_ENGINE = 0xFFFFFF00,
@@ -51,27 +36,23 @@ enum Asura_HierarchyRenderFlags {
     ASURA_HIERARCHY_RENDER_NO_SHADOW = 0x40000000,
     ASURA_HIERARCHY_RENDER_NO_SOUND = 0x80000000,
 };
-
 // pdbx: 0x6626, 20 bytes
 class Asura_Hierarchy_Bone_QuatKeyFrame {
 public:
     /* 0x0000 */ Asura_Quat Quat;
     /* 0x0010 */ float Time;
 };
-
 // pdbx: 0x5F6A, 28 bytes
 class Asura_Hierarchy_Bone_RestFrame {
 public:
     /* 0x0000 */ Asura_Vector_3 Position;
     /* 0x000C */ Asura_Quat Quat;
 };
-
 // pdbx: 0x6646, 48 bytes
 class Asura_Hierarchy_Skin_Normal {
 public:
     /* 0x0000 */ Asura_Vector_3 VertexNormal[4];
 };
-
 // pdbx: 0x6611, 68 bytes
 class Asura_Hierarchy_Marker_Point {
 public:
@@ -80,15 +61,88 @@ public:
     /* 0x0030 */ int BoneIndex;
     /* 0x0034 */ unsigned int uNameHash;
     void SetName(const char *szName);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00B88560
     Asura_String &GetName() { return xName; }
     const Asura_String &GetName() const;
 private:
     /* 0x0038 */ Asura_String xName;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x6622, 16 bytes
 class Asura_Hierarchy_Bone_Anim {
 public:
+
+
     // match: 0x00BB3CF0
     Asura_Hierarchy_Bone_Anim()
     {
@@ -105,12 +159,37 @@ public:
         delete[] Positions;
         Positions = NULL;
     }
-    void Initialise(int numberOfKeyFrames, bool constantOffset);
+    // match: 0x00BB37C0
+    void Initialise(int numberOfKeyFrames, bool constantOffset)
+    {
+        ASURA_ASSERT(!KeyFrames && !Positions, "Already initialised");
+        NumberOfKeyFrames = numberOfKeyFrames;
+        ConstantOffset = constantOffset;
+        KeyFrames = (numberOfKeyFrames > 0) ? new Asura_Hierarchy_Bone_QuatKeyFrame[numberOfKeyFrames] : NULL;
+        Positions = ConstantOffset ? new Asura_Vector_3[1] : ((numberOfKeyFrames > 0) ? new Asura_Vector_3[numberOfKeyFrames] : NULL);
+    }
     void InitialiseForCompressed(int, bool);
     const Asura_Hierarchy_Bone_Anim &operator=(const Asura_Hierarchy_Bone_Anim &xAnim);
-    Asura_Vector_3 &Position(int frame);
-    Asura_Quat &Quat(int frame);
-    float &Time(int frame);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BB3E30
+    Asura_Vector_3 &Position(int frame) { return ConstantOffset ? Positions[0] : Positions[frame]; }
+    Asura_Quat &Quat(int frame) { return KeyFrames[frame].Quat; }
+    float &Time(int frame) { return KeyFrames[frame].Time; }
     /* 0x0000 */ int NumberOfKeyFrames;
     /* 0x0004 */ bool ConstantOffset;
     /* 0x0008 */ Asura_Hierarchy_Bone_QuatKeyFrame *KeyFrames;
@@ -130,18 +209,114 @@ public:
     };
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x662E, 8 bytes
 class Asura_Hierarchy_Skin_BoneLODLevel {
 public:
+
+
     // match: 0x00BB9670
-    Asura_Hierarchy_Skin_BoneLODLevel()
-    {
-        m_fFOVScaledDistance = 37.5f * Pi;
-        m_iMaxBone = 0x7FFFFFFF;
-    }
+    Asura_Hierarchy_Skin_BoneLODLevel() { m_fFOVScaledDistance = 37.5f * Pi; m_iMaxBone = 0x7FFFFFFF; }
+
+
+
+
     /* 0x0000 */ float m_fFOVScaledDistance;
     /* 0x0004 */ int m_iMaxBone;
 };
+
 
 // vtable: 0x0192182C
 // pdbx: 0x5FCA, 176 bytes
@@ -153,18 +328,40 @@ public:
     virtual ~Asura_Hierarchy_Skin(); // vtable +0x00
     // match: 0x00B7BEF0
     const char *GetName() const { return Name.GetString(); }
-    // match: 0x00B6FD70
     unsigned int GetHashID() const { return m_uNameHashID; }
-    unsigned int GetBoneHierarchyHash() const;
-    unsigned int GetBoneHashID(int iBoneID) const;
+    unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
+    unsigned int GetBoneHashID(int iBoneID) const { return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u; }
     int GetNumberOfBones() const;
     void Reset();
     void Initialise(int numberOfVertices, int numberOfBones);
 private:
     void Initialise();
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00BBB9A0
     bool IsSkinnedModel() const { return NumberOfVertices != 0; }
+
+
     // match: 0x00BB96E0
     virtual int GetMirroredBone(int iBone) const { return (m_piMirroredBone != NULL) ? m_piMirroredBone[iBone] : iBone; } // vtable +0x04
     virtual void ApplyMirroring(int iBone, bool bDeltaAnim, Asura_Quat &xQuat, Asura_Vector_3 &xPos) const; // vtable +0x08
@@ -175,6 +372,34 @@ public:
     /* 0x0014 */ Asura_Hierarchy_Section *SectionData;
     /* 0x0018 */ Asura_Hierarchy_SectionBoundingBox *m_pxSectionBoundingBoxData;
     void SetupBB();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00B79A50
     const Asura_Bounding_Box &GetBB() const { return m_xBB; }
     float GetBoundingRadius() const;
@@ -185,12 +410,32 @@ public:
     bool HasCustomCollisionBox() const;
     void SetCollisionMesh(Asura_CollisionMesh *pxCollMesh);
     void RenderCollisionMesh(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const unsigned int uColour) const;
+
+
+
+
+
+
+
+
+
+
     // match: 0x00BBE260
     const Asura_CollisionMesh *GetCollisionMesh() const { return m_bHasCollisionMesh ? static_cast<const Asura_CollisionMesh *>(m_pxCollisionObject) : NULL; }
     Asura_CollisionMesh *GetCollisionMesh();
     bool HasCollisionMesh() const;
     void RenderLOSMesh(const Asura_Animation *pxAnim, const unsigned int uColour) const;
-    bool GetStreamTextures() const;
+
+
+
+
+
+
+
+
+
+    // match: 0x00CEAF70
+    bool GetStreamTextures() const { return m_bStreamTextures; }
     void SetStreamTextures(bool);
     /* 0x001C */ int *ParentBone;
     /* 0x0020 */ Asura_Hierarchy_Bone_RestFrame *BoneRestPose;
@@ -211,10 +456,87 @@ public:
     int GetParentBoneIndex(int iBoneIndex) const;
     bool GetBoneIndex(const char *boneName, int &boneIndex);
     bool GetMarkerPointIndex(const char *, int &) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00B71A40
-    bool GetMarkerPointIndex(unsigned int uMarkerHash, int &iMarkerIndex) const { for (int i = 0; i < NumberOfMarkerPoints; i++) { if (MarkerPoint[i].uNameHash == uMarkerHash) { iMarkerIndex = i; return true; } } return false; }
+    bool GetMarkerPointIndex(unsigned int uMarkerHash, int &iMarkerIndex) const
+    {
+        for (int i = 0; i < NumberOfMarkerPoints; i++)
+        {
+            if (MarkerPoint[i].uNameHash == uMarkerHash)
+            {
+                iMarkerIndex = i;
+                return true;
+            }
+        }
+        return false;
+    }
     // match: 0x00B71AD0
-    unsigned int GetMarkerPointHashID(int iMarkerIndex) const { if (iMarkerIndex < 0 || iMarkerIndex >= NumberOfMarkerPoints) { return 0; } return MarkerPoint[iMarkerIndex].uNameHash; }
+    unsigned int GetMarkerPointHashID(int iMarkerIndex) const
+    {
+        if (iMarkerIndex < 0 || iMarkerIndex >= NumberOfMarkerPoints) { return 0; }
+
+        return MarkerPoint[iMarkerIndex].uNameHash;
+    }
     bool GetMarkerPositionInRestPose(unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
     void CopyFromRootSkin(const Asura_Hierarchy_Skin *pxRootSkin);
     Asura_Hierarchy_Skin *GetDetailSkinFromDistance(float fDistance);
@@ -251,29 +573,140 @@ private:
     /* 0x0094 */ Asura_Mesh *m_pxMesh;
     /* 0x0098 */ Asura_Hierarchy_Skin_BoneLODLevel m_axBoneLODLevels[3];
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x668F, 136 bytes
 class Asura_Hierarchy_Anim {
     friend class Asura_Chunk_Hierarchy_CompressedAnim;
 public:
-    Asura_Hierarchy_Anim();
-    ~Asura_Hierarchy_Anim();
-    const char *GetName() const;
-    // match: 0x00B73550
-    unsigned int GetHashID() const { return m_uHashID; }
-    int GetNumberOfBones() const;
 
+    // match: 0x00B8B670
+    Asura_Hierarchy_Anim()
+    {
+        Initialise();
+    }
+    ~Asura_Hierarchy_Anim();
+
+
+    // match: 0x00BB2790
+    const char *GetName() const { return Name.GetString(); }
+    unsigned int GetHashID() const { return m_uHashID; }
+    int GetNumberOfBones() const { return NumberOfBones; }
+    float GetDuration() const { return Duration; }
     float GetSpeed() const;
-    unsigned int GetBoneHierarchyHash() const;
+    unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
+    // match: 0x00B8BB90
+    int GetBoneIDFromHash(unsigned int uBoneHash) const
+    {
+        if (m_puBoneIDs == NULL) { return -1; }
+        for (int i = 0; i < NumberOfBones; ++i)
+        {
+            if (m_puBoneIDs[i] == uBoneHash) { return i; }
+        }
+        return -1;
+    }
     unsigned int GetBoneHashID(int) const;
-    int GetBoneIDFromHash(unsigned int uBoneHash) const;
     void Initialise();
-    void Initialise(int bones, float duration, bool bHasMovementData);
     void Shutdown();
     void Reset();
-    void AddBoneKeyFrame(const Asura_Vector_3 &position, const Asura_Quat &quat, float t, int f, int boneIndex);
+
+
+
+
+
+
+
+
+
+    // match: 0x00BB3B20
+    void Initialise(int bones, float duration, bool bHasMovementData)
+    {
+        ASURA_ASSERT(!BoneAnims, "Already initialised");
+        NumberOfBones = bones;
+        Duration = duration;
+        m_bHasMovementData = bHasMovementData;
+        BoneAnims = (GetBoneArraySize() > 0) ? new Asura_Hierarchy_Bone_Anim[GetBoneArraySize()] : NULL;
+    }
+
+
+    // match: 0x00BB3D60
+    void AddBoneKeyFrame(const Asura_Vector_3 &position, const Asura_Quat &quat, float t, int f, int boneIndex)
+    {
+        BoneAnims[boneIndex].Position(f) = position;
+        BoneAnims[boneIndex].Quat(f) = quat;
+        BoneAnims[boneIndex].Time(f) = t;
+    }
     // match: 0x00BBCE80
-    bool HasCompressedKeyFrames() const { return m_uTotalNumberOfCompressedKeyFrames != 0; }
-    int GetNumberOfKeyFrames(const unsigned int uBone) const;
+    bool HasCompressedKeyFrames() const
+    {
+        return m_uTotalNumberOfCompressedKeyFrames != 0;
+    }
+    // match: 0x00BA99A0
+    int GetNumberOfKeyFrames(const unsigned int uBone) const
+    {
 
 
 
@@ -284,442 +717,9 @@ public:
 
 
 
+        return m_pxCompressedBoneData[uBone].m_usNumberOfKeyFrames;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x00E4A2B0
-    float GetDuration() const { return Duration; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
     // match: 0x00BA99F0
     void GetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const
     {
@@ -751,43 +751,135 @@ public:
 
 
 
-
     // match: 0x00BC7590
     void SlowGetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const
     {
-        if (BoneAnims != NULL) {
+        if (BoneAnims != NULL)
+        {
             ASURA_ASSERT(BoneAnims[uBone].KeyFrames, "no keyframes");
             xQuat = BoneAnims[uBone].KeyFrames[uFrameNumber].Quat;
-        } else {
+        }
+        else
+        {
             GetKeyFrameQuat(xQuat, uBone, uFrameNumber);
         }
     }
-
-
-
-
-
-
-
-
-
-
     float GetKeyFrameTime(const unsigned int, const unsigned int) const;
-    unsigned int GetBoneFirstKeyframeIndex(const unsigned int uBone) const;
-    const unsigned short *GetCompressedTimeKeyFrames() const;
-    static float FastGetCompressedKeyFrameTime(const unsigned short *usCompressedTimeKeyFrames, const unsigned int uBoneFirstKeyframeIndex, const unsigned int uFrameNumber);
-    const Asura_Vector_3 &GetKeyFramePosition(const unsigned int uBone, const unsigned int uFrameNumber) const;
-    int GetBoneArraySize() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BC76B0
+    unsigned int GetBoneFirstKeyframeIndex(const unsigned int uBone) const
+    {
+        return m_pxCompressedBoneData[uBone].m_usFirstKeyFrameIndex;
+    }
+    // match: 0x00BC7700
+    const unsigned short *GetCompressedTimeKeyFrames() const
+    {
+        return m_pxCompressedTimeKeyFrames;
+    }
+    // match: 0x00BC7740
+    static float FastGetCompressedKeyFrameTime(const unsigned short *usCompressedTimeKeyFrames, const unsigned int uBoneFirstKeyframeIndex, const unsigned int uFrameNumber)
+    {
+        unsigned int u = uFrameNumber + uBoneFirstKeyframeIndex;
+        int iCompressedTime = usCompressedTimeKeyFrames[u];
+        return (iCompressedTime == 65535) ? 1.0f : ((float)iCompressedTime / 65535.0f);
+    }
+    // match: 0x00BA9A70
+    const Asura_Vector_3 &GetKeyFramePosition(const unsigned int uBone, const unsigned int uFrameNumber) const
+    {
+        unsigned int u;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if (m_pxCompressedBoneData[uBone].m_usNumberOfBoneOffsets == 1)
+        {
+            u = m_pxCompressedBoneData[uBone].m_usFirstBoneOffsetIndex;
+
+        }
+        else
+        {
+            u = m_pxCompressedBoneData[uBone].m_usFirstBoneOffsetIndex + uFrameNumber;
+        }
+        return m_pxCompressedBoneOffsets[u];
+
+    }
+    // match: 0x00BB3F60
+    int GetBoneArraySize() const
+    {
+
+
+        return m_bHasMovementData ? NumberOfBones + 1 : NumberOfBones;
+    }
     // match: 0x017EF870
     bool HasMovementData() const { return m_bHasMovementData; }
-    int GetMovementBoneIndex() const;
+
+    // match: 0x00BC7B00
+    int GetMovementBoneIndex() const { return m_bHasMovementData ? NumberOfBones : -1; }
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutput, bool bMirrored) const;
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat, bool bMirrored) const;
     bool GetVelocity(const Asura_Hierarchy_Skin *pxSkin, float fTimer, float fDuration, Asura_Vector_3 *pxOutput, bool bMirrored, bool bReversed) const;
     bool GetAngularVelocity(float fTimer, float fDuration, Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle, bool bMirrored, bool bReversed) const;
     void GetRelativeBonePosition(int iBone, float fTimer, Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat, Asura_Cached_KeyFrame *pxCachedKeyFrame) const;
     float GetMovementScale(const Asura_Hierarchy_Skin *pxSkin) const;
-    const Asura_Bounding_Box *GetBB() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BA9380
+    const Asura_Bounding_Box *GetBB() const { return m_pxBB; }
     void SetBB(const Asura_Bounding_Box *pxBB);
     float GetBoundingRadius() const;
     void SetLoopPoint(float fLoopPoint);
@@ -797,6 +889,43 @@ public:
     void DeleteCompressedKeyFrames();
     const Asura_Hierarchy_Sound *GetSoundPropertiesFromAnimSoundID(int iAnimSoundID) const;
     void DetermineMovementScaleBone();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00D311D0
     bool HasFacialAnimation() const { return m_bHasFacialAnimation; }
     bool GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const;
@@ -837,6 +966,167 @@ private:
     /* 0x0074 */ unsigned int *m_puBoneIDs;
     /* 0x0078 */ Asura_Collection_Vector<unsigned int> m_xMetaTagReferenceList;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x66B1, 1 bytes
 class Asura_Hierarchy_System {
     friend struct Asura_SortedRenderItem_Animation;
@@ -852,9 +1142,9 @@ public:
     static void EnableBoneUpdates(bool);
     // match: 0x00F80C60
     static bool ShouldCull() { return !s_bNoCulling; }
-    // match: 0x01170580
     static bool ShouldJustRenderForCurCam() { return s_bJustRenderForCurCam; }
     static bool AreBoneUpdatesEnabled();
+
     // match: 0x0116FC10
     static bool IsInstancingEnabled() { return s_bHierarchyInstancingEnabled; }
     static int GetMultipleStripInstancingThreshold();
@@ -886,76 +1176,3 @@ public:
     ~Asura_Hierarchy_Section();
     /* 0x0000 */ Asura_CollisionMesh *m_pxLOSMesh;
 };
-inline void Asura_Hierarchy_Anim::Initialise(int bones, float duration, bool bHasMovementData)
-{
-    ASURA_ASSERT(!BoneAnims, "Already initialised");
-    NumberOfBones = bones;
-    Duration = duration;
-    m_bHasMovementData = bHasMovementData;
-    BoneAnims = (GetBoneArraySize() > 0) ? new Asura_Hierarchy_Bone_Anim[GetBoneArraySize()] : NULL;
-}
-
-// match: 0x00B8BA60
-inline unsigned int Asura_Hierarchy_Skin::GetBoneHierarchyHash() const
-{
-    return m_uBoneHierarchyHash;
-}
-
-// match: 0x00B8BAA0
-inline unsigned int Asura_Hierarchy_Skin::GetBoneHashID(int iBoneID) const
-{
-    return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u;
-}
-
-// match: 0x00B8B670
-inline Asura_Hierarchy_Anim::Asura_Hierarchy_Anim()
-{
-    Initialise();
-}
-
-// match: 0x00B8BB50
-inline unsigned int Asura_Hierarchy_Anim::GetBoneHierarchyHash() const
-{
-    return m_uBoneHierarchyHash;
-}
-
-// match: 0x00B8BB90
-inline int Asura_Hierarchy_Anim::GetBoneIDFromHash(unsigned int uBoneHash) const
-{
-    if (m_puBoneIDs == NULL) {
-        return -1;
-    }
-    for (int i = 0; i < NumberOfBones; ++i) {
-        if (m_puBoneIDs[i] == uBoneHash) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// match: 0x00BC76B0
-inline unsigned int Asura_Hierarchy_Anim::GetBoneFirstKeyframeIndex(const unsigned int uBone) const
-{
-    return m_pxCompressedBoneData[uBone].m_usFirstKeyFrameIndex;
-}
-// match: 0x00BC7700
-inline const unsigned short *Asura_Hierarchy_Anim::GetCompressedTimeKeyFrames() const
-{
-    return m_pxCompressedTimeKeyFrames;
-}
-// match: 0x00BC7740
-inline float Asura_Hierarchy_Anim::FastGetCompressedKeyFrameTime(const unsigned short *usCompressedTimeKeyFrames, const unsigned int uBoneFirstKeyframeIndex, const unsigned int uFrameNumber)
-{
-    unsigned int u = uFrameNumber + uBoneFirstKeyframeIndex;
-    int iCompressedTime = usCompressedTimeKeyFrames[u];
-    return (iCompressedTime == 65535) ? 1.0f : ((float)iCompressedTime / 65535.0f);
-}
-// match: 0x00BC7B00
-inline int Asura_Hierarchy_Anim::GetMovementBoneIndex() const
-{
-    return m_bHasMovementData ? NumberOfBones : -1;
-}
-
-
-// match: 0x00CEAF70
-inline bool Asura_Hierarchy_Skin::GetStreamTextures() const { return m_bStreamTextures; }
