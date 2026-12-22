@@ -49,7 +49,7 @@ public:
     unsigned int GetInitialMoveID() const;
     // match: 0x00E539B0
     void SetInitialMoveID(const unsigned int uID) { m_uInitialMoveID = uID; }
-    unsigned int GetFinalMoveID() const;
+    unsigned int GetFinalMoveID() const { return m_uFinalMoveID; } // match: 0x0157E4A0
     // match: 0x00E53A00
     void SetFinalMoveID(const unsigned int uID) { m_uFinalMoveID = uID; }
 private:

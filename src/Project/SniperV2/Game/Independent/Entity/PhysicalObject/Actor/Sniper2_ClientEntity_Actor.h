@@ -419,12 +419,12 @@ public:
     virtual void SetRagDollAsleep() const; // vtable +0x130
     virtual void WakeUpRagDoll() const; // vtable +0x134
     void UnmakeRagdoll(const Asura_AnimationFromPose_RootPosAndOriFunctor *pxRagdollPosAndOriFunctor);
-    bool HasDroppedWeapon() const;
+    bool HasDroppedWeapon() const { return m_bDroppedWeapon; } // match: 0x015828C0
     bool IsReorienting() const;
     void SetTurnAnimAngularVelocityMultiplier(const float fScale);
     Asura_Vector_3 GetDownVector() const;
     Asura_Vector_3 GetForwardVector() const;
-    float GetTurnAnimAngVelScale() const;
+    float GetTurnAnimAngVelScale() const { return m_fTurnAnimAngVelScale; } // match: 0x01588390
     static void CreateConsoleVars();
     Asura_Vector_3 GetLastDamageImpulse() const;
     void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const;
@@ -507,7 +507,7 @@ public:
     void ActivateBulletCamAnimUpdates();
     void AllowNormalDeathAnimInBulletCam();
     void PlayDeathAnimFromBulletCam(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
-    bool IsBulletCamAnimUpdateAllowed() const;
+    bool IsBulletCamAnimUpdateAllowed() const { return m_bBulletCamAnimUpdateAllowed; } // match: 0x01588120
     void ApplyBoneDamage(const int iBoneID, const unsigned int uAttackerGuid);
     void AcquirePhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);
     void ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);

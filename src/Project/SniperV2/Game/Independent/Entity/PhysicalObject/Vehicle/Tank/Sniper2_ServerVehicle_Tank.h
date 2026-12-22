@@ -95,7 +95,7 @@ public:
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
     void CommanderIsEmerged() { m_bCommanderIsEmerged = true; }
     void CommanderIsUnemerged() { m_bCommanderIsEmerged = false; }
-    bool GetIsCommanderEmerged() const;
+    bool GetIsCommanderEmerged() const { return m_bCommanderIsEmerged; } // match: 0x0157F7D0
 protected:
     Sniper2_ServerVehicle_Tank(unsigned short usClassification, unsigned int uGUID);
     virtual ~Sniper2_ServerVehicle_Tank();

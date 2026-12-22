@@ -627,7 +627,7 @@ public:
     unsigned int GetMoveBPHashID() const;
     bool GetTeleportWeaponOnStart() const;
     bool GetRevertPhysicsObject() const;
-    unsigned int GetTargetGuidForMove() const;
+    unsigned int GetTargetGuidForMove() const { return m_uTargetGuid; } // match: 0x0157E830
     void Clear();
 protected:
     /* 0x0008 */ Asura_Vector_3 m_xPosition;

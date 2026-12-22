@@ -19,7 +19,7 @@ public:
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static unsigned int GetScoreLimit() { return s_uScoreLimit; }
     static void SetRespawnTimeSecs(unsigned int uRespawnTimeSecs);
-    static unsigned int GetRespawnTimeSecs();
+    static unsigned int GetRespawnTimeSecs() { return s_uRespawnTimeSecs; } // match: 0x015793D0
     static void SetForceEndMatch(bool bForceGameOver);
     static bool GetForceEndMatch();
     static const wchar_t *GetGametypeName(GameType eGameType);
