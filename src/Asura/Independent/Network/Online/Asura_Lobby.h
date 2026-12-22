@@ -152,11 +152,11 @@ enum ASURA_LOBBY_STATE {
 class Asura_Lobby_Attributes {
 public:
     Asura_Lobby_Attributes();
-    void SetIntAttribute(unsigned int uAttributeIndex, int iData);
+    void SetIntAttribute(unsigned int uAttributeIndex, int iData) { m_aiAttributes[uAttributeIndex] = iData; } // match: 0x016662E0
     // match: 0x010C6B70
     int GetIntAttribute(unsigned int uAttributeIndex) const { return m_aiAttributes[uAttributeIndex]; }
     void SetBinaryData(const void *pData);
-    const void *GetBinaryData() const;
+    const void *GetBinaryData() const { return m_aucAttributeData; } // match: 0x016620F0
     void Project_ChangeByteOrder();
     // match: 0x010AFD90
     bool operator==(const Asura_Lobby_Attributes &xAttributes) const { return Asura_Mem::Compare(m_aiAttributes, xAttributes.m_aiAttributes, 20) == 0 && Asura_Mem::Compare(m_aucAttributeData, xAttributes.m_aucAttributeData, 32) == 0; }
@@ -303,7 +303,7 @@ public:
     static bool IsStartingGame();
     // match: 0x01036D00
     static bool IsInitialised() { return s_bInitialised; }
-    static bool IsInvitationPending();
+    static bool IsInvitationPending() { return s_bInvitationPending; } // match: 0x01665E60
     // match: 0x0166A210
     static bool WasInvitedToGame() { return s_bInvitedToGame; }
     static bool IsPlayingOnline();
@@ -322,7 +322,7 @@ public:
     static bool ChangeMaxPlayers(unsigned int uMaxPlayers);
     static bool IsReadyToJoinGame();
     static bool IsReadyToLoadGame();
-    static float GetStateTime();
+    static float GetStateTime() { return s_fStateTime; } // match: 0x01660E80
     static const char *GetStateDebugText(ASURA_LOBBY_STATE *peState);
     static bool IsStableState(const ASURA_LOBBY_STATE *peState);
     static const char *GetMessageDebugText(unsigned int uMsgID);
@@ -398,7 +398,7 @@ public:
     static bool IsForcingTeamBalancingPreGame() { return s_bForceTeamBalancingPreGame; }
     // match: 0x010AB330
     static bool IsForcingTeamBalancingInGame() { return s_bForceTeamBalancingInGame; }
-    static void SetForceTeamBalancingPreGame(bool bForce);
+    static void SetForceTeamBalancingPreGame(bool bForce) { s_bForceTeamBalancingPreGame = bForce; } // match: 0x01669750
     static void SetForceTeamBalancingInGame(bool);
     static bool ChangeNumberOfTeams(unsigned char ucNumTeams);
     static void SetUseRankedLobbies(bool bUseRankedLobbies);
@@ -409,14 +409,14 @@ public:
     // match: 0x0109C200
     static bool IsJoiningGameInProgress() { return s_bJoiningGameInProgress; }
     static bool IsGameInProgress();
-    static void SetAllowReturnToLobbyAfterGame(bool bAllowReturnToLobbyAfterGame);
+    static void SetAllowReturnToLobbyAfterGame(bool bAllowReturnToLobbyAfterGame) { s_bAllowReturnToLobbyAfterGame = bAllowReturnToLobbyAfterGame; } // match: 0x016600A0
     static bool GetAllowReturnToLobbyAfterGame();
     // match: 0x014F1F10
     static void SetDontReturnToLobbyOnce(bool bDontReturnToLobbyOnce) { s_bDontReturnToLobbyOnce = bDontReturnToLobbyOnce; }
     static bool GetDontReturnToLobbyOnce();
     static void SetNeedUDPConnection(bool);
     static void SetLobbyAttributes(const Asura_Lobby_Attributes &xAttributes);
-    static const char *GetGameAddress();
+    static const char *GetGameAddress() { return s_bPlatformInitialisingGameConnectionDone ? s_acGameAddress : NULL; } // match: 0x01666080
     static Asura_ReliableSocket_Listener *GetHostSocket();
     static Asura_ReliableSocket_Client *GetClientSocket();
     static void SetTCPListenPort(unsigned short uListenTCPPort);
@@ -436,7 +436,7 @@ public:
     static void SetMOTD(const wchar_t *wszMessage, unsigned char ucChannel);
     static const wchar_t *GetMOTD();
     static void SetServerBlacklistSize(unsigned int uSize);
-    static void SetIsHostingDedicatedServer(bool bIsDedicated);
+
     // match: 0x0108E020
     static bool IsHostingDedicatedServer() { return s_bIsHostingDedicatedServer; }
     // match: 0x0109C240
@@ -496,6 +496,192 @@ protected:
 public:
     virtual void API_FillConnectData(Asura_Lobby_ConnectData &) = 0; // vtable +0x9C
     virtual unsigned __int64 API_GetLobbyID(const Asura_Lobby_ListEntry &) const = 0; // vtable +0xA0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014E9140
+    static void SetIsHostingDedicatedServer(bool bIsDedicated) { s_bIsHostingDedicatedServer = bIsDedicated; }
 protected:
     static void SetInstance(Asura_Lobby_System *pxInstance);
     static Asura_Lobby_System *GetInstance();
@@ -708,7 +894,6 @@ protected:
     static bool (__cdecl *s_pfnProjectServerMessageHandler)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *);
     static bool (__cdecl *s_pfnProjectClientMessageHandler)(unsigned short, unsigned short, const char *);
 };
-
 // pdbx: 0x24754, 56 bytes
 class Asura_Lobby_PlayerStatusMsg {
 public:
@@ -748,7 +933,6 @@ private:
     /* 0x002E */ unsigned char m_ucPartySize;
     /* 0x0030 */ Asura_NetPlayerID m_xPartyHostID;
 };
-
 // pdbx: 0x24750, 36 bytes
 class Asura_Lobby_ClientStatusMsg {
 public:
@@ -773,7 +957,6 @@ private:
     /* 0x0014 */ Asura_Chat_Data m_xChatData;
     /* 0x0020 */ char m_cHostScore;
 };
-
 // pdbx: 0xA16A, 12 bytes
 class Asura_Lobby_SearchCriterion {
 public:
@@ -787,7 +970,6 @@ private:
     /* 0x0004 */ ASURA_LOBBY_SEARCH_OPERATOR m_eOperator;
     /* 0x0008 */ int m_iValue;
 };
-
 // guess: Asura_LAN_Lobby_ListEntry: out-of-line functions in Asura_LAN_Lobby.cpp (2); moved here to break include cycle with Asura_LAN_Lobby.h
 // pdbx: 0xA218, 24 bytes
 class Asura_LAN_Lobby_ListEntry {
@@ -799,14 +981,12 @@ public:
     unsigned __int64 GetLobbyId() const;
     void DoPlayerListAction() const;
 };
-
 // guess: Asura_LAN_Lobby_LobbyData: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0xA1D3, 4 bytes
 class Asura_LAN_Lobby_LobbyData {
 public:
     /* 0x0000 */ unsigned int m_uSessionID;
 };
-
 // guess: Asura_LAN_Lobby_PlayerData: out-of-line functions in Asura_LAN_Lobby.cpp (1); moved here to break include cycle with Asura_LAN_Lobby.h
 // pdbx: 0xA1DF, 12 bytes
 class Asura_LAN_Lobby_PlayerData {
@@ -816,7 +996,6 @@ public:
     /* 0x0004 */ unsigned int m_uAddress;
     /* 0x0008 */ unsigned short m_usPort;
 };
-
 // guess: Asura_Lobby_HostScoreCalculator_Item_Completion: out-of-line functions in Asura_Lobby.cpp (4)
 // pdbx: 0x1D39A, 16 bytes, vtable 0x0198A00C
 class Asura_Lobby_HostScoreCalculator_Item_Completion : public Asura_Lobby_HostScoreCalculator_Item {
@@ -830,7 +1009,6 @@ private:
     /* 0x0008 */ float m_fMinInput;
     /* 0x000C */ float m_fMaxInput;
 };
-
 // guess: Asura_Lobby_HostScoreCalculator_Item_NAT: out-of-line functions in Asura_Lobby.cpp (4)
 // pdbx: 0x1D3C2, 8 bytes, vtable 0x0198A128
 class Asura_Lobby_HostScoreCalculator_Item_NAT : public Asura_Lobby_HostScoreCalculator_Item {
@@ -842,7 +1020,6 @@ public:
 private:
     /* 0x0004 */ float m_fLastScore;
 };
-
 // guess: Asura_Lobby_HostScoreCalculator_Item_QoS: out-of-line functions in Asura_Lobby.cpp (8)
 // pdbx: 0x1D3B1, 20 bytes, vtable 0x0198A0AC
 class Asura_Lobby_HostScoreCalculator_Item_QoS : public Asura_Lobby_HostScoreCalculator_Item {
@@ -861,7 +1038,6 @@ private:
     /* 0x000C */ unsigned int m_uNumBuckets;
     /* 0x0010 */ unsigned int *m_puBuckets;
 };
-
 // guess: Asura_Lobby_ServerBlacklist: out-of-line functions in Asura_Lobby.cpp (6)
 // pdbx: 0xA1CC, 16 bytes
 class Asura_Lobby_ServerBlacklist {
@@ -880,7 +1056,6 @@ private:
     /* 0x0008 */ unsigned int m_uMaxEntries;
     /* 0x000C */ unsigned __int64 *m_puEntries;
 };
-
 // guess: Asura_Lobby_TeamsChangedMsg: out-of-line functions in Asura_Lobby.cpp (2)
 // pdbx: 0x1D3D1, 100 bytes
 class Asura_Lobby_TeamsChangedMsg {
@@ -895,7 +1070,6 @@ private:
     /* 0x0000 */ unsigned char m_ucNumTeams;
     /* 0x0004 */ Asura_Lobby_TeamsChangedMsg::PlayerTeam m_axPlayerTeams[12];
 };
-
 // guess: Asura_MsgData_PlayerDisconnected: read by 3 modules; narrowest common header (70 readers)
 // pdbx: 0x141E5, 8 bytes
 class Asura_MsgData_PlayerDisconnected {
@@ -903,7 +1077,6 @@ public:
     /* 0x0000 */ unsigned int PlayerGuid;
     /* 0x0004 */ ASURA_NETWORK_DISCONNECT_REASON m_eReason;
 };
-
 // guess: Asura_Steam_Lobby_ListEntry: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0xA212, 48 bytes
 class Asura_Steam_Lobby_ListEntry {
@@ -918,7 +1091,6 @@ public:
     unsigned __int64 GetLobbyId() const;
     void DoPlayerListAction() const;
 };
-
 // guess: Asura_Platform_Lobby_ListEntry: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0xA20C, 48 bytes
 class Asura_Platform_Lobby_ListEntry {
@@ -928,7 +1100,6 @@ public:
         /* 0x0000 */ Asura_LAN_Lobby_ListEntry m_xLANData;
     };
 };
-
 // pdbx: 0xA15F, 208 bytes
 class Asura_Lobby_ListEntry : public Asura_Platform_Lobby_ListEntry {
 public:
@@ -959,14 +1130,12 @@ public:
     /* 0x0094 */ bool m_bPasswordProtected;
     /* 0x0098 */ Asura_Lobby_Attributes m_xAttributes;
 };
-
 // guess: Asura_Steam_Lobby_LobbyData: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0xA1D2, 4 bytes
 class Asura_Steam_Lobby_LobbyData {
 public:
     /* 0x0000 */ unsigned int m_uSessionID;
 };
-
 // guess: Asura_Platform_Lobby_LobbyData: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0xA1D0, 4 bytes
 class Asura_Platform_Lobby_LobbyData {
@@ -976,7 +1145,6 @@ public:
         /* 0x0000 */ Asura_LAN_Lobby_LobbyData m_xLANData;
     };
 };
-
 // pdbx: 0xA1B3, 72 bytes
 class Asura_Lobby_LobbyData : public Asura_Platform_Lobby_LobbyData {
 public:
@@ -992,7 +1160,6 @@ public:
     /* 0x0010 */ bool m_bAllowJoinInProgress;
     /* 0x0014 */ Asura_Lobby_Attributes m_xAttributes;
 };
-
 // pdbx: 0x9FF3, 200 bytes, vtable 0x0198EA08
 class Asura_Lobby {
 public:
@@ -1086,7 +1253,6 @@ protected:
     /* 0x00C0 */ __int64 m_xLastAttribUpdate;
     static unsigned int s_uNumTeams;
 };
-
 // guess: Asura_Steam_Lobby_PlayerData: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0xA1DB, 12 bytes
 class Asura_Steam_Lobby_PlayerData {
@@ -1096,7 +1262,6 @@ public:
     /* 0x0004 */ unsigned int m_uAddress;
     /* 0x0008 */ unsigned short m_usPort;
 };
-
 // guess: Asura_Platform_Lobby_PlayerData: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0xA1D7, 24 bytes
 class Asura_Platform_Lobby_PlayerData : public Asura_NetPlayerID {
@@ -1106,7 +1271,6 @@ public:
         /* 0x0008 */ Asura_LAN_Lobby_PlayerData m_xLANData;
     };
 };
-
 // pdbx: 0x2474E, 200 bytes
 class Asura_Lobby_ConnectData : public Asura_Platform_Lobby_PlayerData {
 public:
@@ -1121,168 +1285,12 @@ public:
     /* 0x0080 */ Asura_NetPlayerID m_xPartyHostID;
     /* 0x0088 */ wchar_t m_wszPassword[32];
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010AD900
 inline Asura_Lobby_LobbyData::Asura_Lobby_LobbyData()
     : m_ucGameState(0), m_ucMaxPlayers(0), m_ucPrivateSlots(0), m_ucNumTeams(0), m_ucAutomatchingData(0), m_ucRound(0), m_usGamePort(0), m_bAllowJoinInProgress(false)
 {
     m_xHostID.Invalidate();
 }
-
-
-
 // match: 0x010A2980
 inline Asura_Lobby_ConnectData::Asura_Lobby_ConnectData()
     : m_cHostScore('\0'), m_uPassword(0u), m_ucPartyReservedSlots(0)
@@ -1304,14 +1312,6 @@ public:
         Asura_Mem::Set(&m_aucProjectServerData, 0, 1u);
         Asura_Mem::Set(&m_xPartyHostID, 0, 8u);
     }
-
-
-
-
-
-
-
-
     // match: 0x010A1040
     Asura_Lobby_PlayerData(Asura_ReliableConnectionID xID, const Asura_Lobby_ConnectData &xConnectData, unsigned char ucTeam, unsigned char ucPartySize) : Asura_Platform_Lobby_PlayerData(xConnectData), m_uClientGuid(999), m_bReady(false), m_bInGame(false), m_bRegistered(false), m_bHasGuid(false), m_ucTeam(ucTeam), m_xChatData(xConnectData.m_xChatData), m_cHostScore(xConnectData.m_cHostScore), m_ucPartyReservedSlots(xConnectData.m_ucPartyReservedSlots), m_ucPartySize(ucPartySize), m_xID(xID), m_xPartyHostID(xConnectData.m_xPartyHostID)
     {

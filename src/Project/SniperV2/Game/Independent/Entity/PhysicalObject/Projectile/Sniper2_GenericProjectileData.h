@@ -4,7 +4,6 @@
 #include "Physics/Asura_Physics_Object.h"
 class Asura_Collision_Box;
 
-
 // pdbx: 0x24C60, 172 bytes
 class Sniper2_GenericProjectileData {
 public:
@@ -24,7 +23,6 @@ public:
     unsigned int GetTrailPFX() const { return m_uPFXTrail; }
     // match: 0x015C83B0
     unsigned int GetExplosionFX() const { return m_uExplosionFX; }
-    unsigned int GetPreviewArcPFX() const;
     // match: 0x015BF3E0
     unsigned int GetTrailMarkerPoint() const { return m_uMarkerPointTrail; }
     // match: 0x015C5910
@@ -44,8 +42,7 @@ public:
     float GetImpactDamageAtNearRange() const { return m_fImpactDamageAtNearRange; }
     // match: 0x015C7920
     float GetImpactImpulseAtNearRange() const { return m_fImpactImpulseAtNearRange; }
-    float GetImpactNearRange() const;
-    float GetImpactFarRange() const;
+    float GetImpactNearRange() const; float GetImpactFarRange() const;
     // match: 0x015C8470
     unsigned int GetRadialDamageType() const { return m_uRadialDamageTypeHash; }
     // match: 0x015C84B0
@@ -56,28 +53,31 @@ public:
     float GetRadialNearRange() const { return m_fRadialNearRange; }
     // match: 0x0155C520
     float GetRadialFarRange() const { return m_fRadialFarRange; }
-    float GetVibrationInnerRadius() const;
-    float GetVibrationOuterRadius() const;
+    float GetVibrationInnerRadius() const; float GetVibrationOuterRadius() const;
     // match: 0x015C6720
     float GetElasticity() const { return m_fElasticity; }
     // match: 0x015C7410
     float GetMaxBounceVelocity() const { return m_fMaxBounceVelocity; }
     // match: 0x015C6760
     float GetFriction() const { return m_fFriction; }
+    // match: 0x016B9A20
+    float GetMinPitch() const { return m_fMinPitch; }
+    // match: 0x016BBE60
+    unsigned int GetPreviewArcPFX() const { return m_uPFXPreviewArc; }
     // match: 0x015C67A0
     float GetGravityScale() const { return m_fGravityScale; }
     // match: 0x015C67E0
     float GetMass() const { return m_fMass; }
     // match: 0x015C5950
     float GetMuzzleVelocity() const { return m_fMuzzleVelocity; }
-    float GetPitchAdjustment() const;
-    float GetMinPitch() const;
-    float GetMaxPitch() const;
     // match: 0x015C5990
     float GetTimer() const { return m_fTimer; }
-    float GetCoverTopAngleLimit() const;
-    float GetCoverLeftThrowAngleLimitRight() const;
-    float GetCoverLeftThrowAngleLimitLeft() const;
+    // match: 0x016B9630
+    float GetCoverTopAngleLimit() const { return m_fCoverTopAngleLimit; }
+    // match: 0x016B9670
+    float GetCoverLeftThrowAngleLimitRight() const { return m_fCoverLeftThrowAngleLimitRight; }
+    // match: 0x016B96B0
+    float GetCoverLeftThrowAngleLimitLeft() const { return m_fCoverLeftThrowAngleLimitLeft; }
     // match: 0x015C6820
     Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     // match: 0x0153B3A0
@@ -93,13 +93,13 @@ public:
     bool GetUseRenderMeshForCollisions() const { return m_bUseRenderMeshForCollisions; }
     // match: 0x015C7450
     float GetSafety() const { return m_fSafety; }
+    // match: 0x016B9A60
+    float GetMaxPitch() const { return m_fMaxPitch; }
+    // match: 0x016B99E0
+    float GetPitchAdjustment() const { return m_fPitchAdjustment; }
     // match: 0x015C7080
     unsigned int GetPickupHash() const { return m_uPickupHash; }
     static const Sniper2_GenericProjectileData *GetDataByHash(const unsigned int uHash, const unsigned int uTypeHash, const unsigned int uMyBPHash);
-
-
-
-
     // match: 0x014F4990
     static void ResetStorage() { s_xHashTree.Reset(); }
 private:

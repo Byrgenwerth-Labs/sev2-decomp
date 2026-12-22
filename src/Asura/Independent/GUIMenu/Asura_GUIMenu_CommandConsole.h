@@ -4,10 +4,8 @@
 
 #define ASURA_GUIMENU_CONSOLEVAR_NONE " *None* "
 #define ASURA_GUIMENU_CONSOLEVAR_NONE_HASH 0x6bf01af8
-
 class Asura_Chunk_Stream;
 class Asura_String;
-
 // guess: Asura_GUIMenu_Display_Condition: read by 113 modules; narrowest common header (113 readers)
 // pdbx: 0xECC6, 4 bytes
 enum Asura_GUIMenu_Display_Condition {
@@ -20,12 +18,10 @@ enum Asura_GUIMenu_Display_Condition {
     ASURA_GUIMENU_CONDITION_NOT_EQUAL = 6,
     NUM_ASURA_GUIMENU_CONDITIONS = 7,
 };
-
 struct Asura_GUIMenu_Display_Condition_Params {
     int m_iDisplayConditionThreshold;
     Asura_GUIMenu_Display_Condition m_eConditionCompare;
 };
-
 // guess: Asura_GUIMenu_LogicalOperator: read by 113 modules; narrowest common header (113 readers)
 // pdbx: 0xED56, 4 bytes
 enum Asura_GUIMenu_LogicalOperator {
@@ -34,24 +30,28 @@ enum Asura_GUIMenu_LogicalOperator {
     ASURA_GUIMENU_LOGIC_XOR = 2,
     ASURA_GUIMENU_LOGIC_NUMTYPES = 3,
 };
-
 // pdbx: 0xECF3, 16 bytes, vtable 0x0193EB5C
 class Asura_GUIMenu_ConsoleItem {
 public:
     Asura_GUIMenu_ConsoleItem();
     Asura_GUIMenu_ConsoleItem(const Asura_String &xName);
     Asura_GUIMenu_ConsoleItem(const Asura_GUIMenu_ConsoleItem &xOther);
-    virtual ~Asura_GUIMenu_ConsoleItem(); // vtable +0x00
+    // match: 0x00D40A20
+    virtual ~Asura_GUIMenu_ConsoleItem() {}
+    // match: 0x00D40B20
     const Asura_String &GetName() const { return m_xConsoleItemName; }
     bool IsBlank() const;
-    virtual void Update(); // vtable +0x04
-    virtual void Copy(const Asura_GUIMenu_ConsoleItem *pxItem); // vtable +0x08
-    virtual void SetName(const Asura_String &xName); // vtable +0x0C
-    virtual bool IsConsoleVar() const; // vtable +0x10
+    // match: 0x00D40A80
+    virtual void Update() {}
+    // match: 0x00D40AC0
+    virtual void Copy(const Asura_GUIMenu_ConsoleItem *pxItem) { m_xConsoleItemName = pxItem->GetName(); }
+    // match: 0x00D40B60
+    virtual void SetName(const Asura_String &xName) { m_xConsoleItemName = xName; }
+    // match: 0x00D40BC0
+    virtual bool IsConsoleVar() const { return false; }
 protected:
     /* 0x0004 */ Asura_String m_xConsoleItemName;
 };
-
 // vtable: 0x01968C44
 class Asura_GUIMenu_ConsoleCmd : public Asura_GUIMenu_ConsoleItem {
 public:
@@ -65,14 +65,14 @@ public:
     /* 0x0010 */ Asura_String m_xConsoleCmdArgs;
     typedef Asura_GUIMenu_ConsoleItem PARENT;
 };
-
 // pdbx: 0xED2A, 32 bytes, vtable 0x0193EB44
 class Asura_GUIMenu_ConsoleVar : public Asura_GUIMenu_ConsoleItem {
 public:
     Asura_GUIMenu_ConsoleVar();
     Asura_GUIMenu_ConsoleVar(const Asura_GUIMenu_ConsoleVar &xOther);
     Asura_GUIMenu_ConsoleVar(const Asura_String &xName);
-    virtual ~Asura_GUIMenu_ConsoleVar();
+    // match: 0x00D409C0
+    virtual ~Asura_GUIMenu_ConsoleVar() {}
     // match: 0x00F72D60
     unsigned int GetHash() const { return m_uConsoleVarNameHash; }
     // match: 0x00D40F30
@@ -81,7 +81,8 @@ public:
     // match: 0x00F73950
     Asura_CommandConsole_VarRepository::Var *GetConsoleVar() const { return m_pxConsoleVar; }
     virtual void Update();
-    virtual bool IsConsoleVar() const;
+    // match: 0x00D40C70
+    virtual bool IsConsoleVar() const { return true; }
     void UpdateConsoleVarPtr() const;
     void GetBoolValue(bool &bValue) const;
     void GetFloatValue(float &fValue) const;
@@ -157,7 +158,6 @@ public:
     /* 0x0008 */ Asura_GUIMenu_LogicalOperator m_eOperator;
     /* 0x000C */ bool m_bForcedHidden;
 };
-
 // match: 0x00F79C80
 // Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem
 inline Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem()

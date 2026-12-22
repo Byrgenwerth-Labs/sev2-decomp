@@ -21,8 +21,7 @@ public:
     static void CreateLobbyForAutomatch();
     static void SetSearchFilters(unsigned int uSkillThreshold, Asura_Lobby_SearchCriterion *axFilters, unsigned int &uNumFilters);
     static bool IsRequested();
-    static bool IsQuitRequested();
-    static void SetupForReturnToLobby();
+
     static const wchar_t *GetLastMatchmakingOutput();
     static bool PopulateMatchmakingOutput(unsigned int uIndex);
     static void AddMatchmakingRejectMessage();
@@ -61,7 +60,7 @@ public:
     static bool Dedicated_CanStartGame() { return CanStartGame(); }
     // match: 0x017DA4E0
     static void Dedicated_RequestStartGame() { RequestStartGame(); }
-    static void Dedicated_CreateLobby();
+
 
     // match: 0x01654C30
     static unsigned int GetDedicatedMapHash() { return s_uDedicatedMapHash; }
@@ -73,13 +72,19 @@ public:
     static bool Browse_Refresh(bool bHelp);
     // match: 0x01677130
     static const int *GetSearchFilters() { return s_aiLobbySearchFilters; }
+    // match: 0x014E9180
+    static bool IsQuitRequested() { return s_bQuitRequested; }
+    // match: 0x014E8E30
+    static void SetupForReturnToLobby() { s_bSetupComplete = false; }
+    // match: 0x014E91C0
+    static void Dedicated_CreateLobby() { CreateLobby(false); }
 private:
     static void Platform_Initialise();
     static void Platform_Shutdown();
     static bool UpdateMatchmaking();
     static void UpdateLobbySettings();
     static void UpdateLobbyAttributes();
-    static void RequestLobbyAttributesUpdate();
+    static void RequestLobbyAttributesUpdate() { s_bRequestLobbyAttributesUpdate = true; } // match: 0x01666910
     static void InitialiseGameSettings();
     static void CopyGameSettingsToAttributes(Asura_Lobby_Attributes &xAttributes);
     static bool SetupGameFromLobbyAttributes(const Asura_Lobby_Attributes &xAttributes);
@@ -224,7 +229,6 @@ private:
     static bool s_bRequestLobbyAttributesUpdate;
     static float s_fLastLobbyAttributesUpdateTime;
 };
-
 // guess: Sniper2_Lobby_BinaryData: out-of-line functions in Sniper2_FrontEnd_Lobby.cpp (1)
 
 class Sniper2_Lobby_BinaryData {
@@ -260,7 +264,7 @@ public:
     static void SetDefaultMaxPlayers(unsigned int uPlayers) { s_uDefaultMaxPlayers = uPlayers; }
     // match: 0x01652060
     static void SetDefaultGametype(unsigned char ucGameType) { s_ucDefaultGametype = ucGameType; }
-    static unsigned char GetDefaultGametype();
+    static unsigned char GetDefaultGametype() { return s_ucDefaultGametype; } // match: 0x01662D30
     /* 0x0000 */ unsigned int m_uMaxPlayers;
     /* 0x0004 */ unsigned int m_uPrivateSlots;
     /* 0x0008 */ unsigned char m_ucQuickmatch;
@@ -271,7 +275,6 @@ protected:
     static unsigned int s_uDefaultMaxPlayers;
     static unsigned char s_ucDefaultGametype;
 };
-
 // match: 0x017D9BD0
 inline void Sniper2_FrontEnd_Lobby::Dedicated_ResetLobbySettings() { s_xLobbySettings.Reset(); }
 // match: 0x017DA780
@@ -280,7 +283,6 @@ inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetMaxPlayers() { return s
 inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetTimeLimitSecs() { return s_xLobbySettings.m_xBinaryData.m_uTimeLimitSecs; }
 // match: 0x017DA800
 inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetScoreLimit() { return s_xLobbySettings.m_xBinaryData.m_uScoreLimit; }
-
 // guess: Sniper2_Lobby_Player_Data: read by 6 modules; narrowest common header (21 readers)
 
 struct Sniper2_Lobby_Player_Data {
