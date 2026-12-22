@@ -1992,12 +1992,46 @@ void CollectionsHashTable_DeferredOpTest::PerformTest() {
 
     TestSerialisation(xCollection, false);
 }
+// vtable: 0x019A91A8
+class CollectionsArrayWrapperTest : public Asura_UnitTest_Test {
+    typedef Asura_UnitTest_Test PARENT;
+public:
+    CollectionsArrayWrapperTest();
+protected:
+    virtual void PerformTest();
+};
 
 
+// match: 0x012477E0
+void CollectionsArrayWrapperTest::PerformTest() {
+    Asura_Collection_ArrayWrapper<int, 4> xArrayWrapper1;
+    xArrayWrapper1[0] = 10;
+    xArrayWrapper1[1] = 16;
+    xArrayWrapper1[2] = 32;
+    xArrayWrapper1[3] = 64;
 
+    ASURA_UNITTEST_CHECK_EQUAL(4, xArrayWrapper1.GetSize());
+    ASURA_UNITTEST_CHECK_EQUAL(64, xArrayWrapper1[3]);
+    ASURA_UNITTEST_CHECK_EQUAL(32, xArrayWrapper1[2]);
+    ASURA_UNITTEST_CHECK_EQUAL(16, xArrayWrapper1[1]);
+    ASURA_UNITTEST_CHECK_EQUAL(10, xArrayWrapper1[0]);
+    ASURA_UNITTEST_CHECK_EQUAL(64, xArrayWrapper1[3]);
+    ASURA_UNITTEST_CHECK_EQUAL(32, xArrayWrapper1[2]);
+    ASURA_UNITTEST_CHECK_EQUAL(16, xArrayWrapper1[1]);
+    ASURA_UNITTEST_CHECK_EQUAL(10, xArrayWrapper1[0]);
 
+    const int iTestArrayWrapper = xArrayWrapper1[3];
+    ASURA_UNITTEST_CHECK_EQUAL(64, iTestArrayWrapper);
 
+    Asura_Collection_ArrayWrapper<int, 4> xArrayWrapper2(xArrayWrapper1);
+    Asura_Collection_ArrayWrapper<int, 4> xArrayWrapper3;
+    xArrayWrapper3 = xArrayWrapper2;
 
+    ASURA_UNITTEST_CHECK_EQUAL(4, xArrayWrapper3.GetSize());
+    ASURA_UNITTEST_CHECK_EQUAL(64, xArrayWrapper3[3]);
+    ASURA_UNITTEST_CHECK_EQUAL(32, xArrayWrapper3[2]);
+    ASURA_UNITTEST_CHECK_EQUAL(16, xArrayWrapper3[1]);
+    ASURA_UNITTEST_CHECK_EQUAL(10, xArrayWrapper3[0]);
 
 
 
@@ -2006,64 +2040,30 @@ void CollectionsHashTable_DeferredOpTest::PerformTest() {
 
 
 
+    {
+        unsigned char ucBuffer[1024];
+        Asura_Chunk_Memory_Stream xWriteStream(1024, ucBuffer);
+        Asura_Chunk_Memory_Stream xReadStream(1024, ucBuffer);
 
 
 
 
 
 
+        Asura_CollectionHelper_Serialisation::WriteToChunkStream(xArrayWrapper1, xWriteStream);
+        Asura_CollectionHelper_Serialisation::ReadFromChunkStream(xArrayWrapper2, xReadStream);
 
+        Asura_Collection_ArrayWrapper<int, 4>::ConstIterator xIterator1 = xArrayWrapper1.GetBegin();
+        Asura_Collection_ArrayWrapper<int, 4>::ConstIterator xIterator2 = xArrayWrapper2.GetBegin();
 
+        for (; xIterator1.IsIterating() && xIterator2.IsIterating(); xIterator1.Next(), xIterator2.Next()) {
 
+            ASURA_UNITTEST_CHECK(xIterator1.GetData() == xIterator2.GetData());
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        ASURA_UNITTEST_CHECK(xIterator1.IsDone() == xIterator2.IsDone());
+    }
+}
 
 
 
@@ -3409,3 +3409,8 @@ CollectionsHashTableTest::CollectionsHashTableTest() : PARENT("Collections: Hash
 CollectionsHashTable_DeferredOpTest CollectionsHashTable_DeferredOpInstance;
 // match: 0x012E0860
 CollectionsHashTable_DeferredOpTest::CollectionsHashTable_DeferredOpTest() : PARENT("Collections: HashTable_DeferredOp") {}
+
+// data: 0x01E59824
+CollectionsArrayWrapperTest CollectionsArrayWrapperInstance;
+// match: 0x012E0990
+CollectionsArrayWrapperTest::CollectionsArrayWrapperTest() : PARENT("Collections: ArrayWrapper") {}
