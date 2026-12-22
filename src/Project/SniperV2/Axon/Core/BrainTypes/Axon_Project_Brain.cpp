@@ -357,7 +357,7 @@ static float dbg_fIdleAimPosDistFromTurret = 25.0f;
 // data: 0x01A316F0
 static float dbg_fApproachDistBehindTurretMountPos = -1.5f;
 // data: 0x01E61EA8
-static float dbg_fMaxAngle;
+static float dbg_fMaxAngle = 0.0f;
 // data: 0x01E61E44
 unsigned int uSNIPER2_COVER_LOW_POPOUT_LEFT;
 // data: 0x01E61E48
@@ -1926,22 +1926,22 @@ bool Axon_Project_Brain::IsPosAndOriContextHigherPriority(unsigned int uCurrentC
 
         return uRequestedContext != AXON_POSANDORI_CONTEXT_UNSET && uRequestedContext != AXON_POSANDORI_CONTEXT_MOVEMENT;
 
-    } else if (uRequestedContext == SNIPER2_POSANDORI_CONTEXT_CAMP || uRequestedContext == AXON_POSANDORI_CONTEXT_FOLLOW_ACTOR || uRequestedContext == AXON_POSANDORI_CONTEXT_USE_COVERPOINT) {
-
-
-
-
-
-
-
-
-
-        return uCurrentContext == AXON_POSANDORI_CONTEXT_UNSET || uCurrentContext == AXON_POSANDORI_CONTEXT_MOVEMENT || uCurrentContext == SNIPER2_POSANDORI_CONTEXT_CAMP || uCurrentContext == AXON_POSANDORI_CONTEXT_FOLLOW_ACTOR || uCurrentContext == AXON_POSANDORI_CONTEXT_USE_COVERPOINT;
-
     } else {
 
-        return PARENT::IsPosAndOriContextHigherPriority(uCurrentContext, uRequestedContext);
-    }
+        if (uRequestedContext == SNIPER2_POSANDORI_CONTEXT_CAMP || uRequestedContext == AXON_POSANDORI_CONTEXT_FOLLOW_ACTOR || uRequestedContext == AXON_POSANDORI_CONTEXT_USE_COVERPOINT) {
+
+
+
+
+
+
+
+            return uCurrentContext == AXON_POSANDORI_CONTEXT_UNSET || uCurrentContext == AXON_POSANDORI_CONTEXT_MOVEMENT || uCurrentContext == SNIPER2_POSANDORI_CONTEXT_CAMP || uCurrentContext == AXON_POSANDORI_CONTEXT_FOLLOW_ACTOR || uCurrentContext == AXON_POSANDORI_CONTEXT_USE_COVERPOINT;
+
+        } else {
+
+            return PARENT::IsPosAndOriContextHigherPriority(uCurrentContext, uRequestedContext);
+        } }
 }
 
 // match: 0x0144F760
