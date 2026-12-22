@@ -1549,28 +1549,29 @@ Asura_Sound_Mixer_Preset::Asura_Sound_Mixer_Preset(const char *szName)
     g_xMixerPresetTree.AddNode(m_uHashID, this);
     m_ucPriority = (m_uHashID == uMIXER_HASHID_DEFAULT) ? 0 : 1;
 }
+
 // match: 0x011C87C0
-// stop: CRC: 100% byte-identical, internal ucIgnore scope numbering differs (reloc CRC 0x5C0F458F vs 0x333272F8)
 Asura_Sound_Mixer_Preset::~Asura_Sound_Mixer_Preset()
 {
+
     Reset();
 
 
 
 
 
-
-
-    ASURA_ASSERT(g_xMixerPresetTree.GetDataByHash(m_uHashID), "mixer preset not in tree");
-    if (g_bShuttingDown)
-        return;
-
-    bool bOK = g_xMixerPresetTree.DeleteNodeByHash(m_uHashID);
+    {
+        ASURA_ASSERT(g_xMixerPresetTree.GetDataByHash(m_uHashID), "mixer preset not in tree");
 
 
 
+        if (g_bShuttingDown) return;
 
-    ASURA_ASSERT(bOK, "failed to delete node from hash tree");
+
+
+        bool bOK = g_xMixerPresetTree.DeleteNodeByHash(m_uHashID);
+        ASURA_ASSERT(bOK, "failed to delete node from hash tree");
+    }
 }
 // match: 0x011C8920
 // Asura_Sound_Mixer_Preset::Reset
