@@ -450,7 +450,7 @@ void Asura_ClientEntity_PhysicalObject::ProcessPlayPFXOnEntity(const Asura_Messa
 
     const unsigned int uMarkerHash = pxData->GetMarkerHash();
     const unsigned int uFlags = pxData->GetPlayPFXFlags();
-    const bool bAttach = (uFlags & 1) != 0;
+    const bool bAttach = (uFlags & uASURA_PLAYPFXONENTITY_FLAG_ATTACH) != 0;
 
     PlayPFXOnEntity(uPFXHash, uMarkerHash, bAttach);
 }

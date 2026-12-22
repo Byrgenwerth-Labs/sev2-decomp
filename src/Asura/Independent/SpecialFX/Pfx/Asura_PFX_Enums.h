@@ -74,7 +74,6 @@ const float fASURA_PFX_PHYSICS_FRAMERATE = 30.0f;
 const float fASURA_PFX_PHYSICS_TIMESLICE = 1.0f / fASURA_PFX_PHYSICS_FRAMERATE;
 
 // guess: the PDB's unnamed enum of type 0x9295, placed beside the other PFX enums
-// pdbx: 0x9295, 4 bytes
 enum {
     ASURA_PFX_EFFECT_CAMERA_FLAGS = 15,
     ASURA_PFX_EFFECT_DONT_CREATE_LIGHT = 32,

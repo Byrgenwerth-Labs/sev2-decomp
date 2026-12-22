@@ -4,8 +4,8 @@
 
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
+const unsigned int uASURA_PLAYPFXONENTITY_FLAG_ATTACH = 1u; // guess: the PDB's constant, placed with the message whose flags it sets
 
-// pdbx: 0x23F2E, 28 bytes
 class Asura_Message_PlayPFXOnEntity : public Asura_StaticMessage_Base {
 public:
     enum {
