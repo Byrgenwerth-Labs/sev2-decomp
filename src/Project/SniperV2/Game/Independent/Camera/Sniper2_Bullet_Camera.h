@@ -20,7 +20,9 @@ class Sniper2_BulletCam_Phase;
 class Sniper2_ClientEntity_Actor;
 class Sniper2_ClientEntity_PhysicalObject;
 class Sniper2_SynchronisedBulletCam_Data;
-// pdbx: 0x247A8, 2692 bytes, vtable 0x01A0BF80
+// guess: uSNIPER2_MAX_DAMAGED_BODY_PARTS in this header: it bounds m_auBPDBlueprints here and is used in Sniper2_BulletCam_Phase.cpp
+const unsigned int uSNIPER2_MAX_DAMAGED_BODY_PARTS = 10;
+// vtable: 0x01A0BF80
 class Sniper2_Bullet_Camera : public Sniper2_Actor_Camera {
 public:
     enum SNIPER2_BULLETCAM_DBP {
@@ -57,57 +59,152 @@ public:
     void ApplyTimeScale(float fTimeScale);
     void RestoreTimeScale();
     void SetOwnerGuid(unsigned int);
-    bool IsActive() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014F6D40
+    bool IsActive() const { return m_uCurrentPhase < m_uNumPhases; }
     bool RequestNextSpline();
     bool SetupSpline();
-    bool IsSynchronisedSequence() const;
+    // match: 0x014F90C0
+    bool IsSynchronisedSequence() const { return m_bIsSynchronisedSequence; }
     void UpdateCurrentVictim();
-    unsigned int GetCurrentVictimPathIndex() const;
-    void TriggerCurrentVictimHit();
+    // match: 0x0177EF00
+    unsigned int GetCurrentVictimPathIndex() const { return m_uLastEndPoint; }
+    // match: 0x0177E660
+    void TriggerCurrentVictimHit() { TriggerVictimHit(m_uLastEndPoint); }
     void TriggerVictimHit(unsigned int uPathIndex);
-    void TriggerCurrentVictimExit();
+    // match: 0x0177E6C0
+    void TriggerCurrentVictimExit() { TriggerVictimExit(m_uLastEndPoint); }
     void TriggerVictimExit(unsigned int uPathIndex);
     void TriggerExternalDamageEffects(unsigned int uMaxEffectIndex);
-    void ActivateCurrentVictimAnimation();
+
+
+
+
+    // match: 0x0177E720
+    void ActivateCurrentVictimAnimation() { ActivateVictimAnimation(m_uLastEndPoint); }
     void ActivateVictimAnimation(unsigned int uPathIndex);
     bool GetVictimExitWoundPosition(unsigned int uPathIndex, Asura_Vector_3 &xPosition) const;
     void Render();
     void Render_Deferred();
     void InitialiseSounds(const Asura_Blueprint &xBlueprint);
     void ShutdownSounds();
+
+
+
+
+
+
     // match: 0x0167E680
     unsigned int GetShotTicket() const { return m_uShotTicket; }
     Sniper2_ClientEntity_Actor *GetFirer() const;
-    const Asura_Vector_3 &GetBulletPos() const;
-    const Asura_Vector_3 &GetBulletDirection() const;
-    const Asura_Matrix_3x3 &GetBulletOriMatrix() const;
-    const Asura_Vector_3 &GetCurrentSplineStartPos() const;
-    const Asura_Vector_3 &GetCurrentSplineEndPos() const;
-    float GetTotalDist() const;
+
+    // match: 0x01776470
+    const Asura_Vector_3 &GetBulletPos() const { return m_xCurrentBulletPos; }
+    // match: 0x01781050
+    const Asura_Vector_3 &GetBulletDirection() const { return m_xDirection; }
+    // match: 0x0177C1B0
+    const Asura_Matrix_3x3 &GetBulletOriMatrix() const { return m_xBulletOriMatrix; }
+    // match: 0x0177FE40
+    const Asura_Vector_3 &GetCurrentSplineStartPos() const { return m_xStartPos; }
+    // match: 0x0177EF40
+    const Asura_Vector_3 &GetCurrentSplineEndPos() const { return m_xEndPos; }
+    // match: 0x01781090
+    float GetTotalDist() const { return m_fTotalDist; }
     void InitialiseXRay(unsigned int uTarget);
     void ShutdownXRay();
     void PlayBulletTravelEvent(unsigned int uEventHash);
     void PlayCrescendoEvent(unsigned int uEventHash);
     void SetupPFXProjectRenderPlanes(const Asura_Vector_3 &xVictimPosition);
-    unsigned int GetNumDamagedBodyParts() const;
+    // match: 0x0176FF30
+    unsigned int GetNumDamagedBodyParts() const { return m_uNumDamagedBodyParts; }
     const Asura_Vector_3 &GetDamagedBodyPartCentre(unsigned int uIndex) const;
-    unsigned int GetNumCurrentVictimEffects() const;
+    // match: 0x0177F230
+    unsigned int GetNumCurrentVictimEffects() const { return m_uNumCurrentVictimEffects; }
     const Asura_Vector_3 &GetVictimEffectPosition(unsigned int uIndex) const;
     bool FillDamagedBodyPartOBB(Asura_OBB &xOBB, const Asura_Blueprint &xBP, const Sniper2_ClientEntity_PhysicalObject &xVictim) const;
-    void ClearBodyPartsToDamage();
+
+    // match: 0x01787280
+    void ClearBodyPartsToDamage() { m_uNumDamagedBodyParts = 0; }
     void AddBodyPartToDamage(unsigned int uBlueprintID, const Asura_Vector_3 &xPosition);
     void TriggerInternalDamageEffect(unsigned int uPartIndex);
-    const Asura_Vector_3 &GetVictimPreferredCamDirection() const;
+    // match: 0x01779360
+    const Asura_Vector_3 &GetVictimPreferredCamDirection() const { return m_xCurrentVictimPreferredDirection; }
     const Asura_Vector_3 &GetDamagedBodyPartPreferredCamDirection(unsigned int uIndex) const;
     void GetOverallPreferredCamDirection(Asura_Vector_3 &xDirection) const;
-    bool GetImpactCamIsRightOfLine() const;
-    bool IsBulletVisible() const;
-    unsigned int GetCurrentVictimGuid();
+    // match: 0x0177C080
+    bool GetImpactCamIsRightOfLine() const { return m_bImpactCamIsRightOfLine; }
+    // match: 0x017816E0
+    bool IsBulletVisible() const { return m_pxBulletSkin != NULL; }
+    // match: 0x01775300
+    unsigned int GetCurrentVictimGuid() { return m_uCurrentVictimGuid; }
     bool IsHandlingMuzzleFlash(unsigned int uFirerGuid) const;
     static bool UpdateCustomPFX(const Asura_PFX_Effect *pxSourceEffect);
     static void GetRotationCameraPosAndOri(float fCirclingTargetElapsedTime, const Asura_Vector_3 &xHitPosition, const Asura_Vector_3 &xStartCirclingPosition, Asura_Vector_3 &xCameraPosition, Asura_Vector_3 &xCameraLookAtVector);
     static void AddConsoleCmdsAndVars();
-    static float GetBulletCamTimeScale();
+
+
+
+
+
+
+    // match: 0x014F71C0
+    static float GetBulletCamTimeScale() { return s_fBulletCamTimeScale; }
 private:
     float GetTimeElapsed() const;
     float GetTimeRemaining() const;
@@ -124,9 +221,25 @@ private:
     bool ShouldIncludePoint(const Sniper2_BulletPathNode &xPoint) const;
     void PlayMainImpactSound();
     void PlayOtherImpactSound(const unsigned int uSoundParamHash);
-    void PlayEntryWoundSound();
-    void PlayExitWoundSound();
-    void PlayBodyPartDestructionSound();
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0176FF70
+    void PlayEntryWoundSound() { PlayOtherImpactSound(0x25457849); }
+    // match: 0x017701B0
+    void PlayExitWoundSound() { PlayOtherImpactSound(0x43447267); }
+    // match: 0x01778ED0
+    void PlayBodyPartDestructionSound() { PlayOtherImpactSound(0xA76DD6B0); }
     void StopTravelSounds();
     void ProcessFirstActorHit();
 public:
@@ -202,7 +315,7 @@ private:
 };
 
 // guess: Sniper2_Blueprint_ParameterEnumerator_PhaseSelector: out-of-line functions in Sniper2_Bullet_Camera.cpp (6)
-// pdbx: 0x10D2A, 392 bytes, vtable 0x01A0C2C4
+// vtable: 0x01A0C2C4
 class Sniper2_Blueprint_ParameterEnumerator_PhaseSelector : public Asura_Blueprint_ParameterEnumerator_ByHash {
 public:
     enum {

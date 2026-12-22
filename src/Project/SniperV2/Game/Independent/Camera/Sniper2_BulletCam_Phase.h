@@ -1,47 +1,93 @@
 #pragma once
 
+#include "Core/Asura_ClassFactory.h"
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
-template <typename T> class Asura_AbstractClassFactory;
+
 class Asura_Blueprint;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 class Sniper2_Bullet_Camera;
 class Sniper2_ClientEntity_PhysicalObject;
 
-// pdbx: 0x24A26, 44 bytes, vtable 0x01A0CDF0
+// vtable: 0x01A0CDF0
 class Sniper2_BulletCam_Phase {
 public:
     typedef Asura_AbstractClassFactory<Sniper2_BulletCam_Phase> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Sniper2_BulletCam_Phase *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Sniper2_BulletCam_Phase> &GetClassFactory();
-    virtual ~Sniper2_BulletCam_Phase(); // vtable +0x08
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0177BA70
+    virtual Sniper2_BulletCam_Phase *Duplicate() const { Sniper2_BulletCam_Phase *pxNewClass; if (Sniper2_BulletCam_Phase::GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
+    // match: 0x01773C60
+    static Asura_AbstractClassFactory<Sniper2_BulletCam_Phase> &GetClassFactory() { static Asura_AbstractClassFactory<Sniper2_BulletCam_Phase> xClassFactory; return xClassFactory; }
+    // match: 0x0177BE20
+    virtual ~Sniper2_BulletCam_Phase() { } // vtable +0x08
     virtual void InitialiseFromBlueprints(const Asura_Blueprint *, const Asura_Blueprint *, const Asura_Blueprint *) = 0; // vtable +0x0C
-    virtual void InitialiseFromSequence(const Sniper2_BulletCam_Phase *pxPredecessor, const Sniper2_BulletCam_Phase *pxSuccessor); // vtable +0x10
+
+
+
+
+    // match: 0x0177BB30
+    virtual void InitialiseFromSequence(const Sniper2_BulletCam_Phase *pxPredecessor, const Sniper2_BulletCam_Phase *pxSuccessor)
+    {
+    }
     virtual void BeginPhase(); // vtable +0x14
     virtual void EndPhase(); // vtable +0x18
     virtual bool Update(float &fRemainingTimeslice); // vtable +0x1C
-    virtual void Render(); // vtable +0x20
-    virtual void OnSplineChange(); // vtable +0x24
+
+
+    // match: 0x0177BB70
+    virtual void Render() { } // vtable +0x20
+    // match: 0x0177BBB0
+    virtual void OnSplineChange() { } // vtable +0x24
     virtual void UpdatePositions(Asura_Vector_3 &, Asura_Vector_3 &, Asura_Matrix_3x3 &) = 0; // vtable +0x28
     virtual bool Validate(const Sniper2_BulletPathNode *pxNodes, unsigned int uFirstRelevantNode, unsigned int uLastRelevantNode, bool bMPSync); // vtable +0x2C
-    virtual void ApplyMirroring(); // vtable +0x30
+
+
+
+
+
+
+
+
+    // match: 0x0177BBF0
+    virtual void ApplyMirroring() { } // vtable +0x30
     virtual bool GetStartsRightOfLine() const; // vtable +0x34
     virtual bool GetEndsRightOfLine() const; // vtable +0x38
-    virtual bool GetHandlesBodyPartDamage() const; // vtable +0x3C
+
+
+    // match: 0x0177BC30
+    virtual bool GetHandlesBodyPartDamage() const { return false; } // vtable +0x3C
     virtual void GetXRayPosition(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri, float &fRadius) const; // vtable +0x40
     virtual void GetInnerXRayPosition(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri, float &fRadius) const; // vtable +0x44
-    virtual bool GetXRayOriginLocked() const; // vtable +0x48
-    virtual float GetGameTimeScale() const; // vtable +0x4C
-    virtual float GetBulletSpinRate() const; // vtable +0x50
+    // match: 0x0177BC70
+    virtual bool GetXRayOriginLocked() const { return false; } // vtable +0x48
+    // match: 0x0177BCB0
+    virtual float GetGameTimeScale() const { return m_fGameTimeScale; } // vtable +0x4C
+    // match: 0x0177BCF0
+    virtual float GetBulletSpinRate() const { return m_fBulletSpinRate; } // vtable +0x50
     virtual float GetFieldOfView() const; // vtable +0x54
-    virtual float GetInitialBulletOffset() const; // vtable +0x58
-    virtual float GetFinalBulletOffset() const; // vtable +0x5C
-    float GetDuration() const;
-    float GetTimeElapsed() const;
-    float GetTimeRemaining() const;
+    // match: 0x0177BD30
+    virtual float GetInitialBulletOffset() const { return 0.0f; } // vtable +0x58
+    // match: 0x0177BD70
+    virtual float GetFinalBulletOffset() const { return 0.0f; } // vtable +0x5C
+    // match: 0x01776EB0
+    float GetDuration() const { return m_fDuration; }
+    // match: 0x01776EF0
+    float GetTimeElapsed() const { return m_fElapsedTime; }
+    // match: 0x01777040
+    float GetTimeRemaining() const { return m_fDuration - m_fElapsedTime; }
     static bool CreatePhaseFromBlueprint(const Asura_Blueprint *pxBlueprint, Sniper2_BulletCam_Phase *&pxNewPhase);
 protected:
     Sniper2_BulletCam_Phase();
@@ -59,15 +105,44 @@ protected:
     /* 0x0028 */ float m_fMinCameraMovementProportion;
 };
 
-// pdbx: 0x10441, 56 bytes, vtable 0x01A0CF50
+// vtable: 0x01A0CF50
 class Sniper2_BulletCam_StartPhase : public Sniper2_BulletCam_Phase {
 public:
-    virtual void InitialiseFromBlueprints(const Asura_Blueprint *pxStartBlueprint, const Asura_Blueprint *pxTravelBlueprint, const Asura_Blueprint *pxHitBlueprint);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0177DAA0
+    virtual void InitialiseFromBlueprints(const Asura_Blueprint *pxStartBlueprint, const Asura_Blueprint *pxTravelBlueprint, const Asura_Blueprint *pxHitBlueprint)
+    {
+        InitialiseFromMainBlueprint(pxStartBlueprint);
+    }
     virtual void InitialiseFromSequence(const Sniper2_BulletCam_Phase *pxPredecessor, const Sniper2_BulletCam_Phase *pxSuccessor);
     virtual void EndPhase();
     virtual bool Update(float &fRemainingTimeslice);
-    virtual float GetInitialBulletOffset() const;
-    virtual float GetFinalBulletOffset() const;
+
+
+
+    // match: 0x0177DB10
+    virtual float GetInitialBulletOffset() const { return m_fBulletInitialShotOffset; }
+    // match: 0x0177DB50
+    virtual float GetFinalBulletOffset() const { return m_fBulletFinalShotOffset; }
 protected:
     Sniper2_BulletCam_StartPhase();
     virtual void InitialiseFromMainBlueprint(const Asura_Blueprint *pxMainBlueprint);
@@ -78,16 +153,30 @@ public:
     typedef Sniper2_BulletCam_Phase PARENT;
 };
 
-// pdbx: 0x10453, 72 bytes, vtable 0x01A0CFC8
+// vtable: 0x01A0CFC8
 class Sniper2_BulletCam_TravelPhase : public Sniper2_BulletCam_Phase {
 public:
     virtual void InitialiseFromBlueprints(const Asura_Blueprint *pxStartBlueprint, const Asura_Blueprint *pxTravelBlueprint, const Asura_Blueprint *pxHitBlueprint);
     virtual void InitialiseFromSequence(const Sniper2_BulletCam_Phase *pxPredecessor, const Sniper2_BulletCam_Phase *pxSuccessor);
     virtual void BeginPhase();
     virtual bool Update(float &fRemainingTimeslice);
-    virtual float GetGameTimeScale() const;
-    virtual float GetInitialBulletOffset() const;
-    virtual float GetFinalBulletOffset() const;
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0177E090
+    virtual float GetGameTimeScale() const { return (m_bHandlingFinalImpact && m_bHandledImpact) ? m_fPostHitGameTimeScale : m_fGameTimeScale;
+    }
+    // match: 0x0177E120
+    virtual float GetInitialBulletOffset() const { return m_fBulletFirstSplineInitialOffset; }
+    // match: 0x0177E160
+    virtual float GetFinalBulletOffset() const { return m_fBulletImpactFinalOffset; }
 protected:
     Sniper2_BulletCam_TravelPhase();
     virtual void InitialiseFromMainBlueprint(const Asura_Blueprint *pxMainBlueprint);
@@ -104,18 +193,40 @@ public:
     typedef Sniper2_BulletCam_Phase PARENT;
 };
 
-// pdbx: 0x10467, 192 bytes, vtable 0x01A0D040
+// vtable: 0x01A0D040
 class Sniper2_BulletCam_HitPhase : public Sniper2_BulletCam_Phase {
 public:
-    virtual void InitialiseFromBlueprints(const Asura_Blueprint *pxStartBlueprint, const Asura_Blueprint *pxTravelBlueprint, const Asura_Blueprint *pxHitBlueprint);
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0177EA90
+    virtual void InitialiseFromBlueprints(const Asura_Blueprint *pxStartBlueprint, const Asura_Blueprint *pxTravelBlueprint, const Asura_Blueprint *pxHitBlueprint)
+    {
+        InitialiseFromMainBlueprint(pxHitBlueprint);
+    }
     virtual void InitialiseFromSequence(const Sniper2_BulletCam_Phase *pxPredecessor, const Sniper2_BulletCam_Phase *pxSuccessor);
     virtual void BeginPhase();
     virtual void EndPhase();
     virtual bool Update(float &fRemainingTimeslice);
-    virtual bool GetHandlesBodyPartDamage() const;
-    virtual float GetInitialBulletOffset() const;
-    virtual float GetFinalBulletOffset() const;
-    virtual float GetGameTimeScale() const;
+
+
+
+    // match: 0x0177EB00
+    virtual bool GetHandlesBodyPartDamage() const { return m_bUseXRay; }
+    // match: 0x0177EB40
+    virtual float GetInitialBulletOffset() const { return m_fBulletInitialImpactOffset; }
+    // match: 0x0177EB80
+    virtual float GetFinalBulletOffset() const { return m_fBulletFinalImpactOffset; }
+    // match: 0x0177EBC0
+    virtual float GetGameTimeScale() const { return (m_bHandlingFinalImpact && m_bHandledImpact) ? m_fPostHitGameTimeScale : m_fGameTimeScale;
+    }
 protected:
     Sniper2_BulletCam_HitPhase();
     virtual void InitialiseFromMainBlueprint(const Asura_Blueprint *pxMainBlueprint);
@@ -142,11 +253,29 @@ public:
     typedef Sniper2_BulletCam_Phase PARENT;
 };
 
-// pdbx: 0x24A29, 108 bytes, vtable 0x01A0D190
+// vtable: 0x01A0D190
 class Sniper2_BulletCam_StartPhase_ViewFirer : public Sniper2_BulletCam_StartPhase {
 public:
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0177FB80
+    static unsigned int GetStaticClassHash() { return 0x087F2022; }
+    // match: 0x0177FB30
+    virtual unsigned int GetClassHash() const { return Sniper2_BulletCam_StartPhase_ViewFirer::GetStaticClassHash(); }
     Sniper2_BulletCam_StartPhase_ViewFirer();
     virtual void BeginPhase();
     virtual void UpdatePositions(Asura_Vector_3 &xBulletPos, Asura_Vector_3 &xCameraPos, Asura_Matrix_3x3 &xCameraOri);
@@ -167,15 +296,27 @@ public:
     typedef Sniper2_BulletCam_StartPhase PARENT;
 };
 
-// pdbx: 0x24A2C, 172 bytes, vtable 0x01A0D238
+// vtable: 0x01A0D238
 class Sniper2_BulletCam_TravelPhase_Chase : public Sniper2_BulletCam_TravelPhase {
 public:
     enum {
         MAX_SIDE_SWITCHES = 3,
         MAX_STRAIGHTENED_SECTIONS = 5,
     };
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01780E10
+    static unsigned int GetStaticClassHash() { return 0x455DCAA3; }
+    // match: 0x01780DC0
+    virtual unsigned int GetClassHash() const { return Sniper2_BulletCam_TravelPhase_Chase::GetStaticClassHash(); }
     Sniper2_BulletCam_TravelPhase_Chase();
     virtual void BeginPhase();
     virtual void UpdatePositions(Asura_Vector_3 &xBulletPos, Asura_Vector_3 &xCameraPos, Asura_Matrix_3x3 &xCameraOri);
@@ -214,11 +355,34 @@ public:
     typedef Sniper2_BulletCam_TravelPhase PARENT;
 };
 
-// pdbx: 0x24A2F, 152 bytes, vtable 0x01A0D388
+// vtable: 0x01A0D388
 class Sniper2_BulletCam_TravelPhase_ViewBoth : public Sniper2_BulletCam_TravelPhase {
 public:
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01783770
+    static unsigned int GetStaticClassHash() { return 0xEBC70853; }
+    // match: 0x01783720
+    virtual unsigned int GetClassHash() const { return Sniper2_BulletCam_TravelPhase_ViewBoth::GetStaticClassHash(); }
     Sniper2_BulletCam_TravelPhase_ViewBoth();
     virtual void BeginPhase();
     virtual void UpdatePositions(Asura_Vector_3 &xBulletPos, Asura_Vector_3 &xCameraPos, Asura_Matrix_3x3 &xCameraOri);
@@ -247,11 +411,30 @@ public:
     typedef Sniper2_BulletCam_TravelPhase PARENT;
 };
 
-// pdbx: 0x24A32, 292 bytes, vtable 0x01A0D400
+// vtable: 0x01A0D400
 class Sniper2_BulletCam_HitPhase_CircleImpact : public Sniper2_BulletCam_HitPhase {
 public:
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01784D70
+    static unsigned int GetStaticClassHash() { return 0x7950B47C; }
+    // match: 0x01784D20
+    virtual unsigned int GetClassHash() const { return Sniper2_BulletCam_HitPhase_CircleImpact::GetStaticClassHash(); }
     Sniper2_BulletCam_HitPhase_CircleImpact();
     virtual void BeginPhase();
     virtual bool Update(float &fRemainingTimeslice);
@@ -290,11 +473,30 @@ public:
     typedef Sniper2_BulletCam_HitPhase PARENT;
 };
 
-// pdbx: 0x24A35, 252 bytes, vtable 0x01A0D6C0
+// vtable: 0x01A0D6C0
 class Sniper2_BulletCam_HitPhase_ExplosiveXRay : public Sniper2_BulletCam_HitPhase {
 public:
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01787090
+    static unsigned int GetStaticClassHash() { return 0xE7E93471; }
+    // match: 0x01787040
+    virtual unsigned int GetClassHash() const { return Sniper2_BulletCam_HitPhase_ExplosiveXRay::GetStaticClassHash(); }
     Sniper2_BulletCam_HitPhase_ExplosiveXRay();
     virtual void BeginPhase();
     virtual void EndPhase();
@@ -321,14 +523,47 @@ public:
     typedef Sniper2_BulletCam_HitPhase PARENT;
 };
 
-// pdbx: 0x24A38, 548 bytes, vtable 0x01A0D858
+// vtable: 0x01A0D858
 class Sniper2_BulletCam_HitPhase_MultipleKill : public Sniper2_BulletCam_HitPhase {
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01788CE0
+    static unsigned int GetStaticClassHash() { return 0xF2B8EFD4; }
+    // match: 0x01788C90
+    virtual unsigned int GetClassHash() const { return Sniper2_BulletCam_HitPhase_MultipleKill::GetStaticClassHash(); }
+    Sniper2_BulletCam_HitPhase_MultipleKill();
+    virtual void BeginPhase();
+    virtual bool Update(float &fRemainingTimeslice);
+    virtual void OnSplineChange();
+    virtual void UpdatePositions(Asura_Vector_3 &xBulletPos, Asura_Vector_3 &xCameraPos, Asura_Matrix_3x3 &xCameraOri);
+    virtual bool Validate(const Sniper2_BulletPathNode *pxNodes, unsigned int uFirstRelevantNode, unsigned int uLastRelevantNode, bool bMPSync);
+    virtual void GetXRayPosition(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri, float &fRadius) const;
+    virtual void GetInnerXRayPosition(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri, float &fRadius) const;
+    virtual bool GetXRayOriginLocked() const;
+    virtual float GetGameTimeScale() const;
+    virtual float GetFieldOfView() const;
+protected:
+    virtual void InitialiseFromMainBlueprint(const Asura_Blueprint *pxMainBlueprint);
     enum {
         MAX_VICTIMS = 4,
     };
-    struct SingleVictimDefinition;
-    struct SingleVictimState;
     struct SingleVictimDefinition {
         /* 0x0000 */ float m_fInitialAngleFromShot;
         /* 0x0004 */ float m_fFinalAngleFromShot;
@@ -348,33 +583,14 @@ public:
         /* 0x0035 */ bool m_bInheritPreviousTimeScale;
         /* 0x0036 */ bool m_bInheritPreviousDuration;
     };
+    /* 0x00C0 */ Sniper2_BulletCam_HitPhase_MultipleKill::SingleVictimDefinition m_axVictimDefinitions[4];
+    /* 0x01A0 */ unsigned int m_uNumVictims;
     struct SingleVictimState {
         /* 0x0000 */ Asura_Vector_3 m_xInitialCameraBasePos;
         /* 0x000C */ float m_fStartTime;
         /* 0x0010 */ float m_fBulletInitialImpactOffset;
         /* 0x0014 */ float m_fBulletFinalImpactOffset;
     };
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
-    Sniper2_BulletCam_HitPhase_MultipleKill();
-    virtual void BeginPhase();
-    virtual bool Update(float &fRemainingTimeslice);
-    virtual void OnSplineChange();
-    virtual void UpdatePositions(Asura_Vector_3 &xBulletPos, Asura_Vector_3 &xCameraPos, Asura_Matrix_3x3 &xCameraOri);
-    virtual bool Validate(const Sniper2_BulletPathNode *pxNodes, unsigned int uFirstRelevantNode, unsigned int uLastRelevantNode, bool bMPSync);
-    virtual void GetXRayPosition(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri, float &fRadius) const;
-    virtual void GetInnerXRayPosition(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri, float &fRadius) const;
-    virtual bool GetXRayOriginLocked() const;
-    virtual float GetGameTimeScale() const;
-    virtual float GetFieldOfView() const;
-protected:
-    virtual void InitialiseFromMainBlueprint(const Asura_Blueprint *pxMainBlueprint);
-public:
-protected:
-    /* 0x00C0 */ Sniper2_BulletCam_HitPhase_MultipleKill::SingleVictimDefinition m_axVictimDefinitions[4];
-    /* 0x01A0 */ unsigned int m_uNumVictims;
-public:
-protected:
     /* 0x01A4 */ Sniper2_BulletCam_HitPhase_MultipleKill::SingleVictimState m_axVictimStates[4];
     /* 0x0204 */ unsigned int m_uCurrentVictim;
     /* 0x0208 */ Asura_Vector_3 m_xBulletDirection;
@@ -384,11 +600,34 @@ public:
     typedef Sniper2_BulletCam_HitPhase PARENT;
 };
 
-// pdbx: 0x24A3B, 200 bytes, vtable 0x01A0D8D8
+// vtable: 0x01A0D8D8
 class Sniper2_BulletCam_HitPhase_Cutscene : public Sniper2_BulletCam_HitPhase {
 public:
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0178C950
+    static unsigned int GetStaticClassHash() { return 0x43DB4F0B; }
+    // match: 0x0178C900
+    virtual unsigned int GetClassHash() const { return Sniper2_BulletCam_HitPhase_Cutscene::GetStaticClassHash(); }
     Sniper2_BulletCam_HitPhase_Cutscene();
     virtual void BeginPhase();
     virtual bool Update(float &fRemainingTimeslice);
