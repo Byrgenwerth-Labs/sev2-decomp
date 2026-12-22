@@ -748,10 +748,18 @@ public:
 
 
 
+    // match: 0x015A2A60
+    Asura_AnimationFromPose_RootPosAndOriFunctor_FixedLocation(const Asura_Vector_3 &xPos, const Asura_Quat &xOri)
+        : m_xPosition(xPos), m_xOrientation(xOri)
+    {}
 
-
-    Asura_AnimationFromPose_RootPosAndOriFunctor_FixedLocation(const Asura_Vector_3 &xPos, const Asura_Quat &xOri);
-    virtual bool CalculatePosAndOri(Asura_Vector_3 &xPos, Asura_Quat &xOri, const Asura_Hierarchy_Tween &xPose, const Asura_Animation &xParentAnim) const;
+    // match: 0x015A2B00
+    virtual bool CalculatePosAndOri(Asura_Vector_3 &xPos, Asura_Quat &xOri, const Asura_Hierarchy_Tween &xPose, const Asura_Animation &xParentAnim) const
+    {
+        xPos = m_xPosition;
+        xOri = m_xOrientation;
+        return true;
+    }
 private:
     /* 0x0004 */ const Asura_Vector_3 m_xPosition;
     /* 0x0010 */ const Asura_Quat m_xOrientation;

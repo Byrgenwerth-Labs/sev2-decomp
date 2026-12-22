@@ -33,8 +33,8 @@ public:
     bool IsActive() const;
     bool SetChainEnabled(const unsigned int uChainID, const bool bEnable);
     bool IsChainActive(const unsigned int uChainID) const;
-    void EnableRootBoneShift(float fHeightShift);
-    void DisableRootBoneShift();
+    void EnableRootBoneShift(float fHeightShift) { m_fRootBoneShift = fHeightShift; }
+    void DisableRootBoneShift() { m_fRootBoneShift = Asura_Maths::LargeFloat; }
     void EnableRootBoneMovement(const float fLerpTime);
     void DisableRootBoneMovement(const float fLerpTime);
     // match: 0x0175B150

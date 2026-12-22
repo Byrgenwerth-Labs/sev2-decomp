@@ -43,7 +43,8 @@ public:
 
     // match: 0x00E49680
     const Asura_Movement_System &GetParentSystem() const { return m_xParentSystem; }
-    void SetGravityIgnored(const bool bSet);
+    // match: 0x015A9AF0
+    void SetGravityIgnored(const bool bSet) { m_bGravityIgnored = bSet; }
     // match: 0x015AEBF0
     void SetAlwaysCheckNextMoves(const bool bSet) { m_bAlwaysCheckNextMoves = bSet; }
     // match: 0x015AD100
@@ -57,7 +58,6 @@ public:
     bool IsGravityIgnored() const { return m_bGravityIgnored; }
     bool IsPlayingAnimation() const;
     float GetAnimationParametricTimer() const;
-
     Asura_MoveData_Animation *GetAnimationData();
     // match: 0x017515D0
     const Asura_MoveData_Animation *GetAnimationData() const { return m_pxAnimationData; }
@@ -122,10 +122,12 @@ protected:
     // match: 0x00E59140
     void SetPositionUsage(Asura_Move::PositionUsage eMethod) { m_ePositionUsage = eMethod; }
     bool IsReadyToStart(const Asura_MoveData &xMoveData) const;
-    Asura_MoveData_PositionInterpolation *GetPositionInterpolationData();
+    // match: 0x0159D5F0
+    Asura_MoveData_PositionInterpolation *GetPositionInterpolationData() { return m_pxPositionInterpolationData; }
     // match: 0x00E59E60
     const Asura_MoveData_PositionInterpolation *GetPositionInterpolationData() const { return m_pxPositionInterpolationData; }
-    Asura_MoveData_OrientationInterpolation *GetOrientationInterpolationData();
+    // match: 0x0159D630
+    Asura_MoveData_OrientationInterpolation *GetOrientationInterpolationData() { return m_pxOrientationInterpolationData; }
     // match: 0x00E59EA0
     const Asura_MoveData_OrientationInterpolation *GetOrientationInterpolationData() const { return m_pxOrientationInterpolationData; }
     virtual bool StartAnimation(); // vtable +0x54
