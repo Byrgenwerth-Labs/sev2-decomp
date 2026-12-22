@@ -987,8 +987,8 @@ void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 
 
 
-
 // match: 0x0110F500
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll::UpdateAnimation()
 {
 

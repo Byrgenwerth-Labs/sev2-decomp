@@ -1856,8 +1856,8 @@ void Sniper2_Behaviour_Tank_Movement::PlayStartAnim()
 
 
 
-
 // match: 0x01479990
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_Tank_Movement::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);

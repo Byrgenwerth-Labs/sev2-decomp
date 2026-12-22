@@ -1173,8 +1173,8 @@ const char *Asura_FileAccess::PlatformGetAsuraFilesDir()
 {
     return g_szAsuraFilesDir;
 }
+
 // match: 0x013F3EE0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 const char *Asura_FileAccess::PlatformRemoveNetworkOrExecutableDir(const char *szPath) {
     if (!s_bNetworkDirectoryInitialised) {
 

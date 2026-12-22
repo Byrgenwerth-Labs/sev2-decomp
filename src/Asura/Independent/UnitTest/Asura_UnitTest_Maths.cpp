@@ -870,8 +870,8 @@ void Asura_Vector_2ZeroTest::PerformTest()
 
 
 
-
 // match: 0x01309050
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3ConstructorsTest::PerformTest()
 {
 
@@ -981,8 +981,8 @@ void Asura_Vector_3AdditionTest::PerformTest()
     xVector = xVec100 + xVec010 + xVec001;
     ASURA_UNITTEST_CHECK(xVector == xVec111);
 }
+
 // match: 0x0130A760
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3SubtractionTest::PerformTest() {
     Asura_Vector_3 xVector;
     xVector = Asura_Maths::ZeroVector3 - xVec100 - xVec010 - xVec001;
@@ -1421,8 +1421,8 @@ void Asura_Matrix_3x3MatrixMultiplyTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_Vector_3(102.0f, 126.0f, 150.0f).ApproximatelyEquals(xMatrix3[2]));
 }
 // match: 0x01315800
-void Asura_Matrix_3x3ScalingTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Matrix_3x3ScalingTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix = Asura_Matrix_3x3(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f) * 2.0f;
     ASURA_UNITTEST_CHECK(Asura_Vector_3(2.0f, 4.0f, 6.0f).ApproximatelyEquals(xMatrix[0]));
     ASURA_UNITTEST_CHECK(Asura_Vector_3(8.0f, 10.0f, 12.0f).ApproximatelyEquals(xMatrix[1]));
@@ -2368,8 +2368,8 @@ void Bounding_BoxGrowTest::PerformTest()
 
     ASURA_UNITTEST_CHECK(xBox1.MinX == -3.0f && xBox1.MaxX == 7.0f && xBox1.MinY == 0.0f && xBox1.MaxY == 10.0f && xBox1.MinZ == -5.0f && xBox1.MaxZ == 5.0f);
 }
+
 // match: 0x01323E20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Bounding_BoxDisplaceTest::PerformTest() {
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
     Asura_Vector_3 xVec2(1.0f, 2.0f, 1.0f);
@@ -3076,8 +3076,8 @@ void OBBGetCentreAndHalfExtentAlongAxisTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(2.12132f, fCentre, 0.000001f);
     ASURA_UNITTEST_CHECK_FLOAT(2.12132f, fHalfExtent, 0.000001f);
 }
+
 // match: 0x0132FFB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void OBBGetExtentsAlongAxisTest::PerformTest() {
     Asura_OBB xObb(1.0f);
     Asura_AVector3 xHalfExtents(1.0f, 2.0f, 3.0f);

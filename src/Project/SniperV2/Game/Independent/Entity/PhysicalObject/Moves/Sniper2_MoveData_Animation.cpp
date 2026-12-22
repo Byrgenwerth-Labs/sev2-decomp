@@ -78,8 +78,8 @@ void Sniper2_MoveData_Animation::Reset()
 
 
 
-
 // match: 0x015972F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &xAnimation)
 {
     Asura_AnimationController_Group *pxParentGroup = xAnimation.GetControllerGroupFromHash(m_uControllerGroupHash);

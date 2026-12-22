@@ -1102,8 +1102,8 @@ void Sniper2_Inventory_Item::InitialiseFromBlueprint()
 }
 
 
-
 // match: 0x016AB650
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Inventory_Item *Sniper2_Inventory_Item::CreateItemFromBlueprint(unsigned int uBPHash, Sniper2_Inventory_Group &xGroup)
 {
 

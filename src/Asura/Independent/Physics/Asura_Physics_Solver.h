@@ -647,8 +647,8 @@ inline void Asura_Physics_Solver_SingleBodyContact::Solve_Clamped(Asura_Physics_
         }
     }
 }
+
 // match: 0x011387D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Physics_Solver_SingleBodyContact::Solve_LowPenetration(Asura_Physics_Solver_SingleBodyContact &xContact)
 {
     Asura_Physics_Solver_Body *pxBody = xContact.m_pxBody;
