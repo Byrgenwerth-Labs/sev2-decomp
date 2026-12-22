@@ -27,8 +27,8 @@
 
 
 
+
 // match: 0x014AE0C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_BehaviourParams_BTA_FindPositionBehindNode::Sniper2_BehaviourParams_BTA_FindPositionBehindNode(const unsigned int uBehaviourType)
     : PARENT(SNIPER2_BP_TYPE_BTA_FINDPOSITIONBEHINDNODE, uBehaviourType), m_xNodeGuid(Asura_Guid_Wrapper(999u), Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF), m_xDistance(1.0f, Axon_MetaValue::METATYPE_CONSTANT)
 {
