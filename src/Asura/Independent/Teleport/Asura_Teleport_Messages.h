@@ -9,13 +9,15 @@ class Asura_Vector_3;
 class Asura_Message_Teleport {
 public:
     void SetPosition(const Asura_Vector_3 &xPosition);
-    void GetPosition(Asura_Vector_3 &xPosition) const;
+    // match: 0x00E12D00
+    void GetPosition(Asura_Vector_3 &xPosition) const { xPosition = m_xPosition; }
     void SetOrientation(const Asura_Euler_3 &);
     void SetOrientation(const Asura_Matrix_3x3 &xOrientation);
     // match: 0x01541460
     void SetOrientation(const Asura_Quat &xOrientation) { m_xOrientation = xOrientation; }
     void GetOrientation(Asura_Quat &) const;
-    void GetOrientation(Asura_Matrix_3x3 &xOrientation) const;
+    // match: 0x00E12D60
+    void GetOrientation(Asura_Matrix_3x3 &xOrientation) const { m_xOrientation.ToMatrix(xOrientation); }
 private:
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
     /* 0x000C */ Asura_Quat m_xOrientation;
@@ -51,8 +53,6 @@ private:
     /* 0x0040 */ float m_fFadeOutDuration;
     /* 0x0044 */ unsigned int m_uFadeColour;
 };
-
-
 
 
 
