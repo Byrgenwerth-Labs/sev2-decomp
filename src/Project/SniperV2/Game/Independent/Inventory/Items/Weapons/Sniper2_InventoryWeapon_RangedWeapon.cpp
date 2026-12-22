@@ -47,6 +47,26 @@
 #include "Entity/Sniper2_Messages.h"
 #include "Entity/Affectors/Sniper2_ClientEntity_Affector_Wind.h"
 #include "Rendering/Asura_Primitive_Render.h"
+#include "Core/Axon_Project_System.h"
+#include "Physics/Asura_Physics.h"
+#include "Core/Asura_MaterialResponse_System.h"
+#include "Debugging/Asura_DebugLineRender.h"
+#include "Core/Sniper2_PlayerStats.h"
+#include "Entity/PlayerInfo/Sniper2_ClientEntity_PlayerInfo.h"
+#include "Entity/PhysicalObject/Projectile/Sniper2_GenericProjectileData.h"
+#include "Entity/PhysicalObject/Vehicle/Tank/Sniper2_ClientVehicle_Tank.h"
+#include "Multiplayer/Sniper2_Multiplayer_Game.h"
+#include "Actor/Sniper2_Actor_TaggingSystem.h"
+#include "Actor/Sniper2_Actor_HeartRateHandler.h"
+#include "Actor/Sniper2_Actor_HUDHandler.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Message_Trail.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Message_ApplyToEntity.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Message_RequestVictim.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Message_ApplyToEnvironment.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Message_RequestRadial.h"
+#include "Network/Sniper2_Message_Data.h"
+#include "Network/Sniper2_MessageBuffer.h"
+#include "Rewards/Sniper2_Rewards_System.h"
 // data: 0x01A38DAC
 static float dbg_fSpreadLerpRate = 0.2f;
 // data: 0x01A38DB0
@@ -162,26 +182,6 @@ static OverallScoreBreakdown g_xOverallScoreBreakdownForLastShot;
 bool Sniper2_InventoryWeapon_RangedWeapon::s_bScoreParamsLoaded = false;
 // data: 0x01E673EC
 int Sniper2_InventoryWeapon_RangedWeapon::s_iShowFinalBulletPath = 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2613,61 +2613,161 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
     xAimPoint += xAimPoint - xCurrentPos;
 }
+// match: 0x016CE560
+// Sniper2_InventoryWeapon_RangedWeapon::FireShot
+void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotDirection)
+{
+    if (GetParentSystem().IsPlayer()) {
 
+        Sniper2_Rewards_System::HandleEvent(0x1D110663, GetWeaponType());
+    }
+    if (GetWeaponType() == SNIPER2_WT_RPG) {
 
+        SendCreateProjectileMessage(xShotDirection);
+        return;
+    }
+    Sniper2_BulletPathNode axPoints[20];
+    unsigned int uPoints = 0u;
+    float fStrengthLeft = GetPenetrationStrength();
 
+    float fScore = 0.0f;
 
+    Asura_Mem::Set(&g_xOverallScoreBreakdownForLastShot, 0, sizeof(g_xOverallScoreBreakdownForLastShot));
 
 
+    Asura_Vector_3 xOrigin;
+    unsigned int uBulletStartMarker = GetBulletStartMarker();
+    GetShotStartPosition(xOrigin, NULL, false);
+    m_pxClientEffectsHandler->GetMuzzleLocation(&axPoints[0].m_xPos, NULL);
+    axPoints[0].m_eType = Sniper2_BulletPathNode::START;
+    uPoints = 1u;
+    Asura_Vector_3 xCurrentPos(xOrigin);
+    Asura_Vector_3 xCurrentPath(xShotDirection);
+    float fDistance = 0.0f;
+    Asura_LOS_OutputData xLastImpact;
+    xLastImpact.Reset(GetMaxRange());
+    float fVelocity = m_fMuzzleVelocity;
+    bool bScoped = false;
 
+    if (GetParentSystem().IsPlayer()) {
 
 
 
+        if (GetParentSystem().GetParentClientActor() && GetParentSystem().GetParentClientActor()->GetInputHandler() && GetParentSystem().GetParentClientActor()->GetInputHandler()->IsScoped()) {
 
+            bScoped = true;
+        }
 
 
+        Sniper2_ClientEntity_PhysicalObject::SetPredictiveLOS(xOrigin, m_fMuzzleVelocity, !GetWeaponSlot() && bScoped);
+    }
 
+    unsigned int uOwnerGuid = GetParentSystem().GetOwnerGuid();
+    const Sniper2_ClientEntity_PhysicalObject *pxParentClient = GetParentSystem().GetParentClient();
+    if (pxParentClient->GetClassification() == 0x8018) {
 
+        const Sniper2_ClientEntity_Turret *pxTurret = static_cast<const Sniper2_ClientEntity_Turret *>(pxParentClient);
+        uOwnerGuid = pxTurret->GetOccupierGuid();
+        Sniper2_ClientEntity_PhysicalObject::SetLOSIgnoreGuid(uOwnerGuid);
+    }
 
 
+    Sniper2_AmmoType *pxAmmo = GetAmmoTypePtr();
 
+    ASURA_ASSERT(pxAmmo, "weapon has no ammo type - won't work properly");
 
+    unsigned int uDamageType = 0u;
+    unsigned int uCollisionTypeHash = 0u;
+    unsigned int uRicochetCollisionTypeHash = 0u;
+    unsigned int uExitCollisionTypeHash = 0u;
+    float fDamageModifier = 1.0f;
+    float fImpulseStrength = 0.0f;
+    if (pxAmmo != NULL) {
 
+        uDamageType = pxAmmo->GetImpactDamageTypeHash();
+        uCollisionTypeHash = pxAmmo->GetCollisionTypeHash();
+        uRicochetCollisionTypeHash = pxAmmo->GetRicochetCollisionTypeHash();
+        uExitCollisionTypeHash = pxAmmo->GetExitCollisionTypeHash();
+        fDamageModifier = pxAmmo->GetDamageModifier();
+        fImpulseStrength = pxAmmo->GetImpulseStrength();
+    }
+    if (bScoped) {
 
+        uDamageType = 0x9C83BF41;
+    }
 
+    float fScoreDifficultyMultiplier = GetScoreMultiplierForDifficulty();
 
+    const Asura_Blueprint *pxAIDiff = Sniper2_Settings::GetDifficultyBPAI();
 
+    float fAIToPlayerScale = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxAIDiff, 0x71E27A9F, 1.0f);
+    float fPlayerToAIScale = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxAIDiff, 0x65B3B5D0, 1.0f);
 
 
+    bool bIsExplosive = false;
 
 
+    Asura_Blueprint *pxDamageBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x9643CB29, uDamageType);
 
+    if (pxDamageBlueprint != NULL) {
 
+        bIsExplosive = pxDamageBlueprint->GetParameterAsBool(0xE2AF55FB, false);
+    }
 
 
+    bool bPenetrate = GetParentSystem().IsPlayer();
 
+    bool bCanRicochet = GetParentSystem().IsPlayer() && !GetWeaponSlot();
+    bool bHasRicocheted = false;
+    bool bHasHitEnt = false;
+    bool bIncrementStreak = false;
 
 
+    bool bBallistics = GetParentSystem().IsPlayer();
 
+    bool bHit = false;
 
+    unsigned int uShotTicket = 0u;
 
+    if (GetParentSystem().IsPlayer()) {
 
+        uShotTicket = Sniper2_MessageBuffer::TakeShotTicket();
+    }
 
+    g_xOverallScoreBreakdownForLastShot.uShotTicket = uShotTicket;
 
 
 
 
 
+    unsigned int uBestBulletCamBlueprint = 0u;
+    float fBestMinDistanceForBulletCam = LargeFloat;
 
+    unsigned int uKills = 0u;
+    unsigned int uActorKills = 0u;
+    unsigned int uFirstActorKill = 999u;
+    unsigned int uKillsAfterFirstBCFatalHit = 0u;
+    unsigned int uHostileKills = 0u;
 
 
 
+    bool bSyncBulletCam = dvs_bAlwaysSynchroniseMultiplayerBulletCam && Sniper2_Settings::IsMultiPlayer();
 
+    do {
 
+        float fNextLOSRange = LargeFloat;
+        if (bBallistics) {
 
+            fNextLOSRange = dvs_fShotLOSStep;
+        }
+        fNextLOSRange = Asura_Maths::Min<float>(fNextLOSRange, GetMaxRange() - fDistance);
 
+        fDistance += FindBulletImpact(xCurrentPos, xCurrentPath, fNextLOSRange, bBallistics ? &fVelocity : NULL, &xLastImpact, true);
+        axPoints[uPoints].m_xPos = xCurrentPos;
 
+        if (xLastImpact.m_uHitEntity || xLastImpact.m_bHitEnvironment) {
 
+            if (bIsExplosive) {
 
 
 
@@ -2687,10 +2787,16 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                Sniper2_EntityDamage_RequestRadial xRadialDamage(xCurrentPos, uDamageType, GetItemBlueprintHash(), GetParentSystem().GetOwnerGuid(), 0u, Asura_Timers::GetServerAbsoluteTime(), m_fRadialDamageAtNearRange, m_fRadialImpulseAtNearRange, GetParentSystem().GetOwnerGuid(), m_fRadialNearRange, m_fRadialFarRange, true, 0u, GetParentSystem().GetOwnerGuid(), false, uShotTicket);
 
+                unsigned int uHitGuid = 999u;
 
+                if (xLastImpact.m_uHitEntity != 0u) {
 
+                    uHitGuid = xLastImpact.m_uHitEntity;
+                }
 
+                Sniper2_Message_EntityDamage_RequestRadial::Send(xRadialDamage, GetParentSystem().GetOwnerGuid(), 0.0f, 0u);
 
 
 
@@ -2702,40 +2808,98 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                Sniper2_EntityDamage_ApplyToEnvironment xDamage(uDamageType, GetItemBlueprintHash(), 100.0f, uOwnerGuid, Asura_Timers::GetServerAbsoluteTime(), xCurrentPos, xCurrentPath, xLastImpact.m_xNormal, xLastImpact.m_uMaterialResponseHashID, xLastImpact.m_usPolyFlags, uCollisionTypeHash, 999u, 0u);
 
+                float fImpactTime = fDistance / m_fMuzzleVelocity;
 
+                Sniper2_Message_EntityDamage_ApplyToEnvironment::Send(xDamage, uOwnerGuid, 0u, fImpactTime, uPoints);
 
+                fStrengthLeft = 0.0f;
+            }
+            else {
 
+                bHit = true;
+                bool bRicochet = false;
 
+                float fImpactTime = 0.0f;
 
+                if (GetParentSystem().IsPlayer() && m_fMuzzleVelocity != 0.0f && !dvs_bInstantHit) {
 
+                    fImpactTime = fDistance / m_fMuzzleVelocity;
+                }
 
+                Asura_Vector_3 xExitPoint(xCurrentPos);
+                Asura_Vector_3 xExitNormal = -xLastImpact.m_xNormal;
+                Asura_Vector_3 xExitPath(xCurrentPath);
+                bool bHasExitPoint = false;
+                float fImpactStrength = 0.0f;
+                float fMaterialStrength = 20.0f;
+                float fMaterialStrengthPerMetre = 100.0f;
+                float fRicochetDamp = 1.0f;
+                float fRicochetMinAngle = 0.5f;
+                float fRicochetMaxAngle = 1.0f;
+                float fDeflectionStrength = 0.3f;
 
 
 
 
 
 
+                GetSurfaceParametersForBulletImpact_FromMaterial(xLastImpact.m_uMaterialResponseHashID, &fMaterialStrength, &fMaterialStrengthPerMetre, &fRicochetDamp, &fRicochetMinAngle, &fRicochetMaxAngle, &fDeflectionStrength);
 
+                Sniper2_ClientEntity_PhysicalObject *pxVictim = NULL;
+                Sniper2_ClientEntity_Container *pxVictimCont = NULL;
+                const Sniper2_DetailedLOS_Result *pxDetailedLOS_Result = NULL;
+                if (xLastImpact.m_uHitEntity != 0u) {
 
+                    axPoints[uPoints].m_eType = Sniper2_BulletPathNode::HITENT;
 
+                    axPoints[uPoints].m_uHitBoneID = xLastImpact.m_iHitBoneID != -1 ? xLastImpact.m_iHitBoneID : 78;
+                    axPoints[uPoints].m_uEntity = xLastImpact.m_uHitEntity;
 
+                    pxVictim = Sniper2_ClientEntity_PhysicalObject::FindEntity(xLastImpact.m_uHitEntity, true);
+                    if (pxVictim != NULL) {
 
+                        pxDetailedLOS_Result = pxVictim->GetLastDetailedLOS_Result();
 
+                        if (pxDetailedLOS_Result && pxDetailedLOS_Result->m_uFrameStamp != Asura_Timers::GetFrameNumber()) {
 
 
+                            pxDetailedLOS_Result = NULL;
+                        }
+                    }
+                    pxVictimCont = Sniper2_ClientEntity_Container::FindEntity(xLastImpact.m_uHitEntity);
+                }
+                if (xLastImpact.m_bHitEnvironment) {
 
+                    axPoints[uPoints].m_eType = Sniper2_BulletPathNode::HITENV;
+                    axPoints[uPoints].m_uEnvMaterialHash = xLastImpact.m_uMaterialResponseHashID;
+                }
 
+                Asura_LOS_OutputData xExitImpact;
+                xExitImpact.Reset(dvs_fShotLOSStep);
 
+                if (bPenetrate) {
 
+                    float fDot = xLastImpact.m_xNormal * xCurrentPath;
+                    if (pxDetailedLOS_Result != NULL) {
 
+                        if (xLastImpact.m_iHitAttachmentID != -1) {
 
 
+                            if (m_fMaxHeadshotRange >= 0.0f && fDistance > m_fMaxHeadshotRange) {
 
+                                bRicochet = true;
+                            }
+                        }
+                        if (!bRicochet) {
 
+                            if (pxDetailedLOS_Result->m_bBoneHit) {
 
 
+                                const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxImpact = pxDetailedLOS_Result->GetFirstBoneImpact();
 
+                                if (pxImpact != NULL) {
 
 
 
@@ -2744,96 +2908,242 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                                    GetSurfaceParametersForBulletImpact_FromSurface(pxImpact->m_uSurface, &fMaterialStrength, &fMaterialStrengthPerMetre, &fRicochetDamp, &fRicochetMinAngle, &fRicochetMaxAngle, &fDeflectionStrength);
+                                }
+                            }
+                            float fThickness = (pxDetailedLOS_Result->m_xFinalExitPoint - xCurrentPos).Magnitude();
+                            fImpactStrength = fMaterialStrengthPerMetre * fThickness + fMaterialStrength;
+                            if (fStrengthLeft > fImpactStrength) {
 
+                                xExitPoint = pxDetailedLOS_Result->m_xFinalExitPoint + xCurrentPath * 0.01f;
+                                bHasExitPoint = true;
 
+                            }
+                            else {
+                                fImpactStrength = GetPenetrationStrength();
+                            }
+                        }
 
+                    }
+                    else {
 
+                        if (bCanRicochet) {
 
 
+                            float fAngle = Asura_Maths::ArcCosine(-fDot);
 
+                            if (dvs_bRubberBullets || (fDot < 0.0f && fAngle > fRicochetMaxAngle)) {
 
+                                bRicochet = true; }
 
+                            else if (fDot < 0.0f && fAngle > fRicochetMinAngle) {
 
 
+                                float fChance = (fAngle - fRicochetMinAngle) / (fRicochetMaxAngle - fRicochetMinAngle);
+                                if (Asura_Random::GetFloat() < fChance) {
 
+                                    bRicochet = true;
+                                }
+                            }
+                        }
+                        if (!bRicochet) {
 
 
+                            if (xLastImpact.m_usPolyFlags & 1) {
 
 
+                                xExitPoint += xCurrentPath * 0.01f;
+                                fImpactStrength = fMaterialStrength;
+                                bHasExitPoint = true;
+                                xExitImpact = xLastImpact;
+                                xExitImpact.m_xNormal *= -1.0f; }
 
+                            else if (fMaterialStrength / 2.0f > fStrengthLeft) {
 
+                                fImpactStrength = GetPenetrationStrength();
 
+                            }
+                            else {
 
+                                float fMaxThickness = dvs_fShotLOSStep;
+                                if (fMaterialStrength > 0.0f) {
 
 
+                                    fMaxThickness = Asura_Maths::Min<float>(fMaxThickness, (fStrengthLeft - fMaterialStrength / 2.0f) / (fMaterialStrengthPerMetre / 2.0f));
+                                }
+                                Asura_LOS_InputData xLOSSettings(xCurrentPos + xCurrentPath * 0.01f, xCurrentPath, GetParentSystem().GetOwnerGuid(), fMaxThickness);
 
+                                xLOSSettings.m_bIncludeBackfacing = true;
 
+                                xExitImpact = *Asura_LOS::TestAgainstEverything(&xLOSSettings);
 
+                                bool bHitSame = xLastImpact.m_uHitEntity == xExitImpact.m_uHitEntity;
 
 
+                                if (!xExitImpact.m_bHitEnvironment && !xExitImpact.m_uHitEntity) {
 
+                                    fImpactStrength = GetPenetrationStrength();
 
+                                }
 
+                                else if (bHitSame && ((xExitImpact.m_usPolyFlags & 1) || xExitImpact.m_xNormal * xCurrentPath > 0.0f)) {
 
+                                    float fExitStrength = 20.0f;
+                                    float fExitStrengthPerMetre = 100.0f;
+                                    GetSurfaceParametersForBulletImpact_FromMaterial(xExitImpact.m_uMaterialResponseHashID, &fExitStrength, &fExitStrengthPerMetre, NULL, NULL, NULL, NULL);
 
+                                    fImpactStrength = (fMaterialStrength + fExitStrength) / 2.0f + (fMaterialStrengthPerMetre + fExitStrengthPerMetre) * xExitImpact.m_fDistanceToIntersection / 2.0f;
+                                    if (fStrengthLeft > fImpactStrength) {
 
+                                        xExitPoint += xCurrentPath * (xExitImpact.m_fDistanceToIntersection + 0.01f);
+                                        bHasExitPoint = true;
+                                    }
 
+                                }
+                                else {
+                                    fImpactStrength = xExitImpact.m_fDistanceToIntersection * fMaterialStrengthPerMetre + fMaterialStrength;
+                                    if (fStrengthLeft > fImpactStrength) {
 
+                                        xExitPoint += xCurrentPath * (xExitImpact.m_fDistanceToIntersection - 0.01f);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (bRicochet) {
 
+                        bHasRicocheted = true;
+                        axPoints[uPoints].m_eType = Sniper2_BulletPathNode::RICOCHET;
+                        Asura_Vector_3 xRicochet(xLastImpact.m_xNormal);
+                        xRicochet *= -fDot * 2.0f;
+                        xRicochet += xCurrentPath;
+                        xRicochet.Normalise();
+                        if (!dvs_bRubberBullets) {
 
 
+                            fImpactStrength = -fDot * fRicochetDamp;
+                        }
+                        xExitPath = xRicochet;
+                        xExitPoint -= xCurrentPath * 0.01f;
 
+                        bCanRicochet = false;
+                    }
+                }
+                const Sniper2_ClientEntity_Actor *pxActorVictim = Sniper2_ClientEntity_Actor::FindEntity(xLastImpact.m_uHitEntity);
+                bool bMakeSilent = false;
 
+                if (xLastImpact.m_uHitEntity != 0u) {
 
+                    bHasHitEnt = true;
+                    float fDamageAmount = GetDamage() * fDamageModifier;
+                    bool bFleshHit = true;
 
+                    if (bRicochet || (pxDetailedLOS_Result && !pxDetailedLOS_Result->m_bBoneHit)) {
 
+                        if (pxActorVictim != NULL) {
 
+                            fDamageAmount = 0.0f;
+                        }
+                        bFleshHit = false;
+                    }
 
 
+                    if (pxVictim && pxVictim->IsPlayer() && GetParentSystem().IsAIActor()) {
 
+                        fDamageAmount *= fAIToPlayerScale;
+                    }
 
 
+                    if (pxVictim && pxVictim->IsAIActor() && GetParentSystem().IsPlayer()) {
 
+                        fDamageAmount *= fPlayerToAIScale;
+                    }
+                    if (GetPenetrationStrength() != 0.0f) {
 
+                        fDamageAmount *= fStrengthLeft / GetPenetrationStrength();
+                    }
+                    for (unsigned int u = 0u; u < uPoints; u++) {
 
 
+                        if (axPoints[u].m_eType == Sniper2_BulletPathNode::HITENT && axPoints[u].m_uEntity == xLastImpact.m_uHitEntity) {
 
 
+                            fDamageAmount = 0.0f;
+                            break;
+                        }
+                    }
 
+                    float fScoreForKill = 0.0f;
 
+                    VictimScoreBreakdown &xVictimScoreBreakdown = g_xOverallScoreBreakdownForLastShot.axVictimBreakdowns[Asura_Maths::Min<unsigned int>(g_xOverallScoreBreakdownForLastShot.uNumVictims, OverallScoreBreakdown::uMaxVictims - 1)];
 
 
 
 
+                    unsigned int uVictimBulletCamBlueprintOverride = 0u;
 
+                    axPoints[uPoints].m_xNormal = xLastImpact.m_xNormal;
 
+                    bool bHeadShot = false;
+                    bool bGutShot = false;
+                    bool bGrenadeShot = false;
+                    bool bGrenadeKill = false;
+                    bool bFatalChestShot = false;
 
+                    if (pxActorVictim != NULL) {
 
 
 
 
 
+                        if (!GetWeaponSlot() && bScoped && GetParentSystem().IsPlayer() && pxDetailedLOS_Result && pxDetailedLOS_Result->m_iFirstAttachID != -1) {
 
+                            Sniper2_Inventory_System *pxInventorySystem = pxActorVictim->GetInventorySystem();
+                            if (pxInventorySystem != NULL) {
 
+                                Sniper2_Inventory_Item *pxItem = pxInventorySystem->GetItemByCriticalAttachID(pxDetailedLOS_Result->m_iFirstAttachID);
+                                if (pxItem != NULL) {
 
+                                    bGrenadeShot = true;
 
+                                    if (!pxActorVictim->IsDead() && !pxActorVictim->IsIncapacitated()) {
 
+                                        bGrenadeKill = true;
 
+                                        bIncrementStreak = true;
 
+                                        fScoreForKill = s_fGrenadeShotScore;
 
+                                        xVictimScoreBreakdown.fBaseScore = fScoreForKill;
+                                    }
 
 
+                                    Sniper2_Rewards_System::HandleEvent(0x8E1F9148, Asura_Maths::FloatToInt_Chop(fDistance * 100.0f));
+                                    Sniper2_Rewards_System::HandleEvent(0x664C29C9, 7);
+                                    unsigned int uInventoryHash = pxItem->GetCriticalInventoryItem();
 
+                                    const Sniper2_GenericProjectileData *pxGPD = Sniper2_GenericProjectileData::GetDataByHash(uInventoryHash, 0x2D6282F8, uInventoryHash);
+                                    fDamageAmount = 0.0f;
+                                    fImpactStrength = GetPenetrationStrength();
+                                    bHasExitPoint = false;
 
+                                    Asura_Vector_3 xExplosionPoint(xCurrentPos);
 
+                                    if (xLastImpact.m_iHitAttachmentID != pxDetailedLOS_Result->m_iFirstAttachID && uPoints > 0u) {
 
 
 
 
 
+                                        Asura_Vector_3 xStartPoint = uPoints == 1u ? xOrigin : axPoints[uPoints - 1].m_xPos;
+                                        xExplosionPoint = axPoints[uPoints].m_xPos - xStartPoint;
+                                        xExplosionPoint.Normalise();
 
+                                        xExplosionPoint = xStartPoint + xExplosionPoint * pxDetailedLOS_Result->m_fFirstAttachDist;
 
 
+                                        axPoints[uPoints].m_xPos = xExplosionPoint;
+                                    }
 
 
 
@@ -2853,7 +3163,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                                    Sniper2_EntityDamage_RequestRadial xRadialDamage(xExplosionPoint, pxGPD->GetRadialDamageType(), uInventoryHash, GetParentSystem().GetOwnerGuid(), 0u, Asura_Timers::GetServerAbsoluteTime(), pxGPD->GetRadialDamageAtNearRange(), pxGPD->GetRadialImpulseAtNearRange(), 0u, pxGPD->GetRadialNearRange(), pxGPD->GetRadialFarRange(), true, 0u, GetParentSystem().GetOwnerGuid(), false, uShotTicket);
 
+                                    Sniper2_Message_EntityDamage_RequestRadial::Send(xRadialDamage, GetParentSystem().GetOwnerGuid(), fImpactTime, uPoints);
 
 
 
@@ -2867,79 +3179,184 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                                    Sniper2_EntityDamage_ApplyToEnvironment xDamage(pxGPD->GetRadialDamageType(), uInventoryHash, 100.0f, uOwnerGuid, Asura_Timers::GetServerAbsoluteTime(), xExplosionPoint, xCurrentPath, xLastImpact.m_xNormal, xLastImpact.m_uMaterialResponseHashID, xLastImpact.m_usPolyFlags, pxGPD->GetExplosionFX(), 999u, pxGPD->GetCameraShakeHash());
 
+                                    Sniper2_Message_EntityDamage_ApplyToEnvironment::Send(xDamage, uOwnerGuid, 0u, fImpactTime, uPoints);
 
+                                    Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_INVENTORY_REMOVE_ITEM, sizeof(Sniper2_Message_InventoryItem), 0, NULL);
+                                    if (pxMessage != NULL) {
 
+                                        Sniper2_Message_InventoryItem *pxData = static_cast<Sniper2_Message_InventoryItem *>(pxMessage->GetData());
+                                        if (pxData != NULL) {
 
+                                            pxData->SetGroupHash(pxItem->GetParentGroup().GetHash());
+                                            pxData->SetItemHash(pxItem->GetItemBlueprintHash());
+                                        }
 
+                                        pxMessage->SetToGuid(pxActorVictim->GetGuid());
+                                        pxMessage->SetFromGuid(GetParentSystem().GetOwnerGuid());
+                                        pxMessage->UseGuaranteedDelivery();
 
+                                        Sniper2_MessageBuffer::Send(pxMessage, fImpactTime, uPoints);
+                                    }
 
+                                    const Asura_Blueprint *pxBlueprint = pxItem->GetBlueprint();
+                                    if (pxBlueprint != NULL) {
 
 
 
+                                        uVictimBulletCamBlueprintOverride = pxBlueprint->GetParameterAsHash(0x3C3875A6, 0u);
+                                    }
+                                }
+                            }
+                        }
 
 
+                        if (GetParentSystem().IsPlayer() && pxDetailedLOS_Result && !bRicochet) {
 
+                            bool bFatalShot = false;
+                            const unsigned int uWeaponType = GetWeaponSlot();
 
+                            if (m_fMaxHeadshotRange >= fDistance || m_fMaxHeadshotRange < 0.0f) {
 
 
 
+                                bHeadShot = pxDetailedLOS_Result->m_pbBonesHit[10] || pxDetailedLOS_Result->m_pbBonesHit[9];
+                            }
 
+                            float fDistanceToIntersect;
+                            Asura_Vector_3 xShotDir = pxDetailedLOS_Result->m_xFinalExitPoint - xCurrentPos;
+                            xShotDir.Normalise();
 
 
+                            const bool bWeaponIsSniperRifleOrPistol = uWeaponType == 0u || uWeaponType == 1u;
 
 
+                            if (!bHeadShot && bWeaponIsSniperRifleOrPistol) {
 
 
 
+                                if (pxDetailedLOS_Result->m_pbBonesHit[3] || pxDetailedLOS_Result->m_pbBonesHit[4]) {
 
+                                    Asura_Vector_3 xChestFatalHitZone;
+                                    if (pxActorVictim->GetMarkerLocationFromHash(0x888689A5, &xChestFatalHitZone, NULL, true, 0xFFFFFFFFu, false)) {
 
 
 
 
+                                        bFatalChestShot = Asura_Maths::RayIntersectsSphere(xCurrentPos, xShotDir, xChestFatalHitZone, m_fChestKillzoneRadius, &fDistanceToIntersect, false);
+                                    }
+                                }
 
 
 
+                                if (pxDetailedLOS_Result->m_pbBonesHit[2] || pxDetailedLOS_Result->m_pbBonesHit[1]) {
 
+                                    if (!bFatalChestShot) {
 
+                                        Asura_Vector_3 xGutIncapacitateZone;
+                                        if (pxActorVictim->GetMarkerLocationFromHash(0x888689A4, &xGutIncapacitateZone, NULL, true, 0xFFFFFFFFu, false)) {
 
 
 
 
+                                            bGutShot = Asura_Maths::RayIntersectsSphere(xCurrentPos, xShotDir, xGutIncapacitateZone, m_fGutIncapacitateRadius, &fDistanceToIntersect, false);
+                                        }
+                                    }
+                                }
+                            }
 
 
+                            if (bHeadShot || bFatalChestShot || bGutShot) {
 
+                                fDamageAmount = Sniper2_Compression::GetMaxDamage();
+                                bFatalShot = true;
 
+                                if (bHeadShot && bScoped) {
 
+                                    Sniper2_Rewards_System::HandleEvent(0xBD8CB8DA, Asura_Maths::FloatToInt_Chop(fDistance * 100.0f));
+                                }
+                            }
 
+                            if (!bFatalShot) {
 
+                                fDamageAmount *= GetDamageResistanceForLocations(pxDetailedLOS_Result, uDamageType);
+                            }
+                        }
+                    }
 
+                    bool bTankDriverHit = false;
 
 
 
 
+                    if (pxVictim && !GetWeaponSlot() && GetParentSystem().IsPlayer() && xLastImpact.m_iHitAttachmentID != -1) {
 
+                        const Asura_Animation *pxAnim = pxVictim->GetAnimation();
+                        if (pxAnim != NULL) {
 
+                            const Asura_AnimationAttachment *pxAttach = pxAnim->GetAttachmentByID(xLastImpact.m_iHitAttachmentID);
+                            if (pxAttach != NULL) {
 
+                                int iMarkerIndex = pxAttach->GetMarkerPointIndex();
+                                const Asura_Hierarchy_Skin *pxSkin = pxAnim->GetSkin(0u);
+                                if (pxSkin != NULL) {
 
+                                    unsigned int uMarkerHash = pxSkin->GetMarkerPointHashID(iMarkerIndex);
+                                    if (pxVictim->IsAttachWeakSpot(uMarkerHash)) {
 
+                                        fImpactStrength = GetPenetrationStrength();
+                                        fDamageAmount = Sniper2_Compression::GetMaxDamage();
+                                        uDamageType = 0x3B20F7B1;
+                                        if (bScoped) {
 
+                                            uDamageType = 0x6B9A27BA;
+                                        }
+                                        if (pxVictim->GetClassification() == 0x8017) {
 
+                                            Sniper2_Rewards_System::HandleEvent(0x1ABE3CFE, 0);
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
 
+                        bTankDriverHit = xLastImpact.m_iHitAttachmentID == 0x5841BB6B;
+                        if (bTankDriverHit) {
 
 
 
+                            const Sniper2_ClientVehicle_Tank *pxTank = Sniper2_ClientVehicle_Tank::FindEntity(xLastImpact.m_uHitEntity);
+                            if (!pxTank || pxTank->GetIsDriverKilled()) {
 
+                                bTankDriverHit = false;
 
+                            }
+                            else {
+                                const Asura_Blueprint *pxBlueprint = pxVictim->GetBlueprint();
+                                if (pxBlueprint != NULL) {
 
 
 
+                                    uVictimBulletCamBlueprintOverride = pxBlueprint->GetParameterAsHash(0x5400FEE, 0u);
+                                    fImpactStrength = GetPenetrationStrength();
+                                    bHasExitPoint = false;
 
+                                }
+                                else {
+                                    bTankDriverHit = false;
+                                }
+                            }
+                        }
+                    }
 
+                    bool bBulletCamDeath = false;
 
+                    bool bKill = false;
 
 
+                    float fFinalDamageAmount = Sniper2_EntityDamage_RequestVictim::GetDamageResistanceForEntity(xLastImpact.m_uHitEntity, uDamageType) * fDamageAmount;
 
 
 
@@ -2947,197 +3364,449 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                    if (pxVictim && pxParentClient && !pxVictim->IsDead() && (bTankDriverHit || fFinalDamageAmount >= pxVictim->GetHealth()) && pxVictim->IsDestructible() && pxVictim->GetAllegianceBPHashID() != pxParentClient->GetAllegianceBPHashID() && (!pxActorVictim || !pxActorVictim->IsIncapacitated())) {
 
+                        bKill = true;
+                        uKills++;
+                        if (uBestBulletCamBlueprint != 0u) {
 
+                            uKillsAfterFirstBCFatalHit++;
+                        }
+                        if (pxVictim->IsHostileToPlayer(true)) {
 
+                            uHostileKills++;
+                        }
 
 
+                        if (GetWeaponSlot() == 1u && IsSilenced()) {
 
+                            bMakeSilent = true;
+                        }
 
+                        const Asura_Blueprint *pxVictimBP = pxVictim->GetBlueprint();
 
+                        if (pxVictimBP != NULL) {
 
 
+                            const unsigned int uScoreParam = bTankDriverHit ? 0x2788F062 : 0x6833E92;
+                            fScoreForKill = pxVictimBP->GetParameterAsFloat(uScoreParam, 0.0f);
 
+                            xVictimScoreBreakdown.fBaseScore = fScoreForKill;
+                        }
 
 
+                        if (pxActorVictim != NULL) {
 
+                            if (pxActorVictim->IsIncapacitated()) {
 
+                                fScoreForKill = 0.0f;
 
+                                xVictimScoreBreakdown.fBaseScore = fScoreForKill;
 
 
+                            }
+                            else {
+                                bIncrementStreak = true;
+                            }
+                            if (uActorKills == 0u) {
 
+                                uFirstActorKill = xLastImpact.m_uHitEntity;
+                            }
+                            uActorKills++;
+                            axPoints[uPoints].m_bActorKill = true;
 
 
+                            if (GetParentSystem().IsPlayer() && bScoped) {
 
+                                if (pxActorVictim->GetMovementSpeed() >= SNIPER2_MOVESPEED_MEDIUM) {
 
+                                    Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_SNIPEKILLS_MOVING, 1u);
+                                }
 
+                                for (Asura_Hashed_List_It<Sniper2_Tag> xListItr(&Sniper2_Tag::GetList(), true);
+                                     !xListItr.Done(); xListItr.Next()) {
 
+                                    const Sniper2_Tag *pxTag = xListItr.GetCurrent();
+                                    xListItr.Next();
 
+                                    if (pxTag->GetGuid() == xLastImpact.m_uHitEntity) {
 
+                                        if (pxTag->GetTaggedByBuddy()) {
 
+                                            Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_SNIPEKILLS_COOPTAGGED, 1u);
 
+                                        }
+                                        else {
+                                            Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_SNIPEKILLS_SOLOTAGGED, 1u);
+                                        }
+                                        break;
+                                    }
+                                }
 
+                                if (bHasRicocheted && bHeadShot) {
 
+                                    Sniper2_Rewards_System::HandleEvent(0x9D869B15, 0);
+                                }
 
 
+                                if (GetParentSystem().GetParentClientActor() && GetParentSystem().GetParentClientActor()->GetSoundMasked()) {
 
+                                    Sniper2_Rewards_System::HandleEvent(0xA9A20669, 0);
+                                }
+                            }
+                        }
+                    }
 
+                    if (pxParentClient->IsLocalPlayer()) {
 
+                        Sniper2_HUD_ShotScoreTracker::Reset();
+                    }
 
+                    if (bHeadShot) {
 
+                        Sniper2_HUD_ShotScoreTracker::TrackShotLocationShot(Sniper2_HUD_ShotScoreTracker::SL_HEAD); }
 
+                    else if (bGrenadeKill) {
 
+                        Sniper2_HUD_ShotScoreTracker::TrackShotLocationShot(Sniper2_HUD_ShotScoreTracker::SL_GRENADE); }
 
+                    else if (bFatalChestShot) {
 
+                        Sniper2_HUD_ShotScoreTracker::TrackShotLocationShot(Sniper2_HUD_ShotScoreTracker::SL_VITAL_ORGAN);
+                    }
 
 
+                    if (pxVictim != NULL) {
 
 
+                        float fMovingTargetMultiplier = 1.0f + (xShotDirection ^ pxVictim->GetSmoothedVelocity()).Magnitude() * s_fMovingTargetScore;
+                        fScoreForKill *= fMovingTargetMultiplier;
 
+                        xVictimScoreBreakdown.fMovingTargetMultiplier = fMovingTargetMultiplier;
 
 
+                        if (pxParentClient->IsLocalPlayer()) {
 
+                            Sniper2_HUD_ShotScoreTracker::TrackMovingTargetShot(pxVictim->GetSmoothedVelocity().Magnitude());
+                        }
+                    }
+                    {
 
 
+                        float fRangeMultiplier = GetScoreMultiplierForRange(fDistance);
+                        fScoreForKill *= fRangeMultiplier;
 
+                        xVictimScoreBreakdown.fRangeMultiplier = fRangeMultiplier;
 
 
+                        if (pxParentClient->IsLocalPlayer()) {
 
+                            const float fFakeDistance = GetFakeRange(fDistance);
+                            Sniper2_HUD_ShotScoreTracker::TrackDistanceShot(fFakeDistance);
+                        }
+                    }
 
 
+                    if (pxActorVictim != NULL) {
 
+                        if (pxDetailedLOS_Result != NULL) {
 
+                            float fHitLocationMultiplier = GetScoreMultiplierForLocations(pxDetailedLOS_Result);
+                            fScoreForKill *= fHitLocationMultiplier;
 
+                            xVictimScoreBreakdown.fHitLocationMultiplier = fHitLocationMultiplier;
+                        }
+                    }
 
 
+                    if (fScoreForKill > 0.0f) {
 
+                        fScore += fScoreForKill;
 
+                        xVictimScoreBreakdown.fFinalScore = fScoreForKill;
+                        g_xOverallScoreBreakdownForLastShot.uNumVictims++;
+                    }
 
 
 
+                    unsigned int uVictimBulletCamBlueprintHash = 0u;
+                    if (pxVictim != NULL) {
 
+                        uVictimBulletCamBlueprintHash = pxVictim->GetBulletCamBlueprintHash(); }
 
+                    else if (pxVictimCont != NULL) {
 
+                        const Asura_Container_Blueprint *pxBPCont = NULL;
 
 
 
+                        const Asura_ClientContainerInstance *pxHitMesh = pxVictimCont->FindFromUniqueID(xLastImpact.m_iHitAttachmentID);
+                        if (pxHitMesh != NULL) {
 
 
+                            const Asura_ClientContainerInstance_Collection *pxHitParent = pxHitMesh->GetParentCollection();
+                            if (pxHitParent != NULL) {
 
+                                pxBPCont = pxHitParent->FindBlueprint(0x4B4DE38D, false);
+                            }
+                        }
 
 
+                        if (pxBPCont == NULL) {
 
+                            pxBPCont = pxVictimCont->FindBlueprint(0x4B4DE38D, false);
+                        }
 
 
+                        if (pxBPCont != NULL) {
 
+                            uVictimBulletCamBlueprintHash = pxBPCont->GetBlueprintHash();
+                        }
+                    }
 
 
+                    const Asura_Blueprint *pxBCBP = Asura_Blueprint_System::GetBlueprintByHashID(0x4B4DE38D, uVictimBulletCamBlueprintHash);
+                    float fVictimMinDistanceForBulletCam = LargeFloat;
+                    if (pxBCBP != NULL) {
 
 
+                        fVictimMinDistanceForBulletCam = pxBCBP->GetParameterAsFloat(0x6512250D, LargeFloat);
+                    }
 
+                    float fMinDistanceForBulletCam = Asura_Maths::Min<float>(fBestMinDistanceForBulletCam, fVictimMinDistanceForBulletCam);
 
 
 
 
 
 
+                    if (s_bEnableBulletCam && !bGutShot && !GetWeaponSlot() && GetParentSystem().IsPlayer() && bScoped && fDistance > fMinDistanceForBulletCam) {
 
 
+                        axPoints[uPoints].m_pxDetailedEntityHit = new Sniper2_BulletPathNode_DetailedEntityHit;
+                        axPoints[uPoints].m_pxDetailedEntityHit->m_xPredictedEntityPos = axPoints[uPoints].m_xPos;
+                        if (pxVictim != NULL) {
 
 
+                            axPoints[uPoints].m_pxDetailedEntityHit->m_xPredictedEntityPos = pxVictim->GetCurrentPosition(); }
 
+                        else if (pxVictimCont != NULL) {
 
 
+                            axPoints[uPoints].m_pxDetailedEntityHit->m_xPredictedEntityPos = pxVictimCont->GetCurrentPosition();
+                        }
 
+                        axPoints[uPoints].m_pxDetailedEntityHit->m_iImpactAttachID = xLastImpact.m_iHitAttachmentID;
+                        if (pxDetailedLOS_Result != NULL) {
 
 
+                            axPoints[uPoints].m_pxDetailedEntityHit->m_uImpactSurface = pxDetailedLOS_Result->m_uImpactSurface;
 
+                            axPoints[uPoints].m_pxDetailedEntityHit->m_uExitSurface = pxDetailedLOS_Result->m_uExitSurface;
+                            axPoints[uPoints].m_pxDetailedEntityHit->CopyBoneIntersections(pxDetailedLOS_Result);
 
+                            axPoints[uPoints].m_pxDetailedEntityHit->m_iExitAttachID = pxDetailedLOS_Result->m_iExitAttachID;
+                        }
 
+                        axPoints[uPoints].m_pxDetailedEntityHit->m_uImpactCollisionType = bRicochet ? uRicochetCollisionTypeHash : uCollisionTypeHash;
+                        axPoints[uPoints].m_pxDetailedEntityHit->m_uExitCollisionType = uExitCollisionTypeHash;
 
 
+                        if (Sniper2_Settings::IsMultiPlayer()) {
 
 
+                            if (pxBCBP && pxBCBP->GetParameterAsBool(0xB93A8DA4, false)) {
 
+                                bSyncBulletCam = true;
+                            }
+                        }
 
 
+                        if ((bKill || bGrenadeKill || bTankDriverHit) && pxVictim && pxVictim->GetDoBulletCam()) {
 
+                            axPoints[uPoints].m_bBCFatalHit = true;
 
+                            if (bGrenadeKill) {
 
 
 
+                                for (unsigned int u = 0u; u < uPoints; u++) {
 
 
+                                    if (axPoints[u].m_bBCFatalHit && axPoints[u].m_uEntity == axPoints[uPoints].m_uEntity) {
 
+                                        axPoints[u].m_bBCFatalHit = false;
+                                    }
+                                }
 
+                                if (uKillsAfterFirstBCFatalHit == 0u) {
 
 
 
+                                    uBestBulletCamBlueprint = 0u;
+                                }
+                            }
 
 
 
+                            const Asura_Vector_3 &xPredictedPos = Sniper2_ClientEntity_PhysicalObject::GetLastPredictiveLOSHitEntityPos();
+                            if (xPredictedPos.ApproximatelyEquals(pxVictim->GetCurrentPosition(), 0.000001f)) {
 
 
+                                if (uBestBulletCamBlueprint == 0u) {
 
+                                    if (uVictimBulletCamBlueprintOverride == 0u) {
 
+                                        uBestBulletCamBlueprint = pxVictim->GetBulletCamBlueprintHash();
 
+                                    }
+                                    else {
+                                        uBestBulletCamBlueprint = uVictimBulletCamBlueprintOverride;
+                                    }
+                                    fBestMinDistanceForBulletCam = fMinDistanceForBulletCam;
+                                }
+                                axPoints[uPoints].m_pxDetailedEntityHit->m_xPredictedEntityPos = xPredictedPos;
+                                bBulletCamDeath = true;
 
+                            }
+                            else {
+                                const Asura_Physics_Object *pxPhysObj = pxVictim->GetPhysicsObject();
+                                if (pxPhysObj == NULL) {
 
 
 
+                                    const Sniper2_ServerEntity_PhysicalObject *pxServer = Sniper2_ServerEntity_PhysicalObject::FindEntity(xLastImpact.m_uHitEntity);
+                                    if (pxServer != NULL) {
 
+                                        pxPhysObj = pxServer->GetPhysicsObject();
+                                    }
+                                }
+                                if (pxPhysObj != NULL) {
 
+                                    const Asura_Collision_Object *pxCollObj = pxPhysObj->GetCollisionObject();
+                                    if (pxCollObj != NULL) {
 
 
 
 
+                                        if (Asura_Physics_System::CanPlaceObjectAt(xPredictedPos, pxVictim->GetCurrentOrientation(), *pxCollObj, pxPhysObj->GetFlagsOfPolysToIgnore(), pxPhysObj->GetHandle(), 0xFFFF, true, true)) {
 
 
+                                            if (uBestBulletCamBlueprint == 0u) {
 
+                                                if (uVictimBulletCamBlueprintOverride == 0u) {
 
+                                                    uBestBulletCamBlueprint = pxVictim->GetBulletCamBlueprintHash();
 
+                                                }
+                                                else {
+                                                    uBestBulletCamBlueprint = uVictimBulletCamBlueprintOverride;
+                                                }
+                                                fBestMinDistanceForBulletCam = fMinDistanceForBulletCam;
+                                            }
 
+                                            axPoints[uPoints].m_pxDetailedEntityHit->m_xPredictedEntityPos = xPredictedPos;
+                                            bBulletCamDeath = true;
+                                        }
+                                    }
+                                }
+                            }
 
 
+                            if (Sniper2_Settings::IsMultiPlayer()) {
 
 
+                                if (Sniper2_Settings::IsAsymmetricalCoop()) {
 
+                                    if (pxVictim->HasBeenTagged()) {
 
 
+                                        const Sniper2_Tag *pxTag = Sniper2_Tag::FindEntity(pxVictim->GetGuid());
+                                        if (pxTag && pxTag->GetTaggedByBuddy() && pxTag->GetUseTagBulletCam()) {
 
+                                            bSyncBulletCam = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (pxVictimCont != NULL) {
 
+                            bool bHitBefore = false;
+                            for (unsigned int u = 0u; u < uPoints; u++) {
 
 
+                                if (axPoints[u].m_bBCFatalHit && axPoints[u].m_uEntity == axPoints[uPoints].m_uEntity) {
 
+                                    bHitBefore = true;
+                                    break;
+                                }
+                            }
+                            if (!bHitBefore) {
 
+                                if (uVictimBulletCamBlueprintHash != 0u) {
 
 
 
+                                    const Asura_ClientContainerInstance *pxHitMesh = pxVictimCont->FindFromUniqueID(xLastImpact.m_iHitAttachmentID);
+                                    if (pxHitMesh != NULL) {
 
 
+                                        const Asura_ClientContainerInstance_Collection *pxHitParent = pxHitMesh->GetParentCollection();
+                                        if (pxHitParent != NULL) {
 
 
+                                            const Asura_ClientContainerInstance_Health *pxHealth = pxHitParent->FindHealth(true);
+                                            if (pxHealth && fFinalDamageAmount >= pxHealth->GetHealth()) {
 
+                                                if (uBestBulletCamBlueprint == 0u) {
 
+                                                    uBestBulletCamBlueprint = uVictimBulletCamBlueprintHash;
+                                                    fBestMinDistanceForBulletCam = fMinDistanceForBulletCam;
+                                                }
+                                                axPoints[uPoints].m_bBCFatalHit = true;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
 
+                    unsigned int uImpactSurfaceHash = 0u;
 
 
+                    const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(xLastImpact.m_uMaterialResponseHashID, true);
 
+                    if (pxMaterial != NULL) {
 
+                        uImpactSurfaceHash = pxMaterial->GetSurfaceTypeHash();
+                    }
 
+                    if (uImpactSurfaceHash == 0u) {
 
 
 
+                        if (xLastImpact.m_iHitAttachmentID == -1 && pxActorVictim) {
 
+                            uImpactSurfaceHash = 0x2E39A2;
 
+                        }
+                        else {
+                            uImpactSurfaceHash = 0x62FAB07;
+                        }
+                    }
 
 
 
 
+                    if (!bRicochet && pxDetailedLOS_Result && pxDetailedLOS_Result->m_bBoneHit && xLastImpact.m_iHitAttachmentID != -1) {
 
 
 
+                        const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxImpact = pxDetailedLOS_Result->GetFirstBoneImpact();
 
+                        if (pxImpact != NULL) {
 
 
 
@@ -3151,8 +3820,12 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                            Sniper2_EntityDamage_ApplyExit_ToEntity xNewExitEffect(uDamageType, GetItemBlueprintHash(), xLastImpact.m_uHitEntity, GetImpactSurface(pxImpact->m_uSurface, bHeadShot, axPoints[uPoints].m_bActorKill), uOwnerGuid, Asura_Timers::GetServerAbsoluteTime(), pxImpact->m_xPosition, xCurrentPath, pxImpact->m_xNormal, uCollisionTypeHash, 999u, uShotTicket);
 
 
+                            Sniper2_Message_EntityDamage_ApplyExit_ToEntity::Send(xNewExitEffect, uOwnerGuid, xLastImpact.m_uHitEntity, fImpactTime, uPoints);
+                        }
+                    }
 
 
 
@@ -3178,14 +3851,27 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                    Sniper2_EntityDamage_RequestVictim xDamage(uDamageType, GetItemBlueprintHash(), fDamageAmount, uOwnerGuid, uBulletStartMarker, Asura_Timers::GetServerAbsoluteTime(), xLastImpact.m_uHitEntity, xCurrentPos, xCurrentPath, xLastImpact.m_xNormal, GetImpactSurface(uImpactSurfaceHash, bHeadShot, axPoints[uPoints].m_bActorKill), bRicochet ? uRicochetCollisionTypeHash : uCollisionTypeHash, bMakeSilent, fImpulseStrength, xLastImpact.m_iHitBoneID, 999u, xLastImpact.m_iHitAttachmentID, false, -1, bBulletCamDeath, bScoped, bHeadShot, bGutShot, uShotTicket);
 
+                    Sniper2_Message_EntityDamage_RequestVictim::Send(xDamage, uOwnerGuid, uOwnerGuid, fImpactTime, true, uPoints);
+                    if (bHasExitPoint) {
 
+                        unsigned int uExitSurface = uImpactSurfaceHash;
+                        Asura_Vector_3 xExitFXPoint(xExitPoint);
 
 
+                        if (!bRicochet && pxDetailedLOS_Result && pxDetailedLOS_Result->m_bBoneHit) {
 
 
+                            const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = pxDetailedLOS_Result->GetLastBoneExit();
 
+                            if (pxExit != NULL) {
 
+                                xExitFXPoint = pxExit->m_xPosition;
+                                xExitNormal = pxExit->m_xNormal;
+                                uExitSurface = pxExit->m_uSurface;
+                            }
+                        }
 
 
 
@@ -3199,23 +3885,52 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                        Sniper2_EntityDamage_ApplyExit_ToEntity xNewExitEffect(uDamageType, GetItemBlueprintHash(), xLastImpact.m_uHitEntity, GetImpactSurface(uExitSurface, bHeadShot, axPoints[uPoints].m_bActorKill), uOwnerGuid, Asura_Timers::GetServerAbsoluteTime(), xExitFXPoint, xExitPath, xExitNormal, uExitCollisionTypeHash, 999u, uShotTicket);
 
 
 
+                        Sniper2_Message_EntityDamage_ApplyExit_ToEntity::Send(xNewExitEffect, uOwnerGuid, xLastImpact.m_uHitEntity, fImpactTime, uPoints);
 
+                        if (uPoints < 19u) {
 
+                            uPoints++;
+                            axPoints[uPoints].m_xPos = xExitPoint;
+                            axPoints[uPoints].m_eType = Sniper2_BulletPathNode::EXITENT;
+                            axPoints[uPoints].m_uEntity = xLastImpact.m_uHitEntity;
+                            if (pxDetailedLOS_Result != NULL) {
 
+                                axPoints[uPoints].m_xPos = pxDetailedLOS_Result->m_xFinalExitPoint;
 
 
+                                const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = pxDetailedLOS_Result->GetLastBoneExit();
 
+                                if (pxExit != NULL) {
 
 
 
+                                    axPoints[uPoints].m_uHitBoneID = pxExit->m_iBoneID != -1 ? pxExit->m_iBoneID : 78;
+                                    axPoints[uPoints].m_xNormal = pxExit->m_xNormal;
 
+                                }
+                                else {
+                                    axPoints[uPoints].m_uHitBoneID = 78;
+                                }
 
+                            }
+                            else {
+                                axPoints[uPoints].m_uHitBoneID = 78;
+                            }
+                        }
+                    }
+                }
 
+                if (!bMakeSilent) {
 
+                    unsigned int uSoundType = 3u;
+                    if (!GetWeaponSlot()) {
 
+                        uSoundType = 0x10003;
+                    }
 
 
 
@@ -3223,7 +3938,10 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                    Axon_Project_System::RegisterSound(uOwnerGuid, &xCurrentPos, uSoundType, dbg_fRicochetSoundRange);
+                }
 
+                if (xLastImpact.m_bHitEnvironment) {
 
 
 
@@ -3235,9 +3953,13 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                    Sniper2_EntityDamage_ApplyToEnvironment xDamage(uDamageType, GetItemBlueprintHash(), 100.0f, uOwnerGuid, Asura_Timers::GetServerAbsoluteTime(), xCurrentPos, xCurrentPath, xLastImpact.m_xNormal, xLastImpact.m_uMaterialResponseHashID, xLastImpact.m_usPolyFlags, bRicochet ? uRicochetCollisionTypeHash : uCollisionTypeHash, 999u, 0u);
 
+                    Sniper2_Message_EntityDamage_ApplyToEnvironment::Send(xDamage, uOwnerGuid, 0u, fImpactTime, uPoints);
 
+                    axPoints[uPoints].m_xNormal = xLastImpact.m_xNormal;
 
+                    if (bHasExitPoint) {
 
 
 
@@ -3249,41 +3971,87 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+                        Sniper2_EntityDamage_ApplyToEnvironment xExitDamage(uDamageType, GetItemBlueprintHash(), 100.0f, uOwnerGuid, Asura_Timers::GetServerAbsoluteTime(), xExitPoint, -xCurrentPath, xExitImpact.m_xNormal, xExitImpact.m_uMaterialResponseHashID, xExitImpact.m_usPolyFlags, uExitCollisionTypeHash, 999u, 0u);
 
+                        Sniper2_Message_EntityDamage_ApplyToEnvironment::Send(xExitDamage, uOwnerGuid, 0u, fImpactTime, uPoints);
 
+                        if (uPoints < 19u) {
 
+                            uPoints++;
+                            axPoints[uPoints].m_xPos = xExitPoint;
+                            axPoints[uPoints].m_eType = Sniper2_BulletPathNode::EXITENV;
+                            axPoints[uPoints].m_uEnvMaterialHash = xExitImpact.m_uMaterialResponseHashID;
+                            axPoints[uPoints].m_xNormal = xExitImpact.m_xNormal;
+                        }
+                    }
 
+                }
 
 
+                fDistance += (xExitPoint - xCurrentPos).Magnitude();
+                xCurrentPos = xExitPoint;
+                xCurrentPath = xExitPath;
 
+                if (fImpactStrength > 0.0f) {
 
 
+                    if (fDeflectionStrength != 0.0f) {
 
+                        Asura_Vector_3 xDeflection;
+                        xDeflection.RandomDirection();
+                        if (bRicochet) {
 
+                            if (xDeflection * xLastImpact.m_xNormal < 0.0f) {
 
 
+                                xDeflection *= -1.0f;
+                            }
 
+                        }
+                        else {
+                            if (xDeflection * xCurrentPath < 0.0f) {
 
 
+                                xDeflection *= -1.0f;
+                            }
+                        }
+                        if (xDeflection.y < 0.0f) {
 
 
+                            xDeflection.y *= dvs_fDeflectionUpDamp;
+                        }
+                        xCurrentPath = xCurrentPath * fStrengthLeft + xDeflection * fImpactStrength * fDeflectionStrength;
 
+                        xCurrentPath.Normalise();
+                    }
 
+                    fVelocity = Asura_Maths::Max<float>(dvs_fMinBulletVel, fVelocity / fStrengthLeft * (fStrengthLeft - fImpactStrength));
 
 
+                    fStrengthLeft -= fImpactStrength;
+                }
+            }
+        }
 
+        uPoints++;
 
 
 
 
+    } while (uPoints < 20u && (bPenetrate || !bHit) && fStrengthLeft > 0.0f && fDistance < GetMaxRange());
 
+    Sniper2_ClientEntity_PhysicalObject::UnsetPredictiveLOS();
+    Sniper2_ClientEntity_PhysicalObject::UnsetLOSIgnoreGuid();
 
 
+    if (s_iShowFinalBulletPath != 0) {
 
 
 
 
+        Asura_DebugLineRender_LineSet *pxLineSet = Asura_DebugLineRender::CreateTimedLineSet(2048u, s_fPathLineLifeTime, 0.5f);
 
+        for (unsigned int u = 0u; u < uPoints; u++) {
 
 
 
@@ -3291,1027 +4059,259 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
 
 
 
+            unsigned int uARGB = 0xFF000000 + (Asura_Random::GetIntU(0u, 255u) << 16) + (Asura_Random::GetIntU(0u, 255u) << 8) + Asura_Random::GetIntU(0u, 255u);
 
+            if (u > 0u) {
 
+                pxLineSet->AddLine(axPoints[u].m_xPos, axPoints[u - 1].m_xPos, uARGB);
+            }
+            pxLineSet->AddSphere(axPoints[u].m_xPos, 0.1f, uARGB, 8u, 4u);
+        }
+        Asura_Matrix_3x3 xStartOri;
+        Asura_Vector_3 xStartPos;
+        const Sniper2_ClientEntity_PhysicalObject *pxClientActor = GetParentSystem().GetParentClient();
 
+        pxClientActor->GetMarkerLocationFromHash(0x1A7D2, &xStartPos, &xStartOri, true, 0xFFFFFFFFu, false);
 
+        pxLineSet->AddAxis(xStartPos, xStartOri, 1.0f, 1.0f);
+    }
 
 
+    if (GetParentSystem().IsPlayer()) {
 
+        if (bScoped) {
 
+            Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_SNIPESHOTSFIRED, 1u);
 
+            Sniper2_Rewards_System::HandleEvent(0xB4D1595D, uActorKills);
+        }
+        if (!bHasHitEnt) {
 
+            Sniper2_Rewards_System::HandleEvent(0xF2FAF815, 0);
+        }
+    }
 
+    float fMultiKillMultiplier = GetScoreMultiplierForMultiKill(uKills);
+    float fReportedScore;
+    {
 
 
 
+        g_xOverallScoreBreakdownForLastShot.fTotalScoreFromVictims = fScore;
 
 
+        fScore *= m_fScoreMultiplier;
+        float fKillStreakMultiplier = GetScoreMultiplierForKillStreak(GetParentSystem().GetStreak());
+        fReportedScore = fScore * fKillStreakMultiplier * fScoreDifficultyMultiplier;
 
 
+        g_xOverallScoreBreakdownForLastShot.fDifficultyMultiplier = fScoreDifficultyMultiplier;
+        g_xOverallScoreBreakdownForLastShot.fWeaponMultiplier = m_fScoreMultiplier;
+        g_xOverallScoreBreakdownForLastShot.fKillStreakMultiplier = fKillStreakMultiplier;
+        g_xOverallScoreBreakdownForLastShot.fMultiKillMultiplier = fMultiKillMultiplier;
+        g_xOverallScoreBreakdownForLastShot.fFinalScore = fReportedScore * fMultiKillMultiplier;
+    }
 
 
 
+    if (Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_KILL_TALLY) {
 
 
+        if (Sniper2_Multiplayer_Game::GetRemainingHostileAI() <= static_cast<int>(uHostileKills)) {
 
+            bSyncBulletCam = true;
+        }
+    }
 
 
+    float fBaseAdjustedBulletCamScore = fScore * fMultiKillMultiplier;
+    float fFinalBulletCamScore = AdjustBulletCamScore(fBaseAdjustedBulletCamScore);
+    float fBulletCamEmptyLungMultiplier = 1.0f;
 
 
+    if (GetParentSystem().GetParentClientActor() && GetParentSystem().GetParentClientActor()->GetHeartRateHandler() && GetParentSystem().GetParentClientActor()->GetHeartRateHandler()->GetIsEmptyLung()) {
 
+        fBulletCamEmptyLungMultiplier = s_fEmptyLungMultiplier;
+        fFinalBulletCamScore *= fBulletCamEmptyLungMultiplier;
+    }
 
+    if (uBestBulletCamBlueprint != 0u) {
 
 
+        const Asura_Blueprint *pxBCBP = Asura_Blueprint_System::GetBlueprintByHashID(0x4B4DE38D, uBestBulletCamBlueprint);
+        Sniper2_Player *pxPlayer = Sniper2_Game_Core::GetPlayer();
 
+        if (pxPlayer && pxBCBP) {
 
 
+            g_xOverallScoreBreakdownForLastShot.fBaseAdjustedBulletCamScore = fBaseAdjustedBulletCamScore;
+            g_xOverallScoreBreakdownForLastShot.fBulletCamEmptyLungMultiplier = fBulletCamEmptyLungMultiplier;
+            g_xOverallScoreBreakdownForLastShot.fFinalBulletCamScore = fFinalBulletCamScore;
+            g_xOverallScoreBreakdownForLastShot.fPreviousScoreThreshold = pxPlayer->GetBulletCamThreshold();
 
+            g_xOverallScoreBreakdownForLastShot.fBulletCamRecentSequenceMultiplier = pxPlayer->GetCurrentBulletCamScoreMultiplier();
 
 
+            const bool bIgnoreThreshold = pxBCBP->GetParameterAsBool(0x73D1506B, false);
 
+            if (pxPlayer->CanActivateBulletCam(fFinalBulletCamScore, bIgnoreThreshold)) {
 
+                if (uKillsAfterFirstBCFatalHit > 0u) {
 
 
 
+                    const Sniper2_ClientEntity_Actor *pxFirstVictim = Sniper2_ClientEntity_Actor::FindEntity(uFirstActorKill);
+                    if (pxFirstVictim != NULL) {
 
 
+                        unsigned int uOverrideBlueprint = pxFirstVictim->GetMultikillBulletCamBlueprint(uKillsAfterFirstBCFatalHit + 1);
+                        if (uOverrideBlueprint != 0u) {
 
+                            uBestBulletCamBlueprint = uOverrideBlueprint;
+                        }
+                    }
+                }
 
+                if (Sniper2_Bullet_Camera::IsPathValid(axPoints, uPoints)) {
 
+                    if (pxParentClient->IsLocalPlayer()) {
 
+                        const Sniper2_ClientEntity_Actor *pxClientActor = GetParentSystem().GetParentClientActor();
+                        if (pxClientActor != NULL) {
 
 
 
+                            pxPlayer->SetBulletCamera(pxClientActor->GetActorCamera(), axPoints, uPoints, uOwnerGuid, uShotTicket, uBestBulletCamBlueprint, fFinalBulletCamScore, bSyncBulletCam);
+                        }
 
+                        Sniper2_HUD_ShotScoreTracker::TrackMultiKillShot(uKills);
+                        if (pxPlayer->IsBulletCamActive()) {
 
+                            Sniper2_HUD_ShotScoreTracker::QualifyShot(fReportedScore);
+                        }
+                    }
+                }
+            }
 
 
+            g_xOverallScoreBreakdownForLastShot.fNewScoreThreshold = pxPlayer->GetBulletCamThreshold();
+        }
+    }
 
 
+    if (GetParentSystem().IsPlayer()) {
 
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_KILLSCORE, sizeof(Sniper2_Message_KillScore), 0, NULL);
+        if (pxMessage != NULL) {
 
+            Sniper2_Message_KillScore *pxData = static_cast<Sniper2_Message_KillScore *>(pxMessage->GetData());
+            pxData->m_uShotTicket = uShotTicket;
+            pxData->m_bIsScoped = bScoped;
+            pxData->m_fScore = fReportedScore;
+            pxData->m_uKills = uKills;
+            pxMessage->UseGuaranteedDelivery();
+            pxMessage->SetToGuid(uOwnerGuid);
 
+            Asura_Network::Send(pxMessage, true, true);
+        }
+    }
 
+    if (bIncrementStreak) {
 
+        GetParentSystem().IncrementStreak();
+    }
+    if (!bHasHitEnt) {
 
+        GetParentSystem().ResetStreak();
+    }
 
+    if (m_fHRBoostPerShot >= 0.0f) {
 
+        Sniper2_ClientEntity_PhysicalObject *pxClient = GetParentSystem().GetParentClient();
+        Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
 
+        if (pxClient != NULL) {
 
+            Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(pxClient->GetGuid());
+            if (pxTurret && pxTurret->IsOccupied()) {
 
+                pxActor = Sniper2_ClientEntity_Actor::FindEntity(pxTurret->GetOccupierGuid());
+            }
+        }
 
+        if (pxActor && pxActor->GetHeartRateHandler()) {
 
+            pxActor->GetHeartRateHandler()->BoostHeartRate(m_fHRBoostPerShot);
+        }
+    }
 
+    if (pxAmmo != NULL) {
 
+        Sniper2_BulletTrail_Data xTrailData;
+        xTrailData.m_uPoints = uPoints;
+        xTrailData.m_xDirection = xShotDirection;
+        xTrailData.m_uPFXHash = pxAmmo->GetTrailPFXHash();
+        xTrailData.m_uRicochetPFXHash = pxAmmo->GetTrailRicochetPFXHash();
 
+        if (xTrailData.m_uPFXHash != 0u) {
 
+            xTrailData.m_uRicochet = Sniper2_BulletTrail_Manager::ConvertNodesToPositions(axPoints, uPoints, xTrailData.m_axPos);
 
 
 
+            if (!uBestBulletCamBlueprint && !GetParentSystem().IsPlayer()) {
 
 
 
+                Sniper2_BulletTrail_Manager::AddNewTrail(xShotDirection, xTrailData.m_axPos, uPoints, xTrailData.m_uRicochet, xTrailData.m_uPFXHash, xTrailData.m_uRicochetPFXHash);
+            }
 
 
+            if (!uBestBulletCamBlueprint || !bSyncBulletCam) {
 
+                Sniper2_EntityDamage_Message_Trail::Send(xTrailData, uOwnerGuid, 0.0f);
+            }
+        }
 
 
+        for (Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
+             !xPlayerIt.Done(); xPlayerIt.Next()) {
 
+            const Sniper2_ClientEntity_PlayerInfo *pxPlayerToTest = xPlayerIt.GetCurrent();
 
 
+            if (pxPlayerToTest && GetParentSystem().GetOwnerGuid() != pxPlayerToTest->GetPuppetGuid()) {
 
+                const Sniper2_ClientEntity_Actor *pxPlayerActorToTest = Sniper2_ClientEntity_Actor::FindEntity(pxPlayerToTest->GetPuppetGuid());
 
+                if (pxPlayerActorToTest != NULL) {
 
+                    CheckAndHandleWhizzBy(pxPlayerActorToTest, axPoints, uPoints);
+                }
+            }
+        }
 
 
+        for (Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Actor> xAIActorIt(Sniper2_ClientEntity_Actor::GetList(), true);
+             !xAIActorIt.Done(); xAIActorIt.Next()) {
 
+            const Sniper2_ClientEntity_Actor *pxAIActorToTest = xAIActorIt.GetCurrent();
 
 
 
 
 
 
+            if (pxAIActorToTest && pxAIActorToTest->IsEntityActive() && pxAIActorToTest->IsAIActor() && pxAIActorToTest->GetGuid() != GetParentSystem().GetOwnerGuid() && !pxAIActorToTest->IsDead()) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                CheckAndHandleWhizzBy(pxAIActorToTest, axPoints, uPoints);
+            }
+        }
+    }
+}
 // match: 0x016D4CC0
 // Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForRange
-float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForRange(float fRange)
-{
+float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForRange(float fRange) {
     float fMultiplier = s_afScoreRangeMultipliers[4];
     for (unsigned int u = 0; u + 1 < 5; u++) {
 
