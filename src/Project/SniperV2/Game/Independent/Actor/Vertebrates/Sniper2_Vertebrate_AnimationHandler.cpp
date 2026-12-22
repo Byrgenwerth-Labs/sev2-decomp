@@ -968,378 +968,378 @@ static float dbg_fRotateDirectionMaxAngle = Asura_Maths::DegToRad(120.0f);
 
 
 
+// match: 0x0174D480
+// Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics
+void Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics()
+{
+    if (m_xOwnerActor.IsControlledByBulletCam()) {
 
 
+        return;
+    }
 
+    Asura_Vector_3 xBaseTargetMoveDir(Asura_Maths::ZeroVector3);
+    Sniper2_MovementSpeed eBaseTargetSpeed = SNIPER2_MOVESPEED_IDLE;
 
+    if (m_xOwnerActor.IsLocalPlayer() || (m_xOwnerActor.IsAIActor() && Asura_Network::IsServer())) {
 
 
+        Asura_AVector3 xMovementDirection;
+        m_xOwnerActor.GetMovementDirection(xMovementDirection);
+        xBaseTargetMoveDir = xMovementDirection;
 
+        const Asura_Matrix_3x3 &xOrientation = m_xOwnerActor.GetCurrentOrientation();
+        xBaseTargetMoveDir = xOrientation.ApplyTranspose(xBaseTargetMoveDir);
 
+        eBaseTargetSpeed = m_xOwnerActor.GetMovementSpeed();
 
+    } else {
 
+        Asura_Vector_3 xVel;
+        m_xOwnerActor.GetCurrentVelocity(xVel);
+        const Asura_Matrix_3x3 &xOri = m_xOwnerActor.GetCurrentOrientation();
+        Asura_Vector_3 xDown(xOri.e12, xOri.e22, xOri.e32);
+        xVel = xVel - xDown * (xVel * xDown);
+        xBaseTargetMoveDir = xOri.ApplyTranspose(xVel);
 
+        eBaseTargetSpeed = m_xOwnerActor.GetMovementSpeed();
+    }
+    xBaseTargetMoveDir.Normalise();
 
+    Sniper2_MovementSpeed eTargetSpeed = eBaseTargetSpeed;
+    Asura_Vector_3 xMoveDir(xBaseTargetMoveDir);
+    Asura_Vector_3 xCurrent(m_xSmoothedMoveDirection.GetCurrentValue());
+    Asura_Vector_3 xMoveDirChange = xMoveDir - xCurrent;
 
+    float fTargetAngle = Asura_Maths::ArcTangent(xBaseTargetMoveDir.GetX(), xBaseTargetMoveDir.GetZ());
+    float fAngleDiff = Asura_Maths::Abs(Asura_Maths::RadiansToZeroCentredRange(m_fMoveAngle - fTargetAngle));
 
+    bool bInstantDirectionUpdate = false;
+    bool bInstantSpeedUpdate = false;
+    bool bDirectionChange = false;
 
+    if (m_xOwnerActor.IsAIActor() && m_uNumHits != 0u) {
 
+        eTargetSpeed = static_cast<Sniper2_MovementSpeed>(Asura_Maths::ClampToRange<int>(eTargetSpeed - m_uNumHits, 0, eTargetSpeed));
+    }
 
+    if (!GetCanUpdateAnimStateData()) {
 
 
+        bInstantDirectionUpdate = true;
+        bInstantSpeedUpdate = true;
+    }
 
+    if (m_xOwnerActor.IsInCover(false) && (!m_xOwnerActor.IsEmergedTop() || m_xOwnerActor.IsMoveInProgress())) {
 
+        if (m_xOwnerActor.IsFacingLeftInCover()) {
 
+            xMoveDir = Asura_Vector_3(1.0f, 0.0f, 0.0f);
 
+        } else if (m_xOwnerActor.IsFacingRightInCover()) {
 
+            xMoveDir = Asura_Vector_3(-1.0f, 0.0f, 0.0f);
 
+        } else {
 
+            xMoveDir = Asura_Maths::ZeroVector3;
+        }
 
 
+        if (!xMoveDir.ApproximatelyEquals(xCurrent, 1e-006f) && (m_eCurrentSpeedGroupSlow != SNIPER2_MOVESPEED_IDLE || m_fSpeedParametric > 0.0f)) {
 
+            eTargetSpeed = SNIPER2_MOVESPEED_IDLE;
+            xMoveDir.x = -xMoveDir.x;
+            bDirectionChange = true;
+        }
 
+        bInstantDirectionUpdate = true;
 
+    } else if (m_fSpeedParametric == 0.0f && m_eCurrentSpeedGroupSlow == SNIPER2_MOVESPEED_IDLE) {
 
+        bInstantDirectionUpdate = true;
 
+    } else if (m_xOwnerActor.IsPlayer() && fAngleDiff > dbg_fRotateDirectionMaxAngle) {
 
+        eTargetSpeed = SNIPER2_MOVESPEED_IDLE;
+        xMoveDir = xCurrent;
+        bDirectionChange = true;
+    }
 
 
+    if (m_xOwnerActor.IsEnteringCover() || m_xOwnerActor.IsAtEndOfCover() || m_xOwnerActor.IsEmergingFromCover() || (m_xOwnerActor.IsEmergedFromCover() && !m_xOwnerActor.IsEmergedTop())) {
 
+        eTargetSpeed = SNIPER2_MOVESPEED_IDLE;
+    }
 
 
 
 
 
+    const float fTimeSlice = Asura_Timers::GetGameTimeSlice();
 
+    if (xMoveDir.MagnitudeSquared() > 0.001f) {
 
+        if (bInstantDirectionUpdate) {
 
+            m_xSmoothedMoveDirection.SetTargetValue(xMoveDir, 0.0f);
+        }
+        else {
 
+            const float fCosineAngleChange = xMoveDir * xCurrent;
+            if (0.9999f > fCosineAngleChange) {
 
+                float fMinAngVel;
+                float fMaxAngVel;
+                float fMaxAngleForMinAngVel;
+                float fMinAngleForMinAngVel;
 
+                m_xOwnerActor.GetMovementDirectionInterpolationData(fMinAngVel, fMaxAngVel, fMaxAngleForMinAngVel, fMinAngleForMinAngVel);
 
 
+                m_xSmoothedMoveDirection.SetTargetWithAngularVelocity(xMoveDir, fMaxAngleForMinAngVel, fMinAngVel, fMinAngleForMinAngVel, fMaxAngVel);
+            }
+        }
+    }
+    m_xSmoothedMoveDirection.UpdateTimer(fTimeSlice);
 
+    xMoveDir = m_xSmoothedMoveDirection.GetCurrentValue();
+    xMoveDir.Normalise();
 
+    const float fObjectSpaceMoveDirAngle = -Asura_Maths::RadiansToZeroMinimumRange(Asura_Maths::Deg360 - Asura_Maths::ArcTangent(xMoveDir.GetX(), xMoveDir.GetZ()));
+    m_fMoveAngle = fObjectSpaceMoveDirAngle;
 
+    const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = m_xOwnerActor.GetCurrentWeapon();
 
+    const bool bFiring = pxCurrentWeapon != NULL && pxCurrentWeapon->IsUsing(false) && pxCurrentWeapon->GetCurrentUsageType() != 1u;
 
+    if (!m_xOwnerActor.IsChangeToRunAllowed() && eTargetSpeed > SNIPER2_MOVESPEED_SLOW) {
 
+        eTargetSpeed = SNIPER2_MOVESPEED_SLOW;
+    }
 
 
 
+    if (!m_xOwnerActor.IsMoveInProgress() && m_xMoveNextAnimOverrideData.m_uFlags == 0u && fTimeSlice > 0.0f) {
 
 
 
 
+        const Asura_Blueprint *pxMovesBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08Bu, m_xOwnerActor.GetMovesBPHashID());
 
+        if (pxMovesBlueprint != NULL) {
 
+            Sniper2_AimingState eAimingState = GetNewAimingState();
+            Sniper2_MovementState eMovementState = GetNewMovementState();
+            const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = m_xOwnerActor.GetCurrentWeapon();
+            unsigned int uWeaponBPHash = pxWeapon ? pxWeapon->GetItemBlueprintHash() : 0u;
+            ASURA_ASSERTF(uWeaponBPHash, "Actor %u has no current weapon", m_uOwnerGuid);
 
+            bool bMoveStarted = false;
+            if (bDirectionChange) {
 
 
 
 
+                for (Sniper2_MovementSpeed eTestSpeed = eBaseTargetSpeed;
+                    !bMoveStarted && eTestSpeed > SNIPER2_MOVESPEED_IDLE;
+                    eTestSpeed = static_cast<Sniper2_MovementSpeed>(eTestSpeed - 1)) {
 
 
 
+                    const Sniper2_Actor_AnimStateData *pxTestData = Sniper2_Actor_AnimStateData::GetAnimStateData(uWeaponBPHash, eAimingState, eMovementState, eTestSpeed);
 
+                    bMoveStarted = StartTransitionMove(pxMovesBlueprint, pxTestData, fTargetAngle, eTestSpeed, false);
+                }
+            }
 
+            if (!bMoveStarted && !m_xOwnerActor.IsAtEndOfCover()) {
 
 
 
 
 
+                Sniper2_MovementSpeed eCurrentSpeed = m_fSpeedParametric >= 0.5f ? m_eCurrentSpeedGroupFast : m_eCurrentSpeedGroupSlow;
+                const int iIncrement = eTargetSpeed > eCurrentSpeed ? -1 : 1;
 
 
+                for (Sniper2_MovementSpeed eTestSpeed = eTargetSpeed;
+                    !bMoveStarted && eTestSpeed != eCurrentSpeed;
+                    eTestSpeed = static_cast<Sniper2_MovementSpeed>(eTestSpeed + iIncrement)) {
 
 
 
+                    const Sniper2_Actor_AnimStateData *pxTestData = Sniper2_Actor_AnimStateData::GetAnimStateData(uWeaponBPHash, eAimingState, eMovementState, eTestSpeed);
 
+                    bMoveStarted = StartTransitionMove(pxMovesBlueprint, pxTestData, m_fMoveAngle, eTestSpeed, false);
+                }
 
+                if (!bMoveStarted) {
 
 
 
 
+                    const Sniper2_Actor_AnimStateData *pxTestData = Sniper2_Actor_AnimStateData::GetAnimStateData(uWeaponBPHash, eAimingState, eMovementState, eCurrentSpeed);
 
+                    bMoveStarted = StartTransitionMove(pxMovesBlueprint, pxTestData, m_fMoveAngle, eCurrentSpeed, true);
+                }
+            }
+        }
+    }
 
 
 
+    float fTimeLeft = Asura_Timers::GetGameTimeSlice();
 
+    while (fTimeLeft > 0.0f) {
 
+        if (eTargetSpeed >= m_eCurrentSpeedGroupFast) {
 
+            if (bInstantSpeedUpdate) {
 
+                m_eCurrentSpeedGroupSlow = static_cast<Sniper2_MovementSpeed>(eTargetSpeed - 1);
+                m_eCurrentSpeedGroupFast = eTargetSpeed;
+                m_fSpeedParametric = 1.0f;
+                fTimeLeft = 0.0f;
 
+            } else if (m_fSpeedParametric == 1.0f) {
 
+                if (eTargetSpeed > m_eCurrentSpeedGroupFast) {
 
+                    m_eCurrentSpeedGroupSlow = static_cast<Sniper2_MovementSpeed>(m_eCurrentSpeedGroupSlow + 1);
+                    m_eCurrentSpeedGroupFast = static_cast<Sniper2_MovementSpeed>(m_eCurrentSpeedGroupFast + 1);
+                    m_fSpeedParametric = 0.0f;
 
+                } else {
 
+                    fTimeLeft = 0.0f;
+                }
 
+            } else {
 
 
+                float fChangeRate = 0.0f;
+                if (m_xOwnerActor.IsAIActor()) {
 
 
+                    fChangeRate = bFiring ? dvs_aafAIFiringAccelerationRates[m_eCurrentSpeedGroupSlow][eTargetSpeed] : dvs_aafAIStandardAccelerationRates[m_eCurrentSpeedGroupSlow][eTargetSpeed];
 
+                } else {
 
 
+                    fChangeRate = bFiring ? dvs_aafFiringAccelerationRates[m_eCurrentSpeedGroupSlow][eTargetSpeed] : dvs_aafStandardAccelerationRates[m_eCurrentSpeedGroupSlow][eTargetSpeed];
+                }
+                float fChange = fChangeRate * fTimeLeft;
+                if (fChange > 1.0f - m_fSpeedParametric) {
 
+                    fTimeLeft -= (1.0f - m_fSpeedParametric) / fChangeRate;
+                    m_fSpeedParametric = 1.0f;
 
+                } else {
 
+                    m_fSpeedParametric += fChange;
+                    fTimeLeft = 0.0f;
+                }
+            }
 
+        } else {
 
+            if (bInstantSpeedUpdate) {
 
+                m_eCurrentSpeedGroupSlow = eTargetSpeed;
+                m_eCurrentSpeedGroupFast = static_cast<Sniper2_MovementSpeed>(eTargetSpeed + 1);
+                m_fSpeedParametric = 0.0f;
+                fTimeLeft = 0.0f;
 
+            } else if (m_fSpeedParametric == 0.0f) {
 
+                if (eTargetSpeed < m_eCurrentSpeedGroupSlow) {
 
+                    m_eCurrentSpeedGroupSlow = static_cast<Sniper2_MovementSpeed>(m_eCurrentSpeedGroupSlow - 1);
+                    m_eCurrentSpeedGroupFast = static_cast<Sniper2_MovementSpeed>(m_eCurrentSpeedGroupFast - 1);
+                    m_fSpeedParametric = 1.0f;
 
+                } else {
 
+                    fTimeLeft = 0.0f;
+                }
 
+            } else {
 
+                float fChangeRate;
+                float fChange;
+                if (m_xOwnerActor.IsAIActor()) {
 
+                    if (bDirectionChange) {
 
+                        fChangeRate = dvs_aafAISpecialistAccelerationRates[m_eCurrentSpeedGroupFast][eTargetSpeed];
 
+                    } else {
 
 
+                        fChangeRate = bFiring ? dvs_aafAIFiringAccelerationRates[m_eCurrentSpeedGroupFast][eTargetSpeed] : dvs_aafAIStandardAccelerationRates[m_eCurrentSpeedGroupFast][eTargetSpeed];
+                    }
 
+                } else {
 
+                    if (bDirectionChange) {
 
+                        fChangeRate = dvs_aafSpecialistAccelerationRates[m_eCurrentSpeedGroupFast][eTargetSpeed];
 
+                    } else {
 
 
+                        fChangeRate = bFiring ? dvs_aafFiringAccelerationRates[m_eCurrentSpeedGroupFast][eTargetSpeed] : dvs_aafStandardAccelerationRates[m_eCurrentSpeedGroupFast][eTargetSpeed];
+                    }
+                }
+                fChange = fChangeRate * fTimeLeft;
+                if (fChange > m_fSpeedParametric) {
 
+                    fTimeLeft -= m_fSpeedParametric / fChangeRate;
+                    m_fSpeedParametric = 0.0f;
 
+                } else {
 
+                    m_fSpeedParametric -= fChange;
+                    fTimeLeft = 0.0f;
+                }
+            }
+        }
+    }
 
+    m_fSpeedParametric = Asura_Maths::ClampToRange(m_fSpeedParametric, 0.0f, 1.0f);
 
 
+    if (fTimeSlice > 0.0001f) {
 
+        Asura_Euler_3 xEuler;
+        xEuler.FromMatrix(m_xOwnerActor.GetCurrentOrientation());
+        const float fNewWorldspaceMoveAngle = m_fMoveAngle + xEuler.y;
 
 
+        const float fActualChange = Asura_Maths::RadiansToZeroCentredRange(fNewWorldspaceMoveAngle - m_fWorldspaceMoveAngle);
+        const float fChangeRate = fActualChange / fTimeSlice;
+        const float fBankChange = dbg_fBankAnimsBlendRate * fTimeSlice;
+        if (fChangeRate > dbg_fBankAnimsMinRateOfTurn) {
 
+            m_fBankLeftTimer -= fBankChange;
+            m_fBankRightTimer += fBankChange;
 
+        } else if (-dbg_fBankAnimsMinRateOfTurn > fChangeRate) {
 
+            m_fBankLeftTimer += fBankChange;
+            m_fBankRightTimer -= fBankChange;
 
+        } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            m_fBankLeftTimer -= fBankChange;
+            m_fBankRightTimer -= fBankChange;
+        }
+        m_fBankLeftTimer = Asura_Maths::ClampToRange(m_fBankLeftTimer, 0.0f, 1.0f);
+        m_fBankRightTimer = Asura_Maths::ClampToRange(m_fBankRightTimer, 0.0f, 1.0f);
+        m_fWorldspaceMoveAngle = fNewWorldspaceMoveAngle;
+    }
+}
 
 
 
