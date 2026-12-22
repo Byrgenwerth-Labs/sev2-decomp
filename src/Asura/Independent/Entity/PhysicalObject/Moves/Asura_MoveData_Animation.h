@@ -66,16 +66,16 @@ public:
     virtual bool CalculateMovementOffset(const float fParametricTimer, Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const; // vtable +0x18
     virtual bool CalculateVelocity(const float fParametricTimer, Asura_AVector3 &xVelocity) const; // vtable +0x1C
     virtual bool CalculateAngularVelocity(const float fParametricTimer, Asura_AVector3 &xAxis, float &fAngle) const; // vtable +0x20
-    bool CalculateMovementOffset(Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const;
-    bool CalculateVelocity(Asura_AVector3 &xVelocity) const;
-    bool CalculateAngularVelocity(Asura_AVector3 &xAxis, float &fAngle) const;
 
 
 
 
-
-
-
+    // match: 0x00E5CFA0
+    bool CalculateMovementOffset(Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const { return CalculateMovementOffset(GetParametricTimer(), pxPosition, pxOrientation); }
+    // match: 0x00E5D030
+    bool CalculateVelocity(Asura_AVector3 &xVelocity) const { return CalculateVelocity(GetParametricTimer(), xVelocity); }
+    // match: 0x00E58870
+    bool CalculateAngularVelocity(Asura_AVector3 &xAxis, float &fAngle) const { return CalculateAngularVelocity(GetParametricTimer(), xAxis, fAngle); }
     // match: 0x00E48D90
     virtual unsigned int GetAnimationControllerHash() const { return m_uControllerAnimationHash; } // vtable +0x24
     virtual const Asura_AnimationController_Animation *GetAnimationController() const; // vtable +0x2C
