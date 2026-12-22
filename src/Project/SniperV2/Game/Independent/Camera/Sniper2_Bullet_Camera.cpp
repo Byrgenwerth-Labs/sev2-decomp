@@ -105,15 +105,14 @@ static float dbg_fTumbleTiltProportion = 0.85f;
 // match: 0x0176E440
 void Sniper2_Msg_SynchronisedBulletCam::Send(const Sniper2_SynchronisedBulletCam_Data &xData, const unsigned int uFromGuid)
 {
-
     Sniper2_Msg_SynchronisedBulletCam xMessageInstance(NULL);
     bool bPackedSuccessfully = xMessageInstance.Pack(xData);
 
     if (!bPackedSuccessfully)
+
+
+
     {
-
-
-
         return;
     }
 
@@ -137,6 +136,7 @@ void Sniper2_Msg_SynchronisedBulletCam::Receive(Sniper2_SynchronisedBulletCam_Da
     Sniper2_Msg_SynchronisedBulletCam xMessageInstance(pData);
     xMessageInstance.Unpack(xData);
 }
+
 
 
 
@@ -221,13 +221,13 @@ void Sniper2_Msg_SynchronisedBulletCam::Unpack(Sniper2_SynchronisedBulletCam_Dat
     {
         Sniper2_Compression::UnpackHashID(m_xBitUnpacker, xData.m_auBPDBlueprints[u]);
     }
+
     Sniper2_Compression::UnpackUIntBits(m_xBitUnpacker, xData.m_uNumStoredAnimStatuses, 3);
     for (unsigned int u = 0; u < xData.m_uNumStoredAnimStatuses; u++)
     {
         xData.m_axActorKillAnimationStatuses[u].Unpack(m_xBitUnpacker);
     }
 }
-
 // match: 0x0176ECA0
 unsigned int Sniper2_Msg_SynchronisedBulletCam::GetPackedDataSize() const
 {
@@ -342,14 +342,13 @@ bool Sniper2_Bullet_Camera::RequestNextSpline()
 
     bool bSuccess = SetupSpline();
 
-    if (bSuccess)
-    {
-        if (m_uCurrentPhase < m_uNumPhases)
-        {
-            m_apxPhases[m_uCurrentPhase]->OnSplineChange();
-        }
+    if (bSuccess) {
+        if (m_uCurrentPhase < m_uNumPhases) {
+            m_apxPhases[m_uCurrentPhase]->OnSplineChange(); }
     }
     else
+
+
     {
         delete m_pxBulletSkin;
         m_pxBulletSkin = NULL;
@@ -358,6 +357,7 @@ bool Sniper2_Bullet_Camera::RequestNextSpline()
             Asura_PFX_System::StopEffect(m_uTrailPFXID, false);
         }
     }
+
     return bSuccess;
 }
 
@@ -373,6 +373,8 @@ bool Sniper2_Bullet_Camera::SetupSpline()
         {
             m_uLastEndPoint++;
         }
+
+
 
         while (m_uLastEndPoint < m_uNumPaths - 1 && (m_axPaths[m_uLastEndPoint].m_eType != Sniper2_BulletPathNode::HITENT || (!m_axPaths[m_uLastEndPoint].m_bBCFatalHit && uStartPoint == 0)));
 
@@ -396,12 +398,12 @@ bool Sniper2_Bullet_Camera::SetupSpline()
         unsigned int uNumSplinePoints = 0;
 
         for (unsigned int u = uStartPoint; u <= m_uLastEndPoint; u++)
+
+
+
+
+
         {
-
-
-
-
-
             if ((m_axPaths[u].m_eType != Sniper2_BulletPathNode::EXITENT || (u == m_uLastEndPoint && u == uStartPoint + 1)) && (u != m_uLastEndPoint - 1 || u == uStartPoint))
             {
                 axPoints[uNumSplinePoints++] = m_axPaths[u].m_xPos;
@@ -409,8 +411,8 @@ bool Sniper2_Bullet_Camera::SetupSpline()
         }
 
         if (uNumSplinePoints <= 1)
-        {
 
+        {
             return false;
         }
 
@@ -441,8 +443,6 @@ bool Sniper2_Bullet_Camera::SetupSpline()
     }
     return false;
 }
-
-
 // match: 0x0176FCD0
 void Sniper2_Bullet_Camera::UpdateCurrentVictim()
 {
@@ -459,21 +459,22 @@ void Sniper2_Bullet_Camera::UpdateCurrentVictim()
 // match: 0x0176FDA0
 void Sniper2_Bullet_Camera::TriggerVictimHit(unsigned int uPathIndex)
 {
+
     ASURA_ASSERT(m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::HITENT, "Triggering a victim hit on a path index which didn't hit an entity.");
 
 
     Sniper2_MessageBuffer::TriggerMessagesForPath(uPathIndex, m_uShotTicket);
 
     if (m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::HITENT)
+
     {
-
         if (GetNumDamagedBodyParts() == 0 && m_iImpactSoundHandle == -1)
+
         {
-
             PlayMainImpactSound();
-
         }
         else
+
         {
             PlayEntryWoundSound();
         }
@@ -488,19 +489,19 @@ void Sniper2_Bullet_Camera::TriggerVictimHit(unsigned int uPathIndex)
 
     Asura_Shake_System::StartShake(0xB5115ADA, m_xCurrentBulletPos);
 }
-
 // match: 0x0176FFD0
 void Sniper2_Bullet_Camera::TriggerVictimExit(unsigned int uPathIndex)
 {
 
+
     ASURA_ASSERT((m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::HITENT) || (m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::EXITENT), "Triggering a victim exit on a path index which didn't hit or exit an entity.");
 
     if (m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::HITENT)
+
     {
-
         for (unsigned int u = uPathIndex + 1; u < m_uNumPaths; u++)
-        {
 
+        {
             if (m_axPaths[u].m_eType == Sniper2_BulletPathNode::EXITENT && m_axPaths[u].m_uEntity == m_axPaths[uPathIndex].m_uEntity)
             {
                 uPathIndex = u;
@@ -512,8 +513,8 @@ void Sniper2_Bullet_Camera::TriggerVictimExit(unsigned int uPathIndex)
     if (m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::EXITENT)
     {
         if (m_axPaths[uPathIndex].m_uEntity == m_uCurrentVictimGuid)
-        {
 
+        {
             TriggerExternalDamageEffects(m_uNumCurrentVictimEffects);
         }
 
@@ -521,19 +522,18 @@ void Sniper2_Bullet_Camera::TriggerVictimExit(unsigned int uPathIndex)
         PlayExitWoundSound();
     }
 }
-
 // match: 0x01770210
 void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffectIndex)
 {
     if (uMaxEffectIndex >= m_uNextExpectedVictimEffect)
-    {
 
+    {
         const Sniper2_ClientEntity_PhysicalObject *pxVictim = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uCurrentVictimGuid, true);
 
         const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uHitPhaseBlueprintHash);
         if (pxBlueprint == NULL)
-        {
 
+        {
             pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uTravelPhaseBlueprintHash);
         }
         if (pxVictim != NULL && pxBlueprint != NULL)
@@ -543,23 +543,24 @@ void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffect
             for (unsigned int u = m_uNextExpectedVictimEffect; u <= uMaxEffectIndex && u < m_uNumCurrentVictimEffects; u++)
             {
                 if (m_axCurrentVictimEffects[u].m_iAttachmentID != -1)
+
+
+
+
+
+
+
+
+
+
+
                 {
-
-
-
-
-
-
-
-
-
-
                     Sniper2_CollisionFX_System::RegisterEntityEffectFromLOSTest(m_axCurrentVictimEffects[u].m_xPosition, m_xDirection, m_axCurrentVictimEffects[u].m_xNormal, m_axCurrentVictimEffects[u].m_bIsExit ? m_uCurrentVictimExitCollisionType : m_uCurrentVictimImpactCollisionType, m_uFirerGuid, m_uCurrentVictimGuid, m_axCurrentVictimEffects[u].m_iBoneID, m_axCurrentVictimEffects[u].m_iAttachmentID);
-
                 }
-                else
-                {
 
+                else
+
+                {
                     Asura_Vector_3 xDirectionToUse(m_axCurrentVictimEffects[u].m_bIsExit ? m_xDirection : -m_xDirection);
 
 
@@ -571,11 +572,11 @@ void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffect
                     unsigned int uContainer = pxBlueprint->GetParameterAsHash(m_axCurrentVictimEffects[u].m_bIsExit ? 0x70DC7299 : 0xF0BDD07D, 0);
 
                     if (uContainer != 0 || uWoundSkin != 0)
+
                     {
-
                         if (m_axCurrentVictimEffects[u].m_iBoneID != -1 && pxAnim != NULL)
-                        {
 
+                        {
                             Asura_Matrix_3x3 xWSNormalOri;
                             Asura_Maths::OrientationFromDirection(xWSNormalOri, m_axCurrentVictimEffects[u].m_xNormal);
                             Asura_Matrix_3x3 xWSDirectionOri;
@@ -612,9 +613,9 @@ void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffect
                             if (pxAnim->GetBoneRelativePositionAndOrientation(xOSPos, xOSDirQuat, m_axCurrentVictimEffects[u].m_iBoneID, xBRPos, xBRQuat))
                             {
                                 if (uContainer != 0)
+
+
                                 {
-
-
                                     Asura_AnimationAttachment_BoneRelativeClientContainerInstance *pxAttachment = new Asura_AnimationAttachment_BoneRelativeClientContainerInstance(uContainer, Asura_Container_InputState::On(), m_uCurrentVictimGuid);
 
                                     pxAttachment->LinkAttachment_BoneRelative(pxAnim, xBRPos, xBRQuat, m_axCurrentVictimEffects[u].m_iBoneID, true);
@@ -629,10 +630,10 @@ void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffect
         }
     }
 }
-
 // match: 0x01770BB0
 void Sniper2_Bullet_Camera::ActivateVictimAnimation(unsigned int uPathIndex)
 {
+
 
     ASURA_ASSERT((m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::HITENT) || (m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::EXITENT), "Trying to activate animation on a point that doesn't reference an entity.");
 
@@ -641,29 +642,29 @@ void Sniper2_Bullet_Camera::ActivateVictimAnimation(unsigned int uPathIndex)
     {
         Sniper2_ClientEntity_Actor *pxVictim = Sniper2_ClientEntity_Actor::FindEntity(m_axPaths[uPathIndex].m_uEntity);
         if (pxVictim != NULL)
+
+
+
+
+
         {
-
-
-
-
-
             pxVictim->ActivateBulletCamAnimUpdates();
         }
     }
 }
-
 // match: 0x01770D00
 bool Sniper2_Bullet_Camera::GetVictimExitWoundPosition(unsigned int uPathIndex, Asura_Vector_3 &xPosition) const
 {
 
+
     ASURA_ASSERT((m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::HITENT) || (m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::EXITENT), "Trying to find a victim exit on a path index which didn't hit or exit an entity.");
 
     if (m_axPaths[uPathIndex].m_eType == Sniper2_BulletPathNode::HITENT)
+
     {
-
         for (unsigned int u = uPathIndex + 1; u < m_uNumPaths; u++)
-        {
 
+        {
             if (m_axPaths[u].m_eType == Sniper2_BulletPathNode::EXITENT && m_axPaths[u].m_uEntity == m_axPaths[uPathIndex].m_uEntity)
             {
                 uPathIndex = u;
@@ -680,7 +681,6 @@ bool Sniper2_Bullet_Camera::GetVictimExitWoundPosition(unsigned int uPathIndex, 
 
     return false;
 }
-
 // match: 0x01770EC0
 void Sniper2_Bullet_Camera::FillPaths(const Sniper2_BulletPathNode *pxPoints, const unsigned int uNumPoints)
 {
@@ -787,12 +787,14 @@ bool Sniper2_Blueprint_ParameterEnumerator_PhaseSelector::Enumerate(const unsign
         {
             unsigned int uPhaseBPHash = xValue.GetHashIDValue();
             if (!m_bAllowXRayPhases && uPhaseBPHash != 0)
+
             {
-
                 const Asura_Blueprint *pxPhaseBP = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, uPhaseBPHash);
-                if (pxPhaseBP != NULL && pxPhaseBP->GetParameterAsBool(0x92BD37C1, false) && !pxPhaseBP->GetParameterAsBool(0xCA8F4683, false))
-                {
 
+
+                if (pxPhaseBP != NULL && pxPhaseBP->GetParameterAsBool(0x92BD37C1, false) && !pxPhaseBP->GetParameterAsBool(0xCA8F4683, false))
+
+                {
                     return true;
                 }
             }
@@ -811,8 +813,6 @@ bool Sniper2_Blueprint_ParameterEnumerator_PhaseSelector::Enumerate(const unsign
 
     return true;
 }
-
-
 // match: 0x01771500
 unsigned int Sniper2_Blueprint_ParameterEnumerator_PhaseSelector::SelectPhase() const
 {
@@ -850,6 +850,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
     Sniper2_Actor_HUDHandler::SetHUDEnabled(false, GUIMENU_ID_MAX);
 
     m_uShotTicket = uShotTicket;
+
+
     FillPaths(pxPoints, uNumPoints);
 
 
@@ -873,8 +875,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
 
     if (pxClientFirer != NULL)
-    {
 
+    {
         pxClientFirer->RegisterControlledByBulletCam(pxClientFirer->GetCurrentPosition(), pxClientFirer->GetCurrentOrientation(), false, true, false);
     }
 
@@ -889,8 +891,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
     unsigned int uNumAnimStatusesUsed = 0;
 
     for (unsigned int u = 1; u < m_uNumPaths; u++)
-    {
 
+    {
         if (m_axPaths[u].m_eType == Sniper2_BulletPathNode::HITENT)
         {
             Sniper2_ClientEntity_Actor *pxVictimActor = Sniper2_ClientEntity_Actor::FindEntity(m_axPaths[u].m_uEntity);
@@ -902,12 +904,12 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
                 pxVictimActor->RegisterControlledByBulletCam(xPos, xOri, m_axPaths[u].m_bActorKill, false, false);
 
                 if (pxSynchronisationData == NULL)
-                {
 
+                {
                     Asura_Message *pxTeleportMessage = Asura_Network::CreateMessage(ASURA_MSGID_TELEPORT, sizeof(Asura_Message_Teleport), 0, NULL);
                     if (pxTeleportMessage != NULL)
-                    {
 
+                    {
                         Asura_Message_Teleport *pxData = static_cast<Asura_Message_Teleport *>(pxTeleportMessage->GetData());
                         pxData->SetPosition(xPos);
                         pxData->SetOrientation(xOri);
@@ -918,23 +920,23 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
                         Asura_Network::Send(pxTeleportMessage, true, true);
                     }
+
                 }
-
                 else if (m_axPaths[u].m_bActorKill && m_axPaths[u].m_bBCFatalHit && pxSynchronisationData->m_uNumStoredAnimStatuses < 4)
-                {
 
+                {
                     Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = pxVictimActor->GetAnimationHandler();
                     if (pxAnimHandler != NULL)
-                    {
 
+                    {
                         pxSynchronisationData->m_axActorKillAnimationStatuses[uNumAnimStatusesUsed++].RecreateStatus(pxAnimHandler);
                     }
                 }
             }
             else
+
+
             {
-
-
                 Sniper2_ClientEntity_Vehicle *pxVehicle = Sniper2_ClientEntity_Vehicle::FindEntity(m_axPaths[u].m_uEntity);
                 if (pxVehicle != NULL)
                 {
@@ -953,8 +955,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
     }
 
     if (uFirstImpactFocusPath == m_uNumPaths)
-    {
 
+    {
         Shutdown(false);
         return;
     }
@@ -972,17 +974,17 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
     const Sniper2_ClientEntity_PhysicalObject *pxCurrentVictim = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uCurrentVictimGuid, true);
     if (pxCurrentVictim != NULL)
-    {
 
+    {
         pxCurrentVictim->GetBulletImpactCamPreferredInitialDirection(m_xCurrentVictimPreferredDirection, m_axPaths[uFirstImpactFocusPath].m_xPos);
     }
     else
-    {
 
+    {
         const Sniper2_ClientEntity_Container *pxContVictim = Sniper2_ClientEntity_Container::FindEntity(m_uCurrentVictimGuid);
         if (pxContVictim != NULL)
-        {
 
+        {
             pxContVictim->GetBulletImpactCamPreferredInitialDirection(m_xCurrentVictimPreferredDirection, m_axPaths[uFirstImpactFocusPath].m_xPos);
         }
     }
@@ -990,14 +992,14 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
     const Asura_Blueprint *pxBodyPartOverrideBlueprint = SetupBodyPartDamage(pxSynchronisationData);
 
+
     const Asura_Blueprint &xSelectedBlueprint = pxBodyPartOverrideBlueprint ? *pxBodyPartOverrideBlueprint : xBlueprint;
 
     const Asura_Blueprint *pxLocalOnlyOverrideBlueprint = NULL;
     if (Sniper2_Settings::IsMultiPlayer() && !bMPSync && pxSynchronisationData == NULL)
+
+
     {
-
-
-
         pxLocalOnlyOverrideBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x4B4DE38D, xSelectedBlueprint.GetParameterAsHash(0x17144888, 0));
     }
 
@@ -1014,7 +1016,6 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
 
 
-
     char acBuffer[3];
     unsigned int uNumSequences = xFinalBlueprint.CountEnumeratedParameters(0xBD9E808D, 2);
     if (uNumSequences == 0)
@@ -1022,6 +1023,7 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
         Shutdown(false);
         return;
     }
+
     m_uNumPhases = 0;
     m_uCurrentPhase = 0;
 
@@ -1046,8 +1048,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
     float fAdjustedScore = fScore;
 
     while (!bSequenceValid && (uRemainingAttempts > 0 || bMirrorAttempt))
-    {
 
+    {
         Asura_AbstractClassFactory<Sniper2_BulletCam_Phase> &xPhaseFactory = Sniper2_BulletCam_Phase::GetClassFactory();
         for (unsigned int u = 0; u < m_uNumPhases; u++)
         {
@@ -1082,6 +1084,7 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
             const Asura_Blueprint *pxSequenceBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x4B4DE38D, uSequenceHash);
             if (pxSequenceBlueprint == NULL)
+
             {
                 continue;
             }
@@ -1132,11 +1135,10 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
                 }
             }
             else
+
+
             {
                 Sniper2_Blueprint_ParameterEnumerator_PhaseSelector xSelector(uSequenceHash, fAdjustedScore, m_uNumDamagedBodyParts > 0);
-
-
-
 
 
                 pxSequenceBlueprint->EnumerateParameters(0x4E7D0D51, 2, xSelector);
@@ -1146,9 +1148,9 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
                 if (m_uStartupPhaseBlueprintHash == 0)
                 {
                     pxStartBlueprint = NULL;
-
                 }
                 else
+
                 {
                     pxStartBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uStartupPhaseBlueprintHash);
                 }
@@ -1161,9 +1163,9 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
                 if (m_uTravelPhaseBlueprintHash == 0)
                 {
                     pxTravelBlueprint = NULL;
-
                 }
                 else
+
                 {
                     pxTravelBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uTravelPhaseBlueprintHash);
                 }
@@ -1176,9 +1178,9 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
                 if (m_uHitPhaseBlueprintHash == 0)
                 {
                     pxHitBlueprint = NULL;
-
                 }
                 else
+
                 {
                     pxHitBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uHitPhaseBlueprintHash);
                 }
@@ -1212,6 +1214,7 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
                 m_uStartupPhaseBlueprintHash = 0;
             }
         }
+
         if (pxTravelBlueprint != NULL)
         {
             if (Sniper2_BulletCam_Phase::CreatePhaseFromBlueprint(pxTravelBlueprint, pxNewPhase))
@@ -1221,12 +1224,12 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
 
 
-
                 m_fOutroSoundTriggerTime = pxTravelBlueprint->GetParameterAsFloat(0x54792F53, 0.0f);
 
                 m_uOutroSoundEvent = pxTravelBlueprint->GetParameterAsHash(0x335D906C, 0);
 
                 if (pxTravelBlueprint->GetParameterAsBool(0x8AEA992F, false))
+
                 {
                     pxHitBlueprint = NULL;
                     m_uHitPhaseBlueprintHash = 0;
@@ -1238,14 +1241,13 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
                 m_uTravelPhaseBlueprintHash = 0;
             }
         }
+
         if (pxHitBlueprint != NULL)
         {
             if (Sniper2_BulletCam_Phase::CreatePhaseFromBlueprint(pxHitBlueprint, pxNewPhase))
             {
                 pxNewPhase->InitialiseFromBlueprints(pxStartBlueprint, pxTravelBlueprint, pxHitBlueprint);
                 m_apxPhases[m_uNumPhases++] = pxNewPhase;
-
-
 
 
                 m_fOutroSoundTriggerTime = pxHitBlueprint->GetParameterAsFloat(0x54792F53, 0.0f);
@@ -1274,9 +1276,9 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
             bSequenceValid = true;
             for (unsigned int u = 0; u < m_uNumPhases; u++)
+
+
             {
-
-
                 bSequenceValid &= m_apxPhases[u]->Validate(m_axPaths, 0, m_uNumPaths - 1, bMPSync);
 
 
@@ -1339,8 +1341,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
         }
 
         if (!bHandleDamagedBodyParts)
-        {
 
+        {
             m_uNumDamagedBodyParts = 0;
         }
     }
@@ -1373,12 +1375,12 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
 
     if (!SetupSpline())
+
     {
-
         Shutdown(false);
-
     }
     else {
+
         if (m_pxBulletSkin == NULL)
         {
             m_pxBulletSkin = new Asura_Animation(m_uBulletSkinHash);
@@ -1393,8 +1395,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
         }
 
         if (m_uMuzzleFlashOverridePFXEffect != 0)
-        {
 
+        {
             Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = pxClientFirer ? pxClientFirer->GetCurrentWeapon() : NULL;
             if (pxWeapon != NULL)
             {
@@ -1417,8 +1419,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
             pxBlueprint = pxTravelBlueprint;
         }
         if (pxBlueprint != NULL)
-        {
 
+        {
             unsigned int uSoundEvent = pxBlueprint->GetParameterAsHash(0xFFCE51DF, 0);
             const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(uSoundEvent);
             if (pxEvent != NULL)
@@ -1461,13 +1463,14 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
 
 
                 if (pxPoints[u].m_eType == Sniper2_BulletPathNode::HITENT && pxPoints[u].m_bActorKill && pxPoints[u].m_bBCFatalHit && xData.m_uNumStoredAnimStatuses < 4)
+
+
                 {
-
-
                     const Sniper2_ClientEntity_Actor *pxActor = Sniper2_ClientEntity_Actor::FindEntity(pxPoints[u].m_uEntity);
 
                     const Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = pxActor ? pxActor->GetAnimationHandler() : NULL;
                     if (pxAnimHandler != NULL)
+
                     {
                         xData.m_axActorKillAnimationStatuses[xData.m_uNumStoredAnimStatuses++].StoreStatus(pxAnimHandler);
                     }
@@ -1492,19 +1495,18 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
             Sniper2_Msg_SynchronisedBulletCam::Send(xData, pxClientFirer->GetPlayerInfoGuid());
         }
         else if (Sniper2_Settings::IsMultiPlayer() && !bMPSync)
+
         {
-
-
             Sniper2_MessageBuffer::TriggerLocalOnlyBulletcamInitialMessages(uShotTicket);
 
+
             if (!Sniper2_Settings::GetIsServer())
+
             {
-
-
                 Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_REMOTELOCAL_BULLETCAM, sizeof(Sniper2_Msg_RemoteLocalBulletCam), 0, NULL);
                 if (pxMessage != NULL)
-                {
 
+                {
                     Sniper2_Msg_RemoteLocalBulletCam *pxData = static_cast<Sniper2_Msg_RemoteLocalBulletCam *>(pxMessage->GetData());
 
                     pxData->m_fDuration = GetTimeRemaining();
@@ -1519,17 +1521,15 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
         }
     }
 }
-
-
 // match: 0x01774000
 void Sniper2_Bullet_Camera::Shutdown(bool bCompletedSuccessfully)
 {
     if (bCompletedSuccessfully && Sniper2_Settings::GetIsServer())
+
     {
-
         if (Sniper2_Game_Core::GetPlayer())
-        {
 
+        {
             Sniper2_ServerEntity_Actor *pxLocal = Sniper2_ServerEntity_Actor::FindEntity(Sniper2_Game_Core::GetPlayer()->GetPuppetGuid());
             if (pxLocal != NULL)
             {
@@ -1538,8 +1538,8 @@ void Sniper2_Bullet_Camera::Shutdown(bool bCompletedSuccessfully)
         }
 
         if (m_bIsSynchronisedSequence)
-        {
 
+        {
             const Sniper2_ServerEntity_PlayerInfo *pxOtherPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(Sniper2_Game_Core::FindOtherPlayerGuid());
 
             Sniper2_ServerEntity_Actor *pxOther = pxOtherPlayer ? Sniper2_ServerEntity_Actor::FindEntity(pxOtherPlayer->GetPuppetGuid()) : NULL;
@@ -1598,15 +1598,15 @@ void Sniper2_Bullet_Camera::Shutdown(bool bCompletedSuccessfully)
     for (unsigned int u = 0; u < m_uNumPaths; u++)
     {
         if (m_axPaths[u].m_eType == Sniper2_BulletPathNode::HITENT)
-        {
 
+        {
             Sniper2_ClientEntity_Actor *pxActor = Sniper2_ClientEntity_Actor::FindEntity(m_axPaths[u].m_uEntity);
             if (pxActor != NULL)
             {
                 pxActor->UnregisterControlledByBulletCam();
-
             }
             else
+
             {
                 Sniper2_ClientEntity_Vehicle *pxVehicle = Sniper2_ClientEntity_Vehicle::FindEntity(m_axPaths[u].m_uEntity);
                 if (pxVehicle != NULL)
@@ -1662,13 +1662,13 @@ void Sniper2_Bullet_Camera::SetupAndInitialiseByMessage(const Sniper2_Actor_Came
         if (m_bIsSynchronisedSequence && Sniper2_Settings::GetIsServer())
         {
             return;
-
         }
         else
         {
             Shutdown(false);
         }
     }
+
     Sniper2_SynchronisedBulletCam_Data xData;
 
     Sniper2_Msg_SynchronisedBulletCam::Receive(xData, xMessage.GetData());
@@ -1705,13 +1705,13 @@ void Sniper2_Bullet_Camera::InitialiseSounds(const Asura_Blueprint &xBlueprint)
     {
         Asura_Sound_Mixer_System::QueuePreset(0x1E6CC312, -1.0f);
         m_bPresetQueued = true;
-
     }
     else
     {
         ASURA_ASSERT(false, "Sniper2_Bullet_Camera::InitialiseSounds() - Preset alreay queued .. hmmmm");
     }
 }
+
 
 
 
@@ -1750,6 +1750,9 @@ void Sniper2_Bullet_Camera::ShutdownSounds()
 void Sniper2_Bullet_Camera::UpdatePhase(float &fRemainingTimeslice)
 {
     Sniper2_BulletCam_Phase *pxCurrentPhase = m_apxPhases[m_uCurrentPhase];
+
+
+
     const Sniper2_Player *pxPlayer = Sniper2_Game_Core::GetPlayer();
     if (pxPlayer != NULL)
     {
@@ -1774,15 +1777,12 @@ void Sniper2_Bullet_Camera::UpdatePhase(float &fRemainingTimeslice)
         {
             HandlePhaseChange();
         }
-
     }
     else {
+
         Shutdown(true);
     }
 }
-
-
-
 // match: 0x01774CF0
 void Sniper2_Bullet_Camera::HandlePhaseChange()
 {
@@ -1792,10 +1792,10 @@ void Sniper2_Bullet_Camera::HandlePhaseChange()
         m_apxPhases[m_uCurrentPhase]->BeginPhase();
     }
     else {
+
         Shutdown(true);
     }
 }
-
 
 
 
@@ -1804,6 +1804,8 @@ void Sniper2_Bullet_Camera::HandlePhaseChange()
 void Sniper2_Bullet_Camera::GetRotationCameraPosAndOri(float fCirclingTargetElapsedTime, const Asura_Vector_3 &xHitPosition, const Asura_Vector_3 &xStartCirclingPosition, Asura_Vector_3 &xCameraPosition, Asura_Vector_3 &xCameraLookAtVector)
 {
     Asura_Vector_3 xTranslatedPosition = xStartCirclingPosition - xHitPosition;
+
+
     Asura_Euler_3 xRotationAngle(0.0f, fCirclingTargetElapsedTime, 0.0f);
     Asura_Matrix_3x3 xRotationMatrix;
     xRotationAngle.ToMatrix(xRotationMatrix);
@@ -1818,11 +1820,10 @@ void Sniper2_Bullet_Camera::GetRotationCameraPosAndOri(float fCirclingTargetElap
     xCameraPosition = xTranslatedPosition;
     xCameraLookAtVector = xHitPosition - xTranslatedPosition;
 }
-
-
 // match: 0x01774FF0
 void Sniper2_Bullet_Camera::UpdateCompletedPaths()
 {
+
 
 
 
@@ -1835,29 +1836,29 @@ void Sniper2_Bullet_Camera::UpdateCompletedPaths()
         if (xBulletToPoint * xPointToPrevious >= 0.0f)
         {
             uMax = u;
-
         }
         else
+
         {
             break;
         }
     }
 
     if (uMax != m_uLastCompletedPath)
-    {
 
+    {
         Sniper2_MessageBuffer::TriggerMessagesForPath(uMax, m_uShotTicket);
 
 
 
         for (unsigned int u = m_uLastCompletedPath + 1; u <= uMax; u++)
+
+
+
         {
-
-
-
             if (m_axPaths[u].m_eType == Sniper2_BulletPathNode::HITENT && m_axPaths[u].m_uEntity != GetCurrentVictimGuid())
-            {
 
+            {
                 Sniper2_ClientEntity_Actor *pxVictim = Sniper2_ClientEntity_Actor::FindEntity(m_axPaths[u].m_uEntity);
                 if (pxVictim != NULL)
                 {
@@ -1883,7 +1884,6 @@ void Sniper2_Bullet_Camera::UpdateCompletedPaths()
         }
     }
 }
-
 // match: 0x01775340
 void Sniper2_Bullet_Camera::ActivateActorHitEffects(Sniper2_ClientEntity_Actor &xVictim, const unsigned int uPathNode)
 {
@@ -1891,6 +1891,7 @@ void Sniper2_Bullet_Camera::ActivateActorHitEffects(Sniper2_ClientEntity_Actor &
 
     Asura_Vector_3 xHitDirection = m_axPaths[uPathNode].m_xPos - m_axPaths[uPathNode - 1].m_xPos;
     xHitDirection.Normalise();
+
 
 
 
@@ -1904,15 +1905,15 @@ void Sniper2_Bullet_Camera::ActivateActorHitEffects(Sniper2_ClientEntity_Actor &
     Sniper2_EntityDamage_ApplyToEntity xDamage(0, 0, 0.0f, GetOwnerGuid(), Asura_Timers::GetServerAbsoluteTime(), m_axPaths[uPathNode].m_xPos, xHitDirection, m_axPaths[uPathNode].m_xNormal, m_axPaths[uPathNode].m_uEntity, 0.0f, 0.0f, 0, 0, 0.0f, false, iBoneIndex, 0, 0, 999, -1, false, false, -1, 0);
 
     if (!xVictim.IsRagdoll())
-    {
 
+    {
         if (m_axPaths[uPathNode].m_bActorKill || xVictim.IsDead())
         {
             xVictim.PlayDeathAnimFromBulletCam(xDamage);
         }
         else {
-            xVictim.PlayFlinch(xDamage, false);
 
+            xVictim.PlayFlinch(xDamage, false);
 
 
             xVictim.AllowNormalDeathAnimInBulletCam();
@@ -1925,10 +1926,10 @@ void Sniper2_Bullet_Camera::ActivateActorHitEffects(Sniper2_ClientEntity_Actor &
         TriggerExternalDamageEffects(0);
     }
 }
-
 // match: 0x017756D0
 void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
 {
+
     if (m_uCurrentVictimGuid != 999)
     {
         Sniper2_ClientEntity_Actor *pxOldVictimActor = Sniper2_ClientEntity_Actor::FindEntity(m_uCurrentVictimGuid);
@@ -1937,20 +1938,29 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
             pxOldVictimActor->SetSuppressDamageEffectMessages(false);
         }
     }
+
     m_uCurrentVictimGuid = uGuid;
     m_uNextExpectedVictimEffect = 0;
     m_uCurrentVictimImpactCollisionType = 0;
     m_uCurrentVictimExitCollisionType = 0;
+
     if (uGuid == 999)
+
     {
         m_uNumCurrentVictimEffects = 0;
+
         return;
     }
+
     Sniper2_ClientEntity_Actor *pxVictimActor = Sniper2_ClientEntity_Actor::FindEntity(m_uCurrentVictimGuid);
     if (pxVictimActor != NULL)
     {
         pxVictimActor->SetSuppressDamageEffectMessages(true);
     }
+
+
+
+
     unsigned int uImpactPathNode = m_uNumPaths;
     for (unsigned int u = 0; u < m_uNumPaths; u++)
     {
@@ -1962,8 +1972,8 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
     }
 
     if (uImpactPathNode == m_uNumPaths)
-    {
 
+    {
         m_uNumCurrentVictimEffects = 0;
 
         return;
@@ -1978,6 +1988,7 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
     m_axCurrentVictimEffects[0].m_bIsExit = false;
     m_uNumCurrentVictimEffects = 1;
 
+
     unsigned int uExitPathNode = m_uNumPaths;
     for (unsigned int u = uImpactPathNode + 1; u < m_uNumPaths; u++)
     {
@@ -1989,20 +2000,19 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
     }
 
     if (uExitPathNode == m_uNumPaths)
+
+
+
+
     {
-
-
-
-
-
         return;
     }
 
 
     if (m_axPaths[uImpactPathNode].m_pxDetailedEntityHit == NULL)
+
+
     {
-
-
         m_axCurrentVictimEffects[1].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
         m_axCurrentVictimEffects[1].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
 
@@ -2025,9 +2035,9 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
 
 
     if (xIterator.IsDone())
+
+
     {
-
-
         m_axCurrentVictimEffects[0].m_iBoneID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactSurface;
 
         m_axCurrentVictimEffects[0].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iImpactAttachID;
@@ -2047,15 +2057,15 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
     const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxFirstIntersection = xIterator.GetData();
 
     if (pxFirstIntersection == NULL || !pxFirstIntersection->m_xPosition.ApproximatelyEquals(m_axPaths[uImpactPathNode].m_xPos))
+
+
     {
-
-
         m_axCurrentVictimEffects[0].m_uSurface = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactSurface;
 
         m_axCurrentVictimEffects[0].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iImpactAttachID;
-
     }
     else
+
     {
         xIterator.Next();
     }
@@ -2065,8 +2075,8 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
         const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxIntersection = xIterator.GetData();
 
         if (pxIntersection != NULL && m_uNumCurrentVictimEffects < 8)
-        {
 
+        {
             m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xPosition = pxIntersection->m_xPosition;
 
             m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xNormal = pxIntersection->m_xNormal;
@@ -2087,8 +2097,8 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
 
 
     if (m_uNumCurrentVictimEffects < 8 && (pxLastIntersection == NULL || !pxLastIntersection->m_xPosition.ApproximatelyEquals(m_axPaths[uExitPathNode].m_xPos)))
-    {
 
+    {
         m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
 
         m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
@@ -2099,34 +2109,27 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
         m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_bIsExit = true;
         m_uNumCurrentVictimEffects++;
     }
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01776080
 void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
 {
+
     if (m_uXRayTarget != 999)
     {
         ShutdownXRay();
     }
+
+
     Sniper2_ClientEntity_PhysicalObject *pxVictim = Sniper2_ClientEntity_PhysicalObject::FindEntity(uTarget, true);
     if (pxVictim != NULL && pxVictim->IsXRaySupported())
+
     {
         if (!dvs_bDisableAllFSFX) { Asura_FSFX_System::EnableOverrideMap(0xD58C1FB1, true); }
-
 
 
 
@@ -2134,8 +2137,8 @@ void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
         if (pxAnim != NULL)
         {
             if (dvs_bUseNewFX)
-            {
 
+            {
                 Sniper2_Animation_ProjectData &xProjectData = pxVictim->GetAnimProjectData();
 
                 Sniper2_MeshRenderEffect *pxMeshRenderEffect = xProjectData.GetMeshRenderEffect();
@@ -2160,13 +2163,14 @@ void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
                 }
             }
             else {
+
                 pxAnim->SetRespectMaterialOverrides(true, true);
             }
 
 
-
             Sniper2_ClientEntity_Actor *pxActorVictim = Sniper2_ClientEntity_Actor::FindEntity(uTarget);
             if (pxActorVictim != NULL)
+
             {
                 ASURA_ASSERT(pxAnim->GetSkin(SNIPER_SKIN_SLOT_TEMPORARY) == NULL, "Temporary skin slot already in use, can't be safely used for internals skin");
 
@@ -2174,30 +2178,32 @@ void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
             }
 
 
-
             Asura_Container_InputState xInput;
             xInput.SetSingleInputState(0x0688A6AB);
             for (unsigned int u = 0; u < m_uNumDamagedBodyParts; u++)
-            {
 
+            {
                 const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetBlueprintByHashID(0xF6388455, m_auBPDBlueprints[u]);
                 if (pxBP != NULL)
                 {
                     if (pxBP->GetParameterAsBool(0xF7CFB16C, false)) {
+
                         AttachBodyPartContainer(u, pxBP, pxAnim, xInput);
                     }
+
+
+
+
                     class UnhideImmediateSkinElementEnumerator : public Asura_Blueprint_ParameterEnumerator_ByHash {
                     public:
                         // match: 0x01776710
                         UnhideImmediateSkinElementEnumerator(Asura_Animation &xAnim) : m_xAnim(xAnim) {}
                         // match: 0x01776780
                         virtual void BeginEnumeration() {}
-
                         // match: 0x017767C0
                         virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue) {
                             int iElement = xValue.GetIntValue();
                             if (iElement >= 0) {
-
                                 m_xAnim.SetSkinElementVisibility(iElement, true); }
                             return true; }
                         // match: 0x01776840
@@ -2215,18 +2221,9 @@ void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
         }
     }
 }
-
-
-
-
-
-
 // match: 0x01776940
 void Sniper2_Bullet_Camera::ShutdownXRay()
 {
-
-
-
 
     for (unsigned int u = 0; u < m_uNumDamagedBodyParts; u++)
     {
@@ -2236,9 +2233,9 @@ void Sniper2_Bullet_Camera::ShutdownXRay()
             if (m_apxBPDContainerAttachments[u]->IsLinked())
             {
                 m_apxBPDContainerAttachments[u]->UnlinkAttachment(true);
-
             }
             else {
+
                 delete m_apxBPDContainerAttachments[u];
             }
 
@@ -2276,8 +2273,8 @@ void Sniper2_Bullet_Camera::PlayBulletTravelEvent(unsigned int uEventHash)
     {
         const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(uEventHash);
         if (pxEvent != NULL)
-        {
 
+        {
             Asura_Sound_Event_System::PlayEvent(pxEvent, &m_iInFlightSoundHandle, &m_xCurrentBulletPos, 1.0f, 999, 1.0f);
         }
     }
@@ -2332,13 +2329,16 @@ float Sniper2_Bullet_Camera::GetTimeRemaining() const
 float Sniper2_Bullet_Camera::GetTimeIncrement() const
 {
     if (Asura_Timers::GetGameTimeScale() == 0.0f)
-    {
 
+    {
         return 0.0f;
     }
 
     return Asura_Timers::GetFrameTime();
 }
+
+
+
 // match: 0x01777100
 void Sniper2_Bullet_Camera::Update()
 {
@@ -2372,6 +2372,8 @@ void Sniper2_Bullet_Camera::Update()
         {
             m_fTumbleAngle += pxCurrentPhase->GetBulletSpinRate() * dbg_fTumbleProportionOfSpinRate * fTimeIncrement;
         }
+
+
         if (m_iInFlightSoundHandle != -1)
         {
             if (Asura_Sound_Event_System::IsPlaying(m_iInFlightSoundHandle))
@@ -2395,8 +2397,9 @@ void Sniper2_Bullet_Camera::Update()
 
 
         for (unsigned int u = 0; u < m_uNumDamagedBodyParts; u++)
-        {
 
+
+        {
             if (m_apxBPDContainerAttachments[u] != NULL && !m_apxBPDContainerAttachments[u]->IsLinked())
             {
                 delete m_apxBPDContainerAttachments[u];
@@ -2405,9 +2408,6 @@ void Sniper2_Bullet_Camera::Update()
         }
     }
 }
-
-
-
 // match: 0x01777750
 Sniper2_ClientEntity_Actor *Sniper2_Bullet_Camera::GetFirer() const
 {
@@ -2460,6 +2460,8 @@ void Sniper2_Bullet_Camera::Render()
             pxCurrentPhase->Render();
         }
     }
+
+
     if (dvs_bRenderLastSequence && dvs_uLastVictimGuid != 999)
     {
         unsigned int uX = 5;
@@ -2479,16 +2481,15 @@ void Sniper2_Bullet_Camera::Render()
     }
 
 }
-
-
 // match: 0x01777E60
 void Sniper2_Bullet_Camera::Render_Deferred()
 {
     if (IsActive())
     {
         if (m_pxBulletSkin != NULL)
-        {
 
+
+        {
             Asura_Euler_3 xSpinAndTumbleEuler(m_fTumbleAngle * dbg_fTumbleTiltProportion, (1.0f - dbg_fTumbleTiltProportion) * m_fTumbleAngle, m_fSpinAngle);
             Asura_Matrix_3x3 xSpinAndTumbleMatrix;
             xSpinAndTumbleEuler.ToMatrix(xSpinAndTumbleMatrix);
@@ -2499,6 +2500,7 @@ void Sniper2_Bullet_Camera::Render_Deferred()
             m_pxBulletSkin->SetPositionAndOrientation(m_xCurrentBulletPos, m_xBulletOriMatrix);
             m_pxBulletSkin->Update(-1.0f, true);
             m_pxBulletSkin->Render(0x10000000, 0xFFFFFFFF);
+
 
             if (!m_bFirstActorHitPassed && m_uTrailPFXID != 0)
             {
@@ -2512,8 +2514,6 @@ void Sniper2_Bullet_Camera::Render_Deferred()
         }
     }
 }
-
-
 // match: 0x01778140
 bool Sniper2_Bullet_Camera::GetCameraNearClipOverride(float *pfNearClip) const
 {
@@ -2537,54 +2537,56 @@ bool Sniper2_Bullet_Camera::UpdateCustomPFX(const Asura_PFX_Effect *pxSourceEffe
 
 
 
+
+
     if (!dvs_bProjectRenderPFXEnabled)
     {
         return false;
     }
 
     if (pxSourceEffect != NULL)
+
+
+
+
     {
-
-
-
-
         if (dvs_bProjectRenderPFXUseFullBB)
-        {
 
+        {
             const Asura_Bounding_Box &xBB = pxSourceEffect->GetBoundingBox();
             Asura_Vector_3 xMax = xBB.GetMax();
             Asura_Vector_3 xMin = xBB.GetMin();
 
 
             if (s_xVictimPlane.CalculateClosestDistance(xMax) > 0.0f && s_xVictimPlane.CalculateClosestDistance(xMin) > 0.0f)
-            {
 
+            {
                 return false;
             }
 
 
             if (s_xCameraPlane.CalculateClosestDistance(xMax) < 0.0f && s_xCameraPlane.CalculateClosestDistance(xMin) < 0.0f)
+
+
             {
-
-
                 return false;
             }
-
         }
         else
+
         {
             const Asura_Vector_3 &xPFXPos = pxSourceEffect->GetPosition();
 
             if (s_xVictimPlane.CalculateClosestDistance(xPFXPos) > 0.0f)
-            {
 
+            {
                 return false;
             }
 
             if (s_xCameraPlane.CalculateClosestDistance(xPFXPos) < 0.0f)
+
+
             {
-
-
                 return false;
             }
         }
@@ -2597,8 +2599,6 @@ bool Sniper2_Bullet_Camera::UpdateCustomPFX(const Asura_PFX_Effect *pxSourceEffe
 
     return false;
 }
-
-
 // match: 0x017784E0
 void Sniper2_Bullet_Camera::SetupPFXProjectRenderPlanes(const Asura_Vector_3 &xVictimPosition)
 {
@@ -2618,8 +2618,8 @@ void Sniper2_Bullet_Camera::SetupPFXProjectRenderPlanes(const Asura_Vector_3 &xV
 static bool ConsoleCmd_SetTimeScaleToPoint03(bool bHelp)
 {
     if (bHelp)
-    {
 
+    {
         Asura_CommandConsole::Printf(L"Set the timescale to 0.03, making it less awkward to get the correct bullet cam testing conditions set in Tools.");
     }
     else
@@ -2697,32 +2697,35 @@ void Sniper2_Bullet_Camera::AddBodyPartToDamage(unsigned int uBlueprintID, const
 void Sniper2_Bullet_Camera::TriggerInternalDamageEffect(unsigned int uPartIndex)
 {
     if (uPartIndex < m_uNumDamagedBodyParts && m_auBPDBlueprints[uPartIndex] != 0)
-    {
 
+    {
         const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetBlueprintByHashID(0xF6388455, m_auBPDBlueprints[uPartIndex]);
 
         Asura_Container_InputState xInput;
         xInput.SetSingleInputState(0x766B9619);
         if (m_apxBPDContainerAttachments[uPartIndex] != NULL)
+
         {
-
             m_apxBPDContainerAttachments[uPartIndex]->ChangeState(xInput);
-
         }
         else
-        {
 
+
+        {
             Sniper2_ClientEntity_PhysicalObject *pxVictim = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uCurrentVictimGuid, true);
             Asura_Animation *pxAnim = pxVictim ? pxVictim->GetAnimation() : NULL;
+
             AttachBodyPartContainer(uPartIndex, pxBP, pxAnim, xInput);
         }
+
+
         if (uPartIndex == 0 && m_iImpactSoundHandle == -1)
+
         {
-
             PlayMainImpactSound();
-
         }
         else
+
         {
             PlayBodyPartDestructionSound();
         }
@@ -2734,8 +2737,8 @@ void Sniper2_Bullet_Camera::TriggerInternalDamageEffect(unsigned int uPartIndex)
 
 
         if (m_bBodyPartRewardsPermitted && pxBP != NULL)
-        {
 
+        {
             unsigned int uEventHash = pxBP->GetParameterAsHash(0x35E448CB, 0);
             if (uEventHash != 0)
             {
@@ -2746,15 +2749,12 @@ void Sniper2_Bullet_Camera::TriggerInternalDamageEffect(unsigned int uPartIndex)
 }
 
 
-
-
-
 // match: 0x01778F30
 void Sniper2_Bullet_Camera::AttachBodyPartContainer(unsigned int uPartIndex, const Asura_Blueprint *pxBP, Asura_Animation *pxAnim, const Asura_Container_InputState &xInputState)
 {
     if (pxAnim != NULL && pxBP != NULL)
-    {
 
+    {
         int iDBPSkinElementOff = pxBP->GetParameterAsInt(0x0F7091E0, -1);
         if (iDBPSkinElementOff >= 0)
         {
@@ -2771,23 +2771,22 @@ void Sniper2_Bullet_Camera::AttachBodyPartContainer(unsigned int uPartIndex, con
             pxAnim->SetSkinElementVisibility(iDBPSkinElementOn, true);
         }
 
-
         unsigned int uMarker = pxBP->GetParameterAsHash(0x714F9FB5, 0);
         if (uMarker != 0)
+
+
         {
-
-
             unsigned int uContainer = pxBP->GetParameterAsHash(0xE7814C81, 0);
             if (uContainer != 0)
+
+
             {
-
-
                 m_apxBPDContainerAttachments[uPartIndex] = new Asura_AnimationAttachment_ClientContainerInstance(uContainer, xInputState, m_uCurrentVictimGuid);
 
                 if (m_apxBPDContainerAttachments[uPartIndex] != NULL && m_apxBPDContainerAttachments[uPartIndex]->LinkAttachment(pxAnim, uMarker, false))
+
+
                 {
-
-
                     m_apxBPDContainerAttachments[uPartIndex]->SetID(0xC01A3A6A + uPartIndex);
 
                     return;
@@ -2795,10 +2794,10 @@ void Sniper2_Bullet_Camera::AttachBodyPartContainer(unsigned int uPartIndex, con
 
                 delete m_apxBPDContainerAttachments[uPartIndex];
                 m_apxBPDContainerAttachments[uPartIndex] = NULL;
-
             }
         }
     }
+
 }
 // match: 0x01779200
 const Asura_Vector_3 &Sniper2_Bullet_Camera::GetDamagedBodyPartPreferredCamDirection(unsigned int uIndex) const
@@ -2819,9 +2818,16 @@ void Sniper2_Bullet_Camera::GetOverallPreferredCamDirection(Asura_Vector_3 &xDir
     xDirection = GetVictimPreferredCamDirection();
 
 }
+
 // match: 0x017793A0
 const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_SynchronisedBulletCam_Data *pxSynchronisationData)
 {
+
+
+
+
+
+
     const Asura_Blueprint *pxOverrideBlueprint = NULL;
 
     m_bBodyPartRewardsPermitted = true;
@@ -2837,6 +2843,7 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
     const Sniper2_ClientEntity_PhysicalObject *pxVictim = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uCurrentVictimGuid, true);
     if (pxVictim == NULL || uHitNode == m_uNumPaths) { return pxOverrideBlueprint; }
 
+
     const Sniper2_ClientEntity_Actor *pxVictimActor = Sniper2_ClientEntity_Actor::FindEntity(m_uCurrentVictimGuid);
     if (pxSynchronisationData != NULL)
     {
@@ -2846,10 +2853,9 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
             pxAnim = pxVictimActor->GetAnimation();
         }
         if (pxAnim != NULL)
+
+
         {
-
-
-
             ASURA_ASSERT(pxAnim->GetSkin(SNIPER_SKIN_SLOT_TEMPORARY) == NULL, "Temporary skin slot already in use, can't be safely used for internals skin");
 
             pxAnim->SetSkin(pxVictimActor->GetSkinHashIDByIndex(2), SNIPER_SKIN_SLOT_TEMPORARY);
@@ -2878,8 +2884,8 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
         m_bBodyPartRewardsPermitted = false;
     }
     else if (pxVictimActor != NULL)
-    {
 
+    {
         Asura_Vector_3 xExitPos;
         bool bHasExit = GetVictimExitWoundPosition(uHitNode, xExitPos);
 
@@ -2893,19 +2899,19 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
 
             FindBodyPartsToDamage(xRayOrigin, xRayDirection);
         }
-
     }
     else
+
     {
         const Sniper2_ClientEntity_Vehicle *pxVehicleVictim = Sniper2_ClientEntity_Vehicle::FindEntity(m_uCurrentVictimGuid);
 
         if (pxVehicleVictim != NULL && m_axPaths[uHitNode].m_pxDetailedEntityHit != NULL && m_axPaths[uHitNode].m_pxDetailedEntityHit->m_iImpactAttachID != -1)
-        {
 
+        {
             const Asura_Animation *pxAnim = pxVehicleVictim->GetAnimation();
             if (pxAnim != NULL)
-            {
 
+            {
                 const Asura_AnimationAttachment *pxAttach = pxAnim->GetAttachmentByID(m_axPaths[uHitNode].m_pxDetailedEntityHit->m_iImpactAttachID);
                 const Asura_Hierarchy_Skin *pxSkin = pxAnim->GetSkin(0);
                 if (pxAttach != NULL && pxSkin != NULL)
@@ -2934,6 +2940,7 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
         xFacingDir.z = 1.0f;
     }
     else {
+
         xFacingDir.Normalise();
     }
     Asura_Matrix_3x3 xFlatOri;
@@ -2941,26 +2948,25 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
     m_bHasAttachImmediatePart = false;
 
     for (unsigned int u = 0; u < m_uNumDamagedBodyParts; u++)
-    {
 
+    {
         const Asura_Blueprint *pxDBPBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xF6388455, m_auBPDBlueprints[u]);
         float fPreferredAngle = 0.0f;
         bool bUseActorDirection = true;
 
         if (pxDBPBlueprint != NULL)
+
         {
-
             if (u == 0 && pxSynchronisationData == NULL)
-            {
 
+            {
                 unsigned int uSequenceOverride = pxDBPBlueprint->GetParameterAsHash(0x3C3875A6, 0);
                 if (uSequenceOverride != 0)
-                {
 
+                {
                     pxOverrideBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x4B4DE38D, uSequenceOverride);
                 }
             }
-
 
 
             fPreferredAngle = Asura_Maths::DegToRad(pxDBPBlueprint->GetParameterAsFloat(0x9C5414F2, 0.0f));
@@ -2973,9 +2979,9 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
         if (bUseActorDirection)
         {
             m_axBPDPreferredDirections[u] = GetVictimPreferredCamDirection();
-
         }
         else
+
         {
             float fSin, fCos;
             Asura_Maths::SinCos(fPreferredAngle, fSin, fCos);
@@ -2988,20 +2994,17 @@ const Asura_Blueprint *Sniper2_Bullet_Camera::SetupBodyPartDamage(const Sniper2_
     return pxOverrideBlueprint;
 }
 
-
-
-
-
-
-
 // match: 0x01779FB0
 void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrigin, const Asura_AVector3 &xRayDirection)
 {
+
     Sniper2_ClientEntity_Actor *pxVictim = Sniper2_ClientEntity_Actor::FindEntity(m_uCurrentVictimGuid);
     if (pxVictim != NULL)
     {
         Asura_Animation *pxAnim = pxVictim->GetAnimation();
         if (pxAnim != NULL)
+
+
         {
             ASURA_ASSERT(pxAnim->GetSkin(SNIPER_SKIN_SLOT_TEMPORARY) == NULL, "Temporary skin slot already in use, can't be safely used for internals skin");
 
@@ -3023,14 +3026,14 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
             if (uNumberOfDamageableBodyParts > 0)
             {
                 for (unsigned int u = 0; u < uNumberOfDamageableBodyParts; u++)
+
+
                 {
-
-
                     const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetChildBlueprint(0xF6388455, 0x0585A9F5, false, u);
                     if (pxBP != NULL)
+
+
                     {
-
-
                         if (Asura_Blueprint_System::GetNumChildBlueprints(0xF6388455, pxBP->GetHashID(), false) == 0)
                         {
                             Asura_OBB xOBB;
@@ -3040,8 +3043,8 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
                                 {
                                     bool bMajorHit = pxBP->GetParameterAsBool(0x7CFA60AB, false);
                                     if (bMajorHit && !m_bMajorBodyPartHit)
-                                    {
 
+                                    {
                                         for (unsigned int v = 0; v < m_uNumDamagedBodyParts; v++)
                                         {
                                             m_auBPDBlueprints[v] = 0;
@@ -3050,8 +3053,8 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
                                         m_bMajorBodyPartHit = true;
                                     }
                                     else if (!bMajorHit && m_bMajorBodyPartHit)
-                                    {
 
+                                    {
                                         continue;
                                     }
 
@@ -3073,8 +3076,8 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
                                         }
 
                                         if (fDistFromRay >= fGreatest)
-                                        {
 
+                                        {
                                             continue;
                                         }
 
@@ -3118,9 +3121,6 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
     }
 }
 
-
-
-
 // match: 0x0177A7B0
 bool Sniper2_Bullet_Camera::FillDamagedBodyPartOBB(Asura_OBB &xOBB, const Asura_Blueprint &xBP, const Sniper2_ClientEntity_PhysicalObject &xVictim) const
 {
@@ -3142,6 +3142,7 @@ bool Sniper2_Bullet_Camera::FillDamagedBodyPartOBB(Asura_OBB &xOBB, const Asura_
 
     xOBB.SetHalfExtents(xOBBExtents);
 
+
     unsigned int uMarker = 0;
     if (xBP.GetParameterValueByHashID(0x714F9FB5, xValue))
     {
@@ -3151,7 +3152,6 @@ bool Sniper2_Bullet_Camera::FillDamagedBodyPartOBB(Asura_OBB &xOBB, const Asura_
         {
             Asura_Vector_3 xDamagedPartPosition;
             Asura_Matrix_3x3 xDamagedPartOrientation;
-
 
 
             if (xVictim.GetMarkerLocationFromHash(uMarker, &xDamagedPartPosition, &xDamagedPartOrientation, true, -1, false))
@@ -3172,13 +3172,13 @@ void Sniper2_Bullet_Camera::PlayMainImpactSound()
 
     const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uHitPhaseBlueprintHash);
     if (pxBlueprint == NULL)
-    {
 
+    {
         pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uTravelPhaseBlueprintHash);
     }
     if (pxBlueprint != NULL)
-    {
 
+    {
         unsigned int uSoundEvent = pxBlueprint->GetParameterAsHash(0x4347BF02, 0);
 
         bool bDestroyAtEnd = pxBlueprint->GetParameterAsBool(0x528DD77A, true);
@@ -3200,13 +3200,13 @@ void Sniper2_Bullet_Camera::PlayOtherImpactSound(const unsigned int uSoundParamH
 
     const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uHitPhaseBlueprintHash);
     if (pxBlueprint == NULL)
-    {
 
+    {
         pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x0FDE560E, m_uTravelPhaseBlueprintHash);
     }
     if (pxBlueprint != NULL)
-    {
 
+    {
         unsigned int uSoundEvent = pxBlueprint->GetParameterAsHash(uSoundParamHash, 0);
 
         const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(uSoundEvent);
@@ -3240,6 +3240,8 @@ void Sniper2_Bullet_Camera::ProcessFirstActorHit()
         {
             m_pxBulletSkin->SetSkin(m_uBulletSkinActorImpactHash, 0);
         }
+
+
         if (m_uTrailPFXID != 0)
         {
             Asura_PFX_System::StopEffect(m_uTrailPFXID, false);
