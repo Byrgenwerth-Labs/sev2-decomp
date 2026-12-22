@@ -218,7 +218,7 @@ private:
 
 
 
-// pdbx: 0x24760, 240 bytes, vtable 0x01A0535C
+// vtable: 0x01A0535C
 class Sniper2_Actor_HUDHandler {
 public:
     struct AimHelperEntity;

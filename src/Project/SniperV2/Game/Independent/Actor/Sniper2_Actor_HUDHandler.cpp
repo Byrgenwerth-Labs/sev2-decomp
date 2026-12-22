@@ -3902,7 +3902,7 @@ void Sniper2_Collection_RenderedObjectives::AddRenderedObjective(const Asura_Cli
 
                 if (pxObjective->HasBreadcrumbs())
 
-                    s_uCurrentBreadcrumb = pxObjective->GetCurrentVolumeMarker();
+                    { s_uCurrentBreadcrumb = pxObjective->GetCurrentVolumeMarker(); }
                 return;
             }
             else

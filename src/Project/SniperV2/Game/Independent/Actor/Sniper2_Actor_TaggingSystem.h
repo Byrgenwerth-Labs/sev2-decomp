@@ -287,6 +287,7 @@ public:
     void RemoveTag(unsigned int uActor);
     void RemoveTag(Sniper2_Tag &xTag);
     void RemoveAllTags();
+    // match: 0x017003D0
     static void AllowTaggingOfAllHostiles() { s_bTaggedAllowHostileEnemies = true; }
 private:
     Sniper2_Actor_Tagging_System();
@@ -342,7 +343,6 @@ private:
     /* 0x0047 */ bool m_bLOSToHead;
 public:
 };
-
 // pdbx: 0x11756, 36 bytes
 class Sniper2_Message_Tag_Complete {
 public:

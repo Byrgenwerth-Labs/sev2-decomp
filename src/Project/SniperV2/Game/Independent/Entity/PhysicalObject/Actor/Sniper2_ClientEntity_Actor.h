@@ -444,14 +444,15 @@ public:
     void UpdateAuralMode();
     void SetAuralModeThreshold(float fAuralModeThreshold);
     float GetIncapacitatedTimer() const { return m_fIncapacitatedTimer; }
+    // match: 0x016FFC10
     float GetResuscitationTimer() const { return m_fResuscitationTimer; }
+    // match: 0x016FFC50
     float GetResuscitationTime() const { return m_fResuscitationTime; }
     bool IsBeingResuscitated() const;
     void SetIsBeingResuscitated(bool);
     bool IsResuscitating() const;
     void SetResuscitating(bool bResuscitating);
     unsigned int GetResuscitationTarget();
-
     // match: 0x0170DE60
     void SetResuscitationTarget(unsigned int uGuid) { m_uResuscitationTarget = uGuid; }
     bool IsResuscitationComplete() const;
@@ -840,7 +841,6 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
-
 // guess: PickupSearchFunctor: out-of-line functions in Sniper2_ClientEntity_Actor.cpp (2)
 // pdbx: 0x1621A, 112 bytes
 class PickupSearchFunctor {

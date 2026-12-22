@@ -1,12 +1,12 @@
 #pragma once
 
 template <typename T> class Asura_Graph;
-
 // pdbx: 0x12264, 1 bytes
 class Sniper2_HUD_Scope {
 public:
     static void AddCommands();
     static void AddVariables();
+    // match: 0x01700630
     static void BeginZoomClickFSFX() { s_fZoomClickTimer = 0.0f; }
     static void DisplayAmmo(bool bLowAmmo);
     static void DisplayStanceIcons();

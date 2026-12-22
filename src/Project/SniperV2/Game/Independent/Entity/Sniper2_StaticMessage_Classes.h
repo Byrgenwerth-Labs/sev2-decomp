@@ -788,7 +788,6 @@ public:
     const Enemy_Description &operator=(const Enemy_Description &xOther);
     Asura_Blueprint *GetBlueprint() const;
 };
-
 // pdbx: 0x236E7, 188 bytes
 class Sniper2_Message_Incoming_Wave_Description : public Asura_StaticMessage_Base {
 public:
@@ -801,9 +800,12 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    // match: 0x01700410
     const Enemy_Description *GetDescriptionByIndex(unsigned int uIndex) const { return uIndex < 15 ? &m_axEnemyDescriptionList[uIndex] : NULL; }
     unsigned int GetMaxDescriptionsPerWave() const;
+    // match: 0x01700480
     unsigned int GetDescriptionsCount() const { return m_uDescriptionCount; }
+    // match: 0x017004C0
     unsigned int GetWaveCount() const { return m_uWaveCount; }
 protected:
     /* 0x0000 */ unsigned int m_uDescriptionCount;
@@ -816,8 +818,6 @@ public:
 private:
     static Sniper2_Message_Incoming_Wave_Description *s_pxThis;
 };
-
-
 
 
 

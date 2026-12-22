@@ -28,6 +28,7 @@ public:
     unsigned int GetTargetGuid();
     const Sniper2_GenericProjectileData *GetProjectileData() const;
     static Sniper2_ClientProjectile_GenericProjectile *FindEntity(const unsigned int uGuid);
+    // match: 0x016FF220
     static const Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile> *GetList() { return &s_xList; }
 protected:
     /* 0x0088 */ Asura_Animation *m_pxAnimation;

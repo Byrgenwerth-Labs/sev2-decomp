@@ -440,6 +440,7 @@ public:
     static void Reset(const bool bFullReset);
     static void Shutdown();
     static void Update();
+    // match: 0x016FB840
     static void SetMaterialProjectContextCallback(void (__cdecl *pfnMaterialProjectContextCallback)(unsigned int, unsigned int)) { s_pfnMaterialProjectContextCallback = pfnMaterialProjectContextCallback; }
     static void (__cdecl *GetMaterialProjectContextCallback())(unsigned int, unsigned int);
     static void SetAlbedoModifierCallback(void (__cdecl *pfnCallback)(const Asura_Animation *const, const unsigned int, Asura_RGBA &));
@@ -447,7 +448,6 @@ public:
     static Asura_RGBA GetAlbedoModifier(const Asura_MaterialResponse &xMaterial, const Asura_Animation *pxAnim);
     static Asura_MaterialResponse *CreateNewMaterial(const unsigned int uHashID, Asura_MaterialResponse **ppxExistingMaterial);
     static const Asura_MaterialResponse *GetMaterialByHashID(const unsigned int uNameHashID, const bool bCheckForOverrides);
-
 
 
 

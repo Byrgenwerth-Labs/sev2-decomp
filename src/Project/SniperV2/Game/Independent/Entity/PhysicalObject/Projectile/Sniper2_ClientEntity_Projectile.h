@@ -13,6 +13,7 @@ public:
     static Sniper2_ClientEntity_Projectile *FindEntity(const unsigned int);
     static const Asura_Hashed_List<Sniper2_ClientEntity_Projectile> *GetList();
     unsigned int GetOwnerGuid();
+    // match: 0x016FF1E0
     bool IsLaunched() const { return m_bIsLaunched; }
 protected:
     /* 0x007C */ unsigned int m_uOwnerGuid;
