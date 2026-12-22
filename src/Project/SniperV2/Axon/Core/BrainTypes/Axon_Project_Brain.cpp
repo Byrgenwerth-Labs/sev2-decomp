@@ -5006,9 +5006,9 @@ void Axon_Project_Brain::RenderTacticalRoute()
                     Asura_DebugLineRender::AddLine(xStartPos, xTacNodePos, 0xFFFFFF00);
                     Asura_DebugLineRender::AddLine(xEndPos, xTacNodePos, 0xFFFFFF00);
                 }
-
-                break;
             }
+                break;
+
             default:
 
                 for (unsigned int u = m_xNavData.m_uCurrentRouteSegmentIndex; u < m_xNavData.m_uRouteLength; ++u) {
