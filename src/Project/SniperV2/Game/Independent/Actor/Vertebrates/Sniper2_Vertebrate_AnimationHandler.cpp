@@ -13,6 +13,7 @@
 #include "Animation/Sniper2_Animation_BodyRig.h"
 #include "Animation/Sniper2_AnimationBlend.h"
 #include "Blueprint/Asura_Blueprint.h"
+#include "Blueprint/Asura_Blueprint_System.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "Core/Asura_BitPacker.h"
 #include "Core/Asura_DynamicBVH.h"
@@ -80,7 +81,6 @@ static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
 static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
 static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
 static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
-
 
 
 
@@ -727,184 +727,184 @@ void Sniper2_Vertebrate_AnimationHandler::Update()
     }
     UpdateFacialExpression();
 }
+// match: 0x0174CD50
+// Sniper2_Vertebrate_AnimationHandler::UpdateFacialExpression
+void Sniper2_Vertebrate_AnimationHandler::UpdateFacialExpression()
+{
+    if (m_xOwnerActor.IsRagdoll() || m_xOwnerActor.IsDead() || m_bHasRecreatedState) {
 
+        return;
+    }
 
+    unsigned int uAlertState = m_xOwnerActor.GetCurrentAlertState();
 
 
+    if (m_xOwnerActor.IsInitiallyAlerted() && m_uLastAlertState != 3u) {
 
+        uAlertState = 2u;
 
+        if (m_uLastAlertState == 2u) {
 
+            Asura_AnimationController_Animation *pxFacialAnimController = GetAnimation()->GetControllerAnimationFromHash(m_uFacialAnimControllerHash);
 
+            if (pxFacialAnimController == NULL) {
 
+                uAlertState = 3u;
 
+            } else if (pxFacialAnimController->IsFinished()) {
 
+                uAlertState = 3u;
+            }
+        }
+    }
 
+    m_fFacialExpressionTimer -= Asura_Timers::GetGameTimeSlice();
 
+    if ((0.0f >= m_fFacialExpressionTimer && uAlertState != 2u) || uAlertState != m_uLastAlertState) {
 
+        Asura_Blueprint *pxBlueprint = m_xOwnerActor.GetBlueprint();
 
+        if (pxBlueprint != NULL) {
 
+            unsigned int uFacialBlueprintHash = pxBlueprint->GetParameterAsHash(0xA8D34B0Fu, 0u);
 
+            if (uFacialBlueprintHash != 0u) {
 
+                Asura_Blueprint *pxFacialExpressionBP = Asura_Blueprint_System::GetBlueprintByHashID(0xA8D34B0Fu, uFacialBlueprintHash);
 
+                if (pxFacialExpressionBP != NULL) {
 
+                    unsigned int uAnimHashID = 0u;
 
+                    switch (uAlertState) {
+                    case 2u: {
 
 
 
+                        unsigned int uAlrtBP = pxFacialExpressionBP->GetParameterAsHash(0xE98C4E0Au, 0u);
+                        Asura_Blueprint *pxExpressionBP = Asura_Blueprint_System::GetBlueprintByHashID(0xA8D34B0Fu, uAlrtBP);
 
+                        if (pxExpressionBP != NULL) {
 
+                            unsigned int uNumExpressions = pxExpressionBP->GetParameterAsInt(0x6048C595u, 0);
+                            unsigned int uFacialParamHash = 0u;
 
+                            if (uNumExpressions <= 1u) {
 
+                                uFacialParamHash = 0x3E6E3065u;
 
+                            } else {
 
+                                uFacialParamHash = Asura_Random::GetIntU(0u, uNumExpressions - 1u) + 0x3E6E3065u;
+                            }
 
+                            uAnimHashID = pxExpressionBP->GetParameterAsHash(uFacialParamHash, 0u);
+                        }
 
+                        break;
+                    }
+                    case 1u: {
 
 
+                        unsigned int uSupsBP = pxFacialExpressionBP->GetParameterAsHash(0x07F6FB5Du, 0u);
+                        Asura_Blueprint *pxExpressionBP = Asura_Blueprint_System::GetBlueprintByHashID(0xA8D34B0Fu, uSupsBP);
 
+                        if (pxExpressionBP != NULL) {
 
+                            unsigned int uNumExpressions = pxExpressionBP->GetParameterAsInt(0x6048C595u, 0);
+                            unsigned int uFacialParamHash = 0u;
 
+                            if (uNumExpressions <= 1u) {
 
+                                uFacialParamHash = 0xDE8E1E32u;
 
+                            } else {
 
+                                uFacialParamHash = Asura_Random::GetIntU(0u, uNumExpressions - 1u) + 0xDE8E1E32u;
+                            }
 
+                            uAnimHashID = pxExpressionBP->GetParameterAsHash(uFacialParamHash, 0u);
+                        }
 
+                        break;
+                    }
+                    case 3u: {
 
 
+                        unsigned int uAggBP = pxFacialExpressionBP->GetParameterAsHash(0x445FDC04u, 0u);
+                        Asura_Blueprint *pxExpressionBP = Asura_Blueprint_System::GetBlueprintByHashID(0xA8D34B0Fu, uAggBP);
 
+                        if (pxExpressionBP != NULL) {
 
+                            unsigned int uNumExpressions = pxExpressionBP->GetParameterAsInt(0x6048C595u, 0);
+                            unsigned int uFacialParamHash = 0u;
 
+                            if (uNumExpressions <= 1u) {
 
+                                uFacialParamHash = 0xCF45282Bu;
 
+                            } else {
 
+                                uFacialParamHash = Asura_Random::GetIntU(0u, uNumExpressions - 1u) + 0xCF45282Bu;
+                            }
 
+                            uAnimHashID = pxExpressionBP->GetParameterAsHash(uFacialParamHash, 0u);
+                        }
 
+                        break;
+                    }
+                    default: {
 
 
 
+                        unsigned int uPassBP = pxFacialExpressionBP->GetParameterAsHash(0xD0CA6F27u, 0u);
+                        Asura_Blueprint *pxExpressionBP = Asura_Blueprint_System::GetBlueprintByHashID(0xA8D34B0Fu, uPassBP);
 
+                        if (pxExpressionBP != NULL) {
 
+                            unsigned int uNumExpressions = pxExpressionBP->GetParameterAsInt(0x6048C595u, 0);
+                            unsigned int uFacialParamHash = 0u;
 
+                            if (uNumExpressions <= 1u) {
 
+                                uFacialParamHash = 0x357D9E28u;
 
+                            } else {
 
+                                uFacialParamHash = Asura_Random::GetIntU(0u, uNumExpressions - 1u) + 0x357D9E28u;
+                            }
 
+                            uAnimHashID = pxExpressionBP->GetParameterAsHash(uFacialParamHash, 0u);
+                        }
+                    }
+                    }
 
 
 
+                    if (uAnimHashID != 0u) {
 
+                        Asura_AnimationController_Group *pxFacialAnimGroup = GetAnimation()->GetControllerGroupFromHash(m_uFacialAnimGroupHash);
+                        Asura_AnimationBlend_Tween *pxFacialAnimBlend = new Asura_AnimationBlend_Tween(0.2f, false);
+                        pxFacialAnimBlend->SetPlayOnStateIn(true);
 
+                        unsigned int uFlags = 0x1000Du;
 
+                        if (uAlertState == 2u) {
 
+                            uFlags = 0xDu;
+                        }
 
+                        Asura_AnimationController_Animation *pxFacialAnimController = GetAnimation()->CreateControllerAnimation(uFlags, 0x6000u, uAnimHashID, pxFacialAnimBlend, pxFacialAnimGroup);
+                        m_uFacialAnimControllerHash = pxFacialAnimController->GetControllerHash();
+                        m_fFacialExpressionTimer = 10.0f;
+                    }
+                }
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    m_uLastAlertState = uAlertState;
+}
 // data: 0x01E68158
 static float dbg_fBankAnimsMinRateOfTurn = Pi * 0.1f;
 // data: 0x01E68170
