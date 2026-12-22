@@ -1068,8 +1068,8 @@ public:
         m_fNearestPickupDistance = fDist;
         m_pxNearestPickup = &xPickup;
     } };
+
 // match: 0x0154A4F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdatePickups() {
     if (!IsLocalPlayer() || m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED) {
 

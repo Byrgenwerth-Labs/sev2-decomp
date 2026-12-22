@@ -6,6 +6,50 @@
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x23F22, 1 bytes
 class Asura_Message_SetDestructible : public Asura_StaticMessage_Base {
 public:
@@ -16,11 +60,13 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetDestructible(bool);
-    bool GetDestructible() const;
+    // match: 0x00E33540
+    bool GetDestructible() const { return m_bDestructible; }
 private:
     /* 0x0000 */ bool m_bDestructible;
 public:
 };
+
 
 // guess: Asura_PhysicalObjectCustomEvent: read by 1 modules; narrowest common header (3 readers)
 // pdbx: 0x6F58, 8 bytes

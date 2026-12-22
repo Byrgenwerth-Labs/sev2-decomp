@@ -90,36 +90,43 @@ public:
     };
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x9AD3, 8 bytes
 class Asura_NetPlayerID : public Asura_Platform_NetPlayerID {
 public:
-    void Clear();
+
+    // match: 0x010C8820
+    void Clear()
+    {
+        Asura_NetworkUtilities::GetInstance()->API_ClearID(*this);
+    }
     bool FillWithLocalPlayer();
-    void ChangeByteOrder();
+
+
+    // match: 0x0103ABD0
+
+
+    void ChangeByteOrder()
+    {
+
+    }
     // match: 0x0107EE00
-    // Asura_NetPlayerID::operator==
     bool operator==(const Asura_NetPlayerID &xOther) const
     {
         return Asura_NetworkUtilities::GetInstance()->API_Compare(*this, xOther) == true;
     }
     bool operator!=(const Asura_NetPlayerID &) const;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x0103ABD0
-inline void Asura_NetPlayerID::ChangeByteOrder()
-{
-
-}
