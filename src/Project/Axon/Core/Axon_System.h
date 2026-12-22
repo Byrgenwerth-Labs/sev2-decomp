@@ -55,11 +55,11 @@ public:
     static void RegisterBrain(Axon_Brain *pxBrain);
     static void UnregisterBrain(Axon_Brain *pxBrain);
     typedef Asura_Collection_LinkedList<Axon_Brain *> BrainCollection;
-    static const Asura_Collection_LinkedList<Axon_Brain *> &GetBrains();
+
     static const Axon_Brain *GetBrain(const unsigned int uOwnerGuid);
 
-
-
+    // match: 0x01877CC0
+    static const Asura_Collection_LinkedList<Axon_Brain *> &GetBrains() { return s_xBrains; }
 
     // match: 0x0143ACD0
     static Asura_Scheduler &GetBehaviourUpdateScheduler() { return s_xBehaviourUpdateScheduler; }
