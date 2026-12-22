@@ -54,7 +54,7 @@ public:
     DATA *GetDataByHash(const unsigned int uSearchHash, const bool bSearchParentTree = true) const { return PARENT::GetData(uSearchHash, bSearchParentTree); }
     // match: 0x00BDFDF0
     bool DeleteNodeByHash(const unsigned int uSearchHash) { return PARENT::DeleteNode(uSearchHash); }
-    bool ReplaceHash(const unsigned int, const unsigned int);
+    bool ReplaceHash(const unsigned int uOldHash, const unsigned int uNewHash) { return PARENT::Replace(uOldHash, uNewHash); } // match: 0x00D46380
     // match: 0x00FF36D0
     unsigned int *MakeHashList() const { return PARENT::MakeKeyList(); }
 };
