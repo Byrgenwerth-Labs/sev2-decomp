@@ -214,14 +214,14 @@ inline void Asura_Corona_System::SetFlag_UseDirectionEffect(const int iHandle, b
 
     pxCorona->m_bUseDirectionEffect = bStatus;
 }
+// match: 0x00DB5230
+inline void Asura_Corona_System::SetFlag_Hidden(const int iHandle, const bool bStatus)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
 
-
-
-
-
-
-
-
+    pxCorona->m_bIsHidden = bStatus;
+}
 // match: 0x00D37A00
 inline void Asura_Corona_System::SetFlag_DontFadeWithDistance(const int iHandle, const bool bStatus)
 {
@@ -237,4 +237,12 @@ inline void Asura_Corona_System::SetFlag_DontFadeNear(const int iHandle, const b
     if (!pxCorona) { return; }
 
     pxCorona->m_bDoNotFadeOutNear = bStatus;
+}
+// match: 0x00DB49F0
+inline void Asura_Corona_System::SetVolumetricDepthScale(const int iHandle, float fVolumetricDepthScale)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
+
+    pxCorona->m_fVolumetricDepthScale = fVolumetricDepthScale;
 }

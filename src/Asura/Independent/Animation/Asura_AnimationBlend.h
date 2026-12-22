@@ -366,8 +366,8 @@ public:
 
 
 
-
-    void StartTweenOut();
+    // match: 0x00D31FF0
+    void StartTweenOut() { ChangeState(STATE_TWEEN_OUT); }
 protected:
     virtual void UpdateWeightFromTween(float fTweenParameter);
     virtual bool BeginNewState(Asura_AnimationBlend_Tween::State eNewState, Asura_AnimationController &xPreviousController);
