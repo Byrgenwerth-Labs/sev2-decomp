@@ -115,7 +115,7 @@ public:
     virtual void Update();
     virtual void Render();
     virtual bool LOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *);
-    bool DetailedLOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *, const Asura_Vector_3);
+    bool DetailedLOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData, const Asura_Vector_3 xOffset);
     void SetLinVelocity(const Asura_Vector_3 &);
     // match: 0x0152E5E0
     // Sniper2_ClientEntity_PhysicalObject::GetPhysicsObjectHandle

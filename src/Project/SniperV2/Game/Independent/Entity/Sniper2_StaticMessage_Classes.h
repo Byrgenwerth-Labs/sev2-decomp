@@ -133,13 +133,13 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetOverrideBlueprint() const;
+    // match: 0x01531020
+    unsigned int GetOverrideBlueprint() const { return m_uOverrideBlueprint; }
 protected:
     /* 0x0000 */ unsigned int m_uOverrideBlueprint;
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 // guess: Sniper2_Message_Auto_Tag: out-of-line functions in Sniper2_StaticMessage_Classes.cpp (3)
 // pdbx: 0x23DDD, 1 bytes
 class Sniper2_Message_Auto_Tag : public Asura_StaticMessage_Base {

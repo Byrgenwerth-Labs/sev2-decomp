@@ -104,7 +104,7 @@ public:
     Sniper2_Actor_InputHandler *GetInputHandler() { return m_pxInputHandler; }
     // match: 0x01675B70
     const Sniper2_Actor_InputHandler *GetInputHandler() const { return m_pxInputHandler; }
-    Sniper2_Actor_Tagging_System *GetTaggingSystem();
+    Sniper2_Actor_Tagging_System *GetTaggingSystem() { return m_pxTaggingSystem; } // match: 0x015343C0
     const Sniper2_Actor_Tagging_System *GetTaggingSystem() const;
     bool IsLocalPlayer(unsigned int uGuid);
     void SetPuppetGuid(unsigned int uGuid);

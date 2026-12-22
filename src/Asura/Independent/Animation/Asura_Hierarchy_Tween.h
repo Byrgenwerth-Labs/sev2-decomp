@@ -942,8 +942,8 @@ inline bool Asura_Hierarchy_Tween::BlendEmptyVelocity(const float fWeight)
         return true;
     }
 }
-
 // match: 0x00BAB670
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Hierarchy_Tween::BlendVelocity(const Asura_Vector_3 &xVelocity, const bool bDelta, const float fWeight, const bool bSlerp) {
     if (fWeight >= 1.0f) {
 
