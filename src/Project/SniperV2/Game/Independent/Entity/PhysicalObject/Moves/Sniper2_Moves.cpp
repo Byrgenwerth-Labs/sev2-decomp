@@ -132,9 +132,9 @@ bool Sniper2_Move::ShouldStart() const
     return true;
 
 }
+
 // match: 0x0159CB50
-bool Sniper2_Move::Start(const Asura_Msg_Move *pxStartMsg)
-{
+bool Sniper2_Move::Start(const Asura_Msg_Move *pxStartMsg) {
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
     if (!Asura_Move::Start(pxStartMsg)) {
         return false;

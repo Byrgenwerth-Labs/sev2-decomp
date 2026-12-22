@@ -1193,9 +1193,9 @@ bool Asura_CommandConsole_CmdList::Remove(const wchar_t *wszCmdName)
 
     return Remove(pxNodeToRemove);
 }
+
 // match: 0x01006C90
-bool Asura_CommandConsole_CmdList::Remove(Node *const pxNodeToRemove)
-{
+bool Asura_CommandConsole_CmdList::Remove(Node *const pxNodeToRemove) {
     ASURA_ASSERT(pxNodeToRemove, "Trying to remove NULL node");
 
     bool bSuccess = false;

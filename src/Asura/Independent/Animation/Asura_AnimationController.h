@@ -139,6 +139,8 @@ inline unsigned int Asura_AnimationController::GetControllerHash() const { retur
 inline unsigned int Asura_AnimationController::GetParentControllerHash() const { return m_uParentControllerHash; }
 // match: 0x00BB4EE0
 inline unsigned int Asura_AnimationController::GetPriority() const { return m_uPriority; }
+// match: 0x00BAEDE0
+inline unsigned int Asura_AnimationController::GetControllerFlags() const { return m_uControllerFlags; }
 // match: 0x00BA77E0
 inline void Asura_AnimationController::SetBlendToNextController(Asura_AnimationBlend *pxController) { m_pxBlendToNextController = pxController; }
 // match: 0x00BA7830

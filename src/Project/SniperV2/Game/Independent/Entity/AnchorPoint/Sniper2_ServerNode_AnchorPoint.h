@@ -103,7 +103,7 @@ public:
     // match: 0x0162E050
     virtual bool HasClientEntities() const { return false; }
     static Asura_Entity *Create(unsigned int uGuid);
-    static Sniper2_ServerEntity_AnchorPoint *FindEntity(unsigned int uGuid);
+
     static const Asura_Hashed_List<Sniper2_ServerEntity_AnchorPoint> *GetList();
     bool ShouldPatrol();
     void AddActor(unsigned int uActorGuid);
@@ -129,8 +129,8 @@ public:
 
 
 
-
-
+    // match: 0x014517E0
+    static Sniper2_ServerEntity_AnchorPoint *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
 
 
 

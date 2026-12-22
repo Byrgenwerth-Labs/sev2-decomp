@@ -404,8 +404,8 @@ Sniper2_ClientEntity_Actor::Sniper2_ClientEntity_Actor(unsigned short usClassifi
     m_xAIVisionTimerInterp_P2.Reset(m_fAIVisionTimer_P2, -1.0f);
 }
 // match: 0x01548720
-Sniper2_ClientEntity_Actor::~Sniper2_ClientEntity_Actor()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Sniper2_ClientEntity_Actor::~Sniper2_ClientEntity_Actor() {
     if (m_pxInventorySystem != NULL) {
 
         delete m_pxInventorySystem;
@@ -1068,8 +1068,8 @@ public:
         m_fNearestPickupDistance = fDist;
         m_pxNearestPickup = &xPickup;
     } };
-
 // match: 0x0154A4F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdatePickups() {
     if (!IsLocalPlayer() || m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED) {
 
@@ -4246,8 +4246,8 @@ void Sniper2_ClientEntity_Actor::MakePlayer()
     }
 }
 // match: 0x015595E0
-void Sniper2_ClientEntity_Actor::MakeAI(unsigned int uPlayerInfoGuid)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_ClientEntity_Actor::MakeAI(unsigned int uPlayerInfoGuid) {
 
 
 
@@ -4939,8 +4939,8 @@ void Sniper2_ClientEntity_Actor::SetEmergencyIgnorePhysicsHandle(int xHandle)
 static float dbg_fConstrainedMovementMaxCorrectionSpeed = 0.3f; // data: 0x01A34AE8
 static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed; // data: 0x01E6437C
 static float dbg_fGravitySlideCompensation = -0.125f; // data: 0x01A34AEC
+
 // match: 0x0155C700
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateMovement() {
 
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
@@ -5113,8 +5113,8 @@ void Sniper2_ClientEntity_Actor::UpdateMovement() {
         }
     }
 }
+
 // match: 0x0155D470
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
     Asura_AVector3 xAimDir;
     Asura_Euler_3 xFlatEuler(0.0f, GetCurrentOrientation().Heading(), 0.0f);
@@ -5248,8 +5248,8 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
         }
     }
 }
+
 // match: 0x0155E550
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Quat Sniper2_ClientEntity_Actor::UpdateOrientation() {
     if (m_pxPhysicsObjectHandler == NULL || m_pxPhysicsObjectHandler->GetPhysicsObject() == NULL) {
 
@@ -7202,8 +7202,8 @@ bool Sniper2_ClientEntity_Actor::IsAimingOverLedge() const
 
     return false;
 }
-
 // match: 0x01566160
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::InitialiseMovementSystem() {
     if (m_pxMovementSystem == NULL) {
 

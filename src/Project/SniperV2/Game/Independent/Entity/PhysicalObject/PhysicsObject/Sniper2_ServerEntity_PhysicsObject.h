@@ -16,8 +16,8 @@ class Sniper2_ServerEntity_PhysicsObject : public Sniper2_ServerEntity_PhysicalO
 public:
     Sniper2_ServerEntity_PhysicsObject(unsigned short usClassification, unsigned int uGUID, bool bAllocateDynamicsBlock);
     virtual ~Sniper2_ServerEntity_PhysicsObject();
-
-    static Sniper2_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
+    // match: 0x01455D60
+    static Sniper2_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
 
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -69,7 +69,8 @@ public:
     // match: 0x01594A40
     bool IsIgnoredForProne() const { return m_bIgnoreForProne; }
     void SetIgnoredForProne(bool);
-    bool IsUsedForNearMiss() const;
+    // match: 0x01455DC0
+    bool IsUsedForNearMiss() const { return m_bUseForNearMiss; }
     void SetUseForNearMiss(bool);
 protected:
     virtual void MakeClientUpdateMessage();

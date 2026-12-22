@@ -136,6 +136,7 @@ public:
     static void SetIsChallengeMode(bool bChallengeMode) { s_bChallengeMode = bChallengeMode; }
     static bool IsWindEnabled() { return s_bUseWind; }
     static void SetWindEnabled(bool bUseWind) { s_bUseWind = bUseWind; }
+    // match: 0x01458750
     static bool IsGlintEnabled() { return s_bGlintEnabled; }
     static unsigned int GetWindStrength() { return s_uWindStrength; }
     static void SetWindStrength(unsigned int uWindStrength);
@@ -151,6 +152,7 @@ public:
     static unsigned int GetDifficultyBPHash() { return s_uDiffBPHash; }
     static const Asura_Blueprint *GetDifficultyBPWeapon() { return s_pxDiffBPWeapon; }
     static const Asura_Blueprint *GetDifficultyBPTactical() { return s_pxDiffBPTactical; }
+    // match: 0x0144BCC0
     static const Asura_Blueprint *GetDifficultyBPAI() { return s_pxDiffBPAI; }
     static float GetDifficultyGlintDelay();
     static const Asura_ControlMapping *GetMenuControlMapping(unsigned int &uControlID, unsigned int &uCurrentControllerIndex);

@@ -36,15 +36,80 @@ public:
     virtual unsigned int FindDefaultAnimationHash() const = 0;
     virtual bool PlayAnimation(Asura_AnimationController_Group &) const = 0;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+public:
+
+
+
+
+
+
+
+
     // match: 0x00BF7520
     void SetHashID(unsigned int uHashID) { m_uHashID = uHashID; }
+    // match: 0x00BE2610
     unsigned int GetHashID() const { return m_uHashID; }
-    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagList; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00BF7240
     Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() { return m_xMetaTagList; }
+    // match: 0x00BE2650
+    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagList; }
 
 protected:
     Asura_CompoundAnimation(const Asura_CompoundAnimation &);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00BED460
     Asura_CompoundAnimation() : m_uHashID(0) {}
 

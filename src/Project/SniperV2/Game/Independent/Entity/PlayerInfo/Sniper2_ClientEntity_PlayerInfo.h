@@ -52,19 +52,18 @@ public:
 
 
 
-
-
+    // match: 0x014F7480
+    bool IsPaused() const { return m_bIsPaused; }
     // match: 0x016261D0
     void SetAllowToRespawn(bool bAllowToRespawn) { m_bAllowToRespawn = bAllowToRespawn; }
     bool GetAllowToRespawn() const { return m_bAllowToRespawn; } // match: 0x01582A20
+
     // match: 0x01626220
     void SetPaused(bool bIsPaused) { m_bIsPaused = bIsPaused; }
-    // match: 0x014F7480
-    bool IsPaused() const { return m_bIsPaused; }
-    // match: 0x014F9380
-    bool GetHasCheckpoint() const { return m_bHasCheckpoint; }
     // match: 0x01626270
     void SetHasCheckpoint(bool bHasCheckpoint) { m_bHasCheckpoint = bHasCheckpoint; }
+    // match: 0x014F9380
+    bool GetHasCheckpoint() const { return m_bHasCheckpoint; }
     // match: 0x01626F00
     const wchar_t *GetPlayerName() const { return m_awcPlayerName; }
 
@@ -73,10 +72,11 @@ public:
 
 
 
-    // match: 0x014F6360
-    const Sniper2_PlayerInfo_Stats &GetStats() const { return m_xStats; }
     // match: 0x017AE3A0
     Sniper2_PlayerInfo_Stats &GetStats() { return m_xStats; }
+    // match: 0x014F6360
+    const Sniper2_PlayerInfo_Stats &GetStats() const { return m_xStats; }
+
 
     // match: 0x017AF640
     Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() { return m_xPatchIcon; }

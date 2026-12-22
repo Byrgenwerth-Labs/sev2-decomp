@@ -856,11 +856,11 @@ inline bool Asura_GuidAndUserData::operator!=(const Asura_GuidAndUserData &xRHS)
 
 
 // match: 0x0144A000
-inline void Asura_GuidAndUserData::SetForceClassification(bool bVal)
-{
-    if (bVal) {
-        m_usControlFlags = static_cast<unsigned short>(m_usControlFlags | 1);
-        return;
-    }
-    m_usControlFlags = static_cast<unsigned short>(m_usControlFlags & 0xFFFFFFFE);
-}
+inline void Asura_GuidAndUserData::SetForceClassification(bool bVal) { bVal ? (m_usControlFlags |= 1 << FORCE_CLASSIFICATION) : (m_usControlFlags &= ~(1 << FORCE_CLASSIFICATION)); }
+
+
+
+
+
+
+

@@ -158,36 +158,6 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 template <typename T>
 class Asura_ConstReferenceWrapper {
 public:
@@ -195,6 +165,8 @@ public:
     Asura_ConstReferenceWrapper(const T &xData) : m_xData(xData) {}
     // match: 0x00CBB4E0
     Asura_ConstReferenceWrapper(const Asura_ConstReferenceWrapper<T> &xOther) : m_xData(xOther.m_xData) {}
+
+
     operator T const &() const { return m_xData; }
     // match: 0x018023D0
     bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return m_xData == xOther.m_xData; }
@@ -323,14 +295,42 @@ private:
 
 
 
-
-
 // match: 0x00B4CF10
 inline Asura_Collection::~Asura_Collection() {}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00B4CE60
 inline Asura_Collection::Asura_Collection(Asura_CollectionHelper_Allocation *pxAllocator) : m_pxAllocator(pxAllocator) {}
+// match: 0x00BBFBE0
 inline Asura_Collection::Asura_Collection(const Asura_Collection &xOther) : m_pxAllocator(xOther.m_pxAllocator) {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00B5AF10
 inline void Asura_Collection::SetAllocator(Asura_CollectionHelper_Allocation *pxAllocator)

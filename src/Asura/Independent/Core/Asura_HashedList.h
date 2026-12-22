@@ -25,8 +25,8 @@ public:
     bool RemoveFromListIfPresent(const T *);
     bool RemoveFromList(const T *);
     T *FindObject(const unsigned int, const bool) const;
-    T *FindEntity(const unsigned int uGuid, const bool bIgnoreDestroyedEntities = true) const;
-    int GetHashIndex(const unsigned int) const;
+
+
     bool IsEmpty() const;
     int GetNumEntries() const;
     void FlushDeletedNodes() const;
@@ -35,6 +35,27 @@ public:
     const Asura_Hashed_Node<T> *GetHeadOfList(unsigned int) const;
     unsigned int GetHashSize() const;
 
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014F9F90
+    T *FindEntity(const unsigned int uGuid, const bool bIgnoreDestroyedEntities = true) const
+    {
+        return FindObject(uGuid, bIgnoreDestroyedEntities);
+    }
+    // match: 0x014FBC20
+    int GetHashIndex(const unsigned int uGuid) const
+    {
+        return m_uHashSize - 1 & uGuid;
+    }
 protected:
     Asura_Hashed_Node<T> **m_ppxHeadOfList;
     unsigned int m_uHashSize;
@@ -42,27 +63,6 @@ protected:
     mutable int m_iNumEntries;
     bool m_bTreatAsuraGuidUnregisteredAsANormalID;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00D764C0
 template<typename T>
 Asura_Hashed_List<T>::Asura_Hashed_List(const unsigned int uLog2NumBins, bool bTreatAsuraGuidUnregisteredAsANormalID) : m_bTreatAsuraGuidUnregisteredAsANormalID(bTreatAsuraGuidUnregisteredAsANormalID)

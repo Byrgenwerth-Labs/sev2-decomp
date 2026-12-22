@@ -192,11 +192,11 @@ public:
 
 
 
+
+    // match: 0x014F5760
+    static void Update() { }
     // match: 0x014F1190
     static void HandleEvent(unsigned int, int) { }
     // match: 0x014EFF50
     static void ClearRewardPopUpQueue() { }
-    // match: 0x014F5760
-    static void Update() { }
-
 };

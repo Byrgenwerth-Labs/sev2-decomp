@@ -6431,9 +6431,9 @@ Asura_Lobby::Asura_Lobby(unsigned int uMaxPlayers, unsigned int uPrivateSlots, c
 
     Asura_Chat_System::SetLobby(this);
 }
+
 // match: 0x010ADB40
-Asura_Lobby::~Asura_Lobby()
-{
+Asura_Lobby::~Asura_Lobby() {
     ASURA_ASSERT(m_uNumPlayers == 0, "Should have called PreDestruction()");
 
     for (unsigned int u = 0; u < ASURA_LOBBY_MAX_PLAYERS; u++) {

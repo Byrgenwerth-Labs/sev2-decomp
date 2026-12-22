@@ -364,7 +364,7 @@ public:
     static void EnableHiResScreenshotMode() { s_bEnableHiResScreenshotMode = true; }
     // match: 0x00D6A360
     static void DisableHiResScreenshotMode() { s_bEnableHiResScreenshotMode = false; }
-    static bool IsHiResScreenshotModeEnabled();
+    static bool IsHiResScreenshotModeEnabled() { return s_bEnableHiResScreenshotMode; }
     static void EnableMipMapping();
     static void DisableMipMapping();
     static bool IsMipMappingDisabled();

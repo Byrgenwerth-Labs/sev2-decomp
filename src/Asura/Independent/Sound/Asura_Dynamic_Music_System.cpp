@@ -2334,9 +2334,9 @@ void Asura_Dynamic_Music_System::Debug_GetCompactInfo(char *const szTrackName, c
     }
 
 }
+
 // match: 0x011A5940
-void Asura_Dynamic_Music_System::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight)
-{
+void Asura_Dynamic_Music_System::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight) {
     Asura_Vector_2 xPos(xTopLeft);
 
     const float fDivStartX = xTopLeft.x;

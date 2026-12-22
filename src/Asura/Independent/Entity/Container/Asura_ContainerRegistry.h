@@ -168,6 +168,20 @@ public:
 template <typename T>
 class Asura_ContainerRegisterServerInstance {
 public:
-    Asura_ContainerRegisterServerInstance(bool);
-    static Asura_ServerContainerInstance *CreateInstance(const Asura_Container &, Asura_ServerContainerInstance_Interface &, Asura_ServerContainerInstance *);
+
+
+
+    // match: 0x00F22180
+    Asura_ContainerRegisterServerInstance(bool bProjectOverride)
+    {
+
+        Asura_ContainerRegistry::GetInstance().AddServerInstance(T::ContainerType::s_uClassification, CreateInstance, bProjectOverride);
+    }
+
+
+    // match: 0x00F221F0
+    static Asura_ServerContainerInstance *CreateInstance(const Asura_Container &xContainer, Asura_ServerContainerInstance_Interface &xInterface, Asura_ServerContainerInstance *pxParent)
+    {
+        return new T(static_cast<const typename T::ContainerType &>(xContainer), xInterface, pxParent);
+    }
 };

@@ -42,11 +42,11 @@ public:
 
 
 
-
-    // match: 0x014C6AE0
-    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     // match: 0x014F9950
     static const Asura_Hashed_List<Sniper2_ClientEntity_Vehicle> *GetList() { return &s_xList; }
+    // match: 0x014C6AE0
+    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
+
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
     virtual bool InitialiseMovementSystem();
