@@ -2,7 +2,7 @@
 
 #include "Animation/Asura_AnimationController.h"
 #include "Animation/Asura_Hierarchy_Tween.h"
-
+#include "Animation/Asura_AnimationBlend.h"
 class Asura_Animation;
 class Asura_AnimationBlend;
 class Asura_Bounding_Box;
