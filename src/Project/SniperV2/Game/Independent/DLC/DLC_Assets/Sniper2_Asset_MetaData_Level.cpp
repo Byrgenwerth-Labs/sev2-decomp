@@ -11,7 +11,7 @@
 #include "Core/Asura_Graph_Store.h"
 #include "Core/Asura_Graph.h"
 #include "Blueprint/Asura_Blueprint_System.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 
