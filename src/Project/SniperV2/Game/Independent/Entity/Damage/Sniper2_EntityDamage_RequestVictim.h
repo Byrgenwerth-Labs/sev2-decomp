@@ -165,8 +165,8 @@ public:
 class Sniper2_EntityDamage_RequestSpatial : public Sniper2_EntityDamage_Request {
 public:
     float GetMaxImpulseStrength() const;
-    unsigned int GetIgnoreGuid() const { return m_uIgnoreGuid; }
-    unsigned int GetCollisionTypeHash() const { return m_uCollisionTypeHash; }
+    unsigned int GetIgnoreGuid() const { return m_uIgnoreGuid; } // match: 0x0160BB90
+    unsigned int GetCollisionTypeHash() const { return m_uCollisionTypeHash; } // match: 0x0160AA30
 protected:
     /* 0x0024 */ float m_fMaxImpulseStrength;
     /* 0x0028 */ unsigned int m_uIgnoreGuid;
@@ -276,7 +276,7 @@ public:
     bool Apply() const;
     float GetRadiusFor100PercentDamage() const;
     float GetRadius0PercentDamage() const;
-    const Asura_Vector_3 &GetOrigin() const { return m_xOrigin; }
+    const Asura_Vector_3 &GetOrigin() const { return m_xOrigin; } // match: 0x0160BBD0
     static void ApplyEngineRadialForce(const ApplyForceMsg_ImpulseData &xImpulseData, const Asura_Vector_3 &xSourcePosition, unsigned int uSourceGuid, unsigned int uIgnoreGuid);
 protected:
     /* 0x0030 */ float m_fRadiusFor100PercentDamage;

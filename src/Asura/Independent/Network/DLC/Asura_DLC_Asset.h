@@ -210,34 +210,34 @@ inline bool Asura_DLC_Asset<T>::IsOwned() const
 
 
 
-
-
-
-
-
-// match: 0x014E35B0
+// match: 0x017A7770
 template <typename T>
-const Asura_DLC_RetailUnit *Asura_DLC_Asset<T>::GetDLCRetailUnit() const
+unsigned int Asura_DLC_Asset<T>::GetDLCRetailUnitHash() const
+{
+    return m_uDLCRetailUnitHash;
+}
+// match: 0x014E35B0
+template <typename T> const Asura_DLC_RetailUnit *Asura_DLC_Asset<T>::GetDLCRetailUnit() const
 {
     return Asura_DLC_RetailUnit::GetRetailUnitByHash(m_uDLCRetailUnitHash);
 }
-
 // match: 0x015085B0
-template <typename T>
-unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
+template <typename T> unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
 {
     return m_uBlueprintHash;
 }
+// match: 0x017A73F0
+template <typename T> const Asura_Blueprint *Asura_DLC_Asset<T>::GetBlueprint() const
+{
+
+    const unsigned int uBlueprintTypeHash = GetDLCRetailUnitHash();
 
 
 
+    const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetBlueprintByHashID(uBlueprintTypeHash, GetBlueprintHash());
 
-
-
-
-
-
-
+    return pxBP;
+}
 
 
 
