@@ -815,3 +815,12 @@ inline Asura_Navigation::NavigationFunctorParams *NavigationFunctor::GetNFParams
     return pxNFParams;
 }
 }
+
+namespace Asura_Navigation {
+// match: 0x0179F060
+inline void BreadthFirstFunctor::SetStartWPID(const unsigned int uWPID) { m_uStartWPID = uWPID; }
+// match: 0x0179F0B0
+inline void BreadthFirstFunctor::SetRange(const float fRange) { m_fRange = fRange; }
+// match: 0x017A15F0
+inline unsigned int BreadthFirstFunctor::GetStartWPID() const { return m_uStartWPID; }
+}
