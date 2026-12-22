@@ -53,8 +53,10 @@ public:
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_ServerEntity_Lightshaft.obj
     virtual bool CanBeSavedToChunk() const { return true; }
     static Asura_ServerEntity_LightShaft *FindEntity(unsigned int);
-    static const Asura_Hashed_List<Asura_ServerEntity_LightShaft> *GetList();
-    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
+    // match: 0x00D86C30
+    static const Asura_Hashed_List<Asura_ServerEntity_LightShaft> *GetList() { return &s_xList; }
+    // match: 0x00D8FFD0
+    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xParams.m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
     // match: 0x00DD41F0
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_ServerEntity_Lightshaft.obj
     virtual bool GetHasCreateMessage() const { return true; }
@@ -71,8 +73,6 @@ private:
 public:
     typedef Asura_Entity_Server PARENT;
 };
-
-
 
 // match: 0x00DD2490
 inline Asura_LightShaft_Parameters::Asura_LightShaft_Parameters()

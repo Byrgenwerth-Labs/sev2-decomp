@@ -71,12 +71,12 @@ private:
     /* 0x0218 */ Asura_LightShaft *m_pxLightShaft;
 public:
     typedef Asura_Entity_Client PARENT;
-    static Asura_Hashed_List<Asura_ClientEntity_DynamicLight> *GetList();
+    // match: 0x00D83E30
+    static Asura_Hashed_List<Asura_ClientEntity_DynamicLight> *GetList() { return &s_xList; }
     static Asura_ClientEntity_DynamicLight *FindEntity(unsigned int uGuid);
 private:
     static Asura_Hashed_List<Asura_ClientEntity_DynamicLight> s_xList;
 };
-
 
 
 

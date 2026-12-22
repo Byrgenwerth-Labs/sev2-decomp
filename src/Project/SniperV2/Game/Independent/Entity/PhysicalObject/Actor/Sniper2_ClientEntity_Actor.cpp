@@ -3406,9 +3406,9 @@ bool Sniper2_ClientEntity_Actor::LOSTest(const Asura_LOS_InputData *pxInputData,
 
     return PARENT::LOSTest(pxInputData, pxOutputData);
 }
+
 // match: 0x01554CB0
-void Sniper2_ClientEntity_Actor::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime)
-{
+void Sniper2_ClientEntity_Actor::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime) {
     PARENT::ReadFromClientCreateStream(xStream, fServerTime);
 
     bool bIsPlayer = false;
@@ -5248,8 +5248,8 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
         }
     }
 }
+
 // match: 0x0155E550
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Quat Sniper2_ClientEntity_Actor::UpdateOrientation() {
     if (m_pxPhysicsObjectHandler == NULL || m_pxPhysicsObjectHandler->GetPhysicsObject() == NULL) {
 
@@ -9337,8 +9337,8 @@ bool Sniper2_ClientEntity_Actor::IsDismounting() const
 
 
 
-
 static bool g_bRenderTargetingSphereDebugInfo; // data: 0x01E642FC
+
 // match: 0x0156FA70
 bool Sniper2_ClientEntity_Actor::TestRayAgainstTargetingSpheres(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const float fMaxRange, const unsigned int uGuidToIgnore, unsigned int *const puFirstHitGuid, float *const pfFirstHitDistance, float *const pfHitRadiusParametric) {
     float fMinHitDistance = fMaxRange;
