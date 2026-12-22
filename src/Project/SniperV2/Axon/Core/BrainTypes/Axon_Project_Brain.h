@@ -41,29 +41,169 @@ public:
     /* 0x000C */ Asura_Vector_3 m_xTargetPosition;
 };
 
-// pdbx: 0x247FE, 888 bytes, vtable 0x019C7820
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019C7820
 class Axon_Project_Brain : public Axon_Brain {
 public:
-    enum AI_SKILL_LEVELS {
-        AI_SKILL_LEVEL_LOW = 0,
-        AI_SKILL_LEVEL_MEDIUM = 1,
-        AI_SKILL_LEVEL_HIGH = 2,
-        NUM_AI_SKILL_LEVELS = 3,
-    };
-    enum WEAPON_STATES {
-        WEAPON_STATE_IDLE = 0,
-        WEAPON_STATE_FIREING = 1,
-        WEAPON_STATE_RELOADING = 2,
-    };
-    enum WEAPON_MODE {
-        WEAPON_MODE_NORMAL = 0,
-        WEAPON_MODE_SCOPED = 1,
-    };
-    struct WPInfo {
-        /* 0x0000 */ unsigned int m_uWPID;
-        /* 0x0004 */ unsigned int m_uScore;
-    };
     typedef Axon_Brain PARENT;
+public:
     Axon_Project_Brain(Sniper2_Actor_BrainInterface &xOwnerInterface);
     virtual ~Axon_Project_Brain();
     virtual void DoPerFrameUpdate(const float fTimeslice);
@@ -95,11 +235,13 @@ public:
     const Asura_Vector_3 &ResetMovementDirection();
     void ForceMovementDirection(const Asura_Vector_3 &xMovementDirection);
     const Asura_Vector_3 &SetMovementDirection(const Asura_Vector_3 &xDirection);
+
     // match: 0x01470250
     const Asura_Vector_3 &GetMovementDirection() const { return m_xCurrentMovementDirection; }
     const Asura_Vector_3 &GetDesiredMovementDirection() const;
     // match: 0x0146F4E0
     void SetMaxMoveDirAngularVelocity(const float fVelocity) { m_fMaxMoveDirAngularVelocity = fVelocity; }
+
     float GetMaxMoveDirAngularVelocity() const;
     bool WillOrbitPosition(const Asura_Vector_3 &xPosition) const;
     const Sniper2_BehaviourParams_BTD_ModifyTraversal *GetModifyTraversalParams(const Axon_Behaviour &xThisBehaviour) const;
@@ -108,39 +250,88 @@ public:
     void CreateVisionKnowledgeOfTarget(unsigned int uTargetGuid, const Asura_Vector_3 &xTargetPosition, const Asura_Vector_3 &xTargetFootPosition);
     void CreateHearingKnowledgeOfTarget(unsigned int uTargetGuid, const Asura_Vector_3 &xTargetPosition, unsigned int uSoundType, unsigned int uUniqueSoundID);
     void UpdateKnowledgeOfTarget(const Sniper2_SquadTarget *pxTarget);
-    Sniper2_Actor_BrainInterface &GetInterface();
-    const Sniper2_Actor_BrainInterface &GetInterface() const;
+
+
+
+    // match: 0x01453BD0
+    Sniper2_Actor_BrainInterface &GetInterface() { return m_xActorInterface; }
+    // match: 0x01453D40
+    const Sniper2_Actor_BrainInterface &GetInterface() const { return m_xActorInterface; }
+
     Sniper2_ClientEntity_Actor *GetClientActor();
     Sniper2_ServerEntity_Actor &GetActor();
     const Sniper2_ServerEntity_Actor &GetActor() const;
     void SendTurnMessage(float fTurnAngle);
     void RegisterDamage(unsigned int uSourceGuid, float fDamageAmount, unsigned int uDamageType);
     virtual const Asura_Navigation::TestParams &GetTestParams() const;
-    void SetAISniperShouldMiss(bool bAISniperShouldMiss);
-    bool GetAISniperShouldMiss() const;
+
+
+
+    // match: 0x01483410
+    void SetAISniperShouldMiss(const bool bAISniperShouldMiss) { m_bAISniperShouldMiss = bAISniperShouldMiss; }
+    // match: 0x01454920
+    bool GetAISniperShouldMiss() const { return m_bAISniperShouldMiss; }
+    void DecrementNumInitialMisses();
     void GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xShotAimDir);
     void GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition);
-    void DecrementNumInitialMisses();
-    float GetSniperTimeDelayBetweenShots() const;
-    float GetSniperTimeShootLastSeenTarget() const;
-    float GetCosineProneSniperMaxAngleToTarget() const;
+    // match: 0x01489820
+    float GetSniperTimeDelayBetweenShots() const { return m_fSniperTimeDelayBetweenShots; }
+    // match: 0x01483460
+    float GetSniperTimeShootLastSeenTarget() const { return m_fSniperTimeShootLastSeenTarget; }
+    // match: 0x014839F0
+    float GetCosineProneSniperMaxAngleToTarget() const { return m_fCosineProneSniperMaxAngleToTarget; }
     void GenerateNumShotsBeforeRelocateFromMinMax();
+    // match: 0x01484490
+    unsigned int GetNumShotsBeforeRelocate() const { return m_uNumShotsBeforeRelocate; }
     void DecrementNumShotsBeforeRelocate();
-    unsigned int GetNumShotsBeforeRelocate() const;
     bool ShouldSniperDoGlint() const;
     void SniperDoGlint();
     void ForceVelocity(const Asura_Vector_3 &xVelocity);
-    SNIPER2_AI_ALERT_STATE GetAlertState() const;
     Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
+    // match: 0x0144D0D0
+    SNIPER2_AI_ALERT_STATE GetAlertState() const { return m_eAlertState; }
+    void RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid);
+
     // match: 0x0146B6A0
     Sniper2_CollisionAvoider_Actor &GetCollisionAvoider() { return m_xCollisionAvoider; }
-    void RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid);
     // match: 0x01480A90
     void SetActiveAvoidance(bool bActivelyAvoiding) { m_bActivelyAvoiding = bActivelyAvoiding; }
-    unsigned int GetCurrentAnimTemplateID();
-    bool GetInitiallyAlerted() const;
+    // match: 0x014678D0
+    unsigned int GetCurrentAnimTemplateID() { return m_xCurrentAnimTmplData.m_uAnimTemplateSequenceID; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0148EF30
+    bool GetInitiallyAlerted() const { return m_bInitiallyAlerted; }
     virtual Sniper2_Knowledge_System_Actor *CreateKnowledgeSystem(); // vtable +0x128
-    Sniper2_Knowledge_System_Actor *GetKnowledgeSystem() const;
+
+
+
+    // match: 0x0145EF00
+    Sniper2_Knowledge_System_Actor *GetKnowledgeSystem() const { return m_pxKnowledgeSystem; }
     unsigned int GetBestTargetGuid() const;
     const Sniper2_Knowledge *GetBestKnowledge() const;
     const Sniper2_Knowledge *GetBestHearingKnowledge() const;
@@ -152,30 +343,68 @@ public:
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    TacticalNavData &GetTacticalNavData();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0147FD60
+    TacticalNavData &GetTacticalNavData() { return m_xNavData; }
     // match: 0x014A8EA0
     void SetActorToRescueGuid(const unsigned int uGuid) { m_uActorToRescueGuid = uGuid; }
-    unsigned int GetActorToRescueGuid() const;
+    // match: 0x0144ACB0
+    unsigned int GetActorToRescueGuid() const { return m_uActorToRescueGuid; }
+
+
     void TestAndSetRescuePositionAsLeftOrRight();
     Asura_Vector_3 GetRescueApproachPosition() const;
     Asura_Vector_3 GetRescuePosition() const;
-    bool IsRescuingFromLeft() const;
+
+
+
+    // match: 0x014568D0
+    bool IsRescuingFromLeft() const { return m_bRescuingFromLeft; }
     void SetResuscitateOnTheSpotUsingProbability();
     Asura_Vector_3 GetTurretToMountPosition() const;
     Asura_Vector_3 GetTurretToMountApproachPosition() const;
     Asura_Vector_3 GetTurretIdleAimPosition() const;
     void SetTurretToMountGuid(unsigned int uTurretToMountGuid, bool bDesignerForced);
-    unsigned int GetTurretToMountGuid() const;
+
+
+
+    // match: 0x01456DC0
+    unsigned int GetTurretToMountGuid() const { return m_uTurretToMountGuid; }
     void RequestDismountTurret();
-    void ClearDismountTurretRequest();
-    void SetIsDismountingTurret(const bool bIsDismountingTurret);
+    // match: 0x01487130
+    void ClearDismountTurretRequest() { m_bRequestDismountTurret = false; }
+    // match: 0x01487180
+    void SetIsDismountingTurret(const bool bIsDismountingTurret) { m_bIsDismountingTurret = bIsDismountingTurret; }
+
+
     void ClearMemberVariablesInRescuedActor();
-    void SetCurrentSniperPointGuid(unsigned int uSniperPointGuid);
-    unsigned int GetCurrentSniperPointGuid() const;
+    // match: 0x01482620
+    void SetCurrentSniperPointGuid(const unsigned int uSniperPointGuid) { m_uCurrentSniperPoint = uSniperPointGuid; }
+    // match: 0x014823A0
+    unsigned int GetCurrentSniperPointGuid() const { return m_uCurrentSniperPoint; }
+
+
     void CreateAndActivateInitialBehaviourTree();
     void CreateAndPushNewBehaviourTree(unsigned int uBTHashID);
     // match: 0x01634850
     void ResetToBeingContentWithRole() { m_bContentWithRole = true; }
+
     float GetBurstFireMinPause() const;
     float GetBurstFireMaxPause() const;
     void GetBurstFireMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
@@ -184,24 +413,59 @@ public:
     void GetBurstFireTurretMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
     bool HasForcedTarget() const;
     bool IsForcedTargetAnActor() const;
-    unsigned int GetFidgetTemplateOverride() const { return m_uFidgetTemplateOverride; } // match: 0x0158AF50
+
+
+
+
+    // match: 0x0158AF50
+    unsigned int GetFidgetTemplateOverride() const { return m_uFidgetTemplateOverride; }
     // match: 0x01496100
     void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
     // match: 0x01491050
     void SetReactingToGrenade(bool bReacting) { m_bReactingToGrenade = bReacting; }
-    bool IsReactingToGrenade() const;
-    static float GetFriendlyFireRange();
-    static float GetFriendlyFireSineHalfHorizontalConeAngle();
-    static float GetFriendlyFireSineHalfVerticalConeAngle();
+    // match: 0x01488AD0
+    bool IsReactingToGrenade() const { return m_bReactingToGrenade; }
+    // match: 0x0148A530
+    static float GetFriendlyFireRange() { return s_fFriendlyFireRange; }
+    // match: 0x0148A570
+    static float GetFriendlyFireSineHalfHorizontalConeAngle() { return s_fFriendlyFireSineHalfHorizontalConeAngle; }
+    // match: 0x0148A5B0
+    static float GetFriendlyFireSineHalfVerticalConeAngle() { return s_fFriendlyFireSineHalfVerticalConeAngle; }
     // match: 0x01544B60
     const Sniper2_SquadTargetingInfo &GetCurrentTargetingInfo() const { return m_xCurrentTargetingInfo; }
+
+
+
+
+
+
+
+
+    enum AI_SKILL_LEVELS {
+        AI_SKILL_LEVEL_LOW = 0,
+        AI_SKILL_LEVEL_MEDIUM = 1,
+        AI_SKILL_LEVEL_HIGH = 2,
+        NUM_AI_SKILL_LEVELS = 3,
+    };
     Axon_Project_Brain::AI_SKILL_LEVELS GetAISkillLevel() const;
+
+    enum WEAPON_STATES {
+        WEAPON_STATE_IDLE = 0,
+        WEAPON_STATE_FIREING = 1,
+        WEAPON_STATE_RELOADING = 2,
+    };
+
+    enum WEAPON_MODE {
+        WEAPON_MODE_NORMAL = 0,
+        WEAPON_MODE_SCOPED = 1,
+    };
     void SetWeaponModeScoped();
     void SetWeaponModeNormal();
     void SetWeaponState(Axon_Project_Brain::WEAPON_STATES eWeaponState);
     Axon_Project_Brain::WEAPON_STATES GetWeaponState() const;
     Asura_Vector_3 &GetDesiredAimDirection();
     Asura_Vector_3 &GetCurrentAimDirection();
+    struct WPInfo { /* 0x0000 */ unsigned int m_uWPID; /* 0x0004 */ unsigned int m_uScore; };
     /* 0x0138 */ Asura_List<Axon_Project_Brain::WPInfo> m_xWPInfoList;
     void RenderPosEvalResults();
     void DestroyList();
@@ -222,7 +486,33 @@ protected:
     virtual Asura_String GetBehaviourName(const unsigned int uBehaviourType) const;
     virtual Axon_Behaviour *CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory);
     virtual void InitialiseTestParams(const Asura_Blueprint &xBlueprint);
-    void DoKnowledgeUpdate(float fTimeslice);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014519D0
+    void DoKnowledgeUpdate(const float fTimeslice) { UpdateKnowledge(fTimeslice); }
     void DoKnowledgePerFrameUpdate(float fTimeslice);
     void UpdateMovementDirection(float fTimeslice);
     void UpdateAimDirection(float fTimeslice);
@@ -235,7 +525,21 @@ protected:
     void AddToSquad();
     void RemoveFromSquad();
     bool UseRescueBehaviour() const;
-    bool ShouldResuscitateOnTheSpot() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0145A400
+    bool ShouldResuscitateOnTheSpot() const { return m_bResuscitateOnTheSpot; }
     bool UseTurretBehaviour() const;
     bool ShouldDismountTurret() const;
     bool IsAtSniperPoint() const;
@@ -363,14 +667,6 @@ extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_RIGHT;
 
 
 
-// match: 0x0147FD60
-inline TacticalNavData &Axon_Project_Brain::GetTacticalNavData() { return m_xNavData; }
-
-
-
-
-// match: 0x0144ACB0
-inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_uActorToRescueGuid; }
 
 
 
@@ -384,16 +680,12 @@ inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_
 
 
 
-// match: 0x01456DC0
-inline unsigned int Axon_Project_Brain::GetTurretToMountGuid() const { return m_uTurretToMountGuid; }
 
-// match: 0x01487130
-inline void Axon_Project_Brain::ClearDismountTurretRequest() { m_bRequestDismountTurret = false; }
-// match: 0x01487180
-inline void Axon_Project_Brain::SetIsDismountingTurret(const bool bIsDismountingTurret) { m_bIsDismountingTurret = bIsDismountingTurret; }
 
-// match: 0x014678D0
-inline unsigned int Axon_Project_Brain::GetCurrentAnimTemplateID() { return m_xCurrentAnimTmplData.m_uAnimTemplateSequenceID; }
+
+
+
+
 
 // addr: 0x01A315AC
 extern const char *s_szSniper2AIAlertStateDescription;
@@ -432,19 +724,7 @@ extern const char *s_aszSniper2MovementSpeedStrings[4];
 // addr: 0x01A316A4
 extern const char *s_aszSniper2AIWeaponTypeStrings[4];
 
-// match: 0x0148EF30
-inline bool Axon_Project_Brain::GetInitiallyAlerted() const { return m_bInitiallyAlerted; }
 
-// match: 0x01489820
-inline float Axon_Project_Brain::GetSniperTimeDelayBetweenShots() const { return m_fSniperTimeDelayBetweenShots; }
-// match: 0x01488AD0
-inline bool Axon_Project_Brain::IsReactingToGrenade() const { return m_bReactingToGrenade; }
-// match: 0x0148A530
-inline float Axon_Project_Brain::GetFriendlyFireRange() { return s_fFriendlyFireRange; }
-// match: 0x0148A570
-inline float Axon_Project_Brain::GetFriendlyFireSineHalfHorizontalConeAngle() { return s_fFriendlyFireSineHalfHorizontalConeAngle; }
-// match: 0x0148A5B0
-inline float Axon_Project_Brain::GetFriendlyFireSineHalfVerticalConeAngle() { return s_fFriendlyFireSineHalfVerticalConeAngle; }
 
 // addr: 0x01E61E6C
 extern float fSNIPER_LOW_COVER_LEFT_MOVE_AMOUNT_SIDE;

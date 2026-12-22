@@ -1020,8 +1020,8 @@ void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
   }
 }
 // match: 0x0144C8C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage) {
+bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage)
+{
     switch (pxMessage->GetMsgID()) {
 
         case SNIPER2_MSGID_ITEM_BEGIN_IDLING: {
@@ -4618,8 +4618,8 @@ bool Axon_Project_Brain::SetProperty(const unsigned int uProperty, const Asura_A
     }
 
 }
+
 // match: 0x0145B2C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);
