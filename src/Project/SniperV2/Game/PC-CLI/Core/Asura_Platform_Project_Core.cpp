@@ -6,7 +6,7 @@
 #include "GUIMenu/Asura_GUIMenu_Includes.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Input/Asura_ControlMap.h"
-
+#include "Camera/Asura_Camera.h"
 
 
 

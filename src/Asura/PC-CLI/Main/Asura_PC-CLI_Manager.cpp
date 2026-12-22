@@ -340,8 +340,8 @@ bool Asura_PCCLI_Manager::ConsoleCmd_ExecConfig(const wchar_t *wszFile, bool bIn
     return true;
 }
 
+
 // match: 0x013E8ED0
-// stop: PCH includes winsock.h via windows.h (no WIN32_LEAN_AND_MEAN), so inet_addr lacks winsock2.h dllimport
 // Asura_PCCLI_Manager::ConsoleCmd_IP
 bool Asura_PCCLI_Manager::ConsoleCmd_IP(const wchar_t *wszIP, bool bInterrogate, bool bHelp)
 {

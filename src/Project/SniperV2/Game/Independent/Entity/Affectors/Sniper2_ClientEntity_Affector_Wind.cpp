@@ -12,13 +12,13 @@
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_Message.h"
 #include "Affectors/Asura_Affector_Global.h"
+#include "Core/Asura_Graph_Store.h"
 // data: 0x01E65FCC
 Sniper2_ClientEntity_Affector_Wind *Sniper2_ClientEntity_Affector_Wind::s_pxWindInstance = NULL;
 // data: 0x01A36728
 int Sniper2_ClientEntity_Affector_Wind::s_iAffectorHandle = -1;
 // data: 0x01E65FD0
 static bool dvs_RenderDebuginfo = false;
-
 
 
 
