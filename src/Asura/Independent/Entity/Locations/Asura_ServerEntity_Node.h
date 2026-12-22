@@ -53,7 +53,7 @@ public:
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     // match: 0x00DD5970
     virtual void SetIsOccupied(const bool bIsOccupied) { m_bIsOccupied = bIsOccupied; }
-    void SetPosition(const Asura_Vector_3 &xPos);
+    void SetPosition(const Asura_Vector_3 &xPos) { m_xPosition = xPos; } // match: 0x01614260
     // match: 0x00DE1E40
     unsigned int GetNumberLinks() const { return m_uNumberOfSplines; }
     // match: 0x00DE1E90
