@@ -8,7 +8,33 @@ class Asura_Vector_3;
 class Sniper2_ServerEntity_Projectile;
 class Sniper2_ServerProjectile_GenericProjectile;
 
-// pdbx: 0x24CA1, 100 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_Message_ProjectileClientUpdate : public Asura_Message_PhysicalObject_ClientUpdate {
 public:
     // match: 0x015BD800
@@ -27,7 +53,9 @@ public:
     void FillProjectile(const Sniper2_ServerEntity_Projectile *pxData);
     static void RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+
+    // match: 0x015C3240
+    static unsigned char GetNumFields() { return Asura_Message_PhysicalObject_ClientUpdate::GetNumFields() + 5; }
     typedef Asura_Message_PhysicalObject_ClientUpdate PARENT;
 protected:
     /* 0x0050 */ unsigned int m_uOwnerGuid;
@@ -37,7 +65,11 @@ protected:
     /* 0x0060 */ unsigned int m_uMyBP;
 };
 
-// pdbx: 0x24CA3, 104 bytes
+
+
+
+
+
 class Sniper2_Message_GenericProjectileClientUpdate : public Sniper2_Message_ProjectileClientUpdate {
 public:
     // match: 0x015BFB70
@@ -46,13 +78,18 @@ public:
     void FillGenericProjectile(const Sniper2_ServerProjectile_GenericProjectile *pxData);
     static void RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+
+
+    // match: 0x015C36C0
+    static unsigned char GetNumFields() { return Sniper2_Message_ProjectileClientUpdate::GetNumFields() + 1; }
     typedef Sniper2_Message_ProjectileClientUpdate PARENT;
 protected:
     /* 0x0064 */ unsigned int m_uTargetGuid;
 };
 
-// pdbx: 0x1302F, 60 bytes
+
+
+
 class Sniper2_Message_CreateGenericProjectile {
 public:
     void SetPosition(const Asura_Vector_3 &xPos);
@@ -89,8 +126,3 @@ protected:
     /* 0x0034 */ unsigned int m_uTargetGuid;
     /* 0x0038 */ bool m_bExplodeImmediately;
 };
-
-// match: 0x015C3240
-inline unsigned char Sniper2_Message_ProjectileClientUpdate::GetNumFields() { return Asura_Message_PhysicalObject_ClientUpdate::GetNumFields() + 5; }
-// match: 0x015C36C0
-inline unsigned char Sniper2_Message_GenericProjectileClientUpdate::GetNumFields() { return Sniper2_Message_ProjectileClientUpdate::GetNumFields() + 1; }
