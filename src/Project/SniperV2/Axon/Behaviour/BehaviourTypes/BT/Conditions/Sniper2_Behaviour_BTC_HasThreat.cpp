@@ -1,8 +1,8 @@
 #include "Behaviour/BehaviourTypes/BT/Conditions/Sniper2_Behaviour_BTC_HasThreat.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Knowledge/Sniper2_Knowledge_System_Actor.h"
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

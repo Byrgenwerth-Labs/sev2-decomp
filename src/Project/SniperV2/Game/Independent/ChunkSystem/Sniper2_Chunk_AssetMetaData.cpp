@@ -11,7 +11,7 @@
 #include "Core/Asura_HashedList.h"
 #include "Network/Online/Asura_Lobby_Types.h"
 #include "Actor/Sniper2_Actor_HUDHandler.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

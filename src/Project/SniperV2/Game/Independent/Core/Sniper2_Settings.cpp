@@ -9,7 +9,7 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Network/Asura_NetTransport_System.h"
 #include "Network/Asura_Network.h"
-#include "Network/Asura_Message.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "Camera/Asura_Camera.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 // data: 0x01A33FD4

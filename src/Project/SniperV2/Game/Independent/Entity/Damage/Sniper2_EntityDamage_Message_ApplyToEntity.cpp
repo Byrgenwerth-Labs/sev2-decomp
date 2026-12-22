@@ -8,9 +8,9 @@
 #include "Animation/Asura_PlatformHierarchy.h"
 #include "Animation/Asura_Hierarchy_Tween.h"
 #include "Entity/Container/Asura_ContainerState.h"
-
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

@@ -8,6 +8,8 @@
 #include "Core/Asura_Timers.h"
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_NetMsg.h"
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x019DE5FC
 const float fSNIPER2_ACTOR_HEALTHMIN = 0.0f;
 // data: 0x019DE600
@@ -22,8 +24,6 @@ static float dbg_fSniper2PhysicalObjectOrientationChangeThreshold = 0.01f;
 
 // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance (guess: the macro and its name are ours)
 #define SNIPER2_NETMSG_OFFSET(xDummy, xMember) (reinterpret_cast<unsigned int>(&(xDummy).xMember) - reinterpret_cast<unsigned int>(&(xDummy)))
-
-
 
 
 

@@ -78,7 +78,7 @@
 #include "FacialAnimation/Asura_FacialAnimation_Face.h"
 #include "FacialAnimation/Asura_FacialAnimation_FaceAnimation.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 // data: 0x01A45380
 void (__cdecl *Asura_Core::s_pfnRequestQuit)() = NULL;
 // data: 0x01A45384

@@ -5,15 +5,15 @@
 #include "Network/Asura_Network.h"
 #include "Network/Sniper2_MessageBuffer.h"
 #include "Animation/Asura_Hierarchy_Tween.h"
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Entity/Container/Asura_ContainerState.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 // data: 0x01E64F20
 unsigned int Sniper2_Message_EntityDamage_RequestVictim::s_uCacheIndex = 0;
 
 // data: 0x01E64F38
 Sniper2_Message_EntityDamage_RequestVictim_Cache_Entry Sniper2_Message_EntityDamage_RequestVictim::s_axRequestVictimCache[10];
-
-
-
-
 
 
 

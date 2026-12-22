@@ -7,7 +7,7 @@
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

@@ -2,7 +2,7 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Network/Asura_NetLinkManager.h"
-
+#include "FrontEnd/Sniper2_FrontEnd_HashIDs.h"
 
 
 
