@@ -17,7 +17,7 @@ class Asura_Vector_3;
 // vtable: 0x01945110
 class Asura_Entity {
     friend class Asura_EntityClass_Registry;
-    friend class Asura_Entity_Server;
+    friend class Asura_Entity_Server; friend class Asura_Entity_System; // guess
 public:
     class Status {
     public:
@@ -213,7 +213,7 @@ public:
         /* 0x0010 */ Asura_EventAndMessage *m_pxEvents;
         /* 0x0014 */ bool m_bReadEvents;
     };
-    typedef Asura_Entity PARENT;
+    typedef Asura_Entity PARENT; friend class Asura_Entity_System; // guess
     virtual ~Asura_Entity_Server();
     virtual bool HasClientEntities() const; // vtable +0x5C
     void SetAlwaysUpdateClient(bool bEnable);
@@ -285,7 +285,7 @@ public:
 // pdbx: 0x2BA6, 40 bytes
 class Asura_Entity_Client : virtual public Asura_Entity {
 public:
-    typedef Asura_Entity PARENT;
+    typedef Asura_Entity PARENT; friend class Asura_Entity_System; // guess
     virtual ~Asura_Entity_Client();
     virtual void SetAsDestroyed();
     bool IsUpdateable() const;
