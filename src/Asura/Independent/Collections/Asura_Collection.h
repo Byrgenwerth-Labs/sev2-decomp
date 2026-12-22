@@ -45,8 +45,8 @@ public:
     Asura_ReferenceWrapper(T &xData) : m_xData(xData) {}
     // match: 0x00C3EB30
     Asura_ReferenceWrapper(const Asura_ReferenceWrapper<T> &xOther) : m_xData(xOther.m_xData) {}
-    operator T &() { return m_xData; }
-    operator const T &() const { return m_xData; }
+    operator T &() { return m_xData; } // match: 0x00C3E9A0
+    operator const T &() const { return m_xData; } // match: 0x00EBDD80
 private:
     Asura_ReferenceWrapper();
     Asura_ReferenceWrapper &operator=(const Asura_ReferenceWrapper &);
@@ -167,7 +167,7 @@ public:
     Asura_ConstReferenceWrapper(const Asura_ConstReferenceWrapper<T> &xOther) : m_xData(xOther.m_xData) {}
 
 
-    operator T const &() const { return m_xData; }
+    operator T const &() const { return m_xData; } // match: 0x00BBEFF0
     // match: 0x018023D0
     bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return m_xData == xOther.m_xData; }
 private:
