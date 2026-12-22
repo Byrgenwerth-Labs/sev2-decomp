@@ -72,6 +72,7 @@ private:
 class Sniper2_Message_ActorLaunchProjectile {
 public:
 
+
     unsigned short GetClassification() const;
 
     unsigned int GetGuid() const { return m_uGuid; } // match: 0x0157E570
