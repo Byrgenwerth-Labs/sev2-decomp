@@ -162,6 +162,7 @@ public:
     unsigned int GetAttachmentID() const { return m_uAttachmentHash; }
     virtual void ChangeItemLocation(const unsigned int uNewMarkerPointID); // vtable +0x40
     unsigned int GetItemCurrentLocation() const;
+    // match: 0x016F4D30
     unsigned int GetItemImageHash() const { return m_uHUDImage_Hash; }
     // match: 0x016AAD20
     virtual bool GetCanUseIdling(const bool bInstant, const unsigned int uTransitionType) const { return true; } // vtable +0x44
