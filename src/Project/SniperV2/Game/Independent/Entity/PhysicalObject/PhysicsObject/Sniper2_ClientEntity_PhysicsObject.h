@@ -4,7 +4,7 @@
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
+#include "Core/Asura_HashedList.h" // guess: the body of FindEntity needs the complete list
 class Asura_Message;
 class Sniper2_Message_PhysicsObject_ClientUpdate;
 // vtable: 0x019E1D00
@@ -15,13 +15,13 @@ class Sniper2_Message_PhysicsObject_ClientUpdate;
 class Sniper2_ClientEntity_PhysicsObject : public Sniper2_ClientEntity_PhysicalObject, virtual public Asura_ClientEntity_PhysicsObject {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
-    static Sniper2_ClientEntity_PhysicsObject *FindEntity(unsigned int uGUID);
+    static Sniper2_ClientEntity_PhysicsObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientEntity_PhysicsObject> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    bool IsIgnoredForMoves();
-    bool IsIgnoredForCover();
-    bool IsIgnoredForProne();
+    bool IsIgnoredForMoves() { return m_bIgnoreForMoves; }
+    bool IsIgnoredForCover() { return m_bIgnoreForCover; }
+    bool IsIgnoredForProne() { return m_bIgnoreForProne; }
 protected:
     Sniper2_ClientEntity_PhysicsObject(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_PhysicsObject();
