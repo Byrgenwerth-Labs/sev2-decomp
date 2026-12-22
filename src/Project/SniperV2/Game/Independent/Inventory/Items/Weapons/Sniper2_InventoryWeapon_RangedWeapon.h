@@ -107,7 +107,7 @@ public:
     unsigned int GetNumProjectilesPerShot() const { return m_uNumProjectilesPerShot; }
     // match: 0x01489DF0
     bool IsFullAuto() const { return m_bIsFullAuto; }
-    bool GetEnableForceReloadFlag() const { return (m_uFlags >> 1 & 1) != 0; }
+    bool GetEnableForceReloadFlag() const { return m_bEnableForceReload; }
     unsigned int GetClickHash() const { return m_uClickHash; }
     unsigned int GetClickHashDirect() const { return m_uClickHashDirect; }
     Asura_Graph<float> *GetWeaponRecoil() const;
@@ -125,7 +125,7 @@ public:
     bool ReadyToAutoReloadNow() const;
     bool IsReloading() const { return m_bIsReloading; }
     bool IsSingleBulletReload() const { return m_bSingleBulletReload; }
-    bool IsSilenced() const { return (m_uFlags >> 2 & 1) != 0; }
+    bool IsSilenced() const { return m_bIsSilenced; }
     float GetMaxRange() const;
     unsigned int GetPickupWeaponBlueprintHash() const { return m_uPickupWeaponBlueprintHash; }
     unsigned int GetPickupAmmoBlueprintHash() const;
@@ -251,9 +251,11 @@ protected:
     /* 0x0200 */ float m_fGutIncapacitateRadius;
     union {
         /* 0x0204 */ unsigned int m_uFlags;
-        /* 0x0204:0 */ unsigned int m_bIsFullAuto : 1;
-        /* 0x0204:1 */ unsigned int m_bEnableForceReload : 1;
-        /* 0x0204:2 */ unsigned int m_bIsSilenced : 1;
+        struct {
+            /* 0x0204:0 */ unsigned int m_bIsFullAuto : 1;
+            /* 0x0204:1 */ unsigned int m_bEnableForceReload : 1;
+            /* 0x0204:2 */ unsigned int m_bIsSilenced : 1;
+        };
     };
     const Sniper2_InventoryWeapon_RangedWeapon *GetClientRangedWeapon() const;
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState);
