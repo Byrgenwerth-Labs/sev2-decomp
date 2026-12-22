@@ -133,8 +133,8 @@ bool Asura_ServerNode_GS2Attractor::HandleMessage(const Asura_Message *pxMessage
 
     return bHandled ? true : PARENT::HandleMessage(pxMessage);
 }
+
 // match: 0x00DE5C70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerNode_GS2Attractor::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;

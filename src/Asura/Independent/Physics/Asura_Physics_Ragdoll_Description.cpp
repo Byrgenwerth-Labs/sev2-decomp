@@ -96,8 +96,8 @@ const Asura_Physics_Ragdoll_Desc_Joint &Asura_Physics_Ragdoll_Description::GetJo
 {
     return m_pxJoints[uIndex];
 }
+
 // match: 0x0111B7C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static int SortJoints(const void *pData1, const void *pData2)
 {
     const Asura_Physics_Ragdoll_Desc_Joint &xData1 = *static_cast<const Asura_Physics_Ragdoll_Desc_Joint *>(pData1);

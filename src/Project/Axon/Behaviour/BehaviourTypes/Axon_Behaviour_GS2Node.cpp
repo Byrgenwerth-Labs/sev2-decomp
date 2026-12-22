@@ -227,8 +227,8 @@ void Axon_Behaviour_GS2Node::HandleParams(const Axon_BehaviourParams *pxParams)
         SetRequestUpdateOnFinish(pxParams->ShouldRequestUpdateOnFinish());
     }
 }
+
 // match: 0x01806150
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Axon_Behaviour_GS2Node::HandleMessage
 bool Axon_Behaviour_GS2Node::HandleMessage(const Asura_Message *pxMessage)
 {
