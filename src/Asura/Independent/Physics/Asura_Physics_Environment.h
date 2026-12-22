@@ -16,32 +16,23 @@ class Asura_Physics_Environment_EdgeFlags;
 class Asura_StaticBVH;
 class Asura_Vector_3;
 
-// pdbx: 0x13CFE, 16 bytes
-class Asura_Physics_Environment_Poly {
+// guess: Asura_Physics_Environment_EdgeFlags: read by 1 modules; narrowest common header (15 readers)
+// pdbx: 0x13FAC, 1 bytes
+class Asura_Physics_Environment_EdgeFlags {
 public:
-    unsigned int GetVertexID0() const;
-    unsigned int GetVertexID1() const;
-    unsigned int GetVertexID2() const;
-    unsigned int GetVertexID3() const;
-    bool IsQuad() const;
-    unsigned short GetPolyFlags() const;
-    unsigned int GetMaterialHash() const;
-private:
-    /* 0x0000 */ unsigned short m_usVertexID0_Low;
-    /* 0x0002 */ unsigned short m_usVertexID1_Low;
-    /* 0x0004 */ unsigned short m_usVertexID2_Low;
-    /* 0x0006 */ unsigned short m_usVertexID3_Low;
     union {
         struct {
-            /* 0x0008:0 */ unsigned short m_usVertexID0_High : 4;
-            /* 0x0008:4 */ unsigned short m_usVertexID1_High : 4;
-            /* 0x0008:8 */ unsigned short m_usVertexID2_High : 4;
-            /* 0x0008:12 */ unsigned short m_usVertexID3_High : 4;
+            /* 0x0000:0 */ unsigned char m_bEdge0IsConvex : 1;
+            /* 0x0000:1 */ unsigned char m_bEdge1IsConvex : 1;
+            /* 0x0000:2 */ unsigned char m_bEdge2IsConvex : 1;
+            /* 0x0000:3 */ unsigned char m_bEdge3IsConvex : 1;
+            /* 0x0000:4 */ unsigned char m_bVertex0IsConvex : 1;
+            /* 0x0000:5 */ unsigned char m_bVertex1IsConvex : 1;
+            /* 0x0000:6 */ unsigned char m_bVertex2IsConvex : 1;
+            /* 0x0000:7 */ unsigned char m_bVertex3IsConvex : 1;
         };
-        /* 0x0008 */ unsigned short m_usHighBits;
+        /* 0x0000 */ unsigned char m_ucFlags;
     };
-    /* 0x000A */ unsigned short m_usPolyFlags;
-    /* 0x000C */ unsigned int m_uMaterialID;
 };
 
 
@@ -72,35 +63,56 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x010EFC10
-inline bool Asura_Physics_Environment_Poly::IsQuad() const { return GetVertexID3() != 0xFFFFF; }
-
-// pdbx: 0x13D0B, 16 bytes
-class Asura_Physics_Environment_Vertex {
+// pdbx: 0x13CFE, 16 bytes
+class Asura_Physics_Environment_Poly {
 public:
-    const Asura_AVector3 &GetPosition() const;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+
+    // match: 0x00BD38C0
+    unsigned int GetVertexID0() const // match: 0x00BD38C0
+    {
+        unsigned int uIndex = m_usVertexID0_High;
+        return (uIndex << 16) + m_usVertexID0_Low;
+    }
+    // match: 0x00BD3920
+    unsigned int GetVertexID1() const // match: 0x00BD3920
+    {
+        unsigned int uIndex = m_usVertexID1_High;
+        return (uIndex << 16) + m_usVertexID1_Low;
+    }
+    // match: 0x00BD3990
+    unsigned int GetVertexID2() const // match: 0x00BD3990
+    {
+        unsigned int uIndex = m_usVertexID2_High;
+        return (uIndex << 16) + m_usVertexID2_Low;
+    }
+    // match: 0x00BD3A00
+    unsigned int GetVertexID3() const // match: 0x00BD3A00
+    {
+        unsigned int uIndex = m_usVertexID3_High;
+        return (uIndex << 16) + m_usVertexID3_Low;
+    }
+
+    bool IsQuad() const { return GetVertexID3() != 0xFFFFF; } // match: 0x010EFC10
+
+    unsigned short GetPolyFlags() const { return m_usPolyFlags; } // match: 0x00BD36B0
+
+    unsigned int GetMaterialHash() const { return m_uMaterialID; } // match: 0x00BD36F0
 private:
-    /* 0x0000 */ Asura_AVector3 m_xPosition;
+    /* 0x0000 */ unsigned short m_usVertexID0_Low;
+    /* 0x0002 */ unsigned short m_usVertexID1_Low;
+    /* 0x0004 */ unsigned short m_usVertexID2_Low;
+    /* 0x0006 */ unsigned short m_usVertexID3_Low;
+    union {
+        struct {
+            /* 0x0008:0 */ unsigned short m_usVertexID0_High : 4;
+            /* 0x0008:4 */ unsigned short m_usVertexID1_High : 4;
+            /* 0x0008:8 */ unsigned short m_usVertexID2_High : 4;
+            /* 0x0008:12 */ unsigned short m_usVertexID3_High : 4;
+        };
+        /* 0x0008 */ unsigned short m_usHighBits;
+    };
+    /* 0x000A */ unsigned short m_usPolyFlags;
+    /* 0x000C */ unsigned int m_uMaterialID;
 };
 
 // pdbx: 0x13D1D, 8 bytes
@@ -147,25 +159,6 @@ private:
     /* 0x0008 */ Asura_Collection_SortedVector<Asura_Physics_Environment_LOSPenetrationData,Asura_Physics_Environment_LOSPenetrationData,Asura_GeneralPurposeFunctors::LessThan<Asura_Physics_Environment_LOSPenetrationData> > &m_xPenetrationData;
 };
 
-// guess: Asura_Physics_Environment_EdgeFlags: read by 1 modules; narrowest common header (15 readers)
-// pdbx: 0x13FAC, 1 bytes
-class Asura_Physics_Environment_EdgeFlags {
-public:
-    union {
-        struct {
-            /* 0x0000:0 */ unsigned char m_bEdge0IsConvex : 1;
-            /* 0x0000:1 */ unsigned char m_bEdge1IsConvex : 1;
-            /* 0x0000:2 */ unsigned char m_bEdge2IsConvex : 1;
-            /* 0x0000:3 */ unsigned char m_bEdge3IsConvex : 1;
-            /* 0x0000:4 */ unsigned char m_bVertex0IsConvex : 1;
-            /* 0x0000:5 */ unsigned char m_bVertex1IsConvex : 1;
-            /* 0x0000:6 */ unsigned char m_bVertex2IsConvex : 1;
-            /* 0x0000:7 */ unsigned char m_bVertex3IsConvex : 1;
-        };
-        /* 0x0000 */ unsigned char m_ucFlags;
-    };
-};
-
 // guess: Asura_RayTestFunctor: out-of-line functions in Asura_Physics_Environment.cpp (9)
 // pdbx: 0x1CFD7, 16 bytes
 class Asura_RayTestFunctor {
@@ -187,16 +180,23 @@ private:
     /* 0x000C */ Asura_LOS_OutputData *m_pxOutputData;
 };
 
-inline const Asura_AVector3 &Asura_Physics_Environment_Vertex::GetPosition() const
-{
-    return m_xPosition;
-}
 
 
 
 
 
-
+// pdbx: 0x13D0B, 16 bytes
+class Asura_Physics_Environment_Vertex {
+public:
+    // match: 0x00BD3A70
+    const Asura_AVector3 &GetPosition() const
+    {
+        return m_xPosition;
+    }
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+private:
+    /* 0x0000 */ Asura_AVector3 m_xPosition;
+};
 
 
 
@@ -276,7 +276,7 @@ public:
     static bool ReadFromChunkStream(Asura_Chunk_Stream &xStream, int iVersion);
     static bool FindPolyInLOS(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData);
     static void FindALLPolysInLOSPenetration(const Asura_LOS_InputData *pxInputData, Asura_Collection_SortedVector<Asura_Physics_Environment_LOSPenetrationData,Asura_Physics_Environment_LOSPenetrationData,Asura_GeneralPurposeFunctors::LessThan<Asura_Physics_Environment_LOSPenetrationData> > &xLOSPenetrationData);
-    static const Asura_AVector3 &GetFaceVertex(unsigned int uFaceID, unsigned int uVertex);
+
 
 
 
@@ -343,41 +343,41 @@ public:
         xNormal.Normalise();
     }
 
+    // match: 0x00BD3730
+    static const Asura_AVector3 &GetFaceVertex(unsigned int uFaceID, unsigned int uVertex)
+    {
+        ASURA_ASSERT((uFaceID>>1) < s_uTotalNumberOfPolys, "Code bug: invalid vertex");
 
+        const bool bSecondTriOfQuad = uFaceID & 1;
 
+        if (bSecondTriOfQuad)
+        {
+            uVertex = (uVertex + 2) & 3;
+        }
 
+        const Asura_Physics_Environment_Poly &xPoly = s_pxPolys[uFaceID >> 1];
 
+        switch (uVertex)
+        {
+        default:
+            {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                return s_pxVertices[xPoly.GetVertexID0()].GetPosition();
+            }
+        case 1:
+            {
+                return s_pxVertices[xPoly.GetVertexID1()].GetPosition();
+            }
+        case 2:
+            {
+                return s_pxVertices[xPoly.GetVertexID2()].GetPosition();
+            }
+        case 3:
+            {
+                return s_pxVertices[xPoly.GetVertexID3()].GetPosition();
+            }
+        }
+    }
     // match: 0x010D3B10
     static const Asura_AVector3 &GetVertex(unsigned int uVertexID)
     {

@@ -5554,8 +5554,8 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
 
     return false;
 }
-
 // match: 0x017367D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCenterPosition, const Asura_Vector_3 &xCoverNormal, bool bDoRetest)
 {
 

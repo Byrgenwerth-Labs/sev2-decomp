@@ -286,88 +286,88 @@ public:
     void MergeIsland(Asura_Physics_Island *pxOtherIsland)
     {
         ASURA_ASSERT(pxOtherIsland != this, "Cannot merge with self");
+
+
+
+
+
+
+
+
+
+
         for (Asura_Physics_Island_ObjectNode *pxNode = pxOtherIsland->m_pxObjectNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             pxNode->m_pxData->SetIsland(this);
         }
+
         for (Asura_Physics_Island_RagdollNode *pxNode = pxOtherIsland->m_pxRagdollNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             pxNode->m_pxData->SetIsland(this);
         }
+
+
+
         MergeList<Asura_Physics_Island_ObjectNode>(m_pxObjectNode, pxOtherIsland->m_pxObjectNode);
         MergeList<Asura_Physics_Island_RagdollNode>(m_pxRagdollNode, pxOtherIsland->m_pxRagdollNode);
+
         MergeList<Asura_Physics_Island_SingleBodyConstraintNode>(m_pxSingleBodyConstraintNode, pxOtherIsland->m_pxSingleBodyConstraintNode);
         MergeList<Asura_Physics_Island_TwoBodyConstraintNode>(m_pxTwoBodyConstraintNode, pxOtherIsland->m_pxTwoBodyConstraintNode);
 
+
+
         if (m_pxPairingNode != NULL)
         {
-            Asura_Physics_Island_PairingNode *pxPrevNode = NULL;
-            Asura_Physics_Island_PairingNode *pxNextNode = m_pxPairingNode;
-            Asura_Physics_Island_PairingNode *pxOtherNode = pxOtherIsland->m_pxPairingNode;
-            while (pxNextNode != NULL && pxOtherNode != NULL)
             {
-                if (pxNextNode->m_pxData->GetPairingHashID() < pxOtherNode->m_pxData->GetPairingHashID())
+                Asura_Physics_Island_PairingNode *pxPrevNode = NULL;
+                Asura_Physics_Island_PairingNode *pxNextNode = m_pxPairingNode;
+
+                Asura_Physics_Island_PairingNode *pxOtherNode = pxOtherIsland->m_pxPairingNode;
+
+                while (pxNextNode != NULL && pxOtherNode != NULL)
                 {
-                    pxPrevNode = pxNextNode;
-                    pxNextNode = pxNextNode->m_pxNextNode;
+                    if (pxNextNode->m_pxData->GetPairingHashID() < pxOtherNode->m_pxData->GetPairingHashID())
+                    {
+                        pxPrevNode = pxNextNode;
+                        pxNextNode = pxNextNode->m_pxNextNode;
+
+                    } else {
+
+
+                        Asura_Physics_Island_PairingNode *pxNodeToInsert = pxOtherNode;
+
+
+                        pxOtherNode = pxOtherNode->m_pxNextNode;
+
+
+                        AddNodeAfter<Asura_Physics_Island_PairingNode>(pxNodeToInsert, m_pxPairingNode, pxPrevNode);
+
+
+                        pxPrevNode = pxNodeToInsert;
+                    }
                 }
-                else
+
+
+                if (pxOtherNode != NULL && pxPrevNode != NULL)
                 {
-                    Asura_Physics_Island_PairingNode *pxNodeToInsert = pxOtherNode;
-                    pxOtherNode = pxOtherNode->m_pxNextNode;
-                    AddNodeAfter<Asura_Physics_Island_PairingNode>(pxNodeToInsert, m_pxPairingNode, pxPrevNode);
-                    pxPrevNode = pxNodeToInsert;
+                    ASURA_ASSERT(m_pxPairingNode != pxOtherNode, "Fail");
+                    ASURA_ASSERT(pxPrevNode != pxOtherNode, "Fail");
+
+                    pxPrevNode->m_pxNextNode = pxOtherNode;
                 }
-            }
-            if (pxOtherNode != NULL)
-            {
-                if (pxPrevNode != NULL)
-                {
+            } // guess: an extra scope around the merge (ucIgnore scope numbers of the asserts)
 
+        } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                ASURA_ASSERT(m_pxPairingNode != pxOtherNode, "Fail");
-                ASURA_ASSERT(pxPrevNode != pxOtherNode, "Fail");
-                pxPrevNode->m_pxNextNode = pxOtherNode;
-                }
-            }
-        }
-        else
-        {
             m_pxPairingNode = pxOtherIsland->m_pxPairingNode;
         }
+
+
         pxOtherIsland->m_pxPairingNode = NULL;
+
+
         m_bRequestWakeAllObjects |= pxOtherIsland->ShouldWakeAllObjects();
     }
-
-
-
-
-
 
 
 
