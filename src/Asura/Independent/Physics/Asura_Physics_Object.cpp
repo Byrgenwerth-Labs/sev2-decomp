@@ -61,8 +61,8 @@ Asura_Physics_Object *Asura_Physics_Object::Create(ASURA_PHYSICS_OBJECT_TYPE eTy
             pxInstance->m_bAxiallyAligned = 1;
             pxInstance->m_bActor = 1;
             pxInstance->m_fFriction = 0.0f;
+            break;
         }
-        break;
     case ASURA_PHYSICS_OBJECT_DYNAMIC: {
         pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateDynamicInstance();
         break; }

@@ -66,26 +66,26 @@ const wchar_t *Asura_FMVSubtitles::GetSubtitleByTime(unsigned int uFMVHash, floa
 
 
     Asura_FMVSubtitle_Line *pxSubtitleLine = NULL;
+    {
+        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_FMVSubtitle_Line *> > xIter = pxSubtitleFMV->m_xLines.BeginIteration();
 
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_FMVSubtitle_Line *> > xIter = pxSubtitleFMV->m_xLines.BeginIteration();
+        while (!xIter.IsDone()) {
 
-    while (!xIter.IsDone()) {
+            Asura_FMVSubtitle_Line *pxFindLine = xIter.GetData();
 
-        Asura_FMVSubtitle_Line *pxFindLine = xIter.GetData();
+            if (fTime > pxFindLine->m_fStartTime && fTime < pxFindLine->m_fEndTime) {
 
-        if (fTime > pxFindLine->m_fStartTime && fTime < pxFindLine->m_fEndTime) {
-
-            pxSubtitleLine = pxFindLine;
-            break;
+                pxSubtitleLine = pxFindLine;
+                break;
+            }
+            xIter.Next();
         }
-        xIter.Next();
+
+        if (pxSubtitleLine == NULL) {
+
+            return NULL;
+        }
     }
-
-    if (pxSubtitleLine == NULL) {
-
-        return NULL;
-    }
-
 
     const float fFade = Asura_Maths::Min(fTime - pxSubtitleLine->m_fStartTime, pxSubtitleLine->m_fEndTime - fTime);
     fAlpha = Asura_Maths::Min(1.0f, fFade / fASURA_DEFAULT_SUBTITLE_FADE_TIME);

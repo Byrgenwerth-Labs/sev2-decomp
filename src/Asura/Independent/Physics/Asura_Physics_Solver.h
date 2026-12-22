@@ -1462,47 +1462,47 @@ inline void Asura_Physics_SetupConeTwistConstraint(Asura_Physics_Solver_ConeTwis
 
 
 
-
-    Asura_Quat xZeroTwist;
-    xZeroTwist.RotationFromAToB(xJBAxisZ, xJAAxisZ);
-
-
-    Asura_AVector3 xZeroTwistAxisX = xZeroTwist.RotateVector(xJBAxisX);
-
-
-
-    float fDotXY = xZeroTwistAxisX * xJAAxisY;
-    float fTwist = ApproxAbsArcTan2(fDotXY, xZeroTwistAxisX * xJAAxisX);
-
-    const float fTwistLimit = Asura_Maths::Max<float>(fASURA_CONE_TWIST_CONSTRAINT_MIN_TWIST_LIMIT, xJoint.GetTwistLimit());
-
-    if (fTwist > fTwistLimit)
-
-
     {
-        float fError = fTwist - fTwistLimit;
-
-        const float fScaledError = fError / Asura_Physics_System::s_fRagdollJointAlpha;
-
-        xConstraint.m_fTwistError = Asura_Maths::Min<float>((fScaledError * fScaledError) * fScaledError, fError);
+        Asura_Quat xZeroTwist;
+        xZeroTwist.RotationFromAToB(xJBAxisZ, xJAAxisZ);
 
 
+        Asura_AVector3 xZeroTwistAxisX = xZeroTwist.RotateVector(xJBAxisX);
 
 
 
-        float fSign = Asura_Maths::Sign(fDotXY);
-        Asura_AVector3 xAxis = (xJAAxisZ + xJBAxisZ) * fSign;
-        xAxis.Normalise();
+        float fDotXY = xZeroTwistAxisX * xJAAxisY;
+        float fTwist = ApproxAbsArcTan2(fDotXY, xZeroTwistAxisX * xJAAxisX);
 
-        xConstraint.m_xTwistAxis = xAxis;
-        xConstraint.m_fTwistInvJacobianDiagonal = Asura_Physics_Solver_ConeTwistConstraint::CalculateAngularJacobian(xAxis, xObjectA.GetWorldInvInertiaTensor(), xObjectB.GetWorldInvInertiaTensor());
-        xConstraint.m_fAccumulatedTwistImpulse = 0.0f;
-        xConstraint.m_bDoTwistZ = 1;
+        const float fTwistLimit = Asura_Maths::Max<float>(fASURA_CONE_TWIST_CONSTRAINT_MIN_TWIST_LIMIT, xJoint.GetTwistLimit());
+
+        if (fTwist > fTwistLimit)
+
+
+        {
+            float fError = fTwist - fTwistLimit;
+
+            const float fScaledError = fError / Asura_Physics_System::s_fRagdollJointAlpha;
+
+            xConstraint.m_fTwistError = Asura_Maths::Min<float>((fScaledError * fScaledError) * fScaledError, fError);
+
+
+
+
+
+            float fSign = Asura_Maths::Sign(fDotXY);
+            Asura_AVector3 xAxis = (xJAAxisZ + xJBAxisZ) * fSign;
+            xAxis.Normalise();
+
+            xConstraint.m_xTwistAxis = xAxis;
+            xConstraint.m_fTwistInvJacobianDiagonal = Asura_Physics_Solver_ConeTwistConstraint::CalculateAngularJacobian(xAxis, xObjectA.GetWorldInvInertiaTensor(), xObjectB.GetWorldInvInertiaTensor());
+            xConstraint.m_fAccumulatedTwistImpulse = 0.0f;
+            xConstraint.m_bDoTwistZ = 1;
+        }
+        else
+        {
+            xConstraint.m_fTwistError = 0.0f;
+            xConstraint.m_bDoTwistZ = 0;
+        }
     }
-    else
-    {
-        xConstraint.m_fTwistError = 0.0f;
-        xConstraint.m_bDoTwistZ = 0;
-    }
-
 }

@@ -634,8 +634,8 @@ void Asura_PFX_Trail_Source::Update(bool bVisible, const Asura_Spline<Asura_Vect
         }
     }
 
-    unsigned int u = 0u;
-    while (u < m_uNumActiveTrails)
+
+    for (unsigned int u = 0u; u < m_uNumActiveTrails; )
     {
         bool bShouldAge = true;
         if (pxTemplate->m_bDontAgeWhileActive)

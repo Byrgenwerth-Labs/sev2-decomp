@@ -107,71 +107,71 @@ void Asura_LightShaft_System::Update()
 // Asura_LightShaft_System::Render
 void Asura_LightShaft_System::Render()
 {
+
+
+
+
     if (Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_LIGHTSHAFTS)) {
+
+
         if (Asura_CPUProfile_Renderer::IsDetailedSpecialFX()) {
+
             Asura_CPUProfile_Renderer::SetName(9, "SpecialFX - Light Shafts");
             Asura_CPUProfile_Renderer::StartProfile(9);
         }
 
-        Asura_TrackingHandlePool_Iterator<Asura_LightShaft> xIterator = s_pxLightShaftList->GetIterator();
-        if (s_bLightshaftListHasChanged) {
-            s_xBVH.Reset();
-            s_bLightshaftListHasChanged = false;
+        {
+            Asura_TrackingHandlePool_Iterator<Asura_LightShaft> xIterator = s_pxLightShaftList->GetIterator();
+
+
+            if (s_bLightshaftListHasChanged) {
+
+                s_xBVH.Reset();
+                s_bLightshaftListHasChanged = false;
+            }
+            s_xBVH.CreateOrRefit<LightShaftBVH_BBRetrievalWrapper>(xIterator);
+
+
+            Platform_RenderStart();
+
+
+                {
+                LightShaftBVH_RenderWrapper xRenderFunctor;
+                s_xBVH.TestVisibility<LightShaftBVH_RenderWrapper>(xRenderFunctor);
+                }
+            Platform_RenderEnd();
         }
-        s_xBVH.CreateOrRefit<LightShaftBVH_BBRetrievalWrapper>(xIterator);
-        Platform_RenderStart();
 
-        LightShaftBVH_RenderWrapper xRenderFunctor;
-        s_xBVH.TestVisibility<LightShaftBVH_RenderWrapper>(xRenderFunctor);
-
-        Platform_RenderEnd();
 
         if (Asura_CPUProfile_Renderer::IsDetailedSpecialFX()) {
+
             Asura_CPUProfile_Renderer::StopProfile(9);
         }
+
     }
 }
+
+
 
 // match: 0x011DEFA0
 // Asura_LightShaft_System::CreateLightShaft
 Asura_LightShaft *Asura_LightShaft_System::CreateLightShaft()
 {
     int iHandle = s_pxLightShaftList->Allocate();
+
     if (iHandle == ASURA_INVALID_HANDLE) {
+
         return NULL;
     }
 
     Asura_LightShaft *pxLightShaft = s_pxLightShaftList->GetPointer(iHandle);
+
     pxLightShaft->ResetToDefaults();
     pxLightShaft->m_iHandle = iHandle;
     s_bLightshaftListHasChanged = true;
 
     return pxLightShaft;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x011DF340
 // Asura_LightShaft_System::DestroyLightShaft
 void Asura_LightShaft_System::DestroyLightShaft(const Asura_LightShaft *pxLightShaft)
@@ -185,10 +185,10 @@ void Asura_LightShaft_System::DestroyLightShaft(const Asura_LightShaft *pxLightS
     ASURA_ASSERT(iHandle != ASURA_INVALID_HANDLE, "invalid handle");
     Asura_LightShaft *pxLightShaftTest = s_pxLightShaftList->GetPointer(iHandle);
     ASURA_ASSERT(pxLightShaftTest == pxLightShaft, "pointer mismatch");
-
     s_pxLightShaftList->Deallocate(pxLightShaft->m_iHandle);
     s_bLightshaftListHasChanged = true;
 }
+
 
 // match: 0x011DF490
 // Asura_LightShaft_System::GetLightShaftPointer

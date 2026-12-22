@@ -4271,32 +4271,32 @@ void Asura_Physics_RigidBodyInstance::SetCollisionTestAABB(bool bUpdateEnvCache)
 
 
 
-
-            float fWorldSpaceExtentX = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetX());
-
-
-
-            float fWorldSpaceExtentY = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetY());
+            {
+                float fWorldSpaceExtentX = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetX());
 
 
 
-            float fWorldSpaceExtentZ = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetZ());
+                float fWorldSpaceExtentY = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetY());
+
+
+
+                float fWorldSpaceExtentZ = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetZ());
 
 
 
 
 
-            m_xBoundingBox.MinX = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) - fWorldSpaceExtentX;
-            m_xBoundingBox.MaxX = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) + fWorldSpaceExtentX;
+                m_xBoundingBox.MinX = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) - fWorldSpaceExtentX;
+                m_xBoundingBox.MaxX = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) + fWorldSpaceExtentX;
 
-            m_xBoundingBox.MinY = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) - fWorldSpaceExtentY;
-            m_xBoundingBox.MaxY = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) + fWorldSpaceExtentY;
+                m_xBoundingBox.MinY = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) - fWorldSpaceExtentY;
+                m_xBoundingBox.MaxY = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) + fWorldSpaceExtentY;
 
-            m_xBoundingBox.MinZ = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) - fWorldSpaceExtentZ;
-            m_xBoundingBox.MaxZ = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) + fWorldSpaceExtentZ;
+                m_xBoundingBox.MinZ = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) - fWorldSpaceExtentZ;
+                m_xBoundingBox.MaxZ = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) + fWorldSpaceExtentZ;
+            }
         }
     }
-
 
 
 

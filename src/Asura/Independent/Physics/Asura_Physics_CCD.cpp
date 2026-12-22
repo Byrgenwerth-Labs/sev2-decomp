@@ -3495,19 +3495,19 @@ bool Asura_Physics_CCD::Swept_MPR_Test_BinarySearch(Asura_Physics_MPR_Body &xBod
         Asura_AVector3 xStart = xBody1.GetPreviousCentre();
         float fMin = 0.0f;
         float fMax = 1.0f;
-        unsigned int uIterations = 7; do {
-            {
-                float fTest = (fMin + fMax) * 0.5f;
-                xBody1.SetCentre(((xEnd - xStart) * fTest) + xStart);
-                Asura_AVector3 xLatestNormal;
-                if (Asura_Physics_CCD::Swept_MPR_Test(xBody1, xBody2, xLatestNormal)) {
-                    fMax = fTest;
-                    xNormal = xLatestNormal;
-                } else {
-                    fMin = fTest;
-                } }
-            uIterations--;
-        } while (uIterations != 0);
+        unsigned int uIterations = 7;
+        do {
+            float fTest = (fMin + fMax) * 0.5f;
+            xBody1.SetCentre(((xEnd - xStart) * fTest) + xStart);
+            Asura_AVector3 xLatestNormal;
+            if (Asura_Physics_CCD::Swept_MPR_Test(xBody1, xBody2, xLatestNormal)) {
+                fMax = fTest;
+                xNormal = xLatestNormal;
+            } else {
+                fMin = fTest;
+            }
+
+        } while (--uIterations);
         xBody1.SetCentre(xEnd);
         xAxis = xNormal;
         fRewindTime = 1.0f - fMin;
