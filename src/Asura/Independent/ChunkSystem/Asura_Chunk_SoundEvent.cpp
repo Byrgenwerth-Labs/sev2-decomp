@@ -289,13 +289,13 @@ bool Asura_Chunk_SoundEvent_Sample::Process(Asura_Chunk_Stream &xStream) const
 
 
 
+
 // match: 0x00C57EC0
-// stop: relocation CRC mismatch on internal ucIgnore scope numbers (100% byte- and referent-identical)
 bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
 {
+
+
     if (Version > 22) {
-
-
 
         ASURA_ASSERTF(false, "Unknown chunk version %d for sound event", Version);
         return false;
@@ -307,31 +307,37 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
         return false;
     }
 
+
+
+
+
+
+
+
     char acName[128];
     xStream.ReadString(acName, sizeof(acName));
 
     unsigned int uHashID;
     if (Version >= 15) {
+
         xStream >> uHashID;
+
     } else {
+
         uHashID = Asura_GetHashID(acName);
     }
 
+
     bool bEventAlreadyExists;
     Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::CreateEvent(acName, bEventAlreadyExists, uHashID);
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(pxEvent, "");
+
+
     if (bEventAlreadyExists) {
+
+
+
+
         return false;
     }
 
@@ -343,8 +349,8 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
     xStream >> pxEvent->m_fMaxDelay;
     xStream >> pxEvent->m_xSurroundPan.m_fPan;
     xStream >> pxEvent->m_xSurroundPan.m_fFade;
-
     if (Version < 19) {
+
         float fJunk;
         xStream >> fJunk;
     }
@@ -358,8 +364,11 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
 
     unsigned int uFlags;
     xStream >> uFlags;
-
     if (Version < 20) {
+
+
+
+
         union OldFlagLayout {
             unsigned int uOldFlags;
             struct {
@@ -377,7 +386,6 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
                 unsigned int bSideChainSource : 1;
             };
         };
-
         OldFlagLayout xTempLayout;
         xTempLayout.uOldFlags = uFlags;
         pxEvent->m_bEventLooping = xTempLayout.bEventLooping;
@@ -393,38 +401,57 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
 
         bOldFlag_PanOverride = xTempLayout.bPanOverride;
         bOldFlag_RearFill = xTempLayout.bUseRearFill;
+
     } else {
+
         pxEvent->m_uFlags = uFlags;
     }
 
     xStream >> pxEvent->m_bEndlessPlayback;
 
     if (Version < 20) {
+
+
         xStream >> iTemp;
         switch (iTemp) {
+
             case 0:
-                pxEvent->m_eSpeakerMapping = ASURA_ASM_SPATIAL;
-                pxEvent->m_bSpatialiseInner = 1;
-                pxEvent->m_eSpatialSource = bOldFlag_PanOverride ? ASURA_SS_FIXED : ASURA_SS_POSITION;
-                break;
+                {
+                    pxEvent->m_eSpeakerMapping = ASURA_ASM_SPATIAL;
+                    pxEvent->m_bSpatialiseInner = 1;
+                    pxEvent->m_eSpatialSource = bOldFlag_PanOverride ? ASURA_SS_FIXED : ASURA_SS_POSITION;
+
+                    break;
+                }
             case 1:
-                pxEvent->m_eSpeakerMapping = ASURA_ASM_SPATIAL;
-                pxEvent->m_bSpatialiseInner = 0;
-                pxEvent->m_eSpatialSource = bOldFlag_PanOverride ? ASURA_SS_FIXED : ASURA_SS_POSITION;
-                break;
+                {
+                    pxEvent->m_eSpeakerMapping = ASURA_ASM_SPATIAL;
+                    pxEvent->m_bSpatialiseInner = 0;
+                    pxEvent->m_eSpatialSource = bOldFlag_PanOverride ? ASURA_SS_FIXED : ASURA_SS_POSITION;
+
+                    break;
+                }
             case 2:
-                pxEvent->m_eSpeakerMapping = ASURA_ASM_DIRECT;
-                pxEvent->m_eUpmix = bOldFlag_RearFill ? ASURA_AU_QUAD : ASURA_AU_STEREO;
-                break;
+                {
+                    pxEvent->m_eSpeakerMapping = ASURA_ASM_DIRECT;
+                    pxEvent->m_eUpmix = bOldFlag_RearFill ? ASURA_AU_QUAD : ASURA_AU_STEREO;
+
+                    break;
+                }
             case 3:
-                pxEvent->m_eSpeakerMapping = ASURA_ASM_DIRECT;
-                pxEvent->m_eUpmix = bOldFlag_RearFill ? ASURA_AU_QUAD : ASURA_AU_STEREO;
-                break;
+                {
+                    pxEvent->m_eSpeakerMapping = ASURA_ASM_DIRECT;
+                    pxEvent->m_eUpmix = bOldFlag_RearFill ? ASURA_AU_QUAD : ASURA_AU_STEREO;
+
+                    break;
+                }
             case 4:
-                pxEvent->m_eSpeakerMapping = ASURA_ASM_SPATIAL;
-                pxEvent->m_bSpatialiseInner = 1;
-                pxEvent->m_eSpatialSource = bOldFlag_PanOverride ? ASURA_SS_FIXED : ASURA_SS_POSITION;
-                break;
+                {
+                    pxEvent->m_eSpeakerMapping = ASURA_ASM_SPATIAL;
+                    pxEvent->m_bSpatialiseInner = 1;
+                    pxEvent->m_eSpatialSource = bOldFlag_PanOverride ? ASURA_SS_FIXED : ASURA_SS_POSITION;
+                    break;
+                }
         }
     }
 
@@ -432,18 +459,41 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
     xStream >> pxEvent->m_fOuterRadius;
 
     if (Version < 20) {
+
+
+
         if (pxEvent->GetSpeakerMapping() == ASURA_ASM_DIRECT) {
+
             pxEvent->m_fInnerRadius = Asura_Maths::Max(pxEvent->m_fOuterRadius - 0.5f, pxEvent->m_fInnerRadius);
         }
     }
 
+
     unsigned int uNumPlayable;
     xStream >> uNumPlayable;
     if (uNumPlayable != 0) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         pxEvent->m_xPlayableList.SetSize(uNumPlayable);
 
         unsigned int uIndex = 0;
         for (unsigned int i = 0; i < uNumPlayable; ++i) {
+
             Asura_Sound_PlayableID xID;
             xStream >> xID.m_uHashID;
             xStream >> iTemp;
@@ -451,77 +501,35 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
 
             const Asura_Sound_Playable *pxPlayable = NULL;
             if (xID.m_eType == ASURA_SOUND_PLAYABLE_SAMPLE) {
+
                 pxPlayable = Asura_Sound_Event_Storage::FindSample(xID.m_uHashID);
+
             } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                 ASURA_ASSERT(xID.m_eType == ASURA_SOUND_PLAYABLE_EVENT, "");
                 pxPlayable = Asura_Sound_Event_Storage::FindEvent(xID.m_uHashID);
             }
             ASURA_ASSERTF(pxPlayable, "Failed to find %s 0x%x for event %s", xID.m_eType == ASURA_SOUND_PLAYABLE_SAMPLE ? "sample" : "event", xID.m_uHashID, acName);
             if (pxPlayable != NULL) {
+
                 pxEvent->m_xPlayableList[uIndex++] = pxPlayable;
             }
         }
         if (uIndex != uNumPlayable) {
+
+
             pxEvent->m_xPlayableList.Shrink(uIndex);
         }
     }
 
+
+
+
     pxEvent->SetPlaybackType(ASURA_PT_ONEBYONE);
     pxEvent->SetPlaybackType(ePlaybackType);
+
     if (pxEvent->m_ePlaybackType == ASURA_PT_VARIABLE) {
+
         xStream >> pxEvent->m_pxVariableParams->m_fMinInterval;
         xStream >> pxEvent->m_pxVariableParams->m_fMaxInterval;
         xStream >> pxEvent->m_pxVariableParams->m_fMinVolumeChangeTime;
@@ -530,172 +538,164 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
         xStream >> pxEvent->m_pxVariableParams->m_fMaxPitchChangeTime;
     }
 
+
     char szMixerName[128];
     xStream.ReadString(szMixerName, sizeof(szMixerName));
+
     pxEvent->m_xMixerChannelName = szMixerName;
+
 
     unsigned int uMixerHash = Asura_GetHashID(szMixerName);
     if (uMixerHash != 0xBF8D2A62) {
+
         pxEvent->m_pxMixingChannel = Asura_Sound_Mixer_System::FindChannel(uMixerHash);
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERTF(pxEvent->m_pxMixingChannel, "Failed to get mixer %s for event %s", szMixerName, acName);
     }
+
+
 
     xStream >> pxEvent->m_xEventType;
     xStream >> pxEvent->m_xFilename;
     xStream >> pxEvent->m_bGlobalSound;
 
-    bool bJunk;
-    xStream >> bJunk;
+
+
+
+
+
+
+
+
+
+
+
+    {
+        bool bJunk;
+        xStream >> bJunk;
+    }
+
+
 
     xStream >> pxEvent->m_xEventSubType;
+
+
+
+
     xStream >> pxEvent->m_fMaxOuterRadius;
     xStream >> pxEvent->m_uMaxInstances;
     if (Version < 19) {
+
         unsigned int uJunk;
         xStream >> uJunk;
     }
     xStream >> pxEvent->m_uInstanceGroupID;
+
+
     xStream >> pxEvent->m_xInstanceGroupName;
+
+
+
+
     xStream >> pxEvent->m_ucPlayProbability;
+
     xStream >> pxEvent->m_fMinDuration;
     xStream >> pxEvent->m_fMaxDuration;
 
     if (Version >= 9) {
+
         xStream >> pxEvent->m_uSoundType;
     }
 
     if (Version >= 10) {
+
         xStream >> pxEvent->m_uDSPChainHash;
     }
 
     if (Version < 11) {
+
+
         pxEvent->m_bUseMasterDSP = 1;
     }
 
     if (Version >= 12) {
+
         xStream >> pxEvent->m_fFadeInDuration;
         xStream >> pxEvent->m_fFadeOutDuration;
     }
 
     if (Version >= 13) {
+
         unsigned int uTemp;
         xStream >> uTemp;
         pxEvent->m_eCappingBehaviour = static_cast<ASURA_SOUND_CAPPING>(uTemp);
     }
 
     if (Version >= 14) {
+
+
+
+
         Asura_ModificationInfo::SkipInChunkStream(xStream);
     }
 
+
     if (Version >= 16) {
+
         xStream >> pxEvent->m_uIntroEvent;
         xStream >> pxEvent->m_uOutroEvent;
     }
 
     if (Version >= 17) {
+
         xStream >> pxEvent->m_uMixerPresetToQueue;
+
         pxEvent->m_fMP_FadeInOverride = -1.0f;
         if (pxEvent->m_uMixerPresetToQueue != 0) {
+
             xStream >> pxEvent->m_fMP_FadeInOverride;
         }
     }
 
-    if (Version >= 18 && pxEvent->m_bUseAmpXDistGraph) {
-        delete pxEvent->m_pxAxDGraph;
-        if (Version < 21) {
+    if (Version >= 18) {
 
+        if (pxEvent->m_bUseAmpXDistGraph) {
 
+            delete pxEvent->m_pxAxDGraph;
 
+            if (Version < 21) {
 
+                Asura_Graph<float> *pxOldGraph = new Asura_Graph<float>(xStream);
+                pxEvent->m_pxAxDGraph = new Asura_Audio_Graph(pxOldGraph, pxEvent->m_fOuterRadius);
+                delete pxOldGraph;
 
+            } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            Asura_Graph<float> *pxOldGraph = new Asura_Graph<float>(xStream);
-            pxEvent->m_pxAxDGraph = new Asura_Audio_Graph(pxOldGraph, pxEvent->m_fOuterRadius);
-            delete pxOldGraph;
-        } else {
-
-
-            pxEvent->m_pxAxDGraph = new Asura_Audio_Graph(xStream);
+                pxEvent->m_pxAxDGraph = new Asura_Audio_Graph(xStream);
+            }
         }
     }
 
     if (Version >= 20) {
+
         int iEnum = 0;
+
         xStream >> iEnum;
         pxEvent->m_eSpeakerMapping = static_cast<ASURA_AUDIO_SPEAKER_MAPPING>(iEnum);
+
         xStream >> iEnum;
         pxEvent->m_eSpatialSource = static_cast<ASURA_AUDIO_SPATIAL_SOURCE>(iEnum);
+
         xStream >> iEnum;
         pxEvent->m_eUpmix = static_cast<ASURA_AUDIO_UPMIX>(iEnum);
     }
 
     if (Version > 21) {
+
         xStream >> pxEvent->m_fReplayDelay;
     }
 
     return true;
 }
-
-
-
-
-
-
 
 
 
