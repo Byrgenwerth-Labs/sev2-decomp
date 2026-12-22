@@ -100,8 +100,8 @@ static float dbg_fActorVehicle_CoMDistanceShiftY = 0.0f;
 static void Render4VectorLine(const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, unsigned int uColour) {
     Asura_Primitive_Render::DrawLineWorld(xV0, xV1, uColour);
 }
-
 // match: 0x0112DAA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void RenderEllipsoid(const Asura_AVector3 &xPosition, float fRadiusX, float fRadiusY, const unsigned int uARGB, const Asura_AMatrix3x3 *pxOrientation) {
     const int iNumSegments = 8;
     const int iNumSlices = 4;
@@ -2588,8 +2588,8 @@ void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNe
 
 
 
+
 // match: 0x01125960
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::SetPosition(const Asura_AVector3 &xNewPosition) {
     if (IsStatic()) {
 

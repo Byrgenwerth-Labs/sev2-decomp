@@ -466,8 +466,8 @@ void Asura_ControlMap::AddCursorPositionMapping(const unsigned int uMapping, con
 }
 
 
-
 // match: 0x00FF6AA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ControlMap::AddCombinationMapping(const unsigned int uMapping, const unsigned int uKey1ID, const unsigned int uKey2ID)
 {
     Asura_ControlMappingSetup xSetup1;
