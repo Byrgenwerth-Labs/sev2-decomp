@@ -234,7 +234,7 @@ private:
 public:
     const void *GetData() const;
     void *GetData();
-    unsigned int GetDataSize() const;
+    unsigned int GetDataSize() const; template <class T> void GetData(T **pptData);
     void SetMsgID(unsigned short usMsgID);
     unsigned short GetMsgID() const;
     void SetEntityClassification(unsigned short usEntityClassification);
@@ -449,16 +449,16 @@ public:
 
 
 
-
-
 // match: 0x00E3B510
-inline Asura_Message::Asura_Message()
+inline Asura_Message::Asura_Message() { }
+// match: 0x00EC0EC0
+template <class T>
+inline void Asura_Message::GetData(T **pptData)
 {
+    ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
+    ASURA_ASSERT(GetDataSize() == sizeof(T), "incorrect data size");
+    *pptData = static_cast<T *>(m_pData);
 }
-
-
-
-
 
 
 

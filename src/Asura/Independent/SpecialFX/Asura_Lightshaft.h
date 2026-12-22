@@ -51,7 +51,7 @@ private:
 
 // pdbx: 0x127AA, 220 bytes
 class Asura_LightShaft {
-    friend class Asura_LightShaft_System; friend class Asura_ClientEntity_LightShaft;
+    friend class Asura_LightShaft_System; friend class Asura_ClientEntity_LightShaft; friend class Asura_ClientContainerInstance_LightShaft;
 public:
 
 

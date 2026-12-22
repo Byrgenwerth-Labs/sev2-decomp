@@ -210,7 +210,7 @@ public:
     Asura_Physics_RigidBodyInstance *FindRigidBodyInstanceB() const { return m_xBodyB.FindRigidBodyInstance(); }
     bool SetupConeTwist(Asura_Physics_Solver_ConeTwistConstraint &xConstraint, Asura_Physics_Solver_Data *const pxSolver);
     static Asura_Physics_Constraint_TwoBody Create(Asura_Chunk_Stream &xStream);
-private:
+private: friend class Asura_ClientContainerInstance_TwoBodyConstraint; // guess: the friend; its CopyDataFromServerInstance reaches the private bodies with no accessor call
     void CheckSleepiness();
     /* 0x0030 */ Asura_Physics_Constraint_RigidBodyData m_xBodyA;
     /* 0x0080 */ Asura_Physics_Constraint_RigidBodyData m_xBodyB;

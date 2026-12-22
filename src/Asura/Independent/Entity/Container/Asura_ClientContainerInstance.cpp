@@ -97,9 +97,9 @@
 
 
 
+#define ASURA_CONTAINER_INSTANCE_FLAG_SHARED_PHYSICS 0x10u
 static float dbg_fRadiusThresholdForNoCollisionOnClientMachines = 1.0f;
 static const float g_fDebugIndent_Instance = 40.0f;
-
 
 
 
@@ -883,23 +883,23 @@ const Asura_ClientContainerInstance_Collection *Asura_ClientContainerInstance::F
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00E9EC70
+const Asura_ClientContainerInstance_Collection *Asura_ClientContainerInstance::FindFromUniqueID_CollectionOrParent(unsigned int uUniqueID) const
+{
+    const unsigned int uChildNum = Asura_Container_UID_Helper::GetChildNumberFromUniqueID(uUniqueID);
+    if (uChildNum == 0xFFFFFFFF) {
+        return FindFromUniqueID_Collection(uUniqueID);
+    }
+    const unsigned int uParentUniqueID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
+    const Asura_ClientContainerInstance_Collection *pxParent = FindFromUniqueID_Collection(uParentUniqueID);
+    if (pxParent != NULL) {
+        const Asura_ClientContainerInstance *const pxChild = pxParent->GetChild(uChildNum);
+        if (pxChild != NULL && pxChild->GetClassification() == Asura_Container_Collection::s_uClassification) {
+            return static_cast<const Asura_ClientContainerInstance_Collection *>(pxChild);
+        }
+    }
+    return pxParent;
+}
 
 
 
@@ -2318,25 +2318,25 @@ bool Asura_ClientContainerInstance_Mesh::LOSTest(const Asura_LOS_InputData *pxIn
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EA41A0
+bool Asura_ClientContainerInstance_Mesh::FindMarkerPoint(Asura_ClientContainerInstance_Attachment *pxAttachment)
+{
+    if (pxAttachment != NULL && m_pxAnimation != NULL) {
+        const Asura_Hierarchy_Skin *const pxSkin = m_pxAnimation->GetSkin(0u);
+        if (pxSkin != NULL) {
+            const unsigned int uMarkerHash = pxAttachment->GetMarkerPointHash();
+            int iMarkerIndex = -1;
+            const bool bFound = pxSkin->GetMarkerPointIndex(uMarkerHash, iMarkerIndex);
+            if (bFound) {
+                Asura_AnimationAttachment_ContainerInstance_Internal *pxAnimAttach = new Asura_AnimationAttachment_ContainerInstance_Internal(pxAttachment);
+                pxAttachment->SetMarkerData(this, iMarkerIndex, pxAnimAttach);
+                pxAnimAttach->LinkAttachment(m_pxAnimation, uMarkerHash, true);
+            }
+            return bFound;
+        }
+    }
+    return false;
+}
 
 
 
@@ -2967,20 +2967,20 @@ void Asura_ClientContainerInstance_SoundEvent::DebugRender(const unsigned int uD
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EA64C0
+Asura_ClientContainerInstance_Collection::Asura_ClientContainerInstance_Collection(const Asura_Container_Collection &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
+    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_xChildCollection(0u), m_xEventCacheCollection(0u), m_bRenderAABBValid(false), m_xSharedOrientQuat(Asura_Maths::IdentityQuat), m_xSharedPosition_Centre(Asura_Maths::ZeroVector3), m_xSharedPosition_Pivot(Asura_Maths::ZeroVector3)
+{
+    m_xInputState.Reset();
+    const unsigned int uNumChildren = xContainer.GetNumChildren();
+    if (uNumChildren > 0) {
+        m_xChildCollection.Reserve(uNumChildren);
+        for (unsigned int u = 0; u < uNumChildren; u++) {
+            const unsigned int uChildContainerHash = xContainer.GetChildContainerHash(u);
+            m_xChildCollection.PushBack(Asura_Container_System::CreateClientInstanceBase(uChildContainerHash, xInterface, pxParent));
+        }
+    }
+}
 
 
 
@@ -3791,6 +3791,26 @@ bool Asura_ClientContainerInstance_Collection::LOSTest(const Asura_LOS_InputData
 
 
 
+// match: 0x00EA95A0
+void Asura_ClientContainerInstance_Collection::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
+{
+    BeginInitialisation(pxParentCollection, xData);
+    ResetFlag(0x10);
+    if (GetContainer().HasMeshOnAnimFinishEvent()) {
+        SetFlag(0x80000);
+    } else if (m_pxParentCollection != NULL && m_pxParentCollection->GetFlag(0x80000)) {
+        SetFlag(0x80000);
+    }
+    if (pxParentCollection == NULL) {
+        m_uUniqueID = 0;
+    }
+    unsigned int uIndex = 0;
+    for (ChildIterator xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next(), uIndex++) {
+        Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
+        if (pxChildInstance == NULL) {
+            continue;
+        }
+        const unsigned int uNextID = Asura_Container_UID_Helper::GetUniqueIDForChild(m_uUniqueID, uIndex);
 
 
 
@@ -3807,6 +3827,10 @@ bool Asura_ClientContainerInstance_Collection::LOSTest(const Asura_LOS_InputData
 
 
 
+        ASURA_ASSERTF(uNextID != uASURA_CONTAINER_UNIQUE_ID_INVALID, "Invalid Unique ID generated for container instance (0x%08x), entity %u.", GetContainerHash(), GetOwnerGuid());
+        pxChildInstance->SetUniqueID(uNextID);
+        pxChildInstance->Initialise(this, xData);
+        if (pxChildInstance->GetClassification() != Asura_Container_Collection::s_uClassification && pxChildInstance->GetFlag(0x10)) {
 
 
 
@@ -3814,63 +3838,39 @@ bool Asura_ClientContainerInstance_Collection::LOSTest(const Asura_LOS_InputData
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            ASURA_ASSERTF(GetFlag(ASURA_CONTAINER_INSTANCE_FLAG_SHARED_PHYSICS) == false, "More than one shared physics object in the collection (0x%08x)!", GetContainerHash());
+            SetFlag(0x10);
+            if (uIndex < 255) {
+                m_xCachedChildData.m_ucSharedPhysics = static_cast<unsigned char>(uIndex);
+                m_xCachedChildData.m_ucMeshAttach = static_cast<unsigned char>(uIndex);
+            }
+        }
+        if (pxChildInstance->GetFlag(0x40)) {
+            if (m_xCachedChildData.m_ucMeshAttach == 255 && uIndex < 255) {
+                m_xCachedChildData.m_ucMeshAttach = static_cast<unsigned char>(uIndex);
+            }
+        }
+    }
+    const Asura_Container_Collection &xContainerCollection = GetContainer();
+    const Asura_Collection_Vector<Asura_Event> &xEventCollection = xContainerCollection.GetEventCollection();
+    if (!xEventCollection.IsEmpty() && m_xEventCacheCollection.IsEmpty()) {
+        Asura_EventContextCollection xContexts(2);
+        m_xEventCacheCollection.Reserve(xEventCollection.GetSize());
+        Asura_EventContext_ClientContainerInstance_Collection *pxNewContext;
+        if (xContexts.Create(pxNewContext)) {
+            pxNewContext->SetInstance(this);
+        }
+        for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Event> > xIterator = xEventCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+            const Asura_Event &xEvent = xIterator.GetData();
+            if (xEvent.CanCreateCache(xContexts)) {
+                Asura_Event::Cache *pxNewCache = xEvent.CreateCache(xContexts);
+                m_xEventCacheCollection.PushBack(pxNewCache);
+            }
+        }
+    }
+    RefreshTraversalFlags();
+    EndInitialisation();
+}
 
 
 
@@ -4408,6 +4408,18 @@ bool Asura_ClientContainerInstance_Collection::GetGraphColour(Asura_Container_Gr
 
 
 
+// match: 0x00EAB820
+const Asura_ClientContainerInstance_Physics *Asura_ClientContainerInstance_Collection::FindPhysics() const
+{
+    const unsigned int uIndex = m_xCachedChildData.m_ucPhysics;
+    if (uIndex != 255 && m_xChildCollection.IsIndexValid(uIndex)) {
+        Asura_ClientContainerInstance *pxChild = ConvertChild(m_xChildCollection[uIndex]);
+        if (pxChild != NULL && pxChild->GetClassification() == Asura_Container_Physics::s_uClassification) {
+            return static_cast<const Asura_ClientContainerInstance_Physics *>(pxChild);
+        }
+    }
+    return NULL;
+}
 
 
 
@@ -4418,40 +4430,28 @@ bool Asura_ClientContainerInstance_Collection::GetGraphColour(Asura_Container_Gr
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EAB8E0
+const Asura_Container_Blueprint *Asura_ClientContainerInstance_Collection::FindBlueprint(unsigned int uBlueprintTypeHash, bool bIncludeDisabled) const
+{
+    const Asura_Container_Collection &xCollection = GetContainer();
+    if (bIncludeDisabled) {
+        return xCollection.FindBlueprintContainer(uBlueprintTypeHash);
+    }
+    unsigned int uFirst = 0;
+    unsigned int uLast = 0;
+    if (xCollection.FindBlueprintIndices(uFirst, uLast) && !m_xChildCollection.IsEmpty()) {
+        for (unsigned int u = uFirst; u <= uLast; u++) {
+            if (m_xChildCollection[u] != NULL && m_xChildCollection[u]->GetClassification() == Asura_Container_Blueprint::s_uClassification) {
+                const Asura_ClientContainerInstance_Blueprint *const pxBPInstance = static_cast<const Asura_ClientContainerInstance_Blueprint *>(m_xChildCollection[u]);
+                if (uBlueprintTypeHash == 0 || uBlueprintTypeHash == pxBPInstance->GetBlueprintTypeHash()) {
+                    const Asura_Container_Blueprint &xContainer = pxBPInstance->GetContainer();
+                    return &xContainer;
+                }
+            }
+        }
+    }
+    return NULL;
+}
 
 
 
@@ -4503,6 +4503,25 @@ Asura_ClientContainerInstance *Asura_ClientContainerInstance_Collection::FindFro
 
 
 
+// match: 0x00EABC10
+bool Asura_ClientContainerInstance_Collection::GetBasePosOriForAttachment(const bool bUseCentreOfObject, Asura_Vector_3 &xPosition, Asura_Matrix_3x3 &xOrientation)
+{
+    const unsigned int uIndex = m_xCachedChildData.m_ucMeshAttach;
+    if (uIndex != 255 && m_xChildCollection.IsIndexValid(uIndex)) {
+        Asura_ClientContainerInstance *pxChild = ConvertChild(m_xChildCollection[uIndex]);
+        if (pxChild != NULL && pxChild->GetClassification() == Asura_Container_Mesh::s_uClassification) {
+            const Asura_ClientContainerInstance_Mesh *const pxMesh = static_cast<const Asura_ClientContainerInstance_Mesh *>(pxChild);
+            return pxMesh->GetBasePosOriForAttachment(bUseCentreOfObject, xPosition, xOrientation);
+        }
+    }
+    if (GetFlag(0x20000)) {
+        SetFlag(0x40000);
+        xPosition = bUseCentreOfObject ? m_xSharedPosition_Centre : m_xSharedPosition_Pivot;
+        m_xSharedOrientQuat.ToMatrix(xOrientation);
+        return true;
+    }
+    return false;
+}
 
 
 
@@ -4518,38 +4537,19 @@ Asura_ClientContainerInstance *Asura_ClientContainerInstance_Collection::FindFro
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EABD90
+bool Asura_ClientContainerInstance_Collection::GetBasePosOriForAttachmentCache(Asura_Vector_3 &xPosition_Centre, Asura_Vector_3 &xPosition_Pivot, Asura_Quat &xOrientQuat) const
+{
+    const unsigned int uIndex = m_xCachedChildData.m_ucMeshAttach;
+    if (uIndex != 255 && m_xChildCollection.IsIndexValid(uIndex)) {
+        Asura_ClientContainerInstance *pxChild = ConvertChild(m_xChildCollection[uIndex]);
+        if (pxChild != NULL && pxChild->GetClassification() == Asura_Container_Mesh::s_uClassification) {
+            const Asura_ClientContainerInstance_Mesh *const pxMesh = static_cast<const Asura_ClientContainerInstance_Mesh *>(pxChild);
+            return pxMesh->GetBasePosOriForAttachmentCache(xPosition_Centre, xPosition_Pivot, xOrientQuat);
+        }
+    }
+    return false;
+}
 
 
 
@@ -4576,19 +4576,19 @@ void Asura_ClientContainerInstance_Collection::SetParam_SharedMeshCachedData(con
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EABF50
+Asura_ClientContainerInstance_Mesh *Asura_ClientContainerInstance_Collection::FindSharedPhysicsMesh()
+{
+    const unsigned int uIndex = m_xCachedChildData.m_ucSharedPhysics;
+    if (uIndex != 255 && m_xChildCollection.IsIndexValid(uIndex)) {
+        Asura_ClientContainerInstance *pxChild = ConvertChild(m_xChildCollection[uIndex]);
+        if (pxChild != NULL && pxChild->GetClassification() == Asura_Container_Mesh::s_uClassification) {
+            Asura_ClientContainerInstance_Mesh *pxMesh = static_cast<Asura_ClientContainerInstance_Mesh *>(pxChild);
+            return pxMesh;
+        }
+    }
+    return NULL;
+}
 
 
 
@@ -4873,52 +4873,52 @@ void Asura_ClientContainerInstance_Collection::CachedAnimTimers::Reset()
 
 
 
+// match: 0x00EACF40
+bool Asura_ClientContainerInstance_Collection::CachedAnimTimers::GetAnimTimer(unsigned int uAnimHash, unsigned int uMeshGroupHash, float &fTimer) const
+{
+    Asura_ListElt<MeshGroupAnimData> *pxNode = m_xList.FindByGuid(uMeshGroupHash);
+    if (pxNode != NULL && pxNode->Data().m_uAnimHash == uAnimHash) {
+        fTimer = pxNode->Data().m_fParametricTimer;
+        return true;
+    }
+    return false;
+}
+
+
+
+
+// match: 0x00EACFD0
+const Asura_ClientContainerInstance_Collection::MeshGroupAnimData *Asura_ClientContainerInstance_Collection::CachedAnimTimers::GetMeshGroup(unsigned int uMeshGroupHash) const
+{
+    Asura_ListElt<Asura_ClientContainerInstance_Collection::MeshGroupAnimData> *pxNode = m_xList.FindByGuid(uMeshGroupHash);
+    if (pxNode != NULL) {
+        return &pxNode->Data();
+    }
+    return NULL;
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EAD040
+bool Asura_ClientContainerInstance_Collection::CachedAnimTimers::StoreAnimTimer(unsigned int uAnimHash, unsigned int uMeshGroupHash, float fTimer, int iAnimFlags)
+{
+    Asura_ListElt<Asura_ClientContainerInstance_Collection::MeshGroupAnimData> *pxNode = m_xList.FindByGuid(uMeshGroupHash);
+    if (pxNode == NULL) {
+        Asura_ClientContainerInstance_Collection::MeshGroupAnimData xTemp;
+        pxNode = m_xList.Push_Front(xTemp);
+    }
+    if (pxNode != NULL) {
+        pxNode->Data().m_uAnimHash = uAnimHash;
+        pxNode->Data().m_uMeshGroupHash = uMeshGroupHash;
+        pxNode->Data().m_fParametricTimer = fTimer;
+        pxNode->Data().m_iAnimFlags = iAnimFlags;
+        return true;
+    }
+    return false;
+}
 
 
 
@@ -4970,15 +4970,15 @@ void Asura_ClientContainerInstance_Attachment::UnlinkFromParent()
 
 
 
-
-
-
-
-
-
-
-
-
+// match: 0x00EAD840
+void Asura_ClientContainerInstance_Attachment::RefreshTraversalFlags()
+{
+    const unsigned int uInitialFlags = 2u;
+    ResetTraversalFlags(AsuraContainerClass_Attachment, uInitialFlags);
+    if (m_pxChild != NULL) {
+        MergeTraversalFlags(m_pxChild->GetTraversalFlags());
+    }
+}
 
 
 
@@ -5369,6 +5369,33 @@ void Asura_ClientContainerInstance_Attachment::Initialise(Asura_ClientContainerI
 
 
 
+// match: 0x00EAE670
+bool Asura_ClientContainerInstance_Attachment::ApplyOffset(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOri, Asura_Vector_3 &xNewPosition, Asura_Matrix_3x3 &xNewOri) const
+{
+    const Asura_Container_Attachment &xContainer = GetContainer();
+    bool bFailed = false;
+    const Asura_ClientContainerInstance_Mesh *const pxMesh = GetParentMeshForMarker();
+    if (pxMesh != NULL || xContainer.ShouldAttachToPhysicsObject()) {
+        if (xContainer.HasOffset()) {
+            Asura_Vector_3 xMarkerPos;
+            Asura_Matrix_3x3 xMarkerOri;
+            const bool bOk = GetBasePosOriForAttachment(xMarkerPos, xMarkerOri);
+            if (bOk) {
+                xContainer.ApplyOffset(xMarkerPos, xMarkerOri, xNewPosition, xNewOri);
+                return true;
+            }
+        } else {
+            const bool bOk = GetBasePosOriForAttachment(xNewPosition, xNewOri);
+            if (bOk) {
+                return true;
+            }
+        }
+        bFailed = true;
+        const unsigned int uContainerHash = xContainer.GetHash();
+        const unsigned int uMarkerPointHash = xContainer.GetMarkerPointHash();
+        const unsigned int uGuid = GetOwnerGuid();
+        const bool bChildDisabled = m_pxChild == NULL || m_pxChild->IsDisabled();
+        if (!bChildDisabled) {
 
 
 
@@ -5399,45 +5426,18 @@ void Asura_ClientContainerInstance_Attachment::Initialise(Asura_ClientContainerI
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            ASURA_ASSERTF(pxMesh == NULL, "Failed to get marker (0x%08X) location for GUID %d, unique-ID %d (container 0x%08X)", uMarkerPointHash, uGuid, m_uUniqueID, uContainerHash);
+            ASURA_ASSERTF(!xContainer.ShouldAttachToPhysicsObject(), "Failed to find shared dynamic physics object for GUID %d, unique-ID %d (container 0x%08X)", uGuid, m_uUniqueID, uContainerHash);
+        }
+    }
+    if (!bFailed && xContainer.HasOffset()) {
+        xContainer.ApplyOffset(xPosition, xOri, xNewPosition, xNewOri);
+    } else {
+        xNewPosition = xPosition;
+        xNewOri = xOri;
+    }
+    return !bFailed;
+}
 
 
 
@@ -5729,6 +5729,35 @@ Asura_ClientContainerInstance_PFX::~Asura_ClientContainerInstance_PFX()
     const bool bImmediate = Asura_Container_System::IsDoingStateChange() == false;
     StopEffect(bImmediate);
 }
+// match: 0x00EAFA60
+class Asura_PFX_Effect_PostCreateFunctor_Container : public Asura_PFX_Effect_PostCreateFunctor {
+public:
+    Asura_PFX_Effect_PostCreateFunctor_Container(const Asura_Entity_PFX_Effect_Data &xData, const unsigned int uOwnerGuid);
+    virtual void PostCreate(Asura_PFX_Effect *pxEffect);
+private:
+    /* 0x0004 */ const Asura_Entity_PFX_Effect_Data &m_xData;
+    /* 0x0008 */ unsigned int m_uOwnerGuid;
+};
+Asura_PFX_Effect_PostCreateFunctor_Container::Asura_PFX_Effect_PostCreateFunctor_Container(const Asura_Entity_PFX_Effect_Data &xData, const unsigned int uOwnerGuid)
+    : m_xData(xData), m_uOwnerGuid(uOwnerGuid)
+{
+}
+// match: 0x00EAFAE0
+void Asura_PFX_Effect_PostCreateFunctor_Container::PostCreate(Asura_PFX_Effect *pxEffect)
+{
+    const Asura_ClientEntity_Container *pxEntity = Asura_ClientEntity_Container::FindEntity(m_uOwnerGuid);
+    if (pxEntity != NULL) {
+        pxEffect->SetCollisionPlane(pxEntity->GetPFXCollisionPlaneNormal(), pxEntity->GetPFXCollisionPlaneOffset());
+    }
+    if (m_xData.m_bSkyboxEffect) {
+        pxEffect->SetRenderType(ASURA_PFX_RENDER_SKYBOX);
+    } else if (m_xData.m_bWaterDistorterEffect) {
+        pxEffect->SetRenderType(ASURA_PFX_RENDER_WATER_DISTORTER);
+    }
+    if (m_xData.m_bUsesSpline) {
+        pxEffect->SetSpline(m_xData.m_pxSpline, false);
+    }
+}
 
 
 
@@ -5740,6 +5769,24 @@ Asura_ClientContainerInstance_PFX::~Asura_ClientContainerInstance_PFX()
 
 
 
+// match: 0x00EAF780
+void Asura_ClientContainerInstance_PFX::StartEffect(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
+{
+    const bool bEnabled = IsEnabled();
+    if (m_uEffectID != 0u) {
+        StopEffect(true);
+    }
+    if (bEnabled) {
+        const Asura_Container_PFX &xContainer = GetContainer();
+        const Asura_Entity_PFX_Effect_Data &xData = xContainer.GetPFXData();
+        const unsigned int uEffectTemplateHash = xData.m_uEffectTemplateHash;
+        if (uEffectTemplateHash != 0u) {
+            const unsigned int uOwnerGuid = GetOwnerGuid();
+            const bool bPointSource = xData.m_xSourceVolume.m_eType == ASURA_PFX_VOLUME_POINT;
+            const Asura_PFX_Volume *pxVolOverride = bPointSource ? NULL : &xData.m_xSourceVolume;
+            Asura_PFX_Effect_PostCreateFunctor_Container xFunctor(xData, uOwnerGuid);
+            m_uEffectID = Asura_PFX_Effect::Create(xPosition, xOrientation, uEffectTemplateHash, pxVolOverride, 15, uOwnerGuid, &xFunctor);
+            if (m_uEffectID == 0u) {
 
 
 
@@ -5753,63 +5800,16 @@ Asura_ClientContainerInstance_PFX::~Asura_ClientContainerInstance_PFX()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                ASURA_ASSERTF(false, "Failed to create PFX effect (0x%08x) for container entity %d", uEffectTemplateHash, GetOwnerGuid());
+            } else {
+                if (!GetFlag(4)) {
+                    SetStrobe(false);
+                }
+                RegisterEvent_OnTick();
+            }
+        }
+    }
+}
 
 
 
@@ -6082,7 +6082,7 @@ void Asura_ClientContainerInstance_Corona::SetStrobe(bool bStrobeOn)
     if (m_iCoronaHandle != -1) {
         const Asura_Container_Corona &xContainer = GetContainer();
         if (xContainer.IsUsingStrobe()) {
-            Asura_Corona_System::SetFlag_Hidden(m_iCoronaHandle, bStrobeOn == bStrobeOn);
+            Asura_Corona_System::SetFlag_Hidden(m_iCoronaHandle, bStrobeOn == false);
         }
     }
 }
@@ -6101,11 +6101,8 @@ void Asura_ClientContainerInstance_Corona::UpdateCorona(const Asura_Vector_3 &xP
         const int iTextureIndex = Asura_Texture_Management::GetIndexFromHashID(xContainer.GetTextureHash());
         Asura_Corona_System::SetTextureIndex(m_iCoronaHandle, iTextureIndex);
         // unrec +0x007A: push ecx
-        // unrec +0x007B: fstp dword ptr [esp]
-        // unrec +0x0085: call 0xafa490
-        // unrec +0x0095: push ecx
-        // unrec +0x0096: fstp dword ptr [esp]
-        // unrec +0x00A0: call 0xb0338d
+        Asura_Corona_System::SetRadius(m_iCoronaHandle, xContainer.GetRadius());
+        Asura_Corona_System::SetVolumetricDepthScale(m_iCoronaHandle, xContainer.GetDepth());
         Asura_Corona_System::SetFlag_DontFadeWithDistance(m_iCoronaHandle, xContainer.HasNoDistanceFadeOut());
         Asura_Vector_3 xDir(xOrientation.e13, xOrientation.e23, xOrientation.e33);
         Asura_Corona_System::SetDirection(m_iCoronaHandle, xDir);
@@ -6135,6 +6132,9 @@ void Asura_ClientContainerInstance_Corona::UpdateCorona(const Asura_Vector_3 &xP
 
 
 
+
+
+
 // match: 0x00EB0F10
 void Asura_ClientContainerInstance_Corona::UpdateFromGraphColour(Asura_Corona &xCorona)
 {
@@ -6146,6 +6146,7 @@ void Asura_ClientContainerInstance_Corona::UpdateFromGraphColour(Asura_Corona &x
         if (GetGraphColourFromCollection(xOutput)) {
             Asura_RGBA xColour(xParam.m_xCoronaColour);
             if (xParam.IsUsingGraphFlicker()) {
+                xColour *= xOutput.m_fIntensity;
             }
             if (xParam.IsUsingGraphColour()) {
                 xColour.m_fR *= xOutput.m_xColour.m_fR;
@@ -6154,25 +6155,24 @@ void Asura_ClientContainerInstance_Corona::UpdateFromGraphColour(Asura_Corona &x
             }
             xCorona.SetColour(xColour);
         }
-        return;
+    } else {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(false, "Shouldn't be calling \"UpdateFromGraphColour()\" since the corona doesn't use it.");
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    ASURA_ASSERT(false, "Shouldn't be calling \"UpdateFromGraphColour()\" since the corona doesn't use it.");
 }
-
 
 
 
@@ -6190,17 +6190,17 @@ void Asura_ClientContainerInstance_Corona::CreateCorona()
     const Asura_Container_Corona_Param &xParam = GetParam();
     m_iCoronaHandle = iHandle;
     if (xParam.IsUsingGraph()) {
-        if (m_pxPreRenderFunctor != NULL) {
-        } else {
-        }
-        m_pxPreRenderFunctor = new Asura_ClientContainerInstance_Corona::PreRenderFunctor(*this);
+        delete m_pxPreRenderFunctor;
+
+
+
+
+
+
+        m_pxPreRenderFunctor = new PreRenderFunctor(*this);
         pxCorona->SetPreRenderFunctor(m_pxPreRenderFunctor);
     }
 }
-
-
-
-
 
 
 
@@ -6210,11 +6210,11 @@ void Asura_ClientContainerInstance_Corona::DestroyCorona()
 {
     Asura_Corona_System::DestroyCorona(m_iCoronaHandle);
     m_iCoronaHandle = -1;
-    if (m_pxPreRenderFunctor != NULL) {
-    } else {
-    }
+    delete m_pxPreRenderFunctor;
     m_pxPreRenderFunctor = NULL;
 }
+
+
 
 
 // match: 0x00EB1880
@@ -6273,15 +6273,15 @@ void Asura_ClientContainerInstance_Corona::Initialise(Asura_ClientContainerInsta
 
 
 
-
-
-
-
-
-
-
-
-
+// match: 0x00EB1AF0
+void Asura_ClientContainerInstance_Corona::PreRenderFunctor::Execute(Asura_Corona &xCorona)
+{
+    Asura_ClientContainerInstance *pxInstance = m_xIdentifier.GetInstance();
+    if (pxInstance != NULL && pxInstance->GetClassification() == Asura_Container_Corona::s_uClassification) {
+        Asura_ClientContainerInstance_Corona *pxCoronaInstance = static_cast<Asura_ClientContainerInstance_Corona *>(pxInstance);
+        pxCoronaInstance->UpdateFromGraphColour(xCorona);
+    }
+}
 
 
 
@@ -6416,174 +6416,39 @@ void Asura_ClientContainerInstance_LightShaft::Initialise(Asura_ClientContainerI
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00EB2D40
-void Asura_ClientContainerInstance_LightShaft::DestroyLightShaft()
+// match: 0x00EB21D0
+void Asura_ClientContainerInstance_LightShaft::UpdateLightShaft(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    Asura_LightShaft_System::DestroyLightShaft(m_pxLightShaft);
-    m_pxLightShaft = NULL;
-    if (m_pxPreRenderFunctor != NULL) {
-    } else {
+    if (m_pxLightShaft != NULL) {
+        const Asura_Container_LightShaft &xLightShaft = GetContainer();
+        const Asura_Container_LightShaft_Param &xParam = xLightShaft.GetParam();
+        for (unsigned int u = 0; u < 2; u++) {
+            m_pxLightShaft->m_afDistances[u] = xParam.m_afDistance[u];
+            m_pxLightShaft->m_afRadii[u] = xParam.m_afRadius[u];
+            m_pxLightShaft->m_axColours[u] = xParam.m_axColour[u];
+        }
+        for (unsigned int u = 0; u < 2; u++) {
+            const int iTex = Asura_Texture_Management::GetIndexFromHashID(xParam.m_auTextureHash[u]);
+            m_pxLightShaft->m_aiTextureIndices[u] = static_cast<ASURA_TEXTURE_ID>(iTex);
+            m_pxLightShaft->m_afTextureScrollRates[u] = xParam.m_afTextureScrollRate[u];
+            m_pxLightShaft->m_afTextureUScales[u] = xParam.m_afTextureUScale[u];
+        }
+        m_pxLightShaft->m_fDistFadeRange = xParam.m_fDistFadeRange;
+        m_pxLightShaft->m_fDistFadeStart = xParam.m_fDistFadeStart;
+        m_pxLightShaft->m_fCloseFadeRange = xParam.m_fCloseFadeRange;
+        m_pxLightShaft->m_fCloseFadeStart = xParam.m_fCloseFadeStart;
+        const Asura_Container_Corona_Param &xCoronaParam = xParam.m_xCoronaParam;
+        const int iTex = Asura_Texture_Management::GetIndexFromHashID(xCoronaParam.m_uCoronaTextureHash);
+        m_pxLightShaft->m_iCoronaTextureIndex = static_cast<ASURA_TEXTURE_ID>(iTex);
+        m_pxLightShaft->m_fCoronaAngleRange = xParam.m_fCoronaAngleRange;
+        m_pxLightShaft->m_fCoronaSize = xCoronaParam.m_fCoronaSize;
+        m_pxLightShaft->m_fCoronaDepth = xCoronaParam.m_fCoronaDepth;
+        m_pxLightShaft->m_xCoronaColour = xCoronaParam.m_xCoronaColour;
+        UpdatePosition(xPosition, xOrientation);
+        if (!GetFlag(4)) {
+            SetStrobe(false);
+        }
     }
-    m_pxPreRenderFunctor = NULL;
 }
 
 
@@ -6597,6 +6462,141 @@ void Asura_ClientContainerInstance_LightShaft::DestroyLightShaft()
 
 
 
+
+
+
+
+
+
+
+// match: 0x00EB2490
+void Asura_ClientContainerInstance_LightShaft::UpdateFromGraphColour(Asura_LightShaft &xLightShaft)
+{
+    const Asura_Container_Corona_Param &xCoronaParam = GetCoronaParam();
+
+    ASURA_ASSERT((&xLightShaft == m_pxLightShaft), "UpdateFromGraphColour(): Mismatch between light-shaft pointers.");
+    if (xCoronaParam.IsUsingGraph()) {
+        Asura_Container_GraphColour_Output xOutput;
+        if (GetGraphColourFromCollection(xOutput)) {
+            const float fIntensity = xCoronaParam.IsUsingGraphFlicker() ? xOutput.m_fIntensity : 1.0f;
+            Asura_RGBA xColour(fIntensity, fIntensity, fIntensity, 1.0f);
+            if (xCoronaParam.IsUsingGraphColour()) {
+                xColour.m_fR *= xOutput.m_xColour.m_fR;
+                xColour.m_fG *= xOutput.m_xColour.m_fG;
+                xColour.m_fB *= xOutput.m_xColour.m_fB;
+            }
+            xLightShaft.SetInheritedColour(xColour);
+            if (xLightShaft.m_iCoronaTextureIndex > 0) {
+                xColour.m_fR *= xCoronaParam.m_xCoronaColour.m_fR;
+                xColour.m_fG *= xCoronaParam.m_xCoronaColour.m_fG;
+                xColour.m_fB *= xCoronaParam.m_xCoronaColour.m_fB;
+                xLightShaft.m_xCoronaColour = xColour;
+            }
+        }
+    } else {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(false, "Shouldn't be calling \"UpdateFromGraphColour()\" since the light-shaft doesn't use it.");
+    }
+}
+
+
+
+
+// match: 0x00EB2790
+void Asura_ClientContainerInstance_LightShaft::UpdatePosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
+{
+    if (m_pxLightShaft != NULL) {
+        bool bMoved = false;
+        if (!xPosition.ApproximatelyEquals(m_pxLightShaft->m_xPos, 0.000001f)) {
+            m_pxLightShaft->m_xPos = xPosition;
+            bMoved = true;
+        }
+        if (bMoved || !xOrientation.ApproximatelyEquals(m_pxLightShaft->m_xOrient, 0.000001f)) {
+            m_pxLightShaft->m_xOrient = xOrientation;
+            bMoved = true;
+        }
+        if (bMoved) {
+            m_pxLightShaft->UpdateBoundingBox();
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00EB28A0
+void Asura_ClientContainerInstance_LightShaft::CreateLightShaft()
+{
+    Asura_LightShaft_System::DestroyLightShaft(m_pxLightShaft);
+    m_pxLightShaft = Asura_LightShaft_System::CreateLightShaft();
+    if (m_pxLightShaft == NULL) {
+
+
+        ASURA_ASSERT(0, "Failed to create light shaft");
+        return;
+    }
+    const Asura_Container_Corona_Param &xParam = GetCoronaParam();
+    m_pxLightShaft->m_xBB.SetToPoint(Asura_Maths::ZeroVector3);
+    m_pxLightShaft->SetEnable(true);
+    if (xParam.IsUsingGraph()) {
+        delete m_pxPreRenderFunctor;
+
+
+
+
+
+
+        m_pxPreRenderFunctor = new PreRenderFunctor(*this);
+        m_pxLightShaft->SetPreRenderFunctor(m_pxPreRenderFunctor);
+    }
+}
+
+
+
+
+// match: 0x00EB2D40
+void Asura_ClientContainerInstance_LightShaft::DestroyLightShaft()
+{
+    Asura_LightShaft_System::DestroyLightShaft(m_pxLightShaft);
+    m_pxLightShaft = NULL;
+    delete m_pxPreRenderFunctor;
+    m_pxPreRenderFunctor = NULL;
+}
+
+
+
+
+
+// match: 0x00EB2E20
+void Asura_ClientContainerInstance_LightShaft::PreRenderFunctor::Execute(Asura_LightShaft &xLightShaft)
+{
+    Asura_ClientContainerInstance *pxInstance = m_xIdentifier.GetInstance();
+    if (pxInstance != NULL && pxInstance->GetClassification() == Asura_Container_LightShaft::s_uClassification) {
+        Asura_ClientContainerInstance_LightShaft *pxLightShaftInstance = static_cast<Asura_ClientContainerInstance_LightShaft *>(pxInstance);
+        pxLightShaftInstance->UpdateFromGraphColour(xLightShaft);
+    }
+}
 
 
 
@@ -6725,6 +6725,55 @@ const Asura_ShadowParameters &Asura_ClientContainerInstance_Projector::GetShadow
 
 
 
+// match: 0x00EB3530
+void Asura_ClientContainerInstance_Projector::UpdateProjector(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
+{
+    if (m_pxProjector != NULL) {
+        const Asura_Container_Projector_Param &xParam = GetParam();
+        m_pxProjector->m_iTextureIndex = Asura_Texture_Management::GetIndexFromHashID(xParam.m_uTextureHash);
+        m_pxProjector->m_iDetailTextureIndex = Asura_Texture_Management::GetIndexFromHashID(xParam.m_uDetailTextureHash);
+        m_pxProjector->m_fFoV = xParam.m_fFoV;
+        m_pxProjector->m_fMinRange = xParam.m_fMinRange;
+        m_pxProjector->m_fMaxRange = xParam.m_fMaxRange;
+        m_pxProjector->m_fScale = xParam.m_fParallelScale;
+        m_pxProjector->m_fIntensity = 1.0f;
+        m_pxProjector->m_afRGB[0] = xParam.m_afRGB[0];
+        m_pxProjector->m_afRGB[1] = xParam.m_afRGB[1];
+        m_pxProjector->m_afRGB[2] = xParam.m_afRGB[2];
+        if (xParam.m_fFalloffInnerRatio >= 0.99f) {
+            m_pxProjector->m_fFalloffScale = 100.0f;
+        } else {
+            m_pxProjector->m_fFalloffScale = 1.0f / (1.0f - xParam.m_fFalloffInnerRatio);
+        }
+        m_pxProjector->m_fFalloffPower = xParam.m_fFalloffPower;
+        m_pxProjector->m_fUScrollSpeed = xParam.m_fUScrollSpeed;
+        m_pxProjector->m_fVScrollSpeed = xParam.m_fVScrollSpeed;
+        m_pxProjector->m_fUScrollRange = xParam.m_fUScrollRange;
+        m_pxProjector->m_fVScrollRange = xParam.m_fVScrollRange;
+        m_pxProjector->m_fDetailTextureScaleX = xParam.m_fDetailTextureScaleX;
+        m_pxProjector->m_fDetailTextureScaleY = xParam.m_fDetailTextureScaleY;
+        m_pxProjector->m_fUVAspect = xParam.m_fUVAspect;
+        const unsigned int uFlags = xParam.m_uFlags;
+        m_pxProjector->m_bIsSpotlight = (uFlags & 2) != 0;
+        const bool bParallel = (uFlags & 0x100) != 0;
+        m_pxProjector->m_bIsDirectional = bParallel;
+        if (m_pxProjector->m_bIsSpotlight) {
+            m_pxProjector->SetAngularFalloff(xParam.m_fInnerFoV, xParam.m_fFoV);
+        } else {
+            m_pxProjector->m_fAngularFalloffOffset = 0.0f;
+            m_pxProjector->m_fAngularFalloffScale = 1.0f;
+        }
+        m_pxProjector->m_fDistanceFadeDist = xParam.m_fDistFadeRange;
+        m_pxProjector->m_fDistanceFadeStart = xParam.m_fDistFadeStart;
+        m_pxProjector->SetShadowParameters(GetShadowParam());
+        m_pxProjector->m_xPosition = xPosition;
+        m_pxProjector->m_xOrient = xOrientation;
+        m_pxProjector->UpdateVertices();
+        if (!GetFlag(4)) {
+            SetStrobe(false);
+        }
+    }
+}
 
 
 
@@ -6764,7 +6813,39 @@ const Asura_ShadowParameters &Asura_ClientContainerInstance_Projector::GetShadow
 
 
 
+// match: 0x00EB3930
+void Asura_ClientContainerInstance_Projector::UpdateFromGraphColour(Asura_Photon &xProjector)
+{
+    const Asura_Container_Projector_Param &xParam = GetParam();
 
+    ASURA_ASSERT((&xProjector == m_pxProjector), "UpdateFromGraphColour(): Mismatch between projector pointers.");
+    if (xParam.IsUsingGraph()) {
+        Asura_Container_GraphColour_Output xOutput;
+        if (GetGraphColourFromCollection(xOutput)) {
+            if (xParam.IsUsingGraphColour()) {
+                Asura_RGBA xColour(xParam.m_afRGB[0], xParam.m_afRGB[1], xParam.m_afRGB[2], 1.0f);
+                xColour.m_fR *= xOutput.m_xColour.m_fR;
+                xColour.m_fG *= xOutput.m_xColour.m_fG;
+                xColour.m_fB *= xOutput.m_xColour.m_fB;
+                xProjector.SetColours(xColour.m_fR, xColour.m_fG, xColour.m_fB);
+            }
+            if (xParam.IsUsingGraphFlicker()) {
+                xProjector.SetIntensity(xOutput.m_fIntensity);
+            }
+            if (xParam.IsUsingGraphRange()) {
+                const float fScale = xOutput.m_xColour.m_fA;
+                const float fNewFoV = Asura_Maths::ClampToRange<float>(xParam.m_fFoV * fScale, 0.0f, Asura_Maths::DegToRad(150.0f));
+                const float fTolerance = 0.001f;
+                if (Asura_Maths::Abs(m_pxProjector->m_fFoV - fNewFoV) > fTolerance) {
+                    xProjector.m_fFoV = fNewFoV;
+                    if (xProjector.m_bIsSpotlight) {
+                        xProjector.SetAngularFalloff(xParam.m_fInnerFoV * fScale, fNewFoV);
+                    }
+                    xProjector.UpdateVertices();
+                }
+            }
+        }
+    } else {
 
 
 
@@ -6787,112 +6868,31 @@ const Asura_ShadowParameters &Asura_ClientContainerInstance_Projector::GetShadow
 
 
 
+        ASURA_ASSERT(false, "Shouldn't be calling \"UpdateFromGraphColour()\" since the projector doesn't use it.");
+    }
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EB3F10
+void Asura_ClientContainerInstance_Projector::UpdatePosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
+{
+    if (m_pxProjector != NULL) {
+        bool bMoved = false;
+        if (!xPosition.ApproximatelyEquals(m_pxProjector->m_xPosition, 0.000001f)) {
+            m_pxProjector->m_xPosition = xPosition;
+            bMoved = true;
+        }
+        if (bMoved || !xOrientation.ApproximatelyEquals(m_pxProjector->m_xOrient, 0.000001f)) {
+            m_pxProjector->m_xOrient = xOrientation;
+            bMoved = true;
+        }
+        if (bMoved) {
+            m_pxProjector->UpdateVertices();
+        }
+    }
+}
 
 
 
@@ -6917,16 +6917,16 @@ void Asura_ClientContainerInstance_Projector::CreateProjector()
     m_pxProjector->SetIsProjector(true);
     const Asura_Container_Projector_Param &xParam = GetParam();
     if (xParam.IsUsingGraph()) {
-        if (m_pxPreRenderFunctor != NULL) {
-        } else {
-        }
-        m_pxPreRenderFunctor = new Asura_ClientContainerInstance_Projector::PreRenderFunctor(*this);
+        delete m_pxPreRenderFunctor;
+
+
+
+
+
+        m_pxPreRenderFunctor = new PreRenderFunctor(*this);
         m_pxProjector->SetPreRenderFunctor(m_pxPreRenderFunctor);
     }
 }
-
-
-
 
 
 
@@ -6936,22 +6936,22 @@ void Asura_ClientContainerInstance_Projector::DestroyProjector()
 {
     Asura_Photon_System::DestroyPhoton(m_pxProjector);
     m_pxProjector = NULL;
-    if (m_pxPreRenderFunctor != NULL) {
-    } else {
-    }
+    delete m_pxPreRenderFunctor;
     m_pxPreRenderFunctor = NULL;
 }
 
 
 
 
-
-
-
-
-
-
-
+// match: 0x00EB4600
+void Asura_ClientContainerInstance_Projector::PreRenderFunctor::Execute(Asura_Photon &xProjector)
+{
+    Asura_ClientContainerInstance *pxInstance = m_xIdentifier.GetInstance();
+    if (pxInstance != NULL && pxInstance->GetClassification() == Asura_Container_Projector::s_uClassification) {
+        Asura_ClientContainerInstance_Projector *pxProjectorInstance = static_cast<Asura_ClientContainerInstance_Projector *>(pxInstance);
+        pxProjectorInstance->UpdateFromGraphColour(xProjector);
+    }
+}
 
 
 
@@ -7080,7 +7080,6 @@ const Asura_ShadowParameters &Asura_ClientContainerInstance_Photon::GetShadowPar
 // match: 0x00EB4CD0
 void Asura_ClientContainerInstance_Photon::UpdatePhoton(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    Asura_Bounding_Box xBB;
     if (m_pxPhoton != NULL) {
         const Asura_Container_Photon_Param &xParam = GetParam();
         m_pxPhoton->SetAsActive(true);
@@ -7090,12 +7089,7 @@ void Asura_ClientContainerInstance_Photon::UpdatePhoton(const Asura_Vector_3 &xP
         const bool bUseLightVolume = xParam.IsUsingLightVolume();
         m_pxPhoton->SetCustomLightVolumeEnable(bUseLightVolume);
         if (bUseLightVolume) {
-            xBB.MinX = xParam.m_xLightVolume.MinX;
-            xBB.MaxX = xParam.m_xLightVolume.MaxX;
-            xBB.MinY = xParam.m_xLightVolume.MinY;
-            xBB.MaxY = xParam.m_xLightVolume.MaxY;
-            xBB.MinZ = xParam.m_xLightVolume.MinZ;
-            xBB.MaxZ = xParam.m_xLightVolume.MaxZ;
+            Asura_Bounding_Box xBB = xParam.m_xLightVolume;
             xBB.Displace(xPosition);
             m_pxPhoton->SetCustomLightVolume(xBB);
             Asura_Quat xTempQuat(xOrientation);
@@ -7114,7 +7108,7 @@ void Asura_ClientContainerInstance_Photon::UpdatePhoton(const Asura_Vector_3 &xP
         m_pxPhoton->SetProjCubeBlurredTextureIndex(iProjCubeBlurredTexture);
         m_pxPhoton->SetProjCubeLerpDist(xParam.m_fProjCubeLerpDist);
         m_pxPhoton->SetFalloffPower(xParam.m_fFalloffPower);
-        if (xParam.m_fFalloffInnerRatio >= 0.99000001f) {
+        if (xParam.m_fFalloffInnerRatio >= 0.99f) {
             m_pxPhoton->SetFalloffScale(100.0f);
         } else {
             m_pxPhoton->SetFalloffScale(1.0f / (1.0f - xParam.m_fFalloffInnerRatio));
@@ -7123,7 +7117,7 @@ void Asura_ClientContainerInstance_Photon::UpdatePhoton(const Asura_Vector_3 &xP
         m_pxPhoton->SetShadowParameters(GetShadowParam());
         m_pxPhoton->SetPosition(xPosition);
         m_pxPhoton->SetOrientation(xOrientation);
-        if (!GetFlag(4u)) {
+        if (!GetFlag(4)) {
             SetStrobe(false);
         }
     }
@@ -7167,6 +7161,32 @@ void Asura_ClientContainerInstance_Photon::UpdatePhoton(const Asura_Vector_3 &xP
 
 
 
+// match: 0x00EB5160
+void Asura_ClientContainerInstance_Photon::UpdateFromGraphColour(Asura_Photon &xPhoton)
+{
+    const Asura_Container_Photon_Param &xParam = GetParam();
+
+    ASURA_ASSERT((&xPhoton == m_pxPhoton), "UpdateFromGraphColour(): Mismatch between photon pointers.");
+    if (xParam.IsUsingGraph()) {
+        Asura_Container_GraphColour_Output xOutput;
+        if (GetGraphColourFromCollection(xOutput)) {
+            if (xParam.IsUsingGraphRange()) {
+                xPhoton.SetRange(0.0f, xParam.m_fPhotonRange * xOutput.m_xColour.m_fA);
+            }
+            if (xParam.IsUsingGraphColour() || xParam.IsUsingGraphFlicker()) {
+                Asura_RGBA xColour(xParam.m_afRGB[0], xParam.m_afRGB[1], xParam.m_afRGB[2], 1.0f);
+                if (xParam.IsUsingGraphFlicker()) {
+                    xColour *= xOutput.m_fIntensity;
+                }
+                if (xParam.IsUsingGraphColour()) {
+                    xColour.m_fR *= xOutput.m_xColour.m_fR;
+                    xColour.m_fG *= xOutput.m_xColour.m_fG;
+                    xColour.m_fB *= xOutput.m_xColour.m_fB;
+                }
+                xPhoton.SetColours(xColour.m_fR, xColour.m_fG, xColour.m_fB);
+            }
+        }
+    } else {
 
 
 
@@ -7185,29 +7205,9 @@ void Asura_ClientContainerInstance_Photon::UpdatePhoton(const Asura_Vector_3 &xP
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        ASURA_ASSERT(false, "Shouldn't be calling \"UpdateFromGraphColour()\" since the photon doesn't use it.");
+    }
+}
 
 
 
@@ -7215,25 +7215,19 @@ void Asura_ClientContainerInstance_Photon::UpdatePhoton(const Asura_Vector_3 &xP
 // match: 0x00EB5590
 void Asura_ClientContainerInstance_Photon::UpdatePosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    Asura_Bounding_Box xBB;
     if (m_pxPhoton != NULL) {
-        const bool bMoved = xPosition.ApproximatelyEquals(m_pxPhoton->GetPosition(), 9.99999997e-07f) == xPosition.ApproximatelyEquals(m_pxPhoton->GetPosition(), 9.99999997e-07f);
+        const bool bMoved = xPosition.ApproximatelyEquals(m_pxPhoton->GetPosition(), 0.000001f) == false;
         if (bMoved) {
             m_pxPhoton->SetPosition(xPosition);
         }
-        const bool bRotated = xOrientation.ApproximatelyEquals(m_pxPhoton->GetOrientation(), 9.99999997e-07f) == xOrientation.ApproximatelyEquals(m_pxPhoton->GetOrientation(), 9.99999997e-07f);
+        const bool bRotated = xOrientation.ApproximatelyEquals(m_pxPhoton->GetOrientation(), 0.000001f) == false;
         if (bRotated) {
             m_pxPhoton->SetOrientation(xOrientation);
         }
         const Asura_Container_Photon_Param &xParam = GetParam();
         if (xParam.IsUsingLightVolume()) {
             if (bMoved) {
-                xBB.MinX = xParam.m_xLightVolume.MinX;
-                xBB.MaxX = xParam.m_xLightVolume.MaxX;
-                xBB.MinY = xParam.m_xLightVolume.MinY;
-                xBB.MaxY = xParam.m_xLightVolume.MaxY;
-                xBB.MinZ = xParam.m_xLightVolume.MinZ;
-                xBB.MaxZ = xParam.m_xLightVolume.MaxZ;
+                Asura_Bounding_Box xBB = xParam.m_xLightVolume;
                 xBB.Displace(xPosition);
                 m_pxPhoton->SetCustomLightVolume(xBB);
             }
@@ -7244,6 +7238,12 @@ void Asura_ClientContainerInstance_Photon::UpdatePosition(const Asura_Vector_3 &
         }
     }
 }
+
+
+
+
+
+
 
 
 
@@ -7262,16 +7262,16 @@ void Asura_ClientContainerInstance_Photon::CreatePhoton()
     }
     const Asura_Container_Photon_Param &xParam = GetParam();
     if (xParam.IsUsingGraph()) {
-        if (m_pxPreRenderFunctor != NULL) {
-        } else {
-        }
-        m_pxPreRenderFunctor = new Asura_ClientContainerInstance_Photon::PreRenderFunctor(*this);
+        delete m_pxPreRenderFunctor;
+
+
+
+
+
+        m_pxPreRenderFunctor = new PreRenderFunctor(*this);
         m_pxPhoton->SetPreRenderFunctor(m_pxPreRenderFunctor);
     }
 }
-
-
-
 
 
 
@@ -7280,22 +7280,22 @@ void Asura_ClientContainerInstance_Photon::DestroyPhoton()
 {
     Asura_Photon_System::DestroyPhoton(m_pxPhoton);
     m_pxPhoton = NULL;
-    if (m_pxPreRenderFunctor != NULL) {
-    } else {
-    }
+    delete m_pxPreRenderFunctor;
     m_pxPreRenderFunctor = NULL;
 }
 
 
 
 
-
-
-
-
-
-
-
+// match: 0x00EB5BB0
+void Asura_ClientContainerInstance_Photon::PreRenderFunctor::Execute(Asura_Photon &xPhoton)
+{
+    Asura_ClientContainerInstance *pxInstance = m_xIdentifier.GetInstance();
+    if (pxInstance != NULL && pxInstance->GetClassification() == Asura_Container_Photon::s_uClassification) {
+        Asura_ClientContainerInstance_Photon *pxPhotonInstance = static_cast<Asura_ClientContainerInstance_Photon *>(pxInstance);
+        pxPhotonInstance->UpdateFromGraphColour(xPhoton);
+    }
+}
 
 
 
@@ -7345,6 +7345,25 @@ Asura_ClientContainerInstance_Strobe::~Asura_ClientContainerInstance_Strobe()
 
 
 
+// match: 0x00EB5E80
+void Asura_ClientContainerInstance_Strobe::OnTimerExpired(const unsigned int uContextHash)
+{
+    switch (uContextHash) {
+        case 0x50AE6C11: {
+            const Asura_Container_Strobe &xStrobe = GetContainer();
+            ToggleFlag(4);
+            const bool bStrobeOn = GetFlag(4);
+            const float fDuration = bStrobeOn ? Asura_Random::GetFloat(xStrobe.GetMinTimeOn(), xStrobe.GetMaxTimeOn()) : Asura_Random::GetFloat(xStrobe.GetMinTimeOff(), xStrobe.GetMaxTimeOff());
+            RegisterEvent_OnTimerExpired(fDuration, 0x50AE6C11);
+            if (m_pxParentCollection != NULL) {
+                m_pxParentCollection->SetStrobe(bStrobeOn);
+            }
+        } break;
+        default: {
+            Asura_ClientContainerInstance::OnTimerExpired(uContextHash);
+        } break;
+    }
+}
 
 
 
@@ -7363,43 +7382,24 @@ Asura_ClientContainerInstance_Strobe::~Asura_ClientContainerInstance_Strobe()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EB6240
+void Asura_ClientContainerInstance_Strobe::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
+{
+    BeginInitialisation(pxParentCollection, xData);
+    if (!GetFlag(0x100)) {
+        const Asura_Container_Strobe &xStrobe = GetContainer();
+        const float fDuration = Asura_Random::GetFloat(xStrobe.GetMinTimeOn(), xStrobe.GetMaxTimeOn());
+        RegisterEvent_OnTimerExpired(fDuration, 0x50AE6C11);
+    } else {
+        if (m_pxParentCollection != NULL) {
+            const bool bStrobeOn = GetFlag(4);
+            if (!bStrobeOn) {
+                m_pxParentCollection->SetStrobe(bStrobeOn);
+            }
+        }
+    }
+    EndInitialisation();
+}
 
 
 
@@ -7432,21 +7432,21 @@ void Asura_ClientContainerInstance_Strobe::DebugRender(const unsigned int uDepth
 
 
 
-
-
-
 // match: 0x00EB63C0
 Asura_ClientContainerInstance_GraphColour::Asura_ClientContainerInstance_GraphColour(const Asura_Container_GraphColour &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent)
+    , m_fOffset(Asura_Random::GetFloat())
+    , m_fGraphStartTime(Asura_Timers::GetLocalScaledTime())
+    , m_uCacheFrameNumber(0xFFFFFFFF)
 {
-    m_fOffset = Asura_Random::GetFloat();
-    m_fGraphStartTime = Asura_Timers::GetLocalScaledTime();
-    m_uCacheFrameNumber = 0xFFFFFFFF;
 }
 // match: 0x00EB64E0
 Asura_ClientContainerInstance_GraphColour::~Asura_ClientContainerInstance_GraphColour()
 {
 }
+
+
+
 // match: 0x00EB6540
 const Asura_Container_GraphColour_Param &Asura_ClientContainerInstance_GraphColour::GetParam() const
 {
@@ -7463,46 +7463,44 @@ const Asura_Container_GraphColour_Param &Asura_ClientContainerInstance_GraphColo
 bool Asura_ClientContainerInstance_GraphColour::GetGraphColour(Asura_Container_GraphColour_Output &xOutput)
 {
     const Asura_Container_GraphColour_Param &xParam = GetParam();
-    if (!xParam.IsColourEnabled()) {
-        const bool bColourRangeEnabled = xParam.IsRangeEnabled();
-        if (!bColourRangeEnabled && !xParam.IsFlickerEnabled()) {
-            m_uCacheFrameNumber = 0xFFFFFFFF;
-            return false;
-        }
-        if (m_uCacheFrameNumber == Asura_Timers::GetFrameNumber()) {
-            xOutput *= m_xCacheOutput;
-            return true;
-        }
-        m_xCacheOutput.Reset();
-        const float fDuration = xParam.m_fGraphDuration;
-        float fTimer = m_fOffset;
-        if (fDuration > 0.0f) {
-            const float fBaseTime = Asura_Timers::GetLocalScaledTime() - m_fGraphStartTime;
-            if (xParam.IsLooped()) {
-                fTimer = Asura_Maths::FloatMod(fBaseTime / fDuration + m_fOffset, 1.0f);
-            } else {
-                fTimer = Asura_Maths::ClampToRange<float>(fBaseTime / fDuration, 0.0f, 1.0f);
-            }
-        }
-        if (bColourRangeEnabled) {
-            Asura_RGBA xRGBA = xParam.m_xColourRangeGraph.GetValueAtTime(fTimer);
-            if (xParam.IsColourEnabled()) {
-                m_xCacheOutput.m_xColour.m_fR = xRGBA.m_fR;
-                m_xCacheOutput.m_xColour.m_fG = xRGBA.m_fG;
-                m_xCacheOutput.m_xColour.m_fB = xRGBA.m_fB;
-            }
-            if (xParam.IsRangeEnabled()) {
-                m_xCacheOutput.m_xColour.m_fA = xRGBA.m_fA;
-            }
-        }
-        if (xParam.IsFlickerEnabled()) {
-            const float fFlickerAmount = Asura_Timers::GetGameTimeScale() * xParam.m_xFlickerGraph.GetValueAtTime(fTimer);
-            const float fMin = Asura_Maths::ClampToRange<float>(1.0f - fFlickerAmount, 0.0f, 1.0f);
-            m_xCacheOutput.m_fIntensity = Asura_Random::GetFloat(fMin, 1.0f);
-        }
-        m_uCacheFrameNumber = Asura_Timers::GetFrameNumber();
-        xOutput *= m_xCacheOutput;
+    const bool bColourRangeEnabled = xParam.IsColourEnabled() || xParam.IsRangeEnabled();
+    if (!bColourRangeEnabled && !xParam.IsFlickerEnabled()) {
+        m_uCacheFrameNumber = 0xFFFFFFFF;
+        return false;
     }
+    if (m_uCacheFrameNumber == Asura_Timers::GetFrameNumber()) {
+        xOutput *= m_xCacheOutput;
+        return true;
+    }
+    m_xCacheOutput.Reset();
+    const float fDuration = xParam.m_fGraphDuration;
+    float fTimer = m_fOffset;
+    if (fDuration > 0.0f) {
+        const float fBaseTime = Asura_Timers::GetLocalScaledTime() - m_fGraphStartTime;
+        if (xParam.IsLooped()) {
+            fTimer = Asura_Maths::FloatMod(fBaseTime / fDuration + m_fOffset, 1.0f);
+        } else {
+            fTimer = Asura_Maths::ClampToRange<float>(fBaseTime / fDuration, 0.0f, 1.0f);
+        }
+    }
+    if (bColourRangeEnabled) {
+        Asura_RGBA xRGBA = xParam.m_xColourRangeGraph.GetValueAtTime(fTimer);
+        if (xParam.IsColourEnabled()) {
+            m_xCacheOutput.m_xColour.m_fR = xRGBA.m_fR;
+            m_xCacheOutput.m_xColour.m_fG = xRGBA.m_fG;
+            m_xCacheOutput.m_xColour.m_fB = xRGBA.m_fB;
+        }
+        if (xParam.IsRangeEnabled()) {
+            m_xCacheOutput.m_xColour.m_fA = xRGBA.m_fA;
+        }
+    }
+    if (xParam.IsFlickerEnabled()) {
+        const float fFlickerAmount = Asura_Timers::GetGameTimeScale() * xParam.m_xFlickerGraph.GetValueAtTime(fTimer);
+        const float fMin = Asura_Maths::ClampToRange<float>(1.0f - fFlickerAmount, 0.0f, 1.0f);
+        m_xCacheOutput.m_fIntensity = Asura_Random::GetFloat(fMin, 1.0f);
+    }
+    m_uCacheFrameNumber = Asura_Timers::GetFrameNumber();
+    xOutput *= m_xCacheOutput;
     return true;
 }
 
@@ -7540,76 +7538,78 @@ bool Asura_ClientContainerInstance_GraphColour::GetGraphColour(Asura_Container_G
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EB6CD0
+bool GetMinMaxValuesFromGraph(const Asura_Graph<Asura_RGBA> &xGraph, Asura_RGBA &xMin, Asura_RGBA &xMax, bool bGetFinalGraphValue)
+{
+    const unsigned int uNum = xGraph.GetNumDiscreteSamples();
+    if (uNum == 0) {
+        return false;
+    }
+    const unsigned int uLastVal = uNum - 1;
+    xMin = xGraph.GetDiscreteSample(uLastVal);
+    xMax = xMin;
+    if (!bGetFinalGraphValue) {
+        for (unsigned int u = 0; u < uLastVal; u++) {
+            const Asura_RGBA &xSample = xGraph.GetDiscreteSample(u);
+            xMin.m_fR = Asura_Maths::Min(xMin.m_fR, xSample.m_fR);
+            xMin.m_fG = Asura_Maths::Min(xMin.m_fG, xSample.m_fG);
+            xMin.m_fB = Asura_Maths::Min(xMin.m_fB, xSample.m_fB);
+            xMin.m_fA = Asura_Maths::Min(xMin.m_fA, xSample.m_fA);
+            xMax.m_fR = Asura_Maths::Max(xMax.m_fR, xSample.m_fR);
+            xMax.m_fG = Asura_Maths::Max(xMax.m_fG, xSample.m_fG);
+            xMax.m_fB = Asura_Maths::Max(xMax.m_fB, xSample.m_fB);
+            xMax.m_fA = Asura_Maths::Max(xMax.m_fA, xSample.m_fA);
+        }
+    }
+    return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00EB6F00
+bool Asura_ClientContainerInstance_GraphColour::GetGraphColour(Asura_Container_GraphColour_Output &xCurrent, Asura_Container_GraphColour_Output &xMin, Asura_Container_GraphColour_Output &xMax, bool bGetFinalStateMinMax)
+{
+    if (!GetGraphColour(xCurrent)) {
+        return false;
+    }
+    Asura_Container_GraphColour_Output xOutputMin;
+    Asura_Container_GraphColour_Output xOutputMax;
+    const Asura_Container_GraphColour_Param &xParam = GetParam();
+    const bool bColourRangeEnabled = xParam.IsColourEnabled() || xParam.IsRangeEnabled();
+    const bool bGetFinalGraphValue = bGetFinalStateMinMax && !xParam.IsLooped();
+    if (bColourRangeEnabled) {
+        Asura_RGBA xRGBAMin;
+        Asura_RGBA xRGBAMax;
+        if (GetMinMaxValuesFromGraph(xParam.m_xColourRangeGraph, xRGBAMin, xRGBAMax, bGetFinalGraphValue)) {
+            if (xParam.IsColourEnabled()) {
+                xOutputMin.m_xColour = xRGBAMin;
+                xOutputMin.m_xColour.m_fA = 1.0f;
+                xOutputMax.m_xColour = xRGBAMax;
+                xOutputMax.m_xColour.m_fA = 1.0f;
+            }
+            if (xParam.IsRangeEnabled()) {
+                xOutputMin.m_xColour.m_fA = xRGBAMin.m_fA;
+                xOutputMax.m_xColour.m_fA = xRGBAMax.m_fA;
+            }
+        }
+    }
+    if (xParam.IsFlickerEnabled()) {
+        const float fFlickerAmountMax = Asura_Timers::GetGameTimeScale() * xParam.m_xFlickerGraph.GetMaxDiscreteValue(1.0f);
+        const float fMinMin = Asura_Maths::ClampToRange<float>(1.0f - fFlickerAmountMax, 0.0f, 1.0f);
+        xOutputMin.m_fIntensity = fMinMin;
+    }
+    xMin *= xOutputMin;
+    xMax *= xOutputMax;
+    return true;
+}
 
 
 
@@ -7690,10 +7690,10 @@ float Asura_ClientContainerInstance_Health::GetHealthPercent() const
     if (fMax > 0.0f && m_fHealth != fMax) {
         const float fPercent = 100.0f * m_fHealth / fMax;
         return Asura_Maths::ClampToRange<float>(fPercent, 0.0f, 100.0f);
+    } else {
+        return 100.0f;
     }
-    return 100.0f;
 }
-
 
 
 
@@ -7844,6 +7844,49 @@ void Asura_ClientContainerInstance_RadialForce::Initialise(Asura_ClientContainer
 
 
 
+// match: 0x00EB8110
+void Asura_ClientContainerInstance_RadialForce::OnTimerExpired(const unsigned int uContextHash)
+{
+    switch (uContextHash) {
+        case 0x8A547FE: {
+            if (IsEnabled()) {
+                const Asura_Container_RadialForce &xContainer = GetContainer();
+                if (xContainer.GetRepeatInterval() <= 0.0f) {
+                    DisableInstance();
+                } else {
+                    const float fDuration = xContainer.GetRepeatInterval();
+                    RegisterEvent_OnTimerExpired(fDuration, 0x8A547FE);
+                }
+                if (xContainer.ShouldApplyToThisEntity() || xContainer.ShouldApplyToOtherEntities()) {
+                    const unsigned int uBlueprintHash = xContainer.GetBlueprintHash();
+                    const unsigned int uSourceGuid = GetOwnerGuid();
+                    Asura_Message *pxMessage = Asura_Network::CreateMessage(0xC9, sizeof(Asura_Msg_ApplyForce_Radial_Extended), 0x53, 0);
+                    if (pxMessage != NULL) {
+                        pxMessage->SetToGuid(0);
+                        pxMessage->SetFromGuid(uSourceGuid);
+                        Asura_Msg_ApplyForce_Radial_Extended *pxData = NULL;
+                        pxMessage->GetData(&pxData);
+                        if (pxData != NULL) {
+                            pxData->SetDefaults();
+                            pxData->m_xSourcePosition = m_xCachedPosition;
+                            pxData->m_uExtraInfoBPHash = uBlueprintHash;
+                            if (!xContainer.ShouldApplyToThisEntity()) {
+                                pxData->m_uIgnoreGuid = uSourceGuid;
+                            }
+                            if (!xContainer.ShouldApplyToOtherEntities()) {
+                                pxData->m_uTargetGuid = uSourceGuid;
+                            }
+                        }
+                        Asura_Network::Send(pxMessage, true, true);
+                    }
+                }
+            }
+        } break;
+        default: {
+            Asura_ClientContainerInstance::OnTimerExpired(uContextHash);
+        } break;
+    }
+}
 
 
 
@@ -7881,67 +7924,24 @@ void Asura_ClientContainerInstance_RadialForce::Initialise(Asura_ClientContainer
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EB8430
+void Asura_ClientContainerInstance_RadialForce::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
+{
+    DebugRender_Default(xTextPosition, "RadialForce");
+    if (Asura_Container_System::GetDebugRenderLinearForceVolumes()) {
+        if (IsEnabled()) {
+            const Asura_Container_RadialForce &xContainer = GetContainer();
+            const unsigned int uBlueprintHash = xContainer.GetBlueprintHash();
+            const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xB45FD2E8, uBlueprintHash);
+            if (pxBlueprint != NULL) {
+                Asura_Value xValue;
+                const float fFarRadius = pxBlueprint->GetParameterValueByHashID(0xD321C6E6, xValue) ? xValue.GetFloatValue() : 0.0f;
+                const unsigned int uColour = 0xFFFFFFFF;
+                Asura_Primitive_Render::DrawSphereWorld(m_xCachedPosition, fFarRadius, uColour, 16, 8);
+            }
+        }
+    }
+}
 
 
 
@@ -8030,110 +8030,110 @@ void Asura_ClientContainerInstance_LinearForce::OnPositionChange(const Asura_Vec
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EB8AE0
+void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned int uContextHash)
+{
+    switch (uContextHash) {
+        case 0x666307F6: {
+            if (IsEnabled()) {
+                const Asura_Container_LinearForce &xContainer = GetContainer();
+                if (xContainer.GetRepeatInterval() <= 0.0f) {
+                    DisableInstance();
+                } else {
+                    const float fDuration = xContainer.GetRepeatInterval();
+                    RegisterEvent_OnTimerExpired(fDuration, 0x666307F6);
+                }
+                if (xContainer.ShouldApplyToThisEntity() || xContainer.ShouldApplyToOtherEntities()) {
+                    const unsigned int uBlueprintHash = xContainer.GetBlueprintHash();
+                    ApplyForceMsg_ImpulseData xImpulseData;
+                    xImpulseData.FillFromBlueprint(uBlueprintHash);
+                    bool bUsingVolumes = xContainer.GetUsingVolumeGroup();
+                    if (bUsingVolumes && m_bVolumesNeedUpdate) {
+                        m_xAbsoluteVolumeGroup.Clear();
+                        m_xAbsoluteVolumeGroup.Copy(&xContainer.GetVolumeGroup());
+                        m_xAbsoluteVolumeGroup.RotateVolumesAbout(Asura_Maths::ZeroVector3, m_xCachedOrientation);
+                        m_xAbsoluteVolumeGroup.DisplaceVolumes(m_xCachedPosition);
+                    }
+                    m_bVolumesNeedUpdate = false;
+                    float fSphereRadius = xContainer.GetSphereRadius();
+                    Asura_Vector_3 xForward(m_xCachedOrientation.e13, m_xCachedOrientation.e23, m_xCachedOrientation.e33);
+                    Asura_Bounding_Box xTestAABB;
+                    if (bUsingVolumes) {
+                        m_xAbsoluteVolumeGroup.GetEncompassingAABB(xTestAABB);
+                    } else {
+                        xTestAABB.SetToPoint(m_xCachedPosition);
+                        xTestAABB.Grow(fSphereRadius);
+                    }
+                    Asura_Physics_Broadphase_Query xQuery;
+                    xQuery.MakeQuery(xTestAABB, false, false, true, true);
+                    for (const Asura_Physics_Broadphase_Entry *pxEntry = xQuery.GetFirstEntry(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry()) {
+                        Asura_Physics_RigidBodyInstance *pxBody = pxEntry->GetInstance();
+                        unsigned int uBodyGuid = pxBody->GetAssociatedEntityGuid();
+                        if (!xContainer.ShouldApplyToThisEntity() && uBodyGuid == GetOwnerGuid()) {
+                            continue;
+                        }
+                        if (!xContainer.ShouldApplyToOtherEntities() && uBodyGuid != GetOwnerGuid()) {
+                            continue;
+                        }
+                        if (bUsingVolumes) {
+                            Asura_OBB xBodyOBB(pxBody->GetHalfExtents(), pxBody->GetCollisionMeshCentre(), pxBody->GetOrientation());
+                            Asura_VolumeGroup xAABBVolumeGroup;
+                            xAABBVolumeGroup.Copy(&m_xAbsoluteVolumeGroup);
+                            xAABBVolumeGroup.DisplaceVolumes(Asura_Vector_3(-xBodyOBB.GetCentre()));
+                            Asura_Matrix_3x3 xTranposeOri;
+                            xBodyOBB.GetOrientation().ToMat3(xTranposeOri);
+                            xTranposeOri.Transpose();
+                            xAABBVolumeGroup.RotateVolumesAbout(Asura_Maths::ZeroVector3, xTranposeOri);
+                            Asura_Bounding_Box xBodyAABB;
+                            xBodyAABB.Zero();
+                            xBodyAABB.Set(Asura_Vector_3(xBodyOBB.GetHalfExtents()));
+                            if (!xAABBVolumeGroup.Overlaps(xBodyAABB)) {
+                                continue;
+                            }
+                        } else if ((Asura_Vector_3(pxBody->GetCollisionMeshCentre()) - m_xCachedPosition).MagnitudeSquared() > fSphereRadius * fSphereRadius) {
+                            continue;
+                        }
+                        Asura_ServerEntity_Container *pxContainer = Asura_ServerEntity_Container::FindEntity(uBodyGuid, true);
+                        if (pxContainer != NULL) {
+                            ApplyLinearImpulseToContainer(xImpulseData, xForward, pxContainer, pxBody);
+                            continue;
+                        }
+                        Asura_ServerEntity_PhysicalObject *pxPhysObject = Asura_ServerEntity_PhysicalObject::FindEntity(uBodyGuid);
+                        if (pxPhysObject != NULL) {
+                            ApplyLinearImpulseToObject(xImpulseData, xForward, pxPhysObject, pxBody);
+                            continue;
+                        }
+                    }
+                    Asura_Ragdoll_Broadphase_Query xRagdollQuery;
+                    xRagdollQuery.MakeQuery(xTestAABB);
+                    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Physics_Ragdoll *> > xIter = xRagdollQuery.GetIterator(); xIter.IsIterating(); xIter.Next()) {
+                        Asura_Physics_Ragdoll *pxRagdoll = xIter.GetData();
+                        if (pxRagdoll == NULL) {
+                            continue;
+                        }
+                        const Asura_Bounding_Box &xRagdollAABB = pxRagdoll->GetBoundingBox();
+                        if (bUsingVolumes) {
+                            if (!m_xAbsoluteVolumeGroup.Overlaps(xRagdollAABB)) {
+                                continue;
+                            }
+                        } else if (!xRagdollAABB.IntersectsSphere(m_xCachedPosition, fSphereRadius)) {
+                            continue;
+                        }
+                        Asura_Vector_3 xRagdollPosition;
+                        pxRagdoll->GetRenderingPosition(xRagdollPosition);
+                        Asura_Vector_3 xDirectionToCOM = Asura_Vector_3(xRagdollPosition) - m_xCachedPosition;
+                        float fDistance = xDirectionToCOM.Magnitude();
+                        float fForce = xImpulseData.CalculateImpulsePower(fDistance);
+                        pxRagdoll->ApplyImpulseToAll(xForward * fForce, false);
+                    }
+                }
+            }
+        } break;
+        default: {
+            Asura_ClientContainerInstance::OnTimerExpired(uContextHash);
+        } break;
+    }
+}
 
 
 
@@ -8307,13 +8307,13 @@ float Asura_ClientContainerInstance_BaseConstraint::GetHealth() const
 {
     const Asura_Physics_Constraint *pxConstraint = FindBaseConstraint();
     if (pxConstraint != NULL) {
-        if (pxConstraint->IsDestroyed()) {
-        } else {
-        }
-        return pxConstraint->GetHealth();
+        return pxConstraint->IsDestroyed() ? -1.0f : pxConstraint->GetHealth();
     }
     return -1.0f;
 }
+
+
+
 
 
 
@@ -8360,12 +8360,14 @@ void Asura_ClientContainerInstance_BaseConstraint::TeleportAndInitialise(const A
 // match: 0x00EBA510
 void Asura_ClientContainerInstance_BaseConstraint::OnTimerExpired(const unsigned int uContextHash)
 {
-    if (uContextHash != 0x7D70446D) {
-    } else {
-        InitialiseConstraint(m_xCachedPosition, m_xCachedOrientation);
-        return;
+    switch (uContextHash) {
+        case 0x7D70446D: {
+            InitialiseConstraint(m_xCachedPosition, m_xCachedOrientation);
+        } break;
+        default: {
+            Asura_ClientContainerInstance::OnTimerExpired(uContextHash);
+        } break;
     }
-    Asura_ClientContainerInstance::OnTimerExpired(uContextHash);
 }
 
 
@@ -8380,18 +8382,16 @@ void Asura_ClientContainerInstance_BaseConstraint::OnTimerExpired(const unsigned
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EBA5C0
+void Asura_ClientContainerInstance_BaseConstraint::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
+{
+    if (Asura_Container_System::GetDebugRenderInstanceStates()) {
+        const unsigned int uTraversalFlags = m_xTraversalFlags.GetFlags();
+        const unsigned int uTraversalBits = m_xTraversalFlags.GetClassificationBits();
+        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "+ %08X - Constraint, health = %.1f (Trv: %08X/%08X)", m_uUniqueID, GetHealth(), uTraversalFlags, uTraversalBits);
+        xTextPosition[1] += 14.0f;
+    }
+}
 
 
 
@@ -8453,13 +8453,13 @@ void Asura_ClientContainerInstance_TwoBodyConstraint::InitialiseConstraint(const
         const Asura_Container_TwoBodyConstraint &xContainer = GetContainer();
         const int iHandleA = GetPhysicsHandle(xContainer.GetMeshGroupAHash(), 0u);
         const int iHandleB = GetPhysicsHandle(xContainer.GetMeshGroupBHash(), 1u);
-        if (iHandleA != -1 && iHandleB != -1) {
-        } else {
-        }
-        const bool bValid = false;
-        if (!pxConstraint->IsValid() && bValid && bValid) {
-            if (!GetFlag(0x10000)) {
+        const bool bValid = iHandleA != -1 && iHandleB != -1;
+        if (pxConstraint->IsValid() || bValid) {
+            if (bValid && !GetFlag(0x10000)) {
                 SetFlag(0x10000);
+
+
+
 
 
 
@@ -8501,30 +8501,30 @@ void Asura_ClientContainerInstance_TwoBodyConstraint::InitialiseConstraint(const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EBADA0
+void Asura_ClientContainerInstance_TwoBodyConstraint::CopyDataFromServerInstance(Asura_Physics_Constraint_TwoBody *pxConstraint)
+{
+    if (pxConstraint == NULL) {
+        return;
+    }
+    const Asura_ServerEntity_Container *pxServerEntity = Asura_ServerEntity_Container::FindEntity(GetOwnerGuid(), true);
+    if (pxServerEntity == NULL) {
+        return;
+    }
+    const Asura_ServerContainerInstance *pxServerInstance = pxServerEntity->FindFromUniqueID(GetUniqueID());
+    if (pxServerInstance != NULL && pxServerInstance->GetClassification() == Asura_Container_TwoBodyConstraint::s_uClassification) {
+        const Asura_ServerContainerInstance_TwoBodyConstraint *pxServerConstraint = static_cast<const Asura_ServerContainerInstance_TwoBodyConstraint *>(pxServerInstance);
+        Asura_Container_PosOrient xPosOriA;
+        Asura_Container_PosOrient xPosOriB;
+        const bool bValid = pxServerConstraint->GetRelativePosOri(xPosOriA, xPosOriB);
+        if (bValid) {
+            pxConstraint->m_xBodyA.SetRelativePosition(Asura_AVector3(xPosOriA.m_xPosition));
+            pxConstraint->m_xBodyB.SetRelativePosition(Asura_AVector3(xPosOriB.m_xPosition));
+            pxConstraint->m_xBodyA.SetRelativeJointSpace(xPosOriA.m_xOrient);
+            pxConstraint->m_xBodyB.SetRelativeJointSpace(xPosOriB.m_xOrient);
+        }
+    }
+}
 
 
 
@@ -8584,8 +8584,8 @@ void Asura_ClientContainerInstance_OneBodyConstraint::InitialiseConstraint(const
         const Asura_Container_OneBodyConstraint &xContainer = GetContainer();
         const int iHandleA = GetPhysicsHandle(xContainer.GetMeshGroupHash(), 0u);
         const bool bValid = iHandleA != -1;
-        if (!pxConstraint->IsValid() && bValid && bValid) {
-            if (!GetFlag(0x10000)) {
+        if (pxConstraint->IsValid() || bValid) {
+            if (bValid && !GetFlag(0x10000)) {
                 SetFlag(0x10000);
                 Asura_AVector3 xAlignedPosition(xPosition);
                 Asura_AMatrix3x3 xAlignedOri(xOrientation);
@@ -8753,38 +8753,39 @@ Asura_ContainerInterface_ClientInstance::Asura_ContainerInterface_ClientInstance
 // match: 0x00EBBD70
 Asura_ContainerInterface_ClientInstance::~Asura_ContainerInterface_ClientInstance()
 {
-    // unrec +0x0029: push ecx
-    // unrec +0x002A: mov ecx, esp
-    // unrec +0x002C: push eax
-    // unrec +0x002D: call 0xb17734
-    // unrec +0x0032: call 0xaed605
+    Asura_Container_System::UnregisterClientInstanceInterface(m_xHandle);
 }
+
+
+
+
 
 
 // match: 0x00EBBDF0
 bool Asura_ContainerInterface_ClientInstance::RegisterForHandleEvents(Asura_ClientContainerInstance_Collection &xCollection, const bool bIncludeParent, const bool bIncludeChildren)
 {
     const unsigned int uUniqueID = xCollection.GetUniqueID();
-    Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ClientContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ClientContainerInstance_Collection> > xFoundIterator(m_xHandleEventInstances.FindIterator(uUniqueID));
+    HandleEventInstanceCollection::ConstIterator xFoundIterator(m_xHandleEventInstances.FindIterator(uUniqueID));
     if (bIncludeParent) {
         Asura_ClientContainerInstance_Collection *pxParentCollection = xCollection.GetParentCollection();
         if (pxParentCollection != NULL) {
             RegisterForHandleEvents(*pxParentCollection, true, false);
         }
     }
-    if (bIncludeChildren && xCollection.GetContainer().ShouldRegisterChildEvents()) {
-        Asura_Collection_Vector<Asura_ClientContainerInstance *> &xChildren = xCollection.GetChildCollection();
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = xChildren.BeginIteration();
-        for (; xIterator.IsIterating(); xIterator.Next()) {
-            Asura_ClientContainerInstance *pxChild = xIterator.GetData();
-            if (pxChild != NULL && pxChild->HasOnParentStateChangeEvent()) {
-                Asura_ClientContainerInstance_Attachment *pxChildAttachment = Asura_Container_Cast<Asura_ClientContainerInstance_Attachment>(pxChild);
-                if (pxChildAttachment != NULL) {
-                    pxChild = pxChildAttachment->GetChild();
-                }
-                Asura_ClientContainerInstance_Collection *pxChildCollection = Asura_Container_Cast<Asura_ClientContainerInstance_Collection>(pxChild);
-                if (pxChildCollection != NULL) {
-                    RegisterForHandleEvents(*pxChildCollection, false, false);
+    if (bIncludeChildren) {
+        if (xCollection.GetContainer().ShouldRegisterChildEvents()) {
+            Asura_ClientContainerInstance_Collection::ChildCollection &xChildren = xCollection.GetChildCollection();
+            for (Asura_ClientContainerInstance_Collection::ChildIterator xIterator = xChildren.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+                Asura_ClientContainerInstance *pxChild = xIterator.GetData();
+                if (pxChild != NULL && pxChild->HasOnParentStateChangeEvent()) {
+                    Asura_ClientContainerInstance_Attachment *pxChildAttachment = Asura_Container_Cast<Asura_ClientContainerInstance_Attachment>(pxChild);
+                    if (pxChildAttachment != NULL) {
+                        pxChild = pxChildAttachment->GetChild();
+                    }
+                    Asura_ClientContainerInstance_Collection *pxChildCollection = Asura_Container_Cast<Asura_ClientContainerInstance_Collection>(pxChild);
+                    if (pxChildCollection != NULL) {
+                        RegisterForHandleEvents(*pxChildCollection, false, false);
+                    }
                 }
             }
         }
@@ -8792,16 +8793,15 @@ bool Asura_ContainerInterface_ClientInstance::RegisterForHandleEvents(Asura_Clie
     if (xCollection.HasEvents()) {
         Asura_Container_System::RegisterClientEntityForHandleEvents(xCollection.GetOwnerGuid());
         if (xFoundIterator.IsValid()) {
-            const Asura_ClientContainerInstance_Collection &xFoundCollection = xFoundIterator.GetData().operator Asura_ClientContainerInstance_Collection const &();
+            const Asura_ClientContainerInstance_Collection &xFoundCollection = xFoundIterator.GetData();
             return &xFoundCollection == &xCollection;
         } else {
             return m_xHandleEventInstances.Insert(uUniqueID, Asura_ReferenceWrapper<Asura_ClientContainerInstance_Collection>(xCollection));
         }
+    } else {
+        return false;
     }
-    return false;
 }
-
-
 
 
 
@@ -8850,29 +8850,29 @@ bool Asura_ContainerInterface_ClientInstance::UnregisterForHandleEvents(const As
 
 
 
+// match: 0x00EBC2C0
+bool Asura_ContainerInterface_ClientInstance::RegisterMesh(Asura_ClientContainerInstance &xMesh)
+{
+    if (xMesh.GetClassification() == 3u) {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        ASURA_ASSERT(0, "Can't register container collections as mesh instances!");
+        return false;
+    }
+    const unsigned int uUniqueID = xMesh.GetUniqueID();
+    Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ClientContainerInstance>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ClientContainerInstance> > xFoundIterator(m_xMeshInstances.FindIterator(uUniqueID));
+    if (xFoundIterator.IsValid()) {
+        const Asura_ClientContainerInstance &xFoundInstance = xFoundIterator.GetData().operator Asura_ClientContainerInstance const &();
+        return &xFoundInstance == &xMesh;
+    }
+    if (m_bExternallyControlled) {
+        if (xMesh.GetClassification() == 1u) {
+            Asura_ClientContainerInstance_Mesh &xMeshInstance = static_cast<Asura_ClientContainerInstance_Mesh &>(xMesh);
+            xMeshInstance.SetExternallyControlled(m_bExternallyControlled);
+        }
+    }
+    return m_xMeshInstances.Insert(uUniqueID, Asura_ReferenceWrapper<Asura_ClientContainerInstance>(xMesh));
+}
 
 
 
@@ -9053,31 +9053,31 @@ Asura_ClientContainerInstance *Asura_ContainerInterface_ClientInstance::FindFrom
 // match: 0x00EBCD30
 unsigned int Asura_ContainerInterface_ClientInstance::GetEntityGuid() const
 {
-    if (m_pxClientEntity != NULL) {
-        // unrec +0x003E: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0041: mov edx, dword ptr [ecx + 4]
-        // unrec +0x004A: lea ecx, [eax + edx + 4]
-        // unrec +0x004E: call 0xb249d4
-        // unrec +0x0053: mov dword ptr [ebp - 0xd4], eax
-    } else {
-    }
-    return 999u;
+    return m_pxClientEntity != NULL ? m_pxClientEntity->GetGuid() : 999;
 }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00EBCDD0
+void Asura_ContainerInterface_ClientInstance::DebugRender() const
+{
+    if (m_pxRootInstance != NULL) {
+        const unsigned int uColour = 0xFFFFFFFF;
+        Asura_Vector_3 xWorldPosition(m_pxRootInstance->GetCachedPosition());
+        Asura_Primitive_Render::DrawTextWorld(xWorldPosition, uColour, "%d: Client-Interface", m_xHandle.GetValue());
+        Asura_Primitive_Render::SetRenderParams(0.0f, Asura_Container_System::GetPrimitiveRenderCategory(), 0);
+        Asura_Vector_2 xPosition(Asura_Primitive_Render::GetDebugFontWidth(), Asura_Primitive_Render::GetDebugFontHeight());
+        Asura_Primitive_Render::DrawTextScreenAbs(xPosition, uColour, "%d: Client-Interface", m_xHandle.GetValue());
+        xPosition[1] += Asura_Primitive_Render::GetDebugFontHeight();
+        if (m_pxRootInstance != NULL) {
+            const unsigned int uDepthLeftToDisplay = 0xFFFFFFFF;
+            xPosition[0] += 2.0f * Asura_Primitive_Render::GetDebugFontWidth();
+            m_pxRootInstance->DebugRender(uDepthLeftToDisplay, xPosition);
+        }
+        Asura_Primitive_Render::UseDefaultRenderParams();
+    }
+}
 
 
 
