@@ -518,9 +518,7 @@ private:
 public:
     typedef Asura_Navigation::AwayFromPathFindFunctor PARENT;
 };
-}
 
-namespace Asura_Navigation {
 // vtable: 0x0191C4F0
 class BreadthFirstFunctor : public Asura_Navigation::SearchFunctor {
 public:
@@ -531,8 +529,10 @@ public:
     virtual Asura_Navigation::NavigationFunctor::Status StopSearch();
     virtual bool IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const;
     bool SetStartPosition(const Asura_Vector_3 &xPos);
-    void SetStartWPID(const unsigned int uWPID);
-    void SetRange(const float fRange);
+    // match: 0x0179F060
+    void SetStartWPID(const unsigned int uWPID) { m_uStartWPID = uWPID; }
+    // match: 0x0179F0B0
+    void SetRange(const float fRange) { m_fRange = fRange; }
     unsigned int GetConnectionGeneration() const;
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
     virtual void SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams);
@@ -544,7 +544,8 @@ protected:
     virtual bool VisitNode(const Asura_Navigation::NavigationFunctor::RunningSearchData &xData) { return false; } // vtable +0x30
     virtual Asura_Navigation::NavigationFunctorParams *CreateNFParams();
     virtual void FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams);
-    unsigned int GetStartWPID() const;
+    // match: 0x017A15F0
+    unsigned int GetStartWPID() const { return m_uStartWPID; }
     float GetRange() const;
 private:
     void AddWIPDToOpenList(const unsigned int uWPID);
@@ -560,7 +561,6 @@ public:
     typedef Asura_Navigation::SearchFunctor PARENT;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191C530
 class InDirectionFunctor : public Asura_Navigation::SearchFunctor {
@@ -814,13 +814,4 @@ inline Asura_Navigation::NavigationFunctorParams *NavigationFunctor::GetNFParams
     }
     return pxNFParams;
 }
-}
-
-namespace Asura_Navigation {
-// match: 0x0179F060
-inline void BreadthFirstFunctor::SetStartWPID(const unsigned int uWPID) { m_uStartWPID = uWPID; }
-// match: 0x0179F0B0
-inline void BreadthFirstFunctor::SetRange(const float fRange) { m_fRange = fRange; }
-// match: 0x017A15F0
-inline unsigned int BreadthFirstFunctor::GetStartWPID() const { return m_uStartWPID; }
 }

@@ -1047,8 +1047,8 @@ private:
 
 
 
+
 // match: 0x0149D140
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ChooseNode_ScoreItem_ObjectType::BuildObjectDataList(const Axon_Behaviour &xOwnerBehaviour, const float fRange, const Asura_Vector_3 &xBasePosition, Axon_ChooseNode_ObjectData *pxODs, unsigned int &uNumODs, const unsigned int uMaxNumODs) const {
     const float fRangeSq = fRange * fRange;
 
