@@ -105,12 +105,12 @@ Asura_FacialAnimation_AnimationHandler::Asura_FacialAnimation_AnimationHandler(c
 Asura_FacialAnimation_AnimationHandler::~Asura_FacialAnimation_AnimationHandler()
 {
     ASURA_ASSERT((m_uAnimationGroupHash == ASURA_HASH_ID_UNSET), "Facial-animation group hasn't been tidied up before destruction.");
+
     delete m_pxBoneDataModifier;
     delete[] m_pfMuscleGroupAnimationWeights;
     delete[] m_pfMuscleGroupAnimationBalances;
     delete[] m_pfAnimationEyeValues;
 }
-
 
 
 
@@ -139,11 +139,11 @@ void Asura_FacialAnimation_AnimationHandler::OnActivation()
 // match: 0x013D64F0
 void Asura_FacialAnimation_AnimationHandler::OnDeactivation()
 {
+
+
+
+
 }
-
-
-
-
 
 
 
@@ -153,28 +153,28 @@ void Asura_FacialAnimation_AnimationHandler::OnDeactivation()
 // match: 0x013D6530
 unsigned int Asura_FacialAnimation_AnimationHandler::GetFaceAnimationHash(const Asura_Dialogue_Line &xLine) const
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     const unsigned int uFaceAnimationHash = xLine.GetFaceAnimationHash();
+
     return uFaceAnimationHash;
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -185,45 +185,45 @@ unsigned int Asura_FacialAnimation_AnimationHandler::GetFaceAnimationHash(const 
 // match: 0x013D65D0
 bool Asura_FacialAnimation_AnimationHandler::PlayFaceAnimation(const unsigned int uFaceAnimationHash, bool bLooped)
 {
+
     if (uFaceAnimationHash == 0) {
+
         return false;
+
     } else {
+
         Asura_FacialAnimation_FaceAnimationInstance *pxFaceAnimationInstance = m_xFaceAnimationInstanceContainer.GetDataByHash(uFaceAnimationHash, true);
+
         if (pxFaceAnimationInstance == NULL) {
+
             const Asura_FacialAnimation_FaceAnimation *pxFaceAnimation = Asura_FacialAnimation_System::FindFaceAnimation(uFaceAnimationHash);
+
             if (pxFaceAnimation == NULL) {
-
-
-
-
-
-
-
 
                 ASURA_ASSERT(false, "Failed to find face-animation to be played.");
                 return false;
+
             } else {
+
                 pxFaceAnimationInstance = m_xFaceAnimationInstanceContainer.AddNode(uFaceAnimationHash);
+
                 if (pxFaceAnimationInstance == NULL) {
+
                     return false;
+
                 } else {
+
                     pxFaceAnimationInstance->Initialise(uFaceAnimationHash, bLooped);
                     return true;
                 }
             }
+
         } else {
+
             return false;
         }
     }
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -239,38 +239,38 @@ bool Asura_FacialAnimation_AnimationHandler::PlayFaceAnimation(const unsigned in
 bool Asura_FacialAnimation_AnimationHandler::PlayFaceAnimation(const Asura_Dialogue_Line &xDialogueLine, const int iSoundHandle)
 {
     const unsigned int uFaceAnimationHash = GetFaceAnimationHash(xDialogueLine);
+
+
     if (uFaceAnimationHash == 0) {
+
         return false;
+
     } else {
+
         Asura_FacialAnimation_FaceAnimationInstance *pxFaceAnimationInstance = m_xFaceAnimationInstanceContainer.GetDataByHash(uFaceAnimationHash, true);
+
         if (pxFaceAnimationInstance == NULL) {
+
             pxFaceAnimationInstance = m_xFaceAnimationInstanceContainer.AddNode(uFaceAnimationHash);
+
             if (pxFaceAnimationInstance == NULL) {
+
                 return false;
+
             } else {
+
                 const unsigned int uSoundHash = xDialogueLine.GetSoundHash();
+
                 pxFaceAnimationInstance->Initialise(uFaceAnimationHash, iSoundHandle, uSoundHash);
                 return true;
             }
+
         } else {
+
             return false;
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x013D6800
@@ -293,19 +293,24 @@ void Asura_FacialAnimation_AnimationHandler::SetExternalEyeData(const float fLef
 void Asura_FacialAnimation_AnimationHandler::ZeroWeightsAndBalances()
 {
     if (m_pfMuscleGroupAnimationWeights != NULL) {
+
         for (unsigned int u = 0; u < m_uNumMuscleGroupAnimations; u++) {
+
             m_pfMuscleGroupAnimationWeights[u] = 0.0f;
         }
     }
 
     if (m_pfMuscleGroupAnimationBalances != NULL) {
+
         for (unsigned int u = 0; u < m_uNumMuscleGroupAnimations; u++) {
+
             m_pfMuscleGroupAnimationBalances[u] = 0.0f;
         }
     }
-
     if (m_pfAnimationEyeValues != NULL) {
+
         for (unsigned int u = 0; u < 7; u++) {
+
             m_pfAnimationEyeValues[u] = 0.0f;
         }
         m_pfAnimationEyeValues[6] = 1.0f;
@@ -322,25 +327,20 @@ void Asura_FacialAnimation_AnimationHandler::ZeroWeightsAndBalances()
 
 
 
-
-
-
-
-
 // match: 0x013D69F0
 void Asura_FacialAnimation_AnimationHandler::SetActive(const bool bActive)
 {
     if (!m_bActive && bActive) {
+
         OnActivation();
+
     } else if (m_bActive && !bActive) {
+
         OnDeactivation();
     }
+
     m_bActive = bActive;
 }
-
-
-
-
 
 
 
@@ -355,28 +355,28 @@ void Asura_FacialAnimation_AnimationHandler::SetActive(const bool bActive)
 Asura_AnimationController_Group *Asura_FacialAnimation_AnimationHandler::CreateAnimationGroup(Asura_Animation &xAnimation)
 {
     const Asura_FacialAnimation_Face *pxFace = Asura_FacialAnimation_System::FindFace(m_uFaceHash);
-    if (pxFace == NULL) {
 
+    if (pxFace == NULL) {
 
         ASURA_ASSERT(false, "Failed to find the face to use for facial-animation.");
         return NULL;
+
     } else {
+
         DestroyAnimationGroup(xAnimation);
 
         Asura_AnimationController_Group *pxNewGroup = pxFace->CreateAnimationGroup(m_szAnimationGroupName, m_uAnimationGroupPriority, m_uParentAnimationGroupHash, xAnimation);
+
         if (pxNewGroup == NULL) {
+
             return NULL;
+
         } else {
+
             m_uAnimationGroupHash = pxNewGroup->GetControllerHash();
             m_bActive = true;
 
             m_uNumMuscleGroupAnimations = pxFace->CalculateTotalNumMuscleGroupAnimations();
-
-
-
-
-
-
             m_pfMuscleGroupAnimationWeights = new float[m_uNumMuscleGroupAnimations];
             m_pfMuscleGroupAnimationBalances = new float[m_uNumMuscleGroupAnimations];
 
@@ -404,10 +404,15 @@ Asura_AnimationController_Group *Asura_FacialAnimation_AnimationHandler::CreateA
 bool Asura_FacialAnimation_AnimationHandler::DestroyAnimationGroup(Asura_Animation &xAnimation)
 {
     if (m_uAnimationGroupHash == 0) {
+
         return true;
+
     } else {
+
         const Asura_AnimationController_Group *pxFacialAnimationGroup = xAnimation.GetControllerGroupFromHash(m_uAnimationGroupHash);
+
         if (pxFacialAnimationGroup != NULL) {
+
             xAnimation.DestroyController(m_uAnimationGroupHash);
         }
 
@@ -435,50 +440,93 @@ bool Asura_FacialAnimation_AnimationHandler::DestroyAnimationGroup(Asura_Animati
 
 
 
-
-
-
-
-
 // match: 0x013D6E80
 void Asura_FacialAnimation_AnimationHandler::UpdateAnimation(const float fTimeStep, Asura_Animation &xAnimation)
 {
     const Asura_FacialAnimation_Face *pxFace = Asura_FacialAnimation_System::FindFace(m_uFaceHash);
-    if (pxFace == NULL) {
 
+    if (pxFace == NULL) {
 
         ASURA_ASSERT(false, "Failed to find the face to use for facial-animation.");
 
     } else {
+
+
+
         Asura_AnimationController_Group *pxFacialAnimationGroup = (m_uAnimationGroupHash == 0) ? CreateAnimationGroup(xAnimation) : xAnimation.GetControllerGroupFromHash(m_uAnimationGroupHash);
+
+
             if (pxFacialAnimationGroup != NULL) {
+
                 const bool bIsGroupActive = pxFacialAnimationGroup->IsActive();
+
                 if (m_bActive && IsInLODRange(xAnimation)) {
+
                     const unsigned int uNumFaceAnimationInstances = m_xFaceAnimationInstanceContainer.GetNumberOfNodes();
+
                     if (uNumFaceAnimationInstances > 0) {
+
+
                         if (!bIsGroupActive) {
+
                             pxFacialAnimationGroup->Activate();
                         }
+
                         ZeroWeightsAndBalances();
-                        FaceAnimationInstanceIterator xIterator(m_xFaceAnimationInstanceContainer);
-                        for (; !xIterator.Done(); xIterator.Next()) {
+
+
+                        for (FaceAnimationInstanceIterator xIterator(m_xFaceAnimationInstanceContainer); !xIterator.Done(); xIterator.Next()) {
+
                             Asura_FacialAnimation_FaceAnimationInstance *pxInstance = xIterator.GetCurrent();
+
                             if (pxInstance->Update(fTimeStep, m_pfMuscleGroupAnimationWeights, m_pfMuscleGroupAnimationBalances, m_pfAnimationEyeValues)) {
+
+
+
                                 for (unsigned int u = 0; u < m_uNumMuscleGroupAnimations; u++) {
+
+
                                 }
-                            } else {
+                            }
+
+
+                            else {
+
                                 const unsigned int uHash = xIterator.GetCurrentHash();
+
                                 m_xFaceAnimationInstanceContainer.DeleteNodeByHash(uHash);
                             }
                         }
-                    } else {
+                    }
+                    else {
+
+
+
+
+
+
+
+
+
+
+
+
+
                         if (bIsGroupActive) {
+
                             pxFacialAnimationGroup->Deactivate();
                         }
                     }
+
+
+
                     pxFace->UpdateAnimation(m_pfMuscleGroupAnimationWeights, m_pfMuscleGroupAnimationBalances, xAnimation, *pxFacialAnimationGroup);
+
                 } else {
+
+
                     if (bIsGroupActive) {
+
                         pxFacialAnimationGroup->Deactivate();
                     }
                 }
@@ -486,102 +534,54 @@ void Asura_FacialAnimation_AnimationHandler::UpdateAnimation(const float fTimeSt
 
             if (m_pxBoneDataModifier == NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 m_pxBoneDataModifier = new Asura_FacialAnimation_BoneDataModifier(&xAnimation, m_uFaceHash);
             }
 
+
             if (m_pfAnimationEyeValues != NULL) {
+
                 float fTargetMix = m_pfAnimationEyeValues[6];
+
+
                 float fEyeLeftRight = Asura_Maths::Lerp(m_pfAnimationEyeValues[0], m_fExternalEyeLeftRight, fTargetMix);
                 float fEyeUpDown = Asura_Maths::Lerp(m_pfAnimationEyeValues[1], m_fExternalEyeUpDown, fTargetMix);
                 float fEyeFocus = Asura_Maths::Lerp(m_pfAnimationEyeValues[2], m_fExternalEyeFocus, fTargetMix);
 
+
                 float fEyeClose;
                 if (Asura_Maths::Abs(m_pfAnimationEyeValues[3]) > Asura_Maths::Abs(m_fExternalEyeClose)) {
+
                     fEyeClose = m_pfAnimationEyeValues[3];
+
                 } else {
+
                     fEyeClose = m_fExternalEyeClose;
                 }
 
                 float fEyeBalance;
                 if (Asura_Maths::Abs(m_pfAnimationEyeValues[5]) > Asura_Maths::Abs(m_fExternalEyeBalance)) {
+
                     fEyeBalance = m_pfAnimationEyeValues[5];
+
                 } else {
+
                     fEyeBalance = m_fExternalEyeBalance;
                 }
 
+
                 float fEyeSquint = Asura_Maths::Min<float>(m_pfAnimationEyeValues[4], m_fExternalEyeSquint);
+
+
+
+
+
+
 
                 m_pxBoneDataModifier->SetAnimatedParameters(1.0f, fEyeLeftRight, fEyeUpDown, fEyeFocus, fEyeClose, fEyeSquint, fEyeBalance);
             }
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -642,11 +642,11 @@ void Asura_FacialAnimation_AnimationHandler::SetManualTimerUpdate(unsigned int u
 {
     Asura_FacialAnimation_FaceAnimationInstance *pxFaceAnimationInstance = m_xFaceAnimationInstanceContainer.GetDataByHash(uFaceAnimationHash, true);
     if (pxFaceAnimationInstance != NULL) {
+
         pxFaceAnimationInstance->SetManualTimerUpdate(bSet, fTimer);
     }
+
 }
-
-
 // match: 0x013D7880
 bool Asura_FacialAnimation_AnimationHandler::IsInLODRange(const Asura_Animation &xAnimation)
 {
@@ -724,29 +724,47 @@ void Asura_FacialAnimation_FaceAnimationInstance::Initialise(const unsigned int 
 bool Asura_FacialAnimation_FaceAnimationInstance::Update(const float fTimeStep, float *pfWeights, float *pfBalances, float *pfEyeValues)
 {
     const Asura_FacialAnimation_FaceAnimation *pxFaceAnimation = Asura_FacialAnimation_System::FindFaceAnimation(m_uFaceAnimationHash);
-    if (pxFaceAnimation == NULL) {
 
+    if (pxFaceAnimation == NULL) {
 
         ASURA_ASSERT(false, "Cannot find the face-animation to be updated.");
         return false;
+
     } else {
+
+
+
         bool bUpdate = (m_iSoundHandle == -1);
+
         if (m_iSoundHandle != -1) {
+
             const Asura_Audio_Voice *pxVoice = Asura_Audio_System::GetVoice(m_iSoundHandle);
+
             if (pxVoice != NULL && !pxVoice->IsPreparing()) {
+
                 bUpdate = true;
             }
         }
 
         if (bUpdate && !m_bManualTimerUpdate) {
+
             m_fTimePlayed += fTimeStep;
+
             if (m_bLoopedAnim) {
+
                 const float fAnimDuration = pxFaceAnimation->GetDuration();
                 if (m_fTimePlayed > fAnimDuration) {
+
+
                     if (fAnimDuration != 0.0f) {
+
+
                         m_fTimePlayed = Asura_Maths::FloatMod(m_fTimePlayed, fAnimDuration);
+
                         m_fTimePlayed = Asura_Maths::ClampToRange<float>(m_fTimePlayed, 0.0f, fAnimDuration);
+
                     } else {
+
                         m_fTimePlayed = 0.0f;
                     }
                 }
@@ -754,39 +772,21 @@ bool Asura_FacialAnimation_FaceAnimationInstance::Update(const float fTimeStep, 
         }
 
         bool bRet = pxFaceAnimation->Update(m_fTimePlayed, pfWeights, pfBalances, pfEyeValues);
+
         if (!bRet) {
+
+
             if (m_fTimePlayed >= pxFaceAnimation->GetDuration() && m_bLoopedAnim) {
+
                 m_fTimePlayed = 0.0f;
                 bRet = true;
             }
         }
 
+
         return bRet;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
