@@ -112,13 +112,13 @@
 #include "BehaviourTrees/Sniper2_BehaviourTree_Types.h"
 #include "Core/Asura_Enum_Wrapper.h"
 #include "Behaviour/BehaviourTypes/BT/Managers/Axon_Behaviour_BTM_Reference.h"
-
-
-
-
-
-
-
+#include "Rendering/Asura_Font_System.h"
+#include "Debugging/Asura_DebugLineRender.h"
+#include "Entity/PhysicalObject/Moves/Asura_Moves.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
+#include "AI/Asura_AI_Navigation.h"
+#include "Camera/Asura_Camera.h"
 
 
 
@@ -1020,8 +1020,8 @@ void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
   }
 }
 // match: 0x0144C8C0
-bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
         case SNIPER2_MSGID_ITEM_BEGIN_IDLING: {
@@ -2910,8 +2910,8 @@ void Axon_Project_Brain::GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosi
 
 
 
+
 // match: 0x01454960
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition)
 {
     bool bFoundObjectOrPolyToTarget = false;
@@ -4618,8 +4618,8 @@ bool Axon_Project_Brain::SetProperty(const unsigned int uProperty, const Asura_A
     }
 
 }
-
 // match: 0x0145B2C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);
@@ -4839,6 +4839,10 @@ void Axon_Project_Brain::CullInactiveReferences(Axon_Behaviour *pxBehaviour) con
 
 
 
+// match: 0x0145DF20
+void Axon_Project_Brain::DoRenderDebugInfo()
+{
+    PARENT::DoRenderDebugInfo();
 
 
 
@@ -4846,285 +4850,281 @@ void Axon_Project_Brain::CullInactiveReferences(Axon_Behaviour *pxBehaviour) con
 
 
 
+    if (GetActorKnowledgeSystem()) {
 
+        GetActorKnowledgeSystem()->RenderDebugInfo();
 
+        if (Axon_Project_System::ShouldRenderActorKnowledge(GetOwnerGuid())) {
 
+            GetActorKnowledgeSystem()->RenderKnowledge();
+        }
+    }
 
 
+    if (Axon_System::GetOutputLevel() < 1) {
 
 
+        RenderPosEvalResults();
+    }
 
 
+    if (Axon_System::GetOutputLevel() < 1) {
 
+        RenderTacticalRoute();
+    }
 
 
 
+    if (!Axon_Project_System::GetRenderAnimation()) {
 
+        Asura_String xAlertState(s_aszSniper2AIAlertStateStrings[GetAlertState()]);
+        AddHeadDebugText(xAlertState, 1.0f, 900.0f, 0xFFFFFFFFu, 0x688B77E6);
+        Asura_String xCurrentRole;
+        m_xCurrentTargetingInfo.m_xRole.GetValueString(xCurrentRole);
+        AddHeadDebugText(xCurrentRole, 1.0f, 900.0f, 0xFFFFFFFFu, 0x61AE738B);
 
+        if (m_bInitiallyAlerted) {
 
+            Asura_String xInitiallyAlert("Initial Alert (");
+            Asura_Any_Type xAny;
+            int iNumShots = 0;
+            if (GetProperty(SNIPER2_ENT_PROP_AI_NUM_RECENT_SHOTS_HEARD, xAny, Asura_Any_Type::s_xEmpty)) {
 
+                xAny.CopyTo(iNumShots);
+            }
+            xInitiallyAlert += iNumShots;
+            if (iNumShots == 1) {
 
+                xInitiallyAlert += " shot)";
 
+            } else {
 
+                xInitiallyAlert += " shots)";
+            }
 
+            AddHeadDebugText(xInitiallyAlert, 1.0f, 900.0f, 0xFFFFFFFFu, 0xE37B1994);
+        }
+    }
 
+    if (Axon_Project_System::GetRenderAnimation() && GetClientActor()) {
 
+        Asura_String xMovespeed(g_aszSpeed[GetClientActor()->GetMovementSpeed()]);
+        AddHeadDebugText(xMovespeed, 1.0f, 900.0f, 0xFFFFFFFFu, 0x688B77E6);
+        if (GetClientActor()->GetMovementSystem() && GetClientActor()->GetMovementSystem()->GetCurrentMove()) {
 
+            Asura_String xCurrentMove(GetClientActor()->GetMovementSystem()->GetCurrentMove()->GetName());
+            AddHeadDebugText(xCurrentMove, 1.0f, 900.0f, 0xFFFFFFFFu, 0x61AE738B);
+        }
 
 
 
+        Asura_Vector_3 xVelocity;
+        GetVelocity(xVelocity);
+        float fVelocity = xVelocity.Normalise();
 
+        Asura_String xStringVelocity("Vel: ");
+        xStringVelocity += fVelocity;
 
+        Asura_Vector_3 xAnimVelocity;
+        GetAnimVelocity(xAnimVelocity);
 
+        fVelocity = xAnimVelocity.Normalise();
+        xStringVelocity += " AVel: ";
+        xStringVelocity += fVelocity;
 
 
+        AddHeadDebugText(xStringVelocity, 1.0f, 900.0f, 0xFFFFFFFFu, 0xE37B1994);
+    }
 
 
 
 
 
+    if (Axon_System::GetOutputLevel() == 1) {
 
+        RenderHeadDebugText();
 
+        if (m_bDebugTextPosOnScreen) {
 
 
+            Asura_Font_System::Print(m_xDebugTextPos.x, m_xDebugTextPos.y, 0.5f, 0xFFFFFFFFu, ASURA_TEXTFORMAT_LEFTJUSTIFIED | ASURA_TEXTFORMAT_FORMATSTRING, "Guid: %u", GetOwnerGuid());
+            m_xDebugTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
+        }
+    }
 
+        Asura_Vector_3 xHead;
+        GetInterface().GetMarkerLocationFromHash(uASURA_HASHID_MARKER_EYES, &xHead, NULL, true, -1);
 
+        Asura_DebugLineRender::AddArrow(xHead, xHead + m_xDesiredAimDirection * 3.0f, 0xFFFF00FF, 0.125f, 0.0f);
 
 
+        Sniper2_ClientEntity_Actor *pxClientActor = GetClientActor();
 
+        if (pxClientActor) {
 
+            Asura_Vector_3 xClientHead(xHead);
 
+            Asura_AVector3 xClientAimDir;
+            pxClientActor->GetAimDirection(xClientAimDir);
+            Asura_Vector_3 xClientAimDir2;
 
+            xClientAimDir2.x = xClientAimDir.GetX();
+            xClientAimDir2.y = xClientAimDir.GetY();
+            xClientAimDir2.z = xClientAimDir.GetZ();
 
+            Asura_DebugLineRender::AddArrow(xClientHead, xClientHead + xClientAimDir2 * 4.0f, 0xFF00FFFF, 0.125f, 0.0f);
+        }
 
+}
+// match: 0x0145EA20
+void Axon_Project_Brain::RenderTacticalRoute()
+{
+    Asura_Vector_3 xStartPos(GetActor().GetPosition());
 
+    if (GetKnowledgeSystem() && GetKnowledgeSystem()->GetBestKnowledge()) {
 
+        if (GetKnowledgeSystem()->GetBestKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
+            Asura_Vector_3 xEndPos(GetKnowledgeSystem()->GetBestKnowledge()->m_xPosition);
 
+            switch (m_xNavData.m_uRouteLength) {
 
+            case 0:
 
+                Asura_DebugLineRender::AddLine(xStartPos, xEndPos, 0xFFFFFF00);
 
+                break;
 
+            case 1:
+            {
+                Sniper2_ServerEntity_TacticalNode *pxTacNode = Sniper2_ServerEntity_TacticalNode::FindEntity(m_xNavData.m_puRoute[0]);
 
+                if (pxTacNode) {
 
+                    Asura_Vector_3 xTacNodePos(pxTacNode->GetPosition());
 
+                    Asura_DebugLineRender::AddLine(xStartPos, xTacNodePos, 0xFFFFFF00);
+                    Asura_DebugLineRender::AddLine(xEndPos, xTacNodePos, 0xFFFFFF00);
+                }
 
+                break;
+            }
+            default:
 
+                for (unsigned int u = m_xNavData.m_uCurrentRouteSegmentIndex; u < m_xNavData.m_uRouteLength; ++u) {
 
+                    Sniper2_ServerEntity_TacticalNode *pxStartNode = Sniper2_ServerEntity_TacticalNode::FindEntity(m_xNavData.m_puRoute[u]);
+                    Sniper2_ServerEntity_TacticalNode *pxEndNode = Sniper2_ServerEntity_TacticalNode::FindEntity(m_xNavData.m_puRoute[u + 1]);
 
+                    if (u == m_xNavData.m_uCurrentRouteSegmentIndex) {
 
+                        if (pxStartNode) {
 
+                            Asura_Vector_3 xTacNodePos(pxStartNode->GetPosition());
 
+                            Asura_DebugLineRender::AddLine(xStartPos, xTacNodePos, 0xFFFFFF00);
+                        }
+                    }
+                    else if (u == m_xNavData.m_uRouteLength - 1) {
 
+                        if (pxStartNode) {
 
+                            Asura_Vector_3 xTacNodePos(pxStartNode->GetPosition());
 
+                            Asura_DebugLineRender::AddLine(xEndPos, xTacNodePos, 0xFFFFFF00);
+                        }
+                    }
 
+                    if (u < m_xNavData.m_uRouteLength - 1) {
 
+                        if (pxStartNode && pxEndNode) {
 
+                            Asura_Vector_3 xStartNodePos(pxStartNode->GetPosition());
+                            Asura_Vector_3 xEndNodePos(pxEndNode->GetPosition());
 
+                            Asura_DebugLineRender::AddLine(xStartNodePos, xEndNodePos, 0xFF00FF00);
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
 
 
 
+// match: 0x0145EF40
+void Axon_Project_Brain::RenderPosEvalResults()
+{
+    if (s_uPosEvalRenderGuid != GetOwnerGuid()) {
 
+        return;
+    }
 
+    unsigned int uBestWp = 0xFFFF;
+    unsigned int uBestScore = 0;
 
+    {
+        Asura_List_ConstIt<Axon_Project_Brain::WPInfo> xIt(&m_xWPInfoList);
+        while (!xIt.Done()) {
 
+            const Axon_Project_Brain::WPInfo *pxWPInfo = xIt.GetCurrent();
 
+            if (pxWPInfo->m_uScore > uBestScore) {
 
+                uBestScore = pxWPInfo->m_uScore;
+                uBestWp = pxWPInfo->m_uWPID;
+            }
 
+            xIt.Next();
+        }
+    }
 
+    {
+        Asura_List_ConstIt<Axon_Project_Brain::WPInfo> xIt(&m_xWPInfoList);
+        while (!xIt.Done()) {
 
+            const Axon_Project_Brain::WPInfo *pxWPInfo = xIt.GetCurrent();
 
+            if (pxWPInfo->m_uWPID == uBestWp) {
 
+                xIt.Next(); continue;
+            }
 
+            Asura_AI_NavVertex *pxWp = Asura_AI_Navigation_System::GetWaypoint(pxWPInfo->m_uWPID);
 
+            if (!pxWp) {
 
+                xIt.Next(); continue;
+            }
 
+            Asura_Vector_3 xOutputPos(pxWp->GetPosition());
 
+            if (!Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) || xOutputPos.z <= 0.0f) {
 
+                xIt.Next(); continue;
+            }
 
+            unsigned int uColour = 0xFFFF0000;
+            Asura_Font_System::Print(xOutputPos.x, xOutputPos.y, 1.0f, uColour, ASURA_TEXTFORMAT_CENTREJUSTIFIED | ASURA_TEXTFORMAT_FORMATSTRING, "WP - %d : S - %d", pxWPInfo->m_uWPID, pxWPInfo->m_uScore);
+            xIt.Next();
+        }
+        {
 
+            Asura_AI_NavVertex *pxWp = Asura_AI_Navigation_System::GetWaypoint(uBestWp);
+            if (pxWp) {
 
+                Asura_Vector_3 xOutputPos(pxWp->GetPosition());
+                if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) || xOutputPos.z <= 0.0f) {
 
+                    Asura_Font_System::Print(xOutputPos.x, xOutputPos.y, 1.0f, 0xFF0000FF, ASURA_TEXTFORMAT_CENTREJUSTIFIED | ASURA_TEXTFORMAT_FORMATSTRING, "WP - %d : S - %d", uBestWp, uBestScore);
+                }
+            }
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
+}
 // match: 0x0145F290
 void Axon_Project_Brain::DestroyList()
 {
