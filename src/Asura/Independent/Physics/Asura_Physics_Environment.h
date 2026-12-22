@@ -68,25 +68,25 @@ class Asura_Physics_Environment_Poly {
 public:
 
     // match: 0x00BD38C0
-    unsigned int GetVertexID0() const // match: 0x00BD38C0
+    unsigned int GetVertexID0() const
     {
         unsigned int uIndex = m_usVertexID0_High;
         return (uIndex << 16) + m_usVertexID0_Low;
     }
     // match: 0x00BD3920
-    unsigned int GetVertexID1() const // match: 0x00BD3920
+    unsigned int GetVertexID1() const
     {
         unsigned int uIndex = m_usVertexID1_High;
         return (uIndex << 16) + m_usVertexID1_Low;
     }
     // match: 0x00BD3990
-    unsigned int GetVertexID2() const // match: 0x00BD3990
+    unsigned int GetVertexID2() const
     {
         unsigned int uIndex = m_usVertexID2_High;
         return (uIndex << 16) + m_usVertexID2_Low;
     }
     // match: 0x00BD3A00
-    unsigned int GetVertexID3() const // match: 0x00BD3A00
+    unsigned int GetVertexID3() const
     {
         unsigned int uIndex = m_usVertexID3_High;
         return (uIndex << 16) + m_usVertexID3_Low;
