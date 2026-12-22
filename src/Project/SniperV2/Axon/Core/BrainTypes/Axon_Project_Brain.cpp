@@ -37,7 +37,6 @@
 #include "Knowledge/SenseTypes/Axon_Sense_Types.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Core/Asura_Timers.h"
-#include "Core/Asura_Maths.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Movement.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
 #include "AI/Asura_Nav_Types.h"
@@ -87,14 +86,45 @@
 #include "Core/Axon_Project_System.h"
 #include "Core/Asura_Callback.h"
 #include "Entity/AnchorPoint/Sniper2_ServerNode_AnchorPoint.h"
-#include "Blackboard/Asura_Blackboard.h"
-#include "Blackboard/Asura_Blackboard_System.h"
-#include "Knowledge/Sniper2_Knowledge_System_Actor.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Hearing_Actor.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Vision_Actor.h"
-#include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad_Infantry.h"
 #include "Animation/Asura_Animation_MarkerPointData.h"
 #include "Entity/PlayerInfo/Sniper2_ServerEntity_PlayerInfo.h"
+#include "Physics/Asura_Physics_Broadphase.h"
+#include "Physics/Asura_Physics_RigidBody.h"
+#include "Physics/Asura_Physics_Object.h"
+#include "Physics/Asura_Physics_EnvironmentCache.h"
+#include "Physics/Asura_Physics_Environment.h"
+#include "Physics/Asura_Physics_CCD.h"
+#include "Core/Asura_LOS.h"
+#include "Entity/PhysicalObject/PhysicsObject/Sniper2_ServerEntity_PhysicsObject.h"
+#include "Entity/Container/Sniper2_ServerEntity_Container.h"
+#include "Entity/Container/Sniper2_ClientEntity_Container.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // data: 0x01A315AC
@@ -145,36 +175,6 @@ const char *s_aszSniper2MovementStateStrings[11] = { "NORMAL", "CROUCH", "PRONE"
 const char *s_aszSniper2MovementSpeedStrings[4] = { "MOVESPEED IDLE", "MOVESPEED SLOW", "MOVESPEED MEDIUM", "MOVESPEED FAST" };
 // data: 0x01A316A4
 const char *s_aszSniper2AIWeaponTypeStrings[4] = { "Pistol", "MG", "Rifle", "Other" };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2896,5 +2896,300 @@ void Axon_Project_Brain::GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosi
     } else {
 
         xShotAimDir = GetActor().GetAimDirection();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01454960
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition)
+{
+    bool bFoundObjectOrPolyToTarget = false;
+
+    const float fProbability = Asura_Random::GetFloat(0.0f, 100.0f);
+    const float fNearMissMaxRangeSq = m_fNearMissMaxRange * m_fNearMissMaxRange;
+
+    Asura_Bounding_Box xTestBB;
+
+    xTestBB.SetToPoint(xTargetPosition);
+    xTestBB.Grow(m_fNearMissMaxRange);
+
+    const float fNearMissHitObjectProbability = GetAISniperShouldMiss() ? m_fAlwaysMissHitObjectProbability : m_fNearMissHitObjectProbability;
+
+
+    if (fProbability < fNearMissHitObjectProbability && m_fNearMissHitObjectCooldownTimer <= 0.0f) {
+
+        struct NearMissObjectArrayType {
+            unsigned int m_uObjectGuid;
+            Asura_Vector_3 m_xObjectCentreOfMass;
+        };
+
+
+        NearMissObjectArrayType axValidNearMissObjectGuidAndPos[6];
+        unsigned int uNumValidNearMissObjectGuids = 0;
+
+        Asura_Physics_Broadphase_Query xQuery;
+        xQuery.MakeQuery(xTestBB, true, false, false, true);
+
+        for (const Asura_Physics_Broadphase_Entry *pxEntry = xQuery.GetFirstEntry(); pxEntry; pxEntry = pxEntry->GetNextEntry()) {
+
+            Asura_Physics_RigidBodyInstance *pxBodyInstance = pxEntry->GetInstance();
+            if (!pxBodyInstance) {
+
+                continue;
+            }
+
+            const unsigned int uBodyInstanceGuid = pxBodyInstance->GetAssociatedEntityGuid();
+            if (uBodyInstanceGuid == ASURA_GUID_UNREGISTERED) {
+
+                continue;
+            }
+
+            Asura_Entity_Server *pxEntity = Asura_Entity_Server::FindEntity(uBodyInstanceGuid, true);
+            if (!pxEntity || !pxEntity->IsEntityActive() || pxEntity->IsDestroyed()) {
+
+
+                continue;
+            }
+
+            bool bNearMissObject = false;
+            Asura_Vector_3 xCentreOfMass;
+
+            const Sniper2_ServerEntity_PhysicsObject *pxPhysicsObject = Sniper2_ServerEntity_PhysicsObject::FindEntity(uBodyInstanceGuid);
+            if (pxPhysicsObject) {
+
+                if (pxPhysicsObject->IsUsedForNearMiss()) {
+
+                    if (pxPhysicsObject->IsStatic() && !pxPhysicsObject->IsDamageable()) {
+
+                        ASURA_ASSERTF(false, "Physics Object %u flagged as Use For Near Miss, but static and not damageable", pxPhysicsObject->GetGuid());
+                        continue;
+                    }
+
+                    bNearMissObject = true;
+                    xCentreOfMass = pxPhysicsObject->GetCentreOfMass();
+                }
+
+            } else {
+
+                const Sniper2_ServerEntity_Container *pxServerContainer = Sniper2_ServerEntity_Container::FindEntity(uBodyInstanceGuid);
+                if (pxServerContainer && pxServerContainer->IsUsedForNearMiss()) {
+
+                    Sniper2_ClientEntity_Container *const pxClientContainer = Sniper2_ClientEntity_Container::FindEntity(uBodyInstanceGuid);
+                    if (pxClientContainer) {
+
+                        const unsigned int uContainerUID = pxClientContainer->FindUniqueIDFromRigidBodyHandle(pxBodyInstance->GetHandle());
+
+                        if (uContainerUID == -1) {
+
+
+                            continue;
+                        }
+
+                        const Asura_Physics_Object *pxContainerPhysicsObject = pxClientContainer->GetPhysicsObject(uContainerUID);
+                        if (pxContainerPhysicsObject) {
+
+                            bNearMissObject = true;
+                            xCentreOfMass = pxContainerPhysicsObject->GetCentreOfMass();
+                        }
+                    }
+                }
+            }
+
+            if (bNearMissObject) {
+
+                const Asura_Vector_3 xTargetToNearMissObjectVec = xCentreOfMass - xTargetPosition;
+
+
+                if (xTargetToNearMissObjectVec.MagnitudeSquared() < fNearMissMaxRangeSq) {
+
+
+                    if (uNumValidNearMissObjectGuids < 6) {
+
+                        axValidNearMissObjectGuidAndPos[uNumValidNearMissObjectGuids].m_uObjectGuid = uBodyInstanceGuid;
+                        axValidNearMissObjectGuidAndPos[uNumValidNearMissObjectGuids].m_xObjectCentreOfMass = xCentreOfMass;
+
+                        uNumValidNearMissObjectGuids++;
+                    }
+
+
+                    if (uNumValidNearMissObjectGuids >= 6) {
+
+                        break;
+                    }
+
+                }
+            }
+        }
+
+        if (uNumValidNearMissObjectGuids > 0) {
+
+            unsigned int uObjectGuidToLOSTest = ASURA_GUID_UNREGISTERED;
+            Asura_Vector_3 xObjectsCentreOfMass;
+
+            const unsigned int uRandomObjectArrayNdx = Asura_Random::GetIntU(0u, uNumValidNearMissObjectGuids - 1);
+
+            uObjectGuidToLOSTest = axValidNearMissObjectGuidAndPos[uRandomObjectArrayNdx].m_uObjectGuid;
+            xObjectsCentreOfMass = axValidNearMissObjectGuidAndPos[uRandomObjectArrayNdx].m_xObjectCentreOfMass;
+
+            Asura_Vector_3 xMuzzleToObjectsCentreOfMassVec = xObjectsCentreOfMass - xMuzzlePosition;
+            const float fDistToObjectsCentreOfMass = xMuzzleToObjectsCentreOfMassVec.Normalise();
+
+
+            Asura_LOS_InputData xInputData(xMuzzlePosition, xMuzzleToObjectsCentreOfMassVec, GetOwnerGuid(), fDistToObjectsCentreOfMass, true);
+
+            const Asura_LOS_OutputData *pxOutputData = Asura_LOS::TestAgainstEverything(&xInputData);
+
+            if (pxOutputData->m_uHitEntity == uObjectGuidToLOSTest) {
+
+
+                xTargetPosition = xObjectsCentreOfMass;
+
+                m_fNearMissHitObjectCooldownTimer = GetAISniperShouldMiss() ? m_fAlwaysMissHitObjectCooldownTime : m_fNearMissHitObjectCooldownTime;
+
+                bFoundObjectOrPolyToTarget = true;
+            }
+        }
+    }
+    else if (fProbability < m_fNearMissHitPolyProbability) {
+
+
+        Asura_Physics_EnvironmentCache xCache;
+
+
+        xCache.SetFlagsOfPolysToIgnore(2);
+
+
+        xCache.SetFacesOnly(true);
+
+        xCache.Update(xTestBB, 0.0f);
+
+        const Asura_Physics_EnvironmentCache_Face *pxFace = xCache.GetFaceList();
+
+        Asura_AVector3 xMuzzlePosAVector(xMuzzlePosition);
+        xMuzzlePosAVector.Normalise();
+
+        Asura_Vector_3 axValidNearMissPolyPosition[10];
+        unsigned int uNumValidNearPolyPositions = 0;
+
+        while (pxFace) {
+
+            const unsigned short uFaceFlags = static_cast<unsigned short>(Asura_Physics_Environment::GetFaceFlags(pxFace->m_uFaceID));
+
+
+            if (uFaceFlags & 0x1000) {
+
+                const Asura_Physics_Tri xTri(pxFace->m_uFaceID);
+
+                Asura_AVector3 xClosestPointOnTri;
+
+                Asura_Maths::FindClosestPointOnTriangle(Asura_AVector3(xTargetPosition), xTri.GetVertexArray()[0], xTri.GetVertexArray()[1], xTri.GetVertexArray()[2], xClosestPointOnTri);
+                const Asura_AVector3 xTargetToClosestPointOnTriVec = xClosestPointOnTri - Asura_AVector3(xTargetPosition);
+
+
+                if (xTargetToClosestPointOnTriVec.MagnitudeSquared() < fNearMissMaxRangeSq) {
+
+
+                    Asura_AVector3 xTriNormalAVector;
+                    xTri.GetNormal(xTriNormalAVector);
+
+                    const float fDot = xMuzzlePosAVector * xTriNormalAVector;
+
+
+                    if (fDot > 0.0f) {
+
+                        if (uNumValidNearPolyPositions < 10) {
+
+                            axValidNearMissPolyPosition[uNumValidNearPolyPositions] = xClosestPointOnTri;
+                            uNumValidNearPolyPositions++;
+                        }
+
+
+                        if (uNumValidNearPolyPositions >= 10) {
+
+                            break;
+                        }
+
+                    }
+                }
+            }
+            pxFace = pxFace->m_pxNext;
+        }
+
+
+        if (uNumValidNearPolyPositions > 0) {
+
+            Asura_Vector_3 xNearMissPolyPos;
+
+            const unsigned int uRandomPolyPosArrayNdx = Asura_Random::GetIntU(0u, uNumValidNearPolyPositions - 1);
+
+            xNearMissPolyPos = axValidNearMissPolyPosition[uRandomPolyPosArrayNdx];
+
+
+            Asura_Vector_3 xMuzzleToPointOnPolyVec = xNearMissPolyPos - xMuzzlePosition;
+            const float fDistToPointOnPoly = xMuzzleToPointOnPolyVec.Normalise();
+
+
+            Asura_LOS_InputData xInputData(xMuzzlePosition, xMuzzleToPointOnPolyVec, GetOwnerGuid(), fDistToPointOnPoly + 0.1f, true);
+
+            const Asura_LOS_OutputData *pxOutputData = Asura_LOS::TestAgainstEverything(&xInputData);
+
+
+            if (pxOutputData->m_bHitEnvironment && pxOutputData->m_uHitEntity == Asura_LOS::uNO_ENTITY) {
+
+
+                if (Asura_Maths::ApproximatelyEquals(pxOutputData->m_fDistanceToIntersection, fDistToPointOnPoly, 0.1f)) {
+
+
+                    xTargetPosition = xNearMissPolyPos;
+
+                    bFoundObjectOrPolyToTarget = true;
+                }
+            }
+        }
+    }
+
+
+
+    if (!bFoundObjectOrPolyToTarget) {
+
+
+        if (xTargetActor.GetStance() == SNIPER2_PRONE) {
+
+            xTargetPosition.y -= dbg_fNearMissProneTargetVerticalOffset;
+            xTargetPosition.x += Asura_Random::GetFloat(-dbg_fNearMissProneTargetHorizontalOffset, dbg_fNearMissProneTargetHorizontalOffset);
+            xTargetPosition.z += Asura_Random::GetFloat(-dbg_fNearMissProneTargetHorizontalOffset, dbg_fNearMissProneTargetHorizontalOffset);
+
+        } else {
+
+            Asura_Vector_3 xTargetChestPos;
+            xTargetActor.GetChestPosition(xTargetChestPos, false);
+
+            const float fRandomAngle = Asura_Random::GetFloat(Asura_Maths::Deg180, Asura_Maths::Deg360);
+            Asura_Vector_3 xRandomPosOnCircle(Asura_Maths::Cosine(fRandomAngle), Asura_Maths::Sine(fRandomAngle), 0.0f);
+            xRandomPosOnCircle *= dbg_fNearMissTargetCircleRadius;
+
+            Asura_Vector_3 xMuzzleToTargetChestPos = xTargetChestPos - xMuzzlePosition;
+            xMuzzleToTargetChestPos.Normalise();
+
+            Asura_Matrix_3x3 xRotationMat;
+            Asura_Maths::OrientationFromDirection(xRotationMat, xMuzzleToTargetChestPos);
+
+            Asura_Quat xRotation;
+            xRotation.FromMatrix(xRotationMat);
+            xRandomPosOnCircle = xRotation.RotateVector(xRandomPosOnCircle);
+
+            xTargetPosition = xTargetChestPos + xRandomPosOnCircle;
+        }
     }
 }
