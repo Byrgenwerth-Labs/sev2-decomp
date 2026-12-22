@@ -1851,8 +1851,8 @@ bool Axon_Brain::IsOnThisGS2Object(const unsigned int uGS2ObjectGuid) const
 
     return false;
 }
+
 // match: 0x0187BC30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Brain::InitialiseStatic() {
     s_pxSmallBehaviourMempool = new Asura_ResizingMempool(150, 88, __FILE__, __LINE__);
     s_pxMediumBehaviourMempool = new Asura_ResizingMempool(64, 128, __FILE__, __LINE__);
@@ -2484,8 +2484,8 @@ Asura_String Axon_Brain::GetBehaviourName(const unsigned int uBehaviourType) con
     return pxName ? *pxName : "*unknown*";
 }
 #include "Core/Asura_MemoryManagement_DebugOff.h"
-
 // match: 0x0187EE30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_Behaviour *Axon_Brain::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory)
 {
     Axon_Behaviour *pxBehaviour = NULL;

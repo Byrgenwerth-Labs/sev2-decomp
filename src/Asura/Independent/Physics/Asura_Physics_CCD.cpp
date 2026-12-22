@@ -25,8 +25,8 @@ static const float fCLIPPING_EPSILON = 1e-8f;
 
 
 
+
 // match: 0x010DF900
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int uNumberOfVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
 
@@ -113,8 +113,8 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 
     return uNewVertexCount;
 }
+
 // match: 0x010DEE30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
     float fDot0 = (pxInVertices[0] * xPlaneNormal) + fPlaneConstant;
@@ -268,8 +268,8 @@ static unsigned int ClipPolyToPoly(const Asura_AVector3 *pxClipperVertices, cons
 
 
 
+
 // match: 0x010DE910
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
     unsigned int uNumberOfClippeeVertices = 2;
@@ -1843,8 +1843,8 @@ void Asura_Physics_SphereGroup::Displace(const Asura_AVector3 &xDisplacement)
         m_axSphereCentres[u] += xDisplacement;
     }
 }
+
 // match: 0x010E5980
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_Physics_SphereGroup::SweptSpheresVsEnvironment(const Asura_AVector3 &xDirection, const float fDistance, const Asura_Physics_EnvironmentCache &xEnvCache, Asura_AVector3 &xLastCollisionNormal, unsigned int &uLastCollisionFaceID, bool &bHitEdge)
 {
     const float fEpsilon = 0.0001f;
@@ -2560,8 +2560,8 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetLargestHalfExtent() const
 
 
 
+
 // match: 0x010E8440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, const bool bSwept)
 {
 

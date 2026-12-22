@@ -230,8 +230,8 @@ void Sniper2_Multiplayer_GameMessageSystem::AddConsoleCmdsAndVars()
     }
 }
 // match: 0x017B07B0
-void Sniper2_Multiplayer_GameMessageSystem::CleanupMessageQueues()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Multiplayer_GameMessageSystem::CleanupMessageQueues() {
 
     if (s_pxKilledMessages != NULL) {
 

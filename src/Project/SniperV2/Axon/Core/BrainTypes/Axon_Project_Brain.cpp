@@ -918,8 +918,8 @@ void Axon_Project_Brain::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
         xStream << false;
     }
 }
+
 // match: 0x0144C1C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     Asura_Chunk_Stream_ReadHelper<1> xReadHelper(xStream);
     if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
@@ -2101,8 +2101,8 @@ Asura_String Axon_Project_Brain::GetBehaviourName(const unsigned int uBehaviourT
 }
 
 #include "Core/Asura_MemoryManagement_DebugOff.h"
-
 // match: 0x01450450
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_Behaviour *Axon_Project_Brain::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory) {
     switch (uBehaviourType) {
 
@@ -2910,8 +2910,8 @@ void Axon_Project_Brain::GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosi
 
 
 
-
 // match: 0x01454960
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition)
 {
     bool bFoundObjectOrPolyToTarget = false;
@@ -3783,8 +3783,8 @@ void Axon_Project_Brain::SniperDoGlint()
         }
     }
 }
+
 // match: 0x014589E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Project_Brain::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const {
     switch (uProperty) {
     case SNIPER2_ENT_PROP_AI_CURRENT_THREAT:

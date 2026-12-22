@@ -491,8 +491,8 @@ Sniper2_Actor_HUDHandler::Sniper2_Actor_HUDHandler(const Sniper2_ClientEntity_Ac
 
 }
 // match: 0x016F3AD0
-Sniper2_Actor_HUDHandler::~Sniper2_Actor_HUDHandler()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Sniper2_Actor_HUDHandler::~Sniper2_Actor_HUDHandler() {
     if (m_pxAwarenessMeterInstance != NULL)
     {
         delete m_pxAwarenessMeterInstance;

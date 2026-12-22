@@ -143,6 +143,7 @@ Sniper2_Tag::Sniper2_Tag()
     Sniper2_Tag::s_xList.AddToList(this, true);
 }
 // match: 0x0173DE90
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Tag::Sniper2_Tag(unsigned int uActorGuid, float fLifeSpan)
     : m_eCurrentState(TS_INVALID)
     , m_eRequestedState(TS_INVALID)
@@ -156,8 +157,7 @@ Sniper2_Tag::Sniper2_Tag(unsigned int uActorGuid, float fLifeSpan)
     , m_uSoundType_NewTag(0u)
     , m_uSoundType_DeadTag(0u)
     , m_uAllegiance(0xB587E586)
-    , m_pxIndicator(NULL)
-{
+    , m_pxIndicator(NULL) {
     m_pxIndicator = new Asura_GUIMenu_Element_Image;
     Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(TAG_POSITION_INDICATOR, 7u, false, true);
     if (pxRoot != NULL && pxRoot->GetType() == 1001) {
