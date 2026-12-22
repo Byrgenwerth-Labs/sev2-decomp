@@ -1,11 +1,11 @@
 #pragma once
 #include "ChunkSystem/Asura_SaveBlock.h" // guess: the inline GetCheckpointBlock needs the complete type
+#include "Core/Asura_StringBuffer.h"
 class Asura_Chunk_Memory_Stream;
 class Asura_SaveBlock_Base;
 class Asura_StaticSaveBlock;
 template <unsigned int BUFFER_SIZE> class Asura_StringBuffer;
 class Sniper2_PlayerProfile;
-
 // guess: SNIPER2_LOADSAVE_RESULT: read by 21 modules; narrowest common header (21 readers)
 
 enum SNIPER2_LOADSAVE_RESULT {
