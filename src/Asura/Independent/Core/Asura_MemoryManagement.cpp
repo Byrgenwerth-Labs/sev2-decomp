@@ -1478,22 +1478,22 @@ bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVEN
 
             ASURA_ASSERT(0, "delete called for memory not alloced with new");
             __Asura_LogfileOutput(MEMORYLOGFILE, "delete called for memory not alloced with new\n");
-            __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n");
-        } else {
+            __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n"); } else {
+
             if (eEventID == ASURA_DELETEARRAY && node->m_uAllocationType != ASURA_NEWARRAY) {
 
 
                 ASURA_ASSERT(0, "delete [] called for memory not alloced with new []");
                 __Asura_LogfileOutput(MEMORYLOGFILE, "delete [] called for memory not alloced with new []\n");
-                __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n");
-            } else {
+                __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n"); } else {
+
                 if (eEventID == ASURA_DELETEALIGN && node->m_uAllocationType != ASURA_NEWALIGN) {
 
 
                     ASURA_ASSERT(0, "delete align called for memory not alloced with new align");
                     __Asura_LogfileOutput(MEMORYLOGFILE, "delete align called for memory not alloced with new align\n");
-                    __Asura_LogfileOutput(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine);
-                } else {
+                    __Asura_LogfileOutput(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine); } else {
+
                     if (eEventID == ASURA_DEALLOC && node->m_uAllocationType != ASURA_ALLOC) {
 
                         ASURA_ASSERT(0, "Deallocate called for memory not alloced by Allocate");
@@ -1829,8 +1829,8 @@ bool Asura_MemoryManagement_Core::Checkpoint(int iState)
 
 
     ASURA_ASSERT(0 <= iState && iState < ASURA_MM_STATE_NUM_TYPES, "State out of range");
-    if (iState < 0 || iState >= 5)
-        return bIsClean;
+    if (iState < 0 || iState >= 5) return bIsClean;
+
     Asura_MemoryManagement_Core_State &xState = m_axPreviousStates[iState];
     if (xState.m_uNumberOfCheckpointAllocations != -1) {
         if (xState.m_uNumberOfCheckpointAllocations != m_uNumberOfCheckpointMemoryNodes || xState.m_uSizeOfCheckpointAllocations != m_uTotalMemoryInCheckpointMemoryNodes) {
@@ -2196,100 +2196,105 @@ void Asura_MemoryManagement_Core::DumpMallocSummary(const char *szFilenameNoPath
 
 
 
+
 // match: 0x00CD0450
-// stop: CRC ucIgnore scope id differs by 1 (0 bytes differ)
 void Asura_MemoryManagement_Core::DumpAllocationsSummary(const bool bRegisterForCheckpoint)
 {
+
+
     if (bRegisterForCheckpoint) {
+
         Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, PrepareMallocDumpLine("Memory dump (tracked by checkpoint): %u bytes outstanding in %i allocations.\n\n", m_uTotalMemoryInCheckpointMemoryNodes, m_uNumberOfCheckpointMemoryNodes));
         Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, PrepareMallocDumpLine("File\tLine\tPlatform-flags\tActual Bytes\tReported Bytes\tNum Allocations\n\n"));
+
     } else {
+
+
+
+
         Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, PrepareMallocDumpLine("\n\nMemory dump (NOT tracked by checkpoint): %u bytes outstanding in %i allocations.\n\n", m_uTotalMemoryInActiveMemoryNodes - m_uTotalMemoryInCheckpointMemoryNodes, m_uNumberOfActiveMemoryNodes - m_uNumberOfCheckpointMemoryNodes));
+
+
         Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, PrepareMallocDumpLine("File\tLine\tPlatform-flags\tActual Bytes\tReported Bytes\tNum Allocations\n\n"));
     }
-    Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> > xSummaryHashTable(32u, NULL);
-    for (int i = 0; i < 32768; i = i + 1) {
-        for (const Asura_MemoryNode *pxNode = m_apxHashTable[i]; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
-            if ((!pxNode->m_uRegisterForCheckpoint && bRegisterForCheckpoint) || (pxNode->m_uRegisterForCheckpoint && !bRegisterForCheckpoint)) {
-                continue;
-            }
-            const char *szFilename = pxNode->m_szFilename;
-            unsigned int uLine = pxNode->m_uLine;
-            unsigned int uPlatformFlags = pxNode->m_uPlatformFlags;
-            unsigned int uActualSize = pxNode->m_uActualSize;
-            unsigned int uReportedSize = pxNode->GetReportedSize();
-            unsigned int uHash = dbg_bIncludeDifferentSizesInMallocSummary
-                ? (Asura_GetHashID_Simple(szFilename) + ((uLine == 0 ? 73 : uLine) * uActualSize) + uPlatformFlags)
-                : (Asura_GetHashID_Simple(szFilename) + uLine + uPlatformFlags);
-            Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> >,DumpMallocSummaryNode *,Asura_CollectionNode_HashTable<unsigned int,DumpMallocSummaryNode *> > xIt = xSummaryHashTable.FindIterator(uHash);
-            DumpMallocSummaryNode *pxSummaryNode = xIt.IsValid() ? xIt.GetData() : NULL;
-            if (pxSummaryNode == NULL) {
+
+    {
+        Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> > xSummaryHashTable(32u, NULL);
+
+        for (int i = 0; i < 32768; i = i + 1) {
+
+            for (const Asura_MemoryNode *pxNode = m_apxHashTable[i]; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
 
 
 
+                if ((!pxNode->m_uRegisterForCheckpoint && bRegisterForCheckpoint) || (pxNode->m_uRegisterForCheckpoint && !bRegisterForCheckpoint)) {
 
+                    continue;
+                }
 
+                const char *szFilename = pxNode->m_szFilename;
+                unsigned int uLine = pxNode->m_uLine;
+                unsigned int uPlatformFlags = pxNode->m_uPlatformFlags;
+                unsigned int uActualSize = pxNode->m_uActualSize;
+                unsigned int uReportedSize = pxNode->GetReportedSize();
+                unsigned int uHash = dbg_bIncludeDifferentSizesInMallocSummary
+                    ? (Asura_GetHashID_Simple(szFilename) + ((uLine == 0 ? 73 : uLine) * uActualSize) + uPlatformFlags)
+                    : (Asura_GetHashID_Simple(szFilename) + uLine + uPlatformFlags);
+                Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> >,DumpMallocSummaryNode *,Asura_CollectionNode_HashTable<unsigned int,DumpMallocSummaryNode *> > xIt = xSummaryHashTable.FindIterator(uHash);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                pxSummaryNode = new(__FILE__, __LINE__, 0) DumpMallocSummaryNode;
+                DumpMallocSummaryNode *pxSummaryNode = xIt.IsValid() ? xIt.GetData() : NULL;
                 if (pxSummaryNode == NULL) {
 
-                    ASURA_ASSERT(false, "Failed to allocate node when creating summary hash-tree.");
-                } else {
-                    pxSummaryNode->m_szFilename = szFilename;
-                    pxSummaryNode->m_uLine = uLine;
-                    pxSummaryNode->m_uPlatformFlags = uPlatformFlags;
-                    pxSummaryNode->m_uNumAllocations = 1u;
-                    pxSummaryNode->m_uTotalActualSize = uActualSize;
-                    pxSummaryNode->m_uTotalReportedSize = uReportedSize;
-                    bool bInserted = xSummaryHashTable.Insert(uHash, pxSummaryNode);
-                    if (!bInserted) {
+                    pxSummaryNode = new(__FILE__, __LINE__, 0) DumpMallocSummaryNode;
+                    if (pxSummaryNode == NULL) {
 
+                        ASURA_ASSERT(false, "Failed to allocate node when creating summary hash-tree.");
 
+                    } else {
 
+                        pxSummaryNode->m_szFilename = szFilename;
+                        pxSummaryNode->m_uLine = uLine;
+                        pxSummaryNode->m_uPlatformFlags = uPlatformFlags;
+                        pxSummaryNode->m_uNumAllocations = 1u;
+                        pxSummaryNode->m_uTotalActualSize = uActualSize;
+                        pxSummaryNode->m_uTotalReportedSize = uReportedSize;
 
-                        ASURA_ASSERT(false, "Failed to add node when creating summary hash-tree.");
-                        delete pxSummaryNode;
+                        bool bInserted = xSummaryHashTable.Insert(uHash, pxSummaryNode);
+                        if (!bInserted) {
+
+                            ASURA_ASSERT(false, "Failed to add node when creating summary hash-tree.");
+                            delete pxSummaryNode;
+                        }
                     }
+
+                } else {
+
+
+
+
+
+
+                    ASURA_ASSERTF(uLine == pxSummaryNode->m_uLine && Asura_GetHashID_Simple(szFilename) == Asura_GetHashID_Simple(pxSummaryNode->m_szFilename) && uPlatformFlags == pxSummaryNode->m_uPlatformFlags, "Unexpected file and line, these should be the same - possible hash collision in DumpMallocSummary\nHashTable Node line %d, file %s, platform-flags 0x%08X\nSummary Node line %d, file %s, platform-flags 0x%08X\n", uLine, szFilename, uPlatformFlags, pxSummaryNode->m_uLine, pxSummaryNode->m_szFilename, pxSummaryNode->m_uPlatformFlags);
+                    pxSummaryNode->m_uTotalActualSize = pxSummaryNode->m_uTotalActualSize + uActualSize;
+                    pxSummaryNode->m_uTotalReportedSize = pxSummaryNode->m_uTotalReportedSize + uReportedSize;
+                    pxSummaryNode->m_uNumAllocations = pxSummaryNode->m_uNumAllocations + 1;
                 }
-            } else {
-
-
-
-
-
-
-
-                ASURA_ASSERTF(uLine == pxSummaryNode->m_uLine && Asura_GetHashID_Simple(szFilename) == Asura_GetHashID_Simple(pxSummaryNode->m_szFilename) && uPlatformFlags == pxSummaryNode->m_uPlatformFlags, "Unexpected file and line, these should be the same - possible hash collision in DumpMallocSummary\nHashTable Node line %d, file %s, platform-flags 0x%08X\nSummary Node line %d, file %s, platform-flags 0x%08X\n", uLine, szFilename, uPlatformFlags, pxSummaryNode->m_uLine, pxSummaryNode->m_szFilename, pxSummaryNode->m_uPlatformFlags);
-                pxSummaryNode->m_uTotalActualSize = pxSummaryNode->m_uTotalActualSize + uActualSize;
-                pxSummaryNode->m_uTotalReportedSize = pxSummaryNode->m_uTotalReportedSize + uReportedSize;
-                pxSummaryNode->m_uNumAllocations = pxSummaryNode->m_uNumAllocations + 1;
             }
         }
+
+        Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> >,DumpMallocSummaryNode *,Asura_CollectionNode_HashTable<unsigned int,DumpMallocSummaryNode *> > xIt = xSummaryHashTable.BeginIteration();
+        while (xIt.IsIterating()) {
+
+            DumpMallocSummaryNode *pxSummary = xIt.GetData();
+            DumpMallocSummaryOutputData(xIt.GetKey(), pxSummary);
+            delete pxSummary;
+            xIt.Next();
+        }
     }
-    Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> >,DumpMallocSummaryNode *,Asura_CollectionNode_HashTable<unsigned int,DumpMallocSummaryNode *> > xIt = xSummaryHashTable.BeginIteration();
-    while (xIt.IsIterating()) {
-        DumpMallocSummaryNode *pxSummary = xIt.GetData();
-        DumpMallocSummaryOutputData(xIt.GetKey(), pxSummary);
-        delete pxSummary;
-        xIt.Next();
-    }
+
 } // pdbx: the closing brace's line entry is line 2295
-// pdbx: overlap: the first line entry of Asura_MemoryManagement_Core::GetExtraNodeInfo is line 2311, but line 2309 is the first free one
+
+
 // match: 0x00CD0CF0
 // Asura_MemoryManagement_Core::GetExtraNodeInfo
 const char *Asura_MemoryManagement_Core::GetExtraNodeInfo(const Asura_MemoryNode *pxNode)
@@ -2318,11 +2323,6 @@ const char *Asura_MemoryManagement_Core::GetExtraNodeInfo(const Asura_MemoryNode
     }
     return szExtraInfo;
 } // pdbx: the closing brace's line entry is line 2353
-
-
-
-
-
 
 
 
