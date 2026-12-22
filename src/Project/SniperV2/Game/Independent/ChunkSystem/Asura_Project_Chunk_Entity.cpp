@@ -1,5 +1,5 @@
 #include "ChunkSystem/Asura_Chunk_Entity.h"
-
+#include "Entity/Locations/OrientedNode/CoverpointNode/Sniper2_ServerNode_CoverpointNode.h"
 
 
 
