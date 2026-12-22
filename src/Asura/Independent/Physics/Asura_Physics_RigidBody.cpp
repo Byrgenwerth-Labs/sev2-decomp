@@ -746,10 +746,10 @@ void Asura_Physics_RigidBodyInstance::CalculateWorldInvInertiaTensor()
 
         m_xBodyState.m_xWorldInvInertiaTensor.Zero();
 
-        return;
+    } else {
 
-    }
-    {
+
+
         Asura_AMatrix3x3 xM(m_xInvInertiaTensorDiagonal.GetX(), 0.0f, 0.0f, 0.0f, m_xInvInertiaTensorDiagonal.GetY(), 0.0f, 0.0f, 0.0f, m_xInvInertiaTensorDiagonal.GetZ());
 
         Asura_AMatrix3x3 xO = m_xBodyState.m_xOrientation;
