@@ -155,11 +155,11 @@ public:
     void GetSelfIllumination(const Asura_TextureAnimationController *const pxTextureAnimationController, float &fContribution, float &fColourise, Asura_RGBA &xColour) const;
     float GetParallaxScale() const;
     float GetPrelightDiffuseStrength() const;
-
     int GetMaterialIndex() const;
-    unsigned int GetTextureAnim() const;
-    Asura_MaterialResponse::BLEND_MODE GetBlendMode() const;
-
+    // match: 0x00BBF3D0
+    unsigned int GetTextureAnim() const { return m_uTextureAnimHashID; }
+    // match: 0x00BBF250
+    Asura_MaterialResponse::BLEND_MODE GetBlendMode() const { return m_eBlendMode; }
     // match: 0x00CEB220
     int GetTexture(Asura_MaterialResponse::TEXTURE_SLOT_ID eSlot) const { return m_aiTextures[eSlot]; }
 
@@ -186,10 +186,10 @@ public:
     bool GetDontCastShadow() const;
     bool GetIgnoreLOS() const;
     bool GetNoCollisions() const;
-    bool GetIsDecal() const;
+    // match: 0x00BBF290
+    bool GetIsDecal() const { return m_bDecal; }
     bool GetZPrePass() const;
     bool GetIgnoreSpecularPrelighting() const;
-
     // match: 0x0114D8D0
     bool GetIsRefractive() const { return m_bRefractive && IsTransparent(); }
     bool GetUseSelfIlluminationGraph() const;
@@ -198,12 +198,12 @@ public:
     float GetNormalDetailMapUVScale() const;
     float GetNormalDetailMapValueScale() const;
     unsigned int GetSurfaceTypeHash() const;
-    bool IsTransparent() const;
+    // match: 0x00BBF1C0
+    bool IsTransparent() const { return GetBlendMode() != 0 && !GetIsDecal(); }
     unsigned int GetStreamedTextureCount() const;
     unsigned int GetLoadedTextureCount() const;
     float GetLoadedTexturesRatio() const;
     float GetDiffuseGraphScale() const;
-
 
 
 

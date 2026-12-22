@@ -1035,8 +1035,8 @@ void Asura_ServerContainerInstance_Collection::WriteToChunkStream(Asura_Chunk_St
 
 
 
-
 // match: 0x00F18DA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerContainerInstance_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream, unsigned short usVersion, Asura_ServerEntity_Container &xServerEntity)
 {
     if (usVersion > 2)

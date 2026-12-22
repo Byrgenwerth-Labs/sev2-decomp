@@ -313,8 +313,8 @@ inline Asura_Collection::~Asura_Collection() {}
 
 // match: 0x00B4CE60
 inline Asura_Collection::Asura_Collection(Asura_CollectionHelper_Allocation *pxAllocator) : m_pxAllocator(pxAllocator) {}
+// match: 0x00BBFBE0
 inline Asura_Collection::Asura_Collection(const Asura_Collection &xOther) : m_pxAllocator(xOther.m_pxAllocator) {}
-
 
 
 
