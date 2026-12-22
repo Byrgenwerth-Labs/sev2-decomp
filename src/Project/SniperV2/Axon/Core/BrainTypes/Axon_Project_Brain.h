@@ -32,7 +32,6 @@ class Sniper2_ServerEntity_Squad_Infantry;
 class Sniper2_SquadTarget;
 
 // guess: Sniper2_SquadTargetingInfo: out-of-line functions in Axon_Project_Brain.cpp (1)
-// pdbx: 0xD7E7, 24 bytes
 class Sniper2_SquadTargetingInfo {
 public:
     Sniper2_SquadTargetingInfo();
@@ -44,24 +43,25 @@ public:
 
 
 
+enum SNIPER2_TOUCH_KNOWLEDGE_TYPE {
+    SNIPER2_TOUCH_TYPE_COLLISION = 0,
+    SNIPER2_TOUCH_TYPE_DAMAGE = 1,
+    SNIPER2_TOUCH_TYPE_NUM_ENTRIES = 2,
+};
 
+enum SNIPER2_AI_WEAPON_TYPE {
+    SNIPER2_AI_WEAPON_PISTOL = 0,
+    SNIPER2_AI_WEAPON_MG = 1,
+    SNIPER2_AI_WEAPON_RIFLE = 2,
+    SNIPER2_AI_WEAPON_OTHER = 3,
+    SNIPER2_AI_WEAPON_NUM_ENTRIES = 4,
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: the header of these two enums and four hashes: every object that uses them reads this one
+const unsigned int s_uSNIPER2_AI_ALERT_STATE_ENUM_HASH = 0xD36B84F3;
+const unsigned int s_uSNIPER2_AI_TOUCH_TYPE_ENUM_HASH = 0x828A3CF7;
+const unsigned int s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH = 0xE03CC082;
+const unsigned int s_uSNIPER2_AI_VISION_TYPE_ENUM_HASH = 0xB2256636;
 
 
 
@@ -626,8 +626,8 @@ private:
     /* 0x0374 */ bool m_bReactingToGrenade;
     /* 0x0375 */ bool m_bActivelyAvoiding;
     static bool s_bAISkillLevelProbabilityLoaded;
-    static float s_afAISkillLevelHitProbabilities[3];
-    static unsigned int s_auAISkillBPsHashIDs[3];
+    static float s_afAISkillLevelHitProbabilities[NUM_AI_SKILL_LEVELS];
+    static unsigned int s_auAISkillBPsHashIDs[NUM_AI_SKILL_LEVELS];
     static bool s_bFriendlyFireParamsLoaded;
     static float s_fFriendlyFireRange;
     static float s_fFriendlyFireHorizontalConeAngle;
@@ -708,11 +708,11 @@ extern const char *s_szSniper2AIDialogueTypeDescription;
 // addr: 0x01A315D0
 extern const char *s_aszSniper2AIDialogueTypeStrings[22];
 // addr: 0x01A31628
-extern const char *s_aszSniper2AIAlertStateStrings[4];
+extern const char *s_aszSniper2AIAlertStateStrings[SNIPER2_ALERT_STATE_NUM_ENTRIES];
 // addr: 0x01A31638
-extern const char *s_aszSniper2RouteTypeStringsStrings[2];
+extern const char *s_aszSniper2RouteTypeStringsStrings[MAX_ROUTE_TYPES];
 // addr: 0x01A31640
-extern const char *s_aszSniper2AITouchTypeStrings[2];
+extern const char *s_aszSniper2AITouchTypeStrings[SNIPER2_TOUCH_TYPE_NUM_ENTRIES];
 // addr: 0x01A31648
 extern const char *s_aszSniper2PosMovementOffsetOperationStrings[4];
 // addr: 0x01A31658
@@ -722,7 +722,7 @@ extern const char *s_aszSniper2MovementStateStrings[11];
 // addr: 0x01A31694
 extern const char *s_aszSniper2MovementSpeedStrings[4];
 // addr: 0x01A316A4
-extern const char *s_aszSniper2AIWeaponTypeStrings[4];
+extern const char *s_aszSniper2AIWeaponTypeStrings[SNIPER2_AI_WEAPON_NUM_ENTRIES];
 
 
 
@@ -746,7 +746,7 @@ extern float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_SIDE;
 extern float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_BACK;
 
 enum Sniper2_PosAndOri_Context_IDs {
-    SNIPER2_POSANDORI_CONTEXT_CAMP = 1000,
+    SNIPER2_POSANDORI_CONTEXT_CAMP = AXON_POSANDORI_CONTEXT_FIRST_PROJECT_SPECIFIC,
     SNIPER2_POSANDORI_STOP_AND_SHOOT = 1001,
     SNIPER2_POSANDORI_CONTEXT_REACTTOGRENADE = 1002,
 };

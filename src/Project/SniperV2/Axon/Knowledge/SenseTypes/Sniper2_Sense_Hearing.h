@@ -23,8 +23,8 @@ enum Sniper2_Sound_Types {
     SNIPER2_NUM_SOUND_TYPES = 6
 };
 
-
-
+// guess: its header (that of the enum it names)
+const unsigned int s_uSNIPER2_AI_SOUND_TYPE_ENUM_HASH = 0xE30ED2C5;
 
 
 

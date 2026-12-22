@@ -571,7 +571,8 @@ public:
     float GetTurnAnimAngVelScale() const { return m_fTurnAnimAngVelScale; } // match: 0x01588390
     static void CreateConsoleVars();
     Asura_Vector_3 GetLastDamageImpulse() const;
-    void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const; float GetCameraFOV() const;
+    void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const;
+    float GetCameraFOV() const;
     // match: 0x0144AC50
     static Sniper2_ClientEntity_Actor *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList();
@@ -648,9 +649,11 @@ public:
     virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration);
     virtual void UnregisterControlledByBulletCam();
     virtual bool UnlinkFromParent(float fServerTime);
-    void SetSuppressDamageEffectMessages(bool bSuppress);
+    // match: 0x01776010
+    void SetSuppressDamageEffectMessages(bool bSuppress) { m_bSuppressDamageEffectMessages = bSuppress ? 1 : 0; }
     void ActivateBulletCamAnimUpdates();
-    void AllowNormalDeathAnimInBulletCam();
+    // match: 0x01775670
+    void AllowNormalDeathAnimInBulletCam() { m_bBulletCamAllowNormalDeathAnim = true; }
     void PlayDeathAnimFromBulletCam(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
     bool IsBulletCamAnimUpdateAllowed() const { return m_bBulletCamAnimUpdateAllowed; } // match: 0x01588120
     void ApplyBoneDamage(const int iBoneID, const unsigned int uAttackerGuid);
@@ -989,8 +992,3 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
-// match: 0x01776010
-inline void Sniper2_ClientEntity_Actor::SetSuppressDamageEffectMessages(bool bSuppress) { m_bSuppressDamageEffectMessages = bSuppress ? 1 : 0; }
-
-// match: 0x01775670
-inline void Sniper2_ClientEntity_Actor::AllowNormalDeathAnimInBulletCam() { m_bBulletCamAllowNormalDeathAnim = true; }

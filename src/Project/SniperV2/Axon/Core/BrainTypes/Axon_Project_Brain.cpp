@@ -120,13 +120,13 @@
 #include "AI/Asura_AI_Navigation.h"
 #include "Camera/Asura_Camera.h"
 
-
-
-
-
-
-
-
+// guess: declared in this file: Axon_Project_Brain.obj is the first object that has them, after every header constant
+const unsigned int ls_uAlertStateHeadDebugTextID = 0x688B77E6;
+const unsigned int ls_uSquadRoleHeadDebugTextID = 0x61AE738B;
+const unsigned int ls_uInitiallyAlertedStateHeadDebugTextID = 0xE37B1994;
+const unsigned int uSNIPER2_NEARMISS_OBJECT_GUID_ARRAY_SIZE = 6;
+const unsigned int uSNIPER2_NEARMISS_POLY_ARRAY_SIZE = 10;
+const unsigned int uSNIPER2_BP_PARAM_AI_IGNORES_WAYPOINT_ZONES = 0x41C7978E;
 // data: 0x01A315AC
 const char *s_szSniper2AIAlertStateDescription = "Sniper2 AI Alert State";
 // data: 0x01A315B0
@@ -148,8 +148,8 @@ const char *s_szSniper2AIDialogueTypeDescription = "AI Dialogue Type";
 
 
 
-
-
+// data: 0x019C76FC
+static const char *const g_aszSpeed[4] = { "Idle", "Slow", "Medium", "Fast" };
 
 
 
@@ -160,11 +160,11 @@ const char *s_szSniper2AIDialogueTypeDescription = "AI Dialogue Type";
 // data: 0x01A315D0
 const char *s_aszSniper2AIDialogueTypeStrings[22] = { "Heard Footstep", "Heard Rock", "Heard Weapons Fire", "Spotted Enemy", "Grenade", "Explosion", "Spotted Ally Corpse", "Spotted Ally Death", "Choose To Rescue Ally", "Start Rescue Ally", "Start Search For Player", "Become Incapacitated", "Return To Passive State", "Throw Grenade", "Reloading", "Been Shot", "Death", "Aggressive Chatter", "Start Firing", "Become Alert", "Alert Chatter", "Find Player" };
 // data: 0x01A31628
-const char *s_aszSniper2AIAlertStateStrings[4] = { "Passive", "Suspicious", "Alert", "Aggressive" };
+const char *s_aszSniper2AIAlertStateStrings[SNIPER2_ALERT_STATE_NUM_ENTRIES] = { "Passive", "Suspicious", "Alert", "Aggressive" };
 // data: 0x01A31638
-const char *s_aszSniper2RouteTypeStringsStrings[2] = { "Direct Route", "Flanking Route" };
+const char *s_aszSniper2RouteTypeStringsStrings[MAX_ROUTE_TYPES] = { "Direct Route", "Flanking Route" };
 // data: 0x01A31640
-const char *s_aszSniper2AITouchTypeStrings[2] = { "Collision", "Damage" };
+const char *s_aszSniper2AITouchTypeStrings[SNIPER2_TOUCH_TYPE_NUM_ENTRIES] = { "Collision", "Damage" };
 // data: 0x01A31648
 const char *s_aszSniper2PosMovementOffsetOperationStrings[4] = { "Ignore Movement Offset", "Add Movement Offset", "Subtract Movement Offset", "Stretch Movement Offset" };
 // data: 0x01A31658
@@ -174,7 +174,7 @@ const char *s_aszSniper2MovementStateStrings[11] = { "NORMAL", "CROUCH", "PRONE"
 // data: 0x01A31694
 const char *s_aszSniper2MovementSpeedStrings[4] = { "MOVESPEED IDLE", "MOVESPEED SLOW", "MOVESPEED MEDIUM", "MOVESPEED FAST" };
 // data: 0x01A316A4
-const char *s_aszSniper2AIWeaponTypeStrings[4] = { "Pistol", "MG", "Rifle", "Other" };
+const char *s_aszSniper2AIWeaponTypeStrings[SNIPER2_AI_WEAPON_NUM_ENTRIES] = { "Pistol", "MG", "Rifle", "Other" };
 
 
 
@@ -293,7 +293,7 @@ const char *s_aszSniper2AIWeaponTypeStrings[4] = { "Pistol", "MG", "Rifle", "Oth
 
 
 // match: 0x014496C0
-Sniper2_SquadTargetingInfo::Sniper2_SquadTargetingInfo() : m_xRole(3, 0x443025F7), m_uTargetGuid(ASURA_GUID_UNREGISTERED), m_xTargetPosition(Asura_Maths::ZeroVector3)
+Sniper2_SquadTargetingInfo::Sniper2_SquadTargetingInfo() : m_xRole(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH), m_uTargetGuid(ASURA_GUID_UNREGISTERED), m_xTargetPosition(Asura_Maths::ZeroVector3)
 {
 }
 
@@ -331,9 +331,9 @@ float Axon_Project_Brain::s_fFriendlyFireSineHalfHorizontalConeAngle = 0.0871557
 // data: 0x01A316C4
 float Axon_Project_Brain::s_fFriendlyFireSineHalfVerticalConeAngle = 0.0871557444f;
 // data: 0x01A316C8
-unsigned int Axon_Project_Brain::s_auAISkillBPsHashIDs[3] = { 0x6BA8B285, 0x7EB241E6, 0x942A7A53 };
+unsigned int Axon_Project_Brain::s_auAISkillBPsHashIDs[NUM_AI_SKILL_LEVELS] = { 0x6BA8B285, 0x7EB241E6, 0x942A7A53 };
 // data: 0x01E61E38
-float Axon_Project_Brain::s_afAISkillLevelHitProbabilities[3];
+float Axon_Project_Brain::s_afAISkillLevelHitProbabilities[NUM_AI_SKILL_LEVELS];
 // data: 0x01E61E90
 bool Axon_Project_Brain::s_bFriendlyFireParamsLoaded = false;
 // data: 0x01E61E91
@@ -934,8 +934,8 @@ void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xReadHelper.ReadOld(1, 3, uInitialBTHashID);
     SetInitialBTHashID(uInitialBTHashID);
 
-
-    bool bBlackboardStreamed; xReadHelper.Read(2, bBlackboardStreamed, false);
+    bool bBlackboardStreamed;
+    xReadHelper.Read(2, bBlackboardStreamed, false);
     if (bBlackboardStreamed) {
 
 
@@ -954,17 +954,17 @@ void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     }
 
 
+    float fTimeSinceLastDamaged;
+    xReadHelper.ReadOld(4, 7, fTimeSinceLastDamaged);
 
-    float fTimeSinceLastDamaged; xReadHelper.ReadOld(4, 7, fTimeSinceLastDamaged);
-
-    unsigned int uSkillLevel = 0;
+    unsigned int uSkillLevel = AI_SKILL_LEVEL_LOW;
     xReadHelper.Read(4, uSkillLevel);
     m_eSkillLevel = static_cast<AI_SKILL_LEVELS>(uSkillLevel);
 
     xReadHelper.Read(5, m_bNextShotHit);
 
-
-    bool bIsAiming; xReadHelper.ReadOld(6, 7, bIsAiming);
+    bool bIsAiming;
+    xReadHelper.ReadOld(6, 7, bIsAiming);
 
     xReadHelper.Read(8, m_uCurrentSniperPoint);
     m_xCurrentSniperPoint.m_uGuid = m_uCurrentSniperPoint;
@@ -994,30 +994,30 @@ void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xReadHelper.Read(11, m_bForcedToMountTurret);
     xReadHelper.Read(11, m_bUseTurretBehaviour);
 
-
-    unsigned int uBTHash; xReadHelper.Read(11, uBTHash, 0u);
+    unsigned int uBTHash;
+    xReadHelper.Read(11, uBTHash, 0u);
     if (uBTHash) {
 
-      Axon_BehaviourTree *pxTree = Axon_BehaviourTree_System::GetBT(uBTHash);
-      if (pxTree) {
+        Axon_BehaviourTree *pxTree = Axon_BehaviourTree_System::GetBT(uBTHash);
+        if (pxTree) {
 
 
 
 
-          CreateAndPushBehaviourTree(uBTHash, true);
-      }
-  }
+            CreateAndPushBehaviourTree(uBTHash, true);
+        }
+    }
 
+    bool bKnowledgeDataSaved;
+    xReadHelper.Read(11, bKnowledgeDataSaved, false);
+    if (bKnowledgeDataSaved) {
 
-  bool bKnowledgeDataSaved; xReadHelper.Read(11, bKnowledgeDataSaved, false);
-  if (bKnowledgeDataSaved) {
+        ASURA_ASSERT(GetActorKnowledgeSystem(), "No knowledge system created at restore time; unable to restore data. This might leave the chunk stream in a dodgy state.");
+        if (GetActorKnowledgeSystem()) {
 
-      ASURA_ASSERT(GetActorKnowledgeSystem(), "No knowledge system created at restore time; unable to restore data. This might leave the chunk stream in a dodgy state.");
-      if (GetActorKnowledgeSystem()) {
-
-          GetActorKnowledgeSystem()->ReadFromChunkStream(xStream);
-      }
-  }
+            GetActorKnowledgeSystem()->ReadFromChunkStream(xStream);
+        }
+    }
 }
 // match: 0x0144C8C0
 bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage)
@@ -1027,12 +1027,9 @@ bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage)
         case SNIPER2_MSGID_ITEM_BEGIN_IDLING: {
 
             const Sniper2_Message_InventoryItem_BeginUsing *pxData = static_cast<const Sniper2_Message_InventoryItem_BeginUsing *>(pxMessage->GetData());
-
-
-            if (pxData && pxData->GetGroupHash() == uSNIPER2_INVENTORY_GROUPHASH_WEAPON) { pxData->GetUsageType(); }
-
-
-
+            // guess: the test on the usage type; its comparison left no code
+            // RULE-EXCEPTION: R17, a body compiled out: the call at +0x84 has no use of its result left, L1033 to L1048 have no code
+            if (pxData && pxData->GetGroupHash() == uSNIPER2_INVENTORY_GROUPHASH_WEAPON && pxData->GetUsageType()) {
 
 
 
@@ -1045,6 +1042,9 @@ bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage)
 
 
 
+
+
+            }
 
             return true;
         }
@@ -1568,7 +1568,7 @@ bool Axon_Project_Brain::WillOrbitPosition(const Asura_Vector_3 &xPosition) cons
 
     Asura_Vector_3 xMyNormal(0.0f, -1.0f, 0.0f);
     Sniper2_Actor_BrainInterface &xOwnerInterface = static_cast<Sniper2_Actor_BrainInterface &>(m_xOwnerInterface);
-    if (xOwnerInterface.GetActor().GetStance() == 1) {
+    if (xOwnerInterface.GetActor().GetStance() == SNIPER2_PRONE) {
 
         Asura_Matrix_3x3 xOri;
         xOwnerInterface.GetOrientation(xOri);
@@ -1938,10 +1938,10 @@ bool Axon_Project_Brain::IsPosAndOriContextHigherPriority(unsigned int uCurrentC
 
             return uCurrentContext == AXON_POSANDORI_CONTEXT_UNSET || uCurrentContext == AXON_POSANDORI_CONTEXT_MOVEMENT || uCurrentContext == SNIPER2_POSANDORI_CONTEXT_CAMP || uCurrentContext == AXON_POSANDORI_CONTEXT_FOLLOW_ACTOR || uCurrentContext == AXON_POSANDORI_CONTEXT_USE_COVERPOINT;
 
-        } else {
+        } else
 
             return PARENT::IsPosAndOriContextHigherPriority(uCurrentContext, uRequestedContext);
-        } }
+    }
 }
 
 // match: 0x0144F760
@@ -2223,14 +2223,14 @@ const Asura_Navigation::TestParams &Axon_Project_Brain::GetTestParams() const
 void Axon_Project_Brain::RegisterCallbacks()
 {
     PARENT::RegisterCallbacks();
-    if (m_iKnowledgeUpdateHandle == -1) {
+    if (m_iKnowledgeUpdateHandle == ASURA_INVALID_HANDLE) {
 
         Asura_Scheduler &xKnowledgeUpdateScheduler = Axon_System::GetKnowledgeUpdateScheduler();
         Asura_Callback_MemberFunction_1Arg<void, float, Axon_Project_Brain> xKnowledgeCallback(this, &Axon_Project_Brain::DoKnowledgeUpdate);
         m_iKnowledgeUpdateHandle = xKnowledgeUpdateScheduler.RegisterCallback(0.3f, &xKnowledgeCallback);
     }
 
-    if (m_iCollisionUpdateHandle == -1) {
+    if (m_iCollisionUpdateHandle == ASURA_INVALID_HANDLE) {
 
         Asura_Scheduler &xCollisionUpdateScheduler = Axon_Project_System::GetCollisionUpdateScheduler();
         Asura_Callback_MemberFunction_1Arg<void, float, Sniper2_CollisionAvoider_Actor> xCollisionCallback(&m_xCollisionAvoider, &Sniper2_CollisionAvoider_Actor::Update);
@@ -2240,16 +2240,16 @@ void Axon_Project_Brain::RegisterCallbacks()
 // match: 0x01451B20
 void Axon_Project_Brain::UnregisterCallbacks()
 {
-    if (m_iKnowledgeUpdateHandle != -1) {
+    if (m_iKnowledgeUpdateHandle != ASURA_INVALID_HANDLE) {
 
         Axon_System::GetKnowledgeUpdateScheduler().UnregisterCallback(m_iKnowledgeUpdateHandle);
-        m_iKnowledgeUpdateHandle = -1;
+        m_iKnowledgeUpdateHandle = ASURA_INVALID_HANDLE;
     }
 
-    if (m_iCollisionUpdateHandle != -1) {
+    if (m_iCollisionUpdateHandle != ASURA_INVALID_HANDLE) {
 
         Axon_Project_System::GetCollisionUpdateScheduler().UnregisterCallback(m_iCollisionUpdateHandle);
-        m_iCollisionUpdateHandle = -1;
+        m_iCollisionUpdateHandle = ASURA_INVALID_HANDLE;
     }
 
     PARENT::UnregisterCallbacks();
@@ -2519,7 +2519,7 @@ void Axon_Project_Brain::CreateInitialKnowledge(bool bPlayerKnowledge)
                         pxKnowledge->m_uSourceGuid = pxNearestEnemy->GetGuid();
                         pxKnowledge->m_uSourceClassification = pxNearestEnemy->GetClassification();
                         pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_VISION;
-                        pxKnowledge->m_uTypeInformation = 1u;
+                        pxKnowledge->m_uTypeInformation = Sniper2_Sense_Vision::TYPE_INFO_ENEMY;
                         pxKnowledge->m_fAge = 0.0f;
                         pxKnowledge->m_fAgeSinceCurrent = 0.0f;
                         pxKnowledge->m_fAgeForOwnKnowledge = 0.0f;
@@ -2573,7 +2573,7 @@ void Axon_Project_Brain::CreateVisionKnowledgeOfTarget(unsigned int uTargetGuid,
         Sniper2_Knowledge *pxExistingKnowledge = pxVision->GetVisionKnowledgeOfActor(uTargetGuid);
         if (pxExistingKnowledge) {
 
-            pxExistingKnowledge->m_uTypeInformation = 1u;
+            pxExistingKnowledge->m_uTypeInformation = Sniper2_Sense_Vision::TYPE_INFO_ENEMY;
             pxExistingKnowledge->m_fAge = 0.0f;
 
             pxExistingKnowledge->m_xPosition = xTargetPosition;
@@ -2595,7 +2595,7 @@ void Axon_Project_Brain::CreateVisionKnowledgeOfTarget(unsigned int uTargetGuid,
                 pxKnowledge->m_uSourceGuid = uTargetGuid;
                 pxKnowledge->m_uSourceClassification = SNIPER2_ENTITYCLASS_ACTOR;
                 pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_VISION;
-                pxKnowledge->m_uTypeInformation = 1u;
+                pxKnowledge->m_uTypeInformation = Sniper2_Sense_Vision::TYPE_INFO_ENEMY;
                 pxKnowledge->m_fAge = 0.0f;
 
                 pxKnowledge->m_fAgeForOwnKnowledge = LargeFloat;
@@ -2755,10 +2755,10 @@ bool Axon_Project_Brain::CanSee(const unsigned int uTargetGuid, const float fMax
 
     if (pxKnowledge && pxKnowledge->m_iSenseID == AXON_SENSE_TYPE_VISION) {
 
-        if (pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT)
+        if (pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT) {
 
             return true;
-
+        }
         else if (pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_HISTORICAL) {
 
             if (pxKnowledge->m_uPropagatedFrom == ASURA_GUID_UNREGISTERED) {
@@ -2935,7 +2935,7 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
         };
 
 
-        NearMissObjectArrayType axValidNearMissObjectGuidAndPos[6];
+        NearMissObjectArrayType axValidNearMissObjectGuidAndPos[uSNIPER2_NEARMISS_OBJECT_GUID_ARRAY_SIZE];
         unsigned int uNumValidNearMissObjectGuids = 0;
 
         Asura_Physics_Broadphase_Query xQuery;
@@ -2990,7 +2990,7 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
 
                         const unsigned int uContainerUID = pxClientContainer->FindUniqueIDFromRigidBodyHandle(pxBodyInstance->GetHandle());
 
-                        if (uContainerUID == -1) {
+                        if (uContainerUID == uASURA_CONTAINER_UNIQUE_ID_INVALID) {
 
 
                             continue;
@@ -3014,7 +3014,7 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
                 if (xTargetToNearMissObjectVec.MagnitudeSquared() < fNearMissMaxRangeSq) {
 
 
-                    if (uNumValidNearMissObjectGuids < 6) {
+                    if (uNumValidNearMissObjectGuids < uSNIPER2_NEARMISS_OBJECT_GUID_ARRAY_SIZE) {
 
                         axValidNearMissObjectGuidAndPos[uNumValidNearMissObjectGuids].m_uObjectGuid = uBodyInstanceGuid;
                         axValidNearMissObjectGuidAndPos[uNumValidNearMissObjectGuids].m_xObjectCentreOfMass = xCentreOfMass;
@@ -3023,14 +3023,14 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
                     }
 
 
-                    if (uNumValidNearMissObjectGuids >= 6) {
+                    if (uNumValidNearMissObjectGuids >= uSNIPER2_NEARMISS_OBJECT_GUID_ARRAY_SIZE) {
 
                         break;
                     }
-
                 }
             }
         }
+
 
         if (uNumValidNearMissObjectGuids > 0) {
 
@@ -3079,7 +3079,7 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
         Asura_AVector3 xMuzzlePosAVector(xMuzzlePosition);
         xMuzzlePosAVector.Normalise();
 
-        Asura_Vector_3 axValidNearMissPolyPosition[10];
+        Asura_Vector_3 axValidNearMissPolyPosition[uSNIPER2_NEARMISS_POLY_ARRAY_SIZE];
         unsigned int uNumValidNearPolyPositions = 0;
 
         while (pxFace) {
@@ -3108,14 +3108,14 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
 
                     if (fDot > 0.0f) {
 
-                        if (uNumValidNearPolyPositions < 10) {
+                        if (uNumValidNearPolyPositions < uSNIPER2_NEARMISS_POLY_ARRAY_SIZE) {
 
                             axValidNearMissPolyPosition[uNumValidNearPolyPositions] = xClosestPointOnTri;
                             uNumValidNearPolyPositions++;
                         }
 
 
-                        if (uNumValidNearPolyPositions >= 10) {
+                        if (uNumValidNearPolyPositions >= uSNIPER2_NEARMISS_POLY_ARRAY_SIZE) {
 
                             break;
                         }
@@ -3584,7 +3584,7 @@ void Axon_Project_Brain::SendTurnMessage(const float fTurnAngle)
 
         Sniper2_Message_Actor_RequestTurn *pxData = static_cast<Sniper2_Message_Actor_RequestTurn *>(pxMessage->GetData());
         pxData->SetTurnAngle(fTurnAngle);
-        pxMessage->SetToGuid(2u);
+        pxMessage->SetToGuid(ASURA_GUID_MY_CLIENT_ENTITIES);
         pxMessage->SetFromGuid(GetActor().GetGuid());
         Asura_Network::Send(pxMessage, true, true);
     }
@@ -3885,12 +3885,12 @@ bool Axon_Project_Brain::GetProperty(const unsigned int uProperty, Asura_Any_Typ
 
     case SNIPER2_ENT_PROP_AI_CTK_TOUCH_TYPE:
     {
-        Asura_Enum_Wrapper xEnumWrapper(0, s_uSNIPER2_AI_TOUCH_TYPE_ENUM_HASH);
+        Asura_Enum_Wrapper xEnumWrapper(SNIPER2_TOUCH_TYPE_COLLISION, s_uSNIPER2_AI_TOUCH_TYPE_ENUM_HASH);
 
         const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
         if (pxBestThreat && pxBestThreat->m_iSenseID == AXON_SENSE_TYPE_TOUCH) {
 
-            xEnumWrapper.m_iValue = pxBestThreat->m_uTypeInformation != 0;
+            xEnumWrapper.m_iValue = pxBestThreat->m_uTypeInformation ? SNIPER2_TOUCH_TYPE_DAMAGE : SNIPER2_TOUCH_TYPE_COLLISION;
         }
 
         xValue = xEnumWrapper;
@@ -4878,10 +4878,10 @@ void Axon_Project_Brain::DoRenderDebugInfo()
     if (!Axon_Project_System::GetRenderAnimation()) {
 
         Asura_String xAlertState(s_aszSniper2AIAlertStateStrings[GetAlertState()]);
-        AddHeadDebugText(xAlertState, 1.0f, 900.0f, 0xFFFFFFFFu, 0x688B77E6);
+        AddHeadDebugText(xAlertState, 1.0f, 900.0f, 0xFFFFFFFFu, ls_uAlertStateHeadDebugTextID);
         Asura_String xCurrentRole;
         m_xCurrentTargetingInfo.m_xRole.GetValueString(xCurrentRole);
-        AddHeadDebugText(xCurrentRole, 1.0f, 900.0f, 0xFFFFFFFFu, 0x61AE738B);
+        AddHeadDebugText(xCurrentRole, 1.0f, 900.0f, 0xFFFFFFFFu, ls_uSquadRoleHeadDebugTextID);
 
         if (m_bInitiallyAlerted) {
 
@@ -4902,18 +4902,18 @@ void Axon_Project_Brain::DoRenderDebugInfo()
                 xInitiallyAlert += " shots)";
             }
 
-            AddHeadDebugText(xInitiallyAlert, 1.0f, 900.0f, 0xFFFFFFFFu, 0xE37B1994);
+            AddHeadDebugText(xInitiallyAlert, 1.0f, 900.0f, 0xFFFFFFFFu, ls_uInitiallyAlertedStateHeadDebugTextID);
         }
     }
 
     if (Axon_Project_System::GetRenderAnimation() && GetClientActor()) {
 
         Asura_String xMovespeed(g_aszSpeed[GetClientActor()->GetMovementSpeed()]);
-        AddHeadDebugText(xMovespeed, 1.0f, 900.0f, 0xFFFFFFFFu, 0x688B77E6);
+        AddHeadDebugText(xMovespeed, 1.0f, 900.0f, 0xFFFFFFFFu, ls_uAlertStateHeadDebugTextID);
         if (GetClientActor()->GetMovementSystem() && GetClientActor()->GetMovementSystem()->GetCurrentMove()) {
 
             Asura_String xCurrentMove(GetClientActor()->GetMovementSystem()->GetCurrentMove()->GetName());
-            AddHeadDebugText(xCurrentMove, 1.0f, 900.0f, 0xFFFFFFFFu, 0x61AE738B);
+            AddHeadDebugText(xCurrentMove, 1.0f, 900.0f, 0xFFFFFFFFu, ls_uSquadRoleHeadDebugTextID);
         }
 
 
@@ -4933,7 +4933,7 @@ void Axon_Project_Brain::DoRenderDebugInfo()
         xStringVelocity += fVelocity;
 
 
-        AddHeadDebugText(xStringVelocity, 1.0f, 900.0f, 0xFFFFFFFFu, 0xE37B1994);
+        AddHeadDebugText(xStringVelocity, 1.0f, 900.0f, 0xFFFFFFFFu, ls_uInitiallyAlertedStateHeadDebugTextID);
     }
 
 
@@ -4952,28 +4952,28 @@ void Axon_Project_Brain::DoRenderDebugInfo()
         }
     }
 
-        Asura_Vector_3 xHead;
-        GetInterface().GetMarkerLocationFromHash(uASURA_HASHID_MARKER_EYES, &xHead, NULL, true, -1);
+    Asura_Vector_3 xHead;
+    GetInterface().GetMarkerLocationFromHash(uASURA_HASHID_MARKER_EYES, &xHead, NULL, true, -1);
 
-        Asura_DebugLineRender::AddArrow(xHead, xHead + m_xDesiredAimDirection * 3.0f, 0xFFFF00FF, 0.125f, 0.0f);
+    Asura_DebugLineRender::AddArrow(xHead, xHead + m_xDesiredAimDirection * 3.0f, 0xFFFF00FF, 0.125f, 0.0f);
 
 
-        Sniper2_ClientEntity_Actor *pxClientActor = GetClientActor();
+    Sniper2_ClientEntity_Actor *pxClientActor = GetClientActor();
 
-        if (pxClientActor) {
+    if (pxClientActor) {
 
-            Asura_Vector_3 xClientHead(xHead);
+        Asura_Vector_3 xClientHead(xHead);
 
-            Asura_AVector3 xClientAimDir;
-            pxClientActor->GetAimDirection(xClientAimDir);
-            Asura_Vector_3 xClientAimDir2;
+        Asura_AVector3 xClientAimDir;
+        pxClientActor->GetAimDirection(xClientAimDir);
+        Asura_Vector_3 xClientAimDir2;
 
-            xClientAimDir2.x = xClientAimDir.GetX();
-            xClientAimDir2.y = xClientAimDir.GetY();
-            xClientAimDir2.z = xClientAimDir.GetZ();
+        xClientAimDir2.x = xClientAimDir.GetX();
+        xClientAimDir2.y = xClientAimDir.GetY();
+        xClientAimDir2.z = xClientAimDir.GetZ();
 
-            Asura_DebugLineRender::AddArrow(xClientHead, xClientHead + xClientAimDir2 * 4.0f, 0xFF00FFFF, 0.125f, 0.0f);
-        }
+        Asura_DebugLineRender::AddArrow(xClientHead, xClientHead + xClientAimDir2 * 4.0f, 0xFF00FFFF, 0.125f, 0.0f);
+    }
 
 }
 // match: 0x0145EA20

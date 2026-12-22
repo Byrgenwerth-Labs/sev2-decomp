@@ -46,13 +46,13 @@ static const char *const g_aszState[11] = {
 // data: 0x01A044EC
 static const char *const g_szMove = "Move";
 
-
-
-
-
-
-
-
+// data: 0x01A044F0
+static const char *const g_aszSpeed[4] = {
+    "Idle",
+    "Slow",
+    "Medium",
+    "Fast",
+};
 
 // data: 0x01A390E8
 static const char *g_aszAiming[4] = {

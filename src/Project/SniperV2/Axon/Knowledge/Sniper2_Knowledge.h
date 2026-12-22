@@ -54,8 +54,8 @@ private:
     static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
 };
 
-
-
+// guess: its header (that of the states it names)
+const unsigned int s_uSNIPER2_AI_KNOWLEDGE_STATE_ENUM_HASH = 0x022DF815;
 
 
 
@@ -100,7 +100,7 @@ private:
 
 
 // match: 0x014625D0
-inline Sniper2_Knowledge::Sniper2_Knowledge() : m_uKnowledgeID(0u), m_uSourceGuid(999u), m_uSourceClassification(0u), m_iSenseID(-1), m_uTypeInformation(0u), m_fAge(0.0f), m_fAgeSinceCurrent(0.0f), m_fAgeForOwnKnowledge(0.0f), m_fThreatValue(0.0f), m_xPosition(Asura_Maths::ZeroVector3), m_xFootPosition(Asura_Maths::ZeroVector3), m_xDirection(Asura_Maths::ZeroVector3), m_fDistance(0.0f), m_fTimer(fSNIPER2_KNOWLEDGE_INVALID_TIMER), m_uStateInformation(0u), m_bPriorityTarget(false), m_uPropagatedFrom(999u), m_uSourceUniqueID(0u), m_uActualSource(999u) {
+inline Sniper2_Knowledge::Sniper2_Knowledge() : m_uKnowledgeID(0u), m_uSourceGuid(ASURA_GUID_UNREGISTERED), m_uSourceClassification(0u), m_iSenseID(-1), m_uTypeInformation(0u), m_fAge(0.0f), m_fAgeSinceCurrent(0.0f), m_fAgeForOwnKnowledge(0.0f), m_fThreatValue(0.0f), m_xPosition(Asura_Maths::ZeroVector3), m_xFootPosition(Asura_Maths::ZeroVector3), m_xDirection(Asura_Maths::ZeroVector3), m_fDistance(0.0f), m_fTimer(fSNIPER2_KNOWLEDGE_INVALID_TIMER), m_uStateInformation(0u), m_bPriorityTarget(false), m_uPropagatedFrom(ASURA_GUID_UNREGISTERED), m_uSourceUniqueID(0u), m_uActualSource(ASURA_GUID_UNREGISTERED) {
 }
 
 

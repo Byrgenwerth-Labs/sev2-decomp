@@ -97,21 +97,5 @@ enum STORED_WIDGETS {
     GRENADE_INDICATOR_GROUP = 74,
     NUM_STORED_WIDGETS = 75,
 };
-// guess: the PDB names the value; that this header defines it is inferred from its name
-const unsigned int s_uSNIPER2_AI_ALERT_STATE_ENUM_HASH = 0xD36B84F3;
-// guess: SNIPER2_AI_WEAPON_TYPE: Axon_Project_Brain::GetProperty returns its values
-// pdbx: 0xD0A4, 4 bytes
-enum SNIPER2_AI_WEAPON_TYPE {
-    SNIPER2_AI_WEAPON_PISTOL = 0,
-    SNIPER2_AI_WEAPON_MG = 1,
-    SNIPER2_AI_WEAPON_RIFLE = 2,
-    SNIPER2_AI_WEAPON_OTHER = 3,
-    SNIPER2_AI_WEAPON_NUM_ENTRIES = 4,
-};
-// guess: the PDB names these values (Axon_Project_Brain::GetProperty reads them); this header is inferred
-const unsigned int s_uSNIPER2_AI_SOUND_TYPE_ENUM_HASH = 0xE30ED2C5;
-const unsigned int s_uSNIPER2_AI_VISION_TYPE_ENUM_HASH = 0xB2256636;
-const unsigned int s_uSNIPER2_AI_TOUCH_TYPE_ENUM_HASH = 0x828A3CF7;
-const unsigned int s_uSNIPER2_AI_KNOWLEDGE_STATE_ENUM_HASH = 0x022DF815;
+// guess: its header; the first object that has it also reads Sniper2_ServerEntity_Squad.h
 const unsigned int s_uSNIPER2_SQUAD_ROLE_ENUM_HASH = 0x443025F7;
-const unsigned int s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH = 0xE03CC082;
