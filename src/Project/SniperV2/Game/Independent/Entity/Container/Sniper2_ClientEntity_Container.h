@@ -39,8 +39,8 @@ public:
 
 
 
-
-
+// match: 0x017218F0
+inline bool Sniper2_ClientEntity_Container::IsIgnoredForMoves() const { return m_bIgnoreForMoves; }
 
 
 
