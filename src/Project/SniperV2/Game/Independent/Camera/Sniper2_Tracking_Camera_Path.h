@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_Spline.h"
 template <typename T> class Asura_Spline;
 class Asura_Vector_3;
 
