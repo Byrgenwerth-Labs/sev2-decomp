@@ -38,11 +38,11 @@
 
 class Asura_NameList {
 public:
+
+
     // match: 0x00D27B50
-    // Asura_NameList::Asura_NameList
     Asura_NameList(const bool bFilenameList = false)
     {
-
         m_iNumEntries = 0;
         m_iNumEntriesAllocated = 8;
         m_bFilenameList = bFilenameList;

@@ -319,28 +319,28 @@ public:
 
 
     // match: 0x00C1E130
-    int GetLength() const { return LengthInCharacters; }
+    int GetLength() const
+    {
+        return LengthInCharacters;
+    }
     // match: 0x00C62880
-    int GetSizeInBytes() const { return MemoryAllocatedInBytes; }
+    int GetSizeInBytes() const
+    {
+        return MemoryAllocatedInBytes;
+    }
     // match: 0x00C628C0
-    int GetSizeInInts() const { if (IsNull()) { return 1; } else { return (GetSizeInBytes() + 3) / 4; } }
-    bool IsNull() const;
-    void MakeNull();
-
-    void MakeBlank();
-    bool IsValidIndex(const int) const;
-
-
-
-
-
-
-
-
-
-
+    int GetSizeInInts() const
+    {
+        if (IsNull())
+        {
+            return 1;
+        }
+        else
+        {
+            return (GetSizeInBytes() + 3) / 4;
+        }
+    }
     // match: 0x00C23AE0
-    // Asura_String::GetHash
     unsigned int GetHash() const
     {
         return Asura_GetHashID(Buffer);
@@ -351,12 +351,12 @@ public:
         return Asura_GetHashID_IgnoreExtension(Buffer);
     }
 
+    bool IsNull() const;
 
 
 
 
-
-
+    void MakeNull();
 
 
 
@@ -378,6 +378,7 @@ public:
         return true;
     }
 
+    void MakeBlank();
 
 
 
@@ -385,8 +386,7 @@ public:
 
 
 
-
-
+    bool IsValidIndex(const int) const;
 
 
 
