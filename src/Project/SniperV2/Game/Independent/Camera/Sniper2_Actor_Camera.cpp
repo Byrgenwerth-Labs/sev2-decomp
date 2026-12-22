@@ -831,33 +831,33 @@ void Sniper2_Actor_Camera::Update() {
 // match: 0x01767A00
 // Sniper2_Actor_Camera::UpdateCameraOri
 void Sniper2_Actor_Camera::UpdateCameraOri(Asura_Euler_3 &xNewEuler, float fInterpRate) {
-    float fDiffYAxis;
+
     m_xCameraEuler.x = Asura_Maths::Lerp(m_xCameraEuler.x, xNewEuler.x, fInterpRate);
 
 
 
-    fDiffYAxis = xNewEuler.y - m_xCameraEuler.y;
+    float fDiffYAxis = xNewEuler.y - m_xCameraEuler.y;
     if (fDiffYAxis > Pi) {
 
         fDiffYAxis = fDiffYAxis - Pi * 2.0f;
-    } else {
-        if (-Pi > fDiffYAxis) {
 
-            fDiffYAxis = Pi * 2.0f + fDiffYAxis;
-        }
+    } else if (-Pi > fDiffYAxis) {
+
+        fDiffYAxis = Pi * 2.0f + fDiffYAxis;
     }
+
 
 
     m_xCameraEuler.y = Asura_Maths::Lerp(0.0f, fDiffYAxis, fInterpRate) + m_xCameraEuler.y;
     if (m_xCameraEuler.y > Pi) {
 
         m_xCameraEuler.y = m_xCameraEuler.y - Pi * 2.0f;
-    } else {
-        if (-Pi > m_xCameraEuler.y) {
 
-            m_xCameraEuler.y = Pi * 2.0f + m_xCameraEuler.y;
-        }
+    } else if (-Pi > m_xCameraEuler.y) {
+
+        m_xCameraEuler.y = Pi * 2.0f + m_xCameraEuler.y;
     }
+
 
     m_xCameraEuler.ToMatrix(m_xCameraOrientation);
 }
@@ -1376,22 +1376,22 @@ void Sniper2_Actor_Camera::UpdateFirstPerson(const Sniper2_ClientEntity_Actor &x
 // match: 0x0176AA40
 // Sniper2_Actor_Camera::GetZoomFromScale
 float Sniper2_Actor_Camera::GetZoomFromScale() {
-    float fZoomScale;
-    Asura_Graph<float> *pxZoomCurve;
-    const Sniper2_ClientEntity_Actor *pxOwner;
-    float fZoomBoost;
-    fZoomScale = m_fZoomScale;
-    pxZoomCurve = m_pxScopeZoomCurve;
-    pxOwner = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
-    if (pxOwner != NULL) {
-        if (pxOwner->IsLookingThroughBins()) {
-            pxZoomCurve = m_pxBinocularsZoomCurve;
-        }
+    float fZoomScale = m_fZoomScale;
+
+
+    Asura_Graph<float> *pxZoomCurve = m_pxScopeZoomCurve;
+
+    const Sniper2_ClientEntity_Actor *pxOwner = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+    if (pxOwner != NULL && pxOwner->IsLookingThroughBins()) {
+
+        pxZoomCurve = m_pxBinocularsZoomCurve;
     }
+
     if (pxZoomCurve != NULL) {
+
         fZoomScale = pxZoomCurve->GetValueAtTime(fZoomScale);
     }
-    fZoomBoost = Sniper2_Actor_HeartRateHandler::GetEmptyLungZoomBoost();
+    float fZoomBoost = Sniper2_Actor_HeartRateHandler::GetEmptyLungZoomBoost();
     return ((m_fMinZoom - m_fMaxZoom) * (1.0f - fZoomScale) + m_fMaxZoom) * fZoomBoost;
 }
 // match: 0x0176AB80

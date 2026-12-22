@@ -361,9 +361,9 @@ Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientEffectsHan
 }
 
 // match: 0x016DCCC0
-Sniper2_RangedWeapon_ClientEffectsHandler::~Sniper2_RangedWeapon_ClientEffectsHandler() { StopSound(EFFECT_ANY); }
-
-
+Sniper2_RangedWeapon_ClientEffectsHandler::~Sniper2_RangedWeapon_ClientEffectsHandler() {
+    StopSound(EFFECT_ANY);
+}
 // match: 0x016DCD20
 void Sniper2_RangedWeapon_ClientEffectsHandler::PlaySound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect, float fVolumeScale)
 {
@@ -449,28 +449,27 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::PlaySound(Sniper2_RangedWeapon_C
 
 
 
-
 // match: 0x016DD070
 // Sniper2_RangedWeapon_ClientEffectsHandler::StopSound
 void Sniper2_RangedWeapon_ClientEffectsHandler::StopSound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect)
 {
     if (eEffect == EFFECT_ANY) {
+
         for (unsigned int uItr = 0u; uItr < 19u; uItr = uItr + 1) {
+
             if (m_aiSoundHandles[uItr] != -1) {
+
                 Asura_Sound_Event_System::Stop(m_aiSoundHandles[uItr], -1.0f, true);
                 m_aiSoundHandles[uItr] = -1;
             }
         }
+
         return;
     }
+
     Asura_Sound_Event_System::Stop(m_aiSoundHandles[eEffect], -1.0f, true);
     m_aiSoundHandles[eEffect] = -1;
 }
-
-
-
-
-
 // match: 0x016DD170
 // Sniper2_RangedWeapon_ClientEffectsHandler::IsSoundPlaying
 bool Sniper2_RangedWeapon_ClientEffectsHandler::IsSoundPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect) const
@@ -487,9 +486,9 @@ bool Sniper2_RangedWeapon_ClientEffectsHandler::IsSoundPlaying(Sniper2_RangedWea
 
         return false;
     }
+
     return (m_aiSoundHandles[eEffect] != -1) && Asura_Sound_Event_System::IsPlaying(m_aiSoundHandles[eEffect]);
 } // pdbx: the closing brace's line entry is line 491
-
 // match: 0x016DD270
 // Sniper2_RangedWeapon_ClientEffectsHandler::UpdateSound
 void Sniper2_RangedWeapon_ClientEffectsHandler::UpdateSound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect)
@@ -504,6 +503,7 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::UpdateSound(Sniper2_RangedWeapon
     }
     Asura_Sound_Event_System::UpdatePosition(m_aiSoundHandles[eEffect], xPosition);
 }
+
 
 
 // match: 0x016DD390
@@ -615,11 +615,11 @@ bool Sniper2_RangedWeapon_ClientEffectsHandler::IsActorAnimPlaying(Sniper2_Range
             }
             if (m_uActorAnimControllerHash != 0u) {
                 const Asura_AnimationController_Animation *pxAACA = pxAnim->GetControllerAnimationFromHash(m_uActorAnimControllerHash);
-                if (pxAACA != NULL) {
-                    if (eEffect == EFFECT_ANY || uActorAnim == pxAACA->GetAnimationHash()) {
-                        bPlaying = !pxAACA->IsFinished();
-                    }
+                if (pxAACA != NULL && (eEffect == EFFECT_ANY || uActorAnim == pxAACA->GetAnimationHash())) {
+                    bPlaying = !pxAACA->IsFinished();
                 }
+
+
             }
         }
     }
@@ -775,11 +775,11 @@ bool Sniper2_RangedWeapon_ClientEffectsHandler::IsWeaponAnimPlaying(Sniper2_Rang
         }
         if (m_uWeaponAnimControllerHash != 0u) {
             const Asura_AnimationController_Animation *pxAACA = pxWeaponAnim->GetControllerAnimationFromHash(m_uWeaponAnimControllerHash);
-            if (pxAACA != NULL) {
-                if (eEffect == EFFECT_ANY || uWeaponAnim == pxAACA->GetAnimationHash()) {
-                    bPlaying = !pxAACA->IsFinished();
-                }
+            if (pxAACA != NULL && (eEffect == EFFECT_ANY || uWeaponAnim == pxAACA->GetAnimationHash())) {
+                bPlaying = !pxAACA->IsFinished();
             }
+
+
         }
     }
     return bPlaying;
@@ -845,11 +845,11 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::PlayEffect(Sniper2_RangedWeapon_
 // Sniper2_RangedWeapon_ClientEffectsHandler::StopEffect
 void Sniper2_RangedWeapon_ClientEffectsHandler::StopEffect(const bool bInstant)
 {
-    if (IsEffectPlaying(EFFECT_FIRE_LOOP)) {
-        if (IsSoundPlaying(EFFECT_FIRE_LOOP)) {
-            StopSound(EFFECT_FIRE_LOOP);
-        }
+    if (IsEffectPlaying(EFFECT_FIRE_LOOP) && IsSoundPlaying(EFFECT_FIRE_LOOP)) {
+        StopSound(EFFECT_FIRE_LOOP);
     }
+
+
     StopActorAnim(bInstant);
     StopWeaponAnim(bInstant);
     StopCameraShake();
@@ -1343,6 +1343,8 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::DoWeaponRecoilGrunt(float fWeapo
     }
 } // pdbx: the closing brace's line entry is line 1348
 
+
+
 // match: 0x016E0180
 // Sniper2_RangedWeapon_ClientEffectsHandler::StopCameraShake
 void Sniper2_RangedWeapon_ClientEffectsHandler::StopCameraShake()
@@ -1356,8 +1358,6 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::StopCameraShake()
 static float dbg_fEphemeronDefaultVerticalFOV = Asura_Maths::DegToRad(46.7000008f); // dynamic initializer 0x018F1870
 
 
-
-
 // match: 0x016E01F0
 // Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter
 Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter(unsigned int uSkinHash, unsigned int uMaxItems, unsigned int uOwnerGuid, bool bSphereStack)
@@ -1368,33 +1368,39 @@ Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter(unsigned int uSkinHash, uns
     , m_uMaxNumItems(uMaxItems)
     , m_uMaxImpactsForSound(3u)
     , m_uSoundEventHash(0u)
+    , m_fMaxTime(dbg_fEphemeronDefaultLifetime)
+    , m_fFOVScaledVisibleDistanceFromCam(dbg_fEphemeronDefaultVisibleDistance * dbg_fEphemeronDefaultVerticalFOV)
+    , m_fYOffset(0.0f)
 {
-    m_fMaxTime = dbg_fEphemeronDefaultLifetime;
-    m_fFOVScaledVisibleDistanceFromCam = dbg_fEphemeronDefaultVisibleDistance * dbg_fEphemeronDefaultVerticalFOV;
-    m_fYOffset = 0.0f;
     m_pxItems = new Item[m_uMaxNumItems];
     m_ppxAnimations = new Asura_Animation *[m_uMaxNumItems];
     for (unsigned int u = 0u; u < m_uMaxNumItems; u = u + 1) {
 
         m_ppxAnimations[u] = new Asura_Animation(uSkinHash);
+
         m_pxItems[u].m_fTimer = 0.0f;
         m_pxItems[u].m_uNumImpacts = 0u;
         m_pxItems[u].m_pxDynamicObject = NULL;
     }
 }
-
 // match: 0x016E04F0
 // Sniper2_Ephemeron_Emitter::~Sniper2_Ephemeron_Emitter
 Sniper2_Ephemeron_Emitter::~Sniper2_Ephemeron_Emitter() {
     for (unsigned int u = 0u; u < m_uMaxNumItems; u = u + 1) {
+
         if (m_pxItems[u].m_pxDynamicObject != NULL) {
+
             Asura_Physics_Object::Destroy(m_pxItems[u].m_pxDynamicObject);
         }
         delete m_ppxAnimations[u];
     }
+
     delete[] m_pxItems;
     delete[] m_ppxAnimations;
 }
+
+
+
 // match: 0x016E0660
 // Sniper2_Ephemeron_Emitter::Render
 void Sniper2_Ephemeron_Emitter::Render()
@@ -1428,6 +1434,8 @@ void Sniper2_Ephemeron_Emitter::Render()
     }
     m_bNeedsRender = bAnyActive;
 }
+
+
 
 
 

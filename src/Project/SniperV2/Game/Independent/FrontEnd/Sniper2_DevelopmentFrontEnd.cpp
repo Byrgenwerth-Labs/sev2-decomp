@@ -1689,24 +1689,24 @@ void Sniper2_DevelopmentFrontEnd::AlterDifficulty(bool bIncrement)
 void Sniper2_DevelopmentFrontEnd::AlterChosenWildcardLevel(bool bIncrement)
 {
     if (s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen] != 0) {
+
         if (bIncrement) {
+
             s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] = (s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] + 1) % s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen];
-        } else if (s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] == 0) {
-            s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] = s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen] - 1;
+
         } else {
-            s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] = (s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] - 1) % s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen];
+
+            if (s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] == 0) {
+
+                s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] = s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen] - 1;
+
+            } else {
+
+                s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] = (s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen] - 1) % s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen];
+            }
         }
     }
 }
-
-
-
-
-
-
-
-
-
 // match: 0x01652450
 void Sniper2_DevelopmentFrontEnd::AlterNumPlayers(bool bIncrement)
 {
@@ -2090,21 +2090,21 @@ bool Sniper2_DevelopmentFrontEnd::MatchWithWildcard(char *szFileName, char *szWi
 void Sniper2_DevelopmentFrontEnd::AlterChosenWildcard(bool bIncrement)
 {
     if (bIncrement) {
+
         s_iCurrentWildcardChosen = (s_iCurrentWildcardChosen + 1) % 6;
-    } else if (s_iCurrentWildcardChosen == 0) {
-        s_iCurrentWildcardChosen = 5;
+
     } else {
-        s_iCurrentWildcardChosen = (s_iCurrentWildcardChosen - 1) % 6;
+
+        if (s_iCurrentWildcardChosen == 0) {
+
+            s_iCurrentWildcardChosen = 5;
+
+        } else {
+
+            s_iCurrentWildcardChosen = (s_iCurrentWildcardChosen - 1) % 6;
+        }
     }
 }
-
-
-
-
-
-
-
-
 
 
 

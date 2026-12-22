@@ -359,20 +359,20 @@ const Sniper2_Actor_AnimStateData *Sniper2_Actor_AnimStateData::GetAnimStateData
 const char *Sniper2_Actor_AnimStateData::GetStateText(Sniper2_MovementState eMovementState, bool bTreatCoverAsOneState)
 {
     if (eMovementState < SNIPER2_MOVESTATE_END) {
-        if (bTreatCoverAsOneState && (eMovementState == SNIPER2_MOVESTATE_COVER_LEFT || eMovementState == SNIPER2_MOVESTATE_COVER_RIGHT)) {
-            eMovementState = SNIPER2_MOVESTATE_COVER_MID;
+
+        if (bTreatCoverAsOneState) {
+
+            if (eMovementState == SNIPER2_MOVESTATE_COVER_LEFT || eMovementState == SNIPER2_MOVESTATE_COVER_RIGHT) {
+
+                eMovementState = SNIPER2_MOVESTATE_COVER_MID;
+            }
         }
+
         return g_aszState[eMovementState];
     }
+
     return g_szInvalid;
 }
-
-
-
-
-
-
-
 // match: 0x016E5B60
 const char *Sniper2_Actor_AnimStateData::GetStateText(Sniper2_MovementSpeed eMovementSpeed)
 {
@@ -624,15 +624,15 @@ bool Sniper2_Actor_AnimStateData::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
 // match: 0x016E6330
 // Sniper2_Actor_AnimStateData_Animation::Sniper2_Actor_AnimStateData_Animation
 Sniper2_Actor_AnimStateData_Animation::Sniper2_Actor_AnimStateData_Animation()
-    : m_uAnimHash(0u)
+    : m_uAnimHash(0u), m_fAnimDurationModifier(1.0f), m_uMovesBPHash(0u), m_uMovesRightFootBPHash(0u), m_uHitReactionBP(0u), m_fMaxRightToLeft(Asura_Maths::Deg90), m_fMaxDownToUp(Asura_Maths::Deg90)
 {
-    m_fAnimDurationModifier = 1.0f;
-    m_uMovesBPHash = 0u;
-    m_uMovesRightFootBPHash = 0u;
-    m_uHitReactionBP = 0u;
-    m_fMaxRightToLeft = Asura_Maths::Deg90;
-    m_fMaxDownToUp = Asura_Maths::Deg90;
-} // pdbx: the closing brace's line entry is line 629
+}
+
+
+
+
+
+
 
 
 
@@ -728,15 +728,15 @@ bool Sniper2_Actor_AnimStateData_Animation::ReadFromChunkStream(Asura_Chunk_Stre
 // match: 0x016E6960
 // Sniper2_Actor_AnimStateData_NonDirectional::Sniper2_Actor_AnimStateData_NonDirectional
 Sniper2_Actor_AnimStateData_NonDirectional::Sniper2_Actor_AnimStateData_NonDirectional()
-    : m_uWeaponHoldAnimHash(0u), m_uWeaponLoweredAnimHash(0u)
+    : m_uWeaponHoldAnimHash(0u), m_uWeaponLoweredAnimHash(0u), m_fWeaponLoweredMinTimer(0.0f), m_fWeaponLoweredMaxTimer(0.0f), m_uAimDownUpAnimHash(0u), m_uAimRightLeftAnimHash(0u), m_uLookDownUpAnimHash(0u), m_uFidgetAnimTemplateID(0xFFFFFFFF)
 {
-    m_fWeaponLoweredMinTimer = 0.0f;
-    m_fWeaponLoweredMaxTimer = 0.0f;
-    m_uAimDownUpAnimHash = 0u;
-    m_uAimRightLeftAnimHash = 0u;
-    m_uLookDownUpAnimHash = 0u;
-    m_uFidgetAnimTemplateID = 0xFFFFFFFF;
-} // pdbx: the closing brace's line entry is line 733
+}
+
+
+
+
+
+
 
 
 
@@ -935,11 +935,11 @@ bool Sniper2_Actor_AnimStateData_Idle::ReadFromChunkStream(Asura_Chunk_Stream &x
 Sniper2_Actor_AnimStateData_Directional::Sniper2_Actor_AnimStateData_Directional()
     : m_uBlendTemplateHash(0u), m_uNumBlendRegions(0u), m_uFidgetAnimTemplateID(0xFFFFFFFF)
 {
-    for (int i = 0; i < 4; i = i + 1) { m_apxRegions[i] = NULL; }
+    for (int i = 0; i < 4; i = i + 1) {
+
+        m_apxRegions[i] = NULL;
+    }
 }
-
-
-
 // match: 0x016E7940
 Sniper2_Actor_AnimStateData_Directional::~Sniper2_Actor_AnimStateData_Directional()
 {
@@ -1075,13 +1075,13 @@ const Sniper2_Actor_AnimStateData_Directional_Region *Sniper2_Actor_AnimStateDat
 // match: 0x016E7F40
 // Sniper2_Actor_AnimStateData_Directional_Region::Sniper2_Actor_AnimStateData_Directional_Region
 Sniper2_Actor_AnimStateData_Directional_Region::Sniper2_Actor_AnimStateData_Directional_Region(const Sniper2_Actor_AnimStateData_Directional &xParent)
-    : m_xParent(xParent)
+    : m_xParent(xParent), m_fTweenAngleACW(0.0f), m_fTweenAngleCW(0.0f), m_uNumAnims(0u), m_uWeaponHoldAnimHash(0u), m_uWeaponLoweredAnimHash(0u), m_fWeaponLoweredMinTimer(0.0f), m_fWeaponLoweredMaxTimer(0.0f), m_uAimDownUpAnimHash(0u), m_uAimRightLeftAnimHash(0u), m_uLookDownUpAnimHash(0u), m_uBankLeftAnimHash(0u), m_uBankRightAnimHash(0u)
 {
-    m_fTweenAngleACW = 0.0f; m_fTweenAngleCW = 0.0f; m_uNumAnims = 0u;
-    m_uWeaponHoldAnimHash = 0u; m_uWeaponLoweredAnimHash = 0u; m_fWeaponLoweredMinTimer = 0.0f; m_fWeaponLoweredMaxTimer = 0.0f;
-    m_uAimDownUpAnimHash = 0u; m_uAimRightLeftAnimHash = 0u; m_uLookDownUpAnimHash = 0u; m_uBankLeftAnimHash = 0u; m_uBankRightAnimHash = 0u;
     for (unsigned int u = 0u; u < 5u; u = u + 1) {
-        m_afAngle[u] = 0.0f; m_auTweenOnAnimFlags[u] = 0u; m_apxAnimData[u] = NULL;
+
+        m_afAngle[u] = 0.0f;
+        m_auTweenOnAnimFlags[u] = 0u;
+        m_apxAnimData[u] = NULL;
     }
 }
 
@@ -1251,17 +1251,17 @@ bool Sniper2_Actor_AnimStateData_Directional_Region::ReadFromChunkStream(Asura_C
             } else {
                 float fDummy; unsigned int uDummy;
                 Sniper2_Actor_AnimStateData_RegionAngle xDummy(*this);
-                xReadHelper.Read<float>(0u, fDummy); xReadHelper.Read<unsigned int>(0u, uDummy);
+                xReadHelper.Read<float>(0u, fDummy);
+                xReadHelper.Read<unsigned int>(0u, uDummy);
                 bSuccess = bSuccess & xDummy.ReadFromChunkStream(xStream);
             }
         }
-        if (m_uNumAnims > 5u) { m_uNumAnims = 5u; }
+        if (m_uNumAnims > 5u) {
+            m_uNumAnims = 5u;
+        }
     }
     return bSuccess;
 }
-
-
-
 
 
 

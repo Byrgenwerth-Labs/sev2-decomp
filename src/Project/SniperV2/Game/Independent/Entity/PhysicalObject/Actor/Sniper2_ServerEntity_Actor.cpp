@@ -3758,14 +3758,14 @@ bool Sniper2_ServerEntity_Actor::IsImmuneToRegularDamage() const
         if (Sniper2_Game_Core::IsSharedBulletCamActive()) {
 
             return true;
-
         }
-        else if (Sniper2_Game_Core::GetPlayer() != NULL && Sniper2_Game_Core::GetPlayer()->GetPuppetGuid() == GetGuid()) {
+        else
+        if (Sniper2_Game_Core::GetPlayer() != NULL && Sniper2_Game_Core::GetPlayer()->GetPuppetGuid() == GetGuid()) {
 
             return true;
         }
-    }
 
+    }
     return false;
 }
 // match: 0x01586FB0

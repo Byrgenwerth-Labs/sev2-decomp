@@ -1492,14 +1492,14 @@ bool Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint(bool bHelp)
 // match: 0x014F8D50
 bool Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages()
 {
-    if (Sniper2_Settings::IsMultiPlayer()) {
-        if (!Asura_Network::IsServer()) {
-            return true;
-        }
+
+    if (Sniper2_Settings::IsMultiPlayer() && !Asura_Network::IsServer()) {
+
+        return true;
     }
+
     return false;
 }
-
 // match: 0x014F8DC0
 bool Sniper2_Game_Core::ShouldCompressDamageMessages()
 {
@@ -1657,15 +1657,11 @@ void Sniper2_Game_Core::UpdateActorAnimations()
 // match: 0x014F9990
 void Sniper2_Game_Core::UpdateAnimationMT(unsigned int uStartIndex, unsigned int uNumberToProcess, unsigned int uTotalArraySize, void *pUserData)
 {
-    Asura_Animation **pxAnims;
-    Asura_Animation *pxAnim;
-    pxAnims = static_cast<Asura_Animation **>(pUserData);
-    if (pxAnims == NULL) {
-        return;
-    }
-    pxAnim = pxAnims[uStartIndex];
-    if (pxAnim == NULL) {
-        return;
-    }
+    Asura_Animation **pxAnims = static_cast<Asura_Animation **>(pUserData);
+
+
+    if (pxAnims == NULL) { return; }
+    Asura_Animation *pxAnim = pxAnims[uStartIndex];
+    if (pxAnim == NULL) { return; }
     pxAnim->GetControllerData().UpdateBones(pxAnim, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_LOWEST_LOD);
 }

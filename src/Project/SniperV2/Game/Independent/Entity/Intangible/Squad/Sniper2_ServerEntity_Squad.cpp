@@ -185,45 +185,45 @@ void Sniper2_SquadMember::ResetKnowledgeData()
 // match: 0x01630410
 void Sniper2_SquadMember::UpdateKnowledgeOfTarget(const Sniper2_SquadTarget *pxTarget) const
 {
-    if (pxTarget == NULL) {
-        return;
-    }
-    if (GetTargetGuid() != 999u && GetTargetGuid() != pxTarget->GetGuid()) {
-        return;
-    }
-    if (pxTarget->GetSourceOfKnowledge() == GetGuid()) {
-        return;
-    }
+    if (pxTarget == NULL) { return; }
+
+
+
+    if (GetTargetGuid() != 999u && GetTargetGuid() != pxTarget->GetGuid()) { return; }
+
+    if (pxTarget->GetSourceOfKnowledge() == GetGuid()) { return; }
+
     Sniper2_ServerEntity_Actor *pxActor = Sniper2_ServerEntity_Actor::FindEntity(GetGuid());
     if (pxActor != NULL && pxActor->GetProjectBrain()) {
+
         const Sniper2_Knowledge *pxExistingKnowledge = pxActor->GetProjectBrain()->GetKnowledgeOfActor(pxTarget->GetGuid());
         if (pxExistingKnowledge == NULL) {
+
             if (pxTarget->GetBestKnowledgeSenseType() == 0) {
+
                 pxActor->GetProjectBrain()->CreateVisionKnowledgeOfTarget(pxTarget->GetGuid(), pxTarget->GetBestKnowledgePosition(), pxTarget->GetBestKnowledgeFootPosition());
             }
             else {
+
+
                 unsigned int uSoundType = 0x10002;
                 if (pxTarget->GetBestKnowledgeSoundID() == 0u) {
+
                     uSoundType = 2u;
                 }
+
+
+
+
                 pxActor->GetProjectBrain()->CreateHearingKnowledgeOfTarget(pxTarget->GetGuid(), pxTarget->GetBestKnowledgePosition(), uSoundType, pxTarget->GetBestKnowledgeSoundID());
             }
         }
         else {
+
             pxActor->GetProjectBrain()->UpdateKnowledgeOfTarget(pxTarget);
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -417,23 +417,26 @@ Sniper2_ServerEntity_Squad::~Sniper2_ServerEntity_Squad()
 // match: 0x016312D0
 void Sniper2_ServerEntity_Squad::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
+
     xStream << 5;
+
+
     Asura_Entity_Server::WriteToChunkStream(xStream);
+
+
     xStream << m_xMembers.GetSize();
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         const Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
-
-
-
-
-
-
-
         ASURA_ASSERT(pxSquadMember, "Sniper2_ServerEntity_Squad::WriteToChunkStream() - invalid Sniper2_SquadMember from vector");
         if (pxSquadMember != NULL) {
+
             pxSquadMember->WriteToChunkStream(xStream);
         }
     }
+
+
     Asura_WriteToStream_Bitfield_Wrapper<unsigned int> uFlagsWrapper(m_uFlags);
     uFlagsWrapper.Add(m_bIsDefaultSquad, 1u);
     uFlagsWrapper.Add(m_bEliminatedEventSent, 1u);
@@ -443,39 +446,36 @@ void Sniper2_ServerEntity_Squad::WriteToChunkStream(Asura_Chunk_Stream &xStream)
     uFlagsWrapper.Add(m_bDontDiscardKnowledge_Coop, 1u);
     uFlagsWrapper.Add(m_bCanPoint, 1u);
     xStream << uFlagsWrapper;
+
+
     xStream << m_xTargets.GetSize();
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         const Sniper2_SquadTarget *pxSquadTarget = xIterator.GetData();
-
-
-
-
-
-
-
         ASURA_ASSERT(pxSquadTarget, "Sniper2_ServerEntity_Squad::WriteToChunkStream() - invalid SquadTarget from vector");
         if (pxSquadTarget != NULL) {
+
             pxSquadTarget->WriteToChunkStream(xStream);
         }
     }
+
+
     xStream << 5;
     Asura_WriteToStream_Array_Wrapper<int> xWrapper(5u, m_aiSquadRoleLimits);
     xStream << xWrapper;
+
+
     xStream << m_uSquadAllegianceBPHashID;
+
+
     xStream << m_fGrenadeThrowTimer;
+
+
     xStream << m_bUseCoopParams;
     xStream << m_iMaxClosers_Coop;
     xStream << m_iMaxFlankers_Coop;
 }
-
-
-
-
-
-
-
-
-
 
 
 
@@ -582,51 +582,88 @@ void Sniper2_ServerEntity_Squad::PostLoadInitialise()
 bool Sniper2_ServerEntity_Squad::HandleMessage(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
+
+
+
+
     case 3: {
         Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
         while (xIterator.IsIterating()) {
+
             const Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
             if (pxSquadMember != NULL) {
+
                 Sniper2_ServerEntity_Actor *pxActor = Sniper2_ServerEntity_Actor::FindEntity(pxSquadMember->GetGuid());
                 if (pxActor != NULL && !pxActor->IsDead() && !pxActor->IsControlledByAnyPlayer()) {
+
+
                     pxActor->HandleMessage(pxMessage);
                 }
             }
             xIterator.Next();
         }
+
         return Asura_Entity_Server::HandleMessage(pxMessage);
     }
+
+
+
     case 4: {
         Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
         while (xIterator.IsIterating()) {
+
             const Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
             if (pxSquadMember != NULL) {
+
                 Sniper2_ServerEntity_Actor *pxActor = Sniper2_ServerEntity_Actor::FindEntity(pxSquadMember->GetGuid());
                 if (pxActor != NULL && !pxActor->IsControlledByAnyPlayer()) {
+
+
                     pxActor->HandleMessage(pxMessage);
                 }
             }
             xIterator.Next();
         }
+
+
         ClearAllTargets();
+
         return Asura_Entity_Server::HandleMessage(pxMessage);
     }
+
+
+
+
     case 0x8008: {
         const Sniper2_Message_Squad_AddOrRemove_Member *pxData = static_cast<const Sniper2_Message_Squad_AddOrRemove_Member *>(pxMessage->GetData());
+
         if (pxData != NULL) {
+
+
             if (pxData->m_bAdd && IsMemberOfSquad(pxData->m_uGuidOfEntity)) {
+
                 return true;
             }
+
             Sniper2_ServerEntity_Actor *pxActor = Sniper2_ServerEntity_Actor::FindEntity(pxData->m_uGuidOfEntity);
             if (pxActor != NULL) {
+
                 if (pxData->m_bAdd) {
+
                     if (CanBeAddedToThisSquad(pxData->m_uGuidOfEntity)) {
+
+
                         if (pxActor->GetSquadGuid() != 999u) {
+
+
                             Sniper2_ServerEntity_Squad *pxSquad = FindEntity(pxActor->GetSquadGuid());
+
                             if (pxSquad != NULL) {
+
                                 pxSquad->RemoveMember(pxData->m_uGuidOfEntity);
                             }
                         }
+
                         AddMember(pxData->m_uGuidOfEntity);
                     }
                     else {
@@ -634,49 +671,16 @@ bool Sniper2_ServerEntity_Squad::HandleMessage(const Asura_Message *pxMessage)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                         ASURA_ASSERT(false, "Sniper2_ServerEntity_Squad::HandleMessage,\nSNIPER2_MSGID_ADD_OR_REMOVE_SQUAD_MEMBER - \n an entity that is not a quadruped is tryingto be added to a quadruped squad, denying addition\n check you tools setups");
+
                         return true;
                     }
                 }
                 else {
+
+
                     if (IsMemberOfSquad(pxData->m_uGuidOfEntity)) {
+
                         RemoveMember(pxData->m_uGuidOfEntity);
                     }
                 }
@@ -684,16 +688,23 @@ bool Sniper2_ServerEntity_Squad::HandleMessage(const Asura_Message *pxMessage)
         }
         return true;
     }
+
+
+
     case 0x801A: {
         const Sniper2_Message_SetSquadRoleLimit *pxData = static_cast<const Sniper2_Message_SetSquadRoleLimit *>(pxMessage->GetData());
         if (pxData != NULL && pxData->GetRole() < 5) {
+
             if (m_aiSquadRoleLimits[pxData->GetRole()] != pxData->GetLimit()) {
+
                 m_aiSquadRoleLimits[pxData->GetRole()] = pxData->GetLimit();
                 m_bShouldUpdateRoles = 1;
             }
         }
         return true;
     }
+
+
     case 104:
     case 0x8009:
     case 0x800A:
@@ -701,42 +712,31 @@ bool Sniper2_ServerEntity_Squad::HandleMessage(const Asura_Message *pxMessage)
     case 0x800C:
     case 0x801B:
     case 0x801C: {
-        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration(); xMemberIt.IsIterating(); xMemberIt.Next()) {
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration();
+            xMemberIt.IsIterating();
+            xMemberIt.Next()) {
+
             Sniper2_SquadMember *pxMember = xMemberIt.GetData();
             if (pxMember != NULL) {
+
                 Sniper2_ServerEntity_Actor *pxActor = Sniper2_ServerEntity_Actor::FindEntity(pxMember->GetGuid());
                 if (pxActor != NULL) {
+
                     pxActor->HandleMessage(pxMessage);
                 }
             }
         }
         return true;
     }
+
+
+
+
     default:
         return Asura_Entity_Server::HandleMessage(pxMessage);
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -825,10 +825,10 @@ void Sniper2_ServerEntity_Squad::UpdateSquadTargets()
 // match: 0x01632830
 void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
 {
-    if (!m_xMembers.GetSize()) {
-        return;
-    }
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration(); xMemberIt.IsIterating(); xMemberIt.Next()) {
+    if (!m_xMembers.GetSize()) { return; }
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration();
+        xMemberIt.IsIterating();
+        xMemberIt.Next()) {
         Sniper2_SquadMember *pxSquadMember = xMemberIt.GetData();
         if (pxSquadMember != NULL) {
             if (pxSquadMember->GetCurrentRole().GetValue() == 2) {
@@ -855,7 +855,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                 float fBestDistSq = LargeFloat;
                 unsigned int uBestTarget = 999u;
                 bool bBestTargetIsPriority = false;
-                for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xTargetIt = m_xTargets.BeginIteration(); xTargetIt.IsIterating(); xTargetIt.Next()) {
+                for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xTargetIt = m_xTargets.BeginIteration();
+                    xTargetIt.IsIterating();
+                    xTargetIt.Next()) {
                     Sniper2_SquadTarget *pxTarget = xTargetIt.GetData();
                     if (pxTarget != NULL) {
                         bool bNewTargetIsPriority = false;
@@ -909,9 +911,7 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
             }
         }
     }
-
     m_fTargetReevalutionTimer = Asura_Timers::GetLocalScaledTime();
-
     Asura_Collection_Vector<Sniper2_SquadMember *> xTargeters(m_xMembers.GetSize(), NULL);
     Asura_Collection_Vector<Sniper2_SquadMember *> xEliteClosers(m_xMembers.GetSize(), NULL);
     Asura_Collection_Vector<Sniper2_SquadMember *> xEliteAttackers(m_xMembers.GetSize(), NULL);
@@ -923,7 +923,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
         ? ((GetMaxFlankers() != -1) ? Asura_Maths::FloatToInt_Ceil(static_cast<float>(GetMaxFlankers()) / static_cast<float>(m_xTargets.GetSize())) : m_xMembers.GetSize())
         : 0;
 
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xTargetIt = m_xTargets.BeginIteration(); xTargetIt.IsIterating(); xTargetIt.Next()) {
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xTargetIt = m_xTargets.BeginIteration();
+        xTargetIt.IsIterating();
+        xTargetIt.Next()) {
         Sniper2_SquadTarget *pxTarget = xTargetIt.GetData();
         if (pxTarget != NULL) {
             int iNumHappyClosers = 0;
@@ -939,8 +941,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
             xTargeters.Clear();
             xEliteClosers.Clear();
             xEliteAttackers.Clear();
-
-            for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration(); xMemberIt.IsIterating(); xMemberIt.Next()) {
+            for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration();
+                xMemberIt.IsIterating();
+                xMemberIt.Next()) {
                 Sniper2_SquadMember *pxMember = xMemberIt.GetData();
                 if (pxMember != NULL && pxMember->GetActor() && pxMember->GetCurrentRole().GetValue() != 2) {
                     if (pxMember->GetActor()->IsElite() && pxMember->GetTargetGuid() == pxTarget->GetGuid()) {
@@ -988,7 +991,6 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                     xTargeters.PushBack(pxMember);
                 }
             }
-
             if (xTargeters.GetSize() > 0) {
                 bool bDoCoordination = false;
                 if (iNumElitesForTarget >= dbg_iMinNumberOfElitesForCoordination) {
@@ -1013,7 +1015,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                     while (xEliteClosers.GetSize() < static_cast<unsigned int>(iMaxNumberOfClosers)) {
                         Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xBestAttacker = xEliteAttackers.GetEnd();
                         float fGreatestDistanceSq = 0.0f;
-                        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xAttackerIt = xEliteAttackers.BeginIteration(); xAttackerIt.IsIterating(); xAttackerIt.Next()) {
+                        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xAttackerIt = xEliteAttackers.BeginIteration();
+                            xAttackerIt.IsIterating();
+                            xAttackerIt.Next()) {
                             if (xAttackerIt.GetData()->HasRequestedRoleChange()) {
                                 xBestAttacker = xAttackerIt;
                                 break;
@@ -1034,11 +1038,12 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                             break;
                         }
                     }
-                    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xAttackerIt = xEliteAttackers.BeginIteration(); xAttackerIt.IsIterating(); xAttackerIt.Next()) {
+                    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xAttackerIt = xEliteAttackers.BeginIteration();
+                        xAttackerIt.IsIterating();
+                        xAttackerIt.Next()) {
                         xAttackerIt.GetData()->SetCurrentRole(Asura_Enum_Wrapper(1, 0x443025F7));
                     }
                 }
-
                 if (iNumClosersPerTarget > 0) {
                     int iNumClosersSelected = iNumHappyClosers;
                     int iNumClosersSelectedForTarget = iNumHappyClosersForTarget;
@@ -1047,7 +1052,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                         float fBestPreferredDistSq = LargeFloat;
                         Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xClosestTargeter = xTargeters.GetEnd();
                         Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xClosestPreferredTargeter = xTargeters.GetEnd();
-                        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xTargeterIt = xTargeters.BeginIteration(); xTargeterIt.IsIterating(); xTargeterIt.Next()) {
+                        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xTargeterIt = xTargeters.BeginIteration();
+                            xTargeterIt.IsIterating();
+                            xTargeterIt.Next()) {
                             Sniper2_SquadMember *pxMember = xTargeterIt.GetData();
                             if (pxMember != NULL) {
                                 SNIPER2_SQUADROLE eCurrentRole = static_cast<SNIPER2_SQUADROLE>(pxMember->GetCurrentRole().GetValue());
@@ -1079,7 +1086,6 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                         }
                     }
                 }
-
                 if (iNumFlankersPerTarget > 0) {
                     int iNumFlankersSelected = iNumFlankers;
                     int iNumFlankersSelectedForTarget = iNumFlankersForTarget;
@@ -1088,7 +1094,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                         Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xFurthestPreferredTargeter = xTargeters.GetEnd();
                         float fBestDistSq = 0.0f;
                         float fBestPreferredDistSq = 0.0f;
-                        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xTargeterIt = xTargeters.BeginIteration(); xTargeterIt.IsIterating(); xTargeterIt.Next()) {
+                        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xTargeterIt = xTargeters.BeginIteration();
+                            xTargeterIt.IsIterating();
+                            xTargeterIt.Next()) {
                             Sniper2_SquadMember *pxMember = xTargeterIt.GetData();
                             if (pxMember != NULL) {
                                 SNIPER2_SQUADROLE eCurrentRole = static_cast<SNIPER2_SQUADROLE>(pxMember->GetCurrentRole().GetValue());
@@ -1120,8 +1128,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
                         }
                     }
                 }
-
-                for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xTargeterIt = xTargeters.BeginIteration(); xTargeterIt.IsIterating(); xTargeterIt.Next()) {
+                for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xTargeterIt = xTargeters.BeginIteration();
+                    xTargeterIt.IsIterating();
+                    xTargeterIt.Next()) {
                     Sniper2_SquadMember *pxTargeter = xTargeterIt.GetData();
                     if (pxTargeter != NULL) {
                         if (bDoCoordination && pxTargeter->GetActor() && pxTargeter->GetActor()->IsElite()) {
@@ -1144,8 +1153,9 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
             }
         }
     }
-
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xPushBackIt = m_xMembers.BeginIteration(); xPushBackIt.IsIterating(); xPushBackIt.Next()) {
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xPushBackIt = m_xMembers.BeginIteration();
+        xPushBackIt.IsIterating();
+        xPushBackIt.Next()) {
         Sniper2_SquadMember *pxMember = xPushBackIt.GetData();
         if (pxMember != NULL && pxMember->GetActor()) {
             Sniper2_ServerEntity_Actor *pxActor = pxMember->GetActor();
@@ -1160,16 +1170,6 @@ void Sniper2_ServerEntity_Squad::UpdateSquadRoles()
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1421,17 +1421,17 @@ bool Sniper2_ServerEntity_Squad::ShouldMemberDiscardKnowledge() const
 void Sniper2_ServerEntity_Squad::UpdateTransientData()
 {
     if (Asura_Timers::GetFrameNumber() != m_uTransientDataUpdateFrameNumber) {
+
         m_uTransientDataUpdateFrameNumber = Asura_Timers::GetFrameNumber();
-        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration(); xMemberIt.IsIterating(); xMemberIt.Next()) {
+
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration();
+            xMemberIt.IsIterating();
+            xMemberIt.Next()) {
+
             xMemberIt.GetData()->Update();
         }
     }
 }
-
-
-
-
-
 
 
 
@@ -1627,22 +1627,22 @@ void Sniper2_ServerEntity_Squad::PreDestructionShutdown()
 unsigned int Sniper2_ServerEntity_Squad::GetNumSquadMembers() const
 {
     unsigned int uMembers = 0u;
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         const Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
         if (pxSquadMember != NULL) {
+
+
             Sniper2_ServerEntity_Actor *pxMember = Sniper2_ServerEntity_Actor::FindEntity(pxSquadMember->GetGuid());
             if (pxMember != NULL && pxMember->IsEntityActive() && !pxMember->IsDead()) {
+
                 ++uMembers;
             }
         }
     }
     return uMembers;
 }
-
-
-
-
-
 
 
 
@@ -1690,24 +1690,24 @@ void Sniper2_ServerEntity_Squad::UpdateSquadPosition()
 {
     m_xSquadPosition = Asura_Maths::ZeroVector3;
     float fNumPositions = 0.0f;
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
+
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
         if (pxSquadMember != NULL && pxSquadMember->GetActor()) {
+
             m_xSquadPosition += pxSquadMember->GetActor()->GetPosition();
             fNumPositions += 1.0f;
         }
     }
+
     if (fNumPositions > 1.0f) {
+
         m_xSquadPosition /= fNumPositions;
     }
 }
-
-
-
-
-
-
-
 
 
 
@@ -1821,18 +1821,18 @@ bool Sniper2_ServerEntity_Squad::IsTargetOfSquad(const unsigned int uGuid) const
 // match: 0x016354C0
 Sniper2_SquadTarget *Sniper2_ServerEntity_Squad::GetSquadTarget(const unsigned int uGuid)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         Sniper2_SquadTarget *pxSquadTarget = xIterator.GetData();
         if (pxSquadTarget != NULL && pxSquadTarget->GetGuid() == uGuid) {
+
             return pxSquadTarget;
         }
     }
+
     return NULL;
 }
-
-
-
-
 
 
 
@@ -1840,18 +1840,18 @@ Sniper2_SquadTarget *Sniper2_ServerEntity_Squad::GetSquadTarget(const unsigned i
 // match: 0x016355B0
 const Sniper2_SquadTarget *Sniper2_ServerEntity_Squad::GetSquadTarget(const unsigned int uGuid) const
 {
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         const Sniper2_SquadTarget *pxSquadTarget = xIterator.GetData();
         if (pxSquadTarget != NULL && pxSquadTarget->GetGuid() == uGuid) {
+
             return pxSquadTarget;
         }
     }
+
     return NULL;
 }
-
-
-
-
 
 
 
@@ -1859,18 +1859,18 @@ const Sniper2_SquadTarget *Sniper2_ServerEntity_Squad::GetSquadTarget(const unsi
 // match: 0x016356A0
 Sniper2_SquadMember *Sniper2_ServerEntity_Squad::GetSquadMember(const unsigned int uGuid)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
         if (pxSquadMember != NULL && pxSquadMember->GetGuid() == uGuid) {
+
             return pxSquadMember;
         }
     }
+
     return NULL;
 }
-
-
-
-
 
 
 
@@ -1878,18 +1878,18 @@ Sniper2_SquadMember *Sniper2_ServerEntity_Squad::GetSquadMember(const unsigned i
 // match: 0x01635790
 const Sniper2_SquadMember *Sniper2_ServerEntity_Squad::GetSquadMember(const unsigned int uGuid) const
 {
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         const Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
         if (pxSquadMember != NULL && pxSquadMember->GetGuid() == uGuid) {
+
             return pxSquadMember;
         }
     }
+
     return NULL;
 }
-
-
-
-
 
 
 
@@ -1933,9 +1933,12 @@ void Sniper2_ServerEntity_Squad::AddTarget(const unsigned int uGuid)
 // match: 0x01635A20
 void Sniper2_ServerEntity_Squad::RemoveTargetFromCollection(const unsigned int uGuid)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         Sniper2_SquadTarget *pxSquadTarget = xIterator.GetData();
         if (pxSquadTarget != NULL && pxSquadTarget->GetGuid() == uGuid) {
+
             RemoveTargetFromCollection(xIterator);
         }
     }
@@ -1944,48 +1947,45 @@ void Sniper2_ServerEntity_Squad::RemoveTargetFromCollection(const unsigned int u
 
 
 
-
-
-
 // match: 0x01635B10
 void Sniper2_ServerEntity_Squad::RemoveTargetFromCollection(Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > &xIterator)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration(); xMemberIt.IsIterating(); xMemberIt.Next()) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xMemberIt = m_xMembers.BeginIteration();
+        xMemberIt.IsIterating();
+        xMemberIt.Next()) {
+
         if (xMemberIt.GetData() != NULL && xMemberIt.GetData()->GetTargetGuid() == xIterator.GetData()->GetGuid()) {
+
             m_bShouldUpdateRoles = 1;
             break;
         }
     }
+
     ReturnTargetData(xIterator.GetData());
     m_xTargets.Erase(xIterator);
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1993,16 +1993,16 @@ void Sniper2_ServerEntity_Squad::RemoveTargetFromCollection(Asura_Iterator_Rando
 // match: 0x01635C60
 void Sniper2_ServerEntity_Squad::RemoveMemberFromCollection(const unsigned int uGuid)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > xIterator = m_xMembers.BeginIteration();
+        xIterator.IsIterating(); xIterator.Next()) {
+
         Sniper2_SquadMember *pxSquadMember = xIterator.GetData();
         if (pxSquadMember != NULL && pxSquadMember->GetGuid() == uGuid) {
+
             RemoveMemberFromCollection(xIterator);
         }
     }
 }
-
-
-
 
 
 
@@ -2287,34 +2287,34 @@ bool Sniper2_ServerEntity_Squad::GetSquadTargetBestKnowledgePos(const unsigned i
 // match: 0x01636670
 bool Sniper2_ServerEntity_Squad::GetSquadTargetBestKnowledgePosFromMember(unsigned int uMemberGuid, Asura_Vector_3 &xPos)
 {
+
     Sniper2_SquadMember *pxSquadMember = GetSquadMember(uMemberGuid);
-    if (pxSquadMember != NULL && pxSquadMember->GetTargetGuid() != 999u) {
-        if (pxSquadMember->GetTargetAge() == 0.0f) {
-            Sniper2_ServerEntity_PhysicalObject *pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(pxSquadMember->GetTargetGuid());
-            if (pxTarget != NULL) {
-                xPos = pxTarget->GetPosition();
+    if (pxSquadMember != NULL) {
+
+        if (pxSquadMember->GetTargetGuid() != 999u) {
+
+            if (pxSquadMember->GetTargetAge() == 0.0f) {
+
+
+
+                Sniper2_ServerEntity_PhysicalObject *pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(pxSquadMember->GetTargetGuid());
+
+                if (pxTarget != NULL) {
+
+                    xPos = pxTarget->GetPosition();
+                    return true;
+                }
+            }
+            else if (pxSquadMember->GetTargetPosition() != Asura_Maths::ZeroVector3) {
+
+
+                xPos = pxSquadMember->GetTargetPosition();
                 return true;
             }
-        }
-        else if (pxSquadMember->GetTargetPosition() != Asura_Maths::ZeroVector3) {
-            xPos = pxSquadMember->GetTargetPosition();
-            return true;
         }
     }
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2328,39 +2328,39 @@ bool Sniper2_ServerEntity_Squad::GetSquadTargetBestKnowledgePosFromMember(unsign
 bool Sniper2_ServerEntity_Squad::GetSquadTargetBestKnowledgePosFromTarget(unsigned int uMemberGuid, Asura_Vector_3 &xPos)
 {
     Sniper2_SquadMember *pxSquadMember = GetSquadMember(uMemberGuid);
-    if (pxSquadMember != NULL && pxSquadMember->GetTargetGuid() != 999u) {
-        Sniper2_SquadTarget *pxSquadTarget = GetSquadTarget(pxSquadMember->GetTargetGuid());
-        if (pxSquadTarget != NULL && pxSquadTarget->GetBestKnowledgeTime() != 0.0f && pxSquadTarget->GetBestKnowledgePosition() != Asura_Maths::ZeroVector3) {
-            if (pxSquadTarget->GetBestKnowledgeTime() >= Asura_Timers::GetLocalScaledTime() - 0.25f) {
-                Sniper2_ServerEntity_PhysicalObject *pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(pxSquadTarget->GetGuid());
-                if (pxTarget != NULL) {
-                    xPos = pxTarget->GetPosition();
+    if (pxSquadMember != NULL) {
+
+        if (pxSquadMember->GetTargetGuid() != 999u) {
+
+            Sniper2_SquadTarget *pxSquadTarget = GetSquadTarget(pxSquadMember->GetTargetGuid());
+            if (pxSquadTarget != NULL) {
+
+                if (pxSquadTarget->GetBestKnowledgeTime() != 0.0f && pxSquadTarget->GetBestKnowledgePosition() != Asura_Maths::ZeroVector3) {
+
+                    if (pxSquadTarget->GetBestKnowledgeTime() >= Asura_Timers::GetLocalScaledTime() - 0.25f) {
+
+
+
+                        Sniper2_ServerEntity_PhysicalObject *pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(pxSquadTarget->GetGuid());
+
+                        if (pxTarget != NULL) {
+
+                            xPos = pxTarget->GetPosition();
+                        }
+                    }
+                    else {
+
+
+                        xPos = pxSquadTarget->GetBestKnowledgePosition();
+                    }
+                    return true;
                 }
             }
-            else {
-                xPos = pxSquadTarget->GetBestKnowledgePosition();
-            }
-            return true;
         }
     }
+
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x016369E0
 bool Sniper2_ServerEntity_Squad::GetSquadTargetBestKnowledgeSenseType(const unsigned int uMemberGuid, int &iSenseType)
 {
@@ -2392,21 +2392,21 @@ bool Sniper2_ServerEntity_Squad::GetSquadTargetBestKnowledgeSenseTypeFromMember(
 bool Sniper2_ServerEntity_Squad::GetSquadTargetBestKnowledgeSenseTypeFromTarget(unsigned int uMemberGuid, int &iSenseType)
 {
     Sniper2_SquadMember *pxSquadMember = GetSquadMember(uMemberGuid);
-    if (pxSquadMember != NULL && pxSquadMember->GetTargetGuid() != 999u) {
-        Sniper2_SquadTarget *pxSquadTarget = GetSquadTarget(pxSquadMember->GetTargetGuid());
-        if (pxSquadTarget != NULL) {
-            iSenseType = pxSquadTarget->GetBestKnowledgeSenseType();
-            return true;
+    if (pxSquadMember != NULL) {
+
+        if (pxSquadMember->GetTargetGuid() != 999u) {
+
+            Sniper2_SquadTarget *pxSquadTarget = GetSquadTarget(pxSquadMember->GetTargetGuid());
+            if (pxSquadTarget != NULL) {
+
+                iSenseType = pxSquadTarget->GetBestKnowledgeSenseType();
+                return true;
+            }
         }
     }
+
     return false;
 }
-
-
-
-
-
-
 // match: 0x01636C20
 void Sniper2_ServerEntity_Squad::ResetGrenadeThrowTimer()
 {

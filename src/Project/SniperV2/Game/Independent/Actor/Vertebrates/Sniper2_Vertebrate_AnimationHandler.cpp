@@ -1489,8 +1489,8 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateAnimState()
 
                 fStatesTweenTime = dvs_fCoverChangeTweenTime;
             }
-
-            else if (m_xOwnerActor.IsAiming() || (m_eCurrentSpeedGroupSlow == SNIPER2_MOVESPEED_IDLE && m_fSpeedParametric < 0.5f)) {
+            else
+            if (m_xOwnerActor.IsAiming() || (m_eCurrentSpeedGroupSlow == SNIPER2_MOVESPEED_IDLE && m_fSpeedParametric < 0.5f)) {
 
                 fStatesTweenTime = dvs_fSlowStanceTweenTime;
             }
@@ -1507,8 +1507,8 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateAnimState()
 
             fTweenTime = dbg_fEnterExitCoverHoldTweenTime;
         }
-    }
 
+    }
     else if (m_eCurrentSpeedGroupSlow == SNIPER2_MOVESPEED_IDLE && m_fSpeedParametric < 1.0f && m_xOwnerActor.GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE) {
 
         bSync = false;
@@ -1833,10 +1833,10 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateAnimStateData(const Sniper2_Acto
                                 }
                             }
                             m_aauAACAHash[uSpeedItr][0] = uAACAHash;
-                            m_aauAnimDurationModifier[uSpeedItr][0] = pxSpeedData->GetAnimDurationModifier(); UpdateWeaponHoldAndLoweredAnims(pxSpeedData, pxSpeedGroup, false);
+                            m_aauAnimDurationModifier[uSpeedItr][0] = pxSpeedData->GetAnimDurationModifier();
 
 
-
+                            UpdateWeaponHoldAndLoweredAnims(pxSpeedData, pxSpeedGroup, false);
 
 
                             const unsigned int uBankFlags = uAnimFlags | 0x80000u;

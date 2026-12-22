@@ -56,46 +56,42 @@ static float dbg_fTimeStep = 0.025f;
 // match: 0x017C5830
 // Sniper2_PassengerCar_AnimationHandler::Sniper2_PassengerCar_AnimationHandler
 Sniper2_PassengerCar_AnimationHandler::Sniper2_PassengerCar_AnimationHandler(Sniper2_ClientEntity_Vehicle &xOwner)
-    : Sniper2_Vehicle_AnimationHandler(xOwner), m_pxIdleAnimController(NULL), m_pxBackLeftWheelAnimController(NULL), m_pxBackRightWheelAnimController(NULL), m_pxFrontLeftWheelAnimController(NULL), m_pxFrontRightWheelAnimController(NULL), m_pxFrontWheelsTurnAnimController(NULL), m_pxFrontLeftDoorAnimController(NULL), m_pxFrontRightDoorAnimController(NULL), m_pxBackLeftDoorAnimController(NULL), m_pxBackRightDoorAnimController(NULL), m_pxMoveAnimController(NULL), m_pxFrontLeftWheelModifier(NULL), m_pxFrontRightWheelModifier(NULL), m_pxBackLeftWheelModifier(NULL), m_pxBackRightWheelModifier(NULL)
+    : Sniper2_Vehicle_AnimationHandler(xOwner), m_pxIdleAnimController(NULL), m_pxBackLeftWheelAnimController(NULL), m_pxBackRightWheelAnimController(NULL), m_pxFrontLeftWheelAnimController(NULL), m_pxFrontRightWheelAnimController(NULL), m_pxFrontWheelsTurnAnimController(NULL), m_pxFrontLeftDoorAnimController(NULL), m_pxFrontRightDoorAnimController(NULL), m_pxBackLeftDoorAnimController(NULL), m_pxBackRightDoorAnimController(NULL), m_pxMoveAnimController(NULL), m_pxFrontLeftWheelModifier(NULL), m_pxFrontRightWheelModifier(NULL), m_pxBackLeftWheelModifier(NULL), m_pxBackRightWheelModifier(NULL), m_fWheelsAnimDuration(1.0f), m_fMaxVelocity(8.0f), m_bIsDestroyed(false), m_uExhaustLeftMarkerPoint(0u), m_uExhaustRightMarkerPoint(0u), m_uExhaustLeftPFXHandle(0u), m_uExhaustRightPFXHandle(0u), m_bPlaying(false), m_uLeftFrontWheelPFXMarkerPoint(0u), m_uLeftFrontWheelPFXHandle(0u), m_uLeftBackWheelPFXMarkerPoint(0u), m_uLeftBackWheelPFXHandle(0u), m_uRightFrontWheelPFXMarkerPoint(0u), m_uRightFrontWheelPFXHandle(0u), m_uRightBackWheelPFXMarkerPoint(0u), m_uRightBackWheelPFXHandle(0u)
 {
-    m_fWheelsAnimDuration = 1.0f;
-    m_fMaxVelocity = 8.0f;
-    m_bIsDestroyed = false;
-    m_uExhaustLeftMarkerPoint = 0u;
-    m_uExhaustRightMarkerPoint = 0u;
-    m_uExhaustLeftPFXHandle = 0u;
-    m_uExhaustRightPFXHandle = 0u;
-    m_bPlaying = false;
-    m_uLeftFrontWheelPFXMarkerPoint = 0u;
-    m_uLeftFrontWheelPFXHandle = 0u;
-    m_uLeftBackWheelPFXMarkerPoint = 0u;
-    m_uLeftBackWheelPFXHandle = 0u;
-    m_uRightFrontWheelPFXMarkerPoint = 0u;
-    m_uRightFrontWheelPFXHandle = 0u;
-    m_uRightBackWheelPFXMarkerPoint = 0u;
-    m_uRightBackWheelPFXHandle = 0u;
-} // pdbx: the closing brace's line entry is line 62
-// pdbx: overlap: the first line entry of Sniper2_PassengerCar_AnimationHandler::~Sniper2_PassengerCar_AnimationHandler is line 67, but line 77 is the first free one
+
+}
+
 // match: 0x017C5AA0
 // Sniper2_PassengerCar_AnimationHandler::~Sniper2_PassengerCar_AnimationHandler
 Sniper2_PassengerCar_AnimationHandler::~Sniper2_PassengerCar_AnimationHandler()
 {
     if (m_uExhaustLeftPFXHandle != 0u) {
+
         Asura_PFX_System::DestroyEffect(m_uExhaustLeftPFXHandle);
     }
+
     if (m_uExhaustRightPFXHandle != 0u) {
+
         Asura_PFX_System::DestroyEffect(m_uExhaustRightPFXHandle);
     }
+
     if (m_uLeftFrontWheelPFXHandle != 0u) {
+
         Asura_PFX_System::DestroyEffect(m_uLeftFrontWheelPFXHandle);
     }
+
     if (m_uLeftBackWheelPFXHandle != 0u) {
+
         Asura_PFX_System::DestroyEffect(m_uLeftBackWheelPFXHandle);
     }
+
     if (m_uRightFrontWheelPFXHandle != 0u) {
+
         Asura_PFX_System::DestroyEffect(m_uRightFrontWheelPFXHandle);
     }
+
     if (m_uRightBackWheelPFXHandle != 0u) {
+
         Asura_PFX_System::DestroyEffect(m_uRightBackWheelPFXHandle);
     }
 } // pdbx: the closing brace's line entry is line 97
@@ -105,13 +101,20 @@ Sniper2_PassengerCar_AnimationHandler::~Sniper2_PassengerCar_AnimationHandler()
 void Sniper2_PassengerCar_AnimationHandler::Initialise()
 {
     Sniper2_Vehicle_AnimationHandler::Initialise();
+
     Sniper2_ClientVehicle_PassengerCar &xCar = static_cast<Sniper2_ClientVehicle_PassengerCar &>(m_xOwnerVehicle);
+
     if (xCar.IsVehicleDestroyed()) {
+
         Asura_Blueprint *pxBlueprint = m_xOwnerVehicle.GetBlueprint();
+
         if (pxBlueprint != NULL) {
+
             unsigned int uDestroyedSkinHash = pxBlueprint->GetParameterAsHash(0x8C46C716, 0u);
+
             Asura_AnimationController_Group &xRootGroup = m_pxAnimation->GetRootControllerGroup();
             xRootGroup.DestroyAllChildControllers();
+
             m_pxIdleAnimController = NULL;
             m_pxBackLeftWheelAnimController = NULL;
             m_pxBackRightWheelAnimController = NULL;
@@ -127,32 +130,29 @@ void Sniper2_PassengerCar_AnimationHandler::Initialise()
             m_pxFrontRightWheelModifier = NULL;
             m_pxBackLeftWheelModifier = NULL;
             m_pxBackRightWheelModifier = NULL;
+
             m_pxAnimation->SetSkin(uDestroyedSkinHash, 0u);
+
             m_bIsDestroyed = true;
+
             unsigned int uPostDestroyedPFXHash = pxBlueprint->GetParameterAsHash(0xE1E66129, 0u);
             unsigned int uPostDestroyedPFXMarkerPoint = pxBlueprint->GetParameterAsHash(0x8555E89F, 0u);
+
             if (uPostDestroyedPFXHash != 0u && uPostDestroyedPFXMarkerPoint != 0u) {
+
+
                 Asura_Vector_3 xPos;
                 Asura_Matrix_3x3 xOri;
+
                 if (m_xOwnerVehicle.GetWorldSpaceMarkerPoint(uPostDestroyedPFXMarkerPoint, &xPos, &xOri)) {
+
                     Asura_PFX_Effect::Create(xPos, xOri, uPostDestroyedPFXHash, NULL, 15, 999u, NULL);
                 }
             }
         }
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x017C5E70
 // Sniper2_PassengerCar_AnimationHandler::Shutdown
@@ -505,35 +505,56 @@ void Sniper2_PassengerCar_AnimationHandler::Reset()
 void Sniper2_PassengerCar_AnimationHandler::Update()
 {
     Sniper2_Vehicle_AnimationHandler::Update();
+
     if (!m_bIsDestroyed) {
+
         UpdateWheelMoveAnims();
+
         UpdateWheelTurnAnims();
+
         UpdateMoveAnim();
 
         Sniper2_ClientVehicle_PassengerCar &xOurCar = static_cast<Sniper2_ClientVehicle_PassengerCar &>(GetOwnerVehicle());
+
         Asura_Vector_3 xPos;
         Asura_Matrix_3x3 xOri;
+
         if (xOurCar.GetAnimation() != NULL) {
+
             if (xOurCar.GetAnimation()->GetCachedMarkerLocationFromHash(m_uExhaustLeftMarkerPoint, &xPos, &xOri, true, -1)) {
+
                 Asura_PFX_System::SetEffectPosition(m_uExhaustLeftPFXHandle, xPos, xOri, false);
             }
+
             if (xOurCar.GetAnimation()->GetCachedMarkerLocationFromHash(m_uExhaustRightMarkerPoint, &xPos, &xOri, true, -1)) {
+
                 Asura_PFX_System::SetEffectPosition(m_uExhaustRightPFXHandle, xPos, xOri, false);
             }
+
             if (xOurCar.GetAnimation()->GetCachedMarkerLocationFromHash(m_uLeftFrontWheelPFXMarkerPoint, &xPos, &xOri, true, -1)) {
+
                 Asura_PFX_System::SetEffectPosition(m_uLeftFrontWheelPFXHandle, xPos, xOri, false);
             }
+
             if (xOurCar.GetAnimation()->GetCachedMarkerLocationFromHash(m_uRightFrontWheelPFXMarkerPoint, &xPos, &xOri, true, -1)) {
+
                 Asura_PFX_System::SetEffectPosition(m_uRightFrontWheelPFXHandle, xPos, xOri, false);
             }
+
             if (xOurCar.GetAnimation()->GetCachedMarkerLocationFromHash(m_uLeftBackWheelPFXMarkerPoint, &xPos, &xOri, true, -1)) {
+
                 Asura_PFX_System::SetEffectPosition(m_uLeftBackWheelPFXHandle, xPos, xOri, false);
             }
+
             if (xOurCar.GetAnimation()->GetCachedMarkerLocationFromHash(m_uRightBackWheelPFXMarkerPoint, &xPos, &xOri, true, -1)) {
+
                 Asura_PFX_System::SetEffectPosition(m_uRightBackWheelPFXHandle, xPos, xOri, false);
             }
+
             const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
+
             if (uMovementMode == 0u) {
+
                 Asura_PFX_System::StopEffect(m_uExhaustLeftPFXHandle, false);
                 Asura_PFX_System::StopEffect(m_uExhaustRightPFXHandle, false);
                 Asura_PFX_System::StopEffect(m_uLeftFrontWheelPFXHandle, false);
@@ -541,18 +562,25 @@ void Sniper2_PassengerCar_AnimationHandler::Update()
                 Asura_PFX_System::StopEffect(m_uRightFrontWheelPFXHandle, false);
                 Asura_PFX_System::StopEffect(m_uRightBackWheelPFXHandle, false);
                 m_bPlaying = false;
-            } else if (!m_bPlaying) {
-                PlayExhaustStartupPFX();
-                Asura_PFX_System::StartEffect(m_uExhaustLeftPFXHandle);
-                Asura_PFX_System::StartEffect(m_uExhaustRightPFXHandle);
-                Asura_PFX_System::StartEffect(m_uLeftFrontWheelPFXHandle);
-                Asura_PFX_System::StartEffect(m_uLeftBackWheelPFXHandle);
-                Asura_PFX_System::StartEffect(m_uRightFrontWheelPFXHandle);
-                Asura_PFX_System::StartEffect(m_uRightBackWheelPFXHandle);
-                m_bPlaying = true;
+
+            } else {
+
+                if (!m_bPlaying) {
+
+                    PlayExhaustStartupPFX();
+                    Asura_PFX_System::StartEffect(m_uExhaustLeftPFXHandle);
+                    Asura_PFX_System::StartEffect(m_uExhaustRightPFXHandle);
+                    Asura_PFX_System::StartEffect(m_uLeftFrontWheelPFXHandle);
+                    Asura_PFX_System::StartEffect(m_uLeftBackWheelPFXHandle);
+                    Asura_PFX_System::StartEffect(m_uRightFrontWheelPFXHandle);
+                    Asura_PFX_System::StartEffect(m_uRightBackWheelPFXHandle);
+                    m_bPlaying = true;
+                }
             }
         }
+
     } else {
+
         Asura_PFX_System::DestroyEffect(m_uExhaustLeftPFXHandle);
         Asura_PFX_System::DestroyEffect(m_uExhaustRightPFXHandle);
         Asura_PFX_System::DestroyEffect(m_uLeftFrontWheelPFXHandle);
@@ -561,34 +589,6 @@ void Sniper2_PassengerCar_AnimationHandler::Update()
         Asura_PFX_System::DestroyEffect(m_uRightBackWheelPFXHandle);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x017C7D70
 // Sniper2_PassengerCar_AnimationHandler::PlayExhaustStartupPFX

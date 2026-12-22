@@ -2129,13 +2129,13 @@ void Sniper2_InventoryWeapon_RangedWeapon::HandleStopReloadEffects(bool bInstant
 // match: 0x016CC530
 // Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOV
 float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOV() const {
-    if (GetParentSystem().IsPlayer()) {
-        if (GetParentSystem().GetParentClientActor()) {
-            if (GetParentSystem().GetParentClientActor()->GetActorCamera()) {
-                return GetParentSystem().GetParentClientActor()->GetActorCamera()->GetCameraFOV();
-            }
-        }
+
+
+    if (GetParentSystem().IsPlayer() && GetParentSystem().GetParentClientActor() && GetParentSystem().GetParentClientActor()->GetActorCamera()) {
+
+        return GetParentSystem().GetParentClientActor()->GetActorCamera()->GetCameraFOV();
     }
+
     return m_fWeaponZoomMin;
 }
 // match: 0x016CC650
@@ -2143,15 +2143,15 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOV() const {
 float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOVScaledForGraph() const {
     float fScaledZoom = (Asura_Maths::RadToDeg(GetCurrentCameraFOV()) - m_fWeaponZoomMax) / (m_fWeaponZoomMin - m_fWeaponZoomMax);
 
-
-
     if (fScaledZoom > 1.0f) {
+
         return 1.0f;
-    } else {
-        if (0.0f > fScaledZoom) {
-            return 0.0f;
-        }
+
+    } else if (0.0f > fScaledZoom) {
+
+        return 0.0f;
     }
+
     return fScaledZoom;
 }
 // match: 0x016CC740
@@ -2753,8 +2753,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
 
     bool bSyncBulletCam = dvs_bAlwaysSynchroniseMultiplayerBulletCam && Sniper2_Settings::IsMultiPlayer();
 
-    do {
 
+    do {
         float fNextLOSRange = LargeFloat;
         if (bBallistics) {
 
@@ -2917,15 +2917,15 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
 
                                 xExitPoint = pxDetailedLOS_Result->m_xFinalExitPoint + xCurrentPath * 0.01f;
                                 bHasExitPoint = true;
-
                             }
                             else {
+
                                 fImpactStrength = GetPenetrationStrength();
                             }
                         }
-
                     }
                     else {
+
 
                         if (bCanRicochet) {
 
@@ -2961,9 +2961,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                             else if (fMaterialStrength / 2.0f > fStrengthLeft) {
 
                                 fImpactStrength = GetPenetrationStrength();
-
                             }
                             else {
+
 
                                 float fMaxThickness = dvs_fShotLOSStep;
                                 if (fMaterialStrength > 0.0f) {
@@ -2983,10 +2983,10 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                 if (!xExitImpact.m_bHitEnvironment && !xExitImpact.m_uHitEntity) {
 
                                     fImpactStrength = GetPenetrationStrength();
-
                                 }
+                                else
 
-                                else if (bHitSame && ((xExitImpact.m_usPolyFlags & 1) || xExitImpact.m_xNormal * xCurrentPath > 0.0f)) {
+                                if (bHitSame && ((xExitImpact.m_usPolyFlags & 1) || xExitImpact.m_xNormal * xCurrentPath > 0.0f)) {
 
                                     float fExitStrength = 20.0f;
                                     float fExitStrengthPerMetre = 100.0f;
@@ -2998,9 +2998,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                         xExitPoint += xCurrentPath * (xExitImpact.m_fDistanceToIntersection + 0.01f);
                                         bHasExitPoint = true;
                                     }
-
                                 }
                                 else {
+
                                     fImpactStrength = xExitImpact.m_fDistanceToIntersection * fMaterialStrengthPerMetre + fMaterialStrength;
                                     if (fStrengthLeft > fImpactStrength) {
 
@@ -3331,9 +3331,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                             if (!pxTank || pxTank->GetIsDriverKilled()) {
 
                                 bTankDriverHit = false;
-
                             }
                             else {
+
                                 const Asura_Blueprint *pxBlueprint = pxVictim->GetBlueprint();
                                 if (pxBlueprint != NULL) {
 
@@ -3342,9 +3342,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                     uVictimBulletCamBlueprintOverride = pxBlueprint->GetParameterAsHash(0x5400FEE, 0u);
                                     fImpactStrength = GetPenetrationStrength();
                                     bHasExitPoint = false;
-
                                 }
                                 else {
+
                                     bTankDriverHit = false;
                                 }
                             }
@@ -3402,10 +3402,10 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                 fScoreForKill = 0.0f;
 
                                 xVictimScoreBreakdown.fBaseScore = fScoreForKill;
-
-
                             }
+
                             else {
+
                                 bIncrementStreak = true;
                             }
                             if (uActorKills == 0u) {
@@ -3434,9 +3434,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                         if (pxTag->GetTaggedByBuddy()) {
 
                                             Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_SNIPEKILLS_COOPTAGGED, 1u);
-
                                         }
                                         else {
+
                                             Sniper2_PlayerStats_System::IncrementStat(SNIPER2_SD_SNIPEKILLS_SOLOTAGGED, 1u);
                                         }
                                         break;
@@ -3490,9 +3490,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                             Sniper2_HUD_ShotScoreTracker::TrackMovingTargetShot(pxVictim->GetSmoothedVelocity().Magnitude());
                         }
                     }
+
+
                     {
-
-
                         float fRangeMultiplier = GetScoreMultiplierForRange(fDistance);
                         fScoreForKill *= fRangeMultiplier;
 
@@ -3658,18 +3658,18 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                     if (uVictimBulletCamBlueprintOverride == 0u) {
 
                                         uBestBulletCamBlueprint = pxVictim->GetBulletCamBlueprintHash();
-
                                     }
                                     else {
+
                                         uBestBulletCamBlueprint = uVictimBulletCamBlueprintOverride;
                                     }
                                     fBestMinDistanceForBulletCam = fMinDistanceForBulletCam;
                                 }
                                 axPoints[uPoints].m_pxDetailedEntityHit->m_xPredictedEntityPos = xPredictedPos;
                                 bBulletCamDeath = true;
-
                             }
                             else {
+
                                 const Asura_Physics_Object *pxPhysObj = pxVictim->GetPhysicsObject();
                                 if (pxPhysObj == NULL) {
 
@@ -3697,9 +3697,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                                                 if (uVictimBulletCamBlueprintOverride == 0u) {
 
                                                     uBestBulletCamBlueprint = pxVictim->GetBulletCamBlueprintHash();
-
                                                 }
                                                 else {
+
                                                     uBestBulletCamBlueprint = uVictimBulletCamBlueprintOverride;
                                                 }
                                                 fBestMinDistanceForBulletCam = fMinDistanceForBulletCam;
@@ -3790,9 +3790,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
                         if (xLastImpact.m_iHitAttachmentID == -1 && pxActorVictim) {
 
                             uImpactSurfaceHash = 0x2E39A2;
-
                         }
                         else {
+
                             uImpactSurfaceHash = 0x62FAB07;
                         }
                     }
@@ -3910,14 +3910,14 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
 
                                     axPoints[uPoints].m_uHitBoneID = pxExit->m_iBoneID != -1 ? pxExit->m_iBoneID : 78;
                                     axPoints[uPoints].m_xNormal = pxExit->m_xNormal;
-
                                 }
                                 else {
+
                                     axPoints[uPoints].m_uHitBoneID = 78;
                                 }
-
                             }
                             else {
+
                                 axPoints[uPoints].m_uHitBoneID = 78;
                             }
                         }
@@ -4006,9 +4006,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
 
                                 xDeflection *= -1.0f;
                             }
-
                         }
                         else {
+
                             if (xDeflection * xCurrentPath < 0.0f) {
 
 
@@ -4092,11 +4092,11 @@ void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotD
     }
 
     float fMultiKillMultiplier = GetScoreMultiplierForMultiKill(uKills);
+
+
+
     float fReportedScore;
     {
-
-
-
         g_xOverallScoreBreakdownForLastShot.fTotalScoreFromVictims = fScore;
 
 
@@ -4434,10 +4434,10 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForMultiKill(unsig
 // match: 0x016D5200
 // Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForKillStreak
 float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForKillStreak(unsigned int uStreak) {
-    uStreak = Asura_Maths::Min<unsigned int>(uStreak, Sniper2_InventoryWeapon_RangedWeapon::s_uMaximumKillStreakForScore); return 1.0f + uStreak * Sniper2_InventoryWeapon_RangedWeapon::s_fKillStreakMultiplier;
+
+    uStreak = Asura_Maths::Min<unsigned int>(uStreak, Sniper2_InventoryWeapon_RangedWeapon::s_uMaximumKillStreakForScore);
+    return 1.0f + uStreak * Sniper2_InventoryWeapon_RangedWeapon::s_fKillStreakMultiplier;
 }
-
-
 // match: 0x016D5290
 // Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForDifficulty
 float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForDifficulty() {
@@ -4839,22 +4839,22 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition(Asura_Vector_3 &
 // Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_FromMaterial
 void Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_FromMaterial(unsigned int uMaterialID, float *pfPenetrationStrength, float *pfPenetrationStrengthPerMetre, float *pfRicochetDampen, float *pfRicochetMinAngle, float *pfRicochetMaxAngle, float *pfDeflectionStrength)
 {
-    const Asura_MaterialResponse *pxMaterial; unsigned int uSurfaceTypeID;
-    pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(uMaterialID, true); uSurfaceTypeID = 0u;
-    if (pxMaterial != NULL) { uSurfaceTypeID = pxMaterial->GetSurfaceTypeHash();
-        GetSurfaceParametersForBulletImpact_FromSurface(uSurfaceTypeID, pfPenetrationStrength, pfPenetrationStrengthPerMetre, pfRicochetDampen, pfRicochetMinAngle, pfRicochetMaxAngle, pfDeflectionStrength); }
+    const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(uMaterialID, true);
+    unsigned int uSurfaceTypeID = 0u;
+    if (pxMaterial != NULL) {
+
+
+        uSurfaceTypeID = pxMaterial->GetSurfaceTypeHash();
+
+
+
+
+
+
+
+        GetSurfaceParametersForBulletImpact_FromSurface(uSurfaceTypeID, pfPenetrationStrength, pfPenetrationStrengthPerMetre, pfRicochetDampen, pfRicochetMinAngle, pfRicochetMaxAngle, pfDeflectionStrength);
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5173,29 +5173,29 @@ void Sniper2_InventoryWeapon_RangedWeapon::WriteToChunkStream(Asura_Chunk_Stream
 // Sniper2_InventoryWeapon_RangedWeapon::WriteToClientCreateStream
 void Sniper2_InventoryWeapon_RangedWeapon::WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const {
     Sniper2_InventoryItem_Weapon::WriteToClientCreateStream(xStream);
+
     xStream << m_uMaxBurstBulletsToFire;
-    xStream << m_uAmmoType; xStream << m_uCurrentAmmoQuantity;
+    xStream << m_uAmmoType;
+    xStream << m_uCurrentAmmoQuantity;
 }
-
-
 // match: 0x016D8310
 // Sniper2_InventoryWeapon_RangedWeapon::ReadFromClientCreateStream
 void Sniper2_InventoryWeapon_RangedWeapon::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream) {
     Sniper2_InventoryItem_Weapon::ReadFromClientCreateStream(xStream);
+
     xStream >> m_uMaxBurstBulletsToFire;
-    xStream >> m_uAmmoType; xStream >> m_uCurrentAmmoQuantity;
+    xStream >> m_uAmmoType;
+    xStream >> m_uCurrentAmmoQuantity;
 }
-
-
 // match: 0x016D83B0
 // Sniper2_InventoryWeapon_RangedWeapon::GetCurrentBaseSpread
 float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentBaseSpread() const {
-    float fSpread;
-    fSpread = m_fBaseSpread;
-    fSpread = GetCurrentSpreadMultiplier() * fSpread; return Asura_Maths::ClampToRange<float>(fSpread, m_fMinSpread, m_fMaxSpread);
+    float fSpread = m_fBaseSpread;
+
+    fSpread = GetCurrentSpreadMultiplier() * fSpread;
+
+    return Asura_Maths::ClampToRange<float>(fSpread, m_fMinSpread, m_fMaxSpread);
 }
-
-
 // match: 0x016D8480
 // Sniper2_InventoryWeapon_RangedWeapon::GetCurrentSpreadMultiplier
 float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentSpreadMultiplier() const {
@@ -5280,14 +5280,14 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadDistanceToTargetMultiplie
 // match: 0x016D8910
 // Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadTargetInCoverMultiplier
 float Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadTargetInCoverMultiplier(const unsigned int uTargetGuid) const {
-    const Sniper2_ClientEntity_Actor *pxAIClientTarget;
-    pxAIClientTarget = Sniper2_ClientEntity_Actor::FindEntity(uTargetGuid);
-    if (pxAIClientTarget != NULL) {
-        if (pxAIClientTarget->IsInCover(false)) {
-            if (!pxAIClientTarget->IsEmergedFromCover()) {
-                return GetAISpreadInCoverModifier();
-            } }
-    } return 1.0f;
+    const Sniper2_ClientEntity_Actor *pxAIClientTarget = Sniper2_ClientEntity_Actor::FindEntity(uTargetGuid);
+
+    if (pxAIClientTarget != NULL && pxAIClientTarget->IsInCover(false) && !pxAIClientTarget->IsEmergedFromCover()) {
+
+        return GetAISpreadInCoverModifier();
+    }
+
+    return 1.0f;
 }
 
 // match: 0x016D89F0
@@ -5309,13 +5309,13 @@ const Asura_Blueprint *Sniper2_InventoryWeapon_RangedWeapon::GetBlueprint() cons
 // match: 0x016D8AD0
 // Sniper2_InventoryWeapon_RangedWeapon::GetAmmoTypePtr
 Sniper2_AmmoType *Sniper2_InventoryWeapon_RangedWeapon::GetAmmoTypePtr() const {
-    Sniper2_AmmoStore *pxAmmoStore; pxAmmoStore = GetParentSystem().GetAmmoStore();
-    if (pxAmmoStore != NULL) { return pxAmmoStore->GetAmmoType(GetAmmoType());
-    } return NULL;
+    Sniper2_AmmoStore *pxAmmoStore = GetParentSystem().GetAmmoStore();
+    if (pxAmmoStore != NULL) {
+
+        return pxAmmoStore->GetAmmoType(GetAmmoType());
+    }
+    return NULL;
 }
-
-
-
 // match: 0x016D8B70
 // Sniper2_InventoryWeapon_RangedWeapon::IncreaseQuantityFromPickup
 unsigned int Sniper2_InventoryWeapon_RangedWeapon::IncreaseQuantityFromPickup(const unsigned int uQuantity, const bool bFillGun) {
@@ -5374,22 +5374,22 @@ void Sniper2_InventoryWeapon_RangedWeapon::SetCurrentAmmoQuantity(const unsigned
 // match: 0x016D8F00
 // Sniper2_InventoryWeapon_RangedWeapon::IncreaseAmmoQuantity
 unsigned int Sniper2_InventoryWeapon_RangedWeapon::IncreaseAmmoQuantity(const unsigned int uQuantity) {
-    m_uCurrentAmmoQuantity = Asura_Maths::Min<unsigned int>(m_uCurrentAmmoQuantity + uQuantity, m_uMagazineSize); return m_uCurrentAmmoQuantity;
+    m_uCurrentAmmoQuantity = Asura_Maths::Min<unsigned int>(m_uCurrentAmmoQuantity + uQuantity, m_uMagazineSize);
+    return m_uCurrentAmmoQuantity;
 }
-
 // match: 0x016D8FA0
 // Sniper2_InventoryWeapon_RangedWeapon::DecreaseAmmoQuantity
 unsigned int Sniper2_InventoryWeapon_RangedWeapon::DecreaseAmmoQuantity(const unsigned int uQuantity) {
     if (m_uCurrentAmmoQuantity > uQuantity) {
+
         m_uCurrentAmmoQuantity = m_uCurrentAmmoQuantity - uQuantity;
-    } else { m_uCurrentAmmoQuantity = 0u;
-    } return m_uCurrentAmmoQuantity;
+
+    } else {
+
+        m_uCurrentAmmoQuantity = 0u;
+    }
+    return m_uCurrentAmmoQuantity;
 }
-
-
-
-
-
 // match: 0x016D9020
 // Sniper2_InventoryWeapon_RangedWeapon::ReadyToAutoReloadNow
 bool Sniper2_InventoryWeapon_RangedWeapon::ReadyToAutoReloadNow() const {
