@@ -87,7 +87,8 @@ public:
     static unsigned int GetCheckpointLoadedMissionHashID() { return s_uCheckpointLoadedMissionHashID; }
     static bool GetCanLogIn();
     static void SetCanLogIn(bool);
-    static bool IsProfileLoaded();
+    // match: 0x01656610
+    static bool IsProfileLoaded() { return s_bProfileLoaded; }
     // match: 0x017D85E0
     // Sniper2_PlayerProfileLoadAndSave::SetProfileLoaded
     static void SetProfileLoaded(bool bSet) { s_bProfileLoaded = bSet; }

@@ -222,18 +222,18 @@ public:
     static void Reset();
     // match: 0x00EB9900
     static Asura_DebugLineRender_LineSet *CreateOneShotLineSet(const unsigned int) { return NULL; }
-    static Asura_DebugLineRender_LineSet *CreateTimedLineSet(const unsigned int, const float, const float);
+    // match: 0x0146EE10
+    static Asura_DebugLineRender_LineSet *CreateTimedLineSet(const unsigned int uMaxLines, const float fDuration, const float fFadeDuration) { return NULL; }
     static bool DestroyLineSet(Asura_DebugLineRender_LineSet *);
     static void Update();
     static void Render();
-
 
     static unsigned int AddArrow(const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int, const float, const float);
 
 
     static unsigned int AddCylinder(const Asura_Vector_3 &, const Asura_Quat &, const float, const float, const unsigned int, const unsigned int);
-    static unsigned int AddOBB(const Asura_OBB &, const unsigned int);
-
+    // match: 0x01470290
+    static unsigned int AddOBB(const Asura_OBB &xOBB, const unsigned int uARGB) { return 0; }
     static unsigned int AddAxis(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
 
     static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);

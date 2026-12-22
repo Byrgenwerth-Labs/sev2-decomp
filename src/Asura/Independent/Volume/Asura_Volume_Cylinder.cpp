@@ -159,8 +159,8 @@ bool Asura_Volume_Cylinder::IntersectsOBB(const Asura_OBB &xOBB) const
 
     return xOBB.IntersectsCylinder(m_xPosition, -xCylinderOrient.GetColumn1(), m_fRadius, m_fHeight);
 }
-
 // match: 0x013ABAB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Volume_Cylinder::ReduceSphereRadius(const Asura_Vector_3 &xCentre, float &fRadius) const
 {
     Asura_Vector_3 xAxis(0.0f, -1.0f, 0.0f);

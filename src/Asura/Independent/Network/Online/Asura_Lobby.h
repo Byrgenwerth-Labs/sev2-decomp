@@ -414,7 +414,8 @@ public:
     static bool IsGameInProgress();
     // match: 0x016600A0
     static void SetAllowReturnToLobbyAfterGame(bool bAllowReturnToLobbyAfterGame) { s_bAllowReturnToLobbyAfterGame = bAllowReturnToLobbyAfterGame; }
-    static bool GetAllowReturnToLobbyAfterGame();
+    // match: 0x016566C0
+    static bool GetAllowReturnToLobbyAfterGame() { return s_bAllowReturnToLobbyAfterGame; }
     // match: 0x014F1F10
     static void SetDontReturnToLobbyOnce(bool bDontReturnToLobbyOnce) { s_bDontReturnToLobbyOnce = bDontReturnToLobbyOnce; }
     static bool GetDontReturnToLobbyOnce();
@@ -501,7 +502,6 @@ protected:
 public:
     virtual void API_FillConnectData(Asura_Lobby_ConnectData &) = 0; // vtable +0x9C
     virtual unsigned __int64 API_GetLobbyID(const Asura_Lobby_ListEntry &) const = 0; // vtable +0xA0
-
 
 
 
