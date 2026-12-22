@@ -299,12 +299,12 @@ public:
     static float GetNearClip() { return s_pxCurrentCamera->m_fNearClip; }
     static bool HasNearClipChanged(const float);
     static bool HasFarClipChanged(const float);
-    static float GetHorizontalFieldOfView();
+    // match: 0x00F80BE0
+    static float GetHorizontalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewX * 2.0f; }
     // match: 0x00B82960
     static float GetVerticalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewY * 2.0f; }
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
-
     // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
     // match: 0x01145570
@@ -503,8 +503,6 @@ public:
 
 
 
-
-
     // match: 0x00C11A50
     static float GetPhysicalScreenAspectRatio() { return s_fPhysicalScreenXOverYAspectRatio; }
     // match: 0x00F80D70
@@ -517,8 +515,10 @@ public:
     static void GetInvViewMatrix(Asura_AMatrix4x4 &);
     static void GetProjectionMatrix(Asura_AMatrix4x4 &);
     static void GetInvProjectionMatrix(Asura_AMatrix4x4 &);
-    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings = s_pxCurrentCamera->m_xHDRSettings; } // match: 0x00D41960
-    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings = xSettings; } // match: 0x00D417C0
+    // match: 0x00D41960
+    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings = s_pxCurrentCamera->m_xHDRSettings; }
+    // match: 0x00D417C0
+    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings = xSettings; }
     static void AddConsoleVars();
     static void DebugRender();
 private:
