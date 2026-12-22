@@ -3,6 +3,7 @@
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
 #include "Animation/Asura_AnimationController_Animation.h"
 #include "Animation/Sniper2_Animation_BodyRig.h"
+#include "Animation/Sniper2_AnimFlags.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_Timers.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
@@ -10,7 +11,6 @@
 #include "Entity/PhysicalObject/Moves/Sniper2_MoveData_Animation.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
 
 
 
@@ -52,8 +52,8 @@ Sniper2_Move_EnterCover::Sniper2_Move_EnterCover(Asura_Movement_System &xParentS
     }
 }
 
-// data: 0x01E646F0
 
+// data: 0x01E646F0
 static float dbg_fLimitForBackwardMove = Asura_Maths::DegToRad(120.0f);
 // match: 0x015B7ED0
 bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
@@ -154,8 +154,8 @@ bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
         } else if (fDotProduct > 0.0f) {
 
             fDurationPortion = dbg_fEnterCoverBackAnimPortion;
-            uParamID = 0x7483209; }
-
+            uParamID = 0x7483209;
+        }
         else if (xActor.IsStandUp()) {
 
             uParamID = 0x35CE3A71;
@@ -407,14 +407,14 @@ Asura_Move *Sniper2_Move_ExitCover::Update()
     return pxReturn;
 }
 
+
+
+
+
+
+
+
 // match: 0x015B9610
-
-
-
-
-
-
-
 Sniper2_Move_Cover_CornerTurn::Sniper2_Move_Cover_CornerTurn(Asura_Movement_System &xParentSystem)
     : PARENT(xParentSystem, GetStaticHash()), m_xFinalDir(0.0f, 0.0f, 0.0f), m_xInitialPos(0.0f, 0.0f, 0.0f), m_xFinalPos(0.0f, 0.0f, 0.0f), m_fSpeed(0.0f), m_bSpecialPosInterpFinished(false) {
     m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_COVER_CORNERING;
@@ -759,7 +759,7 @@ Asura_Move *Sniper2_Move_CoverEmerge::Update()
             }
         }
 
-        if (uFlags & 0x8000) {
+        if (uFlags & SNIPER2_ANIMFLAG_CAN_TWEEN) {
 
             m_bWeaponUsageAllowed = true;
         }
