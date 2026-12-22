@@ -110,8 +110,8 @@ Asura_PFX_Particle_Source::~Asura_PFX_Particle_Source()
 }
 
 
+
 // match: 0x011FB880
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     UpdateTemplates();
@@ -448,8 +448,8 @@ void Asura_PFX_Particle_Source::Restart()
 
 
 
+
 // match: 0x011FCC30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (temp slots and frame padding only, 0x3D8 against 0x3E8; same relocations)
 void Asura_PFX_Particle_Source::CreateParticle(float fReleaseTimer, bool bPlaySounds)
 {
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
@@ -1079,8 +1079,8 @@ void Asura_PFX_Particle_Source::Generate(float fStart, float fDuration)
 
 
 
-
 // match: 0x01200060
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_PFX_Particle_Source::GetRandomSpawnPosition(Asura_Vector_3 &xPosition, float fTime) const
 {
     if (m_uNumParticles != 0) {
