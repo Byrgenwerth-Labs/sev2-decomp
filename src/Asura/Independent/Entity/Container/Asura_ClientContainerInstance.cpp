@@ -839,7 +839,6 @@ T *Asura_Container_Cast(Asura_ClientContainerInstance *pxInstance)
         return static_cast<T *>(pxInstance);
     }
     return NULL;
-
 }
 // match: 0x00EC0650
 template <typename T>
@@ -851,6 +850,7 @@ T *Asura_Container_Cast(const Asura_ClientContainerInstance *pxInstance)
     }
     return NULL;
 }
+
 
 
 
@@ -980,13 +980,13 @@ void Asura_ClientContainerInstance::SetIgnorePhysics(bool bIgnore)
 
 
 
+
+
+
 // match: 0x00E9F3B0
 Asura_ClientContainerInstance_Mesh::Asura_ClientContainerInstance_Mesh(const Asura_Container_Mesh &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
-    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_pxAnimation(NULL), m_pxPhysicsObject(NULL), m_bAABBValid(false), m_uAnimationControllerHash(0u)
+    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_pxAnimation(NULL), m_pxPhysicsObject(NULL), m_bAABBValid(false), m_uAnimationControllerHash(0u), m_fInitialAnimTimer(0.0f), m_fCreatedLocalTime(Asura_Timers::GetLocalScaledTime()), m_ePhysicsTypeBeforeExternalControl(NUM_ASURA_PHYSICS_OBJECT_TYPES)
 {
-    m_fInitialAnimTimer = 0.0f;
-    m_fCreatedLocalTime = Asura_Timers::GetLocalScaledTime();
-    m_ePhysicsTypeBeforeExternalControl = NUM_ASURA_PHYSICS_OBJECT_TYPES;
 }
 // match: 0x00E9F5E0
 Asura_ClientContainerInstance_Mesh::~Asura_ClientContainerInstance_Mesh()
@@ -5701,15 +5701,15 @@ void Asura_ClientContainerInstance_Attachment::Traverse(Asura_Container_ClientFu
         m_pxChild->Traverse(xFunctor, xFlags);
     }
 }
-
-
-
-
-
-
-
-
-
+// vtable: 0x0195BD10
+class Asura_PFX_Effect_PostCreateFunctor_Container : public Asura_PFX_Effect_PostCreateFunctor {
+public:
+    Asura_PFX_Effect_PostCreateFunctor_Container(const Asura_Entity_PFX_Effect_Data &xData, const unsigned int uOwnerGuid);
+    virtual void PostCreate(Asura_PFX_Effect *pxEffect);
+private:
+    /* 0x0004 */ const Asura_Entity_PFX_Effect_Data &m_xData;
+    /* 0x0008 */ unsigned int m_uOwnerGuid;
+};
 
 
 // match: 0x00EAF590
@@ -5722,25 +5722,23 @@ Asura_ClientContainerInstance_PFX::Asura_ClientContainerInstance_PFX(const Asura
         }
     }
 }
+
 // match: 0x00EAF700
 Asura_ClientContainerInstance_PFX::~Asura_ClientContainerInstance_PFX()
 {
     const bool bImmediate = Asura_Container_System::IsDoingStateChange() == false;
     StopEffect(bImmediate);
 }
-class Asura_PFX_Effect_PostCreateFunctor_Container : public Asura_PFX_Effect_PostCreateFunctor {
-public:
-    Asura_PFX_Effect_PostCreateFunctor_Container(const Asura_Entity_PFX_Effect_Data &xData, const unsigned int uOwnerGuid);
-    virtual void PostCreate(Asura_PFX_Effect *pxEffect);
-private:
-    /* 0x0004 */ const Asura_Entity_PFX_Effect_Data &m_xData;
-    /* 0x0008 */ unsigned int m_uOwnerGuid;
-};
+
+
+
+
+
+
 // match: 0x00EAFA60
 Asura_PFX_Effect_PostCreateFunctor_Container::Asura_PFX_Effect_PostCreateFunctor_Container(const Asura_Entity_PFX_Effect_Data &xData, const unsigned int uOwnerGuid)
     : m_xData(xData), m_uOwnerGuid(uOwnerGuid)
-{
-}
+{ }
 // match: 0x00EAFAE0
 void Asura_PFX_Effect_PostCreateFunctor_Container::PostCreate(Asura_PFX_Effect *pxEffect)
 {
@@ -5762,6 +5760,8 @@ void Asura_PFX_Effect_PostCreateFunctor_Container::PostCreate(Asura_PFX_Effect *
         pxEffect->SetSpline(m_xData.m_pxSpline, false);
     }
 }
+
+
 
 
 
@@ -8261,11 +8261,11 @@ void Asura_ClientContainerInstance_LinearForce::ApplyLinearImpulseToObject(Apply
 
 
 
+
 // match: 0x00EB9CA0
 Asura_ClientContainerInstance_BaseConstraint::Asura_ClientContainerInstance_BaseConstraint(const Asura_Container_BaseConstraint &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
-    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_iConstraintHandle(-1)
+    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_iConstraintHandle(-1), m_fHealthOnCreation(xContainer.GetParam().GetHealth())
 {
-    m_fHealthOnCreation = xContainer.GetParam().GetHealth();
 }
 // match: 0x00EB9E90
 Asura_ClientContainerInstance_BaseConstraint::~Asura_ClientContainerInstance_BaseConstraint()
