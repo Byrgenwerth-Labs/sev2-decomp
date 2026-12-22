@@ -79,9 +79,9 @@ private:
 
 class Asura_FSFX_Handler {
     struct CompareTemplatesFunction {
+        // match: 0x00F6C8B0
         template <typename T>
-        static int Compare(const T xTemplate1, const T xTemplate2)
-        {
+        static int Compare(const T xTemplate1, const T xTemplate2) {
             return Asura_FSFX_Handler::CompareTemplates(xTemplate1, xTemplate2);
         }
     };

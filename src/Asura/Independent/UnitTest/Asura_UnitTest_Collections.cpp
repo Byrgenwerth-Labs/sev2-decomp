@@ -483,8 +483,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestClear(CollectionTyp
 
 
 
-// match: 0x0126EF90
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// 0x0126EF90, the instance named here before, is not MATCH: VC9 -ZI temp layout ($T id mod 1024)
+// match: 0x01275510
 template <typename CollectionType, typename KeyType>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestReserveSizeAndCapacity(CollectionType &xCollection) {
     const unsigned int uHalfNumEntries = g_uTotalNumbers / 2;

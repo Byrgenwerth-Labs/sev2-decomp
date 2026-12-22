@@ -871,7 +871,7 @@ public:
     typedef Asura_TemplateTree<unsigned int, DATA, Asura_TemplateTree_DefaultCompareFunction> PARENT;
     // match: 0x00BDB560
     Asura_TemplateHashTree() : PARENT() { }
-    DATA *GetDataByName(const char *szName) const { return PARENT::GetData(Asura_GetHashID(szName), true); }
+    DATA *GetDataByName(const char *szSearchName) const { return PARENT::GetData(Asura_GetHashID(szSearchName), true); } // match: 0x01033CD0
     // match: 0x00E4C500
     DATA *GetDataByHash(const unsigned int uSearchHash, const bool bSearchParentTree = true) const { return PARENT::GetData(uSearchHash, bSearchParentTree); }
     // match: 0x00BDFDF0

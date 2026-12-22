@@ -103,12 +103,12 @@ private:
 
 
 
-
-
-
-
 // vtable: 0x019B5D88
-class MemHeapGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: /* match: 0x01393FA0 */ MemHeapGeneralTestsTest() : PARENT("MemHeap: GeneralTests") {} protected: virtual void PerformTest(); }; /* data: 0x01E5C98C */ MemHeapGeneralTestsTest MemHeapGeneralTestsInstance;
+class MemHeapGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
+// match: 0x01393FA0
+    MemHeapGeneralTestsTest() : PARENT("MemHeap: GeneralTests") {} protected: virtual void PerformTest(); };
+// data: 0x01E5C98C
+MemHeapGeneralTestsTest MemHeapGeneralTestsInstance;
 
 // data: 0x01E5C984
 static Asura_Memory_Page *g_pxMemPage = NULL;

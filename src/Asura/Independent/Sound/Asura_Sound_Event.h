@@ -299,7 +299,7 @@ public:
     const char *GetName() const { return m_xEventName.GetString(); }
     const char *GetEventType() const;
     const char *GetEventSubType() const;
-    const char *GetMixerChannelName() const { return m_xMixerChannelName.GetString(); }
+    const char *GetMixerChannelName() const { return m_xMixerChannelName.GetString(); } // match: 0x011BF220
     const char *GetFilename() const;
     const char *GetInstanceGroupName() const;
     bool IsGlobalSound() const;
