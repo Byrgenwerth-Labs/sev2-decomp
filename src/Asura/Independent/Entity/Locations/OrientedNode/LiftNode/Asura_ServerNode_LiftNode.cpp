@@ -107,17 +107,17 @@ void Asura_ServerNode_LiftNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
+
     if (iVersion <= CURRENT_CHUNK_VERSION) {
+
+
         Asura_ServerNode_OrientedNode::ReadFromChunkStream(xStream);
+
+
         Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uLiftNodeFlags);
         xStream >> xFlagsBitfield;
+
     } else {
-
-
-
-
-
-
 
         ASURA_ASSERTF(false, "Asura_ServerNode_LiftNode::ReadFromChunkStream - unhandled chunk version (%d)", iVersion);
     }
@@ -125,28 +125,30 @@ void Asura_ServerNode_LiftNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 // match: 0x00DE9DC0
 void Asura_ServerNode_LiftNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
+
+
+
     xStream << static_cast<int>(CURRENT_CHUNK_VERSION);
+
+
     Asura_ServerNode_OrientedNode::WriteToChunkStream(xStream);
+
+
     Asura_WriteToStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uLiftNodeFlags);
     xFlagsBitfield.Add(m_bStopHere, 1u);
     xFlagsBitfield.Add(m_bBlockWhenOccupied, 1u);
     xFlagsBitfield.Add(m_bBlockWhenUnoccupied, 1u);
     xStream << xFlagsBitfield;
+
+
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00DE9EE0
 bool Asura_ServerNode_LiftNode::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
     if (usClassification == 63) {
+
         return true;
     }
+
     return Asura_ServerNode_OrientedNode::IsBaseOrDerivativeOf(usClassification);
 }

@@ -9,7 +9,7 @@ class Asura_Message;
 class Asura_Vector_3;
 // vtable: 0x019F0208
 // vtable: 0x019F0278
-// pdbx: 0x1225A, 128 bytes
+
 class Sniper2_ClientEntity_AmmoMarker : public Asura_Entity_Renderable {
 public:
     virtual ~Sniper2_ClientEntity_AmmoMarker();

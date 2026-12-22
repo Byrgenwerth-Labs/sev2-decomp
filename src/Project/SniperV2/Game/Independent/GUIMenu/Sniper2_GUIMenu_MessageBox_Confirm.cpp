@@ -69,12 +69,12 @@ void Sniper2_GUIMenu_MessageBox_Confirm::OpenConfirmExecute(void (__cdecl *pfnEx
 bool Sniper2_GUIMenu_MessageBox_Confirm::OnPopulate()
 {
     const wchar_t *wszLocalText = NULL;
+
     if (Asura_HashedLocalisedText::IsValidString(0x33155F, m_uConfirmationText)) {
+
+
         wszLocalText = Asura_HashedLocalisedText::GetString(0x33155F, m_uConfirmationText);
     }
-
-
-
 
 
     ASURA_ASSERT(wszLocalText, "Couldn't find confirmation text");
@@ -98,12 +98,12 @@ Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Confirm::OnUpd
         (Sniper2_Game::GetState() == SNIPER2_GAMESTATE_JOINING ||
          Sniper2_Game::GetState() == SNIPER2_GAMESTATE_WAITFORCLIENTS ||
          Sniper2_Game::GetState() == SNIPER2_GAMESTATE_FINISHINGINITIALISATION)) {
+
         return Asura_GUIMenu_MessageBox::RETV_JUST_CLOSE_MSGBOX;
     }
+
     return Asura_GUIMenu_MessageBox::RETV_CONTINUE_UPDATING;
 }
-
-
 // match: 0x017BB8A0
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Confirm::OnClickOK()
 {
@@ -165,7 +165,6 @@ void Sniper2_GUIMenu_MessageBox_Confirm::Reset()
     m_pfnCancel = NULL;
     m_bGoBack = false;
 }
-
 
 // data: 0x01E6A9F8
 Sniper2_GUIMenu_MessageBox_Confirm Sniper2_GUIMenu_MessageBox_Confirm::s_xConfirmPromptMsgBox;

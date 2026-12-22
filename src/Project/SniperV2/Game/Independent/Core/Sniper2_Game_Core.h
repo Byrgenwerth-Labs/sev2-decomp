@@ -13,7 +13,7 @@ class Sniper2_Player;
 class Sniper2_PlayerInfo_Stats;
 
 // guess: Sniper2_GameState_Action: read by 71 modules; narrowest common header (71 readers)
-// pdbx: 0x23660, 4 bytes
+
 enum Sniper2_GameState_Action {
     SNIPER2_GAMESTATE_ACTION_RESTART_LEVEL = 0,
     SNIPER2_GAMESTATE_ACTION_RESTART_CHECKPOINT = 1,
@@ -21,7 +21,7 @@ enum Sniper2_GameState_Action {
     SNIPER2_GAMESTATE_ACTION_WAITING_FOR_OTHER_PLAYER = 3,
 };
 
-// pdbx: 0x247BB, 1 bytes
+
 class Sniper2_Game_Core {
 public:
     enum {

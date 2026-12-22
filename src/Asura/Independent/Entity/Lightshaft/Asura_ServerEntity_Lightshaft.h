@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Vector_3;
 
-// pdbx: 0x157F0, 208 bytes
+
 class Asura_LightShaft_Parameters {
 public:
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
@@ -38,40 +38,40 @@ public:
     void CopyToThis(const Asura_LightShaft_Parameters &xParams);
 };
 
-// vtable: 0x0194C098
-class Asura_ServerEntity_LightShaft : public Asura_Entity_Server {
-public:
-    Asura_ServerEntity_LightShaft(unsigned short usClassification, unsigned int uGuid);
-    static Asura_Entity *Create(unsigned int uGuid);
-    static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    static void ExtractParamsFromChunkStream(Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream, unsigned int uVersion);
-    // match: 0x0160EB20
-    const Asura_LightShaft_Parameters &GetParams() const { return m_xParams; }
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 
-    // match: 0x00DD41B0
-    virtual bool CanBeSavedToChunk() const { return true; }
-    static Asura_ServerEntity_LightShaft *FindEntity(unsigned int);
-    // match: 0x00D86C30
-    static const Asura_Hashed_List<Asura_ServerEntity_LightShaft> *GetList() { return &s_xList; }
-    // match: 0x00D8FFD0
-    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xParams.m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
-    // match: 0x00DD41F0
-    virtual bool GetHasCreateMessage() const { return true; }
-    virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
-    virtual void MakeClientUpdateMessage();
-    virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
-    /* 0x0028 */ Asura_LightShaft_Parameters m_xParams;
-    static const unsigned int LIGHTSHAFT_CHUNK_VERSION = 4;
-    static void WriteParamsToChunkStream(const Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream);
-protected:
-    virtual ~Asura_ServerEntity_LightShaft();
-private:
-    static Asura_Hashed_List<Asura_ServerEntity_LightShaft> s_xList;
-public:
-    typedef Asura_Entity_Server PARENT;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // match: 0x00DD2490
@@ -86,6 +86,7 @@ inline void Asura_LightShaft_Parameters::SetDefaults()
 {
     m_xPosition.Zero();
     m_xOrientation.Identity();
+
     m_uFlags = 0u;
 
     m_afRadii[0] = 1.0f;
@@ -120,20 +121,26 @@ inline void Asura_LightShaft_Parameters::SetDefaults()
     m_xCoronaColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
+
+
+
+
+
 // match: 0x00DD3360
 inline Asura_LightShaft_Parameters &Asura_LightShaft_Parameters::operator=(const Asura_LightShaft_Parameters &xParams)
 {
     CopyToThis(xParams);
     return *this;
 }
-
 // match: 0x00DD33C0
 inline void Asura_LightShaft_Parameters::CopyToThis(const Asura_LightShaft_Parameters &xParams)
 {
     m_xPosition = xParams.m_xPosition;
     m_xOrientation = xParams.m_xOrientation;
     m_uFlags = xParams.m_uFlags;
-    for (unsigned int u = 0u; u < 2u; u++) {
+
+    for (unsigned int u = 0u; u < 2u; u++)
+    {
         m_afRadii[u] = xParams.m_afRadii[u];
         m_afDistances[u] = xParams.m_afDistances[u];
         m_axColours[u] = xParams.m_axColours[u];
@@ -142,10 +149,13 @@ inline void Asura_LightShaft_Parameters::CopyToThis(const Asura_LightShaft_Param
         m_afTextureUScales[u] = xParams.m_afTextureUScales[u];
         m_afTextureScrollRates[u] = xParams.m_afTextureScrollRates[u];
     }
+
     m_fFadeoutStart = xParams.m_fFadeoutStart;
     m_fFadeoutDist = xParams.m_fFadeoutDist;
+
     m_fFadeCloseStart = xParams.m_fFadeCloseStart;
     m_fFadeCloseDist = xParams.m_fFadeCloseDist;
+
     m_xCoronaTextureID = xParams.m_xCoronaTextureID;
     m_xCoronaTextureName = xParams.m_xCoronaTextureName;
     m_fCoronaSize = xParams.m_fCoronaSize;
@@ -153,3 +163,69 @@ inline void Asura_LightShaft_Parameters::CopyToThis(const Asura_LightShaft_Param
     m_fCoronaDepth = xParams.m_fCoronaDepth;
     m_xCoronaColour = xParams.m_xCoronaColour;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x0194C098
+class Asura_ServerEntity_LightShaft : public Asura_Entity_Server {
+public:
+    Asura_ServerEntity_LightShaft(unsigned short usClassification, unsigned int uGuid);
+    static Asura_Entity *Create(unsigned int uGuid);
+    static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
+    static void ExtractParamsFromChunkStream(Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream, unsigned int uVersion);
+    // match: 0x0160EB20
+    const Asura_LightShaft_Parameters &GetParams() const { return m_xParams; }
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+
+
+
+
+
+
+    // match: 0x00DD41B0
+    virtual bool CanBeSavedToChunk() const { return true; }
+    static Asura_ServerEntity_LightShaft *FindEntity(unsigned int);
+
+    // match: 0x00D86C30
+    static const Asura_Hashed_List<Asura_ServerEntity_LightShaft> *GetList() { return &s_xList; }
+
+    // match: 0x00D8FFD0
+    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xParams.m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DD41F0
+    virtual bool GetHasCreateMessage() const { return true; }
+    virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
+    virtual void MakeClientUpdateMessage();
+    virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
+    /* 0x0028 */ Asura_LightShaft_Parameters m_xParams;
+    static const unsigned int LIGHTSHAFT_CHUNK_VERSION = 4;
+    static void WriteParamsToChunkStream(const Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream);
+protected:
+    virtual ~Asura_ServerEntity_LightShaft();
+private:
+    static Asura_Hashed_List<Asura_ServerEntity_LightShaft> s_xList;
+public:
+    typedef Asura_Entity_Server PARENT;
+};

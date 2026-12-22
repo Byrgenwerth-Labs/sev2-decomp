@@ -35,14 +35,14 @@ Axon_BehaviourParams_BTA_LeaveGS2Node::Axon_BehaviourParams_BTA_LeaveGS2Node(con
     : PARENT(AXON_BEHAVIOUR_TYPE_BTA_LEAVE_GS2_NODE, uBehaviourType), m_xLinkGuid(Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_GS2Spline), Axon_MetaValue::METATYPE_CONSTANT)
 {
 
-}
 
+
+}
 // match: 0x0185CBA0
 bool Axon_BehaviourParams_BTA_LeaveGS2Node::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTA_LEAVE_GS2_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
-
 // match: 0x0185CC20
 void Axon_BehaviourParams_BTA_LeaveGS2Node::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -62,7 +62,6 @@ void Axon_BehaviourParams_BTA_LeaveGS2Node::ReadFromChunkStream(Asura_Chunk_Stre
         m_xLinkGuid.ReadFromChunkStream(xStream);
     }
 }
-
 // match: 0x0185CD70
 void Axon_BehaviourParams_BTA_LeaveGS2Node::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

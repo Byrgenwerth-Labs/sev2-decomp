@@ -50,23 +50,23 @@
 
 
 // match: 0x016B37E0
-// Sniper2_InventoryGroup_Weapons::CreateItemFromType
 Sniper2_Inventory_Item *Sniper2_InventoryGroup_Weapons::CreateItemFromType(const int iType, const unsigned int uBlueprintHash)
 {
     switch (iType) {
+
+
+
     case SNIPER2_INVENTORYITEMTYPE_WEAPON_RANGED:
     case SNIPER2_INVENTORYITEMTYPE_BINOCULARS:
         return Sniper2_InventoryWeapon_RangedWeapon::CreateWeaponFromBlueprint(uBlueprintHash, *this);
     default:
         break;
     }
-
     return Sniper2_Inventory_Group::CreateItemFromType(iType, uBlueprintHash);
+
+
 }
-
-
 // match: 0x016B3880
-// Sniper2_InventoryGroup_Weapons::AddNewItem
 bool Sniper2_InventoryGroup_Weapons::AddNewItem(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup)
 {
     Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(FindItemByBlueprintHash(uHash));
@@ -199,39 +199,51 @@ bool Sniper2_InventoryGroup_Weapons::AddNewItem(const unsigned int uHash, unsign
 
 
 
-
-
-
-
 // match: 0x016B3DF0
-// Sniper2_InventoryGroup_Weapons::OnStateChange
 void Sniper2_InventoryGroup_Weapons::OnStateChange(const unsigned int uOldState, const unsigned int uNewState)
 {
+
     if (uNewState != DEACTIVATING_CURRENT_ITEM) {
+
         Sniper2_Inventory_Group::OnStateChange(uOldState, uNewState);
     }
 
     Sniper2_ClientEntity_PhysicalObject *pxClient = GetParentSystem().GetParentClient();
     const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(GetCurrentInventoryItem());
 
+
     switch (uNewState) {
+
+
     case ACTIVATING_CURRENT_ITEM: {
         if (pxWeapon != NULL && pxClient != NULL) {
+
             unsigned int uActivationDeltaAnimHash = 0u;
             unsigned int uActivationAnimHash = pxWeapon->GetActivationActorAnim(&uActivationDeltaAnimHash);
             pxClient->ChangeToNewWeapon(false, uActivationAnimHash, uActivationDeltaAnimHash);
         }
         break;
     }
+
+
     case DEACTIVATING_CURRENT_ITEM: {
         if (pxClient != NULL && pxClient->IsPlayer()) {
+
             Sniper2_ClientEntity_Actor *pxActor = static_cast<Sniper2_ClientEntity_Actor *>(pxClient);
             if (pxActor != NULL) {
+
+
                 pxActor->TeleportWeaponToStorageMarkerPoint(true);
             }
+
         } else {
+
             Sniper2_Inventory_Group::OnStateChange(uOldState, uNewState);
         }
+
+
+
+
         break;
     }
     default:
@@ -252,83 +264,67 @@ void Sniper2_InventoryGroup_Weapons::OnStateChange(const unsigned int uOldState,
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x016B3FC0
-// Sniper2_InventoryGroup_Weapons::Update
 void Sniper2_InventoryGroup_Weapons::Update()
 {
+
     Sniper2_Inventory_Group::Update();
 
-    if (GetParentSystem().IsServerSide()) {
-        if (GetParentSystem().IsPlayer()) {
-            if (GetCurrentInventoryItem()) {
-                if (GetCurrentInventoryItem()->GetWeaponType() == SNIPER2_WT_BINS) {
-                    Asura_ServerEntity_ActionTrigger::TriggerAction(0x9DDECD73);
-                }
-            }
+    if (GetParentSystem().IsServerSide() && GetParentSystem().IsPlayer()) {
+
+
+        if (GetCurrentInventoryItem() && GetCurrentInventoryItem()->GetWeaponType() == SNIPER2_WT_BINS) {
+
+            Asura_ServerEntity_ActionTrigger::TriggerAction(0x9DDECD73);
         }
     }
 }
 
+
 // match: 0x016B4080
-// Sniper2_InventoryGroup_Weapons::AutoSetDefaultWeapon
 void Sniper2_InventoryGroup_Weapons::AutoSetDefaultWeapon()
 {
     unsigned int uWeapon = GetWeaponBySlot(SNIPER2_WEAPON_SLOT_SNIPERRIFLE);
     if (uWeapon == 0u) {
+
         uWeapon = GetWeaponBySlot(SNIPER2_WEAPON_SLOT_OTHER);
     }
     if (uWeapon == 0u) {
+
         uWeapon = GetWeaponBySlot(SNIPER2_WEAPON_SLOT_PISTOL);
     }
     if (uWeapon != 0u) {
+
         SetDefaultItem(uWeapon);
     }
 }
 
-
 // match: 0x016B4120
-// Sniper2_InventoryGroup_Weapons::GetItemOfType
 const Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetItemOfType(Sniper2InventoryItemType eType) const
 {
     Asura_TemplateHashTree_ConstIterator<Sniper2_Inventory_Item *> xIterator(m_xItemTree);
+
     while (!xIterator.Done()) {
+
         const Sniper2_Inventory_Item *const *ppxCurrentItem = xIterator.GetCurrent();
         const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = (ppxCurrentItem != NULL) ? static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem) : NULL;
+
         if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetItemType() == eType) {
+
             return pxCurrentWeapon;
         }
+
         xIterator.Next();
     }
+
     return NULL;
 }
-
-
-
 // match: 0x016B4270
-// Sniper2_InventoryGroup_Weapons::GetWeaponBySlot
 unsigned int Sniper2_InventoryGroup_Weapons::GetWeaponBySlot(SNIPER2_WEAPON_SLOT eSlot) const
 {
     return FindPriorityItem(eSlot);
 }
-
 // match: 0x016B42D0
-// Sniper2_InventoryGroup_Weapons::GetWeaponPtrBySlot
 Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetWeaponPtrBySlot(SNIPER2_WEAPON_SLOT eSlot) const
 {
     unsigned int uWeaponHash = FindPriorityItem(eSlot);
@@ -336,107 +332,114 @@ Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetWeaponP
 }
 
 // match: 0x016B4340
-// Sniper2_InventoryGroup_Weapons::GetCanSetNewItem
 bool Sniper2_InventoryGroup_Weapons::GetCanSetNewItem(const bool bInstant) const
 {
     return Sniper2_Inventory_Group::GetCanSetNewItem(bInstant);
 }
-
 // match: 0x016B43A0
-// Sniper2_InventoryGroup_Weapons::Sniper2_InventoryGroup_Weapons
 Sniper2_InventoryGroup_Weapons::Sniper2_InventoryGroup_Weapons(Sniper2_Inventory_System &xSystem, unsigned int uWeaponGroupHash)
     : Sniper2_Inventory_Group(xSystem, uWeaponGroupHash, Sniper2_Inventory_Group::WEAPON)
 {
     SetAllowSelectionOfEmptyItems(true);
     SetGroupType(Sniper2_Inventory_Group::WEAPON);
 }
-
-
 // match: 0x016B45A0
-// Sniper2_InventoryGroup_Weapons::GetItemByAmmoType
 const Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetItemByAmmoType(const unsigned int uAmmoType) const
 {
     Asura_TemplateHashTree_ConstIterator<Sniper2_Inventory_Item *> xIterator(m_xItemTree);
+
     while (!xIterator.Done()) {
+
         Sniper2_Inventory_Item *const *ppxCurrentItem = xIterator.GetCurrent();
         if (ppxCurrentItem != NULL) {
+
             const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem);
+
             if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetAmmoType() == uAmmoType) {
+
                 return pxCurrentWeapon;
             }
         }
+
         xIterator.Next();
     }
+
     return NULL;
 }
-
-
-
 // match: 0x016B46E0
-// Sniper2_InventoryGroup_Weapons::GetItemByAmmoType
 Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetItemByAmmoType(const unsigned int uAmmoType)
 {
     Asura_TemplateHashTree_Iterator<Sniper2_Inventory_Item *> xIterator(m_xItemTree);
+
     while (!xIterator.Done()) {
+
         Sniper2_Inventory_Item **ppxCurrentItem = xIterator.GetCurrent();
         if (ppxCurrentItem != NULL) {
+
             Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem);
+
             if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetAmmoType() == uAmmoType) {
+
                 return pxCurrentWeapon;
             }
         }
+
         xIterator.Next();
     }
+
     return NULL;
 }
-
-
-
 // match: 0x016B4820
-// Sniper2_InventoryGroup_Weapons::GetWeaponByWeaponType
 Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryGroup_Weapons::GetWeaponByWeaponType(SNIPER2_WEAPON_TYPE eWeaponType)
 {
     Asura_TemplateHashTree_Iterator<Sniper2_Inventory_Item *> xIterator(m_xItemTree);
+
     while (!xIterator.Done()) {
+
         Sniper2_Inventory_Item **ppxCurrentItem = xIterator.GetCurrent();
         if (ppxCurrentItem != NULL) {
+
             Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(*ppxCurrentItem);
+
             if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == eWeaponType) {
+
                 return pxCurrentWeapon;
             }
         }
+
         xIterator.Next();
     }
+
     return NULL;
 }
-
-
 // match: 0x016B4950
-// Sniper2_InventoryGroup_Weapons::IsPrimaryWeapon
 bool Sniper2_InventoryGroup_Weapons::IsPrimaryWeapon(unsigned int uWeaponHash) const
 {
     bool bIsPrimary = false;
+
+
     const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(GetItem(uWeaponHash));
-
-
     ASURA_ASSERT(pxWeapon, "Invalid Weapon pointer in Sniper2_InventoryGroup_Weapons::IsPrimaryWeapon()");
     if (pxWeapon != NULL) {
+
         bIsPrimary = pxWeapon->IsPrimaryWeapon();
     }
+
     return bIsPrimary;
 }
-
 // match: 0x016B4A70
-// Sniper2_InventoryGroup_Weapons::IsItemSelectable
 bool Sniper2_InventoryGroup_Weapons::IsItemSelectable(const unsigned int uHash, bool bRequestOverrideDirectSelection) const
 {
-    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(GetItem(uHash));
 
+    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(GetItem(uHash));
     ASURA_ASSERT(pxWeapon, "Invalid Weapon pointer in Sniper2_InventoryGroup_Weapons::IsPrimaryWeapon()");
     if (pxWeapon != NULL) {
+
         if (!pxWeapon->DirectSelectionOnly(bRequestOverrideDirectSelection)) {
+
             return Sniper2_Inventory_Group::IsItemSelectable(uHash, false);
         }
     }
+
     return false;
 }

@@ -7,7 +7,7 @@ template <unsigned int BUFFER_SIZE> class Asura_StringBuffer;
 class Sniper2_PlayerProfile;
 
 // guess: SNIPER2_LOADSAVE_RESULT: read by 21 modules; narrowest common header (21 readers)
-// pdbx: 0x995C, 4 bytes
+
 enum SNIPER2_LOADSAVE_RESULT {
     SNIPER2_LOADSAVE_INACTIVE = 0,
     SNIPER2_LOADSAVE_IN_PROGRESS = 1,
@@ -18,7 +18,7 @@ enum SNIPER2_LOADSAVE_RESULT {
 };
 
 // guess: SNIPER2_LOADSAVE_STATES: read by 21 modules; narrowest common header (21 readers)
-// pdbx: 0x9CA2, 4 bytes
+
 enum SNIPER2_LOADSAVE_STATES {
     SNIPER2_LOADSAVE_STATES_IDLE = 0,
     SNIPER2_LOADSAVE_STATES_CHECKPOINT_AUTO_SAVE_REQUESTED = 1,
@@ -35,7 +35,7 @@ enum SNIPER2_LOADSAVE_STATES {
     SNIPER2_LOADSAVE_STATES_PROFILE_LOAD_REQUIRED = 12,
     SNIPER2_LOADSAVE_STATES_PROFILE_JUST_LOADED = 13,
 };
-// pdbx: 0x24743, 1 bytes
+
 class Sniper2_PlayerProfileLoadAndSave {
 public:
     static void Initialise(Sniper2_PlayerProfile *pxProfile);

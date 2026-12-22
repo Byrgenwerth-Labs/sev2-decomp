@@ -20,12 +20,12 @@
 
 
 
-
 // match: 0x0150D840
 Sniper2_Cutscene::Sniper2_Cutscene(const Asura_String &xName)
     : PARENT(xName)
 {
 }
+
 
 // match: 0x0150D970
 void Sniper2_Cutscene::ReadFromChunkStream(Asura_Chunk_Stream &xStream, const Asura_Chunk_Cutscene *pxChunk)
@@ -37,4 +37,6 @@ void Sniper2_Cutscene::ReadFromChunkStream(Asura_Chunk_Stream &xStream, const As
         unsigned int uVersion = 0;
         xStream >> uVersion;
     }
+
+
 }

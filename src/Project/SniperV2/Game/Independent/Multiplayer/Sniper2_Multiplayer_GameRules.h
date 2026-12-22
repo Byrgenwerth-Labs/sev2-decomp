@@ -2,7 +2,7 @@
 
 #include "Core/Sniper2_Settings.h"
 
-// pdbx: 0x23587, 1 bytes
+
 class Sniper2_Multiplayer_GameRules {
 public:
     static void Initialise();
@@ -58,7 +58,7 @@ private:
     static wchar_t *s_awszGameTypeName[];
 };
 // guess: Sniper2_Msg_StartGame: read by 2 modules; narrowest common header (15 readers)
-// pdbx: 0x141E3, 12 bytes
+
 class Sniper2_Msg_StartGame {
 public:
     /* 0x0000 */ float m_fGameStartTime;

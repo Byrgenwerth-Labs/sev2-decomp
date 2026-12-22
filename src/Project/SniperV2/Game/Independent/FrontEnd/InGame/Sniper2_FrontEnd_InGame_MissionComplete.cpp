@@ -91,59 +91,59 @@ void Sniper2_FrontEnd_InGame_MissionComplete::AddVariables()
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnInit(bool bHelp)
 {
     if (!bHelp) {
+
+
+
+
+
+
+
         g_xRandomIterator.Regenerate();
         g_fTimeToSwapStats = fRANDOM_STAT_TIMEOUT;
+
         for (unsigned int u = 0; u < 7; ++u) {
+
             int iRandomIndex = g_xRandomIterator.GetNext();
             g_auRandomisedStatsIDs[u] = g_auExtraStats[iRandomIndex];
         }
     }
+
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x016719F0
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnUpdate(bool bHelp)
 {
     if (!bHelp) {
+
         if (g_fTimeToSwapStats > 0.0f) {
+
             g_fTimeToSwapStats -= Asura_Timers::GetFrameTime();
+
         } else {
+
+
             for (unsigned int uTimes = 0; uTimes < 3; ++uTimes) {
+
                 unsigned int uFirstStatID = g_auRandomisedStatsIDs[0];
                 for (unsigned int u = 0; u < 6; ++u) {
+
                     g_auRandomisedStatsIDs[u] = g_auRandomisedStatsIDs[u + 1];
                 }
                 g_auRandomisedStatsIDs[6] = uFirstStatID;
             }
+
+
             g_fTimeToSwapStats = fRANDOM_STAT_TIMEOUT;
         }
+
     } else {
+
         Asura_CommandConsole::PrintRaw(L"Mission complete menu update");
     }
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01671B10
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnDeInit(bool bHelp)
 {
@@ -160,126 +160,126 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_OnDeInit(bool bHelp)
 // match: 0x01671B40
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateTitleText(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
-    if (bInterrogate || bHelp) {
-        return true;
-    }
+    if (bInterrogate || bHelp) { return true; }
+
     const wchar_t *wszTitle = L"Mission Success / Failed";
+
+
     if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x17259534)) {
+
         wszTitle = Asura_HashedLocalisedText::GetString(0x33155F, 0x17259534);
     }
+
     if (Sniper2_Settings::IsMultiPlayer()) {
+
+
         const Sniper2_Message_EndLevel &xEndGameReason = Sniper2_Game::GetEndGameReason();
         if (!xEndGameReason.GetIsSuccess()) {
+
             if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x7E1E54EC)) {
+
                 wszTitle = Asura_HashedLocalisedText::GetString(0x33155F, 0x7E1E54EC);
             }
         }
     }
+
     Asura_CommandConsole::PrintRaw(wszTitle);
+
     return true;
 }
-
-
-
-
-
-
-
-
-
 // match: 0x01671CA0
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateSubtitleText(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
-    if (bInterrogate || bHelp) {
-        return true;
-    }
+    if (bInterrogate || bHelp) { return true; }
+
     const wchar_t *wszSubtitle = L"";
+
     if (s_uMissionCompleteSubtitleTextHashID != 0u) {
+
         wszSubtitle = Asura_HashedLocalisedText::GetString(0x33155F, s_uMissionCompleteSubtitleTextHashID);
+
     } else if (Sniper2_Settings::IsMultiPlayer()) {
+
+
         const Sniper2_Message_EndLevel &xEndGameReason = Sniper2_Game::GetEndGameReason();
         if (!xEndGameReason.GetIsSuccess()) {
+
             if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0xC12B4DA7)) {
+
                 wszSubtitle = Asura_HashedLocalisedText::GetString(0x33155F, 0xC12B4DA7);
             }
         }
     }
+
+
     Asura_CommandConsole::PrintRaw(wszSubtitle);
     return true;
 }
-
-
-
-
-
-
-
-
 // match: 0x01671DB0
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_MissionCleared(bool bHelp)
 {
     if (bHelp) {
+
         Asura_CommandConsole::PrintRaw(L"Check if mission was cleared (succesful)");
+
     } else {
+
+
         const Sniper2_Message_EndLevel &xEndGameReason = Sniper2_Game::GetEndGameReason();
         Asura_CommandConsole::PrintRaw(xEndGameReason.GetIsSuccess() ? L"1" : L"0");
     }
     return true;
 }
-
-
-
-
 // match: 0x01671E60
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_ContinueToNextLevel(bool bHelp)
 {
     if (bHelp) {
+
         Asura_CommandConsole::PrintRaw(L"Continue to the next level in the campaign");
+
     } else {
+
         Sniper2_Game_Core::SendActionQueryMessage(SNIPER2_GAMESTATE_ACTION_CONTINUE_CAMPAIGN);
     }
     return true;
 }
-
-
-
 // match: 0x01671ED0
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateRandomStatName(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
-    if (bInterrogate || bHelp) {
-        return true;
-    }
+    if (bInterrogate || bHelp) { return true; }
+
     if (uIndex < 3u) {
+
         unsigned int uStatID = g_auRandomisedStatsIDs[uIndex];
         const wchar_t *pxStatName = Sniper2_Stats::GetLocalisedNameFromStatID(uStatID);
         Asura_CommandConsole::PrintRaw(pxStatName);
         return true;
     }
+
     return false;
 }
-
 // match: 0x01671F70
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateRandomStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
-    if (bInterrogate || bHelp) {
-
-        return true;
-    }
+    if (bInterrogate || bHelp) { return true; }
 
     if (g_fTimeToSwapStats == fRANDOM_STAT_TIMEOUT) {
-        Asura_CommandConsole::PrintRaw(L" ");
 
+
+        Asura_CommandConsole::PrintRaw(L" ");
         return true;
     }
-
     if (uIndex < 3u) {
+
+
         unsigned int uStatID = g_auRandomisedStatsIDs[uIndex];
         unsigned int uStatValue = Sniper2_Leaderboards::GetStatResultById(uStatID, 999u);
-
         if (uStatID != 1022u) {
 
             Asura_CommandConsole::Printf(L"%d", uStatValue);
+
         } else {
+
 
             unsigned int uHours = uStatValue / 3600;
             unsigned int uRemainingTime = uStatValue % 3600;
@@ -296,54 +296,54 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateRandomStatValue(unsign
 // match: 0x016720D0
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateFixedStatHeader(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
-    if (bInterrogate || bHelp) {
-        return true;
-    }
+    if (bInterrogate || bHelp) { return true; }
+
     if (uIndex < 3u) {
+
         ASURA_ASSERT(Sniper2_Settings::GetGameType() <= SNIPER2_NUM_GAMETYPES, "Invalid game type");
         unsigned int uCurrentGameType = Sniper2_Settings::GetGameType() % 4;
         if (uCurrentGameType < 4u) {
+
             unsigned int uStatID = g_auFixedStats[uCurrentGameType][uIndex];
             const wchar_t *pxStatName = NULL;
             if (uStatID != 0u) {
+
                 pxStatName = Sniper2_Stats::GetLocalisedNameFromStatID(uStatID);
             }
             if (pxStatName != NULL) {
+
                 Asura_CommandConsole::PrintRaw(pxStatName);
+
             } else {
+
                 Asura_CommandConsole::PrintRaw(L"");
             }
         }
+
         return true;
     }
+
     return false;
 }
-
-
-
-
-
-
-
 
 // match: 0x01672230
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulatePlayerName(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp)
 {
-    if (bInterrogate || bHelp) {
-        return true;
-    }
+    if (bInterrogate || bHelp) { return true; }
+
+
     if (uPlayerIndex < Asura_Lobby_System::GetNumPlayers()) {
+
         const Asura_Lobby_Player *pxLobbyPlayer = Asura_Lobby_System::GetPlayerByIndex(uPlayerIndex);
         if (pxLobbyPlayer != NULL) {
+
             Asura_CommandConsole::PrintRaw(pxLobbyPlayer->GetName());
             return true;
         }
     }
+
     return false;
 }
-
-
-
 // match: 0x016722D0
 bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateFirstStatValue(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
@@ -390,35 +390,51 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::Cmd_PopulateThirdCombinedStatValue
 bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateStatValue(unsigned int uPlayerIndex, unsigned int StatIndex)
 {
     bool bIsLocalPlayer = true;
+
     const Asura_Lobby_Player *pxLobbyPlayer = NULL;
     if (uPlayerIndex < Asura_Lobby_System::GetNumPlayers()) {
+
         pxLobbyPlayer = Asura_Lobby_System::GetPlayerByIndex(uPlayerIndex);
         if (pxLobbyPlayer != NULL) {
+
             bIsLocalPlayer = pxLobbyPlayer->IsLocalPlayer();
         }
     }
 
 
-
-
-
     ASURA_ASSERT(Sniper2_Settings::GetGameType() <= SNIPER2_NUM_GAMETYPES, "Invalid game type");
     unsigned int uCurrentGameType = Sniper2_Settings::GetGameType() % 4;
     if (uCurrentGameType < 4u) {
+
         unsigned int uStatID = g_auFixedStats[uCurrentGameType][StatIndex];
+
         if (uStatID == 0u) {
+
+
             Asura_CommandConsole::PrintRaw(L"");
             return true;
         }
+
         if (bIsLocalPlayer) {
+
+
             unsigned int uValue = Sniper2_Leaderboards::GetStatResultById(uStatID, 999u);
             Asura_CommandConsole::Printf(L"%d", uValue);
+
+
         } else {
+
+
+
             if (pxLobbyPlayer != NULL) {
+
                 unsigned int uStatValue = 0u;
+
                 const Sniper2_Lobby_Player_Data *pxPlayerData = reinterpret_cast<const Sniper2_Lobby_Player_Data *>(pxLobbyPlayer->GetProjectClientData()); // RULE-EXCEPTION: R4, GetProjectClientData returns const unsigned char *
                 if (pxPlayerData != NULL) {
+
                     switch (StatIndex) {
+
                     case 0:
                         uStatValue = pxPlayerData->m_uStat0;
                         break;
@@ -429,22 +445,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateStatValue(unsigned int uPl
                         uStatValue = pxPlayerData->m_uStat2;
                         break;
                     default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                         ASURA_ASSERT(false, "Invalid stat index");
                         break;
                     }
@@ -454,41 +454,64 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateStatValue(unsigned int uPl
         }
         return true;
     }
+
     return false;
 }
-
 // match: 0x01672800
 bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateCombinedStatValue(unsigned int StatIndex)
 {
     ASURA_ASSERT(Sniper2_Settings::GetGameType() <= SNIPER2_NUM_GAMETYPES, "Invalid game type");
     unsigned int uCurrentGameType = Sniper2_Settings::GetGameType() % 4;
     unsigned int uStatID = 0u;
+
     if (uCurrentGameType < 4u) {
+
         uStatID = g_auFixedStats[uCurrentGameType][StatIndex];
+
         if (uStatID == 0u) {
+
+
             Asura_CommandConsole::PrintRaw(L"");
             return true;
         }
     }
+
+
     unsigned int uCombinedStatValue = 0u;
+
+
     for (unsigned int uPlayerIndex = 0; uPlayerIndex < Asura_Lobby_System::GetNumPlayers(); ++uPlayerIndex) {
+
         bool bIsLocalPlayer = true;
         const Asura_Lobby_Player *pxLobbyPlayer = NULL;
         if (uPlayerIndex < Asura_Lobby_System::GetNumPlayers()) {
+
             pxLobbyPlayer = Asura_Lobby_System::GetPlayerByIndex(uPlayerIndex);
             if (pxLobbyPlayer != NULL) {
+
                 bIsLocalPlayer = pxLobbyPlayer->IsLocalPlayer();
             }
         }
+
         if (bIsLocalPlayer) {
+
+
             unsigned int uValue = Sniper2_Leaderboards::GetStatResultById(uStatID, 999u);
             uCombinedStatValue += uValue;
+
+
         } else {
+
+
             if (pxLobbyPlayer != NULL) {
+
                 unsigned int uStatValue = 0u;
+
                 const Sniper2_Lobby_Player_Data *pxPlayerData = reinterpret_cast<const Sniper2_Lobby_Player_Data *>(pxLobbyPlayer->GetProjectClientData()); // RULE-EXCEPTION: R4, GetProjectClientData returns const unsigned char *
                 if (pxPlayerData != NULL) {
+
                     switch (StatIndex) {
+
                     case 0:
                         uStatValue = pxPlayerData->m_uStat0;
                         break;
@@ -499,29 +522,6 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateCombinedStatValue(unsigned
                         uStatValue = pxPlayerData->m_uStat2;
                         break;
                     default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                         ASURA_ASSERT(false, "Invalid stat index");
                         break;
                     }
@@ -530,6 +530,7 @@ bool Sniper2_FrontEnd_InGame_MissionComplete::PopulateCombinedStatValue(unsigned
             }
         }
     }
+
     Asura_CommandConsole::Printf(L"%d", uCombinedStatValue);
     return true;
 }

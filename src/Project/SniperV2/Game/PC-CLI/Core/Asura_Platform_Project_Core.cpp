@@ -33,25 +33,19 @@
 
 
 
-
-
-
-
 // match: 0x017D7AB0
-// Asura_Core::PlatformProject_EarlyInitialise
 void Asura_Core::PlatformProject_EarlyInitialise()
 {
 
 
 
 }
-
-
 // match: 0x017D7AE0
-// Asura_Core::PlatformProject_LateInitialise
 void Asura_Core::PlatformProject_LateInitialise()
 {
+
     Asura_Windows::SetPauseWhileMinimised(false);
+
 }
 
 
@@ -68,7 +62,6 @@ void Asura_Core::PlatformProject_LateInitialise()
 
 
 // match: 0x017D7B70
-// Sniper2_Settings::GetMenuControlMapping
 const Asura_ControlMapping *Sniper2_Settings::GetMenuControlMapping(unsigned int &uControlID, unsigned int &uCurrentControllerIndex)
 {
     Asura_ControlMap *pxCurrentControlMap;
