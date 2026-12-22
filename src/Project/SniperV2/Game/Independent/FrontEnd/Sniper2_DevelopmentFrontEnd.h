@@ -66,9 +66,9 @@ public:
     static void Update();
     static void Shutdown();
     static unsigned int GetButtonKeyID(SNIPER2_DFE_BUTTON);
-    static bool IsSetupComplete();
-    static bool IsUserFrontEndRequested();
-    static bool IsQuitRequested();
+
+
+
     static unsigned int s_auDFEControls[NUM_SNIPER2_DFE_BUTTON];
     static bool UsingDevFE();
     static SNIPER2_DFE_GAMEMODES GetGameMode();
@@ -77,6 +77,26 @@ public:
     static SNIPER2_DFE_MPCONNECTION GetCurrentMPConnection();
     static bool GetMPConnectionChosen();
     static void FindLevelName(unsigned int, Asura_String &);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014E8AB0
+    static bool IsSetupComplete() { return s_bSetupComplete; }
+    // match: 0x014E8AF0
+    static bool IsUserFrontEndRequested() { return s_bUserFrontEndRequested; }
+    // match: 0x014E8B30
+    static bool IsQuitRequested() { return s_bQuitRequested; }
 private:
     static void AddLevelFile(const char *);
     static void GetLevelFiles(Asura_List<Asura_String> &);

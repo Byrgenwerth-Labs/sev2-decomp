@@ -92,6 +92,7 @@
 #include "FrontEnd/Sniper2_FrontEnd_CareerStats.h"
 #include "FrontEnd/Sniper2_FrontEnd_Coop.h"
 #include "FrontEnd/Sniper2_FrontEnd_CreatingGame.h"
+#include "FrontEnd/Sniper2_FrontEnd_HashIDs.h"
 #include "FrontEnd/Sniper2_FrontEnd_InGame.h"
 #include "FrontEnd/Sniper2_FrontEnd_LeaderBoards.h"
 #include "FrontEnd/Sniper2_FrontEnd_Lobby.h"
@@ -121,7 +122,6 @@
 #include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Sniper2_Messages.h"
 #include "Core/Asura_TextureManagement.h"
-
 
 
 

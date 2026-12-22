@@ -4,8 +4,8 @@
 
 class Asura_Mempool {
 public:
-    Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool = NULL);
-    ~Asura_Mempool();
+
+
     bool DidAllocationSucceed() const;
 
 
@@ -26,42 +26,42 @@ public:
 
 
 
+    // match: 0x00CB4610
+    Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool = NULL) {
+
+        ASURA_ASSERT(uElementSize > 0, "Invalid element size.");
+        ASURA_ASSERT(uNumElements > 0, "Invalid element count.");
 
 
 
 
 
+        ASURA_ASSERT(uElementSize >= sizeof(u_char*), "Elements are too small.");
+
+        m_bAllocatedOwnPool = pucPool == NULL;
+        m_pucPool = pucPool ? pucPool : new unsigned char[uElementSize * uNumElements];
 
 
+        m_pbAllocatedElement = m_bAllocatedOwnPool ? new bool[uNumElements] : NULL;
 
 
+        m_uElementSize = uElementSize;
+        m_uNumElements = uNumElements;
+
+        Reset();
+    }
+    // match: 0x00CB4B80
+    ~Asura_Mempool()
+    {
+
+        delete[] m_pbAllocatedElement;
 
 
+        if (m_bAllocatedOwnPool) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            delete[] m_pucPool;
+        }
+    }
 
 
     // match: 0x00D62660
@@ -109,34 +109,34 @@ public:
         Asura_Mem::Copy(pMem, &m_pucNextFreeElement, sizeof(m_pucNextFreeElement));
         m_pucNextFreeElement = static_cast<unsigned char *>(pMem);
     }
+    // match: 0x00CB4840
+    void Reset() {
+        m_pucNextFreeElement = m_pucPool;
+        if (!m_pucNextFreeElement) { return; }
 
-    void Reset();
+        for (unsigned int u = 0; u < m_uNumElements - 1; u++) {
 
+            unsigned char *pucNode = m_pucPool + u * m_uElementSize;
+            unsigned char *pucNextNode = m_pucPool + (u + 1) * m_uElementSize;
 
+            Asura_Mem::Copy(pucNode, &pucNextNode, sizeof(pucNextNode));
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
+        unsigned char *pucNULL = NULL;
+        Asura_Mem::Copy(m_pucPool + (m_uNumElements - 1) * m_uElementSize, &pucNULL, sizeof(pucNULL));
 
 
+        if (m_pbAllocatedElement != NULL) {
+
+            for (unsigned int u = 0; u < m_uNumElements; u++) {
+
+                m_pbAllocatedElement[u] = false;
+            }
+        }
 
 
-
-
-
-
-
-
-
+        m_uNumAllocated = 0;
+    }
 
     // match: 0x00D62E00
     unsigned int GetNumAllocated() const { return m_uNumAllocated; }
@@ -144,8 +144,35 @@ public:
     unsigned int GetSizeOfElement() const { return m_uElementSize; }
     bool AllocatedThisMemory(const void *pMem) const;
 private:
-    unsigned char *GetElementAddress(const unsigned int uElement) const;
-    bool IsFree(const unsigned int uElement) const;
+    friend class Asura_Mempool_ConstIterator;
+
+
+
+
+
+    // match: 0x01072A00
+    unsigned char *GetElementAddress(const unsigned int uElement) const
+    {
+        return m_pucPool + (uElement * m_uElementSize);
+    }
+    // match: 0x01072920
+    bool IsFree(const unsigned int uElement) const
+    {
+        unsigned char *const pucElementAddr = GetElementAddress(uElement);
+
+        unsigned char *pucNextFreeElement = m_pucNextFreeElement;
+        while (pucNextFreeElement != NULL)
+        {
+            if (pucElementAddr == pucNextFreeElement)
+            {
+                return true;
+            }
+
+            Asura_Mem::Copy(&pucNextFreeElement, pucNextFreeElement, sizeof(pucNextFreeElement));
+        }
+
+        return false;
+    }
 
     unsigned char *m_pucPool;
     unsigned char *m_pucNextFreeElement;
@@ -162,85 +189,58 @@ private:
 
 
 
+class Asura_Mempool_ConstIterator {
+public:
 
 
 
 
 
+    // match: 0x01072830
+    Asura_Mempool_ConstIterator(const Asura_Mempool &xMempool) : m_xMempool(xMempool) {
+        Begin();
+    }
+    // match: 0x01072890
+    void Begin()
+    {
+        m_uCurrentElement = 0;
 
+        if (m_xMempool.m_uNumElements && m_xMempool.IsFree(m_uCurrentElement))
+        {
+            Next();
+        }
+    }
+    // match: 0x01072A50
+    bool Done() const
+    {
+        return m_uCurrentElement == m_xMempool.m_uNumElements;
+    }
+    // match: 0x01072AA0
+    const unsigned char *GetCurrent() const
+    {
+        if (m_uCurrentElement < m_xMempool.m_uNumElements)
+        {
+            return m_xMempool.GetElementAddress(m_uCurrentElement);
 
+        } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            return NULL;
+        }
+    }
+    // match: 0x01072B20
+    void Next()
+    {
+        while (++m_uCurrentElement < m_xMempool.m_uNumElements && m_xMempool.IsFree(m_uCurrentElement))
+        {
+        }
+    }
+private:
+    const Asura_Mempool &m_xMempool;
+    unsigned int m_uCurrentElement;
+};
 
 #include "Core/Asura_Handle.h"
-
 template<class T> class Asura_TrackingHandlePool;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 class Asura_ResizingMempool_Node {
     friend class Asura_ResizingMempool;
@@ -1091,16 +1091,4 @@ private:
     Asura_TrackingHandlePool_Node<T> *m_pxHeadOfPoolList;
     unsigned int m_uNumberOfElementsPerPool;
     int m_iStartHandle;
-};
-
-class Asura_Mempool_ConstIterator {
-public:
-    Asura_Mempool_ConstIterator(const Asura_Mempool &xMempool);
-    void Begin();
-    bool Done() const;
-    const unsigned char *GetCurrent() const;
-    void Next();
-private:
-    const Asura_Mempool &m_xMempool;
-    unsigned int m_uCurrentElement;
 };

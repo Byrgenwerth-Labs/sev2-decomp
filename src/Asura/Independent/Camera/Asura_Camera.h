@@ -517,8 +517,8 @@ public:
     static void GetInvViewMatrix(Asura_AMatrix4x4 &);
     static void GetProjectionMatrix(Asura_AMatrix4x4 &);
     static void GetInvProjectionMatrix(Asura_AMatrix4x4 &);
-    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings.m_xRegion.MinX = s_pxCurrentCamera->m_xHDRSettings.m_xRegion.MinX; }
-    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings.m_xRegion.MinX = xSettings.m_xRegion.MinX; }
+    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings = s_pxCurrentCamera->m_xHDRSettings; } // match: 0x00D41960
+    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings = xSettings; } // match: 0x00D417C0
     static void AddConsoleVars();
     static void DebugRender();
 private:
