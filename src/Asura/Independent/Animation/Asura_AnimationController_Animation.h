@@ -16,7 +16,7 @@ class Asura_Hierarchy_Tween;
 class Asura_Quat;
 class Asura_Vector_3;
 
-
+#define AACA_FLAG_LOOPED 0x10000 // guess: name from the assert string; value from the target's test
 
 
 

@@ -27,3 +27,38 @@ private:
     static void UpdateDialogName(Asura_Dialog *const, const wchar_t *const);
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014D1E50
+inline void Asura_Message_TriggerRewardEvent::SetEventHash(unsigned int uHash) { m_uEventHash = uHash; }

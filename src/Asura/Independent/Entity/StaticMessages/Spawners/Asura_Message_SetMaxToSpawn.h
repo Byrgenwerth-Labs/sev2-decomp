@@ -18,8 +18,38 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DEC450
     int GetMode() const { return m_iMode; }
     void SetMode(const int iMode) { m_iMode = iMode; }
+    // match: 0x00DEC490
     int GetMaxSpawnCount() const { return m_iMaxSpawnCount; }
     void SetMaxSpawnCount(const int iCount) { m_iMaxSpawnCount = iCount; }
 

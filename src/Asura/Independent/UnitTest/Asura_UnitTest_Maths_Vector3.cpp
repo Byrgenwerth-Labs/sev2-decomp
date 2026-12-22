@@ -457,8 +457,8 @@ void Asura_AVector3CeilingTest::PerformTest()
     xFloats.Ceiling();
     ASURA_UNITTEST_CHECK(xFloats.ApproximatelyEquals( xInts ));
 }
+
 // match: 0x01359F50
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3MagnitudeTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec001.Magnitude(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec010.Magnitude(), 0.001f);

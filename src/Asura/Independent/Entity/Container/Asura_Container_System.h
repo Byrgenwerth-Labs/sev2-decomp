@@ -285,8 +285,6 @@ public:
     static void SetDoingDamageOverrideChange(bool bChanging);
     static void SetReportObjectCollisions(bool);
     static void SetReportEnvironmentCollisions(bool);
-    static void SetReportObjectCollisionFX(bool bReport);
-    static void SetReportEnvironmentCollisionFX(bool bReport);
     static bool GetReportObjectCollisions();
     static bool GetReportEnvironmentCollisions();
     static bool GetReportObjectCollisionFX();
@@ -295,6 +293,10 @@ public:
     static bool GetEnableHeartbeats();
     static bool GetDebugRenderOffInstances();
     static unsigned int GetClientEntityDebugRenderGuid();
+    // match: 0x01692BA0
+    static void SetReportObjectCollisionFX(bool bReport) { s_bReportObjectCollisionFX = bReport; }
+    // match: 0x01692BE0
+    static void SetReportEnvironmentCollisionFX(bool bReport) { s_bReportEnvironmentCollisionFX = bReport; }
     static unsigned int GetServerEntityDebugRenderGuid();
     static unsigned int GetPrimitiveRenderCategory();
     static bool GetDebugRenderInstanceStates();
@@ -358,9 +360,7 @@ private:
     static unsigned int s_uMaxClientInstancesTicks;
     static unsigned int s_uMaxClientInstancesExternalMovements;
 };
-
 // guess: Asura_AnimationAttachment_RenderCB: read by 2 modules; narrowest common header (16 readers)
-
 class Asura_AnimationAttachment_RenderCB {
 public:
     Asura_AnimationAttachment_RenderCB();
