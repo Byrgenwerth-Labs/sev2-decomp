@@ -2,6 +2,7 @@
 
 class Asura_LOS_OutputData;
 class Asura_Vector_3;
+
 // pdbx: 0x218E, 56 bytes
 class Asura_LOS_InputData {
 public:
@@ -26,8 +27,7 @@ public:
     void SetIncludeBackfacingTris(bool);
     bool GetIncludeBackfacingTris() const;
     void SetIgnoreNonStaticContainers(bool);
-    // match: 0x00EA4150
-    bool GetIgnoreNonStaticContainers() const { return m_bIgnoreNonStaticContainers; }
+    bool GetIgnoreNonStaticContainers() const { return m_bIgnoreNonStaticContainers; } // match: 0x00EA4150
     void SetUpdateAnimationBoneData(bool);
     // match: 0x00B78E50
     bool GetUpdateAnimationBoneData() const { return m_bUpdateAnimationBoneData; }

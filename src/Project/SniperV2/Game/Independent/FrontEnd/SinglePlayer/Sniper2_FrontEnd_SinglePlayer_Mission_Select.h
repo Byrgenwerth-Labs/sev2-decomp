@@ -19,10 +19,10 @@ public:
 
 
 
+
     // match: 0x01670CE0
     static int GetMissionIndex() { return s_iMissionIndex; }
-    // match: 0x0150BE50
-    static void SetMissionIndex(int iIndex) { s_iMissionIndex = iIndex; }
+    static void SetMissionIndex(int iIndex) { s_iMissionIndex = iIndex; } // match: 0x0150BE50
     static void CalculateBottlesCollected();
     static void CalculateGoldCollected();
 private:

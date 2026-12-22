@@ -38,12 +38,12 @@ public:
 
 
 
+
+
     // match: 0x0110C820
     unsigned int GetNumberOfHierarchyNodes() const { return m_uNumberOfHierarchyNodes; }
-    // match: 0x0110DE50
-    unsigned int GetNumberOfCollisionObjects() const { return m_uNumberOfCollisionObjects; }
-    // match: 0x0110F0B0
-    unsigned int GetNumberOfJoints() const { return m_uNumberOfJoints; }
+    unsigned int GetNumberOfCollisionObjects() const { return m_uNumberOfCollisionObjects; } // match: 0x0110DE50
+    unsigned int GetNumberOfJoints() const { return m_uNumberOfJoints; } // match: 0x0110F0B0
     const Asura_Physics_Ragdoll_Desc_HierarchyNode &GetHierarchyNode(unsigned int uIndex) const;
     const Asura_Physics_Ragdoll_Desc_CollisionObject &GetCollisionObject(unsigned int uIndex) const;
     const Asura_Physics_Ragdoll_Desc_Joint &GetJoint(unsigned int uIndex) const;
@@ -117,14 +117,14 @@ public:
         m_uCollisionObject = Asura_Physics_Ragdoll_Description::uINVALID_INDEX;
         m_uOverrideCollisionObject = Asura_Physics_Ragdoll_Description::uINVALID_INDEX;
     }
+
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, int iVersion);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+
     // match: 0x0110FE50
     const Asura_AMatrix3x3 &GetRelativeOrientation() const { return m_xRelativeOrientation; }
-    // match: 0x0110FE90
-    const Asura_AVector3 &GetRelativePosition() const { return m_xRelativePosition; }
-    // match: 0x0110DE90
-    unsigned int GetCollisionObject() const { return m_uCollisionObject; }
+    const Asura_AVector3 &GetRelativePosition() const { return m_xRelativePosition; } // match: 0x0110FE90
+    unsigned int GetCollisionObject() const { return m_uCollisionObject; } // match: 0x0110DE90
 private:
     /* 0x0000 */ Asura_AMatrix3x3 m_xRelativeOrientation;
     /* 0x0030 */ Asura_AVector3 m_xRelativePosition;
@@ -198,10 +198,10 @@ public:
 
 
 
+
     // match: 0x0110DED0
     const Asura_AMatrix3x3 &GetRelativeOrientation() const { return m_xRelativeOrientation; }
-    // match: 0x0110DF10
-    const Asura_AVector3 &GetRelativePosition() const { return m_xRelativePosition; }
+    const Asura_AVector3 &GetRelativePosition() const { return m_xRelativePosition; } // match: 0x0110DF10
     // match: 0x011106D0
     const Asura_AVector3 &GetCollisionExtents() const { return m_xCollisionExtents; }
     // match: 0x0110DF50
@@ -315,25 +315,25 @@ public:
     {
         return m_uObjectA != Asura_Physics_Ragdoll_Description::uINVALID_INDEX && m_uObjectB != Asura_Physics_Ragdoll_Description::uINVALID_INDEX;
     }
+
     // match: 0x0110F0F0
     unsigned int GetObjectA() const { return m_uObjectA; }
-    // match: 0x0110F130
-    unsigned int GetObjectB() const { return m_uObjectB; }
+    unsigned int GetObjectB() const { return m_uObjectB; } // match: 0x0110F130
+
     // match: 0x01119320
     const Asura_AVector3 &GetPositionRelativeToA() const { return m_xJointPosRelativeToA; }
-    // match: 0x01119360
-    const Asura_AVector3 &GetPositionRelativeToB() const { return m_xJointPosRelativeToB; }
+    const Asura_AVector3 &GetPositionRelativeToB() const { return m_xJointPosRelativeToB; } // match: 0x01119360
+
     // match: 0x011193A0
     const Asura_AMatrix3x3 &GetJointSpaceRelativeToA() const { return m_xJointSpaceRelativeToA; }
-    // match: 0x011193E0
-    const Asura_AMatrix3x3 &GetJointSpaceRelativeToB() const { return m_xJointSpaceRelativeToB; }
+    const Asura_AMatrix3x3 &GetJointSpaceRelativeToB() const { return m_xJointSpaceRelativeToB; } // match: 0x011193E0
+
     unsigned int GetHierarchyNode() const;
+
     // match: 0x01119420
     float GetSwingLimitX() const { return m_fSwingLimitX; }
-    // match: 0x01119460
-    float GetSwingLimitY() const { return m_fSwingLimitY; }
-    // match: 0x011194A0
-    float GetTwistLimit() const { return m_fTwistLimit; }
+    float GetSwingLimitY() const { return m_fSwingLimitY; } // match: 0x01119460
+    float GetTwistLimit() const { return m_fTwistLimit; } // match: 0x011194A0
     // match: 0x011194E0
     float GetSeparationLimit() const { return fASURA_RAGDOLL_ALLOWED_JOINT_SEPERATION_THRESHOLD; }
     bool UseAngularConstraint() const;
