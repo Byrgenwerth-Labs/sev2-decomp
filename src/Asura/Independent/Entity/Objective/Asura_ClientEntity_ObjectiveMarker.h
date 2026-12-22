@@ -47,7 +47,8 @@ public:
     void SetPosition(const Asura_Vector_3 &xPosition);
     void SetRange(float fRange);
     void SetAttachToGuid(unsigned int uAttachToGuid);
-    unsigned int GetAttachedEntityGuid() const;
+    // match: 0x016F6650
+    unsigned int GetAttachedEntityGuid() const { return m_uAttachToGuid; }
     float GetRange() const;
     bool IsBreadcrumb() const;
     bool CanActivateFromVolume(const Asura_Vector_3 &xPosition);
