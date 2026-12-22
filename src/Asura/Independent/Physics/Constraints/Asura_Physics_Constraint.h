@@ -30,7 +30,9 @@ public:
     bool IsValid() const { return m_iHandle != -1; }
     // match: 0x0113BA40
     int GetHandle() const { return m_iHandle; }
+    // match: 0x00F1D310
     const Asura_AVector3 &GetRelativePosition() const { return m_xRelativePosition; }
+    // match: 0x00F1D410
     const Asura_AMatrix3x3 &GetRelativeJointSpace() const { return m_xRelativeJointSpace; }
     // match: 0x0113FF80
     void SetHandle(const int iPhysicsHandle) { m_iHandle = iPhysicsHandle; }
@@ -197,9 +199,13 @@ public:
     int GetHandleA() const { return m_xBodyA.GetHandle(); }
     // match: 0x0113F280
     int GetHandleB() const { return m_xBodyB.GetHandle(); }
+    // match: 0x00F1D2B0
     const Asura_AVector3 &GetPositionRelativeToA() const { return m_xBodyA.GetRelativePosition(); }
+    // match: 0x00F1D350
     const Asura_AVector3 &GetPositionRelativeToB() const { return m_xBodyB.GetRelativePosition(); }
+    // match: 0x00F1D3B0
     const Asura_AMatrix3x3 &GetJointSpaceRelativeToA() const { return m_xBodyA.GetRelativeJointSpace(); }
+    // match: 0x00F1D450
     const Asura_AMatrix3x3 &GetJointSpaceRelativeToB() const { return m_xBodyB.GetRelativeJointSpace(); }
     void SetHandleA(int iHandle);
     void SetHandleB(int iHandle);

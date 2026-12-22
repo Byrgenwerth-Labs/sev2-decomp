@@ -126,10 +126,13 @@ public:
     void ClearPendingVelocity();
     Asura_Vector_3 GetAveragePhysicsPosition() const;
     unsigned int GetNumPhysicsParam() const;
+    // match: 0x00F19270
     void IncrementNumPhysicsParam() { m_uNumPhysicsParam++; }
     unsigned int GetNumFloatParamTotal() const;
+    // match: 0x00F192C0
     void IncrementNumOverrideStatesToSend() { m_uNumOverrideStatesToSend++; }
     unsigned int FillOverrideStates(Asura_Container_Create_Stream &xStream) const;
+    // match: 0x00F19310
     void IncrementNumSharedMeshCachedData() { m_uNumSharedMeshCachedData++; }
     unsigned int FillSharedMeshCachedData(Asura_Container_Create_Stream &xStream) const;
     void FillPhysicsParam(Asura_Container_PhysicsParam *&pxPhysicsData, unsigned int uNumToWrite) const;
@@ -272,6 +275,7 @@ protected:
     /* 0x0110 */ Asura_Container_ConstraintList *m_pxConstraints;
 public:
     static Asura_ServerEntity_Container *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities);
+    // match: 0x00F160D0
     static Asura_ServerEntity_Container *FindEntityIncludingDestroyed(unsigned int uGuid) { return s_xList.FindObject(uGuid, false); }
     static const Asura_Hashed_List<Asura_ServerEntity_Container> *GetList();
 protected:

@@ -96,7 +96,7 @@ private:
     /* 0x000C */ const unsigned int m_uEntityGuid;
 };
 
-// pdbx: 0x24876, 44 bytes, vtable 0x01961BF8
+// vtable: 0x01961BF8
 class Asura_ServerContainerInstance : public Asura_ContainerInstance {
 public:
     typedef Asura_ContainerInstance PARENT;
@@ -274,7 +274,7 @@ protected:
     static void SkipAllData(Asura_Chunk_Stream &xStream, int iVersion);
 };
 
-// pdbx: 0xE68A, 124 bytes, vtable 0x01961EB8
+// vtable: 0x01961EB8
 class Asura_ServerContainerInstance_Collection : public Asura_ServerContainerInstance {
 public:
     typedef Asura_ServerContainerInstance PARENT;
@@ -432,7 +432,7 @@ protected:
     /* 0x0078 */ Asura_Container_OverrideFlags m_xStateOverrideFlags;
 };
 
-// pdbx: 0xE735, 48 bytes, vtable 0x019620E0
+// vtable: 0x019620E0
 class Asura_ServerContainerInstance_Health : public Asura_ServerContainerInstance {
 public:
     typedef Asura_ServerContainerInstance PARENT;
@@ -493,7 +493,7 @@ protected:
     /* 0x002C */ float m_fHealth;
 };
 
-// pdbx: 0xE6AA, 76 bytes, vtable 0x019621F8
+// vtable: 0x019621F8
 class Asura_ServerContainerInstance_Mesh : public Asura_ServerContainerInstance {
 public:
     typedef Asura_ServerContainerInstance PARENT;
@@ -568,7 +568,7 @@ protected:
     /* 0x0034 */ mutable Asura_Bounding_Box m_xRenderAABB;
 };
 
-// pdbx: 0xE74B, 48 bytes, vtable 0x01962320
+// vtable: 0x01962320
 class Asura_ServerContainerInstance_BaseConstraint : public Asura_ServerContainerInstance {
 public:
     typedef Asura_ServerContainerInstance PARENT;
@@ -603,7 +603,7 @@ protected:
     /* 0x002C */ float m_fHealth;
 };
 
-// pdbx: 0xE762, 52 bytes, vtable 0x01962488
+// vtable: 0x01962488
 class Asura_ServerContainerInstance_TwoBodyConstraint : public Asura_ServerContainerInstance_BaseConstraint {
 public:
     typedef Asura_ServerContainerInstance_BaseConstraint PARENT;
@@ -639,7 +639,7 @@ protected:
     /* 0x0030 */ Asura_Container_PosOrient *m_pxRelative;
 };
 
-// pdbx: 0xE775, 48 bytes, vtable 0x01962718
+// vtable: 0x01962718
 class Asura_ServerContainerInstance_OneBodyConstraint : public Asura_ServerContainerInstance_BaseConstraint {
 public:
     typedef Asura_ServerContainerInstance_BaseConstraint PARENT;
@@ -671,7 +671,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 };
 
-// pdbx: 0xE788, 44 bytes, vtable 0x019625D0
+// vtable: 0x019625D0
 class Asura_ServerContainerInstance_WaypointBlocker : public Asura_ServerContainerInstance {
 public:
     typedef Asura_ServerContainerInstance PARENT;
