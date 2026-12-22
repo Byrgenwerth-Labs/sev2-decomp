@@ -7,10 +7,10 @@
 #include "Core/Asura_MaterialResponse_System.h"
 #include "Core/MetaElements/Asura_MetaTaggedResource_Library.h"
 #include "Dynamics/Asura_Collision_Object.h"
+#include "Entity/Container/Asura_ContainerState.h"
 #include "Mesh/Asura_CollisionMesh.h"
 #include "Physics/Asura_Physics.h"
 #include "Rendering/Asura_Render.h"
-
 #define ASURA_NUM_BONE_LOD_LEVELS 3
 
 
@@ -502,14 +502,13 @@ void Asura_Hierarchy_Skin::CalculateRestPose()
 
 
 
+
 // match: 0x00BBB4E0
-// stop: relocation CRC 0x9EF96806 vs 0xA626E47E (data CRC and all instructions/referents identical; ucIgnore scope / $LN numbering)
 void Asura_Hierarchy_Skin::SetupBB()
 {
-
     if (m_pxSectionBoundingBoxData == NULL) {
-        ASURA_ASSERT(false, "Shouldn't be calling SetupBB() if section BB data hasn't been loaded/generated.");
-        return;
+
+        ASURA_ASSERT(false, "Shouldn't be calling SetupBB() if section BB data hasn't been loaded/generated."); return;
     }
 
     m_xBB.Reset();
@@ -517,24 +516,32 @@ void Asura_Hierarchy_Skin::SetupBB()
     bool bNoPolys = true;
     Asura_Bounding_Box xTmpBB;
 
+
     for (int i = IsSkinnedModel() ? 1 : 0; i < NumberOfBones; ++i) {
+
         const Asura_Hierarchy_SectionBoundingBox &xNextSectionBB = m_pxSectionBoundingBoxData[i];
-        if (!xNextSectionBB.m_uValid) {
-            continue;
-        }
-        if (bNoPolys) {
-            if (IsSkinnedModel()) {
+        if (!xNextSectionBB.m_uValid) { continue; }
+
+
+        if (bNoPolys)
+        {
+            if (IsSkinnedModel())
+            {
                 bNoPolys = false;
+
             } else {
-                if (SectionData[i].m_pxLOSMesh != NULL) {
-                    if (SectionData[i].m_pxLOSMesh->GetNumberOfPolys() > 0) {
-                        bNoPolys = false;
-                    }
+
+                if (SectionData[i].m_pxLOSMesh != NULL && SectionData[i].m_pxLOSMesh->GetNumberOfPolys() > 0)
+                {
+                    bNoPolys = false;
                 }
             }
         }
+
         Asura_Matrix_3x3 xOrientation;
         Asura_Vector_3 xPosition;
+
+
         m_pxBoneRestPoseTransforms[i].ToMatrix(xOrientation);
         xPosition = m_pxBoneRestPoseTransforms[i].GetTranslation();
 
@@ -545,42 +552,35 @@ void Asura_Hierarchy_Skin::SetupBB()
         m_xBB.Set(xTmpBB);
     }
 
+
+
     if (!bBoxSet && bNoPolys) {
+
         m_xBB.Zero();
         bBoxSet = true;
     }
 
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERTF(bBoxSet, "No valid section bounding boxes found in skin %s. Using zero-size box.", Name.GetString());
+
     if (!bBoxSet) {
+
         m_xBB.Zero();
     }
 
     m_fBoundingRadius = m_xBB.CalculateExtents().Magnitude() * 0.5f;
 
+
     if (m_pxCollisionObject == NULL) {
+
         m_bHasCollisionBox = 1;
-
-
-
-
         m_pxCollisionObject = new Asura_Collision_Box(m_xBB);
-    } else if (m_bHasCollisionBox && !m_bHasCustomCollisionBox) {
+    }
+    else if (m_bHasCollisionBox && !m_bHasCustomCollisionBox)
+    {
+
         static_cast<Asura_Collision_Box *>(m_pxCollisionObject)->ChangeBB(m_xBB);
     }
 }
-
-
-
 
 // match: 0x00BBBA90
 Asura_Hierarchy_Skin *Asura_Hierarchy_Skin::GetDetailSkinFromDistance(float fDistance)
@@ -1128,8 +1128,7 @@ Asura_Hierarchy_Anim::~Asura_Hierarchy_Anim()
         }
     }
     Shutdown();
-}
-// match: 0x00BBC470
+} // match: 0x00BBC470
 void Asura_Hierarchy_Anim::Shutdown()
 {
     delete[] BoneAnims;
@@ -1156,6 +1155,7 @@ void Asura_Hierarchy_Anim::Shutdown()
     delete[] m_puBoneIDs;
     m_puBoneIDs = NULL;
 }
+
 
 
 
@@ -1749,27 +1749,27 @@ unsigned int Asura_Hierarchy_Skin::GetMaterials(const unsigned int uMaterialsArr
     return uNumMaterialsOutput;
 }
 
+
+
+
+
+
+// match: 0x00BBF150
 template <bool bRespectMaterialOverrides>
 static bool IsMaterialTransparent(const unsigned int uMaterialHash)
 {
     const Asura_MaterialResponse *pxMaterialResponse = Asura_MaterialResponse_System::GetMaterialByHashID(uMaterialHash, bRespectMaterialOverrides);
-    if (pxMaterialResponse == NULL) {
+
+
+    if (pxMaterialResponse == NULL)
+    {
         return false;
     }
-    return pxMaterialResponse->IsTransparent();
+    else
+    {
+        return pxMaterialResponse->IsTransparent();
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00BBE920
 bool Asura_Hierarchy_Skin::HasAnyTransparentMaterials(bool bRespectMaterialOverrides) const
 {
@@ -1780,24 +1780,24 @@ bool Asura_Hierarchy_Skin::HasAnyTransparentMaterials(bool bRespectMaterialOverr
     }
 }
 
+// match: 0x00BBF350
 template <bool bRespectMaterialOverrides>
 static bool MaterialHasTextureAnimation(const unsigned int uMaterialHash)
 {
     const Asura_MaterialResponse *pxMaterialResponse = Asura_MaterialResponse_System::GetMaterialByHashID(uMaterialHash, bRespectMaterialOverrides);
-    if (pxMaterialResponse == NULL) {
+
+    if (pxMaterialResponse == NULL)
+    {
         return false;
     }
-    const unsigned int uTextureAnim = pxMaterialResponse->GetTextureAnim();
-    return uTextureAnim != 0;
+    else
+    {
+        const unsigned int uTextureAnim = pxMaterialResponse->GetTextureAnim();
+
+
+        return uTextureAnim != 0u;
+    }
 }
-
-
-
-
-
-
-
-
 // match: 0x00BBE9A0
 bool Asura_Hierarchy_Skin::HasTextureAnimations(bool bRespectMaterialOverrides) const
 {
