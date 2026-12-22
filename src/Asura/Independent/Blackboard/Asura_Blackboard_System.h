@@ -5,7 +5,7 @@
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_ClassFactory.h"
 #include "Core/Asura_Mempool.h"
-
+#include "Collections/Asura_Collection_Vector.h"
 class Asura_Blackboard;
 class Asura_Chunk_Stream;
 class Asura_FlowGraph;
