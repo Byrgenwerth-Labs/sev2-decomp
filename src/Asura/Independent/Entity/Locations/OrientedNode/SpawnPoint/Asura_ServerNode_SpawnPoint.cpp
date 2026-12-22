@@ -612,12 +612,12 @@ void Asura_ServerNode_SpawnPoint::PostSpawn(Asura_ServerEntity_PhysicalObject &x
 
 
 
+
     const unsigned int uControllerGuid = xEntityCreationData.m_pxController ? xEntityCreationData.m_pxController->GetGuid() : ASURA_GUID_UNREGISTERED;
     xSpawnee.PostSpawnInitialise(uControllerGuid, GetGuid());
     xSpawnee.PostLoadInitialise();
     SendMessagesForEvent(ASURA_ENTITY_EVENT_ONSPAWNED);
 }
-
 // match: 0x00DECFE0
 Asura_Entity *Asura_ServerNode_SpawnPoint::CreateEntityToSpawn(const Asura_Blueprint *pxBlueprintToSpawn)
 {
@@ -1023,6 +1023,7 @@ bool Asura_ServerNode_SpawnPoint::GetProperty(const unsigned int uProperty, Asur
         return PARENT::GetProperty(uProperty, xValue, xAdditionalData);
     }
 }
+
 // match: 0x00DEEFD0
 void Asura_ServerNode_SpawnPoint::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
