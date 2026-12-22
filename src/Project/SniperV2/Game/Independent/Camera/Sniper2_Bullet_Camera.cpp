@@ -342,9 +342,9 @@ bool Sniper2_Bullet_Camera::RequestNextSpline()
 
     bool bSuccess = SetupSpline();
 
-    if (bSuccess) {
-        if (m_uCurrentPhase < m_uNumPhases) {
-            m_apxPhases[m_uCurrentPhase]->OnSplineChange(); }
+    if (bSuccess && m_uCurrentPhase < m_uNumPhases)
+    {
+        m_apxPhases[m_uCurrentPhase]->OnSplineChange();
     }
     else
 
@@ -614,9 +614,9 @@ void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffect
                             {
                                 if (uContainer != 0)
 
-
                                 {
-                                    Asura_AnimationAttachment_BoneRelativeClientContainerInstance *pxAttachment = new Asura_AnimationAttachment_BoneRelativeClientContainerInstance(uContainer, Asura_Container_InputState::On(), m_uCurrentVictimGuid);
+                                    Asura_AnimationAttachment_BoneRelativeClientContainerInstance *pxAttachment = new
+                                        Asura_AnimationAttachment_BoneRelativeClientContainerInstance(uContainer, Asura_Container_InputState::On(), m_uCurrentVictimGuid);
 
                                     pxAttachment->LinkAttachment_BoneRelative(pxAnim, xBRPos, xBRQuat, m_axCurrentVictimEffects[u].m_iBoneID, true);
                                 }
@@ -1948,172 +1948,172 @@ void Sniper2_Bullet_Camera::SetCurrentVictimGuid(const unsigned int uGuid)
 
     {
         m_uNumCurrentVictimEffects = 0;
-
-        return;
-    }
-
-    Sniper2_ClientEntity_Actor *pxVictimActor = Sniper2_ClientEntity_Actor::FindEntity(m_uCurrentVictimGuid);
-    if (pxVictimActor != NULL)
-    {
-        pxVictimActor->SetSuppressDamageEffectMessages(true);
-    }
-
-
-
-
-    unsigned int uImpactPathNode = m_uNumPaths;
-    for (unsigned int u = 0; u < m_uNumPaths; u++)
-    {
-        if (m_axPaths[u].m_uEntity == uGuid && m_axPaths[u].m_eType == Sniper2_BulletPathNode::HITENT)
-        {
-            uImpactPathNode = u;
-            break;
-        }
-    }
-
-    if (uImpactPathNode == m_uNumPaths)
-
-    {
-        m_uNumCurrentVictimEffects = 0;
-
-        return;
-    }
-
-    m_axCurrentVictimEffects[0].m_xPosition = m_axPaths[uImpactPathNode].m_xPos;
-    m_axCurrentVictimEffects[0].m_xNormal = m_axPaths[uImpactPathNode].m_xNormal;
-
-
-    m_axCurrentVictimEffects[0].m_iBoneID = m_axPaths[uImpactPathNode].m_uHitBoneID < Sniper2_Animation_BodyRig::MAX_BONES_IDS ? m_axPaths[uImpactPathNode].m_uHitBoneID : -1;
-    m_axCurrentVictimEffects[0].m_iAttachmentID = -1;
-    m_axCurrentVictimEffects[0].m_bIsExit = false;
-    m_uNumCurrentVictimEffects = 1;
-
-
-    unsigned int uExitPathNode = m_uNumPaths;
-    for (unsigned int u = uImpactPathNode + 1; u < m_uNumPaths; u++)
-    {
-        if (m_axPaths[u].m_uEntity == uGuid && m_axPaths[u].m_eType == Sniper2_BulletPathNode::EXITENT)
-        {
-            uExitPathNode = u;
-            break;
-        }
-    }
-
-    if (uExitPathNode == m_uNumPaths)
-
-
-
-
-    {
-        return;
-    }
-
-
-    if (m_axPaths[uImpactPathNode].m_pxDetailedEntityHit == NULL)
-
-
-    {
-        m_axCurrentVictimEffects[1].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
-        m_axCurrentVictimEffects[1].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
-
-
-        m_axCurrentVictimEffects[1].m_iBoneID = m_axPaths[uExitPathNode].m_uHitBoneID < Sniper2_Animation_BodyRig::MAX_BONES_IDS ? m_axPaths[uExitPathNode].m_uHitBoneID : -1;
-        m_axCurrentVictimEffects[1].m_iAttachmentID = -1;
-        m_axCurrentVictimEffects[1].m_bIsExit = true;
-        m_uNumCurrentVictimEffects = 2;
-
-        return;
-    }
-
-    m_uCurrentVictimImpactCollisionType = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactCollisionType;
-
-    m_uCurrentVictimExitCollisionType = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uExitCollisionType;
-
-
-    Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>, Sniper2_DetailedLOS_BoneSurfaceIntersection *, Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->BeginBoneIntersectionIteration();
-
-
-
-    if (xIterator.IsDone())
-
-
-    {
-        m_axCurrentVictimEffects[0].m_iBoneID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactSurface;
-
-        m_axCurrentVictimEffects[0].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iImpactAttachID;
-
-        m_axCurrentVictimEffects[1].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
-        m_axCurrentVictimEffects[1].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
-
-        m_axCurrentVictimEffects[1].m_uSurface = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uExitSurface;
-
-        m_axCurrentVictimEffects[1].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iExitAttachID;
-        m_axCurrentVictimEffects[1].m_bIsExit = true;
-        m_uNumCurrentVictimEffects = 2;
-
-        return;
-    }
-
-    const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxFirstIntersection = xIterator.GetData();
-
-    if (pxFirstIntersection == NULL || !pxFirstIntersection->m_xPosition.ApproximatelyEquals(m_axPaths[uImpactPathNode].m_xPos))
-
-
-    {
-        m_axCurrentVictimEffects[0].m_uSurface = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactSurface;
-
-        m_axCurrentVictimEffects[0].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iImpactAttachID;
     }
     else
 
     {
-        xIterator.Next();
-    }
+        Sniper2_ClientEntity_Actor *pxVictimActor = Sniper2_ClientEntity_Actor::FindEntity(m_uCurrentVictimGuid);
+        if (pxVictimActor != NULL)
+        {
+            pxVictimActor->SetSuppressDamageEffectMessages(true);
+        }
 
-    while (!xIterator.IsDone())
-    {
-        const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxIntersection = xIterator.GetData();
 
-        if (pxIntersection != NULL && m_uNumCurrentVictimEffects < 8)
+
+
+        unsigned int uImpactPathNode = m_uNumPaths;
+        for (unsigned int u = 0; u < m_uNumPaths; u++)
+        {
+            if (m_axPaths[u].m_uEntity == uGuid && m_axPaths[u].m_eType == Sniper2_BulletPathNode::HITENT)
+            {
+                uImpactPathNode = u;
+                break;
+            }
+        }
+
+        if (uImpactPathNode == m_uNumPaths)
 
         {
-            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xPosition = pxIntersection->m_xPosition;
-
-            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xNormal = pxIntersection->m_xNormal;
-
-            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_iBoneID = pxIntersection->m_iBoneID;
-
-            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_iAttachmentID = -1;
-
-            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_bIsExit = pxIntersection->m_bIsExit;
-            m_uNumCurrentVictimEffects++;
+            m_uNumCurrentVictimEffects = 0;
         }
-        xIterator.Next();
+        else
+
+        {
+            m_axCurrentVictimEffects[0].m_xPosition = m_axPaths[uImpactPathNode].m_xPos;
+            m_axCurrentVictimEffects[0].m_xNormal = m_axPaths[uImpactPathNode].m_xNormal;
+
+
+            m_axCurrentVictimEffects[0].m_iBoneID = m_axPaths[uImpactPathNode].m_uHitBoneID < Sniper2_Animation_BodyRig::MAX_BONES_IDS ? m_axPaths[uImpactPathNode].m_uHitBoneID : -1;
+            m_axCurrentVictimEffects[0].m_iAttachmentID = -1;
+            m_axCurrentVictimEffects[0].m_bIsExit = false;
+            m_uNumCurrentVictimEffects = 1;
+
+
+            unsigned int uExitPathNode = m_uNumPaths;
+            for (unsigned int u = uImpactPathNode + 1; u < m_uNumPaths; u++)
+            {
+                if (m_axPaths[u].m_uEntity == uGuid && m_axPaths[u].m_eType == Sniper2_BulletPathNode::EXITENT)
+                {
+                    uExitPathNode = u;
+                    break;
+                }
+            }
+
+            if (uExitPathNode == m_uNumPaths)
+
+
+
+            { // RULE-EXCEPTION: R17, the target jumps over the rest from an empty block
+            }
+            else
+
+
+            {
+                if (m_axPaths[uImpactPathNode].m_pxDetailedEntityHit == NULL)
+
+
+                {
+                    m_axCurrentVictimEffects[1].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
+                    m_axCurrentVictimEffects[1].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
+
+
+                    m_axCurrentVictimEffects[1].m_iBoneID = m_axPaths[uExitPathNode].m_uHitBoneID < Sniper2_Animation_BodyRig::MAX_BONES_IDS ? m_axPaths[uExitPathNode].m_uHitBoneID : -1;
+                    m_axCurrentVictimEffects[1].m_iAttachmentID = -1;
+                    m_axCurrentVictimEffects[1].m_bIsExit = true;
+                    m_uNumCurrentVictimEffects = 2;
+                }
+                else
+
+                {
+                    m_uCurrentVictimImpactCollisionType = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactCollisionType;
+
+                    m_uCurrentVictimExitCollisionType = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uExitCollisionType;
+
+
+                    Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>, Sniper2_DetailedLOS_BoneSurfaceIntersection *, Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->BeginBoneIntersectionIteration();
+
+
+
+                    if (xIterator.IsDone())
+
+
+                    {
+                        m_axCurrentVictimEffects[0].m_iBoneID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactSurface;
+
+                        m_axCurrentVictimEffects[0].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iImpactAttachID;
+
+                        m_axCurrentVictimEffects[1].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
+                        m_axCurrentVictimEffects[1].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
+
+                        m_axCurrentVictimEffects[1].m_uSurface = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uExitSurface;
+
+                        m_axCurrentVictimEffects[1].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iExitAttachID;
+                        m_axCurrentVictimEffects[1].m_bIsExit = true;
+                        m_uNumCurrentVictimEffects = 2;
+                    }
+                    else
+
+                    {
+                        const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxFirstIntersection = xIterator.GetData();
+
+                        if (pxFirstIntersection == NULL || !pxFirstIntersection->m_xPosition.ApproximatelyEquals(m_axPaths[uImpactPathNode].m_xPos))
+
+
+                        {
+                            m_axCurrentVictimEffects[0].m_uSurface = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uImpactSurface;
+
+                            m_axCurrentVictimEffects[0].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iImpactAttachID;
+                        }
+                        else
+
+                        {
+                            xIterator.Next();
+                        }
+
+                        while (!xIterator.IsDone())
+                        {
+                            const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxIntersection = xIterator.GetData();
+
+                            if (pxIntersection != NULL && m_uNumCurrentVictimEffects < 8)
+
+                            {
+                                m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xPosition = pxIntersection->m_xPosition;
+
+                                m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xNormal = pxIntersection->m_xNormal;
+
+                                m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_iBoneID = pxIntersection->m_iBoneID;
+
+                                m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_iAttachmentID = -1;
+
+                                m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_bIsExit = pxIntersection->m_bIsExit;
+                                m_uNumCurrentVictimEffects++;
+                            }
+                            xIterator.Next();
+                        }
+
+
+
+                        const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxLastIntersection = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->GetLastBoneExit();
+
+
+                        if (m_uNumCurrentVictimEffects < 8 && (pxLastIntersection == NULL || !pxLastIntersection->m_xPosition.ApproximatelyEquals(m_axPaths[uExitPathNode].m_xPos)))
+
+                        {
+                            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
+
+                            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
+
+                            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_uSurface = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uExitSurface;
+
+                            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iExitAttachID;
+                            m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_bIsExit = true;
+                            m_uNumCurrentVictimEffects++;
+                        }
+                    }
+                }
+            }
+        }
     }
-
-
-
-    const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxLastIntersection = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->GetLastBoneExit();
-
-
-    if (m_uNumCurrentVictimEffects < 8 && (pxLastIntersection == NULL || !pxLastIntersection->m_xPosition.ApproximatelyEquals(m_axPaths[uExitPathNode].m_xPos)))
-
-    {
-        m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xPosition = m_axPaths[uExitPathNode].m_xPos;
-
-        m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_xNormal = m_axPaths[uExitPathNode].m_xNormal;
-
-        m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_uSurface = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_uExitSurface;
-
-        m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_iAttachmentID = m_axPaths[uImpactPathNode].m_pxDetailedEntityHit->m_iExitAttachID;
-        m_axCurrentVictimEffects[m_uNumCurrentVictimEffects].m_bIsExit = true;
-        m_uNumCurrentVictimEffects++;
-    }
-
-
-
-
-
 }
 // match: 0x01776080
 void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
@@ -2129,7 +2129,7 @@ void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
     if (pxVictim != NULL && pxVictim->IsXRaySupported())
 
     {
-        if (!dvs_bDisableAllFSFX) { Asura_FSFX_System::EnableOverrideMap(0xD58C1FB1, true); }
+        if (!dvs_bDisableAllFSFX) Asura_FSFX_System::EnableOverrideMap(0xD58C1FB1, true);
 
 
 
@@ -2191,20 +2191,20 @@ void Sniper2_Bullet_Camera::InitialiseXRay(unsigned int uTarget)
                         AttachBodyPartContainer(u, pxBP, pxAnim, xInput);
                     }
 
-
-
-
                     class UnhideImmediateSkinElementEnumerator : public Asura_Blueprint_ParameterEnumerator_ByHash {
                     public:
                         // match: 0x01776710
                         UnhideImmediateSkinElementEnumerator(Asura_Animation &xAnim) : m_xAnim(xAnim) {}
                         // match: 0x01776780
                         virtual void BeginEnumeration() {}
+
                         // match: 0x017767C0
                         virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue) {
                             int iElement = xValue.GetIntValue();
                             if (iElement >= 0) {
+
                                 m_xAnim.SetSkinElementVisibility(iElement, true); }
+
                             return true; }
                         // match: 0x01776840
                         virtual void EndEnumeration(const bool bSuccess) {}
@@ -2779,9 +2779,9 @@ void Sniper2_Bullet_Camera::AttachBodyPartContainer(unsigned int uPartIndex, con
             unsigned int uContainer = pxBP->GetParameterAsHash(0xE7814C81, 0);
             if (uContainer != 0)
 
-
             {
-                m_apxBPDContainerAttachments[uPartIndex] = new Asura_AnimationAttachment_ClientContainerInstance(uContainer, xInputState, m_uCurrentVictimGuid);
+                m_apxBPDContainerAttachments[uPartIndex] = new
+                    Asura_AnimationAttachment_ClientContainerInstance(uContainer, xInputState, m_uCurrentVictimGuid);
 
                 if (m_apxBPDContainerAttachments[uPartIndex] != NULL && m_apxBPDContainerAttachments[uPartIndex]->LinkAttachment(pxAnim, uMarker, false))
 

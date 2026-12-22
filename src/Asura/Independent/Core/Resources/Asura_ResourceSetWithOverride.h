@@ -529,7 +529,7 @@ void Asura_ResourceSetWithOverride<T, N>::EnableOverrideMap(unsigned int uHash, 
     {
         DisableAllOverrideMaps();
     }
-    else { ASURA_ASSERT(false, "Multiple enabled override maps not currently supported"); }
+    else { ASURA_ASSERT(0, "Multiple enabled override maps not currently supported"); }
 
     m_uOverrideMapEnabled = uHash;
 
