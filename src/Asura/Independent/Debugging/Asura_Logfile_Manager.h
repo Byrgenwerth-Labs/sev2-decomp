@@ -74,8 +74,8 @@ private:
 
         {
         }
+
         // match: 0x00D63D40
-        // stop: incomplete: needs Collections/Deprecated/Asura_HashTable.h template bodies to emit GetHashID
         unsigned int GetHashID() const { return m_uPathHash; }
 
         LOGFILE_TYPE m_eType;
