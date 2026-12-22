@@ -1068,8 +1068,8 @@ public:
         m_fNearestPickupDistance = fDist;
         m_pxNearestPickup = &xPickup;
     } };
-
 // match: 0x0154A4F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdatePickups() {
     if (!IsLocalPlayer() || m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED) {
 
@@ -2489,8 +2489,8 @@ void Sniper2_ClientEntity_Actor::UpdateAnimation()
         }
     }
 }
+
 // match: 0x01550CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
@@ -4939,8 +4939,8 @@ void Sniper2_ClientEntity_Actor::SetEmergencyIgnorePhysicsHandle(int xHandle)
 static float dbg_fConstrainedMovementMaxCorrectionSpeed = 0.3f; // data: 0x01A34AE8
 static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed; // data: 0x01E6437C
 static float dbg_fGravitySlideCompensation = -0.125f; // data: 0x01A34AEC
+
 // match: 0x0155C700
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateMovement() {
 
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
@@ -7203,8 +7203,8 @@ bool Sniper2_ClientEntity_Actor::IsAimingOverLedge() const
     return false;
 }
 // match: 0x01566160
-bool Sniper2_ClientEntity_Actor::InitialiseMovementSystem()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_ClientEntity_Actor::InitialiseMovementSystem() {
     if (m_pxMovementSystem == NULL) {
 
         m_pxMovementSystem = new Sniper2_Actor_Movement_System(*this);

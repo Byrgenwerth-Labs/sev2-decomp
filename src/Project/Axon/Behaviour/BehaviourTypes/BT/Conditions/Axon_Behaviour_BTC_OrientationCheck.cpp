@@ -67,8 +67,8 @@ void Axon_Behaviour_BTC_OrientationCheck::WriteToChunkStream(Asura_Chunk_Stream 
     PARENT::WriteToChunkStream(xStream);
 }
 // match: 0x0183C550
-bool Axon_Behaviour_BTC_OrientationCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Axon_Behaviour_BTC_OrientationCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext) {
     const Axon_BehaviourParams &xParams = GetParams();
     if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTC_ORIENTATION_CHECK)) {
 

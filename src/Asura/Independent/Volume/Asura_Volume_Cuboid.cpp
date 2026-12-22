@@ -196,8 +196,8 @@ bool Asura_Volume_Cuboid::RayIntersects(const Asura_Vector_3 &xRayOrigin,
     return bIntersects;
 }
 // match: 0x013A9880
-float Asura_Volume_Cuboid::GetSqdMinDistFromPoint(const Asura_Vector_3 &xPosition) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+float Asura_Volume_Cuboid::GetSqdMinDistFromPoint(const Asura_Vector_3 &xPosition) const {
     if (m_xOrient.w == 1.0f) {
 
         return m_xBox.GetSqdMinDistFromPoint(xPosition);
