@@ -599,7 +599,7 @@ bool Asura_Container_System::AddContainer(Asura_Container *pxContainer)
 
 
 // match: 0x00EED660
-// stop: CRC: 2 $LN labels short after the assert: two empty `if (...) { }` in the line gap 685..692 give the exact CRC; held for the ruling on empty blocks
+// stop: CRC: 2 $LN labels short after the assert: two empty `if (...) { }` in the line gap 685..692 give the exact CRC, but nothing shows their conditions or how they nest
 void Asura_Container_System::UpdateCulling()
 {
 

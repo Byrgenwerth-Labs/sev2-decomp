@@ -45,18 +45,18 @@ void Axon_Behaviour_BTD_AlwaysFail::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     unsigned int uVersion;
     xStream >> uVersion;
 
-    if (uVersion > uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion > uCURRENT_CHUNK_VERSION)
+    {
         ASURA_ASSERTF(false, "Axon_Behaviour_BTD_AlwaysFail::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    } else {
-        PARENT::ReadFromChunkStream(xStream);
+        return;
+    }
+
+    PARENT::ReadFromChunkStream(xStream);
+
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    { // RULE-EXCEPTION: R17, compiled-out block of the current version: the $LN labels count it, the lines 56..58 leave its gap and the CRC is exact only with it
     }
 }
-
-
-
-
-
 // match: 0x01842150
 void Axon_Behaviour_BTD_AlwaysFail::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -99,11 +99,11 @@ void Axon_Behaviour_BTD_AlwaysFail::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     PARENT::RenderDebugInfo(xTextPos);
 
+
+
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "D: %s", GetParams().GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
-
-
 
 // match: 0x01842400
 void Axon_Behaviour_BTD_AlwaysFail::Update(const float fTimeslice)

@@ -454,8 +454,8 @@ void Axon_Behaviour_GS2Spline::ExitState(const int iCurrentState, const int iNex
     }
 }
 // match: 0x01808A20
-// stop: CRC: 3 $LN labels and 9 scopes short in the FM_MOVING case: three empty `if (...) { }` in the line gap 558..582 (debug code compiled out) give the exact CRC; held for the ruling on empty blocks
-void Axon_Behaviour_GS2Spline::EnterState(const int iState) {
+void Axon_Behaviour_GS2Spline::EnterState(const int iState)
+{
     switch (iState)  // RULE-EXCEPTION: R17, the target loads the switched value here; its labels count these cases, their debug output compiled out
 
     {
@@ -555,29 +555,29 @@ void Axon_Behaviour_GS2Spline::EnterState(const int iState) {
 
                         pxMovementBehaviour->StartPathTraversal();
                     }
+                    else
+                    { // RULE-EXCEPTION: R17, compiled-out body: the $LN labels count this block, the lines 558..582 leave its gap and the CRC is exact only with it
+                        { } // RULE-EXCEPTION: R17, the braces of the macro compiled out: the scope numbers count one scope in each of the three blocks
+
+
+
+                    }
+                }
+                else
+                { // RULE-EXCEPTION: R17, compiled-out body: the $LN labels count this block, the lines 558..582 leave its gap and the CRC is exact only with it
+                    { } // RULE-EXCEPTION: R17, the braces of the macro compiled out: the scope numbers count one scope in each of the three blocks
+
+
+
                 }
             }
+            else
+            { // RULE-EXCEPTION: R17, compiled-out body: the $LN labels count this block, the lines 558..582 leave its gap and the CRC is exact only with it
+                { } // RULE-EXCEPTION: R17, the braces of the macro compiled out: the scope numbers count one scope in each of the three blocks
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            }
 
 
             break;
