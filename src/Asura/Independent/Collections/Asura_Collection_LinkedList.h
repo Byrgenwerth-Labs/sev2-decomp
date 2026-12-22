@@ -584,7 +584,7 @@ public:
 
         for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
 
-            const DataType &xData = xIterator.GetData();
+            typename Asura_Collection_Param<T>::Type xData = xIterator.GetData();
 
             PushBack(xData);
         }
@@ -605,7 +605,7 @@ public:
 
             for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
 
-                const DataType &xData = xIterator.GetData();
+                typename Asura_Collection_Param<T>::Type xData = xIterator.GetData();
 
                 PushBack(xData);
             }
