@@ -723,9 +723,9 @@ void Asura_SteamReliableSocket_Client::HandleMessage(const Asura_SteamP2PReliabl
 
 
     case ASRS_MESSAGE_KEEP_ALIVE:
-        {}
-        break;
-
+        {
+            break;
+        }
 
     default:
         {
@@ -1570,9 +1570,9 @@ void Asura_SteamReliableSocket_Listener::HandleMessage(const Asura_SteamP2PRelia
 
 
     case ASRS_MESSAGE_KEEP_ALIVE:
-        {}
-        break;
-
+        {
+            break;
+        }
 
     default:
         {
