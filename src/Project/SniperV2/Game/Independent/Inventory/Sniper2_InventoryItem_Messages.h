@@ -20,10 +20,14 @@ class Sniper2_Message_InventoryItem_Reload : public Sniper2_Message_InventoryIte
 public:
     Sniper2_Message_InventoryItem_Reload();
     ~Sniper2_Message_InventoryItem_Reload();
-    void SetRoundsInGun(const unsigned short usRoundsInGun);
-    unsigned short GetRoundsInGun() const;
-    void SetRoundsInReserve(const unsigned short usRoundsInReserve);
-    unsigned short GetRoundsInReserve() const;
+    // match: 0x016CA9F0
+    void SetRoundsInGun(const unsigned short usRoundsInGun) { m_usRoundsInGun = usRoundsInGun; }
+    // match: 0x016CBF10
+    unsigned short GetRoundsInGun() const { return m_usRoundsInGun; }
+    // match: 0x016CAA40
+    void SetRoundsInReserve(const unsigned short usRoundsInReserve) { m_usRoundsInReserve = usRoundsInReserve; }
+    // match: 0x016CBF50
+    unsigned short GetRoundsInReserve() const { return m_usRoundsInReserve; }
     /* 0x0008 */ unsigned short m_usRoundsInGun;
     /* 0x000A */ unsigned short m_usRoundsInReserve;
 };
@@ -50,10 +54,6 @@ class Sniper2_Message_InventoryItem_BeginUsing : public Sniper2_Message_Inventor
 public:
     Sniper2_Message_InventoryItem_BeginUsing();
     ~Sniper2_Message_InventoryItem_BeginUsing();
-
-
-
-
 
 
 

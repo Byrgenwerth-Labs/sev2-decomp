@@ -61,9 +61,12 @@ public:
     bool IsPlayer() const;
     bool IsAIActor() const;
     bool InfiniteAmmo() const;
-    unsigned int GetStreak() const;
-    void IncrementStreak();
-    void ResetStreak();
+    // match: 0x016D4BA0
+    unsigned int GetStreak() const { return m_uKillStreak; }
+    // match: 0x016D4BE0
+    void IncrementStreak() { m_uKillStreak++; }
+    // match: 0x016D4C30
+    void ResetStreak() { m_uKillStreak = 0; }
     unsigned int GetCurrentItemID(const unsigned int uGroupHash) const;
     unsigned int GetPendingItemID(const unsigned int uGroupHash) const;
     Sniper2_Inventory_Item *GetCurrentItem(const unsigned int uGroupHash);

@@ -18,26 +18,33 @@ public:
     void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream);
     void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     bool IsDestroyed() const;
-    bool IsFull() const;
+    // match: 0x016D8E40
+    bool IsFull() const { return m_uQuantity >= m_uMaxQuantity; }
     // match: 0x0154FE70
     unsigned int GetTypeHash() const { return m_uTypeHash; }
     void SetTypeHash(unsigned int);
-    unsigned int GetImpactDamageTypeHash() const;
+    // match: 0x016D49A0
+    unsigned int GetImpactDamageTypeHash() const { return m_uImpactTypeHash; }
     // match: 0x0169F0B0
     void SetImpactDamageTypeHash(unsigned int uType) { m_uImpactTypeHash = uType; }
-    unsigned int GetCollisionTypeHash() const;
+    // match: 0x016D49E0
+    unsigned int GetCollisionTypeHash() const { return m_uCollisionTypeHash; }
     // match: 0x0169F100
     void SetCollisionTypeHash(unsigned int uType) { m_uCollisionTypeHash = uType; }
-    unsigned int GetRicochetCollisionTypeHash() const;
+    // match: 0x016D4A20
+    unsigned int GetRicochetCollisionTypeHash() const { return m_uRicochetCollisionTypeHash; }
     // match: 0x0169F150
     void SetRicochetCollisionTypeHash(unsigned int uType) { m_uRicochetCollisionTypeHash = uType; }
-    unsigned int GetExitCollisionTypeHash() const;
+    // match: 0x016D4A60
+    unsigned int GetExitCollisionTypeHash() const { return m_uExitCollisionTypeHash; }
     // match: 0x0169F1A0
     void SetExitCollisionTypeHash(unsigned int uType) { m_uExitCollisionTypeHash = uType; }
-    unsigned int GetTrailPFXHash() const;
+    // match: 0x016D4AA0
+    unsigned int GetTrailPFXHash() const { return m_uTrailPFXHash; }
     // match: 0x0169F1F0
     void SetTrailPFXHash(unsigned int uHash) { m_uTrailPFXHash = uHash; }
-    unsigned int GetTrailRicochetPFXHash() const;
+    // match: 0x016D4AE0
+    unsigned int GetTrailRicochetPFXHash() const { return m_uTrailRicochetPFXHash; }
     // match: 0x0169F240
     void SetTrailRicochetPFXHash(unsigned int uHash) { m_uTrailRicochetPFXHash = uHash; }
     // match: 0x0169F830
@@ -48,7 +55,8 @@ public:
     unsigned int GetMuzzleFlashHash() const { return m_uMuzzleFlashPFX; }
     // match: 0x0169F2E0
     void SetMuzzleFlashHash(unsigned int uHash) { m_uMuzzleFlashPFX = uHash; }
-    unsigned int GetShellCasingHash() const;
+    // match: 0x016C82B0
+    unsigned int GetShellCasingHash() const { return m_uShellCasingHash; }
     // match: 0x0169F330
     void SetShellCasingHash(unsigned int uHash) { m_uShellCasingHash = uHash; }
     unsigned int GetAmmoQuantity() const;
@@ -62,13 +70,16 @@ public:
     bool GetUnlimited() const;
     // match: 0x0169EB60
     void SetUnlimited(bool bUnlimited) { m_bUnlimited = bUnlimited; }
-    float GetWindDrift() const;
+    // match: 0x016D6060
+    float GetWindDrift() const { return m_fBulletWindDrift; }
     // match: 0x0169F3D0
     void SetWindDrift(float fDrift) { m_fBulletWindDrift = fDrift; }
-    float GetBulletGravity() const;
+    // match: 0x016D60A0
+    float GetBulletGravity() const { return m_fBulletGravity; }
     // match: 0x0169F420
     void SetBulletGravity(float fGravity) { m_fBulletGravity = fGravity; }
-    float GetDamageModifier() const;
+    // match: 0x016D4B20
+    float GetDamageModifier() const { return m_fDamageModifier; }
     // match: 0x0169F470
     void SetDamageModifier(float fDamage) { m_fDamageModifier = fDamage; }
     float GetDamageRadius() const;
@@ -95,7 +106,8 @@ public:
     float GetSurfaceTypeRicochetModifier() const;
     // match: 0x0169F6F0
     void SetSurfaceTypeRicochetModifier(float fMod) { m_fSurfaceTypeRicochetModifier = fMod; }
-    float GetImpulseStrength() const;
+    // match: 0x016D4B60
+    float GetImpulseStrength() const { return m_fImpulseStrength; }
     // match: 0x0169F740
     void SetImpulseStrength(float fImpulse) { m_fImpulseStrength = fImpulse; }
     void Reset();

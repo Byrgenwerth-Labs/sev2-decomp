@@ -76,7 +76,8 @@ public:
     unsigned int GetAttachmentID(unsigned int uAttachType) const;
     virtual bool GetCanGenerateShake() const;
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
-    bool GetIsDriverKilled() const;
+    // match: 0x016D4960
+    bool GetIsDriverKilled() const { return m_bDriverKilled; }
 protected:
     Sniper2_ClientVehicle_Tank(unsigned short usClassification);
     virtual ~Sniper2_ClientVehicle_Tank();

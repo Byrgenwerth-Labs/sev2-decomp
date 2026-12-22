@@ -85,7 +85,8 @@ public:
     // match: 0x0167E620
     unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
     Sniper2_Bullet_Camera &GetBulletCamera();
-    const Sniper2_Bullet_Camera &GetBulletCamera() const;
+    // match: 0x016CCB00
+    const Sniper2_Bullet_Camera &GetBulletCamera() const { return m_xBulletCamera; }
     void UpdateCurrentControlMap();
     void UpdateInput();
     void UpdateInterpolator();
@@ -94,7 +95,6 @@ public:
     void SetDeathCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_EntityDamage_ApplyToEntity &xDamage, Sniper2_Spectator_Camera::DeathCam_Phase ePhase);
     void SetBulletCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_BulletPathNode *pxPoints, const unsigned int uNumPoints, const unsigned int uFirerGuid, const unsigned int uShotTicket, const unsigned int uBlueprintID, const float fScore, const bool bMPSync);
     void SetBulletCameraByMessage(const Sniper2_Actor_Camera *pxCamera, const Asura_Message *pxMessage);
-
 
 
 
@@ -117,7 +117,8 @@ public:
     float GetRespawnTimeSecs();
     void RequestRespawn();
     void SetBulletCamThreshold(float fShotBulletCamScore);
-    float GetBulletCamThreshold() const;
+    // match: 0x016D4C80
+    float GetBulletCamThreshold() const { return m_fBulletCamScoreThreshold; }
     bool CanActivateBulletCam(float fShotBulletCamScore, bool bIgnoreThreshold) const;
     float GetCurrentBulletCamScoreMultiplier() const;
     void OnPuppetTeleportFromStaticMessage();
@@ -135,7 +136,6 @@ public:
     static void Platform_PostRenderAwarenessMeter();
     static void RenderPlayerCoordinates();
     void RenderAimingAid() const;
-
 
 
 

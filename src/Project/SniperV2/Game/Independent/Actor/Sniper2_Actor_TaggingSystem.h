@@ -56,16 +56,16 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
+    // match: 0x016D4720
+    const bool &GetTaggedByBuddy() const { return m_bTaggedByBuddy; }
+    // match: 0x016D4760
+    const unsigned int &GetGuid() const { return m_uTagGuid; }
+    // match: 0x016DA9D0
+    bool IsDestroyed() const { return false; }
+    // match: 0x016D47A0
+    static Sniper2_Tag *FindEntity(unsigned int uTagGuid) { return s_xList.FindEntity(uTagGuid, true); }
+    // match: 0x016D4800
+    static Asura_Hashed_List<Sniper2_Tag> &GetList() { return s_xList; }
     // match: 0x0173FCD0
     void SetAllegiance(unsigned int uAllegiance) { m_uAllegiance = uAllegiance; }
     void SetLifeSpan(float);
@@ -76,9 +76,9 @@ public:
     const float &GetDistanceFromPlayer() const;
     const float &GetLifeTimer() const;
     const unsigned int &GetAllegiance() const;
-    const bool &GetTaggedByBuddy() const;
-    const unsigned int &GetGuid() const;
-    bool IsDestroyed() const;
+
+
+
     bool IsFriendly() const;
     bool GetUseTagBulletCam() const;
     // match: 0x0173DB20
@@ -87,8 +87,8 @@ public:
     virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const { return TAG_POSITION_INDICATOR_BG; } // vtable +0x10
     // match: 0x0173DBA0
     virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return TAG_POSITION_ARROW; } // vtable +0x14
-    static Sniper2_Tag *FindEntity(unsigned int uTagGuid);
-    static Asura_Hashed_List<Sniper2_Tag> &GetList();
+
+
 protected:
     virtual void EnterStateInitialise(); // vtable +0x18
 

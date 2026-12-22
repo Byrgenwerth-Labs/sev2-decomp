@@ -84,10 +84,14 @@ public:
     static const Sniper2_HUD_ShotScoreTracker::Shot *GetQualifiedShotResult();
     static void SetMovementSpeedThreshold(float fThreshold);
     static void SetShotThreshold(float fThreshold);
-    static void TrackDistanceShot(const float fDistance);
-    static void TrackMovingTargetShot(const float fSpeed);
-    static void TrackShotLocationShot(Sniper2_HUD_ShotScoreTracker::ShotLocation eShotLocation);
-    static void TrackMultiKillShot(const unsigned int uVictimCount);
+    // match: 0x016D45C0
+    static void TrackDistanceShot(const float fDistance) { s_xPendingShotResult.m_fDistance = fDistance; }
+    // match: 0x016D4600
+    static void TrackMovingTargetShot(const float fSpeed) { s_xPendingShotResult.m_fMovementSpeed = fSpeed; }
+    // match: 0x016D4640
+    static void TrackShotLocationShot(Sniper2_HUD_ShotScoreTracker::ShotLocation eShotLocation) { s_xPendingShotResult.m_eShotLocation = eShotLocation; }
+    // match: 0x016D4680
+    static void TrackMultiKillShot(const unsigned int uVictimCount) { s_xPendingShotResult.m_uVictomCount = uVictimCount; }
     static void QualifyShot(const float fScore);
     static const wchar_t *GetMovingTargetString(const Sniper2_HUD_ShotScoreTracker::Shot &xCurrentShot);
     static const wchar_t *GetStringFromShotLocation(const Sniper2_HUD_ShotScoreTracker::Shot &xCurrentShot);
@@ -215,10 +219,6 @@ public:
     static unsigned int GetNumberOfObjectives();
     Asura_ClientEntity_Objective *FindObjectiveByIndex(unsigned int uIndex) const;
     static float GetMaxVisionTimerForAI(const Sniper2_ClientEntity_PhysicalObject &xAttacker);
-
-
-
-
 
 
 
