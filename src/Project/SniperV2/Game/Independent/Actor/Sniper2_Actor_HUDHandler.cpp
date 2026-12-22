@@ -17,6 +17,7 @@
 #include "Collections/Asura_Collection_Vector.h"
 #include "Collections/Asura_Iterator_HashTable.h"
 #include "Collections/Asura_Pair.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 #include "Core/Asura_HashedLocalisedText.h"
 #include "Core/Asura_LOS.h"
 #include "Core/Asura_MaterialResponse_System.h"
@@ -63,6 +64,7 @@
 #include "Inventory/Sniper2_Inventory_Item.h"
 #include "Inventory/Sniper2_Inventory_System.h"
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
+#include "Knowledge/Sniper2_Knowledge.h"
 #include "Network/Sniper2_Player.h"
 #include "Rendering/Asura_Font_System.h"
 #include "Rendering/Asura_Render.h"
@@ -73,6 +75,7 @@
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Sound/Asura_Sound_Event_System.h"
 #include "Core/Asura_TextureManagement.h"
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 
 // data: 0x01A393AC
 static int g_iCurScopeHUDIndex = -1;

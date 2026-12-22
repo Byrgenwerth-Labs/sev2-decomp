@@ -127,7 +127,6 @@ public:
     class Shot {
     public:
 
-
         // match: 0x01708720
         Shot() { m_fScore = 0.0f; m_fDistance = 0.0f; m_fMovementSpeed = 0.0f; m_eShotLocation = SL_INVALID; m_uVictomCount = 0u; }
         void Reset();
