@@ -363,8 +363,8 @@ void Asura_MoveData_OrientationInterpolation::Reset()
 
 
 
+
 // match: 0x00E4DE80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_MoveData_OrientationInterpolation::Start
 bool Asura_MoveData_OrientationInterpolation::Start(const Asura_Quat &xInitial, const Asura_Move &xOwnerMove)
 {

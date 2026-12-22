@@ -2746,8 +2746,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
         }
     }
 }
+
 // match: 0x01728C00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree
 bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProportion)
 {

@@ -582,8 +582,8 @@ bool Asura_Blueprint_System::AppendBlueprintName(Asura_String &xString, const un
 
 
 
+
 // match: 0x00C081D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Blueprint_System::ReadFromChunkStream(Asura_Chunk_Stream &xStream, const bool bHasToolsData)
 {
 

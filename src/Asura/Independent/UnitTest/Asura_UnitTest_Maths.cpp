@@ -1348,8 +1348,8 @@ void Asura_Matrix_3x3ApplyTransposeToVectorTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec.ApproximatelyEquals(Asura_Vector_3(12.0f, 15.0f, 18.0f)));
 }
 // match: 0x01312B30
-void Asura_Matrix_3x3IdentityTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Matrix_3x3IdentityTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     Asura_Matrix_3x3 xMatrix2;
     xMatrix2.Identity();
@@ -1964,8 +1964,8 @@ void Asura_QuatFromRotationTest::PerformTest()
     Asura_Quat xQuat2(1.0f * fSin45 * fInvMag123, 2.0f * fSin45 * fInvMag123, 3.0f * fSin45 * fInvMag123, fCos45);
     ASURA_UNITTEST_CHECK(xQuat.ApproximatelyEquals(xQuat2));
 }
+
 // match: 0x0131E7D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatToRotationTest::PerformTest() {
     Asura_Vector_3 xAxisIn;
     Asura_Vector_3 xAxisOut;
@@ -2810,8 +2810,8 @@ void SphericalHarmonics_3ZerothOrderTest::PerformTest()
     xSH[0] = 15.0f;
     ASURA_UNITTEST_CHECK_EQUAL(15.0f, xSH.GetZerothOrderOcclusionTerm());
 }
+
 // match: 0x0132AD20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SphericalHarmonics_3EvaluateInDirectionTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     Asura_Vector_3 xNormal(0.0f, 0.0f, 1.0f);
