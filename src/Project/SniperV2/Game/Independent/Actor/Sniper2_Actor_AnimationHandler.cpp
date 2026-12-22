@@ -1,5 +1,5 @@
 #include "Actor/Sniper2_Actor_AnimationHandler.h"
-
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
 #include "Actor/Sniper2_Actor_FidgetAnimHandler.h"
 #include "Animation/Asura_Animation.h"
 #include "Animation/Asura_AnimationBlend.h"
@@ -30,7 +30,7 @@
 #include "Network/Sniper2_Player.h"
 #include "Rendering/Asura_Skin_Instance.h"
 #include "Rendering/Asura_Viewport.h"
-
+#include "Animation/IK/Asura_Animation_IK_Solver.h"
 // data: 0x01A39050
 static const char *s_szRootStatesGroupName = "RootStatesGroup";
 // data: 0x01A39054

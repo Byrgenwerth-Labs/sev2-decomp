@@ -722,8 +722,8 @@ void Asura_AMatrix3x3IdentityTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityAMatrix3x3 == xMatrix);
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityAMatrix3x3 == xMatrix2);
 }
-
 // match: 0x01361100
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix3x3MatrixMultiplyTest::PerformTest() {
     Asura_AMatrix3x3 xMatrix = xMatrix1to9 * xMatrix9to1;
     ASURA_UNITTEST_CHECK(Asura_AVector3(90.0f, 54.0f, 18.0f).ApproximatelyEquals(xMatrix.GetColumn0()));

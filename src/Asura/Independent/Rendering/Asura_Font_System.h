@@ -458,3 +458,8 @@ inline void Asura_Font_System::SetDFSettings(const Asura_DF_Font_Settings &xSett
 
 // match: 0x00F8FD70
 inline bool Asura_Font::IsDistanceFieldFont() const { return m_bIsDistanceFieldFont; }
+
+// match: 0x00FB1CE0
+inline void Asura_Font_System::SetFontSRGB(bool bSRGB) { s_bIsFontSRGB = bSRGB; }
+// match: 0x00FB1D20
+inline bool Asura_Font_System::GetFontSRGB() { return s_bIsFontSRGB; }

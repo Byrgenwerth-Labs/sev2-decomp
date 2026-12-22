@@ -1065,8 +1065,8 @@ void Sniper2_PassengerCar_AnimationHandler::DestroyBoneDataModifiers()
     m_pxBackRightWheelModifier = NULL;
 }
 
-
 // match: 0x017C9A10
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_PassengerCar_AnimationHandler::PlayDoorAnim
 void Sniper2_PassengerCar_AnimationHandler::PlayDoorAnim(unsigned int uAnimHashID, bool bDoorIsLeft, bool bDoorIsBack)
 {

@@ -193,3 +193,122 @@ private:
 
 extern const float fASURA_MAX_MENU_TRANSITION_TIME;
 extern const float fASURA_MAX_MENU_INPUT_DELAY_TIME;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00F986E0
+inline unsigned int Asura_GUIMenu_Menu_Page::GetState() const { return m_uMenuState; }
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FB6D30
+inline void Asura_GUIMenu_Menu_Page::IncRefCount() { m_uRefCount = m_uRefCount + 1; }
+// match: 0x00FB5270
+inline unsigned int Asura_GUIMenu_Menu_Page::GetRefCount() { return m_uRefCount; }
+// match: 0x00FB5220
+inline void Asura_GUIMenu_Menu_Page::DecRefCount() { m_uRefCount = m_uRefCount - 1; }
+
+
+// match: 0x00FB7CB0
+inline bool Asura_GUIMenu_Menu_Page::ShouldPause() const { return (m_uMenuPageFlags & 64) != 0; }
+
+
+
+
+
+
+
+
+
+// match: 0x00FB64B0
+inline void Asura_GUIMenu_Menu_Page::EnableCloseImediateMode() { m_bCloseImediate = true; }
+
+// match: 0x00FB89E0
+inline Asura_GUIMenu_Menu_Page::DisplayPriority Asura_GUIMenu_Menu_Page::GetDisplayPriority() const { return m_eDisplayPriority; }
+
+// match: 0x00F9A960
+inline int Asura_GUIMenu_Menu_Page::ComparePriorities(Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityA, Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityB)
+{
+    if (ePriorityA == ePriorityB) return 0;
+    if (ePriorityA < ePriorityB) return -1;
+    return 1;
+}
+
+
+
+
+
+
+// match: 0x00FB8A70
+inline void Asura_GUIMenu_Menu_Page::SetMinRenderPrioirty(Asura_GUIMenu_Menu_Page::DisplayPriority ePriority)
+{
+    Asura_GUIMenu_Menu_Page::s_eMinRenderPriority = ePriority;
+}
+// match: 0x00FB6270
+inline void Asura_GUIMenu_Menu_Page::SetAllowedFocus(bool bAllowedFocus) { m_bAllowedFocus = bAllowedFocus; }
+
+// match: 0x00F98720
+inline bool Asura_GUIMenu_Menu_Page::IsLayerType() { return m_bLayer; }
+
+
+// match: 0x00FB93B0
+inline Asura_LinkList<unsigned int> *Asura_GUIMenu_Menu_Page::GetLayerList() { return m_pxLayerPages; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FB9B90
+inline bool Asura_GUIMenu_Menu_Page::IsRenderToTexture() { return m_bRenderToTexture; }
+
+// match: 0x00FB1D60
+inline Asura_RGBA Asura_GUIMenu_Menu_Page::GetClearColour() { return m_xClearColour; }
+
+// match: 0x00FB6230
+inline unsigned int Asura_GUIMenu_Menu_Page::GetActiveWidgetHash() const { return m_uHashActiveWidget; }
+// match: 0x00FB8980
+inline int Asura_GUIMenu_Menu_Page::CompareMenuPagePriorities(Asura_GUIMenu_Menu_Page *pxOne, Asura_GUIMenu_Menu_Page *pxTwo)
+{
+    return ComparePriorities(pxOne->GetDisplayPriority(), pxTwo->GetDisplayPriority());
+}
+// match: 0x00FB8B00
+inline Asura_GUIMenu_Menu_Page::DisplayPriority Asura_GUIMenu_Menu_Page::GetMinRenderPriority() { return s_eMinRenderPriority; }
+// match: 0x00FBC080
+inline bool Asura_GUIMenu_Menu_Page::GetAllowedFocus() { return m_bAllowedFocus; }

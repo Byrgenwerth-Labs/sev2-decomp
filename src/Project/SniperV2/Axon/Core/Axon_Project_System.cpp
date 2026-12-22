@@ -482,9 +482,9 @@ Axon_Move_Registry *Axon_Project_System::CreateMoveRegistry()
 {
     return new Axon_Project_Move_Registry;
 }
+
 // match: 0x0143B910
-Axon_BehaviourParams *Axon_BehaviourParams::Project_Create(const unsigned int uParamType, const unsigned int uBehaviourType)
-{
+Axon_BehaviourParams *Axon_BehaviourParams::Project_Create(const unsigned int uParamType, const unsigned int uBehaviourType) {
     switch (uParamType) {
 
 
