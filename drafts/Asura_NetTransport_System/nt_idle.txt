@@ -1,0 +1,27 @@
+1912 unsigned int Asura_NetTransport_System::GetIdleTime()
+1913 {
+1914     unsigned int uIdleTime = 0u;
+1917     if (Asura_NetTransport_System::s_uMaxNumberOfMachines <= 1u)
+1918     {
+1920         if (Asura_NetTransport_System::s_pxMachineInfo != NULL && Asura_NetTransport_System::s_pxMachineInfo->IsValid())
+1921         {
+1922             uIdleTime = Asura_NetTransport_System::s_pxMachineInfo->GetIdleTime();
+1923         }
+1926     } else
+1927     {
+1928         unsigned int uLowestIdleTime = 0xFFFFFFFF;
+1930         for (unsigned int u = 1; u < Asura_NetTransport_System::s_uMaxNumberOfMachines; ++u)
+1931         {
+1932             Asura_Network_MachineInfo *pxMachineInfo = &Asura_NetTransport_System::s_pxMachineInfo[u];
+1933             if (pxMachineInfo != NULL && pxMachineInfo->IsValid())
+1934             {
+1935                 uLowestIdleTime = Asura_Maths::Min<unsigned int>(uLowestIdleTime, pxMachineInfo->GetIdleTime());
+1936             }
+1937         }
+1939         if (uLowestIdleTime < 0xFFFFFFFFu)
+1940         {
+1941             uIdleTime = uLowestIdleTime;
+1942         }
+1943     }
+1945     return uIdleTime;
+1946 }

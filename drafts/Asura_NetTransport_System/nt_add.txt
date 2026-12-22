@@ -1,0 +1,41 @@
+177 bool Asura_Network_Buffer::AddMessage(unsigned int uSendTime, char *pcMessage, unsigned int uMessageLength)
+178 {
+179     ASURA_ASSERT(pcMessage && uMessageLength, "No message.");
+180     if (pcMessage == NULL || uMessageLength == 0)
+181     {
+182         return false;
+183     }
+185     ASURA_ASSERT(m_uTotalMessageSize + uMessageLength <= ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT, "outgoing network buffer overflow");
+186     if (m_uTotalMessageSize + uMessageLength > ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT)
+187     {
+188         __Asura_OutputToDebugger("outgoing buffer: out of memory ( %u + %u > %u )\n", m_uTotalMessageSize, uMessageLength, ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT);
+191         PrintContentsToDebugger();
+194         return false;
+195     }
+197     if (uMessageLength > ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT * dbg_fOutgoingBufferStateUsageThreshold)
+198     {
+199         __Asura_OutputToDebugger("outgoing buffer: message is dangerously large ( %d ) could cause client disconnection. Consider increasing ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT.\n", uMessageLength);
+200     }
+202     ASURA_ASSERT(m_uNumberOfMessages < ASURA_NETWORK_BUFFER_MAX_MESSAGES, "Too many messages");
+203     if (m_uNumberOfMessages >= ASURA_NETWORK_BUFFER_MAX_MESSAGES)
+204     {
+219         __Asura_OutputToDebugger("outgoing buffer: too many messages\n");
+220         return false;
+221     }
+223     unsigned short usSN = *reinterpret_cast<unsigned short *>(pcMessage); // RULE-EXCEPTION: R4, wire packet buffer cast
+224     int iIndex;
+225     if (m_pxIndexTree->FindNodeIndexByHash(usSN, true, iIndex))
+226     {
+227         ASURA_ASSERT(0, "Message already exists in buffer");
+228         return false;
+229     }
+230     ASURA_ASSERT(iIndex >= 0 && iIndex < int(ASURA_NETWORK_BUFFER_MAX_MESSAGES), "Index out of range");
+231     m_axMessageBuffer[iIndex].m_uSendTime = uSendTime;
+232     m_axMessageBuffer[iIndex].m_pcBuffer = pcMessage;
+233     m_axMessageBuffer[iIndex].m_uBufferSize = uMessageLength;
+235     m_axMessageBuffer[iIndex].m_usSN = *reinterpret_cast<unsigned short *>(pcMessage); // RULE-EXCEPTION: R4, wire packet buffer cast
+237     m_uNumberOfMessages++;
+238     m_uTotalMessageSize += uMessageLength;
+240     CalculateBufferUsage();
+242     return true;
+243 }

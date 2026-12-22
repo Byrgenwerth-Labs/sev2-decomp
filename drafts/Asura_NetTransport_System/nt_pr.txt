@@ -1,0 +1,25 @@
+295 void Asura_Network_Buffer::PrintContentsToDebugger() const
+296 {
+297     __Asura_OutputToDebugger("buffer contents:\n");
+298     for (unsigned int i = 0; i < m_uNumberOfMessages; i++)
+299     {
+300         Asura_MessageHeader xHeader = *reinterpret_cast<const Asura_MessageHeader *>(m_axMessageBuffer[i].m_pcBuffer + 4); // RULE-EXCEPTION: R4, wire packet buffer cast
+302         const char *szDesc = NULL;
+303         Asura_Network::GetMsgIDDesc(xHeader.GetMsgID(), &szDesc);
+304         __Asura_OutputToDebugger("  -%s, size: %u, buffersize: %u\n", szDesc, xHeader.GetDataSize() + sizeof(Asura_MessageHeader), m_axMessageBuffer[i].GetBufferSize());
+305         if (xHeader.GetMsgID() == 154)
+306         {
+307             const unsigned char *pucData = reinterpret_cast<const unsigned char *>(m_axMessageBuffer[i].m_pcBuffer + 24); // RULE-EXCEPTION: R4, wire packet buffer cast
+308             const unsigned char *pucEnd = pucData + xHeader.GetDataSize();
+310             while (pucData < pucEnd)
+311             {
+312                 Asura_MessageHeader xPackedHeader;
+313                 unsigned int uSizeOfPackedData = 0;
+314                 const void *pUnpackedBuffer = Asura_MessagePacking::UnpackBufferToMessageHeader(pucData, true, xPackedHeader, uSizeOfPackedData);
+315                 Asura_Network::GetMsgIDDesc(xPackedHeader.GetMsgID(), &szDesc);
+316                 __Asura_OutputToDebugger("    -%s, size: %u, from: %u, classfn: %u\n", szDesc, xPackedHeader.GetDataSize() + sizeof(Asura_MessageHeader), xPackedHeader.GetFromGuid(), xPackedHeader.GetEntityClassification());
+317                 pucData = static_cast<const unsigned char *>(pUnpackedBuffer) + (uSizeOfPackedData ? uSizeOfPackedData : xPackedHeader.GetDataSize());
+318             }
+319         }
+320     }
+321 }

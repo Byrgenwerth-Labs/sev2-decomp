@@ -1,0 +1,52 @@
+444 void Asura_NetTransport_System::InitialiseGameNetworking()
+445 {
+446     Asura_NetTransport_System::Initialise();
+448     ASURA_ASSERT(!s_pxMachineInfo, "Asura Network Transport System already initialised");
+449     if (Asura_NetTransport_System::s_pxMachineInfo != NULL) { return; }
+450     if (Asura_Network::IsServer() && Asura_Network::IsExternalNetworkActive())
+451     {
+452         Asura_NetTransport_System::s_uMaxNumberOfMachines = Asura_Network::GetMaxNumberOfMachines();
+454     }
+455     else {
+456         Asura_NetTransport_System::s_uMaxNumberOfMachines = 1u;
+457     }
+458     Asura_NetTransport_System::s_pxMachineInfo = new Asura_Network_MachineInfo[Asura_NetTransport_System::s_uMaxNumberOfMachines];
+459     ASURA_ASSERT(s_pxSocket, "no socket, Initialise() was supposed to create it");
+460     Asura_NetTransport_System::s_pxSocket->AllocateConnectionsArray(Asura_NetTransport_System::s_uMaxNumberOfMachines);
+463     Asura_NetTransport_System::s_fTimeOfLastBandwidthCalculation = 0.0f;
+464     Asura_NetTransport_System::s_uPeakSendBPS = 0u;
+465     Asura_NetTransport_System::s_uPeakReceiveBPS = 0u;
+466     Asura_NetTransport_System::s_uDirectSendBytes = 0u;
+467     Asura_NetTransport_System::s_uDirectReceiveBytes = 0u;
+476     __Asura_OutputToDebugger("Asura_NetTransport_System :: Game Networking Initialised\n");
+477     Asura_NetTransport_System::SetConnectionsTimeOutEnabled(Asura_NetTransport_System::s_bDoConnectionTimeouts);
+478     Asura_NetTransport_System::SetConnectionsTimeOutLimit(Asura_NetTransport_System::s_uNetConnectionTimeOut);
+481     Asura_InternetSimulation::Initialise();
+485     if (Asura_NetTransport_System::s_uMaxNumberOfMachines > 1u)
+486     {
+487         ASURA_ASSERT(Asura_Network::GetMaxNumberOfPlayers() > 1, "expecting more than one player");
+488         Asura_NetTransport_System::s_pxLatencyDataScratch = new Asura_Network_LatencyData[Asura_Network::GetMaxNumberOfPlayers()];
+489     }
+490     Asura_NetTransport_System::s_uLastLatencySendTime = 0u;
+491     Asura_NetTransport_System::s_uLastLatencySendMachine = 0u;
+500     if (Asura_Network::IsServer() && Asura_Network::GetNumberOfPlayers() && Asura_Network::IsExternalNetworkActive())
+501     {
+502         unsigned int uMessageSize = Asura_NetTransport_System::GetSizeOfConnectData();
+503         char *pcUserConnectData = new char[uMessageSize];
+504         if (pcUserConnectData != NULL)
+505         {
+506             const unsigned int uFirstLocalGUID = Asura_Network::GetClientID();
+507             Asura_NetTransport_System::FillOutConnectData(pcUserConnectData);
+508             const void *pExtraConnectData = pcUserConnectData + 64;
+509             Asura_NetAddress xNetAddress;
+510             xNetAddress = 0;
+511             Asura_NetTransport_System::Project_ProcessConnection(xNetAddress, 0, uFirstLocalGUID, pExtraConnectData);
+514             if (Asura_Lobby_System::IsInitialised())
+515             {
+516                 ASURA_ASSERT(Asura_Network::GetNumberOfPlayers() == 1, "Asura_Lobby does not currently support mutiple local players");
+517                 Asura_Lobby_System::SetLocalPlayerGuid(uFirstLocalGUID);
+518             }
+519         }
+521         delete[] pcUserConnectData;
+522     }
+523 }

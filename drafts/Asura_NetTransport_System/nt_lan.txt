@@ -1,0 +1,31 @@
+1090 void Asura_NetTransport_System::UpdateLANSessions()
+1091 {
+1092     ASURA_ASSERT(IsInitialised(), "Asura Network Transport System not initialised");
+1093     if (!Asura_NetTransport_System::IsInitialised()) return;
+1095     ASURA_ASSERT(Asura_Network_Session_System::IsInitialised(), "Asura Network Session System not initialised");
+1096     if (!Asura_Network_Session_System::IsInitialised()) return;
+1098     float fCurrentTime = Asura_Timers::GetLocalUnscaledTime();
+1100     if (fCurrentTime - Asura_NetTransport_System::s_fLastSessionRequestBroadcastTime > dbg_fEnumHostsRefreshTime)
+1101     {
+1102         Asura_NetTransport_System::Platform_SendEnumHostsBroadcast();
+1103     }
+1105     for (unsigned int u = 0; u < Asura_NetTransport_System::s_uNumberOfActiveSessions; ++u)
+1106     {
+1107         Asura_Network_SessionInfo *pxSession = Asura_NetTransport_System::s_ppxSessionsStorage[u];
+1108         ASURA_ASSERT(pxSession, "no session data");
+1110         float fTimeSinceLastUpdate = fCurrentTime - pxSession->GetLastUpdateTime();
+1112         if (fTimeSinceLastUpdate > dbg_fEnumHostsExpiryTime)
+1113         {
+1114             delete pxSession;
+1116             Asura_NetTransport_System::s_ppxSessionsStorage[u] = Asura_NetTransport_System::s_ppxSessionsStorage[--Asura_NetTransport_System::s_uNumberOfActiveSessions];
+1118         } else
+1119         {
+1120             Asura_Network_Session_System::SetSession(u, *pxSession);
+1121         }
+1122     }
+1125     for (unsigned int u = Asura_NetTransport_System::s_uNumberOfActiveSessions; u < 16u; ++u)
+1126     {
+1127         Asura_Network_Session_System::ClearSession(u);
+1128     }
+1131     Asura_Network_Session_System::SetNumberOfSessions(Asura_NetTransport_System::s_uNumberOfActiveSessions);
+1133 }

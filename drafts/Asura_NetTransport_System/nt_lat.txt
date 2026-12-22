@@ -1,0 +1,59 @@
+1759 void Asura_NetTransport_System::SendLatenciesToClients()
+1760 {
+1762     if (Asura_Network::IsExternalNetworkActive() && Asura_Network::IsServer() && Asura_NetTransport_System::s_pxMachineInfo != NULL)
+1763     {
+1764         ASURA_ASSERT(s_pxLatencyDataScratch, "No data scratchpad, can't send latencies");
+1765         if (Asura_NetTransport_System::s_pxLatencyDataScratch == NULL) return;
+1769         unsigned int uNumMachines = Asura_Network::GetNumberOfMachines() - 1;
+1770         unsigned int uTimeBetweenSends = dbg_uPingInterval / Asura_Maths::Max<unsigned int>(uNumMachines, 1);
+1772         if (Asura_NetTransport_System::s_uLastLatencySendTime + uTimeBetweenSends < Asura_Timers::GetMSecsSinceStart())
+1773         {
+1774             unsigned int uNumPlayers = Asura_Network::GetNumberOfPlayers();
+1775             ASURA_ASSERT(uNumPlayers <= Asura_Network::GetMaxNumberOfPlayers(), "too many players to send pings");
+1776             if (uNumPlayers != 0u && uNumPlayers <= Asura_Network::GetMaxNumberOfPlayers())
+1777             {
+1778                 Asura_Network_LatencyData *pxRecords = Asura_NetTransport_System::s_pxLatencyDataScratch;
+1780                 unsigned int uSizeOfRecords = uNumPlayers * sizeof(Asura_Network_LatencyData);
+1782                 Asura_Mem::Set(pxRecords, 0, uSizeOfRecords);
+1784                 for (unsigned int uPlayers = 0; uPlayers < uNumPlayers; ++uPlayers)
+1785                 {
+1786                     pxRecords[uPlayers].uGuid = Asura_Network::GetPlayerGuid(uPlayers);
+1787                     int xMachine = Asura_Network::GetMachineForPlayer(pxRecords[uPlayers].uGuid, true);
+1788                     if (xMachine != 0)
+1789                     {
+1790                         pxRecords[uPlayers].sLatency = static_cast<short>(Asura_NetTransport_System::GetLatencyForMachine(xMachine));
+1792                     } else
+1793                     {
+1794                         pxRecords[uPlayers].sLatency = 0;
+1795                     }
+1796                 }
+1798                 Asura_NetTransport_System::HandleClientLatencies(reinterpret_cast<const char *>(pxRecords), uSizeOfRecords); // RULE-EXCEPTION: R4, wire packet buffer cast
+1801                 if (uNumMachines != 0u)
+1802                 {
+1803                     unsigned int uMachine = Asura_NetTransport_System::s_uLastLatencySendMachine + 1;
+1804                     while ((1 & 1) != 0)
+1805                     {
+1806                         if (uMachine >= Asura_NetTransport_System::s_uMaxNumberOfMachines)
+1807                         {
+1808                             uMachine = 0u;
+1809                         }
+1811                         Asura_Network_MachineInfo &xMachineInfo = Asura_NetTransport_System::s_pxMachineInfo[uMachine];
+1812                         if (xMachineInfo.IsValid())
+1813                         {
+1814                             ASURA_ASSERT((uNumMachines == 1) || uMachine != s_uLastLatencySendMachine, "Not enough machines?");
+1817                             xMachineInfo.GetConnectionHandle()->SendSimple(61457, false, reinterpret_cast<const char *>(pxRecords), uSizeOfRecords); // RULE-EXCEPTION: R4, wire packet buffer cast
+1820                             Asura_NetTransport_System::s_uLastLatencySendMachine = uMachine; break;
+1821                         }
+1823                         else if (uMachine == Asura_NetTransport_System::s_uLastLatencySendMachine)
+1824                         {
+1825                             ASURA_ASSERT(false, "No valid machines?");
+1826                             break;
+1827                         }
+1829                         uMachine = uMachine + 1;
+1830                     }
+1831                 }
+1833                 Asura_NetTransport_System::s_uLastLatencySendTime = Asura_Timers::GetMSecsSinceStart();
+1834             }
+1835         }
+1836     }
+1838 }

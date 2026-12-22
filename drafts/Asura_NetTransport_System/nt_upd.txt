@@ -1,0 +1,73 @@
+634 void Asura_NetTransport_System::Update()
+635 {
+636     if (Asura_Network::IsExternalNetworkActive() && Asura_Network::IsServer())
+637     {
+639         unsigned int uCurrentTime = Asura_Timers::GetMSecsSinceStart();
+640         if (Asura_NetTransport_System::s_uServerChallengeTime < uCurrentTime)
+641         {
+643             Asura_NetTransport_System::s_auServerChallenge[1] = Asura_NetTransport_System::s_auServerChallenge[0];
+644             Asura_NetTransport_System::s_auServerChallenge[0] = Asura_Random::GetIntU();
+645             Asura_NetTransport_System::s_uServerChallengeTime = uCurrentTime + 5000;
+649             for (unsigned int u = 0; u < Asura_NetTransport_System::s_uMaxNumberOfMachines; ++u)
+650             {
+651                 Asura_Network_MachineInfo &xMachineInfo = Asura_NetTransport_System::s_pxMachineInfo[u];
+652                 if (xMachineInfo.IsValid())
+653                 {
+654                     Asura_NetSim_Settings xSettings;
+655                     if (Asura_InternetSimulation::IsEnabled())
+656                     {
+657                         xSettings = Asura_InternetSimulation::GetSettings();
+659                     } else
+660                     {
+661                         xSettings.m_uLatencyStddev = 0u;
+662                         xSettings.m_uLatencyMean = 0u;
+663                         xSettings.m_fDropPercent = 0.0f;
+664                     }
+669                     xMachineInfo.GetConnectionHandle()->SendSimple(61452, false, reinterpret_cast<const char *>(&xSettings), 12); // RULE-EXCEPTION: R4, wire packet buffer cast
+670                 }
+671             }
+672         }
+675         Asura_NetTransport_System::SendLatenciesToClients();
+676     }
+678     if (Asura_NetTransport_System::s_pxMachineInfo != NULL)
+679     {
+680         unsigned int uCurrentTime = Asura_Timers::GetMSecsSinceStart();
+681         for (unsigned int u = 0; u < Asura_NetTransport_System::s_uMaxNumberOfMachines; ++u)
+682         {
+683             Asura_Network_MachineInfo &xMachineInfo = Asura_NetTransport_System::s_pxMachineInfo[u];
+684             if (xMachineInfo.IsValid())
+685             {
+686                 unsigned int uTimeSinceLastPing = uCurrentTime - xMachineInfo.GetTimeOfLastPing();
+687                 if (uTimeSinceLastPing > dbg_uPingInterval)
+688                 {
+689                     xMachineInfo.GetConnectionHandle()->Ping();
+690                     xMachineInfo.SetTimeOfLastPing(uCurrentTime);
+691                 }
+692             }
+693         }
+694     }
+698     switch (Asura_NetTransport_System::s_eClientConnectionState)
+699     {
+700     case CCS_NotConnected:
+701     {
+702         break;
+703     }
+704     case CCS_ReadyToConnect:
+705     {
+706         Asura_NetTransport_System::ConnectToHost(Asura_NetTransport_System::s_xAddressToConnectTo, Asura_NetTransport_System::s_usServerPort);
+707         Asura_NetTransport_System::s_eClientConnectionState = CCS_WaitingForConnection;
+708         break;
+709     }
+710     default:
+711     {
+712         break;
+713     }
+714     }
+717     Asura_NetTransport_System::UpdateSocket();
+718     Asura_NetTransport_System::Platform_Update();
+720     Asura_NetTransport_System::PlatformProject_UpdateInternetSession();
+722     if (Asura_NetTransport_System::IsGameNetworkingInitialised())
+723     {
+724         Asura_NetTransport_System::UpdateBandwidthStats();
+725     }
+726 }

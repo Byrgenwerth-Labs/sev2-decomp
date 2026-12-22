@@ -1,0 +1,25 @@
+1950 bool Asura_NetTransport_System::GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc)
+1951 {
+1953     static char acBuffer[32];
+1956     Asura_PrintfToBfr(acBuffer, "[misc (%d)]", 32u, true, uMsgID);
+1957     *pszDesc = acBuffer;
+1959     switch (uMsgID)
+1960     {
+1961     case 1: *pszDesc = "ASURA_MSG_INITIALISE"; return true;
+1962     case 61440: *pszDesc = "ASURA_NETTRANSPORT_MSG_ENUMHOSTS"; return true;
+1963     case 61441: *pszDesc = "ASURA_NETTRANSPORT_MSG_HOSTREPLY"; return true;
+1964     case 61442: *pszDesc = "ASURA_NETTRANSPORT_MSG_CONNECTION_REQUEST"; return true;
+1965     case 61443: *pszDesc = "ASURA_NETTRANSPORT_MSG_CONNECTION_ACCEPT"; return true;
+1966     case 61444: *pszDesc = "ASURA_NETTRANSPORT_MSG_CONNECTION_REJECT"; return true;
+1967     case 61445: *pszDesc = "ASURA_NETTRANSPORT_MSG_CONNECTION_CLOSE"; return true;
+1968     case 61446: *pszDesc = "ASURA_NETTRANSPORT_MSG_KEEPALIVE"; return true;
+1969     case 61447: *pszDesc = "ASURA_NETTRANSPORT_MSG_PING"; return true;
+1970     case 61448: *pszDesc = "ASURA_NETTRANSPORT_MSG_PONG"; return true;
+1971     case 61449: *pszDesc = "ASURA_NETTRANSPORT_MSG_ACK"; return true;
+1972     case 61450: *pszDesc = "ASURA_NETTRANSPORT_MSG_CHALLENGE_REQUEST"; return true;
+1973     case 61451: *pszDesc = "ASURA_NETTRANSPORT_MSG_CHALLENGE_RESPONSE"; return true;
+1974     case 61452: *pszDesc = "ASURA_NETTRANSPORT_MSG_NETSIM_SETTINGS"; return true;
+1975     case 61455: *pszDesc = "ASURA_NETTRANSPORT_MSG_CLIENTLIST"; return true;
+1978     default: return false;
+1980     }
+1982 }

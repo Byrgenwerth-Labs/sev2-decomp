@@ -1,0 +1,36 @@
+1191 void Asura_NetTransport_System::ProcessMachineConnection(Asura_NetConnection *pxConnection, const Asura_Network_ConnectData *pxConnectData, unsigned int uPing, const void *pExtraConnectData)
+1192 {
+1194     const unsigned short usNumPlayers = pxConnectData->m_usNBONumPlayers;
+1195     int iMachineHandle = Asura_Network::AddMachineToGame(usNumPlayers);
+1197     ASURA_ASSERT(iMachineHandle != ASURA_INVALID_HANDLE, "Too many machines! Should have been stopped before now!");
+1198     ASURA_ASSERT(static_cast<u_int>(iMachineHandle) < s_uMaxNumberOfMachines, "too many machines");
+1200     Asura_NetTransport_System::s_pxMachineInfo[iMachineHandle].SetConnectionHandle(pxConnection);
+1201     Asura_NetTransport_System::s_pxMachineInfo[iMachineHandle].InitPing(uPing);
+1204     for (unsigned int u = 0; u < usNumPlayers; ++u)
+1205     {
+1207         unsigned int uClientGuid = 999u;
+1210         Asura_Lobby_GameConnectData xLobbyData = pxConnectData->m_xNBOLobbyData;
+1211         xLobbyData.ChangeByteOrder();
+1217         if (Asura_Lobby_System::IsMigratingGame())
+1218         {
+1219             uClientGuid = Asura_Lobby_System::GetPlayerGuid(xLobbyData);
+1220             ASURA_ASSERT(uClientGuid > ASURA_GUID_UNREGISTERED, "Connecting player not migrating?");
+1221         }
+1224         if (uClientGuid == 999u)
+1225         {
+1226             uClientGuid = Asura_Network::GetNewClientGuid(iMachineHandle);
+1227         }
+1229         Asura_Network::AddPlayerToMachine(uClientGuid, iMachineHandle);
+1231         Asura_Message *pxMessage = Asura_Network::CreateMessage(157, 4u, 0, NULL);
+1234         Asura_MsgData_ValidClientGuid *pxData = static_cast<Asura_MsgData_ValidClientGuid *>(pxMessage->GetData());
+1236         pxData->Guid = uClientGuid;
+1238         pxMessage->To = 11u;
+1239         pxMessage->From = uClientGuid;
+1240         pxMessage->UseGuaranteedDelivery();
+1242         Asura_Network::Send(pxMessage, true, true);
+1244         Asura_NetTransport_System::Project_ProcessConnection(pxConnection->GetAddress(), pxConnection->GetPort(), uClientGuid, pExtraConnectData);
+1247         if (Asura_Lobby_System::IsInitialised())
+1248         {
+1249             Asura_Lobby_System::SetPlayerGuid(xLobbyData, uClientGuid);
+1250         } }
+1260 }
