@@ -5,7 +5,6 @@
 class Asura_Mem {
 public:
     static int Compare(const void *, const void *, unsigned int);
-    // addr: 0x00B479B0
     static void *Copy(void *, const void *, unsigned int);
     static void *SafeCopy(void *, const void *, unsigned int);
     static void *Move(void *, const void *, unsigned int);
@@ -52,4 +51,41 @@ inline void *Asura_Mem::SafeCopy(void *pDest, const void *pSrc, unsigned int uBy
 {
     Check_SafeCopy(pDest, pSrc, uBytes);
     return Platform_SafeCopy(pDest, pSrc, uBytes);
+}
+
+// match: 0x00B47A20
+inline void *Asura_Mem::Platform_Copy(void *pDest, const void *pSrc, unsigned int uBytes)
+{
+    return memcpy(pDest, pSrc, uBytes);
+}
+
+// match: 0x00B479B0
+inline void *Asura_Mem::Copy(void *pDest, const void *pSrc, unsigned int uBytes)
+{
+    Check_Copy(pDest, pSrc, uBytes);
+    return Platform_Copy(pDest, pSrc, uBytes);
+}
+
+// match: 0x00B57C90
+inline void *Asura_Mem::Platform_Move(void *pDest, const void *pSrc, unsigned int uBytes)
+{
+    return memmove(pDest, pSrc, uBytes);
+}
+
+// match: 0x00B57C20
+inline void *Asura_Mem::Move(void *pDest, const void *pSrc, unsigned int uBytes)
+{
+    Check_Move(pDest, pSrc, uBytes);
+    return Platform_Move(pDest, pSrc, uBytes);
+}
+
+// match: 0x00B54A20
+inline void Asura_Mem::Platform_Prefetch128Bytes(const void *pBaseAddress, unsigned int uAddressOffsetInBytes)
+{
+}
+
+// match: 0x00B549C0
+inline void Asura_Mem::Prefetch128Bytes(const void *pBaseAddress, unsigned int uAddressOffsetInBytes)
+{
+    Platform_Prefetch128Bytes(pBaseAddress, uAddressOffsetInBytes);
 }

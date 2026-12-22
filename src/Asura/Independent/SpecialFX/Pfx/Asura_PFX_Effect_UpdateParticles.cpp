@@ -39,8 +39,8 @@ Asura_Vector_3 Asura_PFX_Effect::s_xGravityDirection(0.0f, 1.0f, 0.0f);
 
 
 
+
 // match: 0x011F4430
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::UpdateParticles(Asura_PFX_Particle *pxParticles, unsigned int uNumParticles, const Asura_PFX_Source_Template *pxSourceTemplate, bool bUseCollisionPlane, const Asura_Vector_3 &xCollisionPosition, const Asura_Vector_3 &xCollisionDirection, bool bUsePointGravity, const Asura_Vector_3 &xGravityPosition, const Asura_Vector_3 &xAffectorVelocity, float fSizeScale, float fTimeSlice, float fTurbulencePhase, const Asura_PFX_Particle_Template *pxPcleTemp, const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     if (uNumParticles == 0) { return; }
@@ -432,8 +432,8 @@ void Asura_PFX_Effect::CalculateParticlePosition_Blurred(Asura_Vector_3 *pxVerte
     pxVertexPos[2] = xParticlePosition + xDeltaX - xDeltaY;
     pxVertexPos[3] = xPrevPosition - xDeltaX - xDeltaY;
 }
-
 // match: 0x011F6250
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateParticlePosition_Rotated(Asura_Vector_3 *pxVertexPos, const Asura_PFX_Particle *const pxParticle, const Asura_PFX_Particle_Template &xTemplate, const float fTheta, const Asura_Vector_2 &xWidthHeight, const Asura_Vector_3 &xDeltaX, const Asura_Vector_3 &xDeltaY, bool bIsPFXRenderSkybox, const Asura_Vector_3 &xCameraPosition)
 {
     Asura_Vector_3 xParticlePosition(pxParticle->m_xPosition);
@@ -580,8 +580,8 @@ void Asura_PFX_Effect::CalculateParticleTextureCoords(Asura_Vector_2 *pxUV, Asur
         }
     }
 }
-
 // match: 0x011F7100
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateTrailElementPosition(Asura_AVector3 &xPos, const float fElementParametric, const float fTurbulenceTime, const Asura_PFX_Trail_Template *pxTemplate, const Asura_AVector3 &xSkyboxOffset)
 {
     if (pxTemplate->m_bUseGravity)
@@ -604,8 +604,8 @@ void Asura_PFX_Effect::CalculateTrailElementPosition(Asura_AVector3 &xPos, const
 
     xPos += xSkyboxOffset;
 }
-
 // match: 0x011F73A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateTrailElementColour(Asura_RGBA &xColour, const float fElementParametric, const float fTrailAge, const Asura_AVector3 &xElementPos, const Asura_AVector3 &xCameraPos, const Asura_RGBA &xLightColour, const Asura_PFX_Trail_Template *pxTemplate)
 {
     xColour = pxTemplate->m_xColour.GetValueAtTime_Discrete(fElementParametric);

@@ -307,9 +307,9 @@ void Asura_DeferredShading::AddProjector(Asura_Photon &xProjector)
 
     new Asura_RenderPhotonData(xProjector, fDistanceFade, fShadowStrength);
 }
+
 // match: 0x01145230
-void Asura_DeferredShading::Update()
-{
+void Asura_DeferredShading::Update() {
     if (Asura_Render::GetWireframe()) {
         return;
     }

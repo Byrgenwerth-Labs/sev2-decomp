@@ -83,7 +83,7 @@ void Sniper2_Behaviour_BTC_CanHear::WriteToChunkStream(Asura_Chunk_Stream &xStre
     PARENT::WriteToChunkStream(xStream);
 }
 // match: 0x014A56C0
-// Sniper2_Behaviour_BTC_CanHear::CheckCondition
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Behaviour_BTC_CanHear::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xParams = GetParams();

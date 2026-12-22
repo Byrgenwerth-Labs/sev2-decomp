@@ -148,14 +148,14 @@ public:
 
 
 
-
     // match: 0x01889220
     static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
     // match: 0x01889260
     static bool GetRenderNavLinksAll() { return s_bRenderNavLinksAll; }
     // match: 0x018892A0
     static bool GetRenderNavLinksBlocked() { return s_bRenderNavLinksBlocked; }
-    static float GetRenderNavRangeSQ();
+    // match: 0x00B40720
+    static float GetRenderNavRangeSQ() { return s_fRenderNavRangeSQ; }
     // match: 0x01889050
     static bool GetShouldUpdateAI() { return s_bUpdateAI; }
     // match: 0x018892E0

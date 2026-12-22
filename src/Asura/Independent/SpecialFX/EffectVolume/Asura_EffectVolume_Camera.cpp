@@ -261,8 +261,8 @@ void Asura_EffectVolume_Camera::BlendNewEffectStateToCurrentOnes(Asura_EffectVol
 
 
 
-
 // match: 0x01219F10
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_EffectVolume_Camera::AddNewEffectStateToList(Asura_EffectVolume_EffectState *pxNewEffectState, float fStrength)
 {
     switch (pxNewEffectState->GetEffectTypeHash()) {
