@@ -662,8 +662,8 @@ bool Axon_Behaviour_BTC_ExprCondition::IsBaseOrDerivativeOf(const unsigned int u
 {
     return (uBehaviourType == 920u) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
 }
+
 // match: 0x018379F0
-// stop: CRC: if (uVersion == 2u) {} else {...} gives bytes, lines and CRC exact, but it is an empty branch with no dropped call: not applied
 void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
@@ -671,27 +671,27 @@ void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &x
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_Condition::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
+    } else {
+
+
+        Axon_Behaviour_BTC_Base::ReadFromChunkStream(xStream);
+
+        if (uVersion == 2u) {
+
+
+            return;
+        }
+        Asura_Any_Expression xExpression;
+        xExpression.ReadFromChunkStream(xStream);
     }
-
-    Axon_Behaviour_BTC_Base::ReadFromChunkStream(xStream);
-
-    if (uVersion == 2u) {
-
-
-        return;
-    }
-    Asura_Any_Expression xExpression;
-    xExpression.ReadFromChunkStream(xStream);
-
 }
+
 // match: 0x01837B70
 void Axon_Behaviour_BTC_ExprCondition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
     Axon_Behaviour_BTC_Base::WriteToChunkStream(xStream);
 }
-
 
 
 

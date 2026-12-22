@@ -858,19 +858,19 @@ void Asura_Sound_Event_System::TriggerPhononInstanceEventPlay(int iHandle, const
         s_pfnSoundRegistryFn(pxPhonon->GetGuid(), &xPos, pxEvent->GetSoundType(), pxEvent->GetOuterRadius());
     }
     unsigned int uMaxAllowedInstances = pxEvent->GetMaxInstances();
-    if (uMaxAllowedInstances == 0u) {
-        uMaxAllowedInstances = GetDefaultMaxInstances();
-    }
+    if (uMaxAllowedInstances == 0u) { uMaxAllowedInstances = GetDefaultMaxInstances(); }
+
+
     if (uMaxAllowedInstances != 0u) {
         const unsigned int uGroupID = pxEvent->GetInstanceGroupID();
         if (GetNumActiveInstances(uGroupID) >= uMaxAllowedInstances) {
             return;
         }
     }
-    if (pxEvent->GetReplayDelay() > 0.0f) {
-        if (pxEvent->GetReplayDelay() + pxEvent->GetLastPlayTime() > Asura_Timers::GetMSecsSinceStart() * 0.001f) {
-            return;
-        }
+    if (pxEvent->GetReplayDelay() > 0.0f && pxEvent->GetReplayDelay() + pxEvent->GetLastPlayTime() > Asura_Timers::GetMSecsSinceStart() * 0.001f) {
+
+        return;
+
     }
     s_pxActiveEventList[iHandle].Stop();
     s_pxActiveEventList[iHandle].Play(pxPhonon);
@@ -1081,8 +1081,8 @@ void Asura_Sound_Event_System::UpdateEventInstance(int iHandle)
 
 
 
+
 // match: 0x011C1B00
-// stop: relocation CRC only (373/373 bytes and all referents identical; ucIgnore scope numbering)
 void Asura_Sound_Event_System::StopAllWithNoExternalHandleCallback(int iHandle)
 {
     if (!s_pxActiveEventHandleList || !s_pxActiveEventList) return;
@@ -1090,20 +1090,20 @@ void Asura_Sound_Event_System::StopAllWithNoExternalHandleCallback(int iHandle)
     ASURA_ASSERT(s_pxActiveEventHandleList->IsActiveHandle(iHandle), "unexpected handle");
     Asura_Sound_Event_Instance &xEventInstance = s_pxActiveEventList[iHandle];
     if (xEventInstance.NoExternalHandle()) {
+
         Stop(iHandle, 0.0f, true);
-        return;
+
+
+    } else {
+
+
+        const Asura_Sound_Event *pxEvent = xEventInstance.GetEvent();
+        const char *szEvent = pxEvent ? pxEvent->GetName() : "unknown";
+        ASURA_ASSERTF(false, "event %s still has outstanding handle\n", szEvent);
     }
-    const Asura_Sound_Event *pxEvent = xEventInstance.GetEvent();
-    const char *szEvent = pxEvent ? pxEvent->GetName() : "unknown";
 
 
-
-
-    ASURA_ASSERTF(false, "event %s still has outstanding handle\n", szEvent);
 }
-
-
-
 // match: 0x011C1CE0
 void Asura_Sound_Event_System::StopAllCallback(int iHandle)
 {

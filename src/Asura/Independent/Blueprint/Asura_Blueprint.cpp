@@ -227,8 +227,8 @@ void Asura_Value::ApplyOverride(Asura_Blueprint_Override_Type eOverrideType, con
             const int iValue = xValue.GetIntValue();
             switch (GetValueType()) {
             case VT_INT:
-                SetValue(GetIntValue() * iValue, NULL);
-                break;
+                SetValue(GetIntValue() * iValue, NULL); break;
+
             case VT_FLOAT:
                 SetValue(GetFloatValue() * iValue, NULL);
                 break;
@@ -242,8 +242,8 @@ void Asura_Value::ApplyOverride(Asura_Blueprint_Override_Type eOverrideType, con
             const float fValue = xValue.GetFloatValue();
             switch (GetValueType()) {
             case VT_INT:
-                SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) * fValue), NULL);
-                break;
+                SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) * fValue), NULL); break;
+
             case VT_FLOAT:
                 SetValue(GetFloatValue() * fValue, NULL);
                 break;
@@ -283,8 +283,8 @@ void Asura_Value::ApplyOverride(Asura_Blueprint_Override_Type eOverrideType, con
             const int iValue = xValue.GetIntValue();
             switch (GetValueType()) {
             case VT_INT:
-                SetValue(GetIntValue() + iValue, NULL);
-                break;
+                SetValue(GetIntValue() + iValue, NULL); break;
+
             case VT_FLOAT:
                 SetValue(GetFloatValue() + iValue, NULL);
                 break;
@@ -298,8 +298,8 @@ void Asura_Value::ApplyOverride(Asura_Blueprint_Override_Type eOverrideType, con
             const float fValue = xValue.GetFloatValue();
             switch (GetValueType()) {
             case VT_INT:
-                SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) + fValue), NULL);
-                break;
+                SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) + fValue), NULL); break;
+
             case VT_FLOAT:
                 SetValue(GetFloatValue() + fValue, NULL);
                 break;
@@ -815,19 +815,20 @@ bool Asura_Blueprint::GetParameterValueByIndex(const int iParameterIndex, Asura_
         return false;
     }
 }
+
 // match: 0x00BFFC30
-// stop: CRC ucIgnore scope 6 vs 8; bytes identical, target has 2 scopes before assert
 void Asura_Blueprint::EstablishLinkage(const unsigned int uTypeHashID) {
     if (m_uParentHashID == 0) {
 
         m_pxParent = NULL;
 
-        return;
-    }
-    m_pxParent = Asura_Blueprint_System::GetBlueprintByHashID(uTypeHashID, m_uParentHashID);
-    ASURA_ASSERT(m_pxParent, "Asura_Blueprint::EstablishLinkage - could not find parent");
+    } else {
 
+        m_pxParent = Asura_Blueprint_System::GetBlueprintByHashID(uTypeHashID, m_uParentHashID);
+        ASURA_ASSERT(m_pxParent, "Asura_Blueprint::EstablishLinkage - could not find parent");
+    }
 }
+
 // match: 0x00BFFD20
 bool Asura_Blueprint::IsChildOf(const unsigned int uBlueprintTypeHashID, const unsigned int uParentBlueprintHashID, const bool bOnlyDirectChild) const
 {
@@ -841,7 +842,6 @@ bool Asura_Blueprint::IsChildOf(const unsigned int uBlueprintTypeHashID, const u
         return m_pxParent->IsChildOf(uBlueprintTypeHashID, uParentBlueprintHashID, false);
     }
 }
-
 
 
 

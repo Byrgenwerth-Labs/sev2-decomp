@@ -439,8 +439,8 @@ bool Asura_FacialAnimation_AnimationHandler::DestroyAnimationGroup(Asura_Animati
 
 
 
+
 // match: 0x013D6E80
-// stop: CRC $LN label numbering (bytes and referents exact)
 void Asura_FacialAnimation_AnimationHandler::UpdateAnimation(const float fTimeStep, Asura_Animation &xAnimation)
 {
     const Asura_FacialAnimation_Face *pxFace = Asura_FacialAnimation_System::FindFace(m_uFaceHash);
@@ -448,121 +448,121 @@ void Asura_FacialAnimation_AnimationHandler::UpdateAnimation(const float fTimeSt
 
 
         ASURA_ASSERT(false, "Failed to find the face to use for facial-animation.");
-        return;
-    }
-    Asura_AnimationController_Group *pxFacialAnimationGroup = (m_uAnimationGroupHash == 0) ? CreateAnimationGroup(xAnimation) : xAnimation.GetControllerGroupFromHash(m_uAnimationGroupHash);
-        if (pxFacialAnimationGroup != NULL) {
-            const bool bIsGroupActive = pxFacialAnimationGroup->IsActive();
-            if (m_bActive && IsInLODRange(xAnimation)) {
-                const unsigned int uNumFaceAnimationInstances = m_xFaceAnimationInstanceContainer.GetNumberOfNodes();
-                if (uNumFaceAnimationInstances > 0) {
-                    if (!bIsGroupActive) {
-                        pxFacialAnimationGroup->Activate();
-                    }
-                    ZeroWeightsAndBalances();
-                    FaceAnimationInstanceIterator xIterator(m_xFaceAnimationInstanceContainer);
-                    for (; !xIterator.Done(); xIterator.Next()) {
-                        Asura_FacialAnimation_FaceAnimationInstance *pxInstance = xIterator.GetCurrent();
-                        if (pxInstance->Update(fTimeStep, m_pfMuscleGroupAnimationWeights, m_pfMuscleGroupAnimationBalances, m_pfAnimationEyeValues)) {
-                            for (unsigned int u = 0; u < m_uNumMuscleGroupAnimations; u++) {
+
+    } else {
+        Asura_AnimationController_Group *pxFacialAnimationGroup = (m_uAnimationGroupHash == 0) ? CreateAnimationGroup(xAnimation) : xAnimation.GetControllerGroupFromHash(m_uAnimationGroupHash);
+            if (pxFacialAnimationGroup != NULL) {
+                const bool bIsGroupActive = pxFacialAnimationGroup->IsActive();
+                if (m_bActive && IsInLODRange(xAnimation)) {
+                    const unsigned int uNumFaceAnimationInstances = m_xFaceAnimationInstanceContainer.GetNumberOfNodes();
+                    if (uNumFaceAnimationInstances > 0) {
+                        if (!bIsGroupActive) {
+                            pxFacialAnimationGroup->Activate();
+                        }
+                        ZeroWeightsAndBalances();
+                        FaceAnimationInstanceIterator xIterator(m_xFaceAnimationInstanceContainer);
+                        for (; !xIterator.Done(); xIterator.Next()) {
+                            Asura_FacialAnimation_FaceAnimationInstance *pxInstance = xIterator.GetCurrent();
+                            if (pxInstance->Update(fTimeStep, m_pfMuscleGroupAnimationWeights, m_pfMuscleGroupAnimationBalances, m_pfAnimationEyeValues)) {
+                                for (unsigned int u = 0; u < m_uNumMuscleGroupAnimations; u++) {
+                                }
+                            } else {
+                                const unsigned int uHash = xIterator.GetCurrentHash();
+                                m_xFaceAnimationInstanceContainer.DeleteNodeByHash(uHash);
                             }
-                        } else {
-                            const unsigned int uHash = xIterator.GetCurrentHash();
-                            m_xFaceAnimationInstanceContainer.DeleteNodeByHash(uHash);
+                        }
+                    } else {
+                        if (bIsGroupActive) {
+                            pxFacialAnimationGroup->Deactivate();
                         }
                     }
+                    pxFace->UpdateAnimation(m_pfMuscleGroupAnimationWeights, m_pfMuscleGroupAnimationBalances, xAnimation, *pxFacialAnimationGroup);
                 } else {
                     if (bIsGroupActive) {
                         pxFacialAnimationGroup->Deactivate();
                     }
                 }
-                pxFace->UpdateAnimation(m_pfMuscleGroupAnimationWeights, m_pfMuscleGroupAnimationBalances, xAnimation, *pxFacialAnimationGroup);
-            } else {
-                if (bIsGroupActive) {
-                    pxFacialAnimationGroup->Deactivate();
+            }
+
+            if (m_pxBoneDataModifier == NULL) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                m_pxBoneDataModifier = new Asura_FacialAnimation_BoneDataModifier(&xAnimation, m_uFaceHash);
+            }
+
+            if (m_pfAnimationEyeValues != NULL) {
+                float fTargetMix = m_pfAnimationEyeValues[6];
+                float fEyeLeftRight = Asura_Maths::Lerp(m_pfAnimationEyeValues[0], m_fExternalEyeLeftRight, fTargetMix);
+                float fEyeUpDown = Asura_Maths::Lerp(m_pfAnimationEyeValues[1], m_fExternalEyeUpDown, fTargetMix);
+                float fEyeFocus = Asura_Maths::Lerp(m_pfAnimationEyeValues[2], m_fExternalEyeFocus, fTargetMix);
+
+                float fEyeClose;
+                if (Asura_Maths::Abs(m_pfAnimationEyeValues[3]) > Asura_Maths::Abs(m_fExternalEyeClose)) {
+                    fEyeClose = m_pfAnimationEyeValues[3];
+                } else {
+                    fEyeClose = m_fExternalEyeClose;
                 }
+
+                float fEyeBalance;
+                if (Asura_Maths::Abs(m_pfAnimationEyeValues[5]) > Asura_Maths::Abs(m_fExternalEyeBalance)) {
+                    fEyeBalance = m_pfAnimationEyeValues[5];
+                } else {
+                    fEyeBalance = m_fExternalEyeBalance;
+                }
+
+                float fEyeSquint = Asura_Maths::Min<float>(m_pfAnimationEyeValues[4], m_fExternalEyeSquint);
+
+                m_pxBoneDataModifier->SetAnimatedParameters(1.0f, fEyeLeftRight, fEyeUpDown, fEyeFocus, fEyeClose, fEyeSquint, fEyeBalance);
             }
-        }
-
-        if (m_pxBoneDataModifier == NULL) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            m_pxBoneDataModifier = new Asura_FacialAnimation_BoneDataModifier(&xAnimation, m_uFaceHash);
-        }
-
-        if (m_pfAnimationEyeValues != NULL) {
-            float fTargetMix = m_pfAnimationEyeValues[6];
-            float fEyeLeftRight = Asura_Maths::Lerp(m_pfAnimationEyeValues[0], m_fExternalEyeLeftRight, fTargetMix);
-            float fEyeUpDown = Asura_Maths::Lerp(m_pfAnimationEyeValues[1], m_fExternalEyeUpDown, fTargetMix);
-            float fEyeFocus = Asura_Maths::Lerp(m_pfAnimationEyeValues[2], m_fExternalEyeFocus, fTargetMix);
-
-            float fEyeClose;
-            if (Asura_Maths::Abs(m_pfAnimationEyeValues[3]) > Asura_Maths::Abs(m_fExternalEyeClose)) {
-                fEyeClose = m_pfAnimationEyeValues[3];
-            } else {
-                fEyeClose = m_fExternalEyeClose;
-            }
-
-            float fEyeBalance;
-            if (Asura_Maths::Abs(m_pfAnimationEyeValues[5]) > Asura_Maths::Abs(m_fExternalEyeBalance)) {
-                fEyeBalance = m_pfAnimationEyeValues[5];
-            } else {
-                fEyeBalance = m_fExternalEyeBalance;
-            }
-
-            float fEyeSquint = Asura_Maths::Min<float>(m_pfAnimationEyeValues[4], m_fExternalEyeSquint);
-
-            m_pxBoneDataModifier->SetAnimatedParameters(1.0f, fEyeLeftRight, fEyeUpDown, fEyeFocus, fEyeClose, fEyeSquint, fEyeBalance);
-        }
+    }
 }
-
 
 
 
