@@ -35,6 +35,7 @@ public:
     typedef Asura_Collection PARENT;
     typedef T DataType;
     typedef T SerialisationDataType;
+    typedef Asura_CollectionTag_UnsortedData CategoryType;
     typedef Asura_Iterator_RandomAccess<THIS_CLASS> Iterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> SaveIterator;
@@ -65,7 +66,6 @@ public:
     bool FindAndErase(ParamType xData);
     Iterator InsertReturningIterator(ParamType xData);
     Iterator Assign(const unsigned int uSize, ParamType xData);
-
 
 
 

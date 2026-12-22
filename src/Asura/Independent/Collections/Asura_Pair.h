@@ -105,12 +105,12 @@ private:
 
 
 
-
-
-
-
-
-
+// match: 0x012C80B0
+template<typename T1, typename T2> Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Pair<T1, T2> &xPair)
+{
+    xPair.WriteToChunkStream(xStream);
+    return xStream;
+}
 
 // match: 0x00D14500
 template<typename T1, typename T2> Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Pair<T1, T2> &xPair)

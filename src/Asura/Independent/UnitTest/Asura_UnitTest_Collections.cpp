@@ -12,9 +12,9 @@
 #include "Collections/Asura_Collection_RingBuffer.h"
 #include "Collections/Asura_Collection_SortedVector.h"
 #include "Collections/Asura_Collection_Vector.h"
-#include "Core/Asura_GeneralPurposeFunctors.h"
 #include "Core/Asura_Hash.h"
 #include "Core/Asura_Mempool.h"
+#include "Core/Asura_SortAndSearch.h"
 
 static const unsigned int g_uTotalNumbers = 20;
 // data: 0x01A307A0
@@ -462,7 +462,7 @@ unsigned int Asura_UnitTest_Collection<TCollection, TKey>::FillDataUsingIterator
 
     if (bSort)
     {
-        Asura_SortAndSearch::Quicksort(axData, uIndex);
+        Asura_SortAndSearch::Quicksort(axData, uIndex, Asura_SortAndSearch::SortAscending<Asura_String>);
     }
     return uIndex;
 }
@@ -775,7 +775,7 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestIteratorCatagory(TCollect
 
     for (int iPosition = 0; iPosition < static_cast<int>(xCollection.GetSize()); iPosition++)
     {
-        TIterator xIt = xBegin + iPosition;
+        TIterator xIt(xBegin + iPosition);
 
 
         ASURA_UNITTEST_CHECK(xIt.IsIterating());
@@ -790,7 +790,7 @@ void Asura_UnitTest_Collection<TCollection, TKey>::TestIteratorCatagory(TCollect
 
     for (int iPosition = 0; iPosition < static_cast<int>(xCollection.GetSize()); iPosition++)
     {
-        TIterator xIt = xEnd - (static_cast<int>(xCollection.GetSize()) - iPosition);
+        TIterator xIt(xEnd - (static_cast<int>(xCollection.GetSize()) - iPosition));
 
 
         ASURA_UNITTEST_CHECK(xIt.IsIterating());
