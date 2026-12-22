@@ -101,3 +101,15 @@ inline bool Asura_RGBA::operator!=(const Asura_RGBA &c) const
 {
     return m_fR != c.m_fR || m_fG != c.m_fG || m_fB != c.m_fB || m_fA != c.m_fA;
 }
+
+// match: 0x00DB6910
+inline Asura_RGBA Asura_RGBA::operator+(const Asura_RGBA &c) const
+{
+    return Asura_RGBA(m_fR + c.m_fR, m_fG + c.m_fG, m_fB + c.m_fB, m_fA + c.m_fA);
+}
+
+// match: 0x00DB62C0
+inline Asura_RGBA Asura_RGBA::operator-(const Asura_RGBA &c) const
+{
+    return Asura_RGBA(m_fR - c.m_fR, m_fG - c.m_fG, m_fB - c.m_fB, m_fA - c.m_fA);
+}
