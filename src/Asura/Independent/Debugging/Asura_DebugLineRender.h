@@ -134,7 +134,37 @@ public:
     unsigned int AddAxis(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
     unsigned int AddAxis(const Asura_Vector_3 &, const Asura_Quat &, const float, const float);
     unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int);
-    unsigned int AddBoundingBox(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const unsigned int uARGB);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x013A9FE0
+    unsigned int AddBoundingBox(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const unsigned int uARGB) {
+        Asura_Matrix_3x3 xOrientationMatrix;
+
+        xOrientation.ToMatrix(xOrientationMatrix);
+        return AddBoundingBox(xBB, xPosition, xOrientationMatrix, uARGB);
+    }
     unsigned int AddFrustum(const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int);
     unsigned int AddFrustum(const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
     virtual bool IsFinished() const = 0;
@@ -204,8 +234,6 @@ public:
     static unsigned int AddCylinder(const Asura_Vector_3 &, const Asura_Quat &, const float, const float, const unsigned int, const unsigned int);
     static unsigned int AddOBB(const Asura_OBB &, const unsigned int);
     static unsigned int AddSphere(const Asura_Vector_3 &, const float, const unsigned int, const unsigned int, const unsigned int);
-    // match: 0x00DDA720
-    static unsigned int AddAxis(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const float fSize, const float fAlpha) { return 0u; }
     static unsigned int AddAxis(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
     static unsigned int AddAxis(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
     static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
@@ -426,38 +454,21 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x01022A60
-    static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int) { return 0; }
+    static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int) {
+        return 0;
+    }
     static unsigned int AddFrustum(const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
-    static unsigned int AddFrustum(const Asura_Frustum &xFrustum, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const unsigned int uARGB) { return 0; }
+    // match: 0x016814E0
+    static unsigned int AddFrustum(const Asura_Frustum &xFrustum, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const unsigned int uARGB) {
+        return 0;
+    }
+
+
+    // match: 0x00DDA720
+    static unsigned int AddAxis(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const float fSize, const float fAlpha) {
+        return 0;
+    }
 private:
     static Asura_DebugLineRender_LineSet *s_pxFirstLineSet;
     static Asura_DebugLineRender_LineSet *s_pxOneShotLineSet;
@@ -466,11 +477,3 @@ private:
     ~Asura_DebugLineRender();
     Asura_DebugLineRender &operator=(const Asura_DebugLineRender &);
 };
-// match: 0x013A9FE0
-inline unsigned int Asura_DebugLineRender_LineSet::AddBoundingBox(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const unsigned int uARGB)
-{
-    Asura_Matrix_3x3 xOrientationMatrix;
-
-    xOrientation.ToMatrix(xOrientationMatrix);
-    return AddBoundingBox(xBB, xPosition, xOrientationMatrix, uARGB);
-}

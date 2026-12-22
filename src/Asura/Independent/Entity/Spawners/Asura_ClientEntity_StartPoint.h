@@ -6,9 +6,22 @@ class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x01955C88
 // vtable: 0x01955CF8
-// pdbx: 0xB149, 88 bytes
 class Asura_ClientEntity_StartPoint : public Asura_Entity_Client {
 protected:
     Asura_ClientEntity_StartPoint(unsigned short usClassification, unsigned int uGuid);
@@ -16,9 +29,9 @@ protected:
 public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     Asura_Vector_3 &GetPosition();
+    Asura_Matrix_3x3 &GetOrientation();
     // match: 0x0168AAA0
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
-    Asura_Matrix_3x3 &GetOrientation();
     // match: 0x0168AC60
     const Asura_Matrix_3x3 &GetOrientation() const { return m_xOrientation; }
     static Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);

@@ -40,7 +40,7 @@ private:
 public:
     // match: 0x016889D0
     static Sniper2_ServerEntity_InteractionTrigger *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
-public:
+
     // match: 0x0150EFD0
     static Asura_Entity *Create(unsigned int uGuid) {
         Sniper2_ServerEntity_InteractionTrigger *pxEntity = new Sniper2_ServerEntity_InteractionTrigger(SNIPER2_ENTITYCLASS_INTERACTION_TRIGGER, uGuid);
