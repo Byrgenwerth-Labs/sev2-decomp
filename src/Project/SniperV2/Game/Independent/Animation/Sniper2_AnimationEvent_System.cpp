@@ -409,26 +409,26 @@ void Sniper2_AnimationEvent_System::DebugRender()
     xTextPosition.y += 14.0f;
 
 
-
-    const Asura_Blueprint *const pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xAA13E996, s_uLastEvent);
-
-    if (pxBlueprint)
     {
+        const Asura_Blueprint *const pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xAA13E996, s_uLastEvent);
+
+        if (pxBlueprint)
+        {
 
 
 
 
-        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "The animation event blueprint %s was played", pxBlueprint->GetIdentifierString());
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "The animation event blueprint %s was played", pxBlueprint->GetIdentifierString());
+        }
+        else
+        {
+
+
+
+
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "There is no animation event with hash 0x%X - no event was played", s_uLastEvent);
+        }
     }
-    else
-    {
-
-
-
-
-        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "There is no animation event with hash 0x%X - no event was played", s_uLastEvent);
-    }
-
 
 
 
