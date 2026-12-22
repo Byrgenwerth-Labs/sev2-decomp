@@ -38,12 +38,12 @@ public:
     static bool NewAnimation(const char *szAnimName, Asura_Hierarchy_Anim *&pxAnim);
     static void DeleteAnimation(unsigned int);
     static Asura_Hierarchy_Anim *GetAnimByHash(unsigned int uHash);
-    static Asura_Hierarchy_Anim *GetAnim(const char *szAnimName);
+
     static const Asura_Hierarchy_Anim *FindMatchingAnimation(const Asura_MetaTag_Query &xQuery);
     static const Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > *FindAllMatchingAnimations(const Asura_MetaTag_Query &xQuery);
     static bool NewSkin(const char *szSkinName, Asura_Hierarchy_Skin *&pxSkin);
     static Asura_Hierarchy_Skin *GetSkinByHash(unsigned int uHash);
-    static Asura_Hierarchy_Skin *GetSkin(const char *szSkinName);
+
     static const Asura_Collection_Vector<int> *GetBoneLookupTable(const Asura_Hierarchy_Skin *pxSkin, const Asura_Hierarchy_Anim *pxAnim);
     static void SetPrintDebugInfoGuid(unsigned int uGuid);
     static void SetDebugInfoScreenOffset(float fOffset);
@@ -67,6 +67,16 @@ public:
 
 
 
+    // match: 0x00C317A0
+    static Asura_Hierarchy_Anim *GetAnim(const char *szAnimName) { return GetAnimByHash(Asura_GetHashID(szAnimName)); }
+
+
+
+
+
+
+    // match: 0x00C306C0
+    static Asura_Hierarchy_Skin *GetSkin(const char *szSkinName) { return GetSkinByHash(Asura_GetHashID(szSkinName)); }
 
 
 
@@ -88,21 +98,11 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00C33420
+    static Asura_MetaTaggedResource_QueryCache<Asura_Hierarchy_Anim> &GetMetaTagQueryCache() { return s_xQueryCache; }
     // match: 0x00BBC3F0
     static Asura_MetaTaggedResource_Library<Asura_Hierarchy_Anim> &GetMetaTaggedResourceLibrary() { return s_xMetaTaggedResourceLibrary; }
-    static Asura_MetaTaggedResource_QueryCache<Asura_Hierarchy_Anim> &GetMetaTagQueryCache();
+
     // match: 0x00BBC430
     static bool GetShouldRegisterHierarchyAnimsWithMetaTagLibrary() { return s_bRegisterAnimsWithTagLibrary; }
 private:
