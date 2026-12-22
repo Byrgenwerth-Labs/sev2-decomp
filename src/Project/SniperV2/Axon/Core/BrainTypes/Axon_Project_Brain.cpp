@@ -3447,3 +3447,132 @@ void Axon_Project_Brain::SetTurretToMountGuid(const unsigned int uTurretToMountG
     m_bRequestDismountTurret = false;
     m_bIsDismountingTurret = false;
 }
+// match: 0x01456EB0
+void Axon_Project_Brain::RequestDismountTurret()
+{
+    if (GetTurretToMountGuid() == ASURA_GUID_UNREGISTERED) {
+
+        return;
+    }
+
+
+    if (GetActor().GetOccupiedTurretGuid() != GetTurretToMountGuid()) {
+
+        Sniper2_ServerEntity_Turret *pxTurret = Sniper2_ServerEntity_Turret::FindEntity(GetTurretToMountGuid());
+        if (pxTurret && pxTurret->GetOccupierGuid() == GetOwnerGuid()) {
+
+
+            m_bRequestDismountTurret = true;
+
+        } else {
+
+            SetTurretToMountGuid(ASURA_GUID_UNREGISTERED, false);
+        }
+
+    } else {
+
+        m_bRequestDismountTurret = true;
+    }
+}
+// match: 0x01456FA0
+Asura_Vector_3 Axon_Project_Brain::GetTurretToMountPosition() const
+{
+    Asura_Vector_3 xTurretToMountPosition(Asura_Maths::ZeroVector3);
+
+    Sniper2_ServerEntity_Turret *pxTurret = Sniper2_ServerEntity_Turret::FindEntity(GetTurretToMountGuid());
+    if (pxTurret) {
+
+        pxTurret->GetMountPosition(xTurretToMountPosition);
+    }
+
+    return xTurretToMountPosition;
+}
+
+
+// match: 0x01457090
+Asura_Vector_3 Axon_Project_Brain::GetTurretIdleAimPosition() const
+{
+    Asura_Vector_3 xTurretPos;
+    Asura_Vector_3 xTurretIdleAimDir;
+
+    const Sniper2_ServerEntity_Turret *pxTurret = Sniper2_ServerEntity_Turret::FindEntity(GetTurretToMountGuid());
+    if (pxTurret) {
+
+        xTurretPos = pxTurret->GetPosition();
+        xTurretPos.y -= 1.2f;
+
+
+        const float fHorizAngleLimit = Asura_Maths::ClampToRange(pxTurret->GetHorizAngleLimit() * 0.5f, 0.0f, Asura_Maths::Deg90 * 0.5f);
+        const float fRandAngleInHorizFiringCone = Asura_Random::GetFloat(-fHorizAngleLimit, fHorizAngleLimit);
+
+
+        Asura_Vector_3 xRandomHorizDir(Asura_Maths::Sine(fRandAngleInHorizFiringCone), 0.0f, 1.0f);
+        xRandomHorizDir *= dbg_fIdleAimPosDistFromTurret;
+
+        Asura_Matrix_3x3 xRotationMat;
+        Asura_Maths::OrientationFromDirection(xRotationMat, pxTurret->GetOrientation().GetColumn2());
+
+        Asura_Quat xRotation;
+        xRotation.FromMatrix(xRotationMat);
+
+
+        xTurretIdleAimDir = xRotation.RotateVector(xRandomHorizDir);
+
+    } else {
+
+
+        GetPosition(xTurretPos, 0xE5A85D03u);
+        GetLookDirection(xTurretIdleAimDir);
+
+        xTurretIdleAimDir *= dbg_fIdleAimPosDistFromTurret;
+    }
+
+    return xTurretPos + xTurretIdleAimDir;
+}
+
+
+
+// match: 0x01457490
+Asura_Vector_3 Axon_Project_Brain::GetTurretToMountApproachPosition() const
+{
+    Asura_Vector_3 xTurretToMountApproachPosition(Asura_Maths::ZeroVector3);
+
+    Sniper2_ServerEntity_Turret *pxTurret = Sniper2_ServerEntity_Turret::FindEntity(GetTurretToMountGuid());
+    if (pxTurret) {
+
+        Asura_Vector_3 xTurretDirection = pxTurret->GetOrientation().GetColumn2();
+        const Asura_Vector_3 &xTurretPos = pxTurret->GetPosition();
+
+        xTurretToMountApproachPosition = xTurretPos + xTurretDirection * dbg_fApproachDistBehindTurretMountPos;
+    }
+
+    return xTurretToMountApproachPosition;
+}
+// match: 0x01457660
+bool Axon_Project_Brain::UseTurretBehaviour() const
+{
+    return m_bUseTurretBehaviour;
+}
+// match: 0x014576A0
+bool Axon_Project_Brain::ShouldDismountTurret() const
+{
+    return m_bRequestDismountTurret || m_bIsDismountingTurret;
+}
+// match: 0x01457720
+bool Axon_Project_Brain::IsAtSniperPoint() const
+{
+
+    if (m_uCurrentSniperPoint == ASURA_GUID_UNREGISTERED) { return false; }
+
+    return m_xCurrentSniperPoint.m_uGuid != ASURA_GUID_UNREGISTERED;
+}
+// match: 0x01457790
+Sniper2_ServerEntity_Squad_Infantry *Axon_Project_Brain::GetSquad() const
+{
+    return GetInterface().GetSquad();
+}
+// match: 0x014577F0
+void Axon_Project_Brain::RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid)
+{
+    m_xCollisionAvoider.RequestActiveAvoidance(xObjectToAvoid);
+}
