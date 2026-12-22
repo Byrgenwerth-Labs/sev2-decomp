@@ -2,6 +2,8 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Actor/Sniper2_Actor_PhysicsObjectHandler.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Blueprint/Asura_Blueprint_System.h"
 #include "Core/Sniper2_Interpolator.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
@@ -10,7 +12,6 @@ template <int N> struct ASURA_STATIC_ASSERTION_FAILURE;
 class Asura_AMatrix3x3;
 class Asura_AVector3;
 class Asura_AnimationFromPose_RootPosAndOriFunctor;
-class Asura_Blueprint;
 class Asura_Bounding_Box;
 class Asura_Chunk_Memory_Stream;
 class Asura_ClientEntity_PickupObject;
@@ -348,7 +349,7 @@ public:
     virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
     Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const;
     Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler();
-    const Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler() const;
+    const Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler() const { return GetControllingPhysicsObjectHandlerHelper(); }
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
     // match: 0x0176D5A0
     const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const { return m_pxPhysicsObjectHandler; }
@@ -363,7 +364,7 @@ public:
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
     // match: 0x016D4530
     Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() { return m_pxHeartRateHandler; }
-    const Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() const;
+    const Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() const { return m_pxHeartRateHandler; }
     Sniper2_Actor_MoveTestsHandler *GetMoveTestsHandler() const;
     virtual bool CanCurrentlyUseMoves() const;
     virtual bool IsMoveInProgress() const; // vtable +0x10C
@@ -473,15 +474,16 @@ public:
     void SetAuralMode(Sniper2_ClientEntity_Actor::Sniper2_AuralMode eAuralMode);
     void UpdateAuralMode();
     void SetAuralModeThreshold(float fAuralModeThreshold);
-    float GetIncapacitatedTimer() const;
-    float GetResuscitationTimer() const;
-    float GetResuscitationTime() const;
+    float GetIncapacitatedTimer() const { return m_fIncapacitatedTimer; }
+    // match: 0x016FFC10
+    float GetResuscitationTimer() const { return m_fResuscitationTimer; }
+    // match: 0x016FFC50
+    float GetResuscitationTime() const { return m_fResuscitationTime; }
     bool IsBeingResuscitated() const;
     void SetIsBeingResuscitated(bool);
     bool IsResuscitating() const;
     void SetResuscitating(bool bResuscitating);
     unsigned int GetResuscitationTarget();
-
     // match: 0x0170DE60
     void SetResuscitationTarget(unsigned int uGuid) { m_uResuscitationTarget = uGuid; }
     bool IsResuscitationComplete() const;
@@ -872,7 +874,6 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
-
 // guess: PickupSearchFunctor: out-of-line functions in Sniper2_ClientEntity_Actor.cpp (2)
 // pdbx: 0x1621A, 112 bytes
 class PickupSearchFunctor {

@@ -38,7 +38,8 @@ public:
     unsigned int GetMaxActiveProjectiles() const;
     void SetProjectileGuid(const unsigned int uGuid);
     unsigned int GetProjectileGuid() const;
-    float GetTimer() const;
+    // match: 0x016FF420
+    float GetTimer() const { return m_fTimer; }
     // match: 0x01714F60
     // Sniper2_InventoryItem_Projectile::HasArc
     bool HasArc() const { return m_pxProjectileArc != NULL; }
@@ -89,7 +90,6 @@ private:
     /* 0x00BC */ float m_afMarkerHistoryTimes[2];
     Sniper2_InventoryItem_Projectile &operator=(const Sniper2_InventoryItem_Projectile &);
 };
-
 // vtable: 0x01A02604
 class Sniper2_Projectile_Arc {
 public:

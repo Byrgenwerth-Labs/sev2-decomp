@@ -67,7 +67,7 @@ public:
     unsigned int GetMaxQuantity() const { return m_uMaxQuantity; }
     // match: 0x0169F380
     void SetMaxQuantity(unsigned int uAmmo) { m_uMaxQuantity = uAmmo; }
-    bool GetUnlimited() const;
+    bool GetUnlimited() const { return m_bUnlimited; }
     // match: 0x0169EB60
     void SetUnlimited(bool bUnlimited) { m_bUnlimited = bUnlimited; }
     // match: 0x016D6060

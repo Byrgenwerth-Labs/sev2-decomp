@@ -1,7 +1,6 @@
 #pragma once
 
 class Sniper2_ClientEntity_Actor;
-
 // pdbx: 0x24A5C, 176 bytes
 class Sniper2_Actor_HeartRateHandler {
 public:
@@ -10,7 +9,8 @@ public:
     void CalculateTimeToNextHeartBeat();
     void UpdateHeartRate();
     void Update();
-    float GetHeartRate() const;
+    // match: 0x016F52B0
+    float GetHeartRate() const { return m_fHeartRate; }
     // match: 0x016D46C0
     void BoostHeartRate(float fBoost) { m_fHeartRate += fBoost; }
     // match: 0x01715A00
@@ -18,16 +18,20 @@ public:
     float GetRestingHeartRate() const { return m_fRestingHeartRate; }
     bool GetIsEmptyLung() const;
     void SetIsEmptyLung(bool bSet);
-    bool GetTargetAssist() const;
+    // match: 0x016F8600
+    bool GetTargetAssist() const { return m_bTargetAssist; }
     bool CanEmptyLung() const;
     bool CanTargetAssist() const;
     bool CanFocusTime() const;
-    float GetEmptyLungDuration() const;
+    // match: 0x016F52F0
+    float GetEmptyLungDuration() const { return m_fEmptyLungDuration; }
     float GetEmptyLungTimer() const;
     float GetMaxEmptyLungTime() const;
     void SetMaxEmptyLungTime(float);
-    bool ShouldHeartBeat() const;
-    bool IsHit() const;
+    // match: 0x016F5330
+    bool ShouldHeartBeat() const { return m_bHeartBeat; }
+    // match: 0x016F5370
+    bool IsHit() const { return m_bHit; }
     bool PlayHeartBeat();
     static void AddConsoleVars();
     static float GetEmptyLungTimeScale();

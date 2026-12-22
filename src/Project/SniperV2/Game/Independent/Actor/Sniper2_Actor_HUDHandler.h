@@ -15,12 +15,47 @@ class Sniper2_ClientEntity_ObjectiveMarker;
 class Sniper2_ClientEntity_PhysicalObject;
 class Sniper2_Message_Incoming_Wave_Description;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x24759, 4 bytes
 class Sniper2_Collection_RenderedObjectives {
 public:
     class Sniper2_Rendered_Objective {
     public:
-        Sniper2_Rendered_Objective();
+
+        // match: 0x01701060
+        Sniper2_Rendered_Objective() : m_uAsuraObjective(999u), m_uObjectiveNumber(0u) { m_fDisplay_LifeSpan = 0.0f; m_bIsUpdatingTimer = false; }
         bool Render() const;
         bool operator==(const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &xOtherObjective) const;
         /* 0x0000 */ unsigned int m_uAsuraObjective;
@@ -33,13 +68,20 @@ public:
         /* 0x0016 */ bool m_bObjectiveUpdated;
         /* 0x0017 */ bool m_bRemoved;
     };
-    Sniper2_Collection_RenderedObjectives();
-    ~Sniper2_Collection_RenderedObjectives();
+
+
+
+    // match: 0x01708650
+    Sniper2_Collection_RenderedObjectives() { m_fCurrentOffset = 0.0f; }
+    // match: 0x017087B0
+    ~Sniper2_Collection_RenderedObjectives() { s_xObjectivesRenderList.Release(); }
     void Reserve(unsigned int uCapacity);
     void Clear();
     void Release();
-    unsigned int GetNumberOfRenderedObjectives() const;
-    unsigned int GetMaximumRenderedObjectives() const;
+    // match: 0x016F8A80
+    unsigned int GetNumberOfRenderedObjectives() const { return s_xObjectivesRenderList.GetSize(); }
+    // match: 0x016F61E0
+    unsigned int GetMaximumRenderedObjectives() const { return s_xObjectivesRenderList.GetCapacity(); }
     void UpdateRenderedObjective();
     void AddRenderedObjective(const Asura_ClientEntity_Objective *pxObjective, int (__cdecl *pfnComparison)(const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &, const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &), bool bNewObjective, bool bUpdated);
     Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *FindRenderedObjective(int iIndex) const;
@@ -48,11 +90,19 @@ public:
     bool FindAndEraseRenderedObjective(const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *pxObjective);
     void ResetTimerAtIndex(unsigned int uObjectiveIndex);
     bool CanRenderObjectives();
-    static unsigned int GetCurrentBreadcrumb();
-    static void SetCurrentBreadcrumb(unsigned int uBreadcrumb);
-    static unsigned int GetCurrentObjective();
-    static void SetCurrentObjective(unsigned int uObjective);
-    float GetCurrentOffset() const;
+
+
+
+    // match: 0x016F4A50
+    static unsigned int GetCurrentBreadcrumb() { return s_uCurrentBreadcrumb; }
+    // match: 0x016F4A90
+    static void SetCurrentBreadcrumb(unsigned int uBreadcrumb) { s_uCurrentBreadcrumb = uBreadcrumb; }
+    // match: 0x016F4AD0
+    static unsigned int GetCurrentObjective() { return s_uCurrentObjective; }
+    // match: 0x016F4B10
+    static void SetCurrentObjective(unsigned int uObjective) { s_uCurrentObjective = uObjective; }
+    // match: 0x016F4B50
+    float GetCurrentOffset() const { return m_fCurrentOffset; }
 private:
     static Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> s_xObjectivesRenderList;
     static unsigned int s_uCurrentBreadcrumb;
@@ -60,8 +110,13 @@ private:
     /* 0x0000 */ float m_fCurrentOffset;
 };
 
+
+
+
+
 // pdbx: 0x23563, 1 bytes
 class Sniper2_HUD_ShotScoreTracker {
+    friend class Sniper2_Actor_HUDHandler; // guess: HUDHandler reads s_xQualifiedShotResult without the getter
 public:
     enum ShotLocation {
         SL_INVALID = 0,
@@ -71,7 +126,9 @@ public:
     };
     class Shot {
     public:
-        Shot();
+
+        // match: 0x01708720
+        Shot() { m_fScore = 0.0f; m_fDistance = 0.0f; m_fMovementSpeed = 0.0f; m_eShotLocation = SL_INVALID; m_uVictomCount = 0u; }
         void Reset();
         /* 0x0000 */ float m_fScore;
         /* 0x0004 */ float m_fDistance;
@@ -81,9 +138,16 @@ public:
     };
     static void Reset();
     static void Update();
-    static const Sniper2_HUD_ShotScoreTracker::Shot *GetQualifiedShotResult();
-    static void SetMovementSpeedThreshold(float fThreshold);
-    static void SetShotThreshold(float fThreshold);
+
+
+
+
+    // match: 0x016F9FE0
+    static const Sniper2_HUD_ShotScoreTracker::Shot *GetQualifiedShotResult() { return &s_xQualifiedShotResult; }
+    // match: 0x016F39A0
+    static void SetMovementSpeedThreshold(float fThreshold) { s_fMovementSpeedThreshold = fThreshold; }
+    // match: 0x016F39E0
+    static void SetShotThreshold(float fThreshold) { s_fDistanceThreshold = fThreshold; }
     // match: 0x016D45C0
     static void TrackDistanceShot(const float fDistance) { s_xPendingShotResult.m_fDistance = fDistance; }
     // match: 0x016D4600
@@ -114,7 +178,47 @@ private:
     static const unsigned int s_uShotLocationTextIDs[];
 };
 
-// pdbx: 0x24760, 240 bytes, vtable 0x01A0535C
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01A0535C
 class Sniper2_Actor_HUDHandler {
 public:
     struct AimHelperEntity;
@@ -214,119 +318,15 @@ public:
     float GetWindSpeed();
     static bool GetIsScopeHitIndicatorActive();
     static bool GetIsHitIndicatorActive();
-    static void SetIsHitIndicatorActive(const bool bHit);
+
+
+
+    // match: 0x01682650
+    static void SetIsHitIndicatorActive(const bool bHit) { s_bHitIndicatorActive = bHit; }
     static float GetPlayerFacingAngle();
     static unsigned int GetNumberOfObjectives();
     Asura_ClientEntity_Objective *FindObjectiveByIndex(unsigned int uIndex) const;
     static float GetMaxVisionTimerForAI(const Sniper2_ClientEntity_PhysicalObject &xAttacker);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -340,89 +340,90 @@ public:
     static void SetCarryingPart(bool bCarrying) { s_bCarryingPart = bCarrying; }
     // match: 0x01521A90
     static bool IsCarryingPart() { return s_bCarryingPart; }
-    static void DisplayWeaponsAndAmmo();
-    static bool IsDisplayingWeaponsAndAmmo();
+    // match: 0x0154BFE0
+    static void DisplayWeaponsAndAmmo() { if (s_pxHUDHandler != NULL) { s_bDisplayWeaponsAndAmmo = true; s_fWeaponsAndAmmoDisplayTimer = 0.0f; } }
 
 
 
+    // match: 0x01709560
+    static bool IsDisplayingWeaponsAndAmmo()
+    {
+        if (s_pxHUDHandler != NULL)
+        {
+            return s_bDisplayWeaponsAndAmmo;
+        }
 
-
-
-
-
-
-
-
-
-
+        return false;
+    }
     // match: 0x01713A10
     static void DisplayNextItemModifier(bool bDisplay)
     {
-        if (s_pxHUDHandler != NULL) {
-
+        if (s_pxHUDHandler != NULL)
+        {
             s_bDisplayNextItemModifier = bDisplay;
         }
     }
     // match: 0x01713A60
     static void DisplayPreviousItemModifier(bool bDisplay)
     {
-        if (s_pxHUDHandler != NULL) {
-
+        if (s_pxHUDHandler != NULL)
+        {
             s_bDisplayPreviousItemModifier = bDisplay;
         }
     }
-    static void DisplayRifleModifier(bool bDisplay);
-    static void DisplayWeaponModifier(bool bDisplay);
+    // match: 0x016FE330
+    static void DisplayRifleModifier(bool bDisplay)
+    {
+        if (s_pxHUDHandler != NULL)
+        {
+            s_bDisplayRifleModifier = bDisplay;
+        }
+    }
+    // match: 0x016FE380
+    static void DisplayWeaponModifier(bool bDisplay)
+    {
+        if (s_pxHUDHandler != NULL)
+        {
+            s_bDisplayWeaponModifier = bDisplay;
+        }
+    }
     static bool AllowNoiseLevelForTagsOnly();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     // match: 0x0143D050
     static void AllowPulseOfCurrentNoise()
     {
-        if (s_pxHUDHandler != NULL) {
-
+        if (s_pxHUDHandler != NULL)
+        {
             s_bPulseCurrentNoise = true;
         }
     }
     static void EnableNoiseMeterSoundMasking(bool bMask);
     static void DisplayPetalGraph(const unsigned int uHighlightedWeaponHash);
-    static float GetObjectivesDisplayTimer();
+
+
+    // match: 0x01700D00
+    static float GetObjectivesDisplayTimer() { return s_fObjectivesDisplayTimer; }
     float CalculateHitAngle(unsigned int uAttackerGuid, unsigned int uAttackedGuid);
     float GetRewardPopupTimer() const;
-    static void SetObjectiveOffset(float fOffset);
+
+    // match: 0x016F4B90
+    static void SetObjectiveOffset(float fOffset)
+    {
+        if (s_pxHUDHandler != NULL)
+        {
+            s_fObjectiveOffset = fOffset;
+        }
+    }
     void ProcessAndDisplayWaveDescription(const Sniper2_Message_Incoming_Wave_Description &xMsgData);
     void DisplayRoundStats();
     static void SetRifleZoomToggled(bool bToggled);
     static bool GetRifleZoomToggled();
 
 
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x016746F0
     static bool ShouldDisplayAwarenessMeter() { return s_bShowAwareness; }
-    static void DisplayShotScore(bool bDisplay);
+    // match: 0x01701C50
+    static void DisplayShotScore(bool bDisplay) { s_bDisplayShotScore = bDisplay; }
 protected:
     STORED_WIDGETS GetIndicatorID(const unsigned int uMarker, const Asura_ClientEntity_Objective &xObjective, const Sniper2_ClientEntity_ObjectiveMarker &xMarker);
     const Asura_Blueprint *GetActorBlueprint() const;

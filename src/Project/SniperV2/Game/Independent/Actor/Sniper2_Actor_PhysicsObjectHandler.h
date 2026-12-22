@@ -49,7 +49,8 @@ public:
     void CalculateMovementUsingOrientationAndLinVelocity(const float fTimeStep, const Asura_Quat &xCurrentOrientation, const Asura_AVector3 &xCurrentLinVelocity, bool bFeelsGravity);
     void CalculateMovementUsingOrientationAndPosition(const float fTimeStep, const Asura_Quat &xCurrentOrientation, const Asura_AVector3 &xCurrentPosition, bool bFeelsGravity);
     Asura_Physics_Object *GetPhysicsObject();
-    const Asura_Physics_Object *GetPhysicsObject() const;
+    // match: 0x016FC4F0
+    const Asura_Physics_Object *GetPhysicsObject() const { return m_pxPhysicsObject; }
     bool IsReorienting() const;
     unsigned int GetExtCtrlRequests() const;
     // match: 0x0170FEE0
