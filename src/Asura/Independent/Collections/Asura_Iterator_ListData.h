@@ -42,7 +42,8 @@ public:
     // match: 0x00C98200
     bool IsDone() const { return !GetDataPointer(); }
     bool IsValid() const;
-    bool IsInvalid() const;
+    // match: 0x017FEF40
+    bool IsInvalid() const { return !IsIterating(); }
     // match: 0x00C93100
     Node *GetCurrentNode() { return m_pxCurrentNode; }
     bool operator==(const THIS_CLASS &) const;
@@ -58,7 +59,6 @@ protected:
 private:
     Asura_ConstIterator_List();
 };
-
 
 
 
