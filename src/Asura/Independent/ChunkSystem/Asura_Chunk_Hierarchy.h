@@ -98,7 +98,7 @@ public:
         ChunkFlag_NoIndependentSkinData = 1,
     };
     bool Process(int iFileHandle) const;
-    bool Process(Asura_Chunk_Stream &xStream, Asura_Hierarchy_Skin *pxPreAllocatedSkin, Asura_String *pxOutputRootSkinName) const;
+    bool Process(Asura_Chunk_Stream &xStream, Asura_Hierarchy_Skin *pxPreAllocatedSkin = NULL, Asura_String *pxOutputRootSkinName = NULL) const;
 };
 
 // guess: Asura_Chunk_Hierarchy_Sounds: out-of-line functions in Asura_Chunk_Hierarchy.cpp (2)

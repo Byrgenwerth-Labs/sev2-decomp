@@ -401,8 +401,8 @@ void SetSortedRenderItemZoneHashID(Asura_SortedRenderItem *pxItem)
 
 
 
+
 // match: 0x01170150
-// stop: CRC ucIgnore scope numbering across 4 ASURA_ASSERTs (bytes and referents exact)
 void Asura_SortedRender::AddAnimation(Asura_Animation *pxAnimation, unsigned int uCamVisFlags, unsigned int uRenderFlags)
 {
     ASURA_ASSERT(s_bActive, "");
@@ -410,7 +410,7 @@ void Asura_SortedRender::AddAnimation(Asura_Animation *pxAnimation, unsigned int
 
     const Asura_Hierarchy_Skin *pxSkin = pxAnimation->GetSkin(0);
     ASURA_ASSERT(pxSkin, "");
-    if (s_pxCustomRendererStack != NULL && s_pxCustomRendererStack->ShouldReplaceAsuraRender(pxAnimation)) return;
+    if (s_pxCustomRendererStack != NULL && s_pxCustomRendererStack->ShouldReplaceAsuraRender(pxAnimation)) { return; }
 
 
 
@@ -421,7 +421,7 @@ void Asura_SortedRender::AddAnimation(Asura_Animation *pxAnimation, unsigned int
         unsigned int uCamBit = 1 << (Asura_Camera::GetNumberOfCameras() - 1);
         for (int iCam = Asura_Camera::GetNumberOfCameras(); iCam--; uCamBit >>= 1) {
             if (!(uCamBit & uCamVisFlags)) continue;
-            if (Asura_Hierarchy_System::ShouldJustRenderForCurCam() && iCam != static_cast<int>(Asura_Camera::GetCameraIndex())) continue;
+            if (Asura_Hierarchy_System::ShouldJustRenderForCurCam() && iCam != static_cast<int>(Asura_Camera::GetCameraIndex())) { continue; }
 
 
 
