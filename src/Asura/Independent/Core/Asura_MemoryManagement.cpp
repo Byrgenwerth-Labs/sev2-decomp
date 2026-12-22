@@ -1235,7 +1235,7 @@ void Asura_MemoryManagement_Core::Shutdown()
 
 
 
-        __Asura_OutputToDebugger("\n***************************************************************\nASURA MEMORY MANAGER DETECTED MEMORY LEAKS - PLEASE SEE LOGFILE\n***************************************************************\n\n");
+        ASURA_OUTPUT_TO_DEBUGGER("\n***************************************************************\nASURA MEMORY MANAGER DETECTED MEMORY LEAKS - PLEASE SEE LOGFILE\n***************************************************************\n\n");
 
 
 
@@ -1248,7 +1248,7 @@ void Asura_MemoryManagement_Core::Shutdown()
 
         return;
     }
-    __Asura_OutputToDebugger("Asura MemoryManagement Shutdown - no leaks detected\n");
+    ASURA_OUTPUT_TO_DEBUGGER("Asura MemoryManagement Shutdown - no leaks detected\n");
 
 }
 
@@ -1420,13 +1420,13 @@ bool Asura_MemoryManagement_Core::RegisterAllocation(void *pMem, const unsigned 
 
 
 
-            __Asura_LogfileOutput(MEMORYLOGFILE, "Alloc   in frame %4i: [0x%08x] %10i bytes at line %4i of <%s>.\n", Asura_Timers::GetFrameNumber(), pMem, uNumBytes, iLine, szFile);
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "Alloc   in frame %4i: [0x%08x] %10i bytes at line %4i of <%s>.\n", Asura_Timers::GetFrameNumber(), pMem, uNumBytes, iLine, szFile);
         }
     }
 
     if (dbg_bLogExternalAllocs && szExternalFunctionName != NULL) {
 
-        __Asura_OutputToDebugger("+ %s(): %p -> %p, size: %u -> %u, alignment: %u\n", szExternalFunctionName, pMem, pxNode->GetReportedAddress(), uNumBytes, uBytesToAllocate, uAlignment);
+        ASURA_OUTPUT_TO_DEBUGGER("+ %s(): %p -> %p, size: %u -> %u, alignment: %u\n", szExternalFunctionName, pMem, pxNode->GetReportedAddress(), uNumBytes, uBytesToAllocate, uAlignment);
     }
 
     InsertMemoryNode(pxNode);
@@ -1436,25 +1436,29 @@ bool Asura_MemoryManagement_Core::RegisterAllocation(void *pMem, const unsigned 
 
 
 // pdbx: overlap: the first line entry of Asura_MemoryManagement_Core::UnregisterAllocation is line 1442, but line 1439 is the first free one
+
 // match: 0x00CCE2C0
-// stop: CRC ucIgnore scope id differs (0 bytes differ)
 bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVENT_ID eEventID, const char *szFile, const int iLine, const unsigned int uPlatformFlags, void **ppActualAddress, unsigned int *puActualSize, const char *szExternalFunctionName, const bool bRegisterForCheckpoint)
 {
+
     const char *szFileToOutput = (szFile == NULL) ? szUNKNOWN_FILE : szFile;
+
+
     Asura_MemoryNode *pxPrevNode;
     Asura_MemoryNode *node = FindMemoryNode(pMem, &pxPrevNode);
 
-
-
-
     ASURA_ASSERT(node!=0, "No matching address found for deallocate");
+
     if (node == NULL) {
-        __Asura_LogfileOutput(MEMORYLOGFILE, "No matching address found for deallocate\n");
-        __Asura_LogfileOutput(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine);
+
+        ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "No matching address found for deallocate\n");
+        ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine);
         return false;
     }
     if (dbg_bLogAllMemDeallocs) {
+
         unsigned int uMinSizeToReport = dbg_uMinDeallocSizeToReport;
+
         if (node->GetReportedSize() >= uMinSizeToReport) {
 
 
@@ -1463,7 +1467,7 @@ bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVEN
 
 
 
-            __Asura_LogfileOutput(MEMORYLOGFILE, "Dealloc in frame %4i: [0x%08x] %10i bytes at line %4i of <%s>.\n", Asura_Timers::GetFrameNumber(), node->GetReportedAddress(), node->GetReportedSize(), iLine, szFileToOutput);
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "Dealloc in frame %4i: [0x%08x] %10i bytes at line %4i of <%s>.\n", Asura_Timers::GetFrameNumber(), node->GetReportedAddress(), node->GetReportedSize(), iLine, szFileToOutput);
         }
     }
 
@@ -1472,38 +1476,34 @@ bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVEN
         if (eEventID == ASURA_DELETE && node->m_uAllocationType != ASURA_NEW) {
 
 
-
-
-
-
             ASURA_ASSERT(0, "delete called for memory not alloced with new");
-            __Asura_LogfileOutput(MEMORYLOGFILE, "delete called for memory not alloced with new\n");
-            __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n"); } else {
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "delete called for memory not alloced with new\n");
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "no information on location of delete\n");
 
-            if (eEventID == ASURA_DELETEARRAY && node->m_uAllocationType != ASURA_NEWARRAY) {
-
-
-                ASURA_ASSERT(0, "delete [] called for memory not alloced with new []");
-                __Asura_LogfileOutput(MEMORYLOGFILE, "delete [] called for memory not alloced with new []\n");
-                __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n"); } else {
-
-                if (eEventID == ASURA_DELETEALIGN && node->m_uAllocationType != ASURA_NEWALIGN) {
+        } else if (eEventID == ASURA_DELETEARRAY && node->m_uAllocationType != ASURA_NEWARRAY) {
 
 
-                    ASURA_ASSERT(0, "delete align called for memory not alloced with new align");
-                    __Asura_LogfileOutput(MEMORYLOGFILE, "delete align called for memory not alloced with new align\n");
-                    __Asura_LogfileOutput(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine); } else {
+            ASURA_ASSERT(0, "delete [] called for memory not alloced with new []");
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "delete [] called for memory not alloced with new []\n");
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "no information on location of delete\n");
 
-                    if (eEventID == ASURA_DEALLOC && node->m_uAllocationType != ASURA_ALLOC) {
+        } else if (eEventID == ASURA_DELETEALIGN && node->m_uAllocationType != ASURA_NEWALIGN) {
 
-                        ASURA_ASSERT(0, "Deallocate called for memory not alloced by Allocate");
-                        __Asura_LogfileOutput(MEMORYLOGFILE, "Deallocate called for memory not alloced my Allocate\n");
-                        __Asura_LogfileOutput(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine);
-                    }
-                }
-            }
+
+            ASURA_ASSERT(0, "delete align called for memory not alloced with new align");
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "delete align called for memory not alloced with new align\n");
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine);
+
+        } else if (eEventID == ASURA_DEALLOC && node->m_uAllocationType != ASURA_ALLOC) {
+
+            ASURA_ASSERT(0, "Deallocate called for memory not alloced by Allocate");
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "Deallocate called for memory not alloced my Allocate\n");
+            ASURA_LOGFILE_OUTPUT(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine);
         }
     }
+
+
+
 
 
 
@@ -1521,7 +1521,7 @@ bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVEN
 
     if (dbg_bLogExternalAllocs && szExternalFunctionName != NULL) {
 
-        __Asura_OutputToDebugger("- %s(): %p -> %p\n", szExternalFunctionName, pMem, node->GetReportedAddress());
+        ASURA_OUTPUT_TO_DEBUGGER("- %s(): %p -> %p\n", szExternalFunctionName, pMem, node->GetReportedAddress());
     }
 
     ReleaseMemoryNode(node, pxPrevNode, bRegisterForCheckpoint);
@@ -1627,7 +1627,7 @@ void *Asura_MemoryManagement_Core::Allocate(unsigned int uNumBytes, ASURA_MM_EVE
     if (pMem == NULL) {
 
         ASURA_ASSERT(false, "Out of memory!");
-        __Asura_OutputToDebugger("out of memory (tried to alloc %u bytes, %u bytes allocated\n", uBytesToAllocate, m_uTotalMemoryCurrentlyAlloced);
+        ASURA_OUTPUT_TO_DEBUGGER("out of memory (tried to alloc %u bytes, %u bytes allocated\n", uBytesToAllocate, m_uTotalMemoryCurrentlyAlloced);
 
 
 
@@ -1813,13 +1813,13 @@ static unsigned int PrepareMallocDumpLine(const char *szFmt, ...)
     return uLen;
 } // pdbx: the closing brace's line entry is line 1814
 // pdbx: overlap: the first line entry of Asura_MemoryManagement_Core::Checkpoint is line 1819, but line 1819 is the first free one
+
 // match: 0x00CCF390
-// stop: CRC ucIgnore scope id differs (0 bytes differ)
 bool Asura_MemoryManagement_Core::Checkpoint(int iState)
 {
     bool bIsClean = true;
-    static int ls_aiCounter[5];
     char szLogfileName[38];
+
     if (!g_bCommandConsoleDataInitialised) {
         g_bCommandConsoleDataInitialised = true;
         Asura_CommandConsole::AddCmd(L"Profiling.Mem.DumpMallocInfo", Asura_MemoryManagement_Core::ConsoleCmd_DumpMallocInfo);
@@ -1829,17 +1829,17 @@ bool Asura_MemoryManagement_Core::Checkpoint(int iState)
 
 
     ASURA_ASSERT(0 <= iState && iState < ASURA_MM_STATE_NUM_TYPES, "State out of range");
-    if (iState < 0 || iState >= 5) return bIsClean;
-
+    if (iState < 0 || iState >= ASURA_MM_STATE_NUM_TYPES) { return bIsClean; }
+    static int ls_aiCounter[5];
     Asura_MemoryManagement_Core_State &xState = m_axPreviousStates[iState];
     if (xState.m_uNumberOfCheckpointAllocations != -1) {
         if (xState.m_uNumberOfCheckpointAllocations != m_uNumberOfCheckpointMemoryNodes || xState.m_uSizeOfCheckpointAllocations != m_uTotalMemoryInCheckpointMemoryNodes) {
             Asura_PrintfToBfr(szLogfileName, "Memory_Checkpoint_Leak_State_%02i-%1i.txt", 38u, true, iState, ls_aiCounter[iState] ^ 1);
-            if (Asura_MemoryManagement_System::ShouldDumpFullInfoAtCheckpoint())
+            if (Asura_MemoryManagement_System::ShouldDumpFullInfoAtCheckpoint()) {
                 DumpMallocInfo(szLogfileName, NULL, 1501u);
-            else
+            } else {
                 DumpMallocSummary(szLogfileName, NULL);
-
+            }
 
 
 
@@ -1893,7 +1893,7 @@ void Asura_MemoryManagement_Core::DumpMallocInfo(const char *szFilenameNoPath, c
 
 
 
-    __Asura_OutputToDebugger("Dumping malloc info to \"%s\".\n", szFileName);
+    ASURA_OUTPUT_TO_DEBUGGER("Dumping malloc info to \"%s\".\n", szFileName);
 
     Asura_MemoryManagement_System::BeginMallocDump(szFileName);
 
@@ -1914,7 +1914,7 @@ void Asura_MemoryManagement_Core::DumpMallocInfo(const char *szFilenameNoPath, c
 
 
 
-    __Asura_OutputToDebugger("Finished dumping malloc info to \"%s\".\n", szFileName);
+    ASURA_OUTPUT_TO_DEBUGGER("Finished dumping malloc info to \"%s\".\n", szFileName);
 
     bEnableMemoryManager = bWasEnabled;
 
@@ -2017,7 +2017,7 @@ void Asura_MemoryManagement_Core::DumpAllocationsInfo(const bool bRegisterForChe
     for (int i = 0; i < 32768; i = i + 1) {
         for (const Asura_MemoryNode *pxNode = m_apxHashTable[i]; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
             if ((uFlags & 0x200) && (iNumOutputToDebugger++ < 16)) {
-                __Asura_OutputToDebugger("%s(%u)\n\t(%i bytes)\tframe %i\t%s\n", pxNode->m_szFilename, pxNode->m_uLine, pxNode->GetReportedSize(), pxNode->m_uFrameNum, GetExtraNodeInfo(pxNode));
+                ASURA_OUTPUT_TO_DEBUGGER("%s(%u)\n\t(%i bytes)\tframe %i\t%s\n", pxNode->m_szFilename, pxNode->m_uLine, pxNode->GetReportedSize(), pxNode->m_uFrameNum, GetExtraNodeInfo(pxNode));
             }
             if ((!pxNode->m_uRegisterForCheckpoint && bRegisterForCheckpoint) || (pxNode->m_uRegisterForCheckpoint && !bRegisterForCheckpoint)) {
                 continue;
@@ -2126,7 +2126,7 @@ void Asura_MemoryManagement_Core::DumpMallocSummary(const char *szFilenameNoPath
 
 
 
-    __Asura_OutputToDebugger("Dumping malloc summary to \"%s\".\n", szFileName);
+    ASURA_OUTPUT_TO_DEBUGGER("Dumping malloc summary to \"%s\".\n", szFileName);
     Asura_MemoryManagement_System::BeginMallocDump(szFileName);
     g_szMallocDumpLineBfr = szLineBfr;
 
@@ -2138,7 +2138,7 @@ void Asura_MemoryManagement_Core::DumpMallocSummary(const char *szFilenameNoPath
 
     Asura_MemoryManagement_System::EndMallocDump();
 
-    __Asura_OutputToDebugger("Finished dumping malloc summary to \"%s\".\n", szFileName);
+    ASURA_OUTPUT_TO_DEBUGGER("Finished dumping malloc summary to \"%s\".\n", szFileName);
 
     bEnableMemoryManager = bWasEnabled;
 
@@ -2221,7 +2221,7 @@ void Asura_MemoryManagement_Core::DumpAllocationsSummary(const bool bRegisterFor
     {
         Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> > xSummaryHashTable(32u, NULL);
 
-        for (int i = 0; i < 32768; i = i + 1) {
+        for (int i = 0; i < 32768; ++i) {
 
             for (const Asura_MemoryNode *pxNode = m_apxHashTable[i]; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
 
@@ -2233,11 +2233,11 @@ void Asura_MemoryManagement_Core::DumpAllocationsSummary(const bool bRegisterFor
                 }
 
                 const char *szFilename = pxNode->m_szFilename;
-                unsigned int uLine = pxNode->m_uLine;
-                unsigned int uPlatformFlags = pxNode->m_uPlatformFlags;
-                unsigned int uActualSize = pxNode->m_uActualSize;
-                unsigned int uReportedSize = pxNode->GetReportedSize();
-                unsigned int uHash = dbg_bIncludeDifferentSizesInMallocSummary
+                const unsigned int uLine = pxNode->m_uLine;
+                const unsigned int uPlatformFlags = pxNode->m_uPlatformFlags;
+                const unsigned int uActualSize = pxNode->m_uActualSize;
+                const unsigned int uReportedSize = pxNode->GetReportedSize();
+                const unsigned int uHash = dbg_bIncludeDifferentSizesInMallocSummary
                     ? (Asura_GetHashID_Simple(szFilename) + ((uLine == 0 ? 73 : uLine) * uActualSize) + uPlatformFlags)
                     : (Asura_GetHashID_Simple(szFilename) + uLine + uPlatformFlags);
                 Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> >,DumpMallocSummaryNode *,Asura_CollectionNode_HashTable<unsigned int,DumpMallocSummaryNode *> > xIt = xSummaryHashTable.FindIterator(uHash);
@@ -2259,7 +2259,7 @@ void Asura_MemoryManagement_Core::DumpAllocationsSummary(const bool bRegisterFor
                         pxSummaryNode->m_uTotalActualSize = uActualSize;
                         pxSummaryNode->m_uTotalReportedSize = uReportedSize;
 
-                        bool bInserted = xSummaryHashTable.Insert(uHash, pxSummaryNode);
+                        const bool bInserted = xSummaryHashTable.Insert(uHash, pxSummaryNode);
                         if (!bInserted) {
 
                             ASURA_ASSERT(false, "Failed to add node when creating summary hash-tree.");
@@ -2285,14 +2285,14 @@ void Asura_MemoryManagement_Core::DumpAllocationsSummary(const bool bRegisterFor
         Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,DumpMallocSummaryNode *,Asura_Default_Hash<unsigned int> >,DumpMallocSummaryNode *,Asura_CollectionNode_HashTable<unsigned int,DumpMallocSummaryNode *> > xIt = xSummaryHashTable.BeginIteration();
         while (xIt.IsIterating()) {
 
-            DumpMallocSummaryNode *pxSummary = xIt.GetData();
-            DumpMallocSummaryOutputData(xIt.GetKey(), pxSummary);
-            delete pxSummary;
+            DumpMallocSummaryNode *pxNode = xIt.GetData();
+            DumpMallocSummaryOutputData(xIt.GetKey(), pxNode);
+            delete pxNode;
             xIt.Next();
         }
     }
 
-} // pdbx: the closing brace's line entry is line 2295
+}
 
 
 // match: 0x00CD0CF0
