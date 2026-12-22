@@ -431,63 +431,63 @@ void Asura_FG_GuideNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 
 
 
-
-
-
-
 // match: 0x00D17A20
 // Asura_FG_PauseNode::Asura_FG_PauseNode
 Asura_FG_PauseNode::Asura_FG_PauseNode()
+    : m_fStartTime(0.0f)
+    , m_fPauseDuration(1.0f)
+    , m_bUseGameTimescale(true)
+    , m_bPauseIndefinite(false)
 {
-    m_fStartTime = 0.0f;
-    m_fPauseDuration = 1.0f;
-    m_bUseGameTimescale = true;
-    m_bPauseIndefinite = false;
-} // pdbx: the closing brace's line entry is line 442
-// pdbx: overlap: the first line entry of Asura_FG_PauseNode::~Asura_FG_PauseNode is line 445, but line 446 is the first free one
+}
 // match: 0x00D17B70
-// Asura_FG_PauseNode::~Asura_FG_PauseNode
 Asura_FG_PauseNode::~Asura_FG_PauseNode()
 {
-} // pdbx: the closing brace's line entry is line 446
-// pdbx: overlap: the first line entry of Asura_FG_PauseNode::OnEnterNode is line 449, but line 452 is the first free one
+}
 // match: 0x00D17BD0
-// Asura_FG_PauseNode::OnEnterNode
 void Asura_FG_PauseNode::OnEnterNode()
 {
-    if (m_bPauseIndefinite) {
+    if (m_bPauseIndefinite)
+    {
+
         GetParentFlowGraph()->Pause();
-        return;
     }
-    if (m_bUseGameTimescale) {
-        m_fStartTime = Asura_Timers::GetLocalScaledTime();
-        return;
+    else
+    {
+        if (m_bUseGameTimescale)
+        {
+            m_fStartTime = Asura_Timers::GetLocalScaledTime();
+        }
+        else
+        {
+            m_fStartTime = Asura_Timers::GetLocalUnscaledTime();
+        }
     }
-    m_fStartTime = Asura_Timers::GetLocalUnscaledTime();
-} // pdbx: the closing brace's line entry is line 466
-// pdbx: overlap: the first line entry of Asura_FG_PauseNode::OnUpdateNode is line 469, but line 467 is the first free one
+}
 // match: 0x00D17C70
-// Asura_FG_PauseNode::OnUpdateNode
 void Asura_FG_PauseNode::OnUpdateNode()
 {
-    float fCurrentTime;
-    if (m_bPauseIndefinite) {
-        Finish(-1);
-        return;
-    }
-    fCurrentTime = 0.0f;
-    if (m_bUseGameTimescale) {
-        fCurrentTime = Asura_Timers::GetLocalScaledTime();
-
-    } else {
-
-        fCurrentTime = Asura_Timers::GetLocalUnscaledTime();
-    }
-
-    if (fCurrentTime - m_fStartTime >= m_fPauseDuration) {
+    if (m_bPauseIndefinite)
+    {
 
         Finish(-1);
+    }
+    else
+    {
+        float fCurrentTime = 0.0f;
+        if (m_bUseGameTimescale)
+        {
+            fCurrentTime = Asura_Timers::GetLocalScaledTime();
+        }
+        else
+        {
+            fCurrentTime = Asura_Timers::GetLocalUnscaledTime();
+        }
 
+        if (fCurrentTime - m_fStartTime >= m_fPauseDuration)
+        {
+            Finish(-1);
+        }
     }
 }
 // match: 0x00D17D30
@@ -700,12 +700,12 @@ bool Asura_FG_RandomNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 void Asura_FG_RandomNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << 0;
+
     Asura_FG_Node::WriteToChunkStream(xStream);
+
     xStream << m_xOutputWeights.GetSize();
-
-    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<int,float> > > xIter = m_xOutputWeights.BeginIteration();
-    for (; xIter.IsIterating(); xIter.Next()) {
-
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<int,float> > > xIter = m_xOutputWeights.BeginIteration(); xIter.IsIterating(); xIter.Next())
+    {
         xStream << xIter.GetData().GetValue1();
         xStream << xIter.GetData().GetValue2();
     }
@@ -713,14 +713,14 @@ void Asura_FG_RandomNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 // match: 0x00D18630
 float Asura_FG_RandomNode::CalcTotalWeight() const
 {
-    float fSum;
-    fSum = 0.0f;
-    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<int,float> > > xIter = m_xOutputWeights.BeginIteration();
-    for (; xIter.IsIterating(); xIter.Next()) {
+    float fSum = 0.0f;
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<int,float> > > xIter = m_xOutputWeights.BeginIteration(); xIter.IsIterating(); xIter.Next())
+    {
         fSum = fSum + xIter.GetData().GetValue2();
     }
     return fSum;
 }
+
 
 
 
@@ -1457,63 +1457,63 @@ void Asura_FG_SwitchNode::OnUpdateNode()
 } // pdbx: the closing brace's line entry is line 1461
 
 
-// pdbx: overlap: the first line entry of Asura_FG_SwitchNode::ReadFromChunkStream is line 1464, but line 1467 is the first free one
-// match: 0x00D19930
+
 // Asura_FG_SwitchNode::ReadFromChunkStream
+// match: 0x00D19930
 bool Asura_FG_SwitchNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
-    unsigned int uNumConditions;
-    unsigned int u;
     xStream >> iVersion;
-    if (iVersion > 0) {
+
+    if (iVersion > 0)
+    {
         ASURA_ASSERT(false, "Wrong chunk version in switch node");
         return false;
     }
-    if (!Asura_FG_Node::ReadFromChunkStream(xStream)) {
+
+    if (!Asura_FG_Node::ReadFromChunkStream(xStream))
+    {
         return false;
     }
+
+    unsigned int uNumConditions;
     xStream >> uNumConditions;
-    if (uNumConditions != 0u) {
+    if (uNumConditions != 0u)
+    {
         m_xConditionOutputs.Reserve(uNumConditions);
-        u = 0u;
-        for (; u < uNumConditions; u = u + 1) {
+        for (unsigned int u = 0u; u < uNumConditions; u = u + 1)
+        {
             m_xConditionOutputs.PushBack(Asura_FG_SwitchNode::ConditionOutput());
             xStream >> m_xConditionOutputs[u].m_iOutputHandle;
-            if (!m_xConditionOutputs[u].m_xCondition.ReadFromChunkStream(xStream)) {
+            if (!m_xConditionOutputs[u].m_xCondition.ReadFromChunkStream(xStream))
+            {
                 return false;
             }
         }
     }
+
     xStream >> m_bUseDefault;
+
     return true;
 }
-
-
-
-
-
-
-
-
 // match: 0x00D19C20
 void Asura_FG_SwitchNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << 0;
-    Asura_FG_Node::WriteToChunkStream(xStream);
-    xStream << m_xConditionOutputs.GetSize();
-    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_FG_SwitchNode::ConditionOutput> > xIter = m_xConditionOutputs.BeginIteration();
 
-    for (; xIter.IsIterating(); xIter.Next()) {
+    Asura_FG_Node::WriteToChunkStream(xStream);
+
+    xStream << m_xConditionOutputs.GetSize();
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_FG_SwitchNode::ConditionOutput> > xIter = m_xConditionOutputs.BeginIteration();
+        xIter.IsIterating();
+        xIter.Next())
+    {
         xStream << xIter.GetData().m_iOutputHandle;
         xIter.GetData().m_xCondition.WriteToChunkStream(xStream);
     }
+
     xStream << m_bUseDefault;
 }
-
-
-
-
 // match: 0x00D19D50
 // Asura_FG_SwitchNode::Asura_FG_SwitchNode
 Asura_FG_SwitchNode::Asura_FG_SwitchNode()
