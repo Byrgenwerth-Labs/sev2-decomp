@@ -17,7 +17,7 @@ struct Sniper2_LoadingScreen_StartPoint;
 class Sniper2_Message_EndLevel;
 
 // guess: SNIPER2_GAMESTATE: read by 23 modules; narrowest common header (23 readers)
-// pdbx: 0x24891, 4 bytes
+
 enum SNIPER2_GAMESTATE {
     SNIPER2_GAMESTATE_INVALID = -1,
     SNIPER2_GAMESTATE_LOADING = 0,
@@ -34,7 +34,7 @@ enum SNIPER2_GAMESTATE {
     SNIPER2_GAMESTATE_TERMINATED = 11,
 };
 
-// pdbx: 0x248B2, 1 bytes
+
 class Sniper2_Game {
 public:
     static void AddConsoleCmdsAndVars();
@@ -61,8 +61,8 @@ public:
     static void EndGame();
     // match: 0x01678CE0
     static void SetEndGameReason(const Sniper2_Message_EndLevel *pxMsgData) { s_xMessageEndLevel = *pxMsgData; }
+
     // match: 0x01671C60
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static const Sniper2_Message_EndLevel &GetEndGameReason() { return s_xMessageEndLevel; }
     static void ContinueFromCheckPoint();
     static void ContinueToNextLevel();

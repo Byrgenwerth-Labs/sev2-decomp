@@ -378,7 +378,7 @@ public:
     }
     // match: 0x013F5590
     int GetNumEntries() const { return m_iNumEntries; }
-
+    // match: 0x00E046F0
     T *GetEntryByIndex(int iIndex) { if (iIndex < 0 || iIndex >= m_iNumEntries) { return NULL; } Asura_List_Node<T> *pxCurNode = m_pxHead; while (iIndex--) { pxCurNode = pxCurNode->m_pxNext; } return pxCurNode->m_pxObject; }
     const T *GetEntryByIndex(int) const;
 protected:

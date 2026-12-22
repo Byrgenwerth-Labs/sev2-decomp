@@ -53,8 +53,8 @@ bool Asura_CompoundAnimation_HierarchyAnim::PlayAnimation(Asura_AnimationControl
 }
 
 
+
 // match: 0x00BF5C40
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_CompoundAnimation_HierarchyAnim::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     ASURA_ASSERT(false, "WGP: I don't think these should be getting read from chunk streams, I'm not sure tho, let me know if you see this");

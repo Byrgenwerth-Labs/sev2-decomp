@@ -785,12 +785,12 @@ protected:
 };
 
 
-
 // vtable: 0x019E0278
 
 class Sniper2_Move_AnimTemplateAnim : public Asura_Move_AnimTemplateAnim<Sniper2_Move> {
 public:
-    Sniper2_Move_AnimTemplateAnim(Asura_Movement_System &xParentSystem) : PARENT(xParentSystem) {} // match: 0x01568280
+    // match: 0x01568280
+    Sniper2_Move_AnimTemplateAnim(Asura_Movement_System &xParentSystem) : PARENT(xParentSystem) {}
     static unsigned int GetStaticHash();
 protected:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg) // match: 0x01568370
@@ -801,11 +801,11 @@ protected:
 
         return PARENT::Start(pxStartMsg);
     }
-    virtual const char *GetName() const { return "Sniper2_Move_AnimTemplateAnim"; } // match: 0x01568480
+    // match: 0x01568480
+    virtual const char *GetName() const { return "Sniper2_Move_AnimTemplateAnim"; }
 public:
     typedef Asura_Move_AnimTemplateAnim<Sniper2_Move> PARENT;
 };
-
 // guess: Sniper2_Message_GrenadeReaction: read by 2 modules; narrowest common header (11 readers)
 class Sniper2_Message_GrenadeReaction : public Sniper2_Msg_MoveStart {
 public:

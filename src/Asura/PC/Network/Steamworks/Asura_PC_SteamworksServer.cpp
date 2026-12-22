@@ -118,6 +118,7 @@ void Asura_PC_SteamworksServer::Initialise()
         ASURA_ASSERT(false, "Steamworks not initialised");
         return;
     }
+
     s_xCallback_SteamConnected.Register(true);
     s_xCallback_SteamDisconnected.Register(true);
     s_xCallback_SteamConnectFailure.Register(true);
@@ -129,67 +130,101 @@ void Asura_PC_SteamworksServer::Initialise()
     s_pfnAsuraCallback_ClientReject = NULL;
 
     if (s_szGameTitle == NULL) {
+
         s_szGameTitle = Asura_StringUtil::Duplicate("SEV2 dedicated server");
     }
 
     s_szMapName[0] = '\0';
 }
-
-
 // match: 0x0141ADF0
 // stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (inet_addr, ntohl)
 void Asura_PC_SteamworksServer::Create(const Asura_PC_Steamworks_ServerConfig *pxConfig)
 {
     if (!Asura_PC_Steamworks::IsInUse()) {
+
         return;
     }
+
     if (pxConfig == NULL) {
+
         ASURA_ASSERT(false, "No server config provided");
         return;
     }
+
     EServerMode eSteamAuth = eServerModeInvalid;
     s_eAuthLevel = pxConfig->m_eAuthLevel;
     switch (s_eAuthLevel) {
-    case ASURA_PC_STEAMWORKS_NO_AUTHENTICATE:
-        eSteamAuth = eServerModeNoAuthentication;
-        break;
-    case ASURA_PC_STEAMWORKS_AUTHENTICATE:
-        eSteamAuth = eServerModeAuthentication;
-        break;
-    case ASURA_PC_STEAMWORKS_AUTHENTICATE_AND_VAC:
-        eSteamAuth = eServerModeAuthenticationAndSecure;
-        break;
+
+    case ASURA_PC_STEAMWORKS_NO_AUTHENTICATE: eSteamAuth = eServerModeNoAuthentication; break;
+    case ASURA_PC_STEAMWORKS_AUTHENTICATE: eSteamAuth = eServerModeAuthentication; break;
+    case ASURA_PC_STEAMWORKS_AUTHENTICATE_AND_VAC: eSteamAuth = eServerModeAuthenticationAndSecure; break;
     }
 
     unsigned int uIP = 0u;
-    bool bOverride = false;
-    char acIP[32];
-    if (Asura_CommandLine::GetStringArgument("ip", acIP, 32u)) {
-        bOverride = true;
-    } else if (Asura_PCCLI_Manager::GetIPToBindTo(acIP, 32u)) {
-        bOverride = true;
-    }
-    if (bOverride) {
-        unsigned int uTemp = inet_addr(acIP);
-        if (uTemp != INADDR_NONE) {
-            uIP = ntohl(uTemp);
+
+    {
+        bool bOverride = false;
+        char acIP[32];
+        if (Asura_CommandLine::GetStringArgument("ip", acIP, 32u)) {
+
+            bOverride = true;
+
+
+        } else if (Asura_PCCLI_Manager::GetIPToBindTo(acIP, 32u)) {
+
+            bOverride = true;
+        }
+
+        if (bOverride) {
+
+            unsigned int uTemp = inet_addr(acIP);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            if (uTemp != INADDR_NONE) {
+                uIP = ntohl(uTemp);
+            }
         }
     }
-
     Asura_CommandConsole::Printf("SteamGameServer_Init() called.");
-
     bool bOK = SteamGameServer_Init(uIP, GetAuthPort(), GetGamePort(), 0, GetUpdatePort(), eSteamAuth, "sniperv2", "1.0.0.0");
-
     Asura_CommandConsole::PrintRaw(L"\n");
-
     if (!bOK) {
         ASURA_ASSERT(false, "Failed to initialise steam game server");
         Asura_CommandConsole::Printf("SteamGameServer_Init() failed");
         return;
     }
-
     s_bServerRunning = true;
-
     if (SteamGameServerUtils()) {
         SteamGameServerUtils()->SetWarningMessageHook(Asura_CLI_SteamDebugTextHook);
         Asura_CommandConsole::Printf("Universe = %d", SteamGameServerUtils()->GetConnectedUniverse());
@@ -198,24 +233,21 @@ void Asura_PC_SteamworksServer::Create(const Asura_PC_Steamworks_ServerConfig *p
     } else {
         Asura_CommandConsole::Printf("couldn't hook steam debug messages");
     }
-
     if (SteamMasterServerUpdater()) {
         SteamMasterServerUpdater()->SetActive(true);
         Asura_Mem::Copy(&s_xServerConfig, pxConfig, sizeof(s_xServerConfig));
-
         if (s_szServerName == NULL) {
             s_szServerName = new char[128];
             Asura_PrintfToBfr(s_szServerName, "%s server", 128u, true, s_szGameTitle);
         }
-
         UpdateBasicServerData();
         UpdateServerStatus();
     } else {
         Asura_CommandConsole::Printf("SteamMasterServerUpdater() not created.");
     }
-
     static bool ls_bFirstTime = true;
     if (ls_bFirstTime) {
+
         ls_bFirstTime = false;
         LoadBanList();
     }
@@ -232,57 +264,25 @@ void Asura_PC_SteamworksServer::Create(const Asura_PC_Steamworks_ServerConfig *p
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0141B3F0
 void Asura_PC_SteamworksServer::UpdateNumPlayers(const unsigned short usNumPlayers)
 {
     if (IsServerRunning()) {
+
         s_xServerConfig.m_usCurrentPlayers = usNumPlayers;
+
         UpdateServerStatus();
     }
 }
 
-
-
 // match: 0x0141B450
 void Asura_PC_SteamworksServer::UpdatePlayers(const unsigned int uNumPlayers, Asura_PC_Steamworks_ServerPlayer *pxPlayers)
 {
-    if (IsServerRunning()) {
-        if (SteamGameServer()) {
-            for (unsigned int uPlayer = 0u; uPlayer < uNumPlayers; ++uPlayer) {
-                SteamGameServer()->BUpdateUserData(pxPlayers[uPlayer].m_xSteamID, pxPlayers[uPlayer].m_szPlayerName, pxPlayers[uPlayer].m_uScore);
-            }
+    if (IsServerRunning() && SteamGameServer()) {
+
+        for (unsigned int uPlayer = 0u; uPlayer < uNumPlayers; ++uPlayer) {
+
+            SteamGameServer()->BUpdateUserData(pxPlayers[uPlayer].m_xSteamID, pxPlayers[uPlayer].m_szPlayerName, pxPlayers[uPlayer].m_uScore);
         }
     }
 }
@@ -291,175 +291,175 @@ void Asura_PC_SteamworksServer::UpdatePlayers(const unsigned int uNumPlayers, As
 void Asura_PC_SteamworksServer::UpdateIsPassworded(const bool bIsPassworded)
 {
     if (IsServerRunning()) {
+
         s_xServerConfig.m_bPassworded = bIsPassworded;
         UpdateBasicServerData();
     }
 }
 
-
 // match: 0x0141B5C0
 void Asura_PC_SteamworksServer::SetMap(const char *szMap)
 {
     if (strncmp(s_szMapName, szMap, 32) == 0) {
+
         return;
     }
+
     Asura_PrintfToBfr(s_szMapName, "%s", 32u, true, szMap);
     if (IsServerRunning()) {
+
         UpdateServerStatus();
     }
 }
 
-
-
-
 // match: 0x0141B660
 void Asura_PC_SteamworksServer::UpdateServerStatus()
 {
-    if (IsServerRunning()) {
-        if (SteamGameServer()) {
-            SteamGameServer()->UpdateServerStatus(s_xServerConfig.m_usCurrentPlayers, s_xServerConfig.m_usMaxPlayers, s_xServerConfig.m_usBotPlayers, s_szServerName, "", s_szMapName);
-        }
+    if (IsServerRunning() && SteamGameServer()) {
+
+
+
+
+
+
+        SteamGameServer()->UpdateServerStatus(s_xServerConfig.m_usCurrentPlayers, s_xServerConfig.m_usMaxPlayers, s_xServerConfig.m_usBotPlayers, s_szServerName, "", s_szMapName);
     }
 }
-
-
-
-
 
 // match: 0x0141B740
 void Asura_PC_SteamworksServer::UpdateBasicServerData()
 {
-    if (IsServerRunning()) {
-        if (SteamMasterServerUpdater()) {
-            SteamMasterServerUpdater()->SetBasicServerData(7, true, "255", "sniperv2", s_xServerConfig.m_usMaxPlayers, s_xServerConfig.m_bPassworded, s_szGameTitle);
-        }
+    if (IsServerRunning() && SteamMasterServerUpdater()) {
+
+
+
+
+
+
+
+        SteamMasterServerUpdater()->SetBasicServerData(7, true, "255", "sniperv2", s_xServerConfig.m_usMaxPlayers, s_xServerConfig.m_bPassworded, s_szGameTitle);
     }
 }
-
-
-
-
-
 
 // match: 0x0141B810
 void Asura_PC_SteamworksServer::AddServerProperty(const char *szKey, const char *szValue)
 {
     ASURA_ASSERT(s_bServerRunning, "You should start the server before setting its properties");
     if (SteamMasterServerUpdater()) {
+
         SteamMasterServerUpdater()->SetKeyValue(szKey, szValue);
     }
 }
 
 // match: 0x0141B910
-// stop: relocation CRC 0xA5C3165E vs 0xFCD78B13 ($LN label numbers / ls_uNumMasterServers; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::Update()
 {
     SteamGameServer_RunCallbacks();
 
-    static unsigned int ls_uNumMasterServers = 0;
+
+
+
+
     if (SteamMasterServerUpdater()) {
+
+        static unsigned int ls_uNumMasterServers = 0;
         unsigned int uNumMasterServers = SteamMasterServerUpdater()->GetNumMasterServers();
         if (ls_uNumMasterServers < uNumMasterServers) {
+
+
+
             Asura_CommandConsole::PrintRaw(L"\n");
+
+
+
             if (!SteamAPI_IsSteamRunning()) {
+
                 for (unsigned int u = ls_uNumMasterServers; u < uNumMasterServers; ++u) {
+
                     char acAddress[256];
                     SteamMasterServerUpdater()->GetMasterServerAddress(u, acAddress, sizeof(acAddress));
                     Asura_CommandConsole::Printf("Master server %d: %s", u, acAddress);
                 }
             }
+
+
             ls_uNumMasterServers = uNumMasterServers;
         }
     }
 
+
+
+
+
+
+
+
+
+
+
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
+
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL && pxClient->m_bPendingAuth) {
-            if (Asura_Timers::GetLocalUnscaledTime() - pxClient->m_fConnectionTime > 10.0f) {
-                RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
-                SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
-                s_xClientList.RemoveFromList(pxClient);
-                delete pxClient;
-                return;
-            }
+
+
+        if (pxClient != NULL && pxClient->m_bPendingAuth && Asura_Timers::GetLocalUnscaledTime() - pxClient->m_fConnectionTime > 10.0f) {
+
+
+            RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
+
+            SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
+            s_xClientList.RemoveFromList(pxClient);
+            delete pxClient;
+
+            return;
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x0141BC70
 void Asura_PC_SteamworksServer::Terminate()
 {
     if (!IsServerRunning()) {
+
         return;
     }
+
+
     if (Asura_PC_SteamworksClient::IsConnectedToServer()) {
+
         Asura_PC_SteamworksClient::TerminateServerConnection();
     }
+
     while (!s_xClientList.IsEmpty()) {
+
+
         Asura_PC_Steamworks_ClientInfo *pxClient = s_xClientList.PopHeadObject();
         SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
         delete pxClient;
     }
+
+
     if (SteamMasterServerUpdater()) {
+
         SteamMasterServerUpdater()->SetActive(false);
     }
+
     s_bServerRunning = false;
+
     if (SteamGameServer()) {
+
         SteamGameServer()->LogOff();
         SteamGameServer_Shutdown();
     }
+
+
     while (!s_xBanList.IsEmpty()) {
+
         Asura_PC_Steamworks_ServerBan *pxBan = s_xBanList.PopHeadObject();
         delete pxBan;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x0141BE80
 void Asura_PC_SteamworksServer::Shutdown()
@@ -471,6 +471,7 @@ void Asura_PC_SteamworksServer::Shutdown()
     s_szServerName = NULL;
 
     if (s_bServerRunning) {
+
         Terminate();
     }
 
@@ -481,7 +482,6 @@ void Asura_PC_SteamworksServer::Shutdown()
     s_xCallback_ClientDeny.Unregister();
     s_xCallback_PolicyResponse.Unregister();
 }
-
 
 // match: 0x0141BF80
 void Asura_PC_SteamworksServer::Callback_SteamDisconnected(const SteamServersDisconnected_t *const pxParam)
@@ -500,37 +500,37 @@ void Asura_PC_SteamworksServer::Callback_SteamConnected(const SteamServersConnec
 {
     Asura_CommandConsole::Printf("Steam connected.");
     s_bSteamConnected = true;
+
     if (IsServerRunning()) {
+
         Asura_NetAddress xAddress;
         xAddress.m_uAddress = GetPublicIP();
+
         Asura_CommandConsole::Printf("Server listening on %s", Asura_PC_Steamworks::GetStringFromAddress(xAddress, GetGamePort()));
     }
 }
-
-
-
 
 // match: 0x0141C120
 CSteamID Asura_PC_SteamworksServer::GetSteamID()
 {
     if (SteamGameServer()) {
+
         return SteamGameServer()->GetSteamID();
     }
     return CSteamID();
 }
 
-
 // match: 0x0141C1D0
 unsigned __int64 Asura_PC_SteamworksServer::GetSteamID_uint64()
 {
     if (SteamGameServer()) {
+
         return SteamGameServer()->GetSteamID().ConvertToUint64();
     }
     return CSteamID().ConvertToUint64();
 }
 
 // match: 0x0141C290
-// stop: VC9 codegen emits xor ecx,ecx; test eax,eax; setg cl vs target test eax,eax; setg al at +0x30D (all calls/CFG/referents identical)
 void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const unsigned int uIP, const unsigned short usPort, const void *pAuthBlob, const unsigned int uAuthBlobSize, const unsigned int *puAppIDs, const unsigned int uNumAppIDs)
 {
     if (!IsServerRunning() || !SteamGameServer()) {
@@ -538,50 +538,50 @@ void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const un
         ASURA_ASSERT(false, "Calling HandleUserConnection but no server is running");
         return;
     }
+
+
     Asura_List_It<Asura_PC_Steamworks_ServerBan> xIter(s_xBanList);
     while (!xIter.Done()) {
+
         Asura_PC_Steamworks_ServerBan *pxBan = xIter.GetCurrent();
-        if (pxBan != NULL) {
-            if (pxBan->m_uSteamID == xSteamID.ConvertToUint64()) {
-                RunCallback_RejectClient(xSteamID, 26u);
-                return;
-            }
+        if (pxBan != NULL && pxBan->m_uSteamID == xSteamID.ConvertToUint64()) {
+
+
+            RunCallback_RejectClient(xSteamID, 26u);
+            return;
         }
         xIter.Next();
     }
 
     Asura_NetAddress xAddress;
     xAddress.m_uAddress = uIP;
+
     CSteamID xConfirmSteamID;
+
     if (GetAuthLevel() > ASURA_PC_STEAMWORKS_NO_AUTHENTICATE) {
+
         const bool bBasicCheckIsOK = SteamGameServer()->SendUserConnectAndAuthenticate(uIP, pAuthBlob, uAuthBlobSize, &xConfirmSteamID);
         if (!bBasicCheckIsOK) {
+
+
             RunCallback_RejectClient(xSteamID, 3u);
             return;
         }
 
-
-
-
-
-
-
-
-
         ASURA_ASSERT(xSteamID == xConfirmSteamID, "Steam ID mismatch!");
+
     } else {
+
         RunCallback_AcceptClient(xSteamID);
     }
 
+
+
     for (unsigned int uClient = 0u; uClient < (unsigned int)s_xClientList.GetNumEntries(); ++uClient) {
+
         Asura_PC_Steamworks_ClientInfo *pxClient = s_xClientList.GetEntryByIndex(uClient);
+
         if (pxClient->m_xAddress.GetAsCSteamID() == xSteamID) {
-
-
-
-
-
-
 
 
             ASURA_ASSERT(false, "attempting to add client more than once");
@@ -590,157 +590,157 @@ void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const un
     }
 
     Asura_PC_Steamworks_ClientInfo *pxClient = new Asura_PC_Steamworks_ClientInfo;
+
     pxClient->m_xAddress = xAddress;
     pxClient->m_xAddress.m_uSteamID = xSteamID.ConvertToUint64();
     pxClient->m_usPort = usPort;
-    pxClient->m_bPendingAuth = (GetAuthLevel() > ASURA_PC_STEAMWORKS_NO_AUTHENTICATE);
+    pxClient->m_bPendingAuth = (GetAuthLevel() > ASURA_PC_STEAMWORKS_NO_AUTHENTICATE) ? true : false;
     pxClient->m_fConnectionTime = Asura_Timers::GetLocalUnscaledTime();
+
     Asura_Mem::Set(pxClient->m_auAppIDs, 0, sizeof(pxClient->m_auAppIDs));
     if (uNumAppIDs > 0u) {
+
         Asura_Mem::Copy(pxClient->m_auAppIDs, puAppIDs, Asura_Maths::Max(uNumAppIDs, Asura_PC_Steamworks_ClientInfo::uMAX_APPID_TO_CHECK) * sizeof(unsigned int));
     }
     pxClient->m_uNumAppIDs = uNumAppIDs;
+
     s_xClientList.AddToList(pxClient, true);
 }
 
-
-
-
 // match: 0x0141C780
-// stop: relocation CRC 0x903527A4 vs 0x963510CF ($LN8..$LN10 label numbers; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::HandleUserDisconnection(CSteamID xSteamID)
 {
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
+
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL) {
-            if (pxClient->m_xAddress.GetAsCSteamID() == xSteamID) {
-                SteamGameServer()->SendUserDisconnect(xSteamID);
-                s_xClientList.RemoveFromList(pxClient);
-                delete pxClient;
-                return;
-            }
+        if (pxClient != NULL && pxClient->m_xAddress.GetAsCSteamID() == xSteamID) {
+
+            SteamGameServer()->SendUserDisconnect(xSteamID);
+            s_xClientList.RemoveFromList(pxClient);
+            delete pxClient;
+            return;
         }
     }
 }
+
 // match: 0x0141C8E0
-// stop: relocation CRC 0x47D28958 vs 0x31F65139 ($LN15..$LN17 / ucIgnore scope; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::Callback_ClientApprove(const GSClientApprove_t *const pxParam)
 {
     ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Got client approval callback\n");
+
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
+
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL) {
-            if (pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
-                for (unsigned int uAppID = 0u; uAppID < pxClient->m_uNumAppIDs; ++uAppID) {
-                    if (SteamGameServer()->UserHasLicenseForApp(pxClient->m_xAddress.GetAsCSteamID(), pxClient->m_auAppIDs[uAppID]) != k_EUserHasLicenseResultHasLicense) {
-                        ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Client does not own the reported content\n");
-                        RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
-                        SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
-                        s_xClientList.RemoveFromList(pxClient);
-                        delete pxClient;
-                        return;
-                    }
+        if (pxClient != NULL && pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
+
+
+
+            for (unsigned int uAppID = 0u; uAppID < pxClient->m_uNumAppIDs; ++uAppID) {
+
+                if (SteamGameServer()->UserHasLicenseForApp(pxClient->m_xAddress.GetAsCSteamID(), pxClient->m_auAppIDs[uAppID]) != k_EUserHasLicenseResultHasLicense) {
+
+                    ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Client does not own the reported content\n");
+
+
+                    RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
+
+
+                    SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
+                    s_xClientList.RemoveFromList(pxClient);
+                    delete pxClient;
+                    return;
                 }
-                RunCallback_AcceptClient(pxClient->m_xAddress.GetAsCSteamID());
-                pxClient->m_bPendingAuth = false;
-                return;
             }
+
+            RunCallback_AcceptClient(pxClient->m_xAddress.GetAsCSteamID());
+
+            pxClient->m_bPendingAuth = false;
+
+            return;
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(false, "Failed to find client for authorisation approval");
 }
+
 // match: 0x0141CBC0
-// stop: relocation CRC 0xC895B589 vs 0xE38306C3 ($LN label numbers / ucIgnore scope; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::Callback_ClientDeny(const GSClientDeny_t *const pxParam)
 {
     ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Got client denial callback (%d)\n", pxParam->m_eDenyReason);
+
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
+
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL) {
-            if (pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
-                unsigned int uRejectReason = 1u;
-                switch (pxParam->m_eDenyReason) {
-                case k_EDenyInvalid:
-                case k_EDenyUnknownText:
-                case k_EDenyMemoryCorruption:
-                    uRejectReason = 1u;
-                    break;
-                case k_EDenyNotLoggedOn:
-                case k_EDenyLoggedInElseWhere:
-                case k_EDenySteamOwnerLeftGuestUser:
-                    uRejectReason = 3u;
-                    break;
-                case k_EDenyGeneric:
-                case k_EDenyNoLicense:
-                case k_EDenyIncompatibleAnticheat:
-                    uRejectReason = 3u;
-                    break;
-                case k_EDenyInvalidVersion:
-                case k_EDenyIncompatibleSoftware:
-                    uRejectReason = 7u;
-                    break;
-                case k_EDenyCheater:
-                    uRejectReason = 3u;
-                    break;
-                case k_EDenySteamResponseTimedOut:
-                case k_EDenySteamValidationStalled:
-                    uRejectReason = 4u;
-                    break;
-                case k_EDenySteamConnectionLost:
-                case k_EDenySteamConnectionError:
-                    uRejectReason = 5u;
-                    break;
-                }
-                RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), uRejectReason);
-                SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
-                s_xClientList.RemoveFromList(pxClient);
-                delete pxClient;
-                return;
+        if (pxClient != NULL && pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
+
+            unsigned int uRejectReason = 1u;
+
+            switch (pxParam->m_eDenyReason) {
+
+
+            case k_EDenyInvalid:
+            case k_EDenyUnknownText:
+            case k_EDenyMemoryCorruption: {
+                uRejectReason = 1u;
+
+                break;
             }
+
+            case k_EDenyNotLoggedOn:
+            case k_EDenyLoggedInElseWhere:
+            case k_EDenySteamOwnerLeftGuestUser: {
+                uRejectReason = 3u;
+
+                break;
+            }
+
+            case k_EDenyGeneric:
+            case k_EDenyNoLicense:
+            case k_EDenyIncompatibleAnticheat: {
+                uRejectReason = 3u;
+
+                break;
+            }
+
+            case k_EDenyInvalidVersion:
+            case k_EDenyIncompatibleSoftware: {
+                uRejectReason = 7u;
+
+                break;
+            }
+
+            case k_EDenyCheater: {
+                uRejectReason = 3u;
+
+                break;
+            }
+
+            case k_EDenySteamResponseTimedOut:
+            case k_EDenySteamValidationStalled: {
+                uRejectReason = 4u;
+
+                break;
+            }
+
+            case k_EDenySteamConnectionLost:
+            case k_EDenySteamConnectionError: {
+                uRejectReason = 5u;
+
+                break;
+            }
+            }
+            RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), uRejectReason);
+
+
+            SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
+            s_xClientList.RemoveFromList(pxClient);
+            delete pxClient;
+
+            return;
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(false, "Failed to find client for authorisation denial");
 }
 
@@ -768,19 +768,19 @@ void Asura_PC_SteamworksServer::RegisterCallback_ClientReject(void (__cdecl *pfn
 void Asura_PC_SteamworksServer::RunCallback_AcceptClient(CSteamID xSteamID)
 {
     if (s_pfnAsuraCallback_ClientAccept != NULL) {
+
         s_pfnAsuraCallback_ClientAccept(xSteamID, s_pCallbackUserData_Accept);
     }
 }
-
 
 // match: 0x0141D030
 void Asura_PC_SteamworksServer::RunCallback_RejectClient(CSteamID xSteamID, const unsigned int uReason)
 {
     if (s_pfnAsuraCallback_ClientReject != NULL) {
+
         s_pfnAsuraCallback_ClientReject(xSteamID, uReason, s_pCallbackUserData_Reject);
     }
 }
-
 
 // match: 0x0141D0B0
 void Asura_PC_SteamworksServer::SetGamePort(const unsigned short usPort)
@@ -790,9 +790,9 @@ void Asura_PC_SteamworksServer::SetGamePort(const unsigned short usPort)
         ASURA_ASSERT(false, "You cannot set the steam server game port while the server is running");
         return;
     }
+
     s_usGamePort = usPort;
 }
-
 
 // match: 0x0141D170
 unsigned short Asura_PC_SteamworksServer::GetGamePort()
@@ -808,9 +808,9 @@ void Asura_PC_SteamworksServer::SetAuthPort(const unsigned short usPort)
         ASURA_ASSERT(false, "You cannot set the steam server game port while the server is running");
         return;
     }
+
     s_usAuthPort = usPort;
 }
-
 
 // match: 0x0141D270
 unsigned short Asura_PC_SteamworksServer::GetAuthPort()
@@ -826,9 +826,9 @@ void Asura_PC_SteamworksServer::SetUpdatePort(const unsigned short usPort)
         ASURA_ASSERT(false, "You cannot set the steam server game port while the server is running");
         return;
     }
+
     s_usUpdatePort = usPort;
 }
-
 
 // match: 0x0141D370
 unsigned short Asura_PC_SteamworksServer::GetUpdatePort()
@@ -839,40 +839,40 @@ unsigned short Asura_PC_SteamworksServer::GetUpdatePort()
 // match: 0x0141D3B0
 unsigned int Asura_PC_SteamworksServer::GetPublicIP()
 {
-    if (IsServerRunning()) {
-        if (SteamGameServer()) {
-            return SteamGameServer()->GetPublicIP();
-        }
+    if (IsServerRunning() && SteamGameServer()) {
+
+        return SteamGameServer()->GetPublicIP();
     }
+
     return 0u;
 }
 
 // match: 0x0141D460
 void Asura_PC_SteamworksServer::SetBroadcastData(const char *szData)
 {
-    if (IsServerRunning()) {
-        if (SteamGameServer()) {
-            SteamGameServer()->SetGameTags(szData);
-        }
+    if (IsServerRunning() && SteamGameServer()) {
+
+        SteamGameServer()->SetGameTags(szData);
     }
 }
+
 // match: 0x0141D510
 void Asura_PC_SteamworksServer::SetTitleName(const char *szTitleName)
 {
     ASURA_ASSERT(!IsServerRunning(), "Cannot set game title after starting a server");
+
     delete[] s_szGameTitle;
     s_szGameTitle = Asura_StringUtil::Duplicate(szTitleName);
 }
-
 
 // match: 0x0141D5F0
 void Asura_PC_SteamworksServer::SetServerName(const char *szServerName)
 {
     delete[] s_szServerName;
     s_szServerName = Asura_StringUtil::Duplicate(szServerName);
+
     UpdateServerStatus();
 }
-
 // match: 0x0141D670
 const char *Asura_PC_SteamworksServer::GetServerName()
 {
@@ -881,66 +881,66 @@ const char *Asura_PC_SteamworksServer::GetServerName()
 // match: 0x0141D6B0
 void Asura_PC_SteamworksServer::LoadBanList()
 {
+
+
     char acFile[260];
     Asura_Windows::MakeUserLocalAppDataPath(acFile, GetBanListFilename(), false);
+
+
+
+
+
+
+
     HANDLE xHandle = CreateFileA(acFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+
     if (xHandle == INVALID_HANDLE_VALUE) {
+
+
         Asura_CommandConsole::Printf("No ban list file at %s", acFile);
         return;
     }
+
     DWORD uBytesRead = 0;
+
+
     int iVersion = 0;
+
+
+
     if (!ReadFile(xHandle, &iVersion, sizeof(iVersion), &uBytesRead, NULL) || iVersion != 1 || uBytesRead != sizeof(iVersion)) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(false, "Problem reading steam server ban list");
         CloseHandle(xHandle);
         Asura_CommandConsole::Printf("Error reading ban list file");
         return;
     }
+
+
     int iNumRecords = 0;
     uBytesRead = 0;
+
+
+
     if (!ReadFile(xHandle, &iNumRecords, sizeof(iNumRecords), &uBytesRead, NULL) || iNumRecords == 0 || uBytesRead != sizeof(iNumRecords)) {
-
-
-
-
-
 
         ASURA_ASSERT(( iNumRecords == 0 ), "Problem reading steam server ban list");
         CloseHandle(xHandle);
         if (uBytesRead != sizeof(iNumRecords)) {
+
             Asura_CommandConsole::Printf("Error reading ban list file");
         }
         return;
     }
+
+
+
     for (int iRecord = 0; iRecord < iNumRecords; ++iRecord) {
 
-
-
-
-
         Asura_PC_Steamworks_ServerBan *pxBan = new Asura_PC_Steamworks_ServerBan;
+
+
         if (!ReadFile(xHandle, pxBan, sizeof(Asura_PC_Steamworks_ServerBan), &uBytesRead, NULL) || uBytesRead != sizeof(Asura_PC_Steamworks_ServerBan)) {
-
-
 
             ASURA_ASSERT(false, "Problem reading steam server ban list");
             CloseHandle(xHandle);
@@ -948,72 +948,72 @@ void Asura_PC_SteamworksServer::LoadBanList()
             delete pxBan;
             return;
         }
+
         s_xBanList.AddToList(pxBan, true);
     }
+
     Asura_CommandConsole::Printf("Read ban list, %u entries", s_xBanList.GetNumEntries());
+
     CloseHandle(xHandle);
+
 }
-
-
-
-
 // match: 0x0141DD00
 void Asura_PC_SteamworksServer::SaveBanList()
 {
+
     char acFile[260];
     const bool bCreateFolder = true;
     Asura_Windows::MakeUserLocalAppDataPath(acFile, GetBanListFilename(), bCreateFolder);
+
     const char *szFilename = acFile;
+
+
+
+
+
+
     HANDLE xHandle = CreateFileA(szFilename, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+
     if (xHandle == INVALID_HANDLE_VALUE) {
+
         Asura_CommandConsole::Printf("failed to write to ban list file %s", szFilename);
         return;
     }
+
     DWORD uBytesWritten = 0;
+
+
     const int iVersion = 1;
+
+
     if (!WriteFile(xHandle, &iVersion, sizeof(iVersion), &uBytesWritten, NULL) || uBytesWritten != sizeof(iVersion)) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(false, "Problem writing steam server ban list");
         CloseHandle(xHandle);
         Asura_CommandConsole::Printf("error writing to ban list file %s", szFilename);
         return;
     }
+
+
     const int iNumRecords = s_xBanList.GetNumEntries();
+
+
     if (!WriteFile(xHandle, &iNumRecords, sizeof(iNumRecords), &uBytesWritten, NULL) || uBytesWritten != sizeof(iNumRecords)) {
 
-
-
-
-
         ASURA_ASSERT(false, "Problem writing steam server ban list");
         CloseHandle(xHandle);
         Asura_CommandConsole::Printf("error writing to ban list file %s", szFilename);
         return;
     }
+
+
+
     for (int iRecord = 0; iRecord < iNumRecords; ++iRecord) {
+
         const Asura_PC_Steamworks_ServerBan *pxBan = s_xBanList.GetEntryByIndex(iRecord);
+
+
         if (!WriteFile(xHandle, pxBan, sizeof(Asura_PC_Steamworks_ServerBan), &uBytesWritten, NULL) || uBytesWritten != sizeof(Asura_PC_Steamworks_ServerBan)) {
-
-
-
-
-
-
 
             ASURA_ASSERT(false, "Problem writing steam server ban list");
             CloseHandle(xHandle);
@@ -1021,52 +1021,52 @@ void Asura_PC_SteamworksServer::SaveBanList()
             return;
         }
     }
+
     CloseHandle(xHandle);
+
 }
-
-
 // match: 0x0141E1D0
 void Asura_PC_SteamworksServer::AddBan(const unsigned __int64 uSteamID, const wchar_t *wszDisplayName)
 {
+
     for (int iRecord = 0; iRecord < (int)s_xBanList.GetNumEntries(); ++iRecord) {
-        Asura_PC_Steamworks_ServerBan *pxBan = s_xBanList.GetEntryByIndex(iRecord);
+
+        const Asura_PC_Steamworks_ServerBan *pxBan = s_xBanList.GetEntryByIndex(iRecord);
         if (pxBan->m_uSteamID == uSteamID) {
+
             return;
         }
     }
-
-
-
 
 
     Asura_PC_Steamworks_ServerBan *pxBan = new Asura_PC_Steamworks_ServerBan;
     pxBan->m_uSteamID = uSteamID;
     Asura_PrintfToBfr(pxBan->m_wszDisplayName, L"%s", 64u, true, wszDisplayName);
+
     s_xBanList.AddToList(pxBan, true);
+
     SaveBanList();
 }
-
-
 // match: 0x0141E340
 void Asura_PC_SteamworksServer::RemoveBan(const unsigned __int64 uSteamID)
 {
     Asura_List_ReverseIt<Asura_PC_Steamworks_ServerBan> xIter(s_xBanList);
+
     while (!xIter.Done()) {
+
         Asura_PC_Steamworks_ServerBan *pxBan = xIter.GetCurrent();
         if (pxBan->m_uSteamID == uSteamID) {
+
+
             xIter.DeleteCurrent();
             delete pxBan;
+
             SaveBanList();
+
             return;
         }
         xIter.Next();
     }
-
-
-
-
-
-
 
     ASURA_ASSERT(false, "Failed to find ban record to remove");
 }

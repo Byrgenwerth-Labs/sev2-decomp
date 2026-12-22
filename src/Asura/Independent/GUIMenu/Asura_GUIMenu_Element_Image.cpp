@@ -301,8 +301,8 @@ void Asura_GUIMenu_Element_Image::Render(unsigned int uState)
     Asura_GUIMenu_Element_Base::Render(uState);
 }
 
+
 // match: 0x00F856B0
-// stop: byte-identical, referent-identical; relocation CRC differs (internal scope/temp symbol numbering)
 // Asura_GUIMenu_Element_Image::Render_Tile
 void Asura_GUIMenu_Element_Image::Render_Tile(unsigned int uState, const Asura_Bounding_Rectangle &xBounds)
 {
@@ -357,42 +357,42 @@ void Asura_GUIMenu_Element_Image::Render_Tile(unsigned int uState, const Asura_B
         fY = (fPreScaledHeight - fHeight) * m_xPosOrigin.y + fY;
     }
     Asura_Bounding_Rectangle xCropRect;
-    if (GetParentObject()) {
-        if (GetParentObject()->GetCropRectForChildren(xCropRect) && m_bClipToParent) {
-            Asura_Bounding_Rectangle xOrgRect(fX, fY, fX + fWidth, fY + fHeight);
-            Asura_Bounding_Rectangle xAdjustRect = xOrgRect;
-            xAdjustRect.MinX = Asura_Maths::ClampToRange(xAdjustRect.MinX, xCropRect.MinX, xCropRect.MaxX);
-            fX = xAdjustRect.MinX;
-            xAdjustRect.MinY = Asura_Maths::ClampToRange(xAdjustRect.MinY, xCropRect.MinY, xCropRect.MaxY);
-            fY = xAdjustRect.MinY;
-            xAdjustRect.MaxX = Asura_Maths::ClampToRange(xAdjustRect.MaxX, xCropRect.MinX, xCropRect.MaxX);
-            xAdjustRect.MaxY = Asura_Maths::ClampToRange(xAdjustRect.MaxY, xCropRect.MinY, xCropRect.MaxY);
-            fWidth = xAdjustRect.MaxX - xAdjustRect.MinX;
-            fHeight = xAdjustRect.MaxY - xAdjustRect.MinY;
-            float fSizeDiffMultiplierH = fWidth / (xOrgRect.MaxX - xOrgRect.MinX);
-            float fSizeDiffMultiplierV = fHeight / (xOrgRect.MaxY - xOrgRect.MinY);
-            if (xAdjustRect.MinY > xOrgRect.MinY && xAdjustRect.MaxY > xAdjustRect.MinY) {
-                float fDeltaV = axUVs[1].v - axUVs[0].v;
-                fDeltaV *= fSizeDiffMultiplierV;
-                axUVs[0].v = axUVs[2].v = axUVs[1].v - fDeltaV;
-            }
-            if (xOrgRect.MaxY > xAdjustRect.MaxY && xAdjustRect.MaxY > xAdjustRect.MinY) {
-                float fDeltaV = axUVs[1].v - axUVs[0].v;
-                fDeltaV *= fSizeDiffMultiplierV;
-                axUVs[1].v = axUVs[3].v = axUVs[0].v + fDeltaV;
-            }
-            if (xAdjustRect.MinX > xOrgRect.MinX && xAdjustRect.MaxX > xAdjustRect.MinX) {
-                float fDeltaH = axUVs[1].u - axUVs[0].u;
-                fDeltaH *= fSizeDiffMultiplierH;
-                axUVs[0].u = axUVs[2].u = axUVs[1].u - fDeltaH;
-            }
-            if (xOrgRect.MaxX > xAdjustRect.MaxX && xAdjustRect.MaxX > xAdjustRect.MinX) {
-                float fDeltaH = axUVs[1].u - axUVs[0].u;
-                fDeltaH *= fSizeDiffMultiplierH;
-                axUVs[1].u = axUVs[3].u = axUVs[0].u + fDeltaH;
-            }
+    if (GetParentObject() && GetParentObject()->GetCropRectForChildren(xCropRect) && m_bClipToParent) {
+        Asura_Bounding_Rectangle xOrgRect(fX, fY, fX + fWidth, fY + fHeight);
+        Asura_Bounding_Rectangle xAdjustRect = xOrgRect;
+        fX = xAdjustRect.MinX = Asura_Maths::ClampToRange(xAdjustRect.MinX, xCropRect.MinX, xCropRect.MaxX);
+
+        fY = xAdjustRect.MinY = Asura_Maths::ClampToRange(xAdjustRect.MinY, xCropRect.MinY, xCropRect.MaxY);
+
+        xAdjustRect.MaxX = Asura_Maths::ClampToRange(xAdjustRect.MaxX, xCropRect.MinX, xCropRect.MaxX);
+        xAdjustRect.MaxY = Asura_Maths::ClampToRange(xAdjustRect.MaxY, xCropRect.MinY, xCropRect.MaxY);
+        fWidth = xAdjustRect.MaxX - xAdjustRect.MinX;
+        fHeight = xAdjustRect.MaxY - xAdjustRect.MinY;
+        float fSizeDiffMultiplierH = fWidth / (xOrgRect.MaxX - xOrgRect.MinX);
+        float fSizeDiffMultiplierV = fHeight / (xOrgRect.MaxY - xOrgRect.MinY);
+        if (xAdjustRect.MinY > xOrgRect.MinY && xAdjustRect.MaxY > xAdjustRect.MinY) {
+            float fDeltaV = axUVs[1].v - axUVs[0].v;
+            fDeltaV *= fSizeDiffMultiplierV;
+            axUVs[0].v = axUVs[2].v = axUVs[1].v - fDeltaV;
+        }
+        if (xOrgRect.MaxY > xAdjustRect.MaxY && xAdjustRect.MaxY > xAdjustRect.MinY) {
+            float fDeltaV = axUVs[1].v - axUVs[0].v;
+            fDeltaV *= fSizeDiffMultiplierV;
+            axUVs[1].v = axUVs[3].v = axUVs[0].v + fDeltaV;
+        }
+        if (xAdjustRect.MinX > xOrgRect.MinX && xAdjustRect.MaxX > xAdjustRect.MinX) {
+            float fDeltaH = axUVs[1].u - axUVs[0].u;
+            fDeltaH *= fSizeDiffMultiplierH;
+            axUVs[0].u = axUVs[2].u = axUVs[1].u - fDeltaH;
+        }
+        if (xOrgRect.MaxX > xAdjustRect.MaxX && xAdjustRect.MaxX > xAdjustRect.MinX) {
+            float fDeltaH = axUVs[1].u - axUVs[0].u;
+            fDeltaH *= fSizeDiffMultiplierH;
+            axUVs[1].u = axUVs[3].u = axUVs[0].u + fDeltaH;
         }
     }
+
+
     Asura_Overlay_Quad xQuad;
     if (GetFlag(ASURA_GUIMENU_ELEMENT_IMAGE_FLAG_GOURAUD_COLOURS)) {
         unsigned int uFadedGouraudColourTL = uGouraudColourTL;
@@ -403,15 +403,21 @@ void Asura_GUIMenu_Element_Image::Render_Tile(unsigned int uState, const Asura_B
         MultiplyAlphaValueInUIntColour(uFadedGouraudColourTR, 1.0f - fCrossFade);
         MultiplyAlphaValueInUIntColour(uFadedGouraudColourBL, 1.0f - fCrossFade);
         MultiplyAlphaValueInUIntColour(uFadedGouraudColourBR, 1.0f - fCrossFade);
-        if (fCrossFade <= 0.0f && (uFadedGouraudColourTL & 0xFF000000) == 0 && (uFadedGouraudColourTR & 0xFF000000) == 0 && (uFadedGouraudColourBL & 0xFF000000) == 0 && (uFadedGouraudColourBR & 0xFF000000) == 0) {
-            return;
+        if (fCrossFade <= 0.0f) {
+            if ((uFadedGouraudColourTL & 0xFF000000) == 0 && (uFadedGouraudColourTR & 0xFF000000) == 0 && (uFadedGouraudColourBL & 0xFF000000) == 0 && (uFadedGouraudColourBR & 0xFF000000) == 0) {
+                return;
+            }
         }
         xQuad.SetGouraudColour(uFadedGouraudColourTL, uFadedGouraudColourTR, uFadedGouraudColourBL, uFadedGouraudColourBR);
     } else {
         Asura_RGBA xFadedColour(xImageColour);
         xFadedColour.m_fA = (1.0f - fCrossFade) * xFadedColour.m_fA;
-        if ((eTranslucencyMode == ASURA_TRANSLUCENCY_NORMAL || eTranslucencyMode == ASURA_TRANSLUCENCY_GLOWING) && xFadedColour.m_fA <= 0.0f && fCrossFade <= 0.0f) {
-            return;
+        if (eTranslucencyMode == ASURA_TRANSLUCENCY_NORMAL || eTranslucencyMode == ASURA_TRANSLUCENCY_GLOWING) {
+            if (xFadedColour.m_fA <= 0.0f) {
+                if (fCrossFade <= 0.0f) {
+                    return;
+                }
+            }
         }
         xQuad.Colour = xFadedColour.ToUIntARGB(false);
         xQuad.m_bGouraudShaded = false;
@@ -437,7 +443,8 @@ void Asura_GUIMenu_Element_Image::Render_Tile(unsigned int uState, const Asura_B
                 xQuad.Y[u] *= fHeight;
                 xQuad.Y[u] += fY;
             }
-        } else {
+        }
+        else {
             xQuad.SetRotatedRectXY(fX, fY, fWidth, fHeight, fRotation);
         }
     }
@@ -492,9 +499,9 @@ void Asura_GUIMenu_Element_Image::Render(unsigned int uState, const Asura_Boundi
 
 
 }
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Element_Image::Render_Texture is line 644, but line 641 is the first free one
 // match: 0x00F870C0
-// stop: byte-identical, referent-identical; relocation CRC differs (internal scope/temp symbol numbering)
 // Asura_GUIMenu_Element_Image::Render_Texture
 void Asura_GUIMenu_Element_Image::Render_Texture(unsigned int uState, const Asura_Bounding_Rectangle &xBounds)
 {
@@ -526,15 +533,21 @@ void Asura_GUIMenu_Element_Image::Render_Texture(unsigned int uState, const Asur
         MultiplyAlphaValueInUIntColour(uFadedGouraudColourTR, 1.0f - fCrossFade);
         MultiplyAlphaValueInUIntColour(uFadedGouraudColourBL, 1.0f - fCrossFade);
         MultiplyAlphaValueInUIntColour(uFadedGouraudColourBR, 1.0f - fCrossFade);
-        if (fCrossFade <= 0.0f && (uFadedGouraudColourTL & 0xFF000000) == 0 && (uFadedGouraudColourTR & 0xFF000000) == 0 && (uFadedGouraudColourBL & 0xFF000000) == 0 && (uFadedGouraudColourBR & 0xFF000000) == 0) {
-            return;
+        if (fCrossFade <= 0.0f) {
+            if ((uFadedGouraudColourTL & 0xFF000000) == 0 && (uFadedGouraudColourTR & 0xFF000000) == 0 && (uFadedGouraudColourBL & 0xFF000000) == 0 && (uFadedGouraudColourBR & 0xFF000000) == 0) {
+                return;
+            }
         }
         Asura_Render::Overlay.SetGouraudColour(uFadedGouraudColourTL, uFadedGouraudColourTR, uFadedGouraudColourBL, uFadedGouraudColourBR);
     } else {
         Asura_RGBA xFadedColour(xImageColour);
         xFadedColour.m_fA = (1.0f - fCrossFade) * xFadedColour.m_fA;
-        if ((eTranslucencyMode == ASURA_TRANSLUCENCY_NORMAL || eTranslucencyMode == ASURA_TRANSLUCENCY_GLOWING) && xFadedColour.m_fA <= 0.0f && fCrossFade <= 0.0f) {
-            return;
+        if (eTranslucencyMode == ASURA_TRANSLUCENCY_NORMAL || eTranslucencyMode == ASURA_TRANSLUCENCY_GLOWING) {
+            if (xFadedColour.m_fA <= 0.0f) {
+                if (fCrossFade <= 0.0f) {
+                    return;
+                }
+            }
         }
         Asura_Render::Overlay.Colour = xFadedColour.ToUIntARGB(false);
         Asura_Render::Overlay.m_bGouraudShaded = false;
@@ -547,42 +560,42 @@ void Asura_GUIMenu_Element_Image::Render_Texture(unsigned int uState, const Asur
         fY = (fPreScaledHeight - fHeight) * m_xPosOrigin.y + fY;
     }
     Asura_Bounding_Rectangle xCropRect;
-    if (GetParentObject()) {
-        if (GetParentObject()->GetCropRectForChildren(xCropRect) && m_bClipToParent) {
-            Asura_Bounding_Rectangle xOrgRect(fX, fY, fX + fWidth, fY + fHeight);
-            Asura_Bounding_Rectangle xAdjustRect = xOrgRect;
-            xAdjustRect.MinX = Asura_Maths::ClampToRange(xAdjustRect.MinX, xCropRect.MinX, xCropRect.MaxX);
-            fX = xAdjustRect.MinX;
-            xAdjustRect.MinY = Asura_Maths::ClampToRange(xAdjustRect.MinY, xCropRect.MinY, xCropRect.MaxY);
-            fY = xAdjustRect.MinY;
-            xAdjustRect.MaxX = Asura_Maths::ClampToRange(xAdjustRect.MaxX, xCropRect.MinX, xCropRect.MaxX);
-            xAdjustRect.MaxY = Asura_Maths::ClampToRange(xAdjustRect.MaxY, xCropRect.MinY, xCropRect.MaxY);
-            fWidth = xAdjustRect.MaxX - xAdjustRect.MinX;
-            fHeight = xAdjustRect.MaxY - xAdjustRect.MinY;
-            float fSizeDiffMultiplierH = fWidth / (xOrgRect.MaxX - xOrgRect.MinX);
-            float fSizeDiffMultiplierV = fHeight / (xOrgRect.MaxY - xOrgRect.MinY);
-            if (xAdjustRect.MinY > xOrgRect.MinY && xAdjustRect.MaxY > xAdjustRect.MinY) {
-                float fDeltaV = axUVs[1].v - axUVs[0].v;
-                fDeltaV *= fSizeDiffMultiplierV;
-                axUVs[0].v = axUVs[2].v = axUVs[1].v - fDeltaV;
-            }
-            if (xOrgRect.MaxY > xAdjustRect.MaxY && xAdjustRect.MaxY > xAdjustRect.MinY) {
-                float fDeltaV = axUVs[1].v - axUVs[0].v;
-                fDeltaV *= fSizeDiffMultiplierV;
-                axUVs[1].v = axUVs[3].v = axUVs[0].v + fDeltaV;
-            }
-            if (xAdjustRect.MinX > xOrgRect.MinX && xAdjustRect.MaxX > xAdjustRect.MinX) {
-                float fDeltaH = axUVs[1].u - axUVs[0].u;
-                fDeltaH *= fSizeDiffMultiplierH;
-                axUVs[0].u = axUVs[2].u = axUVs[1].u - fDeltaH;
-            }
-            if (xOrgRect.MaxX > xAdjustRect.MaxX && xAdjustRect.MaxX > xAdjustRect.MinX) {
-                float fDeltaH = axUVs[1].u - axUVs[0].u;
-                fDeltaH *= fSizeDiffMultiplierH;
-                axUVs[1].u = axUVs[3].u = axUVs[0].u + fDeltaH;
-            }
+    if (GetParentObject() && GetParentObject()->GetCropRectForChildren(xCropRect) && m_bClipToParent) {
+        Asura_Bounding_Rectangle xOrgRect(fX, fY, fX + fWidth, fY + fHeight);
+        Asura_Bounding_Rectangle xAdjustRect = xOrgRect;
+        fX = xAdjustRect.MinX = Asura_Maths::ClampToRange(xAdjustRect.MinX, xCropRect.MinX, xCropRect.MaxX);
+
+        fY = xAdjustRect.MinY = Asura_Maths::ClampToRange(xAdjustRect.MinY, xCropRect.MinY, xCropRect.MaxY);
+
+        xAdjustRect.MaxX = Asura_Maths::ClampToRange(xAdjustRect.MaxX, xCropRect.MinX, xCropRect.MaxX);
+        xAdjustRect.MaxY = Asura_Maths::ClampToRange(xAdjustRect.MaxY, xCropRect.MinY, xCropRect.MaxY);
+        fWidth = xAdjustRect.MaxX - xAdjustRect.MinX;
+        fHeight = xAdjustRect.MaxY - xAdjustRect.MinY;
+        float fSizeDiffMultiplierH = fWidth / (xOrgRect.MaxX - xOrgRect.MinX);
+        float fSizeDiffMultiplierV = fHeight / (xOrgRect.MaxY - xOrgRect.MinY);
+        if (xAdjustRect.MinY > xOrgRect.MinY && xAdjustRect.MaxY > xAdjustRect.MinY) {
+            float fDeltaV = axUVs[1].v - axUVs[0].v;
+            fDeltaV *= fSizeDiffMultiplierV;
+            axUVs[0].v = axUVs[2].v = axUVs[1].v - fDeltaV;
+        }
+        if (xOrgRect.MaxY > xAdjustRect.MaxY && xAdjustRect.MaxY > xAdjustRect.MinY) {
+            float fDeltaV = axUVs[1].v - axUVs[0].v;
+            fDeltaV *= fSizeDiffMultiplierV;
+            axUVs[1].v = axUVs[3].v = axUVs[0].v + fDeltaV;
+        }
+        if (xAdjustRect.MinX > xOrgRect.MinX && xAdjustRect.MaxX > xAdjustRect.MinX) {
+            float fDeltaH = axUVs[1].u - axUVs[0].u;
+            fDeltaH *= fSizeDiffMultiplierH;
+            axUVs[0].u = axUVs[2].u = axUVs[1].u - fDeltaH;
+        }
+        if (xOrgRect.MaxX > xAdjustRect.MaxX && xAdjustRect.MaxX > xAdjustRect.MinX) {
+            float fDeltaH = axUVs[1].u - axUVs[0].u;
+            fDeltaH *= fSizeDiffMultiplierH;
+            axUVs[1].u = axUVs[3].u = axUVs[0].u + fDeltaH;
         }
     }
+
+
     Asura_Render::Overlay.SetRectXY(fX, fY, fWidth, fHeight);
     if (Asura_Render::Overlay.m_bNonRotated) {
         if (GetFlag(ASURA_GUIMENU_ELEMENT_IMAGE_FLAG_POST_ROTATE_SCALE)) {
@@ -593,7 +606,8 @@ void Asura_GUIMenu_Element_Image::Render_Texture(unsigned int uState, const Asur
                 Asura_Render::Overlay.Y[u] *= fHeight;
                 Asura_Render::Overlay.Y[u] += fY + fHeight * 0.5f;
             }
-        } else {
+        }
+        else {
             Asura_Render::Overlay.SetRotatedRectXY(fWidth * 0.5f + fX, fHeight * 0.5f + fY, fWidth, fHeight, fRotation);
         }
     }
@@ -635,20 +649,6 @@ void Asura_GUIMenu_Element_Image::Render_Texture(unsigned int uState, const Asur
     }
 } // pdbx: the closing brace's line entry is line 890
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Element_Image::GetUV is line 896, but line 896 is the first free one
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1287,49 +1287,63 @@ void Asura_GUIMenu_Element_Image::MultiplyAlphaValueInUIntColour(unsigned int &u
 
 
 
+
 // match: 0x00F889F0
-// stop: byte-identical, referent-identical; relocation CRC differs (internal scope/temp symbol numbering)
 // Asura_GUIMenu_Element_Image::ApplyModifierChanges
 void Asura_GUIMenu_Element_Image::ApplyModifierChanges(unsigned int uStateToMatch, float &fPosX, float &fPosY, float &fWidth, float &fHeight, Asura_RGBA &xColour, unsigned int &uGouraudColourTL, unsigned int &uGouraudColourTR, unsigned int &uGouraudColourBL, unsigned int &uGouraudColourBR, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, int &iTextureID, Asura_GUIMenu_UV *pxUVList, float &fRotation, float &fCrossFade)
 {
     ASURA_ASSERT(pxUVList, "Missing UV list");
-    if (pxUVList == NULL) {
-        return;
-    }
+    if (pxUVList == NULL) { return; }
+
+
     unsigned int u;
-    unsigned int uModifierCount = GetModifierCount();
+    unsigned int uModifierCount;
     unsigned int uModifierState;
     Asura_GUIMenu_Modifier *pxMod;
+    uModifierCount = GetModifierCount();
+
     for (u = 0u; u < uModifierCount; ++u) {
+
         pxMod = GetModifier(u);
-
-
-
         ASURA_ASSERT(pxMod, "modifier count / modifiers out of sync?");
         if (pxMod != NULL) {
+
             uModifierState = pxMod->GetStateBeingModified();
-            if ((uModifierState & uStateToMatch) != 0) {
-                if (pxMod->IsActivationConditionMet()) {
-                    switch (pxMod->GetModifyType()) {
-                    case ASURA_GUIMENU_MODIFY_POSITION: {
+
+            if ((uModifierState & uStateToMatch) != 0 && pxMod->IsActivationConditionMet()) {
+
+                switch (pxMod->GetModifyType()) {
+
+                    case ASURA_GUIMENU_MODIFY_POSITION:
+                    {
                         Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
+
                         fPosX += xDeltaPos.x;
                         fPosY += xDeltaPos.y;
                         break;
                     }
-                    case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE: {
+
+                    case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
+                    {
                         Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
                         Asura_GUIMenu_Menu_Page *pxPage = FindOwnerMenu();
+
                         Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
+
                         if (pxPage != NULL) {
+
                             xDims = pxPage->GetScaledWorldBounds().GetDimension();
                         }
+
                         fPosX += xDeltaPos.x * xDims.x;
                         fPosY += xDeltaPos.y * xDims.y;
                         break;
                     }
-                    case ASURA_GUIMENU_MODIFY_COLOUR: {
+
+                    case ASURA_GUIMENU_MODIFY_COLOUR:
+                    {
                         xColour = pxMod->GetColourData();
+
                         unsigned int uModifyColour = xColour.ToUIntARGB(false) & 0xFFFFFF;
                         uGouraudColourTL = (uGouraudColourTL & 0xFF000000) | uModifyColour;
                         uGouraudColourTR = (uGouraudColourTR & 0xFF000000) | uModifyColour;
@@ -1337,78 +1351,64 @@ void Asura_GUIMenu_Element_Image::ApplyModifierChanges(unsigned int uStateToMatc
                         uGouraudColourBR = (uGouraudColourBR & 0xFF000000) | uModifyColour;
                         break;
                     }
-                    case ASURA_GUIMENU_MODIFY_ALPHA_SCALED: {
+
+                    case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
+                    {
                         xColour.m_fA *= pxMod->GetFloatData();
+
                         MultiplyAlphaValueInUIntColour(uGouraudColourTL, pxMod->GetFloatData());
                         MultiplyAlphaValueInUIntColour(uGouraudColourTR, pxMod->GetFloatData());
                         MultiplyAlphaValueInUIntColour(uGouraudColourBL, pxMod->GetFloatData());
                         MultiplyAlphaValueInUIntColour(uGouraudColourBR, pxMod->GetFloatData());
+
                         break;
                     }
+
                     case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE:
+                    {
                         eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
                         break;
+                    }
+
                     case ASURA_GUIMENU_MODIFY_WIDTH:
+                    {
                         fWidth = pxMod->GetFloatData();
                         break;
+                    }
+
                     case ASURA_GUIMENU_MODIFY_HEIGHT:
+                    {
                         fHeight = pxMod->GetFloatData();
                         break;
+                    }
+
                     case ASURA_GUIMENU_MODIFY_TEXTURE:
+                    {
                         iTextureID = pxMod->GetTextureIndexData();
                         break;
-                    case ASURA_GUIMENU_MODIFY_UVS: {
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_UVS:
+                    {
                         Asura_GUIMenu_UV_Set *pxUVSet = pxMod->GetUVSetData();
                         if (pxUVSet != NULL) {
+
                             pxUVList[0] = pxUVSet->xUV0;
                             pxUVList[1] = pxUVSet->xUV1;
                         }
+
                         break;
                     }
+
                     case ASURA_GUIMENU_MODIFY_IMAGE_ROTATE:
+                    {
                         fRotation = pxMod->GetFloatData();
                         break;
+                    }
+
+
                     default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    {
                         ASURA_ASSERT(false, "unhandled modify type");
                         break;
                     }
@@ -1417,23 +1417,23 @@ void Asura_GUIMenu_Element_Image::ApplyModifierChanges(unsigned int uStateToMatc
         }
     }
 
+
+
     const Asura_GUIMenu_Root *pxElementItr = this;
     while (pxElementItr != NULL) {
+
         for (u = 0u; u < pxElementItr->GetAnimatorCount(); ++u) {
+
             Asura_GUIMenu_Animator *pxAnim = pxElementItr->GetAnimator(u);
-
-
-
-
             ASURA_ASSERT(pxAnim, "shouldn't fail");
+
+
             ApplyAnimatorChanges(pxAnim, uStateToMatch, fPosX, fPosY, fWidth, fHeight, xColour, uGouraudColourTL, uGouraudColourTR, uGouraudColourBL, uGouraudColourBR, eTranslucencyMode, iTextureID, pxUVList, fRotation, fCrossFade);
         }
+
         pxElementItr = pxElementItr->GetParentObject();
     }
 }
-
-
-
 
 
 
@@ -1453,9 +1453,9 @@ void Asura_GUIMenu_Element_Image::ApplyModifierChanges(unsigned int uStateToMatc
 void Asura_GUIMenu_Element_Image::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, float &fPosX, float &fPosY, float &fWidth, float &fHeight, Asura_RGBA &xColour, unsigned int &uGouraudColourTL, unsigned int &uGouraudColourTR, unsigned int &uGouraudColourBL, unsigned int &uGouraudColourBR, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, int &iTextureID, Asura_GUIMenu_UV *pxUVList, float &fRotation, float &fCrossFade)
 {
     ASURA_ASSERT(pxUVList, "Missing UV list");
-    if (pxUVList == NULL) {
-        return;
-    }
+    if (pxUVList == NULL) { return; }
+
+
     if (pxAnim->ShouldUseAnimator(uStateToMatch)) {
         switch (pxAnim->GetModifyType()) {
         case ASURA_GUIMENU_MODIFY_POSITION: {
