@@ -259,7 +259,7 @@ public:
     virtual void SendOnDeathMessages();
     void SetOccupiedTurretGuid(unsigned int uGuid);
     unsigned int GetOccupiedTurretGuid() const;
-    bool IsMounted() const;
+
     Axon_Project_Brain *GetProjectBrain() const;
     Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const { return static_cast<Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE>(m_eGroundType); }
     virtual bool IsPlayer() const;
@@ -268,8 +268,8 @@ public:
 
 
 
-
-
+    // match: 0x015407E0
+    bool IsMounted() const { return m_uOccupiedTurret != ASURA_GUID_UNREGISTERED; }
 
 
 
@@ -338,8 +338,8 @@ public:
     void ZeroIncapacitatedTimer();
     void SetToIncapacitatedCollisionGroup();
     void RestoreFromIncapacitatedCollisionGroup();
-    float GetAIBecomeIncapacitatedProbability() const;
-    float GetMinDelayBeforeNewAIIncapacitated() const;
+
+
     float GetAIIncapacitatedResusOnTheSpotProbability() const;
     const Sniper2_Collision_Descriptor *GetDefaultCollisionDescriptor();
     virtual bool IsADeadBody() const;
@@ -358,10 +358,10 @@ public:
 
 
 
-
-
-
-
+    // match: 0x01540830
+    float GetAIBecomeIncapacitatedProbability() const { return m_fAIBecomeIncapacitatedProbability; }
+    // match: 0x01540870
+    float GetMinDelayBeforeNewAIIncapacitated() const { return m_fMinDelayBeforeNewAIIncapacitated; }
 
 
 
