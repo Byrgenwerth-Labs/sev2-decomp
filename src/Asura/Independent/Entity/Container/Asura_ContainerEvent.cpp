@@ -11,6 +11,9 @@
 #include "Entity/Container/Asura_ServerEntity_Container.h"
 #include "Collections/Asura_CollectionHelper_Serialisation.h"
 #include "SpecialFX/PFX/Asura_PFX_Effect.h"
+#include "Animation/Asura_AnimationController_Animation.h"
+#include "Animation/Asura_AnimationController_Group.h"
+#include "Entity/Container/Asura_Container_Messages.h"
 
 // data: 0x0195FB58
 const unsigned int Asura_EventCondition_ContainerCollectionStateChangedTo::s_uChunkVersion = 1;
@@ -32,9 +35,6 @@ const unsigned int Asura_EventAction_ContainerAttachmentPlayOneshotPFX::s_uChunk
 const unsigned int Asura_EventAction_ContainerEntitySendMessages::s_uChunkVersion = 1;
 // data: 0x0195FB7C
 const unsigned int Asura_EventAction_ContainerCollectionChangeInputState::s_uChunkVersion = 2;
-
-
-
 
 
 
@@ -233,7 +233,7 @@ void Asura_EventCondition_ContainerCollectionStateChangedTo::Cache::InitialiseCl
             m_xCurrentStates.Reserve(uNumInputs);
             for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                m_xCurrentStates.PushBack(0);
+                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
             }
         }
     }
@@ -285,7 +285,7 @@ void Asura_EventCondition_ContainerCollectionStateChangedTo::Cache::InitialiseSe
             m_xCurrentStates.Reserve(uNumInputs);
             for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                m_xCurrentStates.PushBack(0);
+                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
             }
         }
     }
@@ -543,7 +543,7 @@ void Asura_EventCondition_ContainerCollectionParentStateChangedTo::Cache::Initia
             m_xCurrentStates.Reserve(uNumInputs);
             for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                m_xCurrentStates.PushBack(0);
+                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
             }
         }
     }
@@ -593,7 +593,7 @@ void Asura_EventCondition_ContainerCollectionParentStateChangedTo::Cache::Initia
             m_xCurrentStates.Reserve(uNumInputs);
             for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                m_xCurrentStates.PushBack(0);
+                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
             }
         }
     }
@@ -837,15 +837,15 @@ void Asura_EventCondition_ContainerCollectionChildStateChangedTo::Cache::Initial
             m_xCurrentStates.Reserve(uNumInputs);
             for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                m_xCurrentStates.PushBack(0);
+                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
             }
 
-        } else {
+        } else
 
             ASURA_ASSERTF(false, "Child-instance is not a container-collection (child-hash %08X)", uChildHash);
-        }
-    }
 
+
+    }
 }
 
 
@@ -916,15 +916,15 @@ void Asura_EventCondition_ContainerCollectionChildStateChangedTo::Cache::Initial
             m_xCurrentStates.Reserve(uNumInputs);
             for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                m_xCurrentStates.PushBack(0);
+                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
             }
 
-        } else {
+        } else
 
             ASURA_ASSERTF(false, "Child-instance is not a container-collection (child-hash %08X)", uChildHash);
-        }
-    }
 
+
+    }
 }
 
 
@@ -2430,10 +2430,10 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(
 
 
     case 1:
-    {
+
         m_xInputState.ReadFromChunkStream(xStream);
         return true;
-    }
+
 
     case 2:
     {

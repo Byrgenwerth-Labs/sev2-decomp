@@ -54,7 +54,7 @@ public:
     bool IsDone() const { return m_pxNode == NULL; }
     // match: 0x00D22660
     bool IsValid() const { return IsIterating(); }
-    bool IsInvalid() const { return !IsValid(); }
+    bool IsInvalid() const { return !IsIterating(); }
     bool operator==(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
     bool operator!=(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
 
