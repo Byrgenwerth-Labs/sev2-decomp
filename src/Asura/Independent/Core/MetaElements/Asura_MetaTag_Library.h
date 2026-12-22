@@ -30,7 +30,7 @@ public:
     struct MetaTagNode {
         unsigned int m_uTag;
         unsigned int m_uNumberOfRegistersAnimations;
-        bool operator==(const MetaTagNode &) const;
+        bool operator==(const MetaTagNode &xOther) const { return m_uTag == xOther.m_uTag; }
     };
     typedef Asura_Collection_Vector<MetaTagNode> MetaTagAncestorsVector;
     struct MetaTagRTData {
@@ -38,8 +38,8 @@ public:
         unsigned int m_uOrderIndex;
     };
     typedef Asura_Collection_HashTable<unsigned int, MetaTagRTData, Asura_Default_Hash<unsigned int> > MetaTagsRTTable;
-
-    static MetaTagsRTTable &GetTable();
+    // match: 0x00BBFFD0
+    static MetaTagsRTTable &GetTable() { return s_xMetaTagsTable; }
     static void Initialise(const Asura_MetaTag_Library &xMetaTagLibrary);
 private:
     static void BuildMetaTagsRunTable(const Asura_MetaTag_Library &xMetaTagLibrary);
