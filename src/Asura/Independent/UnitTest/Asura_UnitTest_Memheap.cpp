@@ -47,11 +47,11 @@ public:
         delete[] m_pcBaseMem;
     }
     // match: 0x013939F0
-    void *GetMemory(unsigned int uSize)
-    {
+    void *GetMemory(unsigned int uSize) {
+        void *pRet;
         if (uSize + m_uMemPointer <= m_uMemSize)
         {
-            void *pRet = m_pcBaseMem + m_uMemPointer;
+            pRet = m_pcBaseMem + m_uMemPointer;
             m_uMemPointer += uSize;
             return pRet;
         }

@@ -143,8 +143,8 @@ bool Asura_OcclusionMesh::Load(Asura_Chunk_Stream &xStream, int iVersion)
             m_uNumberOfIndices = (m_uNumberOfIndices * 4) / 3;
 
             m_pusIndices = new unsigned short[m_uNumberOfIndices];
-            unsigned int u = 0u;
-            while (u < m_uNumberOfIndices) {
+
+            for (unsigned int u = 0u; u < m_uNumberOfIndices;) {
                 unsigned int uOldIndex0, uOldIndex1, uOldIndex2;
                 xStream >> uOldIndex0;
                 xStream >> uOldIndex1;
@@ -829,24 +829,24 @@ bool Asura_OcclusionMap::TestAABB(const Asura_Bounding_Box &xAABB, bool bDoAccur
         axScreenSpaceVerts[u].m_fY = static_cast<float>(axScreenSpaceVerts[u].m_iY);
         axScreenSpaceVerts[u].m_fOneOverZ = xPos.GetZ();
     }
-
-    const unsigned int *puIndex = g_auCuboidQuadIndices;
-    for (unsigned int u = 0; u < 6u; ++u) {
-        const Asura_Occ_SSVertex &xV1 = axScreenSpaceVerts[*puIndex++];
-        const Asura_Occ_SSVertex &xV2 = axScreenSpaceVerts[*puIndex++];
-        const Asura_Occ_SSVertex &xV3 = axScreenSpaceVerts[*puIndex++];
-        const Asura_Occ_SSVertex &xV4 = axScreenSpaceVerts[*puIndex++];
-        if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
-            if (Platform_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
-                return true;
-            }
-        } else {
-            if (Reference_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
-                return true;
+    {
+        const unsigned int *puIndex = g_auCuboidQuadIndices;
+        for (unsigned int u = 0; u < 6u; ++u) {
+            const Asura_Occ_SSVertex &xV1 = axScreenSpaceVerts[*puIndex++];
+            const Asura_Occ_SSVertex &xV2 = axScreenSpaceVerts[*puIndex++];
+            const Asura_Occ_SSVertex &xV3 = axScreenSpaceVerts[*puIndex++];
+            const Asura_Occ_SSVertex &xV4 = axScreenSpaceVerts[*puIndex++];
+            if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
+                if (Platform_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
+                    return true;
+                }
+            } else {
+                if (Reference_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
+                    return true;
+                }
             }
         }
     }
-
     return false;
 }
 

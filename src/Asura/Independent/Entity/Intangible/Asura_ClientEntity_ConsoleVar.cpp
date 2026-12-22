@@ -721,8 +721,8 @@ void Asura_ClientEntity_ConsoleVar::DoAddOperation(Asura_CommandConsole_VarRepos
         const int iOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.piData : 0;
         SetInteger(pxVar, Asura_Maths::FloatToInt_Near(fData) + iOldValue);
 
-        break;
     }
+        break;
     case TYPE_FLOAT: {
 
         const float fOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.pfData : 0.0f;
@@ -757,8 +757,8 @@ void Asura_ClientEntity_ConsoleVar::DoMultiplyOperation(Asura_CommandConsole_Var
         const int iOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.piData : 0;
         SetInteger(pxVar, Asura_Maths::FloatToInt_Near(static_cast<float>(iOldValue) * fData));
 
-        break;
     }
+        break;
     case TYPE_FLOAT: {
 
         const float fOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.pfData : 0.0f;
@@ -788,16 +788,16 @@ void Asura_ClientEntity_ConsoleVar::DoToggleBoolean(Asura_CommandConsole_VarRepo
         const bool bOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.pbData : false;
         SetBoolean(pxVar, !bOldValue);
 
-        break;
     }
+        break;
     case TYPE_INT: {
 
 
         const int iOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.piData : 0;
         SetInteger(pxVar, iOldValue == 0);
 
-        break;
     }
+        break;
     case TYPE_FLOAT: {
 
 

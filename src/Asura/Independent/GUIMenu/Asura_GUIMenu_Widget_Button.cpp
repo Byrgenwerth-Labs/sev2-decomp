@@ -748,11 +748,11 @@ void Asura_GUIMenu_Widget_Button::SetButtonFlags(unsigned int uButtonFlags)
 void Asura_GUIMenu_Widget_Button::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
 {
     unsigned int uHashLinkToObject;
-    Asura_GUIMenu_ButtonSettings *pxSetttings;
-    Asura_GUIMenu_ActionButtonCommand *pxAction;
-    unsigned int uButtonPress;
-    unsigned int uNonSelectedButtonPress;
-    Asura_GUIMenu_ButtonSettings *pxButtonSettings;
+
+
+
+
+
     Asura_GUIMenu_Widget_Base::ReadFromChunkStream(xStream, pxParentObject, 0xFFFFFFFFu);
     ReadAllChildObjects(xStream, this);
     uHashLinkToObject = 0u;
@@ -766,8 +766,8 @@ void Asura_GUIMenu_Widget_Button::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
 
         m_xCommandManager.SetButtonSettingsCount(1u);
 
-        pxSetttings = m_xCommandManager.GetButtonSettingsData(0u);
-        pxAction = pxSetttings->m_xCommands.GetActionButtonCommandData(0u);
+        Asura_GUIMenu_ButtonSettings *pxSetttings = m_xCommandManager.GetButtonSettingsData(0u);
+        Asura_GUIMenu_ActionButtonCommand *pxAction = pxSetttings->m_xCommands.GetActionButtonCommandData(0u);
         if (pxAction != NULL) {
 
             pxAction->m_xCommand.ReadFromChunkStream(xStream);
@@ -788,8 +788,8 @@ void Asura_GUIMenu_Widget_Button::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
 
     if (uChunkVersion >= 4u) {
         if (uChunkVersion == 4u) {
-
-
+            unsigned int uButtonPress;
+            unsigned int uNonSelectedButtonPress;
 
 
 
@@ -798,7 +798,7 @@ void Asura_GUIMenu_Widget_Button::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
             xStream >> uNonSelectedButtonPress;
 
 
-            pxButtonSettings = m_xCommandManager.GetButtonSettingsDataFromKeyPress(uButtonPress);
+            Asura_GUIMenu_ButtonSettings *pxButtonSettings = m_xCommandManager.GetButtonSettingsDataFromKeyPress(uButtonPress);
             if (pxButtonSettings == NULL) {
 
 
@@ -925,7 +925,8 @@ void Asura_GUIMenu_Widget_Button::RenderFunctionalAdditionalInfo(unsigned int &u
             }
         }
         uTextColour = 0xFF5EE1FF;
-        for (unsigned int i = 0u; i < pxSettings->m_xCommands.GetActionButtonCount(); ++i) {
+        unsigned int i;
+        for (i = 0u; i < pxSettings->m_xCommands.GetActionButtonCount(); ++i) {
             Asura_GUIMenu_ActionButtonCommand *pxCommand = pxSettings->m_xCommands.GetActionButtonCommandData(i);
             if (pxCommand != NULL) {
                 if (pxCommand->m_xCommand.m_xConsoleCmdArgs.IsBlank()) {
@@ -937,7 +938,6 @@ void Asura_GUIMenu_Widget_Button::RenderFunctionalAdditionalInfo(unsigned int &u
         }
     }
 }
-
 
 
 // match: 0x00FC6B70

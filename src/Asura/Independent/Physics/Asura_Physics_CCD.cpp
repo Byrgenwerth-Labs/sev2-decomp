@@ -37,20 +37,20 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 
     float fDot[9];
 
+    {
+        bool bAllNegative = true;
+        for (unsigned int u = 0; u < uNumberOfVertices; u++) {
 
-    bool bAllNegative = true;
-    for (unsigned int u = 0; u < uNumberOfVertices; u++) {
+            fDot[u] = (pxInVertices[u] * xPlaneNormal) + fPlaneConstant;
+            if (fDot[u] >= 0.0f) {
 
-        fDot[u] = (pxInVertices[u] * xPlaneNormal) + fPlaneConstant;
-        if (fDot[u] >= 0.0f) {
-
-            bAllNegative = false;
+                bAllNegative = false;
+            }
         }
+
+
+        if (bAllNegative) { return 0; }
     }
-
-
-    if (bAllNegative) { return 0; }
-
 
     for (unsigned int u = 0; u < uNumberOfVertices; u++) {
 
@@ -3495,17 +3495,17 @@ bool Asura_Physics_CCD::Swept_MPR_Test_BinarySearch(Asura_Physics_MPR_Body &xBod
         Asura_AVector3 xStart = xBody1.GetPreviousCentre();
         float fMin = 0.0f;
         float fMax = 1.0f;
-        unsigned int uIterations = 7;
-        do {
-            float fTest = (fMin + fMax) * 0.5f;
-            xBody1.SetCentre(((xEnd - xStart) * fTest) + xStart);
-            Asura_AVector3 xLatestNormal;
-            if (Asura_Physics_CCD::Swept_MPR_Test(xBody1, xBody2, xLatestNormal)) {
-                fMax = fTest;
-                xNormal = xLatestNormal;
-            } else {
-                fMin = fTest;
-            }
+        unsigned int uIterations = 7; do {
+            {
+                float fTest = (fMin + fMax) * 0.5f;
+                xBody1.SetCentre(((xEnd - xStart) * fTest) + xStart);
+                Asura_AVector3 xLatestNormal;
+                if (Asura_Physics_CCD::Swept_MPR_Test(xBody1, xBody2, xLatestNormal)) {
+                    fMax = fTest;
+                    xNormal = xLatestNormal;
+                } else {
+                    fMin = fTest;
+                } }
             uIterations--;
         } while (uIterations != 0);
         xBody1.SetCentre(xEnd);

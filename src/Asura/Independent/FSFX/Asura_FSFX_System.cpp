@@ -225,8 +225,8 @@ Asura_FSFX_Handler::Asura_FSFX_Handler(const unsigned int xOwnerGuid)
 void Asura_FSFX_Handler::Update()
 {
     const float fTime = Asura_Timers::GetFrameTime();
-    TemplateIterator xIterator(m_xTemplateContainer);
-    for (; !xIterator.Done(); xIterator.Next())
+
+    for (TemplateIterator xIterator(m_xTemplateContainer); !xIterator.Done(); xIterator.Next())
     {
         Asura_FSFX_HandlerItem *pxItem = xIterator.GetCurrent();
         if (pxItem != NULL)
@@ -563,8 +563,8 @@ void Asura_FSFX_Handler::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
     const unsigned int uNumTemplates = m_xTemplateContainer.GetNumberOfNodes();
     xStream << 1u;
     xStream << uNumTemplates;
-    TemplateConstIterator xIterator(m_xTemplateContainer);
-    for (; !xIterator.Done(); xIterator.Next())
+
+    for (TemplateConstIterator xIterator(m_xTemplateContainer); !xIterator.Done(); xIterator.Next())
     {
         const Asura_FSFX_Template *pxTemplate = Asura_FSFX_System::FindTemplate(xIterator.GetCurrentKey());
         if (pxTemplate != NULL)
