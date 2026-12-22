@@ -69,7 +69,6 @@ public:
 
 
 
-
     // match: 0x00DCBCC0
     int GetHandle() const
     {
@@ -85,7 +84,6 @@ public:
     void SetOrientationFromDir(const Asura_Vector_3 &xDir)
     {
         Asura_Matrix_3x3 xOrient;
-
         Asura_Maths::OrientationFromDirection(xOrient, xDir);
         SetOrientation(xOrient, false);
     }
@@ -188,9 +186,11 @@ public:
     void SetCollisionGroupsToCollideWith(unsigned int uGroupsBitfield);
     void SetHandleToIgnore(int iHandle);
     bool IsInContactWithNearlyFloor() const;
-    void SetLinImpulse(const Asura_Vector_3 &xImpulse);
+    // match: 0x00E2B6F0
+    void SetLinImpulse(const Asura_Vector_3 &xImpulse) { ApplyImpulse(xImpulse, true); }
     const Asura_Vector_3 &GetLinImpulse() const;
-    const Asura_Vector_3 &GetLinVelocity() const;
+    // match: 0x00E2B7E0
+    const Asura_Vector_3 &GetLinVelocity() const { return GetLinImpulse(); }
     int GetHandleToIgnore() const;
     void SetOnlyCollideWithEnvironment(bool);
     void SetAllSurfacesWalkable(bool bSet);
