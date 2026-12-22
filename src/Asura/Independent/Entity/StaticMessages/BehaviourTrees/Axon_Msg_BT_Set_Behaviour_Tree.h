@@ -29,3 +29,31 @@ private:
     /* 0x0004 */ unsigned int m_uBTHashID;
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0187E150
+inline bool Axon_Msg_BT_Set_Behaviour_Tree::IsActionAdd() const { return m_iAction == ACTION_ADD; }
+inline bool Axon_Msg_BT_Set_Behaviour_Tree::IsActionReplace() const { return m_iAction == ACTION_REPLACE; }
