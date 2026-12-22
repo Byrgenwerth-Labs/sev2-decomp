@@ -22,7 +22,7 @@ struct Asura_PFX_TextureFrame {
 };
 
 // match: 0x00C45890
-// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+
 static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_TextureFrame &xTextureFrame)
 {
     xTextureFrame.ReadFromChunkStream(xStream);
@@ -328,7 +328,7 @@ public:
 };
 
 // match: 0x00C48970
-// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+
 static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_TextureInfo &xTextureInfo)
 {
     xTextureInfo.ReadFromChunkStream(xStream);

@@ -270,7 +270,7 @@ ahead of the one the main thread is on.
 
 - **Functions.** Every function symbol of a code section (`IMAGE_SCN_CNT_CODE`; with `-ZI` each function is its
   own COMDAT) is matched to the PDB: an external by its decorated name (`publics.tsv`, then `functions.tsv`
-  `mangled`), a static by its undecorated name among the module's procedures (overloads by size). Then every
+  `mangled`), a static by its undecorated name among the module's procedures (overloads by size, then by parameter types). Then every
   `gproc`/`lproc` of the module that no symbol matched is `MISSING`.
 - **Bytes.** The object section's whole raw data is compared with the target's bytes at the function's address
   over the section's length, which must equal the contribution's size (`contrib_size`, else the procedure size):
