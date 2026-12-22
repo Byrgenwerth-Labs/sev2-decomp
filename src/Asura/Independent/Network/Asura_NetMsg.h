@@ -1,7 +1,7 @@
 #pragma once
 
 #include "UnitTest/Asura_UnitTest.h"
-
+#include "Core/Asura_HashedList.h"
 class Asura_BitPacker;
 class Asura_BitUnpacker;
 template <typename T> class Asura_Hashed_List;

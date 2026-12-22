@@ -1,7 +1,8 @@
 #pragma once
 
 #include "Core/Asura_MaterialResponse_System.h"
-
+#include "Collections/Asura_Collection_SortedVector.h"
+#include "Mesh/Asura_CollisionMesh.h"
 class Asura_AVector3;
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
@@ -15,7 +16,6 @@ class Asura_Physics_EnvironmentCache;
 class Asura_Physics_Environment_EdgeFlags;
 class Asura_StaticBVH;
 class Asura_Vector_3;
-
 // guess: Asura_Physics_Environment_EdgeFlags: read by 1 modules; narrowest common header (15 readers)
 // pdbx: 0x13FAC, 1 bytes
 class Asura_Physics_Environment_EdgeFlags {

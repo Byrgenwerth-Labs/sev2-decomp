@@ -2,9 +2,9 @@
 
 #include "Network/Asura_NetworkUtilities.h"
 #include "Core/Asura_ClassFactory.h"
-
+#include "Network/Asura_GUID.h"
+#include "Network/Asura_ReliableSocket.h"
 class Asura_Lobby;
-
 // guess: ASURA_CHAT_TYPE: read by 71 modules; narrowest common header (71 readers)
 // pdbx: 0x9D08, 4 bytes
 enum ASURA_CHAT_TYPE {

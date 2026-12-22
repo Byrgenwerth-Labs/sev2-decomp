@@ -13,8 +13,8 @@
 #include "SpecialFX/PFX/Asura_PFX_Enums.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
-// data: 0x01A3AA40
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A3AA44
 static float dbg_fTimeDelay = 1.0f;
 

@@ -6,7 +6,7 @@
 #include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 #include "Entity/Asura_Entity_StaticMessageBlock.h"
-
+#include "Entity/Asura_Entity_Classification.h"
 class Asura_Blueprint;
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;

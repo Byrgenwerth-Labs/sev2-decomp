@@ -4,7 +4,7 @@
 #include "GUIMenu/Asura_GUIMenu_Root.h"
 #include "Rendering/Asura_Colour.h"
 #include "Rendering/Asura_RenderStates.h"
-
+#include "Rendering/Asura_Overlay_Quad.h"
 class Asura_Bounding_Rectangle;
 class Asura_Chunk_Stream;
 class Asura_GUIMenu_Animator;

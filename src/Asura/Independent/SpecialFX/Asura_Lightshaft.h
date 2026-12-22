@@ -2,7 +2,7 @@
 
 #include "Core/Asura_TextureFlags.h"
 #include "Rendering/Asura_Colour.h"
-
+#include "Core/Asura_TextureManagement.h"
 class Asura_Bounding_Box;
 class Asura_LightShaft;
 class Asura_Matrix_3x3;

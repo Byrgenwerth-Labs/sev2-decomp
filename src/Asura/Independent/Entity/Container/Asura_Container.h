@@ -10,6 +10,8 @@
 #include "Rendering/Asura_Colour.h"
 #include "Shadows/Asura_Shadow_System.h"
 #include "Volume/Asura_VolumeGroup.h"
+#include "Core/Events/Asura_Event.h"
+#include "Entity/Container/Asura_Container_UID.h"
 class Asura_Chunk_Stream;
 template <typename T> class Asura_ConstIterator_RandomAccess;
 class Asura_ContainerStateMachine;
@@ -22,8 +24,6 @@ class Asura_Matrix_3x3;
 class Asura_Physics_Constraint;
 class Asura_Quat;
 class Asura_Vector_3;
-
-
 
 
 

@@ -3,7 +3,7 @@
 
 
 #include "Collections/Deprecated/Asura_LinkList.h"
-
+#include "Core/Asura_Handle.h"
 class Asura_Entity_Server;
 class Asura_Mempool;
 class Asura_Message;

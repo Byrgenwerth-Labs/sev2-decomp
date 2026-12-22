@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Rendering/Asura_Colour.h"
-
+#include "Core/Resources/Asura_ResourceSet.h"
 class Asura_Message;
 template <typename T1, typename T2, int N1> class Asura_ResourceSet;
 class Asura_TextureAnimation;

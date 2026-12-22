@@ -1,8 +1,8 @@
 #pragma once
+#include "Entity/Asura_Entity_Classification.h"
 // pdbx: 0x15A78, 44 bytes
 class ApplyForceMsg_ImpulseData {
 public:
-
 
 
 

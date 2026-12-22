@@ -7,7 +7,7 @@
 #include "Entity/Asura_Entity.h"
 #include "Entity/Container/Asura_ContainerState.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
-
+#include "Entity/Container/Asura_Container_Messages.h"
 class ApplyForceMsg_ImpulseData;
 class Asura_AVector3;
 class Asura_Any_Type;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_ClassFactory.h"
-
+#include "Network/Online/API/Asura_NetAPIManager.h"
 class Asura_Lobby_Player;
 
 // vtable: 0x01988C50

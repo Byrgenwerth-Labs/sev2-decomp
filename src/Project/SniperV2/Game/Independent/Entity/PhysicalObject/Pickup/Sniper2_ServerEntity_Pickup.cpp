@@ -15,8 +15,8 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Physics/Asura_Physics_Object.h"
-// data: 0x01A35794
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 
 

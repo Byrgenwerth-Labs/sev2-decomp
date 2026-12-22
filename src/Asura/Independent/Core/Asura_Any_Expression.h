@@ -2,7 +2,7 @@
 
 #include "Blackboard/Asura_Blackboard_System.h"
 #include "Collections/Asura_Collection_LinkedList.h"
-
+#include "Entity/Asura_Entity_Property.h"
 class Asura_Any_Expression_Node;
 class Asura_Any_Type;
 class Asura_Chunk_Stream;

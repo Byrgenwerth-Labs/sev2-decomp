@@ -1,7 +1,10 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Sniper2_PhysicalObject_Messages.h"
-
+#include "Entity/PhysicalObject/Vehicle/PassengerCar/Sniper2_ServerVehicle_PassengerCar.h"
+#include "Entity/PhysicalObject/Vehicle/Truck/Sniper2_ServerVehicle_Truck.h"
+#include "Entity/PhysicalObject/Vehicle/ArmouredCar/Sniper2_ServerVehicle_ArmouredCar.h"
+#include "Entity/PhysicalObject/Vehicle/Tank/Sniper2_ServerVehicle_Tank.h"
 class Asura_NetMsg;
 class Asura_Vector_3;
 class Sniper2_ServerEntity_Vehicle;
@@ -9,11 +12,8 @@ class Sniper2_ServerVehicle_ArmouredCar;
 class Sniper2_ServerVehicle_PassengerCar;
 class Sniper2_ServerVehicle_Tank;
 class Sniper2_ServerVehicle_Truck;
-
-
 class Sniper2_Message_Vehicle_ClientUpdate : public Sniper2_Message_ActorPhysicalObject_ClientUpdate {
 public:
-
 private:
     Sniper2_Message_Vehicle_ClientUpdate(const Sniper2_Message_Vehicle_ClientUpdate &);
 public:

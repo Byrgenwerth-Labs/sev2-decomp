@@ -27,8 +27,8 @@
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
-// data: 0x01A3368C
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A33690
 static const wchar_t *szCONSOLE_VARNAME_AIACTORRENDERFRUSTA = L"AI.Actor.Render.Frusta";
 // data: 0x01A33694

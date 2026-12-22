@@ -4,7 +4,7 @@
 #include "Core/Asura_String.h"
 #include "Core/Asura_ModificationInfo.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Sound/Asura_Audio_Graph.h"
 #define ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS 3
 
 class Asura_Chunk_Stream;

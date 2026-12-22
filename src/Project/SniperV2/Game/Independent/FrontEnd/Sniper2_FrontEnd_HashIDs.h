@@ -1,5 +1,5 @@
 #pragma once
-
+#include "GUIMenu/Asura_GUIMenu_System.h"
 static const char *szSNIPER2_DIFFICULTY_PREGAME_CUTSCENE_TRANSITION = "multimodes-pregame";
 static const char *szSNIPER2_MAIN_MENU_CUTSCENE = "mainmenu";
 static const char *szSNIPER2_MULTIPLAYER_CUTSCENE = "multiplayer";

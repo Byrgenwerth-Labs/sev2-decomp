@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Asura_StaticMessage_System.h"
 struct Asura_StaticMessage;
 class Asura_Chunk_Stream;
 

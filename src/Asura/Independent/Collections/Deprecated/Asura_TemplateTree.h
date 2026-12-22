@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_Maths.h"
-
+#include "Debugging/Asura_LogFile.h"
 class Asura_Chunk_Stream;
 
 struct Asura_TemplateTree_DefaultCompareFunction {

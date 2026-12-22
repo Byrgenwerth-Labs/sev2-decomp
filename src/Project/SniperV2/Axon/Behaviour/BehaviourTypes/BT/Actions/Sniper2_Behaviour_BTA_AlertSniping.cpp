@@ -14,8 +14,8 @@
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Font_System.h"
 
-// data: 0x01A31C28
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A31C2C
 static float dbg_fMinTimeToStayAtNewSniperPointAfterRelocate = 12.0f;
 // data: 0x01A31C30

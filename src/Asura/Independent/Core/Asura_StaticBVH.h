@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Visibility/Asura_Visibility_System.h"
 class Asura_Chunk_Stream;
 class Asura_StaticBVH_ConstructionNode;
 class Asura_StaticBVH_ConstructionLeaf;
