@@ -42,7 +42,7 @@ public:
     virtual void CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType);
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual void SetHiddenByConditionVar(bool bTF);
-    bool IsSelectable() const;
+    bool IsSelectable() const { return m_bIsAlwaysSelectable || (m_bSelectable && m_bCanBeSelectable); } // match: 0x00F987D0
     // match: 0x00FC3210
     void SetSelectable(bool bTF) { m_bSelectable = bTF; }
     void SetCanBeSelectable(bool bTF);
