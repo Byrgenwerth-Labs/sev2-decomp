@@ -485,7 +485,7 @@ ASURA_ASSERTF(false, "BroadphaseQuery: Very large AABB being used (max length %.
             }
         }
     }
-
+    float GetBestGuessSpatialHashScale(); unsigned int GetNumberOfHashNodes(); unsigned int GetNumberOfEntries(unsigned int uHash);
 private:
     // match: 0x010DB450
     unsigned int GetHash(int iX, int iY, int iZ)
