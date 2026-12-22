@@ -3964,10 +3964,10 @@ bool Sniper2_Actor_MoveTestsHandler::CanSprint()
     }
 }
 
-
-
-
-
+// data: 0x01A399C8
+static float dbg_fPickUpBodyFallbackMaxDistanceSquared = 0.25f;
+// data: 0x01A399CC
+static float dbg_fChairHeight = 1.0f;
 
 // data: 0x01A399B4
 static float dbg_fResuscitateDistance_FloorPlane = 2.0f;
@@ -4312,179 +4312,179 @@ bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_A
 // match: 0x01730A20
 bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, unsigned int uMoveTarget, Asura_Vector_3 *pxPos, bool bRescueFromLeft)
 {
-    bool bMessageOK;
-    Asura_Message *pxMessage;
-    Sniper2_Msg_MoveStart *pxData;
-    Sniper2_ClientEntity_Turret *pxTurret;
-    Asura_Matrix_3x3 xOri;
-    Sniper2_ClientEntity_Actor *pxIncapacitatedAI;
-    Asura_Matrix_3x3 xIncapacitatedAIOri;
-    Asura_Matrix_3x3 xActorOri;
-    unsigned int uParamHash;
-    static unsigned char ucIgnore;
-    bMessageOK = false;
-    if (pxActor != NULL) {
-        if (pxActor->IsAIActor()) {
-            pxMessage = Asura_Network::CreateMessage(186, 60u, 0, NULL);
-            if (pxMessage != NULL) {
-                pxData = (Sniper2_Msg_MoveStart *)pxMessage->GetData();
-                bMessageOK = true;
-                pxData->Clear();
-                if (eMoveType - 8 <= SNIPER2_TO_INCAPACITATED) {
-                    pxTurret = Sniper2_ClientEntity_Turret::FindEntity(uMoveTarget);
-                    if (!pxActor->IsMounted() && pxTurret != NULL) {
+    bool bMessageOK = false;
+    if (pxActor && pxActor->IsAIActor())
+    {
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(186, 60, 0, NULL);
+        if (pxMessage)
+        {
+            Sniper2_Msg_MoveStart *pxData = static_cast<Sniper2_Msg_MoveStart *>(pxMessage->GetData());
+            bMessageOK = true;
+
+
+            pxData->Clear();
+
+            switch (eMoveType)
+            {
+            case SNIPER2_MOUNT:
+                {
+                    Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(uMoveTarget);
+                    if (!pxActor->IsMounted() && pxTurret)
+                    {
                         pxActor->SetTargetTurretGuid(uMoveTarget);
+                        pxData->SetTargetPosition(pxTurret->GetCurrentPosition());
+                        Asura_Matrix_3x3 xOri(pxTurret->GetCurrentOrientation());
+                        pxData->SetTargetBaseDirection(Asura_Vector_3(xOri.e13, xOri.e23, xOri.e33));
                         pxData->SetMoveID(Sniper2_Move_Mount::GetStaticHash());
                         pxData->SetAnimParamHashID(0x892B4CE9);
                         pxData->SetTargetGuidForMove(uMoveTarget);
-                    } else {
+                    }
+                    else
+                    {
                         bMessageOK = false;
                     }
+                    break;
+                }
+
+            case SNIPER2_DISMOUNT:
+                {
+                    pxData->SetTargetPosition(pxActor->GetCurrentPosition());
                     pxData->SetMoveID(Sniper2_Move_Dismount::GetStaticHash());
                     pxData->SetTargetGuidForMove(uMoveTarget);
-                    pxIncapacitatedAI = Sniper2_ClientEntity_Actor::FindEntity(uMoveTarget);
-                    if (pxIncapacitatedAI != NULL) {
+                    break;
+                }
+
+            case SNIPER2_GRAB_BODY:
+                {
+                    Sniper2_ClientEntity_Actor *pxIncapacitatedAI = Sniper2_ClientEntity_Actor::FindEntity(uMoveTarget);
+                    if (pxIncapacitatedAI)
+                    {
+                        Asura_Matrix_3x3 xIncapacitatedAIOri(pxIncapacitatedAI->GetCurrentOrientation());
+
                         Asura_Vector_3 xLyingDirection(xIncapacitatedAIOri.e13, 0.0f, xIncapacitatedAIOri.e33);
+                        xLyingDirection.Normalise();
+
                         pxActor->SetCarryingBodyGuid(uMoveTarget);
+                        pxData->SetTargetPosition(pxIncapacitatedAI->GetCurrentPosition());
+                        pxData->SetTargetBaseDirection(xLyingDirection);
                         pxData->SetMoveID(Sniper2_Move_GrabBody::GetStaticHash());
-
-
-
-                        pxData->SetMoveBPHashID(Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupRightBlueprint);
+                        pxData->SetMoveBPHashID(bRescueFromLeft ? s_uIncapacitatedPickupLeftBlueprint : s_uIncapacitatedPickupRightBlueprint);
                         pxData->SetTargetGuidForMove(uMoveTarget);
-                    } else {
+                    }
+                    else
+                    {
                         bMessageOK = false;
                     }
-                    if (pxActor->IsCarryingBody()) {
+                    break;
+                }
+
+            case SNIPER2_DROP_BODY:
+                {
+                    if (pxActor->IsCarryingBody())
+                    {
+                        Asura_Matrix_3x3 xActorOri(pxActor->GetCurrentOrientation());
                         Asura_Vector_3 xDirection(xActorOri.e13, xActorOri.e23, xActorOri.e33);
+                        xDirection.Normalise();
+                        pxData->SetTargetBaseDirection(xDirection);
+                        pxData->SetTargetPosition(pxActor->GetCurrentPosition());
                         pxData->SetMoveID(Sniper2_Move_DropBody::GetStaticHash());
                         pxData->SetAnimParamHashID(0x8E398EB5);
                         pxData->SetTargetGuidForMove(uMoveTarget);
-                    } else {
+                    }
+                    else
+                    {
                         bMessageOK = false;
                     }
-                    if (!pxActor->IsCarryingBody()) {
+                    break;
+                }
+
+            case SNIPER2_RESUSCITATE:
+                {
+                    if (!pxActor->IsCarryingBody())
+                    {
+                        Asura_Matrix_3x3 xActorOri(pxActor->GetCurrentOrientation());
                         Asura_Vector_3 xDirection(xActorOri.e13, xActorOri.e23, xActorOri.e33);
+                        xDirection.Normalise();
+                        pxData->SetTargetBaseDirection(xDirection);
+                        pxData->SetTargetPosition(pxActor->GetCurrentPosition());
                         pxData->SetMoveID(Sniper2_Move_ResuscitationStart::GetStaticHash());
                         pxData->SetAnimParamHashID(0x2A6DE81B);
-                    } else {
+                    }
+                    else
+                    {
                         bMessageOK = false;
                     }
-                    uParamHash = 0u;
-                    if (Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(eMoveType, pxActor, Asura_Maths::ZeroVector3, &uParamHash)) {
+                    break;
+                }
+
+            case SNIPER2_TO_PRONE:
+            case SNIPER2_TO_STAND:
+            case SNIPER2_TO_CROUCH:
+            case SNIPER2_TO_INCAPACITATED:
+                {
+                    unsigned int uParamHash = 0;
+                    if (IsMoveAnimationAvailable(eMoveType, pxActor, Asura_Maths::ZeroVector3, &uParamHash))
+                    {
+                        Asura_Matrix_3x3 xActorOri(pxActor->GetCurrentOrientation());
                         Asura_Vector_3 xDirection(xActorOri.e13, xActorOri.e23, xActorOri.e33);
+                        xDirection.Normalise();
+                        pxData->SetTargetBaseDirection(xDirection);
+                        pxData->SetTargetPosition(pxActor->GetCurrentPosition());
                         pxData->SetAnimParamHashID(uParamHash);
-
-
-                        if (eMoveType == SNIPER2_TO_PRONE) {
-                            pxData->SetMoveID(Sniper2_Move_ToProne::GetStaticHash());
-                        } else {
-                            if (eMoveType == SNIPER2_TO_STAND) {
-                                pxData->SetMoveID(Sniper2_Move_ToStand::GetStaticHash());
-                            } else {
-                                if (eMoveType == SNIPER2_TO_CROUCH) {
-                                    pxData->SetMoveID(Sniper2_Move_ToCrouch::GetStaticHash());
-                                } else {
-                                    pxData->SetMoveID(Sniper2_Move_ToIncapacitated::GetStaticHash());
-                                }
-                            }
+                        if (pxPos)
+                        {
+                            pxData->SetTargetPosition(*pxPos);
                         }
-                    } else {
+                        if (eMoveType == SNIPER2_TO_PRONE)
+                        {
+                            pxData->SetMoveID(Sniper2_Move_ToProne::GetStaticHash());
+                        }
+                        else if (eMoveType == SNIPER2_TO_STAND)
+                        {
+                            pxData->SetMoveID(Sniper2_Move_ToStand::GetStaticHash());
+                        }
+                        else if (eMoveType == SNIPER2_TO_CROUCH)
+                        {
+                            pxData->SetMoveID(Sniper2_Move_ToCrouch::GetStaticHash());
+                        }
+                        else
+                        {
+                            pxData->SetMoveID(Sniper2_Move_ToIncapacitated::GetStaticHash());
+                        }
+                    }
+                    else
+                    {
                         bMessageOK = false;
                     }
-                } else {
+                    break;
+                }
+
+            default:
+                {
                     bMessageOK = false;
                     ASURA_ASSERT(false, "AI requested a move it should not have access to!!");
                 }
-                if (bMessageOK) {
-                    pxData->SetIgnoredByOwner(true);
-                    Asura_Network::Send(pxMessage, true, true);
-                } else {
-                    Asura_Network::DestroyMessage(pxMessage);
-                }
+            }
+
+            if (bMessageOK)
+            {
+                pxMessage->SetFromGuid(pxActor->GetGuid());
+                pxMessage->SetToGuid(pxActor->GetGuid());
+                pxActor->HandleMessage(pxMessage);
+
+                pxData->SetIgnoredByOwner(true);
+                Asura_Network::Send(pxMessage, true, true);
+            }
+            else
+            {
+                Asura_Network::DestroyMessage(pxMessage);
             }
         }
     }
+
     return bMessageOK;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017315B0
-// Sniper2_Actor_MoveTestsHandler::DismountTurret
 void Sniper2_Actor_MoveTestsHandler::DismountTurret()
 {
     if (m_xOwner.IsMounted()) {
@@ -4494,350 +4494,408 @@ void Sniper2_Actor_MoveTestsHandler::DismountTurret()
 }
 
 
+
 // match: 0x01731630
-// stop: incomplete: lifted draft (SIZE 2433 vs 2737 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 {
-    float fHeight;
-    float fHeightDetection;
-    float fDistToObj;
-    float fThickness;
-    Asura_Bounding_Box xVaultMantleBB;
-    float fDistToObj2;
-    unsigned int uVolumeTestBPHAsh;
-    int i;
-    float fOffset;
-    Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = Sniper2_Actor_MoveTestsHandler::s_uMoveColours[1];
-    fDistToObj = fINVALID_MEASUREMENT;
-    fHeight = fINVALID_MEASUREMENT;
-    fThickness = fINVALID_MEASUREMENT;
+    s_uCurrentColour = s_uMoveColours[SNIPER2_VAULT];
+    float fDistToObj = fINVALID_MEASUREMENT;
+    float fHeight = fINVALID_MEASUREMENT;
+    float fThickness = fINVALID_MEASUREMENT;
     Asura_Vector_3 xAdjustment(0.0f, 0.0f, 0.0f);
-    fHeightDetection = Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    if (HasObjectAhead(fHeightDetection, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance, false)) {
+    float fHeightDetection = s_fMantleVaultHeight - s_fAllowanceFromMetric;
 
 
-        m_eMoveType = SNIPER2_NONE;
-        return;
-        fHeight = ObjectHeight(2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight, fHeightDetection, m_xPosForTests + m_xDirForTests * fDistToObj - m_xMoveDirection * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric, false);
-        Asura_Matrix_3x3 xMat;
-        Asura_Maths::OrientationFromDirection(xMat, m_xMoveDirection.operator-());
-        Asura_Vector_3 xLeftDir(-xMat.e11, 0.0f, -xMat.e31);
-        if (fHeightDetection <= fHeight) {
-            if (fHeight > 2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight) {
-                m_eMoveType = SNIPER2_NONE;
-                return;
-            }
-            if (!SetBoxSizeFromBlueprint(xVaultMantleBB, 0x4FB5DF88)) {
-                m_eMoveType = SNIPER2_NONE;
-                return;
-            }
-            Asura_Vector_3 xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj - m_xMoveDirection * (Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness + fCODE_METRIC_SAFETY);
-            if (IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, true, true)) {
-                fDistToObj2 = fINVALID_MEASUREMENT;
-                fDistToObj2 = DistanceToObject(xBoxPos - Asura_Vector_3(0.0f, fHeightDetection, 0.0f), Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness - Sniper2_Actor_MoveTestsHandler::s_fMinVaultThickness + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric, m_xMoveDirection, 0.0f, false, NULL);
-                if (fDistToObj2 > Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness - Sniper2_Actor_MoveTestsHandler::s_fMinVaultThickness + 2.0f * fCODE_METRIC_SAFETY) {
-                    m_eMoveType = SNIPER2_NONE;
-                    return;
-                } else {
-                    fThickness = Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness + fCODE_METRIC_SAFETY - fDistToObj2;
-                    uVolumeTestBPHAsh = 0u;
+    if (HasObjectAhead(fHeightDetection, s_fLookAheadDistance, false))
+    {
 
 
-                    uVolumeTestBPHAsh = 0xE45E0C42;
-                    uVolumeTestBPHAsh = 0x3F1A0F83;
-                    if (!SetBoxSizeFromBlueprint(xVaultMantleBB, uVolumeTestBPHAsh)) {
-                        m_eMoveType = SNIPER2_NONE;
-                        return;
-                    }
-                    xVaultMantleBB.MaxY = -fHeight - 2.0f * fCODE_METRIC_SAFETY;
-                    xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj;
-                    xAdjustment = AdjustmentForWidthRestriction(xBoxPos - m_xMoveDirection * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + Asura_Vector_3(0.0f, xVaultMantleBB.MaxY, 0.0f), xLeftDir, -xVaultMantleBB.MinX, xVaultMantleBB.MaxX, false);
-                    xBoxPos += xAdjustment;
-                    if (!IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, true, true)) {
-                        m_eMoveType = SNIPER2_NONE;
-                        return;
-                    } else {
-                        m_eMoveType = SNIPER2_VAULT;
-                    }
-                }
-            } else {
-                Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = Sniper2_Actor_MoveTestsHandler::s_uMoveColours[2];
-                xVaultMantleBB.MinY = -fHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                xVaultMantleBB.MaxY = -fHeight + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                xVaultMantleBB.MinZ = Sniper2_Actor_MoveTestsHandler::s_fMinMantleDepth - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                xVaultMantleBB.MaxZ = Sniper2_Actor_MoveTestsHandler::s_fMinMantleDepth + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj;
-                i = 0;
-                for (; i < 2; i = i + 1) {
-                    xVaultMantleBB.MinX = -(Sniper2_Actor_MoveTestsHandler::s_fMinMantleWidth / 2.0f) - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + (float)i * Sniper2_Actor_MoveTestsHandler::s_fMinMantleWidth;
-                    xVaultMantleBB.MaxX = -(Sniper2_Actor_MoveTestsHandler::s_fMinMantleWidth / 2.0f) + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + (float)i * Sniper2_Actor_MoveTestsHandler::s_fMinMantleWidth;
-                    if (IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, false, true)) {
-                        m_eMoveType = SNIPER2_NONE;
-                        return;
-                    }
-                }
-                if (!SetBoxSizeFromBlueprint(xVaultMantleBB, 0x6C8BD467)) {
-                    m_eMoveType = SNIPER2_NONE;
-                    return;
-                }
-                xAdjustment = AdjustmentForWidthRestriction(xBoxPos - m_xMoveDirection * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + Asura_Vector_3(0.0f, xVaultMantleBB.MinY, 0.0f), xLeftDir, -xVaultMantleBB.MinX, xVaultMantleBB.MaxX, false);
-                xBoxPos += xAdjustment;
-                if (!IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, true, true)) {
-                    m_eMoveType = SNIPER2_NONE;
-                    return;
-                }
-                m_eMoveType = SNIPER2_MANTLEON;
-            }
-            if (m_eMoveType != SNIPER2_NONE) {
-                if (m_eMoveType == SNIPER2_VAULT) {
-                    fOffset = (Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness - fThickness) / 2.0f;
-                    m_xMovePosition = m_xPosForTests + xAdjustment + m_xDirForTests * fDistToObj + m_xMoveDirection * fOffset;
-                    m_xMovePosition.y = m_xMovePosition.y - (fHeight - Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight);
-                } else {
-                    if (m_eMoveType == SNIPER2_MANTLEON) {
-                        m_xMovePosition = m_xPosForTests + xAdjustment + m_xDirForTests * fDistToObj;
-                        m_xMovePosition.y = m_xMovePosition.y - (fHeight - Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight);
-                        m_uMoveTestsBits = m_uMoveTestsBits | 1;
-                    }
-                }
-            }
-            return;
+
+        fDistToObj = DistanceToObject(m_xPosForTests - Asura_Vector_3(0.0f, fHeightDetection, 0.0f), s_fLookAheadDistance + s_fObjectDetectionBoxesDepth, m_xDirForTests, 0.2f, false, &m_xMoveDirection);
+
+
+
+        if (fDistToObj > s_fLookAheadDistance + s_fObjectDetectionBoxesDepth || Asura_Maths::Abs(m_xMoveDirection.y) > Asura_Maths::Cosine(s_fVerticalityAngleLimit))
+        {
+
             m_eMoveType = SNIPER2_NONE;
+            return;
+        }
+
+
+
+        fHeight = ObjectHeight(2.0f * s_fAllowanceFromMetric + s_fMantleVaultHeight, fHeightDetection, m_xPosForTests + m_xDirForTests * fDistToObj - m_xMoveDirection * s_fAllowanceFromMetric, false);
+
+        Asura_Matrix_3x3 xMat;
+        Asura_Maths::OrientationFromDirection(xMat, -m_xMoveDirection);
+        Asura_Vector_3 xLeftDir(-xMat.e11, 0.0f, -xMat.e31);
+        xLeftDir.Normalise();
+
+        if (fHeight < fHeightDetection || fHeight > 2.0f * s_fAllowanceFromMetric + s_fMantleVaultHeight)
+        {
+
+            m_eMoveType = SNIPER2_NONE;
+            return;
+        }
+
+
+
+        Asura_Bounding_Box xVaultMantleBB;
+        if (!SetBoxSizeFromBlueprint(xVaultMantleBB, 0x4FB5DF88))
+        {
+            m_eMoveType = SNIPER2_NONE;
+            return;
+        }
+
+        Asura_Vector_3 xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj - m_xMoveDirection * (s_fMaxVaultThickness + fCODE_METRIC_SAFETY);
+
+        if (IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, true, true))
+        {
+
+            float fDistToObj2 = fINVALID_MEASUREMENT;
+
+            fDistToObj2 = DistanceToObject(xBoxPos - Asura_Vector_3(0.0f, fHeightDetection, 0.0f), s_fMaxVaultThickness - s_fMinVaultThickness + s_fAllowanceFromMetric, m_xMoveDirection, 0.0f, false, NULL);
+
+            if (fDistToObj2 > s_fMaxVaultThickness - s_fMinVaultThickness + 2.0f * fCODE_METRIC_SAFETY)
+            {
+
+                m_eMoveType = SNIPER2_NONE;
+                return;
+            }
+            else
+            {
+                fThickness = s_fMaxVaultThickness + fCODE_METRIC_SAFETY - fDistToObj2;
+
+
+                unsigned int uVolumeTestBPHAsh = 0;
+
+                if ((m_bStandUp && m_eMoveSpeedForTests == SNIPER2_MOVESPEED_MEDIUM) || m_bOwnerIsInCover)
+                {
+                    uVolumeTestBPHAsh = 0xE45E0C42;
+                }
+                else
+                {
+                    uVolumeTestBPHAsh = 0x3F1A0F83;
+                }
+
+                if (!SetBoxSizeFromBlueprint(xVaultMantleBB, uVolumeTestBPHAsh))
+                {
+                    m_eMoveType = SNIPER2_NONE;
+                    return;
+                }
+
+                xVaultMantleBB.MaxY = -fHeight - 2.0f * fCODE_METRIC_SAFETY;
+                xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj;
+
+
+
+
+
+
+
+                xAdjustment = AdjustmentForWidthRestriction(xBoxPos - m_xMoveDirection * s_fAllowanceFromMetric + Asura_Vector_3(0.0f, xVaultMantleBB.MaxY, 0.0f), xLeftDir, -xVaultMantleBB.MinX, xVaultMantleBB.MaxX, false);
+
+
+
+
+
+
+
+
+                xBoxPos += xAdjustment;
+
+
+
+
+
+
+
+
+
+                if (!IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, true, true))
+                {
+
+                    m_eMoveType = SNIPER2_NONE;
+                    return;
+                }
+                else
+                {
+
+                    m_eMoveType = SNIPER2_VAULT;
+                }
+            }
+        }
+        else
+        {
+            s_uCurrentColour = s_uMoveColours[SNIPER2_MANTLEON];
+
+
+
+            xVaultMantleBB.MinY = -fHeight - s_fAllowanceFromMetric;
+            xVaultMantleBB.MaxY = -fHeight + s_fAllowanceFromMetric;
+            xVaultMantleBB.MinZ = s_fMinMantleDepth - s_fAllowanceFromMetric;
+            xVaultMantleBB.MaxZ = s_fMinMantleDepth + s_fAllowanceFromMetric;
+
+            xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj;
+
+
+            for (int i = 0; i < 2; i++)
+            {
+                xVaultMantleBB.MinX = -(s_fMinMantleWidth / 2.0f) - s_fAllowanceFromMetric + static_cast<float>(i) * s_fMinMantleWidth;
+                xVaultMantleBB.MaxX = -(s_fMinMantleWidth / 2.0f) + s_fAllowanceFromMetric + static_cast<float>(i) * s_fMinMantleWidth;
+
+
+                if (IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, false, true))
+                {
+                    m_eMoveType = SNIPER2_NONE;
+                    return;
+                }
+            }
+
+
+
+            if (!SetBoxSizeFromBlueprint(xVaultMantleBB, 0x6C8BD467))
+            {
+                m_eMoveType = SNIPER2_NONE;
+                return;
+            }
+
+
+            xAdjustment = AdjustmentForWidthRestriction(xBoxPos - m_xMoveDirection * s_fAllowanceFromMetric + Asura_Vector_3(0.0f, xVaultMantleBB.MinY, 0.0f), xLeftDir, -xVaultMantleBB.MinX, xVaultMantleBB.MaxX, false);
+            xBoxPos += xAdjustment;
+
+            if (!IsVolumeFree(xVaultMantleBB, xBoxPos, xMat, true, true, true))
+            {
+
+                m_eMoveType = SNIPER2_NONE;
+                return;
+            }
+
+            m_eMoveType = SNIPER2_MANTLEON;
+        }
+
+        if (m_eMoveType != SNIPER2_NONE)
+        {
+            if (m_eMoveType == SNIPER2_VAULT)
+            {
+
+
+
+                float fOffset = (s_fMaxVaultThickness - fThickness) / 2.0f;
+                m_xMovePosition = m_xPosForTests + xAdjustment + m_xDirForTests * fDistToObj + m_xMoveDirection * fOffset;
+                m_xMovePosition.y -= fHeight - s_fMantleVaultHeight;
+            }
+            else if (m_eMoveType == SNIPER2_MANTLEON)
+            {
+
+                m_xMovePosition = m_xPosForTests + xAdjustment + m_xDirForTests * fDistToObj;
+                m_xMovePosition.y -= fHeight - s_fMantleVaultHeight;
+
+
+                m_bCanSkipClimbUpTest = true;
+            }
         }
     }
+    else
+    {
+        m_eMoveType = SNIPER2_NONE;
+    }
 }
-// data: 0x01A399C8
-static float dbg_fPickUpBodyFallbackMaxDistanceSquared = 0.25f;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
 // match: 0x01732390
-// stop: incomplete: lifted draft (SIZE 2730 vs 3142 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
 {
-    const Asura_Blueprint *pxMovesBlueprint;
-    unsigned int uNumPickupBPs;
-    Sniper2_ClientEntity_Actor *pxCurrent;
-    const Asura_LOS_OutputData *pxOutput;
-    Asura_Vector_3 xOwnerPos;
-    Asura_Vector_3 xDeadBodyPos;
-    float fDistanceToDeadBody;
-    float fTheta;
-    const Asura_Physics_Object *pxOwnerPhys;
-    Asura_Matrix_3x3 xDeadBodyOri;
-    float fLowestReachableDistanceSquared;
-    float fLowestFallbackDistanceSquared;
-    unsigned int uBestFallbackPickup;
-    unsigned int uBestPickup;
-    Asura_AVector3 xRecentredStart;
-    Asura_AVector3 xDisplacement;
-    unsigned int u;
-    const Asura_Blueprint *pxPickupBP;
-    float fDistanceSquared;
-    Asura_Vector_3 xOffset;
-    float fAllowedDistance;
-    Asura_AVector3 xRecentredTarget;
-    pxMovesBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, m_xOwner.GetMovesBPHashID());
-    Asura_Collection_Vector<unsigned int> xPickupBPs(0u);
 
 
 
-    uNumPickupBPs = pxMovesBlueprint->EnumerateParamsIntoCollection<unsigned int>(0xFA0690C2, 2u, xPickupBPs);
-    m_xOwner.SetCarryingBodyGuid(999u);
-    if (uNumPickupBPs > 0u) {
+    const Asura_Blueprint *pxMovesBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, m_xOwner.GetMovesBPHashID());
+    Asura_Collection_Vector<unsigned int> xPickupBPs;
+
+    const unsigned int uNumPickupBPs = !pxMovesBlueprint ? 0 : pxMovesBlueprint->EnumerateParamsIntoCollection<unsigned int>(0xFA0690C2, 2, xPickupBPs);
+
+    m_xOwner.SetCarryingBodyGuid(999);
+
+    if (uNumPickupBPs > 0)
+    {
         Asura_Hashed_List_It<Sniper2_ClientEntity_Actor> xActorIt(Sniper2_ClientEntity_Actor::GetRagdolledList(), true);
-        while (!xActorIt.Done()) {
-            pxCurrent = xActorIt.GetCurrent();
-            if (pxCurrent != NULL) {
-                if (pxCurrent->IsAIActor()) {
-                    Asura_LOS_InputData xInput(xDeadBodyPos, Asura_Vector_3(Asura_Physics_System::GetGravityDirection()), 0u, dbg_fRagdollMaxDistanceToFloor, false, Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
-                    pxOutput = Sniper2_LOS::TestAgainstEnvPlusPhysicsAndLiftsObj(&xInput, 0u, NULL);
-                    if (dbg_fRagdollMaxDistanceToFloor > pxOutput->m_fDistanceToIntersection) {
-                        xDeadBodyPos += Asura_Vector_3(Asura_Physics_System::GetGravityDirection()) * pxOutput->m_fDistanceToIntersection;
+        while (!xActorIt.Done())
+        {
+            Sniper2_ClientEntity_Actor *pxCurrent = xActorIt.GetCurrent();
+            if (pxCurrent && pxCurrent->IsAIActor())
+            {
+                if (pxCurrent->GetGuid() != m_xOwner.GetGuid())
+                {
+                    Asura_Vector_3 xOwnerPos(m_xOwner.GetCurrentPosition());
+                    Asura_Vector_3 xDeadBodyPos(pxCurrent->GetCurrentPosition());
+
+
+
+
+
+
+                    Asura_LOS_InputData xInput(xDeadBodyPos, Asura_Physics_System::GetGravityDirection(), 0, dbg_fRagdollMaxDistanceToFloor, false, s_usBaseFlagsIgnore);
+
+                    const Asura_LOS_OutputData *const pxOutput = Sniper2_LOS::TestAgainstEnvPlusPhysicsAndLiftsObj(&xInput, 0, NULL);
+                    if (pxOutput->m_fDistanceToIntersection < dbg_fRagdollMaxDistanceToFloor)
+                    {
+                        xDeadBodyPos += xInput.m_xDirection * pxOutput->m_fDistanceToIntersection;
                     }
+
                     Asura_Vector_3 xVectorToDeadBody = xDeadBodyPos - xOwnerPos;
-                    fDistanceToDeadBody = xVectorToDeadBody.Normalise();
-                    if (dbg_fPickupDeadBodyDistance >= fDistanceToDeadBody) {
+
+                    float fDistanceToDeadBody = xVectorToDeadBody.Normalise();
+
+
+                    if (fDistanceToDeadBody <= dbg_fPickupDeadBodyDistance)
+                    {
+
                         xVectorToDeadBody.y = 0.0f;
-                        fTheta = m_xDirForTests * xVectorToDeadBody;
-                        if (fTheta > dbg_fDeadBodyCosAngle) {
-                            pxOwnerPhys = m_xOwner.GetPhysicsObject();
-                            if (pxOwnerPhys != NULL) {
-                                if (pxOwnerPhys->GetCollisionObject()) {
-                                    Asura_OBB xPhysOBB(pxOwnerPhys->GetCollisionObject()->GetBoundingBox());
-                                    xPhysOBB.SetOrientation(Asura_AMatrix3x3(pxOwnerPhys->GetOrientation()));
-                                    Asura_AVector3 xStart(xOwnerPos);
-                                    Asura_AVector3 xOBBRecentre = xPhysOBB.GetCentre() * xPhysOBB.GetOrientation();
-                                    xRecentredStart.m_fX = xStart.m_fX;
-                                    xRecentredStart.m_fY = xStart.m_fY;
-                                    xRecentredStart.m_fZ = xStart.m_fZ;
-                                    xRecentredStart.m_fW = xStart.m_fW;
-                                    xRecentredStart += xOBBRecentre;
-                                    xPhysOBB.SetCentre(Asura_Maths::ZeroAVector3);
-                                    xDisplacement.m_fX = Asura_Maths::ZeroAVector3.m_fX;
-                                    xDisplacement.m_fY = Asura_Maths::ZeroAVector3.m_fY;
-                                    xDisplacement.m_fZ = Asura_Maths::ZeroAVector3.m_fZ;
-                                    xDisplacement.m_fW = Asura_Maths::ZeroAVector3.m_fW;
-                                    Asura_Physics_MovementQuery xMoveQuery(xRecentredStart, xDisplacement, xPhysOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK, Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore, false, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
-                                    xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
-                                    xMoveQuery.SetSecondHandleToIgnore(pxCurrent->GetPhysicsObjectHandle());
-                                    xMoveQuery.SetCollideWithStaticObjects(true);
-                                    xMoveQuery.SetCollideWithDynamicObjects(true);
-                                    xMoveQuery.SetCollideWithActorObjects(true);
-                                    xMoveQuery.SetCollideWithExternalControlObjects(true);
-                                    xMoveQuery.SetCollideWithEnvironment(true);
-                                    Asura_Vector_3 xLyingDirection(xDeadBodyOri.e12, 0.0f, xDeadBodyOri.e32);
-                                    if (xLyingDirection.ApproximatelyEquals(Asura_Maths::ZeroVector3, 9.99999997e-07f)) {
-                                        xLyingDirection.x = xDeadBodyOri.e13;
-                                        xLyingDirection.z = xDeadBodyOri.e33;
-                                    }
-                                    Asura_Maths::OrientationFromDirection(xDeadBodyOri, xLyingDirection);
-                                    uBestPickup = uNumPickupBPs;
-                                    uBestFallbackPickup = uNumPickupBPs;
-                                    fLowestReachableDistanceSquared = LargeFloat;
-                                    fLowestFallbackDistanceSquared = LargeFloat;
-                                    Asura_Vector_3 xFallbackOffsetWS(Asura_Maths::ZeroVector3);
-                                    Asura_Vector_3 xFallbackMQEndPos(Asura_Maths::ZeroVector3);
-                                    u = 0u;
-                                    for (; u < uNumPickupBPs; u = u + 1) {
-                                        xPickupBPs[u];
-                                        pxPickupBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, xPickupBPs[u]);
-                                        if (pxPickupBP != NULL) {
-                                            Asura_Vector_3 xWSOffset = xOffset * xDeadBodyOri;
-                                            Asura_AVector3 xTarget(xDeadBodyPos + xWSOffset);
-                                            xDisplacement = xTarget - xStart;
-                                            fDistanceSquared = xDisplacement.MagnitudeSquared();
-                                            if (fLowestReachableDistanceSquared > fDistanceSquared) {
-                                                xMoveQuery.SetDisplacement(xDisplacement);
-                                                Asura_Physics_MovementQuery_Results xNewResults(xMoveQuery);
-                                                xRecentredTarget.m_fX = xTarget.m_fX;
-                                                xRecentredTarget.m_fY = xTarget.m_fY;
-                                                xRecentredTarget.m_fZ = xTarget.m_fZ;
-                                                xRecentredTarget.m_fW = xTarget.m_fW;
-                                                xRecentredTarget += xOBBRecentre;
-                                                fAllowedDistance = (xRecentredTarget - xNewResults.GetEndPosition()).MagnitudeSquared();
-                                                if (Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric > fAllowedDistance) {
-                                                    fLowestReachableDistanceSquared = fDistanceSquared;
-                                                    uBestPickup = u;
-                                                }
-                                                if (fLowestFallbackDistanceSquared > fDistanceSquared && dbg_fPickUpBodyFallbackMaxDistanceSquared > fAllowedDistance) {
+                        xVectorToDeadBody.Normalise();
+                        float fTheta = m_xDirForTests * xVectorToDeadBody;
+
+
+                        if (fTheta > dbg_fDeadBodyCosAngle)
+                        {
+                            const Asura_Physics_Object *pxOwnerPhys = m_xOwner.GetPhysicsObject();
+                            if (pxOwnerPhys && pxOwnerPhys->GetCollisionObject())
+                            {
+
+                                Asura_OBB xPhysOBB(pxOwnerPhys->GetCollisionObject()->GetBoundingBox());
+
+
+
+
+                                xPhysOBB.SetOrientation(Asura_AMatrix3x3(pxOwnerPhys->GetOrientation()));
+
+                                Asura_AVector3 xStart(xOwnerPos);
+                                xStart.SetY(xStart.GetY() - s_fAllowanceFromMetric);
+                                Asura_AVector3 xOBBRecentre = xPhysOBB.GetCentre() * xPhysOBB.GetOrientation();
+
+                                Asura_AVector3 xRecentredStart = xStart;
+                                xRecentredStart += xOBBRecentre;
+                                xPhysOBB.SetCentre(Asura_Maths::ZeroAVector3);
+
+                                Asura_AVector3 xDisplacement = Asura_Maths::ZeroAVector3;
+                                Asura_Physics_MovementQuery xMoveQuery(xRecentredStart, xDisplacement, xPhysOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK, s_usBaseFlagsIgnore, false, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
+                                xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
+                                xMoveQuery.SetSecondHandleToIgnore(pxCurrent->GetPhysicsObjectHandle());
+                                xMoveQuery.SetCollideWithStaticObjects(true);
+                                xMoveQuery.SetCollideWithDynamicObjects(true);
+                                xMoveQuery.SetCollideWithActorObjects(true);
+                                xMoveQuery.SetCollideWithExternalControlObjects(true);
+                                xMoveQuery.SetCollideWithEnvironment(true);
+
+                                Asura_Matrix_3x3 xDeadBodyOri(pxCurrent->GetCurrentOrientation());
+
+
+                                Asura_Vector_3 xLyingDirection(xDeadBodyOri.e12, 0.0f, xDeadBodyOri.e32);
+
+
+                                if (xLyingDirection.ApproximatelyEquals(Asura_Maths::ZeroVector3, 0.000001f))
+                                {
+                                    xLyingDirection.x = xDeadBodyOri.e13;
+                                    xLyingDirection.z = xDeadBodyOri.e33;
+                                }
+
+                                xLyingDirection.Normalise();
+                                Asura_Maths::OrientationFromDirection(xDeadBodyOri, xLyingDirection);
+
+
+
+                                unsigned int uBestPickup = uNumPickupBPs;
+                                unsigned int uBestFallbackPickup = uNumPickupBPs;
+
+
+                                float fLowestReachableDistanceSquared = LargeFloat;
+                                float fLowestFallbackDistanceSquared = LargeFloat;
+                                Asura_Vector_3 xFallbackOffsetWS(Asura_Maths::ZeroVector3);
+                                Asura_Vector_3 xFallbackMQEndPos(Asura_Maths::ZeroVector3);
+
+                                for (unsigned int u = 0; u < uNumPickupBPs; u++)
+                                {
+
+
+
+                                    const Asura_Blueprint *pxPickupBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, xPickupBPs[u]);
+                                    if (pxPickupBP)
+                                    {
+
+
+
+
+
+
+
+                                        Asura_Vector_3 xOffset(pxPickupBP->GetParameterAsFloat(0x4488FEC4, 0.0f), pxPickupBP->GetParameterAsFloat(0x4488FEC5, 0.0f), pxPickupBP->GetParameterAsFloat(0x4488FEC6, 0.0f));
+                                        Asura_Vector_3 xWSOffset = xOffset * xDeadBodyOri;
+
+                                        Asura_AVector3 xTarget(xDeadBodyPos + xWSOffset);
+                                        xDisplacement = xTarget - xStart;
+                                        const float fDistanceSquared = xDisplacement.MagnitudeSquared();
+                                        if (fDistanceSquared < fLowestReachableDistanceSquared)
+                                        {
+                                            xMoveQuery.SetDisplacement(xDisplacement);
+                                            Asura_Physics_MovementQuery_Results xNewResults(xMoveQuery);
+
+                                            Asura_AVector3 xRecentredTarget = xTarget;
+                                            xRecentredTarget += xOBBRecentre;
+
+                                            float fAllowedDistance = (xRecentredTarget - xNewResults.GetEndPosition()).MagnitudeSquared();
+
+                                            if (fAllowedDistance < s_fAllowanceFromMetric * s_fAllowanceFromMetric)
+                                            {
+                                                fLowestReachableDistanceSquared = fDistanceSquared;
+                                                uBestPickup = u;
+                                            }
+
+
+
+                                            if (fDistanceSquared < fLowestFallbackDistanceSquared)
+                                            {
+                                                if (fAllowedDistance < dbg_fPickUpBodyFallbackMaxDistanceSquared)
+                                                {
                                                     fLowestFallbackDistanceSquared = fDistanceSquared;
                                                     uBestFallbackPickup = u;
                                                     xFallbackOffsetWS = xWSOffset;
-                                                    xFallbackMQEndPos = xNewResults.GetEndPosition() - xOBBRecentre;
+                                                    xFallbackMQEndPos = Asura_Vector_3(xNewResults.GetEndPosition() - xOBBRecentre);
+                                                    xFallbackMQEndPos.SetY(xFallbackMQEndPos.GetY() + s_fAllowanceFromMetric);
                                                 }
                                             }
                                         }
                                     }
-                                    if (uBestPickup < uNumPickupBPs) {
-                                        m_xMoveDirection = xLyingDirection;
-                                        m_xMovePosition = xDeadBodyPos;
-                                        m_uMoveBlueprint = xPickupBPs[uBestPickup];
-                                        xPickupBPs[uBestPickup];
-                                        m_eMoveType = SNIPER2_GRAB_BODY;
-                                        return;
-                                    } else {
-                                        if (uBestFallbackPickup < uNumPickupBPs) {
-                                            m_xMoveDirection = xLyingDirection;
-                                            m_xMovePosition = Asura_Vector_3(xFallbackMQEndPos) - xFallbackOffsetWS;
-                                            m_uMoveBlueprint = xPickupBPs[uBestFallbackPickup];
-                                            xPickupBPs[uBestFallbackPickup];
-                                            m_eMoveType = SNIPER2_GRAB_BODY;
-                                            return;
-                                        }
-                                    }
+                                }
+
+                                if (uBestPickup < uNumPickupBPs)
+                                {
+
+
+
+
+
+                                    m_xMoveDirection = xLyingDirection;
+                                    m_xMovePosition = xDeadBodyPos;
+                                    m_uMoveBlueprint = xPickupBPs[uBestPickup];
+
+                                    m_xOwner.SetCarryingBodyGuid(pxCurrent->GetGuid());
+
+                                    m_eMoveType = SNIPER2_GRAB_BODY;
+
+                                    return;
+                                }
+                                else if (uBestFallbackPickup < uNumPickupBPs)
+                                {
+
+                                    m_xMoveDirection = xLyingDirection;
+                                    m_xMovePosition = xFallbackMQEndPos - xFallbackOffsetWS;
+                                    m_uMoveBlueprint = xPickupBPs[uBestFallbackPickup];
+
+                                    m_xOwner.SetCarryingBodyGuid(pxCurrent->GetGuid());
+
+                                    m_eMoveType = SNIPER2_GRAB_BODY;
+
+                                    return;
                                 }
                             }
                         }
@@ -4847,219 +4905,161 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
             xActorIt.Next();
         }
     }
+
     m_eMoveType = SNIPER2_NONE;
 }
-// data: 0x01A399CC
-static float dbg_fChairHeight = 1.0f;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x017332F0
-// stop: incomplete: lifted draft (SIZE 2580 vs 2969 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
 {
-    Sniper2_ClientEntity_Actor *pxCurrent;
-    Asura_Vector_3 xVictimPos;
-    bool bSeated;
-    float fDisToVictim;
-    int iFlags;
-    Asura_Matrix_3x3 xVictimOri;
-    bool bSpaceCheckOK;
-    Asura_Bounding_Box xCollBB;
-    bool bNoHit;
-    Asura_Physics_RigidBodyInstance *pxRigidBody;
-    unsigned int uGuid;
-    unsigned int uBPHash;
-    const Asura_Blueprint *pxBlue;
-    float fDistanceFromObject;
-    float fLeftOffsetFromObject;
-    float fHeight;
     Asura_Hashed_List_It<Sniper2_ClientEntity_Actor> xActorIt(Sniper2_ClientEntity_Actor::GetList(), true);
-    while (!xActorIt.Done()) {
-        pxCurrent = xActorIt.GetCurrent();
-        if (pxCurrent != NULL) {
-            if (pxCurrent->IsAIActor()) {
-                if (pxCurrent->GetAllegianceBPHashID() != m_xOwner.GetAllegianceBPHashID()) {
-                    if (!pxCurrent->GetIsVehiclePassenger()) {
-                        if (pxCurrent->IsStandUp()) {
-                            bSeated = false;
-                            bSeated = (iFlags & 4096) != 0;
-                            Asura_Vector_3 xVectorToVictim = xVictimPos - m_xPosForTests;
-                            fDisToVictim = xVectorToVictim.Normalise();
-                            if (Sniper2_Actor_MoveTestsHandler::s_fStealthKillMaxDistance > fDisToVictim) {
-                                Asura_Vector_3 xVictimFacing(xVictimOri.e13, xVictimOri.e23, xVictimOri.e33);
-                                if (bSeated) {
-                                    xVictimFacing = xVictimFacing.operator-();
-                                }
-                                Asura_Vector_3 xVectToVictimFlat(xVectorToVictim);
-                                xVectToVictimFlat.y = 0.0f;
-                                if (xVectToVictimFlat * xVictimFacing > Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fStealthKillBehindAngle)) {
-                                    if (m_xLookDir * xVectToVictimFlat > Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fStealthKillFacingAngle)) {
-                                        bSpaceCheckOK = true;
-                                        if (!bSeated && dvs_bStealthKillUpperBodyTest) {
-                                            xCollBB.MinX = Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox().MinX;
-                                            xCollBB.MaxX = Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox().MaxX;
-                                            xCollBB.MinY = Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox().MinY;
-                                            xCollBB.MaxY = Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox().MaxY;
-                                            xCollBB.MinZ = Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox().MinZ;
-                                            xCollBB.MaxZ = Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox().MaxZ;
-                                            Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox();
-                                            xCollBB.MaxX = xCollBB.MaxX + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                                            xCollBB.MinX = xCollBB.MinX - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                                            xCollBB.MaxZ = xCollBB.MaxZ + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                                            xCollBB.MinZ = xCollBB.MinZ - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                                            xCollBB.MaxY = -Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck;
-                                            bSpaceCheckOK = IsVolumeFree(xCollBB, xVictimPos, xVictimOri, true, false, true);
-                                        }
-                                        if (bSpaceCheckOK) {
-                                            Asura_OBB xOBB(2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
-                                            Asura_AVector3 xStart(m_xPosForTests);
+    while (!xActorIt.Done())
+    {
+        Sniper2_ClientEntity_Actor *pxCurrent = xActorIt.GetCurrent();
+
+        if (pxCurrent && pxCurrent->IsAIActor() && m_xOwner.GetAllegianceBPHashID() != pxCurrent->GetAllegianceBPHashID() && !pxCurrent->IsDead() && !pxCurrent->GetIsVehiclePassenger() && pxCurrent->IsStandUp() && pxCurrent->GetGuid() != m_xOwner.GetGuid())
+        {
+            bool bSeated = false;
+            if (pxCurrent->GetAnimation())
+            {
+                int iFlags = pxCurrent->GetAnimation()->GetFlagsForAllAnimsLastFrame();
+                bSeated = (iFlags & 4096) != 0;
+            }
+            Asura_Vector_3 xVictimPos(pxCurrent->GetCurrentPosition());
+            Asura_Vector_3 xVectorToVictim = xVictimPos - m_xPosForTests;
+            float fDisToVictim = xVectorToVictim.Normalise();
+
+            if (fDisToVictim < s_fStealthKillMaxDistance)
+            {
+
+                Asura_Matrix_3x3 xVictimOri(pxCurrent->GetCurrentOrientation());
+                Asura_Vector_3 xVictimFacing(xVictimOri.e13, xVictimOri.e23, xVictimOri.e33);
 
 
 
-                                            Asura_AVector3 xDisplacement(xVectorToVictim * fDisToVictim);
-                                            Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
-                                            xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
-                                            if (pxCurrent->GetPhysicsObject()) {
-                                                xMoveQuery.SetSecondHandleToIgnore(pxCurrent->GetPhysicsObjectHandle());
-                                            }
-                                            xMoveQuery.SetCollideWithStaticObjects(true);
-                                            xMoveQuery.SetCollideWithDynamicObjects(true);
-                                            xMoveQuery.SetCollideWithActorObjects(true);
-                                            xMoveQuery.SetCollideWithEnvironment(true);
-                                            xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
-                                            Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-                                            bNoHit = false;
-                                            if (!pxCurrent->GetPhysicsObject() && !bNoHit) {
-                                                if (xMoveResults.GetLastCollidedObjectHandle() != -1) {
-                                                    pxRigidBody = Asura_Physics_RigidBodyInstance::GetInstancePointer(xMoveResults.GetLastCollidedObjectHandle());
+                if (bSeated)
+                {
+                    xVictimFacing = -xVictimFacing;
+                }
+
+                Asura_Vector_3 xVectToVictimFlat(xVectorToVictim);
+                xVectToVictimFlat.y = 0.0f;
+                xVectToVictimFlat.Normalise();
+
+                if (xVectToVictimFlat * xVictimFacing > Asura_Maths::Cosine(s_fStealthKillBehindAngle) && m_xLookDir * xVectToVictimFlat > Asura_Maths::Cosine(s_fStealthKillFacingAngle))
+                {
+                    bool bSpaceCheckOK = true;
+                    if (!bSeated && dvs_bStealthKillUpperBodyTest)
+                    {
+
+                        Asura_Bounding_Box xCollBB = Sniper2_Collision_Descriptor::GetDataByHash(0x33E5E679)->GetCollisionBox()->GetBoundingBox();
+                        xCollBB.MaxX += s_fAllowanceFromMetric;
+                        xCollBB.MinX -= s_fAllowanceFromMetric;
+                        xCollBB.MaxZ += s_fAllowanceFromMetric;
+                        xCollBB.MinZ -= s_fAllowanceFromMetric;
+                        xCollBB.MaxY = -s_fProneHeightCheck;
+                        bSpaceCheckOK = IsVolumeFree(xCollBB, xVictimPos, xVictimOri, true, false, true);
+                    }
+
+                    if (pxCurrent->GetCurrentAITargetGuid() != m_xOwner.GetGuid() && bSpaceCheckOK)
+                    {
+
+                        Asura_OBB xOBB(2.0f * s_fAllowanceFromMetric);
+                        Asura_AVector3 xStart(m_xPosForTests);
+                        if (bSeated)
+                        {
+                            xStart.SetY(xStart.GetY() - dbg_fChairHeight);
+                        }
+                        else
+                        {
+                            xStart.SetY(xStart.GetY() - (xOBB.GetHalfExtentY() + s_fAllowanceFromMetric));
+                        }
+                        Asura_AVector3 xDisplacement(xVectorToVictim * fDisToVictim);
+                        Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
+                        xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
+                        if (pxCurrent->GetPhysicsObject())
+                        {
+                            xMoveQuery.SetSecondHandleToIgnore(pxCurrent->GetPhysicsObjectHandle());
+                        }
+                        xMoveQuery.SetCollideWithStaticObjects(true);
+                        xMoveQuery.SetCollideWithDynamicObjects(true);
+                        xMoveQuery.SetCollideWithActorObjects(true);
+                        xMoveQuery.SetCollideWithEnvironment(true);
+                        xMoveQuery.SetFlagsToIgnore(s_usBaseFlagsIgnore);
+
+                        Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
+                        bool bNoHit = xMoveResults.GetLastCollisionNormal().Magnitude() == 0.0f;
+                        if (!pxCurrent->GetPhysicsObject() && !bNoHit)
+                        {
+                            if (xMoveResults.GetLastCollidedObjectHandle() != -1)
+                            {
 
 
-
-                                                    uGuid = 999u;
-                                                    bNoHit = true;
-                                                }
-                                            }
-                                            if (bNoHit) {
-                                                m_eMoveType = SNIPER2_STEALTH_KILL;
-                                                m_xMoveDirection = xVictimFacing.operator-();
-                                                m_xMovePosition = xVictimPos;
-                                                if (0.0f > xVictimPos.y - m_xPosForTests.y) {
-                                                    pxBlue = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, uBPHash);
-                                                    if (pxBlue != NULL) {
-                                                        fDistanceFromObject = pxBlue->GetParameterAsFloat(0x175B182A, 0.0f);
-                                                        fLeftOffsetFromObject = pxBlue->GetParameterAsFloat(0xE0AE400F, 0.0f);
-                                                        Asura_Quat xRotate(Asura_Euler_3(0.0f, Asura_Maths::Deg90, 0.0f));
-                                                        Asura_Vector_3 xLeftDir = xRotate.RotateVector(m_xMoveDirection);
-                                                        Asura_Vector_3 xFinalPosition = xVictimPos + m_xMoveDirection * fDistanceFromObject + xLeftDir * fLeftOffsetFromObject;
-                                                        xFinalPosition.y = xFinalPosition.y - Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck / 2.0f;
-                                                        fHeight = DistanceToObject(xFinalPosition, Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck, Asura_Vector_3(0.0f, 1.0f, 0.0f), 0.0f, false, NULL);
-                                                        if (fHeight != fINVALID_MEASUREMENT) {
-                                                            m_xMovePosition.y = fHeight - Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck / 2.0f + m_xMovePosition.y;
-                                                        }
-                                                    } else {
-                                                        m_xMovePosition.y = m_xPosForTests.y;
-                                                    }
-                                                }
-                                                m_uMoveTestsBits = m_uMoveTestsBits | 64;
-                                                if (bSeated) {
-                                                    m_uMoveTestsBits = m_uMoveTestsBits | 512;
-                                                }
-                                                return;
-                                            }
-                                        }
-                                    }
+                                Asura_Physics_RigidBodyInstance *pxRigidBody = Asura_Physics_RigidBodyInstance::GetInstancePointer(xMoveResults.GetLastCollidedObjectHandle());
+                                unsigned int uGuid = pxRigidBody ? pxRigidBody->GetAssociatedEntityGuid() : 999;
+                                if (uGuid == pxCurrent->GetGuid())
+                                {
+                                    bNoHit = true;
                                 }
                             }
+                        }
+
+                        if (bNoHit)
+                        {
+
+                            m_eMoveType = SNIPER2_STEALTH_KILL;
+                            m_xMoveDirection = -xVictimFacing;
+                            m_xMovePosition = xVictimPos;
+
+                            if (xVictimPos.y - m_xPosForTests.y < 0.0f)
+                            {
+                                unsigned int uBPHash = bSeated ? 0x9B4A7182 : 0x9356C105;
+
+                                Asura_Blueprint *pxBlue = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, uBPHash);
+                                if (pxBlue)
+                                {
+                                    float fDistanceFromObject = pxBlue->GetParameterAsFloat(0x175B182A, 0.0f);
+                                    float fLeftOffsetFromObject = pxBlue->GetParameterAsFloat(0xE0AE400F, 0.0f);
+                                    Asura_Quat xRotate(Asura_Euler_3(0.0f, Asura_Maths::Deg90, 0.0f));
+                                    Asura_Vector_3 xLeftDir = xRotate.RotateVector(m_xMoveDirection);
+                                    Asura_Vector_3 xFinalPosition = xVictimPos + m_xMoveDirection * fDistanceFromObject + xLeftDir * fLeftOffsetFromObject;
+                                    xFinalPosition.y -= s_fProneHeightCheck / 2.0f;
+                                    float fHeight = DistanceToObject(xFinalPosition, s_fProneHeightCheck, Asura_Vector_3(0.0f, 1.0f, 0.0f), 0.0f, false, NULL);
+                                    if (fHeight != fINVALID_MEASUREMENT)
+                                    {
+                                        m_xMovePosition.y += fHeight - s_fProneHeightCheck / 2.0f;
+                                    }
+                                }
+                                else
+                                {
+                                    m_xMovePosition.y = m_xPosForTests.y;
+                                }
+                            }
+
+                            m_xOwner.SetStealthKillTargetGuid(pxCurrent->GetGuid());
+
+                            m_bCanSkipStealthKillTest = true;
+                            if (bSeated)
+                            {
+                                m_bUseOtherVersionOfMove = true;
+                            }
+
+                            return;
                         }
                     }
                 }
             }
         }
+
         xActorIt.Next();
     }
+
     m_eMoveType = SNIPER2_NONE;
-    m_xOwner.SetStealthKillTargetGuid(999u);
-    m_uMoveTestsBits = m_uMoveTestsBits | 64;
+    m_xOwner.SetStealthKillTargetGuid(999);
+
+    m_bCanSkipStealthKillTest = true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017341B0
 void Sniper2_Actor_MoveTestsHandler::CheckDropBody()
 {
@@ -5106,164 +5106,164 @@ void Sniper2_Actor_MoveTestsHandler::CheckDropBody()
     m_eMoveType = SNIPER2_NONE;
 }
 
+
 // match: 0x017343D0
-// stop: incomplete: lifted draft (SIZE 1680 vs 2072 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
 {
-    float fHeight;
+    float fDistToObj = 0.0f;
+    float fHeight = 0.0f;
     float fTargetMinHeight;
-    float fDistToObj;
-    Asura_Bounding_Box xClimbTestBB;
-    unsigned int uVolumeTestBPHash;
-    int i;
-    fDistToObj = 0.0f;
-    fHeight = 0.0f;
     Asura_Vector_3 xAdjustment(0.0f, 0.0f, 0.0f);
-    if (bIsBigClimb) {
-        Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = Sniper2_Actor_MoveTestsHandler::s_uMoveColours[7];
-        fTargetMinHeight = Sniper2_Actor_MoveTestsHandler::s_fBigClimbHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    } else {
-        Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = Sniper2_Actor_MoveTestsHandler::s_uMoveColours[3];
-        fTargetMinHeight = Sniper2_Actor_MoveTestsHandler::s_fClimbHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
+
+    if (bIsBigClimb)
+    {
+        s_uCurrentColour = s_uMoveColours[SNIPER2_BIG_CLIMB];
+        fTargetMinHeight = s_fBigClimbHeight - s_fAllowanceFromMetric;
     }
-    if (HasObjectAhead(fTargetMinHeight, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance, false)) {
+    else
+    {
+        s_uCurrentColour = s_uMoveColours[SNIPER2_CLIMB_UP];
+        fTargetMinHeight = s_fClimbHeight - s_fAllowanceFromMetric;
+    }
+
+    if (HasObjectAhead(fTargetMinHeight, s_fLookAheadDistance, false))
+    {
 
 
-        m_eMoveType = SNIPER2_NONE;
-        return;
+
+        fDistToObj = DistanceToObject(m_xPosForTests - Asura_Vector_3(0.0f, fTargetMinHeight, 0.0f), s_fLookAheadDistance + s_fObjectDetectionBoxesDepth, m_xDirForTests, 0.2f, false, &m_xMoveDirection);
+
+
+        if (fDistToObj > s_fLookAheadDistance + s_fObjectDetectionBoxesDepth || Asura_Maths::Abs(m_xMoveDirection.y) > Asura_Maths::Cosine(s_fVerticalityAngleLimit))
+        {
+
+            m_eMoveType = SNIPER2_NONE;
+            return;
+        }
+
         Asura_Matrix_3x3 xMat;
-        Asura_Maths::OrientationFromDirection(xMat, m_xMoveDirection.operator-());
+        Asura_Maths::OrientationFromDirection(xMat, -m_xMoveDirection);
         Asura_Vector_3 xLeftDir(-xMat.e11, 0.0f, -xMat.e31);
+        xLeftDir.Normalise();
+
         Asura_Vector_3 xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj;
-        fHeight = ObjectHeight(2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + fTargetMinHeight, fTargetMinHeight, xBoxPos + m_xDirForTests * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric, false);
-        if (fTargetMinHeight <= fHeight) {
-            if (fHeight > 2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + fTargetMinHeight) {
+
+
+        fHeight = ObjectHeight(2.0f * s_fAllowanceFromMetric + fTargetMinHeight, fTargetMinHeight, xBoxPos + m_xDirForTests * s_fAllowanceFromMetric, false);
+
+        if (fHeight < fTargetMinHeight || fHeight > 2.0f * s_fAllowanceFromMetric + fTargetMinHeight)
+        {
+
+            m_eMoveType = SNIPER2_NONE;
+            return;
+        }
+        else
+        {
+            m_bCanSkipClimbUpTest = true;
+
+
+            Asura_Bounding_Box xClimbTestBB;
+
+            if (!SetBoxSizeFromBlueprint(xClimbTestBB, 0x0ABD79D7))
+            {
                 m_eMoveType = SNIPER2_NONE;
                 return;
-            } else {
-                m_uMoveTestsBits = m_uMoveTestsBits | 1;
-                if (!SetBoxSizeFromBlueprint(xClimbTestBB, 0xABD79D7)) {
+            }
+
+            xBoxPos.y -= fHeight;
+
+            if (!IsVolumeFree(xClimbTestBB, xBoxPos, xMat, true, false, true))
+            {
+
+                m_eMoveType = SNIPER2_NONE;
+                return;
+            }
+            else
+            {
+
+                unsigned int uVolumeTestBPHash = 0;
+
+                if (bIsBigClimb)
+                {
+                    uVolumeTestBPHash = 0xC894CCBE;
+                }
+                else
+                {
+                    uVolumeTestBPHash = 0xF92D4FBE;
+                }
+
+                if (!SetBoxSizeFromBlueprint(xClimbTestBB, uVolumeTestBPHash))
+                {
                     m_eMoveType = SNIPER2_NONE;
                     return;
                 }
-                xBoxPos.y = xBoxPos.y - fHeight;
-                if (!IsVolumeFree(xClimbTestBB, xBoxPos, xMat, true, false, true)) {
+
+                xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj;
+
+
+                xAdjustment = AdjustmentForWidthRestriction(xBoxPos - m_xMoveDirection * s_fAllowanceFromMetric + Asura_Vector_3(0.0f, xClimbTestBB.MaxY, 0.0f), xLeftDir, -xClimbTestBB.MinX, xClimbTestBB.MaxX, false);
+
+
+                xBoxPos += xAdjustment;
+
+                if (!IsVolumeFree(xClimbTestBB, xBoxPos, xMat, true, true, true))
+                {
+
                     m_eMoveType = SNIPER2_NONE;
                     return;
-                } else {
-                    uVolumeTestBPHash = 0u;
-                    if (!SetBoxSizeFromBlueprint(xClimbTestBB, uVolumeTestBPHash)) {
-                        m_eMoveType = SNIPER2_NONE;
-                        return;
-                    }
-                    xBoxPos = m_xPosForTests + m_xDirForTests * fDistToObj;
-                    xAdjustment = AdjustmentForWidthRestriction(xBoxPos - m_xMoveDirection * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + Asura_Vector_3(0.0f, xClimbTestBB.MaxY, 0.0f), xLeftDir, -xClimbTestBB.MinX, xClimbTestBB.MaxX, false);
-                    xBoxPos += xAdjustment;
-                    if (!IsVolumeFree(xClimbTestBB, xBoxPos, xMat, true, true, true)) {
-                        m_eMoveType = SNIPER2_NONE;
-                        return;
-                    } else {
-                        xClimbTestBB.MinX = -2.0f * fCODE_METRIC_SAFETY;
-                        xClimbTestBB.MaxX = 2.0f * fCODE_METRIC_SAFETY;
-                        xClimbTestBB.MinZ = -2.0f * fCODE_METRIC_SAFETY;
-                        xClimbTestBB.MaxZ = 2.0f * fCODE_METRIC_SAFETY;
-                        xClimbTestBB.MinY = -Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric / 2.0f;
-                        xClimbTestBB.MaxY = Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric / 2.0f;
-                        xBoxPos.y = xBoxPos.y - fHeight;
-                        Asura_Vector_3 xLoopPos;
-                        i = 0;
-                        for (; i < 2; i = i + 1) {
-                            xLoopPos = xBoxPos - xLeftDir * (Sniper2_Actor_MoveTestsHandler::s_fMinMantleWidth - 2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric) * (float)i;
-                            if (IsVolumeFree(xClimbTestBB, xLoopPos, xMat, true, false, true)) {
-                                m_eMoveType = SNIPER2_NONE;
-                                return;
-                            }
+                }
+                else
+                {
+
+
+                    xClimbTestBB.MinX = -2.0f * fCODE_METRIC_SAFETY;
+                    xClimbTestBB.MaxX = 2.0f * fCODE_METRIC_SAFETY;
+                    xClimbTestBB.MinZ = -2.0f * fCODE_METRIC_SAFETY;
+                    xClimbTestBB.MaxZ = 2.0f * fCODE_METRIC_SAFETY;
+                    xClimbTestBB.MinY = -s_fAllowanceFromMetric / 2.0f;
+                    xClimbTestBB.MaxY = s_fAllowanceFromMetric / 2.0f;
+
+
+                    xBoxPos = m_xPosForTests + xAdjustment + m_xDirForTests * (s_fMinMantleDepth / 2.0f + fDistToObj) + xLeftDir * (s_fMinMantleWidth / 2.0f - s_fAllowanceFromMetric);
+                    xBoxPos.y -= fHeight;
+
+                    Asura_Vector_3 xLoopPos;
+                    for (int i = 0; i < 2; i++)
+                    {
+                        xLoopPos = xBoxPos - xLeftDir * ((s_fMinMantleWidth - 2.0f * s_fAllowanceFromMetric) * static_cast<float>(i));
+
+
+                        if (IsVolumeFree(xClimbTestBB, xLoopPos, xMat, true, false, true))
+                        {
+                            m_eMoveType = SNIPER2_NONE;
+                            return;
                         }
-                        if (bIsBigClimb) {
-                            m_eMoveType = SNIPER2_BIG_CLIMB;
-                        } else {
-                            m_eMoveType = SNIPER2_CLIMB_UP;
-                        }
-                        m_xMovePosition = m_xPosForTests + m_xDirForTests * fDistToObj + xAdjustment;
-                        m_xMovePosition.y = m_xMovePosition.y - (fHeight - (fTargetMinHeight + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric));
                     }
+
+
+                    if (bIsBigClimb)
+                    {
+
+                        m_eMoveType = SNIPER2_BIG_CLIMB;
+                    }
+                    else
+                    {
+                        m_eMoveType = SNIPER2_CLIMB_UP;
+                    }
+
+                    m_xMovePosition = m_xPosForTests + m_xDirForTests * fDistToObj + xAdjustment;
+
+                    m_xMovePosition.y -= fHeight - (fTargetMinHeight + s_fAllowanceFromMetric);
                 }
             }
-            return;
-            m_eMoveType = SNIPER2_NONE;
         }
     }
+    else
+    {
+
+        m_eMoveType = SNIPER2_NONE;
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01734DF0
 bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
 {
@@ -5554,134 +5554,134 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
 
 
 
+
 // match: 0x017367D0
-// stop: incomplete: lifted draft (SIZE 2012 vs 2212 bytes)
 bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCenterPosition, const Asura_Vector_3 &xCoverNormal, bool bDoRetest)
 {
-    float fMinX;
-    bool bNeedsReTesting;
-    Asura_Bounding_Box xCoverTestBB;
-    unsigned int uCurrentColour;
-    int i;
-    int j;
-    float fDistOffsetHigh;
-    float fDistOffset;
-    float fDistOffsetLow;
-    float fDist;
+
+
+
+
+
+
+
     Asura_Matrix_3x3 xMat;
     Asura_Maths::OrientationFromDirection(xMat, xCoverNormal);
-    xCoverTestBB.MinZ = -Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    xCoverTestBB.MaxZ = Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
+
+
+    Asura_Bounding_Box xCoverTestBB;
+    xCoverTestBB.MinZ = -s_fAllowanceFromMetric;
+    xCoverTestBB.MaxZ = s_fAllowanceFromMetric;
     Asura_Collision_Box xCollBoxForTest(xCoverTestBB);
     Asura_Vector_3 xDirToUseWhenFailed;
     Asura_Vector_3 xStartPosToUseWhenFailed;
-    bNeedsReTesting = false;
-    fMinX = -Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 2.0f;
-    uCurrentColour = Sniper2_Actor_MoveTestsHandler::s_uCurrentColour;
-    if (!bDoRetest) {
-        Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = 0xFF8800FF;
+    bool bNeedsReTesting = false;
+    float fMinX = -s_fCoverMinimumWidth / 2.0f;
+    unsigned int uCurrentColour = s_uCurrentColour;
+
+    if (!bDoRetest)
+    {
+        s_uCurrentColour = 0xFF8800FF;
     }
-    i = 0;
-    for (; i < 2 && !bNeedsReTesting; i = i + 1) {
-        j = 0;
-        for (; j < 2 && !bNeedsReTesting; j = j + 1) {
-            xCoverTestBB.MinY = Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 3.0f - (float)i * Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight * 0.800000012f;
-            xCoverTestBB.MaxY = Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 3.0f + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric - (float)i * Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight * 0.800000012f;
-            xCoverTestBB.MinX = (float)j * (Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric) + fMinX;
-            xCoverTestBB.MaxX = fMinX + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + (float)j * (Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
-            if (IsVolumeFree(xCoverTestBB, xCenterPosition, xMat, true, false, true)) {
-                if (j == 0) {
+
+
+    for (int i = 0; i < 2 && !bNeedsReTesting; i++)
+    {
+        for (int j = 0; j < 2 && !bNeedsReTesting; j++)
+        {
+            xCoverTestBB.MinY = s_fCoverMinimumHeight / 3.0f - static_cast<float>(i) * s_fCoverMinimumHeight * 0.8f;
+            xCoverTestBB.MaxY = s_fCoverMinimumHeight / 3.0f + s_fAllowanceFromMetric - static_cast<float>(i) * s_fCoverMinimumHeight * 0.8f;
+            xCoverTestBB.MinX = fMinX + static_cast<float>(j) * (s_fCoverMinimumWidth - s_fAllowanceFromMetric);
+            xCoverTestBB.MaxX = fMinX + s_fAllowanceFromMetric + static_cast<float>(j) * (s_fCoverMinimumWidth - s_fAllowanceFromMetric);
+
+            if (IsVolumeFree(xCoverTestBB, xCenterPosition, xMat, true, false, true))
+            {
+
+                if (j == 0)
+                {
                     xDirToUseWhenFailed = Asura_Vector_3(xMat.e11, xMat.e21, xMat.e31);
-                } else {
+                }
+                else
+                {
                     xDirToUseWhenFailed = Asura_Vector_3(-xMat.e11, -xMat.e21, -xMat.e31);
                 }
-                xStartPosToUseWhenFailed.y = Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 3.0f + xCenterPosition.y + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
+
+
+                xStartPosToUseWhenFailed = xCenterPosition - xDirToUseWhenFailed * (s_fCoverMinimumWidth / 2.0f) - xCoverNormal * (s_fAllowanceFromMetric / 2.0f);
+                xStartPosToUseWhenFailed.y = s_fCoverMinimumHeight / 3.0f + xCenterPosition.y + s_fAllowanceFromMetric;
                 bNeedsReTesting = true;
             }
         }
     }
-    if (bNeedsReTesting && bDoRetest) {
-        fDistOffsetLow = DistanceToObject(xStartPosToUseWhenFailed, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric, xDirToUseWhenFailed, 0.0f, false, NULL);
-        if (fDistOffsetLow == fINVALID_MEASUREMENT) {
+
+
+    if (bNeedsReTesting && bDoRetest)
+    {
+
+        float fDistOffsetLow = DistanceToObject(xStartPosToUseWhenFailed, s_fCoverMinimumWidth + s_fAllowanceFromMetric, xDirToUseWhenFailed, 0.0f, false, NULL);
+        if (fDistOffsetLow == fINVALID_MEASUREMENT)
+        {
             fDistOffsetLow = 0.0f;
         }
-        xStartPosToUseWhenFailed.y = xStartPosToUseWhenFailed.y - (Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
-        fDistOffsetHigh = DistanceToObject(xStartPosToUseWhenFailed, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric, xDirToUseWhenFailed, 0.0f, false, NULL);
-        if (fDistOffsetHigh == fINVALID_MEASUREMENT) {
+
+
+        xStartPosToUseWhenFailed.y -= s_fCoverMinimumHeight - s_fAllowanceFromMetric;
+        float fDistOffsetHigh = DistanceToObject(xStartPosToUseWhenFailed, s_fCoverMinimumWidth + s_fAllowanceFromMetric, xDirToUseWhenFailed, 0.0f, false, NULL);
+        if (fDistOffsetHigh == fINVALID_MEASUREMENT)
+        {
             fDistOffsetHigh = 0.0f;
         }
-        fDistOffset = Asura_Maths::Max<float>(fDistOffsetHigh, fDistOffsetLow);
+
+        float fDistOffset = Asura_Maths::Max(fDistOffsetHigh, fDistOffsetLow);
         xCenterPosition += xDirToUseWhenFailed * fDistOffset;
+
+
         return CoverSizeVerification(xCenterPosition, xCoverNormal, false);
-    } else {
-        if (bNeedsReTesting && !bDoRetest) {
-            Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = uCurrentColour;
-            return false;
-        } else {
-            fDistOffset = 0.0f;
-            Asura_Vector_3 xDir(xMat.e11, xMat.e21, xMat.e31);
-            Asura_Vector_3 xDiff = m_xPosForTests - xCenterPosition + xDir * Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 2.0f;
-            Asura_Vector_3 xDiff2 = m_xPosForTests - xCenterPosition - xDir * Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 2.0f;
-            xDir = xDir.operator-();
-            fDist = DistanceToObject(xCenterPosition - xDir * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + xCoverNormal * fCODE_METRIC_SAFETY * 2.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 2.0f, xDir, 0.0f, false, NULL);
-            Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = uCurrentColour;
-            if (fDist != fINVALID_MEASUREMENT) {
-                if (bDoRetest) {
-                    fDistOffset = fDist - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                    xCenterPosition -= xDir * fDistOffset;
-                    return CoverSizeVerification(xCenterPosition, xCoverNormal, false);
-                }
-            } else {
-                return true;
+    }
+    else if (bNeedsReTesting && !bDoRetest)
+    {
+        s_uCurrentColour = uCurrentColour;
+        return false;
+    }
+    else
+    {
+
+
+        float fDistOffset = 0.0f;
+        Asura_Vector_3 xDir(xMat.e11, xMat.e21, xMat.e31);
+
+
+
+        Asura_Vector_3 xDiff = m_xPosForTests - (xCenterPosition + xDir * (s_fCoverMinimumWidth / 2.0f));
+        Asura_Vector_3 xDiff2 = m_xPosForTests - (xCenterPosition - xDir * (s_fCoverMinimumWidth / 2.0f));
+        if (xDiff.Magnitude() < xDiff2.Magnitude())
+        {
+            xDir = -xDir;
+        }
+
+
+
+        float fDist = DistanceToObject(xCenterPosition - xDir * s_fAllowanceFromMetric + xCoverNormal * fCODE_METRIC_SAFETY * 2.0f, s_fCoverMinimumWidth / 2.0f, xDir, 0.0f, false, NULL);
+        s_uCurrentColour = uCurrentColour;
+
+        if (fDist != fINVALID_MEASUREMENT)
+        {
+            if (bDoRetest)
+            {
+
+                fDistOffset = fDist - s_fAllowanceFromMetric;
+                xCenterPosition -= xDir * fDistOffset;
+                return CoverSizeVerification(xCenterPosition, xCoverNormal, false);
             }
+        }
+        else
+        {
+
+            return true;
         }
     }
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x017372A0
@@ -5796,165 +5796,255 @@ bool Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint(Asura_Bounding_Box 
     }
 }
 // match: 0x01737C10
-// stop: incomplete: lifted draft (SIZE 1326 vs 2474 bytes)
-bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, const Asura_Vector_3 &xCoverExit, unsigned int *puParamID) {
-    const Asura_Blueprint *pxBlueprint;
-    const Sniper2_Actor_AnimStateData *pxAnimData;
-    bool bMovingForwards;
-    Sniper2_MovementSpeed eMovementSpeed;
-    unsigned int uParamID;
-    Asura_Matrix_3x3 xOri;
-    bool bWasStandUp;
-    bool bWasCrouching;
-    bool bWasIncapacitated;
-    bool bWasProne;
+bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, const Asura_Vector_3 &xCoverExit, unsigned int *puParamID)
+{
+    const Sniper2_Actor_AnimStateData *pxAnimData = pxActor ? pxActor->GetCurrentAnimStateData() : NULL;
+    if (!pxAnimData) return false;
 
 
 
-    pxAnimData = NULL;
-    if (pxAnimData == NULL) {
-        return false;
-    }
-    pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, pxAnimData->GetMovesBPHashID());
-    if (pxBlueprint == NULL) {
-        return false;
-    }
-    if (eMoveType != SNIPER2_TO_PRONE && eMoveType != SNIPER2_TO_STAND && eMoveType != SNIPER2_TO_CROUCH) {
-        if (eMoveType == SNIPER2_TO_INCAPACITATED) {
-            eMovementSpeed = pxActor->GetMovementSpeed();
-            Asura_Vector_3 xFacing(xOri.e13, 0.0f, xOri.e33);
-            Asura_Vector_3 xVel;
-            bMovingForwards = false;
-            bMovingForwards = false;
-            uParamID = 0u;
-            if (eMoveType == SNIPER2_TO_PRONE) {
+    const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, pxAnimData->GetMovesBPHashID());
+    if (!pxBlueprint) return false;
 
 
 
-                bWasCrouching = pxActor->IsCrouching();
 
 
-
-                bWasStandUp = pxActor->IsStandUp();
-
-
-
-                bWasIncapacitated = pxActor->IsIncapacitated();
-                if (bWasIncapacitated) {
-                    uParamID = 0x83A40F3;
-                } else {
-                    if (bWasCrouching) {
-                        if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
-
-                            uParamID = 0x772AE7C1;
-                        }
-                    } else {
-                        if (bWasStandUp) {
-                            if (eMovementSpeed != SNIPER2_MOVESPEED_BEGIN) {
-                                if (!bMovingForwards) {
-                                    uParamID = 0x209AEBDD;
-                                }
-
-                            } else {
-                                uParamID = 0x209AEBDD;
-                            }
-                        }
-                    }
-                }
-            } else {
-                if (eMoveType == SNIPER2_TO_STAND) {
-
-
-
-                    bWasCrouching = pxActor->IsCrouching();
-
-
-
-                    bWasProne = pxActor->IsProned();
-                    if (bWasProne) {
-                        if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
-
-                            uParamID = 0x995C50B9;
-                        }
-                    } else {
-                        if (bWasCrouching) {
-                            if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
-
-                                uParamID = 0xCC8ACC4F;
-                            }
-                        }
-                    }
-                } else {
-                    if (eMoveType == SNIPER2_TO_INCAPACITATED) {
-
-
-
-                        bWasCrouching = pxActor->IsCrouching();
-
-
-
-                        bWasProne = pxActor->IsProned();
-                        if (bWasCrouching) {
-                            uParamID = 0x54A31EF9;
-                        }
-
-                    } else {
-                        if (eMoveType == SNIPER2_TO_CROUCH) {
-
-
-
-                            bWasStandUp = pxActor->IsStandUp();
-
-
-
-                            bWasProne = pxActor->IsProned();
-
-
-
-                            bWasIncapacitated = pxActor->IsIncapacitated();
-                            if (bWasIncapacitated) {
-                                uParamID = 0xEC0625AF;
-                            } else {
-                                if (bWasProne) {
-                                    if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
-
-                                        uParamID = 0x28896177;
-                                    }
-                                } else {
-                                    if (bWasStandUp) {
-                                        if (!(eMovementSpeed != SNIPER2_MOVESPEED_BEGIN)) {
-
-                                            uParamID = 0xDFBAD805;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (puParamID != NULL) {
-                *puParamID = uParamID;
-            }
-            return pxBlueprint->GetParameterAsHash(uParamID, 0u) != 0;
+    if (eMoveType == SNIPER2_TO_PRONE || eMoveType == SNIPER2_TO_STAND || eMoveType == SNIPER2_TO_CROUCH || eMoveType == SNIPER2_TO_INCAPACITATED)
+    {
+        Sniper2_MovementSpeed eMovementSpeed = pxActor->GetMovementSpeed();
+        Asura_Matrix_3x3 xOri(pxActor->GetCurrentOrientation());
+        Asura_Vector_3 xFacing(xOri.e13, 0.0f, xOri.e33);
+        xFacing.Normalise();
+        Asura_Vector_3 xVel;
+        pxActor->GetCurrentVelocity(xVel);
+        bool bMovingForwards = false;
+        if (xVel.MagnitudeSquared() > 0.0001f)
+        {
+            xVel.Normalise();
+            bMovingForwards = xVel * xFacing >= 0.7f;
         }
-        if (eMoveType == SNIPER2_EXIT_COVER) {
-            uParamID = 0u;
-            if (pxActor->IsEmergedFromCover()) {
-                if (!pxActor->IsCrouching()) {
+
+        unsigned int uParamID = 0;
+        if (eMoveType == SNIPER2_TO_PRONE)
+        {
+            bool bWasCrouching = pxActor->IsProned() ? pxActor->WasCrouching() : pxActor->IsCrouching();
+            bool bWasStandUp = pxActor->IsProned() ? pxActor->WasStandUp() : pxActor->IsStandUp();
+            bool bWasIncapacitated = pxActor->IsProned() ? pxActor->WasIncapacitated() : pxActor->IsIncapacitated();
+            if (bWasIncapacitated)
+            {
+                uParamID = 0x083A40F3;
+            }
+            else if (bWasCrouching)
+            {
+                if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)
+                {
+
+                    if (!bMovingForwards)
+                    {
+                        uParamID = 0x772AE7C1;
+                    }
+                    else
+                    {
+                        uParamID = 0x62CE588F;
+                    }
+                }
+                else
+                {
+                    uParamID = 0x772AE7C1;
+                }
+            }
+            else if (bWasStandUp)
+            {
+                if (eMovementSpeed != SNIPER2_MOVESPEED_IDLE)
+                {
+
+                    if (!bMovingForwards)
+                    {
+                        uParamID = 0x209AEBDD;
+                    }
+                    else if (eMovementSpeed >= SNIPER2_MOVESPEED_MEDIUM)
+                    {
+
+
+                        uParamID = 0x23F47B12;
+                    }
+                    else
+                    {
+                        uParamID = 0x4ADB6550;
+                    }
+                }
+
+                else
+                {
+                    uParamID = 0x209AEBDD;
+                }
+            }
+        }
+        else if (eMoveType == SNIPER2_TO_STAND)
+        {
+            bool bWasCrouching = pxActor->IsStandUp() ? pxActor->WasCrouching() : pxActor->IsCrouching();
+            bool bWasProne = pxActor->IsStandUp() ? pxActor->WasProne() : pxActor->IsProned();
+            if (bWasProne)
+            {
+                if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)
+                {
+
+                    if (!bMovingForwards)
+                    {
+                        uParamID = 0x995C50B9;
+                    }
+                    else
+                    {
+                        uParamID = 0x87B1AEE4;
+                    }
+                }
+                else
+                {
+                    uParamID = 0x995C50B9;
+                }
+            }
+            else if (bWasCrouching)
+            {
+                if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)
+                {
+
+                    if (!bMovingForwards)
+                    {
+                        uParamID = 0xCC8ACC4F;
+                    }
+                    else
+                    {
+                        uParamID = 0xD25617FA;
+                    }
+                }
+                else
+                {
                     uParamID = 0xCC8ACC4F;
                 }
-            } else {
+            }
+        }
 
+        else if (eMoveType == SNIPER2_TO_INCAPACITATED)
+        {
+            bool bWasCrouching = pxActor->IsIncapacitated() ? pxActor->WasCrouching() : pxActor->IsCrouching();
+            bool bWasProne = pxActor->IsIncapacitated() ? pxActor->WasProne() : pxActor->IsProned();
+            if (bWasCrouching)
+            {
+                uParamID = 0x54A31EF9;
+            }
+            else if (bWasProne)
+            {
+                uParamID = 0x6E069963;
+            }
+            else
+            {
+                uParamID = 0xD74B4715;
+            }
+        }
+        else if (eMoveType == SNIPER2_TO_CROUCH)
+        {
+            bool bWasStandUp = pxActor->IsCrouching() ? pxActor->WasStandUp() : pxActor->IsStandUp();
+            bool bWasProne = pxActor->IsCrouching() ? pxActor->WasProne() : pxActor->IsProned();
+            bool bWasIncapacitated = pxActor->IsCrouching() ? pxActor->WasIncapacitated() : pxActor->IsIncapacitated();
+            if (bWasIncapacitated)
+            {
+                uParamID = 0xEC0625AF;
+            }
+            else if (bWasProne)
+            {
+                if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)
+                {
 
-                uParamID = 0x5656A6FB;
+                    if (!bMovingForwards)
+                    {
+                        uParamID = 0x28896177;
+                    }
+                    else
+                    {
+                        uParamID = 0x2247575E;
+                    }
+                }
+                else
+                {
+                    uParamID = 0x28896177;
+                }
+            }
+            else if (bWasStandUp)
+            {
+                if (eMovementSpeed != SNIPER2_MOVESPEED_IDLE)
+                {
+
+                    if (!bMovingForwards)
+                    {
+                        uParamID = 0xDFBAD805;
+                    }
+                    else
+                    {
+                        uParamID = 0xFD898CF2;
+                    }
+                }
+                else
+                {
+                    uParamID = 0xDFBAD805;
+                }
+            }
+        }
+
+        if (puParamID)
+        {
+            *puParamID = uParamID;
+        }
+
+        return pxBlueprint->GetParameterAsHash(uParamID, 0) != 0;
+    }
+    else if (eMoveType == SNIPER2_EXIT_COVER)
+    {
+        unsigned int uParamID = 0;
+        if (pxActor->IsEmergedFromCover())
+        {
+            if (!pxActor->IsCrouching())
+            {
+                uParamID = 0xCC8ACC4F;
+            }
+        }
+        else
+        {
+            if (pxActor->GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE || xCoverExit.GetZ() != 0.0f)
+            {
+                if (xCoverExit.GetZ() > 0.0f)
+                {
+                    uParamID = 0x5656A6FB;
+                }
+                else if (xCoverExit.GetZ() < 0.0f)
+                {
+                    uParamID = 0x4F83447F;
+                }
+                else
+                {
+                    uParamID = 0x960F1702;
+                }
+            }
+            else
+            {
                 uParamID = 0x31A89E51;
             }
-            return pxBlueprint->GetParameterAsHash(uParamID, 0u) != 0;
         }
+
+        return pxBlueprint->GetParameterAsHash(uParamID, 0) != 0;
     }
-    return true;
+    else
+    {
+        return true;
+    }
 }
+
+
+
+
+
+
+
 
 
 // pdbx: globals the PDB places in Sniper2_Actor_MoveTestsHandler.obj (their lines are not recorded):
