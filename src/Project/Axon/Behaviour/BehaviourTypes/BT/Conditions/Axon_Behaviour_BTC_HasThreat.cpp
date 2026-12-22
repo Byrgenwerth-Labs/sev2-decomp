@@ -5,8 +5,8 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Rendering/Asura_Font_System.h"
 
+
 // data: 0x01E6AFA5
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Axon_Behaviour_BTC_HasThreat::s_bHasThreat = false;
 
 
@@ -32,8 +32,8 @@ bool Axon_Behaviour_BTC_HasThreat::s_bHasThreat = false;
 
 
 
+
 // match: 0x01838470
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Axon_Behaviour_BTC_HasThreat::Axon_Behaviour_BTC_HasThreat(Axon_Brain &xBrain)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTC_HAS_THREAT, xBrain)
 {
@@ -45,8 +45,8 @@ Axon_Behaviour_BTC_HasThreat::Axon_Behaviour_BTC_HasThreat(Axon_Brain &xBrain)
 
 
 
+
 // match: 0x01838590
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Axon_Behaviour_BTC_HasThreat::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_HAS_THREAT) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
@@ -69,16 +69,16 @@ void Axon_Behaviour_BTC_HasThreat::ReadFromChunkStream(Asura_Chunk_Stream &xStre
 
 
 
+
 // match: 0x01838740
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Axon_Behaviour_BTC_HasThreat::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
     PARENT::WriteToChunkStream(xStream);
 }
 
+
 // match: 0x018387B0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Axon_Behaviour_BTC_HasThreat::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
@@ -86,14 +86,14 @@ void Axon_Behaviour_BTC_HasThreat::RenderDebugInfo(Asura_Vector_2 &xTextPos)
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
 
+
 // match: 0x018388B0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Axon_Behaviour_BTC_HasThreat::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     return s_bHasThreat;
 }
+
 // match: 0x018388F0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Axon_Behaviour_BTC_HasThreat::ConsoleCmd_SetHasThreat(bool bHasThreat, bool bInterrogate, bool bHelp)
 {
     if (bHelp) {
