@@ -896,6 +896,34 @@ static int test_header_static_copies(const char *base_dir) {
     return 0;
 }
 
+/* ---- conversions to the class's template argument, and functions of the toolchain's headers -------------------- */
+
+static int test_template_conversions(void) {
+    CHECK(annot_names_agree("Wrap<Foo>::operator Foo &", "operator T &", true));
+    CHECK(annot_names_agree("Wrap<Foo>::operator Foo const &", "operator const T &", true));
+    CHECK(annot_names_agree("Wrap<Foo>::operator Foo const &", "Wrap::operator T const &", true));
+    CHECK(annot_names_agree("N::Pair<A,B<C> >::operator B<C> *", "Pair<K,V>::operator V *", true));
+    CHECK(!annot_names_agree("Wrap<Foo>::operator Foo &", "operator const T &", true));
+    CHECK(!annot_names_agree("Wrap<Foo>::operator Foo const &", "operator T &", true));
+    CHECK(!annot_names_agree("Wrap<Foo>::operator Foo &", "Other::operator T &", true));
+    CHECK(!annot_names_agree("Wrap<Foo>::operator Bar &", "operator T &", true)); /* not the class's argument */
+    CHECK(!annot_names_agree("Foo::operator Bar &", "operator T &", true));       /* not a template */
+    CHECK(!annot_names_agree("Wrap<Foo>::operator Foo &", "operator T &", false));
+
+    PdbFunc a = {.va = 0x1000, .name = "Wrap<Foo>::operator Foo &", .file = "c:\\w.h", .sig = "", .line = 5};
+    PdbFunc b = {.va = 0x2000, .name = "Wrap<Bar>::operator Bar &", .file = "c:\\w.h", .sig = "", .line = 5};
+    PdbFunc d = {.va = 0x3000, .name = "Wrap<Bar>::operator Bar const &", .file = "c:\\w.h", .sig = "", .line = 5};
+    CHECK(annot_same_definition(&a, &b));
+    CHECK(!annot_same_definition(&a, &d));
+
+    PdbFunc crt = {.name = "sqrtf", .file = "c:\\program files (x86)\\microsoft visual studio 9.0\\vc\\include\\math.h"};
+    PdbFunc sdk = {.name = "f", .file = "c:\\program files\\microsoft sdks\\windows\\v6.0a\\include\\winbase.h"};
+    CHECK(func_auto_counts(&crt));
+    CHECK(func_auto_counts(&sdk));
+    CHECK(!func_auto_counts(&a));
+    return 0;
+}
+
 /* ---- template annotations (with INSTANCE reporting) and all C++03 operator names ------------------------------- */
 
 static int test_template_and_operator_annotations(const char *base_dir) {
@@ -4480,6 +4508,7 @@ static int run_tests(int argc, char **argv) {
     if (test_dropped_statics(dir)) return 1;
     if (test_shared_static_helpers(dir)) return 1;
     if (test_purecall_vtable_gate(dir)) return 1;
+    if (test_template_conversions()) return 1;
     if (test_template_and_operator_annotations(dir)) return 1;
     if (test_header_static_copies(dir)) return 1;
     if (test_guard_and_sehtable(dir)) return 1;

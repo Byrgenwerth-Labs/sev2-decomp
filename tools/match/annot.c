@@ -830,6 +830,68 @@ static char *canonicalize_name(const char *name, bool strip_templates) {
     return sb_detach(&out);
 }
 
+/* A class template's conversion operator whose target is one of the class's template arguments ("Wrap<Foo>::operator
+ * Foo const &"), with that argument by its position: "Wrap::operator $0 const&". NULL for every other name. */
+static char *generic_conversion(const char *pdb) {
+    char *full = canonicalize_name(pdb, false);
+    const char *args = NULL, *args_end = NULL, *target = NULL;
+    for (const char *p = full; *p && !target;) {
+        const char *after = *p == '<' ? skip_balanced(p, '<', '>') : NULL;
+        if (after) {
+            args = p + 1;
+            args_end = after - 1;
+            p = after;
+        } else if (args && p == args_end + 1 && str_prefix(p, "::operator ")) {
+            target = p + 11;
+        } else {
+            p++;
+        }
+    }
+    char *out = NULL;
+    if (target) {
+        size_t n = 0;
+        while (target[n] && !strchr(" *&", target[n])) {
+            const char *after = target[n] == '<' ? skip_balanced(target + n, '<', '>') : NULL;
+            n = after ? (size_t)(after - target) : n + 1;
+        }
+        u32 index = 0;
+        for (const char *p = args; n && p < args_end; index++) {
+            const char *q = p;
+            while (q < args_end && *q != ',') {
+                const char *after = *q == '<' ? skip_balanced(q, '<', '>') : NULL;
+                q = after ? after : q + 1;
+            }
+            if ((size_t)(q - p) == n && memcmp(p, target, n) == 0) {
+                char *cls = xstrndup(full, (size_t)(args_end + 1 - full));
+                char *bare = canonicalize_name(cls, true);
+                out = xprintf("%s::operator $%u%s", bare, index, target + n);
+                free(bare);
+                free(cls);
+                break;
+            }
+            p = q + 1;
+        }
+    }
+    free(full);
+    return out;
+}
+
+/* `generic` (generic_conversion) and a definition's "operator T const&" or "Wrap::operator T const&": the same but for
+ * the template parameter's name. */
+static bool conversion_agrees(const char *generic, const char *def) {
+    const char *op = str_prefix(def, "operator ") ? def : strstr(def, "::operator ");
+    if (!op) return false;
+    const char *word = op + (op == def ? 9 : 11);
+    const char *rest = word;
+    while (is_ident(*rest)) rest++;
+    const char *slot = strchr(generic, '$');
+    const char *tail = slot + 1;
+    while (*tail >= '0' && *tail <= '9') tail++;
+    size_t nd = (size_t)(word - def), ng = (size_t)(slot - generic);
+    if (rest == word || strcmp(rest, tail) != 0 || nd > ng || memcmp(slot - nd, def, nd) != 0) return false;
+    return nd == ng || (ng >= nd + 2 && slot[-(ptrdiff_t)nd - 1] == ':' && slot[-(ptrdiff_t)nd - 2] == ':');
+}
+
 /* The PDB's "A::B::f" and a definition's "f" or "B::f" agree (spaces normalised; template arguments stripped when
  * `strip_templates` is true). */
 static bool names_agree_ex(const char *pdb, const char *def, bool strip_templates) {
@@ -838,6 +900,11 @@ static bool names_agree_ex(const char *pdb, const char *def, bool strip_template
     size_t nx = strlen(x), ny = strlen(y);
     bool yes = strcmp(x, y) == 0 || (nx > ny + 2 && strcmp(x + nx - ny, y) == 0 && x[nx - ny - 1] == ':' &&
                                      x[nx - ny - 2] == ':');
+    if (!yes && strip_templates) {
+        char *g = generic_conversion(pdb);
+        yes = g && conversion_agrees(g, y);
+        free(g);
+    }
     free(x);
     free(y);
     return yes;
@@ -865,6 +932,12 @@ static bool same_template_def(const PdbFunc *f_annot, const PdbFunc *f) {
     char *a = canonicalize_name(f_annot->name, true);
     char *b = canonicalize_name(f->name, true);
     bool yes = strcmp(a, b) == 0;
+    if (!yes) { /* a conversion to the class's own template argument */
+        char *ga = generic_conversion(f_annot->name), *gb = generic_conversion(f->name);
+        yes = ga && gb && strcmp(ga, gb) == 0;
+        free(ga);
+        free(gb);
+    }
     free(a);
     free(b);
     return yes;

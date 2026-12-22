@@ -684,7 +684,8 @@ target's addresses, each item that counts:
 
 - a function that is `MATCH` and claimed, or that no source can annotate: a compiler-generated function (a name with
   a backquote, `` `dynamic initializer for 'x'' ``, `` `scalar deleting destructor' ``, or no line entries: implicit
-  members) counts when `MATCH`;
+  members), or one that a header of the compiler or of the Windows SDK defines (`sqrtf`, `strchr`, by the file of its
+  PDB line entries), counts when `MATCH`;
 - an `INSTANCE`: another `MATCH` instantiation of a claimed template definition, or another module's `MATCH` copy of a
   claimed header `static` (the same name, signature, file and line), checked against the code rules of that
   definition's body;
