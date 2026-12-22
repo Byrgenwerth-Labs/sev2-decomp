@@ -264,8 +264,8 @@ bool Asura_MetaTag_Library::MergeReferenceLists(Asura_Collection_Vector<unsigned
 
 
 
+
 // match: 0x00D11FD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_MetaTag_Library::RemoveReferenceLists(Asura_Collection_Vector<unsigned int> &xInOutList, const Asura_Collection_Vector<unsigned int> &xInList) const
 {
     const Asura_Collection_Vector<unsigned int> &xList1 = xInOutList;

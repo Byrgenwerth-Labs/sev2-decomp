@@ -142,12 +142,12 @@ public:
 
 
 
-
     // match: 0x011A3C00
     bool HitBarBoundary() const { return m_bHitBarBoundaryThisFrame; }
     // match: 0x011A0050
     bool IsPlaying() const { return m_bPlaying; }
-    bool ShouldPlayAfterStateLoad() const { return m_bPlayingSavedState; } // match: 0x011A2FB0
+    // match: 0x011A2FB0
+    bool ShouldPlayAfterStateLoad() const { return m_bPlayingSavedState; }
     bool IsCompleted() const;
     void Pause();
     void Unpause();
@@ -1073,8 +1073,8 @@ void Asura_Dynamic_Music_ActiveTrack::CreateVoicesPostStateLoad()
     }
 }
 
+
 // match: 0x011A1D10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Dynamic_Music_ActiveTrack::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight, const bool bReducedInfo)
 { unsigned int uProgressChars;
     uProgressChars = 8;

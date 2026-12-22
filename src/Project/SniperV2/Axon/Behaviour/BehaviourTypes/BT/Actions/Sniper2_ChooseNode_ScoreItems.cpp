@@ -94,8 +94,8 @@ void Sniper2_ChooseNode_ScoreItem_NodeType::WriteToChunkStream(Asura_Chunk_Strea
 
 
 
+
 // match: 0x0149A110
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_ChooseNode_ScoreItem *Axon_ChooseNode_ScoreItem::Project_Create(const unsigned int uScoreItemType)
 {
     switch (uScoreItemType) {

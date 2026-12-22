@@ -172,7 +172,7 @@ public:
     float GetDuration() const;
     // match: 0x00F71BE0
     float GetSpeed() const { return m_fSpeed; }
-    float GetDelay() const { return m_fDelay; }
+    float GetDelay() const { return m_fDelay; } // match: 0x00FAEB10
     float GetTimer() const;
     Asura_Vector_2 GetVector2Data();
     float GetFloatData();

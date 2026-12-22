@@ -43,10 +43,10 @@ public:
 
     // match: 0x0175B910
     void SetLocalLOSDirection(const Asura_AVector3 &xLocalLOSDirection) { m_xLOSDirection = xLocalLOSDirection; m_bLosDirectionInObjectSpace = true; }
-    void SetCosMaxAngleOfSurfaceToConsider(float fCosAngle) { m_fCosMaxAngleOfSurfaceToConsider = fCosAngle; }
+    void SetCosMaxAngleOfSurfaceToConsider(float fCosAngle) { m_fCosMaxAngleOfSurfaceToConsider = fCosAngle; } // match: 0x0175B1A0
     void SetWorldSpaceLOSDirection(const Asura_AVector3 &);
-    void SetTestAgainstEverything(const unsigned int uEntityToIgnore) { m_xLOSInputData.m_uEntityToIgnore = uEntityToIgnore; m_bTestAgainstEverything = true; }
-    void SetExclusionLists(const unsigned int uNumClassificationExceptions, const unsigned short *ausClassification, const unsigned int uNumGuidExceptions, const unsigned int *auGuid) { m_xExclusionFunctor.SetExclusionLists(uNumClassificationExceptions, ausClassification, uNumGuidExceptions, auGuid); }
+    void SetTestAgainstEverything(const unsigned int uEntityToIgnore) { m_xLOSInputData.m_uEntityToIgnore = uEntityToIgnore; m_bTestAgainstEverything = true; } // match: 0x0175B1F0
+    void SetExclusionLists(const unsigned int uNumClassificationExceptions, const unsigned short *ausClassification, const unsigned int uNumGuidExceptions, const unsigned int *auGuid) { m_xExclusionFunctor.SetExclusionLists(uNumClassificationExceptions, ausClassification, uNumGuidExceptions, auGuid); } // match: 0x0175B250
     void SetLOSFlags(const unsigned int, const unsigned int);
     // match: 0x00BDE810
     void SetLockTargetAnimFlag(const int iFlag) { m_iLockTargetFlag = iFlag; }
@@ -79,8 +79,8 @@ public:
         bool TestRay(Asura_Entity_Renderable &xEntity, const Asura_LOS_InputData &xInputData);
         // match: 0x00BD6A50
         float GetInitialMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
-        float GetMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
-        bool ShouldStop() { return false; }
+        float GetMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; } // match: 0x00BD6A90
+        bool ShouldStop() { return false; } // match: 0x00BD6AD0
     private:
         /* 0x0000 */ Asura_LOS_OutputData &m_rxOutData;
         /* 0x0004 */ unsigned int m_uNumClassificationExceptions;
@@ -118,7 +118,7 @@ private:
 
         // match: 0x01760450
         TLOSFunctorWrapper(T *const pxFunctor) : m_pxFunctor(pxFunctor) { }
-        virtual ~TLOSFunctorWrapper() { delete m_pxFunctor; }
+        virtual ~TLOSFunctorWrapper() { delete m_pxFunctor; } // match: 0x01760600
         virtual void TestEntitiesWithLOSFunctor(Asura_LOS_InputData &xLOSInputData, Asura_LOS_OutputData &xLOSOutputData)
         {
             m_pxFunctor->SetOutputData(xLOSOutputData);

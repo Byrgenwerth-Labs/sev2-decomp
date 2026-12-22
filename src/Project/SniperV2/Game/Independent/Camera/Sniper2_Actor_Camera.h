@@ -1,11 +1,9 @@
 #pragma once
-
 class Asura_Euler_3;
 template <typename T> class Asura_Graph;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 class Sniper2_ClientEntity_Actor;
-
 // vtable: 0x01A0B8C0
 class Sniper2_Actor_Camera {
 public:
@@ -53,14 +51,16 @@ public:
     // match: 0x01714E70
     // Sniper2_Actor_Camera::GetPreviousMode
     Sniper2_Actor_Camera::Camera_Mode GetPreviousMode() const { return m_ePreviousMode; }
-    float GetCameraFOV() const { return m_fCameraFOV; } // match: 0x0156CE40
+    // match: 0x0156CE40
+    float GetCameraFOV() const { return m_fCameraFOV; }
     // match: 0x01716110
     // Sniper2_Actor_Camera::GetDefaultCameraFOV
     float GetDefaultCameraFOV() const { return m_fDefaultCameraFOV; }
     float GetMoveEulerY() const;
     float GetCamHeightFactor() const;
     float GetPeekAngleLimit() const;
-    const Asura_Euler_3 &GetCameraEuler() const { return m_xCameraEuler; } // match: 0x0154BB10
+    // match: 0x0154BB10
+    const Asura_Euler_3 &GetCameraEuler() const { return m_xCameraEuler; }
     // match: 0x014F2960
     const Asura_Vector_3 &GetCameraPosition() const { return m_xCameraPosition; }
     // match: 0x014F29A0
@@ -74,7 +74,8 @@ public:
     float GetTransitionProgression() const { return m_fADSProgression; }
     bool GetInScopeTransition() const;
     bool GetInADSTransition() const;
-    const Asura_Vector_3 &GetCameraDirection() const { return m_xCameraDirection; } // match: 0x0155B4C0
+    // match: 0x0155B4C0
+    const Asura_Vector_3 &GetCameraDirection() const { return m_xCameraDirection; }
     // match: 0x01570EA0
     const Asura_Vector_3 &GetPreviousCameraDirection() const { return m_xPreviousCameraDirection; }
     void SetCameraDirection(const Asura_Vector_3 &xDirection);
@@ -220,6 +221,5 @@ protected:
 };
 // match: 0x01777690
 inline void Sniper2_Actor_Camera::SetCameraPosition(const Asura_Vector_3 &xPos) { m_xCameraPosition = xPos; }
-
 // match: 0x017776F0
 inline void Sniper2_Actor_Camera::SetCameraOrientation(const Asura_Matrix_3x3 &xOri) { m_xCameraOrientation = xOri; }

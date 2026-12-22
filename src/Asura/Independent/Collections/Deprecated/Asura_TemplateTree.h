@@ -35,7 +35,6 @@ class Asura_TemplateTree_Node {
 
 public:
 
-    Asura_TemplateTree_Node(const KEY xKey, Asura_Chunk_Stream &xStream);
 
 
 
@@ -97,11 +96,12 @@ public:
 
 
 
-
-
-
-
-
+    // match: 0x00F6AC10
+    Asura_TemplateTree_Node(const KEY xKey, Asura_Chunk_Stream &xStream)
+        : m_xKey(xKey), m_xData(xKey, xStream), m_pxLower(NULL), m_pxHigher(NULL),
+          m_sBalanceFactor(0), m_usDepth(0)
+    {
+    }
 
     // match: 0x00FF4420
     Asura_TemplateTree_Node(const KEY xKey)
@@ -409,37 +409,37 @@ DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, cons
         }
     }
 }
+// match: 0x00F69100
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, Asura_Chunk_Stream &xStream)
+{
+    if (m_bTraversalInProgress)
+    {
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during a traversal.");
+        return NULL;
+    }
+    else if (m_uIterationCount > 0)
+    {
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during iteration.");
+        return NULL;
+    }
+    else
+    {
+        Node *pxNewNode = new Node(xKey, xStream);
+        DATA *pxData = Insert(*pxNewNode);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        if (!pxData)
+        {
+            delete pxNewNode;
+            return NULL;
+        }
+        else
+        {
+            return pxData;
+        }
+    }
+}
 // match: 0x00FF3720
 template <class KEY, class DATA, class COMPARE_CLASS>
 DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey)

@@ -6,6 +6,7 @@
 
 #include "match.h"
 #include "sev2/fs.h"
+#include "sev2/srcdef.h"
 
 static bool is_ident(char ch) { return isalnum((unsigned char)ch) || ch == '_'; }
 
@@ -481,6 +482,31 @@ static bool is_func_decl_only(const StrList *lines, size_t start) {
     return false;
 }
 
+/* The annotation at the end of a one-line definition's own line (`int Get() const { return m_i; } // match: 0x...`),
+ * a `// stop: <reason>` or `// pending: ...` after the address on the same line: appended to `out` when the line has one. */
+static void line_end_match(const char *path, const char *line, u32 no, AnnotList *out, StrList *errors) {
+    SrcLineMatch lm = {0};
+    if (!srcdef_line_match(line, &lm)) return;
+    Annot a = {xstrdup(path), no, lm.va, ANNOT_MATCH, false, false, false, 0, NULL, NULL, no, 0, false, false, true};
+    const char *stop = srcdef_line_mark(line + lm.marks, "stop:");
+    a.stop = stop != NULL;
+    a.pending = srcdef_line_mark(line + lm.marks, "pending:") != NULL;
+    if (stop && str_prefix(stop, TEMP_STOP_PREFIX + 3)) {
+        a.temp_stop = true;
+        a.stop_line = no;
+    }
+    StrBuf def = {0};
+    bool blk = false;
+    append_code_line(&def, line, &blk);
+    a.def_name = parse_func_sig(sb_cstr(&def), &a.nparams, &a.has_nparams, &a.is_template);
+    sb_free(&def);
+    if (!a.def_name) {
+        a.def_name = xstrdup("");
+        vec_push(errors, xprintf("%s:%u: no function definition on the line of its `// match:`", path, no));
+    }
+    vec_push(out, a);
+}
+
 bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
     char *text = NULL;
     size_t size = 0;
@@ -502,6 +528,7 @@ void annot_scan_text(const char *path, const char *text, size_t size, AnnotList 
         const char *after_kw = NULL;
         int kind = annot_kind_ex(lines.data[i], &after_kw);
         if (kind < 0) {
+            line_end_match(path, lines.data[i], (u32)(i + 1), out, errors);
             advance_block_comment(lines.data[i], &in_block);
             continue;
         }
@@ -518,7 +545,7 @@ void annot_scan_text(const char *path, const char *text, size_t size, AnnotList 
             continue;
         }
         Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, false, 0,
-                   NULL,          NULL,         0,  0,               false, false};
+                   NULL,          NULL,         0,  0,               false, false, false};
         size_t j = i + 1;
         bool skip_block = false;
         bool past_vtable = false;

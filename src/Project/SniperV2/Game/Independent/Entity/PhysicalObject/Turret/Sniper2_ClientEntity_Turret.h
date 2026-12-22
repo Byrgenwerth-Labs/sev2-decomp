@@ -35,11 +35,11 @@ public:
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
     // match: 0x014DA920
     static Sniper2_ClientEntity_Turret *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
-    static const Asura_Hashed_List<Sniper2_ClientEntity_Turret> *GetList() { return &s_xList; }
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Turret> *GetList() { return &s_xList; } // match: 0x0172F8E0
     void GetMountPosition(Asura_Vector_3 &xPos);
     void GetMountOrientation(Asura_Matrix_3x3 &xOri);
-    float GetMaxHorizontalAngle() { return m_fHorizLimit; }
-    float GetMaxVerticalAngle() { return m_fVertLimit; }
+    float GetMaxHorizontalAngle() { return m_fHorizLimit; } // match: 0x015A8550
+    float GetMaxVerticalAngle() { return m_fVertLimit; } // match: 0x015A8590
     // match: 0x0174A3C0
     const Asura_Matrix_3x3 *GetStandardOrientation() { return &m_xStandardOri; }
     void SetOccupierGuid(unsigned int uOccupier);
@@ -59,8 +59,8 @@ public:
     virtual int GetPhysicsObjectHandle() const { return (m_pxDynamicObject != NULL) ? m_pxDynamicObject->GetHandle() : m_xPhysObjHandle; }
     // match: 0x014DA980
     unsigned int GetActorSettleAnim(bool bLeft) const { return bLeft ? m_uActorSettleLeft : m_uActorSettleRight; }
-    unsigned int GetActorMountAnim() const { return m_uActorMount; }
-    unsigned int GetActorDismountAnim() const { return m_uActorDismount; }
+    unsigned int GetActorMountAnim() const { return m_uActorMount; } // match: 0x015A80A0
+    unsigned int GetActorDismountAnim() const { return m_uActorDismount; } // match: 0x015A8E10
 protected:
     Sniper2_ClientEntity_Turret();
     virtual ~Sniper2_ClientEntity_Turret();

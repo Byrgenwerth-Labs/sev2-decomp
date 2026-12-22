@@ -1236,7 +1236,7 @@ class Asura_Container_ServerFunctor_ForcedOffCounter : public Asura_Container_Se
 public:
     // match: 0x00F27810
     Asura_Container_ServerFunctor_ForcedOffCounter() : m_uCount(0u) {}
-    unsigned int GetCount() const { return m_uCount; }
+    unsigned int GetCount() const { return m_uCount; } // match: 0x00F27880
     // match: 0x00F278C0
     virtual void Process(const Asura_ServerContainerInstance *pxEntry)
     {

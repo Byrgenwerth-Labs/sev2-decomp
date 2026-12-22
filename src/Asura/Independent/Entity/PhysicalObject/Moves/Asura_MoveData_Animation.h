@@ -86,15 +86,15 @@ public:
 
     // match: 0x00E48DD0
     virtual void SetAnimHash(const unsigned int uHash) { m_uAnimHash = uHash; } // vtable +0x38
-    void SetAnimFlags(const unsigned int uFlagsToSet) { m_uAnimFlags |= uFlagsToSet; }
-    void ClearAnimFlags(const unsigned int uFlagsToClear) { m_uAnimFlags &= ~uFlagsToClear; }
-    void SetAnimPriority(const unsigned int uPriority) { m_uAnimPriority = uPriority; }
-    void SetControllerGroupHash(const unsigned int uHash) { m_uControllerGroupHash = uHash; }
+    void SetAnimFlags(const unsigned int uFlagsToSet) { m_uAnimFlags |= uFlagsToSet; } // match: 0x0159F8E0
+    void ClearAnimFlags(const unsigned int uFlagsToClear) { m_uAnimFlags &= ~uFlagsToClear; } // match: 0x015A0560
+    void SetAnimPriority(const unsigned int uPriority) { m_uAnimPriority = uPriority; } // match: 0x0159FA20
+    void SetControllerGroupHash(const unsigned int uHash) { m_uControllerGroupHash = uHash; } // match: 0x0159FB60
     // match: 0x01538690
     void SetLeaveAnimAtEnd(const bool bValue) { m_bLeaveAnimAtEnd = bValue; }
-    void SetWaitForCompletion(const bool bValue) { m_bWaitForCompletion = bValue; }
-    void SetDontCalculateVelocity(const bool bValue) { m_bDontCalculateVelocity = bValue; }
-    void SetDontCalculateAngularVelocity(const bool bValue) { m_bDontCalculateAngularVelocity = bValue; }
+    void SetWaitForCompletion(const bool bValue) { m_bWaitForCompletion = bValue; } // match: 0x0159FDD0
+    void SetDontCalculateVelocity(const bool bValue) { m_bDontCalculateVelocity = bValue; } // match: 0x0159FF20
+    void SetDontCalculateAngularVelocity(const bool bValue) { m_bDontCalculateAngularVelocity = bValue; } // match: 0x015A0070
     void SetTweenData(const float fTweenInDuration, const float fTweenOutDuration, const bool bAnimatedTween);
     // match: 0x015BBBF0
     void RequestAnimationDuration(const float fAnimDuration) { m_fRequestAnimDuration = fAnimDuration; }
@@ -103,13 +103,13 @@ public:
     void SetParametricTimes(const float fStartTime, const float fEndTime);
     bool IsLooped() const;
     bool IsWaitingForCompletion() const;
-    bool GetLeaveAnimAtEnd() const { return m_bLeaveAnimAtEnd; }
-    bool GetUseAnimatedTween() const { return m_bAnimatedTween; }
+    bool GetLeaveAnimAtEnd() const { return m_bLeaveAnimAtEnd; } // match: 0x0159F0D0
+    bool GetUseAnimatedTween() const { return m_bAnimatedTween; } // match: 0x0159F490
     unsigned int GetAnimPriority() const;
     virtual float GetParametricTimer() const; // vtable +0x40
-    float GetTweenInDuration() const { return m_fTweenInDuration; }
-    float GetTweenOutDuration() const { return m_fTweenOutDuration; }
-    unsigned int GetAnimHash() const { return m_uAnimHash; }
+    float GetTweenInDuration() const { return m_fTweenInDuration; } // match: 0x0159F620
+    float GetTweenOutDuration() const { return m_fTweenOutDuration; } // match: 0x0159F120
+    unsigned int GetAnimHash() const { return m_uAnimHash; } // match: 0x015A8020
     unsigned int GetControllerGroupHash() const;
     float GetRequestAnimationDuration() const;
     virtual void UpdateTweenData(); // vtable +0x44

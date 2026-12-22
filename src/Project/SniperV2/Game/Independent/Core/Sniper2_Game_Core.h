@@ -95,7 +95,7 @@ public:
 
     // match: 0x014F0840
     static void ClearCheckPointSaveRequest() { s_bRequestedSaveCheckpoint = false; }
-    static bool DoesCheckPointSaveExist() { return s_bCheckpointSaveExists; }
+    static bool DoesCheckPointSaveExist() { return s_bCheckpointSaveExists; } // match: 0x01629FB0
     static void RequestCheckPointLoad();
     static void SendActionQueryMessage(Sniper2_GameState_Action eAction);
     static void SendActionResponseMessage(bool bOK, Sniper2_GameState_Action eAction);
@@ -105,13 +105,13 @@ public:
     static void SetGameStartTime(float fGameStartTime) { s_fGameStartTime = fGameStartTime; }
     // match: 0x014F8EA0
     static float GetGameStartTime() { return s_fGameStartTime; }
-    static bool HasGameStarted() { return s_fGameStartTime != 0.0f ? true : false; }
-    static void SetGameEndTime(float fGameEndTime) { s_fGameEndTime = fGameEndTime; }
-    static float GetGameEndTime() { return s_fGameEndTime; }
+    static bool HasGameStarted() { return s_fGameStartTime != 0.0f ? true : false; } // match: 0x014EFDF0
+    static void SetGameEndTime(float fGameEndTime) { s_fGameEndTime = fGameEndTime; } // match: 0x014EFA70
+    static float GetGameEndTime() { return s_fGameEndTime; } // match: 0x017AB920
     static float GetMatchTimeElapsed();
     // match: 0x01540340
     static void ResetAIIncapacitationTimer() { s_fTimeSinceAIIncapacitated = 0.0f; }
-    static float GetTimeSinceAIIncapacitated() { return s_fTimeSinceAIIncapacitated; }
+    static float GetTimeSinceAIIncapacitated() { return s_fTimeSinceAIIncapacitated; } // match: 0x01540390
     static void AddConsoleCommands();
     static void SetObjectiveVolumeTestPosition(Asura_Vector_3 &xPosition);
 
@@ -130,7 +130,7 @@ public:
 
     // match: 0x014EF630
     static void ResetProcessingPlayerRequest() { s_bProcessingPlayerResquest = false; }
-    static bool IsProcessingPlayerRequest() { return s_bProcessingPlayerResquest; }
+    static bool IsProcessingPlayerRequest() { return s_bProcessingPlayerResquest; } // match: 0x014E6D80
 private:
     static void RenderPlayers();
     static void RenderPlayers_Deferred();

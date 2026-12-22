@@ -3258,10 +3258,10 @@ static bool ConstRingBufferTest(const Asura_Collection_RingBuffer<int> &xRingBuf
             return true;
         }
     }
-
     return false;
 }
 // match: 0x01263110
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void CollectionsRingBufferTest::PerformTest() {
     Asura_Collection_RingBuffer<int> xRingBuffer(10);
 

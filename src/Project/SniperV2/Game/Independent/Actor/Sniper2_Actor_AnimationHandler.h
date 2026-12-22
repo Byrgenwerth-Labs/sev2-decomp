@@ -167,7 +167,7 @@ public:
     }
     // match: 0x01543410
     Sniper2_Animation_BodyRig *GetBodyRig() { return m_pxBodyRig; }
-    const Sniper2_Animation_BodyRig *GetBodyRig() const { return m_pxBodyRig; }
+    const Sniper2_Animation_BodyRig *GetBodyRig() const { return m_pxBodyRig; } // match: 0x015883D0
 
     // match: 0x014DBA40
     Sniper2_Actor_FidgetAnimHandler *GetFidgetAnimHandler() { return m_pxFidgetAnimHandler; }
@@ -181,7 +181,7 @@ public:
 
     // match: 0x016E2A90
     virtual void EnableIKSolver() { } // vtable +0x48
-    virtual void DisableIKSolver() { } // vtable +0x4C
+    virtual void DisableIKSolver() { } // match: 0x016E2AD0 // vtable +0x4C
     // match: 0x016E2B10
     virtual unsigned int GetFootStepFlags() const { return 0u; } // vtable +0x50
     // match: 0x016E2B50

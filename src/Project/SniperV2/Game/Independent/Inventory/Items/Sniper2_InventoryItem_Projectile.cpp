@@ -528,8 +528,8 @@ void Sniper2_InventoryItem_Projectile::AttachItem(unsigned int uBPHash, Asura_Ph
         m_uInitialAttachMarker = xAttachmentManager.GetAttachmentMarkerID(m_uAttachmentHash);
     }
 }
+
 // match: 0x016B7A80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_InventoryItem_Projectile::UpdateClientState() {
     if (GetParentSystem().IsMaster() && GetParentSystem().InfiniteAmmo() && IsEmpty()) {
 

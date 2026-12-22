@@ -108,7 +108,7 @@ public:
     virtual const Asura_CollisionMesh *GetMesh() const { return this; }
     // match: 0x00BBB960
     unsigned int GetNumberOfPolys() const { return m_uNumberOfPolys; }
-    unsigned int GetNumberOfVertices() const { return m_uNumberOfVertices; }
+    unsigned int GetNumberOfVertices() const { return m_uNumberOfVertices; } // match: 0x010E7ED0
 
 
 
@@ -196,8 +196,8 @@ public:
 
         }
     }
+
     // match: 0x010E7F10
-    // stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
     const Asura_Vector_3 &GetVertex(unsigned int uIndex) const {
         ASURA_ASSERTF(uIndex<m_uNumberOfVertices, "Invalid vertex-index %d (max %d)", uIndex, m_uNumberOfVertices);
         return m_pxVertices[uIndex];

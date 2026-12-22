@@ -119,8 +119,8 @@ public:
 
     // match: 0x00B68C70
     static unsigned int GetMemoryElementSize() { return sizeof(Asura_ListElt<T>); }
-    static void SetMemorySupplyFunction(void *(__cdecl *pMemSupplyFuncPtr)()) { s_pMemSupplyFuncPtr = pMemSupplyFuncPtr; }
-    static void SetMemoryReturnFunction(void (__cdecl *pMemReturnFuncPtr)(void *)) { s_pMemReturnFuncPtr = pMemReturnFuncPtr; }
+    static void SetMemorySupplyFunction(void *(__cdecl *pMemSupplyFuncPtr)()) { s_pMemSupplyFuncPtr = pMemSupplyFuncPtr; } // match: 0x00B68CB0
+    static void SetMemoryReturnFunction(void (__cdecl *pMemReturnFuncPtr)(void *)) { s_pMemReturnFuncPtr = pMemReturnFuncPtr; } // match: 0x00B68CF0
     // match: 0x00B68970
     void Clear()
     {
@@ -183,7 +183,7 @@ public:
     void PopFront() { Remove(Front()); }
     // match: 0x00B68C10
     void PopBack() { Remove(Back()); }
-    Asura_ListElt<T> *Back() const { return m_pxBack; }
+    Asura_ListElt<T> *Back() const { return m_pxBack; } // match: 0x00B68BD0
     // match: 0x013BCBC0
     Asura_ListElt<T> *Find(const T &xToFind) const {
 

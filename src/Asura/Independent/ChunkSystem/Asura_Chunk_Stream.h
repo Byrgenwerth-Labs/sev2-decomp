@@ -44,7 +44,7 @@ template<typename T>
 class Asura_ReadFromStream_Array_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
-    Asura_ReadFromStream_Array_Wrapper(unsigned int uCount, T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
+    Asura_ReadFromStream_Array_Wrapper(unsigned int uCount, T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {} // match: 0x00C16F80
 private:
     unsigned int m_uCount;
     T *m_pxArray;
@@ -63,7 +63,7 @@ public:
     bool ReadChunk_GetNextID(char *const);
     bool ReadChunk_GetNextHeader(char *const, const int);
     bool ReadChunk_End(bool);
-    bool HasReadChunkHeader() const;
+
     void WriteChunk_Start(int, int, int);
     void WriteChunk_End();
     void WriteResourceChunk_Start(unsigned int, unsigned int, int, int, const Asura_String &);
@@ -205,16 +205,16 @@ public:
     // match: 0x00C15C10
     virtual int GetFileHandle() const { return -1; }
     virtual unsigned int GetPosition() const = 0;
+
+
+
+
+
+
+
+    // match: 0x00C3C550
+    bool HasReadChunkHeader() const { return m_eState == STREAM_READ_HEADER; }
 };
-
-
-
-
-
-
-
-
-
 
 
 

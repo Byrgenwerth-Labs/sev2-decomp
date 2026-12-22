@@ -66,8 +66,8 @@ public:
         virtual void Update() {} // vtable +0x04
         virtual bool Link(unsigned int uAttachToLinkTo); // vtable +0x08
         virtual void Unlink(); // vtable +0x0C
-        virtual void ChangeState(const unsigned int, const unsigned int) {} // vtable +0x10
-        virtual unsigned int SpawnEntity(const Asura_Vector_3 &) const { return 0; } // vtable +0x14
+        virtual void ChangeState(const unsigned int, const unsigned int) {} // match: 0x00E1E4B0 // vtable +0x10
+        virtual unsigned int SpawnEntity(const Asura_Vector_3 &) const { return 0; } // match: 0x00E1E4F0 // vtable +0x14
         virtual bool IsLinked() const; // vtable +0x18
         virtual bool CanBeTestedForLOS() const; // vtable +0x1C
         unsigned int GetHashID() const;
@@ -162,10 +162,10 @@ public:
 
         // match: 0x00E23020
         bool IsEmpty() const { return m_xAttachments.IsEmpty(); }
-        unsigned int GetHashID() const { return m_uID; }
+        unsigned int GetHashID() const { return m_uID; } // match: 0x00E20E80
         Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *FindAttachment(unsigned int uAttachID);
         const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *FindAttachment(unsigned int uAttachID) const;
-        Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> &GetAttachments() { return m_xAttachments; }
+        Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> &GetAttachments() { return m_xAttachments; } // match: 0x00E21670
         const Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> &GetAttachments() const;
         bool AddToGroup(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment);
         void RemoveFromGroup(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment);

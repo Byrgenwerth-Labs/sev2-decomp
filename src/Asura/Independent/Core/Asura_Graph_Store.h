@@ -91,7 +91,7 @@ public:
     T GetCorrespondingValue(float) const;
     // match: 0x00CA0D80
     virtual const Asura_Graph<T> *GetGraph() const { return &m_xGraph; }
-    virtual Asura_Graph<T> *GetGraph() { return &m_xGraph; }
+    virtual Asura_Graph<T> *GetGraph() { return &m_xGraph; } // match: 0x00CA0DC0
     virtual int GetNodeDataType() const;
 
     static T GetDefaultValue();

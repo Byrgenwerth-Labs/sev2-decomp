@@ -88,7 +88,7 @@ public:
         // match: 0x00D06620
         virtual void OnTimerExpired(Asura_EventContextCollection &xContexts) const { } // vtable +0x10
     protected:
-        Cache() { }
+        Cache() { } // match: 0x00D0B490
         // match: 0x00D069A0
         Cache(const Asura_EventAction &xAction, const Asura_EventContextCollection &xContexts) : m_pxAction(&xAction) { }
         // match: 0x00D065C0
@@ -238,7 +238,6 @@ private:
 
 
 
-
 // pdbx: 0xE215, 8 bytes
 class Asura_Event {
 public:
@@ -270,8 +269,10 @@ public:
     ~Asura_Event();
     Asura_Event &operator=(const Asura_Event &xOther);
     bool CanCreateCache(const Asura_EventContextCollection &xContexts) const;
-    Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const { return new Asura_Event::Cache(*this, xContexts); } // match: 0x00EA9B20
-    static void DestroyCache(Asura_Event::Cache *&pxCache) { delete pxCache; pxCache = NULL; } // match: 0x00EA7C50
+    // match: 0x00EA9B20
+    Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const { return new Asura_Event::Cache(*this, xContexts); }
+    // match: 0x00EA7C50
+    static void DestroyCache(Asura_Event::Cache *&pxCache) { delete pxCache; pxCache = NULL; }
     // match: 0x00CFF680
     const Asura_EventCondition *GetCondition() const { return m_pxCondition; }
     // match: 0x00CFF6C0
@@ -281,7 +282,6 @@ private:
     /* 0x0004 */ Asura_EventAction *m_pxAction;
     static const unsigned int s_uChunkVersion;
 };
-
 
 
 

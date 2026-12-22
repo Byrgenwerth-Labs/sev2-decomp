@@ -391,8 +391,8 @@ void Asura_PC_SteamworksClient::Initialise()
 } // pdbx: the closing brace's line entry is line 393
 // pdbx: overlap: the first line entry of Asura_PC_SteamworksClient::Update is line 397, but line 396 is the first free one
 
+
 // match: 0x01403720
-// stop: bytes and referents identical; relocation CRC differs (0xC31CF159 vs 0x337ED1AF) on switch jump-table / RTC $LN and ucIgnore scope labels
 void Asura_PC_SteamworksClient::Update()
 {
     unsigned int auBuffer[512];
@@ -424,15 +424,15 @@ void Asura_PC_SteamworksClient::Update()
                 Asura_Steam_Msg_Header *pxHdr = static_cast<Asura_Steam_Msg_Header *>(pBuffer);
                 if (pxHdr->IsValid()) {
                     switch (pxHdr->GetType()) {
-                    case 2:
-                        break;
-                    case 0:
+                    case 2: {
+                        break; }
+                    case 0: {
                         Asura_PC_SteamworksClient::HandleMessage_VoiceData(pxHdr, uRecvSize, xRemoteSteamID);
-                        break;
-                    case 1:
+                        break; }
+                    case 1: {
                         // RULE-EXCEPTION: R4, text chat payload immediately follows Asura_Steam_Msg_Header
                         Asura_Chat_System::HandleTextData(reinterpret_cast<const Asura_Chat_Text_Data *>(pxHdr->GetMessageBody()));
-                        break;
+                        break; }
                     case 3:
                         {
                             unsigned int uDataSize = uRecvSize - 8;
@@ -451,7 +451,7 @@ void Asura_PC_SteamworksClient::Update()
                             Asura_SteamReliableSocket_Client::BufferMessage(pxHdr->GetMessageBody(), uDataSize, xRemoteSteamID.ConvertToUint64(), pxHdr->m_usVPort);
                             break;
                         }
-                    default:
+                    default: {
 
 
 
@@ -475,7 +475,7 @@ void Asura_PC_SteamworksClient::Update()
 
 
                         ASURA_ASSERTF(false, "Received unknown message with header type %d", pxHdr->GetType());
-                        break;
+                        break; }
                     }
                 }
             } else {
@@ -503,8 +503,8 @@ void Asura_PC_SteamworksClient::Update()
             case k_EVoiceResultNotInitialized: ASURA_ASSERT(false, "Steam: Voice not initialised"); break;
             case k_EVoiceResultBufferTooSmall: ASURA_ASSERT(false, "Steam: voice data buffer too small"); break;
             case k_EVoiceResultDataCorrupted: ASURA_ASSERT(false, "Steam: Voice data corrupt"); break;
-            default:
-                break;
+
+
             }
             if (Asura_PC_SteamworksClient::s_uVoiceRecDataSize > 0u) {
                 Asura_PC_SteamworksClient::s_bMicrophoneAttached = true;
@@ -1181,9 +1181,9 @@ unsigned short Asura_PC_SteamworksClient::GetServerPort()
 } // pdbx: the closing brace's line entry is line 1182
 // pdbx: overlap: the first line entry of Asura_PC_SteamworksClient::InitiateP2PConnection is line 1186, but line 1219 is the first free one
 // match: 0x014071F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PC_SteamworksClient::InitiateP2PConnection
-bool Asura_PC_SteamworksClient::InitiateP2PConnection(CSteamID xSteamID)
-{
+bool Asura_PC_SteamworksClient::InitiateP2PConnection(CSteamID xSteamID) {
 
 
     if (!Asura_PC_Steamworks::IsInitialised()) { ASURA_ASSERT(false, "Steamworks not initialised"); return false; }

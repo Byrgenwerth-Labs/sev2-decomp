@@ -42,8 +42,8 @@ Axon_Behaviour_BTD_Blackboard::Axon_Behaviour_BTD_Blackboard(Axon_Brain &xBrain)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTD_BLACKBOARD, xBrain), m_pxBlackboard(NULL)
 {
 }
+
 // match: 0x01842E40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_Behaviour_BTD_Blackboard::~Axon_Behaviour_BTD_Blackboard() {
     delete m_pxBlackboard;
 }

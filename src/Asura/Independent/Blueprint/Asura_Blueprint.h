@@ -418,7 +418,7 @@ public:
     Asura_Blueprint_ParameterEnumerator_FillCollectionVector(Asura_Collection_Vector<T> &xCollection) : m_xCollection(xCollection)
     {
     }
-    virtual ~Asura_Blueprint_ParameterEnumerator_FillCollectionVector() {}
+    virtual ~Asura_Blueprint_ParameterEnumerator_FillCollectionVector() {} // match: 0x00E1C6E0
     // match: 0x00E1C740
     virtual void BeginEnumeration() {}
     virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue)
@@ -436,7 +436,7 @@ public:
             return m_xCollection.PushBack(tValue);
         }
     }
-    virtual void EndEnumeration(const bool bSuccess) {}
+    virtual void EndEnumeration(const bool bSuccess) {} // match: 0x00E1C880
 private:
     Asura_Collection_Vector<T> &m_xCollection;
 };

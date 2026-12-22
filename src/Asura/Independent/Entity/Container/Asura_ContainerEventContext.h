@@ -339,7 +339,7 @@ public:
     Asura_EventContext_ContainerInstance_UniqueID(const Asura_EventContext_ContainerInstance_UniqueID &xOther) : Asura_EventContext(xOther), m_uUniqueID(xOther.m_uUniqueID) {}
     // match: 0x00EFDD70
     unsigned int GetUniqueID() const { return m_uUniqueID; }
-    void SetUniqueID(const unsigned int uUniqueID) { m_uUniqueID = uUniqueID; }
+    void SetUniqueID(const unsigned int uUniqueID) { m_uUniqueID = uUniqueID; } // match: 0x00EAADC0
 protected:
     /* 0x0004 */ unsigned int m_uUniqueID;
 public:
@@ -375,7 +375,7 @@ public:
     Asura_EventContext_Container_MeshAnimFinished(const Asura_EventContext_Container_MeshAnimFinished &xOther) : Asura_EventContext(xOther), m_uMeshContainerHash(xOther.m_uMeshContainerHash) {}
     // match: 0x00F00E60
     unsigned int GetMeshContainerHash() const { return m_uMeshContainerHash; }
-    void SetMeshContainerHash(const unsigned int uMeshContainerHash) { m_uMeshContainerHash = uMeshContainerHash; }
+    void SetMeshContainerHash(const unsigned int uMeshContainerHash) { m_uMeshContainerHash = uMeshContainerHash; } // match: 0x00EA9290
 protected:
     /* 0x0004 */ unsigned int m_uMeshContainerHash;
 public:

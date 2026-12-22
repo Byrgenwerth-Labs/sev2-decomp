@@ -15,7 +15,7 @@ class Asura_ContainerRegistry {
 public:
     class Entry {
     public:
-        Entry() : m_pfnAsuraContainerCreateFn(NULL), m_pfnClientInstanceCreateFn(NULL), m_pfnServerInstanceCreateFn(NULL) { }
+        Entry() : m_pfnAsuraContainerCreateFn(NULL), m_pfnClientInstanceCreateFn(NULL), m_pfnServerInstanceCreateFn(NULL) { } // match: 0x00EC7B70
         /* 0x0000 */ Asura_Container *(__cdecl *m_pfnAsuraContainerCreateFn)();
         /* 0x0004 */ Asura_ClientContainerInstance *(__cdecl *m_pfnClientInstanceCreateFn)(const Asura_Container &, Asura_ContainerInterface_ClientInstance &, Asura_ClientContainerInstance *);
         /* 0x0008 */ Asura_ServerContainerInstance *(__cdecl *m_pfnServerInstanceCreateFn)(const Asura_Container &, Asura_ServerContainerInstance_Interface &, Asura_ServerContainerInstance *);

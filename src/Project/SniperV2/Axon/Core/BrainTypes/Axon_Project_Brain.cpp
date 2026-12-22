@@ -3784,8 +3784,8 @@ void Axon_Project_Brain::SniperDoGlint()
     }
 }
 // match: 0x014589E0
-bool Axon_Project_Brain::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Axon_Project_Brain::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const {
     switch (uProperty) {
     case SNIPER2_ENT_PROP_AI_CURRENT_THREAT:
     {
@@ -4618,8 +4618,8 @@ bool Axon_Project_Brain::SetProperty(const unsigned int uProperty, const Asura_A
     }
 
 }
+
 // match: 0x0145B2C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);

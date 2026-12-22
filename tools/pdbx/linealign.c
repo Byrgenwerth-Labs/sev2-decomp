@@ -143,14 +143,17 @@ static void scan_align_spans(const StrList *lines, const Tsv *f, const U32Map *v
     for (size_t i = 0; i < lines->len; i++) {
         const char *line = lines->data[i];
         u32 va = 0;
-        if (!in_block && parse_match_annot_line(line, &va)) {
+        SrcLineMatch lm = {0};
+        bool line_end = !in_block && srcdef_line_match(line, &lm); /* at the end of the definition's own line */
+        if (line_end) va = lm.va;
+        if (line_end || (!in_block && parse_match_annot_line(line, &va))) {
             const u64 *rowp = umap_get(va_to_row, va);
             if (rowp) {
                 size_t fr = (size_t)*rowp;
                 u32 pdb_line = (u32)parse_num(tsv_cell(f, fr, (size_t)cf_line));
                 u32 pdb_end = (u32)parse_num(tsv_cell(f, fr, (size_t)cf_end));
                 if (pdb_line) {
-                    size_t j = i + 1;
+                    size_t j = line_end ? i : i + 1;
                     bool skip_blk = false;
                     while (j < lines->len) {
                         if (skip_blk) {

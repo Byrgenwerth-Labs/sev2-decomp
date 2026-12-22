@@ -1273,8 +1273,8 @@ Asura_AnimationAttachment_BoneRelativeAnimation::Asura_AnimationAttachment_BoneR
     m_bShouldDeleteAnimation = true;
 
 }
+
 // match: 0x00B9A720
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AnimationAttachment_BoneRelativeAnimation::~Asura_AnimationAttachment_BoneRelativeAnimation()
 {
     if (m_bShouldDeleteAnimation) {
@@ -2719,7 +2719,7 @@ class AnimSearch_Functor : public Asura_Container_ClientFunctor {
 public:
     // match: 0x00BA16B0
     AnimSearch_Functor() : m_pxFoundAnim(NULL) { }
-    virtual ~AnimSearch_Functor() { }
+    virtual ~AnimSearch_Functor() { } // match: 0x00BA1720
 
     // match: 0x00BA1780
     virtual void Process(const Asura_ClientContainerInstance *pxEntry)

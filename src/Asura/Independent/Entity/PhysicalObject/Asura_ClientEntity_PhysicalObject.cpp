@@ -454,8 +454,8 @@ void Asura_ClientEntity_PhysicalObject::ProcessPlayPFXOnEntity(const Asura_Messa
 
     PlayPFXOnEntity(uPFXHash, uMarkerHash, bAttach);
 }
+
 // match: 0x00E13600
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ClientEntity_PhysicalObject::PlayPFXOnEntity(const unsigned int uPFXHash, const unsigned int uMarkerHash, const bool bAttach) {
     if (!IsEntityActive())
     {

@@ -301,8 +301,8 @@ void Sniper2_Behaviour_BTA_Strafe::PerFrameUpdate(const float fTimeslice)
         }
     }
 }
+
 // match: 0x01497D00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Behaviour_BTA_Strafe::CalculateStrafeToPosition(Sniper2_Behaviour_BTA_Strafe::StrafeDirection eDirection, Asura_Vector_3 &xTargetPosition)
 {
     const Axon_BehaviourParams &xParams = GetParams();

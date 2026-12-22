@@ -4,7 +4,7 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Network/Sniper2_MessageBuffer.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 // data: 0x01E64F20
 unsigned int Sniper2_Message_EntityDamage_RequestVictim::s_uCacheIndex = 0;
 

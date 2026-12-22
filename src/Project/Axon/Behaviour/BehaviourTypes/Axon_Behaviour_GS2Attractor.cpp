@@ -334,8 +334,8 @@ void Axon_Behaviour_GS2AttractorEnRoute::RenderDebugInfo(Asura_Vector_2 &xTextPo
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098, "GS2 Attractor En Route: %s", s_pszStateStrings[m_iState]);
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
+
 // match: 0x01804F10
-// stop: CRC: 3 $LN labels short: three empty `if (...) { }` in the line gap 420..434, as in Axon_Behaviour_GS2Spline::EnterState (debug code compiled out), give the exact CRC; held for the ruling on empty blocks
 void Axon_Behaviour_GS2AttractorEnRoute::SwitchToState(const int iState)
 {
 
@@ -417,20 +417,20 @@ void Axon_Behaviour_GS2AttractorEnRoute::SwitchToState(const int iState)
 
                         pxMovementBehaviour->StartPathTraversal();
                     }
+                    else
+                    { // RULE-EXCEPTION: R17, compiled-out body: the $LN labels count this block, the lines 420..434 leave its gap and the CRC is exact only with it
+
+                    }
+                }
+                else
+                { // RULE-EXCEPTION: R17, compiled-out body: the $LN labels count this block, the lines 420..434 leave its gap and the CRC is exact only with it
+
                 }
             }
+            else
+            { // RULE-EXCEPTION: R17, compiled-out body: the $LN labels count this block, the lines 420..434 leave its gap and the CRC is exact only with it
 
-
-
-
-
-
-
-
-
-
-
-
+            }
 
 
             break;

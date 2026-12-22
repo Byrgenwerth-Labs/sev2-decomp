@@ -5,7 +5,7 @@
 #include "Core/Asura_Hash.h"
 #include "Core/Sniper2_Game_Core.h"
 #include "Core/Sniper2_Settings.h"
-#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Input/Asura_Input.h"
 #include "Interface/Asura_CommandConsole.h"
@@ -14,7 +14,7 @@
 #include "Rendering/Asura_Render.h"
 #include "Core/Asura_TextureManagement.h"
 #include "Core/Asura_TiledTextureManagement.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 // data: 0x01A385F0
 static const char *g_szFontsFilename = "Fonts\\fonts.asr";
 // data: 0x01A385F4
@@ -234,8 +234,8 @@ unsigned short Sniper2_Font_System::GetTileOrStringIndexForIconCharMap(const wch
         return 0;
     case 59409:
         return 1;
-    case 59410:
-        return 2;
+    case 59410: {
+        return 2; }
     default:
         return SNIPER2_FONTSYSTEM_SPECIALCHAR_NO_MAPPING;
     }
@@ -371,21 +371,21 @@ unsigned short Sniper2_Font_System::GetKeyIDFromCharMap(unsigned short uCharMap,
 
 
 
+
 // match: 0x01690640
-// stop: relocation CRC 0x623E9CF7 vs 0x74F0D2BB (data CRC and all instructions/referents identical; ucIgnore scope / $LN numbering)
 unsigned short Sniper2_Font_System::GetTileOrStringIndexFromCharMap(wchar_t wcChar, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool bAssertIfUndefined)
 {
     unsigned short uUnsignedIndex = static_cast<unsigned short>(wcChar);
     if (wcChar >= SNIPER2_FONTSYSTEM_START_OF_CHAR_TO_INPUT_MAPPINGS && wcChar < SNIPER2_FONTSYSTEM_END_OF_CHAR_TO_INPUT_MAPPINGS) {
         switch (uUnsignedIndex) {
-        case SNIPER2_FONTSYSTEM_MAPPING_FOR_SPECIAL_CHAR_GLYPH_PLACEHOLDER:
-            return Platform_GetTileOrStringIndexForSpecialCaseCharMap(wcChar, uCurrentControllerIndex);
+        case SNIPER2_FONTSYSTEM_MAPPING_FOR_SPECIAL_CHAR_GLYPH_PLACEHOLDER: {
+            return Platform_GetTileOrStringIndexForSpecialCaseCharMap(wcChar, uCurrentControllerIndex); }
         case 59408:
         case 59409:
         case 59410:
             return GetTileOrStringIndexForIconCharMap(wcChar, uCurrentControllerIndex);
-        default:
-            break;
+        default: {
+            break; }
         }
 
         bool bIsAxis = false;
@@ -438,10 +438,10 @@ unsigned short Sniper2_Font_System::GetTileOrStringIndexFromCharMap(wchar_t wcCh
                     ASURA_ASSERTF(false, "Char Map '0x%x' recognised and a control id has been found, but no string or tile could be matched.", wcChar);
                 }
             }
-        } else {
-    if (!g_bCharInitialisationTest && bAssertIfUndefined) {
+        } else if (!g_bCharInitialisationTest && bAssertIfUndefined) {
+
         ASURA_ASSERTF(false, "Char Map '0x%x' recognise as control ID but no valid mapping was found. Does it have a valid control mapping in the blueprints?", wcChar);
-    } } }
+    } }
     return SNIPER2_FONTSYSTEM_SPECIALCHAR_NO_MAPPING;
 }
 

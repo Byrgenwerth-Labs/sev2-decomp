@@ -35,7 +35,7 @@ public:
     // match: 0x016367C0
     float GetTargetAge() const { return m_fThreatAge; }
     float GetTargetDistance() const { return m_fDistToThreat; }
-    unsigned int GetGuid() const { return m_uGuid; }
+    unsigned int GetGuid() const { return m_uGuid; } // match: 0x0157F410
     // match: 0x016305E0
     unsigned int GetTargetGuid() const { return m_uTargetGuid; }
     // match: 0x01636800
@@ -52,7 +52,7 @@ public:
     void SetGuid(const unsigned int uGuid) { m_uGuid = uGuid; }
     // match: 0x01634760
     void SetTargetGuid(const unsigned int uGuid) { m_uTargetGuid = uGuid; }
-    void SetTargetPosition(const Asura_Vector_3 &xPos) { m_xThreatPosition = xPos; }
+    void SetTargetPosition(const Asura_Vector_3 &xPos) { m_xThreatPosition = xPos; } // match: 0x0163ED40
     void SetTargetAge(const float fAge) { m_fThreatAge = fAge; }
     void SetDistanceToTarget(const float fDist) { m_fDistToThreat = fDist; }
     void SetTargetKnowledgeSenseType(const int iType) { m_iTargetKnowledgeSenseType = iType; }

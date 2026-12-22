@@ -125,8 +125,8 @@ void Asura_CompoundAnimation_System::Shutdown()
 
 
 
+
 // match: 0x00BF73A0
-// stop: relocation CRC only (ucIgnore scope 13 vs 14, 100% byte-identical)
 Asura_CompoundAnimation *Asura_CompoundAnimation_System::CreateCompoundAnimation(Asura_Chunk_Stream &xStream, const unsigned int uAnimHash)
 {
     Asura_AbstractClassFactory<Asura_CompoundAnimation> &xClassFactory = Asura_CompoundAnimation::GetClassFactory();
@@ -153,7 +153,7 @@ Asura_CompoundAnimation *Asura_CompoundAnimation_System::CreateCompoundAnimation
     } else {
 
 
-        ASURA_ASSERT(false, "Failed to create a compound-animation from the specified chunk-stream.");
+        { ASURA_ASSERT(false, "Failed to create a compound-animation from the specified chunk-stream."); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
         return NULL;
     }
 }

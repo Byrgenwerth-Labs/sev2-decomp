@@ -30,7 +30,7 @@ enum Asura_GUIMenu_LogicalOperator {
     ASURA_GUIMENU_LOGIC_XOR = 2,
     ASURA_GUIMENU_LOGIC_NUMTYPES = 3,
 };
-// pdbx: 0xECF3, 16 bytes, vtable 0x0193EB5C
+// vtable: 0x0193EB5C
 class Asura_GUIMenu_ConsoleItem {
 public:
     Asura_GUIMenu_ConsoleItem();
@@ -65,7 +65,7 @@ public:
     /* 0x0010 */ Asura_String m_xConsoleCmdArgs;
     typedef Asura_GUIMenu_ConsoleItem PARENT;
 };
-// pdbx: 0xED2A, 32 bytes, vtable 0x0193EB44
+// vtable: 0x0193EB44
 class Asura_GUIMenu_ConsoleVar : public Asura_GUIMenu_ConsoleItem {
 public:
     Asura_GUIMenu_ConsoleVar();
@@ -110,9 +110,9 @@ class Asura_GUIMenu_ConditionVar {
 public:
     Asura_GUIMenu_ConditionVar();
     const Asura_String &GetName() const;
-    const Asura_String &GetVarName() const { return m_xVar.GetName(); }
-    const Asura_String &GetCmdName() const { return m_xCmd.GetName(); }
-    Asura_GUIMenu_Display_Condition GetCondition() const { return m_eCondition; }
+    const Asura_String &GetVarName() const { return m_xVar.GetName(); } // match: 0x00FBB080
+    const Asura_String &GetCmdName() const { return m_xCmd.GetName(); } // match: 0x00FBB0E0
+    Asura_GUIMenu_Display_Condition GetCondition() const { return m_eCondition; } // match: 0x00FBB130
     void SetCondition(const Asura_GUIMenu_Display_Condition);
     bool IsConditionMet();
     bool IsCmdBlank() const;

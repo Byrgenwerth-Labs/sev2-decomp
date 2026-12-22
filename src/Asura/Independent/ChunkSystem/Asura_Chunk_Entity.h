@@ -49,7 +49,7 @@ public:
 // pdbx: 0x2234C, 32 bytes
 class Asura_Chunk_Entity_ToolsData : public Asura_Chunk_Header {
 public:
-    bool Process(Asura_Chunk_Stream &xStream, Tools_Entity_Data *pxToolsData) const;
+    bool Process(Asura_Chunk_Stream &xStream, Tools_Entity_Data *pxToolsData = NULL) const;
     /* 0x0010 */ unsigned int Guid;
     /* 0x0014 */ Asura_Vector_3 Position;
 };

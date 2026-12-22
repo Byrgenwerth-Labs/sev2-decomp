@@ -144,7 +144,7 @@ public:
 
     // match: 0x00E10DF0
     virtual Asura_PhysicalObject_AttachmentManager *CreateAttachmentManager() { return CreateDefaultAttachmentManager(); } // vtable +0x64
-    Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() { return m_pxAttachmentManager; }
+    Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() { return m_pxAttachmentManager; } // match: 0x00E1AEE0
     // match: 0x016C7B50
     const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const { return m_pxAttachmentManager; }
     // match: 0x00E4B490

@@ -862,9 +862,9 @@ void Sniper2_ServerEntity_Squad_Infantry::UpdateResuscitation()
         xIt.Next();
     }
 }
+
 // match: 0x0163F260
-void Sniper2_ServerEntity_Squad_Infantry::UpdateTurretUse()
-{
+void Sniper2_ServerEntity_Squad_Infantry::UpdateTurretUse() {
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTurret *> > xTurretIt = m_xTurrets.BeginIteration(); xTurretIt.IsIterating(); xTurretIt.Next()) {
 
         if (xTurretIt.GetData()->GetAssignedUserGuid() != 999u) {

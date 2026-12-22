@@ -15,13 +15,13 @@ class Sniper2_Message_PhysicsObject_ClientUpdate;
 class Sniper2_ClientEntity_PhysicsObject : public Sniper2_ClientEntity_PhysicalObject, virtual public Asura_ClientEntity_PhysicsObject {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
-    static Sniper2_ClientEntity_PhysicsObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
+    static Sniper2_ClientEntity_PhysicsObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); } // match: 0x01721970
     static const Asura_Hashed_List<Sniper2_ClientEntity_PhysicsObject> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    bool IsIgnoredForMoves() { return m_bIgnoreForMoves; }
-    bool IsIgnoredForCover() { return m_bIgnoreForCover; }
-    bool IsIgnoredForProne() { return m_bIgnoreForProne; }
+    bool IsIgnoredForMoves() { return m_bIgnoreForMoves; } // match: 0x017219D0
+    bool IsIgnoredForCover() { return m_bIgnoreForCover; } // match: 0x01721A10
+    bool IsIgnoredForProne() { return m_bIgnoreForProne; } // match: 0x01721A50
 protected:
     Sniper2_ClientEntity_PhysicsObject(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_PhysicsObject();

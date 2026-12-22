@@ -88,8 +88,8 @@ bool Asura_ServerEntity_ActorController::HandleMessage(const Asura_Message *pxMe
     return PARENT::HandleMessage(pxMessage);
 }
 
+
 // match: 0x00F3D7A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_ServerEntity_ActorController::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
 {
     switch (uProperty)

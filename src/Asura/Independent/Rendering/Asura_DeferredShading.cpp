@@ -1258,8 +1258,8 @@ void Asura_RenderPhotonData::GetViewProjMatrix(Asura_AMatrix4x4 &xOut) const
 
 
 
+
 // match: 0x01148FC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_RenderPhotonData::Asura_RenderPhotonData(const Asura_Photon &xPhoton, float fDistanceFade, float fShadowStrength)
     : m_xPhoton(xPhoton), m_pxNext(NULL), m_fShadowStrength(fShadowStrength), m_fDistanceFade(fDistanceFade)
 {

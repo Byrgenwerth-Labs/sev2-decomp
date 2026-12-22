@@ -289,10 +289,10 @@ public:
 
     // match: 0x00B82920
     static const Asura_Vector_3 *GetPosition() { return &s_pxCurrentCamera->m_xPosition; }
-    static const Asura_Matrix_3x3 *GetOrientation() { return &s_pxCurrentCamera->m_xOrientation; }
+    static const Asura_Matrix_3x3 *GetOrientation() { return &s_pxCurrentCamera->m_xOrientation; } // match: 0x00C13240
     // match: 0x00C10670
     static const Asura_Euler_3 *GetOriEuler() { return &s_pxCurrentCamera->m_xOriEuler; }
-    static const Asura_ViewingArea *GetViewingArea() { return &s_pxCurrentCamera->m_xViewingArea; }
+    static const Asura_ViewingArea *GetViewingArea() { return &s_pxCurrentCamera->m_xViewingArea; } // match: 0x00F80BA0
     // match: 0x00C119D0
     static float GetFarClip() { return s_pxCurrentCamera->m_fFarClip; }
     // match: 0x00C11A10

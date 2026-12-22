@@ -110,8 +110,11 @@ static void scan_file_matches(const StrList *lines, const PdbTables *tabs, Match
     for (size_t i = 0; i < lines->len; i++) {
         const char *line = lines->data[i];
         u32 va = 0;
-        if (!in_block && parse_match_annot_line(line, &va)) {
-            size_t j = i + 1;
+        SrcLineMatch lm = {0};
+        bool line_end = !in_block && srcdef_line_match(line, &lm);
+        if (line_end) va = lm.va;
+        if (line_end || (!in_block && parse_match_annot_line(line, &va))) {
+            size_t j = line_end ? i : i + 1;
             while (j < lines->len) {
                 const char *t = skip_ws(lines->data[j]);
                 if (!*t) { j++; continue; }
@@ -281,6 +284,11 @@ static void scan_annots_light(const char *path, bool in_target, AnnotOccVec *out
                     }
                 }
                 continue;
+            }
+            SrcLineMatch lm = {0};
+            if (srcdef_line_match(line, &lm)) {
+                AnnotOcc occ = {xstrdup(path), (u32)(i + 1), lm.va, ANNOT_MATCH, in_target};
+                vec_push(out, occ);
             }
         }
         bool in_str = false, in_chr = false;

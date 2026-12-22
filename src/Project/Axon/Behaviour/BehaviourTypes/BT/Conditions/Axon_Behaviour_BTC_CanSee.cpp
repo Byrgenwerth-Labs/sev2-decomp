@@ -50,8 +50,8 @@ bool Axon_Behaviour_BTC_CanSee::IsBaseOrDerivativeOf(const unsigned int uBehavio
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_CAN_SEE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01834B00
-// stop: CRC: $LN +1: the then-branch on lines 67..68 is empty and its else if starts on line 69 (its jmp and block record; exact CRC and line table that way); held for the ruling on empty blocks
-void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -63,10 +63,10 @@ void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 1) { return; }
-
-
-    if (uVersion == 0) {
+    if (uVersion == 1)
+    { // RULE-EXCEPTION: R17, compiled-out body: the target jumps from this empty block past its else (the $LN labels and the lines 67..68 count it)
+    }
+    else if (uVersion == 0) {
 
         Axon_MetaValue xMetaValue;
         xMetaValue.ReadFromChunkStream(xStream);

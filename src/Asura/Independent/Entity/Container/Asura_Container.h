@@ -71,7 +71,7 @@ public:
     Asura_Container() : m_uClassification(0u), m_uContainerHash(0u), m_uBlueprintHash(0u), m_usNumClientInstances(0), m_usVersionNumber(0) { }
     // match: 0x00EDD020
     virtual ~Asura_Container() { } // vtable +0x00
-    unsigned int GetHash() const { return m_uContainerHash; }
+    unsigned int GetHash() const { return m_uContainerHash; } // match: 0x00E9CF20
     // match: 0x00C19F70
     unsigned int GetClassification() const { return m_uClassification; }
     friend class Asura_Container_System; // guess: Asura_Container_System::CreateClientInstance (0x00EECD20 +0x005E) writes the protected m_usNumClientInstances
@@ -79,7 +79,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
     // match: 0x00EDCE70
     virtual unsigned int GetBlueprintTypeHash() const { return 0x8A84412; } // vtable +0x0C
-    unsigned int GetBlueprintHash() const { return m_uBlueprintHash; }
+    unsigned int GetBlueprintHash() const { return m_uBlueprintHash; } // match: 0x00EB7D60
     // match: 0x00EDCEB0
     virtual unsigned int GetNumInputs() const { return 1u; } // vtable +0x10
     // match: 0x00EED620
@@ -91,7 +91,7 @@ public:
     virtual bool ShouldBlockWaypointLinks() const { return false; } // vtable +0x14
     // match: 0x00EDCF30
     virtual bool ShouldBlockLinksForAll() const { return false; } // vtable +0x18
-    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return false; } // vtable +0x1C
+    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return false; } // match: 0x00EDCF70 // vtable +0x1C
 
 protected:
     /* 0x0004 */ unsigned int m_uClassification;
@@ -194,55 +194,55 @@ public:
     Asura_Container_Mesh() : m_uSkinHash(0u), m_uAnimationHash(0u), m_uMeshGroupHash(0u), m_iAnimFlags(13), m_uRenderFlags(0x60000000), m_uContainerMeshFlags(32768u), m_uCollisionGroupFlags(0xFFFFFFFF), m_uCollideWithGroupFlags(0xFFFFFFFF), m_bTween(true), m_bAnimatedTween(false) { m_fSelfIlluminationContribution = 1.0f; m_fSelfIlluminationColourise = 1.0f; m_fInitialDelayDontRender = 0.0f; m_fAnimTimeScaleOverride = 1.0f; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    unsigned int GetSkinHash() const { return m_uSkinHash; }
-    unsigned int GetAnimHash() const { return m_uAnimationHash; }
-    unsigned int GetMeshGroupHash() const { return m_uMeshGroupHash; }
-    int GetAnimFlags() const { return m_iAnimFlags; }
-    unsigned int GetRenderFlags() const { return m_uRenderFlags; }
-    bool UseMovementOffset() const { return (m_iAnimFlags & 0x1000000) != 0; }
+    unsigned int GetSkinHash() const { return m_uSkinHash; } // match: 0x00EA07E0
+    unsigned int GetAnimHash() const { return m_uAnimationHash; } // match: 0x00E9F7C0
+    unsigned int GetMeshGroupHash() const { return m_uMeshGroupHash; } // match: 0x00E9F800
+    int GetAnimFlags() const { return m_iAnimFlags; } // match: 0x00E9F840
+    unsigned int GetRenderFlags() const { return m_uRenderFlags; } // match: 0x00EA2610
+    bool UseMovementOffset() const { return (m_iAnimFlags & 0x1000000) != 0; } // match: 0x00EA0FE0
     bool IsLooping() const;
     bool IsReversed() const;
-    bool ShouldTween() const { return (m_bTween | m_bAnimatedTween) != 0; }
-    bool ShouldAnimateTween() const { return m_bAnimatedTween != 0; }
-    bool HasShadow() const { return (m_uRenderFlags & 0x40000000) != 0x40000000; }
-    bool HasNoCollisions() const { return (m_uContainerMeshFlags & 16) != 0; }
-    bool IsIgnoreForLOS() const { return (m_uContainerMeshFlags & 32) != 0; }
-    bool IsPhysicsObject() const { return (m_uContainerMeshFlags & 64) != 0; }
-    bool IsIgnoreForDamage() const { return (m_uContainerMeshFlags & 128) != 0; }
-    bool HasOwnPhysicsObject() const { return (m_uContainerMeshFlags & 256) != 0; }
-    bool IsInitFromShared() const { return (m_uContainerMeshFlags & 0x40000) != 0; }
-    bool IsDetachPhysics() const { return (m_uContainerMeshFlags & 0x80000) != 0; }
-    bool IsPhysicsObjectCullingAllowed() const { return (m_uContainerMeshFlags & 0x400000) != 0; }
-    bool IsPlayAnimBeforePhysics() const { return (m_uContainerMeshFlags & 0x800000) != 0; }
-    bool IsUsingAnimTimeScaleOverride() const { return (m_uContainerMeshFlags & 0x1000000) != 0; }
-    bool ShouldPlayAnimBeforePhysics() const { return IsPlayAnimBeforePhysics() && IsPhysicsObject() && !HasNoCollisions() && GetAnimHash() != 0u; }
-    bool ShouldInitFromSharedPhysicsObject() const { return IsInitFromShared() && IsPhysicsObject() && HasOwnPhysicsObject(); }
-    bool ShouldDetachPhysicsFromAttachment() const { return IsDetachPhysics() && IsPhysicsObject(); }
-    bool IsUsingSharedPhysics() const { return IsPhysicsObject() && !HasNoCollisions() && !HasOwnPhysicsObject(); }
-    bool IsUsingGraphColourForSelfIllumination() const { return (m_uContainerMeshFlags & 512) != 0; }
-    bool IsUsingGraphFlickerForSelfIllumination() const { return (m_uContainerMeshFlags & 1024) != 0; }
-    bool IsUsingStrobeForSelfIllumination() const { return (m_uContainerMeshFlags & 2048) != 0; }
-    bool HasSelfIllumination() const { return (m_uContainerMeshFlags & 3584) != 0; }
-    float GetSelfIlluminationContribution() const { return m_fSelfIlluminationContribution; }
-    float GetSelfIlluminationColourise() const { return m_fSelfIlluminationColourise; }
-    bool ShouldRandomiseAnimTimer() const { return (m_uContainerMeshFlags & 4096) != 0; }
-    bool ShouldPreserveAnimTimer() const { return (m_uContainerMeshFlags & 8192) != 0; }
-    bool ShouldSaveAnimTimer() const { return (m_uContainerMeshFlags & 0x20000) != 0 || ShouldPlayAnimBeforePhysics(); }
-    bool IsDontRender() const { return (m_uContainerMeshFlags & 16384) != 0; }
-    float GetInitialDelayDontRender() const { return m_fInitialDelayDontRender; }
+    bool ShouldTween() const { return (m_bTween | m_bAnimatedTween) != 0; } // match: 0x00EA0820
+    bool ShouldAnimateTween() const { return m_bAnimatedTween != 0; } // match: 0x00EA0870
+    bool HasShadow() const { return (m_uRenderFlags & 0x40000000) != 0x40000000; } // match: 0x00EA20D0
+    bool HasNoCollisions() const { return (m_uContainerMeshFlags & 16) != 0; } // match: 0x00EA0970
+    bool IsIgnoreForLOS() const { return (m_uContainerMeshFlags & 32) != 0; } // match: 0x00EA2130
+    bool IsPhysicsObject() const { return (m_uContainerMeshFlags & 64) != 0; } // match: 0x00EA09C0
+    bool IsIgnoreForDamage() const { return (m_uContainerMeshFlags & 128) != 0; } // match: 0x00E9FA80
+    bool HasOwnPhysicsObject() const { return (m_uContainerMeshFlags & 256) != 0; } // match: 0x00EA2180
+    bool IsInitFromShared() const { return (m_uContainerMeshFlags & 0x40000) != 0; } // match: 0x00EA22C0
+    bool IsDetachPhysics() const { return (m_uContainerMeshFlags & 0x80000) != 0; } // match: 0x00EA10C0
+    bool IsPhysicsObjectCullingAllowed() const { return (m_uContainerMeshFlags & 0x400000) != 0; } // match: 0x00EA21D0
+    bool IsPlayAnimBeforePhysics() const { return (m_uContainerMeshFlags & 0x800000) != 0; } // match: 0x00EA0A10
+    bool IsUsingAnimTimeScaleOverride() const { return (m_uContainerMeshFlags & 0x1000000) != 0; } // match: 0x00EA3940
+    bool ShouldPlayAnimBeforePhysics() const { return IsPlayAnimBeforePhysics() && IsPhysicsObject() && !HasNoCollisions() && GetAnimHash() != 0u; } // match: 0x00EA08C0
+    bool ShouldInitFromSharedPhysicsObject() const { return IsInitFromShared() && IsPhysicsObject() && HasOwnPhysicsObject(); } // match: 0x00EA2220
+    bool ShouldDetachPhysicsFromAttachment() const { return IsDetachPhysics() && IsPhysicsObject(); } // match: 0x00EA1030
+    bool IsUsingSharedPhysics() const { return IsPhysicsObject() && !HasNoCollisions() && !HasOwnPhysicsObject(); } // match: 0x00ED0D80
+    bool IsUsingGraphColourForSelfIllumination() const { return (m_uContainerMeshFlags & 512) != 0; } // match: 0x00EA3D60
+    bool IsUsingGraphFlickerForSelfIllumination() const { return (m_uContainerMeshFlags & 1024) != 0; } // match: 0x00EA3DB0
+    bool IsUsingStrobeForSelfIllumination() const { return (m_uContainerMeshFlags & 2048) != 0; } // match: 0x00EA3E00
+    bool HasSelfIllumination() const { return (m_uContainerMeshFlags & 3584) != 0; } // match: 0x00EA3E50
+    float GetSelfIlluminationContribution() const { return m_fSelfIlluminationContribution; } // match: 0x00EA3EA0
+    float GetSelfIlluminationColourise() const { return m_fSelfIlluminationColourise; } // match: 0x00EA3EE0
+    bool ShouldRandomiseAnimTimer() const { return (m_uContainerMeshFlags & 4096) != 0; } // match: 0x00EA0A60
+    bool ShouldPreserveAnimTimer() const { return (m_uContainerMeshFlags & 8192) != 0; } // match: 0x00EA0AB0
+    bool ShouldSaveAnimTimer() const { return (m_uContainerMeshFlags & 0x20000) != 0 || ShouldPlayAnimBeforePhysics(); } // match: 0x00EA0B00
+    bool IsDontRender() const { return (m_uContainerMeshFlags & 16384) != 0; } // match: 0x00EA2780
+    float GetInitialDelayDontRender() const { return m_fInitialDelayDontRender; } // match: 0x00EA27D0
     bool ShouldBlockNavDataGeneration() const;
-    virtual bool ShouldBlockWaypointLinks() const { return (m_uContainerMeshFlags & 0x10000) != 0; }
-    virtual bool ShouldBlockLinksForAll() const { return (m_uContainerMeshFlags & 0x10000) != 0; }
-    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return (m_uContainerMeshFlags & 0x8000000) != 0; }
-    bool ShouldAlwaysUpdateBones() const { return (m_uContainerMeshFlags & 0x4000000) != 0; }
-    bool IsMeshFlagSet(unsigned int uFlag) const { return (m_uContainerMeshFlags & uFlag) == uFlag; }
-    bool IsFullBright() const { return false; }
-    float GetAlpha() const { return 1.0f; }
-    float GetTweenDuration() const { return 0.100000001f; }
+    virtual bool ShouldBlockWaypointLinks() const { return (m_uContainerMeshFlags & 0x10000) != 0; } // match: 0x00EE5A70
+    virtual bool ShouldBlockLinksForAll() const { return (m_uContainerMeshFlags & 0x10000) != 0; } // match: 0x00EE5AC0
+    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return (m_uContainerMeshFlags & 0x8000000) != 0; } // match: 0x00EE5B10
+    bool ShouldAlwaysUpdateBones() const { return (m_uContainerMeshFlags & 0x4000000) != 0; } // match: 0x00EA3990
+    bool IsMeshFlagSet(unsigned int uFlag) const { return (m_uContainerMeshFlags & uFlag) == uFlag; } // match: 0x00EA1110
+    bool IsFullBright() const { return false; } // match: 0x00EA2650
+    float GetAlpha() const { return 1.0f; } // match: 0x00EA2690
+    float GetTweenDuration() const { return 0.100000001f; } // match: 0x00EA0B90
     int GetCollisionProxy() const;
-    unsigned int GetCollisionGroupFlags() const { return m_uCollisionGroupFlags; }
-    unsigned int GetCollideWithGroupFlags() const { return m_uCollideWithGroupFlags; }
-    float GetAnimTimeScaleOverride() const { return m_fAnimTimeScaleOverride; }
+    unsigned int GetCollisionGroupFlags() const { return m_uCollisionGroupFlags; } // match: 0x00EA1160
+    unsigned int GetCollideWithGroupFlags() const { return m_uCollideWithGroupFlags; } // match: 0x00EA11A0
+    float GetAnimTimeScaleOverride() const { return m_fAnimTimeScaleOverride; } // match: 0x00EA39E0
 protected:
     void ConvertOldAnimFlags();
     /* 0x0014 */ unsigned int m_uSkinHash;
@@ -474,8 +474,8 @@ protected:
 class Asura_Container_Collection : public Asura_Container {
 public:
     struct CachedChildData {
-        CachedChildData() { Reset(); }
-        void Reset() { m_sHealthIndex = -2; m_sFirstBlueprint = -2; m_sLastBlueprint = -2; }
+        CachedChildData() { Reset(); } // match: 0x00EDD100
+        void Reset() { m_sHealthIndex = -2; m_sFirstBlueprint = -2; m_sLastBlueprint = -2; } // match: 0x00EDD160
         /* 0x0000 */ short m_sHealthIndex;
         /* 0x0002 */ short m_sFirstBlueprint;
         /* 0x0004 */ short m_sLastBlueprint;
@@ -494,7 +494,7 @@ public:
     virtual ~Asura_Container_Collection();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    unsigned int GetNumChildren() const { return m_xChildCollection.GetSize(); }
+    unsigned int GetNumChildren() const { return m_xChildCollection.GetSize(); } // match: 0x00EA66F0
     // match: 0x00EA6750
     unsigned int GetChildContainerHash(unsigned int uIndex) const
     {
@@ -508,10 +508,10 @@ public:
             return 0u;
         }
     }
-    virtual unsigned int GetNumInputs() const { return m_xStateMachine.GetNumInputs(); }
-    const Asura_ContainerStateMachine &GetStateMachine() const { return m_xStateMachine; }
-    bool HasDamageOverrideChanged(const Asura_Container_InputState &xInputState, float fOldHealthPercent, float fNewHealthPercent) const { return m_xStateMachine.HasDamageOverrideChanged(xInputState, fOldHealthPercent, fNewHealthPercent); }
-    void ConvertState(const Asura_Container_InputState &xInputState, float fHealthPercent, Asura_Container_OutputState &xOutputState) const { m_xStateMachine.ConvertState(xInputState, fHealthPercent, xOutputState); }
+    virtual unsigned int GetNumInputs() const { return m_xStateMachine.GetNumInputs(); } // match: 0x00EDD060
+    const Asura_ContainerStateMachine &GetStateMachine() const { return m_xStateMachine; } // match: 0x00EACE70
+    bool HasDamageOverrideChanged(const Asura_Container_InputState &xInputState, float fOldHealthPercent, float fNewHealthPercent) const { return m_xStateMachine.HasDamageOverrideChanged(xInputState, fOldHealthPercent, fNewHealthPercent); } // match: 0x00EA7680
+    void ConvertState(const Asura_Container_InputState &xInputState, float fHealthPercent, Asura_Container_OutputState &xOutputState) const { m_xStateMachine.ConvertState(xInputState, fHealthPercent, xOutputState); } // match: 0x00EA7210
     int FindHealthIndex() const;
     const Asura_Container_Blueprint *FindBlueprintContainer(unsigned int uBlueprintTypeHash) const;
     bool FindBlueprintIndices(unsigned int &uFirst, unsigned int &uLast) const;
@@ -520,13 +520,13 @@ public:
     Asura_Collection_Vector<unsigned int> &GetChildCollection();
     const Asura_Collection_Vector<unsigned int> &GetChildCollection() const;
     Asura_Collection_Vector<Asura_Event> &GetEventCollection();
-    const Asura_Collection_Vector<Asura_Event> &GetEventCollection() const { return m_xEventCollection; }
+    const Asura_Collection_Vector<Asura_Event> &GetEventCollection() const { return m_xEventCollection; } // match: 0x00EA9BD0
     Asura_Collection_Vector<unsigned int> &GetMeshOnAnimFinishEvent();
-    const Asura_Collection_Vector<unsigned int> &GetMeshOnAnimFinishEvent() const { return m_xMeshOnAnimFinishEvent; }
-    bool HasMeshOnAnimFinishEvent() const { return !m_xMeshOnAnimFinishEvent.IsEmpty(); }
+    const Asura_Collection_Vector<unsigned int> &GetMeshOnAnimFinishEvent() const { return m_xMeshOnAnimFinishEvent; } // match: 0x00EA91B0
+    bool HasMeshOnAnimFinishEvent() const { return !m_xMeshOnAnimFinishEvent.IsEmpty(); } // match: 0x00EA91F0
     void SetCollectionFlags(unsigned int);
-    bool HasOnParentStateChangeEvent() const { return (m_uCollectionFlags & 1) != 0; }
-    bool ShouldRegisterChildEvents() const { return (m_uCollectionFlags & 2) != 0; }
+    bool HasOnParentStateChangeEvent() const { return (m_uCollectionFlags & 1) != 0; } // match: 0x00EA68D0
+    bool ShouldRegisterChildEvents() const { return (m_uCollectionFlags & 2) != 0; } // match: 0x00EBC120
 protected:
     void Reset();
     void UpdateCachedData() const;
@@ -547,12 +547,12 @@ public:
     virtual unsigned int GetNumInputs() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    unsigned int GetChildContainerHash() const { return m_uChildContainerHash; }
-    unsigned int GetMarkerPointHash() const { return m_uMarkerPointHash; }
+    unsigned int GetChildContainerHash() const { return m_uChildContainerHash; } // match: 0x00EADA80
+    unsigned int GetMarkerPointHash() const { return m_uMarkerPointHash; } // match: 0x00EAEA30
     void ApplyOffset(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOri, Asura_Vector_3 &xNewPosition, Asura_Matrix_3x3 &xNewOri) const;
-    bool HasOffset() const { return (m_uAttachmentFlags & 1) != 0; }
-    bool ShouldAttachToPhysicsObject() const { return (m_uAttachmentFlags & 2) != 0; }
-    bool IsPositionTakenFromCentreOfObject() const { return (m_uAttachmentFlags & 4) != 0; }
+    bool HasOffset() const { return (m_uAttachmentFlags & 1) != 0; } // match: 0x00B9DAF0
+    bool ShouldAttachToPhysicsObject() const { return (m_uAttachmentFlags & 2) != 0; } // match: 0x00EAEA70
+    bool IsPositionTakenFromCentreOfObject() const { return (m_uAttachmentFlags & 4) != 0; } // match: 0x00EAF1B0
     // match: 0x00EDE6A0
     bool IsOrientationOffsetInWorldSpace() const { return (m_uAttachmentFlags & 8) != 0; }
     unsigned int GetAttachmentFlags() const;
@@ -577,11 +577,11 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetEffectTemplateHash() const;
-    const Asura_Entity_PFX_Effect_Data &GetPFXData() const { return m_xPFXData; }
-    bool IsUsingStrobe() const { return (m_uPFXFlags & 4) != 0; }
-    bool IsTransitionOnly() const { return (m_uPFXFlags & 1) != 0; }
+    const Asura_Entity_PFX_Effect_Data &GetPFXData() const { return m_xPFXData; } // match: 0x00EAF9E0
+    bool IsUsingStrobe() const { return (m_uPFXFlags & 4) != 0; } // match: 0x00EAFED0
+    bool IsTransitionOnly() const { return (m_uPFXFlags & 1) != 0; } // match: 0x00EAF640
     bool IsRetriggerAllowed() const;
-    float GetInitialDelay() const { return m_fInitialDelay; }
+    float GetInitialDelay() const { return m_fInitialDelay; } // match: 0x00EB0390
 protected:
     /* 0x0014 */ Asura_Entity_PFX_Effect_Data m_xPFXData;
     /* 0x0064 */ unsigned int m_uPFXFlags;
@@ -595,11 +595,11 @@ public:
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    bool IsUsingStrobe() const { return (m_uCoronaFlags & 4) != 0; }
-    bool IsUsingGraphColour() const { return (m_uCoronaFlags & 8) != 0; }
-    bool IsUsingGraphFlicker() const { return (m_uCoronaFlags & 16) != 0; }
-    bool IsUsingDirectionFadeout() const { return (m_uCoronaFlags & 32) != 0; }
-    bool IsUsingGraph() const { return (m_uCoronaFlags & 24) != 0; }
+    bool IsUsingStrobe() const { return (m_uCoronaFlags & 4) != 0; } // match: 0x00EB0880
+    bool IsUsingGraphColour() const { return (m_uCoronaFlags & 8) != 0; } // match: 0x00EB1160
+    bool IsUsingGraphFlicker() const { return (m_uCoronaFlags & 16) != 0; } // match: 0x00EB11B0
+    bool IsUsingDirectionFadeout() const { return (m_uCoronaFlags & 32) != 0; } // match: 0x00EB0DC0
+    bool IsUsingGraph() const { return (m_uCoronaFlags & 24) != 0; } // match: 0x00EB1200
     /* 0x0000 */ unsigned int m_uCoronaTextureHash;
     /* 0x0004 */ float m_fCoronaSize;
     /* 0x0008 */ float m_fCoronaDepth;
@@ -615,13 +615,13 @@ public:
     // match: 0x00EB0D10
     bool HasNoDistanceFadeOut() const { return (m_xParam.m_uCoronaFlags & 1) != 0; }
     bool UsesVisibilityTest() const;
-    bool IsUsingStrobe() const { return m_xParam.IsUsingStrobe(); }
-    bool IsUsingDirectionFadeout() const { return m_xParam.IsUsingDirectionFadeout(); }
-    unsigned int GetTextureHash() const { return m_xParam.m_uCoronaTextureHash; }
-    float GetRadius() const { return m_xParam.m_fCoronaSize; }
-    float GetDepth() const { return m_xParam.m_fCoronaDepth; }
-    const Asura_RGBA &GetColour() const { return m_xParam.m_xCoronaColour; }
-    const Asura_Container_Corona_Param &GetParam() const { return m_xParam; }
+    bool IsUsingStrobe() const { return m_xParam.IsUsingStrobe(); } // match: 0x00EB0820
+    bool IsUsingDirectionFadeout() const { return m_xParam.IsUsingDirectionFadeout(); } // match: 0x00EB0D60
+    unsigned int GetTextureHash() const { return m_xParam.m_uCoronaTextureHash; } // match: 0x00EB0E10
+    float GetRadius() const { return m_xParam.m_fCoronaSize; } // match: 0x00EB0E50
+    float GetDepth() const { return m_xParam.m_fCoronaDepth; } // match: 0x00EB0E90
+    const Asura_RGBA &GetColour() const { return m_xParam.m_xCoronaColour; } // match: 0x00EB0ED0
+    const Asura_Container_Corona_Param &GetParam() const { return m_xParam; } // match: 0x00EB0600
 protected:
     /* 0x0014 */ Asura_Container_Corona_Param m_xParam;
 };
@@ -654,8 +654,8 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00EB2000
     bool IsUsingStrobe() const { return m_xParam.m_xCoronaParam.IsUsingStrobe(); }
-    const Asura_Container_LightShaft_Param &GetParam() const { return m_xParam; }
-    const Asura_Container_Corona_Param &GetCoronaParam() const { return m_xParam.m_xCoronaParam; }
+    const Asura_Container_LightShaft_Param &GetParam() const { return m_xParam; } // match: 0x00EB1D50
+    const Asura_Container_Corona_Param &GetCoronaParam() const { return m_xParam.m_xCoronaParam; } // match: 0x00EB1E30
 protected:
     /* 0x0014 */ Asura_Container_LightShaft_Param m_xParam;
 };
@@ -669,11 +669,11 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool IsSpotLight() const;
     bool IsParallel() const;
-    bool IsUsingStrobe() const { return (m_uFlags & 2048) != 0; }
-    bool IsUsingGraphColour() const { return (m_uFlags & 4096) != 0; }
-    bool IsUsingGraphRange() const { return (m_uFlags & 8192) != 0; }
-    bool IsUsingGraphFlicker() const { return (m_uFlags & 16384) != 0; }
-    bool IsUsingGraph() const { return (m_uFlags & 28672) != 0; }
+    bool IsUsingStrobe() const { return (m_uFlags & 2048) != 0; } // match: 0x00EB3160
+    bool IsUsingGraphColour() const { return (m_uFlags & 4096) != 0; } // match: 0x00EB3D80
+    bool IsUsingGraphRange() const { return (m_uFlags & 8192) != 0; } // match: 0x00EB3DD0
+    bool IsUsingGraphFlicker() const { return (m_uFlags & 16384) != 0; } // match: 0x00EB3E20
+    bool IsUsingGraph() const { return (m_uFlags & 28672) != 0; } // match: 0x00EB3E70
     bool operator==(const Asura_Container_Projector_Param &) const;
     /* 0x0000 */ unsigned int m_uTextureHash;
     /* 0x0004 */ unsigned int m_uDetailTextureHash;
@@ -704,7 +704,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00EB3410
     const Asura_Container_Projector_Param &GetParam() const { return m_xParam; }
-    const Asura_ShadowParameters &GetShadowParam() const { return m_xShadowParam; }
+    const Asura_ShadowParameters &GetShadowParam() const { return m_xShadowParam; } // match: 0x00EB34F0
 protected:
     /* 0x0014 */ Asura_Container_Projector_Param m_xParam;
     /* 0x006C */ Asura_ShadowParameters m_xShadowParam;
@@ -717,13 +717,13 @@ public:
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    bool IsUsingLightVolume() const { return (m_uFlags & 1) != 0; }
-    bool IsUsingLimitingAngles() const { return (m_uFlags & 4) != 0; }
-    bool IsUsingStrobe() const { return (m_uFlags & 8) != 0; }
-    bool IsUsingGraphColour() const { return (m_uFlags & 16) != 0; }
-    bool IsUsingGraphRange() const { return (m_uFlags & 32) != 0; }
-    bool IsUsingGraphFlicker() const { return (m_uFlags & 64) != 0; }
-    bool IsUsingGraph() const { return (m_uFlags & 112) != 0; }
+    bool IsUsingLightVolume() const { return (m_uFlags & 1) != 0; } // match: 0x00EB50C0
+    bool IsUsingLimitingAngles() const { return (m_uFlags & 4) != 0; } // match: 0x00EB5110
+    bool IsUsingStrobe() const { return (m_uFlags & 8) != 0; } // match: 0x00EB4900
+    bool IsUsingGraphColour() const { return (m_uFlags & 16) != 0; } // match: 0x00EB5450
+    bool IsUsingGraphRange() const { return (m_uFlags & 32) != 0; } // match: 0x00EB54A0
+    bool IsUsingGraphFlicker() const { return (m_uFlags & 64) != 0; } // match: 0x00EB54F0
+    bool IsUsingGraph() const { return (m_uFlags & 112) != 0; } // match: 0x00EB5540
     bool operator==(const Asura_Container_Photon_Param &) const;
     /* 0x0000 */ float m_afRGB[3];
     /* 0x000C */ float m_fPhotonRange;
@@ -748,7 +748,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00EB4BB0
     const Asura_Container_Photon_Param &GetParam() const { return m_xParam; }
-    const Asura_ShadowParameters &GetShadowParam() const { return m_xShadowParam; }
+    const Asura_ShadowParameters &GetShadowParam() const { return m_xShadowParam; } // match: 0x00EB4C90
 protected:
     /* 0x0014 */ Asura_Container_Photon_Param m_xParam;
     /* 0x0074 */ Asura_ShadowParameters m_xShadowParam;
@@ -762,9 +762,9 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00EB5FF0
     float GetMinTimeOff() const { return GetBlueprintParameter(0x27C744F0, m_fMinTimeOff); }
-    float GetMaxTimeOff() const { return GetBlueprintParameter(0x946F8D9E, m_fMaxTimeOff); }
-    float GetMinTimeOn() const { return GetBlueprintParameter(0x4359023E, m_fMinTimeOn); }
-    float GetMaxTimeOn() const { return GetBlueprintParameter(0x154DEBD0, m_fMaxTimeOn); }
+    float GetMaxTimeOff() const { return GetBlueprintParameter(0x946F8D9E, m_fMaxTimeOff); } // match: 0x00EB6060
+    float GetMinTimeOn() const { return GetBlueprintParameter(0x4359023E, m_fMinTimeOn); } // match: 0x00EB60D0
+    float GetMaxTimeOn() const { return GetBlueprintParameter(0x154DEBD0, m_fMaxTimeOn); } // match: 0x00EB6140
 protected:
     /* 0x0014 */ float m_fMinTimeOff;
     /* 0x0018 */ float m_fMaxTimeOff;
@@ -780,9 +780,9 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, bool bExporting) const;
     // match: 0x00EB6AC0
     bool IsFlickerEnabled() const { return (m_uFlags & 1) != 0; }
-    bool IsColourEnabled() const { return (m_uFlags & 2) != 0; }
-    bool IsRangeEnabled() const { return (m_uFlags & 4) != 0; }
-    bool IsLooped() const { return (m_uFlags & 8) != 0; }
+    bool IsColourEnabled() const { return (m_uFlags & 2) != 0; } // match: 0x00EB6B10
+    bool IsRangeEnabled() const { return (m_uFlags & 4) != 0; } // match: 0x00EB6B60
+    bool IsLooped() const { return (m_uFlags & 8) != 0; } // match: 0x00EB6BB0
     /* 0x0000 */ unsigned int m_uFlags;
     /* 0x0004 */ float m_fGraphDuration;
     /* 0x0008 */ Asura_Graph<Asura_RGBA> m_xColourRangeGraph;
@@ -793,8 +793,8 @@ class Asura_Container_GraphColour_Output {
 public:
     // match: 0x00EA3F20
     Asura_Container_GraphColour_Output() { Reset(); }
-    void Reset() { m_fIntensity = 1.0f; m_xColour.Set(1.0f, 1.0f, 1.0f, 1.0f); }
-    Asura_Container_GraphColour_Output &operator*=(const Asura_Container_GraphColour_Output &xRight) { m_fIntensity *= xRight.m_fIntensity; m_xColour.m_fR *= xRight.m_xColour.m_fR; m_xColour.m_fG *= xRight.m_xColour.m_fG; m_xColour.m_fB *= xRight.m_xColour.m_fB; m_xColour.m_fA *= xRight.m_xColour.m_fA; return *this; }
+    void Reset() { m_fIntensity = 1.0f; m_xColour.Set(1.0f, 1.0f, 1.0f, 1.0f); } // match: 0x00EA3F80
+    Asura_Container_GraphColour_Output &operator*=(const Asura_Container_GraphColour_Output &xRight) { m_fIntensity *= xRight.m_fIntensity; m_xColour.m_fR *= xRight.m_xColour.m_fR; m_xColour.m_fG *= xRight.m_xColour.m_fG; m_xColour.m_fB *= xRight.m_xColour.m_fB; m_xColour.m_fA *= xRight.m_xColour.m_fA; return *this; } // match: 0x00EB6C00
     /* 0x0000 */ float m_fIntensity;
     /* 0x0004 */ Asura_RGBA m_xColour;
 };
@@ -818,8 +818,8 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00EB7350
     float GetInitialHealth() const { return GetBlueprintParameter(0x19E0D6A0, m_fInitialHealth); }
-    float GetMaxHealth() const { return GetBlueprintParameter(0x960CC0, m_fMaxHealth); }
-    float GetEnergyAbsorption() const { return GetBlueprintParameter(0x1B29EF57, m_fEnergyAbsorption); }
+    float GetMaxHealth() const { return GetBlueprintParameter(0x960CC0, m_fMaxHealth); } // match: 0x00EB7620
+    float GetEnergyAbsorption() const { return GetBlueprintParameter(0x1B29EF57, m_fEnergyAbsorption); } // match: 0x00F271A0
 protected:
     /* 0x0014 */ float m_fInitialHealth;
     /* 0x0018 */ float m_fMaxHealth;
@@ -855,13 +855,14 @@ public:
     Asura_Container_Physics() { }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    float GetGravityScale() const { return GetBlueprintParameter(0xB65BD7BC, m_xParam.m_fGravityScale); }
-    float GetElasticity() const { return GetBlueprintParameter(0xD97F79B9, m_xParam.m_fElasticity); }
-    float GetFriction() const { return GetBlueprintParameter(0xAB1486FA, m_xParam.m_fFriction); }
-    float GetDrag() const { return GetBlueprintParameter(0x2F2D34, m_xParam.m_fDrag); }
-    float GetAngularDrag() const { return GetBlueprintParameter(0x80C53A16, m_xParam.m_fAngularDrag); }
-    float GetMass() const { return GetBlueprintParameter(0x3306F4, m_xParam.m_fMass); }
-    float GetInvMass() const { const float fMass = GetMass(); return (fMass > 0.0f) ? 1.0f / fMass : 10.0f; } // match: 0x00EA18A0
+    float GetGravityScale() const { return GetBlueprintParameter(0xB65BD7BC, m_xParam.m_fGravityScale); } // match: 0x00EA1520
+    float GetElasticity() const { return GetBlueprintParameter(0xD97F79B9, m_xParam.m_fElasticity); } // match: 0x00EA16E0
+    float GetFriction() const { return GetBlueprintParameter(0xAB1486FA, m_xParam.m_fFriction); } // match: 0x00EA1750
+    float GetDrag() const { return GetBlueprintParameter(0x2F2D34, m_xParam.m_fDrag); } // match: 0x00EA17C0
+    float GetAngularDrag() const { return GetBlueprintParameter(0x80C53A16, m_xParam.m_fAngularDrag); } // match: 0x00EA1830
+    float GetMass() const { return GetBlueprintParameter(0x3306F4, m_xParam.m_fMass); } // match: 0x00EA1940
+    // match: 0x00EA18A0
+    float GetInvMass() const { const float fMass = GetMass(); return (fMass > 0.0f) ? 1.0f / fMass : 10.0f; }
 protected:
     /* 0x0014 */ Asura_Container_Physics_Param m_xParam;
 };
@@ -885,11 +886,11 @@ public:
     Asura_Container_RadialForce();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    bool IsTransitionOnly() const { return (m_uRadialForceFlags & 1) != 0; }
-    bool ShouldApplyToOtherEntities() const { return (m_uRadialForceFlags & 2) != 0; }
-    bool ShouldApplyToThisEntity() const { return (m_uRadialForceFlags & 4) != 0; }
-    float GetInitialDelay() const { return m_fInitialDelay; }
-    float GetRepeatInterval() const { return m_fRepeatInterval; }
+    bool IsTransitionOnly() const { return (m_uRadialForceFlags & 1) != 0; } // match: 0x00EB7EA0
+    bool ShouldApplyToOtherEntities() const { return (m_uRadialForceFlags & 2) != 0; } // match: 0x00EB8350
+    bool ShouldApplyToThisEntity() const { return (m_uRadialForceFlags & 4) != 0; } // match: 0x00EB83A0
+    float GetInitialDelay() const { return m_fInitialDelay; } // match: 0x00EB8090
+    float GetRepeatInterval() const { return m_fRepeatInterval; } // match: 0x00EB83F0
 protected:
     /* 0x0014 */ unsigned int m_uRadialForceFlags;
     /* 0x0018 */ float m_fInitialDelay;
@@ -910,13 +911,13 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00EB86D0
     bool IsTransitionOnly() const { return (m_uLinearForceFlags & 1) != 0; }
-    bool ShouldApplyToOtherEntities() const { return (m_uLinearForceFlags & 2) != 0; }
-    bool ShouldApplyToThisEntity() const { return (m_uLinearForceFlags & 4) != 0; }
-    float GetInitialDelay() const { return m_fInitialDelay; }
-    float GetRepeatInterval() const { return m_fRepeatInterval; }
-    float GetSphereRadius() const { return m_fSphericalVolumeRadius; }
-    const Asura_VolumeGroup &GetVolumeGroup() const { return m_xVolumeGroup; }
-    bool GetUsingVolumeGroup() const { return 0u < m_xVolumeGroup.GetNumberOfVolumes(); }
+    bool ShouldApplyToOtherEntities() const { return (m_uLinearForceFlags & 2) != 0; } // match: 0x00EB94C0
+    bool ShouldApplyToThisEntity() const { return (m_uLinearForceFlags & 4) != 0; } // match: 0x00EB9510
+    float GetInitialDelay() const { return m_fInitialDelay; } // match: 0x00EB88D0
+    float GetRepeatInterval() const { return m_fRepeatInterval; } // match: 0x00EB9560
+    float GetSphereRadius() const { return m_fSphericalVolumeRadius; } // match: 0x00EB95A0
+    const Asura_VolumeGroup &GetVolumeGroup() const { return m_xVolumeGroup; } // match: 0x00EB95E0
+    bool GetUsingVolumeGroup() const { return 0u < m_xVolumeGroup.GetNumberOfVolumes(); } // match: 0x00EB9620
 protected:
     /* 0x0014 */ unsigned int m_uLinearForceFlags;
     /* 0x0018 */ float m_fInitialDelay;
@@ -969,7 +970,7 @@ public:
     Asura_Container_BaseConstraint() { }
     // match: 0x00EE3050
     virtual ~Asura_Container_BaseConstraint() { }
-    const Asura_Container_Constraint_Param &GetParam() const { return m_xParam; }
+    const Asura_Container_Constraint_Param &GetParam() const { return m_xParam; } // match: 0x00EB9D80
 protected:
     /* 0x0014 */ Asura_Container_Constraint_Param m_xParam;
 };
@@ -981,8 +982,8 @@ public:
     virtual ~Asura_Container_TwoBodyConstraint();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    unsigned int GetMeshGroupAHash() const { return m_uMeshGroupAHash; }
-    unsigned int GetMeshGroupBHash() const { return m_uMeshGroupBHash; }
+    unsigned int GetMeshGroupAHash() const { return m_uMeshGroupAHash; } // match: 0x00EBACE0
+    unsigned int GetMeshGroupBHash() const { return m_uMeshGroupBHash; } // match: 0x00EBAD20
 protected:
     /* 0x0030 */ unsigned int m_uMeshGroupAHash;
     /* 0x0034 */ unsigned int m_uMeshGroupBHash;

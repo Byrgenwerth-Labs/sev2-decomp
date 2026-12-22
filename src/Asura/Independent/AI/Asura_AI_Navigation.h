@@ -196,12 +196,12 @@ public:
     {
         return m_usWaypointIndex != xRHS.m_usWaypointIndex || m_usConnectionIndex != xRHS.m_usConnectionIndex;
     }
-    // addr: 0x00F2C660
+    // match: 0x00F2C660
     bool operator==(const Asura_AI_NavConnection_Index &xRHS) const
     {
         return m_usWaypointIndex == xRHS.m_usWaypointIndex && m_usConnectionIndex == xRHS.m_usConnectionIndex;
     }
-    // addr: 0x00F34560
+    // match: 0x00F34560
     bool operator<(const Asura_AI_NavConnection_Index &xRHS) const
     {
         return m_usWaypointIndex < xRHS.m_usWaypointIndex ||

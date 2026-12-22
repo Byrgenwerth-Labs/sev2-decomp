@@ -187,8 +187,8 @@ void Asura_FSFX_Template::SetViewport(const float fX, const float fY, const floa
 
 
 
+
 // match: 0x00F6E0F0
-// stop: CRC relocation CRC differs (0x8371B064 vs 0x03CE2A9D, data CRC exact; likely ASURA_ASSERTF ucIgnore scope or $LN label numbering)
 void Asura_FSFX_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStream, const int iVersion)
 {
     ClearComponentList();
@@ -256,7 +256,7 @@ void Asura_FSFX_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStream, const
 
 
 
-            ASURA_ASSERTF(0, "FSFX Component type %d not recognised in template '%s'. Skipping block", iType, m_xName.GetString());
+            { ASURA_ASSERTF(0, "FSFX Component type %d not recognised in template '%s'. Skipping block", iType, m_xName.GetString()); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
 
             int iComponentVersion;
             int iSize;

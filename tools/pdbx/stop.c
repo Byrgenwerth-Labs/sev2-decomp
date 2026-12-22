@@ -12,6 +12,7 @@
 #include "pdbx.h"
 #include "sev2/config.h"
 #include "sev2/fs.h"
+#include "sev2/srcdef.h"
 
 static u64 parse_num(const char *s) {
     u64 v = 0;
@@ -216,6 +217,7 @@ typedef struct {
     u32 annot_line; /* 1-based */
     u32 open_line;  /* 1-based (0 for // data: or when no braces found) */
     u32 close_line; /* 1-based */
+    bool line_end;  /* at the end of a one-line definition's own line (srcdef_line_match) */
 } AnnotSpan;
 
 typedef VEC(AnnotSpan) AnnotSpanVec;
@@ -226,7 +228,11 @@ static void scan_annots(const StrList *lines, AnnotSpanVec *out) {
         const char *line = lines->data[i];
         bool is_match = false;
         u32 va = 0;
-        if (!in_block && parse_annot_va(line, &is_match, &va)) {
+        SrcLineMatch lm = {0};
+        if (!in_block && srcdef_line_match(line, &lm)) {
+            AnnotSpan sp = {lm.va, true, (u32)(i + 1), (u32)(i + 1), (u32)(i + 1), true};
+            vec_push(out, sp);
+        } else if (!in_block && parse_annot_va(line, &is_match, &va)) {
             u32 open_line = 0, close_line = 0;
             if (is_match) {
                 size_t j = i + 1;
@@ -253,7 +259,7 @@ static void scan_annots(const StrList *lines, AnnotSpanVec *out) {
                     find_func_braces(lines, j, &open_line, &close_line);
                 }
             }
-            AnnotSpan sp = {va, is_match, (u32)(i + 1), open_line, close_line};
+            AnnotSpan sp = {va, is_match, (u32)(i + 1), open_line, close_line, false};
             vec_push(out, sp);
         }
         advance_block_comment(line, &in_block);
@@ -439,6 +445,28 @@ char *stop_insert_text(const char *text, size_t len, u32 va, u32 pdb_line, const
     char *stop_str = xprintf("%.*s// stop: %s", (int)ind_len, lines.data[m], clean_reason);
     plan->stop_text = xprintf("// stop: %s", clean_reason);
     free(clean_reason);
+
+    if (sp->line_end) { /* the stop ends the definition's line */
+        SrcLineMatch lm = {0};
+        char *line = lines.data[m], *result = NULL;
+        srcdef_line_match(line, &lm);
+        if (srcdef_line_mark(line + lm.marks, "stop:") || srcdef_line_mark(line + lm.marks, "pending:")) {
+            plan->method = xstrdup("annotation already has // stop: or // pending:");
+        } else {
+            size_t n = strlen(line);
+            while (n && (line[n - 1] == ' ' || line[n - 1] == '\t')) n--;
+            lines.data[m] = xprintf("%.*s %s", (int)n, line, plan->stop_text);
+            free(line);
+            plan->stop_line = sp->annot_line;
+            plan->method = xstrdup("at the end of the definition's line");
+            plan->applied = true;
+            result = join_lines_preserve(&lines, crlf, trailing_nl);
+        }
+        free(stop_str);
+        vec_free(&spans);
+        strlist_free(&lines);
+        return result;
+    }
 
     /* Guard: refuse if a // stop: or // pending: already exists in the annotation block. */
     size_t code_idx = m + 1;
@@ -639,6 +667,30 @@ char *stop_lift_text(const char *text, size_t len, u32 va, StopPlan *plan) {
     const AnnotSpan *sp = &spans.data[target_k];
     size_t m = sp->annot_line - 1;
     plan->annot_line = sp->annot_line;
+
+    if (sp->line_end) { /* the stop ends the definition's line */
+        SrcLineMatch lm = {0};
+        char *line = lines.data[m], *result = NULL;
+        srcdef_line_match(line, &lm);
+        const char *mark = srcdef_line_mark(line + lm.marks, "stop:");
+        if (!mark) {
+            plan->method = xprintf("0x%08X: no // stop: at the end of line %u", va, sp->annot_line);
+        } else {
+            char *at = line + (mark - line);
+            while (at > line && at[-1] != '/') at--; /* past the `//` */
+            at -= 2;
+            plan->stop_line = sp->annot_line;
+            plan->stop_text = xstrdup(at);
+            while (at > line && (at[-1] == ' ' || at[-1] == '\t')) at--;
+            *at = 0;
+            plan->method = xprintf("removed // stop: from the end of line %u", sp->annot_line);
+            plan->applied = true;
+            result = join_lines_preserve(&lines, crlf, trailing_nl);
+        }
+        vec_free(&spans);
+        strlist_free(&lines);
+        return result;
+    }
 
     /* Find the // stop: line in the annotation block. */
     size_t s = 0;

@@ -90,8 +90,8 @@ public:
     static bool MainLoop();
     // match: 0x014E6F10
     static void RequestState(SNIPER2_GAMESTATE_ID eNewState) { s_ePendingGameState = eNewState; }
-    static SNIPER2_GAMESTATE_ID GetGamestate() { return s_eGameState; }
-    static SNIPER2_GAMESTATE_ID GetPendingGamestate() { return s_ePendingGameState; }
+    static SNIPER2_GAMESTATE_ID GetGamestate() { return s_eGameState; } // match: 0x014E8DF0
+    static SNIPER2_GAMESTATE_ID GetPendingGamestate() { return s_ePendingGameState; } // match: 0x017AB100
 
     // match: 0x014E9270
     static void ForbidLeavingVoidState(bool bForbid) { s_bForbidLeavingVoid = bForbid; }
@@ -120,10 +120,10 @@ public:
 
     // match: 0x014E6EC0
     static void RequestQuit() { RequestState(SNIPER2_GAMESTATE_SHUTTING_DOWN); }
-    static bool HasQuitBeenRequested() { return s_bReadyToQuit; }
+    static bool HasQuitBeenRequested() { return s_bReadyToQuit; } // match: 0x01660270
     // match: 0x014E72F0
     static const char *GetLevelDir() { return Platform_GetLevelDir(); }
-    static const char *GetLevelExt() { return Platform_GetLevelExt(); }
+    static const char *GetLevelExt() { return Platform_GetLevelExt(); } // match: 0x014E7340
     // match: 0x01673940
     static Asura_FSFX_Handler *GetFSFXHandler() { return s_pxFSFXHandler; }
     static unsigned int GetFreeMem();
@@ -135,8 +135,8 @@ public:
     // match: 0x01655330
     static bool GetIsToFrontEndFromInGame() { return s_bIsToFrontEndFromInGame; }
     static void SetToFrontEndFromInGame(bool);
-    static float GetPadRemovalTimer() { return s_fPadRemovalTimer; }
-    static float GetMaxPadRemovalTime() { return s_fMaxPadRemovalTime; }
+    static float GetPadRemovalTimer() { return s_fPadRemovalTimer; } // match: 0x014F0730
+    static float GetMaxPadRemovalTime() { return s_fMaxPadRemovalTime; } // match: 0x014F0770
 private:
     static void InitialiseLanguage();
     static void EnterState_DevelopmentFrontEnd();

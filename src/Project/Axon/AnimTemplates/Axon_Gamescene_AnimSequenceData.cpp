@@ -819,8 +819,8 @@ void Axon_GS2_AnimSequenceData_Handler::UpdateMainAnim(bool &bPlayingAnimTemplat
 
 
 
-
 // match: 0x017DE4D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Axon_GS2_AnimSequenceData_Handler::UpdateFidgetAnim
 void Axon_GS2_AnimSequenceData_Handler::UpdateFidgetAnim(const unsigned int uIndex)
 {

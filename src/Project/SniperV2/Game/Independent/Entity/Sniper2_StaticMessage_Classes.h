@@ -72,8 +72,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     // match: 0x01683760
     unsigned int GetPageID() const { return m_uPageHash; }
-    unsigned int GetTextID() const { return m_uTextHash; }
-    bool UseTimer() const { return m_bUseTimer; }
+    unsigned int GetTextID() const { return m_uTextHash; } // match: 0x016837A0
+    bool UseTimer() const { return m_bUseTimer; } // match: 0x016837E0
     // match: 0x01683820
     bool HighPriority() const { return m_bPriorityPrompt; }
     typedef Sniper2_Message_HUD_Prompt_Request PARENT;

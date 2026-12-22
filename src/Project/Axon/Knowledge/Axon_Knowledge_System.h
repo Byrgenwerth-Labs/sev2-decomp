@@ -84,9 +84,9 @@ public:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &) = 0;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const = 0;
-    virtual void Initialise() {}
-    virtual void Update(const float fTimeslice) {}
-    virtual void Shutdown() {}
+    virtual void Initialise() {} // match: 0x014BF760
+    virtual void Update(const float fTimeslice) {} // match: 0x014BF7A0
+    virtual void Shutdown() {} // match: 0x014BF7E0
     // match: 0x0188CDE0
     virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; }
     // match: 0x0188CE20

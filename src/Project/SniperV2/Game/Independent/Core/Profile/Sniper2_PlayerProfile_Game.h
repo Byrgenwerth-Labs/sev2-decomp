@@ -110,25 +110,25 @@ public:
     void FindGold(unsigned int uGoldIndex);
     unsigned int GetMaxGold() const;
     bool TutorialsEnabled() const;
-    void SetTutorialsEnabled(bool bEnabled) { m_bTutorialsEnabled = bEnabled; }
+    void SetTutorialsEnabled(bool bEnabled) { m_bTutorialsEnabled = bEnabled; } // match: 0x01670A90
     bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const;
     void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed);
     unsigned int GetFirstPlayDay() const;
     unsigned int GetFirstPlayMonth() const;
     unsigned int GetFirstPlayYear() const;
-    unsigned int GetSPCampaignCurrentMission() const { return m_uSPCampaignCurrentMission; }
-    unsigned int GetCoopCampaignCurrentMission() const { return m_uCoopCampaignCurrentMission; }
-    unsigned int GetSPCampaignLatestUnlockedMission() const { return m_uSPCampaignLatestUnlockedMission; }
-    unsigned int GetCoopCampaignLatestUnlockedMission() const { return m_uCoopCampaignLatestUnlockedMission; }
+    unsigned int GetSPCampaignCurrentMission() const { return m_uSPCampaignCurrentMission; } // match: 0x014E9E90
+    unsigned int GetCoopCampaignCurrentMission() const { return m_uCoopCampaignCurrentMission; } // match: 0x014E9ED0
+    unsigned int GetSPCampaignLatestUnlockedMission() const { return m_uSPCampaignLatestUnlockedMission; } // match: 0x0150BC90
+    unsigned int GetCoopCampaignLatestUnlockedMission() const { return m_uCoopCampaignLatestUnlockedMission; } // match: 0x0150BCD0
     int GetLatestMissionIndex() const;
-    unsigned int GetDifficultyBPHash() const { return m_uDifficultyBPHash; }
-    unsigned int GetDifficultyAIBPHash() const { return m_uDifficultyAIBPHash; }
-    unsigned int GetDifficultyWeaponBPHash() const { return m_uDifficultyWeaponBPHash; }
-    unsigned int GetDifficultyTacticalBPHash() const { return m_uDifficultyTacticalBPHash; }
-    unsigned int GetDifficultyCoopBPHash() const { return m_uDifficultyCoopBPHash; }
-    unsigned int GetDifficultyCoopAIBPHash() const { return m_uDifficultyCoopAIBPHash; }
-    unsigned int GetDifficultyCoopWeaponBPHash() const { return m_uDifficultyCoopWeaponBPHash; }
-    unsigned int GetDifficultyCoopTacticalBPHash() const { return m_uDifficultyCoopTacticalBPHash; }
+    unsigned int GetDifficultyBPHash() const { return m_uDifficultyBPHash; } // match: 0x0150C880
+    unsigned int GetDifficultyAIBPHash() const { return m_uDifficultyAIBPHash; } // match: 0x01670020
+    unsigned int GetDifficultyWeaponBPHash() const { return m_uDifficultyWeaponBPHash; } // match: 0x01670060
+    unsigned int GetDifficultyTacticalBPHash() const { return m_uDifficultyTacticalBPHash; } // match: 0x016700A0
+    unsigned int GetDifficultyCoopBPHash() const { return m_uDifficultyCoopBPHash; } // match: 0x0150C9A0
+    unsigned int GetDifficultyCoopAIBPHash() const { return m_uDifficultyCoopAIBPHash; } // match: 0x016700E0
+    unsigned int GetDifficultyCoopWeaponBPHash() const { return m_uDifficultyCoopWeaponBPHash; } // match: 0x01670120
+    unsigned int GetDifficultyCoopTacticalBPHash() const { return m_uDifficultyCoopTacticalBPHash; } // match: 0x01670160
     void SetCampaignCurrentMission(unsigned int uMissionHash);
     bool GetLevelCompletedOnHard(int iIndex) const;
     void SetLevelCompletedOnHard(int iIndex);
@@ -139,11 +139,11 @@ public:
     bool IsWeaponNewlyUnlocked(unsigned int uWeaponHash) const;
     unsigned int GetLevelHighestScore(int iIndex) const;
     void SetLevelHighestScore(int iIndex, unsigned int uScore);
-    void SetDifficultyBPHash(unsigned int uDiffHash) { m_uDifficultyBPHash = uDiffHash; }
-    void SetDifficultyAIBPHash(unsigned int uDiffHash) { m_uDifficultyAIBPHash = uDiffHash; }
-    void SetDifficultyWeaponBPHash(unsigned int uDiffHash) { m_uDifficultyWeaponBPHash = uDiffHash; }
-    void SetDifficultyTacticalBPHash(unsigned int uDiffHash) { m_uDifficultyTacticalBPHash = uDiffHash; }
-    void SetDifficultyCoopBPHash(unsigned int uDiffHash) { m_uDifficultyCoopBPHash = uDiffHash; }
+    void SetDifficultyBPHash(unsigned int uDiffHash) { m_uDifficultyBPHash = uDiffHash; } // match: 0x0166FCC0
+    void SetDifficultyAIBPHash(unsigned int uDiffHash) { m_uDifficultyAIBPHash = uDiffHash; } // match: 0x016703F0
+    void SetDifficultyWeaponBPHash(unsigned int uDiffHash) { m_uDifficultyWeaponBPHash = uDiffHash; } // match: 0x01670440
+    void SetDifficultyTacticalBPHash(unsigned int uDiffHash) { m_uDifficultyTacticalBPHash = uDiffHash; } // match: 0x01670490
+    void SetDifficultyCoopBPHash(unsigned int uDiffHash) { m_uDifficultyCoopBPHash = uDiffHash; } // match: 0x0166FD10
     // match: 0x016704E0
     void SetDifficultyCoopAIBPHash(unsigned int uDiffHash) { m_uDifficultyCoopAIBPHash = uDiffHash; }
     // match: 0x01670530
@@ -151,10 +151,10 @@ public:
     // match: 0x01670580
     void SetDifficultyCoopTacticalBPHash(unsigned int uDiffHash) { m_uDifficultyCoopTacticalBPHash = uDiffHash; }
 private:
-    void SetSPCampaignCurrentMission(unsigned int uMission) { m_uSPCampaignCurrentMission = uMission; }
-    void SetSPCampaignLatestUnlockedMission(unsigned int uMission) { m_uSPCampaignLatestUnlockedMission = uMission; }
-    void SetCoopCampaignCurrentMission(unsigned int uMission) { m_uCoopCampaignCurrentMission = uMission; }
-    void SetCoopCampaignLatestUnlockedMission(unsigned int uMission) { m_uCoopCampaignLatestUnlockedMission = uMission; }
+    void SetSPCampaignCurrentMission(unsigned int uMission) { m_uSPCampaignCurrentMission = uMission; } // match: 0x0150BD10
+    void SetSPCampaignLatestUnlockedMission(unsigned int uMission) { m_uSPCampaignLatestUnlockedMission = uMission; } // match: 0x0150BD60
+    void SetCoopCampaignCurrentMission(unsigned int uMission) { m_uCoopCampaignCurrentMission = uMission; } // match: 0x0150BDB0
+    void SetCoopCampaignLatestUnlockedMission(unsigned int uMission) { m_uCoopCampaignLatestUnlockedMission = uMission; } // match: 0x0150BE00
     static bool Cmd_GetCurrentCoopDifficulty(bool bHelp);
     static bool Cmd_GetCurrentDifficulty(bool bHelp);
     static bool Cmd_GetCurrentCoopDifficultyString(bool bHelp);
