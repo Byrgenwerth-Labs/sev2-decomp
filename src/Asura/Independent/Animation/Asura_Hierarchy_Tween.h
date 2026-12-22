@@ -240,31 +240,31 @@ private:
 
 
 
+// match: 0x00B76610
+inline void Asura_Hierarchy_TweenStore_BoneData::GetPosition(Asura_Vector_3 &xPosition) const
+{
+    xPosition = m_xPosition;
+}
 
 
 
 
 
+// match: 0x00B76670
+inline void Asura_Hierarchy_TweenStore_BoneData::GetOrientation(Asura_Quat &xOrientation) const
+{
+    xOrientation = m_xOrientation;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B77B50
+inline void Asura_Hierarchy_TweenStore_BoneData::GetOrientation(Asura_Matrix_3x3 &xOrientation) const
+{
+    m_xOrientation.ToMatrix(xOrientation);
+}
 
 
 // match: 0x00B8A5A0
@@ -379,8 +379,8 @@ inline void Asura_Hierarchy_TweenStore_BoneData::GetTransform(Asura_AMatrix4x4 &
 
 
 
-
-
+// match: 0x00B746B0
+inline bool Asura_Hierarchy_Tween::IsBlendError() const { return m_bBlendError; }
 
 
 
@@ -941,8 +941,8 @@ inline bool Asura_Hierarchy_Tween::IsBoneDataValid(const unsigned int uBone) con
 
 
 
+
 // match: 0x00BAB670
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Hierarchy_Tween::BlendVelocity(const Asura_Vector_3 &xVelocity, const bool bDelta, const float fWeight, const bool bSlerp)
 {
     if (fWeight >= 1.0f) {
@@ -1005,4 +1005,345 @@ inline void Asura_Hierarchy_Tween::BlendVelocity(const Asura_Vector_3 &xVelocity
             m_bHasVelocity = true;
         }
     }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B77BB0
+inline bool Asura_Hierarchy_Tween::HasBoneData() const
+{
+    return m_pxBoneData != NULL;
+}
+// match: 0x00B766D0
+inline const Asura_Hierarchy_TweenStore_BoneData &Asura_Hierarchy_Tween::GetBoneData(const unsigned int uIndex) const
+{
+    ASURA_ASSERT(uIndex < m_uNumberOfBones, "Bone index out of range. Returning data for bone 0");
+    if (uIndex < m_uNumberOfBones) {
+
+        return m_pxBoneData[uIndex];
+    }
+    else
+    {
+        return m_pxBoneData[0];
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B767B0
+inline bool Asura_Hierarchy_Tween::IsPositionDataValid() const
+{
+    return m_bPositionDataValid;
+}
+
+
+
+
+
+// match: 0x00B76800
+inline bool Asura_Hierarchy_Tween::IsPositionDataInWorldspace() const
+{
+    return m_bPositionDataInWorldspace;
 }

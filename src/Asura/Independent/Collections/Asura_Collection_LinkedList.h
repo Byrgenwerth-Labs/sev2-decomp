@@ -381,7 +381,7 @@ public:
     }
     ConstIterator FindIterator(const DataType &) const;
     bool Contains(const DataType &) const;
-    unsigned int GetSize() const;
+    unsigned int GetSize() const { return m_uSize; }
     // match: 0x010353F0
     bool IsEmpty() const { return m_uSize == 0; }
     // match: 0x00C923E0

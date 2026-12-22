@@ -650,27 +650,27 @@ inline typename Asura_Collection_HashTable<T1, T2, T3>::Iterator Asura_Collectio
 
 
 
+// match: 0x00F06C30
+template <typename T1, typename T2, typename T3>
+inline typename Asura_Collection_HashTable<T1, T2, T3>::ConstIterator Asura_Collection_HashTable<T1, T2, T3>::FindIterator(KeyParamType xKey) const
+{
+    const unsigned int uBucket = Hash(xKey);
 
+    if (uBucket < m_uBucketsSize) {
 
+        for (const Node *pxNode = m_ppBucketArray[uBucket]; pxNode != NULL; pxNode = pxNode->GetNext()) {
 
+            if (xKey == pxNode->GetKey()) {
 
+                Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<const Node> xInitial(uBucket, pxNode);
 
+                return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, &xInitial);
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return Asura_CollectionIterator_Factory<ConstIterator>::CreateInvalid(*this);
+}
 
 
 

@@ -39,7 +39,8 @@ class Axon_Brain_OwnerInterface;
 // pdbx: 0xE928, 20 bytes
 class Asura_Container_ApplyDamageOutput {
 public:
-    Asura_Container_ApplyDamageOutput();
+    // match: 0x00F01900
+    Asura_Container_ApplyDamageOutput() { }
     void Reset();
     /* 0x0000 */ float m_fOldHealth;
     /* 0x0004 */ float m_fNewHealth;
@@ -53,7 +54,8 @@ public:
 // pdbx: 0xE935, 16 bytes
 class Asura_Container_ApplyDamageInput {
 public:
-    Asura_Container_ApplyDamageInput(float fDamage, const Asura_Vector_3 &xPosition);
+    // match: 0x00F01940
+    Asura_Container_ApplyDamageInput(const float fDamage, const Asura_Vector_3 &xPosition) : m_fDamage(fDamage), m_xPosition(xPosition) { }
 private:
     Asura_Container_ApplyDamageInput();
     Asura_Container_ApplyDamageInput(const Asura_Container_ApplyDamageInput &);
