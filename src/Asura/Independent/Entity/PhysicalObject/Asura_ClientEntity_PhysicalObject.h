@@ -82,7 +82,8 @@ public:
     Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() { return m_pxAttachmentManager; }
     // match: 0x016C7B50
     const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const { return m_pxAttachmentManager; }
-    Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler();
+    // match: 0x00E4B490
+    Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() { return m_pxGS2SequenceHandler; }
     const Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() const;
     virtual void OnVisibilityChanged();
     virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const;

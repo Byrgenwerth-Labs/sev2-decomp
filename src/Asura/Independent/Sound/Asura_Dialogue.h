@@ -42,8 +42,10 @@ public:
     // match: 0x00E62AA0
     unsigned int GetEventTemplateHash() const { return m_uEventTemplate; }
     unsigned int GetLastPlayedItemIndex() const;
-    float GetPlaybackDelayMin() const;
-    float GetPlaybackDelayMax() const;
+    // match: 0x01197DA0
+    float GetPlaybackDelayMin() const { return m_fPlaybackDelayMin; }
+    // match: 0x01197DE0
+    float GetPlaybackDelayMax() const { return m_fPlaybackDelayMax; }
     void UpdateLastPlayedTime() const;
     bool CheckReplayDelayTime() const;
     const char *GetFilename() const;
@@ -83,14 +85,18 @@ public:
     ~Asura_Dialogue_Line();
     // match: 0x00E62AE0
     unsigned int GetCharacter() const { return m_xCharacterID; }
-    bool GetAlwaysShowSubtitle() const;
-    const wchar_t *GetText() const;
+    // match: 0x011969C0
+    bool GetAlwaysShowSubtitle() const { return m_bAlwaysShowSubtitle; }
+    // match: 0x01196A00
+    const wchar_t *GetText() const { return m_wszText; }
     // match: 0x0118C830
     unsigned int GetSoundHash() const { return m_uSoundHash; }
     // match: 0x00E635F0
     unsigned int GetHashID() const { return m_uHashID; }
-    unsigned int GetAnimation() const;
-    float GetSoundLength() const;
+    // match: 0x01196A40
+    unsigned int GetAnimation() const { return m_uAnimation; }
+    // match: 0x01196A80
+    float GetSoundLength() const { return m_fSoundLength; }
     // match: 0x0118C870
     unsigned int GetLineTemplateHash() const { return m_uLineTemplate; }
     // match: 0x0119E2E0

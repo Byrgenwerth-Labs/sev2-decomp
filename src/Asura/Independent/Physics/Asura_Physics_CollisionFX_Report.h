@@ -58,12 +58,12 @@ private:
 
 
 
-
 class Asura_Physics_CollisionFX_Report {
     friend class Asura_Physics_CollisionFX_Report_System;
     friend class Asura_Physics_CollisionFX_Report_Iterator;
 public:
     Asura_Physics_CollisionFX_Report();
+    // match: 0x01693E80
     ~Asura_Physics_CollisionFX_Report() {}
 
 
@@ -79,10 +79,10 @@ public:
 
     // match: 0x011D5B20
     unsigned int GetObject2EntityGuid() const { return m_uEntity2Guid; }
-
-    int GetObject1PhysicsHandle() const;
-    int GetObject2PhysicsHandle() const;
-
+    // match: 0x016931A0
+    int GetObject1PhysicsHandle() const { return m_iEntity1PhysicsHandle; }
+    // match: 0x016931E0
+    int GetObject2PhysicsHandle() const { return m_iEntity2PhysicsHandle; }
     // match: 0x010EBF40
     const Asura_AVector3 &GetPosition() const { return m_xPosition; }
 
@@ -95,27 +95,27 @@ public:
     // match: 0x011D19D0
     // Asura_Physics_CollisionFX_Report::GetNormal
     const Asura_AVector3 &GetNormal() const { return m_xNormal; }
-
-
     // match: 0x011D1120
     // Asura_Physics_CollisionFX_Report::GetEnvironmentFaceID
     unsigned int GetEnvironmentFaceID() const { return m_uEnvironmentFaceID; }
     void SetPosition(const Asura_AVector3 &);
-    void SetPosition(const Asura_Vector_3 &);
     // match: 0x010EC100
     void SetRelVelocity(const Asura_AVector3 &xRelVel) { m_xRelVelocity = xRelVel; }
-
-
-    void SetRelVelocity(const Asura_Vector_3 &);
     void SetNormal(const Asura_AVector3 &);
-    void SetNormal(const Asura_Vector_3 &);
+    // match: 0x01693EC0
+    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = Asura_AVector3(xPosition); }
+    // match: 0x01694040
+    void SetRelVelocity(const Asura_Vector_3 &xRelVel) { m_xRelVelocity = Asura_AVector3(xRelVel); }
+    // match: 0x016940C0
+    void SetNormal(const Asura_Vector_3 &xNormal) { m_xNormal = Asura_AVector3(xNormal); }
     // match: 0x010EC160
     void SetEnvironmentFaceID(const unsigned int uID) { m_uEnvironmentFaceID = uID; }
-
-    void SetObjectObjectCollision(const unsigned int uEntity1Guid, const int iEntity1PhysicsHandle, unsigned int uEntity2Guid, const int iEntity2PhysicsHandle);
+    // match: 0x01694140
+    void SetObjectObjectCollision(const unsigned int uEntity1Guid, const int iEntity1PhysicsHandle, unsigned int uEntity2Guid, const int iEntity2PhysicsHandle) {
+        SetEntity1(uEntity1Guid, iEntity1PhysicsHandle);
+        SetEntity2(uEntity2Guid, iEntity2PhysicsHandle);
+    }
     void SetObjectObjectCollision(const unsigned int, unsigned int);
-
-
 
     // match: 0x010EC370
     void SetEnvironmentCollision(const unsigned int uGuid, const int iPhysicsHandle, const unsigned int uFaceID)

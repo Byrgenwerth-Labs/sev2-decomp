@@ -170,6 +170,15 @@ public:
 
 
 
+// match: 0x00D37800
+inline void Asura_Corona_System::SetRadius(const int iHandle, float fRadius)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
+
+    pxCorona->m_fRadius = fRadius;
+    UpdateBVH(*pxCorona);
+}
 
 
 
@@ -179,6 +188,32 @@ public:
 
 
 
+// match: 0x00D37880
+inline void Asura_Corona_System::SetTextureIndex(const int iHandle, int iTextureIndex)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
+
+    pxCorona->m_iTextureIndex = iTextureIndex;
+}
+// match: 0x00D378F0
+inline void Asura_Corona_System::SetColour(const int iHandle, const float fRed, const float fGreen, const float fBlue)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
+
+    pxCorona->m_fRed = fRed;
+    pxCorona->m_fGreen = fGreen;
+    pxCorona->m_fBlue = fBlue;
+}
+// match: 0x00D37980
+inline void Asura_Corona_System::SetFlag_UseDirectionEffect(const int iHandle, bool bStatus)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
+
+    pxCorona->m_bUseDirectionEffect = bStatus;
+}
 
 
 
@@ -187,49 +222,14 @@ public:
 
 
 
+// match: 0x00D37A00
+inline void Asura_Corona_System::SetFlag_DontFadeWithDistance(const int iHandle, const bool bStatus)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    pxCorona->m_bDoNotFadeOutWithDistance = bStatus;
+}
 // match: 0x011E8F10
 inline void Asura_Corona_System::SetFlag_DontFadeNear(const int iHandle, const bool bStatus)
 {

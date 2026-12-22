@@ -1,13 +1,12 @@
 #pragma once
-
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
-
+#include "Core/Sniper2_CollisionAvoidance_Controller.h"
+#include "Core/Asura_HashedList.h"
 class Asura_Animation;
 class Asura_AnimationAttachment_Animation;
 class Asura_AnimationAttachment_BoneRelativeAnimation;
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 class Asura_Hierarchy_Skin;
 class Asura_Message;
 class Asura_Sound_Event;
@@ -16,7 +15,9 @@ class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_Message_Tank_ClientUpdate;
 
-// pdbx: 0x2485D, 764 bytes, vtable 0x019E9458
+// vtable: 0x019E9330
+// vtable: 0x019E93E8
+// vtable: 0x019E9458
 class Sniper2_ClientVehicle_Tank : public Sniper2_ClientEntity_Vehicle {
 public:
     enum TANK_ATTACHMENTS {
@@ -39,7 +40,6 @@ public:
         TANK_SOUNDS_MG_PIVOT = 6,
         TANK_SOUNDS_NUM_SOUNDS = 7,
     };
-    static Sniper2_ClientVehicle_Tank *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Sniper2_ClientVehicle_Tank> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -48,34 +48,62 @@ public:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
     void InitialiseInventorySystem();
-    virtual Sniper2_Inventory_System *GetInventorySystem() const;
-    virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
+    // match: 0x015E8F00
+    static Sniper2_ClientVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
+
+
+
+
+
+
+
+
+
+    // match: 0x015E40E0
+    virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
+    // match: 0x015E4120
+    virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const { return NULL; }
     void ProcessClientUpdate(const Sniper2_Message_Tank_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri);
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    float GetTimeToPlayTurretAnimUntil() const;
-    bool GetTurretAnimDirectionIsLeft() const;
     Asura_AnimationAttachment_Animation *GetLeftTrackAnimationAttachment();
     Asura_AnimationAttachment_Animation *GetRightTrackAnimationAttachment();
-    virtual bool IsAIActor() const;
-    virtual unsigned int GetCurrentAlertState() const;
+    // match: 0x015E5300
+    float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
+    // match: 0x017CD700
+    bool GetTurretAnimDirectionIsLeft() const { return m_bTurretAnimDirectionIsLeft; }
     virtual float GetLeftSideVelocity() const;
     virtual float GetRightSideVelocity() const;
-    bool GetShouldOpenHatch() const;
-    bool IsHatchOpen() const;
-    bool GetShouldCloseHatch() const;
-    void SetShouldOpenHatch(bool bVal);
-    void SetIsHatchOpen(bool bVal);
-    void SetShouldCloseHatch(bool bVal);
-    const Asura_Vector_3 &GetMGAimDirection() const;
     void SetMGAimDirection(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetTurretAimDirection() const;
+    // match: 0x015E4160
+    virtual bool IsAIActor() const { return true; }
+    // match: 0x015E41A0
+    virtual unsigned int GetCurrentAlertState() const { return SNIPER2_ALERT_STATE_AGGRESSIVE; }
     void SetTurretAimDirection(Asura_Vector_3 &);
+    // match: 0x017CC830
+    bool GetShouldOpenHatch() const { return m_bOpenHatch; }
+    // match: 0x017CC870
+    bool IsHatchOpen() const { return m_bHatchOpen; }
+    // match: 0x017CC8B0
+    bool GetShouldCloseHatch() const { return m_bCloseHatch; }
+    // match: 0x017CC8F0
+    void SetShouldOpenHatch(bool bVal) { m_bOpenHatch = bVal; }
+    // match: 0x017CC940
+    void SetIsHatchOpen(bool bVal) { m_bHatchOpen = bVal; }
+    // match: 0x017CC990
+    void SetShouldCloseHatch(bool bVal) { m_bCloseHatch = bVal; }
+    // match: 0x017CEB50
+    const Asura_Vector_3 &GetMGAimDirection() const { return m_xMGAimDir; }
+    // match: 0x017CE500
+    const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
     virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const;
     virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const;
-    unsigned int GetAttachmentID(unsigned int uAttachType) const;
-    virtual bool GetCanGenerateShake() const;
-    virtual bool IsHostileToPlayer(bool bCheckAlive) const;
+    // match: 0x015E9860
+    unsigned int GetAttachmentID(unsigned int uAttachType) const { return m_uAttachmentIDHashIDs[uAttachType]; }
+    // match: 0x015E41E0
+    virtual bool GetCanGenerateShake() const { return true; }
+    // match: 0x015E4220
+    virtual bool IsHostileToPlayer(bool bCheckAlive) const { return true; }
     // match: 0x016D4960
     bool GetIsDriverKilled() const { return m_bDriverKilled; }
 protected:

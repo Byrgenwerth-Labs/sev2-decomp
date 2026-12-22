@@ -44,7 +44,7 @@ public:
 
 
 
-
+// vtable: 0x01A107D0
 // vtable: 0x01954554
 // vtable: 0x019CB330
 // vtable: 0x019ADE6C
@@ -185,7 +185,7 @@ inline const T &Asura_Interpolator<T>::Update()
 }
 
 
-
+// vtable: 0x01A107A0
 template <typename T>
 class Asura_Interpolator_Lerp : public Asura_Interpolator<T> {
     typedef Asura_Interpolator<T> PARENT;

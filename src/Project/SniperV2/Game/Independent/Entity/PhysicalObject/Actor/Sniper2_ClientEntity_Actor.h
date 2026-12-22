@@ -304,7 +304,8 @@ public:
     void SetCarryState(Sniper2_CarryState eState);
     // match: 0x01751A00
     Sniper2_CarryState GetCarryState() { return m_eCarryState; }
-    unsigned int GetCarryingBodyGuid() const;
+    // match: 0x014CFA50
+    unsigned int GetCarryingBodyGuid() const { return m_uCarryingBodyGuid; }
     unsigned int GetBeingCarriedByGuid() const;
     virtual void OnBeginFalling(); // vtable +0xFC
     // match: 0x016737F0
@@ -321,10 +322,14 @@ public:
     bool IsBeginningEnterCover() const;
     bool IsEmergedFromCover() const;
     bool IsEmergedTop() const;
-    bool IsEmergedRight() const;
-    bool IsAtEndOfCover() const;
-    bool IsFacingRightInCover() const;
-    bool IsFacingLeftInCover() const;
+    // match: 0x015B88A0
+    bool IsEmergedRight() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_RIGHT; }
+    // match: 0x015BB270
+    bool IsAtEndOfCover() const { return GetCoverState(false) == SNIPER2_COVER_END_RIGHT || GetCoverState(false) == SNIPER2_COVER_END_LEFT; }
+    // match: 0x015B9E10
+    bool IsFacingRightInCover() const { return GetCoverState(false) == SNIPER2_COVER_FACE_RIGHT || GetCoverState(false) == SNIPER2_COVER_END_RIGHT; }
+    // match: 0x015BAA90
+    bool IsFacingLeftInCover() const { return GetCoverState(false) == SNIPER2_COVER_FACE_LEFT || GetCoverState(false) == SNIPER2_COVER_END_LEFT; }
     bool WasCoverFacingRightBeforeMove() const;
     bool WasCoverFacingLeftBeforeMove() const;
     // match: 0x015468B0

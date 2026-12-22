@@ -36,10 +36,14 @@ public:
     bool IsCosmetic() const;
     unsigned int GetSoundEvent() const;
     unsigned int GetSoundEventDirect() const;
-    unsigned int GetInfoPromptTextPage() const;
-    unsigned int GetInfoPromptTextID() const;
+
+
     // match: 0x015CAA10
     virtual void Update() { Asura_ClientEntity_PickupObject::Update(); Sniper2_ClientEntity_PhysicalObject::Update(); }
+    // match: 0x0170A0A0
+    unsigned int GetInfoPromptTextPage() const { return m_uInfoPromptTextPage; }
+    // match: 0x0170A0E0
+    unsigned int GetInfoPromptTextID() const { return m_uInfoPromptTextID; }
 protected:
     Sniper2_ClientEntity_Pickup(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_Pickup();

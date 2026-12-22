@@ -91,7 +91,7 @@ protected:
     Asura_ServerEntity_PhysicalObject(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_PhysicalObject();
 public:
-
+    friend class Sniper2_ServerVehicle_Tank; // guess: Sniper2_ServerVehicle_Tank::KillPassengers (0x015EA010 +0x0075) writes the private m_bIsDestructible; the PDB records no friends
 
     // match: 0x00DE6FA0
     bool IsDead() const { return m_fHealth <= 0.0f; }

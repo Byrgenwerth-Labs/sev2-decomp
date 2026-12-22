@@ -14,20 +14,86 @@ public:
     typedef Asura_StaticMessage_Base PARENT;
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    void SetTargetRedValue(float fRedValue);
-    float GetTargetRedValue() const;
-    void SetTargetGreenValue(float fGreenValue);
-    float GetTargetGreenValue() const;
-    void SetTargetBlueValue(float fBlueValue);
-    float GetTargetBlueValue() const;
-    void SetTargetRangeValue(float fTargetRange);
-    float GetTargetRangeValue() const;
-    void SetTargetIntensityValue(float fTargetIntensity);
-    float GetTargetIntensityValue() const;
-    void SetDuration(float fDuration);
-    float GetDuration() const;
-    void SetFlags(unsigned int uFlags);
-    unsigned int GetFlags() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DBB9F0
+    void SetTargetRedValue(float fRedValue) { m_fTargetR = fRedValue; }
+    // match: 0x00DBACE0
+    float GetTargetRedValue() const { return m_fTargetR; }
+    // match: 0x00DBBA40
+    void SetTargetGreenValue(float fGreenValue) { m_fTargetG = fGreenValue; }
+    // match: 0x00DBAD20
+    float GetTargetGreenValue() const { return m_fTargetG; }
+    // match: 0x00DBBA90
+    void SetTargetBlueValue(float fBlueValue) { m_fTargetB = fBlueValue; }
+    // match: 0x00DBAD60
+    float GetTargetBlueValue() const { return m_fTargetB; }
+    // match: 0x00DBBAE0
+    void SetTargetRangeValue(float fTargetRange) { m_fTargetRange = fTargetRange; }
+    // match: 0x00DBADA0
+    float GetTargetRangeValue() const { return m_fTargetRange; }
+    // match: 0x00DBBB30
+    void SetTargetIntensityValue(float fTargetIntensity) { m_fTargetIntensity = fTargetIntensity; }
+    // match: 0x00DBADE0
+    float GetTargetIntensityValue() const { return m_fTargetIntensity; }
+    // match: 0x00DBBB80
+    void SetDuration(float fDuration) { m_fDuration = fDuration; }
+    // match: 0x00DBAE20
+    float GetDuration() const { return m_fDuration; }
+    // match: 0x00DBBBD0
+    void SetFlags(unsigned int uFlags) { m_uFlags = uFlags; }
+    // match: 0x00DBAE60
+    unsigned int GetFlags() const { return m_uFlags; }
 private:
     /* 0x0000 */ float m_fTargetR;
     /* 0x0004 */ float m_fTargetG;

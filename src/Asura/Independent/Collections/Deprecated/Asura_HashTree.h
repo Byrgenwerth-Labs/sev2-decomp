@@ -50,7 +50,8 @@ public:
     // match: 0x00BDB560
     Asura_TemplateHashTree() : PARENT() { }
     DATA *GetDataByName(const char *szName) const { return PARENT::GetData(Asura_GetHashID(szName), true); }
-    DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }
+    // match: 0x00E4C500
+    DATA *GetDataByHash(const unsigned int uSearchHash, const bool bSearchParentTree = true) const { return PARENT::GetData(uSearchHash, bSearchParentTree); }
     // match: 0x00BDFDF0
     bool DeleteNodeByHash(const unsigned int uSearchHash) { return PARENT::DeleteNode(uSearchHash); }
     bool ReplaceHash(const unsigned int, const unsigned int);
@@ -62,16 +63,17 @@ template <typename T>
 class Asura_TemplateHashTree_ConstIterator : public Asura_TemplateTree_ConstIterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
 public:
     typedef Asura_TemplateTree_ConstIterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
-    Asura_TemplateHashTree_ConstIterator(const Asura_TemplateHashTree<T> &);
-    unsigned int GetCurrentHash() const;
+    // match: 0x016B1910
+    Asura_TemplateHashTree_ConstIterator(const Asura_TemplateHashTree<T> &xHashTree) : PARENT(xHashTree) { }
+    // match: 0x016A6E90
+    unsigned int GetCurrentHash() const { return PARENT::GetCurrentKey(); }
 };
-
-// pdbx: class template (11 instances in PDB)
 template <typename T>
 class Asura_TemplateHashTree_Iterator : public Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
 public:
     typedef Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
     // match: 0x00CEDB30
     Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &xHashTree) : PARENT(xHashTree) { }
-    unsigned int GetCurrentHash() const;
+    // match: 0x016B1740
+    unsigned int GetCurrentHash() const { return PARENT::GetCurrentKey(); }
 };
