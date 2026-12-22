@@ -15,3 +15,6 @@ bool Sniper2_GetEntityProperty(const unsigned int uEntityGuid, const unsigned in
 
 // guess: the PDB names the value; that this header defines it is inferred from its name
 const unsigned int SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT = 0x9C9A3590;
+// guess: placement: Sniper2_ServerEntity_PhysicalObject.obj reads sniper2_entity_property.h
+const unsigned int SNIPER2_ENT_PROP_ALLEGIANCE = 0xEAC16301;
+const unsigned int SNIPER2_ENT_PROP_IS_PLAYER = 0x811D042A;

@@ -11,8 +11,8 @@ class Asura_Message;
 class Asura_Photon;
 class Asura_Vector_3;
 
-// guess: Asura_ClientEntity_DynamicLight_State: out-of-line functions in Asura_ClientEntity_DynamicLight.cpp (1)
-// pdbx: 0x1FC9C, 156 bytes
+
+
 class Asura_ClientEntity_DynamicLight_State : public Asura_ServerEntity_DynamicLight_State {
 public:
     void UpdateCurrentRGB(const Asura_DynamicLight_Parameters &xParams);
@@ -24,8 +24,8 @@ public:
     /* 0x0074 */ Asura_Matrix_3x3 m_xOrient;
     /* 0x0098 */ float m_fStrobeTimer;
 };
-
-// pdbx: 0x244C7, 568 bytes
+// vtable: 0x0194A640
+// vtable: 0x0194A6B0
 class Asura_ClientEntity_DynamicLight : public Asura_Entity_Client {
 public:
     Asura_ClientEntity_DynamicLight(unsigned short usClassification, unsigned int uGuid);
@@ -111,8 +111,8 @@ private:
 
 
 
-
-
+// match: 0x00DB8350
+inline bool Asura_ClientEntity_DynamicLight::AllowOverwriteOnLoad() const { return true; }
 
 
 

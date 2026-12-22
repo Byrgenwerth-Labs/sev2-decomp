@@ -288,7 +288,7 @@ public:
 
 
     // match: 0x00D2E5F0
-    bool IsSkyboxCutscene() const { return (m_iCutsceneFlags & 0x4000) != 0; }
+    bool IsSkyboxCutscene() const { return (m_iCutsceneFlags & 0x4000) ? true : false; }
 
 
 

@@ -1,9 +1,9 @@
 #pragma once
 #include "FacialAnimation/Asura_FacialAnimation_FaceAnimation.h"
 #include "Collections/Deprecated/Asura_HashTree.h"
+#include "FacialAnimation/Asura_FacialAnimation_Face.h"
 class Asura_Chunk_Stream;
 class Asura_FacialAnimation_AnimationHandler;
-class Asura_FacialAnimation_Face;
 class Asura_FacialAnimation_FaceAnimation;
 template <typename T1, typename T2, int N1> class Asura_ResourceSet;
 template <typename T> class Asura_TemplateHashTree;

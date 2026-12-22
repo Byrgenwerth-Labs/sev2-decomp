@@ -49,7 +49,8 @@ public:
     bool IsLaunched() const { return m_bIsLaunched; }
     // match: 0x015C3050
     float GetDamageMultiplier() const { return m_fDamageMultiplier; }
-    static Sniper2_ServerEntity_Projectile *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); } // match: 0x0157E7D0
+    // match: 0x0157E7D0
+    static Sniper2_ServerEntity_Projectile *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     static const Asura_Hashed_List<Sniper2_ServerEntity_Projectile> *GetList();
 protected:
     /* 0x007C */ float m_fDamageMultiplier;
@@ -64,15 +65,16 @@ private:
 protected:
     virtual ~Sniper2_ServerEntity_Projectile();
 
-
     // match: 0x015C3CA0
     virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage) { PARENT::OnApplyDamage(xDamage); }
     // match: 0x015C3D00
     virtual void OnLaunch() {} // vtable +0x5C
     unsigned int GetLastHitGuid();
     float GetTimeSinceLastHit();
-    float GetTimer() const;
-    void SetTimer(float fTimer);
+    // match: 0x015C6FB0
+    float GetTimer() const { return m_fTimer; }
+    // match: 0x015C6FF0
+    void SetTimer(float fTimer) { m_fTimer = fTimer; }
     virtual void MakeClientUpdateMessage();
 public:
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;

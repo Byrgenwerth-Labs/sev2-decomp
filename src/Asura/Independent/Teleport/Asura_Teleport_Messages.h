@@ -12,14 +12,14 @@ public:
     void GetPosition(Asura_Vector_3 &xPosition) const;
     void SetOrientation(const Asura_Euler_3 &);
     void SetOrientation(const Asura_Matrix_3x3 &xOrientation);
-    void SetOrientation(const Asura_Quat &xOrientation);
+    // match: 0x01541460
+    void SetOrientation(const Asura_Quat &xOrientation) { m_xOrientation = xOrientation; }
     void GetOrientation(Asura_Quat &) const;
     void GetOrientation(Asura_Matrix_3x3 &xOrientation) const;
 private:
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
     /* 0x000C */ Asura_Quat m_xOrientation;
 };
-
 // pdbx: 0x10969, 72 bytes
 class Asura_Message_BeginPlayerTeleport {
 public:
