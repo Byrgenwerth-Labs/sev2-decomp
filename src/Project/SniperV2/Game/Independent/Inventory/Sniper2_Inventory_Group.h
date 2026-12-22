@@ -75,10 +75,10 @@ public:
     unsigned int GetPendingItem() const;
     unsigned int GetDefaultItem() const;
     void SetDefaultItem(const unsigned int uHash) { m_uDefaultItemHash = uHash; } // match: 0x01585660
-    void SetCurrentItemToDefaultItem(const bool bInstant);
+    void SetCurrentItemToDefaultItem(const bool bInstant) { SetCurrentItem(m_uDefaultItemHash, bInstant); } // match: 0x01555C60
     Sniper2_Inventory_Item *GetCurrentInventoryItem();
     const Sniper2_Inventory_Item *GetCurrentInventoryItem() const;
-    Sniper2_Inventory_Item *GetLastUsedInventoryItem();
+    Sniper2_Inventory_Item *GetLastUsedInventoryItem() { return GetItem(m_uLastUsedItemHash); } // match: 0x0156C430
     const Sniper2_Inventory_Item *GetLastUsedInventoryItem() const;
     const Sniper2_Inventory_Item *GetItemByType(const Sniper2InventoryItemType eWeaponType) const;
     Sniper2_Inventory_Item *GetItemByType(const Sniper2InventoryItemType eWeaponType);
@@ -100,8 +100,8 @@ public:
     bool IsCurrentItemActive() const;
     virtual bool IsItemSelectable(const unsigned int uHash, bool bRequestDirectSelectOverride) const; // vtable +0x30
     Sniper2_Inventory_Item *FindItemByBlueprintHash(unsigned int uBlueprintHash) const;
-    bool IsGroupIdle() const;
-    const Asura_TemplateHashTree<Sniper2_Inventory_Item *> &GetItemTree() const;
+    bool IsGroupIdle() const { return (m_eCurrentState == NO_ITEM_ACTIVE || m_eCurrentState == ITEM_ACTIVE) && !m_bHasNewState; } // match: 0x015612C0
+    const Asura_TemplateHashTree<Sniper2_Inventory_Item *> &GetItemTree() const { return m_xItemTree; } // match: 0x01561340
 protected:
     /* 0x0004 */ Sniper2_Inventory_System &m_xParentSystem;
     /* 0x0008 */ unsigned int m_uHashID;
