@@ -8,7 +8,7 @@
 #include "Core/Profile/Sniper2_PlayerProfile.h"
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
 #include "Debugging/Asura_Version.h"
-
+#include "Camera/Asura_Camera.h"
 
 
 

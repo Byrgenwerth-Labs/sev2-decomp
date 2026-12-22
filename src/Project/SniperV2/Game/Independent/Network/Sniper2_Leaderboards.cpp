@@ -8,6 +8,12 @@
 #include "Network/Sniper2_Stats.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Camera/Asura_Camera.h"
+#include "Collections/Asura_Collection_SortedVector.h"
+#include "Collections/Asura_Collection_Map.h"
+#include "Collections/Asura_Collection_HashTable.h"
+#include "Core/Asura_Graph_Store.h"
+#include "Core/Asura_Graph.h"
+#include "Blueprint/Asura_Blueprint_System.h"
 #define SNIPER2_NUM_LEADERBOARDS 31
 // data: 0x019FD0A0
 static const unsigned int g_auLeaderboardNumStats[SNIPER2_NUM_LEADERBOARDS] = {
@@ -18,7 +24,6 @@ static const unsigned int g_auLeaderboardNumStats[SNIPER2_NUM_LEADERBOARDS] = {
     11, 11, 11,
     13, 13, 13
 };
-
 // data: 0x019FD148
 static const unsigned int g_auLeaderboardTitleLocalisedTextHashID[SNIPER2_NUM_LEADERBOARDS] = {
     0x550CB7DB,
@@ -30,7 +35,6 @@ static const unsigned int g_auLeaderboardTitleLocalisedTextHashID[SNIPER2_NUM_LE
     0x23AE6118, 0x23AE6118, 0x23AE6118,
     0xE973BFEE, 0xE973BFEE, 0xE973BFEE
 };
-
 // data: 0x019FD1C4
 static const unsigned int g_axLB1StatIDs[14] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
@@ -48,7 +52,6 @@ static const unsigned int g_axLB1StatIDs[14] = {
     SNIPER2_STATID_TIME_PLAYED,
     SNIPER2_STATID_BOTTLES_SHOT
 };
-
 // data: 0x019FD1FC
 static const unsigned int g_axLB2StatIDs[12] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
@@ -64,7 +67,6 @@ static const unsigned int g_axLB2StatIDs[12] = {
     SNIPER2_STATID_TIME_PLAYED,
     SNIPER2_STATID_BOTTLES_SHOT
 };
-
 // data: 0x019FD22C
 static const unsigned int g_axLB3StatIDs[12] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
@@ -80,7 +82,6 @@ static const unsigned int g_axLB3StatIDs[12] = {
     SNIPER2_STATID_TIME_PLAYED,
     SNIPER2_STATID_BOTTLES_SHOT
 };
-
 // data: 0x019FD25C
 static const unsigned int g_axLB4StatIDs[10] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
@@ -94,7 +95,6 @@ static const unsigned int g_axLB4StatIDs[10] = {
     SNIPER2_STATID_LONGEST_DISTANCE_SNIPER_SHOT,
     SNIPER2_STATID_TOTAL_DISTANCE_SNIPER_SHOT
 };
-
 // data: 0x019FD11C
 static const unsigned int g_axLB5StatIDs[11] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,

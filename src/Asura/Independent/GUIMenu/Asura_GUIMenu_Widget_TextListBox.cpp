@@ -1663,8 +1663,8 @@ void Asura_GUIMenu_Widget_TextListBox::AllocateEntryList(unsigned int uNewListSi
     m_pxEntries = pxList;
     m_pxBoundingRects = pxRects;
 }
-
 // match: 0x00FF07F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Widget_TextListBox::DeAllocateEntryList()
 {
     if (m_pxEntries != NULL && m_pxBoundingRects != NULL) {

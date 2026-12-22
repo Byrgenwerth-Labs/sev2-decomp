@@ -4,10 +4,10 @@
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
 #include "Core/Sniper2_Settings.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
-
-
-
-
+#include "Collections/Asura_Collection_HashTable.h"
+#include "Collections/Asura_Collection_LinkedList.h"
+#include "Collections/Deprecated/Asura_List.h"
+#include "Core/Asura_TextureManagement.h"
 
 
 
