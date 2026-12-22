@@ -63,7 +63,7 @@ enum ASURA_CULLMODE_ID {
 
 class Asura_Render_States {
 public:
-    void ResetAll();
+
     void ResetTextureIndexToLast(const unsigned int);
     void RequestTextureIndex(const int, const int);
     // match: 0x01171310
@@ -93,6 +93,35 @@ public:
     void RequestCullMode(ASURA_CULLMODE_ID);
     void RequestStencilEnabled(bool);
 
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014F6210
+    void ResetAll()
+    {
+        for (int i = 0; i < 16; ++i) {
+            SetTextureIndex(i, -1);
+        }
+        SetWireFrameMode(false);
+        SetDitheringMode(true);
+        SetZBufferEnabled(true);
+        SetZBufferCompareMode(ASURA_ZBUFFERCMP_LESSEQUAL);
+        SetZBufferWriteEnabled(true);
+        SetAlphaBlending(false);
+        SetTranslucencyMode(ASURA_TRANSLUCENCY_OFF);
+        SetTextureOpMode(ASURA_TEXTUREOP_SINGLE_PASS);
+        SetAlphaTest(true);
+        SetCullMode(ASURA_CULLMODE_NONE);
+        m_iAlphaTestRef = 10;
+        SetStencilEnabled(false);
+    }
 private:
     void SetTextureIndex(int, int);
     void SetWireFrameMode(bool);
@@ -121,35 +150,6 @@ private:
     int m_iAlphaTestRef;
     bool StencilEnabled;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

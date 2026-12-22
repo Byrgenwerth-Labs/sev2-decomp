@@ -28,8 +28,6 @@ public:
     void Reset();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
 
-    bool IsBulletCamActive() const;
-    bool IsSharedBulletCamActive() const;
 
 
 
@@ -79,12 +77,17 @@ public:
 
 
 
+    // match: 0x014F8F70
+    bool IsBulletCamActive() const { return m_xBulletCamera.IsActive(); }
     // match: 0x014EFE60
     bool IsInitialised() const { return m_bInitialised; }
 
     // match: 0x0167E620
     unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
-    Sniper2_Bullet_Camera &GetBulletCamera();
+    // match: 0x014F6D90
+    Sniper2_Bullet_Camera &GetBulletCamera() { return m_xBulletCamera; }
+    // match: 0x014F9060
+    bool IsSharedBulletCamActive() const { return m_xBulletCamera.IsSynchronisedSequence(); }
     // match: 0x016CCB00
     const Sniper2_Bullet_Camera &GetBulletCamera() const { return m_xBulletCamera; }
     void UpdateCurrentControlMap();
@@ -95,9 +98,6 @@ public:
     void SetDeathCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_EntityDamage_ApplyToEntity &xDamage, Sniper2_Spectator_Camera::DeathCam_Phase ePhase);
     void SetBulletCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_BulletPathNode *pxPoints, const unsigned int uNumPoints, const unsigned int uFirerGuid, const unsigned int uShotTicket, const unsigned int uBlueprintID, const float fScore, const bool bMPSync);
     void SetBulletCameraByMessage(const Sniper2_Actor_Camera *pxCamera, const Asura_Message *pxMessage);
-
-
-
 
 
     // match: 0x014E4A80
@@ -133,16 +133,16 @@ public:
     static bool IsFlyCamEnabled();
     static bool IsFixCamEnabled();
     static Sniper2_Player *FindEntity(unsigned int);
-    static const Asura_Hashed_List<Sniper2_Player> *GetList();
+
     static void RenderPlayerAimingAid();
     static void RenderScopeHitIndicators();
     static void RenderPlayerAwarenessMeter();
     static void Platform_PreRenderAwarenessMeter();
+    // match: 0x014F6510
+    static const Asura_Hashed_List<Sniper2_Player> *GetList() { return &s_xList; }
     static void Platform_PostRenderAwarenessMeter();
     static void RenderPlayerCoordinates();
     void RenderAimingAid() const;
-
-
 
 
 

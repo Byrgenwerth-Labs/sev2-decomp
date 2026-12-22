@@ -171,7 +171,7 @@ public:
     void GetLSMOPreviousPosition(Asura_AVector3 &) const;
 
     static void DeferredUpdate();
-    static void SetUseDeferredUpdate(bool bUseDeferred);
+
 protected:
     void AddMove(Asura_Move *pxMove);
     bool StartMove(Asura_Move &xMove, const Asura_Msg_Move *pxStartMsg);
@@ -277,6 +277,8 @@ public:
     // match: 0x00E583F0
     void GetLSMOFinalPosition(Asura_AVector3 &xPosition) const { xPosition = m_xLSMOFinalPosition; }
 
+    // match: 0x014F4890
+    static void SetUseDeferredUpdate(bool bUseDeferred) { s_bUseDeferredUpdate = bUseDeferred; }
 protected:
     // match: 0x00E5AA30
     void ResetStationaryTimer() { m_fStationaryTimer = 0.0f; }
@@ -294,9 +296,7 @@ protected:
     void SetLSMOCurrentPosition(const Asura_AVector3 &xPosition) { m_xLSMOPreviousPosition = m_xLSMOCurrentPosition; m_xLSMOCurrentPosition = xPosition; }
     // match: 0x00E57CD0
     void SetLSMOFinalPosition(const Asura_AVector3 &xPosition) { m_xLSMOFinalPosition = xPosition; }
-
 };
-
 
 // match: 0x015969A0
 inline void Asura_Movement_System::SetSendChainCompleteMessages(bool bSendMessages) { m_bSendChainCompleteMessages = bSendMessages; }

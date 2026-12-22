@@ -120,7 +120,7 @@ public:
     bool IsActive() const { return m_uCurrentPhase < m_uNumPhases; }
     bool RequestNextSpline();
     bool SetupSpline();
-    // addr: 0x014F90C0
+    // match: 0x014F90C0
     bool IsSynchronisedSequence() const { return m_bIsSynchronisedSequence; }
     void UpdateCurrentVictim();
     // match: 0x0177EF00

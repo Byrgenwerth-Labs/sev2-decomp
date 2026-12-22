@@ -1108,8 +1108,8 @@ unsigned int Asura_Physics_RigidBodyInstance::GetSupportFeature(Asura_AVector3 *
     }
 }
 
+
 // match: 0x0111FEA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::InitialiseFromDefinition() {
     if (IsStatic()) {
 
@@ -3654,8 +3654,8 @@ void Asura_Physics_RigidBodyInstance::TestForNewContacts_EnvironmentVertices() {
 
 
 
+
 // match: 0x011285F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::CalculateCollisionResponses(const Asura_Physics_ContactCluster *pxCluster, bool bInelastic) {
     if (IsActor() && !GetActorMoveAsVehicle()) return;
 

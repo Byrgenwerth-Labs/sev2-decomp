@@ -16,8 +16,20 @@ public:
     Sniper2_GUIMenu_MessageBox_Restart();
     // match: 0x017BF330
     virtual ~Sniper2_GUIMenu_MessageBox_Restart() {}
-    static Sniper2_GUIMenu_MessageBox_Restart &GetInstance();
+
     bool Open(Sniper2_GUIMenu_MessageBox_Restart_Status eStatus, Sniper2_GameState_Action eAction);
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014F8650
+    static Sniper2_GUIMenu_MessageBox_Restart &GetInstance() { return s_xRestartPromptMsgBox; }
 protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate();
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnClickOK();

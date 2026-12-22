@@ -392,8 +392,8 @@ bool Asura_GUIMenu_CommandManager::ReadFromChunkStream(Asura_Chunk_Stream &xStre
 
 
 
-
 // match: 0x00F7E000
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_CommandManager::Copy(const Asura_GUIMenu_CommandManager *pxCmdManager)
 {
     delete[] m_pxActionButtonCommand;
