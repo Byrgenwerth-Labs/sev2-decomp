@@ -368,18 +368,18 @@ bool Asura_CommandLine::GetBoolArgument(const char *szOption)
     return bSuccess;
 }
 
+
 // match: 0x00C8F0F0
-// stop: unsigned > 0 emits xor/cmp/sbb/neg instead of test eax,eax; seta dl (tested >0, >0u, 0<, !=0, >=1, !(==0), !(<=0))
 bool Asura_CommandLine::GetIntArgument(const char *szOption, int *piArgument)
 {
     if (s_aszTokens == NULL) {
         return false;
     }
-    bool bSuccess = GetMultipleIntArguments(szOption, ',', piArgument, 1) > 0;
+    bool bSuccess = bool(GetMultipleIntArguments(szOption, ',', piArgument, 1) > 0);
     return bSuccess;
 }
+
 // match: 0x00C8F170
-// stop: unsigned > 0 emits xor/cmp/sbb/neg instead of test eax,eax; seta dl (same as GetIntArgument)
 bool Asura_CommandLine::GetUintArgument(const char *szOption, unsigned int *puArgument)
 {
     if (s_aszTokens == NULL) {
@@ -387,12 +387,12 @@ bool Asura_CommandLine::GetUintArgument(const char *szOption, unsigned int *puAr
     }
 
     int iArg = 0;
-    bool bSuccess = GetMultipleIntArguments(szOption, ',', &iArg, 1) > 0;
+    bool bSuccess = bool(GetMultipleIntArguments(szOption, ',', &iArg, 1) > 0);
     if (bSuccess && iArg >= 0) {
         *puArgument = static_cast<unsigned int>(iArg);
-    } else if (iArg < 0) {
+    } else if (iArg < 0)
         LogCommandLineActivity("Could not extract u_int argument from option, its argument is negative.\n", szOption);
-    }
+
 
 
 
@@ -551,7 +551,7 @@ void Asura_CommandLine::LogCommandLine()
 
 
 // match: 0x00C8FAB0
-// stop: byte-identical, relocation CRC 0x96F9CAB3 vs 0xD542FB7B (ucIgnore scope / $LN label numbering)
+// stop: CRC: ucIgnore scope 16 in the target, ours 14; two more scopes before it are not in the line table or the PDB blocks
 void Asura_CommandLine::LogCommandLineActivity(const char *szFormat, ...)
 {
     if (!s_bInitialLoggingDone) {
