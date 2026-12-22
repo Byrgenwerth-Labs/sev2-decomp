@@ -4,9 +4,9 @@
 #include "Collections/Asura_CollectionHelper_Serialisation.h"
 #include "Core/Asura_Atomic.h"
 
-struct Asura_CollectionTag_SortedKeyData;
-template <typename T1, typename T2> class Asura_Pair;
-class Asura_String;
+
+
+
 template <typename TBaseIter> class Asura_IteratorAdapter_DeferredOp;
 template <typename T> class Asura_UnsortedCollectionAdapter_DeferredOp;
 template <typename T> class Asura_SortedCollectionAdapter_DeferredOp;
@@ -49,8 +49,8 @@ public:
 
 
     // match: 0x012CA630
-    virtual ~Asura_Collection_DeferredOp_Base() {} // vtable +0x00
-    virtual bool PerformOperation(T &) = 0; // vtable +0x04
+    virtual ~Asura_Collection_DeferredOp_Base() {}
+    virtual bool PerformOperation(T &) = 0;
 
 
 protected:
@@ -755,7 +755,7 @@ public:
     template <typename TOtherIter> friend class Asura_IteratorAdapter_DeferredOp;
     friend class Asura_SortedCollectionAdapter_DeferredOp<CollectionType>;
     friend class Asura_UnsortedCollectionAdapter_DeferredOp<CollectionType>;
-
+private:
     Asura_IteratorAdapter_DeferredOp();
 protected:
     Asura_IteratorAdapter_DeferredOp(DeferredOpMediator &xMediator, const PARENT &xIterator);
@@ -953,7 +953,7 @@ bool Asura_SortedCollection_DeferredOpMediator<T>::RegisterOperation_Erase(const
 // match: 0x012C5450
 template <typename T>
 bool Asura_SortedCollection_DeferredOpMediator<T>::RegisterOperation_Insert(const KeyType &xKey, const DataType &xData) {
-    typename PARENT::DeferredOp *pxNewOperation = new Asura_Collection_DeferredOp_InsertKeyData<T, typename T::KeyType, DataType>(xKey, xData);
+    typename PARENT::DeferredOp *pxNewOperation = new Asura_Collection_DeferredOp_InsertKeyData<T, KeyType, DataType>(xKey, xData); // RULE-EXCEPTION: R17, KeyType is a template argument here, not a local
 
     if (this->m_xDeferredOperations.PushBack(pxNewOperation)) {
 

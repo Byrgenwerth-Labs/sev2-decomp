@@ -24,11 +24,11 @@ public:
     THIS_CLASS &operator=(const THIS_CLASS &xOther);
     bool operator==(const THIS_CLASS &xOther) const;
     bool operator!=(const THIS_CLASS &xOther) const;
-    const CollectionType *GetCollection() const;
-    const DataType *GetDataPointer() const;
-    bool IsDone() const;
-    bool IsValid() const;
-    bool IsInvalid() const;
+
+
+
+
+
 
 
 
@@ -66,13 +66,16 @@ public:
     // match: 0x01265850
     void Next() { ++m_uCurrent; }
 
-
-
+    const CollectionType *GetCollection() const;
+    const DataType *GetDataPointer() const;
 
     // match: 0x012658A0
     const DataType &GetData() const { return (*m_pxConstCollection)[m_uCurrent]; }
     // match: 0x012B2550
     bool IsIterating() const { return m_uCurrent < m_pxConstCollection->GetSize(); }
+    bool IsDone() const;
+    bool IsValid() const;
+    bool IsInvalid() const;
 protected:
     union {
         const CollectionType *m_pxConstCollection;
@@ -80,9 +83,6 @@ protected:
     };
     unsigned int m_uCurrent;
 };
-
-
-
 
 
 
@@ -148,15 +148,15 @@ protected:
 private:
     Asura_Iterator_RingBuffer();
 public:
+    Asura_Iterator_RingBuffer(const Asura_Iterator_RingBuffer<TCollection> &);
     THIS_CLASS &operator=(const THIS_CLASS &xOther);
+    bool operator==(const THIS_CLASS &) const;
+    bool operator!=(const THIS_CLASS &) const;
+    CollectionType *GetCollection();
+    const CollectionType *GetCollection() const;
     DataType *GetDataPointer() const;
     DataType &GetData() const;
 };
-
-
-
-
-
 
 
 

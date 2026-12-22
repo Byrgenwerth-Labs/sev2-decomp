@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Collections/Asura_Collection.h"
 #include "Collections/Asura_CollectionHelper_Iteration.h"
 #include "Collections/Asura_CollectionHelper_Serialisation.h"
 
@@ -7,7 +7,7 @@ struct Asura_CollectionTag_UnsortedData;
 template <typename T> class Asura_ConstIterator_RandomAccess;
 template <typename T> class Asura_Iterator_RandomAccess;
 
-// pdbx: class template (8 instances in PDB); trait-varying methods omitted
+
 template <typename T1, int N1>
 class Asura_Collection_ArrayWrapper {
 public:
@@ -97,11 +97,11 @@ public:
 
 
 
-
-
-
-
-
+    ConstIterator FindIterator(typename Asura_Collection_Param<T1>::Type) const;
+    Iterator FindIterator(typename Asura_Collection_Param<T1>::Type);
+    int FindIndex(typename Asura_Collection_Param<T1>::Type) const;
+    bool Contains(typename Asura_Collection_Param<T1>::Type) const;
+    bool IsIndexValid(const int) const;
 
 
     // match: 0x01264B30
@@ -111,7 +111,7 @@ public:
     // match: 0x012C8CA0
     bool IsEmpty() const { return N1 == 0; }
     bool IsFull() const;
-    bool IsIndexValid(const int) const;
+
     Asura_Iterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> > BeginIteration();
     Asura_ConstIterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> > BeginIteration() const;
     Asura_ConstIterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> > GetBegin() const;
@@ -145,7 +145,7 @@ private:
     T1 *GetPointerToEnd();
     const T1 *GetPointerToEnd() const;
 public:
-    friend class Asura_ConstIterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> >;    // guess: friends, the iterators call the private GetPointerToBegin
+    friend class Asura_ConstIterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> >; // guess: friends, the iterators call the private GetPointerToBegin
     friend class Asura_Iterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> >;
 
 
@@ -262,7 +262,7 @@ public:
     Asura_Iterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> > GetBegin() {
         return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToBegin());
     }
-    // pdbx: omitted 4 method(s) with varying/trait-dependent signatures
+
 };
 
 namespace Asura_CollectionHelper_Serialisation {

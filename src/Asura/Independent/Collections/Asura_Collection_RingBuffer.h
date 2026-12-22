@@ -40,14 +40,14 @@ public:
     const T *GetFront() const;
     T *GetFront();
     T &operator[](const unsigned int);
-    bool Contains(typename Asura_Collection_Param<T>::Type) const;
-    Iterator GetBegin();
-    Iterator GetEnd();
-    ConstIterator GetBegin() const;
-    ConstIterator GetEnd() const;
-    ConstIterator BeginIteration() const;
-    Iterator BeginIteration();
-    ConstIterator BeginSaveIteration() const;
+
+
+
+
+
+
+
+
 
 
 
@@ -124,6 +124,14 @@ public:
     bool IsFull() const { return m_uSize == m_uCapacity; }
     // match: 0x01265D60
     bool IsIndexValid(const unsigned int uIndex) const { return uIndex < m_uSize; }
+    bool Contains(typename Asura_Collection_Param<T>::Type) const;
+    Iterator GetBegin();
+    Iterator GetEnd();
+    ConstIterator GetBegin() const;
+    ConstIterator GetEnd() const;
+    ConstIterator BeginIteration() const;
+    Iterator BeginIteration();
+    ConstIterator BeginSaveIteration() const;
 
 private:
     T *m_pxData;
@@ -138,14 +146,6 @@ private:
     void ElementConstruct(T *, typename Asura_Collection_Param<T>::Type);
     void ElementDestruct(T *);
 };
-
-
-
-
-
-
-
-
 
 
 
@@ -276,7 +276,7 @@ inline bool Asura_Collection_RingBuffer<T>::Reserve(unsigned int uNewCapacity)
 
             for (unsigned int u = 0u; u < m_uSize; ++u) {
 
-                ElementConstruct(&pxNewData[u], m_pxData[(m_uBack + u) % m_uCapacity]);
+                ElementConstruct(&pxNewData[u], m_pxData[(m_uBack + u) % m_uCapacity]); // BUG: the oldest element is at m_uFront, not m_uBack
                 ElementDestruct(&m_pxData[(m_uBack + u) % m_uCapacity]);
             }
             DeallocBuffer(m_pxData, m_uCapacity);
@@ -430,7 +430,7 @@ inline void Asura_Collection_RingBuffer<T>::Clear()
 
     for (unsigned int u = 0u; u < m_uSize; ++u) {
 
-        ElementDestruct(&m_pxData[(m_uBack + u) % m_uCapacity]);
+        ElementDestruct(&m_pxData[(m_uBack + u) % m_uCapacity]); // BUG: from m_uBack, not m_uFront
     }
 
     m_uFront = m_uBack = 0u;
