@@ -2331,7 +2331,6 @@ Asura_Physics_MPR_Body::Asura_Physics_MPR_Body(const Asura_Physics_MovementQuery
 
 
 
-
 // match: 0x010E9190
 void Swap(Asura_AVector3 &xV1, Asura_AVector3 &xV2)
 {
@@ -2342,6 +2341,7 @@ void Swap(Asura_AVector3 &xV1, Asura_AVector3 &xV2)
 // match: 0x010E6CC0
 // stop: temp layout: $T wrap shifts 43 temporary slots (tool BLOCKED: no room above)
 Asura_AVector3 Asura_Physics_MPR_Body::GetSupportPoint(const Asura_AVector3 &xAxis, bool bPreviousPosition) const {
+
     if (m_pxTri != NULL) {
 
         return m_pxTri->GetSupportPoint(xAxis);
