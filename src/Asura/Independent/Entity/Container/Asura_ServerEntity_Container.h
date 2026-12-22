@@ -87,7 +87,6 @@ public:
     /* 0x0000 */ unsigned int m_uUniqueID;
     /* 0x0004 */ Asura_AI_NavConnection_Index m_xLink;
 };
-
 // pdbx: 0x2487A, 276 bytes, vtable 0x019627B8
 class Asura_ServerEntity_Container : public Asura_Entity_Server {
 public:
@@ -115,7 +114,8 @@ public:
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const;
     unsigned int GetContainerHash() const;
     const Asura_ServerContainerInstance *GetServerInstanceRoot() const;
-    Asura_ServerContainerInstance *GetServerInstanceRootNonConst();
+    // match: 0x00EA93A0
+    Asura_ServerContainerInstance *GetServerInstanceRootNonConst() { return m_pxServerInstance; }
     const Asura_ContainerStateMachine *GetContainerStateMachine() const;
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Vector_3 &GetPosition(unsigned int uUniqueID) const;
