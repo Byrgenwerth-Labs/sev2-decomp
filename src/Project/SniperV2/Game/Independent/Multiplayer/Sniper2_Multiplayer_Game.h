@@ -14,35 +14,35 @@ public:
     /* 0x0009 */ bool m_bIsLocalPlayerLookingAtPlayer;
 };
 
-// guess: the team tag classes of the console command templates, named only in decorated names
+// guess: this header: the publics give the class and s_eTEAM, the PDB has no type record
 class Sniper2_Multiplayer_Team1 {
 public:
     static const Sniper2_Settings::Team s_eTEAM = Sniper2_Settings::SNIPER2_TEAM_ONE;
 };
+// guess: this header, as Sniper2_Multiplayer_Team1
 class Sniper2_Multiplayer_Team2 {
 public:
     static const Sniper2_Settings::Team s_eTEAM = Sniper2_Settings::SNIPER2_TEAM_TWO;
 };
 
+// guess: SNIPER2_ENDGAME_STATE in this header: the values of s_uEndGameState
+enum SNIPER2_ENDGAME_STATE {
+    SNIPER2_ENDGAME_DESIGNREQUEST = 0,
+    SNIPER2_ENDGAME_TIMELIMIT = 1,
+    SNIPER2_ENDGAME_SCORELIMIT = 2,
+    SNIPER2_ENDGAME_LACKOFPLAYERS = 3,
+    SNIPER2_ENDGAME_FORCEENDMATCH = 4,
+    SNIPER2_ENDGAME_PLAYER_DIED = 5,
+    SNIPER2_ENDGAME_ALL_PLAYERS_INCAPACITATED = 6,
+    SNIPER2_ENDGAME_PLAYERALONE = 7,
+    SNIPER2_NUM_ENDGAME_STATES = 8,
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: SNIPER2_SCORETYPE in this header: the values GetGameModeScoreType returns
+enum SNIPER2_SCORETYPE {
+    SNIPER2_SCORETYPE_KILLS = 0,
+    SNIPER2_NUM_SCORETYPES = 1,
+};
 
 
 

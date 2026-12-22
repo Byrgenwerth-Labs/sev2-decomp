@@ -1,5 +1,5 @@
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
-
+#include "Network/Sniper2_Stats.h"
 #include "Multiplayer/Sniper2_Multiplayer_GameMessageSystem.h"
 #include "Multiplayer/Sniper2_Multiplayer_GameRules.h"
 #include "Blueprint/Asura_Blueprint.h"
@@ -40,14 +40,14 @@
 #include "Rendering/Asura_Viewport.h"
 #include "SpecialFX/Asura_FullScreenSFX_System.h"
 
-// guess: the lobby limits the assert texts name
+// guess: macros in this file: the assert texts name them, the PDB records no constant
 #define SNIPER2_LOBBY_MAX_TEAMS 2
 #define SNIPER2_LOBBY_MAX_PLAYERS 2
 
 // data: 0x01A3A624
 static float dbg_fOverLoadTimeout = 3.0f;
 // data: 0x01A3A5A4
-static unsigned int g_auFixedStats[4][3] = {{1011, 1012, 1014}, {1004, 1024, 1026}, {1011, 1031, 0}, {1011, 1020, 0}};
+static unsigned int g_auFixedStats[4][3] = {{SNIPER2_STATID_TOTAL_MISSION_SCORE, SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT, SNIPER2_STATID_LONGEST_DISTANCE_SNIPER_SHOT}, {SNIPER2_STATID_KILLS, SNIPER2_STATID_WAVES_COMPLETED, SNIPER2_STATID_PLAYER_REVIVALS}, {SNIPER2_STATID_TOTAL_MISSION_SCORE, SNIPER2_STATID_PARTS_COLLECTED, SNIPER2_STATID_INVALID}, {SNIPER2_STATID_TOTAL_MISSION_SCORE, SNIPER2_STATID_TAGGED_KILLS, SNIPER2_STATID_INVALID}};
 
 // data: 0x01E6A720
 bool Sniper2_Multiplayer_Game::s_bInitialised;
@@ -62,7 +62,7 @@ unsigned int Sniper2_Multiplayer_Game::s_uInitialPlayerCount;
 // data: 0x01E6A728
 bool Sniper2_Multiplayer_Game::s_bEndGameStatsCalculated;
 // data: 0x01A3A628
-unsigned int Sniper2_Multiplayer_Game::s_uEndGameState = 8u;
+unsigned int Sniper2_Multiplayer_Game::s_uEndGameState = SNIPER2_NUM_ENDGAME_STATES;
 // data: 0x01E6A72C
 int Sniper2_Multiplayer_Game::s_iRemainingEnemies;
 // data: 0x01E6A730
@@ -107,11 +107,11 @@ void Sniper2_Multiplayer_Game::Initialise()
 
 
 
-    Sniper2_Multiplayer_Game::s_bMultiplayerMatchInProgress = false;
-    Sniper2_Multiplayer_Game::s_bAllPlayersLoadedIntoGame = false;
-    Sniper2_Multiplayer_Game::s_bEndGameMessageSent = false;
-    Sniper2_Multiplayer_Game::s_bEndGameStatsCalculated = false;
-    SetEndGameState(8u);
+    s_bMultiplayerMatchInProgress = false;
+    s_bAllPlayersLoadedIntoGame = false;
+    s_bEndGameMessageSent = false;
+    s_bEndGameStatsCalculated = false;
+    SetEndGameState(SNIPER2_NUM_ENDGAME_STATES);
 
 
     for (unsigned int uidx = 0u; uidx < SNIPER2_LOBBY_MAX_TEAMS; ++uidx) {
@@ -194,7 +194,7 @@ void Sniper2_Multiplayer_Game::Update()
     }
 
 
-    if (GetEndGameState() != 8u && !s_bEndGameStatsCalculated) {
+    if (GetEndGameState() != SNIPER2_NUM_ENDGAME_STATES && !s_bEndGameStatsCalculated) {
 
         if (GetMatchEndTimeElapsed() > 1.0f) {
 
@@ -255,7 +255,7 @@ void Sniper2_Multiplayer_Game::Reset()
     s_bEndGameStatsCalculated = false;
 
 
-    SetEndGameState(8u);
+    SetEndGameState(SNIPER2_NUM_ENDGAME_STATES);
     Sniper2_Settings::SetIsGameEnding(false);
 
     s_iRemainingEnemies = -1;
@@ -265,8 +265,8 @@ void Sniper2_Multiplayer_Game::AddConsoleCmdsAndVars()
 {
     Asura_CommandConsole::AddVar(L"Sniper2.Multiplayer.EndGameStatsCalculated", &s_bEndGameStatsCalculated);
 
-    Asura_CommandConsole::AddCmd(L"Sniper2.Multiplayer.MVPName", Sniper2_Multiplayer_Game::Cmd_GetMVPName);
-    Asura_CommandConsole::AddCmd(L"Sniper2.Multiplayer.MVPScore", Sniper2_Multiplayer_Game::Cmd_GetMVPScore);
+    Asura_CommandConsole::AddCmd(L"Sniper2.Multiplayer.MVPName", Cmd_GetMVPName);
+    Asura_CommandConsole::AddCmd(L"Sniper2.Multiplayer.MVPScore", Cmd_GetMVPScore);
 }
 // match: 0x017AB3F0
 void Sniper2_Multiplayer_Game::BeginMultiplayerMatch()
@@ -282,7 +282,7 @@ void Sniper2_Multiplayer_Game::BeginMultiplayerMatch()
 
 
     Sniper2_Multiplayer_GameRules::SetForceEndMatch(false);
-    SetEndGameState(8u);
+    SetEndGameState(SNIPER2_NUM_ENDGAME_STATES);
 
 
     s_uInitialPlayerCount = Sniper2_ClientEntity_PlayerInfo::GetList()->GetNumEntries();
@@ -314,7 +314,7 @@ bool Sniper2_Multiplayer_Game::CheckMultiplayerMatchStatus()
 
 
 
-                pxMsgData->SetIsSuccess(uEndGameState != 5u && uEndGameState != 6u && uEndGameState != 3u && uEndGameState != 7u);
+                pxMsgData->SetIsSuccess(uEndGameState != SNIPER2_ENDGAME_PLAYER_DIED && uEndGameState != SNIPER2_ENDGAME_ALL_PLAYERS_INCAPACITATED && uEndGameState != SNIPER2_ENDGAME_LACKOFPLAYERS && uEndGameState != SNIPER2_ENDGAME_PLAYERALONE);
                 pxMsgData->SetEndGameState(uEndGameState);
 
                 pxMsg->SetToGuid(0u);
@@ -348,7 +348,7 @@ void Sniper2_Multiplayer_Game::EndMultiplayerMatch()
 
 
     bool bGameCompleted = true;
-    if (GetEndGameState() == 8u) {
+    if (GetEndGameState() == SNIPER2_NUM_ENDGAME_STATES) {
 
         bGameCompleted = false;
         Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_DESTRUCT, 0u, 0, NULL);
@@ -390,7 +390,7 @@ float Sniper2_Multiplayer_Game::GetMatchEndTimeElapsed()
 bool Sniper2_Multiplayer_Game::CheckOtherPlayerBackInLobby()
 {
 
-    return CheckOtherPlayerLobbyState(2u);
+    return CheckOtherPlayerLobbyState(ASURA_LOBBY_STATE_PRE_GAME);
 
 
 
@@ -579,27 +579,27 @@ bool Sniper2_Multiplayer_Game::ShouldEndMultiplayerMatch()
 
 
 
-    SetEndGameState(8u);
+    SetEndGameState(SNIPER2_NUM_ENDGAME_STATES);
 
 
     if (Asura_Network::IsServer()) {
 
         if (Sniper2_Multiplayer_GameRules::GetForceEndMatch()) {
 
-            SetEndGameState(4u);
+            SetEndGameState(SNIPER2_ENDGAME_FORCEENDMATCH);
             Sniper2_Multiplayer_GameRules::SetForceEndMatch(false);
             return true;
         }
 
         if (CheckTimeLimit()) {
 
-            SetEndGameState(1u);
+            SetEndGameState(SNIPER2_ENDGAME_TIMELIMIT);
             return true;
         }
 
         if (CheckScoreLimit()) {
 
-            SetEndGameState(2u);
+            SetEndGameState(SNIPER2_ENDGAME_SCORELIMIT);
             return true;
         }
 
@@ -610,7 +610,7 @@ bool Sniper2_Multiplayer_Game::ShouldEndMultiplayerMatch()
 
             if (CheckEmptyGame()) {
 
-                SetEndGameState(3u);
+                SetEndGameState(SNIPER2_ENDGAME_LACKOFPLAYERS);
                 return true;
             }
         }
@@ -619,13 +619,13 @@ bool Sniper2_Multiplayer_Game::ShouldEndMultiplayerMatch()
 
             if (CheckAnyPlayerDied()) {
 
-                SetEndGameState(5u);
+                SetEndGameState(SNIPER2_ENDGAME_PLAYER_DIED);
                 return true;
             }
 
             if (CheckAllPlayersIncapacitated()) {
 
-                SetEndGameState(6u);
+                SetEndGameState(SNIPER2_ENDGAME_ALL_PLAYERS_INCAPACITATED);
                 return true;
             }
         }
@@ -771,12 +771,12 @@ bool Sniper2_Multiplayer_Game::CheckAllPlayersIncapacitated()
 // match: 0x017AD020
 unsigned int Sniper2_Multiplayer_Game::GetGameModeScoreType()
 {
-    unsigned int uScoreType = 1u;
+    unsigned int uScoreType = SNIPER2_NUM_SCORETYPES;
 
     switch (Sniper2_Settings::GetGameType()) {
 
     case SNIPER2_GAMETYPE_COOP:
-        uScoreType = 0u;
+        uScoreType = SNIPER2_SCORETYPE_KILLS;
     }
 
 
@@ -810,17 +810,17 @@ void Sniper2_Multiplayer_Game::CalculateEndGameStats()
 
 
             unsigned int uStatID = g_auFixedStats[uCurrentGameType][0];
-            xNewPlayerData.m_uStat0 = Sniper2_Leaderboards::GetStatResultById(uStatID, 999u);
+            xNewPlayerData.m_uStat0 = Sniper2_Leaderboards::GetStatResultById(uStatID, ASURA_GUID_UNREGISTERED);
 
             uStatID = g_auFixedStats[uCurrentGameType][1];
-            xNewPlayerData.m_uStat1 = Sniper2_Leaderboards::GetStatResultById(uStatID, 999u);
+            xNewPlayerData.m_uStat1 = Sniper2_Leaderboards::GetStatResultById(uStatID, ASURA_GUID_UNREGISTERED);
 
 
             uStatID = g_auFixedStats[uCurrentGameType][2];
             xNewPlayerData.m_uStat2 = 0u;
-            if (uStatID != 0u) {
+            if (uStatID != SNIPER2_STATID_INVALID) {
 
-                xNewPlayerData.m_uStat2 = Sniper2_Leaderboards::GetStatResultById(uStatID, 999u);
+                xNewPlayerData.m_uStat2 = Sniper2_Leaderboards::GetStatResultById(uStatID, ASURA_GUID_UNREGISTERED);
             }
 
             Asura_Lobby_System::SetLocalPlayersProjectData(&xNewPlayerData);
@@ -1167,23 +1167,23 @@ void Sniper2_Multiplayer_Team::AddTeamConsoleCmdsAndVars()
 
         Asura_CommandConsole::AddCmd(awcBuffer, Cmd_GetTeamSize<T>);
 
-    Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".GetTeamPoints");
-    Asura_CommandConsole::AddCmd(awcBuffer, Cmd_GetTeamPoints<T>);
+        Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".GetTeamPoints");
+        Asura_CommandConsole::AddCmd(awcBuffer, Cmd_GetTeamPoints<T>);
 
-    Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".GetPlayerName");
-    Asura_CommandConsole::AddCmd(awcBuffer, Cmd_GetPlayerName<T>);
+        Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".GetPlayerName");
+        Asura_CommandConsole::AddCmd(awcBuffer, Cmd_GetPlayerName<T>);
 
-    Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".GetPlayerKills");
-    Asura_CommandConsole::AddCmd(awcBuffer, Cmd_GetPlayerKills<T>);
+        Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".GetPlayerKills");
+        Asura_CommandConsole::AddCmd(awcBuffer, Cmd_GetPlayerKills<T>);
 
-    Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".PopulatePlayerIcon");
-    Asura_CommandConsole::AddCmd(awcBuffer, Cmd_PopulatePlayerIcon<T>);
+        Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".PopulatePlayerIcon");
+        Asura_CommandConsole::AddCmd(awcBuffer, Cmd_PopulatePlayerIcon<T>);
 
-    Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".IsPlayerMarkerInScreen");
-    Asura_CommandConsole::AddCmd(awcBuffer, Cmd_IsPlayerMarkerInScreen<T>);
+        Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".IsPlayerMarkerInScreen");
+        Asura_CommandConsole::AddCmd(awcBuffer, Cmd_IsPlayerMarkerInScreen<T>);
 
-    Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".IsLocalPlayerLookingAtPlayer");
-    Asura_CommandConsole::AddCmd(awcBuffer, Cmd_IsLocalPlayerLookingAtPlayer<T>);
+        Asura_PrintfToBfr(awcBuffer, L"%S%d%S", 256u, true, "Sniper2.MP.Team", T::s_eTEAM + 1, ".IsLocalPlayerLookingAtPlayer");
+        Asura_CommandConsole::AddCmd(awcBuffer, Cmd_IsLocalPlayerLookingAtPlayer<T>);
     }
 }
 // match: 0x017AEC20
