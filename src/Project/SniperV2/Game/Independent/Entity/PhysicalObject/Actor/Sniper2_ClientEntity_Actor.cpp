@@ -9,6 +9,7 @@
 #include "Actor/Sniper2_Actor_TaggingSystem.h"
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
 #include "AnimTemplates/AxonSniper2_GS2_AnimTemplates.h"
+#include "Animation/Asura_AnimationController_Animation.h"
 #include "Animation/Asura_AnimationBlend.h"
 #include "Animation/IK/Asura_Animation_IK_Chain_LOS.h"
 #include "Animation/Sniper2_AnimFlags.h"
@@ -106,7 +107,6 @@
 #include "mesh/Sniper2_PolygonFlags.h"
 #include "sound/Sniper2_Sound_HashID_Constants.h"
 #include "Core/Asura_TextureManagement.h"
-
 
 
 
@@ -3000,8 +3000,8 @@ bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage)
 
                                     break;
                                 }
-                                case PICKUP_TYPE_CRATE:
                                 case PICKUP_TYPE_GOLD:
+
                                     break;
 
                                 default:
@@ -3265,11 +3265,11 @@ bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage)
             StopDialogue();
             return true;
         }
+        default:
+        {
+            return PARENT::HandleMessage(pxMessage);
+        }
     }
-
-    return PARENT::HandleMessage(pxMessage);
-
-
 }
 // match: 0x01553E20
 void Sniper2_ClientEntity_Actor::PostCreateInitialise()
@@ -4466,4 +4466,1297 @@ bool Sniper2_ClientEntity_Actor::MakeRagdoll(const Asura_Vector_3 &xImpactStreng
     }
 
     return bOK;
+}
+// match: 0x0155A3D0
+// Sniper2_ClientEntity_Actor::MakeRagdollForStartDead
+void Sniper2_ClientEntity_Actor::MakeRagdollForStartDead()
+{
+    if (m_bDeadBody || GetHealth() == 0.0f) {
+
+        if (m_pxAnimationHandler != NULL && !m_pxAnimationHandler->IsRagdoll()) {
+
+            Asura_Entity_Client::RemoveFromUpdateableClientList(this);
+            MakeRagdoll(Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3, NULL, NULL);
+        }
+    }
+}
+// match: 0x0155A530
+void Sniper2_ClientEntity_Actor::DestroyRagdollForStartDead()
+{
+    if (m_bDeadBody || GetHealth() == 0.0f) {
+
+        if (m_pxAnimationHandler != NULL) {
+
+            static_cast<Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->DestroyRagdoll(true);
+        }
+    }
+}
+// match: 0x0155A5F0
+bool Sniper2_ClientEntity_Actor::IsRagDollAsleep() const
+{
+    return m_pxAnimationHandler != NULL ? static_cast<const Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->IsRagDollAsleep() : false;
+}
+// match: 0x0155A670
+void Sniper2_ClientEntity_Actor::SetRagDollAsleep() const
+{
+    if (m_pxAnimationHandler != NULL) { static_cast<const Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->SetRagDollAsleep(); }
+}
+// match: 0x0155A6D0
+void Sniper2_ClientEntity_Actor::WakeUpRagDoll() const
+{
+    if (m_pxAnimationHandler != NULL) { static_cast<const Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->WakeUpRagDoll(); }
+}
+
+
+// match: 0x0155A730
+// Sniper2_ClientEntity_Actor::UnmakeRagdoll
+void Sniper2_ClientEntity_Actor::UnmakeRagdoll(const Asura_AnimationFromPose_RootPosAndOriFunctor *pxRagdollPosAndOriFunctor)
+{
+    s_xRagdolledList.RemoveFromListIfPresent(this);
+    if (IsRagdoll()) {
+
+        Asura_Animation *pxAnim = GetAnimation();
+        if (pxAnim != NULL) {
+
+            Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend(1.0f);
+            const unsigned int uFlags = 9;
+            Asura_Vector_3 xPos = GetCurrentPosition();
+            Asura_Quat xQuat(GetCurrentOrientation());
+            Asura_AnimationController *pxPostRagdollPose;
+
+            if (pxRagdollPosAndOriFunctor != NULL) {
+
+
+
+
+                pxPostRagdollPose = pxAnim->CreateControllerAnimationFromCurrentPose(0xA7F301D4, uFlags, 0x10000000, pxBlend, &xPos, &xQuat, pxRagdollPosAndOriFunctor, NULL);
+
+            } else {
+
+                Asura_AnimationFromPose_RootPosAndOriFunctor_ActorRagdollToFloor xDefaultPosAndOriFunctor;
+
+
+
+
+                pxPostRagdollPose = pxAnim->CreateControllerAnimationFromCurrentPose(0xA7F301D4, uFlags, 0x10000000, pxBlend, &xPos, &xQuat, &xDefaultPosAndOriFunctor, NULL);
+            }
+
+            if (pxPostRagdollPose == NULL) {
+
+                delete pxBlend;
+            }
+
+            Asura_AnimationController_Group &xRootGroup = pxAnim->GetRootControllerGroup();
+            xRootGroup.Activate();
+
+            if (m_pxAnimationHandler != NULL) {
+
+                static_cast<Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->DestroyRagdoll(false);
+            }
+            m_bIsRagdoll = false;
+
+            Asura_Matrix_3x3 xOri;
+            xQuat.ToMatrix(xOri);
+            TeleportTo(xPos, xOri);
+        }
+    }
+}
+// match: 0x0155ABE0
+bool Sniper2_ClientEntity_Actor::IsRagdoll() const
+{
+
+
+
+
+
+
+
+    if (!m_bIsRagdoll) {
+
+        if (m_pxAnimationHandler != NULL) {
+
+            m_bIsRagdoll = m_pxAnimationHandler->IsRagdoll();
+        }
+    }
+
+    return m_bIsRagdoll;
+}
+// match: 0x0155AC80
+void Sniper2_ClientEntity_Actor::TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
+{
+    PARENT::TeleportTo(xPosition, xOrientation);
+
+    if (m_pxPhysicsObjectHandler != NULL) {
+
+        m_pxPhysicsObjectHandler->ResetUsingWorldSpaceOrientation(xOrientation);
+    }
+
+
+    if (GetInputHandler() != NULL && !IsDead()) {
+
+        GetInputHandler()->Reset();
+    }
+
+    if (m_pxAnimationHandler != NULL) {
+
+        static_cast<Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->ResetMovementParametrics();
+    }
+
+    m_fYPosAtFallStart = xPosition.y;
+    m_fTimeFalling = 0.0f;
+    m_bIsFalling = false;
+
+    m_uNextVelocitySmoothSample = 2;
+}
+// match: 0x0155AEA0
+bool Sniper2_ClientEntity_Actor::DoesntUpdateRemotePositionWhenDeadAndIsDead() const
+{
+    if (Sniper2_Settings::IsMultiPlayer() && IsDead() && IsPlayer() && !IsLocalPlayer()) {
+
+        return true;
+
+    } else {
+
+        return false;
+    }
+}
+// match: 0x0155AF70
+void Sniper2_ClientEntity_Actor::GetAimDirection(Asura_AVector3 &xAimDir) const
+{
+    const Sniper2_Animation_BodyRig *pxBodyRig = m_pxAnimationHandler != NULL ? m_pxAnimationHandler->GetBodyRig() : NULL;
+    if (pxBodyRig != NULL) {
+
+        pxBodyRig->GetAimDirection(xAimDir);
+
+    } else {
+
+        xAimDir = m_xAimDirection;
+    }
+}
+
+
+static float dbg_fPosAndOriInterpolationRestartRate = 0.5f / (Asura_Physics_System::GetTimeStep() * 6.0f); // data: 0x01E64378
+// match: 0x0155B020
+void Sniper2_ClientEntity_Actor::UpdateInterpolator()
+{
+
+
+    bool bMovePosDirect = IsMoveInProgress() && GetMovementSystem()->GetCurrentMove()->GetPositionUsage() == Asura_Move::POSITION_SET_DIRECTLY;
+
+    if (m_pxPosAndOriInterpolator != NULL && m_pxPhysicsObjectHandler != NULL && !m_bPlayerOnGS2) {
+
+        if (!bMovePosDirect) {
+
+
+            const float fNewDataIncrement = m_fPlayerRestartPosAndOriInterpolationScale * 6.0f * Asura_Physics_System::GetTimeStep();
+            m_pxPosAndOriInterpolator->SetProcessNewDataIncrement(fNewDataIncrement);
+        }
+
+        m_pxPhysicsObjectHandler->UpdateInterpolator(*m_pxPosAndOriInterpolator, m_fPlayerRestartPosAndOriInterpolationScale == 0.0f);
+    }
+
+    if (bMovePosDirect) {
+
+        m_fPlayerRestartPosAndOriInterpolationScale = 0.0f;
+
+    } else if (m_fPlayerRestartPosAndOriInterpolationScale < 1.0f) {
+
+        m_fPlayerRestartPosAndOriInterpolationScale += Asura_Timers::GetGameTimeSlice() * dbg_fPosAndOriInterpolationRestartRate;
+        m_fPlayerRestartPosAndOriInterpolationScale = Asura_Maths::Min<float>(1.0f, m_fPlayerRestartPosAndOriInterpolationScale);
+    }
+
+}
+// match: 0x0155B300
+void Sniper2_ClientEntity_Actor::SetAimDirection(const Asura_AVector3 &xAimDir, const float fServerTime)
+{
+    Sniper2_Animation_BodyRig *pxBodyRig = m_pxAnimationHandler != NULL ? m_pxAnimationHandler->GetBodyRig() : NULL;
+    if (pxBodyRig != NULL) {
+
+        pxBodyRig->SetAimDirection(xAimDir, fServerTime);
+
+    } else {
+
+        m_xAimDirection = xAimDir;
+    }
+}
+// match: 0x0155B3C0
+void Sniper2_ClientEntity_Actor::GetLookDirection(Asura_Vector_3 &xDir) const
+{
+    if (m_pxActorCamera != NULL) {
+
+        xDir = m_pxActorCamera->GetCameraDirection();
+
+    } else {
+
+        Asura_AVector3 xAimDir;
+        GetAimDirection(xAimDir);
+        xDir = Asura_Vector_3(xAimDir);
+    }
+}
+// match: 0x0155B500
+void Sniper2_ClientEntity_Actor::SetLookDirection(const Asura_Vector_3 &xDir, const float fServerTime)
+{
+    if (m_pxActorCamera != NULL) {
+
+        m_pxActorCamera->SetCameraDirection(xDir);
+
+    } else {
+
+        Asura_AVector3 xAimDir(xDir);
+        SetAimDirection(xAimDir, fServerTime);
+    }
+}
+// match: 0x0155B5F0
+void Sniper2_ClientEntity_Actor::SetRagdollWakeOnContact(bool bWake)
+{
+    const Asura_Ragdoll_Wrapper *pxRagdollWrapper = GetRagdollWrapper();
+    if (pxRagdollWrapper != NULL) {
+
+        pxRagdollWrapper->GetPhysicsRagdollPointer()->SetWakeOnContact(bWake);
+    }
+}
+
+
+// match: 0x0155B6D0
+// Sniper2_ClientEntity_Actor::RegisterControlledByBulletCam
+void Sniper2_ClientEntity_Actor::RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration)
+{
+
+    PARENT::RegisterControlledByBulletCam(xPredictedPosition, xPredictedOrientation, bFatalHit, bFirer, bIndirectRegistration);
+
+    m_bBulletCamAnimUpdateAllowed = false;
+    m_bBulletCamAllowNormalDeathAnim = false;
+
+    if (!bFirer) {
+
+
+        if (bFatalHit && IsMoveInProgress()) {
+
+            if (m_pxGS2SequenceHandler != NULL) {
+
+
+                m_pxGS2SequenceHandler->SetDestroyAnimsWhenFinished(false);
+            }
+            GetMovementSystem()->AbortCurrentMove(true, false);
+        }
+
+
+        if (GetParentGuid() != ASURA_GUID_UNREGISTERED && GetParentAttachment() != NULL) {
+
+
+            Sniper2_ClientEntity_Vehicle *pxParentVehicle = Sniper2_ClientEntity_Vehicle::FindEntity(GetParentGuid());
+            if (pxParentVehicle != NULL) {
+
+                Asura_Vector_3 xVehiclePos = pxParentVehicle->GetCurrentPosition();
+                Asura_Matrix_3x3 xVehicleOri = pxParentVehicle->GetCurrentOrientation();
+
+
+                const Asura_AnimationAttachment *pxAttachment = GetParentAttachment();
+                const Asura_Animation *pxParentAnim = pxAttachment->GetParentAnimation();
+                if (pxParentAnim != NULL) {
+
+
+                    const Asura_Hierarchy_Skin *pxSkin = pxParentAnim->GetSkin(pxAttachment->GetMarkerPointSkinIndex());
+
+
+                    unsigned int uMarkerHash = pxSkin != NULL ? pxSkin->GetMarkerPointHashID(pxAttachment->GetMarkerPointIndex()) : 0;
+                    if (uMarkerHash != 0) {
+
+                        Asura_Vector_3 xRelativePos;
+                        Asura_Matrix_3x3 xRelativeOri;
+
+                        if (pxParentVehicle->GetMarkerLocationFromHash(uMarkerHash, &xRelativePos, &xRelativeOri, false, -1, true)) {
+
+                            xVehicleOri = xRelativeOri;
+                            xVehicleOri.Transpose();
+                            xVehicleOri = xPredictedOrientation * xVehicleOri;
+
+                            xVehiclePos = xPredictedPosition - xRelativePos * xVehicleOri;
+                        }
+                    }
+                }
+
+
+                pxParentVehicle->RegisterControlledByBulletCam(xVehiclePos, xVehicleOri, false, false, true);
+            }
+        }
+
+        Asura_AVector3 xAimBackup;
+        GetAimDirection(xAimBackup);
+        TeleportTo(xPredictedPosition, xPredictedOrientation);
+        Sniper2_Animation_BodyRig *pxBodyRig = m_pxAnimationHandler != NULL ? m_pxAnimationHandler->GetBodyRig() : NULL;
+        if (pxBodyRig != NULL) {
+
+            pxBodyRig->ResetAimDirection(xAimBackup);
+        }
+
+
+        Asura_Animation *pxAnimation = GetAnimation();
+        if (pxAnimation != NULL && pxAnimation->GetRootControllerGroup().GetFrameNumberStamp() != Asura_Timers::GetFrameNumber()) {
+
+            pxAnimation->Update(0.0f, true);
+        }
+    }
+}
+// match: 0x0155BD80
+void Sniper2_ClientEntity_Actor::UnregisterControlledByBulletCam()
+{
+    PARENT::UnregisterControlledByBulletCam();
+
+    m_bBulletCamAnimUpdateAllowed = false;
+    m_bBulletCamAllowNormalDeathAnim = false;
+
+    m_bSuppressDamageEffectMessages = false;
+
+    if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
+
+
+
+        Sniper2_ClientEntity_Vehicle *pxParentVehicle = Sniper2_ClientEntity_Vehicle::FindEntity(GetParentGuid());
+        if (pxParentVehicle != NULL) {
+
+            pxParentVehicle->UnregisterControlledByBulletCam();
+        }
+    }
+
+    if (m_bBulletCamDeathAnimPlaying && !IsRagdoll() && !IsDeathAnimPlaying()) {
+
+        static_cast<Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->AddHandsPose(GetDeathHandPose(false), GetDeathHandPose(true), true);
+        MakeRagdoll(m_xImpactStrengthForRagdoll, m_xImpactPosForRagdoll, NULL, NULL);
+        m_xImpactStrengthForRagdoll.Zero();
+        m_xImpactPosForRagdoll.Zero();
+    }
+
+    if (m_uGS2AttachID != 0) {
+
+        GetAttachmentManager()->DestroyAttachment(m_uGS2AttachID);
+    }
+}
+// match: 0x0155BFC0
+bool Sniper2_ClientEntity_Actor::UnlinkFromParent(float fServerTime)
+{
+
+
+    unsigned int uParentGuid = GetParentGuid();
+
+    bool bSuccess = Asura_ClientEntity_PhysicalObject::UnlinkFromParent(fServerTime);
+    if (bSuccess && m_bControlledByBulletCam) {
+
+        Sniper2_ClientEntity_Vehicle *pxParentVehicle = Sniper2_ClientEntity_Vehicle::FindEntity(uParentGuid);
+        if (pxParentVehicle != NULL) {
+
+            pxParentVehicle->UnregisterControlledByBulletCam();
+        }
+    }
+
+    return bSuccess;
+}
+// match: 0x0155C0C0
+void Sniper2_ClientEntity_Actor::ApplyBoneDamage(const int iBoneID, const unsigned int uAttackerGuid)
+{
+
+    if (m_pxAnimationHandler != NULL) {
+
+        Asura_Animation *pxAnimation = m_pxAnimationHandler->GetAnimation();
+
+
+        if (pxAnimation != NULL && iBoneID != -1) {
+
+            m_pxAnimationHandler->SetDamaged(true);
+
+
+            if (false) {
+
+
+                Sniper2_ClientProjectile_GenericProjectile *pxProjectile = Sniper2_ClientProjectile_GenericProjectile::FindEntity(uAttackerGuid);
+                if (pxProjectile != NULL) {
+
+
+                    Asura_Vector_3 xProjectilePos = pxProjectile->GetCurrentPosition();
+                    const Sniper2_GenericProjectileData *pxData = pxProjectile->GetProjectileData();
+                    float fRadius = pxData->GetRadialFarRange();
+
+
+                    Asura_Matrix_3x3 xPlayerOri = GetCurrentOrientation();
+                    xPlayerOri.Transpose();
+
+                    Asura_Vector_3 xProjectilePosFromActor = xProjectilePos - GetCurrentPosition();
+                    Asura_Vector_3 xProjectilePosActorBodySpace = xProjectilePosFromActor * xPlayerOri;
+
+                    for (int i = 0; i < pxAnimation->GetSkin(0)->NumberOfBones; ++i) {
+
+
+                        const Asura_Bounding_Box *pxBB = pxAnimation->GetBoneBB(i);
+                        if (pxBB != NULL && pxBB->IntersectsSphere(xProjectilePosActorBodySpace, fRadius)) {
+
+                            pxAnimation->SetBoneDamageMapValue(i, 1.0f);
+                        }
+                    }
+                }
+
+            } else {
+
+                pxAnimation->SetBoneDamageMapValue(iBoneID, 100.0f);
+            }
+        }
+    }
+
+}
+// match: 0x0155C560
+// Sniper2_ClientEntity_Actor::AcquirePhysicsHandler
+void Sniper2_ClientEntity_Actor::AcquirePhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject)
+{
+    pxPhysicsHandler = m_pxPhysicsObjectHandler;
+    pxPhysicsObject = m_pxDynamicObject;
+
+    m_pxPhysicsObjectHandler = NULL;
+    m_pxDynamicObject = NULL;
+
+    SetPlayerOnGS2(true);
+}
+// match: 0x0155C5F0
+// Sniper2_ClientEntity_Actor::ReturnPhysicsHandler
+void Sniper2_ClientEntity_Actor::ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject)
+{
+    SetPlayerOnGS2(false);
+
+    m_pxPhysicsObjectHandler = pxPhysicsHandler;
+    m_pxDynamicObject = pxPhysicsObject;
+
+    pxPhysicsHandler = NULL;
+    pxPhysicsObject = NULL;
+}
+// match: 0x0155C680
+void Sniper2_ClientEntity_Actor::SetEmergencyIgnorePhysicsHandle(int xHandle)
+{
+    if (m_pxDynamicObject != NULL) {
+
+        m_pxDynamicObject->SetHandleToIgnore(xHandle);
+    }
+    m_xEmergencyIgnorePhysHandle = xHandle;
+}
+
+static float dbg_fConstrainedMovementMaxCorrectionSpeed = 0.3f; // data: 0x01A34AE8
+static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed; // data: 0x01E6437C
+static float dbg_fGravitySlideCompensation = -0.125f; // data: 0x01A34AEC
+// match: 0x0155C700
+void Sniper2_ClientEntity_Actor::UpdateMovement()
+{
+
+    if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
+
+        return;
+    }
+
+
+    if (IsRagdoll()) {
+
+        return;
+    }
+
+
+    if (IsLocalPlayer() && !m_bPlayerOnGS2) {
+
+        ASURA_ASSERT(m_pxPhysicsObjectHandler, "Local player needs a physics object handler.");
+        if (m_pxPhysicsObjectHandler == NULL) { return; }
+
+        const float fTimeStep = Asura_Timers::GetGameTimeSlice();
+
+        const Asura_Move *pxCurrentMove = m_pxMovementSystem != NULL ? m_pxMovementSystem->GetCurrentMove() : NULL;
+
+        Asura_Vector_3 xVelocity_3 = Asura_Maths::ZeroVector3;
+
+
+        const bool bWasFalling = IsFalling();
+        UpdateFalling(pxCurrentMove);
+        const bool bIsFalling = IsFalling();
+        if (bIsFalling && !bWasFalling) {
+
+
+            OnBeginFalling();
+
+        } else if (bWasFalling && !bIsFalling) {
+
+
+            OnEndFalling();
+        }
+
+
+        if (pxCurrentMove == NULL || pxCurrentMove->GetPositionUsage() == Asura_Move::POSITION_NOT_USED) {
+
+            Asura_Quat xWSCharacterOrient(GetCurrentOrientation());
+            if (pxCurrentMove != NULL && pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_SET_DIRECTLY) {
+
+                m_pxMovementSystem->GetCurrentMoveOrientation(xWSCharacterOrient);
+
+            } else if ((!IsInCover(false) || IsEmergedFromCover()) && !IsIncapacitated() && !IsMounted()) {
+
+                xWSCharacterOrient = UpdateOrientation();
+            }
+
+            Asura_Quat xLSCharacterOrient;
+            Asura_AVector3 xWSCharacterVelocity;
+
+
+            GetVelocityFromAnimation(xVelocity_3);
+
+            if ((pxCurrentMove != NULL && pxCurrentMove->GetHash() == Sniper2_Move_MovementStateTransition::GetStaticHash()) || (pxCurrentMove == NULL && IsEmergedTop())) {
+
+                float fSpeed = xVelocity_3.Magnitude();
+                Sniper2_MovementSpeed eJunk = SNIPER2_MOVESPEED_IDLE;
+                GetForcedMovementInput(xVelocity_3, eJunk);
+                xVelocity_3 *= fSpeed;
+                xWSCharacterVelocity = Asura_AVector3(xVelocity_3);
+
+            } else {
+
+                Asura_AVector3 xOSVelocity(xVelocity_3);
+                xWSCharacterVelocity = xWSCharacterOrient.RotateVector(xOSVelocity);
+            }
+
+
+            if (IsInCover(false) && !IsEmergedTop() && xWSCharacterVelocity.Magnitude() != 0.0f && GetMovementSpeed() > SNIPER2_MOVESPEED_IDLE) {
+
+                xWSCharacterVelocity += Asura_AVector3(GetCurrentOrientation().GetColumn2() * dbg_fGravitySlideCompensation);
+            }
+
+            m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndLinVelocity(fTimeStep, xWSCharacterOrient, xWSCharacterVelocity, true);
+
+        } else {
+
+            const bool bGravityUsed = !pxCurrentMove->IsGravityIgnored();
+
+            Asura_Quat xWSCharacterOrient;
+
+
+            if (pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_SET_DIRECTLY) {
+
+                m_pxMovementSystem->GetCurrentMoveOrientation(xWSCharacterOrient);
+
+            } else {
+
+                xWSCharacterOrient.FromMatrix(GetCurrentOrientation());
+            }
+
+
+            if (pxCurrentMove->GetPositionUsage() == Asura_Move::POSITION_SET_FROM_VELOCITY) {
+
+                Asura_AVector3 xAVelocity;
+                m_pxMovementSystem->GetCurrentMoveVelocity(xAVelocity);
+                m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndLinVelocity(fTimeStep, xWSCharacterOrient, xAVelocity, bGravityUsed);
+
+            } else {
+
+                Asura_AVector3 xPosition;
+                m_pxMovementSystem->GetCurrentMovePosition(xPosition);
+                m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndPosition(fTimeStep, xWSCharacterOrient, xPosition, bGravityUsed);
+            }
+        }
+    }
+
+    else if (m_pxPosAndOriInterpolator != NULL) {
+
+
+
+        const Asura_Move *pxCurrentMove = m_pxMovementSystem != NULL ? m_pxMovementSystem->GetCurrentMove() : NULL;
+        Asura_Move::PositionUsage ePosUsage = pxCurrentMove != NULL ? pxCurrentMove->GetPositionUsage() : Asura_Move::POSITION_NOT_USED;
+        Asura_Move::OrientationUsage eOriUsage = pxCurrentMove != NULL ? pxCurrentMove->GetOrientationUsage() : Asura_Move::ORIENTATION_NOT_USED;
+
+
+        if (ePosUsage == Asura_Move::POSITION_SET_DIRECTLY) {
+
+            Asura_Matrix_3x3 xMoveOrientationMatrix;
+            if (eOriUsage == Asura_Move::ORIENTATION_SET_DIRECTLY) {
+
+                Asura_Quat xMoveOrientation;
+                m_pxMovementSystem->GetCurrentMoveOrientation(xMoveOrientation);
+                xMoveOrientation.ToMatrix(xMoveOrientationMatrix);
+
+            } else {
+
+
+                xMoveOrientationMatrix = GetCurrentOrientation();
+            }
+
+            Asura_Vector_3 xMovePosition;
+
+            m_pxMovementSystem->GetCurrentMovePosition(xMovePosition);
+
+
+            m_pxPosAndOriInterpolator->TeleportTo(xMovePosition, xMoveOrientationMatrix);
+        }
+
+        if (m_pxPhysicsObjectHandler != NULL) {
+
+
+            m_pxPhysicsObjectHandler->UpdateFromInterpolator(*m_pxPosAndOriInterpolator);
+        }
+    }
+
+
+    if (IsLocalPlayer()) {
+
+        if (GetMovementSpeed() == SNIPER2_MOVESPEED_FAST) {
+
+            if (m_iSprintingShakeHandle == -1) {
+
+                m_iSprintingShakeHandle = Asura_Shake_System::StartShake(0x9C71138F, GetGuid());
+            }
+
+        } else {
+
+            if (m_iSprintingShakeHandle != -1) {
+
+                Asura_Shake_System::StopShakeByID(m_iSprintingShakeHandle);
+                m_iSprintingShakeHandle = -1;
+            }
+        }
+    }
+}
+// match: 0x0155D470
+void Sniper2_ClientEntity_Actor::UpdateAimDirection()
+{
+    Asura_AVector3 xAimDir;
+    Asura_Euler_3 xFlatEuler(0.0f, GetCurrentOrientation().Heading(), 0.0f);
+
+    if (IsMounted()) {
+
+        Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(GetOccupiedTurretGuid());
+        if (pxTurret != NULL) {
+
+            xFlatEuler = Asura_Euler_3(0.0f, pxTurret->GetCurrentOrientation().Heading(), 0.0f);
+        }
+    }
+    Asura_Matrix_3x3 xUAClientOri;
+    xFlatEuler.ToMatrix(xUAClientOri);
+    Asura_AMatrix3x3 xClientOri(xUAClientOri);
+    GetAimDirection(xAimDir);
+
+    switch (GetAimDirectionUsage()) {
+
+        case AIM_DIRECTION_RESET:
+        {
+            Asura_Quat xRot;
+            Asura_AVector3 xAxis;
+            Asura_AVector3 xFwd = xClientOri.GetColumn2();
+
+            if (m_bGotOldFwdForAimDirReset) {
+
+                xRot.RotationFromAToB(m_xOldFwdForAimDirReset, xFwd);
+                xAimDir = xRot.RotateVector(xAimDir);
+            }
+            m_xOldFwdForAimDirReset = xFwd;
+            m_bGotOldFwdForAimDirReset = true;
+
+            xRot.RotationFromAToB(xAimDir, xFwd);
+            float fAngle = xRot.ToRotation(xAxis);
+            float fMaxAngle = GetAimDirectionAngVel() * Asura_Timers::GetGameTimeSlice();
+
+            fAngle = Asura_Maths::ClampToRange<float>(fAngle, -fMaxAngle, fMaxAngle);
+            xRot.FromRotation(fAngle, xAxis);
+            xAimDir = xRot.RotateVector(xAimDir);
+            xAimDir.Normalise();
+            SetAimDirection(xAimDir, -1.0f);
+
+            break;
+        }
+        case AIM_DIRECTION_SET_DIRECTLY:
+        {
+            m_bGotOldFwdForAimDirReset = false;
+            Asura_AVector3 xDesiredLocalVector = xClientOri.ApplyTranspose(GetTargetAimDirection());
+            xDesiredLocalVector.Normalise();
+            Asura_AVector3 xCurrentLocalVector = xClientOri.ApplyTranspose(xAimDir);
+            xCurrentLocalVector.Normalise();
+
+            const float fDesPhi = Asura_Maths::ArcTangent(xDesiredLocalVector.GetX(), xDesiredLocalVector.GetZ());
+            const float fDesTheta = Asura_Maths::ArcSine(Asura_Maths::ClampToRange<float>(-xDesiredLocalVector.GetY(), -1.0f, 1.0f));
+            float fCurPhi = Asura_Maths::ArcTangent(xCurrentLocalVector.GetX(), xCurrentLocalVector.GetZ());
+            float fCurTheta = Asura_Maths::ArcSine(Asura_Maths::ClampToRange<float>(-xCurrentLocalVector.GetY(), -1.0f, 1.0f));
+
+            const float fMaxAngle = GetAimDirectionAngVel() * Asura_Timers::GetGameTimeSlice();
+
+            const float fDeltaTheta = Asura_Maths::ClampToRange<float>(fDesTheta - fCurTheta, -fMaxAngle, fMaxAngle);
+            fCurTheta += fDeltaTheta;
+
+            const float fDeltaPhi = Asura_Maths::ClampToRange<float>(Asura_Maths::RadiansToZeroCentredRange(fDesPhi - fCurPhi), -fMaxAngle, fMaxAngle);
+            fCurPhi += fDeltaPhi;
+
+            ASURA_ASSERT(fCurTheta == fCurTheta, "Bad Theta");
+            ASURA_ASSERT(fCurPhi == fCurPhi, "Bad Phi");
+
+            if (fCurPhi == fCurPhi && fCurTheta == fCurTheta) {
+
+                float fAimX, fNegAimY, fAimZ, fCosTheta;
+                Asura_Maths::SinCos(fCurPhi, fAimX, fAimZ);
+                Asura_Maths::SinCos(fCurTheta, fNegAimY, fCosTheta);
+                xCurrentLocalVector = Asura_Vector_3(fCosTheta * fAimX, -fNegAimY, fCosTheta * fAimZ);
+
+
+                xAimDir = xCurrentLocalVector * xClientOri;
+            }
+
+            xAimDir.Normalise();
+            SetAimDirection(xAimDir, -1.0f);
+        }
+        case AIM_DIRECTION_LIMIT:
+        {
+
+
+            m_bGotOldFwdForAimDirReset = false;
+
+
+            UpdateAimDirFromCamera(xAimDir, xClientOri);
+
+            Asura_AVector3 xNewAimDir = xClientOri.ApplyTranspose(xAimDir);
+            Asura_AVector3 xCentralDir = GetTargetAimDirection();
+            xCentralDir = xClientOri.ApplyTranspose(xCentralDir);
+            Asura_Quat xRot;
+            xRot.RotationFromAToB(xCentralDir, xNewAimDir);
+            Asura_Euler_3 xEulerRot;
+            xRot.ToEuler(xEulerRot);
+
+            xEulerRot.x = Asura_Maths::ClampToRange<float>(xEulerRot.x, -GetAimDirectionLimitAngle(AIM_DIRECTION_DOWN), GetAimDirectionLimitAngle(AIM_DIRECTION_UP));
+
+            xEulerRot.y = Asura_Maths::ClampToRange<float>(xEulerRot.y, -GetAimDirectionLimitAngle(AIM_DIRECTION_LEFT), GetAimDirectionLimitAngle(AIM_DIRECTION_RIGHT));
+
+
+            xRot.FromEuler(xEulerRot);
+            xNewAimDir = xRot.RotateVector(xCentralDir);
+            xNewAimDir = xNewAimDir * xClientOri;
+            xNewAimDir.Normalise();
+
+            SetAimDirection(xNewAimDir, -1.0f);
+
+            break;
+        }
+        case AIM_DIRECTION_NOT_USED:
+        {
+            m_bGotOldFwdForAimDirReset = false;
+
+
+            UpdateAimDirFromCamera(xAimDir, xClientOri);
+
+            SetAimDirection(xAimDir, -1.0f);
+
+            break;
+        }
+        case AIM_DIRECTION_LOCK:
+        default:
+        {
+            m_bGotOldFwdForAimDirReset = false;
+            break;
+        }
+    }
+}
+// match: 0x0155E550
+Asura_Quat Sniper2_ClientEntity_Actor::UpdateOrientation()
+{
+    if (m_pxPhysicsObjectHandler == NULL || m_pxPhysicsObjectHandler->GetPhysicsObject() == NULL) {
+
+        ASURA_ASSERT(false, "NULL Pointers, returning Identity.");
+        return Asura_Maths::IdentityQuat;
+    }
+
+    Asura_AMatrix3x3 xOri(m_pxPhysicsObjectHandler->GetPhysicsObject()->GetOrientation());
+
+
+    float fDeltaAngle;
+    Asura_Vector_3 xAxis;
+    GetAngularVelocityFromAnimation(xAxis, fDeltaAngle);
+
+    if (m_pxAnimationHandler != NULL && m_pxAnimationHandler->GetBodyRig() != NULL && m_pxAnimationHandler->GetBodyRig()->IsTurning()) {
+
+        fDeltaAngle *= m_fTurnAnimAngVelScale;
+    }
+
+
+    fDeltaAngle *= Asura_Timers::GetGameTimeSlice();
+
+    if (Asura_Maths::Abs(fDeltaAngle) > 0.0f) {
+
+        Asura_Quat xRot;
+        xRot.FromRotation(fDeltaAngle, xAxis);
+        Asura_AMatrix3x3 xRotMat;
+        xRot.ToMatrix(xRotMat);
+        xOri = xRotMat * xOri;
+    }
+
+
+    bool bForceOriTowardsLook = GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE || (IsStanceTransitioning() && IsProned());
+    if (!bForceOriTowardsLook) {
+
+        const Sniper2_Inventory_Item *pxCurrentItem = GetCurrentItem();
+        if (pxCurrentItem != NULL && pxCurrentItem->IsUsing(false)) {
+
+            bForceOriTowardsLook = pxCurrentItem->GetReorientateWhenUsing();
+        }
+    }
+
+    if (bForceOriTowardsLook) {
+
+        Asura_Euler_3 xFlatEuler(0.0f, Asura_Maths::ArcTangent(xOri.GetElement(0, 2), xOri.GetElement(2, 2)), 0.0f);
+        Asura_Matrix_3x3 xUAFlatOri;
+        xFlatEuler.ToMatrix(xUAFlatOri);
+        Asura_AMatrix3x3 xFlatOri(xUAFlatOri);
+
+        Asura_AVector3 xForwardsWS;
+        GetDesiredForwardMovementDirection(xForwardsWS);
+        Asura_AVector3 xForwardsOS = xFlatOri.ApplyTranspose(xForwardsWS);
+        float fAimAngOS = Asura_Maths::ArcTangent(xForwardsOS.GetX(), xForwardsOS.GetZ());
+
+        fAimAngOS /= Asura_Maths::Max<float>(0.001f, Asura_Timers::GetGameTimeSlice());
+        fAimAngOS = Asura_Maths::ClampToRange<float>(fAimAngOS, -dbg_fMaxMovingOrientationAngVel, dbg_fMaxMovingOrientationAngVel);
+        fAimAngOS *= Asura_Timers::GetGameTimeSlice();
+
+        Asura_AMatrix3x3 xRotMat;
+        Asura_Quat xRot;
+        xRot.FromRotation(fAimAngOS, Asura_AVector3(0.0f, 1.0f, 0.0f));
+        xRot.ToMatrix(xRotMat);
+
+        xOri = xRotMat * xOri;
+    }
+
+    xOri.Orthogonalise();
+
+
+    const Sniper2_Actor_AnimationHandler *pxAnimHandler = GetAnimationHandler();
+    const Sniper2_Animation_BodyRig *pxBodyRig = pxAnimHandler != NULL ? m_pxAnimationHandler->GetBodyRig() : NULL;
+
+    if (pxBodyRig != NULL) {
+
+        Asura_Euler_3 xFlatEuler(0.0f, Asura_Maths::ArcTangent(xOri.GetElement(0, 2), xOri.GetElement(2, 2)), 0.0f);
+        Asura_Matrix_3x3 xUAFlatOri;
+        xFlatEuler.ToMatrix(xUAFlatOri);
+        Asura_AMatrix3x3 xFlatOri(xUAFlatOri);
+
+        Asura_AVector3 xOSAim;
+        GetAimDirection(xOSAim);
+        xOSAim = xFlatOri.ApplyTranspose(xOSAim);
+        float fOSAimPhi = Asura_Maths::ArcTangent(xOSAim.GetX(), xOSAim.GetZ());
+        float fAbsPhi = Asura_Maths::Abs(fOSAimPhi);
+
+        const float fMaxAimRightLeft = Asura_Maths::Min<float>(pxBodyRig->GetMaxAimRightLeft(), dbg_fMaxAimRightLeftLimit);
+        if (fAbsPhi > fMaxAimRightLeft) {
+
+
+            float fSin, fCos;
+            const float fPhi = Asura_Maths::Sign(fOSAimPhi) * (fAbsPhi - fMaxAimRightLeft);
+            Asura_Maths::SinCos(fPhi, fSin, fCos);
+            Asura_AMatrix3x3 xRot(fCos, 0.0f, fSin, 0.0f, 1.0f, 0.0f, -fSin, 0.0f, fCos);
+            xOri = xRot * xOri;
+        }
+    }
+
+    Asura_Quat xRet;
+    xRet.FromMatrix(xOri);
+    return xRet;
+}
+// match: 0x0155F1B0
+void Sniper2_ClientEntity_Actor::GetDesiredForwardMovementDirection(Asura_AVector3 &xDirection) const
+{
+
+    Asura_Vector_3 xLook;
+    GetLookDirection(xLook);
+    xDirection.SetX(xLook.x);
+    xDirection.SetY(0.0f);
+    xDirection.SetZ(xLook.z);
+    xDirection.Normalise();
+}
+// match: 0x0155F290
+// Sniper2_ClientEntity_Actor::OnBeginFalling
+void Sniper2_ClientEntity_Actor::OnBeginFalling()
+{
+    if (IsLocalPlayer() && !m_bPlayerOnGS2) {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_MOVE_START, 8, 0, NULL);
+        if (pxMessage != NULL) {
+
+            Asura_Msg_Move *pxData = static_cast<Asura_Msg_Move *>(pxMessage->GetData());
+            pxData->ClearFlags();
+            pxData->SetMoveID(Sniper2_Move_Fall::GetStaticHash());
+            pxMessage->SetToGuid(GetGuid());
+            pxMessage->SetFromGuid(GetGuid());
+
+            HandleMessage(pxMessage);
+
+            pxData->SetIgnoredByOwner(true);
+            Asura_Network::Send(pxMessage, true, true);
+        }
+    }
+
+}
+
+static float dbg_fPreFallTimeLimit = 0.2f; // data: 0x01A34AF0
+static float dbg_fMinFallSpeed = 0.0f; static float dbg_fMinFallSpeedProne = 0.1f; // data: 0x01E642E8, 0x01A34AF4
+// match: 0x0155F460
+// Sniper2_ClientEntity_Actor::UpdateFalling
+void Sniper2_ClientEntity_Actor::UpdateFalling(const Asura_Move *pxCurrentMove)
+{
+    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE eGround = GetGroundType();
+    if (eGround != Sniper2_Actor_PhysicsObjectHandler::GT_OFF_GROUND) {
+
+        m_fTimeFalling = 0.0f;
+        m_bIsFalling = false;
+
+    } else {
+
+
+        Asura_Vector_3 xVelocity;
+        GetCurrentVelocity(xVelocity);
+        float fSpeedInGravityDir;
+        bool bVaultAndCanFall = IsVaulting() && pxCurrentMove != NULL && !pxCurrentMove->IsGravityIgnored();
+        if (bVaultAndCanFall) {
+
+
+
+            Asura_Vector_3 xGravityDirection(m_pxDynamicObject->GetGravityDirection());
+            fSpeedInGravityDir = xGravityDirection.y * Asura_Timers::GetGameTimeSlice();
+            m_fTimeFalling = dbg_fPreFallTimeLimit;
+
+        } else if (pxCurrentMove != NULL && (pxCurrentMove->IsGravityIgnored() || pxCurrentMove->GetPositionUsage() == Asura_Move::POSITION_SET_DIRECTLY)) {
+
+            fSpeedInGravityDir = 0.0f;
+
+        } else if (m_pxDynamicObject != NULL) {
+
+            Asura_Vector_3 xGravityDirection(m_pxDynamicObject->GetGravityDirection());
+            fSpeedInGravityDir = xVelocity * xGravityDirection;
+
+        } else {
+
+            fSpeedInGravityDir = xVelocity.y;
+        }
+
+        float fMinFallSpeed = IsProned() ? dbg_fMinFallSpeedProne : dbg_fMinFallSpeed;
+        if (fSpeedInGravityDir <= fMinFallSpeed) {
+
+            m_fTimeFalling = 0.0f;
+            m_bIsFalling = false;
+
+        } else {
+
+            if (m_fTimeFalling == 0.0f || bVaultAndCanFall) {
+
+                m_fYPosAtFallStart = GetCurrentPosition().y;
+            }
+            m_fTimeFalling += Asura_Timers::GetGameTimeSlice();
+            m_bIsFalling = m_fTimeFalling > dbg_fPreFallTimeLimit;
+            if (m_fTimeFalling > m_fFallShoutThreshold && GetCurrentVocalisationEvent() != VOCAL_FALL_SCREAM) {
+
+                TriggerVocalEvent(VOCAL_FALL_SCREAM);
+            }
+        }
+    }
+
+    if (IsFalling() && Sniper2_Game_Core::IsLocalPlayer(GetPlayerInfoGuid()) && !m_bPlayerOnGS2) {
+
+        const float fFallDistance = GetCurrentPosition().y - m_fYPosAtFallStart;
+        if (fFallDistance > dbg_fOutOfWorldFallThreshold) {
+
+            HandleEndFalling(fFallDistance);
+        }
+    }
+}
+// match: 0x0155FA00
+Sniper2_Fall_Type Sniper2_ClientEntity_Actor::GetFallType() const
+{
+    Sniper2_Fall_Type eType = SNIPER2_NODAMAGE_FALL;
+    float fFallDistance = GetCurrentPosition().y - m_fYPosAtFallStart;
+    for (int i = 0; i < SNIPER2_NUM_FALL_TYPES; ++i) {
+
+        if (fFallDistance > s_afFallThresholds[i]) {
+
+            eType = static_cast<Sniper2_Fall_Type>(i);
+        }
+    }
+
+    return eType;
+}
+static float dbg_fActualFloorPosProbe = 1.0f; // data: 0x01A34AF8
+// match: 0x0155FAF0
+void Sniper2_ClientEntity_Actor::OnEndFalling()
+{
+    float fFallDistance = GetCurrentPosition().y;
+    if (IsLocalPlayer() && GetCurrentPosition().y - m_fYPosAtFallStart < s_afFallThresholds[SNIPER2_DEADLY_FALL]) {
+
+
+
+        float fFloorHeight = Sniper2_Actor_MoveTestsHandler::DistanceToObject(m_xCurrentPosition, dbg_fActualFloorPosProbe, Asura_Vector_3(0.0f, 1.0f, 0.0f), 0, GetPhysicsObjectHandle(), 0.0f, false, NULL);
+        if (fFloorHeight < dbg_fActualFloorPosProbe) {
+
+            fFallDistance += fFloorHeight;
+        }
+    }
+    fFallDistance -= m_fYPosAtFallStart;
+    HandleEndFalling(fFallDistance);
+}
+// match: 0x0155FCF0
+void Sniper2_ClientEntity_Actor::HandleEndFalling(const float fFallDistance)
+{
+    OnBeginLanding(fFallDistance);
+}
+// match: 0x0155FD60
+void Sniper2_ClientEntity_Actor::OnBeginLanding(const float fFallDistance)
+{
+    float fDamage = 0.0f;
+
+    unsigned int uFallShake = 0;
+    for (int i = 0; i < SNIPER2_NUM_FALL_TYPES; ++i) {
+
+        if (fFallDistance > s_afFallThresholds[i]) {
+
+            fDamage = GetMaxHealth() * s_afFallDamages[i] / 100.0f;
+            uFallShake = s_auFallShakes[i];
+        }
+    }
+
+
+
+
+    if (GetHealth() <= fDamage && (!IsPlayer() || !Sniper2_Cheat_System::IsCheatActive(uSNIPER2_CHEAT_PLAYER_DAMAGE_IMMUNITY)) && (!IsAIActor() || !Sniper2_Cheat_System::IsCheatActive(uSNIPER2_CHEAT_AI_DAMAGE_IMMUNITY)) && !IsDead()) {
+
+        SetIsFallingToDeath(true);
+
+        PlaySoundEvent(0x1D97E319, 1.0f, NULL, NULL);
+    }
+
+
+    if (IsLocalPlayer() && fDamage > 0.0f) {
+
+        float fTimeStamp = Asura_Timers::GetServerAbsoluteTime();
+
+
+
+
+
+
+
+
+
+
+
+
+
+        Sniper2_EntityDamage_RequestVictim xDamage(0, 0, fDamage, GetGuid(), 0, fTimeStamp, GetGuid(), GetCurrentPosition(), Asura_Vector_3(0.0f, 1.0f, 0.0f), Asura_Vector_3(0.0f, -1.0f, 0.0f), 0, GetCFXHash(), false, 1.0f, -1, ASURA_GUID_UNREGISTERED, -1, false, -1, false, false, false, false, 0);
+
+        Sniper2_Message_EntityDamage_RequestVictim::Send(xDamage, GetGuid(), GetGuid(), 0.0f, true, 0);
+
+
+        if (uFallShake != 0) {
+
+            Asura_Shake_System::StartShake(uFallShake, GetGuid());
+        }
+    }
+}
+// match: 0x01560200
+float Sniper2_ClientEntity_Actor::GetSpeedFromAnimation()
+{
+    Sniper2_Actor_AnimationHandler *pxAnimationHandler = GetAnimationHandler();
+    Asura_Animation *pxAnimation = pxAnimationHandler != NULL ? pxAnimationHandler->GetAnimation() : NULL;
+
+    if (pxAnimation != NULL) {
+
+        Asura_Vector_3 xVelocity;
+
+
+        if (pxAnimation->GetVelocity(&xVelocity)) {
+
+            float fSpeed = xVelocity.Magnitude();
+            return fSpeed;
+
+        } else {
+
+            return 0.0f;
+        }
+    }
+
+
+    return 0.0f;
+}
+// match: 0x01560320
+void Sniper2_ClientEntity_Actor::GetVelocityFromAnimation(Asura_Vector_3 &xAnimVelocity) const
+{
+
+
+    if (IsInvisible()) {
+
+        if (IsPlayer()) {
+
+            xAnimVelocity.Zero();
+            return;
+        }
+
+        ASURA_ASSERT(0, "Accessing invisible actor's anim velocity - result won't be accurate!");
+    }
+
+    if (m_bBulletCamActive) {
+
+
+        xAnimVelocity.Zero();
+        return;
+    }
+
+    const Sniper2_Actor_AnimationHandler *pxAnimationHandler = GetAnimationHandler();
+    const Asura_Animation *pxAnimation = pxAnimationHandler != NULL ? pxAnimationHandler->GetAnimation() : NULL;
+
+    if (pxAnimation != NULL && pxAnimation->GetVelocity(&xAnimVelocity)) {
+
+        Asura_Quat xOriOffset;
+        if (pxAnimation->GetMovementOffset(NULL, &xOriOffset)) {
+
+            xOriOffset.Invert();
+            xAnimVelocity = xOriOffset.RotateVector(xAnimVelocity);
+        }
+        return;
+    }
+
+    xAnimVelocity.Zero();
+}
+// match: 0x01560550
+void Sniper2_ClientEntity_Actor::GetAngularVelocityFromAnimation(Asura_Vector_3 &xAxis, float &fAngularSpeed) const
+{
+    const Sniper2_Actor_AnimationHandler *pxAnimationHandler = GetAnimationHandler();
+    const Asura_Animation *pxAnimation = pxAnimationHandler != NULL ? pxAnimationHandler->GetAnimation() : NULL;
+
+    if (pxAnimation != NULL && pxAnimation->GetAngularVelocity(&xAxis, &fAngularSpeed)) {
+
+        return;
+    }
+
+    xAxis.Zero();
+    fAngularSpeed = 0.0f;
+}
+// match: 0x01560630
+bool Sniper2_ClientEntity_Actor::IsLocalActor()
+{
+    if (IsAIActor()) {
+
+        return Asura_Network::IsServer();
+
+    } else {
+
+        return IsLocalPlayer();
+    }
+}
+// match: 0x015606C0
+void Sniper2_ClientEntity_Actor::InitialiseInventorySystem()
+{
+
+    if (m_pxInventorySystem == NULL) {
+
+        m_pxInventorySystem = new Sniper2_Inventory_System(*this);
+
+        if (m_pxInventorySystem == NULL) {
+
+            ASURA_ASSERT(false, "Failed to create inventory-system for this client-side actor.");
+            return;
+
+        } else {
+
+            const unsigned int uGuid = GetGuid();
+            const bool bLocalPlayer = Sniper2_Game_Core::IsLocalPlayer(uGuid);
+
+            if (bLocalPlayer) {
+
+                m_pxInventorySystem->SetAsMaster();
+            }
+        }
+
+
+
+
+        const Asura_Blueprint *pxLoadoutBP = NULL;
+
+        if (m_uLoadoutBP != 0) {
+
+            pxLoadoutBP = Asura_Blueprint_System::GetBlueprintByHashID(0x1410F8A8, m_uLoadoutBP);
+        }
+        if (pxLoadoutBP != NULL && m_pxAttachmentManager != NULL) {
+
+            Asura_Collection_Vector<unsigned int> xAttachHashes;
+            unsigned int uAttaches = pxLoadoutBP->EnumerateParamsIntoCollection<unsigned int>(0xAC1EEE45, 2, xAttachHashes);
+            if (uAttaches != 0) {
+
+                Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIterAttaches = xAttachHashes.BeginIteration();
+
+                while (!xIterAttaches.IsDone()) {
+
+                    unsigned int uAttachHash = xIterAttaches.GetData();
+
+
+                    const Asura_Blueprint *pxAttachBP = Asura_Blueprint_System::GetBlueprintByHashID(0x9372777F, uAttachHash);
+                    if (pxAttachBP != NULL) {
+
+                        m_pxAttachmentManager->AddAttachment(pxAttachBP, 0, 0, 0);
+                    }
+                    xIterAttaches.Next();
+                }
+            }
+        }
+
+    } else {
+
+        ASURA_ASSERT(false, "Inventory-system already exists for this client-side actor.");
+    }
+
+}
+// match: 0x01560A60
+unsigned int Sniper2_ClientEntity_Actor::GetWeaponInSlot(SNIPER2_WEAPON_SLOT eSlot) const
+{
+    if (m_pxInventorySystem != NULL) {
+
+        Sniper2_InventoryGroup_Weapons *pxGroup = static_cast<Sniper2_InventoryGroup_Weapons *>(m_pxInventorySystem->GetGroup(0xD0CDC21C));
+        if (pxGroup != NULL) {
+
+            return pxGroup->GetWeaponBySlot(eSlot);
+        }
+    }
+    return 0;
+}
+// match: 0x01560AF0
+unsigned int Sniper2_ClientEntity_Actor::GetInventoryItemByType(Sniper2InventoryItemType eType) const
+{
+    if (m_pxInventorySystem != NULL) {
+
+        const Sniper2_Inventory_Group *pxGroup = m_pxInventorySystem->GetGroup(0x00317B13);
+        if (pxGroup != NULL) {
+
+            const Sniper2_Inventory_Item *pxItem = pxGroup->GetItemByType(eType);
+            if (pxItem != NULL) {
+
+                return pxItem->GetItemBlueprintHash();
+            }
+        }
+    }
+    return 0;
+}
+// match: 0x01560BA0
+// Sniper2_ClientEntity_Actor::ChangeToNewWeapon
+bool Sniper2_ClientEntity_Actor::ChangeToNewWeapon(const bool bInstant, unsigned int uExtendAnimHash, unsigned int uExtendDeltaAnimHash)
+{
+    if (GetAnimSequenceHandler() != NULL) {
+
+        return m_pxAnimationHandler != NULL ? static_cast<Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->OnWeaponExtending(uExtendAnimHash, uExtendDeltaAnimHash, bInstant) : false;
+
+    } else {
+
+        return m_pxAnimationHandler != NULL ? static_cast<Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->OnWeaponTweening(uExtendAnimHash, uExtendDeltaAnimHash, bInstant, 0.0f) : false;
+    }
+}
+// match: 0x01560CD0
+bool Sniper2_ClientEntity_Actor::EndWeaponActivation()
+{
+    return true;
+}
+// match: 0x01560D10
+bool Sniper2_ClientEntity_Actor::BeginWeaponDeactivation(unsigned int uDeactivationAnim, unsigned int uDeactivationDeltaAnim, const bool bCalculateMovement)
+{
+    if (IsPlayer()) {
+
+        return true;
+
+    } else {
+
+        return m_pxAnimationHandler != NULL ? static_cast<Sniper2_Vertebrate_AnimationHandler *>(m_pxAnimationHandler)->OnWeaponRetracting(uDeactivationAnim, uDeactivationDeltaAnim, bCalculateMovement) : false;
+    }
 }

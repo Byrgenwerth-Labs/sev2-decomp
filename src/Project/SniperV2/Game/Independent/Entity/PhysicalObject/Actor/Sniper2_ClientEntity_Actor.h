@@ -791,7 +791,7 @@ protected:
     /* 0x00F0 */ float m_fCurrNearFocusDistance;
     /* 0x00F4 */ float m_fCurrFarFocusDistance;
     /* 0x00F8 */ Asura_Vector_3 m_xFirstImpact;
-    /* 0x0104 */ bool m_bIsRagdoll;
+    /* 0x0104 */ mutable bool m_bIsRagdoll; // mutable: the const IsRagdoll writes it
     /* 0x0108 */ float m_fTurnAnimAngVelScale;
     union {
         /* 0x010C */ unsigned int m_uActorFlags;
