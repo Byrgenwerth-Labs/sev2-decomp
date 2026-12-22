@@ -3235,123 +3235,123 @@ void CollectionsArrayWrapperTest::PerformTest() {
 
 
 
+// vtable: 0x019A925C
+class CollectionsRingBufferTest : public Asura_UnitTest_Test {
+    typedef Asura_UnitTest_Test PARENT;
+public:
+    CollectionsRingBufferTest();
+protected:
+    virtual void PerformTest();
+};
 
 
+// match: 0x01264980
+static bool ConstRingBufferTest(const Asura_Collection_RingBuffer<int> &xRingBuffer) {
 
+    Asura_Collection_RingBuffer<int>::ConstIterator xIter = xRingBuffer.GetBegin();
+    Asura_Collection_RingBuffer<int>::ConstIterator xEnd = xRingBuffer.GetEnd();
 
+    for (; xIter != xEnd; xIter.Next()) {
 
+        if (xIter.GetData() == 8) {
 
+            return true;
+        }
+    }
 
+    return false;
+}
+// match: 0x01263110
+void CollectionsRingBufferTest::PerformTest() {
+    Asura_Collection_RingBuffer<int> xRingBuffer(10);
 
+    for (int i = 0; i < 5; ++i) {
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.PushBack(i + 5));
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.PushFront(4 - i));
+    }
 
+    ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.IsFull());
 
 
+    Asura_Collection_RingBuffer<int> xRingBuffer2(xRingBuffer);
 
 
+    ASURA_UNITTEST_CHECK_EQUAL(false, xRingBuffer.PushBack(11));
 
+    for (int i = 0; i < 10; ++i) {
 
+        ASURA_UNITTEST_CHECK_EQUAL(i, *xRingBuffer.GetFront());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.PopFront());
+    }
 
+    for (int i = 0; i < 10; ++i) {
 
+        ASURA_UNITTEST_CHECK_EQUAL(9 - i, *xRingBuffer2.GetBack());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer2.PopBack());
+    }
 
+    ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.IsEmpty());
 
+    for (int i = 0; i < 100; ++i) {
 
+        xRingBuffer.PushBackForce(i);
+    }
 
+    Asura_Collection_RingBuffer<int>::ConstIterator xIt = xRingBuffer.GetBegin();
+    Asura_Collection_RingBuffer<int>::ConstIterator xEndIt = xRingBuffer.GetEnd();
+    for (int i = 90; xIt != xEndIt; ++i, xIt.Next()) {
 
+        ASURA_UNITTEST_CHECK_EQUAL(i, xIt.GetData());
+    }
 
+    for (int i = 200; i < 300; ++i) {
 
+        xRingBuffer.PushFrontForce(i);
+    }
 
+    Asura_Collection_RingBuffer<int>::ConstIterator xIt2 = xRingBuffer.GetBegin();
+    for (int i = 299; xIt2 != xEndIt; --i, xIt2.Next()) {
 
+        ASURA_UNITTEST_CHECK_EQUAL(i, xIt2.GetData());
+    }
 
+    xRingBuffer.Clear();
+    for (int i = 0; i < 4; ++i) {
 
+        xRingBuffer.PushBack(i);
+    }
 
+    for (int i = 4; i < 25; ++i) {
 
+        xRingBuffer.PushBack(i);
+        ASURA_UNITTEST_CHECK_EQUAL(i - 4, *xRingBuffer.GetFront());
+        xRingBuffer.PopFront();
+    }
 
+    ASURA_UNITTEST_CHECK_EQUAL(4, xRingBuffer.GetSize());
 
+    for (int i = 0; i < 2; ++i) {
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.PopBack());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.PopFront());
+    }
+    ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.IsEmpty());
 
+    ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.GetBack() == NULL);
+    ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.GetFront() == NULL);
+    ASURA_UNITTEST_CHECK_EQUAL(false, xRingBuffer.PopFront());
+    ASURA_UNITTEST_CHECK_EQUAL(false, xRingBuffer.PopBack());
 
 
+    for (int i = 0; i < 5; ++i) {
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.PushBack(i + 5));
+        ASURA_UNITTEST_CHECK_EQUAL(true, xRingBuffer.PushFront(4 - i));
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    ASURA_UNITTEST_CHECK_EQUAL(true, ConstRingBufferTest(xRingBuffer));
+}
 
 // The original has each instance and constructor on the line above its PerformTest (a TEST macro).
 
@@ -3414,3 +3414,8 @@ CollectionsHashTable_DeferredOpTest::CollectionsHashTable_DeferredOpTest() : PAR
 CollectionsArrayWrapperTest CollectionsArrayWrapperInstance;
 // match: 0x012E0990
 CollectionsArrayWrapperTest::CollectionsArrayWrapperTest() : PARENT("Collections: ArrayWrapper") {}
+
+// data: 0x01E59884
+CollectionsRingBufferTest CollectionsRingBufferInstance;
+// match: 0x012E0ED0
+CollectionsRingBufferTest::CollectionsRingBufferTest() : PARENT("Collections: RingBuffer") {}
