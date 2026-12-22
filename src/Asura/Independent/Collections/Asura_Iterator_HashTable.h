@@ -114,7 +114,6 @@ public:
     bool IsInvalid() const { return !IsIterating(); }
     bool operator==(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
     bool operator!=(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
-
 protected:
     Asura_ConstIterator_HashTable(const bool bValid, const T1 &xCollection);
     template <typename TNode>
@@ -124,6 +123,7 @@ protected:
     unsigned int m_uBucketNum;
     T3 *m_pxNode;
 };
+
 
 
 

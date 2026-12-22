@@ -3353,7 +3353,7 @@ void CollectionsRingBufferTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(true, ConstRingBufferTest(xRingBuffer));
 }
 
-// The original has each instance and constructor on the line above its PerformTest (a TEST macro).
+// The original declares class, instance and constructor on the line above each PerformTest, with one macro; spelled out because an annotation needs its definition.
 
 // data: 0x01E596C4
 CollectionsLinkedListTest CollectionsLinkedListInstance;
