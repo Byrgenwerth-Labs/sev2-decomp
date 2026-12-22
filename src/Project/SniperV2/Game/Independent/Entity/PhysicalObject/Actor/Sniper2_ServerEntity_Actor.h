@@ -37,10 +37,87 @@ class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_Message_ActorPlayerCommands;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_ActorLoadout {
 public:
     Sniper2_ActorLoadout();
-    ~Sniper2_ActorLoadout();
+    // match: 0x015795B0
+    ~Sniper2_ActorLoadout() {
+        m_xItemOverrides.Release();
+        m_xItemCountOverrides.Release();
+    }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     Asura_Collection_Vector<unsigned int> &GetItemOverrideList();
@@ -50,22 +127,73 @@ public:
     unsigned int GetRifleOverrideBP() const { return m_uRifleOverrideBP; } // match: 0x01585360
     unsigned int GetPistolOverrideBP() const { return m_uPistolOverrideBP; } // match: 0x015853A0
     unsigned int GetSMGOverrideBP() const { return m_uSMGOverrideBP; } // match: 0x015853E0
-    void SetOverridesFlag(bool bSet);
+    // match: 0x01689460
+    void SetOverridesFlag(bool bSet) { m_bOverridesSet = bSet; }
     bool GetOverridesSet() const { return m_bOverridesSet; } // match: 0x01585420
     void SetLoadoutBP(unsigned int uLoadoutBP) { m_uLoadoutBP = uLoadoutBP; } // match: 0x01584A00
-    void SetRifleOverrideBP(unsigned int uRifleOverrideBP);
-    void SetPistolOverrideBP(unsigned int uPistolOverrideBP);
-    void SetSMGOverrideBP(unsigned int uSMGOverrideBP);
+    // match: 0x016894B0
+    void SetRifleOverrideBP(unsigned int uRifleOverrideBP) { m_uRifleOverrideBP = uRifleOverrideBP; }
+    // match: 0x01689500
+    void SetPistolOverrideBP(unsigned int uPistolOverrideBP) { m_uPistolOverrideBP = uPistolOverrideBP; }
+    // match: 0x01689550
+    void SetSMGOverrideBP(unsigned int uSMGOverrideBP) { m_uSMGOverrideBP = uSMGOverrideBP; }
     unsigned int GetBinoculars() const { return m_uBinocularsBP; } // match: 0x01585460
-    void SetBinoculars(unsigned int uBinos);
+    // match: 0x016895A0
+    void SetBinoculars(unsigned int uBinos) { m_uBinocularsBP = uBinos; }
     unsigned int GetRocks() const { return m_uRocksBP; } // match: 0x015854A0
-    void SetRocks(unsigned int uRocks);
+    // match: 0x016895F0
+    void SetRocks(unsigned int uRocks) { m_uRocksBP = uRocks; }
     unsigned int GetNumberOfItems() const { return m_uItemCount; } // match: 0x015854E0
-    void SetNumberOfItems(unsigned int uItemCount);
-    void PushItemOverride(unsigned int uOverride);
-    unsigned int GetItemOverride(unsigned int uItemIndex);
-    void PushItemCountOverride(unsigned int uOverrideCount);
-    unsigned int GetItemCountOverride(unsigned int uItemIndex);
+    // match: 0x0158CFB0
+    void SetNumberOfItems(unsigned int uItemCount) {
+        m_uItemCount = uItemCount;
+        m_xItemOverrides.Reserve(uItemCount);
+        m_xItemCountOverrides.Reserve(uItemCount);
+    }
+    // match: 0x01689640
+    void PushItemOverride(unsigned int uOverride) {
+        if (m_xItemOverrides.GetSize() < m_xItemOverrides.GetCapacity()) {
+
+            m_xItemOverrides.PushBack(uOverride);
+
+        } else {
+
+            ASURA_ASSERT(0, "You are trying to add more items to the loadout than are available to the actor");
+        }
+    }
+    // match: 0x01585520
+    unsigned int GetItemOverride(unsigned int uItemIndex) {
+        if (uItemIndex < m_xItemOverrides.GetSize()) {
+
+            return m_xItemOverrides[uItemIndex];
+
+        } else {
+
+            return 0;
+        }
+    }
+    // match: 0x01689720
+    void PushItemCountOverride(unsigned int uOverrideCount) {
+        if (m_xItemCountOverrides.GetSize() < m_xItemCountOverrides.GetCapacity()) {
+
+            m_xItemCountOverrides.PushBack(uOverrideCount);
+
+        } else {
+
+            ASURA_ASSERT(0, "You are trying to add more items to the loadout than are available to the actor");
+        }
+    }
+    // match: 0x015855A0
+    unsigned int GetItemCountOverride(unsigned int uItemIndex) {
+        if (uItemIndex < m_xItemCountOverrides.GetSize()) {
+
+            return m_xItemCountOverrides[uItemIndex];
+
+        } else {
+
+            return 0;
+        }
+    }
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 4;
     /* 0x0000 */ unsigned int m_uItemCount;
@@ -80,58 +208,29 @@ private:
     /* 0x0030 */ Asura_Collection_Vector<unsigned int> m_xItemCountOverrides;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_ServerEntity_Actor : public Sniper2_ServerEntity_PhysicalObject {
 public:
-    enum DialogueType {
-        DIALOGUE_TYPE_PASS_HEARD_PLAYER_FOOTSTEP = 0,
-        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_FOOTSTEP = 1,
-        DIALOGUE_TYPE_AGG_HEARD_PLAYER_FOOTSTEP = 2,
-        DIALOGUE_TYPE_PASS_HEARD_PLAYER_ROCK = 3,
-        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_ROCK = 4,
-        DIALOGUE_TYPE_AGG_HEARD_PLAYER_ROCK = 5,
-        DIALOGUE_TYPE_PASS_HEARD_PLAYER_SNIPER_SHOT = 6,
-        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_SNIPER_SHOT = 7,
-        DIALOGUE_TYPE_ALRT_HEARD_PLAYER_SNIPER_SHOT = 8,
-        DIALOGUE_TYPE_PASS_HEARD_PLAYER_OTHER_SHOT = 9,
-        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_OTHER_SHOT = 10,
-        DIALOGUE_TYPE_PASS_SPOT_PLAYER_NEAR = 11,
-        DIALOGUE_TYPE_SUSP_SPOT_PLAYER_NEAR = 12,
-        DIALOGUE_TYPE_ALRT_SPOT_PLAYER_NEAR = 13,
-        DIALOGUE_TYPE_AGG_SPOT_PLAYER_NEAR = 14,
-        DIALOGUE_TYPE_PASS_SPOT_PLAYER_MID = 15,
-        DIALOGUE_TYPE_SUSP_SPOT_PLAYER_MID = 16,
-        DIALOGUE_TYPE_AGG_SPOT_PLAYER_MID = 17,
-        DIALOGUE_TYPE_PASS_SPOT_PLAYER_FAR = 18,
-        DIALOGUE_TYPE_SUSP_SPOT_PLAYER_FAR = 19,
-        DIALOGUE_TYPE_ALRT_SPOT_PLAYER_FAR = 20,
-        DIALOGUE_TYPE_PASS_HEARD_ENEMY_FIRE = 21,
-        DIALOGUE_TYPE_SUSP_HEARD_ENEMY_FIRE = 22,
-        DIALOGUE_TYPE_ALRT_HEARD_ENEMY_FIRE = 23,
-        DIALOGUE_TYPE_PASS_SPOT_ENEMY = 24,
-        DIALOGUE_TYPE_SUSP_SPOT_ENEMY = 25,
-        DIALOGUE_TYPE_OTHER_GRENADE = 26,
-        DIALOGUE_TYPE_OTHER_EXPLOSION = 27,
-        DIALOGUE_TYPE_OTHER_SPOT_ALLY_CORPSE = 28,
-        DIALOGUE_TYPE_OTHER_SPOT_ALLY_DEATH = 29,
-        DIALOGUE_TYPE_OTHER_CHOSE_RESCUE_ALLY = 30,
-        DIALOGUE_TYPE_OTHER_RESCUE_ALLY = 31,
-        DIALOGUE_TYPE_OTHER_SEARCH_FOR_PLAYER = 32,
-        DIALOGUE_TYPE_OTHER_INCAPACITATED = 33,
-        DIALOGUE_TYPE_PASS_RETURN_TO_PASSIVE = 34,
-        DIALOGUE_TYPE_OTHER_THROW_GRENADE = 35,
-        DIALOGUE_TYPE_OTHER_RELOAD = 36,
-        DIALOGUE_TYPE_OTHER_PAIN = 37,
-        DIALOGUE_TYPE_OTHER_DEATH = 38,
-        DIALOGUE_TYPE_AGG_CHATTER_PLAYER = 39,
-        DIALOGUE_TYPE_AGG_CHATTER_OTHER = 40,
-        DIALOGUE_TYPE_OTHER_START_FIRING_PLAYER = 41,
-        DIALOGUE_TYPE_OTHER_START_FIRING_OTHER = 42,
-        DIALOGUE_TYPE_OTHER_BECOME_ALERT = 43,
-        DIALOGUE_TYPE_ALERT_CHATTER = 44,
-        DIALOGUE_TYPE_ALERT_FIND_PLAYER = 45,
-        DIALOGUE_TYPE_SUSP_SEARCH_FOR_PLAYER = 46,
-        DIALOGUE_TYPE_MAX_TYPES = 47,
-    };
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;
     static Asura_Entity *Create(unsigned int uGUID);
     static Asura_Entity *Create(unsigned int uGUID, unsigned int uBlueprintHashID, unsigned int uBTBehaviourID);
@@ -143,105 +242,6 @@ public:
     virtual void MakePlayer(unsigned int uPlayerGuid); // vtable +0x58
     virtual void MakeAI(unsigned int uPlayerInfoGuid); // vtable +0x5C
     virtual void DisconnectPlayer(); // vtable +0x60
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     // match: 0x014BEE00
     unsigned int GetPlayerInfoGuid() const { return m_uPlayerInfoGuid; }
@@ -321,7 +321,13 @@ public:
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
     unsigned int GetWeaponInSlot(SNIPER2_WEAPON_SLOT eSlot) const;
     unsigned int GetInventoryItemByType(Sniper2InventoryItemType eType) const;
-    void SetActorLoadout(const Sniper2_ActorLoadout &xLoadout);
+
+
+
+
+
+    // match: 0x0168ADC0
+    void SetActorLoadout(const Sniper2_ActorLoadout &xLoadout) { m_xActorLoadout = xLoadout; }
     // match: 0x01586020
     unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const { return m_auCharacterSkinHashID[uIndex]; }
     // match: 0x01586070
@@ -348,12 +354,6 @@ public:
     bool IsRagdoll() const;
     bool IsClientPosAndOriTimeValid() const { return m_bClientPosAndOriTimeValid; }
     float GetClientPosAndOriTime() const { return m_fClientPosAndOriTime; }
-
-
-
-
-
-
 
 
 
@@ -532,57 +532,57 @@ public:
     void SetIsCarBackPassenger1(bool bVal) { m_bIsCarBackPassenger1 = bVal; }
     // match: 0x015FA700
     void SetIsCarBackPassenger2(bool bVal) { m_bIsCarBackPassenger2 = bVal; }
+    enum DialogueType {
+        DIALOGUE_TYPE_PASS_HEARD_PLAYER_FOOTSTEP = 0,
+        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_FOOTSTEP = 1,
+        DIALOGUE_TYPE_AGG_HEARD_PLAYER_FOOTSTEP = 2,
+        DIALOGUE_TYPE_PASS_HEARD_PLAYER_ROCK = 3,
+        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_ROCK = 4,
+        DIALOGUE_TYPE_AGG_HEARD_PLAYER_ROCK = 5,
+        DIALOGUE_TYPE_PASS_HEARD_PLAYER_SNIPER_SHOT = 6,
+        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_SNIPER_SHOT = 7,
+        DIALOGUE_TYPE_ALRT_HEARD_PLAYER_SNIPER_SHOT = 8,
+        DIALOGUE_TYPE_PASS_HEARD_PLAYER_OTHER_SHOT = 9,
+        DIALOGUE_TYPE_SUSP_HEARD_PLAYER_OTHER_SHOT = 10,
+        DIALOGUE_TYPE_PASS_SPOT_PLAYER_NEAR = 11,
+        DIALOGUE_TYPE_SUSP_SPOT_PLAYER_NEAR = 12,
+        DIALOGUE_TYPE_ALRT_SPOT_PLAYER_NEAR = 13,
+        DIALOGUE_TYPE_AGG_SPOT_PLAYER_NEAR = 14,
+        DIALOGUE_TYPE_PASS_SPOT_PLAYER_MID = 15,
+        DIALOGUE_TYPE_SUSP_SPOT_PLAYER_MID = 16,
+        DIALOGUE_TYPE_AGG_SPOT_PLAYER_MID = 17,
+        DIALOGUE_TYPE_PASS_SPOT_PLAYER_FAR = 18,
+        DIALOGUE_TYPE_SUSP_SPOT_PLAYER_FAR = 19,
+        DIALOGUE_TYPE_ALRT_SPOT_PLAYER_FAR = 20,
+        DIALOGUE_TYPE_PASS_HEARD_ENEMY_FIRE = 21,
+        DIALOGUE_TYPE_SUSP_HEARD_ENEMY_FIRE = 22,
+        DIALOGUE_TYPE_ALRT_HEARD_ENEMY_FIRE = 23,
+        DIALOGUE_TYPE_PASS_SPOT_ENEMY = 24,
+        DIALOGUE_TYPE_SUSP_SPOT_ENEMY = 25,
+        DIALOGUE_TYPE_OTHER_GRENADE = 26,
+        DIALOGUE_TYPE_OTHER_EXPLOSION = 27,
+        DIALOGUE_TYPE_OTHER_SPOT_ALLY_CORPSE = 28,
+        DIALOGUE_TYPE_OTHER_SPOT_ALLY_DEATH = 29,
+        DIALOGUE_TYPE_OTHER_CHOSE_RESCUE_ALLY = 30,
+        DIALOGUE_TYPE_OTHER_RESCUE_ALLY = 31,
+        DIALOGUE_TYPE_OTHER_SEARCH_FOR_PLAYER = 32,
+        DIALOGUE_TYPE_OTHER_INCAPACITATED = 33,
+        DIALOGUE_TYPE_PASS_RETURN_TO_PASSIVE = 34,
+        DIALOGUE_TYPE_OTHER_THROW_GRENADE = 35,
+        DIALOGUE_TYPE_OTHER_RELOAD = 36,
+        DIALOGUE_TYPE_OTHER_PAIN = 37,
+        DIALOGUE_TYPE_OTHER_DEATH = 38,
+        DIALOGUE_TYPE_AGG_CHATTER_PLAYER = 39,
+        DIALOGUE_TYPE_AGG_CHATTER_OTHER = 40,
+        DIALOGUE_TYPE_OTHER_START_FIRING_PLAYER = 41,
+        DIALOGUE_TYPE_OTHER_START_FIRING_OTHER = 42,
+        DIALOGUE_TYPE_OTHER_BECOME_ALERT = 43,
+        DIALOGUE_TYPE_ALERT_CHATTER = 44,
+        DIALOGUE_TYPE_ALERT_FIND_PLAYER = 45,
+        DIALOGUE_TYPE_SUSP_SEARCH_FOR_PLAYER = 46,
+        DIALOGUE_TYPE_MAX_TYPES = 47,
+    };
     void PlayDialogue(Sniper2_ServerEntity_Actor::DialogueType eDialogueType);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -839,41 +839,6 @@ protected:
     /* 0x0010 */ Asura_Bounding_Box m_xAABB;
     /* 0x0028 */ unsigned int m_uIgnoreGuid;
 };
-// match: 0x015795B0
-inline Sniper2_ActorLoadout::~Sniper2_ActorLoadout()
-{
-    m_xItemOverrides.Release();
-    m_xItemCountOverrides.Release();
-}
-
-// match: 0x01585520
-inline unsigned int Sniper2_ActorLoadout::GetItemOverride(unsigned int uItemIndex)
-{
-    if (uItemIndex < m_xItemOverrides.GetSize()) {
-        return m_xItemOverrides[uItemIndex];
-    } else {
-        return 0;
-    }
-}
-
-// match: 0x015855A0
-inline unsigned int Sniper2_ActorLoadout::GetItemCountOverride(unsigned int uItemIndex)
-{
-    if (uItemIndex < m_xItemCountOverrides.GetSize()) {
-        return m_xItemCountOverrides[uItemIndex];
-    } else {
-        return 0;
-    }
-}
-
-// match: 0x0158CFB0
-inline void Sniper2_ActorLoadout::SetNumberOfItems(unsigned int uItemCount)
-{
-    m_uItemCount = uItemCount;
-    m_xItemOverrides.Reserve(uItemCount);
-    m_xItemCountOverrides.Reserve(uItemCount);
-}
-
 // match: 0x01579350
 inline void Sniper2_ServerEntity_Actor::OnOutOfWorld()
 {
