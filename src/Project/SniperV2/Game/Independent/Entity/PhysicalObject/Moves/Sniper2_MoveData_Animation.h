@@ -11,8 +11,8 @@ class Asura_Hierarchy_Anim;
 class Asura_Quat;
 class Sniper2_ClientEntity_Actor;
 
-#define SNIPER2_MOVEDATA_MAX_BLEND_REGIONS 4 // guess: name from the assert strings; value from m_auNumAnims
-#define SNIPER2_MOVEDATA_MAX_ANIMS_PER_REGION 10 // guess: name from the assert strings; value from m_aauAnimHash
+#define SNIPER2_MOVEDATA_MAX_BLEND_REGIONS 4 // guess: name from the assert strings; value from the PDB's bound of m_auNumAnims
+#define SNIPER2_MOVEDATA_MAX_ANIMS_PER_REGION 10 // guess: name from the assert strings; value from the PDB's bounds of m_aauAnimHash
 
 
 
@@ -72,16 +72,16 @@ public:
     const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const;
     virtual void UpdateTweenData();
 
+protected:
+    /* 0x003C */ Sniper2_ClientEntity_Actor &m_xOwnerActor;
+
+
+
+
+
+
+
     struct HoldStateOverrideData {
-
-
-
-
-
-
-
-
-
         // match: 0x01597150
         HoldStateOverrideData() : m_bUseOverride(false) {}
         /* 0x0000 */ Sniper2_MovementSpeed m_eMovementSpeed;
@@ -91,8 +91,6 @@ public:
         /* 0x0010 */ unsigned int m_uAnimIndex;
         /* 0x0014 */ bool m_bUseOverride;
     };
-protected:
-    /* 0x003C */ Sniper2_ClientEntity_Actor &m_xOwnerActor;
     /* 0x0040 */ Sniper2_MoveData_Animation::HoldStateOverrideData m_xHoldStateOverrideData;
     /* 0x0058 */ bool m_bAlwaysReCalculateFinalMovementOffset;
     /* 0x0059 */ bool m_bPlayInMovementGroup;
@@ -102,6 +100,8 @@ protected:
 public:
     typedef Asura_MoveData_Animation PARENT;
 };
+
+
 
 
 
@@ -136,10 +136,10 @@ public:
     virtual void StopLoopedAnims();
     virtual bool CalculateMovementOffset(const float fParametricTimer, Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const;
     virtual bool CalculateVelocity(const float fParametricTimer, Asura_AVector3 &xVelocity) const;
-
+    virtual bool CalculateAngularVelocity(const float fParametricTimer, Asura_AVector3 &xAxis, float &fAngle) const;
     // match: 0x01598960
     virtual unsigned int GetAnimationControllerHash() const { return m_auMoveAnimAACAHash[0]; }
-    virtual bool CalculateAngularVelocity(const float fParametricTimer, Asura_AVector3 &xAxis, float &fAngle) const;
+
     virtual const Asura_AnimationController_Animation *GetAnimationController() const;
     virtual Asura_AnimationController_Animation *GetAnimationController();
     virtual const Asura_Hierarchy_Anim *GetHierarchyAnim() const;
@@ -153,12 +153,12 @@ private:
     void UpdateBlends();
     void TweenToNewDirectionalAnimGroup(const unsigned int uAnimACW, const unsigned int uAnimCW, const float fTweenTime);
     /* 0x0068 */ unsigned int m_uNumBlendRegions;
-    /* 0x006C */ unsigned int m_auNumAnims[4];
-    /* 0x007C */ float m_afTweenAngleACW[4];
-    /* 0x008C */ float m_afTweenAngleCW[4];
-    /* 0x009C */ unsigned int m_aauTweenOnAnimFlags[4][10];
-    /* 0x013C */ unsigned int m_aauAnimHash[4][10];
-    /* 0x01DC */ float m_aafAngle[4][10];
+    /* 0x006C */ unsigned int m_auNumAnims[SNIPER2_MOVEDATA_MAX_BLEND_REGIONS];
+    /* 0x007C */ float m_afTweenAngleACW[SNIPER2_MOVEDATA_MAX_BLEND_REGIONS];
+    /* 0x008C */ float m_afTweenAngleCW[SNIPER2_MOVEDATA_MAX_BLEND_REGIONS];
+    /* 0x009C */ unsigned int m_aauTweenOnAnimFlags[SNIPER2_MOVEDATA_MAX_BLEND_REGIONS][SNIPER2_MOVEDATA_MAX_ANIMS_PER_REGION];
+    /* 0x013C */ unsigned int m_aauAnimHash[SNIPER2_MOVEDATA_MAX_BLEND_REGIONS][SNIPER2_MOVEDATA_MAX_ANIMS_PER_REGION];
+    /* 0x01DC */ float m_aafAngle[SNIPER2_MOVEDATA_MAX_BLEND_REGIONS][SNIPER2_MOVEDATA_MAX_ANIMS_PER_REGION];
     /* 0x027C */ float m_fBlendAngle;
     /* 0x0280 */ float m_fCurrentBlendDir;
     /* 0x0284 */ unsigned int m_uCurrentAnimBlendRegion;
