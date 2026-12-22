@@ -10,7 +10,7 @@
 #include "Network/Asura_Message.h"
 
 // data: 0x01A2D758
-float dbg_fCONSOLE_VAR_UPDATE_TIME = 0.1f;
+static float dbg_fCONSOLE_VAR_UPDATE_TIME = 0.1f;
 
 
 
@@ -266,37 +266,37 @@ const Asura_CommandConsole_VarRepository::Var *Asura_ServerEntity_ConsoleVar::Ge
 }
 
 
+
 // match: 0x00DC8C30
-// stop: byte-exact (342/342 bytes); relocation CRC differs (ours 0x7F9BFE58 vs 0x88A14C72)
 void Asura_ServerEntity_ConsoleVar::SetData(int iData)
 {
     const Asura_CommandConsole_VarRepository::Var *pxVar = GetVar();
-    if (pxVar == NULL) {
-        return;
-    }
+    if (pxVar == NULL) return;
+
+
     const Asura_CommandConsole_VarRepository::Var::Data &xData = pxVar->m_xData;
     bool bChanged = false;
     switch (pxVar->GetType()) {
     case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
-        if (xData.pbData != NULL) {
-            if (*xData.pbData != (iData != 0)) {
-                bChanged = true;
-            }
+        if (xData.pbData != NULL && *xData.pbData != (iData != 0)) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_INT:
-        if (xData.piData != NULL) {
-            if (*xData.piData != iData) {
-                bChanged = true;
-            }
+        if (xData.piData != NULL && *xData.piData != iData) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_FLOAT:
-        if (xData.pfData != NULL) {
-            if (*xData.pfData != static_cast<float>(iData)) {
-                bChanged = true;
-            }
+        if (xData.pfData != NULL && *xData.pfData != static_cast<float>(iData)) {
+            bChanged = true;
         }
+
+
         break;
     default:
 
@@ -316,37 +316,37 @@ void Asura_ServerEntity_ConsoleVar::SetData(int iData)
 
 
 
+
 // match: 0x00DC8DE0
-// stop: byte-exact (399/399 bytes); relocation CRC differs (ours 0x050E429D vs 0x66AE22EE)
 void Asura_ServerEntity_ConsoleVar::SetData(float fData, bool bChangesEveryFrame)
 {
     const Asura_CommandConsole_VarRepository::Var *pxVar = GetVar();
-    if (pxVar == NULL) {
-        return;
-    }
+    if (pxVar == NULL) return;
+
+
     const Asura_CommandConsole_VarRepository::Var::Data &xData = pxVar->m_xData;
     bool bChanged = false;
     switch (pxVar->GetType()) {
     case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
-        if (xData.pbData != NULL) {
-            if (*xData.pbData != (fData != 0.0f)) {
-                bChanged = true;
-            }
+        if (xData.pbData != NULL && *xData.pbData != (fData != 0.0f)) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_INT:
-        if (xData.piData != NULL) {
-            if (*xData.piData != Asura_Maths::FloatToInt_Near(fData)) {
-                bChanged = true;
-            }
+        if (xData.piData != NULL && *xData.piData != Asura_Maths::FloatToInt_Near(fData)) {
+            bChanged = true;
         }
+
+
         break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_FLOAT:
-        if (xData.pfData != NULL) {
-            if (*xData.pfData != fData) {
-                bChanged = true;
-            }
+        if (xData.pfData != NULL && *xData.pfData != fData) {
+            bChanged = true;
         }
+
+
         break;
     default:
 
@@ -367,18 +367,18 @@ void Asura_ServerEntity_ConsoleVar::SetData(float fData, bool bChangesEveryFrame
 
 
 
+
 // match: 0x00DC9060
-// stop: byte-exact (229/229 bytes); relocation CRC differs (ours 0x0C68E79D vs 0xFB58927E)
 void Asura_ServerEntity_ConsoleVar::SendChangeMessage(float fData, bool bGuarantee)
 {
-    if (!bGuarantee) {
-        if (Asura_Network::IsExternalNetworkActive()) {
-            const float fDelta = Asura_Timers::GetServerAbsoluteTime() - m_fTimeOfLastChangeMessage;
-            if (fDelta >= 0.0f && fDelta < dbg_fCONSOLE_VAR_UPDATE_TIME) {
-                return;
-            }
+    if (!bGuarantee && Asura_Network::IsExternalNetworkActive()) {
+        const float fDelta = Asura_Timers::GetServerAbsoluteTime() - m_fTimeOfLastChangeMessage;
+        if (fDelta >= 0.0f && fDelta < dbg_fCONSOLE_VAR_UPDATE_TIME) {
+            return;
         }
     }
+
+
     Asura_Message *pxMessage = Asura_Network::CreateMessage(88, sizeof(Asura_Message_Change_ConsoleVar), 0, NULL);
     if (pxMessage != NULL) {
         Asura_Message_Change_ConsoleVar *pxData = static_cast<Asura_Message_Change_ConsoleVar *>(pxMessage->GetData());
