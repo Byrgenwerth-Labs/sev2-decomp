@@ -55,9 +55,9 @@ Sniper2_Move_EnterCover::Sniper2_Move_EnterCover(Asura_Movement_System &xParentS
 
 // data: 0x01E646F0
 static float dbg_fLimitForBackwardMove = Asura_Maths::DegToRad(120.0f);
+
 // match: 0x015B7ED0
-bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
-{
+bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg) {
     m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_ENTER_COVER;
 
 
@@ -419,8 +419,8 @@ Sniper2_Move_Cover_CornerTurn::Sniper2_Move_Cover_CornerTurn(Asura_Movement_Syst
     : PARENT(xParentSystem, GetStaticHash()), m_xFinalDir(0.0f, 0.0f, 0.0f), m_xInitialPos(0.0f, 0.0f, 0.0f), m_xFinalPos(0.0f, 0.0f, 0.0f), m_fSpeed(0.0f), m_bSpecialPosInterpFinished(false) {
     m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_COVER_CORNERING;
 }
+
 // match: 0x015B9870
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Move_Cover_CornerTurn::Start(const Asura_Msg_Move *pxStartMsg)
 
 {

@@ -1052,10 +1052,10 @@ void Sniper2_ServerEntity_Actor::SetupDialogueBlueprintHashID()
         }
     }
 }
+
 // match: 0x0157BF20
 // Sniper2_ServerEntity_Actor::PreDestructionShutdown
-void Sniper2_ServerEntity_Actor::PreDestructionShutdown()
-{
+void Sniper2_ServerEntity_Actor::PreDestructionShutdown() {
     if (m_pxPhysicsObjectHandler != NULL) {
 
         delete m_pxPhysicsObjectHandler;

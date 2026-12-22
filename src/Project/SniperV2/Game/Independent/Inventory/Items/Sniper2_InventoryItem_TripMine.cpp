@@ -72,9 +72,9 @@ Sniper2_InventoryItem_TripMine::Sniper2_InventoryItem_TripMine(Sniper2_Inventory
     SetStateAsValid(Sniper2_Inventory_Item::USING);
     SetStateAsValid(Sniper2_Inventory_Item::END_USING);
 }
+
 // match: 0x016BF350
-Sniper2_InventoryItem_TripMine::~Sniper2_InventoryItem_TripMine()
-{
+Sniper2_InventoryItem_TripMine::~Sniper2_InventoryItem_TripMine() {
     if (s_pxCurrentAlbedoModifierMine == this) {
 
         s_pxCurrentAlbedoModifierMine = NULL;

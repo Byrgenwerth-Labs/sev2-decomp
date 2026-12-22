@@ -82,8 +82,8 @@ void Sniper2_Behaviour_BTC_CanHear::WriteToChunkStream(Asura_Chunk_Stream &xStre
     xStream << uCURRENT_CHUNK_VERSION;
     PARENT::WriteToChunkStream(xStream);
 }
+
 // match: 0x014A56C0
-// Sniper2_Behaviour_BTC_CanHear::CheckCondition
 bool Sniper2_Behaviour_BTC_CanHear::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xParams = GetParams();

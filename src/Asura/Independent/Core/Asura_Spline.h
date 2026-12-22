@@ -1,20 +1,83 @@
 #pragma once
 
 #include "Collections/Asura_Collection_Vector.h"
+#include "Collections/Asura_CollectionHelper_Serialisation.h"
 
 class Asura_Chunk_Stream;
 class Asura_Quat;
 class Asura_RGBA;
 class Asura_Vector_3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B503B0
+template <typename T>
+bool AddCollectionElement(Asura_Collection_Vector<T> &xCollection, const T &xValue, unsigned int uInsertAfter)
+{
+
+
+
+
+
+
+
+
+
+    return xCollection.InsertIndex(uInsertAfter + 1, xValue);
+}
+// match: 0x00B50470
+template <typename T> void RemoveCollectionElement(Asura_Collection_Vector<T> &xCollection, unsigned int uIndex)
+{
+    xCollection.EraseIndex(uIndex);
+
+
+
+
+
+
+
+
+}
 // pdbx: 0x3F79, 60 bytes (instantiated as Asura_Spline<Asura_Vector_3>)
 template <typename T>
 class Asura_Spline {
 public:
+
+
+    // match: 0x00B494F0
+    Asura_Spline()
+        : m_uNumberOfPoints(0)
+        , m_xPositions()
+        , m_xSectionFlags()
+        , m_xCumulativeLengths()
+        , m_fInverseTotalLength(0.0f)
+    {
+    }
     Asura_Spline(unsigned int, T *);
     Asura_Spline(const Asura_Spline<T> &);
     Asura_Spline(unsigned int);
-    Asura_Spline();
     virtual ~Asura_Spline();
     Asura_Spline<T> &operator=(const Asura_Spline<T> &);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
@@ -60,74 +123,11 @@ protected:
     /* 0x0028 */ Asura_Collection_Vector<float> m_xCumulativeLengths;
     /* 0x0038 */ float m_fInverseTotalLength;
 };
-// vtable: 0x019389FC
-// pdbx: 0x7F6B, 76 bytes, vtable 0x019389FC
-class Asura_Oriented_Spline : public Asura_Spline<Asura_Vector_3> {
-public:
-    enum {
-        CHUNK_VERSION = 1,
-    };
-    Asura_Oriented_Spline();
-    virtual ~Asura_Oriented_Spline();
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    float GetPosAndOriFromDistance(float fDistance, Asura_Vector_3 &xPosition, Asura_Quat &xOrientation) const;
-    const Asura_Quat &GetPointOrientation(unsigned int uIndex) const;
-    void CopyFrom(const Asura_Oriented_Spline *pxFrom);
-protected:
-    /* 0x003C */ Asura_Collection_Vector<Asura_Quat> m_xOrientations;
-public:
-    typedef Asura_Spline<Asura_Vector_3> PARENT;
-};
-
-
-
-
-
-
-
-
-// match: 0x00B494F0
-template <typename T> inline Asura_Spline<T>::Asura_Spline() : m_uNumberOfPoints(0), m_fInverseTotalLength(0.0f)
-{
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x00B495A0
-template <typename T> inline Asura_Spline<T>::~Asura_Spline()
+template <typename T>
+inline Asura_Spline<T>::~Asura_Spline()
 {
 }
 
@@ -288,16 +288,50 @@ void Asura_Spline<T>::CopyFrom(const Asura_Spline *pxFrom)
     m_xCumulativeLengths = pxFrom->m_xCumulativeLengths;
     m_xSectionFlags = pxFrom->m_xSectionFlags;
 }
+// match: 0x00B4B610
+template <typename T> void Asura_Spline<T>::CalculateLengths()
+{
+    if (m_uNumberOfPoints <= 3) return;
 
+    const unsigned int uNumSections = m_uNumberOfPoints - 2;
 
+    m_xCumulativeLengths.Clear();
+    m_xCumulativeLengths.Reserve(uNumSections);
 
+    float fTrackLength = 0.0f;
+    m_xCumulativeLengths.PushBack(0.0f);
+    for (unsigned int uSection = 0; uSection < uNumSections - 1; uSection++)
+    {
+        float fLength = 0.0f;
 
+        if (m_xSectionFlags[uSection] & 1)
+        {
+            fLength = (m_xPositions[uSection + 2] - m_xPositions[uSection + 1]).Magnitude();
+        }
+        else
+        {
 
 
+            T axSegmentPoints[21];
 
+            for (unsigned int uSubSection = 0; uSubSection <= 20; uSubSection++)
+            {
+                const float f = uSubSection / 20.0f;
+                GetPositionInSection(uSection, f, axSegmentPoints[uSubSection]);
+            }
 
+            for (unsigned int uSubSection = 0; uSubSection < 20; uSubSection++)
+            {
+                fLength += (axSegmentPoints[uSubSection] - axSegmentPoints[uSubSection + 1]).Magnitude();
+            }
+        }
 
+        fTrackLength += fLength;
 
+        m_xCumulativeLengths.PushBack(fTrackLength);
+    }
+    m_fInverseTotalLength = fTrackLength > 0.0f ? 1.0f / fTrackLength : 0.0f;
+}
 
 
 
@@ -310,21 +344,83 @@ void Asura_Spline<T>::CopyFrom(const Asura_Spline *pxFrom)
 
 
 
+// match: 0x00B49AA0
+template <typename T>
+void Asura_Spline<T>::SetPointPositions(unsigned int uNumberOfPoints, const T *pxPoints)
+{
+    ASURA_ASSERT(uNumberOfPoints >= 1 && pxPoints, "No points");
+    if (!uNumberOfPoints || !pxPoints) return;
 
 
+    m_xPositions.Clear();
+    m_xCumulativeLengths.Clear();
+    m_xSectionFlags.Clear();
 
+    m_uNumberOfPoints = uNumberOfPoints + 2;
+    m_xPositions.Reserve(m_uNumberOfPoints);
+    m_xCumulativeLengths.Reserve(uNumberOfPoints);
+    m_xSectionFlags.Reserve(uNumberOfPoints);
 
 
+    m_xPositions.PushBack(Asura_Maths::ZeroVector3);
+    for (unsigned int u = 0; u < uNumberOfPoints; u++)
+    {
+        m_xPositions.PushBack(pxPoints[u]);
+    }
+    m_xPositions.PushBack(Asura_Maths::ZeroVector3);
 
+    m_xCumulativeLengths.Assign(uNumberOfPoints, 0.0f);
+    m_xSectionFlags.Assign(uNumberOfPoints, 0);
 
+    OnChanged();
+}
+// match: 0x00B49CA0
+template <typename T> void Asura_Spline<T>::CalculateEndControlPoints()
+{
+    ASURA_ASSERT((m_xPositions.GetSize() > 0), "No positions");
+    if (m_uNumberOfPoints < 4) return;
 
+    m_xPositions[0] = m_xPositions[1] * 2.0f - m_xPositions[2];
+    m_xPositions[m_uNumberOfPoints - 1] = m_xPositions[m_uNumberOfPoints - 2] * 2.0f - m_xPositions[m_uNumberOfPoints - 3];
+}
+// match: 0x00B49E50
+template <typename T> bool Asura_Spline<T>::AddPoint(const unsigned int uIndexAfter, const T &xPosition)
+{
+    ASURA_ASSERT(0 < uIndexAfter && uIndexAfter < m_uNumberOfPoints - 1, "Index out of range");
+    if (!AddCollectionElement<T>(m_xPositions, xPosition, uIndexAfter)) return false;
+    if (!AddCollectionElement<unsigned char>(m_xSectionFlags, 0, uIndexAfter - 1)) return false;
 
+    m_uNumberOfPoints++;
 
 
+    m_xCumulativeLengths.Clear();
 
+    OnChanged();
+    return true;
+}
+// match: 0x00B49FB0
+template <typename T> void Asura_Spline<T>::RemovePoint(const unsigned int uIndex)
+{
+    ASURA_ASSERT(m_uNumberOfPoints >= 4, "Must leave at least 3 control points in a spline");
+    if (m_uNumberOfPoints <= 3)
+    {
+        return;
+    }
+    RemoveCollectionElement<T>(m_xPositions, uIndex);
+    RemoveCollectionElement<unsigned char>(m_xSectionFlags, uIndex);
+    m_uNumberOfPoints--;
 
 
+    m_xCumulativeLengths.Clear();
 
+    OnChanged();
+}
+// match: 0x00B4A0D0
+template <typename T> void Asura_Spline<T>::OnChanged()
+{
+    CalculateEndControlPoints();
+    CalculateLengths();
+}
 
 
 
@@ -383,115 +479,19 @@ void Asura_Spline<T>::CopyFrom(const Asura_Spline *pxFrom)
 
 
 
+// match: 0x00B4C700
+template <typename T> void Asura_Spline<T>::GetPositionInSection(unsigned int uSection, float fLerpValue, T &xOutput) const
+{
+    const bool bStraightBefore = uSection > 0 ? (m_xSectionFlags[uSection - 1] & 1) != 0 : false;
+    const bool bStraight = (m_xSectionFlags[uSection] & 1) != 0;
+    const bool bStraightAfter = uSection < m_uNumberOfPoints - 3 ? (m_xSectionFlags[uSection + 1] & 1) != 0 : false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    Asura_Maths::CalcCatmullRomPosition<T>(
+        m_xPositions[uSection], m_xPositions[uSection + 1], m_xPositions[uSection + 2], m_xPositions[uSection + 3],
+        fLerpValue, bStraightBefore, bStraight, bStraightAfter, xOutput);
+}
 
 // GetTangentInSection not defined: GetTangentInSection (0x00DF1CD0) needs Asura_Maths::CalcCatmullRomTangent (0x00DF1E70) in PCH header Asura_Maths.h; any addition there shifts the PCH $T count (temp-layout DIFF in MarkerPointData, FlowGraph_Nodes)
-
 
 
 
@@ -544,3 +544,23 @@ float Asura_Spline<T>::GetLerpAndSectionFromDistance(float fDistance, float &fLe
     }
     return fActualDistance;
 }
+
+// vtable: 0x019389FC
+// pdbx: 0x7F6B, 76 bytes, vtable 0x019389FC
+class Asura_Oriented_Spline : public Asura_Spline<Asura_Vector_3> {
+public:
+    enum {
+        CHUNK_VERSION = 1,
+    };
+    Asura_Oriented_Spline();
+    virtual ~Asura_Oriented_Spline();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    float GetPosAndOriFromDistance(float fDistance, Asura_Vector_3 &xPosition, Asura_Quat &xOrientation) const;
+    const Asura_Quat &GetPointOrientation(unsigned int uIndex) const;
+    void CopyFrom(const Asura_Oriented_Spline *pxFrom);
+protected:
+    /* 0x003C */ Asura_Collection_Vector<Asura_Quat> m_xOrientations;
+public:
+    typedef Asura_Spline<Asura_Vector_3> PARENT;
+};
