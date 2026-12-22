@@ -259,13 +259,13 @@ public:
     static Asura_ResourceSet<Asura_Container,unsigned int,10> &GetSet() { return Asura_Container_System::s_xContainerSet; }
     // match: 0x00E9F900
     static bool IsDoingStateChange() { return Asura_Container_System::s_bDoingStateChange; }
+    // match: 0x00B9F3F0
     static void SetDoingStateChange(bool bChanging) { Asura_Container_System::s_bDoingStateChange = bChanging; }
     static bool IsDoingActivate();
     static void SetDoingActivate(bool bActivating) { Asura_Container_System::s_bDoingActivate = bActivating; }
     static bool IsDoingDeactivate();
     static void SetDoingDeactivate(bool bDeactivating) { Asura_Container_System::s_bDoingDeactivate = bDeactivating; }
     static bool IsDoingCreate();
-
 
 
 
