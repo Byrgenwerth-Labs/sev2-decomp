@@ -48,32 +48,32 @@ public:
     Axon_Knowledge_System() {}
     // match: 0x0188CCA0
     virtual ~Axon_Knowledge_System() {}
-    // match: 0x0143D490
-    static void CreateStorage() {
-        if (s_pxKnowledgeMempool == NULL) {
-
-            s_pxKnowledgeMempool = new Asura_ResizingMempool(s_iMempoolPageSize, sizeof(T), __FILE__, __LINE__);
-        }
-    }
-    // match: 0x0143D550
-    static void DestroyStorage() {
-        if (s_pxKnowledgeMempool != NULL) {
-
-            if (!s_pxKnowledgeMempool->IsEmpty()) {
-
-                unsigned int uKnowledgeCount = 0;
-                for (Asura_ResizingMempool_ConstIterator xMPIter(*s_pxKnowledgeMempool); !xMPIter.Done(); xMPIter.Next()) {
-
-                    uKnowledgeCount++;
-                }
-                ASURA_ASSERTF(false, "Axon_Knowledge_System::DestroyStorage - there are still %u knowledges allocated", uKnowledgeCount);
-            }
-
-            delete s_pxKnowledgeMempool;
-            s_pxKnowledgeMempool = NULL;
-        }
-    }
+    static void CreateStorage();
+    static void DestroyStorage();
     static void ResetStorage();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
