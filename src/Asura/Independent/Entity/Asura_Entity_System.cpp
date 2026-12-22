@@ -1270,7 +1270,7 @@ void Asura_Entity_ProfileData::HandleEntities(const Asura_Classified_List<TEntit
 
     BeginTiming();
 
-
+    {
     for (Asura_Classified_List_It<TEntity> xEntityIterator(&xEntityList, true); !xEntityIterator.Done(); xEntityIterator.Next())
     {
         TEntity *pxEntity = xEntityIterator.GetCurrent();
@@ -1318,7 +1318,7 @@ void Asura_Entity_ProfileData::HandleEntities(const Asura_Classified_List<TEntit
     {
         pxClassification->EndTiming();
     }
-
+    }
     EndTiming();
 }
 
@@ -1929,9 +1929,9 @@ void Asura_Entity_System::FindEntityInLOS(const Asura_LOS_InputData *pxInputData
         Asura_Entity_Renderable::GetLineOfSightBVH().TestRay(*pxInputData, xNewOutput);
 
         *pxOutputData = xNewOutput;
-
-        return;
     }
+    else
+    {
     for (Asura_Hashed_List_It<Asura_ServerEntity_PhysicalObject> xIt(Asura_ServerEntity_PhysicalObject::GetList()); !xIt.Done(); xIt.Next())
     {
         const Asura_ServerEntity_PhysicalObject *pxPO = xIt.GetCurrent();
@@ -1941,11 +1941,11 @@ void Asura_Entity_System::FindEntityInLOS(const Asura_LOS_InputData *pxInputData
 
         if (!pxPO->IsEntityActive()) continue;
 
-        if (uIgnore != 0) { if (pxPO->GetGuid() == uIgnore || pxPO->GetParentGuid() == uIgnore) continue; } // guess: the nesting
+        if (uIgnore != 0 && (pxPO->GetGuid() == uIgnore || pxPO->GetParentGuid() == uIgnore)) continue;
 
         pxPO->LOSTest(pxInputData, pxOutputData);
     }
-
+    }
 }
 // match: 0x00D851A0
 const Asura_DynamicBVH<Asura_Entity_Renderable> &Asura_Entity_System::GetLineOfSightBVH()
@@ -2075,8 +2075,8 @@ bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage) {
                 return false;
             }
 
-            break;
         }
+            break;
         case ASURA_MSG_DESTRUCT:
 
             UnhandledDestroyMessage(pxMessage->From);
