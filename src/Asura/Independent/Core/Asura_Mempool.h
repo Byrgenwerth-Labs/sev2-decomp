@@ -517,11 +517,13 @@ public:
     bool AllocatedThisMemory(const void *pMem) const
     {
         const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+
         Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
-        unsigned int uElementIndex;
-        while (pxNode != NULL) {
-            if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize) {
-                uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
+        while (pxNode != NULL)
+        {
+            if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize)
+            {
+                unsigned int uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
                 return uElementIndex < m_uNumElementsPerPool;
             }
 
@@ -530,8 +532,6 @@ public:
 
         return false;
     }
-
-
     // match: 0x00CD5700
     unsigned int GetSizeOfElement() const { return m_uElementSize; }
 private:
