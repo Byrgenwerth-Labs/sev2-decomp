@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Animation/Asura_Animation_MarkerPointData.h"
 class Asura_Animation;
 class Asura_Bounding_Box;
 class Asura_Vector_3;
