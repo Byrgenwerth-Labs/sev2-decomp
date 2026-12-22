@@ -800,9 +800,9 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateFacialExpression()
 
                             uAnimHashID = pxExpressionBP->GetParameterAsHash(uFacialParamHash, 0u);
                         }
-
-                        break;
                     }
+                    break;
+
                     case 1u: {
 
 
@@ -825,9 +825,9 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateFacialExpression()
 
                             uAnimHashID = pxExpressionBP->GetParameterAsHash(uFacialParamHash, 0u);
                         }
-
-                        break;
                     }
+                    break;
+
                     case 3u: {
 
 
@@ -850,9 +850,9 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateFacialExpression()
 
                             uAnimHashID = pxExpressionBP->GetParameterAsHash(uFacialParamHash, 0u);
                         }
-
-                        break;
                     }
+                    break;
+
                     default: {
 
 

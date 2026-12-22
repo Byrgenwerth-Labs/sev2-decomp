@@ -987,13 +987,13 @@ bool Sniper2_Actor_AnimStateData_Directional::WriteToChunkStream(Asura_Chunk_Str
     const unsigned int uVersion = 1u;
     xStream << uVersion;
     bool bSuccess = Sniper2_Actor_AnimStateData::WriteToChunkStream(xStream);
-    unsigned int u;
     if (bSuccess) {
         xStream << m_uBlendTemplateHash;
         xStream << m_uNumBlendRegions;
 
-        u = 0u;
-        for (; u < m_uNumBlendRegions; u = u + 1) {
+        for (unsigned int u = 0u; u < m_uNumBlendRegions; ++u) {
+
+
             bSuccess = bSuccess & m_apxRegions[u]->WriteToChunkStream(xStream);
         }
 
@@ -1180,9 +1180,9 @@ Sniper2_Actor_AnimStateData_Directional_Region::~Sniper2_Actor_AnimStateData_Dir
 // Sniper2_Actor_AnimStateData_Directional_Region::WriteToChunkStream
 bool Sniper2_Actor_AnimStateData_Directional_Region::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
-    bool bSuccess;
-    unsigned int u;
+
     xStream << 0;
+
     xStream << m_fTweenAngleACW;
     xStream << m_fTweenAngleCW;
     xStream << m_uNumAnims;
@@ -1198,9 +1198,9 @@ bool Sniper2_Actor_AnimStateData_Directional_Region::WriteToChunkStream(Asura_Ch
 
     xStream << m_uBankLeftAnimHash;
     xStream << m_uBankRightAnimHash;
-    bSuccess = true;
-    u = 0u;
-    for (; u < m_uNumAnims; u = u + 1) {
+    bool bSuccess = true;
+
+    for (unsigned int u = 0u; u < m_uNumAnims; ++u) {
         xStream << m_afAngle[u];
         xStream << m_auTweenOnAnimFlags[u];
         bSuccess = bSuccess & m_apxAnimData[u]->WriteToChunkStream(xStream);

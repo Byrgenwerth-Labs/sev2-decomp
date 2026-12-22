@@ -1139,8 +1139,8 @@ bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
             }
 
             return true;
-            break;
-        }
+        } break;
+
         case SNIPER2_MSGID_CLEAR_ANCHOR:
         {
             if (GetCurrentAnchor() != ASURA_GUID_UNREGISTERED) {
@@ -2166,8 +2166,8 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
             xValue = xChestPos;
 
             return true;
-            break;
-        }
+        } break;
+
         case 0x48F62EFA:
         {
             Asura_Vector_3 xEyesPos(Asura_Maths::ZeroVector3);
@@ -2177,8 +2177,8 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
             xValue = xEyesPos;
 
             return true;
-            break;
-        }
+        } break;
+
         case 0xC2631EDB:
         {
             Asura_Vector_3 xMuzPos(Asura_Maths::ZeroVector3);
@@ -2188,8 +2188,8 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
             xValue = xMuzPos;
 
             return true;
-            break;
-        }
+        } break;
+
         case 0xF59BE7A6:
         {
             Asura_Enum_Wrapper xEnumWrapper;
@@ -2198,8 +2198,8 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
             xValue = xEnumWrapper;
 
             return true;
-            break;
-        }
+        } break;
+
         case 0x313E17A8:
         {
             Asura_GuidAndUserData xGuid(m_uPlayerInitialGS2Node, AsuraEntityClass_GS2Node);
@@ -4170,7 +4170,7 @@ void Sniper2_ServerEntity_Actor::ForceMovementDirection(const Asura_Vector_3 &xM
     m_bForceMovementDirection = true;
 }
 // match: 0x01588930
-// stop: relocation CRC 0x7F536973 vs 0xAA2214B4 (data CRC and all instructions/referents identical; ucIgnore scope numbering)
+// stop: relocation CRC 0x4F6079CE vs 0xAA2214B4 (all else identical; ucIgnore is in scope 69 here, 70 in the target: one more scope before it, and no record says where)
 void Sniper2_ServerEntity_Actor::UpdateMovement() {
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
 
@@ -4190,22 +4190,19 @@ void Sniper2_ServerEntity_Actor::UpdateMovement() {
                 }
             }
         }
-    } else {
+        return;
+    }
 
+    if (m_pxPhysicsObjectHandler != NULL) {
 
-        if (m_pxPhysicsObjectHandler != NULL) {
+        m_eGroundType = m_pxPhysicsObjectHandler->PerformOnGroundCheck();
 
-            m_eGroundType = m_pxPhysicsObjectHandler->PerformOnGroundCheck();
+        const Sniper2_ClientEntity_Actor *pxClient = Sniper2_ClientEntity_Actor::FindEntity(GetGuid());
+        const Asura_Movement_System *pxMovementSystem = pxClient != NULL ? pxClient->GetMovementSystem() : NULL;
+        const Asura_Move *pxCurrentMove = pxMovementSystem != NULL ? pxMovementSystem->GetCurrentMove() : NULL;
+        const float fTimeStep = Asura_Timers::GetGameTimeSlice();
 
-            const Sniper2_ClientEntity_Actor *pxClient = Sniper2_ClientEntity_Actor::FindEntity(GetGuid());
-            const Asura_Movement_System *pxMovementSystem = pxClient != NULL ? pxClient->GetMovementSystem() : NULL;
-            const Asura_Move *pxCurrentMove = pxMovementSystem != NULL ? pxMovementSystem->GetCurrentMove() : NULL;
-            const float fTimeStep = Asura_Timers::GetGameTimeSlice();
-
-            if (pxCurrentMove == NULL) {
-
-
-
+        if (pxCurrentMove == NULL) {
 
 
 
@@ -4213,162 +4210,165 @@ void Sniper2_ServerEntity_Actor::UpdateMovement() {
 
 
 
-                Asura_AVector3 xAnimVelocityOS;
-                if (pxClient != NULL && GetClientAnimVelocityOS(*pxClient, xAnimVelocityOS)) {
 
-                    if (GetMovementSpeed() != SNIPER2_MOVESPEED_BEGIN) {
 
-                        Asura_AVector3 xAimDirWS(GetAimDirection());
-                        Asura_AVector3 xAimDirOS = Asura_AMatrix3x3(GetOrientation()).ApplyTranspose(xAimDirWS);
-                        float fAimAngOS = Asura_Maths::ArcTangent(xAimDirOS.GetX(), xAimDirOS.GetZ());
-                        fAimAngOS /= Asura_Maths::Max(0.001f, Asura_Timers::GetGameTimeSlice());
 
+            Asura_AVector3 xAnimVelocityOS;
+            if (pxClient != NULL && GetClientAnimVelocityOS(*pxClient, xAnimVelocityOS)) {
+
+                if (GetMovementSpeed() != SNIPER2_MOVESPEED_BEGIN) {
+
+                    Asura_AVector3 xAimDirWS(GetAimDirection());
+                    Asura_AVector3 xAimDirOS = Asura_AMatrix3x3(GetOrientation()).ApplyTranspose(xAimDirWS);
+                    float fAimAngOS = Asura_Maths::ArcTangent(xAimDirOS.GetX(), xAimDirOS.GetZ());
+                    fAimAngOS /= Asura_Maths::Max(0.001f, Asura_Timers::GetGameTimeSlice());
+
+                    m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
+                    m_fObjectSpaceAngVelocityAngle = Asura_Maths::ClampToRange(fAimAngOS, -dbg_fMaxMovingOrientationAngVel, dbg_fMaxMovingOrientationAngVel);
+
+                } else {
+
+                    if (!GetClientAnimAngularVelocityOS(*pxClient, m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis)) {
+
+                        m_fObjectSpaceAngVelocityAngle = 0.0f;
                         m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
-                        m_fObjectSpaceAngVelocityAngle = Asura_Maths::ClampToRange(fAimAngOS, -dbg_fMaxMovingOrientationAngVel, dbg_fMaxMovingOrientationAngVel);
+                    }
+                }
+
+
+
+
+
+
+                m_pxPhysicsObjectHandler->CalculateMovementUsingAngAndLinVelocity(fTimeStep, m_xObjectSpaceAngVelocityAxis, m_fObjectSpaceAngVelocityAngle, xAnimVelocityOS, true, true);
+                m_fObjectSpaceAngVelocityAngle = 0.0f;
+            }
+
+
+        } else {
+
+            bool bUseGravity = !pxCurrentMove->IsGravityIgnored();
+            switch (pxCurrentMove->GetPositionUsage()) {
+                case Asura_Move::POSITION_NOT_USED:
+                {
+
+                    Asura_AVector3 xAnimVelocityOS;
+                    if (pxClient != NULL && GetClientAnimVelocityOS(*pxClient, xAnimVelocityOS)) {
+
+                        if (pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_NOT_USED) {
+
+                            if (!GetClientAnimAngularVelocityOS(*pxClient, m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis)) {
+
+                                m_fObjectSpaceAngVelocityAngle = 0.0f;
+                                m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
+                            }
+
+
+
+
+
+
+                            m_pxPhysicsObjectHandler->CalculateMovementUsingAngAndLinVelocity(fTimeStep, m_xObjectSpaceAngVelocityAxis, m_fObjectSpaceAngVelocityAngle, xAnimVelocityOS, bUseGravity, true);
+                            m_fObjectSpaceAngVelocityAngle = 0.0f;
+
+                        } else {
+
+                            Asura_Quat xOrientationWS;
+                            Asura_AVector3 xAnimVelocityWS;
+                            pxMovementSystem->GetCurrentMoveOrientation(xOrientationWS);
+                            xAnimVelocityWS = xOrientationWS.RotateVector(xAnimVelocityOS);
+
+
+
+                            m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndLinVelocity(fTimeStep, xOrientationWS, xAnimVelocityWS, bUseGravity);
+                            m_fObjectSpaceAngVelocityAngle = 0.0f;
+                        }
+                    }
+                    break;
+                }
+                case Asura_Move::POSITION_SET_DIRECTLY:
+                {
+
+                    Asura_AVector3 xPositionWS;
+
+                    pxMovementSystem->GetCurrentMovePosition(xPositionWS);
+                    if (pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_NOT_USED) {
+
+                        Asura_Quat xOriWS;
+                        xOriWS.FromMatrix(GetOrientation());
+                        if (!GetClientAnimAngularVelocityOS(*pxClient, m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis)) {
+
+                            m_fObjectSpaceAngVelocityAngle = 0.0f;
+                            m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
+
+                        } else {
+
+                            Asura_Quat xRotationOS;
+
+                            xRotationOS.FromRotation(Asura_Timers::GetGameTimeSlice() * m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis);
+                            xOriWS = xOriWS * xRotationOS;
+                        }
+
+
+
+
+                        m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndPosition(fTimeStep, xOriWS, xPositionWS, bUseGravity);
 
                     } else {
 
+                        Asura_Quat xOrientationWS;
+                        pxMovementSystem->GetCurrentMoveOrientation(xOrientationWS);
+
+
+
+                        m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndPosition(fTimeStep, xOrientationWS, xPositionWS, bUseGravity);
+                    }
+                    break;
+                }
+                case Asura_Move::POSITION_SET_FROM_VELOCITY:
+                {
+
+                    Asura_AVector3 xVelocityWS;
+                    pxMovementSystem->GetCurrentMoveVelocity(xVelocityWS);
+                    if (pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_NOT_USED) {
+
+                        Asura_AVector3 xVelocityOS = Asura_AMatrix3x3(GetOrientation()).ApplyTranspose(xVelocityWS);
                         if (!GetClientAnimAngularVelocityOS(*pxClient, m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis)) {
 
                             m_fObjectSpaceAngVelocityAngle = 0.0f;
                             m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
                         }
+
+
+
+
+
+
+                        m_pxPhysicsObjectHandler->CalculateMovementUsingAngAndLinVelocity(fTimeStep, m_xObjectSpaceAngVelocityAxis, m_fObjectSpaceAngVelocityAngle, xVelocityOS, bUseGravity, true);
+                        m_fObjectSpaceAngVelocityAngle = 0.0f;
+
+                    } else {
+
+                        Asura_Quat xOrientationWS;
+                        pxMovementSystem->GetCurrentMoveOrientation(xOrientationWS);
+
+
+
+
+                        m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndLinVelocity(fTimeStep, xOrientationWS, xVelocityWS, bUseGravity);
                     }
-
-
-
-
-
-
-                    m_pxPhysicsObjectHandler->CalculateMovementUsingAngAndLinVelocity(fTimeStep, m_xObjectSpaceAngVelocityAxis, m_fObjectSpaceAngVelocityAngle, xAnimVelocityOS, true, true);
-                    m_fObjectSpaceAngVelocityAngle = 0.0f;
+                    break;
                 }
+                default:
+                {
 
-
-            } else {
-
-                bool bUseGravity = !pxCurrentMove->IsGravityIgnored();
-                switch (pxCurrentMove->GetPositionUsage()) {
-                    case Asura_Move::POSITION_NOT_USED:
-                    {
-
-                        Asura_AVector3 xAnimVelocityOS;
-                        if (pxClient != NULL && GetClientAnimVelocityOS(*pxClient, xAnimVelocityOS)) {
-
-                            if (pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_NOT_USED) {
-
-                                if (!GetClientAnimAngularVelocityOS(*pxClient, m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis)) {
-
-                                    m_fObjectSpaceAngVelocityAngle = 0.0f;
-                                    m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
-                                }
-
-
-
-
-
-
-                                m_pxPhysicsObjectHandler->CalculateMovementUsingAngAndLinVelocity(fTimeStep, m_xObjectSpaceAngVelocityAxis, m_fObjectSpaceAngVelocityAngle, xAnimVelocityOS, bUseGravity, true);
-                                m_fObjectSpaceAngVelocityAngle = 0.0f;
-
-                            } else {
-
-                                Asura_Quat xOrientationWS;
-                                Asura_AVector3 xAnimVelocityWS;
-                                pxMovementSystem->GetCurrentMoveOrientation(xOrientationWS);
-                                xAnimVelocityWS = xOrientationWS.RotateVector(xAnimVelocityOS);
-
-
-
-                                m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndLinVelocity(fTimeStep, xOrientationWS, xAnimVelocityWS, bUseGravity);
-                                m_fObjectSpaceAngVelocityAngle = 0.0f;
-                            }
-                        }
-                        break;
-                    }
-                    case Asura_Move::POSITION_SET_DIRECTLY:
-                    {
-
-                        Asura_AVector3 xPositionWS;
-
-                        pxMovementSystem->GetCurrentMovePosition(xPositionWS);
-                        if (pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_NOT_USED) {
-
-                            Asura_Quat xOriWS;
-                            xOriWS.FromMatrix(GetOrientation());
-                            if (!GetClientAnimAngularVelocityOS(*pxClient, m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis)) {
-
-                                m_fObjectSpaceAngVelocityAngle = 0.0f;
-                                m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
-
-                            } else {
-
-                                Asura_Quat xRotationOS;
-
-                                xRotationOS.FromRotation(Asura_Timers::GetGameTimeSlice() * m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis);
-                                xOriWS = xOriWS * xRotationOS;
-                            }
-
-
-
-
-                            m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndPosition(fTimeStep, xOriWS, xPositionWS, bUseGravity);
-
-                        } else {
-
-                            Asura_Quat xOrientationWS;
-                            pxMovementSystem->GetCurrentMoveOrientation(xOrientationWS);
-
-
-
-                            m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndPosition(fTimeStep, xOrientationWS, xPositionWS, bUseGravity);
-                        }
-                        break;
-                    }
-                    case Asura_Move::POSITION_SET_FROM_VELOCITY:
-                    {
-
-                        Asura_AVector3 xVelocityWS;
-                        pxMovementSystem->GetCurrentMoveVelocity(xVelocityWS);
-                        if (pxCurrentMove->GetOrientationUsage() == Asura_Move::ORIENTATION_NOT_USED) {
-
-                            Asura_AVector3 xVelocityOS = Asura_AMatrix3x3(GetOrientation()).ApplyTranspose(xVelocityWS);
-                            if (!GetClientAnimAngularVelocityOS(*pxClient, m_fObjectSpaceAngVelocityAngle, m_xObjectSpaceAngVelocityAxis)) {
-
-                                m_fObjectSpaceAngVelocityAngle = 0.0f;
-                                m_xObjectSpaceAngVelocityAxis = Asura_AVector3(0.0f, 1.0f, 0.0f);
-                            }
-
-
-
-
-
-
-                            m_pxPhysicsObjectHandler->CalculateMovementUsingAngAndLinVelocity(fTimeStep, m_xObjectSpaceAngVelocityAxis, m_fObjectSpaceAngVelocityAngle, xVelocityOS, bUseGravity, true);
-                            m_fObjectSpaceAngVelocityAngle = 0.0f;
-
-                        } else {
-
-                            Asura_Quat xOrientationWS;
-                            pxMovementSystem->GetCurrentMoveOrientation(xOrientationWS);
-
-
-
-
-                            m_pxPhysicsObjectHandler->CalculateMovementUsingOrientationAndLinVelocity(fTimeStep, xOrientationWS, xVelocityWS, bUseGravity);
-                        }
-                        break;
-                    }
-                    default:
-                    {
-
-                        ASURA_ASSERT(false, "Unexpected position update-method.");
-                        break;
-                    }
+                    ASURA_ASSERT(false, "Unexpected position update-method.");
+                    break;
                 }
             }
         }
     }
+
 
 
 

@@ -1657,21 +1657,21 @@ void Sniper2_Message_Auto_Tag::ReadFromChunkStream(Asura_Chunk_Stream &xStream, 
 // pdbx: overlap: the first line entry of Sniper2_Message_DisableControls::Initialise is line 1659, but line 1662 is the first free one
 // match: 0x01513320
 void Sniper2_Message_DisableControls::Initialise(Asura_StaticMessage *pxMessage) {
-    unsigned int u;
     m_uBitfieldSize = 2u;
-    u = 0u;
-    for (; u < 2u; u = u + 1) {
+
+    for (unsigned int u = 0u; u < 2u; ++u) {
+
         m_auControlBitfields[u] = 0u;
     }
 } // pdbx: the closing brace's line entry is line 1666
 // pdbx: overlap: the first line entry of Sniper2_Message_DisableControls::WriteToChunkStream is line 1669, but line 1674 is the first free one
 // match: 0x015133A0
 void Sniper2_Message_DisableControls::WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const {
-    unsigned int u;
     xStream << 0u;
+
     xStream << 2u;
-    u = 0u;
-    for (; u < 2u; u = u + 1) {
+    for (unsigned int u = 0u; u < 2u; ++u) {
+
         xStream << m_auControlBitfields[u];
     }
 } // pdbx: the closing brace's line entry is line 1677

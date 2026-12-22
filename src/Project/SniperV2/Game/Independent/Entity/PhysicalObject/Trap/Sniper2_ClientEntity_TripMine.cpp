@@ -91,10 +91,10 @@ void Sniper2_ClientEntity_TripMine::GetRenderAABB(Asura_Bounding_Box &xAABB) con
 {
     PARENT::GetRenderAABB(xAABB);
 
-    Asura_Bounding_Box xTempBox;
+
     if (m_pxWireEndSpike != NULL)
     {
-
+        Asura_Bounding_Box xTempBox;
         m_pxWireEndSpike->GetCoarseBoundingBox(xTempBox);
         xAABB.Set(xTempBox);
     }

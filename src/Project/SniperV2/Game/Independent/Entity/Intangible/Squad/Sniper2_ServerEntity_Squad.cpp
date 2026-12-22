@@ -797,7 +797,8 @@ void Sniper2_ServerEntity_Squad::Update()
 // match: 0x01632670
 void Sniper2_ServerEntity_Squad::UpdateSquadTargets()
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > xIterator = m_xTargets.BeginIteration();
+    for (; xIterator.IsIterating(); xIterator.Next()) {
         Sniper2_SquadTarget *pxSquadTarget = xIterator.GetData();
         if (pxSquadTarget != NULL) {
             pxSquadTarget->Update();
@@ -814,7 +815,6 @@ void Sniper2_ServerEntity_Squad::UpdateSquadTargets()
         }
     }
 }
-
 
 
 
@@ -2082,46 +2082,46 @@ bool Sniper2_ServerEntity_Squad::IsValidTarget(const Sniper2_Knowledge *pxKnowle
 // match: 0x01635F00
 void Sniper2_ServerEntity_Squad::AddTargetKnowledge(const Sniper2_Knowledge *pxKnowledge, unsigned int uSourceOfKnowledge)
 {
-    if (pxKnowledge == NULL) {
-        return;
-    }
+    if (pxKnowledge == NULL) return;
+
+
     Sniper2_SquadTarget *pxExistingTarget = GetSquadTarget(pxKnowledge->m_uSourceGuid);
     if (pxExistingTarget != NULL) {
+
+
         pxExistingTarget->UpdateTargetsBestKnowledgeData(pxKnowledge, uSourceOfKnowledge);
         return;
     }
+
+
+
+
+
+
+
     if (m_xTargets.GetSize() >= m_xTargets.GetCapacity()) {
+
+
         __Asura_OutputToDebugger("Sniper2_ServerEntity_Squad::AddTarget() capacity of %u has been reached, extending\n", m_xTargets.GetCapacity());
         m_xTargets.Reserve(m_xTargets.GetSize() + 8);
     }
-    Sniper2_SquadTarget *pxNewSquadTarget = AllocateTargetData();
-    if (pxNewSquadTarget != NULL) {
-        pxNewSquadTarget->SetGuid(pxKnowledge->m_uSourceGuid);
-        pxNewSquadTarget->UpdateTargetsBestKnowledgeData(pxKnowledge, uSourceOfKnowledge);
-        m_xTargets.PushBack(pxNewSquadTarget);
-        m_bShouldUpdateRoles = 1;
+    {
+
+
+
+
+
+
+        Sniper2_SquadTarget *pxNewSquadTarget = AllocateTargetData();
+        if (pxNewSquadTarget != NULL) {
+
+            pxNewSquadTarget->SetGuid(pxKnowledge->m_uSourceGuid);
+            pxNewSquadTarget->UpdateTargetsBestKnowledgeData(pxKnowledge, uSourceOfKnowledge);
+            m_xTargets.PushBack(pxNewSquadTarget);
+            m_bShouldUpdateRoles = 1;
+        }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01636090
 void Sniper2_ServerEntity_Squad::SetTargetToIgnore(const Sniper2_Knowledge *pxKnowledge)
 {
@@ -2715,8 +2715,8 @@ void Sniper2_ServerEntity_Squad::RenderDebugInfo()
 // match: 0x01638670
 void Sniper2_ServerEntity_Squad::RenderAllSquads()
 {
-    Asura_Hashed_List_It<Sniper2_ServerEntity_Squad> xIt(GetList(), true);
-    for (; !xIt.Done(); xIt.Next()) {
+    for (Asura_Hashed_List_It<Sniper2_ServerEntity_Squad> xIt(GetList(), true); !xIt.Done(); xIt.Next()) {
+
         Sniper2_ServerEntity_Squad *pxSquad = xIt.GetCurrent();
         if (pxSquad != NULL) {
             pxSquad->RenderDebugInfo();

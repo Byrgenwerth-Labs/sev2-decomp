@@ -266,8 +266,8 @@ void Sniper2_ServerEntity_PlayerInfo::ReadFromChunkStream(Asura_Chunk_Stream &xS
     xStream >> uVersion;
     ASURA_ASSERT(uVersion <= uCURRENT_CHUNK_VERSION, "Invalid player info chunk version.");
     Asura_ServerEntity_ActorController::ReadFromChunkStream(xStream);
+    unsigned int uJunkData;
     if (uVersion == 1u) {
-        unsigned int uJunkData;
         xStream >> uJunkData;
     }
     m_xStats.ReadFromChunkStream(xStream);

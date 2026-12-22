@@ -63,8 +63,8 @@ void Sniper2_SoundSettings::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
             for (unsigned char u = 0; u < u8MixerCount; ++u) {
                 xStream >> m_afVolume[u];
             }
+            break;
         }
-        break;
     case 1:
         {
             unsigned char u8MixerCount;
@@ -74,8 +74,8 @@ void Sniper2_SoundSettings::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
                 xStream >> ucUnused;
                 m_afVolume[u] = 1.0f;
             }
+            break;
         }
-        break;
     default:
         {
 

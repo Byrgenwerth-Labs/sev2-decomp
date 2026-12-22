@@ -5157,9 +5157,9 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
             xAimDir = xRot.RotateVector(xAimDir);
             xAimDir.Normalise();
             SetAimDirection(xAimDir, -1.0f);
-
-            break;
         }
+        break;
+
         case AIM_DIRECTION_SET_DIRECTLY:
         {
             m_bGotOldFwdForAimDirReset = false;
@@ -5226,9 +5226,9 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
             xNewAimDir.Normalise();
 
             SetAimDirection(xNewAimDir, -1.0f);
-
-            break;
         }
+        break;
+
         case AIM_DIRECTION_NOT_USED:
         {
             m_bGotOldFwdForAimDirReset = false;
@@ -5557,11 +5557,11 @@ float Sniper2_ClientEntity_Actor::GetSpeedFromAnimation()
     if (pxAnimation != NULL) {
 
         Asura_Vector_3 xVelocity;
-
+        float fSpeed;
 
         if (pxAnimation->GetVelocity(&xVelocity)) {
 
-            float fSpeed = xVelocity.Magnitude();
+            fSpeed = xVelocity.Magnitude();
             return fSpeed;
 
         } else {
@@ -9904,8 +9904,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerDeath(const Sniper2_Enti
                 uDeathAnimHashID = pxTankBlueprint->GetParameterAsHash(0x3A1537BB, 0);
                 uDeathIdleAnimHashID = pxTankBlueprint->GetParameterAsHash(0xE768DE27, 0);
             }
-            break;
-        }
+        } break;
+
 
         case SNIPER2_ENTITYCLASS_PASSENGERCAR:
         {
@@ -10034,8 +10034,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerDeath(const Sniper2_Enti
                     }
                 }
             }
-            break;
-        }
+        } break;
+
 
         case SNIPER2_ENTITYCLASS_TRUCK:
         {
@@ -10129,8 +10129,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerDeath(const Sniper2_Enti
                     }
                 }
             }
-            break;
-        }
+        } break;
+
         default:
         {
             return false;
@@ -10250,9 +10250,9 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerFlinch(const Sniper2_Ent
 
             uFlinchBPHash = pxTankBlueprint->GetParameterAsHash(0x6E42665E, 0);
 
-
-            break;
         }
+        break;
+
         case SNIPER2_ENTITYCLASS_PASSENGERCAR:
         {
 
@@ -10316,8 +10316,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerFlinch(const Sniper2_Ent
                     }
                 }
             }
-            break;
-        }
+        } break;
+
         case SNIPER2_ENTITYCLASS_TRUCK:
         {
 
@@ -10398,8 +10398,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerFlinch(const Sniper2_Ent
                     }
                 }
             }
-            break;
-        }
+        } break;
+
         default:
         {
             return false;

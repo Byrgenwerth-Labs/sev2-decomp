@@ -1439,28 +1439,28 @@ bool Sniper2_Actor_Camera::GetInADSTransition() const {
 // Sniper2_Actor_Camera::InitialiseTransition
 void Sniper2_Actor_Camera::InitialiseTransition(bool bUseTransition)
 {
-    Sniper2_ClientEntity_Actor *pxOwnerActor;
-    float fZoomScale;
     m_bInTransition = true;
     m_bTransitionFirstUpdate = true;
-    pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+
+
+    Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
     if (bUseTransition) {
         if (m_eCurrentMode == FIRST_PERSON_CAM) {
-            if (pxOwnerActor != NULL) {
-                if (pxOwnerActor->GetCurrentWeapon()) {
-                    fZoomScale = pxOwnerActor->GetCurrentWeapon()->GetCurrentWeaponZoom();
-                    SetZoomScale(fZoomScale, true);
-                    if (pxOwnerActor->GetMovementSpeed() > 0) {
-                        m_fCameraTransitionTime = m_fFP_CameraTransitionTimeMoving;
-                    } else {
-                        m_fCameraTransitionTime = m_fFP_CameraTransitionTimeStationary;
-                    }
+            if (pxOwnerActor != NULL && pxOwnerActor->GetCurrentWeapon()) {
+                float fZoomScale = pxOwnerActor->GetCurrentWeapon()->GetCurrentWeaponZoom();
+                SetZoomScale(fZoomScale, true);
+                if (pxOwnerActor->GetMovementSpeed() > 0) {
+                    m_fCameraTransitionTime = m_fFP_CameraTransitionTimeMoving;
+                } else {
+                    m_fCameraTransitionTime = m_fFP_CameraTransitionTimeStationary;
                 }
             }
-            if (m_ePreviousMode == ADS_CAM && m_fADSProgression > 0.0f && 1.0f > m_fADSProgression) {
-                if (pxOwnerActor->GetMovementSpeed() > 0) {
-                    m_ePreviousMode = THIRD_PERSON_CAM;
-                }
+
+
+
+
+            if (m_ePreviousMode == ADS_CAM && m_fADSProgression > 0.0f && 1.0f > m_fADSProgression && pxOwnerActor->GetMovementSpeed() > 0) {
+                m_ePreviousMode = THIRD_PERSON_CAM;
             }
         } else {
             if (m_eCurrentMode == ADS_CAM && m_ePreviousMode == FIRST_PERSON_CAM) {
@@ -1706,8 +1706,8 @@ void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Acto
             xDirection *= -1.0f;
 
             fFieldOfViewTo = Asura_Maths::DegToRad(m_fCurrentZoom);
+            break;
         }
-        break;
     case ADS_CAM:
         {
             const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = xOwnerActor.GetCurrentWeapon();
@@ -2156,23 +2156,23 @@ bool Sniper2_Actor_Camera::GetCameraNearClipOverride(float *pfNearClip) const
 // match: 0x0176DEF0
 // Sniper2_Actor_Camera::Cmd_SetCameraGuid
 bool Sniper2_Actor_Camera::Cmd_SetCameraGuid(unsigned int uGuid, bool bInterrogate, bool bHelp) {
-    Sniper2_ClientEntity_Actor *pxPlayerPuppet;
-    Sniper2_Actor_Camera *pxActorCamera;
     if (bHelp) {
+
+
         Asura_CommandConsole::PrintRaw(L"Set the local player camera owner");
-    } else {
-        if (bInterrogate) {
-            pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
-            if (pxPlayerPuppet != NULL) {
-                pxActorCamera = pxPlayerPuppet->GetActorCamera();
-                if (pxActorCamera != NULL) {
-                    Asura_CommandConsole::Printf("Local player camera following actor %d", pxActorCamera->GetOwnerGuid());
-                }
+    } else if (bInterrogate) {
+        Sniper2_ClientEntity_Actor *pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
+        if (pxPlayerPuppet != NULL) {
+            Sniper2_Actor_Camera *pxActorCamera = pxPlayerPuppet->GetActorCamera();
+            if (pxActorCamera != NULL) {
+                Asura_CommandConsole::Printf("Local player camera following actor %d", pxActorCamera->GetOwnerGuid());
             }
-        } else {
-            Sniper2_Actor_Camera::SetFollowGuid(uGuid, false);
         }
+    } else {
+        Sniper2_Actor_Camera::SetFollowGuid(uGuid, false);
     }
+
+
     return true;
 
 
@@ -2181,55 +2181,55 @@ bool Sniper2_Actor_Camera::Cmd_SetCameraGuid(unsigned int uGuid, bool bInterroga
 // match: 0x0176E010
 // Sniper2_Actor_Camera::Cmd_UseRemoteCamera
 bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate, bool bHelp) {
-    Sniper2_ClientEntity_Actor *pxPlayerPuppet;
-    Sniper2_Actor_Camera *pxActorCamera;
-    bool bRemoteCameraActive;
-    unsigned int uGuid;
-    unsigned int uOtherPlayerGuid;
-    Sniper2_ClientEntity_PlayerInfo *pxOtherPlayerInfo;
-
     if (bHelp) {
+
+
+
+
+
+
+
         Asura_CommandConsole::PrintRaw(L"Set the remote camera active/inactive");
-    } else {
-        if (bInterrogate) {
-            pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
-            if (pxPlayerPuppet != NULL) {
-                pxActorCamera = pxPlayerPuppet->GetActorCamera();
-                if (pxActorCamera != NULL) {
-                    bRemoteCameraActive = pxActorCamera->GetOwnerGuid() != pxPlayerPuppet->GetGuid();
+    } else if (bInterrogate) {
+        Sniper2_ClientEntity_Actor *pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
+        if (pxPlayerPuppet != NULL) {
+            Sniper2_Actor_Camera *pxActorCamera = pxPlayerPuppet->GetActorCamera();
+            if (pxActorCamera != NULL) {
+                bool bRemoteCameraActive = pxActorCamera->GetOwnerGuid() != pxPlayerPuppet->GetGuid();
 
 
 
 
 
-                    Asura_CommandConsole::Printf("Remote camera is %s", bRemoteCameraActive ? "ON" : "OFF");
-                }
+                Asura_CommandConsole::Printf("Remote camera is %s", bRemoteCameraActive ? "ON" : "OFF");
             }
-        } else {
-            uGuid = 999u;
-            if (bActivate) {
-                uOtherPlayerGuid = Sniper2_Game_Core::FindOtherPlayerGuid();
-                pxOtherPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(uOtherPlayerGuid);
-                if (pxOtherPlayerInfo != NULL) {
-                    uGuid = pxOtherPlayerInfo->GetPuppetGuid();
-                }
-            }
-            Sniper2_Actor_Camera::SetFollowGuid(uGuid, true);
         }
+    } else {
+        unsigned int uGuid = 999u;
+        if (bActivate) {
+            unsigned int uOtherPlayerGuid = Sniper2_Game_Core::FindOtherPlayerGuid();
+            Sniper2_ClientEntity_PlayerInfo *pxOtherPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(uOtherPlayerGuid);
+            if (pxOtherPlayerInfo != NULL) {
+                uGuid = pxOtherPlayerInfo->GetPuppetGuid();
+            }
+        }
+        Sniper2_Actor_Camera::SetFollowGuid(uGuid, true);
     }
+
+
     return true;
 }
 // match: 0x0176E190
 // Sniper2_Actor_Camera::SetFollowGuid
 void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDirection) {
 
-    Sniper2_ClientEntity_Actor *pxPlayerPuppet;
-    Sniper2_Actor_Camera *pxActorCamera;
-    bool bShouldFollowActor;
-    pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
+    Sniper2_ClientEntity_Actor *pxPlayerPuppet = Sniper2_Game_Core::GetPlayerActor();
     if (pxPlayerPuppet == NULL) {
         return;
     }
+
+
+
     if (!Sniper2_ClientEntity_Actor::FindEntity(uGuid)) {
         if (uGuid != 999u) {
             return;
@@ -2242,10 +2242,10 @@ void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDir
 
         }
     }
-    pxActorCamera = pxPlayerPuppet->GetActorCamera();
+    Sniper2_Actor_Camera *pxActorCamera = pxPlayerPuppet->GetActorCamera();
     if (pxActorCamera != NULL) {
         pxActorCamera->SetOwnerGuid(uGuid);
-        bShouldFollowActor = Sniper2_Game_Core::GetPlayerGuid() != uGuid;
+        bool bShouldFollowActor = Sniper2_Game_Core::GetPlayerGuid() != uGuid;
         if (bFollowLookDirection) {
             pxActorCamera->SetRemoteCam(bShouldFollowActor);
             pxActorCamera->SetFollowCam(false);

@@ -74,12 +74,12 @@ void Sniper2_ControlsSettings::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
             {
                 m_fYAxisSensitivity = GetDefaultYSensitivity();
             }
+
+            break;
         }
-        break;
     case 2:
         {
             int iControlLayout;
-
             xStream >> iControlLayout;
             m_eControlLayout = static_cast<CONTROL_LAYOUT>(iControlLayout);
             xStream >> m_bInvertYAxis;
@@ -87,23 +87,23 @@ void Sniper2_ControlsSettings::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
             xStream >> m_fYAxisSensitivity;
 
             ResetSensitivity();
+
+            break;
         }
-        break;
     case 1:
         {
             int iControlLayout;
-
             xStream >> iControlLayout;
             m_eControlLayout = static_cast<CONTROL_LAYOUT>(iControlLayout);
             xStream >> m_bInvertYAxis;
             xStream >> m_fXAxisSensitivity;
 
             ResetSensitivity();
+
+            break;
         }
-        break;
     default:
         {
-
 
             ASURA_ASSERT((iVersion <= CURRENT_CHUNK_VERSION) && (iVersion > INVALID_CHUNK_VERSION), "Unhandled Game General Settings Cloud Version.");
         }

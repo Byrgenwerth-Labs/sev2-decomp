@@ -1009,11 +1009,11 @@ void Sniper2_DevelopmentFrontEnd::ModifySelection(bool bIncrement)
     case SNIPER2_DFE_OPTION_LEVEL_SELECTION: {
         unsigned int uTimes = 1;
         uTimes = Asura_Input::CheckKeyModifiers(8, 0) ? 10 : 1;
-        for (; uTimes != 0; --uTimes) {
-            AlterChosenWildcardLevel(bIncrement);
-        }
-        break;
-    }
+        for (; uTimes != 0; --uTimes) AlterChosenWildcardLevel(bIncrement);
+
+
+    } break;
+
     case SNIPER2_DFE_OPTION_NUM_PLAYERS:
         AlterNumPlayers(bIncrement);
         break;
@@ -1119,58 +1119,58 @@ void Sniper2_DevelopmentFrontEnd::Render()
     Asura_PrintfToBfr(szBuffer, "Search levels with wildcard: %s", uBufferSize, true, s_aszWildcardNames[s_iCurrentWildcardChosen]);
     Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_SEARCH_WITH_WILDCARD, false), 3, szBuffer);
     fYPosition += dbg_fYPositionSpacing;
+    {
+        const char *szPrefix = "Map: ";
+        Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, false), 259, szPrefix);
+        fXPosition += Asura_Font_System::GetWidthOfString(szPrefix, fFontSize, 0xFFFFFFFFu) / fViewportWidth;
 
-    const char *szPrefix = "Map: ";
-    Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, false), 259, szPrefix);
-    fXPosition += Asura_Font_System::GetWidthOfString(szPrefix, fFontSize, 0xFFFFFFFFu) / fViewportWidth;
+        if (s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen] == 0) {
+            Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, false), 259, "<none found matching wildcard>");
+        } else {
+            const Asura_String &xMapPath = s_apxLevelNamesForEachWildcard[s_iCurrentWildcardChosen][s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen]];
+            Asura_String xMapDir, xMapFilename, xMapExt;
 
-    if (s_aiNumFilesWithWildcards[s_iCurrentWildcardChosen] == 0) {
-        Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, false), 259, "<none found matching wildcard>");
-    } else {
-        const Asura_String &xMapPath = s_apxLevelNamesForEachWildcard[s_iCurrentWildcardChosen][s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen]];
-        Asura_String xMapDir;
-        Asura_String xMapFilename;
-        Asura_String xMapExt;
-        xMapPath.SplitFilename(&xMapDir, &xMapFilename, &xMapExt);
-        xMapDir.ReplaceAllChars('/', '\\');
-        xMapDir += '\\';
-        const char *szMapDir = xMapDir.GetString();
-        while (Asura_StringUtil::StartsWith(szMapDir, "\\", true)) {
-            ++szMapDir;
+
+            xMapPath.SplitFilename(&xMapDir, &xMapFilename, &xMapExt);
+            xMapDir.ReplaceAllChars('/', '\\');
+            xMapDir += '\\';
+            const char *szMapDir = xMapDir.GetString();
+            while (Asura_StringUtil::StartsWith(szMapDir, "\\", true)) {
+                ++szMapDir;
+            }
+
+            Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, true), 259, szMapDir);
+            fXPosition += Asura_Font_System::GetWidthOfString(szMapDir, fFontSize, 0xFFFFFFFFu) / fViewportWidth;
+
+            xMapFilename += '.';
+            xMapFilename += xMapExt;
+            Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, false), 259, xMapFilename.GetString());
         }
 
-        Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, true), 259, szMapDir);
-        fXPosition += Asura_Font_System::GetWidthOfString(szMapDir, fFontSize, 0xFFFFFFFFu) / fViewportWidth;
-
-        xMapFilename += '.';
-        xMapFilename += xMapExt;
-        Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_LEVEL_SELECTION, false), 259, xMapFilename.GetString());
+        fXPosition = dbg_fXPositionStart;
+        fYPosition += (dbg_uMaxLinesForMapName + 1) * dbg_fYPositionSpacing;
     }
-
-    fXPosition = dbg_fXPositionStart;
-    fYPosition += (dbg_uMaxLinesForMapName + 1) * dbg_fYPositionSpacing;
-
     Asura_PrintfToBfr(szBuffer, "Players: %d", uBufferSize, true, s_iNumberOfPlayers);
     Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_NUM_PLAYERS, false), 3, szBuffer);
     fYPosition += dbg_fYPositionSpacing;
+    {
+        const char *szServer = "Server: ";
+        const float fServerWidth = Asura_Font_System::GetWidthOfString(szServer, fFontSize, 0xFFFFFFFFu) / fViewportWidth;
+        Asura_PrintfToBfr(szBuffer, "%s%s", uBufferSize, true, szServer, GetServerDesc(s_iNetworkSessionIndex, false));
+        Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_SERVER_TO_JOIN, false), 3, szBuffer);
 
-    const char *szServer = "Server: ";
-    const float fServerWidth = Asura_Font_System::GetWidthOfString(szServer, fFontSize, 0xFFFFFFFFu) / fViewportWidth;
-    Asura_PrintfToBfr(szBuffer, "%s%s", uBufferSize, true, szServer, GetServerDesc(s_iNetworkSessionIndex, false));
-    Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_SERVER_TO_JOIN, false), 3, szBuffer);
+        fXPosition += fServerWidth;
+        fYPosition += dbg_fYPositionSpacing * 0.75f;
 
-    fXPosition += fServerWidth;
-    fYPosition += dbg_fYPositionSpacing * 0.75f;
+        const char *szExtendedDesc = GetServerDesc(s_iNetworkSessionIndex, true);
+        if (szExtendedDesc != NULL) {
+            Asura_PrintfToBfr(szBuffer, "%s", uBufferSize, true, szExtendedDesc);
+            Asura_Font_System::Print(fXPosition, fYPosition, fFontSize * 0.8f, GetOptionColour(SNIPER2_DFE_OPTION_SERVER_TO_JOIN, false), 3, szBuffer);
+        }
 
-    const char *szExtendedDesc = GetServerDesc(s_iNetworkSessionIndex, true);
-    if (szExtendedDesc != NULL) {
-        Asura_PrintfToBfr(szBuffer, "%s", uBufferSize, true, szExtendedDesc);
-        Asura_Font_System::Print(fXPosition, fYPosition, fFontSize * 0.8f, GetOptionColour(SNIPER2_DFE_OPTION_SERVER_TO_JOIN, false), 3, szBuffer);
+        fXPosition = dbg_fXPositionStart;
+        fYPosition += dbg_fYPositionSpacing * 0.25f;
     }
-
-    fXPosition = dbg_fXPositionStart;
-    fYPosition += dbg_fYPositionSpacing * 0.25f;
-
     Asura_Font_System::Print(fXPosition, fYPosition, fFontSize, GetOptionColour(SNIPER2_DFE_OPTION_ACCEPT, false), 3, "Accept");
     fYPosition += dbg_fYPositionSpacing;
 
@@ -2157,37 +2157,37 @@ void Sniper2_DevelopmentFrontEnd::RenderChoosingNetworkMode()
 void Sniper2_DevelopmentFrontEnd::RenderStartingNetworkMode()
 {
     Asura_Render::BeginFrame();
+
+
     Asura_Render::ClearScreen(0xFF000000);
-    float fFontSize = static_cast<float>(Asura_Viewport::GetWidth()) * dbg_fFontSize;
+    {
+        float fFontSize = static_cast<float>(Asura_Viewport::GetWidth()) * dbg_fFontSize;
 
-    Asura_Font_System::Print(0.5f, 0.18f, fFontSize, 0xFFB0B0B0, 5, "NETWORK CONNECTION STATUS");
 
-    char acStatus[64];
-    const char *szDebugText = "";
-    szDebugText = Asura_NetLinkManager::HasError() ? Asura_NetLinkManager::GetErrorDebugText(NULL) : Asura_NetLinkManager::GetStatusDebugText(NULL);
-    const char *szPendingText = Asura_NetLinkManager::IsConnecting() ? GetPendingText() : "";
 
-    Asura_PrintfToBfr(acStatus, "%s%s", 64, true, szDebugText, szPendingText);
-    Asura_Font_System::Print(0.5f, 0.28f, fFontSize, 0xFFB0B0B0, 5, acStatus);
 
+        Asura_Font_System::Print(0.5f, 0.18f, fFontSize, 0xFFB0B0B0, 5, "NETWORK CONNECTION STATUS");
+        {
+            char acStatus[64];
+
+
+
+            const char *szDebugText = "";
+
+            szDebugText = Asura_NetLinkManager::HasError() ? Asura_NetLinkManager::GetErrorDebugText(NULL) : Asura_NetLinkManager::GetStatusDebugText(NULL);
+
+            const char *szPendingText = Asura_NetLinkManager::IsConnecting() ? GetPendingText() : "";
+            Asura_PrintfToBfr(acStatus, "%s%s", 64, true, szDebugText, szPendingText);
+
+
+
+
+            Asura_Font_System::Print(0.5f, 0.28f, fFontSize, 0xFFB0B0B0, 5, acStatus);
+        }
+    }
     Asura_Render::FlushDisplay();
     Asura_Render::EndFrame();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x01653A60

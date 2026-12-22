@@ -548,9 +548,9 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
                 pxData->GetOrientation(xOrientation);
                 TeleportTo(xPosition, xOrientation);
             }
-
-            return true;
         }
+            return true;
+
 
         case SNIPER2_MSGID_SET_BULLETCAM_OVERRIDE_BLUEPRINT:
         {

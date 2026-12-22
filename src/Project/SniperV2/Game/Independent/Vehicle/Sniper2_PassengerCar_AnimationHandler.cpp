@@ -676,42 +676,42 @@ void Sniper2_PassengerCar_AnimationHandler::UpdateWheelMoveAnims()
         ASURA_ASSERTF(false, "Sniper2_PassengerCar_AnimationHandler::UpdateWheelMoveAnims - Wheel Anims Are Invalid");
         return;
     }
+
     const float fVelocity = GetOwnerVehicle().GetVelocity();
+
     const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
+
     switch (uMovementMode) {
         case 4u: {
+
+
             float fDurationToUse = m_fWheelsAnimDuration;
+
             if (fVelocity != 0.0f) {
+
                 float fModifier = 2.0f / (fVelocity / m_fMaxVelocity);
                 fDurationToUse = m_fWheelsAnimDuration * fModifier;
             }
+
             if (fVelocity == 0.0f) {
+
                 PauseWheelAnims();
             } else {
                 PlayWheelAnims();
+
                 SetWheelAnimDuration(fDurationToUse);
             }
-            break;
-        }
+        } break;
         default: {
             PauseWheelAnims();
+
+
+
             break;
         }
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_PassengerCar_AnimationHandler::PauseWheelAnims is line 719, but line 756 is the first free one
 // match: 0x017C8410
 // Sniper2_PassengerCar_AnimationHandler::PauseWheelAnims
@@ -927,9 +927,9 @@ void Sniper2_PassengerCar_AnimationHandler::HandleMessage(const Asura_Message *p
                         }
                     }
                 } else if (pxMessage->GetMsgID() == SNIPER2_MSGID_DESTROY_VEHICLE_VIA_EXPLOSIVE) {
-                    const Asura_Vector_3 *pxData = static_cast<const Asura_Vector_3 *>(pxMessage->GetData());
+                    const Sniper2_Message_Tank_ExplosionDestroy *pxData = static_cast<const Sniper2_Message_Tank_ExplosionDestroy *>(pxMessage->GetData());
                     if (pxData != NULL) {
-                        xPointOfImpact = *pxData;
+                        xPointOfImpact = pxData->m_xPointOfImpact;
                         bUsePointOfImpact = true;
                     }
                 }
@@ -983,8 +983,8 @@ void Sniper2_PassengerCar_AnimationHandler::HandleMessage(const Asura_Message *p
                     }
                 }
             }
-            break;
-        }
+        } break;
+
         case SNIPER2_MSGID_OPENDOOR: {
             const Sniper2_Message_Vehicle_OpenDoor *pxMsgData = static_cast<const Sniper2_Message_Vehicle_OpenDoor *>(pxMessage->GetData());
             if (pxMsgData != NULL) {

@@ -169,11 +169,13 @@ void Sniper2_Tracking_Camera_Step::FilterCorrectResults(END_STEP_RESULT_CONSTRAI
     switch (eConstraint)
     {
     case END_STEP_RESULT_CONSTRAINT_ANY:
+    {
         for (int i = STEP_NEUTRAL_POSITIVE; i <= STEP_NEGATIVE_NEUTRAL; i <<= 1)
         {
             AddToCorrectResults(static_cast<STEP_RESULT>(i));
         }
         break;
+    }
     case END_STEP_RESULT_CONSTRAINT_POSITIVE:
         AddToCorrectResults(STEP_NEUTRAL_POSITIVE);
         AddToCorrectResults(STEP_POSITIVE_POSITIVE);
@@ -191,8 +193,6 @@ void Sniper2_Tracking_Camera_Step::FilterCorrectResults(END_STEP_RESULT_CONSTRAI
         break;
     }
 }
-
-
 
 
 
