@@ -11,19 +11,19 @@
 #include "Network/Sniper2_Leaderboards.h"
 #include "FrontEnd/Sniper2_FrontEnd_Lobby.h"
 #include "Network/Sniper2_Stats.h"
-
+#include "Multiplayer/Sniper2_Multiplayer_Game.h"
 // data: 0x019FA03C
 // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 static const float fRANDOM_STAT_TIMEOUT = 5.0f;
 
-// data: 0x01A37774
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
-static unsigned int g_auFixedStats[4][3] = {
-    { 1011, 1012, 1014 },
-    { 1004, 1024, 1026 },
-    { 1011, 1031, 0 },
-    { 1011, 1020, 0 },
-};
+
+
+
+
+
+
+
+
 
 // data: 0x01A377A4
 // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
