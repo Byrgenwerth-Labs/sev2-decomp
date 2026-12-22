@@ -69,7 +69,7 @@ public:
     const T2 &operator[](const unsigned int uIndex) const { return m_xMyCollection[uIndex]; }
     T2 *GetBack(); bool Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey);
     const T2 *GetBack() const;
-    T2 *GetFront();
+    T2 *GetFront(); bool Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData);
     const T2 *GetFront() const;
     // match: 0x017A7970
     unsigned int GetSize() const { return m_xMyCollection.GetSize(); }
@@ -102,6 +102,13 @@ inline bool Asura_Collection_SortedVector<T1, T2, T3>::Erase(typename Asura_Coll
     Iterator xIterator = FindIterator(xKey);
 
     return m_xMyCollection.Erase(xIterator);
+}
+// match: 0x00D90DF0
+template <typename T1, typename T2, typename T3>
+inline bool Asura_Collection_SortedVector<T1, T2, T3>::Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData)
+{
+    Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xKey, T3());
+    return m_xMyCollection.Insert(xLocation, xData);
 }
 
 namespace Asura_CollectionHelper_Serialisation {

@@ -40,20 +40,20 @@ public:
         }
     }
 
-    const Asura_Vector_3 &GetPlaneNormal(const Plane) const;
-
-
-
+    // match: 0x00D8F460
+    const Asura_Vector_3 &GetPlaneNormal(const Plane ePlane) const {
+        return m_axPlaneNormal[ePlane];
+    }
     // match: 0x00C0EB60
     void SetPlaneNormal(const Plane ePlane, const Asura_Vector_3 &xNormal)
     {
         m_axPlaneNormal[ePlane] = xNormal;
     }
 
-    const Asura_Vector_3 &GetAbsPlaneNormal(const Plane) const;
-
-
-
+    // match: 0x00D8F4B0
+    const Asura_Vector_3 &GetAbsPlaneNormal(const Plane ePlane) const {
+        return m_axAbsPlaneNormal[ePlane];
+    }
     // match: 0x00C0EBD0
     void DoAbsPlaneNormal(const Plane ePlane)
     {
@@ -61,8 +61,8 @@ public:
                                                     Asura_Maths::Abs(m_axPlaneNormal[ePlane].y),
                                                     Asura_Maths::Abs(m_axPlaneNormal[ePlane].z));
     }
-
-    float GetPlaneConstant(const Plane) const;
+    // match: 0x00D8F500
+    float GetPlaneConstant(const Plane ePlane) const { return m_afPlaneConstant[ePlane]; }
     void SetPlaneConstant(const Plane, float);
     float CalculateDistanceToPlane(const Plane, const Asura_Vector_3 &) const;
 private:

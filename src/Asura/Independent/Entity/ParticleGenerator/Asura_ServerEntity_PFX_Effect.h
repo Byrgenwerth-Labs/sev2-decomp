@@ -18,7 +18,8 @@ class Asura_ServerEntity_PFX_Effect : public Asura_Entity_Server {
 public:
     typedef Asura_Entity_Server PARENT;
     static Asura_ServerEntity_PFX_Effect *FindEntity(unsigned int);
-    static const Asura_Hashed_List<Asura_ServerEntity_PFX_Effect> *GetList();
+    // match: 0x00D86C70
+    static const Asura_Hashed_List<Asura_ServerEntity_PFX_Effect> *GetList() { return &s_xList; }
     Asura_ServerEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid);
     Asura_ServerEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xDir);
     virtual ~Asura_ServerEntity_PFX_Effect();
@@ -36,7 +37,8 @@ public:
     // match: 0x00E0FAE0
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     float GetAge() const;
-    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
+    // match: 0x00D903C0
+    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
 protected:
     void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     /* 0x0028 */ Asura_Vector_3 m_xPosition;
