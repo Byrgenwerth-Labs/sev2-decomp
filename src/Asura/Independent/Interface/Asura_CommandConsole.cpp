@@ -3354,8 +3354,8 @@ void Asura_DebugVariableSystem::AddCmd(const wchar_t *wszName, Asura_CommandCons
         *s_xItemTree.AddNode(Asura_GetHashID(szName)) = pxNewItem;
     }
 }
+
 // match: 0x0100DE40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_DebugVariableSystem::DelVar(const wchar_t *wszName) {
     wchar_t *wszConvertedName = ConvertName(wszName);
     DVS_Item *pxNode = FindItem(wszConvertedName);
