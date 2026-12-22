@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_MaterialResponse_System.h"
-
+#include "Collections/Asura_Collection_SortedVector.h"
 class Asura_AVector3;
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
