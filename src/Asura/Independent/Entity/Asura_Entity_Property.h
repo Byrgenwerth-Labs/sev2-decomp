@@ -5,6 +5,17 @@ template <typename T1, typename T2, typename T3, typename T4, typename T5> class
 template <typename T1, typename T2, typename T3> class Asura_Callback_Wrapper_2Arg;
 template <typename T1, typename T2, typename T3, typename T4, typename T5> class Asura_Callback_Wrapper_4Arg;
 class Asura_String;
+// guess: its header (that of the enumerator that takes the flags)
+namespace Asura_Ent_Prop {
+    enum VisibilityFlags {
+        VIS_BT = 1,
+        VIS_STATIC_MESSAGES = 2,
+    };
+    enum AccessFlags {
+        CAN_READ = 1,
+        CAN_WRITE = 2,
+    };
+}
 const unsigned int ASURA_ENT_PROP_BP_PARAM = 329191339u;
 const unsigned int ASURA_ENT_PROP_POSITION = 0x02A6AF24;
 // vtable: 0x019480A0

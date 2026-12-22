@@ -4626,19 +4626,19 @@ void Axon_Project_Brain::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumera
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_THREAT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_ACTOR), 3u, 1u, "Current Threat", "The AI's current threat.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_THREAT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_ACTOR), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Current Threat", "The AI's current threat.");
 
-    xEnumerator.Enumerate(uAXON_PROP_CTK_POSITION, Asura_Maths::ZeroVector3, 3u, 1u, "CTK Position", "Current Threat Knowledge Position.");
+    xEnumerator.Enumerate(uAXON_PROP_CTK_POSITION, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "CTK Position", "Current Threat Knowledge Position.");
 
-    xEnumerator.Enumerate(uAXON_PROP_CTK_SENSE_TYPE, Asura_Enum_Wrapper(AXON_SENSE_TYPE_INVALID, uAXON_SENSE_TYPE_ENUM_HASH), 1u, 1u, "CTK Sense Type", "Current Threat Sense Type.");
+    xEnumerator.Enumerate(uAXON_PROP_CTK_SENSE_TYPE, Asura_Enum_Wrapper(AXON_SENSE_TYPE_INVALID, uAXON_SENSE_TYPE_ENUM_HASH), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ, "CTK Sense Type", "Current Threat Sense Type.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_ID, 0, 3u, 1u, "CTK ID", "The unique ID of the current threat knowledge.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_ID, 0, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "CTK ID", "The unique ID of the current threat knowledge.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_SOUND_TYPE, Asura_Enum_Wrapper(0, s_uSNIPER2_AI_SOUND_TYPE_ENUM_HASH), 3u, 1u, "CTK Sound Type", "Current Threat Sound Type (hearing knowledge only).");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_SOUND_TYPE, Asura_Enum_Wrapper(0, s_uSNIPER2_AI_SOUND_TYPE_ENUM_HASH), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "CTK Sound Type", "Current Threat Sound Type (hearing knowledge only).");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_VISION_TYPE, Asura_Enum_Wrapper(0, s_uSNIPER2_AI_VISION_TYPE_ENUM_HASH), 3u, 1u, "CTK Vision Type", "Current Threat Vision Type (sight knowledge only).");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_VISION_TYPE, Asura_Enum_Wrapper(0, s_uSNIPER2_AI_VISION_TYPE_ENUM_HASH), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "CTK Vision Type", "Current Threat Vision Type (sight knowledge only).");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_TOUCH_TYPE, Asura_Enum_Wrapper(0, s_uSNIPER2_AI_TOUCH_TYPE_ENUM_HASH), 3u, 1u, "CTK Touch Type", "Current Threat Touch Type (touch knowledge only).");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTK_TOUCH_TYPE, Asura_Enum_Wrapper(0, s_uSNIPER2_AI_TOUCH_TYPE_ENUM_HASH), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "CTK Touch Type", "Current Threat Touch Type (touch knowledge only).");
 
 
 
@@ -4648,137 +4648,137 @@ void Axon_Project_Brain::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumera
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_STATE, Asura_Enum_Wrapper(Sniper2_Knowledge::STATE_INFO_NOT_SET, s_uSNIPER2_AI_KNOWLEDGE_STATE_ENUM_HASH), 0, 1u, 3u, "Knowledge State", "The state of the knowledge about the specified object", "Knowledge ID", "The unique ID of the knowledge.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_STATE, Asura_Enum_Wrapper(Sniper2_Knowledge::STATE_INFO_NOT_SET, s_uSNIPER2_AI_KNOWLEDGE_STATE_ENUM_HASH), 0, Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Knowledge State", "The state of the knowledge about the specified object", "Knowledge ID", "The unique ID of the knowledge.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_HEARD_RICOCHET, false, 3u, 1u, "Has Heard Ricochet", "Whether the AI has any ricochet knowledge.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_HEARD_RICOCHET, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Has Heard Ricochet", "Whether the AI has any ricochet knowledge.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_RICOCHET_AGE, 0.0f, 3u, 1u, "Last Ricochet Age", "How long ago the ricochet was heard by the AI.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_RICOCHET_AGE, 0.0f, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Last Ricochet Age", "How long ago the ricochet was heard by the AI.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_RICOCHET_POSITION, Asura_Vector_3(LargeFloat, LargeFloat, LargeFloat), 3u, 1u, "Last Ricochet Position", "The position at which they last heard a ricochet.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_KNOWLEDGE_RICOCHET_POSITION, Asura_Vector_3(LargeFloat, LargeFloat, LargeFloat), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Last Ricochet Position", "The position at which they last heard a ricochet.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTKPOS_IN_ANCHOR, true, 3u, 1u, "CTK In Anchor", "Whether the current threat knowledge position is in the current anchor volume.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CTKPOS_IN_ANCHOR, true, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "CTK In Anchor", "Whether the current threat knowledge position is in the current anchor volume.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_LAST_INTERESTING_SOUND_POS, Asura_Maths::ZeroVector3, 3u, 1u, "Last Interesting Sound Position", "The position of the last sound heard that might be of interest.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_LAST_INTERESTING_SOUND_POS, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Last Interesting Sound Position", "The position of the last sound heard that might be of interest.");
 
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_HAS_GRENADE, false, 3u, 1u, "Has Grenade", "Has this AI a grenade to throw?");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_HAS_GRENADE, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Has Grenade", "Has this AI a grenade to throw?");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_GRENADE_IMPACT_POS, Asura_Maths::ZeroVector3, 3u, 1u, "Predicted Grenade Impact Pos", "Predicted Impact Pos for a Grenade thrown by this AI");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_GRENADE_IMPACT_POS, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Predicted Grenade Impact Pos", "Predicted Impact Pos for a Grenade thrown by this AI");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_REACTING_TO_GRENADE, false, 3u, 1u, "Reacting To Grenade", "Is this AI currently responding to a nearby grenade impact?");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_REACTING_TO_GRENADE, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Reacting To Grenade", "Is this AI currently responding to a nearby grenade impact?");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_GET_RESCUE_POSITION, Asura_Maths::ZeroVector3, 3u, 1u, "Rescue Position", "Position from which an Incapacitated AI can be rescued");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_GET_RESCUE_POSITION, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Rescue Position", "Position from which an Incapacitated AI can be rescued");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_GET_RESCUE_APPROACH_POSITION, Asura_Maths::ZeroVector3, 3u, 1u, "Rescue Approach Position", "Position slightly back from Rescue Position");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_GET_RESCUE_APPROACH_POSITION, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Rescue Approach Position", "Position slightly back from Rescue Position");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_USE_RESCUE_BEHAVIOUR, false, 3u, 1u, "Use Rescue Behaviour", "Use Rescue Behaviour");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_USE_RESCUE_BEHAVIOUR, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Use Rescue Behaviour", "Use Rescue Behaviour");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_RESUSCITATE_ON_THE_SPOT, false, 3u, 1u, "Should Resuscitate on the spot", "Should Resuscitate on the spot");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_RESUSCITATE_ON_THE_SPOT, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Should Resuscitate on the spot", "Should Resuscitate on the spot");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_MOUNT_POS, Asura_Maths::ZeroVector3, 3u, 1u, "Turret To Mount Pos", "Mount Position of Turret we have been asked to mount");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_MOUNT_POS, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Turret To Mount Pos", "Mount Position of Turret we have been asked to mount");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_MOUNT_APPROACH_POS, Asura_Maths::ZeroVector3, 3u, 1u, "Turret To Mount Approach Pos", "Mount Approach Position of Turret we have been asked to mount");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_MOUNT_APPROACH_POS, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Turret To Mount Approach Pos", "Mount Approach Position of Turret we have been asked to mount");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_SHOULD_DISMOUNT_TURRET, false, 3u, 1u, "Should Dismount Turret", "Should Dismount Turret");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_SHOULD_DISMOUNT_TURRET, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Should Dismount Turret", "Should Dismount Turret");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_USE_TURRET_BEHAVIOUR, false, 3u, 1u, "Use Turret Behaviour", "Use Turret Behaviour");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_USE_TURRET_BEHAVIOUR, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Use Turret Behaviour", "Use Turret Behaviour");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_FORCED_TO_MOUNT_TURRET, false, 3u, 1u, "Is Forced Turret Use", "Turret use requested by message.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_FORCED_TO_MOUNT_TURRET, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Is Forced Turret Use", "Turret use requested by message.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_USE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TURRET), 1u, 3u, "Requested Turret To Use", "The turret the AI has been requested to use (by squad or message).");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_USE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TURRET), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Requested Turret To Use", "The turret the AI has been requested to use (by squad or message).");
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_USE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TURRET), 2u, 1u, "Requested Turret To Use", "The turret the AI has been requested to use (by squad or message).");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_TO_USE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TURRET), Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Requested Turret To Use", "The turret the AI has been requested to use (by squad or message).");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_IDLE_AIM_POS, Asura_Maths::ZeroVector3, 1u, 1u, "Turret Idle Aim Pos", "A random generated aim position vector in the turrets field of fire");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_TURRET_IDLE_AIM_POS, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ, "Turret Idle Aim Pos", "A random generated aim position vector in the turrets field of fire");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_TACTICAL_NODE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TACTICALNODE), 3u, 1u, "Current Tactical Node", "The AI's current Tactical Node.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_TACTICAL_NODE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TACTICALNODE), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Current Tactical Node", "The AI's current Tactical Node.");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_ROLE, Asura_Enum_Wrapper(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH), 1u, 3u, "Current Role", "The role in the squad the AI is currently performing.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_ROLE, Asura_Enum_Wrapper(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Current Role", "The role in the squad the AI is currently performing.");
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_ROLE, Asura_Enum_Wrapper(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH), 2u, 1u, "Current Role", "The role in the squad the AI is currently performing.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_ROLE, Asura_Enum_Wrapper(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH), Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Current Role", "The role in the squad the AI is currently performing.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET, Asura_Guid_Wrapper(ASURA_GUID_UNREGISTERED), 1u, 3u, "Current Target", "The current target assigned by the squad.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET, Asura_Guid_Wrapper(ASURA_GUID_UNREGISTERED), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Current Target", "The current target assigned by the squad.");
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET, Asura_Guid_Wrapper(ASURA_GUID_UNREGISTERED), 2u, 1u, "Current Target", "The current target assigned by the squad.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET, Asura_Guid_Wrapper(ASURA_GUID_UNREGISTERED), Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Current Target", "The current target assigned by the squad.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET_POS, Asura_Maths::ZeroVector3, 1u, 3u, "Current Target Position", "The position of the current target assigned by the squad.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET_POS, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Current Target Position", "The position of the current target assigned by the squad.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_ROLE, Asura_Enum_Wrapper(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH), 1u, 3u, "Desired Role", "The role the squad would like the AI to perform.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_ROLE, Asura_Enum_Wrapper(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Desired Role", "The role the squad would like the AI to perform.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET, Asura_Guid_Wrapper(ASURA_GUID_UNREGISTERED), 1u, 3u, "Desired Target", "The target the squad would like the AI to use.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET, Asura_Guid_Wrapper(ASURA_GUID_UNREGISTERED), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Desired Target", "The target the squad would like the AI to use.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET_POS, Asura_Maths::ZeroVector3, 1u, 3u, "Desired Target Position", "The position of the newly desired target.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET_POS, Asura_Maths::ZeroVector3, Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Desired Target Position", "The position of the newly desired target.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_FORCED_TARGET, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, 0), 3u, 3u, "Forced Target", "A forced or specific target set by message usually");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_FORCED_TARGET, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, 0), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Forced Target", "A forced or specific target set by message usually");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_COVERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), 1u, 3u, "Desired Coverpoint", "The coverpoint we would like to be using.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_COVERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Desired Coverpoint", "The coverpoint we would like to be using.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_COVERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), 1u, 3u, "Current Coverpoint", "The coverpoint we are currently using.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_COVERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Current Coverpoint", "The coverpoint we are currently using.");
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_COVERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), 2u, 1u, "Current Coverpoint", "The coverpoint we are currently using.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_COVERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Current Coverpoint", "The coverpoint we are currently using.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_RETURN_TO_COVER_ANIM, Asura_Hash_ID_Wrapper(0u), 1u, 3u, "Return To Cover Anim", "The animation used to return to cover.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_RETURN_TO_COVER_ANIM, Asura_Hash_ID_Wrapper(0u), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Return To Cover Anim", "The animation used to return to cover.");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_SNIPERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), 1u, 3u, "Desired Sniper Point", "The Sniper Point we would like to be using.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_DESIRED_SNIPERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Desired Sniper Point", "The Sniper Point we would like to be using.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), 1u, 3u, "Current Sniper Point", "The Sniper Point we are currently using.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Current Sniper Point", "The Sniper Point we are currently using.");
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), 2u, 1u, "Current Sniper Point", "The Sniper Point we are currently using.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Current Sniper Point", "The Sniper Point we are currently using.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_AT_SNIPERPOINT, false, 3u, 1u, "Is at Sniper Point", "Is at Sniper Point");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_AT_SNIPERPOINT, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Is at Sniper Point", "Is at Sniper Point");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_ALERT_STATE, Asura_Enum_Wrapper(SNIPER2_ALERT_STATE_PASSIVE, s_uSNIPER2_AI_ALERT_STATE_ENUM_HASH), 3u, 3u, "Alert State", "The AI's current state of alertness.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_ALERT_STATE, Asura_Enum_Wrapper(SNIPER2_ALERT_STATE_PASSIVE, s_uSNIPER2_AI_ALERT_STATE_ENUM_HASH), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Alert State", "The AI's current state of alertness.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_INITIALLY_ALERTED, false, 3u, 3u, "Is Initially Alerted", "Whether the AI has just been increased to alert or aggressive state.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_INITIALLY_ALERTED, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Is Initially Alerted", "Whether the AI has just been increased to alert or aggressive state.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_NUM_RECENT_SHOTS_HEARD, 0, 3u, 1u, "Num Recent Shots Heard", "The number of sniper rifle shots this AI has heard in the recent past ('recent' being a blueprinted value)");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_NUM_RECENT_SHOTS_HEARD, 0, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Num Recent Shots Heard", "The number of sniper rifle shots this AI has heard in the recent past ('recent' being a blueprinted value)");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CONTENT_WITH_ROLE, true, 1u, 3u, "Is Content With Role", "Whether the AI is happy to continue performing the currently assigned role or would like the squad to change it.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CONTENT_WITH_ROLE, true, Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Is Content With Role", "Whether the AI is happy to continue performing the currently assigned role or would like the squad to change it.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CHANCE_TO_EXIT_INITIALALERT, 1.0f, 3u, 1u, "InitialAlert Exit Probability", "Probability of exiting initially alert based on current number of recent shots heard.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_CHANCE_TO_EXIT_INITIALALERT, 1.0f, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "InitialAlert Exit Probability", "Probability of exiting initially alert based on current number of recent shots heard.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_MAX_NUM_INITIALALERT_SHOTS, 0, 3u, 1u, "Max InitialAlert Shots", "The maximum number of shots that can be heard while still in the Initially Alerted state.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_MAX_NUM_INITIALALERT_SHOTS, 0, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Max InitialAlert Shots", "The maximum number of shots that can be heard while still in the Initially Alerted state.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_INITIALALERT_EXIT_DISTANCE, 20.0f, 3u, 1u, "Close Shot Distance", "Distance within which sniper rifle shots automatically end the Initially Alerted state.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_INITIALALERT_EXIT_DISTANCE, 20.0f, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Close Shot Distance", "Distance within which sniper rifle shots automatically end the Initially Alerted state.");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_INDOORS, false, 3u, 1u, "Is Indoors", "Is Indoors");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_INDOORS, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Is Indoors", "Is Indoors");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_WEAPON_TYPE, Asura_Enum_Wrapper(SNIPER2_AI_WEAPON_OTHER, s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH), 3u, 1u, "Weapon Type", "The AI's current weapon.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_WEAPON_TYPE, Asura_Enum_Wrapper(SNIPER2_AI_WEAPON_OTHER, s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH), Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Weapon Type", "The AI's current weapon.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_ACTIVELY_AVOIDING, false, 3u, 1u, "Actively Avoiding", "Whether the AI is actively avoiding an object.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_ACTIVELY_AVOIDING, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Actively Avoiding", "Whether the AI is actively avoiding an object.");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_PATH_LENGTH_REMAINING, 0.0f, 3u, 1u, "Path Length Remaining", "Length of path to destination if moving (0 otherwise).");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_PATH_LENGTH_REMAINING, 0.0f, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Path Length Remaining", "Length of path to destination if moving (0 otherwise).");
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_PLAYING_FLINCH, false, 3u, 1u, "Is Playing Flinch", "Whether a flinch animation is currently being played.");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_AI_IS_PLAYING_FLINCH, false, Asura_Ent_Prop::VIS_BT | Asura_Ent_Prop::VIS_STATIC_MESSAGES, Asura_Ent_Prop::CAN_READ, "Is Playing Flinch", "Whether a flinch animation is currently being played.");
 
 
 
-    xEnumerator.Enumerate(SNIPER2_ENT_PROP_SQUAD_SEARCHED_NODE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_Node), 1u, 3u, "Add Node To Searched List", "Add Node To Searched List used by Squad");
+    xEnumerator.Enumerate(SNIPER2_ENT_PROP_SQUAD_SEARCHED_NODE, Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_Node), Asura_Ent_Prop::VIS_BT, Asura_Ent_Prop::CAN_READ | Asura_Ent_Prop::CAN_WRITE, "Add Node To Searched List", "Add Node To Searched List used by Squad");
 
 }
 
