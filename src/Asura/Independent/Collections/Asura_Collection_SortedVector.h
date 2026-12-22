@@ -3,9 +3,6 @@
 #include "Collections/Asura_Collection.h"
 #include "Collections/Asura_Collection_Vector.h"
 
-struct Asura_CollectionTag_SortedData;
-template <typename T> class Asura_ConstIterator_RandomAccess;
-template <typename T> class Asura_Iterator_RandomAccess;
 
 
 
@@ -57,7 +54,10 @@ template <typename T> class Asura_Iterator_RandomAccess;
 
 
 
-// pdbx: class template (15 instances in PDB); trait-varying methods omitted
+
+
+
+
 template <typename T1, typename T2, typename T3>
 class Asura_Collection_SortedVector : public Asura_Collection {
 public:
@@ -69,9 +69,9 @@ public:
     typedef T2 SerialisationDataType;
     typedef T3 CmpType;
     typedef Asura_CollectionTag_SortedData CategoryType;
-    typedef Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > Iterator;
-    typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > ConstIterator;
-    typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > SaveIterator;
+    typedef typename MyCollection::Iterator Iterator;
+    typedef typename MyCollection::ConstIterator ConstIterator;
+    typedef typename MyCollection::SaveIterator SaveIterator;
 
 
 
@@ -91,14 +91,14 @@ public:
 
     Asura_Collection_SortedVector(Asura_CollectionHelper_Allocation *pxAllocator = 0);
     Asura_Collection_SortedVector(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = 0);
-    Asura_Collection_SortedVector(const Asura_Collection_SortedVector<T1, T2, T3> &);
-    Asura_Collection_SortedVector<T1, T2, T3> &operator=(const Asura_Collection_SortedVector<T1, T2, T3> &);
+    Asura_Collection_SortedVector(const Asura_Collection_SortedVector<T1, T2, T3> &xOther);
+    Asura_Collection_SortedVector<T1, T2, T3> &operator=(const Asura_Collection_SortedVector<T1, T2, T3> &xOther);
     Iterator BeginIteration();
     ConstIterator BeginIteration() const;
     SaveIterator BeginSaveIteration() const;
     bool Insert(const T2 &xData);
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > InsertReturningIterator(const T2 &xData);
-    bool Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, const T2 &xData);
+    Iterator InsertReturningIterator(const T2 &xData);
+    bool Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData);
     bool Erase(Iterator &xIterator);
     bool Erase(typename Asura_Collection_Vector_Param<T1>::Type xKey);
     void Clear();
@@ -107,9 +107,9 @@ public:
     bool Contains(typename Asura_Collection_Vector_Param<T1>::Type xKey) const;
     const T2 *GetBack() const;
     const T2 *GetFront() const;
-
-
-
+    Iterator InsertReturningIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData);
+    bool FindIndex(typename Asura_Collection_Vector_Param<T1>::Type xKey, unsigned int &uIndex) const;
+    bool IsIndexValid(const unsigned int uIndex) const;
 
 
 
@@ -173,9 +173,9 @@ public:
     ConstIterator GetEnd() const { return m_xMyCollection.GetEnd(); }
 
 private:
-    /* 0x0004 */ Asura_Collection_Vector<T2> m_xMyCollection;
-    // pdbx: omitted 16 method(s) with varying/trait-dependent signatures
+    /* 0x0004 */ MyCollection m_xMyCollection;
 };
+
 
 
 
@@ -252,7 +252,7 @@ bool Asura_Collection_SortedVector<T1, T2, T3>::Insert(const T2 &xData)
 }
 // match: 0x017B9400
 template <typename T1, typename T2, typename T3>
-Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > Asura_Collection_SortedVector<T1, T2, T3>::InsertReturningIterator(const T2 &xData)
+typename Asura_Collection_SortedVector<T1, T2, T3>::Iterator Asura_Collection_SortedVector<T1, T2, T3>::InsertReturningIterator(const T2 &xData)
 {
     Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xData, T3());
 
@@ -262,7 +262,7 @@ Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > Asura_Collection_Sorte
 
 // match: 0x00D90DF0
 template <typename T1, typename T2, typename T3>
-bool Asura_Collection_SortedVector<T1, T2, T3>::Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, const T2 &xData)
+bool Asura_Collection_SortedVector<T1, T2, T3>::Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData)
 {
     Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xKey, T3());
 

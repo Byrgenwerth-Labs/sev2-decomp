@@ -70,8 +70,8 @@ public:
     NodeType *VisitNode() { m_eState = NODE_VISITED; return m_pxNode; }
     // match: 0x00BE5F40
     NodeType *VisitHigherNode() { m_eState = HIGHER_NODE_VISITED; return m_pxNode->GetHigherNode(); }
+    // match: 0x012C9260
     NodeType *GetNode() { return m_pxNode; }
-    const NodeType *GetNode() const;
     // match: 0x00CBD160
     KeyType GetKey() { return m_pxNode->GetKey(); }
     // match: 0x00BE3990
@@ -85,7 +85,7 @@ public:
     // match: 0x00CBEBB0
     bool HasVisitedHigherNode() const { return m_eState >= HIGHER_NODE_VISITED; }
     bool HasNotVisitedAnyNodes() const;
-
+    const NodeType *GetNode() const;
 private:
 
     NodeType *m_pxNode;
@@ -144,11 +144,11 @@ public:
     const DataType *GetDataPointer() const { const DataType *pxData; m_pxCurrentElement->GetData(pxData); return pxData; }
     // match: 0x00BE3940
     bool IsIterating() const { return m_pxCurrentElement != NULL; }
+    // match: 0x01293C40
     bool IsDone() const { return m_pxCurrentElement == NULL; }
     // match: 0x00BE38A0
     bool IsValid() const { return IsIterating(); }
     bool IsInvalid() const;
-
     bool operator==(const Asura_ConstIterator_BinaryTree &xRHS) const;
     bool operator!=(const Asura_ConstIterator_BinaryTree &xRHS) const;
 

@@ -8,14 +8,14 @@
 #include "Collections/Asura_Pair.h"
 #include "Core/Asura_GeneralPurposeFunctors.h"
 
-class Asura_CollectionHelper_Allocation;
-struct Asura_CollectionTag_SortedKeyData;
-template <typename T> class Asura_Collection_Vector;
-template <typename T> class Asura_ConstIterator_RandomAccess;
-namespace Asura_GeneralPurposeFunctors { template <typename T> struct LessThan; }
-template <typename T1, typename T2> class Asura_IteratorAdapter_KeyDataPair;
-template <typename T> class Asura_Iterator_RandomAccess;
-template <typename T1, typename T2> struct Asura_Pair_ReadFirst;
+
+
+
+
+
+
+
+
 
 
 
@@ -67,25 +67,25 @@ class Asura_Collection_MultiMap : public Asura_Collection {
 public:
     typedef Asura_Collection PARENT;
     typedef Asura_Pair<T1, T2> KeyDataPair;
-    typedef Asura_Collection_SortedVector<T1, Asura_Pair<T1, T2>, Asura_Map_CompareKey<Asura_Pair<T1, T2>, T1, Asura_Pair_ReadFirst<Asura_Pair<T1, T2>, T1>, Asura_GeneralPurposeFunctors::LessThan<T1> > > MyCollection;
-    typedef Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > MyIterator;
-    typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > MyConstIterator;
+    typedef Asura_Collection_SortedVector<T1, KeyDataPair, Asura_Map_CompareKey<KeyDataPair, T1, Asura_Pair_ReadFirst<KeyDataPair, T1>, Asura_GeneralPurposeFunctors::LessThan<T1> > > MyCollection;
+    typedef typename MyCollection::Iterator MyIterator;
+    typedef typename MyCollection::ConstIterator MyConstIterator;
     typedef T1 KeyType;
     typedef T2 DataType;
-    typedef Asura_Pair<T1, T2> SerialisationDataType;
-    typedef Asura_Map_CompareKey<Asura_Pair<T1, T2>, T1, Asura_Pair_ReadFirst<Asura_Pair<T1, T2>, T1>, Asura_GeneralPurposeFunctors::LessThan<T1> > CmpType;
+    typedef KeyDataPair SerialisationDataType;
+    typedef typename MyCollection::CmpType CmpType;
     typedef Asura_CollectionTag_SortedKeyData CategoryType;
-    typedef Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> Iterator;
-    typedef Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> ConstIterator;
-    typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > SaveIterator;
+    typedef Asura_IteratorAdapter_KeyDataPair<MyIterator, T2> Iterator;
+    typedef Asura_IteratorAdapter_KeyDataPair<MyConstIterator, const T2> ConstIterator;
+    typedef typename MyCollection::SaveIterator SaveIterator;
 
     Asura_Collection_MultiMap(Asura_CollectionHelper_Allocation *pxAllocator = 0);
     Asura_Collection_MultiMap(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = 0);
-    Asura_Collection_MultiMap(const Asura_Collection_MultiMap<T1, T2> &);
-    Asura_Collection_MultiMap<T1, T2> &operator=(const Asura_Collection_MultiMap<T1, T2> &);
+    Asura_Collection_MultiMap(const Asura_Collection_MultiMap<T1, T2> &xOther);
+    Asura_Collection_MultiMap<T1, T2> &operator=(const Asura_Collection_MultiMap<T1, T2> &xOther);
     bool Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData);
-    bool Insert(const Asura_Pair<T1, T2> &);
-    Iterator InsertReturningIterator(const Asura_Pair<T1, T2> &);
+    bool Insert(const KeyDataPair &xData);
+    Iterator InsertReturningIterator(const KeyDataPair &xData);
     Iterator InsertReturningIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData);
     Iterator FindIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey);
     ConstIterator FindIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey) const;
@@ -210,20 +210,20 @@ public:
     typedef Asura_Collection_MultiMap<T1, T2> MyCollection;
     typedef T1 KeyType;
     typedef T2 DataType;
-    typedef Asura_Pair<T1, T2> SerialisationDataType;
-    typedef Asura_Map_CompareKey<Asura_Pair<T1, T2>, T1, Asura_Pair_ReadFirst<Asura_Pair<T1, T2>, T1>, Asura_GeneralPurposeFunctors::LessThan<T1> > CmpType;
+    typedef typename MyCollection::SerialisationDataType SerialisationDataType;
+    typedef typename MyCollection::CmpType CmpType;
     typedef Asura_CollectionTag_SortedKeyData CategoryType;
-    typedef Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> Iterator;
-    typedef Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> ConstIterator;
-    typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > SaveIterator;
+    typedef typename MyCollection::Iterator Iterator;
+    typedef typename MyCollection::ConstIterator ConstIterator;
+    typedef typename MyCollection::SaveIterator SaveIterator;
 
     Asura_Collection_Map(Asura_CollectionHelper_Allocation *pxAllocator = NULL);
     Asura_Collection_Map(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = NULL);
-    Asura_Collection_Map(const Asura_Collection_Map<T1, T2> &);
-    Asura_Collection_Map<T1, T2> &operator=(const Asura_Collection_Map<T1, T2> &);
-    bool Insert(const Asura_Pair<T1, T2> &);
+    Asura_Collection_Map(const Asura_Collection_Map<T1, T2> &xOther);
+    Asura_Collection_Map<T1, T2> &operator=(const Asura_Collection_Map<T1, T2> &xOther);
+    bool Insert(const Asura_Pair<T1, T2> &xData);
     bool Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData);
-    Iterator InsertReturningIterator(const Asura_Pair<T1, T2> &);
+    Iterator InsertReturningIterator(const Asura_Pair<T1, T2> &xData);
     Iterator InsertReturningIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData);
     const T2 *GetBack() const;
     const T2 *GetFront() const;
@@ -420,7 +420,7 @@ typename Asura_Collection_MultiMap<T1, T2>::SaveIterator Asura_Collection_MultiM
 template <typename T1, typename T2>
 bool Asura_Collection_MultiMap<T1, T2>::Insert(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData)
 {
-    Asura_Pair<T1, T2> xPair(xKey, xData);
+    KeyDataPair xPair(xKey, xData);
 
     return m_xMyCollection.Insert(xPair);
 }
@@ -429,14 +429,14 @@ bool Asura_Collection_MultiMap<T1, T2>::Insert(typename Asura_Collection_Vector_
 template <typename T1, typename T2>
 typename Asura_Collection_MultiMap<T1, T2>::Iterator Asura_Collection_MultiMap<T1, T2>::InsertReturningIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey, typename Asura_Collection_Vector_Param<T2>::Type xData)
 {
-    Asura_Pair<T1, T2> xPair(xKey, xData);
+    KeyDataPair xPair(xKey, xData);
     MyIterator xIterator = m_xMyCollection.InsertReturningIterator(xPair);
 
     return Iterator(xIterator);
 }
 // match: 0x012C1CC0
 template <typename T1, typename T2>
-bool Asura_Collection_MultiMap<T1, T2>::Insert(const Asura_Pair<T1, T2> &xData)
+bool Asura_Collection_MultiMap<T1, T2>::Insert(const KeyDataPair &xData)
 {
     return m_xMyCollection.Insert(xData);
 }
@@ -470,7 +470,7 @@ bool Asura_Collection_MultiMap<T1, T2>::Erase(Iterator &xIterator)
 template <typename T1, typename T2>
 T2 *Asura_Collection_MultiMap<T1, T2>::GetBack()
 {
-    Asura_Pair<T1, T2> *pxPair = m_xMyCollection.GetBack();
+    KeyDataPair *pxPair = m_xMyCollection.GetBack();
 
     return pxPair == NULL ? NULL : pxPair->GetPointer2();
 }
@@ -486,7 +486,7 @@ T2 *Asura_Collection_MultiMap<T1, T2>::GetBack()
 template <typename T1, typename T2>
 T2 *Asura_Collection_MultiMap<T1, T2>::GetFront()
 {
-    Asura_Pair<T1, T2> *pxPair = m_xMyCollection.GetFront();
+    KeyDataPair *pxPair = m_xMyCollection.GetFront();
 
     return pxPair == NULL ? NULL : pxPair->GetPointer2();
 }
