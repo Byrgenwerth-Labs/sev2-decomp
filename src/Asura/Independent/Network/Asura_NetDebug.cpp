@@ -1353,36 +1353,46 @@ void Asura_NetDebug_TrafficStats::EnableTrafficStats(bool bEnable)
     CheckNetworkMsgLogSettings();
 }
 
+
 // match: 0x01041740
-// stop: CRC: no $LN solution (9 labels, 1 static); blocks per the PDB
 void Asura_NetDebug_TrafficStats::StartWritingLogs()
 {
     s_fTimeOfLastExternalLog = 0.0f;
+
     Asura_StringBuffer<2048> xOutput;
+
     for (int iMode = 0; iMode < DISPLAY_MODE_MAX; ++iMode)
     {
         const Asura_NetDebug_Mode_Info &xMode = axASURA_NETDEBUG_MODE_INFO[iMode];
+
         xOutput.MakeBlank();
+
         if (xMode.m_szLogFileName != NULL)
+
         {
             xOutput += "NetStats Logfile";
+
             xOutput += "\n\nData, ";
             xOutput += xMode.m_szName;
             xOutput += "\nScale, ";
             xOutput += xMode.m_szScale;
+
             xOutput += "\n\nTransport, ";
             xOutput += (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_UDP) ? "UDP" : "TCP";
+
             if (iMode < DISPLAY_LATENCY_PER_MACHINE)
             {
                 xOutput += "\nSent, ";
                 xOutput += Asura_Network::GetMsgLogSent() ? "YES" : "NO";
                 xOutput += "\nReceived, ";
                 xOutput += Asura_Network::GetMsgLogReceived() ? "YES" : "NO";
+
                 return;
             }
 
             xOutput += "\n\nBuild, ";
             xOutput += GetBuildStamp();
+
             xOutput += "\n\nLocal Start Time, ";
             xOutput += GetCurrentDateAndTimeString();
 
@@ -1392,70 +1402,60 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
             case DISPLAY_MEAN_DATA_PER_SECOND_BY_ENTITY_TYPE:
             case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_MESSAGE_TYPE:
             case DISPLAY_MEAN_MESSAGES_PER_SECOND_BY_ENTITY_TYPE:
-                xOutput += "\n\n[Copy and paste column headers here from last column, below]";
-                break;
+                {
+                    xOutput += "\n\n[Copy and paste column headers here from last column, below]";
+
+                    break;
+                }
+
             case DISPLAY_TOTAL_BANDWIDTH_PLUS_PER_MACHINE:
             case DISPLAY_LATENCY_PER_MACHINE:
             case DISPLAY_PACKETLOSS_PER_MACHINE:
             case DISPLAY_OUTGOING_BUFFER_USAGE_PER_MACHINE:
                 {
                     xOutput += "\n\n";
+
                     xOutput += "ServerTime";
                     xOutput += ",";
+
                     xOutput += "Frame";
                     xOutput += ",";
+
                     if (iMode == DISPLAY_TOTAL_BANDWIDTH_PLUS_PER_MACHINE)
                     {
                         xOutput += "Total,";
                     }
 
+
+
                     unsigned int uNumMachines = Asura_NetTransport_System::IsGameNetworkingInitialised() ? Asura_NetTransport_System::GetMaxNumberOfMachines() : 18;
+
                     for (unsigned int uMachine = 0; uMachine < uNumMachines; ++uMachine)
                     {
                         xOutput += "Machine ";
+
+
+
+
                         switch (Asura_NetDebug::GetTransportMode())
+
                         {
                         case ASURA_NETDEBUG_MESSAGE_UDP:
-                            xOutput += uMachine;
-                            break;
+                            {
+                                xOutput += uMachine;
+                                break;
+                            }
+
+
+
                         case ASURA_NETDEBUG_MESSAGE_TCP:
                             {
                                 char acMachine[2];
                                 acMachine[0] = static_cast<char>('A' + uMachine); acMachine[1] = '\0';
-
                                 xOutput += acMachine;
                                 break;
                             }
                         default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                             ASURA_ASSERT(false, "");
                             break;
                         }
@@ -1463,6 +1463,9 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
                     }
                 }
                 break;
+            default:
+                break;
+
             }
 
             if (xOutput.GetLength() != 0)
@@ -1472,9 +1475,6 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
         }
     }
 }
-
-
-
 // match: 0x01041FC0
 void Asura_NetDebug_TrafficStats::StopWritingLogs()
 {
