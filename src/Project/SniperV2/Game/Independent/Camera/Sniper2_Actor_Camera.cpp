@@ -2132,9 +2132,9 @@ bool Sniper2_Actor_Camera::GetAudioListenerPositionOverride(Asura_Vector_3 *pxLi
 
 }
 // match: 0x0176DCB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Actor_Camera::GetCameraNearClipOverride
-bool Sniper2_Actor_Camera::GetCameraNearClipOverride(float *pfNearClip) const
-{
+bool Sniper2_Actor_Camera::GetCameraNearClipOverride(float *pfNearClip) const {
 
     if (m_eCurrentMode == FIRST_PERSON_CAM && !m_bInTransition) {
         Asura_Collision_Box xTestBox(-dvs_fSniper2_NearClipSafety_HalfWidth, dvs_fSniper2_NearClipSafety_HalfWidth, -dvs_fSniper2_NearClipSafety_HalfHeight, dvs_fSniper2_NearClipSafety_HalfHeight, 0.0f, dvs_fSniper2_NearClipSafety_Depth);
