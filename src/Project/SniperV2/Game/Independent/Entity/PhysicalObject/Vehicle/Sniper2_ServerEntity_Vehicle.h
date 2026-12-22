@@ -45,7 +45,8 @@ public:
         /* 0x0000 */ unsigned int m_uPassengerIndex;
         /* 0x0004 */ Sniper2_ServerEntity_Vehicle::DismountDirection m_uDismountDirection;
     };
-    static Sniper2_ServerEntity_Vehicle *FindEntity(unsigned int uGUID);
+    // match: 0x0143FBC0
+    static Sniper2_ServerEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ServerEntity_Vehicle> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
@@ -64,7 +65,6 @@ public:
     virtual void CreateAndAddPassenger(unsigned int uPassengerGuid, unsigned int uPassengerBPHashID, unsigned int uPassengerIndex); // vtable +0x58
     virtual void ReAddPassenger(Sniper2_ServerEntity_Actor *pxPassenger, unsigned int uPassengerIndex); // vtable +0x5C
     void GetSurfaceNormalOurPosition(Asura_Vector_3 &xSurfaceNormal);
-    const Asura_OBB &GetCollisionAvoidanceOBB() const;
 
     // match: 0x015D94E0
     virtual void SetMovementAngle(float fAngle) {} // vtable +0x60
@@ -77,8 +77,8 @@ public:
     // match: 0x015E03A0
     Sniper2_Brain_Vehicle *GetVehicleBrain() const { return static_cast<Sniper2_Brain_Vehicle *>(GetBrain()); }
 
-
-
+    // match: 0x0143FC20
+    const Asura_OBB &GetCollisionAvoidanceOBB() const { return m_xCollisionAvoidanceOBB; }
 
 
 
@@ -86,9 +86,9 @@ public:
 
     // match: 0x01476D00
     void SetMovementMode(unsigned int uMoveMode) { m_eMovementState = uMoveMode; }
-    unsigned int GetMovementMode() const;
+    // match: 0x01440BD0
+    unsigned int GetMovementMode() const { return m_eMovementState; }
     void PassengerHasDismounted(unsigned int uPassengerGuid);
-
     // match: 0x015D95E0
     virtual void DriverIsDismounting(bool bIsFastMethod) {} // vtable +0x70
     // match: 0x015D9620
