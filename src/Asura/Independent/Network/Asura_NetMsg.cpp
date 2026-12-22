@@ -4352,8 +4352,8 @@ void Asura_NetMsg_TestClass_Approximations::ChangeAllFields()
 }
 
 
-
 // match: 0x010616A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void ExactTestsNetMsgTest::PerformTest() {
     Asura_NetMsg_UpdateData xUpdateData;
     Asura_NetMsg_UpdateData *apxUpdateData[1] = { &xUpdateData };

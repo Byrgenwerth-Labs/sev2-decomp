@@ -1794,9 +1794,9 @@ void Asura_ServerEntity_PhysicalObject::InitialiseWaypointLinkBlockCalculations(
         s_uNumLinksToBlock = 0;
     }
 }
+
 // match: 0x00E38A70
-void Asura_ServerEntity_PhysicalObject::ShutdownWaypointLinkBlockCalculations()
-{
+void Asura_ServerEntity_PhysicalObject::ShutdownWaypointLinkBlockCalculations() {
     if (WaypointLinkBlockCalculationsInitialised()) {
 
         delete[] s_pusWaypoints;
