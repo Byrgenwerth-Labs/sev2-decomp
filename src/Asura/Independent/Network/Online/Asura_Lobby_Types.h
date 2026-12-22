@@ -19,11 +19,11 @@ public:
 class Asura_Lobby_MigrationConnectData : public Asura_Lobby_GameConnectData {
 public:
     typedef Asura_Lobby_GameConnectData PARENT;
-    void Fill(bool bInGame);
+    // match: 0x010A6C40
+    void Fill(bool bInGame) { PARENT::Fill(); m_bInGame = bInGame; }
     void ChangeByteOrder();
     /* 0x0028 */ bool m_bInGame;
 };
-
 
 
 

@@ -58,7 +58,8 @@ public:
     bool IsActive() { return GetState() != ASURA_RS_CLIENT_STATE_INACTIVE; }
     // match: 0x01081BF0
     bool IsConnected() { return GetState() == ASURA_RS_CLIENT_STATE_CONNECTED; }
-    void SetCallback_Disconnection(void (__cdecl *pfnCallback)(ASURA_RELIABLE_SOCKET_DISCONNECT_REASON));
+    // match: 0x0109F1A0
+    void SetCallback_Disconnection(void (__cdecl *pfnCallback)(ASURA_RELIABLE_SOCKET_DISCONNECT_REASON)) { m_pfnCallback_Disconnection = pfnCallback; }
     // match: 0x01081C60
     void SetCallback_Message(void (__cdecl *pfnCallback)(unsigned short, unsigned short, const char *)) { m_pfnCallback_Message = pfnCallback; }
     static Asura_ReliableSocket_Client *Create(bool bForceTCP);
@@ -69,7 +70,6 @@ protected:
     /* 0x0008 */ void (__cdecl *m_pfnCallback_Message)(unsigned short, unsigned short, const char *);
 };
 #include "Debugging/Asura_Assert.h"
-
 // match: 0x014199E0
 template<typename T>
 const T *Asura_ReliableSocket_CheckAndExtractData(const void *pData, const unsigned int uDataSize)
@@ -99,7 +99,8 @@ public:
     bool IsActive() { return GetState() != ASURA_RS_LISTENER_STATE_INACTIVE; }
     // match: 0x01081D20
     void SetCallback_Connection(int (__cdecl *pfnCallback)(const Asura_ReliableConnectionID &, unsigned short, const char *)) { m_pfnCallback_Connection = pfnCallback; }
-    void SetCallback_InitialData(void (__cdecl *pfnCallback)(const Asura_ReliableConnectionID &));
+    // match: 0x0109EBC0
+    void SetCallback_InitialData(void (__cdecl *pfnCallback)(const Asura_ReliableConnectionID &)) { m_pfnCallback_InitialData = pfnCallback; }
     // match: 0x01081D70
     void SetCallback_Disconnection(void (__cdecl *pfnCallback)(const Asura_ReliableConnectionID &, ASURA_RELIABLE_SOCKET_DISCONNECT_REASON)) { m_pfnCallback_Disconnection = pfnCallback; }
     // match: 0x01081DC0
@@ -120,7 +121,6 @@ protected:
     /* 0x000C */ void (__cdecl *m_pfnCallback_Disconnection)(const Asura_ReliableConnectionID &, ASURA_RELIABLE_SOCKET_DISCONNECT_REASON);
     /* 0x0010 */ void (__cdecl *m_pfnCallback_Message)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *);
 };
-
 // pdbx: 0x9DCB, 1 bytes
 class Asura_ReliableSocket_Info {
 public:
@@ -299,7 +299,8 @@ public:
     Asura_ReliableConnectionID &operator=(const Asura_ReliableConnectionID &xOther) { m_uValue = xOther.m_uValue; return *this; }
     bool operator<=(const Asura_ReliableConnectionID &) const;
     bool operator>=(const Asura_ReliableConnectionID &) const;
-    bool operator<(const Asura_ReliableConnectionID &xOther) const;
+    // match: 0x010B2440
+    bool operator<(const Asura_ReliableConnectionID &xOther) const { return m_uValue < xOther.m_uValue; }
     bool operator>(const Asura_ReliableConnectionID &) const;
     // match: 0x01082550
     bool operator==(const Asura_ReliableConnectionID &xOther) const { return m_uValue == xOther.m_uValue; }
@@ -314,5 +315,4 @@ private:
     /* 0x0000 */ unsigned int m_uValue;
     static unsigned int s_uGenerator;
 };
-
 void Asura_ReliableSocket_UnitTest();
