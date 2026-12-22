@@ -66,11 +66,11 @@ public:
     virtual void UpdatePositionAndDirection(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection); // vtable +0x4C
     virtual void RenderDebugInfo();
 
-
-
+    // match: 0x01453FD0
+    Sniper2_Knowledge *GetBestHearingKnowledge() const { return m_pxBestHearingKnowledge; }
     // match: 0x014BFA10
     virtual Sniper2_Knowledge *GetBestKnowledge() const { return m_pxBestThreatKnowledge; }
-    Sniper2_Knowledge *GetBestHearingKnowledge() const;
+
     Sniper2_Knowledge *GetKnowledgeOfActor(const unsigned int uActorGuid);
     void UpdateKnowledgeFromSquad(const Sniper2_SquadTarget *pxTarget);
 

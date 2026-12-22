@@ -182,8 +182,8 @@ public:
 
 
 
-
-
+// match: 0x01458710
+inline float Sniper2_RangedWeapon_ClientEffectsHandler::GetGlintConeOuterRadius() { return s_fGlintConeOuterRadius; }
 // match: 0x016E1950
 inline unsigned int Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData::GetHashID() const { return m_uBlueprintHash; }
 
@@ -215,10 +215,10 @@ public:
     void Render();
     void Launch(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, const Asura_Vector_3 &xVel);
     // match: 0x016C81D0
-    void SetMaxTime(float fMaxTime) { m_fMaxTime = fMaxTime; }
+    void SetMaxTime(float fTime) { m_fMaxTime = fTime; }
     void SetMaxImpactsForSound(unsigned int uMaxImpacts);
     // match: 0x016C8220
-    void SetSoundEventHash(unsigned int uSoundHash) { m_uSoundEventHash = uSoundHash; }
+    void SetSoundEventHash(unsigned int uHash) { m_uSoundEventHash = uHash; }
     void SetFOVScaledVisibleDistanceFromCam(float fDist);
     // match: 0x016CD210
     bool NeedsRender() const { return m_bNeedsRender; }

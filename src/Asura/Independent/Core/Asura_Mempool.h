@@ -245,7 +245,7 @@ template<class T> class Asura_TrackingHandlePool;
 class Asura_ResizingMempool_Node {
     friend class Asura_ResizingMempool;
     static Asura_ResizingMempool_Node *Create(unsigned int, unsigned int, const char *, int);
-
+    friend class Asura_ResizingMempool_ConstIterator;
 
 
 
@@ -357,7 +357,7 @@ inline Asura_ResizingMempool_Node *Asura_ResizingMempool_Node::Create(unsigned i
 
 class Asura_ResizingMempool {
 public:
-
+    friend class Asura_ResizingMempool_ConstIterator;
 
 
 
@@ -443,7 +443,7 @@ public:
         Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
         Asura_ResizingMempool_Node **ppxPrevious = &m_pxHeadOfPoolList;
 
-        const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+        unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
 
         while (pxNode)
         {
@@ -451,7 +451,7 @@ public:
             {
 
                 {
-                    const unsigned int uOffset = static_cast<unsigned char *>(pMem) - pxNode->m_pucMemoryPool;
+                    unsigned int uOffset = static_cast<unsigned char *>(pMem) - pxNode->m_pucMemoryPool;
                     ASURA_ASSERT((uOffset / m_uElementSize) * m_uElementSize == uOffset, "Pointer not on element boundary!");
                 }
 
@@ -584,116 +584,116 @@ private:
 
 
 
+class Asura_ResizingMempool_ConstIterator {
+public:
 
 
+    Asura_ResizingMempool_ConstIterator(const Asura_ResizingMempool &xMemPool)
+        : m_xMemPool(xMemPool), m_pxCurrentNode(xMemPool.m_pxHeadOfPoolList), m_uCurrentNodeIndex(0), m_pucCurrentElement(NULL), m_uCurrentElementIndexInPool(0), m_pucUsedNodeBitList(NULL)
+    {
+        if (xMemPool.m_pxHeadOfPoolList != NULL && xMemPool.m_pxHeadOfPoolList->m_uNumAllocatedBlocks > 0) {
 
+            unsigned int uNumNodes = 0;
+            while (m_pxCurrentNode != NULL) {
 
+                m_pxCurrentNode = m_pxCurrentNode->m_pxNextNode;
+                uNumNodes++;
+            }
+            m_pxCurrentNode = xMemPool.m_pxHeadOfPoolList;
 
+            const unsigned int uNumChars = (uNumNodes * xMemPool.m_uNumElementsPerPool + 7) / 8;
+            m_pucUsedNodeBitList = new unsigned char[uNumChars];
+            Asura_Mem::Set(m_pucUsedNodeBitList, 0xFF, uNumChars);
 
+            unsigned int uNodeItr = 0;
+            const unsigned char *pucNextFreeElement = m_pxCurrentNode->m_pucNextFreeElement;
+            while (m_pxCurrentNode != NULL) {
 
+                while (pucNextFreeElement != NULL) {
 
+                    unsigned int uElementIndexInPool = (pucNextFreeElement - m_pxCurrentNode->m_pucMemoryPool) / m_xMemPool.m_uElementSize;
+                    unsigned int uAbsoluteElementIndex = uNodeItr * m_xMemPool.m_uNumElementsPerPool + uElementIndexInPool;
+                    unsigned int uCharIndex = uAbsoluteElementIndex / 8;
+                    unsigned int uBitIndex = uAbsoluteElementIndex - uCharIndex * 8;
 
+                    m_pucUsedNodeBitList[uCharIndex] &= ~(1 << uBitIndex);
 
+                    const unsigned char *const *ppucNextFreeElement = static_cast<const unsigned char *const *>(static_cast<const void *>(pucNextFreeElement)); // RULE-EXCEPTION: casts, the free list is stored in the free elements
+                    pucNextFreeElement = *ppucNextFreeElement;
+                }
+                m_pxCurrentNode = m_pxCurrentNode->m_pxNextNode;
+                uNodeItr++;
+            }
+            m_pxCurrentNode = xMemPool.m_pxHeadOfPoolList;
 
+            if (m_pxCurrentNode != NULL && (m_pucUsedNodeBitList[0] & 1)) {
 
+                m_pucCurrentElement = m_pxCurrentNode->m_pucMemoryPool;
+            }
+            else {
 
+                Next();
+            }
+        }
+    }
 
 
+    ~Asura_ResizingMempool_ConstIterator() {
+        if (m_pucUsedNodeBitList != NULL) {
 
+            delete[] m_pucUsedNodeBitList;
+        }
+    }
 
 
+    bool Done() const {
+        return m_pucCurrentElement == NULL;
+    }
 
 
+    bool Next() {
+        m_pucCurrentElement = NULL;
+        m_uCurrentElementIndexInPool++;
+        while (m_pucCurrentElement == NULL && m_pxCurrentNode != NULL) {
 
+            if (m_uCurrentElementIndexInPool < m_xMemPool.m_uNumElementsPerPool) {
 
+                unsigned int uAbsoluteElementIndex = m_uCurrentNodeIndex * m_xMemPool.m_uNumElementsPerPool + m_uCurrentElementIndexInPool;
+                unsigned int uCharIndex = uAbsoluteElementIndex / 8;
+                unsigned int uBitIndex = uAbsoluteElementIndex - uCharIndex * 8;
 
+                if (m_pucUsedNodeBitList[uCharIndex] & (1 << uBitIndex)) {
 
+                    m_pucCurrentElement = m_pxCurrentNode->m_pucMemoryPool + m_uCurrentElementIndexInPool * m_xMemPool.m_uElementSize;
+                }
+                else {
 
+                    m_uCurrentElementIndexInPool++;
+                }
+            }
+            else {
 
+                m_pxCurrentNode = m_pxCurrentNode->m_pxNextNode;
+                m_uCurrentNodeIndex++;
+                m_uCurrentElementIndexInPool = 0;
+            }
+        }
+        return !Done();
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x01881D90
+    const void *GetCurrent() const {
+        return m_pucCurrentElement;
+    }
+
+private:
+    const Asura_ResizingMempool &m_xMemPool;
+    const Asura_ResizingMempool_Node *m_pxCurrentNode;
+    unsigned int m_uCurrentNodeIndex;
+    const unsigned char *m_pucCurrentElement;
+    unsigned int m_uCurrentElementIndexInPool;
+    unsigned char *m_pucUsedNodeBitList;
+};
 
 
 

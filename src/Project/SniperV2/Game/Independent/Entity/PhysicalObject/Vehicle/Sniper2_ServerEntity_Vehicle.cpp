@@ -1439,8 +1439,8 @@ void Sniper2_ServerEntity_Vehicle::MakeClientUpdateMessage()
     Send(pxMsg, 2u);
 }
 
-
 // match: 0x015DDDE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_Brain *Sniper2_ServerEntity_Vehicle::CreateBrain()
 {
     SetBrainInterface(new Asura_PhysicalObject_BrainInterface(*this));

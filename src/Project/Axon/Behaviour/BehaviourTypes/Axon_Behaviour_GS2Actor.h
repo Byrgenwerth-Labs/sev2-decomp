@@ -52,10 +52,10 @@ public:
 
     // match: 0x01467680
     virtual const char *GetName() const { return "GS2 Actor"; }
-    void SetInitialNodeGuid(const unsigned int uGuid);
-    void SetTeleportToInitialNode(const bool bVal);
-
-
+    // match: 0x01879520
+    void SetInitialNodeGuid(const unsigned int uGuid) { m_uInitialNodeGuid = uGuid; }
+    // match: 0x01879570
+    void SetTeleportToInitialNode(const bool bVal) { m_bTeleportToInitialNode = bVal; }
 
 
 

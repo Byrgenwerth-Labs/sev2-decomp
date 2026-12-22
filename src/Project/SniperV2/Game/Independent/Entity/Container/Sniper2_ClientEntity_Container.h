@@ -32,11 +32,11 @@ protected:
     /* 0x0131 */ bool m_bIgnoreForMoves;
     /* 0x0132 */ bool m_bIgnoreForCover;
 public:
-    static Sniper2_ClientEntity_Container *FindEntity(unsigned int uGuid);
+    // match: 0x01455C70
+    static Sniper2_ClientEntity_Container *FindEntity(unsigned int uGuid) {
+        return static_cast<Sniper2_ClientEntity_Container *>(Asura_ClientEntity_Container::FindEntity(uGuid));
+    }
 };
-
-
-
 
 
 // match: 0x017218F0

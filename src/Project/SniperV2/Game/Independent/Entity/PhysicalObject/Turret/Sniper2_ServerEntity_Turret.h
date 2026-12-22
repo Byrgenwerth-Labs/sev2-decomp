@@ -63,9 +63,9 @@ public:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     void SetupInventory();
-    float GetHorizAngleLimit() const;
+    // match: 0x01457450
+    float GetHorizAngleLimit() const { return m_fHorizLimit; }
     float GetVertAngleLimit() const;
-
 
 
     // match: 0x015FEFC0

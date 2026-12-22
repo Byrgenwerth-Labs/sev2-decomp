@@ -982,9 +982,9 @@ void Sniper2_Actor_HUDPromptHandler::AddPrompt(SNIPER2_HUD_PROMPT_TYPE eType, SN
         AddPrompt_Internal(*pxPrompt);
     }
 }
+
 // match: 0x0170AFB0
-void Sniper2_Actor_HUDPromptHandler::AddPrompt_Internal(HUD_Prompt &xNewPrompt)
-{
+void Sniper2_Actor_HUDPromptHandler::AddPrompt_Internal(HUD_Prompt &xNewPrompt) {
     if (s_pxPromptHandler != NULL)
     {
 
