@@ -1087,50 +1087,50 @@ float Asura_NetTransport_System::GetPacketLossPercent()
     return 0.0f;
 } // pdbx: the closing brace's line entry is line 1088
 // match: 0x0106D450
-// stop: CRC relocation CRC differs on $LN/ucIgnore labels; bytes identical
 void Asura_NetTransport_System::UpdateLANSessions()
 {
     ASURA_ASSERT(IsInitialised(), "Asura Network Transport System not initialised");
     if (!Asura_NetTransport_System::IsInitialised()) return;
 
     ASURA_ASSERT(Asura_Network_Session_System::IsInitialised(), "Asura Network Session System not initialised");
-    if (!Asura_Network_Session_System::IsInitialised()) {
-        return;
-    }
+    if (!Asura_Network_Session_System::IsInitialised()) return;
+
     float fCurrentTime = Asura_Timers::GetLocalUnscaledTime();
+
     if (fCurrentTime - Asura_NetTransport_System::s_fLastSessionRequestBroadcastTime > dbg_fEnumHostsRefreshTime) {
+
         Asura_NetTransport_System::Platform_SendEnumHostsBroadcast();
     }
+
     for (unsigned int u = 0; u < Asura_NetTransport_System::s_uNumberOfActiveSessions; ++u) {
+
         Asura_Network_SessionInfo *pxSession = Asura_NetTransport_System::s_ppxSessionsStorage[u];
-
-
-
         ASURA_ASSERT(pxSession, "no session data");
+
         float fTimeSinceLastUpdate = fCurrentTime - pxSession->GetLastUpdateTime();
+
         if (fTimeSinceLastUpdate > dbg_fEnumHostsExpiryTime) {
+
             delete pxSession;
+
             Asura_NetTransport_System::s_ppxSessionsStorage[u] = Asura_NetTransport_System::s_ppxSessionsStorage[--Asura_NetTransport_System::s_uNumberOfActiveSessions];
+
         } else {
+
             Asura_Network_Session_System::SetSession(u, *pxSession);
         }
     }
+
+
     for (unsigned int u = Asura_NetTransport_System::s_uNumberOfActiveSessions; u < 16u; ++u) {
+
         Asura_Network_Session_System::ClearSession(u);
     }
+
+
     Asura_Network_Session_System::SetNumberOfSessions(Asura_NetTransport_System::s_uNumberOfActiveSessions);
+
 } // pdbx: the closing brace's line entry is line 1133
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x0106D850
