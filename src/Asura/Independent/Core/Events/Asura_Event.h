@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_ClassFactory.h"
-
+#include "Collections/Asura_Collection_Map.h"
 class Asura_Chunk_Stream;
 template <typename T1, typename T2> class Asura_Collection_MultiMap;
 class Asura_EventContextCollection;
