@@ -311,3 +311,6 @@ protected:
     /* 0x0004 */ Asura_TemplateHashTree<Axon_Move_DescNode *> m_xMoveDescTree;
     static unsigned int s_uBuildNameListIndex;
 };
+
+// match: 0x0145E950
+inline unsigned int Axon_System::GetOutputLevel() { return s_uOutputLevel; }
