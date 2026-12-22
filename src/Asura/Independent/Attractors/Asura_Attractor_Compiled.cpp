@@ -109,8 +109,8 @@ void Asura_Attractor_Compiled::GetAxisDirection(Asura_Vector_3 &xDirection) cons
     xDirection.Normalise();
 }
 // match: 0x013B3170
-bool Asura_Attractor_Compiled::LOSTest(const Asura_Vector_3 &xPos, const Asura_Vector_3 &xDir, float fDistance) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_Attractor_Compiled::LOSTest(const Asura_Vector_3 &xPos, const Asura_Vector_3 &xDir, float fDistance) const {
 
     const float fRadius = GetRadius();
     if (fRadius <= 0.0f) { return false; }

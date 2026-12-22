@@ -17,8 +17,8 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *, unsigned int, Asura_AVecto
 {
     return 0;
 }
+
 // match: 0x010DEE30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
     float fDot0 = (pxInVertices[0] * xPlaneNormal) + fPlaneConstant;
@@ -268,8 +268,8 @@ static unsigned int ClipPolyToPoly(const Asura_AVector3 *pxClipperVertices, cons
 
 
 
+
 // match: 0x010DE910
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
 

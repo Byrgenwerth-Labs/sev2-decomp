@@ -212,8 +212,8 @@ void IntVector2PlusEqualsTest::PerformTest()
     xTemp += Asura_IntVector_2(1, 2);
     ASURA_UNITTEST_CHECK_EQUAL(xTemp, Asura_IntVector_2(3, 6));
 }
+
 // match: 0x012F2E30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void IntVector2SubtractionTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, 2), Asura_IntVector_2(2, 4) - Asura_IntVector_2(1, 2));
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, -6), Asura_IntVector_2(3, 5) - Asura_IntVector_2(2, 11));
@@ -394,8 +394,8 @@ void Asura_MathsMinAndMaxTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(-998, Asura_Maths::Max(-998, -999));
 }
 // match: 0x012FB7E0
-void Asura_MathsPowerTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_MathsPowerTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Power(0.0f, 0.0f));
 
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Power(1.0f, 0.0f));
@@ -994,8 +994,8 @@ void Asura_Vector_3SubtractionTest::PerformTest()
     xVector = xVec123 - xVecMinus123;
     ASURA_UNITTEST_CHECK(xVector == xVec246);
 }
+
 // match: 0x0130AAA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3ScalarMultiplicationTest::PerformTest() {
     Asura_Vector_3 xVector;
     xVector = xVec123 * 2.0f;
@@ -3027,8 +3027,8 @@ void OBBConstructorsTest::PerformTest()
     xRes1.MaxX = 4.0f; xRes1.MaxY = 2.0f; xRes1.MaxZ = 2.0f;
     ASURA_UNITTEST_CHECK(xRes1==xRes2);
 }
+
 // match: 0x0132F0A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void OBBBasicAccessorsTest::PerformTest() {
     Asura_Vector_3 xOrigin(0.0f, 0.0f, 0.0f);
     Asura_OBB xObb(1.0f);
