@@ -1,5 +1,4 @@
 #pragma once
-
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Entity/Asura_Entity_Classification.h"
@@ -24,18 +23,18 @@ class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
-// guess: SNIPER2_HEALTH_ITEM_TYPE: read by 107 modules; narrowest common header (141 readers)
-enum SNIPER2_HEALTH_ITEM_TYPE {
+enum SNIPER2_HEALTH_ITEM_TYPE { // guess: this header: 107 modules record it; the narrowest header they all read (141 readers)
     SNIPER2_HEALTH_RESTORE = 0,
     SNIPER2_HEALTH_RESTORE_TIME_LIMITED = 1,
     NUM_HEALTH_TYPES = 2,
 };
 // vtable: 0x019DE718
+// vtable: 0x019DE7B0
+// vtable: 0x019DE848
 class Sniper2_ServerEntity_PhysicalObject : virtual public Asura_ServerEntity_PhysicalObject {
 public:
     // match: 0x0143D0A0
     static Sniper2_ServerEntity_PhysicalObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
-    enum { CURRENT_CHUNK_VERSION = 8 };
     static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicalObject> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient); // vtable +0x00
@@ -43,6 +42,10 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const; // vtable +0x04
     virtual void Update();
+
+
+
+
     // match: 0x01542B70
     virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
@@ -52,6 +55,9 @@ public:
     virtual const Asura_Vector_3 &GetVelocity() const;
     virtual void SetPosition(const Asura_Vector_3 &xPosition);
     virtual const Asura_Vector_3 &GetPosition() const;
+
+
+
     // match: 0x0153C960
     virtual const Asura_Vector_3 &GetPreviousPosition() const { return m_xPreviousPosition; } // vtable +0x08
     virtual void SetOrientation(const Asura_Matrix_3x3 &xOrientation);
@@ -64,27 +70,21 @@ public:
     const Asura_Vector_3 GetCentreOfMass() const;
     bool GetAABB(Asura_Bounding_Box &xAABB) const;
     void SetIgnoreForSurfaceReorientation(bool bIgnore);
+
+
     // match: 0x01541F80
     bool IsIgnoredForSurfaceReorientation() const { return m_bIgnoreForSurfaceReorientation; }
-    const Asura_Collision_Object *GetCollisionObject() const { return m_pxDynamicObject == NULL ? NULL : m_pxDynamicObject->GetCollisionObject(); } // match: 0x0158BDC0
+    // match: 0x0158BDC0
+    const Asura_Collision_Object *GetCollisionObject() const { return m_pxDynamicObject == NULL ? NULL : m_pxDynamicObject->GetCollisionObject(); }
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     virtual void SendDamageMessageToClient(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x0C
+    Asura_Physics_Object *GetPhysicsObject() const;
     // match: 0x015C4310
     bool HasPhysicsObject() const { return m_pxDynamicObject != NULL; }
     // match: 0x015C3C50
     void SetOwnerGuid(unsigned int uOwner) { m_uOwnerGuid = uOwner; }
     // match: 0x0143D100
     unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
-protected:
-    Sniper2_ServerEntity_PhysicalObject(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Sniper2_ServerEntity_PhysicalObject();
-    virtual void OnEntityActivate();
-    virtual void OnEntityDeactivate();
-    virtual void MakeDead();
-public:
-
-
-
     // match: 0x0153C9A0
     virtual bool IsADeadBody() const { return false; } // vtable +0x10
     // match: 0x0153C9E0
@@ -113,7 +113,7 @@ public:
     virtual bool GetExplosionHitPosition(Asura_Vector_3 &xLocation, float &fBSRadius) const; // vtable +0x34
     virtual void PostSpawnInitialise(const unsigned int uSpawnController, const unsigned int uSpawnPoint);
 
-    Asura_Physics_Object *GetPhysicsObject() const;
+
 
 
 
@@ -137,11 +137,11 @@ public:
     virtual bool IsHostileToPlayer(bool bCheckAlive) const { return false; } // vtable +0x44
     virtual void TeleportByStaticMessage(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation); // vtable +0x48
 protected:
-
-
-
-
-
+    Sniper2_ServerEntity_PhysicalObject(unsigned short usClassification, unsigned int uGuid);
+    virtual ~Sniper2_ServerEntity_PhysicalObject();
+    virtual void OnEntityActivate();
+    virtual void OnEntityDeactivate();
+    virtual void MakeDead();
 
 
 
@@ -182,10 +182,9 @@ private:
     /* 0x0070 */ float m_fDamageTime;
     /* 0x0074 */ float m_fDamageRate;
     /* 0x0078 */ unsigned int m_uTimedAttackerGuid;
-public:
-private:
+    enum { CURRENT_CHUNK_VERSION = 8 };
     static Asura_Hashed_List<Sniper2_ServerEntity_PhysicalObject> s_xList;
 };
 
-// guess: placement: the PDB records no header for this constant
+// guess: placement: the PDB records no header; its constant order has this one next to uSNIPER2_MAX_DAMAGED_BODY_PARTS (Sniper2_Bullet_Camera.h)
 const unsigned int uSNIPER2_DAMAGED_BODY_PART_CONTAINER_FIRST_ATTACHMENT_ID = 0xC01A3A6A;
