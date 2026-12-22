@@ -545,11 +545,11 @@ public:
     // match: 0x0160EAE0
     const Asura_DynamicLight_Parameters &GetParams() const { return m_xParams; }
 
+    // match: 0x00D8FDF0
+    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xParams.m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
 
-    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-
 
 
 
@@ -557,8 +557,8 @@ public:
     // match: 0x00DB88C0
     virtual bool CanBeSavedToChunk() const { return true; }
     static Asura_ServerEntity_DynamicLight *FindEntity(unsigned int);
-
-    static const Asura_Hashed_List<Asura_ServerEntity_DynamicLight> *GetList();
+    // match: 0x00D86BF0
+    static const Asura_Hashed_List<Asura_ServerEntity_DynamicLight> *GetList() { return &s_xList; }
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
 

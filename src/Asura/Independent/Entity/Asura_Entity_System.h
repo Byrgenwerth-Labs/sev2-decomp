@@ -414,12 +414,11 @@ public:
 
 
 
+    // match: 0x014E9AB0
+    static void SetDebugRenderEnabled(bool bEnable) { s_bDebugRender = bEnable; }
 
     // match: 0x00D84AB0
     static bool IsDebugRenderEnabled() { return s_bDebugRender; }
-
-    // match: 0x014E9AB0
-    static void SetDebugRenderEnabled(bool bEnable) { s_bDebugRender = bEnable; }
     // match: 0x00D7BED0
     static unsigned int GetPrimitiveRenderCategoryHash() { return s_uPrimitiveRenderCategoryHash; }
     static void HandleRadialForceMessage(const Asura_Message *pxMessage);

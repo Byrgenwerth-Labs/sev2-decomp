@@ -16,9 +16,11 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetSourceGuid(unsigned int);
-    unsigned int GetSourceGuid() const;
+    // match: 0x00D89520
+    unsigned int GetSourceGuid() const { return m_uSourcePosObjectGuid; }
     void SetExtraInfoBPHash(unsigned int);
-    unsigned int GetExtraInfoBPHash() const;
+    // match: 0x00D89560
+    unsigned int GetExtraInfoBPHash() const { return m_uExtraInfoBPHash; }
 private:
     /* 0x0000 */ unsigned int m_uSourcePosObjectGuid;
     /* 0x0004 */ unsigned int m_uExtraInfoBPHash;

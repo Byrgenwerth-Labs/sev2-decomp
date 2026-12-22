@@ -182,7 +182,8 @@ public:
     virtual unsigned int GetNumBytesForProjectCreateMessageData() const; // vtable +0x88
     virtual void FillProjectCreateMessageData(void *pData) const; // vtable +0x8C
     const Asura_Container_Blueprint *FindBlueprint(unsigned int uBlueprintTypeHash, bool bIncludeDisabled) const;
-    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
+    // match: 0x00D8FC10
+    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
     virtual void OnApplyLinearImpulseFromMsg(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, unsigned int uFromGuid, int iRigidBodyHandle); // vtable +0x90
     bool ConvertToObjectSpace(unsigned int uUniqueID, const Asura_Vector_3 &xWorldPos, const Asura_Quat &xWorldOri, Asura_Vector_3 &xObjectRelativePos, Asura_Quat &xObjectRelativeOri) const;
     virtual void RenderDebugInfo();
@@ -271,15 +272,14 @@ protected:
     /* 0x00F8 */ Asura_EventContextCollection m_xHandleEventContexts;
     /* 0x0110 */ Asura_Container_ConstraintList *m_pxConstraints;
 public:
-    static Asura_ServerEntity_Container *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities);
+    // match: 0x00D89390
+    static Asura_ServerEntity_Container *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindEntity(uGuid, bIgnoreDestroyedEntities); }
     static Asura_ServerEntity_Container *FindEntityIncludingDestroyed(unsigned int uGuid);
-    static const Asura_Hashed_List<Asura_ServerEntity_Container> *GetList();
+    // match: 0x00D86BB0
+    static const Asura_Hashed_List<Asura_ServerEntity_Container> *GetList() { return &s_xList; }
 protected:
     static Asura_Hashed_List<Asura_ServerEntity_Container> s_xList;
 };
-
-
-
 
 
 
