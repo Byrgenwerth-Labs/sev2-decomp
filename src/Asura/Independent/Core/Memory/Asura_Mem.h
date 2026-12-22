@@ -80,12 +80,12 @@ inline void *Asura_Mem::Move(void *pDest, const void *pSrc, unsigned int uBytes)
 }
 
 // match: 0x00B54A20
-inline void Asura_Mem::Platform_Prefetch128Bytes(const void *pAddress, unsigned int uOffset)
+inline void Asura_Mem::Platform_Prefetch128Bytes(const void *pBaseAddress, unsigned int uAddressOffsetInBytes)
 {
 }
 
 // match: 0x00B549C0
-inline void Asura_Mem::Prefetch128Bytes(const void *pAddress, unsigned int uOffset)
+inline void Asura_Mem::Prefetch128Bytes(const void *pBaseAddress, unsigned int uAddressOffsetInBytes)
 {
-    Platform_Prefetch128Bytes(pAddress, uOffset);
+    Platform_Prefetch128Bytes(pBaseAddress, uAddressOffsetInBytes);
 }

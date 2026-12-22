@@ -457,8 +457,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::OnStateChange(const unsigned int uOld
     }
 
 }
+
 // match: 0x016C6200
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState() {
     const Sniper2_Inventory_Item::State eCurrentState = GetCurrentState();
     const unsigned int uUsageType = GetCurrentUsageType();
@@ -2614,9 +2614,9 @@ void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAi
     xAimPoint += xAimPoint - xCurrentPos;
 }
 // match: 0x016CE560
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_InventoryWeapon_RangedWeapon::FireShot
-void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotDirection)
-{
+void Sniper2_InventoryWeapon_RangedWeapon::FireShot(const Asura_Vector_3 &xShotDirection) {
     if (GetParentSystem().IsPlayer()) {
 
         Sniper2_Rewards_System::HandleEvent(0x1D110663, GetWeaponType());
