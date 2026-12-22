@@ -1290,8 +1290,8 @@ void Sniper2_Tank_AnimationHandler::UpdateTurretGunElevationAnims()
     m_pxTurretElevationAnimController->SetParametricTimer(fVertical, true);
 }
 
+
 // match: 0x017CE540
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Tank_AnimationHandler::UpdateMGAnims()
 {
     if (m_pxScndryWpnAnimControllerRtoL == NULL)

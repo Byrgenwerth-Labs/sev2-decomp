@@ -510,8 +510,8 @@ Asura_Entity *Sniper2_ServerEntity_Trap::CreateForChunkRead(unsigned int uGuid)
     return new Sniper2_ServerEntity_Trap(SNIPER2_ENTITYCLASS_TRAP, uGuid, ASURA_GUID_UNREGISTERED);
 }
 // match: 0x015D39B0
-bool Sniper2_ServerEntity_Trap::LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_ServerEntity_Trap::LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData) const {
     if (!m_bCanBeShot)
     {
         return false;

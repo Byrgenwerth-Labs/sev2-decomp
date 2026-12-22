@@ -513,8 +513,8 @@ public:
         _mm_store_ss(&fN, _mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ)));
         return fN;
     }
+
     // match: 0x00BCED00
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     float Magnitude() const {
         float fN;
 

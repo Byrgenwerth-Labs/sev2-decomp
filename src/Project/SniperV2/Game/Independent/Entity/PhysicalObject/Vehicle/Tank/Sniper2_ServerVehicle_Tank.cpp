@@ -123,8 +123,8 @@ void Sniper2_ServerVehicle_Tank::PostLoadInitialise()
     }
 }
 
+
 // match: 0x015E8230
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerVehicle_Tank::PreDestructionShutdown()
 {
     Sniper2_ServerEntity_Vehicle::PreDestructionShutdown();
