@@ -8,7 +8,7 @@
 #include "Network/Asura_Network.h"
 #include "Network/Asura_Network_Session.h"
 #include "Network/Asura_NetworkUtilities.h"
-
+#include "Network/Asura_NetSocket.h"
 class Asura_Blueprint;
 class Asura_ControlMapping;
 struct Asura_NetAddress;
