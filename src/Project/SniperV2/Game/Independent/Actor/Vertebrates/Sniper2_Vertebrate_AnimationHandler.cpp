@@ -967,8 +967,8 @@ static float dbg_fRotateDirectionMaxAngle = Asura_Maths::DegToRad(120.0f);
 
 
 
+
 // match: 0x0174D480
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics
 void Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics()
 {
@@ -1844,8 +1844,8 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateAnimStateData(const Sniper2_Acto
                             const unsigned int uBankLeftHash = pxSpeedData->GetBankLeftAnimHash();
                             if (uBankLeftHash != 0u) {
 
-
-                                Asura_AnimationBlend *pxBankBlend = new Asura_AnimationBlend(m_fBankLeftTimer <= 0.0f ? 0.0f : 1.0f);
+                                Asura_AnimationBlend *pxBankBlend = new Asura_AnimationBlend(
+                                    m_fBankLeftTimer <= 0.0f ? 0.0f : 1.0f);
 
 
                                 unsigned int uControllerHash = PlayAnimation(uBankFlags, 0x2C000u, uBankLeftHash, pxBankBlend, pxSpeedGroup, m_fBankLeftTimer);
@@ -1864,8 +1864,8 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateAnimStateData(const Sniper2_Acto
                             const unsigned int uBankRightHash = pxSpeedData->GetBankRightAnimHash();
                             if (uBankRightHash != 0u) {
 
-
-                                Asura_AnimationBlend *pxBankBlend = new Asura_AnimationBlend(m_fBankRightTimer <= 0.0f ? 0.0f : 1.0f);
+                                Asura_AnimationBlend *pxBankBlend = new Asura_AnimationBlend(
+                                    m_fBankRightTimer <= 0.0f ? 0.0f : 1.0f);
 
 
                                 unsigned int uControllerHash = PlayAnimation(uBankFlags, 0x2C000u, uBankRightHash, pxBankBlend, pxSpeedGroup, m_fBankRightTimer);
