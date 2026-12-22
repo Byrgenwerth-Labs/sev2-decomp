@@ -368,9 +368,9 @@ Sniper2_Actor_AwarenessMeter::Sniper2_Actor_AwarenessMeter(unsigned int uOwner)
 {
     InitialiseFromBlueprint();
 }
+
 // match: 0x016ECD90
-Sniper2_Actor_AwarenessMeter::~Sniper2_Actor_AwarenessMeter()
-{
+Sniper2_Actor_AwarenessMeter::~Sniper2_Actor_AwarenessMeter() {
 
     Asura_Collection_Vector<unsigned int> xPointersToRemove(Sniper2_AwarenessPointer::GetList().GetNumEntries(), NULL);
 

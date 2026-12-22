@@ -40,7 +40,8 @@ public:
     void Reset();
     void DestroyAllObjects();
     void OutputToDebugger(const char *szPrefix) const;
-    unsigned int GetNumEntries() const;
+    // match: 0x00D8A830
+    unsigned int GetNumEntries() const { return m_xHashedObjects.GetNumEntries(); }
 private:
     void StartIteration() const;
     void FinishIteration() const;
@@ -73,7 +74,6 @@ Asura_Classified_List<T>::Asura_Classified_List(const unsigned int uLog2NumBins)
 template <typename T>
 Asura_Classified_List<T>::~Asura_Classified_List()
 {
-
 
 
 
@@ -187,47 +187,47 @@ void Asura_Classified_List<T>::Reset()
 
 
 
+// match: 0x00D8A570
+template <typename T>
+void Asura_Classified_List<T>::DestroyAllObjects() {
+    m_bDestroyingAllObjects = true;
+
+
+    for (Asura_Classified_List_It<T> xIt(this, false); !xIt.Done(); xIt.Next())
+    {
+        xIt.GetCurrent()->PreDestructionShutdown();
+    }
 
 
 
+    Asura_Classified_List_Node<T> *pxCurrNode = m_pxClassifiedList;
+    while (pxCurrNode != NULL)
+    {
+        delete pxCurrNode->m_pxObject;
+        pxCurrNode = pxCurrNode->m_pxNext;
+    }
 
 
+    pxCurrNode = m_pxClassifiedList;
+    while (pxCurrNode != NULL)
+    {
+        Asura_Classified_List_Node<T> *pxNextNode = pxCurrNode->m_pxNext;
+        Asura_ClassifiedList_System::FreeNode(pxCurrNode);
+        pxCurrNode = pxNextNode;
+    }
+    m_pxClassifiedList = NULL;
 
 
+    for (Asura_Hashed_List_It<Asura_Classified_List_ClassMarker<T> > xClassMarkerIter(m_xClassMarkers, true); !xClassMarkerIter.Done(); xClassMarkerIter.Next())
+    {
+        Asura_ClassifiedList_System::FreeClassMarker(xClassMarkerIter.GetCurrent());
+    }
+    m_xClassMarkers.Clear();
 
+    ASURA_ASSERT(( GetNumEntries() == 0 ), "Asura_Classified_List::DestroyAllObjects - not all entries have been removed during destruction.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    m_bDestroyingAllObjects = false;
+}
 
 
 
@@ -461,3 +461,13 @@ public:
 private:
     Asura_Classified_List_Const_It<T> &operator=(const Asura_Classified_List_Const_It<T> &);
 };
+
+// match: 0x00D8BE20
+template <typename T> Asura_Classified_List_Const_It<T>::Asura_Classified_List_Const_It(const Asura_Classified_List<T> *pxList, const bool bIgnoreDestroyedEntities) : Asura_Classified_List_It<T>(pxList, bIgnoreDestroyedEntities)
+{ }
+
+
+
+
+// match: 0x00D8BE80
+template <typename T> const T *Asura_Classified_List_Const_It<T>::GetCurrent() const { return Asura_Classified_List_It<T>::GetCurrent(); }
