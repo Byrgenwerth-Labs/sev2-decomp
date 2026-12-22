@@ -50,10 +50,10 @@ Asura_Animation_ControllerData::Asura_Animation_ControllerData()
 Asura_Animation_ControllerData::~Asura_Animation_ControllerData()
 {
     if (m_pxRootControllerGroup != NULL) {
+
         delete m_pxRootControllerGroup;
         m_pxRootControllerGroup = NULL;
     }
-
 
     ASURA_ASSERT(m_xControllerGroupContainer.IsEmpty(), "Failed to destroy all animation groups!");
     ASURA_ASSERT(m_xControllerAnimationContainer.IsEmpty(), "Failed to destory all animation controllers!");
@@ -97,8 +97,8 @@ void Asura_Animation_ControllerData::UpdateZerothBone(const Asura_Animation *pxA
     }
 }
 
+
 // match: 0x00B82500
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_Animation_ControllerData::UpdateBoneData
 bool Asura_Animation_ControllerData::UpdateBoneData(const Asura_Animation *pxAnim, const unsigned int uFirstBone, const unsigned int uLastBone, Asura_Animation_ControllerData::Asura_AnimationLODLevel eLOD)
 {
@@ -130,8 +130,7 @@ bool Asura_Animation_ControllerData::UpdateBoneData(const Asura_Animation *pxAni
     }
 
     if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
-        Asura_CPUProfile_Renderer::SetName(31, "Entity Render - Update Bone Data");
-        Asura_CPUProfile_Renderer::StartProfile(31);
+        ASURA_CPU_PROFILE_START(31, "Entity Render - Update Bone Data");
     }
 
     if (m_pxRootControllerGroup->IsActive()) {
@@ -140,8 +139,7 @@ bool Asura_Animation_ControllerData::UpdateBoneData(const Asura_Animation *pxAni
 
     m_uBonesUpdateStamp = m_uTimerUpdateStamp;
 
-    Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_Animation_BoneDataModifier *>, Asura_Animation_BoneDataModifier *, Asura_CollectionNode_DoublyLinkedList_Base<Asura_Animation_BoneDataModifier *> > xIterator = pxAnim->m_xUpdateBoneDataList.BeginIteration();
-    for (; xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_Animation_BoneDataModifier *>, Asura_Animation_BoneDataModifier *, Asura_CollectionNode_DoublyLinkedList_Base<Asura_Animation_BoneDataModifier *> > xIterator = pxAnim->m_xUpdateBoneDataList.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
         Asura_Animation_BoneDataModifier *pxModifier = xIterator.GetData();
         if (pxModifier != NULL) {
             pxModifier->UpdateBoneData(uFirstBone, uLODLastBone);
@@ -153,13 +151,14 @@ bool Asura_Animation_ControllerData::UpdateBoneData(const Asura_Animation *pxAni
     }
 
     if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
-        Asura_CPUProfile_Renderer::SetName(30, "Entity Render - IK");
-        Asura_CPUProfile_Renderer::StartProfile(30);
+        ASURA_CPU_PROFILE_START(30, "Entity Render - IK");
     }
 
-    if (pxAnim->m_pxIKSolver != NULL && pxAnim->m_bDoIKUpdates && eLOD != ASURA_ANIMATION_USE_LOWEST_LOD && uLastBone == static_cast<unsigned int>(pxAnim->m_apxSkins[0]->NumberOfBones - 1) && pxAnim->m_uIKUpdateStamp != m_uTimerUpdateStamp) {
-        pxAnim->m_uIKUpdateStamp = m_uTimerUpdateStamp;
-        pxAnim->m_pxIKSolver->UpdateBones(*pxAnim, m_pxRootControllerGroup->GetTweenStore());
+    if (pxAnim->m_pxIKSolver != NULL && pxAnim->m_bDoIKUpdates && eLOD != ASURA_ANIMATION_USE_LOWEST_LOD && uLastBone == static_cast<unsigned int>(pxAnim->m_apxSkins[0]->NumberOfBones - 1)) {
+        if (pxAnim->m_uIKUpdateStamp != m_uTimerUpdateStamp) {
+            pxAnim->m_uIKUpdateStamp = m_uTimerUpdateStamp;
+            pxAnim->m_pxIKSolver->UpdateBones(*pxAnim, m_pxRootControllerGroup->GetTweenStore());
+        }
     }
 
     if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
@@ -192,32 +191,33 @@ bool Asura_Animation_ControllerData::UpdateBoneData(const Asura_Animation *pxAni
 
 
 
+
 // match: 0x00B82A40
 // Asura_Animation_ControllerData::UpdateVelocities
 void Asura_Animation_ControllerData::UpdateVelocities(const Asura_Animation *pxAnim)
 {
+
     if (m_uVelocityUpdateStamp != m_uTimerUpdateStamp) {
+
         m_uVelocityUpdateStamp = m_uTimerUpdateStamp;
         if (GetRootControllerGroup().IsActive()) {
 
-
-
             ASURA_ASSERT(pxAnim->m_apxSkins[0], "UpdateBoundingBox() failed - NULL Skin pointer");
             if (pxAnim->m_apxSkins[0] != NULL) {
+
+
+
+
+
+
+
                 UpdateZerothBone(pxAnim);
+
                 GetRootControllerGroup().TweenVelocity(*pxAnim->m_apxSkins[0], 1.0f, false, false, NULL);
             }
         }
     }
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -412,9 +412,9 @@ Asura_AnimationController_Animation *Asura_Animation_ControllerData::CreateContr
 {
     const unsigned int uControllerHash = (uAnimationHash == 0u) ? 0xC1FF0752u : uAnimationHash;
     const unsigned int uModifiedFlags = uInitialFlags | 4;
+
     return CreateControllerAnimation(uControllerHash, uModifiedFlags, uPriority, uAnimationHash, pxBlend, pxParentGroup, pxParentAnim);
 }
-
 
 
 
@@ -528,28 +528,28 @@ Asura_AnimationController_RuntimeGeneratedAnimation *Asura_Animation_ControllerD
 
 
 
+
 // match: 0x00B837B0
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_Animation_ControllerData::SetControllerAnimationID
 bool Asura_Animation_ControllerData::SetControllerAnimationID(const unsigned int uOldID, const unsigned int uNewID)
 {
     Asura_AnimationController_Animation *pxAnimCtrl = GetControllerAnimationFromHash(uOldID);
-    if (pxAnimCtrl != NULL) {
-        if (!m_xControllerAnimationContainer.Contains(uNewID)) {
-            ControllerAnimationContainer::Iterator xInsertionIt = m_xControllerAnimationContainer.InsertReturningIterator(uNewID, pxAnimCtrl);
-            if (!xInsertionIt.IsValid()) {
-                return false;
-            }
-            if (!m_xControllerAnimationContainer.Erase(uOldID)) {
-                m_xControllerAnimationContainer.Erase(xInsertionIt);
-                return false;
-            }
-            pxAnimCtrl->SetControllerHash(uNewID);
-            return true;
+    if (pxAnimCtrl != NULL && !m_xControllerAnimationContainer.Contains(uNewID)) {
+
+        ControllerAnimationContainer::Iterator xInsertionIt = m_xControllerAnimationContainer.InsertReturningIterator(uNewID, pxAnimCtrl);
+        if (!xInsertionIt.IsValid()) { return false; }
+        if (!m_xControllerAnimationContainer.Erase(uOldID)) {
+
+            m_xControllerAnimationContainer.Erase(xInsertionIt);
+            return false;
         }
+        pxAnimCtrl->SetControllerHash(uNewID);
+        return true;
     }
+
     return false;
 }
+
 
 
 
@@ -668,13 +668,13 @@ void Asura_Animation_ControllerData::TraverseControllerGroups(bool (__cdecl *pfn
 {
     ControllerGroupContainer::Iterator xIt = m_xControllerGroupContainer.BeginIteration();
     while (!xIt.IsDone()) {
+
         if (!pfnTraverse(xIt.GetKey(), xIt.GetData(), pUserData)) {
             return;
         }
         xIt.Next();
     }
 }
-
 
 // match: 0x00B840F0
 // Asura_Animation_ControllerData::UpdateAnimFlags

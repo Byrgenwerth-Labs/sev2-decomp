@@ -7,7 +7,6 @@
 static const float g_fCompressionScale = 128.0f;
 // data: 0x01930168
 static const float g_fInvCompressionScale = 1.0f / 128.0f;
-
 // data: 0x01A44FA4
 unsigned short *Asura_AABB_Tree_Creator::OldObjectSet = NULL;
 // data: 0x01A44FA0
@@ -22,14 +21,12 @@ const Asura_Bounding_Box *Asura_AABB_Tree_Creator::LeafAABB = NULL;
 Asura_AABB_Tree *Asura_AABB_Tree_Creator::Tree = NULL;
 // data: 0x01A44F8C
 unsigned short Asura_AABB_Tree_Creator::NodeIndex = 0;
-
 // match: 0x00C6E2B0
 // Asura_AABB_Tree::Asura_AABB_Tree
 Asura_AABB_Tree::Asura_AABB_Tree()
 {
     Nodes = NULL;
 }
-
 // match: 0x00C6E320
 // Asura_AABB_Tree::~Asura_AABB_Tree
 Asura_AABB_Tree::~Asura_AABB_Tree()
@@ -37,7 +34,6 @@ Asura_AABB_Tree::~Asura_AABB_Tree()
     delete[] Nodes;
     Nodes = NULL;
 }
-
 // match: 0x00C6E390
 // Asura_AABB_Tree::TestTree
 void Asura_AABB_Tree::TestTree(const Asura_Bounding_Box &xBB, bool (__cdecl *pfnOutputCallback)(unsigned short))
@@ -53,6 +49,12 @@ void Asura_AABB_Tree::TestTree(const Asura_Bounding_Box &xBB, bool (__cdecl *pfn
     }
 }
 
+
+
+
+
+
+
 // match: 0x00C6E450
 // Asura_AABB_Tree::TestTree
 void Asura_AABB_Tree::TestTree(const Asura_Bounding_Box &xBB, Asura_AABB_Tree_Searcher &xSearchClass) const
@@ -65,6 +67,14 @@ void Asura_AABB_Tree::TestTree(const Asura_Bounding_Box &xBB, Asura_AABB_Tree_Se
         }
     }
 }
+
+
+
+
+
+
+
+
 
 // match: 0x00C6E500
 // Asura_AABB_Tree::SetBoundingBoxes
@@ -135,6 +145,26 @@ void Asura_AABB_Tree::SetBoundingBoxes(const Asura_AABB_Tree_Node &xNode, const 
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00C6E920
 // Asura_AABB_Tree::TestNode
 bool Asura_AABB_Tree::TestNode(int nodeIndex, const Asura_Bounding_Box &xParentBB) const
@@ -183,6 +213,21 @@ bool Asura_AABB_Tree::TestNode(int nodeIndex, const Asura_Bounding_Box &xParentB
     return true;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00C6EBA0
 // Asura_AABB_Tree::TestNode
 bool Asura_AABB_Tree::TestNode(int iNodeIndex, const Asura_Bounding_Box &xParentBB, const Asura_Bounding_Box &xTestBB, Asura_AABB_Tree_Searcher &xSearchClass) const
@@ -230,8 +275,23 @@ bool Asura_AABB_Tree::TestNode(int iNodeIndex, const Asura_Bounding_Box &xParent
 
     return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00C6EE30
-// stop: relocation CRC only ($LN label numbering; bytes identical)
 // Asura_AABB_Tree::TestTreeWithRay
 void Asura_AABB_Tree::TestTreeWithRay(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, float *pfDistance, bool (__cdecl *pfnRayTestCallback)(const unsigned int))
 {
@@ -250,12 +310,21 @@ void Asura_AABB_Tree::TestTreeWithRay(const Asura_Vector_3 &xRayOrigin, const As
         if (RayIntersectsAABB(*m_pxRayOrigin, m_xOneOverRayDirection, RootBoundingBox, fDistance)) {
             m_pfnRayTestCallback(0);
         }
-    } else {
-        TestNodeWithRay(0, RootBoundingBox);
+        return;
     }
+    TestNodeWithRay(0, RootBoundingBox);
 }
+
+
+
+
+
+
+
+
+
+
 // match: 0x00C6F0B0
-// stop: relocation CRC only ($LN label numbering; bytes identical)
 // Asura_AABB_Tree::TestNodeWithRay
 bool Asura_AABB_Tree::TestNodeWithRay(const unsigned int uNodeIndex, const Asura_Bounding_Box &xParentBB)
 {
@@ -271,8 +340,10 @@ bool Asura_AABB_Tree::TestNodeWithRay(const unsigned int uNodeIndex, const Asura
     bool bRightHit = RayIntersectsAABB(*m_pxRayOrigin, m_xOneOverRayDirection, xRightBB, fRightDistance);
 
     bool bLeftFirst = false;
-    if (bLeftHit && bRightHit && fRightDistance > fLeftDistance) {
-        bLeftFirst = true;
+    if (bLeftHit && bRightHit) {
+        if (fRightDistance > fLeftDistance) {
+            bLeftFirst = true;
+        }
     }
 
     if (bLeftHit && bLeftFirst) {
@@ -287,9 +358,7 @@ bool Asura_AABB_Tree::TestNodeWithRay(const unsigned int uNodeIndex, const Asura
         }
     }
 
-    if (bRightHit && fRightDistance > *m_pfMaxDistance) {
-        bRightHit = false;
-    }
+    if (bRightHit && fRightDistance > *m_pfMaxDistance) { bRightHit = false; }
 
     if (bRightHit) {
         if (xNode.RightIsLeaf) {
@@ -303,9 +372,7 @@ bool Asura_AABB_Tree::TestNodeWithRay(const unsigned int uNodeIndex, const Asura
         }
     }
 
-    if (bLeftHit && fLeftDistance > *m_pfMaxDistance) {
-        bLeftHit = false;
-    }
+    if (bLeftHit && fLeftDistance > *m_pfMaxDistance) { bLeftHit = false; }
 
     if (bLeftHit && !bLeftFirst) {
         if (xNode.LeftIsLeaf) {
@@ -321,6 +388,40 @@ bool Asura_AABB_Tree::TestNodeWithRay(const unsigned int uNodeIndex, const Asura
 
     return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00C6F470
 // Asura_AABB_Tree::OutputAll
@@ -349,7 +450,6 @@ bool Asura_AABB_Tree::OutputAll(int nodeIndex) const
 
     return true;
 }
-
 // match: 0x00C6F5B0
 // Asura_AABB_Tree::OutputAll
 bool Asura_AABB_Tree::OutputAll(int iNodeIndex, Asura_AABB_Tree_Searcher &xSearchClass) const
@@ -377,7 +477,6 @@ bool Asura_AABB_Tree::OutputAll(int iNodeIndex, Asura_AABB_Tree_Searcher &xSearc
 
     return true;
 }
-
 // match: 0x00C6F700
 // Asura_AABB_Tree::Traverse
 void Asura_AABB_Tree::Traverse(bool (__cdecl *pfnBBCallback)(const Asura_Bounding_Box &))
@@ -389,6 +488,8 @@ void Asura_AABB_Tree::Traverse(bool (__cdecl *pfnBBCallback)(const Asura_Boundin
         OutputAll(0, RootBoundingBox);
     }
 }
+
+
 
 // match: 0x00C6F7A0
 // Asura_AABB_Tree::OutputAll
@@ -428,107 +529,6 @@ bool Asura_AABB_Tree::OutputAll(int iNodeIndex, const Asura_Bounding_Box &xParen
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C6F950
 // Asura_AABB_Tree::LoadTree
 Asura_AABB_Tree *Asura_AABB_Tree::LoadTree(int schemaVersion, int hFileHandle, int iNodeCount)
@@ -547,18 +547,18 @@ Asura_AABB_Tree *Asura_AABB_Tree::LoadTree(int schemaVersion, int hFileHandle, i
 
     Asura_FileAccess::ReadData(hFileHandle, &tree->RootBoundingBox, sizeof(Asura_Bounding_Box), false);
 
+
     if (iNodeCount == 1) {
+
+
         return tree;
     }
 
-
-
-
     tree->Nodes = (iNodeCount > 1) ? new Asura_AABB_Tree_Node[iNodeCount - 1] : NULL;
     Asura_FileAccess::ReadData(hFileHandle, tree->Nodes, (iNodeCount - 1) * sizeof(Asura_AABB_Tree_Node), false);
+
     return tree;
 }
-
 
 
 
@@ -955,6 +955,42 @@ void Asura_AABB_Tree_Creator::SortObjectsIntoNodes(int start, int end, const Asu
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00C71850
 // Asura_AABB_Tree_Node::ReadFromChunkStream
 void Asura_AABB_Tree_Node::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -971,6 +1007,27 @@ void Asura_AABB_Tree_Node::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xStream >> xFlagsBitfield;
     xStream.Skip2BytePadding();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00C71A10
 // Asura_AABB_Tree_Node::WriteToChunkStream
@@ -996,6 +1053,17 @@ void Asura_AABB_Tree_Node::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
     xStream << xFlagsBitfield;
     xStream.Write2BytePadding();
 }
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00C71CE0
 // Asura_AABB_Tree::RayIntersectsAABB
