@@ -2,9 +2,9 @@
 
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_OrientedVolume.h"
+#include "Network/Asura_GUID.h"
 class Asura_Sound_Event;
 class Asura_VolumeGroup;
-
 class Asura_Phonon {
     friend class Asura_Chunk_SoundEvent_Phonon;
     friend class Asura_Phonon_Handler;
