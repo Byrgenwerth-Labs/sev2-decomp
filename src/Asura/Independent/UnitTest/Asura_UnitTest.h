@@ -2562,7 +2562,7 @@ extern Asura_MathsCurvesTest Asura_MathsCurvesInstance;
     }
 
 // The Vector4 tests: the PDB puts their constructors in Asura_UnitTest_Maths_Vector4.cpp, each on the line above its test.
-// vtable: 0x19b5084
+// vtable: 0x019B5084
 class Asura_AVector4LoadAndStoreTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2572,7 +2572,7 @@ protected:
 };
 extern Asura_AVector4LoadAndStoreTest Asura_AVector4LoadAndStoreInstance;
 
-// vtable: 0x19b50b4
+// vtable: 0x019B50B4
 class Asura_AVector4PlusEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2582,7 +2582,7 @@ protected:
 };
 extern Asura_AVector4PlusEqualsTest Asura_AVector4PlusEqualsInstance;
 
-// vtable: 0x19b50e0
+// vtable: 0x019B50E0
 class Asura_AVector4MinusEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2592,7 +2592,7 @@ protected:
 };
 extern Asura_AVector4MinusEqualsTest Asura_AVector4MinusEqualsInstance;
 
-// vtable: 0x19b5110
+// vtable: 0x019B5110
 class Asura_AVector4TimesEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2602,7 +2602,7 @@ protected:
 };
 extern Asura_AVector4TimesEqualsTest Asura_AVector4TimesEqualsInstance;
 
-// vtable: 0x19b5140
+// vtable: 0x019B5140
 class Asura_AVector4DivideEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2612,7 +2612,7 @@ protected:
 };
 extern Asura_AVector4DivideEqualsTest Asura_AVector4DivideEqualsInstance;
 
-// vtable: 0x19b5170
+// vtable: 0x019B5170
 class Asura_AVector4UnaryMinusTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2622,7 +2622,7 @@ protected:
 };
 extern Asura_AVector4UnaryMinusTest Asura_AVector4UnaryMinusInstance;
 
-// vtable: 0x19b519c
+// vtable: 0x019B519C
 class Asura_AVector4AdditionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2632,7 +2632,7 @@ protected:
 };
 extern Asura_AVector4AdditionTest Asura_AVector4AdditionInstance;
 
-// vtable: 0x19b51c8
+// vtable: 0x019B51C8
 class Asura_AVector4SubtractionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2642,7 +2642,7 @@ protected:
 };
 extern Asura_AVector4SubtractionTest Asura_AVector4SubtractionInstance;
 
-// vtable: 0x19b51f8
+// vtable: 0x019B51F8
 class Asura_AVector4ScalarMultiplicationTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2652,7 +2652,7 @@ protected:
 };
 extern Asura_AVector4ScalarMultiplicationTest Asura_AVector4ScalarMultiplicationInstance;
 
-// vtable: 0x19b5230
+// vtable: 0x019B5230
 class Asura_AVector4ScalarDivisionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2662,7 +2662,7 @@ protected:
 };
 extern Asura_AVector4ScalarDivisionTest Asura_AVector4ScalarDivisionInstance;
 
-// vtable: 0x19b5264
+// vtable: 0x019B5264
 class Asura_AVector4ScalarProductTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2672,7 +2672,7 @@ protected:
 };
 extern Asura_AVector4ScalarProductTest Asura_AVector4ScalarProductInstance;
 
-// vtable: 0x19b5294
+// vtable: 0x019B5294
 class Asura_AVector4CrossProductTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2682,7 +2682,7 @@ protected:
 };
 extern Asura_AVector4CrossProductTest Asura_AVector4CrossProductInstance;
 
-// vtable: 0x19b52c4
+// vtable: 0x019B52C4
 class Asura_AVector4ApproximateEqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2692,7 +2692,7 @@ protected:
 };
 extern Asura_AVector4ApproximateEqualityTest Asura_AVector4ApproximateEqualityInstance;
 
-// vtable: 0x19b52fc
+// vtable: 0x019B52FC
 class Asura_AVector4InequalityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2702,7 +2702,7 @@ protected:
 };
 extern Asura_AVector4InequalityTest Asura_AVector4InequalityInstance;
 
-// vtable: 0x19b5328
+// vtable: 0x019B5328
 class Asura_AVector4ComponentwiseProductTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2712,7 +2712,7 @@ protected:
 };
 extern Asura_AVector4ComponentwiseProductTest Asura_AVector4ComponentwiseProductInstance;
 
-// vtable: 0x19b5360
+// vtable: 0x019B5360
 class Asura_AVector4NormaliseTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2722,7 +2722,7 @@ protected:
 };
 extern Asura_AVector4NormaliseTest Asura_AVector4NormaliseInstance;
 
-// vtable: 0x19b538c
+// vtable: 0x019B538C
 class Asura_AVector4NormaliseReturningMagnitudeTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2732,7 +2732,7 @@ protected:
 };
 extern Asura_AVector4NormaliseReturningMagnitudeTest Asura_AVector4NormaliseReturningMagnitudeInstance;
 
-// vtable: 0x19b53cc
+// vtable: 0x019B53CC
 class Asura_AVector4FloorTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2742,7 +2742,7 @@ protected:
 };
 extern Asura_AVector4FloorTest Asura_AVector4FloorInstance;
 
-// vtable: 0x19b53f4
+// vtable: 0x019B53F4
 class Asura_AVector4CeilingTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2752,7 +2752,7 @@ protected:
 };
 extern Asura_AVector4CeilingTest Asura_AVector4CeilingInstance;
 
-// vtable: 0x19b541c
+// vtable: 0x019B541C
 class Asura_AVector4MagnitudeTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2762,7 +2762,7 @@ protected:
 };
 extern Asura_AVector4MagnitudeTest Asura_AVector4MagnitudeInstance;
 
-// vtable: 0x19b5448
+// vtable: 0x019B5448
 class Asura_AVector4MagnitudeSquaredTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2772,7 +2772,7 @@ protected:
 };
 extern Asura_AVector4MagnitudeSquaredTest Asura_AVector4MagnitudeSquaredInstance;
 
-// vtable: 0x19b547c
+// vtable: 0x019B547C
 class Asura_AVector4GetXYZWTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2782,7 +2782,7 @@ protected:
 };
 extern Asura_AVector4GetXYZWTest Asura_AVector4GetXYZWInstance;
 
-// vtable: 0x19b54a4
+// vtable: 0x019B54A4
 class Asura_AVector4SetXYZWTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2792,7 +2792,7 @@ protected:
 };
 extern Asura_AVector4SetXYZWTest Asura_AVector4SetXYZWInstance;
 
-// vtable: 0x19b54cc
+// vtable: 0x019B54CC
 class Asura_AVector4GetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2802,7 +2802,7 @@ protected:
 };
 extern Asura_AVector4GetElementTest Asura_AVector4GetElementInstance;
 
-// vtable: 0x19b54f8
+// vtable: 0x019B54F8
 class Asura_AVector4SetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2812,7 +2812,7 @@ protected:
 };
 extern Asura_AVector4SetElementTest Asura_AVector4SetElementInstance;
 
-// vtable: 0x19b5524
+// vtable: 0x019B5524
 class Asura_AVector4SelectTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2822,7 +2822,7 @@ protected:
 };
 extern Asura_AVector4SelectTest Asura_AVector4SelectInstance;
 
-// vtable: 0x19b554c
+// vtable: 0x019B554C
 class Asura_AVector4ZeroW0Test : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2832,7 +2832,7 @@ protected:
 };
 extern Asura_AVector4ZeroW0Test Asura_AVector4ZeroW0Instance;
 
-// vtable: 0x19b5574
+// vtable: 0x019B5574
 class Asura_AVector4ZeroW1Test : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2842,7 +2842,7 @@ protected:
 };
 extern Asura_AVector4ZeroW1Test Asura_AVector4ZeroW1Instance;
 
-// vtable: 0x19b559c
+// vtable: 0x019B559C
 class Asura_AVector4MinTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2852,7 +2852,7 @@ protected:
 };
 extern Asura_AVector4MinTest Asura_AVector4MinInstance;
 
-// vtable: 0x19b55c0
+// vtable: 0x019B55C0
 class Asura_AVector4MaxTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2862,7 +2862,7 @@ protected:
 };
 extern Asura_AVector4MaxTest Asura_AVector4MaxInstance;
 
-// vtable: 0x19b55e4
+// vtable: 0x019B55E4
 class Asura_AVector4ConstructorsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2872,7 +2872,7 @@ protected:
 };
 extern Asura_AVector4ConstructorsTest Asura_AVector4ConstructorsInstance;
 
-// vtable: 0x19b5614
+// vtable: 0x019B5614
 class Asura_AVector4AssignmentTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2882,7 +2882,7 @@ protected:
 };
 extern Asura_AVector4AssignmentTest Asura_AVector4AssignmentInstance;
 
-// vtable: 0x19b5640
+// vtable: 0x019B5640
 class Asura_AVector4EqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2892,7 +2892,7 @@ protected:
 };
 extern Asura_AVector4EqualityTest Asura_AVector4EqualityInstance;
 
-// vtable: 0x19b568c
+// vtable: 0x019B568C
 class Asura_AMatrix4x4ConstructorsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2902,7 +2902,7 @@ protected:
 };
 extern Asura_AMatrix4x4ConstructorsTest Asura_AMatrix4x4ConstructorsInstance;
 
-// vtable: 0x19b56c0
+// vtable: 0x019B56C0
 class Asura_AMatrix4x4UnaryMinusTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2912,7 +2912,7 @@ protected:
 };
 extern Asura_AMatrix4x4UnaryMinusTest Asura_AMatrix4x4UnaryMinusInstance;
 
-// vtable: 0x19b56f0
+// vtable: 0x019B56F0
 class Asura_AMatrix4x4GetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2922,7 +2922,7 @@ protected:
 };
 extern Asura_AMatrix4x4GetElementTest Asura_AMatrix4x4GetElementInstance;
 
-// vtable: 0x19b5720
+// vtable: 0x019B5720
 class Asura_AMatrix4x4SetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2932,7 +2932,7 @@ protected:
 };
 extern Asura_AMatrix4x4SetElementTest Asura_AMatrix4x4SetElementInstance;
 
-// vtable: 0x19b5750
+// vtable: 0x019B5750
 class Asura_AMatrix4x4AssignmentTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2942,7 +2942,7 @@ protected:
 };
 extern Asura_AMatrix4x4AssignmentTest Asura_AMatrix4x4AssignmentInstance;
 
-// vtable: 0x19b5780
+// vtable: 0x019B5780
 class Asura_AMatrix4x4GetColumnsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2952,7 +2952,7 @@ protected:
 };
 extern Asura_AMatrix4x4GetColumnsTest Asura_AMatrix4x4GetColumnsInstance;
 
-// vtable: 0x19b57b0
+// vtable: 0x019B57B0
 class Asura_AMatrix4x4TransposeTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2962,7 +2962,7 @@ protected:
 };
 extern Asura_AMatrix4x4TransposeTest Asura_AMatrix4x4TransposeInstance;
 
-// vtable: 0x19b57e0
+// vtable: 0x019B57E0
 class Asura_AMatrix4x4ApplyMatrixToVectorTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2972,7 +2972,7 @@ protected:
 };
 extern Asura_AMatrix4x4ApplyMatrixToVectorTest Asura_AMatrix4x4ApplyMatrixToVectorInstance;
 
-// vtable: 0x19b581c
+// vtable: 0x019B581C
 class Asura_AMatrix4x4ApplyMatrixToVectorArrayTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2982,7 +2982,7 @@ protected:
 };
 extern Asura_AMatrix4x4ApplyMatrixToVectorArrayTest Asura_AMatrix4x4ApplyMatrixToVectorArrayInstance;
 
-// vtable: 0x19b585c
+// vtable: 0x019B585C
 class Asura_AMatrix4x4IdentityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -2992,7 +2992,7 @@ protected:
 };
 extern Asura_AMatrix4x4IdentityTest Asura_AMatrix4x4IdentityInstance;
 
-// vtable: 0x19b5888
+// vtable: 0x019B5888
 class Asura_AMatrix4x4MatrixMultiplyTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3002,7 +3002,7 @@ protected:
 };
 extern Asura_AMatrix4x4MatrixMultiplyTest Asura_AMatrix4x4MatrixMultiplyInstance;
 
-// vtable: 0x19b58bc
+// vtable: 0x019B58BC
 class Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3012,7 +3012,7 @@ protected:
 };
 extern Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest Asura_AMatrix4x4ApplyMatrixToMatrixArrayInstance;
 
-// vtable: 0x19b58fc
+// vtable: 0x019B58FC
 class Asura_AMatrix4x4ScalingTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3022,7 +3022,7 @@ protected:
 };
 extern Asura_AMatrix4x4ScalingTest Asura_AMatrix4x4ScalingInstance;
 
-// vtable: 0x19b5928
+// vtable: 0x019B5928
 class Asura_AMatrix4x4ZeroTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3032,7 +3032,7 @@ protected:
 };
 extern Asura_AMatrix4x4ZeroTest Asura_AMatrix4x4ZeroInstance;
 
-// vtable: 0x19b5950
+// vtable: 0x019B5950
 class Asura_AMatrix4x4EqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3042,7 +3042,7 @@ protected:
 };
 extern Asura_AMatrix4x4EqualityTest Asura_AMatrix4x4EqualityInstance;
 
-// vtable: 0x19b597c
+// vtable: 0x019B597C
 class Asura_AMatrix4x4InqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3052,7 +3052,7 @@ protected:
 };
 extern Asura_AMatrix4x4InqualityTest Asura_AMatrix4x4InqualityInstance;
 
-// vtable: 0x19b59ac
+// vtable: 0x019B59AC
 class Asura_AMatrix4x4DeterminantTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3062,7 +3062,7 @@ protected:
 };
 extern Asura_AMatrix4x4DeterminantTest Asura_AMatrix4x4DeterminantInstance;
 
-// vtable: 0x19b59dc
+// vtable: 0x019B59DC
 class Asura_AMatrix4x4InverseTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3072,7 +3072,7 @@ protected:
 };
 extern Asura_AMatrix4x4InverseTest Asura_AMatrix4x4InverseInstance;
 
-// vtable: 0x19b5a08
+// vtable: 0x019B5A08
 class Asura_AMatrix4x4InvertOrthogonalTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3082,7 +3082,7 @@ protected:
 };
 extern Asura_AMatrix4x4InvertOrthogonalTest Asura_AMatrix4x4InvertOrthogonalInstance;
 
-// vtable: 0x19b5a40
+// vtable: 0x019B5A40
 class Asura_AMatrix4x4IdentityTransformTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3092,7 +3092,7 @@ protected:
 };
 extern Asura_AMatrix4x4IdentityTransformTest Asura_AMatrix4x4IdentityTransformInstance;
 
-// vtable: 0x19b5a78
+// vtable: 0x019B5A78
 class Asura_AMatrix4x4TranslationTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3102,7 +3102,7 @@ protected:
 };
 extern Asura_AMatrix4x4TranslationTest Asura_AMatrix4x4TranslationInstance;
 
-// vtable: 0x19b5aa8
+// vtable: 0x019B5AA8
 class Asura_AMatrix4x4RotationTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3112,7 +3112,7 @@ protected:
 };
 extern Asura_AMatrix4x4RotationTest Asura_AMatrix4x4RotationInstance;
 
-// vtable: 0x19b5ad4
+// vtable: 0x019B5AD4
 class Asura_AMatrix4x4MultiplySequenceTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3122,7 +3122,7 @@ protected:
 };
 extern Asura_AMatrix4x4MultiplySequenceTest Asura_AMatrix4x4MultiplySequenceInstance;
 
-// vtable: 0x19b5b0c
+// vtable: 0x019B5B0C
 class Asura_AMatrix4x4FromAndToMatrixTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3132,7 +3132,7 @@ protected:
 };
 extern Asura_AMatrix4x4FromAndToMatrixTest Asura_AMatrix4x4FromAndToMatrixInstance;
 
-// vtable: 0x19b5b40
+// vtable: 0x019B5B40
 class Asura_AMatrix4x4LoadAndStoreTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
@@ -3142,7 +3142,7 @@ protected:
 };
 extern Asura_AMatrix4x4LoadAndStoreTest Asura_AMatrix4x4LoadAndStoreInstance;
 
-// vtable: 0x19b5b74
+// vtable: 0x019B5B74
 class Asura_AMatrix4x4ProjectionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
