@@ -390,7 +390,7 @@ void Asura_Chat_System::Update()
         if (bHasMicrophone != Asura_Chat_System::s_xLocalPlayerData.m_bIsMicrophoneAttached) {
 
             Asura_Chat_System::s_xLocalPlayerData.m_bIsMicrophoneAttached = bHasMicrophone;
-            Asura_Chat_System::SetLocalPlayerDataChanged(2u);
+            Asura_Chat_System::SetLocalPlayerDataChanged(ASURA_CHAT_DATA_HAS_MIC);
         }
 
 
@@ -649,7 +649,7 @@ void Asura_Chat_System::RefreshLocalMuteFlags()
     Asura_Chat_System::BuildLocalMuteFlags(xNewMuteFlags);
     if (xNewMuteFlags != Asura_Chat_System::s_xLocalPlayerData.GetMuteFlags()) {
         Asura_Chat_System::s_xLocalPlayerData.m_xMuteFlags = xNewMuteFlags;
-        Asura_Chat_System::SetLocalPlayerDataChanged(4u);
+        Asura_Chat_System::SetLocalPlayerDataChanged(ASURA_CHAT_DATA_MUTE_FLAGS);
     }
 }
 // pdbx: overlap: the first line entry of Asura_Chat_System::UpdateDebugOutput is line 664, but line 661 is the first free one
@@ -833,7 +833,7 @@ bool Asura_Chat_System::ConnectLocalPlayerToChannel(ASURA_CHAT_TYPE eType, unsig
         ucChannels = static_cast<unsigned char>(ucChannels | ucBitMask);
         if (Asura_Chat_System::s_xLocalPlayerData.m_aucDataChannels[eType] != ucChannels) {
             Asura_Chat_System::s_xLocalPlayerData.m_aucDataChannels[eType] = ucChannels;
-            Asura_Chat_System::SetLocalPlayerDataChanged(16u);
+            Asura_Chat_System::SetLocalPlayerDataChanged(ASURA_CHAT_DATA_CONNECTED_CHANNELS);
             bResult = true;
         }
     }
@@ -875,7 +875,7 @@ bool Asura_Chat_System::DisconnectLocalPlayerFromChannel(ASURA_CHAT_TYPE eType, 
         ucChannels = static_cast<unsigned char>(ucChannels & ucBitMask);
         if (Asura_Chat_System::s_xLocalPlayerData.m_aucDataChannels[eType] != ucChannels) {
             Asura_Chat_System::s_xLocalPlayerData.m_aucDataChannels[eType] = ucChannels;
-            Asura_Chat_System::SetLocalPlayerDataChanged(16u);
+            Asura_Chat_System::SetLocalPlayerDataChanged(ASURA_CHAT_DATA_CONNECTED_CHANNELS);
             bResult = true;
         }
     }

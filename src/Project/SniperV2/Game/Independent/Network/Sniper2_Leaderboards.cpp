@@ -16,7 +16,7 @@
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "steam/ISteamMatchmaking.h"
-#define SNIPER2_NUM_LEADERBOARDS 31
+
 // data: 0x019FD0A0
 static const unsigned int g_auLeaderboardNumStats[SNIPER2_NUM_LEADERBOARDS] = {
     14,
@@ -38,7 +38,7 @@ static const unsigned int g_auLeaderboardTitleLocalisedTextHashID[SNIPER2_NUM_LE
     0xE973BFEE, 0xE973BFEE, 0xE973BFEE
 };
 // data: 0x019FD1C4
-static const unsigned int g_axLB1StatIDs[14] = {
+static const unsigned int g_axLB1StatIDs[SNIPER2_NUM_LBCOLS_GENERAL] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT,
@@ -55,7 +55,7 @@ static const unsigned int g_axLB1StatIDs[14] = {
     SNIPER2_STATID_BOTTLES_SHOT
 };
 // data: 0x019FD1FC
-static const unsigned int g_axLB2StatIDs[12] = {
+static const unsigned int g_axLB2StatIDs[SNIPER2_NUM_LBCOLS_CAMPAIGN_SOLO] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT,
@@ -70,7 +70,7 @@ static const unsigned int g_axLB2StatIDs[12] = {
     SNIPER2_STATID_BOTTLES_SHOT
 };
 // data: 0x019FD22C
-static const unsigned int g_axLB3StatIDs[12] = {
+static const unsigned int g_axLB3StatIDs[SNIPER2_NUM_LBCOLS_CAMPAIGN_COOP] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT,
@@ -85,7 +85,7 @@ static const unsigned int g_axLB3StatIDs[12] = {
     SNIPER2_STATID_BOTTLES_SHOT
 };
 // data: 0x019FD25C
-static const unsigned int g_axLB4StatIDs[10] = {
+static const unsigned int g_axLB4StatIDs[SNIPER2_NUM_LBCOLS_KILL_TALLY] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT,
@@ -98,7 +98,7 @@ static const unsigned int g_axLB4StatIDs[10] = {
     SNIPER2_STATID_TOTAL_DISTANCE_SNIPER_SHOT
 };
 // data: 0x019FD11C
-static const unsigned int g_axLB5StatIDs[11] = {
+static const unsigned int g_axLB5StatIDs[SNIPER2_NUM_LBCOLS_BOMBINGRUN] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT,
@@ -112,7 +112,7 @@ static const unsigned int g_axLB5StatIDs[11] = {
     SNIPER2_STATID_PLAYER_REVIVALS
 };
 // data: 0x019FD284
-static const unsigned int g_axLB6StatIDs[13] = {
+static const unsigned int g_axLB6StatIDs[SNIPER2_NUM_LBCOLS_OVERWATCH] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_MISSION_SCORE,
     SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT,
@@ -209,52 +209,52 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
     switch (uLeaderboard) {
 
 
-    case 0: {
+    case SNIPER2_LEADERBOARD_GENERAL: {
         return g_axLB1StatIDs[uColumn];
     }
 
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11: {
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_00:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_01:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_02:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_03:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_04:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_05:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_06:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_07:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_08:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_09:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_10: {
         return g_axLB2StatIDs[uColumn];
     }
 
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21: {
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_00:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_01:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_02:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_03:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_04:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_05:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_06:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_07:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_08:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_09: {
         return g_axLB3StatIDs[uColumn];
     }
 
-    case 22:
-    case 23:
-    case 24: {
+    case SNIPER2_LEADERBOARD_KILLTALLY_00:
+    case SNIPER2_LEADERBOARD_KILLTALLY_01:
+    case SNIPER2_LEADERBOARD_KILLTALLY_02: {
         return g_axLB4StatIDs[uColumn];
     }
 
-    case 25:
-    case 26:
-    case 27: {
+    case SNIPER2_LEADERBOARD_BOMBINGRUN_00:
+    case SNIPER2_LEADERBOARD_BOMBINGRUN_01:
+    case SNIPER2_LEADERBOARD_BOMBINGRUN_02: {
         return g_axLB5StatIDs[uColumn];
     }
 
-    case 28:
-    case 29:
-    case 30: {
+    case SNIPER2_LEADERBOARD_OVERWATCH_00:
+    case SNIPER2_LEADERBOARD_OVERWATCH_01:
+    case SNIPER2_LEADERBOARD_OVERWATCH_02: {
         return g_axLB6StatIDs[uColumn];
     }
 
@@ -509,20 +509,20 @@ bool Asura_Leaderboard_System::Project_ShouldWriteLeaderboard(unsigned int uLead
     ASURA_ASSERT(uLeaderboard < SNIPER2_NUM_LEADERBOARDS, "invalid leaderboard");
     switch (uLeaderboard) {
 
-    case 0:
+    case SNIPER2_LEADERBOARD_GENERAL:
         return true;
 
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_00:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_01:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_02:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_03:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_04:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_05:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_06:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_07:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_08:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_09:
+    case SNIPER2_LEADERBOARD_CAMPAIGNSOLO_10:
     {
         bool bIsCampaignSolo = Sniper2_Settings::IsSinglePlayer();
         if (!bIsCampaignSolo) {
@@ -538,16 +538,16 @@ bool Asura_Leaderboard_System::Project_ShouldWriteLeaderboard(unsigned int uLead
         return uLevelIndex == uLeaderboardIndex;
     }
 
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_00:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_01:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_02:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_03:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_04:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_05:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_06:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_07:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_08:
+    case SNIPER2_LEADERBOARD_CAMPAIGNCOOP_09:
     {
         bool bIsCoop = Sniper2_Settings::IsCoop();
 
@@ -564,9 +564,9 @@ bool Asura_Leaderboard_System::Project_ShouldWriteLeaderboard(unsigned int uLead
 
         return uLevelIndex == uLeaderboardIndex;
     }
-    case 22:
-    case 23:
-    case 24:
+    case SNIPER2_LEADERBOARD_KILLTALLY_00:
+    case SNIPER2_LEADERBOARD_KILLTALLY_01:
+    case SNIPER2_LEADERBOARD_KILLTALLY_02:
     {
         bool bIsKillTally = Sniper2_Settings::IsCoop() && Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_KILL_TALLY;
         if (!bIsKillTally) {
@@ -580,9 +580,9 @@ bool Asura_Leaderboard_System::Project_ShouldWriteLeaderboard(unsigned int uLead
 
         return uLevelIndex == uLeaderboardIndex;
     }
-    case 25:
-    case 26:
-    case 27:
+    case SNIPER2_LEADERBOARD_BOMBINGRUN_00:
+    case SNIPER2_LEADERBOARD_BOMBINGRUN_01:
+    case SNIPER2_LEADERBOARD_BOMBINGRUN_02:
     {
         bool bIsBombingRun = Sniper2_Settings::IsCoop() && Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_BOMBINGRUN;
         if (!bIsBombingRun) {
@@ -596,9 +596,9 @@ bool Asura_Leaderboard_System::Project_ShouldWriteLeaderboard(unsigned int uLead
 
         return uLevelIndex == uLeaderboardIndex;
     }
-    case 28:
-    case 29:
-    case 30:
+    case SNIPER2_LEADERBOARD_OVERWATCH_00:
+    case SNIPER2_LEADERBOARD_OVERWATCH_01:
+    case SNIPER2_LEADERBOARD_OVERWATCH_02:
     {
         bool bIsOverWatch = Sniper2_Settings::IsCoop() && Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_OVERWATCH;
         if (!bIsOverWatch) {
