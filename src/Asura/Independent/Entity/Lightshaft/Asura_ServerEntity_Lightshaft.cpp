@@ -99,41 +99,53 @@ void Asura_ServerEntity_LightShaft::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 void Asura_ServerEntity_LightShaft::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << LIGHTSHAFT_CHUNK_VERSION;
+
     Asura_Entity_Server::WriteToChunkStream(xStream);
+
     WriteParamsToChunkStream(m_xParams, xStream);
 }
-
-
 
 
 // match: 0x00DD4650
 void Asura_ServerEntity_LightShaft::ExtractParamsFromChunkStream(Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream, unsigned int uVersion)
 {
     Asura_LightShaft_Parameters *pxParams = &xParams;
+
+
     xStream >> pxParams->m_xPosition;
     xStream >> pxParams->m_xOrientation;
     xStream >> pxParams->m_uFlags;
 
+
     for (unsigned int u = 0u; u < 2u; u++) {
+
         xStream >> pxParams->m_afRadii[u];
         xStream >> pxParams->m_afDistances[u];
         xStream >> pxParams->m_axColours[u];
     }
+
+
     for (unsigned int u = 0u; u < 2u; u++) {
+
         xStream >> pxParams->m_axTextureIDs[u];
         xStream >> pxParams->m_axTextureNames[u];
         xStream >> pxParams->m_afTextureUScales[u];
         xStream >> pxParams->m_afTextureScrollRates[u];
     }
+
     if (uVersion >= 1u) {
+
         xStream >> pxParams->m_fFadeoutStart;
         xStream >> pxParams->m_fFadeoutDist;
     }
     if (uVersion >= 4u) {
+
         xStream >> pxParams->m_fFadeCloseStart;
         xStream >> pxParams->m_fFadeCloseDist;
     }
+
     if (uVersion >= 2u) {
+
         xStream >> pxParams->m_xCoronaTextureID;
         xStream >> pxParams->m_xCoronaTextureName;
         xStream >> pxParams->m_fCoronaSize;
@@ -142,39 +154,39 @@ void Asura_ServerEntity_LightShaft::ExtractParamsFromChunkStream(Asura_LightShaf
         xStream >> pxParams->m_xCoronaColour;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DD48B0
 void Asura_ServerEntity_LightShaft::WriteParamsToChunkStream(const Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream)
 {
+
     xStream << xParams.m_xPosition;
     xStream << xParams.m_xOrientation;
     xStream << xParams.m_uFlags;
+
+
     for (unsigned int u = 0u; u < 2u; u++) {
+
         xStream << xParams.m_afRadii[u];
         xStream << xParams.m_afDistances[u];
         xStream << xParams.m_axColours[u];
     }
+
+
     for (unsigned int u = 0u; u < 2u; u++) {
+
         xStream << xParams.m_axTextureIDs[u];
         xStream << xParams.m_axTextureNames[u];
         xStream << xParams.m_afTextureUScales[u];
         xStream << xParams.m_afTextureScrollRates[u];
     }
+
+
     xStream << xParams.m_fFadeoutStart;
     xStream << xParams.m_fFadeoutDist;
+
     xStream << xParams.m_fFadeCloseStart;
     xStream << xParams.m_fFadeCloseDist;
+
+
     xStream << xParams.m_xCoronaTextureID;
     xStream << xParams.m_xCoronaTextureName;
     xStream << xParams.m_fCoronaSize;
@@ -182,18 +194,6 @@ void Asura_ServerEntity_LightShaft::WriteParamsToChunkStream(const Asura_LightSh
     xStream << xParams.m_fCoronaDepth;
     xStream << xParams.m_xCoronaColour;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -316,26 +316,31 @@ void Asura_ServerEntity_LightShaft::MakeCreateMessage(unsigned int uRequestingCl
 // match: 0x00DD4C40
 void Asura_ServerEntity_LightShaft::MakeClientUpdateMessage()
 {
+
+
+
+
     Asura_Message *pxMsg = Asura_Network::CreateMessage(152, 0u, GetClassification(), NULL);
-    if (pxMsg == NULL) {
-        return;
-    }
+    if (pxMsg == NULL) { return; }
+
     Send(pxMsg, 2u);
 }
-
-
-
 
 
 // match: 0x00DD4CD0
 bool Asura_ServerEntity_LightShaft::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
 {
     switch (uProperty) {
+
+
     case 0x2A6AF24:
         xValue = m_xParams.m_xPosition;
         return true;
+
     default:
         break;
     }
     return Asura_Entity::GetProperty(uProperty, xValue, xAdditionalData);
+
+
 }

@@ -55,6 +55,7 @@ bool Asura_ServerNode_OrientedNode::IsBaseOrDerivativeOf(unsigned short usClassi
 bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
 {
     switch (uProperty) {
+
     case 0x359CD9F5:
     {
         Asura_Quat xOrientQ;
@@ -62,6 +63,7 @@ bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, As
         xValue = xOrientQ;
         return true;
     }
+
     case 0xEDF9833F:
     {
         Asura_Matrix_3x3 xOrientM;
@@ -69,6 +71,7 @@ bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, As
         xValue = xOrientM.GetColumn2();
         return true;
     }
+
     case 0x288598AB:
     {
         Asura_Matrix_3x3 xOrientM;
@@ -76,6 +79,7 @@ bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, As
         xValue = -xOrientM.GetColumn1();
         return true;
     }
+
     case 0x8EECF456:
     {
         Asura_Matrix_3x3 xOrientM;
@@ -83,15 +87,11 @@ bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, As
         xValue = xOrientM.GetColumn0();
         return true;
     }
+
     default:
         return Asura_ServerEntity_Node::GetProperty(uProperty, xValue, xAdditionalData);
     }
 }
-
-
-
-
-
 // match: 0x00DDA540
 Asura_Entity *Asura_ServerNode_OrientedNode::Create(unsigned int uGuid)
 {
@@ -103,14 +103,14 @@ void Asura_ServerNode_OrientedNode::RenderDebugInfo()
 {
     Asura_ServerEntity_Node::RenderDebugInfo();
 
-    if (!DebugTextPosOnScreen()) {
+    if (!DebugTextPosOnScreen()) { return; }
 
-        return;
-    }
     Asura_Quat xOrientQ;
     GetOrientation(xOrientQ);
     Asura_DebugLineRender::AddAxis(GetPosition(), xOrientQ, 1.0f, 1.0f);
 }
+
+
 
 
 
@@ -135,22 +135,22 @@ void Asura_ServerNode_OrientedNode::EnumerateProperties(Asura_Ent_Prop_Enumerato
 
     Asura_Quat xOrientQ;
     GetOrientation(xOrientQ);
+
+
     xEnumerator.Enumerate(0x359CD9F5, xOrientQ, 3, 1, "Orientation", "The orientation of this object.");
 
     Asura_Matrix_3x3 xOrientM;
     GetOrientation(xOrientM);
+
+
     xEnumerator.Enumerate(0xEDF9833F, xOrientM.GetColumn2(), 3, 1, "Forward Vector", "The forward vector of this object.");
+
+
     xEnumerator.Enumerate(0x288598AB, xOrientM.GetColumn1(), 3, 1, "Up Vector", "The up vector of this object.");
+
+
     xEnumerator.Enumerate(0x8EECF456, xOrientM.GetColumn0(), 3, 1, "Right Vector", "The right vector of this object.");
 }
-
-
-
-
-
-
-
-
 
 // match: 0x00DDAAF0
 void Asura_ServerNode_OrientedNode::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
@@ -192,7 +192,16 @@ void Asura_ServerNode_OrientedNode::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 // match: 0x00DDADF0
 void Asura_ServerNode_OrientedNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
+
+
+
     xStream << static_cast<int>(CURRENT_CHUNK_VERSION);
+
+
     Asura_ServerEntity_Node::WriteToChunkStream(xStream);
+
+
     xStream << m_xOrientCQF;
+
+
 }

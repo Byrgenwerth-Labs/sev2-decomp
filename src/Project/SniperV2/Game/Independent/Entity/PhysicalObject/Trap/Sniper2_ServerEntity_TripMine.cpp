@@ -28,8 +28,8 @@ static float dbg_fTripMineTriggerBoxOffGroundDistance = 0.2f;
 Asura_Hashed_List<Sniper2_ServerEntity_TripMine> Sniper2_ServerEntity_TripMine::s_xList(2, false);
 
 
+
 // match: 0x015D4760
-// Sniper2_ServerEntity_TripMine::Sniper2_ServerEntity_TripMine
 Sniper2_ServerEntity_TripMine::Sniper2_ServerEntity_TripMine(unsigned int uGuid, unsigned int uOwnerGuid, unsigned short usClassification)
     : Asura_Entity_Server(usClassification, uGuid)
     , Asura_ServerEntity_PhysicalObject(usClassification, ASURA_GUID_UNREGISTERED)
@@ -39,16 +39,16 @@ Sniper2_ServerEntity_TripMine::Sniper2_ServerEntity_TripMine(unsigned int uGuid,
     s_xList.AddToList(this, true);
 }
 
+
 // match: 0x015D4910
-// Sniper2_ServerEntity_TripMine::~Sniper2_ServerEntity_TripMine
 Sniper2_ServerEntity_TripMine::~Sniper2_ServerEntity_TripMine()
 {
     s_xList.RemoveFromList(this);
 }
 
 
+
 // match: 0x015D4A30
-// Sniper2_ServerEntity_TripMine::WriteToChunkStream
 void Sniper2_ServerEntity_TripMine::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
@@ -125,8 +125,8 @@ Asura_Entity *Sniper2_ServerEntity_TripMine::CreateForChunkRead(unsigned int uGu
 
 
 
+
 // match: 0x015D5040
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; 3 slots)
 void Sniper2_ServerEntity_TripMine::GetTriggerOBB(Asura_OBB &xOBB) const
 {
     Asura_Vector_3 xOffset = m_xWireEndPosition - GetPosition();

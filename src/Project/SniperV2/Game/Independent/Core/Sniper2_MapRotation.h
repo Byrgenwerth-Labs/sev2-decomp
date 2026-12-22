@@ -2,7 +2,7 @@
 
 #include "Core/Sniper2_Settings.h"
 
-// pdbx: 0xA465, 20 bytes
+
 class Sniper2_MapRotationEntry {
 public:
 
@@ -15,7 +15,7 @@ public:
     /* 0x0010 */ unsigned char m_uNumOfTeams;
 };
 
-// pdbx: 0x2354F, 1 bytes
+
 class Sniper2_MapRotation {
 public:
     static void AddConsoleCmdsAndVars();

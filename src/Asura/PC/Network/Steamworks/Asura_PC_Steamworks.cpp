@@ -812,9 +812,9 @@ void Asura_PC_Steamworks::Callback_LobbyData(const LobbyDataUpdate_t *const pxPa
 
                 s_pxLobbyList[uLobby].m_bMetaDataReceived = true;
 
-                for (Asura_List_It<Asura_String> xIter(s_xLobbyMetaData);
+                Asura_List_It<Asura_String> xIter(s_xLobbyMetaData);
 
-                     !xIter.Done(); xIter.Next()) {
+                for (; !xIter.Done(); xIter.Next()) {
 
                     Asura_String *pxKey = xIter.GetCurrent();
 

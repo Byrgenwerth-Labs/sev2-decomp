@@ -50,24 +50,31 @@ Asura_ServerEntity_VolumeTrigger::Asura_ServerEntity_VolumeTrigger(unsigned shor
     m_uTriggeringGuid = 999u;
     m_fUntriggerDelay = -1.0f;
     m_fNextUntriggerTime = LargeFloat;
+
     s_xList.AddToList(this, true);
 }
-
 // match: 0x00E90D20
 Asura_ServerEntity_VolumeTrigger::~Asura_ServerEntity_VolumeTrigger()
 {
     delete m_pxVolumeGroup;
+
     s_xList.RemoveFromList(this);
 }
-
 // match: 0x00E90DF0
 void Asura_ServerEntity_VolumeTrigger::MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed)
 {
     if (m_bTriggersOnClient)
     {
         Asura_Chunk_Memory_Stream &xStream = Asura_Entity_Server::AcquireCreateStream();
+
+
+
+
+
         WriteToClientCreateStream(xStream);
+
         unsigned int uSize = xStream.GetPosition();
+
         Asura_Message *pxMessage = Asura_Network::CreateMessage(153, uSize, GetClassification(), xStream.GetStartAddress());
         if (pxMessage != NULL)
         {
@@ -81,13 +88,6 @@ void Asura_ServerEntity_VolumeTrigger::MakeCreateMessage(unsigned int uRequestin
         }
     }
 }
-
-
-
-
-
-
-
 // match: 0x00E90F30
 bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
 {
@@ -95,10 +95,9 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
     {
         return false;
     }
-
     const unsigned int uOccupierGuid = GetOccupierGuid();
     const bool bVolumeOccupied = (uOccupierGuid != 999u);
-    if (bVolumeOccupied == bool(!m_bTriggerOnNotOccupied))
+    if (bVolumeOccupied == (m_bTriggerOnNotOccupied ? false : true))
     {
         m_bHasAlreadyTriggered = 1;
         m_uTriggeringGuid = uOccupierGuid;
@@ -114,7 +113,6 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
     }
     return false;
 }
-
 // match: 0x00E91050
 bool Asura_ServerEntity_VolumeTrigger::ShouldUnTrigger()
 {
@@ -122,10 +120,11 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldUnTrigger()
     {
         return false;
     }
-
     const unsigned int uOccupierGuid = GetOccupierGuid();
     const bool bVolumeOccupied = (uOccupierGuid != 999u);
-    if (bVolumeOccupied == bool(m_bTriggerOnNotOccupied != 0))
+    if (bVolumeOccupied == (m_bTriggerOnNotOccupied ? true : false))
+
+
     {
         return true;
     }
@@ -139,18 +138,19 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldUnTrigger()
 void Asura_ServerEntity_VolumeTrigger::OnUnTrigger()
 {
     PARENT::OnUnTrigger();
+
+
+
+
     m_bHasAlreadyTriggered = 0;
     m_uTriggeringGuid = 999u;
+
     if (m_bTriggerOnce)
+
     {
         SetEntityActive(false);
     }
 }
-
-
-
-
-
 // match: 0x00E911B0
 bool Asura_ServerEntity_VolumeTrigger::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
@@ -208,8 +208,8 @@ void Asura_ServerEntity_VolumeTrigger::ReadFromChunkStream(Asura_Chunk_Stream &x
 {
     int iVersion;
     Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xBitfield(m_uFlags);
-    xStream >> iVersion;
 
+    xStream >> iVersion;
     ASURA_ASSERT(iVersion <= iASURA_VOLUME_TRIGGER_CHUNK_VERSION_SERVER, "Unexpected volume trigger chunk version");
 
     PARENT::ReadFromChunkStream(xStream);
@@ -230,14 +230,17 @@ void Asura_ServerEntity_VolumeTrigger::ReadFromChunkStream(Asura_Chunk_Stream &x
     {
         xStream >> m_uTriggeringGuid;
     }
+
     if (iVersion < 4)
     {
         bool bActive;
         xStream >> bActive;
     }
+
     if (iVersion >= 5)
     {
         xStream >> m_fUntriggerDelay;
+
         float fDelta;
         xStream >> fDelta;
         m_fNextUntriggerTime = Asura_Timers::GetServerAbsoluteTime() + fDelta;
@@ -245,49 +248,54 @@ void Asura_ServerEntity_VolumeTrigger::ReadFromChunkStream(Asura_Chunk_Stream &x
 
     m_pxVolumeGroup->ReadFromChunkStream(xStream);
 }
-
-
-
 // match: 0x00E915A0
 void Asura_ServerEntity_VolumeTrigger::WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const
 {
     PARENT::WriteToClientCreateStream(xStream);
+
     Asura_WriteToStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+
+
     xFlagsBitfield.Add(m_bHasAlreadyTriggered, 1u);
     xFlagsBitfield.Add(m_bTriggerOnce, 1u);
     xFlagsBitfield.Add(m_bTriggerOnNotOccupied, 1u);
     xFlagsBitfield.Add(m_bTriggersOnClient, 1u);
     xFlagsBitfield.Add(m_bRotateWithParent, 1u);
+
     xStream << xFlagsBitfield;
     xStream << m_uSpecificGuid;
+
     xStream << m_fUntriggerDelay;
+
     m_pxVolumeGroup->WriteToChunkStream(xStream, false, NULL);
 }
-
-
-
-
-
-
 // match: 0x00E91730
 void Asura_ServerEntity_VolumeTrigger::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     const int iVersion = iASURA_VOLUME_TRIGGER_CHUNK_VERSION_SERVER;
+
     Asura_WriteToStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+
+
     xFlagsBitfield.Add(m_bHasAlreadyTriggered, 1u);
     xFlagsBitfield.Add(m_bTriggerOnce, 1u);
     xFlagsBitfield.Add(m_bTriggerOnNotOccupied, 1u);
     xFlagsBitfield.Add(m_bTriggersOnClient, 1u);
     xFlagsBitfield.Add(m_bRotateWithParent, 1u);
 
+
     xStream << iVersion;
+
+
     PARENT::WriteToChunkStream(xStream);
+
     xStream << xFlagsBitfield;
     xStream << m_uSpecificGuid;
     xStream << m_uParentObjectGuid;
     xStream << m_xPreviousParentObjectPosition;
     xStream << m_xPreviousParentObjectOrient;
     xStream << m_uTriggeringGuid;
+
     xStream << m_fUntriggerDelay;
 
     const float fDelta = m_fNextUntriggerTime - Asura_Timers::GetServerAbsoluteTime();
@@ -295,14 +303,6 @@ void Asura_ServerEntity_VolumeTrigger::WriteToChunkStream(Asura_Chunk_Stream &xS
 
     m_pxVolumeGroup->WriteToChunkStream(xStream, false, NULL);
 }
-
-
-
-
-
-
-
-
 // match: 0x00E91940
 void Asura_ServerEntity_VolumeTrigger::Update()
 {
@@ -322,21 +322,29 @@ void Asura_ServerEntity_VolumeTrigger::Update()
         {
             Asura_Vector_3 xParentPosition(pxParentObject->GetPosition());
             if (m_bRotateWithParent)
+
             {
                 Asura_Quat xParentOrient;
                 xParentOrient.FromMatrix(pxParentObject->GetOrientation());
                 if (xParentOrient != m_xPreviousParentObjectOrient || xParentPosition != m_xPreviousParentObjectPosition)
+
                 {
                     Asura_Quat xInvPrevOrient = m_xPreviousParentObjectOrient;
                     xInvPrevOrient.Invert();
+
                     Asura_Quat xRelQuat = xParentOrient * xInvPrevOrient;
                     Asura_Vector_3 xRelPos = xParentPosition - xRelQuat.RotateVector(m_xPreviousParentObjectPosition);
+
+
                     m_pxVolumeGroup->MoveVolumes(xRelQuat, xRelPos);
 
                     m_xPreviousParentObjectPosition = xParentPosition;
                     m_xPreviousParentObjectOrient = xParentOrient;
                 }
+
             }
+
+
             else if (xParentPosition != m_xPreviousParentObjectPosition)
             {
                 Asura_Vector_3 xOffset = xParentPosition - m_xPreviousParentObjectPosition;
@@ -347,22 +355,15 @@ void Asura_ServerEntity_VolumeTrigger::Update()
         }
     }
 
+
+
     PARENT::Update();
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E91DA0
 void Asura_ServerEntity_VolumeTrigger::OnActivation()
 {
     if (m_bTriggersOnClient)
+
     {
         Asura_Message *pxMessage = Asura_Network::CreateMessage(3, 0u, 0, NULL);
         pxMessage->To = 2u;
@@ -371,11 +372,11 @@ void Asura_ServerEntity_VolumeTrigger::OnActivation()
     }
     PARENT::OnActivation();
 }
-
 // match: 0x00E91E50
 void Asura_ServerEntity_VolumeTrigger::OnDeactivation()
 {
     if (m_bTriggersOnClient)
+
     {
         Asura_Message *pxMessage = Asura_Network::CreateMessage(4, 0u, 0, NULL);
         pxMessage->To = 2u;
@@ -385,52 +386,48 @@ void Asura_ServerEntity_VolumeTrigger::OnDeactivation()
     PARENT::OnDeactivation();
 }
 
-
 // match: 0x00E91F00
 void Asura_ServerEntity_VolumeTrigger::OnDestruction()
 {
     if (m_bTriggersOnClient)
+
     {
         Asura_Message *pxMessage = Asura_Network::CreateMessage(2, 0u, 0, NULL);
         pxMessage->To = 2u;
         pxMessage->From = GetGuid();
         Asura_Network::Send(pxMessage, true, true);
     }
+
     PARENT::OnDestruction();
 }
-
-
 
 // match: 0x00E91FB0
 void Asura_ServerEntity_VolumeTrigger::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);
+
     Asura_GuidAndUserData xGnT(m_uTriggeringGuid, 2);
+
+
+
+
+
+
     xEnumerator.Enumerate(0xD136BC23u, xGnT, 3u, 1u, "Triggering Object", "The object that triggered this volume (if any).");
+
+
+
+
+
+
+
     xEnumerator.Enumerate(0x1E6BD8B3u, 0, 3u, 1u, "Number Of Occupiers", "The number of entities inside the volume.");
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00E921B0
 void Asura_ServerEntity_VolumeTrigger::UpdatePreviousParentObjectPosition()
 {
-    if (m_uParentObjectGuid == 999u)
-    {
-        return;
-    }
+    if (m_uParentObjectGuid == 999u) { return; }
 
     Asura_ServerEntity_PhysicalObject *pxParentObject = Asura_ServerEntity_PhysicalObject::FindEntity(m_uParentObjectGuid);
     if (pxParentObject != NULL)
@@ -439,10 +436,12 @@ void Asura_ServerEntity_VolumeTrigger::UpdatePreviousParentObjectPosition()
         m_xPreviousParentObjectOrient.FromMatrix(pxParentObject->GetOrientation());
     }
 }
+
+
 // match: 0x00E92280
-void Asura_ServerEntity_VolumeTrigger::RenderDebugInfo()
-{
+void Asura_ServerEntity_VolumeTrigger::RenderDebugInfo() {
     Asura_Entity::RenderDebugInfo();
+
     if (m_pxVolumeGroup != NULL)
     {
         for (unsigned int u = 0; u < m_pxVolumeGroup->GetNumberOfVolumes(); ++u)
@@ -459,10 +458,12 @@ void Asura_ServerEntity_VolumeTrigger::RenderDebugInfo()
 void Asura_ServerEntity_VolumeTrigger::DoRenderDebugInfo()
 {
     Asura_Hashed_List_It<Asura_ServerEntity_VolumeTrigger> xVTIt(Asura_ServerEntity_VolumeTrigger::GetList(), true);
+
     while (!xVTIt.Done())
     {
         Asura_Entity *pxEntity = xVTIt.GetCurrent();
         xVTIt.Next();
+
         if (pxEntity != NULL && !pxEntity->IsDestroyed())
         {
             pxEntity->RenderDebugInfo();

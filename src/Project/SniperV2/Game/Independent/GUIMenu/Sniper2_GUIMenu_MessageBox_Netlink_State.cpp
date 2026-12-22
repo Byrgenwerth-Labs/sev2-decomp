@@ -38,9 +38,18 @@ Sniper2_GUIMenu_MessageBox_Netlink_State::Sniper2_GUIMenu_MessageBox_Netlink_Sta
 // match: 0x017BDB70
 const wchar_t *Sniper2_GUIMenu_MessageBox_Netlink_State::GetNetlinkText(unsigned int uStatus)
 {
+
     switch (uStatus) {
+
+
+
+
+
     case 5u: {
         uStatus = 1u;
+
+
+
         break;
     }
     }
@@ -48,36 +57,27 @@ const wchar_t *Sniper2_GUIMenu_MessageBox_Netlink_State::GetNetlinkText(unsigned
     Asura_PrintfToBfr(ls_acText, "Netlink_0x%03x", 14u, true, uStatus);
     return Asura_HashedLocalisedText::GetString(0x6DE15A2E, Asura_GetHashID(ls_acText));
 }
-
-
-
-
-
-
-
-
-
 // match: 0x017BDC20
 bool Sniper2_GUIMenu_MessageBox_Netlink_State::OnPopulate()
 {
     const wchar_t *wszText = GetNetlinkText(m_uInitialNetlinkStatus);
     ASURA_ASSERTF(wszText, "Couldn't find netlink text for status %d", m_uInitialNetlinkStatus);
     if (wszText != NULL) {
+
+
         if ((GetFlags() & STYLE_ACTIVITY) == 0) {
+
             Asura_CommandConsole::Printf(L"%s\n Debug Code 0x%03x", wszText, m_uInitialNetlinkStatus);
+
         } else {
+
+
             Asura_CommandConsole::PrintRaw(wszText);
         }
     }
+
     return true;
 }
-
-
-
-
-
-
-
 // match: 0x017BDD50
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_State::OnUpdate()
 {
@@ -93,11 +93,11 @@ Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_State:
     }
 
     switch (Asura_NetLinkManager::GetStatus()) {
+
+
+
     case ASURA_NETLINK_DISCONNECTED:
     case ASURA_NETLINK_CONNECTED:
-
-
-
         if (!Asura_NetLinkManager::HasError()) {
 
 
@@ -112,15 +112,15 @@ Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_State:
 
 
 
-
-
         break;
     }
     if (Asura_NetLinkManager::HasError()) {
-        m_uInitialNetlinkStatus = Asura_NetLinkManager::GetError();
 
+        m_uInitialNetlinkStatus = Asura_NetLinkManager::GetError();
         SetFlags(2u);
+
     } else {
+
         SetFlags(64u);
     }
 
@@ -146,13 +146,13 @@ void Sniper2_GUIMenu_MessageBox_Netlink_State::OnOpen()
 // match: 0x017BDF50
 bool Sniper2_GUIMenu_MessageBox_Netlink_State::ShouldOpen()
 {
-
-
     if (!Asura_AsyncLoader::IsComplete() ||
         !Asura_GUIMenu_System::GetFocusedMenuHashID() ||
         Asura_GUIMenu_System::IsMenuPageClosingByID(Asura_GUIMenu_System::GetFocusedMenuHashID())) {
+
         return false;
     }
+
     m_uInitialNetlinkStatus = Asura_NetLinkManager::GetStatus();
     m_uInitialNetlinkLevel = Asura_NetLinkManager::GetLastTargetLevel();
     if (Asura_NetLinkManager::IsConnecting() || Asura_NetLinkManager::IsDisconnecting()) {
@@ -219,22 +219,22 @@ bool Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnPopulate()
 {
     const wchar_t *wszLocalText = NULL;
     if (Asura_HashedLocalisedText::IsValidString(0x6DE15A2E, 0x8E37C1A8)) {
+
         wszLocalText = Asura_HashedLocalisedText::GetString(0x6DE15A2E, 0x8E37C1A8);
     }
 
 
-
     ASURA_ASSERT(wszLocalText, "Couldn't find net link prompt text");
     if (wszLocalText == NULL) {
+
         Asura_CommandConsole::PrintRaw(L"Some features of this game are only available if you are signed into PLAYSTATION(R)Network. Do you want to sign-in now?");
+
     } else {
+
         Asura_CommandConsole::PrintRaw(wszLocalText);
     }
     return true;
 }
-
-
-
 // match: 0x017BE200
 Asura_GUIMenu_MessageBox::RETURN_VALUE Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnUpdate()
 {
@@ -259,12 +259,17 @@ void Sniper2_GUIMenu_MessageBox_Netlink_Prompt::OnOpen()
 // match: 0x017BE370
 bool Sniper2_GUIMenu_MessageBox_Netlink_Prompt::ShouldOpen()
 {
+
+
+
     if (Sniper2_Core::GetGamestate() != SNIPER2_GAMESTATE_FRONT_END || Sniper2_FrontEnd::IsLoading()) {
+
         return false;
     }
-    return Asura_NetLinkManager::ShouldShowPrompt();
-}
 
+    return Asura_NetLinkManager::ShouldShowPrompt();
+
+}
 
 // data: 0x01E6AACC
 Sniper2_GUIMenu_MessageBox_Netlink_State Sniper2_GUIMenu_MessageBox_Netlink_State::s_xNetlinkMsgBox;

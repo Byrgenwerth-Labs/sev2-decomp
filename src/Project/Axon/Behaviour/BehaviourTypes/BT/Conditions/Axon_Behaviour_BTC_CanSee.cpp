@@ -49,8 +49,8 @@ bool Axon_Behaviour_BTC_CanSee::IsBaseOrDerivativeOf(const unsigned int uBehavio
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_CAN_SEE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
-
 // match: 0x01834B00
+// stop: CRC: $LN +1: the then-branch on lines 67..68 is empty and its else if starts on line 69 (its jmp and block record; exact CRC and line table that way); held for the ruling on empty blocks
 void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
@@ -58,23 +58,22 @@ void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    } else {
-        PARENT::ReadFromChunkStream(xStream);
+        return;
+    }
 
-        if (uVersion == 1) { return; }
+    PARENT::ReadFromChunkStream(xStream);
+
+    if (uVersion == 1) { return; }
 
 
+    if (uVersion == 0) {
 
-        if (uVersion == 0) {
-
-            Axon_MetaValue xMetaValue;
-            xMetaValue.ReadFromChunkStream(xStream);
-            xMetaValue.ReadFromChunkStream(xStream);
-            xMetaValue.ReadFromChunkStream(xStream);
-        }
+        Axon_MetaValue xMetaValue;
+        xMetaValue.ReadFromChunkStream(xStream);
+        xMetaValue.ReadFromChunkStream(xStream);
+        xMetaValue.ReadFromChunkStream(xStream);
     }
 }
-
 // match: 0x01834CA0
 void Axon_Behaviour_BTC_CanSee::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -82,6 +81,7 @@ void Axon_Behaviour_BTC_CanSee::WriteToChunkStream(Asura_Chunk_Stream &xStream) 
 
     PARENT::WriteToChunkStream(xStream);
 }
+
 // match: 0x01834D10
 void Axon_Behaviour_BTC_CanSee::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
@@ -166,7 +166,6 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
     }
 
 
-
     const Axon_BehaviourParams_BTC_CanSee &xCSParams = static_cast<const Axon_BehaviourParams_BTC_CanSee &>(xParams);
 
     Asura_Any_Type xAnyType;
@@ -177,7 +176,6 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
         return false;
     }
 
-
     const Axon_Brain *pxSourceBrain = Axon_System::GetBrain(xGuidAndType.m_uGuid);
     if (pxSourceBrain == NULL) {
 
@@ -185,13 +183,11 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
         return false;
     }
 
-
     if (!xCSParams.m_xTargetObject.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo(xGuidAndType)) {
 
 
         return false;
     }
-
 
     float fLifeTime = 0.0f;
     if (!xCSParams.m_xMaxKnowledgeLifeTime.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo(fLifeTime)) {
@@ -199,7 +195,6 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
 
         return false;
     }
-
 
     return pxSourceBrain->CanSee(xGuidAndType.m_uGuid, fLifeTime);
 }
