@@ -503,8 +503,6 @@ public:
 
 
 
-
-
     // match: 0x00C11A50
     static float GetPhysicalScreenAspectRatio() { return s_fPhysicalScreenXOverYAspectRatio; }
     // match: 0x00F80D70
@@ -517,8 +515,10 @@ public:
     static void GetInvViewMatrix(Asura_AMatrix4x4 &);
     static void GetProjectionMatrix(Asura_AMatrix4x4 &);
     static void GetInvProjectionMatrix(Asura_AMatrix4x4 &);
-    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings = s_pxCurrentCamera->m_xHDRSettings; } // match: 0x00D41960
-    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings = xSettings; } // match: 0x00D417C0
+    // match: 0x00D41960
+    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings = s_pxCurrentCamera->m_xHDRSettings; }
+    // match: 0x00D417C0
+    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings = xSettings; }
     static void AddConsoleVars();
     static void DebugRender();
 private:

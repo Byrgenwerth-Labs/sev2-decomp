@@ -173,8 +173,8 @@ public:
         m_pxCallback = NULL;
         SetCallback(&xCallback);
     }
-    Asura_Callback_Wrapper(const Asura_Callback_Wrapper &xWrapper) { // match: 0x00CB4350
-
+    // match: 0x00CB4350
+    Asura_Callback_Wrapper(const Asura_Callback_Wrapper &xWrapper) {
         m_pxCallback = NULL;
         SetCallback(xWrapper.GetCallback());
     }
@@ -214,8 +214,8 @@ public:
         MakeNull();
         m_pxCallback = pxCallback && !pxCallback->IsNull() ? pxCallback->Clone() : NULL;
     }
-    const Asura_Callback_Base<R> *GetCallback() const { return m_pxCallback; } // match: 0x00CB43C0
-
+    // match: 0x00CB43C0
+    const Asura_Callback_Base<R> *GetCallback() const { return m_pxCallback; }
     // match: 0x013C1D10
     bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
     // match: 0x00F5A820
@@ -692,9 +692,9 @@ template<class R>
 inline Asura_Callback_Base<R> *Asura_Callback_Void<R>::Clone() const {
     return new(__FILE__, __LINE__, 0) Asura_Callback_Void<R>(m_pCallbackFnPtr);
 }
-template<class R> // match: 0x00CB1280
+// match: 0x00CB1280
+template<class R>
 inline Asura_Callback_Base<R> *Asura_Callback_Void<R>::Clone(void *pMemory) const {
-
     return new(pMemory) Asura_Callback_Void<R>(m_pCallbackFnPtr);
 
 }
