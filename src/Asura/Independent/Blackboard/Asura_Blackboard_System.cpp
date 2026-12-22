@@ -140,9 +140,9 @@ void Asura_Blackboard_System::ShutdownThis()
 {
     Reset();
 }
-
 // match: 0x013D2050
-Asura_Blackboard *Asura_Blackboard_System::AddBBTemplateFromStream(Asura_Chunk_Stream &xStream) {
+Asura_Blackboard *Asura_Blackboard_System::AddBBTemplateFromStream(Asura_Chunk_Stream &xStream)
+{
     Asura_Blackboard *pxBB = new Asura_Blackboard;
     if (pxBB == NULL) {
 

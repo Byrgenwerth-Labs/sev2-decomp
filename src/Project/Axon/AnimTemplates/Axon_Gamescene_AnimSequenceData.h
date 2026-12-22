@@ -53,11 +53,11 @@ class Asura_NetMsg;
 
 
 
-// pdbx: 0x31DD, 40 bytes
 class Axon_Gamescene_AnimSequenceData {
 public:
     Axon_Gamescene_AnimSequenceData();
-
+    // match: 0x00E12F80
+    bool IsValid() const { return m_fStartTimer != -LargeFloat; }
     // match: 0x0155A2F0
     // stop: SHARED REFERENT module-local helper copy (tool gap)
     void SetInvalid() { m_fStartTimer = -LargeFloat; }
@@ -74,8 +74,8 @@ public:
         };
     };
     static void RegisterFields(Asura_NetMsg *pxNetMsg, int iByteOffset);
-    // match: 0x00E12F80
-    bool IsValid() const { return m_fStartTimer != -LargeFloat; }
+
+
 
 
 
