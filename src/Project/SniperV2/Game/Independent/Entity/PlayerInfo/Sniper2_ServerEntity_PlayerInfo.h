@@ -65,12 +65,12 @@ public:
     // match: 0x014587F0
     static const Asura_Hashed_List<Sniper2_ServerEntity_PlayerInfo> *GetList() { return &s_xList; }
     static bool IsPlayer(unsigned int uGuid);
+
+
+
+
     // match: 0x01687D50
-    static void RestActionRequest()
-    {
-        s_bActionRequested = false;
-        s_uActionRequestFrom = 999u;
-    }
+    static void RestActionRequest() { s_bActionRequested = false; s_uActionRequestFrom = ASURA_GUID_UNREGISTERED; }
     // match: 0x01687DA0
     static unsigned int GetActionRequstFromGuid() { return s_uActionRequestFrom; }
 protected:

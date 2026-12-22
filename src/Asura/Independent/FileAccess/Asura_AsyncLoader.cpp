@@ -17,14 +17,14 @@
 #include "Core/Asura_TextureManagement.h"
 
 static const unsigned int uASURA_ASYNCLOADER_MAX_QUEUE_LEN = 20;
-// data: 0x01A2E260
-static const char *szASURA_RESOURCE_BANK_NAME_COMMON = "Common";
-// data: 0x01A2E264
-static const char *szASURA_RESOURCE_BANK_NAME_FRONTEND = "Frontend";
-// data: 0x01A2E268
-static const char *szASURA_RESOURCE_BANK_NAME_INGAME = "InGame";
-// data: 0x01A2E26C
-static const char *szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN = "LoadingScreen";
+
+
+
+
+
+
+
+
 
 // data: 0x01BA6300
 static __int64 g_xStartTick;
@@ -282,7 +282,7 @@ bool Asura_AsyncLoader::SetLoadingScreen(const char *szFilename, const unsigned 
     ASURA_ASSERT(s_eState == ASURA_ASYNC_LOADING_INACTIVE, "Cannot change loading screen during loading");
     if (szFilename != NULL && *szFilename) {
         const unsigned int uNumMenusBeforeLoad = Asura_GUIMenu_System::GetCurrentMenuListCount();
-        Asura_Resource_System::CreateResourceBank(0x51FFC4A8, szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN, 5u);
+        Asura_Resource_System::CreateResourceBank(uASURA_RESOURCE_BANK_HASH_LOADINGSCREEN, szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN, uASURA_TEXTURE_RESETTABLE_GROUP_LOADINGSCREEN);
         if (Asura_Texture_Management::LoadAsuraFileUsingResetGroup(szFilename, 5u)) {
             const unsigned int uNumMenusAfterLoad = Asura_GUIMenu_System::GetCurrentMenuListCount();
             const unsigned int uNumMenusLoaded = uNumMenusAfterLoad - uNumMenusBeforeLoad;
@@ -501,7 +501,7 @@ void Asura_AsyncLoader::DestroyLoadingScreen()
         }
         Asura_AsyncLoader::s_xLoadedMenuPages.Release();
         Asura_AsyncLoader::s_uLoadingScreenMenuPage = 0u;
-        Asura_Resource_System::DestroyResourceBank(0x51FFC4A8);
+        Asura_Resource_System::DestroyResourceBank(uASURA_RESOURCE_BANK_HASH_LOADINGSCREEN);
     }
     Asura_AsyncLoader::s_bLoadingScreenEnabled = false;
     Asura_AsyncLoader::s_bSupportInput = false;
@@ -717,10 +717,6 @@ bool Asura_AsyncLoader::ConsoleCmd_SetReadyToContinue(bool bReady, bool bHelp, b
 }
 
 // pdbx: globals the PDB places in Asura_AsyncLoader.obj (their lines are not recorded):
-//   0x01A2E260  const char *szASURA_RESOURCE_BANK_NAME_COMMON;
-//   0x01A2E264  const char *szASURA_RESOURCE_BANK_NAME_FRONTEND;
-//   0x01A2E268  const char *szASURA_RESOURCE_BANK_NAME_INGAME;
-//   0x01A2E26C  const char *szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN;
 //   0x01A2E270  int Asura_AsyncLoader::s_iCurrentFileHandle;
 //   0x01A2E274  bool Asura_AsyncLoader::s_bAutoFinish;
 //   0x01A2E275  bool Asura_AsyncLoader::s_bUserReadyToContinue;

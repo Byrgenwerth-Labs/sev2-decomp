@@ -296,8 +296,8 @@ void Axon_LinkTraverser_Standard::CalculateVelocity()
     m_xVelocity.Normalise();
 }
 // match: 0x01811C30
-void Axon_LinkTraverser_Standard::ApplyVelocity()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Axon_LinkTraverser_Standard::ApplyVelocity() {
     GetBrain().SetVelocity(m_xVelocity, Axon_Brain::SetParams(false, 1u));
 
     if (m_xVelocity.Magnitude() > 0.00001f) {

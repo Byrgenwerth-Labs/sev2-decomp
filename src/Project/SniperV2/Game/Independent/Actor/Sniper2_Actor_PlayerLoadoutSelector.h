@@ -60,18 +60,18 @@ public:
     static unsigned int GetPistolCount() { return s_xPistolList.GetSize(); }
     // match: 0x0165B970
     static unsigned int GetNumberOfItems() { return s_xItemsList.GetSize(); }
-    static unsigned int GetPlayerLoadout();
-    static unsigned int GetRifleOverride();
-    static unsigned int GetPistolOverride();
-    static unsigned int GetSMGOverride();
+    static unsigned int GetPlayerLoadout() { return s_uPlayerLoudout; }
+    static unsigned int GetRifleOverride() { return s_xRifleList.GetSize() > 0 ? s_xRifleList[s_uCurrentRifle] : 0u; }
+    static unsigned int GetPistolOverride() { return s_xPistolList.GetSize() > 0 ? s_xPistolList[s_uCurrentPistol] : 0u; }
+    static unsigned int GetSMGOverride() { return s_xSecondaryWeaponList.GetSize() > 0 ? s_xSecondaryWeaponList[s_uCurrentSecondaryWeapon] : 0u; }
     // match: 0x0165DFE0
     static unsigned int GetItemOverride(unsigned int uItemIndex) { return uItemIndex < s_xItemsList.GetSize() ? s_xItemsList[uItemIndex] : 0u; }
     static unsigned int GetItemCountOverride(unsigned int uItemCount);
     static unsigned int GetNumberOfItemsSelectedByPlayer();
-    static unsigned int GetNumberOfAvailableItems();
-    static unsigned int GetTotalPlayerItemQuantity();
-    static unsigned int GetBinoculars();
-    static unsigned int GetRocks();
+    static unsigned int GetNumberOfAvailableItems() { return s_xItemsList.GetSize(); }
+    static unsigned int GetTotalPlayerItemQuantity() { return (s_uMaxItemCount - s_uRemainingItemCount) != 0 ? s_uMaxItemCount - s_uRemainingItemCount : 0u; }
+    static unsigned int GetBinoculars() { return s_uBinoculars; }
+    static unsigned int GetRocks() { return s_uRocks; }
 private:
     static void InitialiseListOfAvaiableInventory(const Asura_Blueprint &xLoudout);
     static void FilterWeaponListOnUnlocks(Asura_Collection_Vector<unsigned int> &xList);

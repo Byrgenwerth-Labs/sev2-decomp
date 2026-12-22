@@ -1,7 +1,7 @@
 #pragma once
-
-
-
+#include "Entity/Spawners/Asura_ClientEntity_StartPoint.h" // guess: the start point getters below need the complete types; every unit that reads this header reads it
+#include "Entity/Spawners/Asura_ServerEntity_StartPoint.h" // guess: as above
+#include "Network/Asura_Network.h" // guess: the start point getters below call Asura_Network::IsServer
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
@@ -115,125 +115,125 @@ public:
         delete[] Modules;
         delete[] StartPositions;
     }
-    const Asura_Vector_3 &GetStartPosition(int iIndex) const;
-    const Asura_Matrix_3x3 &GetStartOrientation(int iIndex) const;
-    int GetNumberOfStartPositions() const;
+
+    // match: 0x0168DC30
+    template <class T> const T *GetStartPointEntity(int iIndex) const
+    {
+        int iStartPointCount = 0;
+        for (Asura_Hashed_List_ConstIt<T> xIt(T::GetList(), true); !xIt.Done(); xIt.Next())
+        {
+            const T *pxStartPoint = xIt.GetCurrent();
+            if (pxStartPoint->IsEntityActive())
+            {
+                if (iStartPointCount == iIndex)
+                {
+                    return pxStartPoint;
+                }
+
+                iStartPointCount++;
+            }
+        }
+
+        return NULL;
+    }
+    // match: 0x0168A910
+    const Asura_Vector_3 &GetStartPosition(int iIndex) const
+    {
+
+        if (Asura_Network::IsServer())
+        {
+            const Asura_ServerEntity_StartPoint *pxStartPoint = GetStartPointEntity<Asura_ServerEntity_StartPoint>(iIndex);
+            if (pxStartPoint)
+            {
+
+
+
+
+
+                return pxStartPoint->GetPosition();
+            }
+        }
+        else
+        {
+            const Asura_ClientEntity_StartPoint *pxStartPoint = GetStartPointEntity<Asura_ClientEntity_StartPoint>(iIndex);
+            if (pxStartPoint)
+            {
+                return pxStartPoint->GetPosition();
+            }
+        }
+
+
+        if (NumberOfStartPositions)
+        {
+            ASURA_ASSERT(iIndex>=0 && iIndex<NumberOfStartPositions, "");
+            return StartPositions[iIndex].Position;
+        }
+        else
+        {
+
+            static Asura_Vector_3 xDefaultStartPosition;
+            xDefaultStartPosition.Zero();
+            xDefaultStartPosition.y -= 0.2f;
+            return xDefaultStartPosition;
+        }
+    }
+    // match: 0x0168AAE0
+    const Asura_Matrix_3x3 &GetStartOrientation(int iIndex) const
+    {
+
+        if (Asura_Network::IsServer())
+        {
+            const Asura_ServerEntity_StartPoint *pxStartPoint = GetStartPointEntity<Asura_ServerEntity_StartPoint>(iIndex);
+            if (pxStartPoint)
+            {
+                return pxStartPoint->GetOrientation();
+            }
+        }
+        else
+        {
+            const Asura_ClientEntity_StartPoint *pxStartPoint = GetStartPointEntity<Asura_ClientEntity_StartPoint>(iIndex);
+            if (pxStartPoint)
+            {
+                return pxStartPoint->GetOrientation();
+            }
+        }
+
+        if (NumberOfStartPositions)
+        {
+            ASURA_ASSERT(iIndex>=0 && iIndex<NumberOfStartPositions, "");
+            return StartPositions[iIndex].Orientation;
+        }
+        else
+        {
+
+            static Asura_Matrix_3x3 xDefaultStartOrientation;
+            xDefaultStartOrientation.Identity();
+            return xDefaultStartOrientation;
+        }
+    }
+    // match: 0x0168ACA0
+    int GetNumberOfStartPositions() const
+    {
+        int iNumEntities = 0;
+        if (Asura_Network::IsServer())
+        {
+            iNumEntities = Asura_ServerEntity_StartPoint::GetList()->GetNumEntries();
+        }
+        else
+        {
+            iNumEntities = Asura_ClientEntity_StartPoint::GetList()->GetNumEntries();
+        }
+
+        if (iNumEntities > 0)
+        {
+            return iNumEntities;
+        }
+
+        return NumberOfStartPositions;
+    }
+
     int GetStartTeamNumber(int) const;
     bool DataIsValid() const;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
