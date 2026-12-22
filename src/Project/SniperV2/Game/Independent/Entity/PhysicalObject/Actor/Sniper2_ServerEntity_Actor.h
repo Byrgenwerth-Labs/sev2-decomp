@@ -796,21 +796,6 @@ private:
     static bool s_bDoGhostImage;
     static Asura_Hashed_List<Sniper2_ServerEntity_Actor> s_xList;
 };
-// guess: ServerActorBVH_BBRetrievalWrapper: out-of-line functions in Sniper2_ServerEntity_Actor.cpp (1)
-class ServerActorBVH_BBRetrievalWrapper {
-public:
-    static void GetAABB(Sniper2_ServerEntity_Actor &xEntity, Asura_Bounding_Box &xAABB);
-};
-// guess: ServerActorBVH_Iterator: out-of-line functions in Sniper2_ServerEntity_Actor.cpp (5)
-class ServerActorBVH_Iterator {
-public:
-    ServerActorBVH_Iterator(const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *pxStart);
-    void Next();
-    Sniper2_ServerEntity_Actor *GetCurrent();
-    void Restart();
-    bool Done();
-    /* 0x0000 */ Asura_Hashed_List_It<Sniper2_ServerEntity_Actor> m_xCurrent;
-};
 template <typename T> class Sniper2_EntityActorBVH_List_Callback;
 // vtable: 0x019DDEDC
 template <>
