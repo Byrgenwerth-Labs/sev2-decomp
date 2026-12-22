@@ -243,8 +243,8 @@ void Asura_GUIMenu_MessageBox::Update()
 // match: 0x00F9FF90
 void Asura_GUIMenu_MessageBox::UpdateAll()
 {
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_GUIMenu_MessageBox *> > xIt = GetList().BeginIteration();
-    for (; xIt.IsIterating(); xIt.Next()) {
+
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_GUIMenu_MessageBox *> > xIt = GetList().BeginIteration(); xIt.IsIterating(); xIt.Next()) {
         Asura_GUIMenu_MessageBox *pxMessageBox = xIt.GetData();
         pxMessageBox->Update();
     }

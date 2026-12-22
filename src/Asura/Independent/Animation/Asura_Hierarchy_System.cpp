@@ -535,56 +535,56 @@ void Asura_Hierarchy_System::Render(Asura_Animation *pxAnimation, unsigned int u
 
     if (Asura_SortedRender::IsActive()) {
         Asura_SortedRender::AddAnimation(pxAnimation, uCamVisFlags, uRenderFlags);
-        return;
     }
+    else
+    {
+        bool bUseInstancing = Asura_SortedRender::IsObjectInstanced();
+        int iStripNumber = Asura_SortedRender::GetCurrentInstanceStrip();
 
-    bool bUseInstancing = Asura_SortedRender::IsObjectInstanced();
-    int iStripNumber = Asura_SortedRender::GetCurrentInstanceStrip();
+        pxAnimation->UpdateLighting(uRenderFlags);
 
-    pxAnimation->UpdateLighting(uRenderFlags);
+        if (pxAnimation->GetSkin()->IsSkinnedModel()) {
+            if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
+                Asura_CPUProfile_Renderer::SetName(37, "Entity Render - Render Skin");
+                Asura_CPUProfile_Renderer::StartProfile(37);
+            }
 
-    if (pxAnimation->GetSkin()->IsSkinnedModel()) {
-        if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
-            Asura_CPUProfile_Renderer::SetName(37, "Entity Render - Render Skin");
-            Asura_CPUProfile_Renderer::StartProfile(37);
+            Project_RenderSkin(pxAnimation, uCamVisFlags, uRenderFlags);
+
+            if (bUseInstancing) {
+                if (iStripNumber == 0) {
+                    Asura_Render::AddToSmoothSkinsRendered(1);
+                }
+            } else {
+                Asura_Render::AddToSmoothSkinsRendered(1);
+            }
+
+            if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
+                Asura_CPUProfile_Renderer::StopProfile(37);
+            }
+            return;
         }
 
-        Project_RenderSkin(pxAnimation, uCamVisFlags, uRenderFlags);
+        if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
+            Asura_CPUProfile_Renderer::SetName(38, "Entity Render - Render Hierarchy");
+            Asura_CPUProfile_Renderer::StartProfile(38);
+        }
+
+        Project_RenderHierarchy(pxAnimation, uCamVisFlags, uRenderFlags);
 
         if (bUseInstancing) {
             if (iStripNumber == 0) {
-                Asura_Render::AddToSmoothSkinsRendered(1);
+                Asura_Render::AddToHierarchiesRendered(1);
             }
         } else {
-            Asura_Render::AddToSmoothSkinsRendered(1);
+            Asura_Render::AddToHierarchiesRendered(1);
         }
 
         if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
-            Asura_CPUProfile_Renderer::StopProfile(37);
+            Asura_CPUProfile_Renderer::StopProfile(38);
         }
-        return;
-    }
-
-    if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
-        Asura_CPUProfile_Renderer::SetName(38, "Entity Render - Render Hierarchy");
-        Asura_CPUProfile_Renderer::StartProfile(38);
-    }
-
-    Project_RenderHierarchy(pxAnimation, uCamVisFlags, uRenderFlags);
-
-    if (bUseInstancing) {
-        if (iStripNumber == 0) {
-            Asura_Render::AddToHierarchiesRendered(1);
-        }
-    } else {
-        Asura_Render::AddToHierarchiesRendered(1);
-    }
-
-    if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
-        Asura_CPUProfile_Renderer::StopProfile(38);
     }
 }
-
 
 
 

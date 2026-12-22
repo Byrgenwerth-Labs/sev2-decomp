@@ -302,12 +302,12 @@ void Axon_Behaviour_BTA_UseGS2::PerFrameUpdate(const float fTimeslice)
             SetInError(true);
         }
 
-        return;
+    } else {
+
+
+
+        SetFinished(true);
     }
-
-
-    SetFinished(true);
-
 }
 
 // match: 0x018257C0

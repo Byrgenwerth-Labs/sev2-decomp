@@ -263,7 +263,7 @@ template <typename T>
 class Asura_Interpolator_RotateVector : public Asura_Interpolator<T> {
     typedef Asura_Interpolator<T> PARENT;
 public:
-    Asura_Interpolator_RotateVector(const T &xInitialValue) : PARENT(xInitialValue) { }
+    Asura_Interpolator_RotateVector(const T &xInitialValue) : PARENT(xInitialValue), m_xRotationQuat(Asura_Maths::IdentityQuat) { } // match: 0x0147A350
     virtual void SetTargetValue(const T &xTargetValue, float fDuration);
     virtual void SetTargetValue(const T &xTargetValue);
     void SetTargetWithAngularVelocity(const T &xTarget, float fAngularVelocity);

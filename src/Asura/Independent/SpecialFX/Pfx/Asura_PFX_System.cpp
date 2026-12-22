@@ -233,69 +233,69 @@ void Asura_PFX_System::UpdateDependencies()
     }
     StartUpdateProfiling();
     UpdateAffectorVelocity();
-    {
-        Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeAll);
-        for (; !xIterator.Done(); xIterator.Next()) {
-            Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
-            Asura_PFX_Effect *pxEffect = (ppxEffect == NULL) ? NULL : *ppxEffect;
-            if (pxEffect != NULL && pxEffect->IsDestroyed()) {
-                RemoveEffect(pxEffect);
+
+
+    for (Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeAll); !xIterator.Done(); xIterator.Next()) {
+        Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
+        Asura_PFX_Effect *pxEffect = (ppxEffect == NULL) ? NULL : *ppxEffect;
+        if (pxEffect != NULL && pxEffect->IsDestroyed()) {
+            RemoveEffect(pxEffect);
+        }
+    }
+
+
+    Asura_PFX_OneShotPFXSound xSound;
+    while (s_xOneShotPFXQueue.TryToGet(xSound)) {
+        PlayOneShotSoundEvent(xSound.m_uSoundEventHash, xSound.m_xPosition);
+    }
+
+
+    Asura_PFX_SetPosAndOri_Command xMoveCommand;
+    while (s_xSetPosAndOriQueue.TryToGet(xMoveCommand)) {
+        Asura_PFX_Effect *pxEffect = GetEffect(xMoveCommand.m_uEffectID);
+        if (pxEffect != NULL) {
+            pxEffect->ProcessSetPosAndOriCommand(xMoveCommand);
+        }
+    }
+
+
+    Asura_PFX_Deferred_Command xCommand;
+    while (s_xEffectCommandQueue.TryToGet(xCommand)) {
+        Asura_PFX_Effect *pxEffect = GetEffect(xCommand.m_uEffectID);
+        if (pxEffect != NULL) {
+            if (xCommand.m_eCommandID == ASURA_PFX_DEFERRED_CREATE) {
+                s_xEffectTreeThreadedUpdate.PushBack(pxEffect);
+                pxEffect->OnAddToThreadedUpdate();
+            } else {
+                pxEffect->ProcessDeferredCommand(xCommand.m_eCommandID);
             }
         }
     }
-    {
-        Asura_PFX_OneShotPFXSound xSound;
-        while (s_xOneShotPFXQueue.TryToGet(xSound)) {
-            PlayOneShotSoundEvent(xSound.m_uSoundEventHash, xSound.m_xPosition);
+
+
+    Asura_TemplateTree<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> &xSoundUpdateTree = s_xEffectTreeSoundUpdate;
+
+    for (Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(xSoundUpdateTree); !xIterator.Done(); xIterator.Next()) {
+        Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
+        Asura_PFX_Effect *pxEffect = (ppxEffect != NULL) ? *ppxEffect : NULL;
+        if (pxEffect != NULL) {
+            pxEffect->UpdateSound();
         }
     }
-    {
-        Asura_PFX_SetPosAndOri_Command xMoveCommand;
-        while (s_xSetPosAndOriQueue.TryToGet(xMoveCommand)) {
-            Asura_PFX_Effect *pxEffect = GetEffect(xMoveCommand.m_uEffectID);
-            if (pxEffect != NULL) {
-                pxEffect->ProcessSetPosAndOriCommand(xMoveCommand);
+
+
+    Asura_TemplateTree<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> &xPhotonUpdateTree = s_xEffectTreePhotonUpdate;
+
+    for (Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(xPhotonUpdateTree); !xIterator.Done(); xIterator.Next()) {
+        Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
+        Asura_PFX_Effect *pxEffect = (ppxEffect != NULL) ? *ppxEffect : NULL;
+        if (pxEffect != NULL) {
+            if (!pxEffect->UpdatePhotons()) {
+                s_xEffectTreePhotonUpdate.DeleteNode(pxEffect->GetID());
             }
         }
     }
-    {
-        Asura_PFX_Deferred_Command xCommand;
-        while (s_xEffectCommandQueue.TryToGet(xCommand)) {
-            Asura_PFX_Effect *pxEffect = GetEffect(xCommand.m_uEffectID);
-            if (pxEffect != NULL) {
-                if (xCommand.m_eCommandID == ASURA_PFX_DEFERRED_CREATE) {
-                    s_xEffectTreeThreadedUpdate.PushBack(pxEffect);
-                    pxEffect->OnAddToThreadedUpdate();
-                } else {
-                    pxEffect->ProcessDeferredCommand(xCommand.m_eCommandID);
-                }
-            }
-        }
-    }
-    {
-        Asura_TemplateTree<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> &xSoundUpdateTree = s_xEffectTreeSoundUpdate;
-        Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(xSoundUpdateTree);
-        for (; !xIterator.Done(); xIterator.Next()) {
-            Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
-            Asura_PFX_Effect *pxEffect = (ppxEffect != NULL) ? *ppxEffect : NULL;
-            if (pxEffect != NULL) {
-                pxEffect->UpdateSound();
-            }
-        }
-    }
-    {
-        Asura_TemplateTree<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> &xPhotonUpdateTree = s_xEffectTreePhotonUpdate;
-        Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(xPhotonUpdateTree);
-        for (; !xIterator.Done(); xIterator.Next()) {
-            Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
-            Asura_PFX_Effect *pxEffect = (ppxEffect != NULL) ? *ppxEffect : NULL;
-            if (pxEffect != NULL) {
-                if (!pxEffect->UpdatePhotons()) {
-                    s_xEffectTreePhotonUpdate.DeleteNode(pxEffect->GetID());
-                }
-            }
-        }
-    }
+
     if (g_bDumpPFXStats) {
         __Asura_Logfile_Retail_Clear(szPFX_EFFECT_STATS_LOGFILE);
         __Asura_Logfile_Retail_Clear(szPFX_SOURCE_STATS_LOGFILE);
@@ -305,16 +305,16 @@ void Asura_PFX_System::UpdateDependencies()
         __Asura_LogfileOutput(szPFX_EFFECT_STATS_LOGFILE, szHeader, "Name");
         __Asura_LogfileOutput(szPFX_SOURCE_STATS_LOGFILE, szHeader, "Name");
 
-        {
-            Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeAll);
-            for (; !xIterator.Done(); xIterator.Next()) {
-                Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
-                Asura_PFX_Effect *pxEffect = (ppxEffect == NULL) ? NULL : *ppxEffect;
-                if (pxEffect != NULL) {
-                    pxEffect->DumpStats();
-                }
+
+
+        for (Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeAll); !xIterator.Done(); xIterator.Next()) {
+            Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
+            Asura_PFX_Effect *pxEffect = (ppxEffect == NULL) ? NULL : *ppxEffect;
+            if (pxEffect != NULL) {
+                pxEffect->DumpStats();
             }
         }
+
 
         const float fRatio = (g_uParticlesAllocatedInSources != 0u) ? (static_cast<float>(g_uParticlesUsedInSources) / static_cast<float>(g_uParticlesAllocatedInSources)) : 0.0f;
         __Asura_LogfileOutput(szPFX_EFFECT_STATS_LOGFILE, "\ntotals: %u\t%u\t%.1f\n", g_uParticlesUsedInSources, g_uParticlesAllocatedInSources, Asura_Maths::FtoD(fRatio));
@@ -474,16 +474,16 @@ void Asura_PFX_System::Render(ASURA_PFX_RENDER_TYPE eRenderType)
     }
 
     StartUpdateProfiling();
-    {
-        Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeBBUpdate);
-        for (; !xIterator.Done(); xIterator.Next()) {
-            Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
-            Asura_PFX_Effect *pxEffect = (ppxEffect != NULL) ? *ppxEffect : NULL;
-            if (pxEffect != NULL) {
-                pxEffect->UpdateThreadSafeBB();
-            }
+
+
+    for (Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeBBUpdate); !xIterator.Done(); xIterator.Next()) {
+        Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
+        Asura_PFX_Effect *pxEffect = (ppxEffect != NULL) ? *ppxEffect : NULL;
+        if (pxEffect != NULL) {
+            pxEffect->UpdateThreadSafeBB();
         }
     }
+
     StopUpdateProfiling();
 
 
@@ -583,14 +583,14 @@ void Asura_PFX_System::ClearAllEffects()
     }
     while (s_xSetPosAndOriQueue.TryToGet(xDummyMoveCommand)) {
     }
-    {
-        Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeAll);
-        for (; !xIterator.Done(); xIterator.Next()) {
-            Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
-            Asura_PFX_Effect *pxEffect = (ppxEffect == NULL) ? NULL : *ppxEffect;
-            delete pxEffect;
-        }
+
+
+    for (Asura_TemplateTree_Iterator<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> xIterator(s_xEffectTreeAll); !xIterator.Done(); xIterator.Next()) {
+        Asura_PFX_Effect **ppxEffect = xIterator.GetCurrent();
+        Asura_PFX_Effect *pxEffect = (ppxEffect == NULL) ? NULL : *ppxEffect;
+        delete pxEffect;
     }
+
     s_xEffectTreeAll.Reset();
     s_xEffectTreeMainUpdate.Reset();
     s_xEffectTreeSoundUpdate.Reset();

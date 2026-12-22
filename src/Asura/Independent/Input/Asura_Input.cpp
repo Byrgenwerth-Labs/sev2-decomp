@@ -430,7 +430,7 @@ void Asura_Input::HandleKeyInput(wchar_t wcKey, wchar_t *wszBuffer, unsigned int
         break;
 
     default:
-
+    {
         wchar_t wcKeyPressed;
 
         if (wcKey >= ASURA_KEYID_NUMPAD0 && wcKey <= ASURA_KEYID_NUMPAD9) {
@@ -482,7 +482,7 @@ void Asura_Input::HandleKeyInput(wchar_t wcKey, wchar_t *wszBuffer, unsigned int
         }
         break;
     }
-
+    }
 
 
 }

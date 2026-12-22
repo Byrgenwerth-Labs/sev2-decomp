@@ -250,10 +250,10 @@ int Asura_FlowGraph::CreateNode(unsigned int uNodeType)
 {
     // pdbx: partial lift (1 of 33 instructions unrecognised)
     const Asura_FlowGraph_NodeFactory *pxFactory;
-    Asura_FlowGraph_Node *pxNewNode;
+
     pxFactory = GetNodeFactory();
     if (pxFactory != NULL) {
-        pxNewNode = pxFactory->CreateNode(uNodeType);
+        Asura_FlowGraph_Node *pxNewNode = pxFactory->CreateNode(uNodeType);
         if (pxNewNode != NULL) {
             pxNewNode->m_pxParentFlowGraph = this;
             pxNewNode->m_iHandle = Asura_FlowGraph::GetNextNodeHandle();
@@ -607,9 +607,9 @@ void Asura_FlowGraph::SetOwnerGuid(const unsigned int uGuid)
     m_uOwnerGuid = uGuid;
 
 
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FlowGraph_Node *>,Asura_FlowGraph_Node *,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FlowGraph_Node *> > xIter = m_xNodes.BeginIteration();
 
-    for (; xIter.IsIterating(); xIter.Next()) {
+
+    for (Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FlowGraph_Node *>,Asura_FlowGraph_Node *,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FlowGraph_Node *> > xIter = m_xNodes.BeginIteration(); xIter.IsIterating(); xIter.Next()) {
 
         Asura_FlowGraph_Node *pxNode = xIter.GetData();
         if (pxNode->HasNestedGraph()) {
@@ -1359,9 +1359,9 @@ unsigned int Asura_FlowGraph_Node::GetMaxOutputs() const
 // Asura_FlowGraph_Node::IsOutput
 bool Asura_FlowGraph_Node::IsOutput(int iHandle) const
 {
-    unsigned int uOutput;
-    uOutput = 0u;
-    for (; uOutput < m_xOutputs.GetSize(); uOutput = uOutput + 1) {
+
+
+    for (unsigned int uOutput = 0u; uOutput < m_xOutputs.GetSize(); ++uOutput) {
         if (m_xOutputs[uOutput] == iHandle) {
             return true;
         }

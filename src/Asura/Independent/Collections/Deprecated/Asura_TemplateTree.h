@@ -558,15 +558,15 @@ bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Replace(const KEY xOldKey, co
 
                 pxRenamedNode->m_xKey = xNewKey;
 
+                {
+                    DATA *pxData = Insert(*pxRenamedNode);
 
-                DATA *pxData = Insert(*pxRenamedNode);
 
-
-                return pxData != NULL;
+                    return pxData != NULL;
+                }
             }
         }
     }
-
 }
 
 

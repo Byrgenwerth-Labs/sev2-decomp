@@ -180,26 +180,26 @@ void Sniper2_Behaviour_BTD_LockRescue::Update(const float fTimeslice)
     if (GetChild()->IsFinished()) {
         SetInError(GetChild()->IsInError());
         SetFinished(true);
-        return;
-    }
+    } else {
 
-    bool bShouldFinish = false;
-    bool bIsInError = false;
-    Sniper2_ServerEntity_Actor *pxActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(m_uActorToRescueGuid);
+        bool bShouldFinish = false;
+        bool bIsInError = false;
+        Sniper2_ServerEntity_Actor *pxActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(m_uActorToRescueGuid);
 
-    if (pxActorToRescue == NULL || m_uActorToRescueGuid != GetProjectBrain().GetActorToRescueGuid()) {
-        bShouldFinish = true;
-        bIsInError = true;
-    }
+        if (pxActorToRescue == NULL || m_uActorToRescueGuid != GetProjectBrain().GetActorToRescueGuid()) {
+            bShouldFinish = true;
+            bIsInError = true;
+        }
 
-    if (pxActorToRescue != NULL && pxActorToRescue->IsDead()) {
-        bShouldFinish = true;
-    }
+        if (pxActorToRescue != NULL && pxActorToRescue->IsDead()) {
+            bShouldFinish = true;
+        }
 
-    if (bShouldFinish) {
-        if (GetChild()->DoCanBeTerminated()) {
-            SetInError(bIsInError);
-            SetFinished(true);
+        if (bShouldFinish) {
+            if (GetChild()->DoCanBeTerminated()) {
+                SetInError(bIsInError);
+                SetFinished(true);
+            }
         }
     }
 }

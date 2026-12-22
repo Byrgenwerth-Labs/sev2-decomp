@@ -276,13 +276,13 @@ void Asura_ServerEntity_WaypointBlockerVolume::WriteToChunkStream(Asura_Chunk_St
 
 
 
+    {
+        for (unsigned int u = 0u; u < m_uNumLinksToBlock; ++u) {
 
-    for (unsigned int u = 0u; u < m_uNumLinksToBlock; ++u) {
-
-        xStream << m_pxLinksToBlock[u].m_usWaypointIndex;
-        xStream << m_pxLinksToBlock[u].m_usConnectionIndex;
+            xStream << m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream << m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
     }
-
 
     xStream.Write4BytePadding();
 }

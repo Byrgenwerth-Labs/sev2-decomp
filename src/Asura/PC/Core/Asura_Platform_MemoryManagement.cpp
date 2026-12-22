@@ -73,14 +73,14 @@ void Asura_MemoryManagement_System::Platform_Shutdown()
     if (s_bMemoryLeak && !AsuraAssert_GetIgnoreAll())
     {
         bool bFileTransmitted = false;
-
-        if (!bFileTransmitted)
         {
             char acParams[1024];
-            Asura_PrintfToBfr(acParams, "\"%s%s\"", 1024, true, GetDefaultMallocDumpPath(), GetMemoryLeakFilename());
-            Asura_Windows::LaunchProcess("notepad.exe", acParams, 0, NULL);
-        }
+            if (!bFileTransmitted) {
 
+                Asura_PrintfToBfr(acParams, "\"%s%s\"", 1024, true, GetDefaultMallocDumpPath(), GetMemoryLeakFilename());
+                Asura_Windows::LaunchProcess("notepad.exe", acParams, 0, NULL);
+            }
+        }
         if (!bFileTransmitted)
         {
             Asura_Windows::LaunchProcess("msg.exe", " * \"ASURA MEMORY MANAGER DETECTED MEMORY LEAKS - PLEASE SEE LOGFILE\"", 0, NULL);

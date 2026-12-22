@@ -50,10 +50,10 @@ void Asura_AVector4LoadAndStoreTest::PerformTest()
 
     float *pfFloats = static_cast<float *>(Asura_AllocateAlign(7 * sizeof(float), ASURA_ALIGN_16_BYTE, __FILE__, __LINE__, 0));
 
-
-    float afFloats[7] = { 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f };
-    memcpy(pfFloats, afFloats, sizeof(afFloats));
-
+    {
+        float afFloats[7] = { 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f };
+        memcpy(pfFloats, afFloats, sizeof(afFloats));
+    }
     Asura_AVector4 xVectorFromFloats;
 
     xVectorFromFloats.ZeroW0();

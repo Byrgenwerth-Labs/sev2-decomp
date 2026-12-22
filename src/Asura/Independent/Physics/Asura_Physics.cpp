@@ -343,8 +343,8 @@ void Asura_Physics_System::MoveDynamicObject(Asura_Physics_RigidBodyInstance *px
 // match: 0x010CFCE0
 void Asura_Physics_System::MoveActorIsland(Asura_Physics_Island *pxIsland)
 {
-    for (Asura_Physics_Island_ObjectNode *pxNode = pxIsland->GetFirstObjectNode(); pxNode != NULL; pxNode = pxNode->m_pxNextNode)
-    {
+    Asura_Physics_Island_ObjectNode *pxNode = pxIsland->GetFirstObjectNode();
+    for (; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
         Asura_Physics_RigidBodyInstance *pxActor = pxNode->m_pxData;
         if (pxActor->IsMeshDefinitionInvalid())
         {
@@ -2067,15 +2067,15 @@ bool Asura_Physics_System::MoveParticle(Asura_Vector_3 &xPosition, Asura_Vector_
         if (fLeastDistance < 1.0f)
         {
 
+            {
+                xFaceNormal.Normalise();
 
-            xFaceNormal.Normalise();
+                float fMagOfPerpImp = (xFaceNormal * xVelocity) * (1.0f + fElasticity);
+                xVelocity -= xFaceNormal * fMagOfPerpImp;
 
-            float fMagOfPerpImp = (xFaceNormal * xVelocity) * (1.0f + fElasticity);
-            xVelocity -= xFaceNormal * fMagOfPerpImp;
-
-            float fL = (xFaceNormal * xDisplacement) * (1.0f + fElasticity);
-            xDisplacement -= xFaceNormal * fL;
-
+                float fL = (xFaceNormal * xDisplacement) * (1.0f + fElasticity);
+                xDisplacement -= xFaceNormal * fL;
+            }
 
             fLeastDistance -= 0.01f;
             bCollisionOccurred = true;
@@ -2087,15 +2087,15 @@ bool Asura_Physics_System::MoveParticle(Asura_Vector_3 &xPosition, Asura_Vector_
 
 
 
+        {
+            Asura_Vector_3 xEnd = xPosition + xDisplacement;
 
-        Asura_Vector_3 xEnd = xPosition + xDisplacement;
+            xBB.Reset();
+            xBB.Set(xPosition);
+            xBB.Set(xEnd);
 
-        xBB.Reset();
-        xBB.Set(xPosition);
-        xBB.Set(xEnd);
-
-        xCache.Update(xBB, 0.0f);
-
+            xCache.Update(xBB, 0.0f);
+        }
 
     }
 

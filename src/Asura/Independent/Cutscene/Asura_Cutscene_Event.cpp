@@ -869,7 +869,7 @@ void Asura_Cutscene_Event_Trigger::PreDestructionCleanup(Asura_Cutscene *cutscen
 // match: 0x00D3D6C0
 void Asura_Cutscene_Event_Trigger::Trigger(Asura_Cutscene *pxCutscene)
 {
-    float fDelay;
+
 
 
 
@@ -878,7 +878,7 @@ void Asura_Cutscene_Event_Trigger::Trigger(Asura_Cutscene *pxCutscene)
 
     if (Asura_Network::IsServer() && !pxCutscene->m_bSkipMessagesAfterLoad) {
 
-        fDelay = 0.0f;
+        float fDelay = 0.0f;
         if (pxCutscene->m_bAdvancingToTime) {
 
 
@@ -1823,24 +1823,24 @@ void Asura_Cutscene_Event_ConsoleVar::Initialise()
             bool bValue;
             m_xConsoleVar.GetBoolValue(bValue);
             m_xOriginalValue.SetValue(bValue, NULL);
+            break;
         }
-        break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_INT:
         {
             m_eValueType = CONSOLE_VAR_INT;
             int iValue;
             m_xConsoleVar.GetIntValue(iValue);
             m_xOriginalValue.SetValue(iValue, NULL);
+            break;
         }
-        break;
     case Asura_CommandConsole_VarRepository::Var::TYPE_FLOAT:
         {
             m_eValueType = CONSOLE_VAR_FLOAT;
             float fValue;
             m_xConsoleVar.GetFloatValue(fValue);
             m_xOriginalValue.SetValue(fValue, NULL);
+            break;
         }
-        break;
     default:
         {
 
@@ -1892,8 +1892,8 @@ void Asura_Cutscene_Event_ConsoleVar::Trigger(Asura_Cutscene *)
 
                 ASURA_ASSERTF(false, "failed to get bool value from %s", m_xValue.GetString());
             }
+            break;
         }
-        break;
     case CONSOLE_VAR_INT:
         {
             int iValue;
@@ -1905,8 +1905,8 @@ void Asura_Cutscene_Event_ConsoleVar::Trigger(Asura_Cutscene *)
 
                 ASURA_ASSERTF(false, "failed to get int value from %s", m_xValue.GetString());
             }
+            break;
         }
-        break;
     case CONSOLE_VAR_FLOAT:
         {
             float fValue;
@@ -1918,8 +1918,8 @@ void Asura_Cutscene_Event_ConsoleVar::Trigger(Asura_Cutscene *)
 
                 ASURA_ASSERTF(false, "failed to get float value from %s", m_xValue.GetString());
             }
+            break;
         }
-        break;
     default:
         {
             ASURA_ASSERT(false, "unsupported variable type");

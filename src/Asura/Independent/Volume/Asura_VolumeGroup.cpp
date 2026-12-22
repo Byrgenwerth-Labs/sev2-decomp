@@ -334,13 +334,13 @@ void Asura_VolumeGroup::SetCapacity(unsigned int uNumberOfVolumes)
 
     m_ppxVolumes = static_cast<Asura_Volume **>(Asura_Allocate(uNumberOfVolumes * sizeof(Asura_Volume *), __FILE__, __LINE__, 0));
     m_uNumberOfVolumes = uNumberOfVolumes;
-    for (unsigned int i = 0u; i < m_uNumberOfVolumes; ++i) {
+    unsigned int i;
+
+
+    for (i = 0u; i < m_uNumberOfVolumes; ++i) {
         m_ppxVolumes[i] = NULL;
     }
 }
-
-
-
 
 // match: 0x013B0930
 void Asura_VolumeGroup::AddVolume(Asura_Volume *pxVolume)

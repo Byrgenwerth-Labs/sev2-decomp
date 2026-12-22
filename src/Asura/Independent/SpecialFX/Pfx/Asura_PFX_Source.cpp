@@ -183,8 +183,8 @@ void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_V
         } else {
             float fLifeTime = pxParticleTemplate->m_fMinLifetime;
             const float fAgeIncrement = (fLifeTime > 0.0f) ? (fTimeSlice / fLifeTime) : 0.0f;
-            unsigned int uParticle = 0;
-            while (uParticle < m_uNumParticles) {
+
+            for (unsigned int uParticle = 0; uParticle < m_uNumParticles; ) {
                 m_pxParticles[uParticle].m_fAge += fAgeIncrement;
                 if (m_pxParticles[uParticle].m_fAge > 1.0f) {
                     if (pxParticleTemplate->m_bLooped && m_pxEffect->GetState() != ASURA_PFX_EFFECT_STOPPING) {
