@@ -2,7 +2,7 @@
 
 #include "Animation/Asura_Animation_BoneDataModifier.h"
 #include "Collections/Asura_Collection_LinkedList.h"
-
+#include "Entity/Sniper2_Messages.h"
 class Asura_Animation;
 class Asura_Message;
 class Asura_Vector_3;
