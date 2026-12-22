@@ -82,6 +82,7 @@ bool Asura_Huffman_Encoder::AllocateAndCompressForASR(const void *pvSrc, unsigne
 
     void *pvBfr = Asura_Allocate(uMaxCompressedDataSize, __FILE__, __LINE__, 0);
     if (!pvBfr) {
+
         return false;
     }
 
@@ -90,18 +91,17 @@ bool Asura_Huffman_Encoder::AllocateAndCompressForASR(const void *pvSrc, unsigne
 
 
 
-
     ASURA_ASSERT(!bSwapEndianness, "Not supported outside tools builds.");
+
+
     xStream.Write(8, "AsuraCmp");
+
     if (CompressToBfr(pvSrc, uNumBytes, puTotalSize, xStream)) {
+
         *ppxHdr = static_cast<Asura_Huffman_CompressedFileHdr *>(pvBfr);
         return true;
+
     } else {
-
-
-
-
-
 
         Asura_Deallocate(pvBfr, __FILE__, __LINE__);
         return false;
@@ -116,13 +116,19 @@ bool Asura_Huffman_Encoder::CompressToBfr(const void *pvSrc, unsigned int uNumBy
     HuffEncode *pxEncodingTable = new HuffEncode[257];
 
     bool bOK = (pxSymbolCensus && pxTreeNodes && piDepths && pxEncodingTable);
+
     if (bOK) {
+
         const unsigned char *pucSrcBytes = static_cast<const unsigned char *>(pvSrc);
+
         Encode_PerformSymbolCensus(pxSymbolCensus, pucSrcBytes, uNumBytes);
         qsort(pxSymbolCensus, 257, sizeof(HuffItem), Encode_SymbolSortCallback);
+
         Encode_MakeTreeFromCensus(pxTreeNodes, pxSymbolCensus);
+
         Encode_MakeCodeLengthsFromHuffTree(piDepths, pxTreeNodes);
         Encode_AdjustDepths(piDepths);
+
         Encode_MakeEncodeTable(pxEncodingTable, pxSymbolCensus + 256, piDepths);
 
         Asura_Huffman_Package *pxPackage = static_cast<Asura_Huffman_Package *>(xStream.GetAddress());
@@ -133,13 +139,27 @@ bool Asura_Huffman_Encoder::CompressToBfr(const void *pvSrc, unsigned int uNumBy
         xStream << uNumBytes;
 
         for (int i = 0; i < 11; i++) {
+
             xStream << piDepths[i + 1];
         }
+
         for (int i = 0; i < 256; i++) {
+
             xStream << static_cast<unsigned char>(pxSymbolCensus[i + 1].Symbol);
         }
 
+
+
+
+
+
+
+
+
+
+
         if (puTotalPackageSize) {
+
             *puTotalPackageSize = uCompressedSize + sizeof(Asura_Huffman_CompressedFileHdr);
         }
     }
@@ -155,32 +175,13 @@ bool Asura_Huffman_Encoder::CompressToBfr(const void *pvSrc, unsigned int uNumBy
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C67B90
 unsigned int Asura_Huffman_Decoder::AllocateAndDecompressAllFromASR(const Asura_Huffman_CompressedFileHdr *pxCompFileHdr, void **ppvBfr)
 {
     void *pvBfr = Asura_Allocate(pxCompFileHdr->m_xHuffmanPackage.m_uUncompressedDataSize, __FILE__, __LINE__, 0);
     *ppvBfr = pvBfr;
     return pvBfr ? DecompressAll(&pxCompFileHdr->m_xHuffmanPackage, pvBfr) : 0; }
+
 // match: 0x00C67C40
 unsigned int Asura_Huffman_Decoder::DecompressAll(const Asura_Huffman_Package *pxPackage, void *pvDest)
 {
@@ -190,7 +191,6 @@ unsigned int Asura_Huffman_Decoder::DecompressAll(const Asura_Huffman_Package *p
     xDecoder.End();
     return uNumBytes; }
 
-
 // match: 0x00C67D90
 Asura_Huffman_Decoder::Asura_Huffman_Decoder()
 {
@@ -198,36 +198,80 @@ Asura_Huffman_Decoder::Asura_Huffman_Decoder()
 
 
     m_piTable = new int[2048];
-}
 
+}
 // match: 0x00C67E20
 Asura_Huffman_Decoder::~Asura_Huffman_Decoder()
 {
-    delete[] m_piTable;
-}
 
+    delete[] m_piTable;
+
+}
 // match: 0x00C67E90
 void Asura_Huffman_Decoder::Begin(int iFileHandle)
 {
     m_puSrcData = 0;
     m_iFileHandle = iFileHandle;
+
     Asura_FileAccess::Platform_ReadData(m_iFileHandle, &m_xPackage, sizeof(Asura_Huffman_Package));
+
     SetupCommonState();
 }
-
 // match: 0x00C67F20
 void Asura_Huffman_Decoder::Begin(const Asura_Huffman_Package *pxPackage)
 {
     m_puSrcData = static_cast<const unsigned int *>(static_cast<const void *>(pxPackage + 1));
     m_iFileHandle = -1;
+
     Asura_Mem::Copy(&this->m_xPackage, pxPackage, sizeof(Asura_Huffman_Package));
+
     SetupCommonState();
 }
-
 // match: 0x00C67FB0
 void Asura_Huffman_Decoder::SetupCommonState()
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Decode_MakeDecodeTable(m_xPackage.m_aiCodelengthCount, m_xPackage.m_aucByteAssignment, m_piTable);
+
     m_iAvailable = 0;
     m_iReserve = 0;
     m_iWid = 0;
@@ -237,70 +281,26 @@ void Asura_Huffman_Decoder::SetupCommonState()
     m_uBytesRead = 0;
     m_bJumpIntoLoop = false;
 }
-
 // match: 0x00C680A0
 void Asura_Huffman_Decoder::End()
 {
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C680E0
 unsigned int Asura_Huffman_Decoder::Decompress(void *pvDest, unsigned int uNumBytes)
 {
     unsigned char *pucDest = static_cast<unsigned char *>(pvDest);
     unsigned char *const pucDestStart = pucDest;
-    const short *psTableStart = static_cast<const short *>(static_cast<const void *>(m_piTable));
-    const unsigned char *p;
 
-    if (m_bJumpIntoLoop) {
-        goto lpent;
-    }
+    const short *psTableStart = static_cast<const short *>(static_cast<const void *>(m_piTable));
+
+    const unsigned char *p;
+    if (m_bJumpIntoLoop) { goto lpent; }
 
     m_bJumpIntoLoop = true;
+
 
     do {
         m_iAvailable += m_iWid;
@@ -308,35 +308,35 @@ unsigned int Asura_Huffman_Decoder::Decompress(void *pvDest, unsigned int uNumBy
         m_uBits <<= m_iFill;
 
         if (m_iFill > m_iReserve) {
+
             m_iFill -= m_iReserve;
             m_iAvailable += m_iReserve;
             if (m_iReserve) {
+
                 m_uBits = (m_uBits >> m_iReserve) | (m_uResBits << (32 - m_iReserve));
             }
+
+
+
+
             if (m_uBytesRead < m_xPackage.m_uCompressedDataSize) {
+
                 if (m_puSrcData) {
+
                     m_uResBits = *m_puSrcData++;
+
                 } else {
+
                     Asura_FileAccess::Platform_ReadData(m_iFileHandle, &m_uResBits, 4);
                 }
+
+
+
+
+
+
+
             } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                 ASURA_ASSERT(m_uBytesRead == m_xPackage.m_uCompressedDataSize, "");
                 m_uResBits = 0;
@@ -351,17 +351,22 @@ unsigned int Asura_Huffman_Decoder::Decompress(void *pvDest, unsigned int uNumBy
         m_iAvailable = 31;
         goto lpent;
 
+
         do {
             m_uBits >>= m_iWid;
             *pucDest++ = p[1];
+
+
             {
                 unsigned int uBytesDecoded = pucDest - pucDestStart;
                 if (uBytesDecoded == uNumBytes) {
+
                     return uBytesDecoded;
                 }
             }
         lpent:
             p = static_cast<const unsigned char *>(static_cast<const void *>(psTableStart + (m_uBits & 0xFFE)));
+
             m_iWid = p[0];
         } while ((m_iAvailable -= m_iWid) >= 0);
     } while (m_iAvailable > -32);
@@ -369,19 +374,23 @@ unsigned int Asura_Huffman_Decoder::Decompress(void *pvDest, unsigned int uNumBy
     return pucDest - pucDestStart;
 }
 
+
 // match: 0x00C68520
 static void Encode_PerformSymbolCensus(HuffItem *pxCensus, const unsigned char *pucSrc, unsigned int uNumBytes)
 {
+
     for (int i = 0; i < 257; i++) {
+
         pxCensus[i].Symbol = i;
         pxCensus[i].Count = 0;
     }
 
+
     for (; uNumBytes; uNumBytes--) {
+
         pxCensus[*pucSrc++].Count++;
     }
 }
-
 // match: 0x00C685E0
 static int Encode_SymbolSortCallback(const void *pvCmp1, const void *pvCmp2)
 {
@@ -389,14 +398,18 @@ static int Encode_SymbolSortCallback(const void *pvCmp1, const void *pvCmp2)
     const unsigned int uCount2 = static_cast<const HuffItem *>(pvCmp2)->Count;
 
     if (uCount1 > uCount2) {
+
         return 1;
+
     } else if (uCount1 < uCount2) {
+
         return -1;
+
     } else {
+
         return 0;
     }
 }
-
 // match: 0x00C68650
 static void Encode_MakeTreeFromCensus(HuffNode *pxTreeNodes, const HuffItem *pxSymbolCensus)
 {
@@ -452,6 +465,7 @@ static void Encode_MakeTreeFromCensus(HuffNode *pxTreeNodes, const HuffItem *pxS
     }
 }
 
+
 // match: 0x00C68940
 static void Encode_MakeCodeLengthsFromHuffTree(int *piDepths, const HuffNode *pxSymbolCensus)
 {
@@ -462,12 +476,15 @@ static void Encode_MakeCodeLengthsFromHuffTree(int *piDepths, const HuffNode *px
     int iDepth = 0;
 
     while (true) {
+
         while (pxCurNode->one) {
+
             pxCurNode = pxCurNode->one;
             iDepth++;
         }
 
         piDepths[Asura_Maths::Min(iDepth, 11)]++;
+
 
         do {
             pxBack = pxCurNode;
@@ -481,23 +498,6 @@ static void Encode_MakeCodeLengthsFromHuffTree(int *piDepths, const HuffNode *px
         iDepth++;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C68AC0
 static void Encode_AdjustDepths(int *piDepths)
 {
@@ -548,6 +548,11 @@ static void Encode_AdjustDepths(int *piDepths)
     }
 }
 
+
+
+
+
+
 // match: 0x00C68E00
 static void Encode_MakeEncodeTable(HuffEncode *pxEncodingTable, const HuffItem *item, const int *piDepths)
 {
@@ -583,7 +588,6 @@ static void Encode_MakeEncodeTable(HuffEncode *pxEncodingTable, const HuffItem *
         }
     } while (cur);
 }
-
 // match: 0x00C68F30
 static unsigned int Encode_EncodeBytes(int *piDest, const unsigned char *pucSrc, unsigned int uNumBytes, const HuffEncode *pxEncodingTable)
 {
@@ -663,7 +667,6 @@ static unsigned int Encode_EncodeBytes(int *piDest, const unsigned char *pucSrc,
     *piDest++ = accum >> available;
     return (piDest - start) * 4;
 }
-
 // match: 0x00C69200
 static void Decode_MakeDecodeTable(const int *piDepths, const unsigned char *pucByteAssignments, int *piOut)
 {
