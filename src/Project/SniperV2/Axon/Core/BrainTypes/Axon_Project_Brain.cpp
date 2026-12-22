@@ -93,8 +93,8 @@
 #include "Knowledge/SenseTypes/Sniper2_Sense_Hearing_Actor.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Vision_Actor.h"
 #include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad_Infantry.h"
-
-
+#include "Animation/Asura_Animation_MarkerPointData.h"
+#include "Entity/PlayerInfo/Sniper2_ServerEntity_PlayerInfo.h"
 
 
 // data: 0x01A315AC
@@ -2559,4 +2559,231 @@ void Axon_Project_Brain::CreateInitialKnowledge(bool bPlayerKnowledge)
 
         GetActorKnowledgeSystem()->Update(0.0f);
     }
+}
+// match: 0x01453400
+void Axon_Project_Brain::CreateVisionKnowledgeOfTarget(unsigned int uTargetGuid, const Asura_Vector_3 &xTargetPosition, const Asura_Vector_3 &xTargetFootPosition)
+{
+    Asura_Vector_3 xOwnerPosition;
+    GetPosition(xOwnerPosition, uASURA_HASHID_MARKER_EYES);
+    Asura_Vector_3 xDirection = xTargetPosition - xOwnerPosition;
+
+    Sniper2_Sense_Vision_Actor *pxVision = GetActorKnowledgeSystem()->GetActorVisionSense();
+    if (pxVision) {
+
+        Sniper2_Knowledge *pxExistingKnowledge = pxVision->GetVisionKnowledgeOfActor(uTargetGuid);
+        if (pxExistingKnowledge) {
+
+            pxExistingKnowledge->m_uTypeInformation = 1u;
+            pxExistingKnowledge->m_fAge = 0.0f;
+
+            pxExistingKnowledge->m_xPosition = xTargetPosition;
+            pxExistingKnowledge->m_xFootPosition = xTargetFootPosition;
+            pxExistingKnowledge->m_fDistance = xDirection.Normalise();
+            pxExistingKnowledge->m_xDirection = xDirection;
+            pxExistingKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+            pxExistingKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_HISTORICAL;
+            pxExistingKnowledge->m_fThreatValue = 0.0f;
+            pxExistingKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(uTargetGuid);
+            pxExistingKnowledge->m_uPropagatedFrom = GetActor().GetSquadGuid();
+
+        } else {
+
+            Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->CreateKnowledge();
+            if (pxKnowledge) {
+
+                pxKnowledge->m_uKnowledgeID = GetActorKnowledgeSystem()->GetNewKnowledgeID();
+                pxKnowledge->m_uSourceGuid = uTargetGuid;
+                pxKnowledge->m_uSourceClassification = SNIPER2_ENTITYCLASS_ACTOR;
+                pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_VISION;
+                pxKnowledge->m_uTypeInformation = 1u;
+                pxKnowledge->m_fAge = 0.0f;
+
+                pxKnowledge->m_fAgeForOwnKnowledge = LargeFloat;
+                pxKnowledge->m_xPosition = xTargetPosition;
+                pxKnowledge->m_xFootPosition = xTargetFootPosition;
+                pxKnowledge->m_fDistance = xDirection.Normalise();
+                pxKnowledge->m_xDirection = xDirection;
+                pxKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+                pxKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_HISTORICAL;
+                pxKnowledge->m_fThreatValue = 0.0f;
+                pxKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(uTargetGuid);
+                pxKnowledge->m_uPropagatedFrom = GetActor().GetSquadGuid();
+
+                ASURA_ASSERT(pxVision->GetList(), "Why does this return a pointer?!");
+                pxVision->GetList()->AddToList(pxKnowledge, true);
+            }
+        }
+    }
+
+}
+// match: 0x014537F0
+void Axon_Project_Brain::CreateHearingKnowledgeOfTarget(unsigned int uTargetGuid, const Asura_Vector_3 &xTargetPosition, unsigned int uSoundType, unsigned int uUniqueSoundID)
+{
+    Asura_Vector_3 xOwnerPosition;
+    GetPosition(xOwnerPosition, uASURA_HASHID_MARKER_EYES);
+    Asura_Vector_3 xDirection = xTargetPosition - xOwnerPosition;
+
+    Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->CreateKnowledge();
+    Sniper2_Sense_Hearing_Actor *pxHearing = GetActorKnowledgeSystem()->GetActorHearingSense();
+    if (pxHearing) {
+
+        if (pxKnowledge) {
+
+            pxKnowledge->m_uKnowledgeID = GetActorKnowledgeSystem()->GetNewKnowledgeID();
+            pxKnowledge->m_uSourceGuid = uTargetGuid;
+            pxKnowledge->m_uSourceClassification = SNIPER2_ENTITYCLASS_ACTOR;
+            pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_HEARING;
+            pxKnowledge->m_uTypeInformation = uSoundType;
+            pxKnowledge->m_fAge = 0.0f;
+
+            pxKnowledge->m_fAgeForOwnKnowledge = LargeFloat;
+            pxKnowledge->m_xPosition = pxHearing->GetPositionOffsetForSoundType(xTargetPosition, uSoundType);
+            pxKnowledge->m_xFootPosition = xTargetPosition;
+            pxKnowledge->m_fDistance = xDirection.Normalise();
+            pxKnowledge->m_xDirection = xDirection;
+            pxKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+            pxKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_HISTORICAL;
+            pxKnowledge->m_fThreatValue = 0.0f;
+            pxKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(uTargetGuid);
+            pxKnowledge->m_uPropagatedFrom = GetActor().GetSquadGuid();
+            pxKnowledge->m_uSourceUniqueID = uUniqueSoundID;
+
+            ASURA_ASSERT(pxHearing->GetList(), "Why does this return a pointer?!");
+            pxHearing->GetList()->AddToList(pxKnowledge, true);
+        }
+    }
+}
+// match: 0x01453AF0
+void Axon_Project_Brain::UpdateKnowledgeOfTarget(const Sniper2_SquadTarget *pxTarget)
+{
+    if (GetActorKnowledgeSystem() && pxTarget) {
+
+        GetActorKnowledgeSystem()->UpdateKnowledgeFromSquad(pxTarget);
+    }
+}
+// match: 0x01453B70
+Sniper2_ClientEntity_Actor *Axon_Project_Brain::GetClientActor()
+{
+    return GetInterface().GetClientActor();
+}
+// match: 0x01453C80
+Sniper2_ServerEntity_Actor &Axon_Project_Brain::GetActor()
+{
+    return GetInterface().GetActor();
+}
+// match: 0x01453CE0
+const Sniper2_ServerEntity_Actor &Axon_Project_Brain::GetActor() const
+{
+    return GetInterface().GetActor();
+}
+// match: 0x01453DC0
+unsigned int Axon_Project_Brain::GetBestTargetGuid() const
+{
+    if (m_pxKnowledgeSystem) {
+
+        if (m_pxKnowledgeSystem->GetBestKnowledge()) {
+
+            return m_pxKnowledgeSystem->GetBestKnowledge()->GetGuid();
+        }
+    }
+
+    return ASURA_GUID_UNREGISTERED;
+}
+// match: 0x01453ED0
+const Sniper2_Knowledge *Axon_Project_Brain::GetBestKnowledge() const
+{
+    if (m_pxKnowledgeSystem) {
+
+        return m_pxKnowledgeSystem->GetBestKnowledge();
+    }
+
+    return NULL;
+}
+// match: 0x01453F60
+const Sniper2_Knowledge *Axon_Project_Brain::GetBestHearingKnowledge() const
+{
+    if (m_pxKnowledgeSystem) {
+
+
+        return m_pxKnowledgeSystem->GetBestHearingKnowledge();
+    }
+
+    return NULL;
+}
+// match: 0x01454010
+const Sniper2_Knowledge *Axon_Project_Brain::GetKnowledgeOfActor(const unsigned int uActorGuid) const
+{
+    if (m_pxKnowledgeSystem) {
+
+
+        return m_pxKnowledgeSystem->GetKnowledgeOfActor(uActorGuid);
+    }
+
+    return NULL;
+}
+// match: 0x01454090
+bool Axon_Project_Brain::ShouldDiscardOldKnowledge() const
+{
+    const bool bShouldDiscardOldKnowledge = GetSquad() && GetSquad()->ShouldMemberDiscardKnowledge();
+
+    return bShouldDiscardOldKnowledge;
+}
+// match: 0x01454130
+bool Axon_Project_Brain::CanSee(const unsigned int uTargetGuid, const float fMaxKnowledgeAge) const
+{
+    unsigned int uActualTargetGuid = uTargetGuid;
+
+    if (uTargetGuid < ASURA_GUID_TOOLSCREATEDENTITY_START) {
+
+        Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(uTargetGuid);
+        if (pxPlayer) {
+
+            uActualTargetGuid = pxPlayer->GetPuppetGuid();
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+    const Sniper2_Knowledge *pxKnowledge = m_pxKnowledgeSystem && m_pxKnowledgeSystem->GetActorVisionSense() ? m_pxKnowledgeSystem->GetActorVisionSense()->GetVisionKnowledgeOfActor(uActualTargetGuid) : NULL;
+
+    if (pxKnowledge && pxKnowledge->m_iSenseID == AXON_SENSE_TYPE_VISION) {
+
+        if (pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT)
+
+            return true;
+
+        else if (pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_HISTORICAL) {
+
+            if (pxKnowledge->m_uPropagatedFrom == ASURA_GUID_UNREGISTERED) {
+
+                if (pxKnowledge->m_fAge <= fMaxKnowledgeAge) {
+
+                    return true;
+                }
+
+            } else {
+
+                if (pxKnowledge->m_fAgeForOwnKnowledge <= fMaxKnowledgeAge) {
+
+                    return true;
+                }
+            }
+        }
+    }
+
+    return PARENT::CanSee(uTargetGuid, fMaxKnowledgeAge);
+}
+// match: 0x01454370
+bool Axon_Project_Brain::UpdateClientActorPointer()
+{
+
+    m_pxClientOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(GetOwnerGuid());
+    return m_pxClientOwnerActor != NULL;
 }
