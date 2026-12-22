@@ -86,8 +86,8 @@ void Sniper2_BoneDataModifier_TargetRelative::UpdateTimers(const float fTime)
     }
     m_fBlend = Asura_Maths::ClampToRange(m_fBlend - fDelta, 0.0f, 1.0f);
 }
+
 // match: 0x014E0960
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_BoneDataModifier_TargetRelative::UpdateBoneData(const int iFirstBone, const int iLastBone) {
     ASURA_ASSERT(m_pxAnimation && m_pxAnimation->GetSkin(), "UpdateBoneData() failed - NULL Skin pointer");
     if (!m_pxAnimation || !m_pxAnimation->GetSkin()) {

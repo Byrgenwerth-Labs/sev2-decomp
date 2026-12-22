@@ -1134,8 +1134,8 @@ Asura_Physics_Ragdoll *Asura_AnimationAttachment_Ragdoll::GetRagdoll()
 {
     return Asura_Physics_Ragdoll_System::GetRagdollPointer(m_iRagdollHandle);
 }
+
 // match: 0x00B99760
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AnimationAttachment_Ragdoll::CreateConstraint() {
     DestroyConstraint();
 

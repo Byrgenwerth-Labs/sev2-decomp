@@ -1883,8 +1883,8 @@ void Sniper2_Actor_Tagging_System::AddTag(unsigned int uActor, bool bTaggedByBud
         AddTag(pxActor, bTaggedByBuddy, bPlayerTag);
     }
 } // pdbx: the closing brace's line entry is line 1885
+
 // match: 0x01744060
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_Tagging_System::AddEnvironmentTag(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xOrientation, unsigned int uTagGuid) {
     new Sniper2_Tag_Environment(uTagGuid, 0.0f, xPosition, xOrientation);
 } // pdbx: the closing brace's line entry is line 1890

@@ -94,8 +94,8 @@ void Axon_ChooseNode_PickItem::WriteToChunkStream(Asura_Chunk_Stream &xStream) c
     xStream << uCURRENT_CHUNK_VERSION;
 }
 
+
 // match: 0x018283F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_ChooseNode_PickItem *Axon_ChooseNode_PickItem::Create(const unsigned int uType)
 {
     Axon_ChooseNode_PickItem *pxPickItem = Project_Create(uType);

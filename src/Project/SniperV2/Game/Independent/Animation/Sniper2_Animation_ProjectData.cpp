@@ -71,7 +71,7 @@ void Sniper2_Animation_ProjectData::CreateSkinEffectFromBlueprint(const Asura_Bl
 {
     SetSkinEffect(Sniper2_SkinEffect::CreateFromBlueprint(xBlueprint, pxAnimation), true);
 }
-// match: 0x014DE000
+
 void Sniper2_Animation_ProjectData::SetSkinEffect(Sniper2_SkinEffect *pxSkinEffect, bool bDeleteCurrent)
 {
     if (bDeleteCurrent) {
