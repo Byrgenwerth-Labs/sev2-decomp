@@ -272,127 +272,127 @@ static unsigned int ClipPolyToPoly(const Asura_AVector3 *pxClipperVertices, cons
 // match: 0x010DE910
 static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
-
-
-
     unsigned int uNumberOfClippeeVertices = 2;
+
+
     if (uNumberOfClipperVertices < 3) {
+
         ASURA_ASSERT(false, "Too few verts in clipper poly");
         return 0;
     }
+
     Asura_AVector3 xClipperNormal = (pxClipperVertices[1] - pxClipperVertices[0]) ^ (pxClipperVertices[2] - pxClipperVertices[0]);
     xClipperNormal.Normalise();
+
     unsigned int uNumberOfClippedVertices = uNumberOfClippeeVertices;
+
+
     Asura_Mem::Copy(pxClippedVertices, pxClippeeVertices, uNumberOfClippeeVertices * sizeof(Asura_AVector3));
+
     Asura_AVector3 axBuffer[2];
+
+
     unsigned int uStart = uNumberOfClipperVertices - 1;
+
     Asura_AVector3 xCentre = pxClipperVertices[0] + pxClipperVertices[1] + pxClipperVertices[2] + pxClipperVertices[3];
+
     xCentre *= 0.25f;
+
     for (unsigned int uEnd = 0; uEnd < uNumberOfClipperVertices; uStart = uEnd++) {
+
         Asura_AVector3 xEdgeStart = pxClipperVertices[uStart];
         Asura_AVector3 xEdgeEnd = pxClipperVertices[uEnd];
+
         Asura_AVector3 xPlaneNormal = (xEdgeEnd - xEdgeStart) ^ xClipperNormal;
+
+
+
+
+
+
         float fMagnitude = xPlaneNormal.NormaliseReturningMagnitude();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(fMagnitude != 0, "edge parallel to normal!");
+
         float fPlaneConstant = (-xEdgeStart) * xPlaneNormal;
+
+
         if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f) {
+
             xPlaneNormal = -xPlaneNormal;
             fPlaneConstant = -fPlaneConstant;
         }
         if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f) {
+
             return 0;
         }
+
         uNumberOfClippedVertices = ClipEdgeToPlane(pxClippedVertices, axBuffer, xPlaneNormal, fPlaneConstant);
+
         if (uNumberOfClippedVertices == 0) {
+
             return 0;
         }
+
         Asura_Mem::Copy(pxClippedVertices, axBuffer, uNumberOfClippedVertices * sizeof(Asura_AVector3));
+
     }
+
     return uNumberOfClippedVertices;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010DE1B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void ProjectVertexOntoEdge(const Asura_AVector3 &xVertex, const Asura_AVector3 *pxEdge, Asura_AVector3 &xProjectedVertex)
 {
     Asura_AVector3 xAlongEdge = pxEdge[1] - pxEdge[0];
     Asura_AVector3 xEdgeToVertex = xVertex - pxEdge[0];
+
     const float fLengthOfEdgeSquared = xAlongEdge.MagnitudeSquared();
+
     if (fLengthOfEdgeSquared > 0.0f) {
+
+
         float fLambda = (xAlongEdge * xEdgeToVertex) / fLengthOfEdgeSquared;
+
         fLambda = Asura_Maths::ClampToRange(fLambda, 0.0f, 1.0f);
+
         xProjectedVertex = pxEdge[0] + (xAlongEdge * fLambda);
+
     } else {
+
         xProjectedVertex = pxEdge[0];
     }
 }
-
-
-
-
-
-
-
-
 // match: 0x010DE470
-static void ProjectEdgeOntoEdge(const Asura_AVector3 *pxEdgeA, const Asura_AVector3 *pxEdgeB, Asura_AVector3 &xProjectedVertexA, Asura_AVector3 &xProjectedVertexB)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+static void ProjectEdgeOntoEdge(const Asura_AVector3 *pxEdgeA, const Asura_AVector3 *pxEdgeB, Asura_AVector3 &xProjectedVertexA, Asura_AVector3 &xProjectedVertexB) {
     Asura_AVector3 xAlongEdgeA = pxEdgeA[1] - pxEdgeA[0];
     Asura_AVector3 xAlongEdgeB = pxEdgeB[1] - pxEdgeB[0];
+
     Asura_AVector3 xBetweenEdges = xAlongEdgeA ^ xAlongEdgeB;
+
     Asura_AVector3 xM = xBetweenEdges ^ xAlongEdgeB;
+
     float fLambda = ((pxEdgeB[0] - pxEdgeA[0]) * xM) / (xAlongEdgeA * xM);
+
     fLambda = Asura_Maths::ClampToRange(fLambda, 0.0f, 1.0f);
+
     xProjectedVertexA = pxEdgeA[0] + (xAlongEdgeA * fLambda);
+
     ProjectVertexOntoEdge(xProjectedVertexA, pxEdgeB, xProjectedVertexB);
 }
-
-
-
-
-
-
 // match: 0x010DE6B0
 static void ProjectVertexOntoFace(const Asura_AVector3 &xVertex, const Asura_AVector3 *pxFace, Asura_AVector3 &xProjectedVertex)
 {
     Asura_AVector3 xFaceNormal = (pxFace[1] - pxFace[0]) ^ (pxFace[2] - pxFace[0]);
+
+
     xFaceNormal.Normalise();
+
     float fDistanceFromFace = (xVertex - pxFace[0]) * xFaceNormal;
+
     xProjectedVertex = xVertex - (xFaceNormal * fDistanceFromFace);
 }
-
-
-
-
 // match: 0x010DE7F0
 static unsigned int ProjectEdgeOntoFace(const Asura_AVector3 *pxEdge, const Asura_AVector3 *pxFace, Asura_AVector3 *pxProjectedVerticesEdge, Asura_AVector3 *pxProjectedVerticesFace, unsigned int uNumberOfVertsInFace)
 {
@@ -418,23 +418,23 @@ static unsigned int ProjectEdgeOntoFace(const Asura_AVector3 *pxEdge, const Asur
 static unsigned int ProjectFaceOntoFace(const Asura_AVector3 *pxFaceA, const Asura_AVector3 *pxFaceB, Asura_AVector3 *pxProjectedVerticesFaceA, Asura_AVector3 *pxProjectedVerticesFaceB, unsigned int uNumberOfVertsInFaceA, unsigned int uNumberOfVertsInFaceB)
 {
     unsigned int uNumberOfPoints = ClipPolyToPoly(pxFaceA, uNumberOfVertsInFaceA, pxFaceB, uNumberOfVertsInFaceB, pxProjectedVerticesFaceB);
+
     if (uNumberOfPoints <= 2) {
+
+
         return 0;
     }
+
     for (unsigned int u = 0; u < uNumberOfPoints; u++) {
+
         ProjectVertexOntoFace(pxProjectedVerticesFaceB[u], pxFaceA, pxProjectedVerticesFaceA[u]);
     }
+
+
     return uNumberOfPoints;
 }
 
-
-
-
-
-
-
 // match: 0x010DDBD0
-// Asura_Physics_CCD::FindContactPointsFromSupportFeatures
 unsigned int Asura_Physics_CCD::FindContactPointsFromSupportFeatures(Asura_AVector3 *pxContactPointsForA, Asura_AVector3 *pxContactPointsForB, const Asura_Physics_RigidBodyInstance *pxInstanceA, const Asura_Physics_RigidBodyInstance *pxInstanceB, const Asura_AVector3 &xAxis)
 {
 
@@ -540,8 +540,8 @@ unsigned int Asura_Physics_CCD::FindContactPointsFromSupportFeatures(Asura_AVect
 
 }
 // match: 0x010DFD70
-bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, float &fPenetration, Asura_AVector3 &xAxis)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, float &fPenetration, Asura_AVector3 &xAxis) {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
     const Asura_AMatrix3x3 &xObjectBOrient = xObjectB.GetOrientation();
 
@@ -648,7 +648,7 @@ bool Asura_Physics_CCD::FindPenetration_SphereVsTri(const Asura_Physics_Tri &xTr
 
 
 // match: 0x010E0620
-// Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, const Asura_AVector3 &xRelativeVelocity, float &fTimeToImpact, Asura_AVector3 &xAxisUsed, bool bIgnoreInitialOverlap)
 {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
@@ -659,9 +659,9 @@ bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xO
 
 
     const unsigned int uNumberOfSeparatingAxes = 15;
-
-
     Asura_AVector3 axAxes[uNumberOfSeparatingAxes] = {
+
+
             xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn0(),
             xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn1(),
             xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn2(),
@@ -680,9 +680,9 @@ bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xO
 
             xObjectBOrient.GetColumn0(),
             xObjectBOrient.GetColumn1(),
-
             xObjectBOrient.GetColumn2()
     };
+
     float fOverlapMinTime = -0.0001f;
     float fOverlapMaxTime = 1.0f;
     unsigned int uBestAxis = uNumberOfSeparatingAxes;
@@ -1025,7 +1025,7 @@ float Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsTri(const Asura_OBB &x
 
 
 // match: 0x010E1E10
-// Asura_Physics_CCD::DoesOBBIntersectTri
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_Physics_Tri &xTri, float &fPenetration, Asura_AVector3 &xPenetrationAxis)
 {
     const Asura_AMatrix3x3 &xObjectOrient = xOBB.GetOrientation();
@@ -1046,8 +1046,8 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
     xTri.GetEdge0(xTriEdge0);
     xTri.GetEdge1(xTriEdge1);
     xTri.GetEdge2(xTriEdge2);
-
     Asura_AVector3 axAxes[uNumberOfSeparatingAxes] = {
+
 
             xObjectOrient.GetColumn0() ^ xTriEdge0,
             xObjectOrient.GetColumn0() ^ xTriEdge1,
@@ -1064,10 +1064,10 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
             xObjectOrient.GetColumn0(),
             xObjectOrient.GetColumn1(),
             xObjectOrient.GetColumn2(),
-
             xTriNormal
     };
     float afSeparationDistance[uNumberOfSeparatingAxes];
+
 
     unsigned int uBestAxis = uNumberOfSeparatingAxes;
 
@@ -1176,8 +1176,8 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
     xTri.GetEdge0(xTriEdge0);
     xTri.GetEdge1(xTriEdge1);
     xTri.GetEdge2(xTriEdge2);
-
     Asura_AVector3 axAxes[uNumberOfSeparatingAxes] = {
+
 
             xObjectOrient.GetColumn0() ^ xTriEdge0,
             xObjectOrient.GetColumn0() ^ xTriEdge1,
@@ -1194,9 +1194,9 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
             xObjectOrient.GetColumn0(),
             xObjectOrient.GetColumn1(),
             xObjectOrient.GetColumn2(),
-
             xTriNormal
     };
+
 
     Asura_AVector3 xAToB = xTri.GetCentre() - xOBB.GetCentre();
 
@@ -1255,7 +1255,7 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
     return false;
 }
 // match: 0x010E2D40
-// Asura_Physics_CCD::DoesOBBIntersectSphere
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::DoesOBBIntersectSphere(const Asura_OBB &xOBB, const Asura_AVector3 &xSphereCentre, const float fRadius, float &fPenetration, Asura_AVector3 &xPenetrationAxis)
 {
 
@@ -1339,8 +1339,8 @@ bool Asura_Physics_CCD::DoesOBBIntersectSphere(const Asura_OBB &xOBB, const Asur
     }
 }
 
+
 // match: 0x010E3360
-// Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri
 unsigned int Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(Asura_AVector3 *pxContactPointsForPrimitive, const Asura_Physics_RigidBodyInstance *pxInstance, const Asura_Physics_Tri &xTri, const Asura_AVector3 &xAxis)
 {
 
@@ -1646,36 +1646,57 @@ Asura_Physics_Tri::Asura_Physics_Tri(const unsigned int uFaceID)
     m_xV[0] = Asura_Physics_Environment::GetFaceVertex(uFaceID, 0);
     m_xV[1] = Asura_Physics_Environment::GetFaceVertex(uFaceID, 1);
     m_xV[2] = Asura_Physics_Environment::GetFaceVertex(uFaceID, 2);
+
 }
 // match: 0x010E4660
-// Asura_Physics_Tri::GetSupportFeature
 unsigned int Asura_Physics_Tri::GetSupportFeature(Asura_AVector3 *pxSupportPoints, const Asura_AVector3 &xAxis) const
 {
+
+
+
     Asura_AVector3 xNormal;
     GetNormal(xNormal);
+
     float fDot = Asura_Maths::Abs(xNormal * xAxis);
     const float fFaceDotThreshold = 0.9999f;
+
     if (fDot > fFaceDotThreshold) {
+
+
         pxSupportPoints[0] = m_xV[0];
         pxSupportPoints[1] = m_xV[1];
         pxSupportPoints[2] = m_xV[2];
+
         return 3;
     }
+
+
+
     const float fEdgeDotThreshold = 0.0026f;
+
     unsigned int uVertB = 2;
+
     for (unsigned int uVertA = 0; uVertA < 3; uVertB = uVertA++) {
+
         Asura_AVector3 xEdge = m_xV[uVertA] - m_xV[uVertB];
+
         if (Asura_Maths::Abs(xEdge * xAxis) < fEdgeDotThreshold) {
+
             pxSupportPoints[0] = m_xV[uVertB];
             pxSupportPoints[1] = m_xV[uVertA];
+
             return 2;
         }
     }
+
+
     unsigned int uVertex = 0;
     float fMinVertexDot = m_xV[0] * xAxis;
     for (unsigned int u = 1; u < 3; u++) {
+
         float fVertexDot = m_xV[u] * xAxis;
         if (fVertexDot < fMinVertexDot) {
+
             fMinVertexDot = fVertexDot;
             uVertex = u;
         }
@@ -1702,28 +1723,7 @@ unsigned int Asura_Physics_Tri::GetSupportFeature(Asura_AVector3 *pxSupportPoint
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010E49F0
-// Asura_Physics_SphereGroup::Asura_Physics_SphereGroup
 Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_Physics_RigidBodyInstance &xInstance)
 {
     const unsigned int uMIN_NUMBER_OF_SPHERES_IN_STACK = 2;
@@ -1773,8 +1773,8 @@ Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_Physics_RigidBo
 
 
 
+
 // match: 0x010E54E0
-// Asura_Physics_SphereGroup::Asura_Physics_SphereGroup
 Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_OBB &xOBB, bool bSphereStack)
 {
     const unsigned int uMIN_NUMBER_OF_SPHERES_IN_STACK = 2;
@@ -1819,8 +1819,8 @@ Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_OBB &xOBB, bool
 
 
 
+
 // match: 0x010E5830
-// Asura_Physics_SphereGroup::GetNumberOfSpheres
 unsigned int Asura_Physics_SphereGroup::GetNumberOfSpheres() const
 {
     return m_uNumberOfSpheres;
@@ -1839,12 +1839,12 @@ float Asura_Physics_SphereGroup::GetSphereRadius() const
 void Asura_Physics_SphereGroup::Displace(const Asura_AVector3 &xDisplacement)
 {
     for (unsigned int u = 0; u < m_uNumberOfSpheres; u++) {
+
         m_axSphereCentres[u] += xDisplacement;
     }
 }
-
 // match: 0x010E5980
-// Asura_Physics_SphereGroup::SweptSpheresVsEnvironment
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_Physics_SphereGroup::SweptSpheresVsEnvironment(const Asura_AVector3 &xDirection, const float fDistance, const Asura_Physics_EnvironmentCache &xEnvCache, Asura_AVector3 &xLastCollisionNormal, unsigned int &uLastCollisionFaceID, bool &bHitEdge)
 {
     const float fEpsilon = 0.0001f;
@@ -2017,8 +2017,8 @@ float Asura_Physics_SphereGroup::SweptSpheresVsEnvironment(const Asura_AVector3 
 
 
 
+
 // match: 0x010E5F00
-// Asura_Physics_SphereGroup::SweptSpheresVsEnvironment
 float Asura_Physics_SphereGroup::SweptSpheresVsEnvironment(const Asura_AVector3 &xDirection, const float fDistance, const Asura_Physics_EnvironmentCache &xEnvCache, Asura_Physics_CollisionData *pxCollisionData, unsigned int &uNumberOfCollisions, unsigned int uMaxNumberOfCollisionsToRecord)
 {
     ASURA_ASSERT(uNumberOfCollisions == 0, "Expected collision number to be zero initially");
@@ -2241,88 +2241,88 @@ float Asura_Physics_SphereGroup::SweptSpheresVsEnvironment(const Asura_AVector3 
 
 
 
+
 // match: 0x010E6740
-// Asura_Physics_MPR_Body::Asura_Physics_MPR_Body
 Asura_Physics_MPR_Body::Asura_Physics_MPR_Body(const Asura_Physics_RigidBodyInstance *pxBody)
 {
     m_pxBody = pxBody;
     m_pxTri = NULL;
     m_pxRagdollObject = NULL;
     m_pxMovementQuery = NULL;
+
     if (m_pxBody != NULL) {
+
         m_xEnd = m_pxBody->GetCentreOfMass();
         m_xStart = m_pxBody->GetPreviousCentreOfMass();
+
     } else {
+
         m_xEnd.Zero();
         m_xStart.Zero();
     }
 }
-
-
-
 // match: 0x010E6870
-// Asura_Physics_MPR_Body::Asura_Physics_MPR_Body
 Asura_Physics_MPR_Body::Asura_Physics_MPR_Body(const Asura_Physics_RigidBodyInstance *pxBody, const Asura_AVector3 &xStartPosition, const Asura_AVector3 &xEndPosition)
 {
     m_pxBody = pxBody;
     m_pxTri = NULL;
     m_pxRagdollObject = NULL;
     m_pxMovementQuery = NULL;
+
     m_xStart = xStartPosition;
     m_xEnd = xEndPosition;
 }
 // match: 0x010E6930
-// Asura_Physics_MPR_Body::Asura_Physics_MPR_Body
 Asura_Physics_MPR_Body::Asura_Physics_MPR_Body(const Asura_Physics_Tri *pxTri)
 {
     m_pxBody = NULL;
     m_pxTri = pxTri;
     m_pxRagdollObject = NULL;
     m_pxMovementQuery = NULL;
+
     if (pxTri != NULL) {
+
         m_xEnd = m_pxTri->GetCentre();
         m_xStart = m_pxTri->GetCentre();
+
     } else {
+
         m_xEnd.Zero();
         m_xStart.Zero();
     }
 }
-
-
-
 // match: 0x010E6A40
-// Asura_Physics_MPR_Body::Asura_Physics_MPR_Body
 Asura_Physics_MPR_Body::Asura_Physics_MPR_Body(const Asura_Physics_Ragdoll_CollisionObject *pxObject)
 {
     m_pxBody = NULL;
     m_pxTri = NULL;
     m_pxRagdollObject = pxObject;
     m_pxMovementQuery = NULL;
+
     if (pxObject != NULL) {
+
         m_xEnd = pxObject->GetPosition();
         m_xStart = pxObject->GetPreviousPosition();
+
     } else {
+
         m_xEnd.Zero();
         m_xStart.Zero();
     }
 }
 
 
-
-
-
 // match: 0x010E6C00
-// Asura_Physics_MPR_Body::Asura_Physics_MPR_Body
 Asura_Physics_MPR_Body::Asura_Physics_MPR_Body(const Asura_Physics_MovementQuery &xInput, const Asura_AVector3 &xStartPosition, const Asura_AVector3 &xEndPosition)
 {
     m_pxBody = NULL;
     m_pxTri = NULL;
     m_pxRagdollObject = NULL;
     m_pxMovementQuery = &xInput;
+
     m_xStart = xStartPosition;
     m_xEnd = xEndPosition;
 }
-
 
 
 
@@ -2525,15 +2525,15 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetSupportPoint(const Asura_AVector3 &xAx
 Asura_AVector3 Asura_Physics_MPR_Body::GetSweptSupportPoint(const Asura_AVector3 &xAxis, const Asura_AVector3 &xSweep) const
 {
     Asura_AVector3 xSupport = GetSupportPoint(xAxis, false);
+
     if ((xSweep * xAxis) < 0.0f) {
+
         xSupport += xSweep;
     }
+
     return xSupport;
 }
-
-
 // match: 0x010E82D0
-// Asura_Physics_MPR_Body::GetCentre
 Asura_AVector3 Asura_Physics_MPR_Body::GetCentre() const
 {
     return m_xEnd;
@@ -2545,13 +2545,15 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetPreviousCentre() const
 }
 
 
+
 // match: 0x010E83A0
-// Asura_Physics_MPR_Body::GetLargestHalfExtent
 Asura_AVector3 Asura_Physics_MPR_Body::GetLargestHalfExtent() const
 {
     if (m_pxBody != NULL) {
+
         return m_pxBody->GetLargestHalfExtent();
     }
+
     return Asura_Maths::ZeroAVector3;
 }
 
@@ -2560,16 +2562,25 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetLargestHalfExtent() const
 
 
 // match: 0x010E8440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-// Asura_Physics_CCD::GetInitialVector
 Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, const bool bSwept)
 {
+
+
+
     Asura_AVector3 xV0 = bSwept ? (xBody2.GetPreviousCentre() - xBody1.GetPreviousCentre()) : (xBody2.GetCentre() - xBody1.GetCentre());
+
+
     const float fHalfExtentThreshold = 2.0f;
+
+
     const float fMagnitudeFactor = 0.95f;
+
+
     Asura_AVector3 xOffset = xBody2.GetLargestHalfExtent();
     float fMagnitude = xOffset.NormaliseReturningMagnitude();
     if (fMagnitude > fHalfExtentThreshold) {
+
+
         float fLambda = xV0 * xOffset;
         fMagnitude *= fMagnitudeFactor;
         fLambda = Asura_Maths::ClampToRange(fLambda, -fMagnitude, fMagnitude);
@@ -2577,9 +2588,13 @@ Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body 
         xV0 -= xOffset;
     } else {
         xOffset = xBody1.GetLargestHalfExtent();
+
+
         fMagnitude = xOffset.NormaliseReturningMagnitude();
         if (fMagnitude > fHalfExtentThreshold) {
             float fLambda = xV0 * xOffset;
+
+
             fMagnitude *= fMagnitudeFactor;
             fLambda = Asura_Maths::ClampToRange(fLambda, -fMagnitude, fMagnitude);
             xOffset *= fLambda;
@@ -2587,30 +2602,15 @@ Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body 
         }
     }
     if (xV0 == Asura_Maths::ZeroAVector3) {
+
+
         xV0 = Asura_AVector3(0.01f, 0.0f, 0.0f);
     }
     return xV0;
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010E8880
-// Asura_Physics_CCD::MPR_Test
 bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fSeparation, bool bWarmStart)
 {
 
@@ -2814,7 +2814,7 @@ bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asu
     }
 }
 // match: 0x010E9250
-// Asura_Physics_CCD::MPR_Test
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_Ragdoll_CollisionObject &xBody1, const Asura_Physics_Tri &xBody2, Asura_AVector3 &xAxis, float &fSeparation)
 {
 
@@ -3277,8 +3277,8 @@ bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, con
     }
 }
 
+
 // match: 0x010EABA0
-// Asura_Physics_CCD::Swept_MPR_Test
 bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis)
 {
 

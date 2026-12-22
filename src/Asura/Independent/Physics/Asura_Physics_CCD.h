@@ -80,11 +80,11 @@ inline Asura_Physics_Tri::Asura_Physics_Tri() {}
 // match: 0x010ED600
 inline Asura_Physics_Tri::Asura_Physics_Tri(const Asura_AVector3 &xVertex0, const Asura_AVector3 &xVertex1, const Asura_AVector3 &xVertex2)
 {
+
     m_xV[0] = xVertex0;
     m_xV[1] = xVertex1;
     m_xV[2] = xVertex2;
 }
-
 // match: 0x010E0530
 inline void Asura_Physics_Tri::GetUnnormalisedNormal(Asura_AVector3 &xNormal) const
 {
@@ -130,10 +130,10 @@ inline const Asura_AVector3 *Asura_Physics_Tri::GetVertexArray() const
 inline void Asura_Physics_Tri::Transform(const Asura_AMatrix3x3 &xOri, const Asura_AVector3 &xPos)
 {
     for (unsigned int u = 0; u < 3; u++) {
+
         m_xV[u] = (m_xV[u] * xOri) + xPos;
     }
 }
-
 
 // match: 0x010E1C80
 inline void Asura_Physics_Tri::GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const
@@ -143,24 +143,24 @@ inline void Asura_Physics_Tri::GetCentreAndHalfExtentAlongAxis(const Asura_AVect
     const float fDot2 = m_xV[2] * xAxis;
     float fMin;
     float fMax;
+
     if (fDot0 > fDot1) {
+
         fMin = fDot1;
         fMax = fDot0;
+
     } else {
+
         fMin = fDot0;
         fMax = fDot1;
     }
+
     fMin = Asura_Maths::Min(fMin, fDot2);
     fMax = Asura_Maths::Max(fMax, fDot2);
+
     fCentre = (fMax + fMin) * 0.5f;
     fHalfExtent = fMax - fCentre;
 }
-
-
-
-
-
-
 
 
 // match: 0x010E7D60
