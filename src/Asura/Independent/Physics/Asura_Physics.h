@@ -25,7 +25,8 @@ public:
     static bool GetUseNewVehicleMethod() { return s_bUseNewVehicleMethod; }
     // match: 0x010D1E80
     static bool GetDisplayDebugInfo() { return s_bDisplayDebugInfo; }
-    static void SetDisplayDebugInfo(bool bStatus);
+    // match: 0x014E9AF0
+    static void SetDisplayDebugInfo(bool bStatus) { s_bDisplayDebugInfo = bStatus; }
     // match: 0x0112D980
     static bool GetDisplayDebugEnvCaches() { return s_bDisplayDebugEnvCaches; }
     // match: 0x0112D9C0

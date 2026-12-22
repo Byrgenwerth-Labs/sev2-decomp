@@ -7,6 +7,7 @@
 #include "Animation/Asura_TextureAnimation.h"
 #include "Collections/Asura_Collection_BitSet.h"
 #include "Collections/Asura_Collection_LinkedList.h"
+#include "Core/Asura_Callback.h"
 #include "Rendering/Asura_Colour.h"
 #include "Animation/Asura_AnimationAttachment.h"
 #ifdef PlaySound
@@ -22,8 +23,7 @@ class Asura_Animation_BoneDataModifier;
 class Asura_Animation_IK_Solver;
 class Asura_Animation_SoundInstance;
 class Asura_Bounding_Box;
-template <typename T1, typename T2> class Asura_Callback_Base_1Arg;
-template <typename T1, typename T2> class Asura_Callback_Wrapper_1Arg;
+
 class Asura_Hierarchy_Anim;
 class Asura_Hierarchy_Skin;
 class Asura_Hierarchy_Sound;
@@ -256,13 +256,13 @@ public:
     // match: 0x00EA0790
     bool GetRespectMaterialOverrides() const { return m_bRespectMaterialOverrides; }
     void SetRespectMaterialOverrides(bool bRespectMaterialOverrides, bool bPropagateToAttachments);
+    // match: 0x014E6330
+    static void SetProjectAltSoundCallback(const Asura_Callback_Base_1Arg<bool,unsigned int const > &xAltSoundCallback)
+    {
+        s_xAltSoundCallback.SetCallback(&xAltSoundCallback);
+    }
     // match: 0x00E14EB0
     void SetParentEntity(unsigned int uGUID) { m_uParentEntityGuid = uGUID; }
-    static void SetProjectAltSoundCallback(const Asura_Callback_Base_1Arg<bool,unsigned int const > &xAltSoundCallback);
-
-
-
-
 
 
 

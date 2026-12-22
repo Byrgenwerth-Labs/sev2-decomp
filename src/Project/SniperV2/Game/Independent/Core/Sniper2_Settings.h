@@ -25,7 +25,6 @@ enum GameType {
     SNIPER2_NUM_GAMETYPES = 4,
     SNIPER2_GAMETYPE_SOLO = 4,
 };
-
 // guess: PlayerSlot: read by 93 modules; narrowest common header (154 readers)
 // pdbx: 0xBAB9, 4 bytes
 enum PlayerSlot {
@@ -33,7 +32,6 @@ enum PlayerSlot {
     SNIPER2_PLAYER_SPOTTER = 1,
     SNIPER2_NUM_PLAYERSLOTS = 2,
 };
-
 // pdbx: 0x24741, 1 bytes
 class Sniper2_Settings {
 public:
@@ -63,6 +61,8 @@ public:
     static void SetGametypeName(const char *szGametypeName);
     // match: 0x01506CB0
     static const char *GetGametypeName() { return s_acGametypeName; }
+    // match: 0x014E7600
+    static char *GetAddressToConnectTo() { return s_acAddressToConnectTo; }
     static unsigned int GetLevelBriefingImageHashID() { return s_xLevelBriefingImageHashID; }
     static unsigned int GetBaseLevelMapHashID() { return s_xBaseLevelMapHashID; }
     static unsigned int GetBaseMissionHashID() { return s_xBaseMissionHashID; }
@@ -82,7 +82,7 @@ public:
     static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType);
     static void SetRequestedMultiplayerTeam(Sniper2_Settings::Team eTeam) { s_iRequestedMultiplayerTeam = eTeam; }
     static Sniper2_Settings::Team GetRequestedMultiplayerTeam() { return static_cast<Sniper2_Settings::Team>(s_iRequestedMultiplayerTeam); }
-    static char *GetAddressToConnectTo();
+
     static bool GetIsServer() { return s_bIsServer; }
     static bool GetExternalNetworkActive() { return s_bExternalNetwork; }
     static unsigned int GetNumberOfLocalPlayers() { return s_uNumberOfLocalPlayers; }

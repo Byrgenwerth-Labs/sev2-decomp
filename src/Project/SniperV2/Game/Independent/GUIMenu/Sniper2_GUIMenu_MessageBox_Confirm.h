@@ -17,15 +17,16 @@ public:
 
 
 
-
     // match: 0x017BB4E0
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     virtual ~Sniper2_GUIMenu_MessageBox_Confirm() {}
     void OpenConfirmGoingForward(unsigned int uNextMenuHashID, Asura_GUIMenu_MessageBox::FLAGS eFlags);
     void OpenConfirmGoingBack(Asura_GUIMenu_MessageBox::FLAGS eFlags);
     void OpenConfirmExecute(void (__cdecl *pfnExecute)(), void (__cdecl *pfnCancel)(), Asura_GUIMenu_MessageBox::FLAGS eFlags, bool bGoBack);
-    void SetConfirmationText(unsigned int uConfirmationText);
-    static Sniper2_GUIMenu_MessageBox_Confirm &GetInstance();
+    // match: 0x014E6DC0
+    void SetConfirmationText(unsigned int uConfirmationText) { m_uConfirmationText = uConfirmationText; }
+    // match: 0x014E6E10
+    static Sniper2_GUIMenu_MessageBox_Confirm &GetInstance() { return s_xConfirmPromptMsgBox; }
 protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate();
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnClickOK();
