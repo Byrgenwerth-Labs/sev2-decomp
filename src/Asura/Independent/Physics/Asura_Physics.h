@@ -21,12 +21,15 @@ public:
     static void Shutdown();
     static void Update();
     static void UpdateThread();
-    static bool GetUseNewVehicleMethod();
+    // match: 0x011255F0
+    static bool GetUseNewVehicleMethod() { return s_bUseNewVehicleMethod; }
     // match: 0x010D1E80
     static bool GetDisplayDebugInfo() { return s_bDisplayDebugInfo; }
     static void SetDisplayDebugInfo(bool bStatus);
-    static bool GetDisplayDebugEnvCaches();
-    static bool GetDisplayBroadPhaseBBs();
+    // match: 0x0112D980
+    static bool GetDisplayDebugEnvCaches() { return s_bDisplayDebugEnvCaches; }
+    // match: 0x0112D9C0
+    static bool GetDisplayBroadPhaseBBs() { return s_bDisplayDebugBroadphaseBBs; }
     static bool GetDisplayCanPlaceAtTests();
     // match: 0x010F7010
     static bool GetDisplayMovementQueries() { return s_bDisplayDebugMovementQueries; }

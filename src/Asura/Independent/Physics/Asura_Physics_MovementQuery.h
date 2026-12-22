@@ -182,3 +182,48 @@ inline int Asura_Physics_MovementQuery_Results::GetLastCollidedObjectHandle() co
 inline unsigned int Asura_Physics_MovementQuery_Results::GetLastCollisonFaceFlags() const { return m_uLastCollisionFaceFlags; }
 // match: 0x00DA3AA0
 inline Asura_Physics_MovementQuery_Results::~Asura_Physics_MovementQuery_Results() { }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01125630
+inline float Asura_Physics_VehicleQuery_Results::GetDistanceAllowed() const { return m_fDistanceAllowed; }
+// match: 0x01125670
+inline const Asura_AVector3 &Asura_Physics_VehicleQuery_Results::GetLastCollisionNormal() const { return m_xLastCollisionNormal; }
