@@ -9,6 +9,9 @@
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Rendering/Asura_Colour.h"
 #include "Animation/Asura_AnimationAttachment.h"
+#ifdef PlaySound
+#undef PlaySound
+#endif
 class Asura_AnimationAttachment;
 class Asura_AnimationBlend;
 class Asura_AnimationController_Animation;

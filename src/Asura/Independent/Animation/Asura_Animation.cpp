@@ -57,10 +57,10 @@ static float dbg_fDefaultActorRagdollToAnimMaxDisplacementToFloor = 1.0f;
 
 
 
-
-
-
-
+// data: 0x01A3D9A8
+Asura_Animation::ProjectInitialiseCallback *Asura_Animation::s_pfnProjectInitialiseCallback;
+// data: 0x01A3D9AC
+Asura_Animation::ProjectShutdownCallback *Asura_Animation::s_pfnProjectShutdownCallback;
 
 
 
@@ -897,8 +897,8 @@ void Asura_Animation::PlaySound(const int iSoundID, const Asura_Hierarchy_Anim &
                         pxInstance->m_uEventHash = uSoundEvent;
                         pxInstance->m_uAnimHash = xAnimation.GetHashID();
                         pxInstance->m_pxNext = m_pxFirstSoundInstance;
-                        pxInstance->m_bFollowSkin = (uSoundMarkerFlags & 1) != 0;
-                        pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) != 0;
+                        pxInstance->m_bFollowSkin = (uSoundMarkerFlags & 1) ? true : false;
+                        pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) ? true : false;
                         m_pxFirstSoundInstance = pxInstance;
 
                         Asura_Sound_Event_System::PlayEvent(pxEvent, &pxInstance->m_iHandle, &xPosition, 1.0f, GetParentEntityGUID(), 1.0f);
@@ -1236,7 +1236,7 @@ void Asura_Animation::PlayLoopedSound(int iAnimSoundID, const Asura_Hierarchy_An
             pxInstance->m_uAnimHash = uAnimHash;
             pxInstance->m_bUpdatedThisFrame = true;
             pxInstance->m_bLoopedSound = true;
-            pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) != 0;
+            pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) ? true : false;
             pxInstance->m_pxNext = m_pxFirstSoundInstance;
             m_pxFirstSoundInstance = pxInstance;
         }
@@ -1279,7 +1279,7 @@ void Asura_Animation::PlayDialogue(int iAnimSoundID, const Asura_Hierarchy_Anim 
         pxInstance->m_uAnimHash = uAnimHash;
         pxInstance->m_bUpdatedThisFrame = true;
         pxInstance->m_bDialogue = true;
-        pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) != 0;
+        pxInstance->m_bStopIfAnimStops = (uSoundMarkerFlags & 8) ? true : false;
         pxInstance->m_pxNext = m_pxFirstSoundInstance;
         m_pxFirstSoundInstance = pxInstance;
     }
@@ -1384,7 +1384,7 @@ void Asura_Animation::UpdateTimers(float fTime, bool bIgnoreTimerFrameStamp)
 bool Asura_Animation::GetMarkerLocation(int iMarkerIndex, int iSkinIndex, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputMatrix, bool bWorldSpace) const
 {
     ASURA_ASSERT(iSkinIndex >= 0 && iSkinIndex < ASURA_ANIMATION_SKIN_COUNT, "");
-    if (!m_apxSkins[iSkinIndex]) { return false; }
+    if (!m_apxSkins[iSkinIndex]) return false;
     ASURA_ASSERT(iMarkerIndex >= 0 && iMarkerIndex < m_apxSkins[iSkinIndex]->NumberOfMarkerPoints, "");
 
 
@@ -1404,7 +1404,7 @@ bool Asura_Animation::GetMarkerLocation(int iMarkerIndex, int iSkinIndex, Asura_
 // match: 0x00B74970
 bool Asura_Animation::GetMarkerLocationFromHash(unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputMatrix, bool bWorldSpace, int iAttachID) const
 {
-    if (!m_apxSkins[0]) { return false; }
+    if (!m_apxSkins[0]) return false;
 
     m_xControllerData.UpdateBones(this, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_NORMAL_LOD);
 
@@ -1488,7 +1488,7 @@ bool Asura_Animation::GetMarkerLocationFromHash(unsigned int uMarkerHash, Asura_
 // match: 0x00B75290
 bool Asura_Animation::GetCachedMarkerLocationFromHash(unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputMatrix, bool bWorldSpace, int iAttachID) const
 {
-    if (!m_apxSkins[0]) { return false; }
+    if (!m_apxSkins[0]) return false;
 
     if (iAttachID == -1)
     {
@@ -1611,7 +1611,7 @@ bool Asura_Animation::GetMarkerVelocityFromHash(unsigned int uMarkerHash, Asura_
 // match: 0x00B75C40
 bool Asura_Animation::GetBoneLocation(int iBoneIndex, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputMatrix, bool bWorldSpace) const
 {
-    if (!m_apxSkins[0]) { return false; }
+    if (!m_apxSkins[0]) return false;
     ASURA_ASSERT(iBoneIndex >= 0, "Invalid bone requested");
     ASURA_ASSERT(m_apxSkins[0]->NumberOfBones > iBoneIndex, "Invalid bone requested");
 
@@ -1706,7 +1706,7 @@ const Asura_Bounding_Box *Asura_Animation::GetBoneBB(int iBoneIdx) const
 
 
 
-    if (!m_apxSkins[0]) { return NULL; }
+    if (!m_apxSkins[0]) return NULL;
 
     if (m_uSkinCount == 1)
     {
@@ -1723,13 +1723,13 @@ const Asura_Bounding_Box *Asura_Animation::GetBoneBB(int iBoneIdx) const
 
         return pxBB;
     } else {
-        return m_pxMergedSectionBB[iBoneIdx].MaxX > m_pxMergedSectionBB[iBoneIdx].MinX ? &m_pxMergedSectionBB[iBoneIdx] : NULL;
+        return m_pxMergedSectionBB[iBoneIdx].MinX < m_pxMergedSectionBB[iBoneIdx].MaxX ? &m_pxMergedSectionBB[iBoneIdx] : NULL;
     }
 }
 // match: 0x00B76A70
 const Asura_Bounding_Box *Asura_Animation::GetManualBoneBB(int iBoneIdx) const
 {
-    if (!m_apxSkins[0]) { return NULL; }
+    if (!m_apxSkins[0]) return NULL;
 
 
 
@@ -2137,7 +2137,7 @@ bool Asura_Animation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matri
 
 
     ASURA_ASSERTF(m_apxSkins[0]->m_pxSectionBoundingBoxData, "no bounding box data for skin '%s'", m_apxSkins[0]->Name.GetString());
-    if (!m_apxSkins[0]->m_pxSectionBoundingBoxData) { return false; }
+    if (!m_apxSkins[0]->m_pxSectionBoundingBoxData) return false;
 
 
 
@@ -2357,7 +2357,7 @@ void Asura_Animation::SetAlpha(const float fAlpha, bool bSetAttachments)
 {
     m_xRGBA.m_fA = fAlpha;
 
-    if (!bSetAttachments) { return; }
+    if (!bSetAttachments) return;
 
     Asura_AnimationAttachment *pxAttachment = m_pxFirstAttachment;
     while (pxAttachment) {
@@ -2376,7 +2376,7 @@ void Asura_Animation::SetRGB(float fR, float fG, float fB, bool bPropogateToAtta
     m_xRGBA.m_fG = fG;
     m_xRGBA.m_fB = fB;
 
-    if (!bPropogateToAttachments) { return; }
+    if (!bPropogateToAttachments) return;
 
     for (Asura_AnimationAttachment *pxAttachment = m_pxFirstAttachment; pxAttachment != NULL; pxAttachment = pxAttachment->m_pxNextAttachment) {
 
@@ -2387,11 +2387,11 @@ void Asura_Animation::SetRGB(float fR, float fG, float fB, bool bPropogateToAtta
 // match: 0x00B79160
 void Asura_Animation::UpdateAttachmentLocations() const
 {
-    if (!m_apxSkins[0]) { return; }
-    if (!m_pxFirstAttachment) { return; }
+    if (!m_apxSkins[0]) return;
+    if (!m_pxFirstAttachment) return;
 
     const Asura_Hierarchy_Tween *pxTweenStore = GetTweenStore();
-    if (!pxTweenStore->IsPositionDataValid()) { return; }
+    if (!pxTweenStore->IsPositionDataValid()) return;
 
     Asura_Hierarchy_Bone_RestFrame axBoneWorkspace[128];
 
@@ -2472,10 +2472,10 @@ void Asura_Animation::UpdateLighting(unsigned int uRenderFlags) const
         return;
     }
 
-    if (!m_apxSkins[0]) { return; }
+    if (!m_apxSkins[0]) return;
 
     const Asura_Hierarchy_Tween *pxTweenStore = GetTweenStore();
-    if (!pxTweenStore->IsPositionDataValid()) { return; }
+    if (!pxTweenStore->IsPositionDataValid()) return;
 
 
 
@@ -2695,7 +2695,7 @@ bool Asura_Animation::GetBoneRelativePositionAndOrientation(const Asura_Vector_3
 
 
     const Asura_Hierarchy_Tween *pxTweenStore = GetTweenStore();
-    if (!pxTweenStore || !pxTweenStore->IsPositionDataValid()) { return false; }
+    if (!pxTweenStore || !pxTweenStore->IsPositionDataValid()) return false;
 
     if (pxTweenStore->IsPositionDataInWorldspace())
     {
@@ -3034,7 +3034,7 @@ void Asura_Animation::PrintDebugInfo(unsigned int &uCol, unsigned int &uRow, con
     {
 
         Asura_Vector_2 xRenderPos(uCol * Asura_Primitive_Render::GetDebugFontWidth(), uRow++ * Asura_Primitive_Render::GetDebugFontHeight());
-        xRenderPos.y -= Asura_Viewport::GetHeight() * Asura_Animation_System::GetDebugInfoScreenOffset();
+        xRenderPos.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
         Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos, 0xFFFF0000, "%s", pxSkin->GetName());
 
@@ -3043,7 +3043,7 @@ void Asura_Animation::PrintDebugInfo(unsigned int &uCol, unsigned int &uRow, con
     else
     {
         Asura_Vector_2 xRenderPos(uCol * Asura_Primitive_Render::GetDebugFontWidth(), uRow++ * Asura_Primitive_Render::GetDebugFontHeight());
-        xRenderPos.y -= Asura_Viewport::GetHeight() * Asura_Animation_System::GetDebugInfoScreenOffset();
+        xRenderPos.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
         Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos, 0xFFFF0000, "<missing skin>");
     }
@@ -3078,7 +3078,7 @@ void Asura_Animation::PrintDebugInfo(unsigned int &uCol, unsigned int &uRow, con
             xColour.m_fA = 1.0f;
 
             Asura_Vector_2 xRenderPos(uCol * Asura_Primitive_Render::GetDebugFontWidth(), uRow++ * Asura_Primitive_Render::GetDebugFontHeight());
-            xRenderPos.y -= Asura_Viewport::GetHeight() * Asura_Animation_System::GetDebugInfoScreenOffset();
+            xRenderPos.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
             Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos, xColour.ToUIntARGB(false), "<not a skin>");
         }
@@ -3230,9 +3230,9 @@ bool Asura_AnimationFromPose_RootPosAndOriFunctor_ActorRagdollToFloor::Calculate
         return true;
 
     }
-
-
-    return false;
+    else
+    {
+        return false; }
 
 }
 

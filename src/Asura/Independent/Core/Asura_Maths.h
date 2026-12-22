@@ -760,8 +760,8 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomVector() { return RandomVector(Asur
 
 
 
-
-
+// match: 0x00B78E00
+inline float Asura_Vector_3::operator[](unsigned int u) const { return (&x)[u]; }
 // match: 0x00C71800
 inline float Asura_Vector_3::GetElement(unsigned int u) const
 { return (&x)[u]; }
@@ -864,11 +864,11 @@ inline void Asura_Matrix_3x3::operator=(const Asura_Matrix_3x3 &xOtherMat)
     e32 = xOtherMat.e32;
     e33 = xOtherMat.e33;
 }
+// match: 0x00B75090
+inline Asura_Matrix_3x3::Asura_Matrix_3x3(const Asura_Matrix_3x3 &xOther) {
 
 
-
-
-
+    *this = xOther; }
 // match: 0x01223630
 inline float *Asura_Matrix_3x3::operator[](int iIdx)
 {
@@ -1357,9 +1357,11 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
 
 
 // match: 0x00B78C70
+// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Scale in-class at line 1361 (Asura_Bounding_Box is at line 315 in shared PCH)
 inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale)
 {
     ASURA_ASSERT(((xScale[0] > 0.0f) && (xScale[1] > 0.0f) && (xScale[2] > 0.0f)), "Must scale by a +ve amount");
+
     MinX *= xScale[0];
     MinY *= xScale[1];
     MinZ *= xScale[2];
@@ -1368,8 +1370,6 @@ inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale)
     MaxY *= xScale[1];
     MaxZ *= xScale[2];
 }
-
-
 
 
 
@@ -1451,8 +1451,8 @@ inline float Asura_Bounding_Box::CalculateRadius() const
 // match: 0x00B72C40
 inline Asura_Vector_3 Asura_Bounding_Box::GetMax() const { return Asura_Vector_3(MaxX, MaxY, MaxZ); }
 
-
-
+// match: 0x00B72CC0
+inline Asura_Vector_3 Asura_Bounding_Box::GetMin() const { return Asura_Vector_3(MinX, MinY, MinZ); }
 
 
 

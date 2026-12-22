@@ -86,7 +86,7 @@ public:
         return uColour;
     }
     // match: 0x00B7BD20
-    Asura_RGBA &FromUIntARGB(unsigned int uARGB) { m_fB = (uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fG = (uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fR = (uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fA = (uARGB & 0xff) / 255.0f; return *this; }
+    Asura_RGBA &FromUIntARGB(unsigned int uARGB) { m_fB = static_cast<float>(uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fG = static_cast<float>(uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fR = static_cast<float>(uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fA = static_cast<float>(uARGB & 0xff) / 255.0f; return *this; }
     Asura_RGBA &FromUIntRGBA(unsigned int uRGBA);
     unsigned int ToUIntABGR(bool) const;
     unsigned int ToUIntRGBA(bool bClamp) const;

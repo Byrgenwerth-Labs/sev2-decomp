@@ -46,7 +46,7 @@ public:
     void SetSpeed(float fSpeed) { m_fSpeed = fSpeed; }
     float GetSpeed() const;
     // match: 0x00B74740
-    void UpdateTimer(const float fFrameTime) { m_fTimer += fFrameTime * m_fSpeed; }
+    void UpdateTimer(const float fFrameTime) { m_fTimer += m_fSpeed * fFrameTime; }
     void Reset();
     void SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour);
     void SetSelfIlluminationEnable(bool bEnable);
