@@ -194,11 +194,11 @@ public:
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
     // match: 0x00B75A50
     bool GetVelocity(Asura_Vector_3 *pxOutput) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetVelocity(pxOutput); }
-    bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
+    // match: 0x00E2A440
+    bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetAngularVelocity(pxOutputAxis, pfOutputAngle); }
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetMovementOffset(pxOutputPos, pxOutputQuat); } // match: 0x00B96830
     // match: 0x00BCEE00
     int GetFlagsForAllAnimsLastFrame() const { m_xControllerData.UpdateAnimFlags(this); return m_xControllerData.GetAnimFlagsForLastFrame(); }
-
     // match: 0x00B72F20
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     // match: 0x00B72F60

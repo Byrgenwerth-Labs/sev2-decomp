@@ -396,7 +396,7 @@ public:
     static bool IsSphereInFrustum(const Asura_Vector_3 &, const float);
     static bool IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &, const float, unsigned int);
     static bool IsAABBInFrustum(const Asura_Bounding_Box &, unsigned int &, unsigned int);
-    static bool IsAABBInFrustum(const Asura_Bounding_Box &);
+    static bool IsAABBInFrustum(const Asura_Bounding_Box &xAABB);
     static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
 
     static void GetUpVector(Asura_Vector_3 &);
@@ -649,6 +649,27 @@ inline bool Asura_Camera::IsAABBInFrustum(const Asura_Bounding_Box &xAABB, unsig
 
         uPlaneBit += uPlaneBit;
         ++uPlaneIndex;
+    }
+
+    return true;
+}
+
+// match: 0x00E5FF70
+inline bool Asura_Camera::IsAABBInFrustum(const Asura_Bounding_Box &xAABB)
+{
+    const Asura_Frustum_Planes *pxPlanes = GetFrustumPlanes();
+    Asura_Vector_3 xCentre = xAABB.CalculateCentre();
+    Asura_Vector_3 xHalfDiagonal = xAABB.GetMax() - xCentre;
+
+    const unsigned int uNumberOfPlanes = 5;
+    for (unsigned int uPlaneIndex = 0; uPlaneIndex < uNumberOfPlanes; ++uPlaneIndex)
+    {
+        const Asura_Frustum_Planes::Plane ePlane = static_cast<Asura_Frustum_Planes::Plane>(uPlaneIndex);
+        const float fCentreProjection = pxPlanes->GetPlaneConstant(ePlane) - xCentre * pxPlanes->GetPlaneNormal(ePlane);
+
+        const float fDiagonalProjection = xHalfDiagonal * pxPlanes->GetAbsPlaneNormal(ePlane);
+
+        if (fCentreProjection + fDiagonalProjection < 0.0f) { return false; }
     }
 
     return true;

@@ -1,27 +1,28 @@
 #pragma once
-
 #include "Camera/Asura_Camera.h"
 #include "Core/Asura_Timers.h"
-
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
 class Asura_OcclusionMap;
 class Asura_OcclusionMesh;
 class Asura_Vector_3;
-
 // pdbx: 0x21AA, 4 bytes
 class Asura_Visibility_Query {
 public:
-    Asura_Visibility_Query();
+    // match: 0x00E5ED10
+    Asura_Visibility_Query() : m_uLastVisibleFrameStamp(0) {}
     bool IsPositionVisibleFromCurrentCamera(const Asura_Vector_3 &xPosition) const;
     bool IsSphereVisibleFromCurrentCamera(const Asura_Vector_3 &xPosition, const float fRadius) const;
     bool IsAABBVisibleFromCurrentCamera(const Asura_Bounding_Box &xAABB) const;
     bool IsAABBVisibleFromCameraIndex(const Asura_Bounding_Box &xAABB, unsigned int uCameraIndex) const;
 private:
-    void UpdateStamp(unsigned int uCurrentFrameStamp) const;
-    /* 0x0000 */ unsigned int m_uLastVisibleFrameStamp;
+    // match: 0x00E60290
+    void UpdateStamp(unsigned int uCurrentFrameStamp) const
+    {
+        m_uLastVisibleFrameStamp = uCurrentFrameStamp + Asura_Random::GetIntU(10, 20);
+    }
+    /* 0x0000 */ mutable unsigned int m_uLastVisibleFrameStamp; // guess: mutable, UpdateStamp is const and writes it
 };
-
 // pdbx: 0x21BB, 1 bytes
 class Asura_Visibility_System {
 public:
@@ -53,7 +54,6 @@ private:
     static int s_iOcclusionMapW;
     static int s_iOcclusionMapH;
 };
-
 
 
 

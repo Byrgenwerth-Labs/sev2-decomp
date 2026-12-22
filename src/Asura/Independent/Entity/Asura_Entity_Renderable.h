@@ -197,8 +197,8 @@ public:
 
 
 
-
-    static Asura_Entity_Renderable *FindEntity(unsigned int uGuid);
+    // match: 0x00E60A20
+    static Asura_Entity_Renderable *FindEntity(unsigned int uGuid) { return s_xList.FindObject(uGuid, true); }
     // match: 0x00D84390
     static const Asura_Classified_List<Asura_Entity_Renderable> *GetList() { return &s_xList; }
 
