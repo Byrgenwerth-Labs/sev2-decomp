@@ -55,8 +55,6 @@ struct Asura_StaticMessage;
 
 
 
-
-
 // pdbx: 0x23F5C, 12 bytes
 class Asura_Msg_Attachment_Create : public Asura_Msg_Attachment {
 public:
@@ -68,9 +66,11 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     // match: 0x00E3A0A0
     void SetMarkerID(unsigned int uMarkerID) { m_uMarkerID = uMarkerID; }
+    // match: 0x00E21980
     unsigned int GetMarkerID() const { return m_uMarkerID; }
     // match: 0x00E3A0F0
     void SetBlueprintID(unsigned int uBlueprintID) { m_uBlueprintID = uBlueprintID; }
+    // match: 0x00E219C0
     unsigned int GetBlueprintID() const { return m_uBlueprintID; }
 private:
     /* 0x0004 */ unsigned int m_uMarkerID;

@@ -1869,8 +1869,6 @@ inline const Asura_Lobby_Attributes &Asura_Lobby_ListEntry::GetAttributes() cons
 
 
 
-
-
 // match: 0x0109B110
 inline Asura_Lobby_SearchCriterion::Asura_Lobby_SearchCriterion()
 {
@@ -1888,5 +1886,7 @@ inline void Asura_Lobby_SearchCriterion::Set(unsigned int uAttributeID, ASURA_LO
 }
 // match: 0x010C6BD0
 inline unsigned int Asura_Lobby_SearchCriterion::GetAttributeID() const { return m_uAttributeID; }
+// match: 0x010C6C10
 inline ASURA_LOBBY_SEARCH_OPERATOR Asura_Lobby_SearchCriterion::GetSearchOperator() const { return m_eOperator; }
+// match: 0x010C6C50
 inline int Asura_Lobby_SearchCriterion::GetValue() const { return m_iValue; }
