@@ -108,10 +108,10 @@
 #include "Network/Asura_Network.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
-
-
-
-
+#include "Knowledge/Sniper2_Knowledge_Settings.h"
+#include "Entity/AnchorPoint/Sniper2_ServerNode_AnchorPoint.h"
+#include "BehaviourTrees/Sniper2_BehaviourTree_Types.h"
+#include "Core/Asura_Enum_Wrapper.h"
 
 
 
@@ -3781,5 +3781,586 @@ void Axon_Project_Brain::SniperDoGlint()
 
             m_fSniperTimeSinceLastGlint = m_fSniperTimeDelayBetweenGlints;
         }
+    }
+}
+// match: 0x014589E0
+bool Axon_Project_Brain::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
+{
+    switch (uProperty) {
+    case SNIPER2_ENT_PROP_AI_CURRENT_THREAT:
+    {
+
+        if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetBestKnowledge()) {
+
+            xValue = Asura_GuidAndUserData(GetActorKnowledgeSystem()->GetBestKnowledge()->GetGuid(), SNIPER2_ENTITYCLASS_ACTOR);
+
+        } else {
+
+            xValue = Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_ACTOR);
+        }
+        return true;
+    }
+    case SNIPER2_ENT_PROP_AI_CURRENT_TACTICAL_NODE:
+    {
+
+        if (m_xNavData.m_uRouteLength > 0) {
+
+            unsigned int uCurrentRouteSeg = m_xNavData.m_uCurrentRouteSegmentIndex;
+
+            xValue = Asura_GuidAndUserData(m_xNavData.m_puRoute[uCurrentRouteSeg], SNIPER2_ENTITYCLASS_TACTICALNODE);
+
+        } else {
+
+            xValue = Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TACTICALNODE);
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_ALERT_STATE:
+    {
+        Asura_Enum_Wrapper xEnumWrapper;
+        xEnumWrapper.m_iValue = GetAlertState();
+        xEnumWrapper.m_uTypeHashID = s_uSNIPER2_AI_ALERT_STATE_ENUM_HASH;
+        xValue = xEnumWrapper;
+        return true;
+    }
+
+    case uAXON_PROP_CTK_POSITION:
+    {
+        xValue = Asura_Maths::ZeroVector3;
+
+        const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
+        if (pxBestThreat) {
+
+            xValue = pxBestThreat->m_xPosition;
+        }
+        return true;
+    }
+
+    case uAXON_PROP_CTK_SENSE_TYPE:
+    {
+        Asura_Enum_Wrapper xEnumWrapper(AXON_SENSE_TYPE_INVALID, uAXON_SENSE_TYPE_ENUM_HASH);
+
+        const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
+        if (pxBestThreat) {
+
+            xEnumWrapper.m_iValue = pxBestThreat->m_iSenseID;
+        }
+
+        xValue = xEnumWrapper;
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CTK_SOUND_TYPE:
+    {
+        Asura_Enum_Wrapper xEnumWrapper(0, s_uSNIPER2_AI_SOUND_TYPE_ENUM_HASH);
+
+        const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
+        if (pxBestThreat && pxBestThreat->m_iSenseID == AXON_SENSE_TYPE_HEARING) {
+
+            xEnumWrapper.m_iValue = pxBestThreat->m_uTypeInformation;
+        }
+
+        xValue = xEnumWrapper;
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CTK_VISION_TYPE:
+    {
+        Asura_Enum_Wrapper xEnumWrapper(0, s_uSNIPER2_AI_VISION_TYPE_ENUM_HASH);
+
+        const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
+        if (pxBestThreat && pxBestThreat->m_iSenseID == AXON_SENSE_TYPE_VISION) {
+
+            xEnumWrapper.m_iValue = pxBestThreat->m_uTypeInformation;
+        }
+
+        xValue = xEnumWrapper;
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CTK_TOUCH_TYPE:
+    {
+        Asura_Enum_Wrapper xEnumWrapper(0, s_uSNIPER2_AI_TOUCH_TYPE_ENUM_HASH);
+
+        const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
+        if (pxBestThreat && pxBestThreat->m_iSenseID == AXON_SENSE_TYPE_TOUCH) {
+
+            xEnumWrapper.m_iValue = pxBestThreat->m_uTypeInformation != 0;
+        }
+
+        xValue = xEnumWrapper;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_KNOWLEDGE_STATE:
+    {
+        Asura_Enum_Wrapper xState(0, s_uSNIPER2_AI_KNOWLEDGE_STATE_ENUM_HASH);
+        int iKnowledgeID = 0;
+        if (xAdditionalData.CopyTo(iKnowledgeID)) {
+
+            const Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->GetKnowledgeByID(iKnowledgeID);
+            if (pxKnowledge) {
+
+                xState.m_iValue = pxKnowledge->m_uStateInformation;
+            }
+        }
+
+        xValue = xState;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CTK_ID:
+    {
+        xValue = 0;
+
+        const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
+        if (pxBestThreat) {
+
+            xValue = static_cast<int>(pxBestThreat->m_uKnowledgeID);
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_KNOWLEDGE_HEARD_RICOCHET:
+    {
+        if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetActorHearingSense()) {
+
+            const Sniper2_Knowledge *pxRicochet = GetActorKnowledgeSystem()->GetActorHearingSense()->GetMostRecentRicochet();
+            if (pxRicochet) {
+
+                xValue = true;
+
+            } else {
+
+                xValue = false;
+            }
+
+        } else {
+
+            xValue = false;
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_KNOWLEDGE_RICOCHET_AGE:
+    {
+        if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetActorHearingSense()) {
+
+            const Sniper2_Knowledge *pxRicochet = GetActorKnowledgeSystem()->GetActorHearingSense()->GetMostRecentRicochet();
+            if (pxRicochet) {
+
+                xValue = pxRicochet->m_fAge;
+
+            } else {
+
+                xValue = 0.0f;
+            }
+
+        } else {
+
+            xValue = 0.0f;
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_KNOWLEDGE_RICOCHET_POSITION:
+    {
+        if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetActorHearingSense()) {
+
+            const Sniper2_Knowledge *pxRicochet = GetActorKnowledgeSystem()->GetActorHearingSense()->GetMostRecentRicochet();
+            if (pxRicochet) {
+
+                xValue = pxRicochet->m_xPosition;
+
+            } else {
+
+                xValue = Asura_Vector_3(LargeFloat, LargeFloat, LargeFloat);
+            }
+
+        } else {
+
+            xValue = Asura_Vector_3(LargeFloat, LargeFloat, LargeFloat);
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CTKPOS_IN_ANCHOR:
+    {
+        xValue = true;
+
+        const Sniper2_Knowledge *pxBestThreat = GetBestKnowledge();
+        Sniper2_ServerEntity_AnchorPoint *pxAnchor = Sniper2_ServerEntity_AnchorPoint::FindEntity(GetInterface().GetActor().GetCurrentAnchor());
+        if (pxBestThreat && pxAnchor) {
+
+            xValue = pxAnchor->Contains(pxBestThreat->m_xPosition);
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_LAST_INTERESTING_SOUND_POS:
+    {
+        xValue = Asura_Maths::ZeroVector3;
+        if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetActorHearingSense()) {
+
+            const Sniper2_Knowledge *pxLastSound = GetActorKnowledgeSystem()->GetActorHearingSense()->GetLastInterestingSound();
+            if (pxLastSound) {
+
+                xValue = pxLastSound->m_xPosition;
+            }
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_HAS_GRENADE:
+    {
+        xValue = HasGrenade();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_GRENADE_IMPACT_POS:
+    {
+        xValue = GetPredictedProjectileImpactPos();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_REACTING_TO_GRENADE:
+    {
+        xValue = m_bReactingToGrenade;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_ROLE:
+    {
+        xValue = m_xCurrentTargetingInfo.m_xRole;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET:
+    {
+        xValue = Asura_Guid_Wrapper(m_xCurrentTargetingInfo.m_uTargetGuid);
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET_POS:
+    {
+        xValue = m_xCurrentTargetingInfo.m_xTargetPosition;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_ROLE:
+    {
+
+        if (m_xForcedTarget.m_uGuid != ASURA_GUID_UNREGISTERED) {
+
+            xValue = Asura_Enum_Wrapper(SNIPER2_SQUADROLE_ATTACKER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH);
+
+        } else {
+
+            xValue = m_xDesiredTargetingInfo.m_xRole;
+        }
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET:
+    {
+
+        if (m_xForcedTarget.m_uGuid != ASURA_GUID_UNREGISTERED) {
+
+            xValue = Asura_Guid_Wrapper(m_xForcedTarget.m_uGuid);
+
+        } else {
+
+            xValue = Asura_Guid_Wrapper(m_xDesiredTargetingInfo.m_uTargetGuid);
+        }
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET_POS:
+    {
+        xValue = m_xDesiredTargetingInfo.m_xTargetPosition;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_GET_RESCUE_POSITION:
+    {
+        xValue = GetRescuePosition();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_GET_RESCUE_APPROACH_POSITION:
+    {
+        xValue = GetRescueApproachPosition();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_USE_RESCUE_BEHAVIOUR:
+    {
+        xValue = UseRescueBehaviour();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_RESUSCITATE_ON_THE_SPOT:
+    {
+        xValue = ShouldResuscitateOnTheSpot();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_TURRET_TO_MOUNT_POS:
+    {
+        xValue = GetTurretToMountPosition();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_TURRET_TO_MOUNT_APPROACH_POS:
+    {
+        xValue = GetTurretToMountApproachPosition();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_SHOULD_DISMOUNT_TURRET:
+    {
+        xValue = ShouldDismountTurret();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_USE_TURRET_BEHAVIOUR:
+    {
+        xValue = UseTurretBehaviour();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_FORCED_TO_MOUNT_TURRET:
+    {
+        xValue = m_bForcedToMountTurret;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_TURRET_TO_USE:
+    {
+        xValue = Asura_GuidAndUserData(GetTurretToMountGuid(), SNIPER2_ENTITYCLASS_TURRET);
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_TURRET_IDLE_AIM_POS:
+    {
+        xValue = GetTurretIdleAimPosition();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_COVERPOINT:
+    {
+        xValue = m_xDesiredCoverpoint;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_COVERPOINT:
+    {
+        xValue = m_xCurrentCoverpoint;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_RETURN_TO_COVER_ANIM:
+    {
+        xValue = m_xReturnToCoverAnim;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_SNIPERPOINT:
+    {
+        xValue = m_xDesiredSniperPoint;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT:
+    {
+        xValue = m_xCurrentSniperPoint;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_IS_AT_SNIPERPOINT:
+    {
+        xValue = IsAtSniperPoint();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_IS_INITIALLY_ALERTED:
+    {
+        xValue = m_bInitiallyAlerted;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_NUM_RECENT_SHOTS_HEARD:
+    {
+
+        if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetActorHearingSense()) {
+
+            float fTime;
+            if (!xAdditionalData.CopyTo(fTime)) {
+
+                fTime = GetActorKnowledgeSystem()->GetSettings().GetTimeToTestForRecentShots();
+            }
+
+
+
+            xValue = static_cast<int>(GetActorKnowledgeSystem()->GetActorHearingSense()->GetNumberOfSoundsInTime(fTime, SNIPER2_SOUND_TYPE_SNIPER_FIRE));
+
+        } else {
+
+            xValue = 0;
+        }
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CONTENT_WITH_ROLE:
+    {
+        xValue = m_bContentWithRole;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_IS_INDOORS:
+    {
+        xValue = GetActor().GetIsIndoors();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CHANCE_TO_EXIT_INITIALALERT:
+    {
+        if (GetActorKnowledgeSystem()) {
+
+            int iNumShots = 0;
+            if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetActorHearingSense()) {
+
+                float fTime = GetActorKnowledgeSystem()->GetSettings().GetTimeToTestForRecentShots();
+                iNumShots = GetActorKnowledgeSystem()->GetActorHearingSense()->GetNumberOfSoundsInTime(fTime, SNIPER2_SOUND_TYPE_SNIPER_FIRE);
+            }
+
+            xValue = GetActorKnowledgeSystem()->GetSettings().GetProbabilityOfInitiallyAlertedExit(iNumShots);
+
+        } else {
+
+            xValue = 1.0f;
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_MAX_NUM_INITIALALERT_SHOTS:
+    {
+        if (GetActorKnowledgeSystem()) {
+
+            xValue = GetActorKnowledgeSystem()->GetSettings().GetInitiallyAlertedMaxNumShots();
+
+        } else {
+
+            xValue = 0;
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_INITIALALERT_EXIT_DISTANCE:
+    {
+        if (GetActorKnowledgeSystem()) {
+
+            xValue = GetActorKnowledgeSystem()->GetSettings().GetDistanceForInitiallyAlertedCloseShotRange();
+
+        } else {
+
+            xValue = 20.0f;
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_WEAPON_TYPE:
+    {
+        if (GetActor().GetCurrentWeapon()) {
+
+            switch (GetActor().GetCurrentWeapon()->GetWeaponType()) {
+
+            case SNIPER2_WT_RIFLE:
+
+                xValue = Asura_Enum_Wrapper(SNIPER2_AI_WEAPON_RIFLE, s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH);
+                break;
+
+
+            case SNIPER2_WT_PISTOL:
+
+                xValue = Asura_Enum_Wrapper(SNIPER2_AI_WEAPON_PISTOL, s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH);
+                break;
+
+
+            case SNIPER2_WT_SMG:
+            case SNIPER2_WT_MG:
+
+                xValue = Asura_Enum_Wrapper(SNIPER2_AI_WEAPON_MG, s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH);
+                break;
+
+
+            default:
+
+                xValue = Asura_Enum_Wrapper(SNIPER2_AI_WEAPON_OTHER, s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH);
+            }
+
+
+
+        } else {
+
+            xValue = Asura_Enum_Wrapper(SNIPER2_AI_WEAPON_OTHER, s_uSNIPER2_AI_WEAPON_TYPE_ENUM_HASH);
+        }
+
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_FORCED_TARGET:
+    {
+        xValue = m_xForcedTarget;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_SQUAD_SEARCHED_NODE:
+    {
+        xValue = Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_Node);
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_ACTIVELY_AVOIDING:
+    {
+        xValue = m_bActivelyAvoiding;
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_IS_PLAYING_FLINCH:
+    {
+        xValue = m_xActorInterface.IsFlinching();
+        return true;
+    }
+
+    case SNIPER2_ENT_PROP_AI_PATH_LENGTH_REMAINING:
+    {
+        xValue = 0.0f;
+        const Axon_Behaviour *pxBehaviour = GetFirstBehaviour() ? GetFirstBehaviour()->GetChildWithType(GetFirstBehaviour(), AXON_BEHAVIOUR_TYPE_MOVEMENT, true) : NULL;
+        if (pxBehaviour) {
+
+            const Axon_Behaviour_Movement *pxMovementBehaviour = static_cast<const Axon_Behaviour_Movement *>(pxBehaviour);
+            xValue = pxMovementBehaviour->GetPathRemainingLength();
+        }
+        return true;
+    }
+
+    default:
+
+        return PARENT::GetProperty(uProperty, xValue, xAdditionalData);
     }
 }
