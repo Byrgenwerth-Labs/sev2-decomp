@@ -32,8 +32,8 @@ public:
     virtual ~Axon_Behaviour_GS2Actor();
     virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
     virtual const char *GetName() const;
-    void SetInitialNodeGuid(const unsigned int uGuid);
-    void SetTeleportToInitialNode(const bool bVal);
+    void SetInitialNodeGuid(const unsigned int uGuid) { m_uInitialNodeGuid = uGuid; }
+    void SetTeleportToInitialNode(const bool bVal) { m_bTeleportToInitialNode = bVal; }
     unsigned int GetCurrentEntityGuid() const;
     // match: 0x01806960
     const Asura_LinkList<unsigned int> &GetLinksToTake() const { return m_xLinksToTake; }
