@@ -84,8 +84,8 @@ public:
     bool IsActive() const { return m_bActive; }
     bool IsTooFaintToRender() const;
     void SetPosition(const Asura_Vector_3 &xPosition);
-
-
+    int GetProjCubeTextureIndex() const;
+    int GetProjCubeBlurredTextureIndex() const;
     const float *GetRGB() const;
     bool IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const;
     bool IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const;
@@ -104,22 +104,22 @@ public:
     void SetColours(const float fRed, const float fGreen, const float fBlue) {
         m_afRGB[0] = fRed;
         m_afRGB[1] = fGreen;
-        m_afRGB[2] = fBlue; }
+        m_afRGB[2] = fBlue;
+    }
     // match: 0x01020450
-    float GetRedComponent() const
-    {
+    float GetRedComponent() const {
         return m_afRGB[0];
     }
     // match: 0x01020490
-    float GetGreenComponent() const
-    {
+    float GetGreenComponent() const {
         return m_afRGB[1];
     }
     // match: 0x010204D0
-    float GetBlueComponent() const
-    {
+    float GetBlueComponent() const {
         return m_afRGB[2];
     }
+
+
     // match: 0x00DB3620
     void SetRange(const float fMin, const float fMax) {
         m_fMinRange = fMin;
@@ -131,12 +131,12 @@ public:
     float GetMinRange() const { return m_fMinRange; }
     bool HasCorona() const;
     void SetCorona(bool);
-
-    int GetProjCubeTextureIndex() const;
-    int GetProjCubeBlurredTextureIndex() const;
     float GetProjCubeLerpDist() const;
     void RenderLightVolume(unsigned int uColour, bool bShowText) const;
     void RenderFrustum(unsigned int uColour, bool bShowText) const;
+
+    // match: 0x00DB36F0
+    void SetFalloffScale(float fScale) { m_fFalloffScale = fScale; }
     // match: 0x00DB3790
     void SetCustomLightVolumeEnable(bool bEnable) { m_bUsingCustomLightVolume = bEnable; m_bBBValid = false; }
     // match: 0x00DB5340
@@ -145,15 +145,15 @@ public:
     }
     bool IsVisible() const;
     // match: 0x01022840
-    const Asura_ShadowParameters &GetShadowParameters() const { return m_xShadowParams; }
-
-
+    const Asura_ShadowParameters &GetShadowParameters() const {
+        return m_xShadowParams;
+    }
 
     // match: 0x00DB3690
     void SetShadowParameters(const Asura_ShadowParameters &xParams) {
-        m_xShadowParams = xParams; }
-    // match: 0x00DB36F0
-    void SetFalloffScale(float fScale) { m_fFalloffScale = fScale; }
+        m_xShadowParams = xParams;
+    }
+
     // match: 0x00DB3740
     void SetFalloffPower(float fPower) { m_fFalloffPower = fPower; }
     // match: 0x01024500
@@ -252,7 +252,7 @@ public:
     // match: 0x01023630
     const Asura_Bounding_Box &GetAABB() const { if (!m_bBBValid) RecalculateBoundingBox(); return m_xBB; }
 private:
-    friend class Asura_Photon_System; friend class Asura_ClientEntity_DynamicLight;
+    friend class Asura_Photon_System; friend class Asura_ClientEntity_DynamicLight; // guess: the friend; its UpdateParams calls the private ResetParameters and stores private members with no accessor call
     void ResetParameters();
     void RecalculateBoundingBox() const;
     /* 0x0000 */ Asura_Vector_3 m_xPosition;

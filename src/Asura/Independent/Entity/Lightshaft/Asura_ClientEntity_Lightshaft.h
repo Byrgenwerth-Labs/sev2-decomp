@@ -17,12 +17,57 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     void SetParams(const Asura_LightShaft_Parameters &xNewParams);
     void MakeClientUpdateMessage();
-    Asura_LightShaft *GetLightShaft();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DB4700
+    Asura_LightShaft *GetLightShaft() { return m_pxLightShaft; }
     void AttachToLight();
     void DetachFromLight();
 protected:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
+
     // match: 0x00DD3CB0
     virtual bool AllowOverwriteOnLoad() const { return true; }
 public:
@@ -33,74 +78,32 @@ private:
     /* 0x00E0 */ Asura_LightShaft *m_pxLightShaft;
 public:
     static Asura_Hashed_List<Asura_ClientEntity_LightShaft> *GetList();
-    static Asura_ClientEntity_LightShaft *FindEntity(unsigned int uGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DB4740
+    static Asura_ClientEntity_LightShaft *FindEntity(unsigned int uGuid)
+    {
+        return s_xList.FindEntity(uGuid, true);
+    }
 private:
     static Asura_Hashed_List<Asura_ClientEntity_LightShaft> s_xList;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00DB4700
-inline Asura_LightShaft *Asura_ClientEntity_LightShaft::GetLightShaft() { return m_pxLightShaft; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00DB4740
-inline Asura_ClientEntity_LightShaft *Asura_ClientEntity_LightShaft::FindEntity(unsigned int uGuid)
-{
-    return s_xList.FindEntity(uGuid, true);
-}

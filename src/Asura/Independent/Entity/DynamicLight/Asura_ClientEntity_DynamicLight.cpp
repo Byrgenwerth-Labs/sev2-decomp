@@ -94,7 +94,7 @@ Asura_Entity *Asura_ClientEntity_DynamicLight::CreateFromCreateMessage(const Asu
 
 // match: 0x00DB0810
 Asura_ClientEntity_DynamicLight::Asura_ClientEntity_DynamicLight(unsigned short usClassification, unsigned int uGuid)
-    : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_pxPhoton(NULL), m_iCoronaHandle(-1), m_uLightShaftGUID(ASURA_GUID_UNREGISTERED), m_pxLightShaft(NULL)
+    : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_pxPhoton(NULL), m_iCoronaHandle(ASURA_INVALID_HANDLE), m_uLightShaftGUID(ASURA_GUID_UNREGISTERED), m_pxLightShaft(NULL)
 {
     m_xState.m_uDynamicLight_Flags = 0;
     m_xState.m_fRed = 1.0f;
@@ -134,10 +134,10 @@ Asura_ClientEntity_DynamicLight::~Asura_ClientEntity_DynamicLight()
 {
     s_xList.RemoveFromList(this);
 
-    if (m_iCoronaHandle != -1) {
+    if (m_iCoronaHandle != ASURA_INVALID_HANDLE) {
 
         Asura_Corona_System::DestroyCorona(m_iCoronaHandle);
-        m_iCoronaHandle = -1;
+        m_iCoronaHandle = ASURA_INVALID_HANDLE;
     }
 
     if (m_pxPhoton != NULL) {
@@ -258,7 +258,7 @@ void Asura_ClientEntity_DynamicLight::Update()
         UpdateLightShaft();
     }
 
-    if (m_xParams.m_eType == ASURA_DYNAMICLIGHT_SUNLIGHT) { IsEntityActive(); }
+    if (m_xParams.m_eType == ASURA_DYNAMICLIGHT_SUNLIGHT && IsEntityActive()) { // RULE-EXCEPTION: R17, the original body (lines 262-275) emits no code: compiled out in this build
 
 
 
@@ -271,7 +271,7 @@ void Asura_ClientEntity_DynamicLight::Update()
 
 
 
-
+    }
 
 }
 
@@ -556,8 +556,8 @@ void Asura_ClientEntity_DynamicLight::UpdateParams()
                 Asura_ShadowParameters xShadowParams(0, 1.0f, 0.0f, 1.0f);
                 m_pxPhoton->SetShadowParameters(xShadowParams);
 
-                m_pxPhoton->SetProjCubeTextureIndex(-1);
-                m_pxPhoton->SetProjCubeBlurredTextureIndex(-1);
+                m_pxPhoton->SetProjCubeTextureIndex(ASURA_TEXTURE_NONE);
+                m_pxPhoton->SetProjCubeBlurredTextureIndex(ASURA_TEXTURE_NONE);
 
                 break;
             }
@@ -587,22 +587,22 @@ void Asura_ClientEntity_DynamicLight::UpdateParams()
 
 
 
-    if (m_pxPhoton != NULL) {
+        if (m_pxPhoton != NULL) {
 
-        Asura_Photon_System::DestroyPhoton(m_pxPhoton);
-        m_pxPhoton = NULL;
-    }
+            Asura_Photon_System::DestroyPhoton(m_pxPhoton);
+            m_pxPhoton = NULL;
+        }
 
-    if (m_iCoronaHandle != -1) {
+        if (m_iCoronaHandle != ASURA_INVALID_HANDLE) {
 
-        Asura_Corona_System::DestroyCorona(m_iCoronaHandle);
-        m_iCoronaHandle = -1;
-    }
+            Asura_Corona_System::DestroyCorona(m_iCoronaHandle);
+            m_iCoronaHandle = ASURA_INVALID_HANDLE;
+        }
 
-    if (m_pxLightShaft != NULL) {
+        if (m_pxLightShaft != NULL) {
 
-        m_pxLightShaft->SetEnable(false);
-    }
+            m_pxLightShaft->SetEnable(false);
+        }
 
     }
 }
@@ -795,7 +795,7 @@ void Asura_ClientEntity_DynamicLight::UpdatePosition()
         m_pxPhoton->UpdateVertices();
     }
 
-    if (m_iCoronaHandle != -1) {
+    if (m_iCoronaHandle != ASURA_INVALID_HANDLE) {
 
         Asura_Corona_System::SetPosition(m_iCoronaHandle, m_xState.m_xPos);
     }
@@ -856,7 +856,7 @@ void Asura_ClientEntity_DynamicLight::UpdateCorona()
 {
     if (m_xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_HASCORONA) {
 
-        if (m_iCoronaHandle == -1) {
+        if (m_iCoronaHandle == ASURA_INVALID_HANDLE) {
 
             m_iCoronaHandle = Asura_Corona_System::CreateCorona();
         }
@@ -872,10 +872,10 @@ void Asura_ClientEntity_DynamicLight::UpdateCorona()
 
 
 
-    } else if (m_iCoronaHandle != -1) {
+    } else if (m_iCoronaHandle != ASURA_INVALID_HANDLE) {
 
         Asura_Corona_System::DestroyCorona(m_iCoronaHandle);
-        m_iCoronaHandle = -1;
+        m_iCoronaHandle = ASURA_INVALID_HANDLE;
     }
 }
 
@@ -908,7 +908,7 @@ void Asura_ClientEntity_DynamicLight::UpdateLightColourAndRange()
     }
 
 
-    if (m_iCoronaHandle != -1) {
+    if (m_iCoronaHandle != ASURA_INVALID_HANDLE) {
 
 
         float fCoronaRed = Asura_Maths::ClampToRange<float>(m_xState.m_fRed * 2.0f, 0.0f, 1.0f);
@@ -950,7 +950,7 @@ void Asura_ClientEntity_DynamicLight::SetSleeping(bool bSleep)
 
         m_pxPhoton->SetAsActive(!bSleep);
     }
-    if (m_iCoronaHandle != -1) {
+    if (m_iCoronaHandle != ASURA_INVALID_HANDLE) {
 
         Asura_Corona_System::SetFlag_Hidden(m_iCoronaHandle, bSleep);
     }
@@ -962,7 +962,7 @@ void Asura_ClientEntity_DynamicLight::SetSleeping(bool bSleep)
 // match: 0x00DB52B0
 int Asura_ClientEntity_DynamicLight::GetDynamicLightSourceHandle() const
 {
-    return m_pxPhoton ? m_pxPhoton->GetHandle() : -1;
+    return m_pxPhoton ? m_pxPhoton->GetHandle() : ASURA_INVALID_HANDLE;
 }
 // match: 0x00DB5380
 const Asura_Vector_3 &Asura_ClientEntity_DynamicLight::GetDynamicLightPosition() const

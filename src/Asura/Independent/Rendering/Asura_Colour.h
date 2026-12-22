@@ -4,6 +4,28 @@
 
 class Asura_RGBA {
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00B6F9A0
     Asura_RGBA() { }
     // match: 0x00B7B8E0
@@ -14,21 +36,51 @@ public:
     Asura_RGBA(unsigned int uRGB, unsigned int uAlpha) { FromUIntARGB((uAlpha << 24) | uRGB); }
     // match: 0x00B7B670
     Asura_RGBA(unsigned int uARGB) { FromUIntARGB(uARGB); }
+
     // match: 0x00B70450
     Asura_RGBA &operator=(const Asura_RGBA &xOther) { m_fR = xOther.m_fR; m_fG = xOther.m_fG; m_fB = xOther.m_fB; m_fA = xOther.m_fA; return *this; }
-    Asura_RGBA operator+(const Asura_RGBA &c) const;
-    Asura_RGBA operator-(const Asura_RGBA &c) const;
+
+
+
+    // match: 0x00DB6910
+    Asura_RGBA operator+(const Asura_RGBA &c) const {
+        return Asura_RGBA(m_fR + c.m_fR, m_fG + c.m_fG, m_fB + c.m_fB, m_fA + c.m_fA);
+    }
+    // match: 0x00DB62C0
+    Asura_RGBA operator-(const Asura_RGBA &c) const {
+        return Asura_RGBA(m_fR - c.m_fR, m_fG - c.m_fG, m_fB - c.m_fB, m_fA - c.m_fA);
+    }
     // match: 0x00B7B6D0
     Asura_RGBA operator*(float fScale) const { return Asura_RGBA(m_fR * fScale, m_fG * fScale, m_fB * fScale, m_fA * fScale); }
+
+
     // match: 0x00B7B810
     Asura_RGBA operator+=(const Asura_RGBA &xOther) { m_fR += xOther.m_fR; m_fG += xOther.m_fG; m_fB += xOther.m_fB; m_fA += xOther.m_fA; return *this; }
     Asura_RGBA operator-=(const Asura_RGBA &);
+
+
+
+
+
+
+
     // match: 0x00B7B960
     Asura_RGBA operator*=(float fScale) { m_fR *= fScale; m_fG *= fScale; m_fB *= fScale; m_fA *= fScale; return *this; }
-    bool operator==(const Asura_RGBA &c) const;
-    bool operator!=(const Asura_RGBA &c) const;
+
+
+
+    // match: 0x00DBD4D0
+    bool operator==(const Asura_RGBA &c) const {
+        return m_fR == c.m_fR && m_fG == c.m_fG && m_fB == c.m_fB && m_fA == c.m_fA;
+    }
+    // match: 0x00DBD590
+    bool operator!=(const Asura_RGBA &c) const {
+        return m_fR != c.m_fR || m_fG != c.m_fG || m_fB != c.m_fB || m_fA != c.m_fA;
+    }
+
     // match: 0x00F89F30
     void Zero() { m_fR = m_fG = m_fB = m_fA = 0.0f; }
+
     // match: 0x00D66600
     // Asura_RGBA::Set
     void Set(float fR, float fG, float fB, float fA)
@@ -43,13 +95,38 @@ public:
         m_fB = Asura_Maths::ClampToRange(m_fB, 0.0f, 1.0f);
         m_fA = Asura_Maths::ClampToRange(m_fA, 0.0f, 1.0f);
     }
+
+
     float GetLuminance() const;
+
+
+
+
     void ClampLuminance(float fMaxLuminance);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00CFDFA0
     Asura_RGBA Lerp(const Asura_RGBA &xOther, float fValue) const
     {
         return Asura_RGBA((1.0f - fValue) * m_fR + xOther.m_fR * fValue, (1.0f - fValue) * m_fG + xOther.m_fG * fValue, (1.0f - fValue) * m_fB + xOther.m_fB * fValue, (1.0f - fValue) * m_fA + xOther.m_fA * fValue);
     }
+
+
+
+
     // match: 0x00D663F0
     // Asura_RGBA::Lerp
     void Lerp(const Asura_RGBA &xA, const Asura_RGBA &xB, float fValue)
@@ -59,6 +136,11 @@ public:
         m_fB = (xB.m_fB - xA.m_fB) * fValue + xA.m_fB;
         m_fA = (xB.m_fA - xA.m_fA) * fValue + xA.m_fA;
     }
+
+
+
+
+
 
 
     // match: 0x00B7BA20
@@ -96,27 +178,3 @@ public:
     float m_fB;
     float m_fA;
 };
-
-// match: 0x00DBD4D0
-inline bool Asura_RGBA::operator==(const Asura_RGBA &c) const
-{
-    return m_fR == c.m_fR && m_fG == c.m_fG && m_fB == c.m_fB && m_fA == c.m_fA;
-}
-
-// match: 0x00DBD590
-inline bool Asura_RGBA::operator!=(const Asura_RGBA &c) const
-{
-    return m_fR != c.m_fR || m_fG != c.m_fG || m_fB != c.m_fB || m_fA != c.m_fA;
-}
-
-// match: 0x00DB6910
-inline Asura_RGBA Asura_RGBA::operator+(const Asura_RGBA &c) const
-{
-    return Asura_RGBA(m_fR + c.m_fR, m_fG + c.m_fG, m_fB + c.m_fB, m_fA + c.m_fA);
-}
-
-// match: 0x00DB62C0
-inline Asura_RGBA Asura_RGBA::operator-(const Asura_RGBA &c) const
-{
-    return Asura_RGBA(m_fR - c.m_fR, m_fG - c.m_fG, m_fB - c.m_fB, m_fA - c.m_fA);
-}

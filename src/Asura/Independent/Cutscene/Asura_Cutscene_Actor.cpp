@@ -36,9 +36,9 @@
 
 
 
-
-
-
+// guess: defined in this unit; the PDB lists both constants once, in the order of the units that first use them, between those of Asura_Cutscene_Attachment.cpp and Asura_Cutscene.cpp
+static const unsigned int g_uPrimaryAnimationPriority = 0x8000;
+static const unsigned int g_uSecondaryAnimationPriority = 0;
 
 
 
@@ -462,7 +462,7 @@ void Asura_Cutscene_Actor::HideEntityToReplace(bool bHide)
 // match: 0x00D2DB80
 Asura_Cutscene_Actor_Hierarchy::Asura_Cutscene_Actor_Hierarchy(Asura_Cutscene *pxCutscene, Asura_Cutscene_Actor_Type eActorType) : Asura_Cutscene_Actor(pxCutscene, eActorType)
 {
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < ASURA_ANIMATION_SKIN_COUNT; ++i)
     {
         m_aiSkinID[i] = -1;
     }
@@ -755,7 +755,7 @@ void Asura_Cutscene_Actor_Hierarchy::PreDestructionCleanup()
         AnimID = -1;
     }
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < ASURA_ANIMATION_SKIN_COUNT; ++i)
     {
         if (m_aiSkinID[i] != -1)
         {
@@ -781,7 +781,7 @@ void Asura_Cutscene_Actor_Hierarchy::LoadFiles()
 
 
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < ASURA_ANIMATION_SKIN_COUNT; ++i)
     {
         if (m_aiSkinID[i] == -1) continue;
         const Asura_String &SkinName = Cutscene->SkinNames.GetName(m_aiSkinID[i]);
@@ -1147,7 +1147,7 @@ void Asura_ClientCutscene_Actor_Hierarchy::Initialise()
         Asura_AnimationBlend_Tween *pxBlend = new Asura_AnimationBlend_Tween(0.0f, false);
         if (pxBlend) pxBlend->SetWeight(1.0f);
 
-        Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iFlags, 0x8000, uAnimHash, pxBlend, NULL);
+        Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iFlags, g_uPrimaryAnimationPriority, uAnimHash, pxBlend, NULL);
         if (pxController)
         {
             pxController->Play();
@@ -1278,7 +1278,7 @@ void Asura_ClientCutscene_Actor_Hierarchy::Render()
         }
     }
 
-    unsigned int uRenderFlags = 0x1000000;
+    unsigned int uRenderFlags = ASURA_HIERARCHY_RENDER_UPDATEBONESALWAYS;
 
 
 
@@ -1297,19 +1297,19 @@ void Asura_ClientCutscene_Actor_Hierarchy::Render()
 
     if (m_uHierarchyFlags & 1)
     {
-        uRenderFlags |= 0x40000000;
+        uRenderFlags |= ASURA_HIERARCHY_RENDER_NO_SHADOW;
     }
     if (m_uHierarchyFlags & 0x20)
     {
-        uRenderFlags |= 0x20000000;
+        uRenderFlags |= ASURA_HIERARCHY_RENDER_NO_CSM_SHADOW;
     }
     if (m_uHierarchyFlags & 8)
     {
-        uRenderFlags |= 0x2000000;
+        uRenderFlags |= ASURA_HIERARCHY_RENDER_DONTRENDER;
     }
     if (m_uHierarchyFlags & 4)
     {
-        uRenderFlags |= 0x4000000;
+        uRenderFlags |= ASURA_HIERARCHY_RENDER_FORCE_AMBIENT_COLOUR_ONLY;
     }
     Asura_Vector_3 xRenderPos(Position);
     if (Cutscene->IsSkyboxCutscene())
@@ -1403,7 +1403,7 @@ void Asura_ClientCutscene_Actor_Hierarchy::ChangeAnimation(int iAnimationID, flo
     unsigned int uAnimHash = animationName.GetHash();
     Asura_AnimationBlend_Tween *pxBlend = new Asura_AnimationBlend_Tween(fTweenDuration, false);
     if (fTweenDuration == 0.0f && pxBlend) pxBlend->SetWeight(1.0f);
-    Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iActualFlags, 0x8000, uAnimHash, pxBlend, NULL);
+    Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iActualFlags, g_uPrimaryAnimationPriority, uAnimHash, pxBlend, NULL);
     if (pxController)
     {
         pxController->SetTimeDelay(fTime + fAnimDelay - m_fLastAnimTimer);
@@ -1432,7 +1432,7 @@ void Asura_ClientCutscene_Actor_Hierarchy::ChangeAnimation(unsigned int xAnimHas
     const int iActualFlags = iFlags | 1 | 8 | 4 | 0x1000000;
     Asura_AnimationBlend_Tween *pxBlend = new Asura_AnimationBlend_Tween(fTweenDuration, false);
     if (fTweenDuration == 0.0f && pxBlend) pxBlend->SetWeight(1.0f);
-    Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iActualFlags, 0x8000, xAnimHashID, pxBlend, NULL);
+    Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iActualFlags, g_uPrimaryAnimationPriority, xAnimHashID, pxBlend, NULL);
     if (pxController)
     {
         pxController->SetTimeDelay(fTime - m_fLastAnimTimer);
@@ -1478,7 +1478,7 @@ void Asura_ClientCutscene_Actor_Hierarchy::PlayAnimationToPos(int iAnimationID, 
 
     Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Tween(fTweenDuration, false);
     if (fTweenDuration == 0.0f) pxBlend->SetWeight(1.0f);
-    Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iFlags, 0x8000, uAnimHash, pxBlend, NULL);
+    Asura_AnimationController_Animation *pxController = m_pxAnimation->CreateControllerAnimation(iFlags, g_uPrimaryAnimationPriority, uAnimHash, pxBlend, NULL);
 
 
     if (pxController)
@@ -1513,7 +1513,7 @@ unsigned int Asura_ClientCutscene_Actor_Hierarchy::PlaySecondaryAnimation(int iA
     }
 
     Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(fWeight, fTweenIn, fTweenOut);
-    Asura_AnimationController_Animation *pxNewAnimation = m_pxAnimation->CreateControllerAnimation(iFlags, 0, uAnimHash, pxBlend, NULL);
+    Asura_AnimationController_Animation *pxNewAnimation = m_pxAnimation->CreateControllerAnimation(iFlags, g_uSecondaryAnimationPriority, uAnimHash, pxBlend, NULL);
 
 
     if (pxNewAnimation == NULL)
@@ -1564,7 +1564,7 @@ unsigned int Asura_ClientCutscene_Actor_Hierarchy::PlaySecondaryAnimationToPos(i
     }
 
     Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend(fWeight);
-    Asura_AnimationController_Animation *pxNewAnimation = m_pxAnimation->CreateControllerAnimation(iFlags, 0, uAnimHash, pxBlend, NULL);
+    Asura_AnimationController_Animation *pxNewAnimation = m_pxAnimation->CreateControllerAnimation(iFlags, g_uSecondaryAnimationPriority, uAnimHash, pxBlend, NULL);
 
 
     if (pxNewAnimation == NULL)
@@ -1647,9 +1647,9 @@ void Asura_ClientCutscene_Actor_Hierarchy::PlayFacialAnimation(unsigned int uAni
     if (m_pxFaceAnimHandler == NULL)
     {
         ASURA_ASSERTF(0, "Attempting to play facial animation on cutscene actor '%s'.\nThis actor doesn't have a face setup", ActorName.GetString());
-    }
-    else
+    } else
     {
+
         m_pxFaceAnimHandler->SetActive(true);
         m_pxFaceAnimHandler->Cutscene_PlayFacialAnimation(uAnimID, fStartTime, bLooped);
     }
@@ -1676,9 +1676,9 @@ void Asura_ClientCutscene_Actor_Hierarchy::GetSoundPosition(Asura_Vector_3 &xPos
 // data: 0x01B9A903
 bool Asura_ClientCutscene_Actor_Camera::Disable;
 
+
 // data: 0x01B9A910
 Asura_Euler_3 Asura_Cutscene_Actor_Camera::s_xPlayerControlEuler(Asura_Maths::ZeroEuler3);
-
 
 
 

@@ -1,13 +1,13 @@
 #pragma once
 #include "Collections/Deprecated/Asura_HashTable.h"
 #include "Entity/Asura_Entity.h"
-
+#include "Core/Asura_HashedList.h"
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_ClientEntity_ActorController;
 class Asura_Ent_Prop_Enumerator;
 template <typename T> class Asura_HashTable;
-#include "Core/Asura_HashedList.h"
+
 class Asura_Message;
 class Asura_NetMsg;
 // pdbx: 0x8B1C, 44 bytes, vtable 0x01964560

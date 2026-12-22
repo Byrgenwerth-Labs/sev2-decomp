@@ -404,4 +404,5 @@ void Asura_ClientEntity_AnimPreviewObject::SetTexturePriority()
             pxAttachment = pxAttachment->GetNextAttachment();
         }
     }
+
 }

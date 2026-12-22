@@ -14,8 +14,65 @@ public:
     enum ChunkData {
         CURRENT_VERSION = 1,
     };
-    Asura_ShadowParameters();
-    Asura_ShadowParameters(unsigned int uFlags, float fShadowStrength, float fVerticalOffset, float fShadowSoftness);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DB1230
+    Asura_ShadowParameters()
+    {
+        m_uFlags = 0;
+        m_fShadowStrength = 1.0f;
+        m_fVerticalOffset = 0.0f;
+        m_fShadowSoftness = 1.0f;
+    }
+    // match: 0x00DB35A0
+    Asura_ShadowParameters(unsigned int uFlags, float fShadowStrength, float fVerticalOffset, float fShadowSoftness)
+
+    {
+        m_uFlags = uFlags;
+        m_fShadowStrength = fShadowStrength;
+        m_fVerticalOffset = fVerticalOffset;
+        m_fShadowSoftness = fShadowSoftness;
+    }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     bool operator==(const Asura_ShadowParameters &) const;
@@ -87,63 +144,6 @@ private:
     static bool s_bHiResShadowMode;
     static unsigned int s_uMaxShadowTextureSize;
 };
-
-// match: 0x00DB1230
-inline Asura_ShadowParameters::Asura_ShadowParameters()
-{
-
-    m_uFlags = 0;
-    m_fShadowStrength = 1.0f;
-    m_fVerticalOffset = 0.0f;
-    m_fShadowSoftness = 1.0f;
-}
-
-// match: 0x00DB35A0
-inline Asura_ShadowParameters::Asura_ShadowParameters(unsigned int uFlags, float fShadowStrength, float fVerticalOffset, float fShadowSoftness)
-{
-
-
-    m_uFlags = uFlags;
-    m_fShadowStrength = fShadowStrength;
-    m_fVerticalOffset = fVerticalOffset;
-    m_fShadowSoftness = fShadowSoftness;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

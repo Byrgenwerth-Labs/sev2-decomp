@@ -37,6 +37,21 @@ class Asura_Quat;
 class Asura_String;
 class Asura_Vector_3;
 
+// guess: the header of the hierarchy render flags; no line information names it
+enum Asura_HierarchyRenderFlags {
+    ASURA_HIERARCHY_RENDER_MASK_ENGINE = 0xFFFFFF00,
+    ASURA_HIERARCHY_RENDER_MASK_PROJECT = 0xFF,
+    ASURA_HIERARCHY_RENDER_LIGHT_FROM_COMPASS = 0x400000,
+    ASURA_HIERARCHY_RENDER_UPDATEBONESALWAYS = 0x1000000,
+    ASURA_HIERARCHY_RENDER_DONTRENDER = 0x2000000,
+    ASURA_HIERARCHY_RENDER_FORCE_AMBIENT_COLOUR_ONLY = 0x4000000,
+    ASURA_HIERARCHY_RENDER_BONES_IN_WORLDSPACE = 0x8000000,
+    ASURA_HIERARCHY_RENDER_NO_FRUSTUM_TEST = 0x10000000,
+    ASURA_HIERARCHY_RENDER_NO_CSM_SHADOW = 0x20000000,
+    ASURA_HIERARCHY_RENDER_NO_SHADOW = 0x40000000,
+    ASURA_HIERARCHY_RENDER_NO_SOUND = 0x80000000,
+};
+
 // pdbx: 0x6626, 20 bytes
 class Asura_Hierarchy_Bone_QuatKeyFrame {
 public:
@@ -639,28 +654,13 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00E4A2B0
     float GetDuration() const { return Duration; }
+
+
+
+
+
 
 
 
@@ -772,7 +772,6 @@ public:
 
 
 
-
     float GetKeyFrameTime(const unsigned int, const unsigned int) const;
     unsigned int GetBoneFirstKeyframeIndex(const unsigned int uBone) const;
     const unsigned short *GetCompressedTimeKeyFrames() const;
@@ -798,7 +797,8 @@ public:
     void DeleteCompressedKeyFrames();
     const Asura_Hierarchy_Sound *GetSoundPropertiesFromAnimSoundID(int iAnimSoundID) const;
     void DetermineMovementScaleBone();
-    bool HasFacialAnimation() const;
+    // match: 0x00D311D0
+    bool HasFacialAnimation() const { return m_bHasFacialAnimation; }
     bool GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const;
     bool GetPositionOfFlagEnd(int iFlag, float &fParametricPosition) const;
     Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList();
@@ -959,6 +959,3 @@ inline int Asura_Hierarchy_Anim::GetMovementBoneIndex() const
 
 // match: 0x00CEAF70
 inline bool Asura_Hierarchy_Skin::GetStreamTextures() const { return m_bStreamTextures; }
-
-// match: 0x00D311D0
-inline bool Asura_Hierarchy_Anim::HasFacialAnimation() const { return m_bHasFacialAnimation; }

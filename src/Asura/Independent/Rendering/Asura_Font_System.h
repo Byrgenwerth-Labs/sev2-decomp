@@ -464,7 +464,7 @@ inline void Asura_Font_System::SetFontSRGB(bool bSRGB) { s_bIsFontSRGB = bSRGB; 
 // match: 0x00FB1D20
 inline bool Asura_Font_System::GetFontSRGB() { return s_bIsFontSRGB; }
 
-// guess: the PDB names this enum but not the header that defines it.
+// guess: the header of the Print format flags; no line information names it
 enum ASURA_TEXTFORMAT_ID {
     ASURA_TEXTFORMAT_DEFAULT = 0,
     ASURA_TEXTFORMAT_RELATIVEPOSITION = 1,
@@ -482,5 +482,5 @@ enum ASURA_TEXTFORMAT_ID {
     ASURA_TEXTFORMAT_FORMATSTRING = 4096,
     ASURA_TEXTFORMAT_DROPSHADOWS = 8192,
     ASURA_TEXTFORMAT_LIGHTDROPSHADOWS = 16384,
-    ASURA_TEXTFORMAT_STARTONPIXELBOUNDARY = 65536
+    ASURA_TEXTFORMAT_STARTONPIXELBOUNDARY = 65536,
 };
