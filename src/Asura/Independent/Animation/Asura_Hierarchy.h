@@ -328,9 +328,9 @@ public:
     virtual ~Asura_Hierarchy_Skin(); // vtable +0x00
     // match: 0x00B7BEF0
     const char *GetName() const { return Name.GetString(); }
-    unsigned int GetHashID() const { return m_uNameHashID; }
-    unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
-    unsigned int GetBoneHashID(int iBoneID) const { return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u; }
+    unsigned int GetHashID() const { return m_uNameHashID; } // match: 0x00B6FD70
+    unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; } // match: 0x00B8BA60
+    unsigned int GetBoneHashID(int iBoneID) const { return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u; } // match: 0x00B8BAA0
     int GetNumberOfBones() const;
     void Reset();
     void Initialise(int numberOfVertices, int numberOfBones);
@@ -653,11 +653,11 @@ public:
 
     // match: 0x00BB2790
     const char *GetName() const { return Name.GetString(); }
-    unsigned int GetHashID() const { return m_uHashID; }
+    unsigned int GetHashID() const { return m_uHashID; } // match: 0x00B73550
     int GetNumberOfBones() const { return NumberOfBones; }
-    float GetDuration() const { return Duration; }
+    float GetDuration() const { return Duration; } // match: 0x00E4A2B0
     float GetSpeed() const;
-    unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
+    unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; } // match: 0x00B8BB50
     // match: 0x00B8BB90
     int GetBoneIDFromHash(unsigned int uBoneHash) const
     {
@@ -1142,7 +1142,7 @@ public:
     static void EnableBoneUpdates(bool);
     // match: 0x00F80C60
     static bool ShouldCull() { return !s_bNoCulling; }
-    static bool ShouldJustRenderForCurCam() { return s_bJustRenderForCurCam; }
+    static bool ShouldJustRenderForCurCam() { return s_bJustRenderForCurCam; } // match: 0x01170580
     static bool AreBoneUpdatesEnabled();
 
     // match: 0x0116FC10
