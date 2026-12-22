@@ -103,8 +103,8 @@ void Sniper2_Behaviour_BTA_Strafe::WriteToChunkStream(Asura_Chunk_Stream &xStrea
     Asura_WriteToStream_Enum_Wrapper<StrafePathfindingStatus> xEnumWrapper(m_ePathfindingStatus);
     xStream << xEnumWrapper;
 }
-
 // match: 0x014974C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Behaviour_BTA_Strafe::Activate()
 {
     bool bOk = Axon_Behaviour::Activate();

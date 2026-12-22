@@ -1294,8 +1294,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
 
 
 
+
 // match: 0x01721B20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVolume, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, unsigned short usFlagsToIgnore, int xHandle, bool bStatic, bool bDynamic, bool bEnv)
 {
     Asura_AMatrix3x3 xOriA(xOri);
@@ -3002,8 +3002,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
     Asura_Maths::OrientationFromNormalAndDirection(xTargetOri, Asura_Vector_3(xCurrentOri.e12, xCurrentOri.e22, xCurrentOri.e32).operator-(), xFacing);
     return IsProneTargetOrientationValid(xTargetOri);
 }
-
 // match: 0x0172A070
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3 &xInput)
 {
 
@@ -3871,8 +3871,8 @@ Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_V
 static float dbg_fNormalDirVsInputDirAngle = Asura_Maths::DegToRad(80.0f);
 static float dbg_fSlopeDirVsInputDirAngle = Asura_Maths::DegToRad(15.0f);
 
-
 // match: 0x0172E020
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, float fLookDist, Asura_Vector_3 *pxOutputDir) {
     if (!m_xOwner.GetPhysicsObject()) return SNIPER2_MOVESPEED_IDLE;
 
@@ -4703,8 +4703,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 }
 
 
-
 // match: 0x01732390
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
 {
 

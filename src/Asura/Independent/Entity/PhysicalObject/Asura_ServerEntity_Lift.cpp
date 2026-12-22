@@ -971,8 +971,8 @@ void Asura_ServerEntity_Lift::PostLoadInitialise()
 
 
 
+
 // match: 0x00E2FFB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_ServerEntity_Lift::IsInstanceBlockingMovement(const Asura_Physics_RigidBodyInstance *pxInstance, const Asura_Vector_3 &xLiftPos, const Asura_Matrix_3x3 &xLiftOri) const
 {
     if (!m_pxDynamicObject || !pxInstance) {

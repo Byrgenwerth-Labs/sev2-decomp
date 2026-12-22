@@ -153,8 +153,8 @@ void Sniper2_PassengerCar_AnimationHandler::Initialise()
 
 
 
+
 // match: 0x017C5E70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_PassengerCar_AnimationHandler::Shutdown
 void Sniper2_PassengerCar_AnimationHandler::Shutdown()
 {

@@ -1194,8 +1194,8 @@ bool Asura_CommandConsole_CmdList::Remove(const wchar_t *wszCmdName)
     return Remove(pxNodeToRemove);
 }
 // match: 0x01006C90
-bool Asura_CommandConsole_CmdList::Remove(Node *const pxNodeToRemove)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_CommandConsole_CmdList::Remove(Node *const pxNodeToRemove) {
     ASURA_ASSERT(pxNodeToRemove, "Trying to remove NULL node");
 
     bool bSuccess = false;
