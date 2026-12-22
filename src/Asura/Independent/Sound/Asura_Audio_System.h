@@ -3,7 +3,7 @@
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_String.h"
 #include "Sound/Asura_Audio_DSP.h"
-
+#include "Core/Threads/Asura_ProducerConsumerQueue.h"
 class Asura_Chunk_Stream;
 class Asura_Audio_DSPChain;
 class Asura_Audio_Voice;
