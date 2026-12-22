@@ -90,8 +90,8 @@ Sniper2_GenericProjectileData::Sniper2_GenericProjectileData()
     , m_fSafety(0.0f), m_uPickupHash(0u), m_uFlags(0u)
 {
 }
-
 // match: 0x015C0E30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_GenericProjectileData::~Sniper2_GenericProjectileData()
 {
     delete m_pxCollisionBox;

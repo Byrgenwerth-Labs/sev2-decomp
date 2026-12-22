@@ -90,9 +90,9 @@ void Asura_Hierarchy_Tween::DeleteTweenStore()
     Invalidate();
 }
 // match: 0x00BC8BA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Hierarchy_Tween::Copy
-void Asura_Hierarchy_Tween::Copy(const Asura_Hierarchy_Tween *pxTween)
-{
+void Asura_Hierarchy_Tween::Copy(const Asura_Hierarchy_Tween *pxTween) {
     delete[] m_pxBoneData;
 
     m_pxBoneData = new Asura_Hierarchy_TweenStore_BoneData[pxTween->m_uNumberOfBones];
