@@ -86,9 +86,9 @@ static ASURA_LAN_LOBBY_ENDGAMESTATE g_eLobbyEndGameState = ASURA_LAN_LOBBY_ENDGA
 static __int64 g_xSessionSearchStartTickCount = 0;
 
 // data: 0x01BCF5D0
-Asura_AbstractClassFactory_CreationFunctor<Asura_LAN_Lobby_System> g_xAsura_AbstractClassFactory_Registration81;
+static Asura_AbstractClassFactory_CreationFunctor<Asura_LAN_Lobby_System> g_xAsura_AbstractClassFactory_Registration81;
 // data: 0x01BCF5D4
-Asura_AbstractClassFactory_CreationFunctor<Asura_LAN_GameCompletionHistory> g_xAsura_AbstractClassFactory_Registration82;
+static Asura_AbstractClassFactory_CreationFunctor<Asura_LAN_GameCompletionHistory> g_xAsura_AbstractClassFactory_Registration82;
 
 // match: 0x010C7100
 static bool ConnectToNetworkSession(Asura_NetAddress &xAddress, Asura_NetPort &xPort)
