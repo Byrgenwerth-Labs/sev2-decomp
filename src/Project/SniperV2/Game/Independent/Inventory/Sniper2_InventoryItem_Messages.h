@@ -69,10 +69,6 @@ public:
 
 
 
-
-
-
-
     // match: 0x016A5420
     void SetQuantity(const unsigned int uQuantity) { m_uQuantity = uQuantity; }
     // match: 0x016A5470
