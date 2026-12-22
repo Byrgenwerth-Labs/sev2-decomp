@@ -625,8 +625,8 @@ void Asura_MathsIntegerPowerTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_Maths::Power( 5u , 9u ) == 1953125u);
     ASURA_UNITTEST_CHECK(Asura_Maths::Power( 46u, 2u ) == 2116u);
 }
-
 // match: 0x01302870
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsFloorLog2Test::PerformTest()
 {
     ASURA_UNITTEST_CHECK_EQUAL(5, Asura_Maths::GetFloorLog2(50u));

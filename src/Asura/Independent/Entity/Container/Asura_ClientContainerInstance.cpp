@@ -8030,8 +8030,8 @@ void Asura_ClientContainerInstance_LinearForce::OnPositionChange(const Asura_Vec
 
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
+
 // match: 0x00EB8AE0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned int uContextHash) {
     switch (uContextHash) {
         case 0x666307F6: {
@@ -8236,8 +8236,8 @@ void Asura_ClientContainerInstance_LinearForce::DebugRender(const unsigned int u
 
 }
 
+
 // match: 0x00EB9930
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ClientContainerInstance_LinearForce::ApplyLinearImpulseToContainer(ApplyForceMsg_ImpulseData &xImpulse, Asura_Vector_3 &xDirection, Asura_ServerEntity_Container *pxContainer, Asura_Physics_RigidBodyInstance *pxBody)
 {
     Asura_Vector_3 xDirectionToCOM = Asura_Vector_3(pxBody->GetCentreOfMass()) - m_xCachedPosition;

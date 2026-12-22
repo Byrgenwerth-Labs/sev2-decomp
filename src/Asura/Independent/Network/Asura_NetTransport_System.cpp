@@ -149,8 +149,8 @@ Asura_Network_Buffer::Asura_Network_Buffer() : m_pxIndexTree(new Asura_HashTree)
     m_fCurrentBufferUsage = 0.0f;
     m_fPeakBufferUsage = 0.0f;
 } // pdbx: the closing brace's line entry is line 153
+
 // match: 0x010694C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Network_Buffer::~Asura_Network_Buffer()
 {
     Reset();
