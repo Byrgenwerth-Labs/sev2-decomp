@@ -1335,8 +1335,8 @@ bool Asura_CollisionMesh::LOSTestPolygons(const Asura_Vector_3 &xPosition, const
 
 
 
-
 // match: 0x0102C310
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 int Asura_CollisionMesh::FillPolyArray(int iMaxNumber, Asura_Collision_Poly *&pxPolyPtr, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 *pxOrient) const
 {
     if (iMaxNumber <= 0) return 0;
