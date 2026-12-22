@@ -51,7 +51,7 @@ public:
     float GetAlpha() const;
     // match: 0x014D8580
     void SetAnimTimestep(const float fAnimTimestep) { m_fAnimTimestep = fAnimTimestep; }
-    float GetAnimTimestep() const;
+    float GetAnimTimestep() const { return m_fAnimTimestep; } // match: 0x01554550
     void SetAnimEndTime(const float fAnimEndTime);
     float GetAnimEndTime() const;
     int GetAnimFlags() const;

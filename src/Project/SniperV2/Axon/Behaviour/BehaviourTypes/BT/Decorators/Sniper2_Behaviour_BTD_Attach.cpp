@@ -166,8 +166,8 @@ void Sniper2_Behaviour_BTD_Attach::WriteToChunkStream(Asura_Chunk_Stream &xStrea
     xStream << m_uMarker;
 }
 // match: 0x014A83A0
-bool Sniper2_Behaviour_BTD_Attach::GetAttachData()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_Behaviour_BTD_Attach::GetAttachData() {
     const Axon_BehaviourParams &xParams = GetParams();
     if (!xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTD_ATTACH))
     {
