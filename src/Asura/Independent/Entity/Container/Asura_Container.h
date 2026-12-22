@@ -299,7 +299,7 @@ public:
     const Asura_Collection_Vector<unsigned int> &GetMeshOnAnimFinishEvent() const;
     bool HasMeshOnAnimFinishEvent() const;
     void SetCollectionFlags(unsigned int);
-    bool HasOnParentStateChangeEvent() const;
+    bool HasOnParentStateChangeEvent() const { return (m_uCollectionFlags & 1) != 0; }
     bool ShouldRegisterChildEvents() const;
 protected:
     void Reset();
@@ -706,7 +706,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetFlags() const;
-    float GetHealth() const;
+    float GetHealth() const { return m_fHealth; }
     float GetImpulseThreshold() const;
     float GetSeparationLimit() const;
     float GetSwingLimitX() const;
@@ -743,7 +743,7 @@ public:
     Asura_Container_BaseConstraint() { }
     // match: 0x00EE3050
     virtual ~Asura_Container_BaseConstraint() { }
-    const Asura_Container_Constraint_Param &GetParam() const;
+    const Asura_Container_Constraint_Param &GetParam() const { return m_xParam; }
 protected:
     /* 0x0014 */ Asura_Container_Constraint_Param m_xParam;
 };
@@ -786,7 +786,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     const Asura_VolumeGroup &GetVolumeGroup() const;
     bool IsUsingVolumeGroup() const;
-    unsigned int GetWaypointBlockerFlags() const;
+    unsigned int GetWaypointBlockerFlags() const { return m_uWaypointBlockerFlags; }
     bool ShouldBlockNavDataGeneration() const;
     // match: 0x00EE3740
     virtual bool ShouldBlockLinksForAll() const { return (m_uWaypointBlockerFlags & 2) != 0; }

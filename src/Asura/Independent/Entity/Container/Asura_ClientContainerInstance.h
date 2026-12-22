@@ -399,10 +399,10 @@ public:
     const Asura_ClientContainerInstance_Health *FindHealth(bool bEnabledOnly) const;
     const Asura_ClientContainerInstance_Physics *FindPhysics() const;
     Asura_ClientContainerInstance_Mesh *FindSharedPhysicsMesh();
-    const Asura_Quat &GetSharedOrientQuat() const;
-    const Asura_Vector_3 &GetSharedPosition_Centre() const;
-    const Asura_Vector_3 &GetSharedPosition_Pivot() const;
-    bool IsMeshAttachDataValid() const;
+    const Asura_Quat &GetSharedOrientQuat() const { return m_xSharedOrientQuat; }
+    const Asura_Vector_3 &GetSharedPosition_Centre() const { return m_xSharedPosition_Centre; }
+    const Asura_Vector_3 &GetSharedPosition_Pivot() const { return m_xSharedPosition_Pivot; }
+    bool IsMeshAttachDataValid() const { return m_xCachedChildData.m_ucMeshAttach != 255; }
     const Asura_Container_Blueprint *FindBlueprint(unsigned int uBlueprintTypeHash, bool bIncludeDisabled) const;
     bool HasDamageOverrideChanged(float fOldHealthPercent, float fNewHealthPercent) const;
     bool GetBasePosOriForAttachment(bool bUseCentreOfObject, Asura_Vector_3 &xPosition, Asura_Matrix_3x3 &xOrientation);

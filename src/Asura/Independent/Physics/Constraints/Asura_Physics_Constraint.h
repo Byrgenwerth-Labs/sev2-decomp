@@ -30,8 +30,8 @@ public:
     bool IsValid() const { return m_iHandle != -1; }
     // match: 0x0113BA40
     int GetHandle() const { return m_iHandle; }
-    const Asura_AVector3 &GetRelativePosition() const;
-    const Asura_AMatrix3x3 &GetRelativeJointSpace() const;
+    const Asura_AVector3 &GetRelativePosition() const { return m_xRelativePosition; }
+    const Asura_AMatrix3x3 &GetRelativeJointSpace() const { return m_xRelativeJointSpace; }
     // match: 0x0113FF80
     void SetHandle(const int iPhysicsHandle) { m_iHandle = iPhysicsHandle; }
     void SetRelativePosition(const Asura_AVector3 &xRelativePosition);
@@ -197,10 +197,10 @@ public:
     int GetHandleA() const { return m_xBodyA.GetHandle(); }
     // match: 0x0113F280
     int GetHandleB() const { return m_xBodyB.GetHandle(); }
-    const Asura_AVector3 &GetPositionRelativeToA() const;
-    const Asura_AVector3 &GetPositionRelativeToB() const;
-    const Asura_AMatrix3x3 &GetJointSpaceRelativeToA() const;
-    const Asura_AMatrix3x3 &GetJointSpaceRelativeToB() const;
+    const Asura_AVector3 &GetPositionRelativeToA() const { return m_xBodyA.GetRelativePosition(); }
+    const Asura_AVector3 &GetPositionRelativeToB() const { return m_xBodyB.GetRelativePosition(); }
+    const Asura_AMatrix3x3 &GetJointSpaceRelativeToA() const { return m_xBodyA.GetRelativeJointSpace(); }
+    const Asura_AMatrix3x3 &GetJointSpaceRelativeToB() const { return m_xBodyB.GetRelativeJointSpace(); }
     void SetHandleA(int iHandle);
     void SetHandleB(int iHandle);
     void SetWorldSpacePosAndOri(const Asura_AVector3 &xConstraintWorldPosition, const Asura_AMatrix3x3 &xConstraintWorldOrientation);
