@@ -19,7 +19,7 @@
 <text x="885.3" y="26" font-size="11">original</text>
 <rect x="940.3" y="16" width="11" height="11" fill="url(#hatch)"/>
 <text x="955.3" y="26" font-size="11">not started</text>
-<text x="12" y="58" font-size="13">Matched (the gate claimed set): 99.3% (60522 of 60942 functions), 381 in progress</text>
+<text x="12" y="58" font-size="13">Matched (the gate claimed set): 99.3% (60526 of 60942 functions), 377 in progress</text>
 <g transform="translate(12,66)">
 <rect width="400" height="608" fill="url(#cd)"/>
 <rect y="608" width="284" height="2" fill="url(#cd)"/>
@@ -51,30 +51,29 @@ M356 270h2v2h-2zM388 270h2v2h-2zM46 274h2v2h-2zM60 274h2v2h-2zM66 274h4v2h-4zM74
 M258 274h2v2h-2zM0 276h2v2h-2zM146 276h2v2h-2zM328 276h2v2h-2zM370 276h2v2h-2zM10 278h2v2h-2zM24 278h2v2h-2z
 M70 278h2v2h-2zM74 278h2v2h-2zM102 278h2v2h-2zM168 278h2v2h-2zM274 278h2v2h-2zM278 278h4v2h-4zM304 278h2v2h-2z
 M346 278h2v2h-2zM358 278h2v2h-2zM364 278h8v2h-8zM48 280h2v2h-2zM138 280h2v2h-2zM158 280h2v2h-2zM262 280h2v2h-2z
-M104 282h2v2h-2zM290 284h2v2h-2zM282 290h2v2h-2zM240 294h2v2h-2zM310 294h2v2h-2zM10 296h2v2h-2zM60 296h2v2h-2z
-M90 296h2v2h-2zM216 300h2v2h-2zM302 308h2v2h-2zM282 310h2v2h-2zM310 310h2v2h-2zM330 310h2v2h-2zM334 310h2v2h-2z
-M352 310h2v2h-2zM136 318h2v2h-2zM196 324h2v2h-2zM246 324h2v2h-2zM254 324h2v2h-2zM106 326h2v2h-2zM144 326h2v2h-2z
-M154 326h2v2h-2zM344 326h2v2h-2zM368 326h2v2h-2zM380 326h2v2h-2zM396 326h2v2h-2zM4 328h2v2h-2zM28 328h2v2h-2z
-M50 328h2v2h-2zM390 332h2v2h-2zM58 334h2v2h-2zM150 334h2v2h-2zM214 336h2v2h-2zM246 336h2v2h-2zM128 340h2v2h-2z
-M258 342h2v2h-2zM266 342h2v2h-2zM190 344h2v2h-2zM242 344h4v2h-4zM340 344h2v2h-2zM164 346h2v2h-2zM274 346h2v2h-2z
-M272 352h2v2h-2zM280 352h2v2h-2zM396 352h4v2h-4zM0 354h2v2h-2zM8 354h2v2h-2zM18 354h6v2h-6zM72 354h2v2h-2z
-M98 354h2v2h-2zM104 354h6v2h-6zM114 354h4v2h-4zM126 354h2v2h-2zM66 356h2v2h-2zM106 356h2v2h-2zM140 356h2v2h-2z
-M276 356h2v2h-2zM288 356h2v4h-2zM318 358h2v2h-2zM334 358h2v2h-2zM350 358h2v2h-2zM172 360h2v2h-2zM262 360h2v2h-2z
-M286 364h2v2h-2zM186 366h2v2h-2zM318 370h2v2h-2zM220 372h2v2h-2zM232 374h2v2h-2zM276 374h2v2h-2zM298 374h2v2h-2z
-M356 374h2v2h-2zM392 374h2v2h-2zM88 382h2v2h-2zM48 386h2v2h-2zM282 386h8v2h-8zM214 388h2v2h-2zM38 390h2v2h-2z
-M366 394h2v2h-2zM284 396h2v2h-2zM56 398h2v2h-2zM138 398h4v2h-4zM310 398h4v2h-4zM338 398h2v2h-2zM344 402h2v2h-2z
-M328 410h2v2h-2zM356 410h2v2h-2zM104 414h2v2h-2zM340 414h2v2h-2zM176 416h2v2h-2zM200 416h2v2h-2zM346 416h2v2h-2z
-M358 416h2v2h-2zM372 416h2v2h-2zM386 416h2v2h-2zM0 418h2v2h-2zM48 418h2v2h-2zM60 418h2v2h-2zM336 428h2v2h-2z
-M110 432h2v2h-2zM284 432h2v2h-2zM192 436h2v2h-2zM262 436h2v2h-2zM298 436h2v2h-2zM112 438h2v2h-2zM202 438h2v2h-2z
-M282 438h2v2h-2zM240 440h2v2h-2zM134 442h2v2h-2zM18 444h2v2h-2zM108 442h2v4h-2zM232 446h2v2h-2zM44 450h2v2h-2z
-M260 454h2v2h-2zM166 456h2v2h-2zM10 464h2v2h-2zM12 468h2v2h-2zM174 468h2v2h-2zM242 468h2v2h-2zM320 468h2v2h-2z
-M104 470h2v2h-2zM92 478h4v2h-4zM260 480h2v2h-2zM88 486h2v2h-2zM34 498h2v2h-2zM290 498h2v2h-2zM30 512h2v2h-2z
-M66 512h2v2h-2zM76 512h2v2h-2zM102 510h2v4h-2zM126 512h4v2h-4zM148 512h2v2h-2zM158 512h2v2h-2zM194 512h2v2h-2z
-M198 512h2v2h-2zM290 512h4v2h-4zM2 516h2v2h-2zM362 516h2v2h-2zM366 516h2v2h-2zM236 518h2v2h-2zM136 520h2v2h-2z
-M284 520h2v2h-2zM20 522h2v2h-2zM58 530h2v2h-2zM256 532h2v2h-2zM368 536h2v2h-2zM382 536h2v2h-2zM96 538h2v2h-2z
-M38 542h2v2h-2zM164 542h2v2h-2zM152 544h2v2h-2zM154 548h2v2h-2zM56 550h2v2h-2zM194 550h2v2h-2zM116 552h2v2h-2z
-M156 552h2v2h-2zM244 552h2v2h-2zM92 554h2v2h-2zM338 556h2v2h-2zM148 558h2v2h-2zM84 560h2v2h-2zM294 562h2v2h-2z
-M56 564h2v2h-2zM122 576h2v2h-2z"/>
+M376 280h2v2h-2zM104 282h2v2h-2zM290 284h2v2h-2zM282 290h2v2h-2zM240 294h2v2h-2zM310 294h2v2h-2zM10 296h2v2h-2z
+M60 296h2v2h-2zM90 296h2v2h-2zM216 300h2v2h-2zM302 308h2v2h-2zM282 310h2v2h-2zM310 310h2v2h-2zM330 310h2v2h-2z
+M334 310h2v2h-2zM352 310h2v2h-2zM136 318h2v2h-2zM196 324h2v2h-2zM246 324h2v2h-2zM254 324h2v2h-2zM106 326h2v2h-2z
+M144 326h2v2h-2zM154 326h2v2h-2zM344 326h2v2h-2zM368 326h2v2h-2zM380 326h2v2h-2zM396 326h2v2h-2zM4 328h2v2h-2z
+M28 328h2v2h-2zM50 328h2v2h-2zM390 332h2v2h-2zM58 334h2v2h-2zM150 334h2v2h-2zM214 336h2v2h-2zM246 336h2v2h-2z
+M128 340h2v2h-2zM258 342h2v2h-2zM266 342h2v2h-2zM190 344h2v2h-2zM242 344h4v2h-4zM340 344h2v2h-2zM164 346h2v2h-2z
+M274 346h2v2h-2zM272 352h2v2h-2zM280 352h2v2h-2zM396 352h4v2h-4zM0 354h2v2h-2zM8 354h2v2h-2zM18 354h6v2h-6z
+M72 354h2v2h-2zM98 354h2v2h-2zM104 354h6v2h-6zM114 354h4v2h-4zM126 354h2v2h-2zM66 356h2v2h-2zM106 356h2v2h-2z
+M140 356h2v2h-2zM276 356h2v2h-2zM288 356h2v4h-2zM318 358h2v2h-2zM334 358h2v2h-2zM350 358h2v2h-2zM172 360h2v2h-2z
+M262 360h2v2h-2zM286 364h2v2h-2zM186 366h2v2h-2zM318 370h2v2h-2zM220 372h2v2h-2zM232 374h2v2h-2zM276 374h2v2h-2z
+M298 374h2v2h-2zM356 374h2v2h-2zM392 374h2v2h-2zM48 386h2v2h-2zM282 386h8v2h-8zM214 388h2v2h-2zM38 390h2v2h-2z
+M366 394h2v2h-2zM56 398h2v2h-2zM138 398h4v2h-4zM344 402h2v2h-2zM328 410h2v2h-2zM356 410h2v2h-2zM104 414h2v2h-2z
+M340 414h2v2h-2zM176 416h2v2h-2zM200 416h2v2h-2zM346 416h2v2h-2zM358 416h2v2h-2zM372 416h2v2h-2zM386 416h2v2h-2z
+M0 418h2v2h-2zM48 418h2v2h-2zM60 418h2v2h-2zM336 428h2v2h-2zM110 432h2v2h-2zM284 432h2v2h-2zM192 436h2v2h-2z
+M262 436h2v2h-2zM298 436h2v2h-2zM112 438h2v2h-2zM202 438h2v2h-2zM282 438h2v2h-2zM240 440h2v2h-2zM134 442h2v2h-2z
+M18 444h2v2h-2zM108 442h2v4h-2zM232 446h2v2h-2zM44 450h2v2h-2zM260 454h2v2h-2zM166 456h2v2h-2zM10 464h2v2h-2z
+M12 468h2v2h-2zM174 468h2v2h-2zM242 468h2v2h-2zM320 468h2v2h-2zM104 470h2v2h-2zM92 478h4v2h-4zM260 480h2v2h-2z
+M88 486h2v2h-2zM34 498h2v2h-2zM290 498h2v2h-2zM30 512h2v2h-2zM66 512h2v2h-2zM76 512h2v2h-2zM102 510h2v4h-2z
+M126 512h4v2h-4zM148 512h2v2h-2zM158 512h2v2h-2zM194 512h2v2h-2zM198 512h2v2h-2zM290 512h4v2h-4zM2 516h2v2h-2z
+M362 516h2v2h-2zM366 516h2v2h-2zM236 518h2v2h-2zM136 520h2v2h-2zM284 520h2v2h-2zM20 522h2v2h-2zM58 530h2v2h-2z
+M256 532h2v2h-2zM368 536h2v2h-2zM382 536h2v2h-2zM96 538h2v2h-2zM38 542h2v2h-2zM164 542h2v2h-2zM152 544h2v2h-2z
+M154 548h2v2h-2zM56 550h2v2h-2zM194 550h2v2h-2zM116 552h2v2h-2zM156 552h2v2h-2zM244 552h2v2h-2zM92 554h2v2h-2z
+M338 556h2v2h-2zM148 558h2v2h-2zM84 560h2v2h-2zM294 562h2v2h-2zM56 564h2v2h-2zM122 576h2v2h-2z"/>
 </g>
 <g><title>Asura engine (asura): 40411 of 40723 functions matched (99.2%)</title>
 <text x="430.0" y="78.0" font-size="12" class="lbl b">Asura engine</text>
@@ -430,9 +429,8 @@ M56 564h2v2h-2zM122 576h2v2h-2z"/>
 <rect x="567.5" y="338.9" width="27.7" height="25.2" fill="#a4a61d"/>
 <rect x="567.5" y="339.5" width="27.7" height="24.6" fill="#2ea043"/>
 </g>
-<g><title>Asura/PC/Network/Steamworks/Asura_PC_SteamworksReliableSocket: 111 functions, 110 matched, 1 in progress</title>
-<rect x="596.2" y="338.9" width="26.9" height="25.2" fill="#a4a61d"/>
-<rect x="596.2" y="339.1" width="26.9" height="25.0" fill="#2ea043"/>
+<g><title>Asura/PC/Network/Steamworks/Asura_PC_SteamworksReliableSocket: 111 functions, 111 matched, 0 in progress</title>
+<rect x="596.2" y="338.9" width="26.9" height="25.2" fill="#2ea043"/>
 </g>
 <g><title>Asura/Independent/Sound/Asura_Sound_Event_Playback: 111 functions, 111 matched, 0 in progress</title>
 <rect x="624.1" y="338.9" width="26.9" height="25.2" fill="#2ea043"/>
@@ -483,9 +481,9 @@ M56 564h2v2h-2zM122 576h2v2h-2z"/>
 <g><title>Asura/Independent/Core/Asura_LOS_Penetration: 101 functions, 101 matched, 0 in progress</title>
 <rect x="567.5" y="472.5" width="24.5" height="25.1" fill="#2ea043"/>
 </g>
-<g><title>Asura/Independent/Rendering/Asura_DeferredShading: 100 functions, 99 matched, 1 in progress</title>
+<g><title>Asura/Independent/Rendering/Asura_DeferredShading: 100 functions, 98 matched, 2 in progress</title>
 <rect x="567.5" y="498.7" width="24.5" height="24.9" fill="#a4a61d"/>
-<rect x="567.5" y="498.9" width="24.5" height="24.6" fill="#2ea043"/>
+<rect x="567.5" y="499.2" width="24.5" height="24.4" fill="#2ea043"/>
 </g>
 <g><title>Asura/Independent/SpecialFX/PFX/Asura_PFX_Template_Storage: 100 functions, 100 matched, 0 in progress</title>
 <rect x="567.5" y="524.6" width="24.5" height="24.9" fill="#2ea043"/>
@@ -2333,7 +2331,7 @@ M56 564h2v2h-2zM122 576h2v2h-2z"/>
 <g><title>Asura/PC-CLI/ChunkSystem/Asura_Platform_ResourceFile: 1 function, 1 matched, 0 in progress</title>
 <rect x="892.1" y="673.4" width="2.6" height="2.6" fill="#2ea043"/>
 </g>
-<g><title>Sniper Elite V2 (game): 16671 of 16761 functions matched (99.5%)</title>
+<g><title>Sniper Elite V2 (game): 16675 of 16761 functions matched (99.5%)</title>
 <text x="900.7" y="78.0" font-size="12" class="lbl b">Sniper Elite V2</text>
 <text x="900.7" y="92.0" font-size="11" class="lbl m">99.5% of 16761</text>
 </g>
@@ -2512,9 +2510,8 @@ M56 564h2v2h-2zM122 576h2v2h-2z"/>
 <g><title>Project/SniperV2/Axon/Core/Sniper2_CollisionAvoidance_Controller: 85 functions, 85 matched, 0 in progress</title>
 <rect x="1025.0" y="388.4" width="22.3" height="23.0" fill="#2ea043"/>
 </g>
-<g><title>Project/SniperV2/Axon/Behaviour/BehaviourTypes/Sniper2_Behaviour_Tank_Movement: 81 functions, 80 matched, 1 in progress</title>
-<rect x="1048.3" y="388.4" width="21.2" height="23.0" fill="#a4a61d"/>
-<rect x="1048.3" y="388.7" width="21.2" height="22.8" fill="#2ea043"/>
+<g><title>Project/SniperV2/Axon/Behaviour/BehaviourTypes/Sniper2_Behaviour_Tank_Movement: 81 functions, 81 matched, 0 in progress</title>
+<rect x="1048.3" y="388.4" width="21.2" height="23.0" fill="#2ea043"/>
 </g>
 <g><title>Project/SniperV2/Game/Independent/Animation/Sniper2_Animation_BodyRig: 80 functions, 79 matched, 1 in progress</title>
 <rect x="1070.5" y="388.4" width="21.0" height="23.0" fill="#a4a61d"/>
@@ -2644,9 +2641,8 @@ M56 564h2v2h-2zM122 576h2v2h-2z"/>
 <g><title>Project/SniperV2/Game/Independent/Entity/Locations/Sniper2_ServerEntity_SoundMasker: 47 functions, 47 matched, 0 in progress</title>
 <rect x="1075.7" y="472.3" width="15.8" height="17.4" fill="#2ea043"/>
 </g>
-<g><title>Project/SniperV2/Axon/Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_FireWeapon: 46 functions, 43 matched, 3 in progress</title>
-<rect x="901.2" y="490.8" width="16.6" height="16.2" fill="#a4a61d"/>
-<rect x="901.2" y="491.9" width="16.6" height="15.2" fill="#2ea043"/>
+<g><title>Project/SniperV2/Axon/Behaviour/BehaviourTypes/BT/Actions/Sniper2_Behaviour_BTA_FireWeapon: 46 functions, 46 matched, 0 in progress</title>
+<rect x="901.2" y="490.8" width="16.6" height="16.2" fill="#2ea043"/>
 </g>
 <g><title>Project/SniperV2/Game/Independent/Entity/PhysicalObject/Vehicle/Truck/Sniper2_ClientVehicle_Truck: 46 functions, 46 matched, 0 in progress</title>
 <rect x="901.2" y="508.0" width="16.6" height="16.2" fill="#2ea043"/>
