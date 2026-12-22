@@ -216,7 +216,7 @@ Sniper2_ServerProjectile_GenericProjectile *Sniper2_ServerProjectile_GenericProj
 
 
 // match: 0x015C5BA0
-// stop: static-local guard symbol index ($S1 vs $S4 from 3 earlier header statics; bytes identical)
+// stop: relocation CRC only: xForcePos's guard is $S1 here, $S4 in the target; the units whose first guard is $S4 all read asura_camera.h, and no function the PDB records there has a guarded static
 void Sniper2_ServerProjectile_GenericProjectile::Launch(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xVelocity, const unsigned int uGuidToIgnore, float fDamageMultiplier, float fTimer)
 {
     Sniper2_ServerEntity_Projectile::Launch(xPosition, xOrientation, xVelocity, uGuidToIgnore, fDamageMultiplier, fTimer);
