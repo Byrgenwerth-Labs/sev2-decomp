@@ -54,10 +54,267 @@ enum Asura_NetMsg_ThresholdType {
     NUM_ASURA_NETMSG_THRESHOLD_TYPES = 5,
 };
 
+
+
+
+// guess: Asura_MsgData_ValidClientGuid: read by 2 modules; narrowest common header (44 readers)
+// pdbx: 0x1D585, 4 bytes
+class Asura_MsgData_ValidClientGuid {
+public:
+    /* 0x0000 */ unsigned int Guid;
+};
+
+// guess: Asura_NetMsg_CompressedPositionSettings: read by 3 modules; narrowest common header (44 readers)
+// pdbx: 0x921E, 16 bytes
+struct Asura_NetMsg_CompressedPositionSettings {
+    /* 0x0000 */ unsigned int m_uBitsX;
+    /* 0x0004 */ unsigned int m_uBitsY;
+    /* 0x0008 */ unsigned int m_uBitsZ;
+    /* 0x000C */ unsigned int m_uBitsF;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x925A, 1 bytes
 class Asura_NetMsg_System {
 public:
-    static void SetPlayerEntityClassForProject(unsigned short usEntityClass);
+    // match: 0x014E58D0
+    // Asura_NetMsg_System::SetPlayerEntityClassForProject
+    static void SetPlayerEntityClassForProject(unsigned short usEntityClass) { s_usEntityClassificationPlayer = usEntityClass; }
     static void Initialise();
     static void BeginUpdate();
     static bool AddAsuraMessage(const Asura_Message *pxMsg);
@@ -95,7 +352,68 @@ public:
 private:
     static bool IsInitialised();
     static void SkipMessageData(const Asura_NetMsg &xNetMsg, Asura_BitUnpacker &xBitUnpacker);
-    static bool NeedToAddMessageHeader();
+
+
+
+
+
+    friend class Asura_NetMsg_UpdateData; friend class Asura_NetMsg_MasterInstance;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01054490
+    // Asura_NetMsg_System::NeedToAddMessageHeader
+    static bool NeedToAddMessageHeader() { return s_pxAsuraMessageToAdd != NULL; }
     static void AddMessageHeader();
     static void AddBytes(const unsigned char *, unsigned int);
     static void AddBits(unsigned int uValue, unsigned int uNumBits);
@@ -117,6 +435,29 @@ private:
     static Asura_NetMsg_UpdateData *s_pxTemporaryUpdateData;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x9266, 56 bytes
 class Asura_NetMsg_Field {
 public:
@@ -136,7 +477,9 @@ public:
     void AddDataToMessage(const unsigned char *pucCurValue, Asura_NetMsg_Recipients &xRecipients) const;
     void ExtractFieldData(unsigned char *pucInstanceCurData, Asura_BitUnpacker &xBitUnpacker) const;
     void GetSendDataSize(unsigned int &uBytes, unsigned int &uBits) const;
-    const char *GetName() const;
+    // match: 0x01059A00
+    // Asura_NetMsg_Field::GetName
+    const char *GetName() const { return m_szDbgName; }
 private:
     bool HasIntegerChanged(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const;
     bool HasFloatChanged(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const;
@@ -147,6 +490,51 @@ private:
     bool HasStringChanged(const unsigned char *pucCurValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const;
     bool HasVector2Changed(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0x921C, 24 bytes
 class Asura_NetMsg {
@@ -162,12 +550,6 @@ public:
     void ChangeFieldThreshold(unsigned int uByteOffset, unsigned int uFieldSize, unsigned char ucArraySize, Asura_NetMsg_ThresholdType eThresholdType);
     Asura_NetMsg_ThresholdType GetFieldThresholdType(unsigned int uByteOffset) const;
     void SetBaseOffset(unsigned int uOffset);
-    unsigned short GetMsgID() const;
-    unsigned short GetEntityClassification() const;
-    unsigned short GetDataSize() const;
-    unsigned int GetMaxSendDataSize() const;
-    const Asura_NetMsg_Field &GetField(unsigned int uFieldID) const;
-    unsigned char GetNumFields() const;
     unsigned int UnpackToInstance(unsigned char *pucInstanceData, bool &bSkippedLastUpdate, Asura_BitUnpacker &xBitUnpacker) const;
     void PackWholeMessage(const void *pMessage, Asura_NetMsg_Recipients &xRecipients) const;
     void UnpackWholeMessage(void *pMessage, Asura_BitUnpacker &xBitUnpacker) const;
@@ -177,9 +559,52 @@ public:
     void AddToSlaveInstanceList(Asura_NetMsg_SlaveInstance *pxObject) const;
     void RemoveFromMasterInstanceList(Asura_NetMsg_MasterInstance *pxObject) const;
     void RemoveFromSlaveInstanceList(Asura_NetMsg_SlaveInstance *pxObject) const;
-    unsigned int GetGuid() const;
-    bool IsDestroyed() const;
-    static unsigned int MakeGuid(unsigned short usMsgID, unsigned short usEntityClassification);
+    // match: 0x0105D0C0
+    // Asura_NetMsg::GetMsgID
+    unsigned short GetMsgID() const { return m_usMsgID; }
+
+    // match: 0x01058280
+    // Asura_NetMsg::GetField
+    const Asura_NetMsg_Field &GetField(unsigned int uFieldID) const
+    {
+        ASURA_ASSERT(uFieldID < m_ucNumFields, "invalid field index");
+        return m_axFields[uFieldID];
+    }
+    // match: 0x01058340
+    // Asura_NetMsg::GetNumFields
+    unsigned char GetNumFields() const { return m_ucNumFields; }
+    // match: 0x0105D100
+    // Asura_NetMsg::GetEntityClassification
+    unsigned short GetEntityClassification() const { return m_usEntityClassification; }
+    // match: 0x01038BA0
+    // Asura_NetMsg::GetDataSize
+    unsigned short GetDataSize() const { return m_usDataSize; }
+    // match: 0x0105C650
+    // Asura_NetMsg::GetMaxSendDataSize
+    unsigned int GetMaxSendDataSize() const { return m_usMaxSendDataSize; }
+
+
+
+
+
+    // match: 0x01062CA0
+    // Asura_NetMsg::GetGuid
+    unsigned int GetGuid() const
+    {
+        return MakeGuid(m_usMsgID, m_usEntityClassification);
+    }
+
+    // match: 0x01058030
+    // Asura_NetMsg::MakeGuid
+    static unsigned int MakeGuid(unsigned short usMsgID, unsigned short usEntityClassification)
+    {
+        unsigned int uTemp = usMsgID;
+        uTemp = uTemp << 16 | usEntityClassification;
+        return uTemp;
+    }
+    // match: 0x01062EC0
+    // Asura_NetMsg::IsDestroyed
+    bool IsDestroyed() const { return false; }
     static const Asura_NetMsg *FindNetMsgObject(unsigned short usMsgID, unsigned short usEntityClassification);
     static void UnregisterAll();
 private:
@@ -193,63 +618,7 @@ private:
     /* 0x0014 */ Asura_Hashed_List<Asura_NetMsg_SlaveInstance> *m_pxSlaveInstanceList;
     static unsigned char s_ucMaxFields;
     static unsigned int s_uRegistrationBaseOffset;
-    static Asura_Hashed_List<Asura_NetMsg> s_xNetMsgList;
-};
-
-// guess: ApproximationsNetMsgTest: out-of-line functions in Asura_NetMsg.cpp (2)
-// pdbx: 0x1D5C7, 24 bytes, vtable 0x0197F21C
-class ApproximationsNetMsgTest : public Asura_UnitTest_Test {
-public:
-    typedef Asura_UnitTest_Test PARENT;
-    ApproximationsNetMsgTest();
-protected:
-    virtual void PerformTest();
-};
-
-// guess: Asura_MsgData_ValidClientGuid: read by 2 modules; narrowest common header (44 readers)
-// pdbx: 0x1D585, 4 bytes
-class Asura_MsgData_ValidClientGuid {
-public:
-    /* 0x0000 */ unsigned int Guid;
-};
-
-// guess: Asura_NetMsg_CompressedPositionSettings: read by 3 modules; narrowest common header (44 readers)
-// pdbx: 0x921E, 16 bytes
-struct Asura_NetMsg_CompressedPositionSettings {
-    /* 0x0000 */ unsigned int m_uBitsX;
-    /* 0x0004 */ unsigned int m_uBitsY;
-    /* 0x0008 */ unsigned int m_uBitsZ;
-    /* 0x000C */ unsigned int m_uBitsF;
-};
-
-// guess: Asura_NetMsg_CompressedPositions: out-of-line functions in Asura_NetMsg.cpp (15)
-// pdbx: 0x1D65F, 1 bytes
-class Asura_NetMsg_CompressedPositions {
-public:
-    static bool CanCompress(const Asura_Vector_3 &xPos);
-private:
-    static bool CanCompress(const float fMaxInteger, const float fIn);
-public:
-    static bool FromVector(const Asura_Vector_3 &xPos, unsigned int &uX, unsigned int &uY, unsigned int &uZ);
-    static void ToVector(Asura_Vector_3 &xPos, const unsigned int uX, const unsigned int uY, const unsigned int uZ);
-    static bool SetCompression(const Asura_NetMsg_CompressedPositionSettings &xSettings);
-    static const Asura_NetMsg_CompressedPositionSettings &GetCompression();
-    static unsigned int GetNumBitsX();
-    static unsigned int GetNumBitsY();
-    static unsigned int GetNumBitsZ();
-    static float GetMaxX();
-    static float GetMaxY();
-    static float GetMaxZ();
-private:
-    static bool Compress(const float fMaxInteger, const float fIn, unsigned int &uOut);
-    static void Decompress(const unsigned int uIntegerBits, const unsigned int uIn, float &fOut);
-    static float CalculateMaxValue(unsigned int uBits);
-    static Asura_NetMsg_CompressedPositionSettings s_xCPS;
-    static const unsigned int s_uBitsS;
-    static float s_fMaxX;
-    static float s_fMaxY;
-    static float s_fMaxZ;
-    static float s_fMaxF;
+    static Asura_Hashed_List<Asura_NetMsg> s_xNetMsgList; friend class Asura_NetMsg_System;
 };
 
 // guess: Asura_NetMsg_Data_CompressedNormal: out-of-line functions in Asura_NetMsg.cpp (4)
@@ -261,228 +630,3 @@ public:
     static void To24Bits(const Asura_Vector_3 &xIn, unsigned char *pucOut);
     static void From24Bits(const unsigned char *pucIn, Asura_Vector_3 *pxOut);
 };
-
-// guess: Asura_NetMsg_MasterInstance: out-of-line functions in Asura_NetMsg.cpp (10)
-// pdbx: 0x1D5E3, 36 bytes
-class Asura_NetMsg_MasterInstance {
-    Asura_NetMsg_MasterInstance(const Asura_NetMsg_MasterInstance &);
-public:
-    Asura_NetMsg_MasterInstance(unsigned int uGuid, const Asura_NetMsg *pxNetMsg, float fHeartbeatInterval, const void *pInitialData);
-private:
-    Asura_NetMsg_MasterInstance &operator=(const Asura_NetMsg_MasterInstance &);
-public:
-    ~Asura_NetMsg_MasterInstance();
-    unsigned char *GetData();
-    bool SendDataUpdate(const Asura_Message *pxMsg);
-    unsigned int GetHeaderSize();
-    unsigned int GetGuid() const;
-    bool IsDestroyed() const;
-    void SendFullUpdate();
-    void AdvanceTimerByOneHeartbeat();
-protected:
-    void DoFieldUpdate(unsigned int uFieldIndex, bool bIsFullUpdate);
-    /* 0x0000 */ const unsigned int m_uGuid;
-    /* 0x0004 */ const Asura_NetMsg *const m_pxNetMsg;
-    /* 0x0008 */ unsigned char *m_pucCurrentData;
-    /* 0x000C */ unsigned char *m_pucLastSentData;
-    /* 0x0010 */ char *m_pcFieldChangedLastSend;
-    /* 0x0014 */ unsigned int m_uTimeOfNextFullUpdate;
-    /* 0x0018 */ const unsigned int m_uHeartbeat;
-    /* 0x001C */ bool m_bSentAnythingLastUpdate;
-    /* 0x0020 */ unsigned char *m_aucNumDropped;
-};
-
-// guess: Asura_NetMsg_Recipients: out-of-line functions in Asura_NetMsg.cpp (5)
-// pdbx: 0x1D5CE, 8 bytes
-class Asura_NetMsg_Recipients {
-public:
-    Asura_NetMsg_Recipients(Asura_NetMsg_UpdateData **pxArray, unsigned int uArraySize);
-    void AddBits(unsigned int uValue, unsigned int uNumBits);
-    void AddGuid(unsigned int uGuid);
-    void AddContainerUniqueID(unsigned int uUniqueID);
-    void ChangeArraySize(unsigned int uNewSize);
-private:
-    /* 0x0000 */ Asura_NetMsg_UpdateData **m_pxArray;
-    /* 0x0004 */ unsigned int m_uArraySize;
-};
-
-// guess: Asura_NetMsg_SlaveInstance: out-of-line functions in Asura_NetMsg.cpp (7)
-// pdbx: 0x1D5F3, 12 bytes
-class Asura_NetMsg_SlaveInstance {
-public:
-    Asura_NetMsg_SlaveInstance(unsigned int uGuid, const Asura_NetMsg *pxNetMsg);
-    ~Asura_NetMsg_SlaveInstance();
-    void ProcessReceivedData(float fSentTime, Asura_BitUnpacker &xBitUnpacker, bool bIsFirstUpdate);
-    void SendMessageA(const unsigned char *pucData, float fSentTime);
-    unsigned int GetGuid() const;
-    bool IsDestroyed() const;
-    unsigned char *GetData();
-protected:
-    /* 0x0000 */ const unsigned int m_uGuid;
-    /* 0x0004 */ const Asura_NetMsg *const m_pxNetMsg;
-    /* 0x0008 */ unsigned char *m_pucCurrentData;
-};
-
-// guess: Asura_NetMsg_TestClass: out-of-line functions in Asura_NetMsg.cpp (6)
-// pdbx: 0x1D6BA, 296 bytes
-class Asura_NetMsg_TestClass {
-public:
-    Asura_NetMsg_TestClass();
-    static Asura_NetMsg *RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
-    void SetTestData();
-    void ChangeAllFields();
-    /* 0x0000 */ char m_cSignedChar;
-    /* 0x0001 */ unsigned char m_ucUnsignedChar;
-    /* 0x0002 */ short m_sSignedShort;
-    /* 0x0004 */ unsigned short m_usUnsignedShort;
-    /* 0x0008 */ int m_iSignedInt;
-    /* 0x000C */ unsigned int m_uUnsignedInt;
-    /* 0x0010 */ float m_fFloat;
-    /* 0x0014 */ Asura_Vector_2 m_xVector2;
-    /* 0x001C */ Asura_Vector_3 m_xVector3;
-    /* 0x0028 */ Asura_Euler_3 m_xEuler3;
-    /* 0x0034 */ Asura_Quat m_xQuat;
-    /* 0x0044 */ unsigned int m_uInt27bits;
-    /* 0x0048 */ unsigned int m_uInt0to4;
-    /* 0x004C */ bool m_bBoolAs1bit;
-    union {
-        struct {
-            /* 0x0050:0 */ unsigned int m_bIsControlledByAnyPlayer : 1;
-            /* 0x0050:1 */ unsigned int m_bDamaged : 1;
-            /* 0x0050:2 */ unsigned int m_bCloaked : 1;
-            /* 0x0050:3 */ unsigned int m_bTargeted : 1;
-            /* 0x0050:4 */ unsigned int m_bRemoteControllingVehicle : 1;
-            /* 0x0050:5 */ unsigned int m_bLocalShieldActive : 1;
-            /* 0x0050:6 */ unsigned int m_bCorpseAlphaOut : 1;
-            /* 0x0050:7 */ unsigned int m_bOnGamescene : 1;
-            /* 0x0050:8 */ unsigned int m_bShowHeroFX : 1;
-            /* 0x0050:9 */ unsigned int m_bHero : 1;
-            /* 0x0050:10 */ unsigned int m_bIsIndoors : 1;
-            /* 0x0050:11 */ unsigned int m_bClientPosAndOriTimeValid : 1;
-        };
-        /* 0x0050 */ unsigned int m_uCUAllFlags;
-    };
-    union {
-        struct {
-            /* 0x0054:0 */ unsigned int m_bActive : 1;
-            /* 0x0054:1 */ unsigned int m_bForceTargetFoot : 1;
-            /* 0x0054:2 */ unsigned int m_bForceTargetVehicle : 1;
-            /* 0x0054:3 */ unsigned int m_bForceTargetIonStrike : 1;
-            /* 0x0054:4 */ unsigned int m_bTargetable : 1;
-        };
-        /* 0x0054 */ unsigned int m_uBF3PhysicalFlags;
-    };
-    union {
-        struct {
-            /* 0x0058:0 */ unsigned int m_u2bitsCB1 : 2;
-            /* 0x0058:2 */ unsigned int m_u7bitsCB1 : 7;
-            /* 0x0058:9 */ unsigned int m_u1bitCB1A : 1;
-            /* 0x0058:10 */ unsigned int m_u13bitsCB1 : 13;
-            /* 0x0058:23 */ unsigned int m_u1bitCB1B : 1;
-            /* 0x0058:24 */ unsigned int m_u8bitsCB1 : 8;
-        };
-        /* 0x0058 */ unsigned int m_uComplexBitfield1;
-    };
-    union {
-        struct {
-            /* 0x005C:0 */ unsigned int m_u2bitsCB2 : 2;
-            /* 0x005C:2 */ unsigned int m_u7bitsCB2 : 7;
-            /* 0x005C:9 */ unsigned int m_u1bitCB2A : 1;
-            /* 0x005C:10 */ unsigned int m_u13bitsCB2 : 13;
-            /* 0x005C:23 */ unsigned int m_u1bitCB2B : 1;
-            /* 0x005C:24 */ unsigned int m_u8bitsCB2 : 8;
-        };
-        /* 0x005C */ unsigned int m_uComplexBitfield2;
-    };
-    /* 0x0060 */ wchar_t m_awcName32[32];
-    /* 0x00A0 */ wchar_t m_awcName32Pad1[32];
-    /* 0x00E0 */ wchar_t m_awcName32Pad2[32];
-    /* 0x0120 */ unsigned int m_uGuid;
-    /* 0x0124 */ unsigned int m_uContainerUniqueID;
-};
-
-// guess: Asura_NetMsg_TestClass_Approximations: out-of-line functions in Asura_NetMsg.cpp (6)
-// pdbx: 0x1D6CB, 80 bytes
-class Asura_NetMsg_TestClass_Approximations {
-public:
-    Asura_NetMsg_TestClass_Approximations();
-    static Asura_NetMsg *RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
-    void SetTestData();
-    void ChangeAllFields();
-    /* 0x0000 */ Asura_Vector_3 m_xCompressedVector3;
-    /* 0x000C */ float m_fCompressedFloat4bits;
-    /* 0x0010 */ float m_fCompressedFloat17bits;
-    /* 0x0014 */ Asura_Quat m_xCompressedQuat;
-    /* 0x0024 */ Asura_Quat m_xUprightQuat;
-    /* 0x0034 */ Asura_Vector_3 m_xCompressedPositionOrZero;
-    /* 0x0040 */ Asura_Quat m_xCompressedQuatOrIdentity;
-};
-
-// guess: Asura_NetMsg_UpdateData: out-of-line functions in Asura_NetMsg.cpp (17)
-// pdbx: 0x1D643, 36 bytes
-class Asura_NetMsg_UpdateData {
-    Asura_NetMsg_UpdateData(const Asura_NetMsg_UpdateData &);
-public:
-    Asura_NetMsg_UpdateData();
-private:
-    Asura_NetMsg_UpdateData &operator=(const Asura_NetMsg_UpdateData &);
-public:
-    ~Asura_NetMsg_UpdateData();
-    void Restart(unsigned int uPlayerGuid);
-    void NewFrame();
-    void Send(unsigned int uTo, unsigned int uFrom);
-    void AddMessageHeader();
-    void AddTimeOffset();
-    bool RoomForBytes(unsigned int uNumBytes) const;
-    bool RoomForBits(unsigned int uNumBits) const;
-    void AddBytes(const unsigned char *, unsigned int);
-    void AddBits(unsigned int uValue, unsigned int uNumBits);
-    void AddGuid(unsigned int uGuid);
-    void AddContainerUniqueID(unsigned int uUniqueID);
-    bool IsPositionValid() const;
-    const Asura_Vector_3 &GetPosition() const;
-    unsigned int GetGuid() const;
-    void ResetBitPacker();
-    void GetUnpackData(unsigned int &uDataSize, const void *&pData);
-private:
-    /* 0x0000 */ Asura_BitPacker *m_pxBitPacker;
-    /* 0x0004 */ unsigned int m_uNumMessages;
-    /* 0x0008 */ unsigned int m_uNumTimeOffsets;
-    /* 0x000C */ float m_fSentTimeForCurrentPacket;
-    /* 0x0010 */ bool m_bNeedToAddTimeOffset;
-    /* 0x0011 */ bool m_bPositionValid;
-    /* 0x0014 */ Asura_Vector_3 m_xPosition;
-    /* 0x0020 */ unsigned int m_uGuid;
-};
-
-// guess: Asura_NetMsg_UprightQuatData: out-of-line functions in Asura_NetMsg.cpp (2)
-// pdbx: 0x1D64C, 2 bytes
-class Asura_NetMsg_UprightQuatData {
-public:
-    void FromQuat(const Asura_Quat &xQuat);
-    void ToQuat(Asura_Quat &xQuat) const;
-    union {
-        struct {
-            /* 0x0000:0 */ unsigned short m_bQuatYNegative : 1;
-            /* 0x0000:1 */ unsigned short m_usEulerY : 15;
-        };
-        /* 0x0000 */ unsigned short m_usData;
-    };
-};
-
-// guess: ExactTestsNetMsgTest: out-of-line functions in Asura_NetMsg.cpp (2)
-// pdbx: 0x1D5B9, 24 bytes, vtable 0x0197F1F8
-class ExactTestsNetMsgTest : public Asura_UnitTest_Test {
-public:
-    typedef Asura_UnitTest_Test PARENT;
-    ExactTestsNetMsgTest();
-protected:
-    virtual void PerformTest();
-};
-
-// match: 0x01038BA0
-inline unsigned short Asura_NetMsg::GetDataSize() const { return m_usDataSize; }
