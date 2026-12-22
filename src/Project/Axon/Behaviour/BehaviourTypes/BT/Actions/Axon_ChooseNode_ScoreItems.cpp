@@ -1744,8 +1744,8 @@ float Axon_ChooseNode_ScoreItem_CoverFrom::ScoreNode(const Axon_Behaviour &xOwne
 
 
 
-
 // match: 0x0182DDF0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_ChooseNode_ScoreItem_Direction::Axon_ChooseNode_ScoreItem_Direction()
     : Axon_ChooseNode_ScoreItem(AXON_CN_SIT_DIRECTION), m_xStart1(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF), m_xStart2(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF), m_xEnd2(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF), m_xAngle(0.0f, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF), m_xMaxAngle(180.0f, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF), m_xStart1V(Asura_Maths::ZeroVector3), m_xDirection2(Asura_Maths::ZeroVector3), m_fIdealAngle(0.0f), m_fRangeScalar(0.0f), m_fMaximumAngle(180.0f)
 {
