@@ -2575,8 +2575,8 @@ bool Sniper2_Core::ResetFSFXValue(const Asura_Blueprint &xBlueprint, const unsig
 }
 
 
-
 // match: 0x014EA590
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Core::SetFSFXValue(const Asura_Blueprint &xBlueprint, const unsigned int uParameterHash, const float fValue, const float fTime)
 {
     Asura_Value xValue;

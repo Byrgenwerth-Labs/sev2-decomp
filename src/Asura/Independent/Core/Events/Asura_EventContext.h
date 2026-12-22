@@ -61,6 +61,167 @@ public:
         }
     }
     typedef Asura_Collection_HashTable<unsigned int,Asura_EventContext *,Asura_Default_Hash<unsigned int> > ContextCollection;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F064F0
+    template <typename T>
+    bool Find(T *&pxContext)
+    {
+        const unsigned int uClassHash = T::GetStaticClassHash();
+        ContextCollection::Iterator xIterator = m_xContextCollection.FindIterator(uClassHash);
+
+
+        if (xIterator.IsInvalid()) {
+
+
+
+
+            ASURA_ASSERTF(false, "Failed to find event-context %08X - did you add it to the collection?", T::GetStaticClassHash());
+
+            return false;
+
+        } else {
+
+            pxContext = static_cast<T *>(xIterator.GetData());
+            return pxContext != NULL;
+        }
+    }
+    // match: 0x00F05DD0
+    template <typename T>
+    bool Find(const T *&pxContext) const
+    {
+        const unsigned int uClassHash = T::GetStaticClassHash();
+        ContextCollection::ConstIterator xIterator = m_xContextCollection.FindIterator(uClassHash);
+
+
+        if (xIterator.IsInvalid()) {
+
+
+
+
+            ASURA_ASSERTF(false, "Failed to find event-context %08X - did you add it to the collection?", T::GetStaticClassHash());
+
+            return false;
+
+        } else {
+
+            pxContext = static_cast<const T *>(xIterator.GetData());
+            return pxContext != NULL;
+        }
+    }
 private:
     /* 0x0000 */ Asura_Collection_HashTable<unsigned int,Asura_EventContext *,Asura_Default_Hash<unsigned int> > m_xContextCollection;
     /* 0x0014 */ const unsigned int m_uFlags;
