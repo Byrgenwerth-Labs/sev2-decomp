@@ -152,8 +152,8 @@ void Asura_SoA_Vector_3GetTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat3693 == xVec_123_456_789_123.GetZZZZ());
 }
 
-
 // match: 0x01344990
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_Vector_3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == xVec_001_001_001_001 * xVec_100_100_100_100);
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == xVec_010_010_010_010 * xVec_100_100_100_100);
