@@ -10,12 +10,42 @@ class Asura_Chunk_Stream;
 template <typename T> class Asura_Collection_LinkedList;
 class Asura_Matrix_3x3;
 class Asura_ResizingMempool;
-namespace Asura_Navigation { class NavigationFunctorParams; }
-namespace Asura_Navigation { struct PathPoint; }
+namespace Asura_Navigation { class NavigationFunctorParams; struct PathPoint; }
 class Asura_Vector_3;
 class Axon_Behaviour;
-
+// guess: that this header defines the two enums: the units that use them read it, and one of them (Axon_Behaviour_BTA_Wander) does not read Asura_Nav_Types_NFParams.h
 namespace Asura_Navigation {
+enum Axon_NavFunctor_Types {
+    AXON_SEARCHFUNCTOR_BASE = 0,
+    AXON_SEARCHFUNCTOR_ASTAR_BASE = 1,
+    AXON_SEARCHFUNCTOR_PATHFIND_FROMTO = 10,
+    AXON_SEARCHFUNCTOR_PATHFIND_FROMTO_COMBINED = 11,
+    AXON_SEARCHFUNCTOR_PATHFIND_FROMTO_WITHRANGE = 12,
+    AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM = 50,
+    AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_COMBINED = 51,
+    AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_INDIRECTION = 52,
+    AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_INRANGE = 53,
+    AXON_SEARCHFUNCTOR_BREADTHFIRST = 100,
+    AXON_SEARCHFUNCTOR_INDIRECTION = 101,
+    AXON_SEARCHFUNCTOR_INDIRECTION_TOIDEAL = 102,
+    AXON_REFINEFUNCTOR_BASE = 500,
+    AXON_REFINEFUNCTOR_SMOOTH = 510,
+    AXON_REFINEFUNCTOR_STRIPANDSMOOTH = 511,
+    AXON_SEARCHFUNCTOR_FIRSTPROJECTSPECIFIC = 1000,
+};
+enum Axon_NavFunctorParams_Types {
+    AXON_NAVFUNCTORPARAMS_NONE = 0,
+    AXON_NAVFUNCTORPARAMS_FROMTOCOMBINED = 10,
+    AXON_NAVFUNCTORPARAMS_FROMTOWITHRANGE = 11,
+    AXON_NAVFUNCTORPARAMS_AWAYFROM = 50,
+    AXON_NAVFUNCTORPARAMS_AWAYFROMCOMBINED = 51,
+    AXON_NAVFUNCTORPARAMS_AWAYFROMINDIR = 52,
+    AXON_NAVFUNCTORPARAMS_AWAYFROMINRANGE = 53,
+    AXON_NAVFUNCTORPARAMS_BREADTHFIRST = 100,
+    AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIR = 101,
+    AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIRTOIDEAL = 102,
+    AXON_NAVFUNCTORPARAMS_FIRSTPROJECTSPECIFIC = 1000,
+};
 // vtable: 0x0191BCD0
 class TestParams {
 public:
@@ -27,36 +57,6 @@ public:
     virtual bool IsValidWaypoint(const Asura_AI_NavVertex &xWP) const; // vtable +0x04
     virtual bool IsValidLink(const Asura_AI_NavConnection &xLink) const; // vtable +0x08
     const Asura_Bounding_Box &GetNearestWaypointTestBB() const;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -560,8 +560,8 @@ private:
 public:
     typedef Asura_Navigation::SearchFunctor PARENT;
 };
-}
-namespace Asura_Navigation {
+
+
 // vtable: 0x0191C530
 class InDirectionFunctor : public Asura_Navigation::SearchFunctor {
 public:

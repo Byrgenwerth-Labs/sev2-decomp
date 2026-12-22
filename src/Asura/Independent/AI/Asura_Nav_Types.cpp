@@ -573,7 +573,7 @@ Asura_Navigation::NavigationFunctor::RunningSearchData::RunningSearchData()
 // Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 0) ? true : Asura_Navigation::NavigationFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_BASE) ? true : Asura_Navigation::NavigationFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 577
 // match: 0x00B5C210
 // Asura_Navigation::SearchFunctor::VerifyInputData
@@ -905,7 +905,7 @@ bool Asura_Navigation::AStarFunctor::IsSearchInvalidated(const Asura_Collection_
 // Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 1) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_ASTAR_BASE) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 909
 // match: 0x00B5D3F0
 // Asura_Navigation::AStarFunctor::PostSearchProcessing
@@ -1253,7 +1253,7 @@ void Asura_Navigation::FromToPathFindFunctor::SetFromToPosAndWPID(const Asura_Ve
 // Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 10) ? true : Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_FROMTO) ? true : Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 1244
 
 
@@ -1356,14 +1356,14 @@ Asura_Navigation::FromToCombinedPathFindFunctor::~FromToCombinedPathFindFunctor(
 // Asura_Navigation::FromToCombinedPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::FromToCombinedPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 11) ? true : Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_FROMTO_COMBINED) ? true : Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 1360
 // match: 0x00B5E960
 // stop: relocation CRC 0x08DCCFAA vs 0x0F5ABD84 (data CRC and all bytes/referents match; scope/$T counter)
 void Asura_Navigation::FromToCombinedPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(10)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_FROMTOCOMBINED)) {
         const Asura_Navigation::FromToCombinedNFParams &xFTCNFParams = static_cast<const Asura_Navigation::FromToCombinedNFParams &>(xParams);
         m_bUseLOF = xFTCNFParams.m_bUseLOF;
         m_fLOFWeight = xFTCNFParams.m_fLOFWeight;
@@ -1608,14 +1608,14 @@ float Asura_Navigation::FromToCombinedPathFindFunctor::CalculateTraversalCost(co
 // Asura_Navigation::FromToCombinedPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::FromToCombinedPathFindFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(10);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_FROMTOCOMBINED);
 } // pdbx: the closing brace's line entry is line 1612
 // match: 0x00B5F4D0
 // Asura_Navigation::FromToCombinedPathFindFunctor::FillNFParams
 void Asura_Navigation::FromToCombinedPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(10)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_FROMTOCOMBINED)) {
         Asura_Navigation::FromToCombinedNFParams &xFTCNFParams = static_cast<Asura_Navigation::FromToCombinedNFParams &>(xParams);
         xFTCNFParams.m_bUseLOF = m_bUseLOF;
         xFTCNFParams.m_fLOFWeight = m_fLOFWeight;
@@ -1704,14 +1704,14 @@ Asura_Navigation::FromToWithRangePathFindFunctor::~FromToWithRangePathFindFuncto
 // Asura_Navigation::FromToWithRangePathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::FromToWithRangePathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 12) ? true : Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_FROMTO_WITHRANGE) ? true : Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 1706
 // match: 0x00B5F860
 // Asura_Navigation::FromToWithRangePathFindFunctor::SetNFParams
 void Asura_Navigation::FromToWithRangePathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(11)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_FROMTOWITHRANGE)) {
         const Asura_Navigation::FromToWithRangeNFParams &xFTWRNFParams = static_cast<const Asura_Navigation::FromToWithRangeNFParams &>(xParams);
         Asura_Any_Type xAnyType;
         if (xFTWRNFParams.m_xBasePos.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
@@ -1758,14 +1758,14 @@ float Asura_Navigation::FromToWithRangePathFindFunctor::CalculateTraversalCost(c
 // Asura_Navigation::FromToWithRangePathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::FromToWithRangePathFindFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(11);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_FROMTOWITHRANGE);
 } // pdbx: the closing brace's line entry is line 1758
 // match: 0x00B5FD00
 // Asura_Navigation::FromToWithRangePathFindFunctor::FillNFParams
 void Asura_Navigation::FromToWithRangePathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(11)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_FROMTOWITHRANGE)) {
         Asura_Navigation::FromToWithRangeNFParams &xFTWRNFParams = static_cast<Asura_Navigation::FromToWithRangeNFParams &>(xParams);
         xFTWRNFParams.m_xBasePos = m_xBasePos;
         xFTWRNFParams.m_fIdealRange = Asura_Maths::Sqrt(m_fIdealRangeSq);
@@ -1877,14 +1877,14 @@ bool Asura_Navigation::AwayFromPathFindFunctor::GoalAchieved(const Asura_Navigat
 // Asura_Navigation::AwayFromPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromPathFindFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(50);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROM);
 } // pdbx: the closing brace's line entry is line 1880
 // match: 0x00B60350
 // Asura_Navigation::AwayFromPathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(50)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROM)) {
         Asura_Navigation::AwayFromNFParams &xAFNFParams = static_cast<Asura_Navigation::AwayFromNFParams &>(xParams);
         xAFNFParams.m_xAwayFromPos = m_xAvoidPos;
         xAFNFParams.m_fDist = m_fDist;
@@ -1928,14 +1928,14 @@ void Asura_Navigation::AwayFromPathFindFunctor::SetFromPosAndWPID(const Asura_Ve
 // Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 50) ? true : Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM) ? true : Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 1927
 // match: 0x00B606A0
 // Asura_Navigation::AwayFromPathFindFunctor::SetNFParams
 void Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(50)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROM)) {
         const Asura_Navigation::AwayFromNFParams &xAFNFParams = static_cast<const Asura_Navigation::AwayFromNFParams &>(xParams);
         Asura_Any_Type xAnyType;
         if (xAFNFParams.m_xAwayFromPos.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
@@ -2061,14 +2061,14 @@ Asura_Navigation::AwayFromCombinedPathFindFunctor::~AwayFromCombinedPathFindFunc
 // Asura_Navigation::AwayFromCombinedPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromCombinedPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 51) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_COMBINED) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2065
 // match: 0x00B60A60
 // stop: relocation CRC 0x42BDCFC3 vs 0x453BBDED (data CRC and all bytes/referents match; scope/$T counter)
 void Asura_Navigation::AwayFromCombinedPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(51)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMCOMBINED)) {
         const Asura_Navigation::AwayFromCombinedNFParams &xAFCNFParams = static_cast<const Asura_Navigation::AwayFromCombinedNFParams &>(xParams);
         m_bUseLOF = xAFCNFParams.m_bUseLOF;
         m_fLOFWeight = xAFCNFParams.m_fLOFWeight;
@@ -2313,13 +2313,13 @@ float Asura_Navigation::AwayFromCombinedPathFindFunctor::CalculateTraversalCost(
 // Asura_Navigation::AwayFromCombinedPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromCombinedPathFindFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(51);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROMCOMBINED);
 } // pdbx: the closing brace's line entry is line 2317
 // match: 0x00B61290
 // Asura_Navigation::AwayFromCombinedPathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromCombinedPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
-    if (xParams.IsBaseOrDerivativeOf(51)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMCOMBINED)) {
         Asura_Navigation::AwayFromCombinedNFParams &xAFCNFParams = static_cast<Asura_Navigation::AwayFromCombinedNFParams &>(xParams);
         xAFCNFParams.m_bUseLOF = m_bUseLOF;
         xAFCNFParams.m_fLOFWeight = m_fLOFWeight;
@@ -2393,14 +2393,14 @@ Asura_Navigation::AwayFromInDirPathFindFunctor::AwayFromInDirPathFindFunctor()
 // Asura_Navigation::AwayFromInDirPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromInDirPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 52) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_INDIRECTION) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2396
 // match: 0x00B61610
 // Asura_Navigation::AwayFromInDirPathFindFunctor::SetNFParams
 void Asura_Navigation::AwayFromInDirPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(52)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMINDIR)) {
         const Asura_Navigation::AwayFromInDirNFParams &xAWIDNFParams = static_cast<const Asura_Navigation::AwayFromInDirNFParams &>(xParams);
         Asura_Any_Type xAnyType;
         if (xAWIDNFParams.m_xDirection.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
@@ -2446,14 +2446,14 @@ float Asura_Navigation::AwayFromInDirPathFindFunctor::CalculateTraversalCost(con
 // Asura_Navigation::AwayFromInDirPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromInDirPathFindFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(52);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROMINDIR);
 } // pdbx: the closing brace's line entry is line 2450
 // match: 0x00B61BD0
 // Asura_Navigation::AwayFromInDirPathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromInDirPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(52)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMINDIR)) {
         Asura_Navigation::AwayFromInDirNFParams &xAWIDNFParams = static_cast<Asura_Navigation::AwayFromInDirNFParams &>(xParams);
         xAWIDNFParams.m_xDirection = m_xDirection;
     }
@@ -2498,14 +2498,14 @@ Asura_Navigation::AwayFromInRangePathFindFunctor::~AwayFromInRangePathFindFuncto
 // Asura_Navigation::AwayFromInRangePathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromInRangePathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 53) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_INRANGE) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2502
 // match: 0x00B61E50
 // Asura_Navigation::AwayFromInRangePathFindFunctor::SetNFParams
 void Asura_Navigation::AwayFromInRangePathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(53)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMINRANGE)) {
         const Asura_Navigation::AwayFromInRangeNFParams &xAWIRNFParams = static_cast<const Asura_Navigation::AwayFromInRangeNFParams &>(xParams);
         Asura_Any_Type xAnyType;
         if (xAWIRNFParams.m_xCentralPosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
@@ -2556,14 +2556,14 @@ bool Asura_Navigation::AwayFromInRangePathFindFunctor::GoalAchieved(const Asura_
 // Asura_Navigation::AwayFromInRangePathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromInRangePathFindFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(53);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROMINRANGE);
 } // pdbx: the closing brace's line entry is line 2560
 // match: 0x00B62350
 // Asura_Navigation::AwayFromInRangePathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromInRangePathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(53)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMINRANGE)) {
         Asura_Navigation::AwayFromInRangeNFParams &xAWIRNFParams = static_cast<Asura_Navigation::AwayFromInRangeNFParams &>(xParams);
         xAWIRNFParams.m_xCentralPosition = m_xCentralPosition;
         xAWIRNFParams.m_fMaxDistanceFromCenter = Asura_Maths::Sqrt(m_fMaxDistanceFromCenterSQ);
@@ -2791,14 +2791,14 @@ bool Asura_Navigation::BreadthFirstFunctor::IsSearchInvalidated(const Asura_Coll
 // Asura_Navigation::BreadthFirstFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::BreadthFirstFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 100) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_BREADTHFIRST) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2795
 // match: 0x00B62E10
 // Asura_Navigation::BreadthFirstFunctor::SetNFParams
 void Asura_Navigation::BreadthFirstFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(100)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_BREADTHFIRST)) {
         const Asura_Navigation::BreadthFirstNFParams &xBFNFParams = static_cast<const Asura_Navigation::BreadthFirstNFParams &>(xParams);
         m_fRange = xBFNFParams.m_fRange;
     }
@@ -2827,14 +2827,14 @@ bool Asura_Navigation::BreadthFirstFunctor::VerifyInputData()
 // Asura_Navigation::BreadthFirstFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::BreadthFirstFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(100);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_BREADTHFIRST);
 } // pdbx: the closing brace's line entry is line 2831
 // match: 0x00B63090
 // Asura_Navigation::BreadthFirstFunctor::FillNFParams
 void Asura_Navigation::BreadthFirstFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(100)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_BREADTHFIRST)) {
         Asura_Navigation::BreadthFirstNFParams &xBFNFParams = static_cast<Asura_Navigation::BreadthFirstNFParams &>(xParams);
         xBFNFParams.m_fRange = m_fRange;
     }
@@ -3063,14 +3063,14 @@ void Asura_Navigation::InDirectionFunctor::SetStartWPID(const unsigned int uWPID
 // Asura_Navigation::InDirectionFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::InDirectionFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 101) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_INDIRECTION) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3065
 // match: 0x00B63D80
 // Asura_Navigation::InDirectionFunctor::SetNFParams
 void Asura_Navigation::InDirectionFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(101)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIR)) {
         const Asura_Navigation::BreadthFirstInDirNFParams &xBFIDNFParams = static_cast<const Asura_Navigation::BreadthFirstInDirNFParams &>(xParams);
         Asura_Any_Type xAnyType;
         if (xBFIDNFParams.m_xDirection.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
@@ -3121,14 +3121,14 @@ float Asura_Navigation::InDirectionFunctor::CalculateTraversalCost(const Asura_N
 // Asura_Navigation::InDirectionFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::InDirectionFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(101);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIR);
 } // pdbx: the closing brace's line entry is line 3125
 // match: 0x00B64340
 // Asura_Navigation::InDirectionFunctor::FillNFParams
 void Asura_Navigation::InDirectionFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(101)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIR)) {
         Asura_Navigation::BreadthFirstInDirNFParams &xBFIDNFParams = static_cast<Asura_Navigation::BreadthFirstInDirNFParams &>(xParams);
         xBFIDNFParams.m_xDirection = m_xDirection;
     }
@@ -3153,14 +3153,14 @@ Asura_Navigation::InDirectionToIdealFunctor::InDirectionToIdealFunctor()
 // Asura_Navigation::InDirectionToIdealFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::InDirectionToIdealFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 102) ? true : Asura_Navigation::InDirectionFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_SEARCHFUNCTOR_INDIRECTION_TOIDEAL) ? true : Asura_Navigation::InDirectionFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3154
 // match: 0x00B645A0
 // Asura_Navigation::InDirectionToIdealFunctor::SetNFParams
 void Asura_Navigation::InDirectionToIdealFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::InDirectionFunctor::SetNFParams(xOwnerBehaviour, xParams);
-    if (xParams.IsBaseOrDerivativeOf(102)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIRTOIDEAL)) {
         const Asura_Navigation::BreadthFirstInDirToIdealNFParams &xBFIDTINFParams = static_cast<const Asura_Navigation::BreadthFirstInDirToIdealNFParams &>(xParams);
         m_fIdealDistanceSq = xBFIDTINFParams.m_fIdealDistance;
         m_fIdealDistanceSq = m_fIdealDistanceSq * m_fIdealDistanceSq;
@@ -3193,14 +3193,14 @@ bool Asura_Navigation::InDirectionToIdealFunctor::VisitNode(const Asura_Navigati
 // Asura_Navigation::InDirectionToIdealFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::InDirectionToIdealFunctor::CreateNFParams()
 {
-    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(102);
+    return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIRTOIDEAL);
 } // pdbx: the closing brace's line entry is line 3197
 // match: 0x00B648F0
 // Asura_Navigation::InDirectionToIdealFunctor::FillNFParams
 void Asura_Navigation::InDirectionToIdealFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::InDirectionFunctor::FillNFParams(xParams);
-    if (xParams.IsBaseOrDerivativeOf(102)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIRTOIDEAL)) {
         Asura_Navigation::BreadthFirstInDirToIdealNFParams &xBFIDTINFParams = static_cast<Asura_Navigation::BreadthFirstInDirToIdealNFParams &>(xParams);
         xBFIDTINFParams.m_fIdealDistance = Asura_Maths::Sqrt(m_fIdealDistanceSq);
     }
@@ -3249,7 +3249,7 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathRefineFunctor:
 // Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 500) ? true : Asura_Navigation::NavigationFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_REFINEFUNCTOR_BASE) ? true : Asura_Navigation::NavigationFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3253
 
 
@@ -3291,7 +3291,7 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathSmoothFunctor:
 // Asura_Navigation::PathSmoothFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::PathSmoothFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 510) ? true : Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_REFINEFUNCTOR_SMOOTH) ? true : Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3294
 // match: 0x00B64E80
 // Asura_Navigation::PathSmoothFunctor::WaypointIsValidForRemoval
@@ -3604,7 +3604,7 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathStripAndSmooth
 // Asura_Navigation::PathStripAndSmoothFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::PathStripAndSmoothFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
-    return (iSearchFunctorType == 511) ? true : Asura_Navigation::PathSmoothFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
+    return (iSearchFunctorType == AXON_REFINEFUNCTOR_STRIPANDSMOOTH) ? true : Asura_Navigation::PathSmoothFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3608
 // match: 0x00B65E80
 // stop: incomplete: lifted draft (SIZE 300 vs 280 bytes)
