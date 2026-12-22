@@ -28,11 +28,11 @@ static Asura_GUIMenu_Root::ConvertOldStyleFlagsMappings g_axConvertListboxStyleF
 };
 
 // data: 0x01A2EB80
-float dbg_fDragMomentum = 1.0f;
+static float dbg_fDragMomentum = 1.0f;
 // data: 0x01A2EB84
-float dbg_fDragFriction = 20.0f;
+static float dbg_fDragFriction = 20.0f;
 // data: 0x01A2EB88
-float dbg_fMaxDragVelocity = 30.0f;
+static float dbg_fMaxDragVelocity = 30.0f;
 
 // data: 0x01A2EB8C
 bool Asura_GUIMenu_Widget_ListBox::s_bShouldUpdate = true;
@@ -1273,8 +1273,8 @@ float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement
     fOffset -= m_fDisplayScrollOffset;
     return fOffset;
 }
+
 // match: 0x00FD47B0
-// stop: byte-identical; relocation CRC differs (match.exe finds no ucIgnore scope / RTC $LN numbering that fits)
 void Asura_GUIMenu_Widget_ListBox::Update(float fElapsedTime) {
 
 
@@ -1803,8 +1803,8 @@ float Asura_GUIMenu_Widget_ListBox::GetMaxListOffset() const
 
     return fOffset;
 }
+
 // match: 0x00FD6C10
-// stop: byte-identical; relocation CRC differs (match.exe finds no ucIgnore scope / RTC $LN numbering that fits)
 unsigned int Asura_GUIMenu_Widget_ListBox::ProcessInputActivity(const Asura_GUIMenu_Input &xInput) {
     unsigned int uButtonsTrapped = 0;
     const unsigned int uButtonPresses = xInput.m_uButtonPresses;
