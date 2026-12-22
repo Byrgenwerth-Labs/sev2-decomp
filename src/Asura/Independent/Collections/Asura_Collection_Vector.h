@@ -668,19 +668,19 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
 
 
 
+// match: 0x018837E0
+template <class T>
+inline bool Asura_Collection_Vector<T>::PopBack()
+{
+    if (m_uSize > 0) {
 
+        const unsigned int uIndex = m_uSize - 1;
 
+        return EraseIndex(uIndex);
+    }
+    else {
 
-
-
-
-
-
-
-
-
-
-
+        return false; } }
 // match: 0x00D23FF0
 template <class T>
 inline void Asura_Collection_Vector<T>::Clear()
