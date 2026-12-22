@@ -17,10 +17,10 @@
 #include "Inventory/Sniper2_InventoryItem_Messages.h"
 #include "Inventory/Sniper2_Inventory_Group.h"
 #include "Inventory/Sniper2_Inventory_System.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 
 
 
@@ -191,223 +191,223 @@ bool Sniper2_Inventory_Item::DoesClientStateMatchServerState(const Sniper2_Clien
 
 
 
+
 // match: 0x016A8260
-// stop: REFERENT ucIgnore count mismatch (our body vs target's 7 ucIgnore statics)
 bool Sniper2_Inventory_Item::RequestIdling(Sniper2_Inventory_Item::State eSourceState, const bool bInstant, const unsigned int uTransitionType)
 {
-
-
-    if (!GetCanUseIdling(bInstant, uTransitionType)) {
-        return false;
-    }
+    if (!GetCanUseIdling(bInstant, uTransitionType)) { return false; }
 
     bool bSuccess = false;
-    switch (eSourceState) {
+
+
+    switch (eSourceState)
+    {
     case INACTIVE:
-        if (bInstant) {
-            bSuccess = RequestStateChange(IDLING);
-        } else if (IsStateValid(ACTIVATING)) {
-            bSuccess = RequestStateChange(ACTIVATING);
-        } else if (IsStateValid(BEGIN_IDLING)) {
-            bSuccess = RequestStateChange(BEGIN_IDLING);
-        } else if (IsStateValid(IDLING)) {
-            bSuccess = RequestStateChange(IDLING);
-        } else {
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
+        {
+            if (bInstant)
+            {
+                bSuccess = RequestStateChange(IDLING);
+            }
+            else
+            {
+                if (IsStateValid(ACTIVATING))
+                {
+                    bSuccess = RequestStateChange(ACTIVATING);
+                }
+                else if (IsStateValid(BEGIN_IDLING))
+                {
+                    bSuccess = RequestStateChange(BEGIN_IDLING);
+                }
+                else if (IsStateValid(IDLING))
+                {
+                    bSuccess = RequestStateChange(IDLING);
+                }
+                else
+                {
+                    ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
+                }
+            }
+            break;
         }
-        break;
+
     case BEGIN_IDLING:
-        break;
+        {
+            break;
+        }
+
     case END_IDLING:
-        if (bInstant) {
-            bSuccess = RequestStateChange(IDLING);
-        } else if (IsStateValid(BEGIN_IDLING)) {
-            bSuccess = RequestStateChange(BEGIN_IDLING);
-        } else if (IsStateValid(IDLING)) {
-            bSuccess = RequestStateChange(IDLING);
-        } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
+        {
+            if (bInstant)
+            {
+                bSuccess = RequestStateChange(IDLING);
+            }
+            else
+            {
+                if (IsStateValid(BEGIN_IDLING))
+                {
+                    bSuccess = RequestStateChange(BEGIN_IDLING);
+                }
+                else if (IsStateValid(IDLING))
+                {
+                    bSuccess = RequestStateChange(IDLING);
+                }
+                else
+                {
+                    ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
+                }
+            }
+            break;
         }
-        break;
+
+
+
     case IDLING:
-        break;
+        {
+            break;
+        }
+
+
     case BEGIN_USING:
-        if (m_eItemType <= SNIPER2_INVENTORYITEMTYPE_SCOPEDRIFLE && m_uCurrentUsageType == 1u && bInstant) {
-            if (IsStateValid(IDLING)) {
-                bSuccess = RequestStateChange(IDLING);
+        {
+            if (m_eItemType <= SNIPER2_INVENTORYITEMTYPE_SCOPEDRIFLE && m_uCurrentUsageType == 1u && bInstant)
+            {
+                if (IsStateValid(IDLING))
+                {
+                    bSuccess = RequestStateChange(IDLING);
+                }
             }
-        } else {
+            else
+            {
+                ASURA_ASSERT(!bInstant, "Cannot transition from \"BEGIN_USING\" state to \"IDLING\" instantly.");
 
+                bool bSkipUsing = false;
+                if (GetParentSystem().IsServerSide())
+                {
 
+                    bSkipUsing = true;
+                }
 
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT(!bInstant, "Cannot transition from \"BEGIN_USING\" state to \"IDLING\" instantly.");
-            bool bSkipUsing = false;
-            if (GetParentSystem().IsServerSide()) {
-                bSkipUsing = true;
+                if (IsStateValid(USING) && !bSkipUsing)
+                {
+                    bSuccess = RequestStateChange(USING);
+                }
+                else if (IsStateValid(END_USING))
+                {
+                    bSuccess = RequestStateChange(END_USING);
+                }
+                else if (IsStateValid(BEGIN_IDLING))
+                {
+                    bSuccess = RequestStateChange(BEGIN_IDLING);
+                }
+                else if (IsStateValid(IDLING))
+                {
+                    bSuccess = RequestStateChange(IDLING);
+                }
+                else
+                {
+                    ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
+                }
             }
-            if (IsStateValid(USING) && !bSkipUsing) {
-                bSuccess = RequestStateChange(USING);
-            } else if (IsStateValid(END_USING)) {
-                bSuccess = RequestStateChange(END_USING);
-            } else if (IsStateValid(BEGIN_IDLING)) {
-                bSuccess = RequestStateChange(BEGIN_IDLING);
-            } else if (IsStateValid(IDLING)) {
-                bSuccess = RequestStateChange(IDLING);
-            } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-                ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
-            }
+            break;
         }
-        break;
+
+
     case USING:
-        if (m_eItemType <= SNIPER2_INVENTORYITEMTYPE_SCOPEDRIFLE && m_uCurrentUsageType == 1u && bInstant) {
-            if (IsStateValid(IDLING)) {
-                bSuccess = RequestStateChange(IDLING);
+        {
+            if (m_eItemType <= SNIPER2_INVENTORYITEMTYPE_SCOPEDRIFLE && m_uCurrentUsageType == 1u && bInstant)
+            {
+                if (IsStateValid(IDLING))
+                {
+                    bSuccess = RequestStateChange(IDLING);
+                }
             }
-        } else {
+            else
+            {
+                ASURA_ASSERT(!bInstant, "Cannot transition from \"USING\" state to \"IDLING\" instantly.");
 
-
-
-
-
-
-
-
-
-            ASURA_ASSERT(!bInstant, "Cannot transition from \"USING\" state to \"IDLING\" instantly.");
-            if (IsStateValid(END_USING)) {
-                bSuccess = RequestStateChange(END_USING);
-            } else if (IsStateValid(BEGIN_IDLING)) {
-                bSuccess = RequestStateChange(BEGIN_IDLING);
-            } else if (IsStateValid(IDLING)) {
-                bSuccess = RequestStateChange(IDLING);
-            } else {
-
-
-
-
-
-
-
-
-                ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
+                if (IsStateValid(END_USING))
+                {
+                    bSuccess = RequestStateChange(END_USING);
+                }
+                else if (IsStateValid(BEGIN_IDLING))
+                {
+                    bSuccess = RequestStateChange(BEGIN_IDLING);
+                }
+                else if (IsStateValid(IDLING))
+                {
+                    bSuccess = RequestStateChange(IDLING);
+                }
+                else
+                {
+                    ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
+                }
             }
+
+            m_uPreviousUsageType = m_uCurrentUsageType;
+
+            break;
         }
-        m_uPreviousUsageType = m_uCurrentUsageType;
-        break;
+
+
     case END_USING:
     case DEACTIVATING:
-        break;
+        {
+            break;
+        }
+
     default:
-
-
-
-
-
-
-
-
-
-        ASURA_ASSERT(false, "Unexpected state to commence idle from.");
-        break;
+        {
+            ASURA_ASSERT(false, "Unexpected state to commence idle from.");
+            break;
+        }
     }
 
-    if (bSuccess) {
+
+    if (bSuccess)
+    {
         const Sniper2_Inventory_System &xParentSystem = GetParentSystem();
-        if (xParentSystem.IsMaster() && eSourceState != INACTIVE && !m_bForcingDestinationState) {
+
+
+        if (xParentSystem.IsMaster() && eSourceState != INACTIVE && !m_bForcingDestinationState)
+        {
             Asura_Message *pxMessage = Asura_Network::CreateMessage(32836, sizeof(Sniper2_Message_InventoryItem_BeginIdling), 0, NULL);
-            if (pxMessage != NULL) {
+            if (pxMessage != NULL)
+            {
                 const unsigned int uOwnerGuid = xParentSystem.GetOwnerGuid();
+
                 Sniper2_Message_InventoryItem_BeginIdling *pxData = static_cast<Sniper2_Message_InventoryItem_BeginIdling *>(pxMessage->GetData());
-                if (pxData != NULL) {
+                if (pxData != NULL)
+                {
                     const unsigned int uUsageType = GetCurrentUsageType();
                     const unsigned int uGroupHash = m_xParentGroup.GetHash();
+
                     pxData->SetGroupHash(uGroupHash);
                     pxData->SetItemHash(m_uBlueprintHash);
                     pxData->SetTransitionType(uTransitionType);
                     pxData->SetUsageType(uUsageType);
                     pxData->SetQuantity(GetMessagedQuantity());
                 }
+
                 pxMessage->SetFromGuid(uOwnerGuid);
                 pxMessage->SetToGuid(uOwnerGuid);
+
                 Asura_Network::Send(pxMessage, true, true);
             }
         }
 
+
         m_eSourceState = eSourceState;
         m_eDestinationState = IDLING;
+
         m_uCurrentTransitionType = uTransitionType;
         return true;
-    } else {
+    }
+    else
+    {
         return false;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -542,185 +542,185 @@ bool Sniper2_Inventory_Item::RequestNextIdlingState()
 
 
 
+
 // match: 0x016A9330
-// stop: incomplete: 340 bytes differ in RequestUsing
 bool Sniper2_Inventory_Item::RequestUsing(Sniper2_Inventory_Item::State eSourceState, const unsigned int uUsageType, const unsigned int uTransitionType)
 {
-
-
     const Sniper2_Inventory_System &xParentSystem = GetParentSystem();
-    if (!GetCanUseUsageType(uUsageType, uTransitionType) && xParentSystem.IsMaster()) {
+
+    if (!GetCanUseUsageType(uUsageType, uTransitionType) && xParentSystem.IsMaster())
+    {
         return false;
-    } else {
+    }
+    else
+    {
         bool bSuccess = false;
-        switch (eSourceState) {
+
+
+        switch (eSourceState)
+        {
         case INACTIVE:
         case DEACTIVATING:
-            if (!m_bHasNewState || m_eNewState != IDLING) {
-                RequestActivation(true, 0u);
+            {
+                if (!m_bHasNewState || m_eNewState != IDLING)
+                {
+                    RequestActivation(true, 0u);
+                }
+
+                m_uPendingUsageType = uUsageType;
+                m_uPendingTransitionType = uTransitionType;
+                return true;
             }
-            m_uPendingUsageType = uUsageType;
-            m_uPendingTransitionType = uTransitionType;
-            return true;
+
         case ACTIVATING:
-            m_uPendingUsageType = uUsageType;
-            m_uPendingTransitionType = uTransitionType;
-            return true;
+            {
+                m_uPendingUsageType = uUsageType;
+                m_uPendingTransitionType = uTransitionType;
+                return true;
+            }
+
         case BEGIN_IDLING:
         case END_USING:
-            m_uPendingUsageType = uUsageType;
-            return true;
-        case IDLING:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT((GetCurrentUsageType() == UT_NONE), "Usage-type has not been reset.");
-            if (IsStateValid(END_IDLING)) {
-                bSuccess = RequestStateChange(END_IDLING);
-            } else if (IsStateValid(BEGIN_USING)) {
-                bSuccess = RequestStateChange(BEGIN_USING);
-            } else if (IsStateValid(USING)) {
-                bSuccess = RequestStateChange(USING);
-            } else {
-
-
-
-
-
-
-
-
-
-                ASURA_ASSERT(false, "State \"USING\" is not valid - you cannot begin usage.");
+            {
+                m_uPendingUsageType = uUsageType;
+                return true;
             }
-            m_uCurrentUsageType = uUsageType;
-            m_uPendingUsageType = UT_NONE;
-            break;
-        case USING:
-            if (m_uCurrentUsageType != uUsageType) {
-                if (IsStateValid(END_USING)) {
-                    bSuccess = RequestStateChange(END_USING);
-                } else if (IsStateValid(BEGIN_IDLING)) {
-                    bSuccess = RequestStateChange(BEGIN_IDLING);
-                } else if (IsStateValid(IDLING)) {
-                    bSuccess = RequestStateChange(IDLING);
-                } else if (IsStateValid(END_IDLING)) {
+
+
+        case IDLING:
+            {
+                ASURA_ASSERT((GetCurrentUsageType() == UT_NONE), "Usage-type has not been reset.");
+
+
+                if (IsStateValid(END_IDLING))
+                {
                     bSuccess = RequestStateChange(END_IDLING);
-                } else if (IsStateValid(BEGIN_USING)) {
+                }
+                else if (IsStateValid(BEGIN_USING))
+                {
                     bSuccess = RequestStateChange(BEGIN_USING);
-                } else if (IsStateValid(USING)) {
+                }
+                else if (IsStateValid(USING))
+                {
                     bSuccess = RequestStateChange(USING);
-                } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                }
+                else
+                {
                     ASURA_ASSERT(false, "State \"USING\" is not valid - you cannot begin usage.");
                 }
-                m_uPendingUsageType = uUsageType;
-            } else {
-                bSuccess = true;
+
+                m_uCurrentUsageType = uUsageType;
                 m_uPendingUsageType = UT_NONE;
+
+                break;
             }
-            break;
+
+
+
+
+
+
+        case USING:
+            {
+                if (m_uCurrentUsageType != uUsageType)
+                {
+
+                    if (IsStateValid(END_USING))
+                    {
+                        bSuccess = RequestStateChange(END_USING);
+                    }
+                    else if (IsStateValid(BEGIN_IDLING))
+                    {
+                        bSuccess = RequestStateChange(BEGIN_IDLING);
+                    }
+                    else if (IsStateValid(IDLING))
+                    {
+                        bSuccess = RequestStateChange(IDLING);
+                    }
+                    else if (IsStateValid(END_IDLING))
+                    {
+                        bSuccess = RequestStateChange(END_IDLING);
+                    }
+                    else if (IsStateValid(BEGIN_USING))
+                    {
+                        bSuccess = RequestStateChange(BEGIN_USING);
+                    }
+                    else if (IsStateValid(USING))
+                    {
+                        bSuccess = RequestStateChange(USING);
+                    }
+                    else
+                    {
+                        ASURA_ASSERT(false, "State \"USING\" is not valid - you cannot begin usage.");
+                    }
+
+                    m_uPendingUsageType = uUsageType;
+                }
+                else
+                {
+                    bSuccess = true;
+                    m_uPendingUsageType = UT_NONE;
+                }
+                break;
+            }
+
+
+        case END_IDLING:
+        case BEGIN_USING:
+            {
+                break;
+            }
+
         default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT(false, "Unexpected state to commence usage from.");
-            return false;
+            {
+                ASURA_ASSERT(false, "Unexpected state to commence usage from.");
+                return false;
+            }
         }
 
-        if (bSuccess) {
-            if (xParentSystem.IsMaster() && !m_bForcingDestinationState) {
+
+        if (bSuccess)
+        {
+
+            if (xParentSystem.IsMaster() && !m_bForcingDestinationState)
+            {
                 Asura_Message *pxMessage = Asura_Network::CreateMessage(32835, sizeof(Sniper2_Message_InventoryItem_BeginUsing), 0, NULL);
-                if (pxMessage != NULL) {
+                if (pxMessage != NULL)
+                {
                     const unsigned int uOwnerGuid = xParentSystem.GetOwnerGuid();
+
                     Sniper2_Message_InventoryItem_BeginUsing *pxData = static_cast<Sniper2_Message_InventoryItem_BeginUsing *>(pxMessage->GetData());
-                    if (pxData != NULL) {
+                    if (pxData != NULL)
+                    {
                         const unsigned int uGroupHash = m_xParentGroup.GetHash();
+
                         pxData->SetGroupHash(uGroupHash);
                         pxData->SetItemHash(m_uBlueprintHash);
                         pxData->SetTransitionType(uTransitionType);
                         pxData->SetUsageType(uUsageType);
                         pxData->SetQuantity(GetMessagedQuantity());
                     }
+
                     pxMessage->SetFromGuid(uOwnerGuid);
                     pxMessage->SetToGuid(uOwnerGuid);
+
                     Asura_Network::Send(pxMessage, true, true);
                 }
             }
 
+
             m_eSourceState = eSourceState;
             m_eDestinationState = USING;
+
             m_uCurrentTransitionType = uTransitionType;
             return true;
-        } else {
+        }
+        else
+        {
             return false;
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

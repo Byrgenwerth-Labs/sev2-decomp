@@ -958,15 +958,15 @@ bool Asura_StringUtil::GetIntegralValue(const char *szToConvert, T *piValue, boo
 
             if (c >= 'a' && c <= 'f')
             {
-                newtotal = (total << 4) + (c - 'a' + 10);
+                newtotal = (total * 16) + (c - 'a' + 10);
             }
             else if (c >= 'A' && c <= 'F')
             {
-                newtotal = (total << 4) + (c - 'A' + 10);
+                newtotal = (total * 16) + (c - 'A' + 10);
 
             } else {
 
-                newtotal = (total << 4) + (c - '0');
+                newtotal = (total * 16) + (c - '0');
             }
 
             if (!bAllowNegativeNumbers && newtotal < total)
@@ -994,7 +994,7 @@ bool Asura_StringUtil::GetIntegralValue(const char *szToConvert, T *piValue, boo
             {
 
 
-                if (newtotal - 1 > newtotal && !*nptr && sign == '-' && newtotal <= T(0) && newtotal != T(0))
+                if (static_cast<T>(newtotal - 1) > newtotal && !*nptr && sign == '-' && newtotal <= T(0) && newtotal != T(0))
                 { // RULE-EXCEPTION: R17, target emits an empty branch here (line 1005 holds only its jump)
 
 

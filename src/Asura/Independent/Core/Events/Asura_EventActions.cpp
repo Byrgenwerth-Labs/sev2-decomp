@@ -297,40 +297,41 @@ bool Asura_EventAction_SubActionCollection::CanCreateCache(const Asura_EventCont
 
 
 
+
 // match: 0x00D07620
-// stop: incomplete: needs Asura_CollectionHelper_Serialisation::ReadFromChunkStream definition (static inline)
 // Asura_EventAction_SubActionCollection::ReadFromChunkStream
 bool Asura_EventAction_SubActionCollection::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
+
+
     unsigned int uVersion;
     xStream >> uVersion;
+
     switch (uVersion) {
     case 1u:
         {
+
             m_fTimeDelay = 0.0f;
+
+
             const Asura_AbstractClassFactory<Asura_EventAction> &xClassFactory = Asura_EventAction::GetClassFactory();
             return Asura_CollectionHelper_Serialisation::ReadFromChunkStream<SubActionCollection, Asura_EventAction>(xClassFactory, m_xSubActionCollection, xStream);
         }
     case 2u:
         {
+
             xStream >> m_fTimeDelay;
+
+
             const Asura_AbstractClassFactory<Asura_EventAction> &xClassFactory = Asura_EventAction::GetClassFactory();
             return Asura_CollectionHelper_Serialisation::ReadFromChunkStream<SubActionCollection, Asura_EventAction>(xClassFactory, m_xSubActionCollection, xStream);
         }
     default:
+        {
 
-
-
-
-
-
-
-
-
-
-
-        ASURA_ASSERTF(false, "Unexpected chunk version found when reading \"Asura_EventAction_SubActionCollection\" (found %d, current %d).", uVersion, s_uChunkVersion);
-        return false;
+            ASURA_ASSERTF(false, "Unexpected chunk version found when reading \"Asura_EventAction_SubActionCollection\" (found %d, current %d).", uVersion, s_uChunkVersion);
+            return false;
+        }
     }
 }
 
@@ -342,7 +343,6 @@ bool Asura_EventAction_SubActionCollection::ReadFromChunkStream(Asura_Chunk_Stre
 
 
 // match: 0x00D077E0
-// stop: incomplete: needs Asura_CollectionHelper_Serialisation::WriteToChunkStream definition (static inline)
 // Asura_EventAction_SubActionCollection::WriteToChunkStream
 bool Asura_EventAction_SubActionCollection::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
