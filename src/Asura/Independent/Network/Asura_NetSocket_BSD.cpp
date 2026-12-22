@@ -44,7 +44,7 @@ union Asura_NetSocket_BSD_AddressUnion {
 
 
 // match: 0x01067B60
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (socket, WSAGetLastError, inet_addr, htons, bind, closesocket, getsockname, ntohs).
+// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 bool Asura_NetSocket_BSD::API_Bind(Asura_NetAddress xInAddress, unsigned short &usPort)
 {
     Asura_NetSocket_BSD_AddressUnion xAddress;
@@ -168,8 +168,8 @@ bool Asura_NetSocket_BSD::API_Bind(Asura_NetAddress xInAddress, unsigned short &
 
 
 
+
 // match: 0x010685C0
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (closesocket).
 void Asura_NetSocket_BSD::API_Close()
 {
     if (m_bConnected) {
@@ -179,7 +179,7 @@ void Asura_NetSocket_BSD::API_Close()
 }
 
 // match: 0x01068640
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (select, recvfrom, WSAGetLastError, ntohs).
+// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 bool Asura_NetSocket_BSD::API_ReceiveMessages()
 {
     Asura_InternetSimulation::Update(this, Asura_NetSocket::HandleMessage_Callback);
@@ -243,7 +243,7 @@ bool Asura_NetSocket_BSD::API_ReceiveMessages()
 
 
 // match: 0x01068C60
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (select).
+// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 bool Asura_NetSocket_BSD::API_SendTo(const Asura_NetSocket_MessageInfo *pxMessageInfo)
 {
     fd_set xFDSet;
@@ -264,7 +264,7 @@ bool Asura_NetSocket_BSD::API_SendTo(const Asura_NetSocket_MessageInfo *pxMessag
 }
 
 // match: 0x01068E80
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (setsockopt).
+// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 void Asura_NetSocket_BSD::API_SetBroadcastEnabled(bool bEnabled)
 {
     int iBroadcast = bEnabled ? 1 : 0;
@@ -276,15 +276,15 @@ void Asura_NetSocket_BSD::API_SetBroadcastEnabled(bool bEnabled)
 
 
 
+
 // match: 0x01068FA0
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (WSAGetLastError).
 int Asura_NetSocket_BSD::API_GetLastError()
 {
     return WSAGetLastError();
 }
 
 // match: 0x01069000
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (inet_addr).
+// stop: incomplete: written before the winsock2.h imports were right; statements and lines still differ from the target
 void Asura_NetSocket_BSD::GetAddressFromString(const char *szAddress, unsigned int *puAddress, unsigned short *pusPort)
 {
     if (szAddress != NULL) {
@@ -333,8 +333,8 @@ void Asura_NetSocket_BSD::GetAddressFromString(const char *szAddress, unsigned i
 
 
 
+
 // match: 0x01069210
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp (inet_ntoa).
 const char *Asura_NetSocket_BSD::GetStringFromAddress(unsigned int uAddress, unsigned short usPort)
 {
     static char szAddress[22];

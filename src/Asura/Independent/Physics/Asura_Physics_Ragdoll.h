@@ -574,8 +574,8 @@ public:
     void ApplyImpulse(const Asura_AVector3 &);
 
 
+
     // match: 0x01110B20
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void ApplyImpulse(const Asura_AVector3 &xImpulse, const bool bIgnoreMass)
     {
         m_xPendingLinearImpulse += bIgnoreMass ? xImpulse : xImpulse * GetInvMass();

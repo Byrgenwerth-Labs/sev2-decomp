@@ -1225,8 +1225,8 @@ void Sniper2_Actor_Camera::UpdateThirdPerson(const Sniper2_ClientEntity_Actor &x
     UpdatePhysics(xOwnerActor, xCollisionPoint, xDesiredOffsetPos, xCollisionDirection, fAllowedDistance);
     InterpolatePosition(xCollisionPoint, xCollisionDirection, xDesiredOffsetPos, fAllowedDistance);
 }
+
 // match: 0x01769B30
-// Sniper2_Actor_Camera::UpdateADSCam
 void Sniper2_Actor_Camera::UpdateADSCam(const Sniper2_ClientEntity_Actor &xOwnerActor) {
     const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = xOwnerActor.GetCurrentWeapon();
     if (pxWeapon != NULL) {

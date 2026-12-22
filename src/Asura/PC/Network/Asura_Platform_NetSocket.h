@@ -1,5 +1,5 @@
 #pragma once
-
+#include <winsock2.h>
 class CSteamID;
 
 // pdbx: 0x9A2F, 16 bytes
