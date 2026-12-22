@@ -122,6 +122,7 @@
 #include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Sniper2_Messages.h"
 #include "Core/Asura_TextureManagement.h"
+#include "Rendering/Sniper2_Primitive_Render.h"
 
 
 
@@ -154,7 +155,6 @@ enum STARTUP_STATE {
 
 
 static const char *const szASURA_AUDIO_STREAMING_META_FILENAME = "Sounds\\StreamingSounds.ssm";
-static const char *szSNIPER2_PRIMITIVE_RENDER_ANIMATIONEVENT = "AnimationEvent";
 
 static const float fSNIPER2_MAX_TIME_UPDATING_OCCLUSIONS = 1.0f / 3000.0f;
 static const float fSNIPER2_MAX_FRAMERATE = 30.0f;

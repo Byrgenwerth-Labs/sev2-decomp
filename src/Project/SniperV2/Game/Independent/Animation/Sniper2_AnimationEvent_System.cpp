@@ -10,7 +10,7 @@
 #include "Shakes/Asura_Shake_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
-
+#include "Rendering/Sniper2_Primitive_Render.h"
 // data: 0x019D5E08
 const float fSNIPER2_ANIMATION_IMPACT_LOS_TEST_NUDGE = 0.1f;
 
