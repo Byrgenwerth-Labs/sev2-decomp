@@ -1031,8 +1031,8 @@ break;
 
 
 
-
 // match: 0x01476DA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_Tank_Movement::SwitchToTraversalState(Sniper2_Behaviour_Tank_Movement::TRAVERSAL_STATE eState)
 {
     switch (m_eTraversalState) {

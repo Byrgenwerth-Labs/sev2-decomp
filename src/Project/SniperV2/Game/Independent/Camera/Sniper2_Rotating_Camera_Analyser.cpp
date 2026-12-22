@@ -427,8 +427,8 @@ bool Sniper2_Rotating_Camera_Analyser::DoLOSTest(const Asura_Vector_3 &xPos, con
 
     return true;
 }
+
 // match: 0x01791AA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Rotating_Camera_Analyser::RenderDebugInfo
 void Sniper2_Rotating_Camera_Analyser::RenderDebugInfo() {
     for (unsigned int u = 0; u < s_uLastNumSteps; u++)

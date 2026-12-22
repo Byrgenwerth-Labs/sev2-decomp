@@ -7,7 +7,7 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_NetMsg.h"
 #include "Network/Asura_Network.h"
-
+#include "Actor/Sniper2_Actor_AnimStateData.h"
 
 
 

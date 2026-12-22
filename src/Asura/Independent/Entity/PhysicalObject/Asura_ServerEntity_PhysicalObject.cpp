@@ -2368,8 +2368,8 @@ void Asura_ServerEntity_PhysicalObject::CreateAndInitialiseBrain()
         } }
 }
 // match: 0x00E3B280
-void Asura_ServerEntity_PhysicalObject::ShutdownAndDestroyBrain()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_ServerEntity_PhysicalObject::ShutdownAndDestroyBrain() {
     if (GetBrain()) {
 
         GetBrain()->Shutdown();

@@ -47,7 +47,7 @@ public:
     };
     // match: 0x0143FBC0
     static Sniper2_ServerEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
-    static const Asura_Hashed_List<Sniper2_ServerEntity_Vehicle> *GetList();
+    static const Asura_Hashed_List<Sniper2_ServerEntity_Vehicle> *GetList() { return &s_xList; } // match: 0x014D5350
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -98,7 +98,7 @@ public:
     // match: 0x01584540
     bool IsVehicleDestroyed() const { return m_bIsDestroyed; }
     void DismountAllPassengers();
-    unsigned int GetPassengerGuid(unsigned int uIndex) const;
+    unsigned int GetPassengerGuid(unsigned int uIndex) const { return m_auPassengers[uIndex]; } // match: 0x014D65A0
     void SetPassengerGuid(unsigned int, unsigned int);
     virtual bool IsAPassenger(const unsigned int uGuid) const; // vtable +0x7C
     virtual unsigned int CountPassengers() const; // vtable +0x80

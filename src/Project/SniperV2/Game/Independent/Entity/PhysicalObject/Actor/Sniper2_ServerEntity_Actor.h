@@ -342,7 +342,7 @@ public:
     void RestoreHealth();
     void RegenHealth();
     bool IsImmuneToRegularDamage() const;
-    void ActivateBulletCamInvulnerability();
+    void ActivateBulletCamInvulnerability() { m_fInvulnerabilityTimer = m_fPostBulletCamInvulnerabilityTime; } // match: 0x01774620
     // match: 0x01544E80
     float GetIncapacitatedTimer() const { return m_fIncapacitatedTimer; }
     void SetIncapacitatedTimer();

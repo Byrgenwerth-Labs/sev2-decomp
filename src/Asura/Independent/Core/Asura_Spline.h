@@ -332,12 +332,12 @@ template <typename T> void Asura_Spline<T>::CalculateLengths()
     }
     m_fInverseTotalLength = fTrackLength > 0.0f ? 1.0f / fTrackLength : 0.0f;
 }
-
-
-
-
-
-
+// match: 0x011F1FF0
+template <typename T> inline T &Asura_Spline<T>::GetPointPosition(unsigned int uIndex)
+{
+    ASURA_ASSERT(uIndex < m_uNumberOfPoints, "Index out of range");
+    return m_xPositions[uIndex];
+}
 
 
 
@@ -512,8 +512,8 @@ void Asura_Spline<T>::GetTangentInSection(const unsigned int uSection, const flo
 
 
 
+
 // match: 0x00CDA260
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 float Asura_Spline<T>::GetLerpAndSectionFromDistance(float fDistance, float &fLerp, unsigned int &uSection) const
 {

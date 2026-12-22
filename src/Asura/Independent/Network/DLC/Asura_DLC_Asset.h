@@ -262,6 +262,10 @@ template <typename T> const Asura_Blueprint *Asura_DLC_Asset<T>::GetBlueprint() 
 
 
 
+// match: 0x015015B0
+template <typename T>
+const T *Asura_DLC_Asset<T>::GetEntryByIndex(unsigned int uIndex)
+{
 
 
 
@@ -269,29 +273,25 @@ template <typename T> const Asura_Blueprint *Asura_DLC_Asset<T>::GetBlueprint() 
 
 
 
+    if (uIndex >= s_xAssetList.GetSize()) {
+
+        return NULL;
+    }
+
+    typename Asura_Collection_LinkedList<T *>::ConstIterator xItr(s_xAssetList.BeginIteration());
+
+    while (uIndex--) {
+
+        xItr.Next();
+    }
 
 
+    if (xItr.IsIterating()) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return xItr.GetData();
+    }
+    return NULL;
+}
 // match: 0x01678E50
 template <typename T>
 void Asura_DLC_Asset<T>::Cleanup()
@@ -324,11 +324,11 @@ const T *Asura_DLC_Asset<T>::GetEntryByHash(unsigned int uHash)
 
     return s_pxDefaultAsset;
 }
-
-
-
-
-
+// match: 0x015016B0
+template <typename T> unsigned int Asura_DLC_Asset<T>::GetNumEntries()
+{
+    return GetList().GetSize();
+}
 
 
 
