@@ -87,6 +87,10 @@ public:
 
 
 
+// match: 0x00B494F0
+template <typename T> inline Asura_Spline<T>::Asura_Spline() : m_uNumberOfPoints(0), m_fInverseTotalLength(0.0f)
+{
+}
 
 
 
@@ -122,14 +126,10 @@ public:
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x00B495A0
+template <typename T> inline Asura_Spline<T>::~Asura_Spline()
+{
+}
 
 
 
