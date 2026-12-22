@@ -206,8 +206,8 @@ void Sniper2_Tank_AnimationHandler::Shutdown()
     Asura_PFX_System::DestroyEffect(m_uExhaustRightPFXHandle);
 }
 
+
 // match: 0x017CA7F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Tank_AnimationHandler::UpdateSkin()
 {
     Sniper2_Vehicle_AnimationHandler::UpdateSkin();
@@ -1246,8 +1246,8 @@ void Sniper2_Tank_AnimationHandler::DestroyBoneDataModifiers()
     m_pxRightTracksModifier = NULL;
 }
 
-
 // match: 0x017CE0B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Tank_AnimationHandler::UpdateTurretGunElevationAnims()
 {
     if (m_pxTurretElevationAnimController == NULL)
