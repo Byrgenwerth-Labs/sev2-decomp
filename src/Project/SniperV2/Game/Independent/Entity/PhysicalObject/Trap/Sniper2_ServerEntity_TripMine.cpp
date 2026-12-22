@@ -117,8 +117,8 @@ Sniper2_ServerEntity_TripMine *Sniper2_ServerEntity_TripMine::Create(const Snipe
 
     return static_cast<Sniper2_ServerEntity_TripMine *>(pxServer);
 }
-
 // match: 0x015D4F30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Entity *Sniper2_ServerEntity_TripMine::CreateForChunkRead(unsigned int uGuid) {
     return new Sniper2_ServerEntity_TripMine(uGuid, ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TRIPMINE);
 }
