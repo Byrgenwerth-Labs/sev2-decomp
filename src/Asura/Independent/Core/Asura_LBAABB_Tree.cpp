@@ -37,7 +37,7 @@ const int Tools_LBAABB_Tree::iMIN_VALUE = -128;
 
 
 // match: 0x00CA4B00
-// stop: relocation CRC: second ucIgnore scope 48, ours 45; three more scopes between the two asserts (lines 53..150), no PDB block or line entry shows whose
+// stop: relocation CRC: second ucIgnore scope 48, ours 45; an else for each of the two returns gives the exact CRC, but the first fits the lines only as "} else" on the assert line 52
 Tools_LBAABB_Tree::Tools_LBAABB_Tree(const unsigned int uNumberOfLeaves, const Asura_Bounding_Box *pxLeafBBs, const Asura_Vector_3 *pxLeafCentres)
     : m_pxNodes(NULL)
     , m_uNumberOfNodes(uNumberOfLeaves - 1)

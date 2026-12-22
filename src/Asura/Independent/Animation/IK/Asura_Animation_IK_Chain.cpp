@@ -742,7 +742,7 @@ bool Asura_Animation_IK_Chain::SolveChildChains()
     return bOK;
 }
 // match: 0x00BD16D0
-// stop: relocation CRC (ucIgnore scope numbers); also temp layout at the current PCH symbol count (match.exe)
+// stop: relocation CRC: ucIgnore scope 60, ours 54, and two $LN labels short: the cost of two empty ifs; the line gaps 851..939 and 947..1018 have room, nothing shows their conditions
 bool Asura_Animation_IK_Chain::SolveChain()
 {
     if (m_uNumLinks == 3) {
