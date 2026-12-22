@@ -4,8 +4,8 @@
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Maths.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
-
 
 
 

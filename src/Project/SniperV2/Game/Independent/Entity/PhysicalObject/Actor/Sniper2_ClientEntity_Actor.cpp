@@ -996,8 +996,8 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 
+
     // match: 0x01549B70
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // PickupSearchFunctor::operator()
     void operator()(Asura_ClientEntity_PickupObject &xEnginePickup)
     {
@@ -4382,8 +4382,8 @@ void Sniper2_ClientEntity_Actor::DisconnectPlayer()
 
 }
 
-
 // match: 0x01559DB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::MakeRagdoll
 bool Sniper2_ClientEntity_Actor::MakeRagdoll(const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition, const Asura_Vector_3 *pxRagdollPosOverride, const Asura_Matrix_3x3 *pxRagdollOriOverride)
 {
@@ -7202,8 +7202,8 @@ bool Sniper2_ClientEntity_Actor::IsAimingOverLedge() const
 
     return false;
 }
-
 // match: 0x01566160
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::InitialiseMovementSystem() {
     if (m_pxMovementSystem == NULL) {
 

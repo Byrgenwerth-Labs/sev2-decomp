@@ -98,8 +98,10 @@ public:
     static void AddConsoleCmdsAndVars();
     // match: 0x00FA1C40
     static bool IsAnyMsgBoxOpen() { return s_xActiveMessageBoxes.Size() > 0 || IsMsgBoxMenuPageOpen(); }
-    static unsigned int GetMessageBoxPageHashID();
-    static unsigned int GetLastOpenedMenuHashID();
+    // match: 0x01656490
+    static unsigned int GetMessageBoxPageHashID() { return s_uMessageBoxPageHash; }
+    // match: 0x016564D0
+    static unsigned int GetLastOpenedMenuHashID() { return s_uLastOpenedMenuHash; }
     static void FreezeGameAndWaitForResponse();
     static void CloseAllMessageBoxes();
     static void HideAllMessageBoxesTemporarily(bool bHide);

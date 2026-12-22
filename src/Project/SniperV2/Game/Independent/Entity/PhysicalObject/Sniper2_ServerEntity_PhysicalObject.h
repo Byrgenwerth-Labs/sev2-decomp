@@ -70,15 +70,15 @@ public:
     const Asura_Vector_3 GetCentreOfMass() const;
     bool GetAABB(Asura_Bounding_Box &xAABB) const;
     void SetIgnoreForSurfaceReorientation(bool bIgnore);
-
-
+    // match: 0x01440390
+    Asura_Physics_Object *GetPhysicsObject() const { return m_pxDynamicObject; }
     // match: 0x01541F80
     bool IsIgnoredForSurfaceReorientation() const { return m_bIgnoreForSurfaceReorientation; }
     // match: 0x0158BDC0
     const Asura_Collision_Object *GetCollisionObject() const { return m_pxDynamicObject == NULL ? NULL : m_pxDynamicObject->GetCollisionObject(); }
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     virtual void SendDamageMessageToClient(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x0C
-    Asura_Physics_Object *GetPhysicsObject() const;
+
     // match: 0x015C4310
     bool HasPhysicsObject() const { return m_pxDynamicObject != NULL; }
     // match: 0x015C3C50

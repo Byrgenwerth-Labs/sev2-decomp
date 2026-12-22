@@ -1,6 +1,8 @@
 #include "FrontEnd/Sniper2_FrontEnd.h"
+#include "Animation/Asura_Hierarchy.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "Camera/Asura_Camera.h"
 #include "FileAccess/Asura_AsyncLoader.h"
 #include "Core/Asura_FunctionSequencer.h"
@@ -12,6 +14,7 @@
 #include "Core/Sniper2_Game.h"
 #include "Core/Sniper2_Settings.h"
 #include "Entity/Asura_Entity_System.h"
+#include "Entity/Container/Asura_ContainerState.h"
 #include "FrontEnd/Sniper2_FrontEnd_3DMenuHandler.h"
 #include "FrontEnd/Sniper2_FrontEnd_HashIDs.h"
 #include "FrontEnd/Sniper2_FrontEnd_Lobby.h"
@@ -57,9 +60,6 @@ static Asura_StringBuffer<64> s_x3DFrontEndLevelPath("Envs\\3D_FrontEnd\\3D_Fron
 static const float g_fConnectionTimeoutDuration = 25.0f;
 
 static const char *szSNIPER2_LOADING_SCREEN_FILENAME = "GUIMenu\\loading.gui";
-
-
-
 
 
 
