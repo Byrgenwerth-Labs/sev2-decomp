@@ -3349,8 +3349,8 @@ void Sniper2_Actor_HUDHandler::UpdateAIMReticule()
     }
 }
 // match: 0x016FE800
-bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp) {
     if (!bHelp && s_pxHUDHandler != NULL)
     {
         Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(GRENADE_INDICATOR, 7u, false, true);
