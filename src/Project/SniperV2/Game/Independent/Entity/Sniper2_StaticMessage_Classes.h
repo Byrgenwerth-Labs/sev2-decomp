@@ -48,11 +48,11 @@ private:
     static Sniper2_Message_ConvertPlayerToAI *s_pxCurrentMessage;
 public:
 };
-
 // pdbx: 0x24898, 4 bytes
 class Sniper2_Message_HUD_Prompt_Request : public Asura_StaticMessage_Base {
 public:
     void Initialise(Asura_StaticMessage *pxMessage);
+    // match: 0x01683720
     unsigned int GetKeyID() const { return m_uPromptID; }
 protected:
     /* 0x0000 */ unsigned int m_uPromptID;
@@ -61,7 +61,6 @@ protected:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 // pdbx: 0x2489B, 16 bytes
 class Sniper2_Message_Add_Tutorial_Prompt : public Sniper2_Message_HUD_Prompt_Request {
 public:
@@ -71,9 +70,11 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    // match: 0x01683760
     unsigned int GetPageID() const { return m_uPageHash; }
     unsigned int GetTextID() const { return m_uTextHash; }
     bool UseTimer() const { return m_bUseTimer; }
+    // match: 0x01683820
     bool HighPriority() const { return m_bPriorityPrompt; }
     typedef Sniper2_Message_HUD_Prompt_Request PARENT;
 private:
@@ -83,7 +84,6 @@ private:
     /* 0x0008 */ unsigned int m_uPageHash;
     /* 0x000C */ unsigned int m_uTextHash;
 };
-
 // pdbx: 0x236E1, 12 bytes
 class Sniper2_Message_LockZoom : public Asura_StaticMessage_Base {
 public:
