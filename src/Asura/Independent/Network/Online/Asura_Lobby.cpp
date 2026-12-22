@@ -1959,38 +1959,38 @@ void Asura_Lobby_System::CreateLobby(unsigned int uMaxPlayers, unsigned int uPri
             s_iNetworkDisconnectReason = ASURA_NDR_RELIABLESOCKET_ERROR;
             ChangeState(ASURA_LOBBY_STATE_INVALID);
 
-            return; }
-
-        else {
-        Asura_Chat_System::ClearHistory();
-
-        ASURA_ASSERT(!s_pxLobby, "lobby data wasn't freed - memory leak");
-        s_pxLobby = g_pxInstance->API_AllocateLobby(uMaxPlayers, uPrivateSlots, xAttributes, s_ppxHostCalculatorItems, s_bAllowJoinInProgress);
-        if (s_pxLobby != NULL) {
-
-            s_pxLobby->PostCreate();
-
-            s_pxLobby->SetNumTeams(ucNumTeams);
-            s_pxLobby->ClearDataChangedFlag();
-            s_pxLobby->ClearAttribsChangedFlag();
-
-            g_pxInstance->API_CreateLobby(true);
-
-
-            s_bDontReturnToLobbyOnce = false;
-
-            ChangeState(ASURA_LOBBY_STATE_CREATING);
-
-
-
-
         } else {
 
-            ASURA_ASSERT(s_pxLobby, "API didn't create a lobby");
-            s_iNetworkDisconnectReason = ASURA_NDR_UNKNOWN;
-            ChangeState(ASURA_LOBBY_STATE_INVALID);
+
+            Asura_Chat_System::ClearHistory();
+
+            ASURA_ASSERT(!s_pxLobby, "lobby data wasn't freed - memory leak");
+            s_pxLobby = g_pxInstance->API_AllocateLobby(uMaxPlayers, uPrivateSlots, xAttributes, s_ppxHostCalculatorItems, s_bAllowJoinInProgress);
+            if (s_pxLobby != NULL) {
+
+                s_pxLobby->PostCreate();
+
+                s_pxLobby->SetNumTeams(ucNumTeams);
+                s_pxLobby->ClearDataChangedFlag();
+                s_pxLobby->ClearAttribsChangedFlag();
+
+                g_pxInstance->API_CreateLobby(true);
+
+
+                s_bDontReturnToLobbyOnce = false;
+
+                ChangeState(ASURA_LOBBY_STATE_CREATING);
+
+
+
+
+            } else {
+
+                ASURA_ASSERT(s_pxLobby, "API didn't create a lobby");
+                s_iNetworkDisconnectReason = ASURA_NDR_UNKNOWN;
+                ChangeState(ASURA_LOBBY_STATE_INVALID);
+            }
         }
-    }
     }
 }
 
@@ -2239,38 +2239,38 @@ void Asura_Lobby_System::ServerMessageHandler(const Asura_ReliableConnectionID &
 
         ASURA_ASSERT(false, "Server message handler receiving message in inappropriate state");
 
-        return; }
-    else {
-    switch (usMsgID) {
-        case 1: {
+    } else {
+
+        switch (usMsgID) {
+            case 1: {
 
 
-            const Asura_Lobby_ClientStatusMsg *pxClientStatus = Asura_ReliableSocket_CheckAndExtractData<Asura_Lobby_ClientStatusMsg>(pcMsgBody, usMsgBodySize);
-            ProcessClientStatus(xID, pxClientStatus);
-            break;
-        }
-
-        default: {
-
-
-
-
-
-
-
-
-
-            bool bHandled = g_pxInstance->API_ServerMessageHandler(xID, usMsgID, usMsgBodySize, pcMsgBody);
-            if (!bHandled) {
-
-                if (s_pfnProjectServerMessageHandler != NULL) {
-
-                    bHandled = s_pfnProjectServerMessageHandler(xID, usMsgID, usMsgBodySize, pcMsgBody); }
+                const Asura_Lobby_ClientStatusMsg *pxClientStatus = Asura_ReliableSocket_CheckAndExtractData<Asura_Lobby_ClientStatusMsg>(pcMsgBody, usMsgBodySize);
+                ProcessClientStatus(xID, pxClientStatus);
+                break;
             }
 
-            ASURA_ASSERT(bHandled, "unexpected message recived by lobby host");
+            default: {
+
+
+
+
+
+
+
+
+
+                bool bHandled = g_pxInstance->API_ServerMessageHandler(xID, usMsgID, usMsgBodySize, pcMsgBody);
+                if (!bHandled) {
+
+                    if (s_pfnProjectServerMessageHandler != NULL) {
+
+                        bHandled = s_pfnProjectServerMessageHandler(xID, usMsgID, usMsgBodySize, pcMsgBody); }
+                }
+
+                ASURA_ASSERT(bHandled, "unexpected message recived by lobby host");
+            }
         }
-    }
     }
 
 }
@@ -2321,10 +2321,10 @@ void Asura_Lobby_System::ClientMessageHandler(unsigned short usMsgID, unsigned s
         case 4: {
 
 
-            if (IsMigrating()) { break; }
+            if (IsMigrating()) break;
             const Asura_ReliableConnectionID *pxID = Asura_ReliableSocket_CheckAndExtractData<Asura_ReliableConnectionID>(pcMsgBody, usMsgBodySize);
 
-            if (pxID != NULL) { s_pxLobby->RemovePlayer(*pxID, 0); }
+            if (pxID != NULL) s_pxLobby->RemovePlayer(*pxID, 0);
             break;
         }
         case 2: {
@@ -2357,7 +2357,7 @@ void Asura_Lobby_System::ClientMessageHandler(unsigned short usMsgID, unsigned s
         case 3: {
 
 
-            if (IsMigrating()) { break; }
+            if (IsMigrating()) break;
             const Asura_Lobby_PlayerStatusMsg *pxPlayerStatus = Asura_ReliableSocket_CheckAndExtractData<Asura_Lobby_PlayerStatusMsg>(pcMsgBody, usMsgBodySize);
             if (pxPlayerStatus != NULL) {
 
@@ -2616,7 +2616,7 @@ void Asura_Lobby_System::ChangeState(ASURA_LOBBY_STATE eNewState)
             case ASURA_LOBBY_STATE_PRE_GAME: { ExitState_PreGame(); break; }
             case ASURA_LOBBY_STATE_MIGRATING_DEADHOST: case ASURA_LOBBY_STATE_MIGRATING_PREGAME:
             case ASURA_LOBBY_STATE_MIGRATING_TEST:
-                ExitState_Migrating(); break;
+                { ExitState_Migrating(); break; }
         }
 
 
@@ -2956,7 +2956,7 @@ void Asura_Lobby_System::ExecuteState_PreGame()
                         s_bJoiningGameInProgress = false;
                     }
                 }
-            }
+                default: { } }
         }
     }
 
@@ -3379,9 +3379,9 @@ void Asura_Lobby_System::ExecuteState_WaitingForPlayers()
 
         if (IsHost()) {
 
-            if (s_bMigrateOnGameStart) {
+            if (s_bMigrateOnGameStart)
 
-                ChangeState(ASURA_LOBBY_STATE_MIGRATING_PREGAME); }
+                ChangeState(ASURA_LOBBY_STATE_MIGRATING_PREGAME);
 
             else {
 
@@ -3492,37 +3492,37 @@ void Asura_Lobby_System::ExecuteState_Registering()
         }
 
 
-        return;
-    }
+    } else {
 
-    if (g_pxInstance->API_UpdateSessionRegistration()) {
 
-        if (!s_bRegistered) {
+        if (g_pxInstance->API_UpdateSessionRegistration()) {
+
+            if (!s_bRegistered) {
+
+                Terminate(ASURA_NDR_TIMEOUT);
+                return;
+
+            } else {
+
+
+                SetLocalPlayerDataChanged();
+            }
+        }
+
+
+
+
+        if (s_pxLobby->GetGameState() == ASURA_LOBBY_GAMESTATE_INITIALISING) {
+
+            ChangeState(ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION);
+        }
+
+        s_fStateTimer -= Asura_Timers::GetFrameTime();
+        if (s_fStateTimer <= 0.0f) {
 
             Terminate(ASURA_NDR_TIMEOUT);
-            return;
-
-        } else {
-
-
-            SetLocalPlayerDataChanged();
         }
     }
-
-
-
-
-    if (s_pxLobby->GetGameState() == ASURA_LOBBY_GAMESTATE_INITIALISING) {
-
-        ChangeState(ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION);
-    }
-
-    s_fStateTimer -= Asura_Timers::GetFrameTime();
-    if (s_fStateTimer <= 0.0f) {
-
-        Terminate(ASURA_NDR_TIMEOUT);
-    }
-
 }
 // match: 0x010A4360
 void Asura_Lobby_System::EnterState_InitialisingGameConnection()
@@ -3587,7 +3587,7 @@ void Asura_Lobby_System::ExecuteState_InitialisingGameConnection()
             for (unsigned int u = 0; u < s_pxLobby->GetNumPlayers(); u++) {
 
                 const Asura_Lobby_Player &xPlayer = s_pxLobby->GetPlayerByIndex(u);
-                if (!xPlayer.GetHasClientGuid()) { uPlayersStillJoining++; }
+                if (!xPlayer.GetHasClientGuid()) uPlayersStillJoining++;
             }
         }
 
@@ -4362,9 +4362,9 @@ void Asura_Lobby_System::ExecuteClientMigrationState_FindHost()
 
         ChangeClientMigrationState(ASURA_LOBBY_CLIENT_MIGRATIONSTATE_CONNECTING);
 
+        return;
     }
-
-    else if (s_eHostMigrationState == ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING) {
+    if (s_eHostMigrationState == ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING) {
 
 
 
@@ -5354,15 +5354,15 @@ void Asura_Lobby_System::StartGame()
 
         ChangeState(ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS);
 
-        return;
-    }
-    else {
-    ASURA_ASSERT(false, "starting team game with an empty team. This should be prevented by project code. Non-debug builds will fail to start.");
+    } else {
+
+
+        ASURA_ASSERT(false, "starting team game with an empty team. This should be prevented by project code. Non-debug builds will fail to start.");
 
 
 
 
-    ChangeState(ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS);
+        ChangeState(ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS);
     }
 
 }

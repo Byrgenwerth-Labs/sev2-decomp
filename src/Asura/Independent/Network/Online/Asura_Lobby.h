@@ -175,7 +175,7 @@ public:
         // match: 0x010B3870
         GameCompletionRecord() { Reset(); }
         // match: 0x010B38D0
-        void Reset() { m_uNumGamesCompleted = 0; m_uNumGamesStarted = 0; m_uNumGamesHosted = 0; }
+        void Reset() { m_uNumGamesHosted = m_uNumGamesStarted = m_uNumGamesCompleted = 0; }
         /* 0x0000 */ unsigned int m_uNumGamesHosted;
         /* 0x0004 */ unsigned int m_uNumGamesStarted;
         /* 0x0008 */ unsigned int m_uNumGamesCompleted;
@@ -1337,7 +1337,7 @@ public:
 
 
 
-            const bool bPasswordOK = !(xConnectData.m_uPassword != Asura_Lobby_System::GetPrivateSlotPassword() && Asura_Lobby_System::GetPrivateSlotPassword() != ASURA_HASH_ID_UNSET);
+            bool bPasswordOK = xConnectData.m_uPassword == Asura_Lobby_System::GetPrivateSlotPassword() || Asura_Lobby_System::GetPrivateSlotPassword() == ASURA_HASH_ID_UNSET;
             ASURA_ASSERT(bPasswordOK || (xConnectData.m_uPassword == ASURA_HASH_ID_UNSET), "Invalid private slot password supplied");
             m_eAllowedSlotType = bPasswordOK ? ASURA_LOBBY_SLOT_PRIVATE : ASURA_LOBBY_SLOT_PUBLIC;
         }
