@@ -612,8 +612,8 @@ void Asura_Physics_Solver::AddEnvironmentContacts(Asura_Physics_Solver_Data *pxS
 
 
 
+
 // match: 0x01133F20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Solver::AddContact(Asura_Physics_Solver_SingleBodyContact &xContact, Asura_Physics_Solver_Body *pxBody, const Asura_AVector3 &xRel, const Asura_AVector3 &xNormal, float fPenetration)
 {
     fPenetration = Asura_Maths::Max<float>(fPenetration, 0.0f);
