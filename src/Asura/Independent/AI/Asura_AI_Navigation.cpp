@@ -893,8 +893,8 @@ Asura_AI_NavVertex *Asura_AI_Navigation_System::GetNearestWaypoint(const Asura_V
         return NULL;
     }
 }
+
 // match: 0x00B43000
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AI_Navigation_System::UpdateNearestWaypointID(const Asura_Vector_3 &xPosition, unsigned int &uCurrentWaypointID, const Asura_Navigation::TestParams &xParams) {
     if (uCurrentWaypointID == ASURA_INVALID_WAYPOINT_ID)
     {

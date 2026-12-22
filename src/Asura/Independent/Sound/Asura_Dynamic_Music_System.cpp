@@ -2334,8 +2334,8 @@ void Asura_Dynamic_Music_System::Debug_GetCompactInfo(char *const szTrackName, c
     }
 
 }
+
 // match: 0x011A5940
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Dynamic_Music_System::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight) {
     Asura_Vector_2 xPos(xTopLeft);
 
