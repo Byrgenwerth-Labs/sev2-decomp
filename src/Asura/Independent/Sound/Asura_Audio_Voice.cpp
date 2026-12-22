@@ -202,8 +202,8 @@ void Asura_Audio_Voice::Update(const bool /*bFirstUpdate*/)
                 m_fSpeakerAmplitudes[4] = fVolume * m_fRearFillAmplitude;
                 m_fSpeakerAmplitudes[5] = fVolume * m_fRearFillAmplitude;
             }
-            break;
         }
+            break;
         case ASURA_ASM_SPATIAL: {
             float fVolume = 1.0f;
 
@@ -265,8 +265,8 @@ void Asura_Audio_Voice::Update(const bool /*bFirstUpdate*/)
                     UpdateSpeakerAmplitudes(fVolume * m_fClippedAmplitude, xListenerPos + m_xRandomPos, uListener, fMinVol * m_fClippedAmplitude);
                 }
             }
-            break;
         }
+            break;
         default:
 
 
@@ -493,8 +493,8 @@ float Asura_Audio_Voice::GetRelativeSoundDistanceFromInner(unsigned int *puListe
             xRelativePos -= xListenerPosition;
             xRelativePos = m_xCuboidFalloff.m_xOrient.RotateVector(xRelativePos);
             fReturnVal = Asura_Audio_System::CalcVolFalloff(m_xCuboidFalloff.m_xCuboidInner, m_xCuboidFalloff.m_xCuboidOuter, xRelativePos);
-            break;
         }
+            break;
         case FALLOFF_TYPE_SPHERICAL: {
             Asura_Vector_3 xListenerToSound = Asura_Vector_3(xListenerPosition - m_xPosition);
             const float fDistance = xListenerToSound.Magnitude();
@@ -505,8 +505,8 @@ float Asura_Audio_Voice::GetRelativeSoundDistanceFromInner(unsigned int *puListe
             } else {
                 fReturnVal = CalcVolFalloff(m_xSphericalFalloff.m_fInnerRadius, m_xSphericalFalloff.m_fOuterRadius, fDistance);
             }
-            break;
         }
+            break;
         case FALLOFF_TYPE_NOT_SET:
             fReturnVal = 1.0f;
             break;
@@ -558,8 +558,8 @@ float Asura_Audio_Voice::GetRelativeSoundDistanceFromPoint(unsigned int uListene
             Asura_Vector_3 xZero;
             xZero.Zero();
             fReturnVal = Asura_Audio_System::CalcVolFalloff(xZero, m_xCuboidFalloff.m_xCuboidOuter, xRelativePos);
-            break;
         }
+            break;
         case FALLOFF_TYPE_SPHERICAL: {
             Asura_Vector_3 xListenerToSound = Asura_Vector_3(xListenerPosition - m_xPosition);
             const float fDistance = xListenerToSound.Magnitude();
@@ -568,8 +568,8 @@ float Asura_Audio_Voice::GetRelativeSoundDistanceFromPoint(unsigned int uListene
             } else {
                 fReturnVal = CalcVolFalloff(m_xSphericalFalloff.m_fInnerRadius, m_xSphericalFalloff.m_fOuterRadius, fDistance);
             }
-            break;
         }
+            break;
         case FALLOFF_TYPE_NOT_SET:
             fReturnVal = 1.0f;
             break;

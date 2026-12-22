@@ -37,20 +37,20 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 
     float fDot[9];
 
+    {
+        bool bAllNegative = true;
+        for (unsigned int u = 0; u < uNumberOfVertices; u++) {
 
-    bool bAllNegative = true;
-    for (unsigned int u = 0; u < uNumberOfVertices; u++) {
+            fDot[u] = (pxInVertices[u] * xPlaneNormal) + fPlaneConstant;
+            if (fDot[u] >= 0.0f) {
 
-        fDot[u] = (pxInVertices[u] * xPlaneNormal) + fPlaneConstant;
-        if (fDot[u] >= 0.0f) {
-
-            bAllNegative = false;
+                bAllNegative = false;
+            }
         }
+
+
+        if (bAllNegative) { return 0; }
     }
-
-
-    if (bAllNegative) { return 0; }
-
 
     for (unsigned int u = 0; u < uNumberOfVertices; u++) {
 
@@ -3506,8 +3506,8 @@ bool Asura_Physics_CCD::Swept_MPR_Test_BinarySearch(Asura_Physics_MPR_Body &xBod
             } else {
                 fMin = fTest;
             }
-            uIterations--;
-        } while (uIterations != 0);
+
+        } while (--uIterations);
         xBody1.SetCentre(xEnd);
         xAxis = xNormal;
         fRewindTime = 1.0f - fMin;

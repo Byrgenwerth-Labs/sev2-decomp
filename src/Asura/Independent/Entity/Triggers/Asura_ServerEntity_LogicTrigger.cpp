@@ -195,11 +195,11 @@ void Asura_ServerEntity_LogicTrigger::WriteToChunkStream(Asura_Chunk_Stream &xSt
         xBitfieldWrapper.Add(m_pxInputs[i].m_bActive, 1);
         xStream << xBitfieldWrapper;
     }
-
-    int iToolsDataSize = 0;
-    xStream << iToolsDataSize;
+    {
+        int iToolsDataSize = 0;
+        xStream << iToolsDataSize;
+    }
 }
-
 // match: 0x00E81760
 bool Asura_ServerEntity_LogicTrigger::HandleMessage(const Asura_Message *pxMessage)
 {
@@ -372,14 +372,14 @@ bool Asura_ServerEntity_LogicTrigger::EvaluateState() const
             bResult = bResult || (m_pxInputs[i].m_bActive != 0);
         }
         break;
-    case 2:
+    case 2: {
         bResult = static_cast<bool>(m_pxInputs[0].m_bActive);
         for (unsigned int i = 1u; i < m_uNumberOfInputs; i++) {
-            if (m_pxInputs[i].m_bActive != 0) {
-                bResult = !bResult;
-            }
+            if (m_pxInputs[i].m_bActive != 0) bResult = !bResult;
+
+
         }
-        break;
+        break; }
     default:
 
 

@@ -197,12 +197,12 @@ void Asura_Physics_Broadphase_System::DebugRender()
 // Asura_Physics_Broadphase_System::UpdateIfStaticObjectsHaveChanged
 void Asura_Physics_Broadphase_System::UpdateIfStaticObjectsHaveChanged()
 {
-    Asura_Physics_RigidBodyInstance *pxInstance;
+
     if (Asura_Physics_Broadphase_System::s_bStaticObjectsChanged) {
         Asura_Physics_Broadphase_System::s_bStaticObjectsChanged = false;
         Asura_Physics_Broadphase_System::ResetStaticBroadphase();
-        pxInstance = Asura_Physics_RigidBodyInstance::GetStaticList();
-        for (; pxInstance != NULL; pxInstance = pxInstance->GetNextInstance()) {
+
+        for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetStaticList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance()) {
 
 
 
@@ -239,10 +239,10 @@ Asura_Physics_Broadphase_Query::~Asura_Physics_Broadphase_Query()
 void Asura_Physics_Broadphase_Query::Reset()
 {
     const Asura_Physics_Broadphase_Entry *pxEntry;
-    const Asura_Physics_Broadphase_Entry *pxNext;
+
     pxEntry = m_pxFirstEntry;
     while (pxEntry != NULL) {
-        pxNext = pxEntry->GetNextEntry();
+        const Asura_Physics_Broadphase_Entry *pxNext = pxEntry->GetNextEntry();
         Asura_Physics_Broadphase_Entry::Destroy(pxEntry);
         pxEntry = pxNext;
     }
@@ -307,15 +307,15 @@ void Asura_Physics_Broadphase_Query::MakeQuery_StandardActorMovement(const Asura
 // Asura_Physics_Broadphase_Query::AddEntry
 void Asura_Physics_Broadphase_Query::AddEntry(Asura_Physics_RigidBodyInstance *pxInstance)
 {
-    const Asura_Physics_Broadphase_Entry *pxEntry;
-    Asura_Physics_Broadphase_Entry *pxNewEntry;
-    pxEntry = m_pxFirstEntry;
-    for (; pxEntry != NULL; pxEntry = pxEntry->GetNextEntry()) {
+
+
+
+    for (const Asura_Physics_Broadphase_Entry *pxEntry = m_pxFirstEntry; pxEntry != NULL; pxEntry = pxEntry->GetNextEntry()) {
         if (pxEntry->GetInstance() == pxInstance) {
             return;
         }
     }
-    pxNewEntry = Asura_Physics_Broadphase_Entry::Create(pxInstance, m_pxFirstEntry);
+    Asura_Physics_Broadphase_Entry *pxNewEntry = Asura_Physics_Broadphase_Entry::Create(pxInstance, m_pxFirstEntry);
     m_pxFirstEntry = pxNewEntry;
 } // pdbx: the closing brace's line entry is line 337
 // pdbx: overlap: the first line entry of Asura_Physics_Broadphase_Query::MakeQuery_InvalidDynamicBroadphase is line 342, but line 342 is the first free one
@@ -336,9 +336,9 @@ void Asura_Physics_Broadphase_Query::MakeQuery_InvalidDynamicBroadphase(const As
                 AddEntry(pxInstance);
             }
         }
-        return;
+
     }
-    if (bTestAgainstDynamics) {
+    else if (bTestAgainstDynamics) {
         for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetDynamicList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance()) {
             if (pxInstance->IsActor()) {
                 continue;
@@ -350,9 +350,9 @@ void Asura_Physics_Broadphase_Query::MakeQuery_InvalidDynamicBroadphase(const As
                 AddEntry(pxInstance);
             }
         }
-        return;
+
     }
-    if (bTestAgainstActors) {
+    else if (bTestAgainstActors) {
         for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetDynamicList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance()) {
             if (!pxInstance->IsActor()) {
                 continue;

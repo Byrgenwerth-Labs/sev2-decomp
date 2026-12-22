@@ -270,14 +270,14 @@ void Asura_Environment_Renderer::SetTexturePriorities()
 void Asura_Environment_Renderer::GetStripOrderInformation()
 {
     const char *pzAssertString;
-    unsigned int u;
-    Asura_EnvironmentRenderer_Strip *pxStrip;
-    const Asura_MaterialResponse *pxMaterial1;
-    bool bIsTransparent;
-    bool bIsWater;
-    bool bIsDecal;
-    bool bIsSolidAlpha;
-    bool bIsOpaque;
+
+
+
+
+
+
+
+
     Asura_Environment_Renderer::s_uFirstTransparentStrip = 0xFFFFFFFF;
     Asura_Environment_Renderer::s_uFirstWaterStrip = 0xFFFFFFFF;
     Asura_Environment_Renderer::s_uFirstDecalStrip = 0xFFFFFFFF;
@@ -293,17 +293,17 @@ void Asura_Environment_Renderer::GetStripOrderInformation()
     Asura_Environment_Renderer::s_uNumSolidAlphaStrips = 0u;
     Asura_Environment_Renderer::s_uNumOpaqueStrips = 0u;
     pzAssertString = "Environment Strips are out of order - does the level need re-exporting?";
-    u = 0u;
-    for (; u < Asura_Environment_Renderer::s_uNumberOfStrips; u = u + 1) {
-        pxStrip = &Asura_Environment_Renderer::s_pxEnvironmentStrips[u];
 
-        pxMaterial1 = Asura_MaterialResponse_System::GetMaterialByHashID(pxStrip->m_auMaterialResponseHashIDs[0], true);
+    for (unsigned int u = 0u; u < Asura_Environment_Renderer::s_uNumberOfStrips; ++u) {
+        Asura_EnvironmentRenderer_Strip *pxStrip = &Asura_Environment_Renderer::s_pxEnvironmentStrips[u];
 
-        bIsTransparent = false;
-        bIsWater = false;
-        bIsDecal = false;
-        bIsSolidAlpha = false;
-        bIsOpaque = false;
+        const Asura_MaterialResponse *pxMaterial1 = Asura_MaterialResponse_System::GetMaterialByHashID(pxStrip->m_auMaterialResponseHashIDs[0], true);
+
+        bool bIsTransparent = false;
+        bool bIsWater = false;
+        bool bIsDecal = false;
+        bool bIsSolidAlpha = false;
+        bool bIsOpaque = false;
 
         if (pxMaterial1 == NULL) {
             if (Asura_Environment_Renderer::s_uFirstTransparentStrip != -1) {
@@ -436,8 +436,8 @@ void Asura_Environment_Renderer::RenderZPrePass()
     const Asura_MaterialResponse *pxDefaultMaterial;
     unsigned int uCurrentMaterialHash;
     const Asura_MaterialResponse *pxMaterial1;
-    unsigned int u;
-    Asura_EnvironmentRenderer_Strip *pxStrip;
+
+
     if (!Asura_Environment_Renderer::s_bStripInformationGathered) {
         Asura_Environment_Renderer::GetStripOrderInformation();
     }
@@ -453,12 +453,12 @@ void Asura_Environment_Renderer::RenderZPrePass()
     pxDefaultMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(0x5C13D641, true);
     uCurrentMaterialHash = 0u;
     pxMaterial1 = pxDefaultMaterial;
-    u = 0u;
-    for (; u < Asura_Environment_Renderer::s_uNumOpaqueStrips; u = u + 1) {
+
+    for (unsigned int u = 0u; u < Asura_Environment_Renderer::s_uNumOpaqueStrips; ++u) {
         if (!Asura_Environment_Renderer::IsStripVisibleFromCurrentCamera(u)) {
             continue;
         }
-        pxStrip = &Asura_Environment_Renderer::s_pxEnvironmentStrips[u];
+        Asura_EnvironmentRenderer_Strip *pxStrip = &Asura_Environment_Renderer::s_pxEnvironmentStrips[u];
         if (uCurrentMaterialHash != pxStrip->m_auMaterialResponseHashIDs[0]) {
             uCurrentMaterialHash = pxStrip->m_auMaterialResponseHashIDs[0];
             pxMaterial1 = Asura_MaterialResponse_System::GetMaterialByHashID(uCurrentMaterialHash, true);
@@ -503,10 +503,8 @@ void Asura_Environment_Renderer::Render_ZPrePassSolidAlphaTestStrips()
     const Asura_MaterialResponse *pxLastFoundMaterial2;
     unsigned int uLastFoundMaterial1HashID;
     unsigned int uLastFoundMaterial2HashID;
-    unsigned int u;
-    const Asura_EnvironmentRenderer_Strip *pxStrip;
-    const Asura_MaterialResponse *pxMaterial1;
-    const Asura_MaterialResponse *pxMaterial2;
+
+
     if (Asura_Environment_Renderer::s_uNumSolidAlphaStrips == 0u) {
         return;
     }
@@ -520,12 +518,14 @@ void Asura_Environment_Renderer::Render_ZPrePassSolidAlphaTestStrips()
     pxLastFoundMaterial2 = pxDefaultMaterial;
     uLastFoundMaterial1HashID = 0u;
     uLastFoundMaterial2HashID = 0u;
-    u = Asura_Environment_Renderer::s_uFirstSolidAlphaStrip;
-    for (; u < Asura_Environment_Renderer::s_uEndSolidAlphaStrips; u = u + 1) {
+
+    for (unsigned int u = Asura_Environment_Renderer::s_uFirstSolidAlphaStrip; u < Asura_Environment_Renderer::s_uEndSolidAlphaStrips; ++u) {
         if (!Asura_Environment_Renderer::IsStripVisibleFromCurrentCamera(u)) {
             continue;
         }
-        pxStrip = &Asura_Environment_Renderer::s_pxEnvironmentStrips[u];
+        const Asura_EnvironmentRenderer_Strip *pxStrip = &Asura_Environment_Renderer::s_pxEnvironmentStrips[u];
+        const Asura_MaterialResponse *pxMaterial1;
+        const Asura_MaterialResponse *pxMaterial2;
         if (uLastFoundMaterial1HashID == pxStrip->m_auMaterialResponseHashIDs[0]) {
             pxMaterial1 = pxLastFoundMaterial1;
         } else {

@@ -102,9 +102,9 @@ void Asura_GUIMenu_Element_Path::Copy(const Asura_GUIMenu_Root *pxSource)
 void Asura_GUIMenu_Element_Path::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType)
 {
     Asura_GUIMenu_Root::CopySpecial(pxSource, eCopyType);
-    const Asura_GUIMenu_Element_Path *pxSourcePath;
+
     if (pxSource->GetType() == ASURA_GUIMENU_TYPEID_ELEMENT_PATH) {
-        pxSourcePath = static_cast<const Asura_GUIMenu_Element_Path *>(pxSource);
+        const Asura_GUIMenu_Element_Path *pxSourcePath = static_cast<const Asura_GUIMenu_Element_Path *>(pxSource);
         if (eCopyType == Asura_GUIMenu_Root::COPY_MAIN) {
             if (m_pxPath != NULL) {
                 delete m_pxPath;

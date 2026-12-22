@@ -602,6 +602,7 @@ void Asura_Dialogue_System::PlayLine(const Asura_Dialogue_Line *pxLine, unsigned
 bool Asura_Dialogue_System::PriorityCheckOk(const Asura_Dialogue_Event *pxEvent, const unsigned int uSpeakerGuid, const Asura_Dialogue_CharacterMappingList *pxMappings)
 {
     bool bSharesGUID = false;
+    {
     for (int iEvent = 0; iEvent < 4; iEvent = iEvent + 1) {
         Asura_Dialogue_ActiveEvent *&pxActiveEvent = Asura_Dialogue_System::s_apxActiveEvents[iEvent];
         if (pxActiveEvent == NULL) {
@@ -660,10 +661,9 @@ bool Asura_Dialogue_System::PriorityCheckOk(const Asura_Dialogue_Event *pxEvent,
             }
         }
     }
+    }
 
-
-
-
+    {
     for (int iLine = 0; iLine < 6; iLine = iLine + 1) {
         Asura_Dialogue_ActiveLine *&pxActiveLine = Asura_Dialogue_System::s_apxActiveLines[iLine];
         if (pxActiveLine == NULL) {
@@ -701,7 +701,7 @@ bool Asura_Dialogue_System::PriorityCheckOk(const Asura_Dialogue_Event *pxEvent,
             }
         }
     }
-
+    }
 
     return true;
 }
@@ -917,16 +917,16 @@ bool Asura_Dialogue_System::IsPlaying(int iHandle)
 // Asura_Dialogue_System::GetDialogueEventHashID
 unsigned int Asura_Dialogue_System::GetDialogueEventHashID(const int iHandle)
 {
-    int iEvent;
-    const Asura_Dialogue_ActiveEvent *pxActiveEvent;
+
+
     if (iHandle == -1) {
         return 0u;
     }
     if (Asura_Dialogue_System::IsActiveEventHandle(iHandle)) {
 
-        iEvent = 0;
-        for (; iEvent < 4; iEvent = iEvent + 1) {
-            pxActiveEvent = Asura_Dialogue_System::s_apxActiveEvents[iEvent];
+
+        for (int iEvent = 0; iEvent < 4; ++iEvent) {
+            const Asura_Dialogue_ActiveEvent *pxActiveEvent = Asura_Dialogue_System::s_apxActiveEvents[iEvent];
             if (pxActiveEvent != NULL) {
                 if (pxActiveEvent->GetHandle() == iHandle) {
                     return pxActiveEvent->GetEventHash();
@@ -1241,16 +1241,16 @@ void Asura_Dialogue_System::HandleMessage(const Asura_Message *pxMessage)
             return;
         }
         Asura_Dialogue_System::PlayLine(pxLine, pxData->m_uSpeaker, NULL, pxMessage->From, pxData->m_iNotifyFinishedMessageData, pxData->m_ucPriority, pxData->m_uTemplate);
-        break;
     }
+        break;
 
     case 209:
     {
         const Asura_Msg_Dialogue_PlayLine_Graph *pxData = static_cast<const Asura_Msg_Dialogue_PlayLine_Graph *>(pxMessage->GetData());
         const Asura_Dialogue_Line *pxLine = Asura_Dialogue_Storage::FindLine(pxData->m_uLineID);
         Asura_Dialogue_System::PlayLine(pxLine, pxData->m_uSpeaker, NULL, pxMessage->From, pxData->m_iNotifyFinishedMessageData, pxData->m_ucPriority, pxData->m_uTemplate);
-        break;
     }
+        break;
 
     case 210:
     {
@@ -1262,8 +1262,8 @@ void Asura_Dialogue_System::HandleMessage(const Asura_Message *pxMessage)
                 break;
             }
         }
-        break;
     }
+        break;
 
     case 203:
     {
@@ -1275,8 +1275,8 @@ void Asura_Dialogue_System::HandleMessage(const Asura_Message *pxMessage)
                 break;
             }
         }
-        break;
     }
+        break;
 
     case 80:
     {
@@ -1627,9 +1627,9 @@ bool Asura_Dialogue_System::IsActiveEventHandle(int iHandle)
 // Asura_Dialogue_System::AllocateNewActiveEvent
 Asura_Dialogue_ActiveEvent *Asura_Dialogue_System::AllocateNewActiveEvent()
 {
-    int iEvent;
-    iEvent = 0;
-    for (; iEvent < 4; iEvent = iEvent + 1) {
+
+
+    for (int iEvent = 0; iEvent < 4; ++iEvent) {
         if (Asura_Dialogue_System::s_apxActiveEvents[iEvent] == NULL) {
             Asura_Dialogue_System::s_apxActiveEvents[iEvent] = new Asura_Dialogue_ActiveEvent(Asura_Dialogue_System::GetNextActiveEventHandle());
             return Asura_Dialogue_System::s_apxActiveEvents[iEvent];
@@ -1641,9 +1641,9 @@ Asura_Dialogue_ActiveEvent *Asura_Dialogue_System::AllocateNewActiveEvent()
 // Asura_Dialogue_System::AllocateNewActiveLine
 Asura_Dialogue_ActiveLine *Asura_Dialogue_System::AllocateNewActiveLine()
 {
-    int iLine;
-    iLine = 0;
-    for (; iLine < 6; iLine = iLine + 1) {
+
+
+    for (int iLine = 0; iLine < 6; ++iLine) {
         if (Asura_Dialogue_System::s_apxActiveLines[iLine] == NULL) {
             Asura_Dialogue_System::s_apxActiveLines[iLine] = new Asura_Dialogue_ActiveLine(Asura_Dialogue_System::GetNextActiveLineHandle());
             return Asura_Dialogue_System::s_apxActiveLines[iLine];
@@ -1686,17 +1686,17 @@ void Asura_Dialogue_System::StopEvent(Asura_Dialogue_ActiveEvent *&pxEvent)
 unsigned int Asura_Dialogue_System::GetNumActiveHandles()
 {
     unsigned int uActiveHandles;
-    int iEvent;
-    int iLine;
+
+
     uActiveHandles = 0u;
-    iEvent = 0;
-    for (; iEvent < 4; iEvent = iEvent + 1) {
+
+    for (int iEvent = 0; iEvent < 4; ++iEvent) {
         if (Asura_Dialogue_System::s_apxActiveEvents[iEvent] != NULL) {
             uActiveHandles = uActiveHandles + 1;
         }
     }
-    iLine = 0;
-    for (; iLine < 6; iLine = iLine + 1) {
+
+    for (int iLine = 0; iLine < 6; ++iLine) {
         if (Asura_Dialogue_System::s_apxActiveLines[iLine] != NULL) {
             uActiveHandles = uActiveHandles + 1;
         }
@@ -1708,16 +1708,16 @@ unsigned int Asura_Dialogue_System::GetNumActiveHandles()
 // Asura_Dialogue_System::Pause
 void Asura_Dialogue_System::Pause()
 {
-    unsigned int uEvent;
-    unsigned int uLine;
-    uEvent = 0u;
-    for (; uEvent < 4u; uEvent = uEvent + 1) {
+
+
+
+    for (unsigned int uEvent = 0u; uEvent < 4u; ++uEvent) {
         if (Asura_Dialogue_System::s_apxActiveEvents[uEvent] != NULL) {
             Asura_Dialogue_System::s_apxActiveEvents[uEvent]->Pause();
         }
     }
-    uLine = 0u;
-    for (; uLine < 6u; uLine = uLine + 1) {
+
+    for (unsigned int uLine = 0u; uLine < 6u; ++uLine) {
         if (Asura_Dialogue_System::s_apxActiveLines[uLine] != NULL) {
             Asura_Dialogue_System::s_apxActiveLines[uLine]->Pause();
         }
@@ -1727,16 +1727,16 @@ void Asura_Dialogue_System::Pause()
 // Asura_Dialogue_System::Unpause
 void Asura_Dialogue_System::Unpause()
 {
-    unsigned int uEvent;
-    unsigned int uLine;
-    uEvent = 0u;
-    for (; uEvent < 4u; uEvent = uEvent + 1) {
+
+
+
+    for (unsigned int uEvent = 0u; uEvent < 4u; ++uEvent) {
         if (Asura_Dialogue_System::s_apxActiveEvents[uEvent] != NULL) {
             Asura_Dialogue_System::s_apxActiveEvents[uEvent]->Unpause();
         }
     }
-    uLine = 0u;
-    for (; uLine < 6u; uLine = uLine + 1) {
+
+    for (unsigned int uLine = 0u; uLine < 6u; ++uLine) {
         if (Asura_Dialogue_System::s_apxActiveLines[uLine] != NULL) {
             Asura_Dialogue_System::s_apxActiveLines[uLine]->Unpause();
         }

@@ -485,11 +485,11 @@ bool Asura_GUIMenu_Widget_TextBox::SetActiveText(unsigned int uHashTextElement)
     unsigned int i;
     unsigned int uContainerCount;
     bool bRet = false;
-
+    Asura_GUIMenu_Root *pxItem;
     uContainerCount = GetContainerCount();
 
     for (i = 0u; i < uContainerCount; ++i) {
-        Asura_GUIMenu_Root *pxItem = GetContainerItem(i);
+        pxItem = GetContainerItem(i);
         if (pxItem->GetID() == uHashTextElement) {
             if (m_pxActiveTextElement != NULL) {
                 m_pxActiveTextElement->ChangeFlag(m_uActiveTextFlagBackup, false);

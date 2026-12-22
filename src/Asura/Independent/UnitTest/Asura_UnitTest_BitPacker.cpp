@@ -54,10 +54,10 @@ void BitPackerGeneralTestsTest::PerformTest() {
         ASURA_UNITTEST_CHECK(*pucDataReturn == uTestNum << (uByteLength - uTestLength));
         ASURA_UNITTEST_CHECK(uLenReturn == ((uTestLength+7)/uByteLength));
     }
-
-    xBitPackerOneByte.Reset();
-
     {
+        xBitPackerOneByte.Reset();
+
+
         unsigned int uTestNum = 0;
         unsigned int uTestLength = 0;
         xBitPackerOneByte.GetResult(&pucDataReturn, &uLenReturn);
@@ -107,10 +107,10 @@ void BitPackerGeneralTestsTest::PerformTest() {
             i++;
         }
     }
-
-    xBitPackerTwoBytes.Reset();
-
     {
+        xBitPackerTwoBytes.Reset();
+
+
         unsigned int uTestNum = 0;
         unsigned int uTestLength = 0;
         xBitPackerTwoBytes.GetResult(&pucDataReturn, &uLenReturn);
@@ -299,10 +299,10 @@ void BitUnpackerGeneralTestsTest::PerformTest() {
 
         ASURA_UNITTEST_CHECK(uNextBit == uTestLength);
         ASURA_UNITTEST_CHECK(uRemainingBits == uByteLength - uTestLength);
+
+
+        xBitPackerOneByte.Reset();
     }
-
-    xBitPackerOneByte.Reset();
-
     {
         unsigned int uTestInt = 37;
         unsigned int uTestLength = 6;
@@ -353,10 +353,10 @@ void BitUnpackerGeneralTestsTest::PerformTest() {
 
         ASURA_UNITTEST_CHECK(uNextBit == uTestLength);
         ASURA_UNITTEST_CHECK(uRemainingBits == uTwoByteLength - uTestLength);
+
+
+        xBitPackerTwoBytes.Reset();
     }
-
-    xBitPackerTwoBytes.Reset();
-
     {
         const int iSize = 3;
         bool bTestBools[iSize] = { true, false, true };
@@ -390,10 +390,10 @@ void BitUnpackerGeneralTestsTest::PerformTest() {
             ASURA_UNITTEST_CHECK(bTestBools[i] == bUnpackedBool);
             i++;
         }
+
+
+        xBitPackerTwoBytes.Reset();
     }
-
-    xBitPackerTwoBytes.Reset();
-
     {
         const int iSize = 4;
         unsigned int uTestInt[iSize] = { 13, 3, 0, 1 };
@@ -423,10 +423,10 @@ void BitUnpackerGeneralTestsTest::PerformTest() {
             ASURA_UNITTEST_CHECK(uUnpackedInt == uTestInt[i]);
             i++;
         }
+
+
+        xBitPackerTwoBytes.Reset();
     }
-
-    xBitPackerTwoBytes.Reset();
-
     {
         const int iSize = 2;
         unsigned int uTestInt[iSize] = { 45, 61 };
@@ -485,7 +485,7 @@ void BitUnpackerGeneralTestsTest::PerformTest() {
             ASURA_UNITTEST_CHECK(uUnpackedInt == uTestInt[i]);
             i++;
         }
-    }
 
-    xBitPackerTenBytes.Reset();
+        xBitPackerTenBytes.Reset();
+    }
 }
