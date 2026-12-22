@@ -1606,8 +1606,8 @@ void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Mu
         FinishedWithCurrentTrigger();
     }
 }
-
 // match: 0x011A3C40
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Dynamic_Music_System::Update_PlayTrigger(const Asura_Dynamic_Music_Play_Trigger_Data *pxData)
 {
     if (!pxData->m_uTrack) {

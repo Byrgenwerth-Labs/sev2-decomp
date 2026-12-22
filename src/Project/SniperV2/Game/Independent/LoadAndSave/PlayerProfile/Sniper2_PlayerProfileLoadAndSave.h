@@ -1,5 +1,5 @@
 #pragma once
-
+#include "ChunkSystem/Asura_SaveBlock.h" // guess: the inline GetCheckpointBlock needs the complete type
 class Asura_Chunk_Memory_Stream;
 class Asura_SaveBlock_Base;
 class Asura_StaticSaveBlock;
@@ -35,7 +35,6 @@ enum SNIPER2_LOADSAVE_STATES {
     SNIPER2_LOADSAVE_STATES_PROFILE_LOAD_REQUIRED = 12,
     SNIPER2_LOADSAVE_STATES_PROFILE_JUST_LOADED = 13,
 };
-
 // pdbx: 0x24743, 1 bytes
 class Sniper2_PlayerProfileLoadAndSave {
 public:
@@ -48,7 +47,8 @@ public:
     static void Load();
     static void Delete();
     static void Update();
-    static bool IsActive();
+    // match: 0x014EF590
+    static bool IsActive() { return Platform_IsActive(); }
     static SNIPER2_LOADSAVE_RESULT GetResult();
     static bool AutosaveOn();
     static bool DoesAutosaveHaveValidMemoryStick();
@@ -81,8 +81,10 @@ public:
     static void SetCheckpointLoadedMissionHashID(unsigned int uHashID) { s_uCheckpointLoadedMissionHashID = uHashID; }
     static SNIPER2_LOADSAVE_STATES GetLoadingState();
     static Asura_SaveBlock_Base &GetLevelStartBlock();
-    static Asura_SaveBlock_Base &GetCheckpointBlock();
-    static unsigned int GetCheckpointLoadedMissionHashID();
+    // match: 0x014F0280
+    static Asura_SaveBlock_Base &GetCheckpointBlock() { return s_xCheckpointBlock; }
+    // match: 0x014F02C0
+    static unsigned int GetCheckpointLoadedMissionHashID() { return s_uCheckpointLoadedMissionHashID; }
     static bool GetCanLogIn();
     static void SetCanLogIn(bool);
     static bool IsProfileLoaded();
