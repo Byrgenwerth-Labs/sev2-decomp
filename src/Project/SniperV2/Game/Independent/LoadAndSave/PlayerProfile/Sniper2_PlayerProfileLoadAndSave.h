@@ -80,7 +80,7 @@ public:
     // match: 0x01676290
     static void SetCheckpointLoadedMissionHashID(unsigned int uHashID) { s_uCheckpointLoadedMissionHashID = uHashID; }
     static SNIPER2_LOADSAVE_STATES GetLoadingState();
-    static Asura_SaveBlock_Base &GetLevelStartBlock();
+
     // match: 0x014F0280
     static Asura_SaveBlock_Base &GetCheckpointBlock() { return s_xCheckpointBlock; }
     // match: 0x014F02C0
@@ -93,6 +93,8 @@ public:
     static void SetProfileLoaded(bool bSet) { s_bProfileLoaded = bSet; }
     static void SetProfileFlowStarted(bool);
     static unsigned int GetProfileMaxSaveSize();
+    // match: 0x014F8110
+    static Asura_SaveBlock_Base &GetLevelStartBlock() { return s_xLevelStartBlock; }
 private:
     static void Platform_BeginProfileFlow();
     static bool Platform_DoesAnySaveGameExist();
