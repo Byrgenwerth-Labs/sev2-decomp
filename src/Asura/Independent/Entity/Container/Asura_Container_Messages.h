@@ -217,8 +217,8 @@ public:
     Asura_Container_Create_Stream(const unsigned int uSizeOfBlock, const void *pStartOfBlock) : Asura_Chunk_Memory_Stream(uSizeOfBlock, pStartOfBlock), m_uNumWritten(0) { }
     // match: 0x00F29900
     unsigned int GetNumWritten() const { return m_uNumWritten; }
-    void IncrementNumWritten() { ++m_uNumWritten; }
-    void ResetNumWritten() { m_uNumWritten = 0; }
+    void IncrementNumWritten() { ++m_uNumWritten; } // match: 0x00EE8E90
+    void ResetNumWritten() { m_uNumWritten = 0; } // match: 0x00F29940
 
     Asura_Container_Create_Stream &operator<<(const Asura_Container_SharedMeshCachedData &xParam);
     Asura_Container_Create_Stream &operator<<(const Asura_Container_FloatParam &xParam);

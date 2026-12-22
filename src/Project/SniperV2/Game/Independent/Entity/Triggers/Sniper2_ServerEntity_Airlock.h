@@ -41,7 +41,7 @@ public:
 public:
     // match: 0x015242B0
     virtual bool HasClientEntities() const { return true; }
-    virtual bool GetHasCreateMessage() const { return true; }
+    virtual bool GetHasCreateMessage() const { return true; } // match: 0x015242F0
 
 
 
@@ -56,7 +56,7 @@ public:
 protected:
     // match: 0x01524330
     virtual unsigned int GetOccupierGuid() const { return ASURA_GUID_UNREGISTERED; }
-    virtual int GetNumOccupiers() const { return 0; }
+    virtual int GetNumOccupiers() const { return 0; } // match: 0x01524370
 
 
 

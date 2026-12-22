@@ -37,8 +37,8 @@ public:
     Sniper2_SquadTurret();
     // match: 0x0163DC20
     unsigned int GetGuid() const { return m_uGuid; }
-    unsigned int GetAssignedUserGuid() const { return m_uAssignedUserGuid; }
-    unsigned int GetPreviouslyAssignedUserGuid() const { return m_uPreviouslyAssignedUserGuid; }
+    unsigned int GetAssignedUserGuid() const { return m_uAssignedUserGuid; } // match: 0x0163CEE0
+    unsigned int GetPreviouslyAssignedUserGuid() const { return m_uPreviouslyAssignedUserGuid; } // match: 0x0163EDA0
     float GetLastTimeOccupied() const { return m_fLastTimeOccupied; }
     // match: 0x0163D690
     void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; }

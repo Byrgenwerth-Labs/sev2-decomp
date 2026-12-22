@@ -64,7 +64,7 @@ public:
     float GetParametricEndTime() { return m_fParametricEndTime; }
     // match: 0x0159D670
     bool AlwaysReCalculateFinalMovementOffset() const { return m_bAlwaysReCalculateFinalMovementOffset; }
-    void SetPlayInMovementGroup(bool bSet) { m_bPlayInMovementGroup = bSet; }
+    void SetPlayInMovementGroup(bool bSet) { m_bPlayInMovementGroup = bSet; } // match: 0x015A0420
     // match: 0x0159F160
     bool GetPlayInMovementGroup() const { return m_bPlayInMovementGroup; }
     void SetHoldStateOverride(Sniper2_MovementSpeed eSpeed, Sniper2_AimingState eAimingState, Sniper2_MovementState eMovementState, unsigned int uRegion, unsigned int uAnimIndex);

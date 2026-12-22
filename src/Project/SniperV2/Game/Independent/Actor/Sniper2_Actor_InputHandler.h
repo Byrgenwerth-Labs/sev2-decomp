@@ -191,7 +191,7 @@ public:
     bool GetInteractControlConsumed() const { return m_bInteractControlConsumed; } // match: 0x0154B9D0
     // match: 0x016D7D50
     bool GetFireControlConsumed() const { return m_bFireControlConsumed; }
-    void SetFireControlConsumed() { m_bFireControlConsumed = true; }
+    void SetFireControlConsumed() { m_bFireControlConsumed = true; } // match: 0x01725A20
     void SetInteractControlConsumed();
     Asura_ControlMap &GetMapFirstPerson();
     Asura_ControlMap &GetMapSpectator();
@@ -210,7 +210,7 @@ public:
 
     // match: 0x0171E6F0
     bool IsRunningAgainstWall() const { return m_bRunningAtWall; }
-    Sniper2_MovementSpeed GetInputSpeed() const { return static_cast<Sniper2_MovementSpeed>(m_eInputSpeed); }
+    Sniper2_MovementSpeed GetInputSpeed() const { return static_cast<Sniper2_MovementSpeed>(m_eInputSpeed); } // match: 0x0171E740
     bool IsAimingDownSights() const { return m_eCurrentAim == AT_ADS; } // match: 0x0154BA20
     bool LookingThroughBins() const { return m_eCurrentAim == AT_BINOCULARS; } // match: 0x0154BA70
     bool IsScoped() const { return m_eCurrentAim == AT_SCOPE; } // match: 0x0154BAC0

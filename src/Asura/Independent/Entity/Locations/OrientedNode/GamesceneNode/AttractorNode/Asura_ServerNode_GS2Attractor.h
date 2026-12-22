@@ -83,7 +83,7 @@ public:
     float GetAttractRange() const { return m_fAttractRange; }
     // match: 0x0161B110
     int GetAttractType() const { return m_iAttractType; }
-    unsigned int GetSpecificGuid() const { return m_uSpecificGuid; }
+    unsigned int GetSpecificGuid() const { return m_uSpecificGuid; } // match: 0x0161B150
     // match: 0x00DE6660
     void SetAttractedGuid(const unsigned int uAttractedGuid) { m_uAttractedGuid = uAttractedGuid; }
     // match: 0x00DE5A70

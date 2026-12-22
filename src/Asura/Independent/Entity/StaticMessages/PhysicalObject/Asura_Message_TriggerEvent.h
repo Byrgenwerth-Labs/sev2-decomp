@@ -51,7 +51,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     // match: 0x018487E0
     void SetNameHash(unsigned int uHash) { m_uNameHash = uHash; }
-    unsigned int GetNameHash() const { return m_uNameHash; }
+    unsigned int GetNameHash() const { return m_uNameHash; } // match: 0x00E340F0
 protected:
     void EditTriggerEventMessage(Asura_StaticMessage *);
 private:

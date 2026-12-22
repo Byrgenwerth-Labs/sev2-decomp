@@ -62,7 +62,7 @@ public:
     void Initialise(Asura_StaticMessage *);
     // match: 0x00F43A60
     static bool UseStructSizeForDataSize() { return true; }
-    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return 0; }
+    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return 0; } // match: 0x00F43A90
 };
 
 
@@ -136,7 +136,7 @@ public:
 
     // match: 0x01516980
     Asura_StaticMessageDesc(int iMessageID, const char *szNameOverride) : PARENT(iMessageID), m_szNameOverride(szNameOverride) {}
-    virtual ~Asura_StaticMessageDesc() {}
+    virtual ~Asura_StaticMessageDesc() {} // match: 0x00F4DEC0
 
 
 

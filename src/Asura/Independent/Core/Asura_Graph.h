@@ -56,17 +56,17 @@ public:
     }
     // match: 0x00C47A20
     T GetValue() const { return m_xValue; }
-    float GetTime() const { return m_fTime; }
-    Asura_Graph_Point<T> *GetNext() { return m_pxNext; }
+    float GetTime() const { return m_fTime; } // match: 0x00C47A60
+    Asura_Graph_Point<T> *GetNext() { return m_pxNext; } // match: 0x00C47AA0
     // match: 0x00C47B20
     const Asura_Graph_Point<T> *GetNext() const { return m_pxNext; }
-    Asura_Graph_Point<T> *GetPrev() { return m_pxPrev; }
-    const Asura_Graph_Point<T> *GetPrev() const { return m_pxPrev; }
-    void SetValue(const T xValue) { m_xValue = xValue; }
+    Asura_Graph_Point<T> *GetPrev() { return m_pxPrev; } // match: 0x00C47AE0
+    const Asura_Graph_Point<T> *GetPrev() const { return m_pxPrev; } // match: 0x00C48000
+    void SetValue(const T xValue) { m_xValue = xValue; } // match: 0x00C47B60
     void ScaleValue(const float);
     void SetTime(const float);
     void AddTime(const float);
-    void SetNext(Asura_Graph_Point<T> *pxPoint) { m_pxNext = pxPoint; }
+    void SetNext(Asura_Graph_Point<T> *pxPoint) { m_pxNext = pxPoint; } // match: 0x00C47BB0
     // match: 0x00C47C00
     void SetPrev(Asura_Graph_Point<T> *pxPoint) { m_pxPrev = pxPoint; }
 private:
@@ -166,8 +166,8 @@ public:
         const float fScale = fIndex - (float)iIndex;
         return (m_pxDiscreteSamples[iIndex] * (1.0f - fScale)) + (m_pxDiscreteSamples[iIndex + 1] * fScale);
     }
-    float GetDomainMin() const { return m_fDomainMin; }
-    float GetDomainMax() const { return m_fDomainMax; }
+    float GetDomainMin() const { return m_fDomainMin; } // match: 0x01179A00
+    float GetDomainMax() const { return m_fDomainMax; } // match: 0x01179A40
     Asura_Graph();
     Asura_Graph(const Asura_Graph<T> &);
     Asura_Graph(unsigned int, T, T, float, float);

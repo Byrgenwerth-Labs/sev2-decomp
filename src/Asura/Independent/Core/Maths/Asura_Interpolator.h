@@ -82,7 +82,7 @@ public:
 
     // match: 0x00CFEDC0
     const T &GetCurrentValue() const { return m_xCurrentValue; }
-    const T &GetTargetValue() const { return m_xTargetValue; }
+    const T &GetTargetValue() const { return m_xTargetValue; } // match: 0x0147A530
     const T &GetStartValue() const { return m_xStartValue; }
     float GetTimeElapsed() const { return m_fTimer; }
     float GetTimeRemaining() const { return m_fDuration - m_fTimer; }

@@ -77,11 +77,11 @@ public:
 
 
 
-
-    bool GetPlayInMovementGroup() const { // match: 0x016E4BC0
+    // match: 0x016E4BC0
+    bool GetPlayInMovementGroup() const {
         return m_pxSniper2AnimationData ? m_pxSniper2AnimationData->GetPlayInMovementGroup() : false;
     }
-
+    // match: 0x015682F0
     virtual Sniper2_CoverState GetCoverStateOverride() const { return m_eCoverState; } // vtable +0x70 // match: 0x015682F0
     virtual void HandleAnimFlags(unsigned int uAllAnimsFlags); // vtable +0x74
 
@@ -92,7 +92,7 @@ protected:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual bool StartAnimation();
     virtual bool UpdateAnimation(const float fTimeStep);
-
+    // match: 0x01568330
     virtual bool IsOrphanedAnimHandledExternally() const { return false; } // vtable +0x78 // match: 0x01568330
     virtual Asura_Move *Update();
     virtual void UpdateStates(const float fTimeStep);

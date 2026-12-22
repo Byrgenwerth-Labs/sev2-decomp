@@ -30,7 +30,7 @@ public:
     struct MetaTagNode {
         unsigned int m_uTag;
         unsigned int m_uNumberOfRegistersAnimations;
-        bool operator==(const MetaTagNode &xOther) const { return m_uTag == xOther.m_uTag; }
+        bool operator==(const MetaTagNode &xOther) const { return m_uTag == xOther.m_uTag; } // match: 0x00BC3490
     };
     typedef Asura_Collection_Vector<MetaTagNode> MetaTagAncestorsVector;
     struct MetaTagRTData {

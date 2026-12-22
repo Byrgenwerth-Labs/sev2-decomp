@@ -25,7 +25,7 @@ class Asura_ResourceSetOverrideMap {
     typedef Asura_TemplateHashTree<Asura_ResourceSetOverride<T> > HashTree;
     Asura_TemplateHashTree<Asura_ResourceSetOverride<T> > m_xHashTree;
 public:
-    Asura_ResourceSetOverrideMap() {}
+    Asura_ResourceSetOverrideMap() {} // match: 0x00C2BD20
     // match: 0x00C2BB10
     ~Asura_ResourceSetOverrideMap() {}
     unsigned int GetOverride(unsigned int uHash) const;

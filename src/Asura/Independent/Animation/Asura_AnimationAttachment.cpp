@@ -2719,7 +2719,7 @@ class AnimSearch_Functor : public Asura_Container_ClientFunctor {
 public:
     // match: 0x00BA16B0
     AnimSearch_Functor() : m_pxFoundAnim(NULL) { }
-    virtual ~AnimSearch_Functor() { }
+    virtual ~AnimSearch_Functor() { } // match: 0x00BA1720
 
     // match: 0x00BA1780
     virtual void Process(const Asura_ClientContainerInstance *pxEntry)

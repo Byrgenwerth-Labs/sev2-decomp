@@ -335,8 +335,8 @@ public:
     virtual void MakeAI(unsigned int uPlayerInfoGuid); // vtable +0xB4
     virtual void DisconnectPlayer(); // vtable +0xB8
     virtual unsigned int GetPlayerInfoGuid() const { return m_uPlayerInfoGuid; } // match: 0x01547F50
-    virtual unsigned int GetLastPlayerInfoGuid() const { return m_uLastPlayerInfoGuid; } // vtable +0xBC // match: 0x01547F90
-    virtual Sniper2_MovementSpeed GetMovementSpeed() const { return m_eMovementSpeed; } // vtable +0xC0 // match: 0x01547FD0
+    virtual unsigned int GetLastPlayerInfoGuid() const { return m_uLastPlayerInfoGuid; } // match: 0x01547F90 // vtable +0xBC // match: 0x01547F90
+    virtual Sniper2_MovementSpeed GetMovementSpeed() const { return m_eMovementSpeed; } // match: 0x01547FD0 // vtable +0xC0 // match: 0x01547FD0
     void SetMovementSpeed(Sniper2_MovementSpeed eMovementSpeed);
     virtual float GetAnimDurationModifier() const; // vtable +0xC4
     bool CanPlayHoldAnim();
@@ -345,14 +345,14 @@ public:
     Sniper2_ActorStance GetStance(bool bCheckValid) const;
     // match: 0x0174FDC0
     void SetStanceChangeDelay(float fDelay) { m_fStanceChangeDelay = fDelay; }
-    virtual bool WasCrouching() const { return m_ePreviousStance == SNIPER2_CROUCH; } // vtable +0xCC // match: 0x01548010
-    virtual bool WasProne() const { return m_ePreviousStance == SNIPER2_PRONE; } // vtable +0xD0 // match: 0x01548060
-    virtual bool WasStandUp() const { return m_ePreviousStance == SNIPER2_STAND; } // vtable +0xD4 // match: 0x015480B0
-    virtual bool WasIncapacitated() const { return m_ePreviousStance == SNIPER2_INCAPACITATED; } // vtable +0xD8 // match: 0x01548100
-    virtual bool IsCrouching() const { return m_eActorStance == SNIPER2_CROUCH; } // vtable +0xDC // match: 0x01548150
-    virtual bool IsProned() const { return m_eActorStance == SNIPER2_PRONE; } // vtable +0xE0 // match: 0x015481A0
-    virtual bool IsStandUp() const { return m_eActorStance == SNIPER2_STAND; } // vtable +0xE4 // match: 0x015481F0
-    virtual bool IsIncapacitated() const { return m_eActorStance == SNIPER2_INCAPACITATED; } // vtable +0xE8 // match: 0x01548240
+    virtual bool WasCrouching() const { return m_ePreviousStance == SNIPER2_CROUCH; } // match: 0x01548010 // vtable +0xCC // match: 0x01548010
+    virtual bool WasProne() const { return m_ePreviousStance == SNIPER2_PRONE; } // match: 0x01548060 // vtable +0xD0 // match: 0x01548060
+    virtual bool WasStandUp() const { return m_ePreviousStance == SNIPER2_STAND; } // match: 0x015480B0 // vtable +0xD4 // match: 0x015480B0
+    virtual bool WasIncapacitated() const { return m_ePreviousStance == SNIPER2_INCAPACITATED; } // match: 0x01548100 // vtable +0xD8 // match: 0x01548100
+    virtual bool IsCrouching() const { return m_eActorStance == SNIPER2_CROUCH; } // match: 0x01548150 // vtable +0xDC // match: 0x01548150
+    virtual bool IsProned() const { return m_eActorStance == SNIPER2_PRONE; } // match: 0x015481A0 // vtable +0xE0 // match: 0x015481A0
+    virtual bool IsStandUp() const { return m_eActorStance == SNIPER2_STAND; } // match: 0x015481F0 // vtable +0xE4 // match: 0x015481F0
+    virtual bool IsIncapacitated() const { return m_eActorStance == SNIPER2_INCAPACITATED; } // match: 0x01548240 // vtable +0xE8 // match: 0x01548240
     bool CanChangeProneState();
     bool CanChangeCrouchState();
     // match: 0x015A5DF0
@@ -362,12 +362,12 @@ public:
     void SetFalling(const bool bSet) { m_bIsFalling = bSet; } // match: 0x015571B0
     void SetLookingThroughBins(const bool bSet) { m_bIsUsingBinoculars = bSet; } // match: 0x01557210
     void SetIsCarryingBody(bool bCarryingBody);
-    virtual bool IsAiming() const { return m_bIsAiming; } // vtable +0xEC // match: 0x01548290
+    virtual bool IsAiming() const { return m_bIsAiming; } // match: 0x01548290 // vtable +0xEC // match: 0x01548290
     bool IsAimingOverLedge() const;
     // match: 0x01546860
     bool IsAtWindow() const { return m_bAtWindow; }
-    virtual bool IsFalling() const { return m_bIsFalling; } // vtable +0xF0 // match: 0x015482E0
-    virtual bool IsLookingThroughBins() const { return m_bIsUsingBinoculars; } // vtable +0xF4 // match: 0x01548330
+    virtual bool IsFalling() const { return m_bIsFalling; } // match: 0x015482E0 // vtable +0xF0 // match: 0x015482E0
+    virtual bool IsLookingThroughBins() const { return m_bIsUsingBinoculars; } // match: 0x01548330 // vtable +0xF4 // match: 0x01548330
     bool IsNextStateTransitionInstant() const { return m_bMakeNextStateTransitionInstant; } // match: 0x0154FD20
     void SetNextStateTransitionInstant(bool bInstant) { m_bMakeNextStateTransitionInstant = bInstant; } // match: 0x0154FD70
     void SetIsFallingToDeath(bool bToDeath) { m_bIsFallingToDeath = bToDeath; } // match: 0x01560190

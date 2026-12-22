@@ -132,9 +132,9 @@ public:
 
     // match: 0x00B94360
     virtual Asura_Animation *GetAttachedAnimation() const { return NULL; }
-    Asura_AnimationAttachment *GetNextAttachment() { return m_pxNextAttachment; }
-    const Asura_AnimationAttachment *GetNextAttachment() const { return m_pxNextAttachment; }
-    Asura_Animation *GetParentAnimation() const { return m_pxParentAnimation; }
+    Asura_AnimationAttachment *GetNextAttachment() { return m_pxNextAttachment; } // match: 0x00B71E40
+    const Asura_AnimationAttachment *GetNextAttachment() const { return m_pxNextAttachment; } // match: 0x00B7B630
+    Asura_Animation *GetParentAnimation() const { return m_pxParentAnimation; } // match: 0x00B978E0
 
 
     // match: 0x00B943A0
@@ -148,12 +148,12 @@ public:
 
     // match: 0x00B94420
     virtual void SetAlpha(float fAlpha, bool bSetAttachments) { }
-    virtual void SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments) { }
+    virtual void SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments) { } // match: 0x00B94460
     // match: 0x00B718E0
     int GetMarkerPointIndex() const { return m_iMarkerPointIndex; }
-    void SetMarkerPointIndex(int iIndex) { m_iMarkerPointIndex = iIndex; }
-    unsigned int GetMarkerPointSkinIndex() const { return m_uMarkerPointSkinIndex; }
-    void SetMarkerPointSkinIndex(unsigned int uIndex) { m_uMarkerPointSkinIndex = uIndex; }
+    void SetMarkerPointIndex(int iIndex) { m_iMarkerPointIndex = iIndex; } // match: 0x00B71920
+    unsigned int GetMarkerPointSkinIndex() const { return m_uMarkerPointSkinIndex; } // match: 0x00B71970
+    void SetMarkerPointSkinIndex(unsigned int uIndex) { m_uMarkerPointSkinIndex = uIndex; } // match: 0x00B719B0
     virtual int GetBoneID() const;
     virtual bool UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *, const Asura_Hierarchy_Skin *, bool) const;
     void UpdateTightBoundingSphere(Asura_Vector_3 &, float &) const;
@@ -192,10 +192,10 @@ protected: friend class Asura_Animation;
 
     // match: 0x00B944A0
     virtual void Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags) { }
-    virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const { }
+    virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const { } // match: 0x00B944E0
     // match: 0x00B94520
     virtual bool GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return false; }
-    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return false; }
+    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return false; } // match: 0x00B94560
     void SetCachedPositionAndOrient(const Asura_Vector_3 &, const Asura_Quat &, bool) const;
     bool ArePositionAndOrientCached() const;
     void ApplyAnimationMovementOffset(Asura_Animation *) const;
@@ -300,7 +300,7 @@ public:
 
     // match: 0x00B96E00
     static unsigned int GetStaticClassHash() { return 0xEC3D815F; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Animation::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Animation::GetStaticClassHash(); } // match: 0x00B96DB0
 protected:
     virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
     virtual bool GetTightBoundingSphere(Asura_Vector_3 &, float &) const;
@@ -339,7 +339,7 @@ public:
 
     // match: 0x00B981F0
     static unsigned int GetStaticClassHash() { return 0x4CA55721; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Corona::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Corona::GetStaticClassHash(); } // match: 0x00B981A0
 protected:
     virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
     virtual void OnParentDeletion();
@@ -386,7 +386,7 @@ public:
 
     // match: 0x00B98970
     static unsigned int GetStaticClassHash() { return 0x48FF2FFE; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Ragdoll::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Ragdoll::GetStaticClassHash(); } // match: 0x00B98920
     typedef Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> ConstraintNodeType;
 private:
     virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
@@ -429,10 +429,10 @@ public:
 
     // match: 0x00B99CC0
     virtual const Asura_Vector_3 &GetBoneRelativePosition() const { return m_xBoneRelativePosition; }
-    virtual const Asura_Quat &GetBoneRelativeOrientation() const { return m_xBoneRelativeOrientation; }
-    virtual int GetBoneID() const { return m_iBoneID; }
-    virtual void SetBoneRelativePosition(const Asura_Vector_3 &xBoneRelativePosition) { m_xBoneRelativePosition = xBoneRelativePosition; }
-    virtual void SetBoneRelativeOrientation(const Asura_Quat &xBoneRelativeOrientation) { m_xBoneRelativeOrientation = xBoneRelativeOrientation; }
+    virtual const Asura_Quat &GetBoneRelativeOrientation() const { return m_xBoneRelativeOrientation; } // match: 0x00B99D00
+    virtual int GetBoneID() const { return m_iBoneID; } // match: 0x00B99D40
+    virtual void SetBoneRelativePosition(const Asura_Vector_3 &xBoneRelativePosition) { m_xBoneRelativePosition = xBoneRelativePosition; } // match: 0x00B99D80
+    virtual void SetBoneRelativeOrientation(const Asura_Quat &xBoneRelativeOrientation) { m_xBoneRelativeOrientation = xBoneRelativeOrientation; } // match: 0x00B99DE0
     virtual bool UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *, const Asura_Hierarchy_Skin *, bool) const;
 
 
@@ -440,7 +440,7 @@ public:
 
     // match: 0x00B99E90
     static unsigned int GetStaticClassHash() { return 0x1A2839D5; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelative::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelative::GetStaticClassHash(); } // match: 0x00B99E40
 protected:
     /* 0x0064 */ int m_iBoneID;
     /* 0x0068 */ Asura_Vector_3 m_xBoneRelativePosition;
@@ -481,7 +481,7 @@ public:
 
     // match: 0x00B9A540
     static unsigned int GetStaticClassHash() { return 0xB0CE214F; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelativeAnimation::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelativeAnimation::GetStaticClassHash(); } // match: 0x00B9A4F0
 protected:
     virtual void Update(float, bool);
     virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
@@ -526,7 +526,7 @@ public:
 
     // match: 0x00B9B220
     static unsigned int GetStaticClassHash() { return 0x743C5C97; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Projector::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Projector::GetStaticClassHash(); } // match: 0x00B9B1D0
 private:
     /* 0x0064 */ int m_iProjectorHandle;
 };
@@ -572,7 +572,7 @@ public:
 
     // match: 0x00B9BA50
     static unsigned int GetStaticClassHash() { return 0xC960575D; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_PFX::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_PFX::GetStaticClassHash(); } // match: 0x00B9BA00
 protected:
     virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
     /* 0x0064 */ unsigned int m_uEffectGuid;
@@ -620,7 +620,7 @@ public:
 
     // match: 0x00B9C390
     static unsigned int GetStaticClassHash() { return 0xEF23AB4D; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelativePFX::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelativePFX::GetStaticClassHash(); } // match: 0x00B9C340
 protected:
     /* 0x0084 */ unsigned int m_uEffectGuid;
     /* 0x0088:0 */ unsigned int m_uDeleteWhenFinished : 1;
@@ -680,7 +680,7 @@ public:
 
     // match: 0x00B9CC60
     static unsigned int GetStaticClassHash() { return 0x683511EE; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Sticky::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_Sticky::GetStaticClassHash(); } // match: 0x00B9CC10
 protected:
     virtual void Update(float, bool);
     union {
@@ -741,7 +741,7 @@ public:
 
     // match: 0x00B9D840
     static unsigned int GetStaticClassHash() { return 0xEE278C4B; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_ContainerInstance_Internal::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_ContainerInstance_Internal::GetStaticClassHash(); } // match: 0x00B9D7F0
 protected:
     virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
     virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &, bool, const unsigned int) const;
@@ -796,8 +796,8 @@ public:
 
     // match: 0x00E1F7D0
     const Asura_Container_InputState &GetInputState() const { return m_xInputState; }
-    unsigned int GetContainerHash() const { return m_uContainerHash; }
-    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
+    unsigned int GetContainerHash() const { return m_uContainerHash; } // match: 0x00E1F870
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; } // match: 0x00B9FD40
     void OnParentVisibilityChanged(bool, Asura_AnimationAttachment *);
     void ChangeState(const Asura_Container_InputState &, Asura_AnimationAttachment *);
     bool LOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *) const;
@@ -892,7 +892,7 @@ public:
     virtual bool LinkAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked) { return PARENT::LinkAttachment(pxParentAnimation, pszMarkerName, bDeleteWhenUnlinked); }
     virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     virtual void UnlinkAttachment();
-    void UnlinkAttachment(bool bAndDelete) { PARENT::UnlinkAttachment(bAndDelete); }
+    void UnlinkAttachment(bool bAndDelete) { PARENT::UnlinkAttachment(bAndDelete); } // match: 0x015BFF80
     virtual bool MoveAttachment(Asura_Animation *, const char *, bool);
     virtual bool MoveAttachment(Asura_Animation *, unsigned int, bool);
     // match: 0x00BA0870
@@ -908,11 +908,11 @@ public:
 
     // match: 0x00E1FD10
     void ChangeState(const Asura_Container_InputState &xInputState) { m_xData.ChangeState(xInputState, this); }
-    void SetIgnorePhysics(bool bIgnore) { m_xData.SetIgnorePhysics(bIgnore, this); }
+    void SetIgnorePhysics(bool bIgnore) { m_xData.SetIgnorePhysics(bIgnore, this); } // match: 0x00E1FAE0
     bool IsOff() const;
     // match: 0x00E1F770
     const Asura_Container_InputState &GetInputState() const { return m_xData.GetInputState(); }
-    unsigned int GetContainerHash() const { return m_xData.GetContainerHash(); }
+    unsigned int GetContainerHash() const { return m_xData.GetContainerHash(); } // match: 0x00E1F810
     unsigned int GetOwnerGuid() const;
     virtual Asura_Animation *GetAttachedAnimation() const;
 
@@ -922,7 +922,7 @@ public:
 
     // match: 0x00BA10F0
     Asura_ClientContainerInstance *GetClientContainerInstance() { return m_xData.m_pxClientInstance; }
-    const Asura_ClientContainerInstance *GetClientContainerInstance() const { return m_xData.m_pxClientInstance; }
+    const Asura_ClientContainerInstance *GetClientContainerInstance() const { return m_xData.m_pxClientInstance; } // match: 0x00BA15A0
 
 
     // match: 0x00BA0950
@@ -939,11 +939,11 @@ public:
 
     // match: 0x00BA0A00
     static unsigned int GetStaticClassHash() { return 0x61391646; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_ClientContainerInstance::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_ClientContainerInstance::GetStaticClassHash(); } // match: 0x00BA09B0
 protected:
     // match: 0x00BA0A40
     virtual bool GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return m_xData.GetTightBoundingSphere(xCentre, fRadius); }
-    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return m_xData.GetCoarseBoundingSphere(xCentre, fRadius); }
+    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return m_xData.GetCoarseBoundingSphere(xCentre, fRadius); } // match: 0x00BA0AA0
 private:
     Asura_AnimationAttachment_ClientContainerInstance &operator=(const Asura_AnimationAttachment_ClientContainerInstance &);
 protected:
@@ -1022,7 +1022,7 @@ public:
 
     // match: 0x00BA1B40
     static unsigned int GetStaticClassHash() { return 0x6E7B1236; }
-    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelativeClientContainerInstance::GetStaticClassHash(); }
+    virtual unsigned int GetClassHash() const { return Asura_AnimationAttachment_BoneRelativeClientContainerInstance::GetStaticClassHash(); } // match: 0x00BA1AF0
 protected:
     // match: 0x00BA1B80
     virtual void Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags) { m_xData.Render(xPos, xOrient, uRenderFlags); }
@@ -1032,7 +1032,7 @@ protected:
     }
     // match: 0x00BA1C60
     virtual bool GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return m_xData.GetTightBoundingSphere(xCentre, fRadius); }
-    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return m_xData.GetCoarseBoundingSphere(xCentre, fRadius); }
+    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const { return m_xData.GetCoarseBoundingSphere(xCentre, fRadius); } // match: 0x00BA1CD0
 private:
     Asura_AnimationAttachment_BoneRelativeClientContainerInstance &operator=(const Asura_AnimationAttachment_BoneRelativeClientContainerInstance &);
 protected:

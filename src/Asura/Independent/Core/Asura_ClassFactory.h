@@ -592,7 +592,7 @@ private:
 public:
     // match: 0x00BF1D60
     virtual void *Create() const { return new T(); }
-    virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); }
+    virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); } // match: 0x00BF1E00
 private:
     Asura_AbstractClassFactory_CreationFunctor<T> &operator=(const Asura_AbstractClassFactory_CreationFunctor<T> &);
 };
@@ -746,7 +746,7 @@ public:
     Asura_ConcreteClassFactory_CreationFunctor();
     // match: 0x00D05890
     virtual void *Create() const { return new T(); }
-    virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); }
+    virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); } // match: 0x00D05550
 private:
     Asura_ConcreteClassFactory_CreationFunctor<T> &operator=(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
 };

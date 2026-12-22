@@ -94,8 +94,8 @@ public:
     bool GetIsDriverKilled() const { return m_bDriverKilled; }
     // match: 0x015E7CB0
     virtual bool IsHostileToPlayer(bool bCheckAlive) const { return true; }
-    void CommanderIsEmerged() { m_bCommanderIsEmerged = true; }
-    void CommanderIsUnemerged() { m_bCommanderIsEmerged = false; }
+    void CommanderIsEmerged() { m_bCommanderIsEmerged = true; } // match: 0x015B3610
+    void CommanderIsUnemerged() { m_bCommanderIsEmerged = false; } // match: 0x015B4000
     // match: 0x0157F7D0
     bool GetIsCommanderEmerged() const { return m_bCommanderIsEmerged; }
 protected:

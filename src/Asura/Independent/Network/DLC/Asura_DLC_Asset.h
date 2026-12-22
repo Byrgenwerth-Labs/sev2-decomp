@@ -292,7 +292,7 @@ unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
 
 
 
-
+// match: 0x01678E50
 template <typename T>
 void Asura_DLC_Asset<T>::Cleanup()
 {

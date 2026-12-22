@@ -195,7 +195,7 @@ public:
 
     // match: 0x011E5B00
     static float GetSkyboxFogBlendFactor() { return s_xFogParameters.GetSkyboxFogBlendFactor(); }
-    static bool IsGraphFogEnabled() { return s_xFogParameters.IsGraphFogEnabled(); }
+    static bool IsGraphFogEnabled() { return s_xFogParameters.IsGraphFogEnabled(); } // match: 0x011E5B90
     static const Asura_Vector_2 &GetGraphFogPoint();
     static float GetFogDensityAtDistance(float fDistance);
     static void SetFogColour(float fRed, float fGreen, float fBlue);

@@ -214,7 +214,7 @@ public:
 
     // match: 0x00D38690
     Asura_Container_InputState() : m_uNumInputs(1) { m_auStateHash[0] = 0; }
-    Asura_Container_InputState(unsigned int uStateHash) : m_uNumInputs(1) { m_auStateHash[0] = uStateHash; }
+    Asura_Container_InputState(unsigned int uStateHash) : m_uNumInputs(1) { m_auStateHash[0] = uStateHash; } // match: 0x00F13310
     // match: 0x00B9E3C0
     Asura_Container_InputState(const Asura_Container_InputState &xOther) { *this = xOther; }
 
@@ -274,7 +274,7 @@ public:
 
     // match: 0x00E1FCD0
     unsigned int GetNumInputs() const { return m_uNumInputs; }
-    unsigned int GetStateHash(unsigned int uIndex) const { return m_auStateHash[uIndex]; }
+    unsigned int GetStateHash(unsigned int uIndex) const { return m_auStateHash[uIndex]; } // match: 0x00EACE10
     const unsigned int *GetStateHashArray() const;
     unsigned int *GetStateHashArray();
 
@@ -333,7 +333,7 @@ public:
 
     // match: 0x00F12700
     static const Asura_Container_InputState &Off() { return s_xOffState; }
-    static const Asura_Container_InputState &On() { return s_xOnState; }
+    static const Asura_Container_InputState &On() { return s_xOnState; } // match: 0x00E1B040
 
 
 private:
@@ -404,17 +404,17 @@ public:
     unsigned int GetFlags() const { return m_uStateOverrideFlags; }
     // match: 0x00F26560
     static unsigned int GetFlagMask(bool bPermanentOverride) { return bPermanentOverride ? 0x00007FFF : 0x7FFF0000; }
-    static unsigned int GetStickyMask() { return 0x80000000; }
+    static unsigned int GetStickyMask() { return 0x80000000; } // match: 0x00F265B0
 
     // match: 0x00ECE380
     void SetSticky() { SetBit(s_uFLAG_STICKY_BIT); }
-    void ResetSticky() { ResetBit(s_uFLAG_STICKY_BIT); }
-    bool GetSticky() const { return GetBit(s_uFLAG_STICKY_BIT); }
+    void ResetSticky() { ResetBit(s_uFLAG_STICKY_BIT); } // match: 0x00F12FB0
+    bool GetSticky() const { return GetBit(s_uFLAG_STICKY_BIT); } // match: 0x00F12B80
 private:
     // match: 0x00ECE3E0
     void SetBit(unsigned int uBit) { m_uStateOverrideFlags |= (1 << uBit); }
-    void ResetBit(unsigned int uBit) { m_uStateOverrideFlags &= ~(1 << uBit); }
-    bool GetBit(unsigned int uBit) const { return (m_uStateOverrideFlags & (1 << uBit)) != 0; }
+    void ResetBit(unsigned int uBit) { m_uStateOverrideFlags &= ~(1 << uBit); } // match: 0x00F12BE0
+    bool GetBit(unsigned int uBit) const { return (m_uStateOverrideFlags & (1 << uBit)) != 0; } // match: 0x00F12C40
     /* 0x0000 */ unsigned int m_uStateOverrideFlags;
     static const unsigned int s_uFLAG_STICKY_BIT = 31;
 };
@@ -450,7 +450,7 @@ public:
 
     // match: 0x00EA73E0
     const Asura_Container_InputState &GetState() const { return m_xInputState; }
-    const Asura_Container_OverrideFlags &GetFlags() const { return m_xStateOverrideFlags; }
+    const Asura_Container_OverrideFlags &GetFlags() const { return m_xStateOverrideFlags; } // match: 0x00EA7420
 
 
     static bool ChangeState(Asura_Container_InputState &, Asura_Container_OverrideFlags &, const Asura_Container_InputState &);
@@ -480,7 +480,7 @@ public:
 
     // match: 0x00F11ED0
     unsigned int GetNumInputs() const { return m_uNumInputs; }
-    unsigned int GetStateIndex(unsigned int uIndex) const { return m_auStateIndex[uIndex]; }
+    unsigned int GetStateIndex(unsigned int uIndex) const { return m_auStateIndex[uIndex]; } // match: 0x00EEA420
 
 
 private:

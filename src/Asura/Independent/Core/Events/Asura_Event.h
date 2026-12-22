@@ -88,7 +88,7 @@ public:
         // match: 0x00D06620
         virtual void OnTimerExpired(Asura_EventContextCollection &xContexts) const { } // vtable +0x10
     protected:
-        Cache() { }
+        Cache() { } // match: 0x00D0B490
         // match: 0x00D069A0
         Cache(const Asura_EventAction &xAction, const Asura_EventContextCollection &xContexts) : m_pxAction(&xAction) { }
         // match: 0x00D065C0

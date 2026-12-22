@@ -167,7 +167,7 @@ private:
     /* 0x0014 */ unsigned char m_aucAttributeData[32];
 };
 
-// pdbx: 0xA039, 32 bytes, vtable 0x0198F45C
+// vtable: 0x0198F45C
 class Asura_GameCompletionHistory {
 public:
     class GameCompletionRecord {
@@ -236,7 +236,7 @@ protected:
     static Asura_GameCompletionHistory *s_pxInstance;
 };
 
-// pdbx: 0xA067, 4 bytes, vtable 0x0198A020
+// vtable: 0x0198A020
 class Asura_Lobby_HostScoreCalculator_Item {
 public:
     // match: 0x01098D50
@@ -251,7 +251,7 @@ protected:
     Asura_Lobby_HostScoreCalculator_Item() {}
 };
 
-// pdbx: 0xA079, 36 bytes, vtable 0x01989EE4
+// vtable: 0x01989EE4
 class Asura_Lobby_HostScoreCalculator {
 public:
     Asura_Lobby_HostScoreCalculator(Asura_Lobby_HostScoreCalculator_Item **ppxItems);
@@ -275,7 +275,7 @@ private:
     /* 0x0020 */ const float m_fBands;
 };
 
-// pdbx: 0x2474A, 4 bytes, vtable 0x0198A308
+// vtable: 0x0198A308
 class Asura_Lobby_System {
 public:
     typedef Asura_AbstractClassFactory<Asura_Lobby_System> ClassFactory;
@@ -997,7 +997,7 @@ public:
     /* 0x0008 */ unsigned short m_usPort;
 };
 // guess: Asura_Lobby_HostScoreCalculator_Item_Completion: out-of-line functions in Asura_Lobby.cpp (4)
-// pdbx: 0x1D39A, 16 bytes, vtable 0x0198A00C
+// vtable: 0x0198A00C
 class Asura_Lobby_HostScoreCalculator_Item_Completion : public Asura_Lobby_HostScoreCalculator_Item {
 public:
     Asura_Lobby_HostScoreCalculator_Item_Completion(float fMinInput, float fMaxInput, float fNoDataValue);
@@ -1010,7 +1010,7 @@ private:
     /* 0x000C */ float m_fMaxInput;
 };
 // guess: Asura_Lobby_HostScoreCalculator_Item_NAT: out-of-line functions in Asura_Lobby.cpp (4)
-// pdbx: 0x1D3C2, 8 bytes, vtable 0x0198A128
+// vtable: 0x0198A128
 class Asura_Lobby_HostScoreCalculator_Item_NAT : public Asura_Lobby_HostScoreCalculator_Item {
 public:
     Asura_Lobby_HostScoreCalculator_Item_NAT();
@@ -1021,7 +1021,7 @@ private:
     /* 0x0004 */ float m_fLastScore;
 };
 // guess: Asura_Lobby_HostScoreCalculator_Item_QoS: out-of-line functions in Asura_Lobby.cpp (8)
-// pdbx: 0x1D3B1, 20 bytes, vtable 0x0198A0AC
+// vtable: 0x0198A0AC
 class Asura_Lobby_HostScoreCalculator_Item_QoS : public Asura_Lobby_HostScoreCalculator_Item {
 public:
     Asura_Lobby_HostScoreCalculator_Item_QoS(unsigned int uNoDataInput, const unsigned int *puBuckets, unsigned int uNumBuckets);
@@ -1160,7 +1160,7 @@ public:
     /* 0x0010 */ bool m_bAllowJoinInProgress;
     /* 0x0014 */ Asura_Lobby_Attributes m_xAttributes;
 };
-// pdbx: 0x9FF3, 200 bytes, vtable 0x0198EA08
+// vtable: 0x0198EA08
 class Asura_Lobby {
 public:
     Asura_Lobby(unsigned int uMaxPlayers, unsigned int uPrivateSlots, const Asura_Lobby_Attributes &xAttributes, Asura_Lobby_HostScoreCalculator_Item **s_ppxHostCalculatorItems, bool bAllowJoinInProgress);

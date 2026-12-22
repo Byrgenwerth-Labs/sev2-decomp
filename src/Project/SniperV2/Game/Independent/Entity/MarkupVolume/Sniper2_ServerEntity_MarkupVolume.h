@@ -62,7 +62,7 @@ public:
 
     // match: 0x0164A010
     static Sniper2_ServerEntity_MarkupVolume *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
-    static const Asura_Hashed_List<Sniper2_ServerEntity_MarkupVolume> *GetList() { return &s_xList; }
+    static const Asura_Hashed_List<Sniper2_ServerEntity_MarkupVolume> *GetList() { return &s_xList; } // match: 0x0164A070
     void SetPosition(const Asura_Vector_3 &);
     const Asura_Vector_3 &GetPosition() const;
     Asura_VolumeGroup *GetVolumes() const;
