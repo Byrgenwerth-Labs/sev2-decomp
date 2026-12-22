@@ -207,8 +207,8 @@ bool Sniper2_TacticalNavigation::GetDirectRouteTo(TacticalNavData &xNavData, Asu
 
     return false;
 }
+
 // match: 0x01443180
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_TacticalNavigation::GetFlankingRouteTo(TacticalNavData &xNavData, Asura_Vector_3 &xStartPosition, Asura_Vector_3 &xDestinationPosition)
 {
     SniperV2_TacticalAStarSearch xAStar(xNavData, FLANKING_ROUTE, 0);

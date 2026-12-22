@@ -2837,8 +2837,8 @@ void Sniper2_Vertebrate_AnimationHandler::PlayFlinchAnimation(int iBoneHit, floa
         }
     }
 }
+
 // match: 0x01755DC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::AddHandsPose(unsigned int uRightHandPoseAnimHash, unsigned int uLeftHandPoseAnimHash, bool bInstant) {
     unsigned int uFlags = 0x8000Du;
 
