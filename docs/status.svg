@@ -19,7 +19,7 @@
 <text x="885.3" y="26" font-size="11">original</text>
 <rect x="940.3" y="16" width="11" height="11" fill="url(#hatch)"/>
 <text x="955.3" y="26" font-size="11">not started</text>
-<text x="12" y="58" font-size="13">Matched (the gate claimed set): 99.5% (60615 of 60942 functions), 316 in progress</text>
+<text x="12" y="58" font-size="13">Matched (the gate claimed set): 99.5% (60616 of 60942 functions), 315 in progress</text>
 <g transform="translate(12,66)">
 <rect width="400" height="608" fill="url(#cd)"/>
 <rect y="608" width="284" height="2" fill="url(#cd)"/>
@@ -59,12 +59,12 @@ M356 390h2v2h-2zM366 394h2v2h-2zM52 398h2v2h-2zM56 398h2v2h-2zM344 402h2v2h-2zM3
 M104 414h2v2h-2zM176 416h2v2h-2zM200 416h2v2h-2zM110 432h2v2h-2zM284 432h2v2h-2zM136 436h2v2h-2zM160 436h2v2h-2z
 M192 436h2v2h-2zM298 436h2v2h-2zM182 438h2v2h-2zM190 438h2v2h-2zM202 438h2v2h-2zM282 438h2v2h-2zM14 442h2v2h-2z
 M134 442h2v2h-2zM18 444h2v2h-2zM108 442h2v4h-2zM0 450h2v2h-2zM44 450h2v2h-2zM260 454h2v2h-2zM10 464h2v2h-2z
-M12 468h2v2h-2zM242 468h2v2h-2zM260 480h2v2h-2zM88 486h2v2h-2zM34 498h2v2h-2zM290 498h2v2h-2zM380 504h2v2h-2z
-M102 510h2v2h-2zM30 512h2v2h-2zM128 512h2v2h-2zM170 512h2v2h-2zM178 512h2v2h-2zM198 512h2v2h-2zM272 512h2v2h-2z
-M290 512h4v2h-4zM394 512h2v2h-2zM2 516h2v2h-2zM186 516h2v2h-2zM136 520h2v2h-2zM20 522h2v2h-2zM184 522h2v2h-2z
-M226 528h2v2h-2zM58 530h2v2h-2zM382 536h2v2h-2zM96 538h2v2h-2zM38 542h2v2h-2zM164 542h2v2h-2zM152 544h2v2h-2z
-M154 548h2v2h-2zM208 548h2v2h-2zM56 550h2v2h-2zM194 550h2v2h-2zM392 550h2v2h-2zM116 552h2v2h-2zM156 552h2v2h-2z
-M92 554h2v2h-2zM148 558h2v2h-2zM294 562h2v2h-2zM56 564h2v2h-2zM262 564h2v2h-2zM184 566h2v2h-2zM122 576h2v2h-2z"/>
+M242 468h2v2h-2zM260 480h2v2h-2zM88 486h2v2h-2zM34 498h2v2h-2zM290 498h2v2h-2zM380 504h2v2h-2zM102 510h2v2h-2z
+M30 512h2v2h-2zM128 512h2v2h-2zM170 512h2v2h-2zM178 512h2v2h-2zM198 512h2v2h-2zM272 512h2v2h-2zM290 512h4v2h-4z
+M394 512h2v2h-2zM2 516h2v2h-2zM186 516h2v2h-2zM136 520h2v2h-2zM20 522h2v2h-2zM184 522h2v2h-2zM226 528h2v2h-2z
+M58 530h2v2h-2zM382 536h2v2h-2zM96 538h2v2h-2zM38 542h2v2h-2zM164 542h2v2h-2zM152 544h2v2h-2zM154 548h2v2h-2z
+M208 548h2v2h-2zM56 550h2v2h-2zM194 550h2v2h-2zM392 550h2v2h-2zM116 552h2v2h-2zM156 552h2v2h-2zM92 554h2v2h-2z
+M148 558h2v2h-2zM294 562h2v2h-2zM56 564h2v2h-2zM262 564h2v2h-2zM184 566h2v2h-2zM122 576h2v2h-2z"/>
 </g>
 <g><title>Asura engine (asura): 40477 of 40723 functions matched (99.4%)</title>
 <text x="430.0" y="78.0" font-size="12" class="lbl b">Asura engine</text>
@@ -2301,7 +2301,7 @@ M92 554h2v2h-2zM148 558h2v2h-2zM294 562h2v2h-2zM56 564h2v2h-2zM262 564h2v2h-2zM1
 <g><title>Asura/PC-CLI/ChunkSystem/Asura_Platform_ResourceFile: 1 function, 1 matched, 0 in progress</title>
 <rect x="892.1" y="673.4" width="2.6" height="2.6" fill="#2ea043"/>
 </g>
-<g><title>Sniper Elite V2 (game): 16698 of 16761 functions matched (99.6%)</title>
+<g><title>Sniper Elite V2 (game): 16699 of 16761 functions matched (99.6%)</title>
 <text x="900.7" y="78.0" font-size="12" class="lbl b">Sniper Elite V2</text>
 <text x="900.7" y="92.0" font-size="11" class="lbl m">99.6% of 16761</text>
 </g>
@@ -2962,9 +2962,8 @@ M92 554h2v2h-2zM148 558h2v2h-2zM294 562h2v2h-2zM56 564h2v2h-2zM262 564h2v2h-2zM1
 <g><title>Project/SniperV2/Game/Independent/Entity/HUDMarkers/Sniper2_ServerEntity_Coop_AmmoMarker: 19 functions, 19 matched, 0 in progress</title>
 <rect x="974.4" y="641.8" width="9.6" height="10.8" fill="#2ea043"/>
 </g>
-<g><title>Project/SniperV2/Game/Independent/Entity/Locations/OrientedNode/GamesceneNode/Sniper2_ServerNode_GS2Node: 19 functions, 18 matched, 1 in progress</title>
-<rect x="974.4" y="653.6" width="9.6" height="10.8" fill="#a4a61d"/>
-<rect x="974.4" y="654.1" width="9.6" height="10.2" fill="#2ea043"/>
+<g><title>Project/SniperV2/Game/Independent/Entity/Locations/OrientedNode/GamesceneNode/Sniper2_ServerNode_GS2Node: 19 functions, 19 matched, 0 in progress</title>
+<rect x="974.4" y="653.6" width="9.6" height="10.8" fill="#2ea043"/>
 </g>
 <g><title>Project/SniperV2/Game/Independent/Actor/Sniper2_Actor_HeartRateHandler: 18 functions, 18 matched, 0 in progress</title>
 <rect x="974.4" y="665.3" width="9.6" height="10.2" fill="#2ea043"/>
