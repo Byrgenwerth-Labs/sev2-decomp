@@ -383,9 +383,9 @@ bool Sniper2_ClientVehicle_PassengerCar::HandleMessage(const Asura_Message *pxMs
         ProcessClientUpdate(pxData, pxMsg->GetSentTime(), true);
 
         return true;
-
-        break;
     }
+        break;
+
 
     default:
         return PARENT::HandleMessage(pxMsg);
