@@ -4,6 +4,7 @@
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Skin_Instance.h"
 #include "Core/Asura_HashedList.h"
+#include "Entity/Container/Asura_Container_UID.h"
 class Asura_Animation;
 class Asura_AnimationAttachment;
 class Asura_Bounding_Box;
@@ -19,7 +20,6 @@ class Asura_Quat;
 class Asura_Vector_3;
 class Axon_GS2_AnimSequenceData_Handler;
 class Axon_Gamescene_AnimSequenceData;
-
 // vtable: 0x01950CA0
 // vtable: 0x01950D10
 class Asura_ClientEntity_PhysicalObject : public Asura_Entity_Renderable {

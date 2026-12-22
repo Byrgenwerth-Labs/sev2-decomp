@@ -1,4 +1,5 @@
 #pragma once
+#include "Collections/Deprecated/Asura_LinkList.h"
 class Asura_String;
 struct Asura_Blueprint_Reference;
 class Asura_SphericalHarmonics_Order2_RGB;
@@ -25,7 +26,6 @@ public:
     // match: 0x00B35A10
     Asura_ReadFromStream_Bitfield_Wrapper(T &xValue) : m_xValue(xValue) {}
 private:
-
     T &m_xValue;
 };
 template<typename T>
