@@ -1284,8 +1284,8 @@ void Sniper2_Behaviour_Truck_Movement::PlayStartAnim()
 
 
 
+
 // match: 0x0147F100
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_Truck_Movement::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     PARENT::RenderDebugInfo(xTextPos);
