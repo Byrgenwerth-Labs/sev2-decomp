@@ -293,7 +293,7 @@ void Asura_Dialogue_ActiveLine::PlaySoundEvent(unsigned int uEvent)
     }
 }
 // match: 0x01195C30
-void Asura_Dialogue_ActiveLine::ChangeState(Asura_Dialogue_ActiveLine::STATE eNewState)
+void Asura_Dialogue_ActiveLine::ChangeState(STATE eNewState)
 {
     StopPlayback();
 
