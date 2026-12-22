@@ -214,7 +214,8 @@ public:
     virtual bool GetCanPlayDialogue() const;
     virtual void SetStance(Sniper2_ActorStance eStance, bool bDontPlayAnim); // vtable +0xC8
     Sniper2_ActorStance GetStance(bool bCheckValid) const;
-    void SetStanceChangeDelay(float fDelay);
+    // match: 0x0174FDC0
+    void SetStanceChangeDelay(float fDelay) { m_fStanceChangeDelay = fDelay; }
     virtual bool WasCrouching() const; // vtable +0xCC
     virtual bool WasProne() const; // vtable +0xD0
     virtual bool WasStandUp() const; // vtable +0xD4
@@ -261,7 +262,6 @@ public:
     bool IsStealthKillingVictim() const;
     bool IsReloading() const;
     bool IsUsingItem(bool bFullyUsing, SNIPER2_WEAPON_TYPE eItemType) const;
-
     // match: 0x017123D0
     bool IsChangeToRunAllowed() const { return m_fNoSpeedChangeTimer == 0.0f; }
     virtual void StartNoChangeToRunTimer(); // vtable +0xF8
@@ -272,7 +272,8 @@ public:
     unsigned int GetStealthKillerGuid() const;
     void SetStealthKillerGuid(unsigned int uGuid);
     void SetCarryState(Sniper2_CarryState eState);
-    Sniper2_CarryState GetCarryState();
+    // match: 0x01751A00
+    Sniper2_CarryState GetCarryState() { return m_eCarryState; }
     unsigned int GetCarryingBodyGuid() const;
     unsigned int GetBeingCarriedByGuid() const;
     virtual void OnBeginFalling(); // vtable +0xFC
@@ -282,12 +283,11 @@ public:
     float GetCurrentFarFocusDistance() const { return m_fCurrFarFocusDistance; }
     void UpdateFocusDistances();
     Sniper2_Fall_Type GetFallType() const;
-
     // match: 0x01714EF0
     bool DoesFallAllowADSChange() { return m_fTimeFalling < s_fADSDropFallingTimeThreshold; }
     void SetCoverState(Sniper2_CoverState eState);
     bool IsBeginningExitCover() const;
-    bool IsFinishingExitCover() const;
+    bool IsFinishingExitCover() const { return GetCoverState(false) == SNIPER2_COVER_END_EXIT; }
     bool IsBeginningEnterCover() const;
     bool IsEmergedFromCover() const;
     bool IsEmergedTop() const;
@@ -390,7 +390,8 @@ public:
     Sniper2_Inventory_Item *GetCurrentItem();
     const Sniper2_Inventory_Item *GetCurrentItem() const;
     unsigned short GetFlagsToIgnore() const;
-    void FlagMovementSystemForDestruction();
+    // match: 0x0174AE60
+    void FlagMovementSystemForDestruction() { m_bDestroyMovementSystem = true; }
     virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateData() const; // vtable +0x124
     virtual const Sniper2_Actor_AnimStateData *GetIdleAnimStateData() const; // vtable +0x128
     void PlayAnimState();
@@ -466,7 +467,7 @@ public:
     // match: 0x01644950
     unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const { return m_auCharacterSkinHashID[uIndex]; }
     void SetSkinHashIDByIndex(unsigned int, unsigned int);
-    unsigned int GetFaceHash() const;
+    unsigned int GetFaceHash() const { return m_uFacialAnimFaceHash; }
     void SetBulletCamActive(const bool);
     // match: 0x01713080
     float GetSpawnTimeStamp() { return m_fSpawnTimeStamp; }
@@ -543,7 +544,8 @@ public:
     bool GetSoundMasked() const;
     bool GetCorpseSearched() const;
     void SetCorpseSearched(bool bSet);
-    bool GetHighPriorityRagdoll() const;
+    // match: 0x0174AEC0
+    bool GetHighPriorityRagdoll() const { return static_cast<bool>(m_bHighPriorityRagdoll); }
     bool Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly);
     bool IsAISniper() const;
     unsigned int GetCurrentAITargetGuid() const;
