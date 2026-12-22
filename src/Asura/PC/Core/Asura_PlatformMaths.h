@@ -1022,8 +1022,6 @@ inline void Asura_Quat::ToMatrix(Asura_Matrix_3x3 &m) const
     m.e23 = yz - wx;
     m.e33 = 1.0f - (xx + yy);
 }
-
-
 // match: 0x00BD9420
 inline void Asura_Quat::ToEuler(Asura_Euler_3 &xEuler) const
 {
@@ -1278,17 +1276,6 @@ inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C32D10
 inline void Asura_Comp_Quat::ToQuat(Asura_Quat &xQuat) const
 {
@@ -1377,8 +1364,8 @@ inline void Asura_Comp_Quat_Fast::ToQuat(Asura_Quat &xQuat) const {
     pfArray[(uOffset + 2) & 3] = fValue2;
     pfArray[(uOffset + 3) & 3] = fValue3;
 }
+
 // match: 0x00BBCED0
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Comp_Quat_Fast::FromQuat(const Asura_Quat &xQuat) {
 
     const float fEpsilon = 0.01f;
@@ -1414,6 +1401,19 @@ inline void Asura_Comp_Quat_Fast::FromQuat(const Asura_Quat &xQuat) {
     m_uBits |= Asura_Maths::FloatToInt_Near((fONE_OVER_SQRT_2 + fValue1) * (fSQRT_2 * 1022.0f / 2.0f)) << 12;
     m_uBits |= Asura_Maths::FloatToInt_Near((fONE_OVER_SQRT_2 + fValue2) * (fSQRT_2 * 1022.0f / 2.0f)) << 2;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
