@@ -12,7 +12,7 @@
 #include "Physics/Asura_Physics.h"
 #include "Rendering/Asura_Render.h"
 #define ASURA_NUM_BONE_LOD_LEVELS 3
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 
 
 

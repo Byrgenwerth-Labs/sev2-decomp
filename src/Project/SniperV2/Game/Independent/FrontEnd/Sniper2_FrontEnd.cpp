@@ -32,7 +32,7 @@
 #include "Network/Online/Asura_Lobby.h"
 #include "Rendering/Asura_Render.h"
 #include "Rendering/Asura_RenderStates.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 // data: 0x01E66510
 char Sniper2_FrontEnd::s_acLevelName[96];
 // data: 0x01E66570
