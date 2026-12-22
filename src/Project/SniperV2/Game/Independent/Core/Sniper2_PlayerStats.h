@@ -1,6 +1,7 @@
 #pragma once
 #include "Input/Asura_ControlMapping.h"
 #include "Core/Profile/Sniper2_Platform_PlayerProfile_Display.h"
+#include "Core/Profile/Sniper2_PlayerProfile_Controls.h"
 class Asura_Chunk_Stream;
 // guess: SNIPER2_STATS_CONTINUOUS: read by 157 modules; narrowest common header (157 readers); moved here to break include cycle with Sniper2_PlayerProfile.h
 // pdbx: 0x996E, 4 bytes
@@ -10,7 +11,6 @@ enum SNIPER2_STATS_CONTINUOUS {
     SNIPER2_SC_BREATHHOLD = 2,
     SNIPER2_STATS_NUM_CONTINUOUS = 3,
 };
-
 // guess: SNIPER2_STATS_DISCRETE: read by 157 modules; narrowest common header (157 readers); moved here to break include cycle with Sniper2_PlayerProfile.h
 // pdbx: 0x24724, 4 bytes
 enum SNIPER2_STATS_DISCRETE {
