@@ -11,11 +11,15 @@ public:
     void UpdateCoarseBoundingSphere(const Asura_Animation *pxAnim);
     void UpdateTightBoundingSphere(const Asura_Animation *pxAnim);
     void UpdateBoundingBox(const Asura_Animation *pxAnim);
-    const Asura_Vector_3 &GetBoundingSphereCentre() const;
-    float GetTightBoundingSphereRadius() const;
-    float GetCoarseBoundingSphereRadius() const;
-    const Asura_Bounding_Box &GetBoundingBox() const;
-protected: friend class Asura_Physics_Ragdoll;
+    // match: 0x00B72770
+    const Asura_Vector_3 &GetBoundingSphereCentre() const { return m_xBSCentre; }
+    // match: 0x00B727B0
+    float GetTightBoundingSphereRadius() const { return m_fTightBSRadius; }
+    // match: 0x00B727F0
+    float GetCoarseBoundingSphereRadius() const { return m_fCoarseBSRadius; }
+    // match: 0x00B72830
+    const Asura_Bounding_Box &GetBoundingBox() const { return m_xObjectSpaceBB; }
+protected: friend class Asura_Physics_Ragdoll; friend class Asura_Animation;
     /* 0x0000 */ Asura_Vector_3 m_xBSCentre;
     /* 0x000C */ float m_fTightBSRadius;
     /* 0x0010 */ float m_fCoarseBSRadius;
@@ -25,7 +29,6 @@ protected: friend class Asura_Physics_Ragdoll;
     /* 0x0034 */ unsigned int m_uCoarseBoundingSpherePosnUpdateStamp;
     /* 0x0038 */ unsigned int m_uTightBoundingSphereUpdateStamp;
 };
-
 // guess: Asura_Animation_Flag_Interval: read by 2 modules; narrowest common header (363 readers)
 // pdbx: 0x669C, 16 bytes
 class Asura_Animation_Flag_Interval {

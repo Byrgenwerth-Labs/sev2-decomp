@@ -177,10 +177,10 @@ struct Asura_AnimationMessage_SyncTimerTo {
 
 
 
-
-
-
-
+// match: 0x00B72950
+inline void Asura_Primitive_Render::SetRenderParams(float fTime, unsigned int uCategory, bool bUseZbuffer) {
+    s_fTime = fTime; s_uCurrentCategoryHash = uCategory; s_bUseZBuffer = bUseZbuffer;
+}
 
 
 
@@ -189,24 +189,24 @@ struct Asura_AnimationMessage_SyncTimerTo {
 // match: 0x01167050
 inline void Asura_Primitive_Render::SetActive(const bool bActive) { s_bActive = bActive; }
 
+// match: 0x00B7C1F0
+inline bool Asura_Primitive_Render::IsActive() { return s_bActive; }
 
 
 
+// match: 0x00B729B0
+inline void Asura_Primitive_Render::DrawSphereWorld(const Asura_Vector_3 &xCentre, const float fRadius, const unsigned int uARGB, const unsigned int uNumSegments, const unsigned int uNumSlices)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddSphere(bWorldSpace, bIgnoreZBuffer, xCentre, fRadius, uARGB, uNumSegments, uNumSlices);
+}
 
 
 
@@ -432,19 +432,19 @@ inline void Asura_Primitive_Render::DrawOBBWorld(const Asura_OBB &xOBB, const un
 
 
 
+// match: 0x00B72B60
+inline void Asura_Primitive_Render::DrawBoundingBoxWorld(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddBoundingBox(bWorldSpace, bIgnoreZBuffer, xBB.GetMin(), xBB.GetMax(), xPosition, xOrientation, uARGB);
+}
 
 
 
@@ -527,21 +527,21 @@ inline void Asura_Primitive_Render::DrawCylinderWorld(const Asura_Vector_3 &xPos
 
 
 
+// match: 0x00B7C230
+inline void Asura_Primitive_Render::DrawAxisWorld(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const float fSize, const float fAlpha)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Asura_Quat xQuat;
+    xQuat.FromMatrix(xOrientation);
+    Internal_AddAxis(bWorldSpace, bIgnoreZBuffer, xPosition, xQuat, fSize, fAlpha);
+}
 // match: 0x010D23E0
 inline void Asura_Primitive_Render::DrawBoundingBoxWorld(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const unsigned int uARGB)
 {

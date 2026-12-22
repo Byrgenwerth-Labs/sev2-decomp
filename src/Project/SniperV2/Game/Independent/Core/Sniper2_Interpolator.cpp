@@ -29,8 +29,8 @@ void Sniper2_Angle_Interpolator::Interpolate(const float &xFromVal, const float 
     xOutVal = (1.0f - fParametric) * xFromVal;
     xOutVal += fTo * fParametric;
 }
-
 // match: 0x014FCAE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Direction_Interpolator::Interpolate(const Asura_AVector3 &xFromVal, const Asura_AVector3 &xToVal, const float fFromTime, const float fToTime, const float fCurrentTime, Asura_AVector3 &xOutVal) const
 {
     Asura_AVector3 xRet;

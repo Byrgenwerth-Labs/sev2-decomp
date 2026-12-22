@@ -523,8 +523,8 @@ const wchar_t *Sniper2_FrontEnd_Lobby::GetLastMatchmakingOutput()
     return L"";
 } // pdbx: the closing brace's line entry is line 527
 
-
 // match: 0x01660F30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_FrontEnd_Lobby::PopulateMatchmakingOutput
 bool Sniper2_FrontEnd_Lobby::PopulateMatchmakingOutput(unsigned int uIndex)
 {
