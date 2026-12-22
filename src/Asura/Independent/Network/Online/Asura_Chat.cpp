@@ -192,7 +192,7 @@ Asura_Chat_Text_Data Asura_Chat_System::s_xOutgoingData; // dynamic initializer 
 Asura_Chat_Text_Data &Asura_Chat_Text_Data::operator=(const Asura_Chat_Text_Data &xOther)
 {
     unsigned int uMaxCopyable;
-    const wchar_t *wszName;
+
     m_uUsedTextLength = xOther.m_uUsedTextLength;
     m_xSenderID = xOther.m_xSenderID;
     m_ucSendChannel = xOther.m_ucSendChannel;
@@ -212,7 +212,7 @@ Asura_Chat_Text_Data &Asura_Chat_Text_Data::operator=(const Asura_Chat_Text_Data
 
         Asura_StringUtil::Copy(m_awcSenderName, L"SERVER", 32u);
     } else {
-        wszName = Asura_Chat_System::FindMessageSender(xOther.m_xSenderID);
+        const wchar_t *wszName = Asura_Chat_System::FindMessageSender(xOther.m_xSenderID);
 
 
 
@@ -349,9 +349,9 @@ void Asura_Chat_System::Shutdown()
 // Asura_Chat_System::ClearHistory
 void Asura_Chat_System::ClearHistory()
 {
-    unsigned int u;
+
     if (Asura_Chat_System::s_bInitialised) {
-        for (u = 0u; u < 5u; u = u + 1) {
+        for (unsigned int u = 0u; u < 5u; u = u + 1) {
             Asura_Chat_System::s_paxIncomingData[u].Reset(NULL);
         }
         Asura_Chat_System::s_uNumMessages = 0u;
@@ -970,10 +970,10 @@ unsigned char Asura_Chat_System::GetLocalPlayersActiveChannel(ASURA_CHAT_TYPE eT
 bool Asura_Chat_System::IsPlayerMuted(const Asura_NetPlayerID &xPlayerID)
 {
     const Asura_Lobby *pxLobby;
-    Asura_Lobby_Player *pxPlayer;
+
     pxLobby = Asura_Lobby_System::GetLobby();
     if (pxLobby != NULL) {
-        pxPlayer = pxLobby->FindPlayer(xPlayerID);
+        Asura_Lobby_Player *pxPlayer = pxLobby->FindPlayer(xPlayerID);
         if (pxPlayer != NULL) {
             return pxPlayer->IsMuted();
         }
@@ -1150,14 +1150,14 @@ void Asura_Chat_System::RefreshTextBlob()
 bool Asura_Chat_System::SendTextOnActiveChannel(const wchar_t *wszText, float &fTimeToNextSend)
 {
     bool bWaitForNextSend;
-    unsigned int uUsed;
+
     static unsigned char ucIgnore;
     if (!Asura_Chat_System::s_bInitialised) {
         return false;
     }
     bWaitForNextSend = (Asura_Chat_System::s_uLastOutgoingDataSendTime + 1000) > Asura_Timers::GetMSecsSinceStart();
     if (!Asura_Chat_System::s_bSendingOutgoingData && !bWaitForNextSend) {
-        uUsed = Asura_PrintfToBfr(Asura_Chat_System::s_xOutgoingData.GetTextPtr(), L"%s", Asura_Chat_System::s_xOutgoingData.GetAvailableTextLength(), true, wszText);
+        unsigned int uUsed = Asura_PrintfToBfr(Asura_Chat_System::s_xOutgoingData.GetTextPtr(), L"%s", Asura_Chat_System::s_xOutgoingData.GetAvailableTextLength(), true, wszText);
         Asura_Chat_System::s_xOutgoingData.SetUsedTextLength(uUsed);
         if (Asura_Chat_System::s_xOutgoingData.PrepareForSend()) {
             Asura_Chat_System::s_uLastOutgoingDataSendTime = Asura_Timers::GetMSecsSinceStart();
@@ -1218,10 +1218,10 @@ unsigned int Asura_Chat_System::GetNumMessages()
 const Asura_Chat_Text_Data *Asura_Chat_System::GetMessageA(unsigned int uMessageNumber)
 {
     const Asura_Chat_Text_Data *pxData;
-    unsigned int uCorrectedIndex;
+
     pxData = NULL;
     if (Asura_Chat_System::s_bInitialised && uMessageNumber < 5u) {
-        uCorrectedIndex = Asura_Chat_System::ConvertIndex(uMessageNumber);
+        unsigned int uCorrectedIndex = Asura_Chat_System::ConvertIndex(uMessageNumber);
         if (Asura_Chat_System::s_paxIncomingData[uCorrectedIndex].IsValid(-1)) {
             pxData = &Asura_Chat_System::s_paxIncomingData[uCorrectedIndex];
         }
@@ -1234,10 +1234,10 @@ const Asura_Chat_Text_Data *Asura_Chat_System::GetMessageA(unsigned int uMessage
 const wchar_t *Asura_Chat_System::FindMessageSender(const Asura_NetPlayerID &xSenderID)
 {
     const wchar_t *wszName;
-    const Asura_Lobby_Player *pxPlayer;
+
     wszName = NULL;
     if (Asura_Chat_System::s_pxLobby != NULL) {
-        pxPlayer = Asura_Chat_System::s_pxLobby->FindPlayer(xSenderID);
+        const Asura_Lobby_Player *pxPlayer = Asura_Chat_System::s_pxLobby->FindPlayer(xSenderID);
         if (pxPlayer != NULL) {
             wszName = pxPlayer->GetName();
         }
