@@ -773,8 +773,8 @@ void Asura_AMatrix3x3ZeroTest::PerformTest()
         ASURA_UNITTEST_CHECK_EQUAL(0.0f, xMatrix.GetElement(u / 3, u % 3));
     }
 }
-
 // match: 0x01361B00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix3x3EqualityTest::PerformTest() {
     Asura_AMatrix3x3 xMatrix0(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_AMatrix3x3 xMatrix1(0.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);

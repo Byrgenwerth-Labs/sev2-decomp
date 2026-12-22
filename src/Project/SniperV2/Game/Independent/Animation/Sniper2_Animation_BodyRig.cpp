@@ -87,8 +87,8 @@ void Sniper2_Animation_BodyRig::AddConsoleCmdsAndVars()
     Asura_CommandConsole::AddVar(L"Sniper2.BodyRig.StartTurn90Percentage", &Sniper2_Animation_BodyRig::s_fStartTurn90Percentage, 0.5f, 1.0f);
 
 }
-
 // match: 0x014D72E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Animation_BodyRig::Sniper2_Animation_BodyRig(Sniper2_ClientEntity_Actor &xOwnerActor) :
       Asura_Animation_BoneDataModifier(xOwnerActor.GetSkinInstance().GetAnimation(), dbg_uUpdateTimersPriority, dbg_uUpdateBoneDataPriority),
       m_xOwnerActor(xOwnerActor),
@@ -768,8 +768,8 @@ void Sniper2_Animation_BodyRig::UpdateTurning(float fTime)
 
 
 
-
 // match: 0x014DA9F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Animation_BodyRig::UpdateAimAnims(float fTime)
 {
     Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = m_xOwnerActor.GetAnimationHandler();

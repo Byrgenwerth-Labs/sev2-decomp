@@ -1403,8 +1403,8 @@ float Asura_Audio_Voice::GetOcclusionFactor() const
     return 0.0f;
 }
 
+
 // match: 0x0118AC70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Audio_Voice::UpdateHRTFFactor(unsigned int uListener, float fMaxFactor)
 {
     if (!m_bHasPosition) {

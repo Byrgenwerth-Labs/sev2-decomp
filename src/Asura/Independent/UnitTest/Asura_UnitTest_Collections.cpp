@@ -1112,8 +1112,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestPushPop(CollectionT
 
 
 
+
 // match: 0x01266780
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename CollectionType, typename KeyType>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestSerialisation(CollectionType &xCollection, const bool bPreserveOrder) {
 
