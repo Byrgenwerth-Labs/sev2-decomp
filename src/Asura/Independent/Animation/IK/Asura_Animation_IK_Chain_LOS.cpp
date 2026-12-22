@@ -7,11 +7,11 @@
 #include "Entity/Asura_Entity_System.h"
 #include "Interface/Asura_CommandConsole.h"
 #include "Animation/Asura_Hierarchy_Tween.h"
+#include "Entity/Container/Asura_ContainerState.h"
 // data: 0x01922B60
 static const float fLAST_LOS_ORIGIN_INITIAL_COMPONENT = 1.0e15f;
 // data: 0x01A4361C
 static bool g_bRenderDebugInfo = false;
-
 
 
 
@@ -102,9 +102,8 @@ Asura_Animation_IK_Chain_LOS::~Asura_Animation_IK_Chain_LOS()
     delete m_pxExternalLOSFunctorWrapper;
 }
 // match: 0x00BD50E0
-// stop: VC9 -ZI temp layout ($T id mod 1024 with 16-byte Asura_AVector3 alignment padding) at the current PCH symbol count (identical instructions and relocations)
-bool Asura_Animation_IK_Chain_LOS::CalculateTarget()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_Animation_IK_Chain_LOS::CalculateTarget() {
     Asura_AVector3 xEndPos = m_pxLastLink->GetPosition();
     if (xEndPos.GetX() > 1.0e20f) {
         xEndPos = m_pxLastLink->GetAnimPosition();

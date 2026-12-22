@@ -416,7 +416,7 @@ void Asura_MainLoop::Update()
     s_xUpdateSequence.Execute();
 }
 
-__declspec(selectany)
-// data: 0x01A48784
-// stop: exact only through selectany: the target's section is a COMDAT, the static member of a class template; Asura_FunctionSequencer.h models it as an explicit specialisation
-Asura_FunctionSequencerT<void>::StaticInitialisation Asura_FunctionSequencerT<void>::s_xStaticInitialisation;
+
+
+
+

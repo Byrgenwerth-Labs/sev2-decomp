@@ -996,8 +996,8 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 
-
     // match: 0x01549B70
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // PickupSearchFunctor::operator()
     void operator()(Asura_ClientEntity_PickupObject &xEnginePickup)
     {
@@ -3972,8 +3972,8 @@ bool Sniper2_ClientEntity_Actor::IsAwareOfPlayer(unsigned int uPlayerGuid) const
         }
     }
 }
-
 // match: 0x01558190
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::MakePlayer(unsigned int uPlayerGuid) {
 
 

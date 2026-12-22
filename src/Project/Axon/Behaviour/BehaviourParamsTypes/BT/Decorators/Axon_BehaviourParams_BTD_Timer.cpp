@@ -27,8 +27,8 @@
 
 
 
-
 // match: 0x018704D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_BehaviourParams_BTD_Timer::Axon_BehaviourParams_BTD_Timer(const unsigned int uBehaviourType)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTD_TIMER, uBehaviourType)
     , m_xMaxDuration(5.0f, Axon_MetaValue::METATYPE_CONSTANT)

@@ -97,8 +97,8 @@ the external and static symbols of its data sections (`.data`, `.rdata`, `.bss`,
 the data the compiler makes for the code that uses it, which the functions' referent checks cover: labels (`$SG`,
 `$LN`), string literals (`??_C@`), floating constants (`__real@`, `__xmm@`), SEH/EH tables (`__sehtable$`,
 `__ehfuncinfo$`, `__unwindtable$`, ...), function-local statics (`__LINE__Var` included; their module-scope
-`$S<n>` guard words are matched as globals) and vtables (`??_7`, `??_8`). An external symbol finds its global by
-its public, a static one by its name among the module's globals (a guard symbol `?$S<n>@?...` by `$S<n>`). Each
+`$S<n>` guard words are matched as globals; those of a dropped function: below) and vtables (`??_7`, `??_8`). An
+external symbol finds its global by its public, a static one by its name among the module's globals (a guard symbol `?$S<n>@?...` by `$S<n>`). Each
 global is compared over its type's size (`globals.tsv` `size`):
 
 - the section kind: the characteristics of our section and of the target's contribution that holds the global,
@@ -113,6 +113,21 @@ A global that has a copy in every object that includes a header (an internal-lin
 `LargeFloat`, whose name the PDB records in several modules), a function-local static's `$S<n>` guard word, and
 the compiler's `$initializer$` pointers cannot carry a `// data:` line (no definition in the unit names them, or
 the address differs per object): they count when they are `MATCH`, without one.
+
+**Statics of a dropped function.** VC9 drops an unused static function but keeps those of its local statics that have
+an explicit initialiser (`static unsigned char ucIgnore = 0;`), and the PDB records them at module scope, without a
+procedure. In our object such a symbol is a function-local static whose function the object does not define; only
+those are paired this way (not guard words). They are taken by bare name, together with the module's local data
+records of that name that belong to no function and that no other symbol has taken:
+
+- when both sides have the same number of that name, they pair in address order. Each pair is compared by type (a
+  difference is `DIFF`), then as any global: size, section kind, bytes, referents. A record that no contribution of
+  the target holds is `DIFF`;
+- when the numbers differ, none is paired: ours are `EXTRA`, the PDB's `MISSING`.
+
+The limit: the PDB does not name the dropped function, so statics of the same name, type, size and value (the two
+`ucIgnore` of `Asura_Maths::Lerp`) are told apart by their address order only. `MATCH` says that the module has as
+many of them, alike, not which statement each came from.
 
 **The .rtc sections.** Every `-RTC1` object with code has two 4-byte sections, `.rtc$IMZ` and `.rtc$TMZ`, pointers
 to `_RTC_InitBase` and `_RTC_Shutdown`, each its own contribution in `.rdata`. Ours are found among the module's
