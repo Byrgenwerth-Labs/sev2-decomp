@@ -12,7 +12,7 @@ public:
     virtual Axon_Behaviour::CanRunResult CanRun();
     virtual bool IsBaseOrDerivativeOf(const unsigned int) const;
 protected:
-    virtual unsigned int GetDebugTextColour() const;
+    virtual unsigned int GetDebugTextColour() const { return 0xFFA937CF; } // match: 0x014A7B60
 
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;

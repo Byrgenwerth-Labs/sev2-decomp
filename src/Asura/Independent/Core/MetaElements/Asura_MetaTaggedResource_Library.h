@@ -245,21 +245,103 @@ private:
 
 
 
+// match: 0x017E58B0
+template <typename T>
+inline Asura_MetaTaggedResource_Library<T>::MetaTagQueryData::MetaTagQueryData(const Asura_MetaTag_RunTime_Library::MetaTagRTData *pxMetaTagData, Asura_Metatag_Query_Element::FallBackMode eMode) : m_pxMetaTagAncestorsVector(&pxMetaTagData->m_xAncestorsVector), m_eMode(eMode), m_iStartIndex(0), m_iMaxIndex(0), m_iCurrIndex(0)
+{
+}
+// match: 0x017E5930
+template <typename T>
+inline bool Asura_MetaTaggedResource_Library<T>::MetaTagQueryData::Init()
+{
+    bool bOK = true;
+    switch (m_eMode)
+    {
+    case Asura_Metatag_Query_Element::NUM_FALL_BACK_MODES:
+        ASURA_ASSERT(false, "MetaTagQueryData::MetaTagQueryData Unexpected mode");
 
+    case Asura_Metatag_Query_Element::DONT_FALL_BACK:
+        m_iMaxIndex = 1;
+        bOK = FindValidFrom(m_iStartIndex);
+        break;
 
+    case Asura_Metatag_Query_Element::FALL_BACK_TO_ROOT_PARENT_THEN_NO_TAG:
+        m_iMaxIndex = m_pxMetaTagAncestorsVector->GetSize();
+        bOK = FindValidFrom(m_iStartIndex);
+        break;
 
+    case Asura_Metatag_Query_Element::FALL_BACK_TO_ROOT_PARENT:
+        m_iMaxIndex = m_pxMetaTagAncestorsVector->GetSize() - 1;
+        bOK = FindValidFrom(m_iStartIndex);
+        break;
 
+    case Asura_Metatag_Query_Element::FALL_BACK_TO_NO_TAG:
+        m_iMaxIndex = 1;
+        FindValidFrom(m_iStartIndex);
+        bOK = true;
+    }
 
 
+    m_iCurrIndex = m_iStartIndex;
 
+    return bOK;
+}
 
+// match: 0x017E5AE0
+template <typename T>
+inline unsigned int Asura_MetaTaggedResource_Library<T>::MetaTagQueryData::GetCurrent() const
+{
+    return m_iCurrIndex >= m_iMaxIndex ? 0u : (*m_pxMetaTagAncestorsVector)[m_iCurrIndex].m_uTag;
+}
+// match: 0x017E5B70
+template <typename T> inline void Asura_MetaTaggedResource_Library<T>::MetaTagQueryData::ResetToStart()
+{
+    m_iCurrIndex = m_iStartIndex;
+}
+// match: 0x017E5BC0
+template <typename T>
+inline bool Asura_MetaTaggedResource_Library<T>::MetaTagQueryData::Next()
+{
+    if (m_iCurrIndex >= m_iMaxIndex)
+    {
+        return false;
+    }
 
+    switch (m_eMode)
+    {
+    case Asura_Metatag_Query_Element::NUM_FALL_BACK_MODES:
+        ASURA_ASSERT(false, "MetaTagQueryData::MetaTagQueryData Unexpected mode");
 
+    case Asura_Metatag_Query_Element::DONT_FALL_BACK:
+        return false;
 
+    case Asura_Metatag_Query_Element::FALL_BACK_TO_ROOT_PARENT_THEN_NO_TAG:
+    case Asura_Metatag_Query_Element::FALL_BACK_TO_ROOT_PARENT:
 
+        ++m_iCurrIndex;
+        return FindValidFrom(m_iCurrIndex);
 
+    case Asura_Metatag_Query_Element::FALL_BACK_TO_NO_TAG:
+        m_iCurrIndex = 1;
+        return true;
+    }
 
+    return false;
+}
+// match: 0x017E72F0
+template <typename T>
+inline bool Asura_MetaTaggedResource_Library<T>::MetaTagQueryData::FindValidFrom(int &iPosition)
+{
+    for (; iPosition < m_iMaxIndex; ++iPosition)
+    {
+        if ((*m_pxMetaTagAncestorsVector)[iPosition].m_uTag == 0u || (*m_pxMetaTagAncestorsVector)[iPosition].m_uNumberOfRegistersAnimations > 0u)
+        {
+            return true;
+        }
+    }
 
+    return false;
+}
 
 
 
@@ -288,94 +370,12 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x017E2960
+template <typename T>
+inline void Asura_MetaTaggedResource_Library<T>::Clear()
+{
+    m_xResourceTable.Clear();
+}
 // match: 0x00BF7D80
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::Register(const unsigned int uResourceHash, const T &xResource)
@@ -487,104 +487,104 @@ inline void Asura_MetaTaggedResource_Library<T>::Unregister(const unsigned int u
         }
     }
 }
+// match: 0x017E3170
+template <typename T>
+inline bool Asura_MetaTaggedResource_Library<T>::FindResources(const Asura_MetaTag_Query &xQuery, Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> > &xResults) const
+{
 
 
 
+    int iQuerySize = xQuery.GetSize();
+    m_xQueryVector.Clear();
+    m_xQueryVector.Reserve(iQuerySize);
+    m_xOrdering.Clear();
+    m_xOrdering.Reserve(iQuerySize);
+    m_xCurrentQuery.Clear();
+    m_xCurrentQuery.Reserve(iQuerySize);
 
 
 
+    int iPos = 0;
+    for (Asura_ConstIterator_RandomAccess<Asura_MetaTag_Query> xQuryIter = xQuery.GetBegin(); xQuryIter.IsIterating(); xQuryIter.Next())
+    {
 
+        MetaTagData *pxMetaTagData = Asura_MetaTag_RunTime_Library::GetTable().Find(xQuryIter.GetData().GetTagHash());
+        if (pxMetaTagData == NULL)
+        {
+            xResults.Clear();
 
+            return false;
+        }
 
+        MetaTagQueryData xQueryData(pxMetaTagData, xQuryIter.GetData().GetFallBackMode());
+        if (!xQueryData.Init())
+        {
+            xResults.Clear();
 
+            return false;
+        }
 
+        m_xQueryVector.PushBack(xQueryData);
 
+        Ordering xOrdering;
+        xOrdering.m_uOrder = pxMetaTagData->m_uOrderIndex;
+        xOrdering.m_iIndex = iPos++;
 
+        m_xOrdering.PushBack(xOrdering);
+    }
 
 
+    Sort(m_xOrdering);
 
+    while (true)
+    {
 
+        m_xCurrentQuery.Clear();
+        for (int i = 0; i < iQuerySize; ++i)
+        {
+            int iOrder = m_xOrdering[i].m_iIndex;
+            if (m_xQueryVector[iOrder].GetCurrent() != 0u)
+            {
 
+                m_xCurrentQuery.PushBack(m_xQueryVector[iOrder].GetCurrent());
+            }
+        }
 
+        unsigned int uCurrentHash = MetaTagsListToHash(m_xCurrentQuery);
+        VerifyMetaTagsListToHash("FindResource", uCurrentHash, m_xCurrentQuery);
 
 
+        const Results *pxResults = m_xResourceTable.Find(uCurrentHash);
+        if (pxResults != NULL)
+        {
+            xResults = *pxResults;
 
+            return true;
+        }
 
 
+        bool bDone = false;
+        for (int i = iQuerySize - 1; i >= 0 && !bDone; --i)
+        {
+            if (m_xQueryVector[i].Next())
+            {
+                for (int j = i + 1; j < iQuerySize; ++j)
+                {
+                    m_xQueryVector[j].ResetToStart();
+                }
 
+                bDone = true;
+            }
+        }
 
+        if (!bDone)
+        {
+            xResults.Clear();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            return false;
+        }
+    }
+}
 
 
 

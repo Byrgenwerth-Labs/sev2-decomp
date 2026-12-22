@@ -2910,8 +2910,8 @@ void Axon_Project_Brain::GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosi
 
 
 
-
 // match: 0x01454960
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition)
 {
     bool bFoundObjectOrPolyToTarget = false;
@@ -4618,8 +4618,8 @@ bool Axon_Project_Brain::SetProperty(const unsigned int uProperty, const Asura_A
     }
 
 }
-
 // match: 0x0145B2C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);

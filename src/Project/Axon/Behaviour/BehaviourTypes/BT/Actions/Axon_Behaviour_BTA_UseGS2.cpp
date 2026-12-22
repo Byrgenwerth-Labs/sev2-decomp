@@ -10,7 +10,7 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "Entity/Locations/OrientedNode/GameSceneNode/Asura_ServerNode_GS2Node.h"
 
 
 
