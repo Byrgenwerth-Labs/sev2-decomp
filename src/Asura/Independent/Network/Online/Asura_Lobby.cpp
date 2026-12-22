@@ -4372,6 +4372,7 @@ void Asura_Lobby_System::ExecuteClientMigrationState_FindHost()
             return;
         }
 
+
         Asura_NetAddress xAddress;
         Asura_NetPort xPort;
         if (g_pxInstance->API_GetMigrationAddress(xAddress, xPort)) {
