@@ -47,12 +47,12 @@ public:
     Asura_AnimationBlend(const float fWeight, const bool bSyncToNext) : m_pxNextController(NULL), m_pxPreviousController(NULL), m_fBlendWeight(fWeight), m_fLODWeight(1.0f), m_fLODScaledDistanceFar(LargeFloat), m_fInvLODScaledDistanceRange(LargeFloat), m_uBlendFlags(0) { m_bSyncToNext = bSyncToNext; }
     // match: 0x00BA4020
     Asura_AnimationBlend(const float fWeight) : m_pxNextController(NULL), m_pxPreviousController(NULL), m_fBlendWeight(fWeight), m_fLODWeight(1.0f), m_fLODScaledDistanceFar(LargeFloat), m_fInvLODScaledDistanceRange(LargeFloat), m_uBlendFlags(0) {}
-
+    bool IsAdditiveBlend(const Asura_AnimationController_Group *pxParentGroup) const;
     virtual ~Asura_AnimationBlend(); // vtable +0x00
     virtual void Update(const float fTimeStep, Asura_AnimationController &xPreviousController); // vtable +0x04
     // match: 0x00BA35F0
     virtual void PreDestructionShutdown() {} // vtable +0x08
-
+    Asura_AnimationController *DelinkNextController();
     // match: 0x00BA3630
     virtual bool IsTween() const { return false; } // vtable +0x0C
     // match: 0x00BA7880
@@ -63,10 +63,10 @@ public:
     void SetPreviousController(Asura_AnimationController *pxPreviousController) { m_pxPreviousController = pxPreviousController; }
     // match: 0x00BA7960
     Asura_AnimationController *GetPreviousController() const { return m_pxPreviousController; }
-    float GetBlendWeight() const;
+    void SetWeight(const float fWeight);
     // match: 0x00BA3D90
     float GetWeight() const { return m_fBlendWeight * m_fLODWeight; }
-    void SetDeltasUseBlends(const bool bSet);
+    void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
     // match: 0x00BA4230
     bool GetDeltasUseBlends() const { return m_bDeltasUseBlends; }
     // match: 0x0159BB10
@@ -75,12 +75,12 @@ public:
     bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
     // match: 0x0175F1A0
     bool GetSyncToNext() const { return static_cast<bool>(m_bSyncToNext); }
-    void SetWeight(const float fWeight);
-    void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
+    // match: 0x014D8D40
+    float GetBlendWeight() const { return m_fBlendWeight; }
     virtual Asura_AnimationBlend *Duplicate() const; // vtable +0x10
     virtual void PrintDebugInfo(unsigned int &uRow, unsigned int &uCol, float &fAlpha, const Asura_AnimationController_Group *pxParentGroup, const char *szFilename) const; // vtable +0x14
-    bool IsAdditiveBlend(const Asura_AnimationController_Group *pxParentGroup) const;
-    Asura_AnimationController *DelinkNextController();
+    // match: 0x014D8D80
+    void SetDeltasUseBlends(const bool bSet) { m_bDeltasUseBlends = bSet; }
 protected:
     /* 0x0004 */ Asura_AnimationController *m_pxNextController;
     /* 0x0008 */ Asura_AnimationController *m_pxPreviousController;

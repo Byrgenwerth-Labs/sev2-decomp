@@ -5,7 +5,7 @@
 #include "Core/Asura_HashedList.h" // guess: the body of FindEntity needs the complete list
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
+
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;

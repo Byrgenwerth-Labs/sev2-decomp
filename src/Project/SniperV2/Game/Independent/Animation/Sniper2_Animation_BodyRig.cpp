@@ -15,7 +15,7 @@
 #include "Network/Asura_Network.h"
 #include "Debugging/Asura_DebugLineRender.h"
 #include "Interface/Asura_CommandConsole.h"
-
+#include "Animation/Sniper2_AnimFlags.h"
 // data: 0x019D556C
 const float Deg120 = 2.0f * 3.14159265f / 3.0f;
 // data: 0x019D5570
@@ -387,7 +387,7 @@ void Sniper2_Animation_BodyRig::SetAimAnimations(const unsigned int uAimDownUpHa
 
 
 
-static const unsigned int uAIM_ANIMS_ANIMATION_FLAGS = 13; // guess: the PDB names the constant, not its header
+const unsigned int uAIM_ANIMS_ANIMATION_FLAGS = 13; // guess: the place; the PDB gives the name, the type and the value, and names none of the controller flags in it
 
 
 
@@ -405,7 +405,7 @@ void Sniper2_Animation_BodyRig::SetAimAnimations_SetupGroupHelper(const unsigned
             if (uNewAnimHash == 0) {
 
 
-                uStoredAnimHash = 0, uStoredAACAHash = 0;
+                uStoredAACAHash = uStoredAnimHash = 0;
 
             } else {
 
@@ -439,7 +439,7 @@ void Sniper2_Animation_BodyRig::SetAimAnimations_SetupGroupHelper(const unsigned
 
                 } else {
 
-                    uStoredAnimHash = 0, uStoredAACAHash = 0;
+                    uStoredAACAHash = uStoredAnimHash = 0;
                     delete pxBlend;
                 }
             }
@@ -558,7 +558,7 @@ void Sniper2_Animation_BodyRig::UpdateEyeBones() {
         Sniper2_Actor_AnimationHandler *pxAnimHandler = m_xOwnerActor.GetAnimationHandler();
         Asura_Animation *pxAnimation = pxAnimHandler ? pxAnimHandler->GetAnimation() : NULL;
         const Asura_Hierarchy_Skin *pxSkin = pxAnimation ? pxAnimation->GetSkin(0) : NULL;
-        (void)pxSkin; // RULE-EXCEPTION: R17, PDB local pxSkin is unused and triggers C4189 under -W4 -WX
+        (void)pxSkin; // RULE-EXCEPTION: R17, the PDB has pxSkin, no code reads it and the next line entry is the closing brace, 50 lines on: its uses are compiled out here, and C4189 stops the build without this
     }
 
 
@@ -671,11 +671,11 @@ void Sniper2_Animation_BodyRig::UpdateTurning(float fTime)
             if (m_xOwnerActor.GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE) {
 
                 m_fIdleTimer = 0.0f;
-                StopTurnAnim(); }
+                StopTurnAnim();
 
 
 
-            else if (!m_xOwnerActor.IsFalling() && m_bCanPlayTurnAnim && (!m_xOwnerActor.IsInCover(false) || m_xOwnerActor.IsEmergedFromCover())) {
+            } else if (!m_xOwnerActor.IsFalling() && m_bCanPlayTurnAnim && (!m_xOwnerActor.IsInCover(false) || m_xOwnerActor.IsEmergedFromCover())) {
 
 
                 m_fIdleTimer += fTimeSlice;
@@ -708,9 +708,9 @@ void Sniper2_Animation_BodyRig::UpdateTurning(float fTime)
                             if (fOSAimPhi < 0.0f && m_uTurn45LeftAnimHash) {
 
                                 m_fCurrentTurnAngle = -GetMaxAimRightLeft() * 0.5f;
-                                PlayTurnAnim(m_uTurn45LeftAnimHash, fAbsPhi / (GetMaxAimRightLeft() * s_fStartTurn45Percentage)); }
+                                PlayTurnAnim(m_uTurn45LeftAnimHash, fAbsPhi / (GetMaxAimRightLeft() * s_fStartTurn45Percentage));
 
-                            else if (m_uTurn45RightAnimHash) {
+                            } else if (m_uTurn45RightAnimHash) {
 
                                 m_fCurrentTurnAngle = GetMaxAimRightLeft() * 0.5f;
                                 PlayTurnAnim(m_uTurn45RightAnimHash, fAbsPhi / (GetMaxAimRightLeft() * s_fStartTurn45Percentage));
@@ -718,20 +718,25 @@ void Sniper2_Animation_BodyRig::UpdateTurning(float fTime)
                             m_fIdleTimer = 0.0f;
                         }
 
-                    } else if (m_xOwnerActor.IsMounted()) {
+                    } else {
 
+                        if (m_xOwnerActor.IsMounted()) {
 
+                            if (fAbsPhi > GetMaxAimRightLeft() * s_fTurretSettleMinPercentage) {
 
-                        if (fAbsPhi > GetMaxAimRightLeft() * s_fTurretSettleMinPercentage) {
+                                if (m_fIdleTimer > fIdleTimer) {
 
-                            if (m_fIdleTimer > fIdleTimer) {
+                                    Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(m_xOwnerActor.GetOccupiedTurretGuid());
+                                    unsigned int uTurnHash = pxTurret ? pxTurret->GetActorSettleAnim(fOSAimPhi > 0.0f) : 0;
+                                    if (uTurnHash) {
 
-                                Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(m_xOwnerActor.GetOccupiedTurretGuid());
-                                unsigned int uTurnHash = pxTurret ? pxTurret->GetActorSettleAnim(fOSAimPhi > 0.0f) : 0;
-                                if (uTurnHash) {
-
-                                    PlayTurnAnim(uTurnHash, fAbsPhi / (GetMaxAimRightLeft() * s_fTurretSettleMinPercentage));
+                                        PlayTurnAnim(uTurnHash, fAbsPhi / (GetMaxAimRightLeft() * s_fTurretSettleMinPercentage));
+                                    }
+                                    m_fIdleTimer = 0.0f;
                                 }
+
+                            } else {
+
                                 m_fIdleTimer = 0.0f;
                             }
 
@@ -739,16 +744,11 @@ void Sniper2_Animation_BodyRig::UpdateTurning(float fTime)
 
                             m_fIdleTimer = 0.0f;
                         }
-
-                    } else {
-
-                        m_fIdleTimer = 0.0f;
                     }
                 }
             }
         }
     }
-
 
     Sniper2_Actor_AnimationHandler *pxAnimHandler = m_xOwnerActor.GetAnimationHandler();
     Asura_Animation *pxAnimation = pxAnimHandler ? pxAnimHandler->GetAnimation() : NULL;
@@ -823,8 +823,8 @@ void Sniper2_Animation_BodyRig::UpdateAimAnims(float fTime)
             m_fLookRightToLeftParametric = 0.5f;
             fFakeTweenTimer = pxAnimHandler->GetFidgetFakeTweenTimer();
             fTargetTimer = dgb_fRestFidgetTweenDuration;
-        }
-        else if (m_xOwnerActor.IsIncapacitated()) {
+
+        } else if (m_xOwnerActor.IsIncapacitated()) {
 
             if (m_fFakeTweenTimer == 0.0f) {
 
@@ -1024,35 +1024,35 @@ void Sniper2_Animation_BodyRig::RequestTurn(const float fTurnAngle) {
             uTurnAnimHash = m_uTurn90RightAnimHash;
         }
 
-    }
-
-    else if (fTurnAngle < 0.0f) {
-
-        if (m_uTurn180LeftAnimHash) {
-
-            fTurnAnimAngle = Asura_Maths::Deg180;
-            uTurnAnimHash = m_uTurn180LeftAnimHash;
-
-        } else {
-
-            fTurnAnimAngle = Asura_Maths::Deg90;
-            uTurnAnimHash = m_uTurn90LeftAnimHash;
-        }
-
     } else {
 
-        if (m_uTurn180RightAnimHash) {
+        if (fTurnAngle < 0.0f) {
 
-            fTurnAnimAngle = Asura_Maths::Deg180;
-            uTurnAnimHash = m_uTurn180RightAnimHash;
+            if (m_uTurn180LeftAnimHash) {
+
+                fTurnAnimAngle = Asura_Maths::Deg180;
+                uTurnAnimHash = m_uTurn180LeftAnimHash;
+
+            } else {
+
+                fTurnAnimAngle = Asura_Maths::Deg90;
+                uTurnAnimHash = m_uTurn90LeftAnimHash;
+            }
 
         } else {
 
-            fTurnAnimAngle = Asura_Maths::Deg90;
-            uTurnAnimHash = m_uTurn90RightAnimHash;
+            if (m_uTurn180RightAnimHash) {
+
+                fTurnAnimAngle = Asura_Maths::Deg180;
+                uTurnAnimHash = m_uTurn180RightAnimHash;
+
+            } else {
+
+                fTurnAnimAngle = Asura_Maths::Deg90;
+                uTurnAnimHash = m_uTurn90RightAnimHash;
+            }
         }
     }
-
 
     if (uTurnAnimHash) {
 
@@ -1084,7 +1084,7 @@ void Sniper2_Animation_BodyRig::UpdateCanTurn()
 
                     if (pxAACA) {
 
-                        if (pxAACA->GetFlagsForLastFrame() & 0x8000) {
+                        if (pxAACA->GetFlagsForLastFrame() & SNIPER2_ANIMFLAG_CAN_TWEEN) {
 
                             m_bCanPlayTurnAnim = true;
                         }
@@ -1116,11 +1116,11 @@ bool Sniper2_Animation_BodyRig::IsTurning() const
     Asura_Animation *pxAnimation = pxAnimHandler ? pxAnimHandler->GetAnimation() : NULL;
     if (pxAnimation) {
 
-        if (m_xOwnerActor.IsMounted())
+        if (m_xOwnerActor.IsMounted()) {
 
             return m_xOwnerActor.IsTurningOnTurret();
 
-        else if (m_uTurnAACAHash) {
+        } else if (m_uTurnAACAHash) {
 
             Asura_AnimationController_Animation *pxAACA = pxAnimation->GetControllerAnimationFromHash(m_uTurnAACAHash);
             if (pxAACA) {
