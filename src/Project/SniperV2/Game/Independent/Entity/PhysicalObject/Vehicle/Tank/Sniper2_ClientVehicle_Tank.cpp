@@ -72,8 +72,8 @@ Sniper2_ClientVehicle_Tank::Sniper2_ClientVehicle_Tank(unsigned short usClassifi
     s_xList.AddToList(this, true);
 }
 
-
 // match: 0x015E4260
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_ClientVehicle_Tank::~Sniper2_ClientVehicle_Tank()
 {
     for (unsigned int u = 0; u < TANK_SOUNDS_NUM_SOUNDS; ++u) {
