@@ -35,7 +35,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static const Asura_Hashed_List<Sniper2_ServerEntity_StateTrigger> *GetList();
-    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerEntity_StateTrigger(uGuid); }
+    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerEntity_StateTrigger(uGuid); } // match: 0x0150F1F0
     static Sniper2_ServerEntity_StateTrigger *FindEntity(unsigned int);
 protected:
     virtual bool ShouldTrigger();

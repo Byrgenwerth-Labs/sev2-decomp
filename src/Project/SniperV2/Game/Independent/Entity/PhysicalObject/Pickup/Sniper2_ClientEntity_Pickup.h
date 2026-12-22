@@ -18,7 +18,7 @@ public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     // match: 0x0154D860
     static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
-    static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList() { return &s_xList; }
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList() { return &s_xList; } // match: 0x016FAB20
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
     // match: 0x0154C040
@@ -41,7 +41,7 @@ public:
     void SetCollected(bool bCollected) { m_bCollected = bCollected; }
     // match: 0x0154A410
     bool IsCrate() const { return GetPickupType() == PICKUP_TYPE_CRATE; }
-    bool WasDropped() const { return m_bDropped; }
+    bool WasDropped() const { return m_bDropped; } // match: 0x016FAB60
     // match: 0x0154A4B0
     bool IsCosmetic() const { return m_bCosmetic; }
     // match: 0x01553DA0

@@ -717,8 +717,8 @@ const Asura_Hierarchy_Bone_Anim &Asura_Hierarchy_Bone_Anim::operator=(const Asur
 
 
 
+
 // match: 0x00BBC010
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Hierarchy_Anim::SetBB(const Asura_Bounding_Box *pxBB)
 {
     if (pxBB != NULL) {

@@ -53,7 +53,7 @@ public:
     virtual void GetLookDirection(Asura_Vector_3 &xDirection) const;
     // match: 0x00EE7D80
     virtual void SetLookDirection(const Asura_Vector_3 &xDirection) {}
-    virtual void SetLookPosition(const Asura_Vector_3 &xPosition) {}
+    virtual void SetLookPosition(const Asura_Vector_3 &xPosition) {} // match: 0x00EE7DC0
 
     virtual void GetVelocity(Asura_Vector_3 &xLinVelocity) const;
     virtual void SetVelocity(const Asura_Vector_3 &xLinVelocity, const Asura_Vector_3 &xAngVelocity);
@@ -81,9 +81,9 @@ public:
 
     // match: 0x00EE7E40
     virtual void PlayDialogueEvent(const unsigned int uEventHashID) {}
-    virtual bool IsPlayingDialogueEvent(const unsigned int uEventHashID) { return false; }
-    virtual void PlaySoundEvent(const unsigned int uEventHashID) {}
-    virtual bool IsPlayingSoundEvent(const unsigned int uEventHashID) { return false; }
+    virtual bool IsPlayingDialogueEvent(const unsigned int uEventHashID) { return false; } // match: 0x00EE7E80
+    virtual void PlaySoundEvent(const unsigned int uEventHashID) {} // match: 0x00EE7EC0
+    virtual bool IsPlayingSoundEvent(const unsigned int uEventHashID) { return false; } // match: 0x00EE7F00
 
     virtual void GetName(Asura_String &xName) const;
 

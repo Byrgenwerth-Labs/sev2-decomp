@@ -16,8 +16,9 @@
  * every unit that read a changed file is compiled and compared again; a file whose edit turned a MATCH function into
  * anything else is written back as it was.
  *
- * A trailing `// match: 0x<va>` comment at the end of a definition's line is taken off when its annotation is written;
- * the others in the run's files are listed (TRAILING), never deleted. */
+ * A one-line definition without such a line gets ` // match: 0x<va>` at the end of its own line (srcdef_line_match). A
+ * trailing `// match: 0x<va>` comment elsewhere (a declaration, the last line of a longer definition) is taken off when
+ * its function's annotation is written; the others in the run's files are listed (TRAILING), never deleted. */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,6 +77,7 @@ typedef struct {
     /* the plan */
     ClaimKind kind;
     u32 def_line, slot; /* 1-based: the definition's first line and the line the annotation takes */
+    bool line_end;      /* CLAIM: the annotation ends the one-line definition's own line (slot) */
     u32 top;            /* --make-room: the line the annotation is inserted above */
     bool room;          /* --make-room: code above the definition, room is to be made */
     u32 blank;          /* ROOM: the blank line taken (0: the end of the file) */
@@ -688,6 +690,17 @@ static char *edit_text(const char *text, size_t len, ClaimEdit *edits, size_t ne
         for (size_t k = 0; k < nedits; k++) {
             if (edits[k].applied && edits[k].slot == no) e = &edits[k];
         }
+        if (e && e->line_end) { /* after the line's code, before any comment there */
+            char *line = xstrndup(text + sp->start, sp->len);
+            size_t end = 0;
+            if (srcdef_one_line_def(line, &end)) {
+                sb_append(&out, text + at, sp->start + end - at);
+                sb_printf(&out, " // %s 0x%08X", annot_keyword(e->kind), e->va);
+                at = sp->start + end;
+            }
+            free(line);
+            continue;
+        }
         if (e) {
             sb_append(&out, text + at, sp->start - at);
             sb_append(&out, e->indent ? e->indent : "", e->indent ? strlen(e->indent) : 0);
@@ -780,6 +793,12 @@ char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit
             if (!e->slot || e->slot > lines.len || claim_pdbx_vtable(lines.data[e->slot - 1], &exact) != e->va ||
                 !exact) {
                 e->why = xprintf("line %u is not a `// pdbx: ..., vtable 0x%08X` line", e->slot, e->va);
+                continue;
+            }
+        } else if (e->line_end) {
+            if (!e->slot || e->slot > lines.len || !srcdef_one_line_def(lines.data[e->slot - 1], NULL) ||
+                srcdef_line_match(lines.data[e->slot - 1], NULL)) {
+                e->why = xprintf("line %u is not a one-line definition without a `// match:` comment", e->slot);
                 continue;
             }
         } else if (!e->slot || e->slot > lines.len || !is_blank(lines.data[e->slot - 1])) {
@@ -1623,7 +1642,7 @@ static void index_src(Ctx *c, AnnotIndex *ix) {
         StrList lines = str_split_lines(text, size);
         for (size_t l = 0; l < lines.len; l++) {
             u32 va = trailing_match(lines.data[l], NULL);
-            if (!va) continue;
+            if (!va || srcdef_line_match(lines.data[l], NULL)) continue; /* the second: an annotation the scan reads */
             char *code = line_code(lines.data[l]);
             size_t n = strlen(code);
             SrcPlace p = {(u32)i, (u32)(l + 1), va, n > 0 && code[n - 1] == ';' && !strchr(code, '{')};
@@ -2132,6 +2151,7 @@ static void plan_file(ClaimTracker *t, FileText *ft, CandPtrVec *todo) {
             e.va = cd->va;
             e.kind = cd->vtable ? ANNOT_VTABLE : ANNOT_MATCH;
             e.slot = cd->slot;
+            e.line_end = cd->line_end;
             e.replace = cd->replace;
             e.def_line = cd->vtable && cd->read_line ? cd->read_line : cd->def_line;
             e.pdb_name = name;
@@ -2386,6 +2406,12 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun
         PlaceKind pk = find_place(&ft->lines, cd->first_line, &cd->def_line, &cd->top, &cd->why);
         if (pk == PLACE_BLANK) {
             cd->slot = cd->top - 1;
+        } else if (pk == PLACE_CODE && cd->def_line == cd->first_line &&
+                   srcdef_one_line_def(ft->lines.data[cd->def_line - 1], NULL)) {
+            cd->slot = cd->def_line;
+            cd->line_end = true;
+            free(cd->why);
+            cd->why = NULL;
         } else {
             cd->kind = none;
             cd->room = pk == PLACE_CODE && t->make_room;
@@ -2563,7 +2589,7 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun
 
     /* the listing: the functions, then the vtables */
     if (todo.len > 1) qsort(todo.data, todo.len, sizeof *todo.data, cmp_cand_ptr);
-    u32 counts[CL_COUNT] = {0}, vcounts[CL_COUNT] = {0};
+    u32 counts[CL_COUNT] = {0}, vcounts[CL_COUNT] = {0}, line_ends = 0;
     for (int pass = 0; pass < 2; pass++) {
         for (size_t i = 0; i < todo.len; i++) {
             const ClaimCand *cd = todo.data[i];
@@ -2578,8 +2604,9 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun
             if (cd->replace) snprintf(strip, sizeof strip, ", the `// pdbx:` line it held");
             switch (cd->kind) {
             case CL_CLAIM:
-                printf("CLAIM    0x%08X  %s:%u  %s  (line %u%s)%s\n", cd->va, shown_path(c, cd->file), cd->def_line,
-                       name, cd->slot, strip, cd->own ? "" : "  [SHARED]");
+                line_ends += cd->line_end;
+                printf("CLAIM    0x%08X  %s:%u  %s  (%sline %u%s)%s\n", cd->va, shown_path(c, cd->file), cd->def_line,
+                       name, cd->line_end ? "the end of " : "", cd->slot, strip, cd->own ? "" : "  [SHARED]");
                 break;
             case CL_ROOM:
                 if (cd->blank) {
@@ -2669,8 +2696,8 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun
     u32 unclaimed = (u32)nfuncs;
     const char *done = do_write ? "annotated" : "to annotate";
     StrBuf line = {0};
-    sb_printf(&line, "claim: %zu unit%s: %u unclaimed MATCH function%s: %u %s", nunits, nunits == 1 ? "" : "s",
-              unclaimed, unclaimed == 1 ? "" : "s", counts[CL_CLAIM], done);
+    sb_printf(&line, "claim: %zu unit%s: %u unclaimed MATCH function%s: %u %s (%u at the end of their line)", nunits,
+              nunits == 1 ? "" : "s", unclaimed, unclaimed == 1 ? "" : "s", counts[CL_CLAIM], done, line_ends);
     if (t->make_room) {
         sb_printf(&line, ", %u %s by making room, %u without room", counts[CL_ROOM], done, counts[CL_NOROOM]);
     } else {

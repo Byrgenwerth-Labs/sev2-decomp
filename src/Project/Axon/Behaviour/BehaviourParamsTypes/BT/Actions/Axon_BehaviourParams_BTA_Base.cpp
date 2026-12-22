@@ -42,18 +42,19 @@ void Axon_BehaviourParams_BTA_Base::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     unsigned int uVersion;
     xStream >> uVersion;
 
-    if (uVersion > uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion > uCURRENT_CHUNK_VERSION)
+    {
         ASURA_ASSERTF(false, "Axon_BehaviourParams_BTA_Base::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    } else {
-        PARENT::ReadFromChunkStream(xStream);
+        return;
+    }
+
+    PARENT::ReadFromChunkStream(xStream);
+
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    { // RULE-EXCEPTION: R17, compiled-out block of the current version: the $LN labels count it, the lines 53..55 leave its gap and the CRC is exact only with it
     }
 }
-
-
-
 // match: 0x01858FC0
-// Axon_BehaviourParams_BTA_Base::WriteToChunkStream
 void Axon_BehaviourParams_BTA_Base::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
@@ -61,7 +62,6 @@ void Axon_BehaviourParams_BTA_Base::WriteToChunkStream(Asura_Chunk_Stream &xStre
     PARENT::WriteToChunkStream(xStream);
 }
 // match: 0x01859030
-// Axon_BehaviourParams_BTA_Base::IsBaseOrDerivativeOf
 bool Axon_BehaviourParams_BTA_Base::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
     return (uParamsType == AXON_BP_TYPE_BTA_BASE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);

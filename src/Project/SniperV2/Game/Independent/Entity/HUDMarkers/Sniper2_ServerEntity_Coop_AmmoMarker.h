@@ -24,7 +24,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void SetPosition(const Asura_Vector_3 &);
     Asura_Vector_3 GetPosition() const;
-    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_AmmoMarker(uGuid); }
+    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_AmmoMarker(uGuid); } // match: 0x0150E8E0
     static Asura_Hashed_List<Sniper2_ServerEntity_AmmoMarker> *GetList();
 protected:
     Sniper2_ServerEntity_AmmoMarker(const unsigned int uGuid);

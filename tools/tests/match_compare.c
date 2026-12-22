@@ -3554,7 +3554,7 @@ static int test_claim_room(void) {
         "int Ma() { return 1; }\r\n"                          /* 34 */
         "\r\n"                                                /* 35 */
         "int Na() { return 0; }\r\n"                          /* 36 */
-        "int Nb() { return 1; } // match: 0x00401070\r\n";    /* 37: e7, the end of the file (a tie) */
+        "int Nb() { return 1; }\r\n";                         /* 37: e7, the end of the file (a tie) */
     RoomEdit e[8];
     memset(e, 0, sizeof e);
     static const struct {
@@ -3592,8 +3592,8 @@ static int test_claim_room(void) {
     CHECK(e[5].applied && e[5].blank == 23 && e[5].above && e[5].moved == 1);
     /* the direction that moves fewer lines: 1 above, 3 below */
     CHECK(e[6].applied && e[6].blank == 30 && e[6].above && e[6].moved == 1);
-    /* a tie (1 line each way): below, the end of the file; the trailing annotation is taken off */
-    CHECK(e[7].applied && e[7].blank == 0 && !e[7].above && e[7].moved == 1 && e[7].stripped == 37);
+    /* a tie (1 line each way): below, the end of the file */
+    CHECK(e[7].applied && e[7].blank == 0 && !e[7].above && e[7].moved == 1 && e[7].stripped == 0);
     StrList after = str_split_lines(out, out_len);
     static const char *const WANT[38] = {
         "#pragma once", "class Foo {", "public:", "    typedef Bar PARENT;", "    int A() const { return m_a; }",
@@ -3750,6 +3750,20 @@ static u32 room_pdb_fb(void *arg, u32 va, const char **name) {
 }
 
 static int test_claim_room_above(void) {
+    {
+        /* a trailing `// match:` on a longer definition's line, which the scan does not read, is taken off */
+        static const char src[] = "int Na() { return 0; }\n"
+                                  "int Nb() // match: 0x00401070\n"
+                                  "{ return 1; }\n";
+        RoomEdit e = {0};
+        e.va = 0x00401070, e.top = 2, e.def_line = 2, e.first_line = 3, e.pdb_line = 90, e.pdb_name = "Nb";
+        size_t n = 0;
+        char *out = claim_room_text("t.h", src, sizeof src - 1, &e, 1, NULL, 0, room_pdb_50, NULL, &n);
+        CHECK(e.applied && e.stripped == 2);
+        CHECK_STR(out, "int Na() { return 0; }\n// match: 0x00401070\nint Nb()\n{ return 1; }\n");
+        free(out);
+        free(e.why);
+    }
     static const char up[] =
         "#pragma once\n"                                        /* 1 */
         "#include \"a.h\"\n"                                    /* 2 */
@@ -3769,7 +3783,7 @@ static int test_claim_room_above(void) {
         "int Fa() { return 0; }\n"                              /* 16 */
         "// match: 0x00600100\n"                                /* 17 */
         "\n"                                                    /* 18: among the annotation's lines */
-        "int Fb() { return 1; } // match: 0x00700020\n"         /* 19 */
+        "int Fb() { return 1; }\n"                              /* 19 */
         "int Fc() { return 2; }\n"                              /* 20: u2, takes 15 (16..19 move) */
         "int Fd() { ASURA_ASSERT(1); return 3; }\n"             /* 21 */
         "\n"                                                    /* 22 */
@@ -3824,7 +3838,7 @@ static int test_claim_room_above(void) {
                            "before the class head on line 9; above: no blank line above it in its class body, which "
                            "opens on line 3, nor before it after line 2 (`#include \"a.h\"`)"));
     CHECK(u[1].applied && u[1].blank == 7 && u[1].above && u[1].moved == 4);
-    CHECK(u[2].applied && u[2].blank == 15 && u[2].above && u[2].moved == 4 && u[2].stripped == 19);
+    CHECK(u[2].applied && u[2].blank == 15 && u[2].above && u[2].moved == 4 && u[2].stripped == 0);
     CHECK(!u[3].applied && u[3].why &&
           strstr(u[3].why, "below: line 26 would move and holds `NEW_ITEM(` (__LINE__); above: it would move Gb off "
                            "its PDB line 24"));
@@ -3866,7 +3880,7 @@ static int test_claim_room_above(void) {
     CHECK(!u[2].applied && u[2].why &&
           strstr(u[2].why, "below: line 21 would move and holds `ASURA_ASSERT(` (__LINE__); above: it would move Fb "
                            "off its PDB line 19"));
-    CHECK(u[2].stripped == 0 && strstr(out, "int Fb() { return 1; } // match: 0x00700020\n") != NULL);
+    CHECK(u[2].stripped == 0);
     CHECK(u[1].applied && u[6].applied && u[7].applied);
     free(out);
     for (size_t k = 0; k < 8; k++) free(u[k].why);
@@ -3881,22 +3895,97 @@ static int test_claim_room_above(void) {
     CHECK_U64(claim_trailing_va("int f(); // matches 0x00401000"), 0);
     static const char cl[] =
         "\r\n"                                                  /* 1: 0x00401000's slot */
-        "int F() { return 1; } // match: 0x00401000\r\n"        /* 2 */
-        "\r\n"                                                  /* 3: 0x00401010's slot */
-        "int G() { return 2; }  // match: 0x00409990\r\n";      /* 4: another address: kept */
+        "int F() { // match: 0x00401000\r\n"                    /* 2 */
+        "    return 1; }\r\n"                                   /* 3 */
+        "\r\n"                                                  /* 4: 0x00401010's slot */
+        "int G() {  // match: 0x00409990\r\n"                   /* 5: another address: kept */
+        "    return 2; }\r\n";                                  /* 6 */
     ClaimEdit ce[2];
     memset(ce, 0, sizeof ce);
     ce[0] = (ClaimEdit){.va = 0x00401000, .slot = 1, .def_line = 2, .pdb_name = "F", .first_line = 2};
-    ce[1] = (ClaimEdit){.va = 0x00401010, .slot = 3, .def_line = 4, .pdb_name = "G", .first_line = 4};
+    ce[1] = (ClaimEdit){.va = 0x00401010, .slot = 4, .def_line = 5, .pdb_name = "G", .first_line = 5};
     out = claim_apply_text("c.cpp", cl, sizeof cl - 1, ce, 2, &out_len);
     CHECK(ce[0].applied && ce[0].stripped == 2 && ce[1].applied && ce[1].stripped == 0);
     static const char cl_want[] = "// match: 0x00401000\r\n"
-                                  "int F() { return 1; }\r\n"
+                                  "int F() {\r\n"
+                                  "    return 1; }\r\n"
                                   "// match: 0x00401010\r\n"
-                                  "int G() { return 2; }  // match: 0x00409990\r\n";
+                                  "int G() {  // match: 0x00409990\r\n"
+                                  "    return 2; }\r\n";
     CHECK(out_len == sizeof cl_want - 1 && memcmp(out, cl_want, out_len) == 0);
     free(out);
     for (size_t k = 0; k < 2; k++) free(ce[k].why);
+    return 0;
+}
+
+/* ---- the annotation at the end of a one-line definition's line ------------------------------------------------ */
+
+static int test_line_end_annotations(void) {
+    static const char src[] =
+        "class Foo {\r\n"                                                             /* 1 */
+        "    int A() const { return m_a; } // match: 0x00401000\r\n"                 /* 2 */
+        "    int B(int x, int y) { return x; }  // vtable +0x04\r\n"                 /* 3 */
+        "    int C() { return 3; } // match: 0x00401020 // stop: CRC\r\n"            /* 4 */
+        "    int D(); // match: 0x00401030\r\n"                                      /* 5: a declaration: not read */
+        "    /* int E() { return 5; } // match: 0x00401040\r\n"                      /* 6: in a comment */
+        "    int F() { return 6; } // match: 0x00401050 */\r\n"                      /* 7: in a comment */
+        "    // match: 0x00401060\r\n"                                               /* 8 */
+        "    int G() { return 7; }\r\n"                                              /* 9 */
+        "    int H() { return 8; } // match: 0x00401070 // pending: R4 a pun\r\n"    /* 10 */
+        "};\r\n";
+    AnnotList l = {0};
+    StrList err = {0};
+    annot_scan_text("t.h", src, sizeof src - 1, &l, &err);
+    CHECK_U64(err.len, 0);
+    CHECK_U64(l.len, 4);
+    if (l.len == 4) {
+        const Annot *a = l.data;
+        CHECK(a[0].va == 0x00401000 && a[0].line == 2 && a[0].def_line == 2 && a[0].line_end && !a[0].stop);
+        CHECK_STR(a[0].def_name, "A");
+        CHECK(a[1].va == 0x00401020 && a[1].stop && !a[1].temp_stop && !a[1].pending && a[1].line_end);
+        CHECK(a[2].va == 0x00401060 && a[2].line == 8 && a[2].def_line == 9 && !a[2].line_end);
+        CHECK(a[3].va == 0x00401070 && a[3].pending && !a[3].stop);
+    }
+    annot_list_free(&l);
+    strlist_free(&err);
+
+    /* --claim writes one: before the comment that is there; not on a line that has one, nor on a declaration */
+    ClaimEdit e[4];
+    memset(e, 0, sizeof e);
+    e[0] = (ClaimEdit){.va = 0x00401010, .slot = 3, .line_end = true, .def_line = 3, .pdb_name = "Foo::B",
+                       .has_nparams = true, .nparams = 2};
+    e[1] = (ClaimEdit){.va = 0x00401021, .slot = 4, .line_end = true, .def_line = 4, .pdb_name = "Foo::C"};
+    e[2] = (ClaimEdit){.va = 0x00401030, .slot = 5, .line_end = true, .def_line = 5, .pdb_name = "Foo::D"};
+    e[3] = (ClaimEdit){.va = 0x00401061, .slot = 9, .line_end = true, .def_line = 9, .pdb_name = "Foo::Other"};
+    size_t n = 0;
+    char *out = claim_apply_text("t.h", src, sizeof src - 1, e, 4, &n);
+    CHECK(e[0].applied && !e[1].applied && !e[2].applied && !e[3].applied && e[1].why && e[2].why && e[3].why);
+    CHECK(strstr(out, "    int B(int x, int y) { return x; } // match: 0x00401010  // vtable +0x04\r\n") != NULL);
+    CHECK_U64(n, sizeof src - 1 + strlen(" // match: 0x00401010"));
+    for (size_t k = 0; k < 4; k++) free(e[k].why);
+    free(out);
+
+    /* a temp-layout stop goes to the end of the line and comes off again */
+    TempStopEdit t = {0x00401000, 2, 0, 0, TS_STOP, false, NULL};
+    char *stopped = temp_stop_apply_text(src, sizeof src - 1, &t, 1);
+    CHECK(t.applied);
+    char *l2 = nth_line_copy(stopped, 2), *want = xprintf("    int A() const { return m_a; } // match: 0x00401000 %s",
+                                                          TEMP_STOP_LINE);
+    CHECK_STR(l2, want);
+    free(l2), free(want), free(t.method);
+    annot_scan_text("t.h", stopped, strlen(stopped), &l, &err);
+    CHECK(l.len == 4 && l.data[0].stop && l.data[0].temp_stop && l.data[0].stop_line == 2);
+    annot_list_free(&l);
+    strlist_free(&err);
+    t = (TempStopEdit){0x00401000, 2, 2, 0, TS_LIFT, false, NULL};
+    char *lifted = temp_stop_apply_text(stopped, strlen(stopped), &t, 1);
+    CHECK(t.applied);
+    CHECK_STR(lifted, src);
+    free(t.method), free(lifted), free(stopped);
+    t = (TempStopEdit){0x00401020, 4, 0, 0, TS_STOP, false, NULL};
+    char *held = temp_stop_apply_text(src, sizeof src - 1, &t, 1);
+    CHECK(!t.applied);
+    free(t.method), free(held);
     return 0;
 }
 
@@ -4284,6 +4373,7 @@ static int run_tests(int argc, char **argv) {
     if (test_claim_slots()) return 1;
     if (test_claim_room()) return 1;
     if (test_claim_room_above()) return 1;
+    if (test_line_end_annotations()) return 1;
     if (test_claim_vtables()) return 1;
     if (test_inline_find()) return 1;
     test_crc_solver();

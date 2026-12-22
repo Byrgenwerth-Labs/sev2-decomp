@@ -89,8 +89,11 @@ static void scan_file_matches(const StrList *lines, MatchSpanVec *out) {
     for (size_t i = 0; i < lines->len; i++) {
         const char *line = lines->data[i];
         u32 va = 0;
-        if (!in_block && parse_match_annot_line(line, &va)) {
-            size_t j = i + 1;
+        SrcLineMatch lm = {0};
+        bool line_end = !in_block && srcdef_line_match(line, &lm); /* at the end of the definition's own line */
+        if (line_end) va = lm.va;
+        if (line_end || (!in_block && parse_match_annot_line(line, &va))) {
+            size_t j = line_end ? i : i + 1;
             while (j < lines->len) {
                 const char *t = skip_ws(lines->data[j]);
                 if (!*t) {

@@ -256,8 +256,8 @@ bool Sniper2_Behaviour_BTA_SelectEmergePoint::SelectEmergePoint()
     return bOK;
 }
 
+
 // match: 0x01494CF0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Behaviour_BTA_SelectEmergePoint::CalculateAnimsToUse()
 {
     const Axon_BehaviourParams &xParams = GetParams();

@@ -100,8 +100,8 @@ public:
 
     // match: 0x00D97140
     bool ShouldStop() const { return false; }
-    float GetInitialMaxDistance() const { return m_xInputData.m_fInitialMaximumRange; }
-    float GetMaxDistance() const { return m_xOutputData.m_fDistanceToIntersection; }
+    float GetInitialMaxDistance() const { return m_xInputData.m_fInitialMaximumRange; } // match: 0x00D97180
+    float GetMaxDistance() const { return m_xOutputData.m_fDistanceToIntersection; } // match: 0x00D971C0
     // match: 0x00D98300
     template<class O> bool ShouldIgnore(const unsigned int uGuid, const O &xObject) const {
 

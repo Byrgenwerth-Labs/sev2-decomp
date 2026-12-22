@@ -353,7 +353,7 @@ public:
     // match: 0x00CB9AC0
     void SetMaterialHashIDToOverride(const unsigned int uHashID) { m_uMaterialHashIDToOverride = uHashID; }
     unsigned int GetMaterialHashIDToOverride() const { return m_uMaterialHashIDToOverride; }
-    void SetOverrideHashID(const unsigned int uHashID) { m_uOverrideHashID = uHashID; }
+    void SetOverrideHashID(const unsigned int uHashID) { m_uOverrideHashID = uHashID; } // match: 0x00C40030
     // match: 0x00CB7850
     unsigned int GetOverrideHashID() const { return m_uOverrideHashID; }
 protected:

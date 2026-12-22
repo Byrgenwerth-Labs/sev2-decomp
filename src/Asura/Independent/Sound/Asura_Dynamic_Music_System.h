@@ -233,7 +233,7 @@ public:
 
     // match: 0x011A6550
     Asura_Dynamic_Music_TrackData() { SetDefaults(); }
-    ~Asura_Dynamic_Music_TrackData() {}
+    ~Asura_Dynamic_Music_TrackData() {} // match: 0x011A4A50
 
 
 

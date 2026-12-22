@@ -1147,8 +1147,8 @@ inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
     z = axis.z * s;
     w = Asura_Maths::Cosine(angle);
 }
+
 // match: 0x00B750F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline Asura_Vector_3 Asura_Quat::RotateVector(const Asura_Vector_3 &xPoint) const {
 
 

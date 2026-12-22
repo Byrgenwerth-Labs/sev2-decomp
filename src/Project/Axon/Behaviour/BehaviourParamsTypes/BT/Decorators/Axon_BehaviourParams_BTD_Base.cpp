@@ -47,18 +47,18 @@ void Axon_BehaviourParams_BTD_Base::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     unsigned int uVersion;
     xStream >> uVersion;
 
-    if (uVersion > uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion > uCURRENT_CHUNK_VERSION)
+    {
         ASURA_ASSERTF(false, "Axon_BehaviourParams_BTD_Base::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    } else {
+        return;
+    }
 
-        PARENT::ReadFromChunkStream(xStream);
+    PARENT::ReadFromChunkStream(xStream);
+
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    { // RULE-EXCEPTION: R17, compiled-out block of the current version: the $LN labels count it, the lines 58..60 leave its gap and the CRC is exact only with it
     }
 }
-
-
-
-
 // match: 0x0186BD10
 void Axon_BehaviourParams_BTD_Base::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

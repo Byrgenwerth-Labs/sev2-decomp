@@ -56,7 +56,7 @@ public:
 
     // match: 0x0187E150
     bool IsActionAdd() const { return m_iAction == ACTION_ADD; }
-    bool IsActionReplace() const { return m_iAction == ACTION_REPLACE; }
+    bool IsActionReplace() const { return m_iAction == ACTION_REPLACE; } // match: 0x0187E1A0
 
     // match: 0x017FBB20
     unsigned int GetBTHashID() const { return m_uBTHashID; }

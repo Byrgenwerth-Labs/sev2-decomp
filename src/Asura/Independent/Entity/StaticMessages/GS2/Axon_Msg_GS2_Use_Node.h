@@ -57,7 +57,7 @@ public:
     bool GetTeleportToNode() const { return m_bTeleportToNode; }
     // match: 0x01812690
     void SetMustCreateNewGS2Behaviour(bool bVal) { m_bMustCreateNewGS2Behaviour = bVal; }
-    bool GetMustCreateNewGS2Behaviour() const { return m_bMustCreateNewGS2Behaviour; }
+    bool GetMustCreateNewGS2Behaviour() const { return m_bMustCreateNewGS2Behaviour; } // match: 0x0187E1F0
     static unsigned int GetCurrentVersion();
 protected:
     static void SetGS2UseNodeGuid(unsigned int);

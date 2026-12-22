@@ -81,8 +81,8 @@ private:
     static bool s_bLoadProgressWillBeRequired;
     static bool s_bMultithreadingDisabled;
 };
-inline void Asura_AsyncLoader::SetLoadingScreenEnabled(bool bEnabled) { Asura_AsyncLoader::s_bLoadingScreenEnabled = bEnabled; }
-inline bool Asura_AsyncLoader::IsLoadingScreenEnabled() { return Asura_AsyncLoader::s_bLoadingScreenEnabled; }
+inline void Asura_AsyncLoader::SetLoadingScreenEnabled(bool bEnabled) { Asura_AsyncLoader::s_bLoadingScreenEnabled = bEnabled; } // match: 0x014E86C0
+inline bool Asura_AsyncLoader::IsLoadingScreenEnabled() { return Asura_AsyncLoader::s_bLoadingScreenEnabled; } // match: 0x014E8700
 // match: 0x014E8740
 inline void Asura_AsyncLoader::SetLoadProgressWillBeRequired(bool bWillBeRequired) { Asura_AsyncLoader::s_bLoadProgressWillBeRequired = bWillBeRequired; }
 static const char *szASURA_RESOURCE_BANK_NAME_COMMON = "Common";

@@ -60,18 +60,18 @@ public:
     static unsigned int GetPistolCount() { return s_xPistolList.GetSize(); }
     // match: 0x0165B970
     static unsigned int GetNumberOfItems() { return s_xItemsList.GetSize(); }
-    static unsigned int GetPlayerLoadout() { return s_uPlayerLoudout; }
-    static unsigned int GetRifleOverride() { return s_xRifleList.GetSize() > 0 ? s_xRifleList[s_uCurrentRifle] : 0u; }
-    static unsigned int GetPistolOverride() { return s_xPistolList.GetSize() > 0 ? s_xPistolList[s_uCurrentPistol] : 0u; }
-    static unsigned int GetSMGOverride() { return s_xSecondaryWeaponList.GetSize() > 0 ? s_xSecondaryWeaponList[s_uCurrentSecondaryWeapon] : 0u; }
+    static unsigned int GetPlayerLoadout() { return s_uPlayerLoudout; } // match: 0x01684220
+    static unsigned int GetRifleOverride() { return s_xRifleList.GetSize() > 0 ? s_xRifleList[s_uCurrentRifle] : 0u; } // match: 0x01684260
+    static unsigned int GetPistolOverride() { return s_xPistolList.GetSize() > 0 ? s_xPistolList[s_uCurrentPistol] : 0u; } // match: 0x016842F0
+    static unsigned int GetSMGOverride() { return s_xSecondaryWeaponList.GetSize() > 0 ? s_xSecondaryWeaponList[s_uCurrentSecondaryWeapon] : 0u; } // match: 0x01684380
     // match: 0x0165DFE0
     static unsigned int GetItemOverride(unsigned int uItemIndex) { return uItemIndex < s_xItemsList.GetSize() ? s_xItemsList[uItemIndex] : 0u; }
     static unsigned int GetItemCountOverride(unsigned int uItemCount);
     static unsigned int GetNumberOfItemsSelectedByPlayer();
-    static unsigned int GetNumberOfAvailableItems() { return s_xItemsList.GetSize(); }
-    static unsigned int GetTotalPlayerItemQuantity() { return (s_uMaxItemCount - s_uRemainingItemCount) != 0 ? s_uMaxItemCount - s_uRemainingItemCount : 0u; }
-    static unsigned int GetBinoculars() { return s_uBinoculars; }
-    static unsigned int GetRocks() { return s_uRocks; }
+    static unsigned int GetNumberOfAvailableItems() { return s_xItemsList.GetSize(); } // match: 0x01684410
+    static unsigned int GetTotalPlayerItemQuantity() { return (s_uMaxItemCount - s_uRemainingItemCount) != 0 ? s_uMaxItemCount - s_uRemainingItemCount : 0u; } // match: 0x01684460
+    static unsigned int GetBinoculars() { return s_uBinoculars; } // match: 0x016844D0
+    static unsigned int GetRocks() { return s_uRocks; } // match: 0x01684510
 private:
     static void InitialiseListOfAvaiableInventory(const Asura_Blueprint &xLoudout);
     static void FilterWeaponListOnUnlocks(Asura_Collection_Vector<unsigned int> &xList);

@@ -116,14 +116,14 @@ public:
 
     // match: 0x01767940
     float GetWeaponZoomMax() const { return m_fWeaponZoomMax; }
-    float GetWeaponZoomMin() const { return m_fWeaponZoomMin; }
+    float GetWeaponZoomMin() const { return m_fWeaponZoomMin; } // match: 0x01767980
     float GetWeaponZoomSpeedScale() const;
     // match: 0x016FC580
     float GetCurrentWeaponZoom() const { return m_fCurrentZoomLevel; }
     // match: 0x01714FB0
     void ResetCurrenZoomLevel() { m_fCurrentZoomLevel = m_fDefaultZoomLevel; }
     unsigned int GetNumZoomSteps() const;
-    float GetWeaponZoomADS() const { return m_fWeaponZoomADS; }
+    float GetWeaponZoomADS() const { return m_fWeaponZoomADS; } // match: 0x017679C0
     unsigned int GetVibrationHash() const;
 
 

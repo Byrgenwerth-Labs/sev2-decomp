@@ -44,7 +44,7 @@ template<typename T>
 class Asura_ReadFromStream_Array_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
-    Asura_ReadFromStream_Array_Wrapper(unsigned int uCount, T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
+    Asura_ReadFromStream_Array_Wrapper(unsigned int uCount, T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {} // match: 0x00C16F80
 private:
     unsigned int m_uCount;
     T *m_pxArray;

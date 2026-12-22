@@ -305,8 +305,8 @@ public:
     }
     // match: 0x0105D140
     bool IsPositionValid() const { return m_bPositionValid; }
-    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
-    unsigned int GetGuid() const { return m_uGuid; }
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; } // match: 0x0105D180
+    unsigned int GetGuid() const { return m_uGuid; } // match: 0x010529D0
 
 
     // match: 0x01053410
@@ -496,12 +496,12 @@ public:
     }
     // match: 0x010512C0
     static unsigned int GetNumBitsX() { return s_uBitsS + s_xCPS.m_uBitsX + s_xCPS.m_uBitsF; }
-    static unsigned int GetNumBitsY() { return s_uBitsS + s_xCPS.m_uBitsY + s_xCPS.m_uBitsF; }
-    static unsigned int GetNumBitsZ() { return s_uBitsS + s_xCPS.m_uBitsZ + s_xCPS.m_uBitsF; }
+    static unsigned int GetNumBitsY() { return s_uBitsS + s_xCPS.m_uBitsY + s_xCPS.m_uBitsF; } // match: 0x01051310
+    static unsigned int GetNumBitsZ() { return s_uBitsS + s_xCPS.m_uBitsZ + s_xCPS.m_uBitsF; } // match: 0x01051360
     // match: 0x01050BE0
     static float GetMaxX() { return s_fMaxX; }
-    static float GetMaxY() { return s_fMaxY; }
-    static float GetMaxZ() { return s_fMaxZ; }
+    static float GetMaxY() { return s_fMaxY; } // match: 0x01050C70
+    static float GetMaxZ() { return s_fMaxZ; } // match: 0x01050D00
 
 
 
@@ -627,7 +627,7 @@ public:
 
     // match: 0x01063680
     unsigned int GetGuid() const { return m_uGuid; }
-    bool IsDestroyed() const { return false; }
+    bool IsDestroyed() const { return false; } // match: 0x01063870
     // match: 0x01054CC0
     // Asura_NetMsg_MasterInstance::SendFullUpdate
     void SendFullUpdate()
@@ -673,7 +673,7 @@ public:
 
     // match: 0x01063D00
     unsigned int GetGuid() const { return m_uGuid; }
-    bool IsDestroyed() const { return false; }
+    bool IsDestroyed() const { return false; } // match: 0x01063EF0
     // match: 0x01052690
     unsigned char *GetData() { return m_pucCurrentData; }
 protected:

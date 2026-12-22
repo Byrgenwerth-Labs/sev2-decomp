@@ -119,4 +119,4 @@ protected:
 
 // match: 0x014E69D0
 inline Asura_FunctionSequencer &Asura_MainLoop::GetRenderSequence() { return Asura_MainLoop::s_xRenderSequence; }
-inline Asura_FunctionSequencer &Asura_MainLoop::GetUpdateSequence() { return Asura_MainLoop::s_xUpdateSequence; }
+inline Asura_FunctionSequencer &Asura_MainLoop::GetUpdateSequence() { return Asura_MainLoop::s_xUpdateSequence; } // match: 0x014E6A10

@@ -15,26 +15,26 @@ public:
     };
     // match: 0x00BA1240
     Asura_ContainerTraversalFlags() { Reset(); }
-    Asura_ContainerTraversalFlags(const unsigned int uFlags) { Reset(uFlags); }
+    Asura_ContainerTraversalFlags(const unsigned int uFlags) { Reset(uFlags); } // match: 0x00B9DB40
     Asura_ContainerTraversalFlags(const ASURA_CONTAINER_CLASSIFICATION);
     Asura_ContainerTraversalFlags(const ASURA_CONTAINER_CLASSIFICATION, const unsigned int);
-    Asura_ContainerTraversalFlags(const Asura_ContainerTraversalFlags &xOther) : m_uFlags(xOther.m_uFlags), m_uClassificationBits(xOther.m_uClassificationBits), m_uValidityFlags(xOther.m_uValidityFlags) { }
+    Asura_ContainerTraversalFlags(const Asura_ContainerTraversalFlags &xOther) : m_uFlags(xOther.m_uFlags), m_uClassificationBits(xOther.m_uClassificationBits), m_uValidityFlags(xOther.m_uValidityFlags) { } // match: 0x00EAB190
     Asura_ContainerTraversalFlags &operator=(const Asura_ContainerTraversalFlags &);
-    void Reset() { m_uValidityFlags = 0u; m_uFlags = 0u; m_uClassificationBits = 0u; }
-    void Reset(const unsigned int uFlags) { m_uValidityFlags = 0u; SetFlags(uFlags); m_uClassificationBits = 0u; }
-    void Reset(ASURA_CONTAINER_CLASSIFICATION eClassification) { m_uValidityFlags = 0u; m_uFlags = 0u; SetClassificationBits(1 << eClassification); }
-    void Reset(ASURA_CONTAINER_CLASSIFICATION eClassification, const unsigned int uFlags) { m_uValidityFlags = 0u; SetFlags(uFlags); SetClassificationBits(1 << eClassification); }
+    void Reset() { m_uValidityFlags = 0u; m_uFlags = 0u; m_uClassificationBits = 0u; } // match: 0x00B9FF40
+    void Reset(const unsigned int uFlags) { m_uValidityFlags = 0u; SetFlags(uFlags); m_uClassificationBits = 0u; } // match: 0x00B9DBA0
+    void Reset(ASURA_CONTAINER_CLASSIFICATION eClassification) { m_uValidityFlags = 0u; m_uFlags = 0u; SetClassificationBits(1 << eClassification); } // match: 0x00E9F210
+    void Reset(ASURA_CONTAINER_CLASSIFICATION eClassification, const unsigned int uFlags) { m_uValidityFlags = 0u; SetFlags(uFlags); SetClassificationBits(1 << eClassification); } // match: 0x00E9C670
     bool CanTraverse(const Asura_ContainerTraversalFlags &xOther) const;
-    void Merge(const Asura_ContainerTraversalFlags &xOther) { m_uFlags |= xOther.m_uFlags; m_uClassificationBits |= xOther.m_uClassificationBits; m_uValidityFlags |= xOther.m_uValidityFlags; }
-    void AddFlags(const unsigned int uFlags) { m_uValidityFlags |= 1; m_uFlags |= uFlags; }
-    void RemoveFlags(const unsigned int uFlags) { m_uValidityFlags |= 1; m_uFlags = ~uFlags & m_uFlags; }
-    void SetFlags(const unsigned int uFlags) { m_uValidityFlags |= 1; m_uFlags = uFlags; }
+    void Merge(const Asura_ContainerTraversalFlags &xOther) { m_uFlags |= xOther.m_uFlags; m_uClassificationBits |= xOther.m_uClassificationBits; m_uValidityFlags |= xOther.m_uValidityFlags; } // match: 0x00EAB2A0
+    void AddFlags(const unsigned int uFlags) { m_uValidityFlags |= 1; m_uFlags |= uFlags; } // match: 0x00E9DA90
+    void RemoveFlags(const unsigned int uFlags) { m_uValidityFlags |= 1; m_uFlags = ~uFlags & m_uFlags; } // match: 0x00E9DB50
+    void SetFlags(const unsigned int uFlags) { m_uValidityFlags |= 1; m_uFlags = uFlags; } // match: 0x00B9DC10
     void ResetFlags();
-    unsigned int GetFlags() const { if (m_bFlagsValid) { return m_uFlags; } else { return 0xFFFFFFFF; } }
+    unsigned int GetFlags() const { if (m_bFlagsValid) { return m_uFlags; } else { return 0xFFFFFFFF; } } // match: 0x00E9BCF0
     bool GetFlags(unsigned int &) const;
-    void AddClassification(ASURA_CONTAINER_CLASSIFICATION eClassification) { m_uValidityFlags |= 2; m_uClassificationBits = 1 << eClassification | m_uClassificationBits; }
+    void AddClassification(ASURA_CONTAINER_CLASSIFICATION eClassification) { m_uValidityFlags |= 2; m_uClassificationBits = 1 << eClassification | m_uClassificationBits; } // match: 0x00ECEFC0
     void RemoveClassification(const ASURA_CONTAINER_CLASSIFICATION);
-    void SetClassificationBits(const unsigned int uClassificationBits) { m_uValidityFlags |= 2; m_uClassificationBits = uClassificationBits; }
+    void SetClassificationBits(const unsigned int uClassificationBits) { m_uValidityFlags |= 2; m_uClassificationBits = uClassificationBits; } // match: 0x00E9C6F0
     void ResetClassification();
     // match: 0x00E9BD50
     unsigned int GetClassificationBits() const { if (m_bClassificationBitsValid) { return m_uClassificationBits; } else { return 0xFFFFFFFF; } }
@@ -53,16 +53,16 @@ private:
 // vtable: 0x0191FC1C
 class Asura_Container_Functor {
 public:
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const { xFlags.Reset(); } // vtable +0x00
-    void SetDone() { m_bIsDone = true; }
-    bool IsDone() const { return m_bIsDone; }
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const { xFlags.Reset(); } // match: 0x00B9FEE0 // vtable +0x00
+    void SetDone() { m_bIsDone = true; } // match: 0x00BA1800
+    bool IsDone() const { return m_bIsDone; } // match: 0x00EAC170
 protected:
     /* 0x0004 */ bool m_bIsDone;
-    Asura_Container_Functor() : m_bIsDone(false) { }
+    Asura_Container_Functor() : m_bIsDone(false) { } // match: 0x00BA0000
 private:
     Asura_Container_Functor(const Asura_Container_Functor &);
 protected:
-    virtual ~Asura_Container_Functor() { } // vtable +0x04
+    virtual ~Asura_Container_Functor() { } // match: 0x00BA00C0 // vtable +0x04
 private:
     Asura_Container_Functor &operator=(const Asura_Container_Functor &);
 };
@@ -73,28 +73,28 @@ public:
     // match: 0x00EBBCD0
     Asura_Container_Handle() : m_uValue(0xFFFFFFFF) { }
     Asura_Container_Handle(const unsigned int);
-    Asura_Container_Handle(const Asura_Container_Handle &xOther) : m_uValue(xOther.m_uValue) { }
-    Asura_Container_Handle &operator=(const Asura_Container_Handle &xOther) { m_uValue = xOther.m_uValue; return *this; }
-    bool operator<(const Asura_Container_Handle &xOther) const { return m_uValue < xOther.m_uValue; }
+    Asura_Container_Handle(const Asura_Container_Handle &xOther) : m_uValue(xOther.m_uValue) { } // match: 0x00BA0220
+    Asura_Container_Handle &operator=(const Asura_Container_Handle &xOther) { m_uValue = xOther.m_uValue; return *this; } // match: 0x00EBBD20
+    bool operator<(const Asura_Container_Handle &xOther) const { return m_uValue < xOther.m_uValue; } // match: 0x00EF7390
     bool operator<=(const Asura_Container_Handle &) const;
-    bool operator==(const Asura_Container_Handle &xOther) const { return m_uValue == xOther.m_uValue; }
+    bool operator==(const Asura_Container_Handle &xOther) const { return m_uValue == xOther.m_uValue; } // match: 0x00EEE1F0
     bool operator!=(const Asura_Container_Handle &) const;
     bool operator>(const Asura_Container_Handle &) const;
     bool operator>=(const Asura_Container_Handle &) const;
     Asura_Container_Handle &operator++();
-    Asura_Container_Handle &operator++(int) { Increment(1u); return *this; }
+    Asura_Container_Handle &operator++(int) { Increment(1u); return *this; } // match: 0x00EEDE40
     bool IsInvalid() const;
-    bool IsValid() const { return m_uValue != 0xFFFFFFFF; }
+    bool IsValid() const { return m_uValue != 0xFFFFFFFF; } // match: 0x00E9BFC0
     // match: 0x00EBCFD0
     unsigned int GetValue() const { return m_uValue; }
 private:
     /* 0x0000 */ unsigned int m_uValue;
-    void Increment(const unsigned int uAmount) { m_uValue += uAmount; while (m_uValue == 0xFFFFFFFF) { m_uValue += uAmount; } }
+    void Increment(const unsigned int uAmount) { m_uValue += uAmount; while (m_uValue == 0xFFFFFFFF) { m_uValue += uAmount; } } // match: 0x00EEDEA0
 };
 // vtable: 0x0195A9A0
 class Asura_ContainerInstance {
 public:
-    bool CanTraverse(const Asura_ContainerTraversalFlags &xFlags) const { return m_xTraversalFlags.CanTraverse(xFlags); }
+    bool CanTraverse(const Asura_ContainerTraversalFlags &xFlags) const { return m_xTraversalFlags.CanTraverse(xFlags); } // match: 0x00B9EEF0
     virtual void DebugRender(const unsigned int, Asura_Vector_2 &) const = 0; // vtable +0x00
     void DebugRender_DefaultBase(Asura_Vector_2 &xTextPosition, const char *szElementName, bool bOff) const;
     // match: 0x00EA7AB0

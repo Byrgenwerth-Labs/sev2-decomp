@@ -363,8 +363,8 @@ void Asura_AI_Navigation_System::ThisRenderWaypoints(const unsigned int uColour,
         Asura_DebugLineRender::AddSphere(s_pxWaypointStorage[us].m_xPosition, s_pxWaypointStorage[us].GetRadius(), uColour, uNumSegments, uNumSlices);
     }
 }
+
 // match: 0x00B40760
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AI_Navigation_System::ThisRenderLinks(const unsigned int uColour) {
     for (unsigned short us = 0; us < s_usNumWaypoints; us++)
     {

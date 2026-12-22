@@ -91,8 +91,8 @@ inline void MatrixVector3M3xV3x4SpeedTest::Run() { MatrixVector3M3xV3x4SpeedTest
 inline const void *MatrixVector3M3xV3x4SpeedTest::GetMarker() const { return &MatrixVector3M3xV3x4SpeedTestMarker; }
 // data: 0x01BF1E9C
 MatrixVector3M3xV3x4SpeedTest MatrixVector3M3xV3x4SpeedTestInstance;
+
 // match: 0x01222310
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void MatrixVector3M3xV3x4SpeedTestMarker()
 {
     for (unsigned int u = 0; u < ITERATIONS; u += 4) {

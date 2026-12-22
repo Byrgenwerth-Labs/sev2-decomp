@@ -744,8 +744,8 @@ Asura_Any_Expression_Node::Asura_Any_Expression_Node()
 
 
 }
+
 // match: 0x00C78CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Any_Expression_Node::~Asura_Any_Expression_Node() {
 
     Unlink();

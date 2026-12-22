@@ -44,7 +44,7 @@ bool Axon_BehaviourParams_BTM_Serial::IsBaseOrDerivativeOf(const unsigned int uP
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTM_SERIAL) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
 // match: 0x01871D60
-// stop: CRC: 1 $LN label short after the last assert: an empty `if (...) { }` in the line gap 74..85 gives the exact CRC; held for the ruling on empty blocks
+// stop: CRC: 1 $LN label short: a compiled-out block in the line gap 74..85, either an else of the last if or an if of its own (each gives the exact CRC); the PDB does not show which
 void Axon_BehaviourParams_BTM_Serial::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;

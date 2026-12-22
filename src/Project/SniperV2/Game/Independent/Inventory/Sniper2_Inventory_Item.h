@@ -96,14 +96,14 @@ public:
     virtual bool IsSelectable() const; // vtable +0x34
     // match: 0x016AACE0
     virtual bool AllowTurning() const { return true; } // vtable +0x38
-    bool IsActive() const { return IsActive(GetCurrentState()); }
+    bool IsActive() const { return IsActive(GetCurrentState()); } // match: 0x016A5EF0
 protected:
     // match: 0x016A5F50
     bool IsActive(Sniper2_Inventory_Item::State eState) const { return eState != INACTIVE; }
 public:
-    bool IsInactive() const { return IsInactive(GetCurrentState()); }
+    bool IsInactive() const { return IsInactive(GetCurrentState()); } // match: 0x016A4650
 protected:
-    bool IsInactive(Sniper2_Inventory_Item::State eState) const { return eState == INACTIVE; }
+    bool IsInactive(Sniper2_Inventory_Item::State eState) const { return eState == INACTIVE; } // match: 0x016A46F0
 public:
     // match: 0x014F6B90
     bool IsActivating() const { return IsActivating(GetCurrentState()); }

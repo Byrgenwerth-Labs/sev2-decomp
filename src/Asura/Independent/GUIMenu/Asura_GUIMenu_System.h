@@ -84,12 +84,12 @@ public:
     // match: 0x00FB0D40
     virtual ~Asura_GUIMenu_RenderTargetData() {} // vtable +0x00
     const Asura_String *GetTextureRTName() const;
-    void Shutdown() { Platform_Shutdown(); }
+    void Shutdown() { Platform_Shutdown(); } // match: 0x00FB1370
     int GetTextureRTIndex() const;
     void SetTextureRTIndex(int);
-    void SwitchToUsingRenderTarget() { Platform_SwitchToUsingRenderTarget(); }
-    void SwitchToUsingPlaceHolderTexture() { Platform_SwitchToUsingPlaceHolderTexture(); }
-    void SetRenderTarget(Asura_RGBA &xClearColour) { Platform_SetRenderTarget(xClearColour); }
+    void SwitchToUsingRenderTarget() { Platform_SwitchToUsingRenderTarget(); } // match: 0x00FB1B10
+    void SwitchToUsingPlaceHolderTexture() { Platform_SwitchToUsingPlaceHolderTexture(); } // match: 0x00FB1E30
+    void SetRenderTarget(Asura_RGBA &xClearColour) { Platform_SetRenderTarget(xClearColour); } // match: 0x00FB1B70
     // match: 0x00FB1BE0
     void ResolveRenderTarget() { Platform_ResolveRenderTarget(); }
 private:
@@ -180,7 +180,7 @@ public:
     static void Platform_RenderSafetyBorder();
     static Asura_GUIMenu_Root *Create(unsigned int uType, const Asura_Bounding_Rectangle &xRect, bool bAddToList);
     static Asura_GUIMenu_Element_Text *CreateTextElementArray(unsigned int uCount);
-    static void IgnoreControlsThisUpdate() { s_bShouldUpdateControls = false; }
+    static void IgnoreControlsThisUpdate() { s_bShouldUpdateControls = false; } // match: 0x00FB5BA0
     static void RegisterControlEntry(unsigned int uControllerIndex, Asura_GUIMenu_System::MenuControls eControl, int iKeyID, Asura_ControlMapping::KeyHoldType eHoldType, char *pcName);
     static void RegisterExternalMessageCallback(void (__cdecl *pfCallback)(const Asura_Message_GUIMenu_Notify *));
     static Asura_GUIMenu_Root *CreateTextElement(const wchar_t *pwszText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour);
@@ -234,12 +234,12 @@ public:
     static void LoadMenuText(const char *szFilename, unsigned int uTextPageHash, int iLang, bool bReload);
     static int GetCurrentLanguage();
     static void StartTextInput(unsigned int uID, wchar_t *wszBuffer, unsigned int uBufferMaxChars, unsigned int &uCursorPosition, bool bClear, const wchar_t *wszMessage);
-    static bool IsDoingTextInput() { return s_uTextInputID != 0u; }
+    static bool IsDoingTextInput() { return s_uTextInputID != 0u; } // match: 0x00FB1860
     // match: 0x00FE9970
     static unsigned int GetIDOfTextInputWidget() { return s_uTextInputID; }
     static void EndTextInput(bool bCancelled);
     static void SetActiveWidgetConsoleVar(unsigned int uHash);
-    static void SetFocusedPageConsoleVar(unsigned int uHash) { s_iConsoleVar_FocusedPage = uHash; }
+    static void SetFocusedPageConsoleVar(unsigned int uHash) { s_iConsoleVar_FocusedPage = uHash; } // match: 0x00FB5BE0
     static void InitTypeInstance(unsigned int uType, Asura_GUIMenu_Root *pxItem, const Asura_Bounding_Rectangle &xRect, bool bAddToList);
     static Asura_GUIMenu_Root *CreateCopy(Asura_GUIMenu_Root *pxDestParent, const Asura_GUIMenu_Root *pxSource, const char *const szDestName);
     static bool SetMenuPageDefaultPos(unsigned int uMenuPageID, Asura_Vector_2 &xPos);
@@ -265,20 +265,20 @@ public:
     static void AddWidgetToSearchCache(Asura_GUIMenu_Widget_Base *pxWidgetBase, const Asura_GUIMenu_Menu_Page *pxMenuOwner);
     static void AddLoadingWidgetToSearchCache(Asura_GUIMenu_Widget_Base *pxWidgetBase);
     static void ResetFastWidgetLookUpTree();
-    static void SetLoadingMenu(const Asura_GUIMenu_Menu_Page *pxLoadingMenu) { s_pxLoadingMenu = pxLoadingMenu; }
+    static void SetLoadingMenu(const Asura_GUIMenu_Menu_Page *pxLoadingMenu) { s_pxLoadingMenu = pxLoadingMenu; } // match: 0x00F9BC50
     static void RemoveWidgetFromSearchCache(unsigned int uWidgetHash);
     static bool ShouldPause();
     static void SetUseCursor(bool);
-    static bool GetUseCursor() { return s_bUseCursor; }
+    static bool GetUseCursor() { return s_bUseCursor; } // match: 0x00F9A4B0
     static void SetAllowCursorDeselect(bool);
-    static bool GetAllowCursorDeselect() { return s_bAllowCursorDeselect; }
+    static bool GetAllowCursorDeselect() { return s_bAllowCursorDeselect; } // match: 0x00F9A4F0
     static void NotifyVideoModeChange();
     static bool ResizeMenuPage(unsigned int uMenuPageID, float fNewWidth, float fNewHeight);
     static void SetAutoMenuSizes(float fWidth, float fHeight);
-    static const Asura_Vector_2 &GetAutoMenuSizes() { return s_xAutoMenuSizeDims; }
+    static const Asura_Vector_2 &GetAutoMenuSizes() { return s_xAutoMenuSizeDims; } // match: 0x00F9C130
     static void SetAutoMenuOffsets(float fXOffset, float fYOffset);
-    static const Asura_Vector_2 &GetAutoMenuOffsets() { return s_xAutoMenuOffsetDims; }
-    static bool GetAutoMenuSizesSet() { return s_bAutoMenuSizesSet; }
+    static const Asura_Vector_2 &GetAutoMenuOffsets() { return s_xAutoMenuOffsetDims; } // match: 0x00F9C170
+    static bool GetAutoMenuSizesSet() { return s_bAutoMenuSizesSet; } // match: 0x00F9C1B0
     static void SetVirtualResolution(float fWidth, float fHeight);
     static const Asura_Vector_2 &GetVirtualResolution();
     static bool HasVirtualResolution();
@@ -289,13 +289,13 @@ public:
     static void SetProjectPreResetCallback(void (__cdecl *const)());
     static void SetProjectPreShutdownCallback(void (__cdecl *const)());
     static void SetMenuPageOpenCallback(void (__cdecl *)(const char *));
-    static void DisableLoadGenericAudioDataDuringInitialisation() { s_bLoadGenericAudioDataDuringInitialisation = false; }
+    static void DisableLoadGenericAudioDataDuringInitialisation() { s_bLoadGenericAudioDataDuringInitialisation = false; } // match: 0x014E5890
     static void EnableLoadGenericAudioDataDuringInitialisation();
     // match: 0x00F73BF0
     static float GetFrameTime() { return Asura_Timers::GetFrameTime() * s_fMenuSystemSpeed; }
     static void SetSpeed(float);
     static float GetSpeed();
-    static void EnableWidescreenBarsThisFrame() { s_bRenderWidescreenBarsThisFrame = true; }
+    static void EnableWidescreenBarsThisFrame() { s_bRenderWidescreenBarsThisFrame = true; } // match: 0x00F9ABC0
     static void InitialisePageLists();
     static void ResetPageLists();
     static void ShutdownPageLists();
@@ -347,7 +347,7 @@ public:
     static void UpdateAction(unsigned int &uCurrentAction, Asura_GUIMenu_System::MenuControls eMapping, Asura_GUIMenu_Action_BitShift eBitShift);
     static void DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData);
     static void DispatchMessageA(unsigned int uTo, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData);
-    static bool IsRenderingFunctionalInfo() { return s_bRenderFunctionalInfo; }
+    static bool IsRenderingFunctionalInfo() { return s_bRenderFunctionalInfo; } // match: 0x00FBD4F0
     // match: 0x00F9BC90
     static void RequestCreationOfRenderTarget() { s_bNeedToUseRenderTarget = true; }
     static Asura_GUIMenu_RenderTargetData *GetRenderTarget();

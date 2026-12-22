@@ -118,7 +118,7 @@ enum Asura_CallbackTypes {
 
 
 
-
+// vtable: 0x01935508
 // vtable: 0x0193BD04
 template<class R>
 class Asura_Callback_Base {
@@ -136,7 +136,7 @@ public:
 private:
     unsigned int m_uType;
 };
-
+// vtable: 0x0193549C
 template<class R>
 class Asura_Callback_Void : public Asura_Callback_Base<R> {
     typedef R (__cdecl *CallbackFnPtr)();
@@ -480,7 +480,7 @@ public:
     Asura_Callback_UserData(CallbackFnPtr pFnPtr, U1 xUserData) : Asura_Callback_Base<R>(ASURA_CT_UD), m_xUserData(xUserData), m_pCallbackFnPtr(pFnPtr)
     {
     }
-    void SetCallback(CallbackFnPtr pFnPtr, U1 xUserData) { m_xUserData = xUserData; m_pCallbackFnPtr = pFnPtr; }
+    void SetCallback(CallbackFnPtr pFnPtr, U1 xUserData) { m_xUserData = xUserData; m_pCallbackFnPtr = pFnPtr; } // match: 0x014EBF90
     // match: 0x014EBFE0
     virtual Asura_Callback_Base<R> *Clone() const
     {
@@ -1200,7 +1200,7 @@ public:
         delete m_pxCallback;
     }
 
-
+    // match: 0x014EB060
     void SetCallback(const Asura_Callback_Base_2Arg<R, A1, A2> *pxCallback)
     {
         MakeNull();
@@ -1213,7 +1213,7 @@ public:
     bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
 
 
-
+    // match: 0x014EC8C0
     void MakeNull()
     {
         delete m_pxCallback;
@@ -1575,7 +1575,7 @@ public:
 
 
 
-
+    // match: 0x014EAFA0
     void SetCallback(const Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *pxCallback)
     {
         MakeNull();
@@ -1588,7 +1588,7 @@ public:
     bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
 
 
-
+    // match: 0x014EC800
     void MakeNull()
     {
         delete m_pxCallback;

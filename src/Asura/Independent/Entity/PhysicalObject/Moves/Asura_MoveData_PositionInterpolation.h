@@ -84,7 +84,7 @@ public:
     void SetInitial(const Asura_AVector3 &xInitial) { m_bInitialSet = true; m_xInitial = xInitial; m_xCurrent = m_xInitial; m_xActual = m_xInitial; }
     // match: 0x01538920
     void SetFinal(const Asura_Vector_3 &xFinal) { m_bFinalSet = true; m_xFinal = xFinal; }
-    void SetFinal(const Asura_AVector3 &xFinal) { m_bFinalSet = true; m_xFinal = xFinal; }
+    void SetFinal(const Asura_AVector3 &xFinal) { m_bFinalSet = true; m_xFinal = xFinal; } // match: 0x015A3120
     // match: 0x01538AB0
     void SetDuration(const float fDuration) { m_bDurationBased = true; m_fDuration = fDuration; }
     void SetSpeed(const float);

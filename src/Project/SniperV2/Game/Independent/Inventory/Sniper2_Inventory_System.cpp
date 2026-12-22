@@ -301,8 +301,8 @@ void Sniper2_Inventory_System::DestroyAllGroups()
 
 
 
+
 // match: 0x016AF260
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Inventory_System::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
 

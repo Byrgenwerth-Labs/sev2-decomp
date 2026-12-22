@@ -1526,6 +1526,29 @@ static int test_stop_cmd(const char *tmp_base) {
         free(stopped);
     }
 
+    /* An annotation at the end of a one-line definition's line: the stop ends that line, and round-trips */
+    {
+        static const char orig[] = "int A() { return 0; } // match: 0x00401000 // vtable +0x04\n"
+                                   "int B() { return 1; } // match: 0x00401020\n";
+        StopPlan p;
+        char *stopped = stop_insert_text(orig, sizeof orig - 1, 0x00401000, 1, "CRC", &p);
+        REQUIRE(stopped != NULL && p.applied);
+        CHECK_STR(stopped, "int A() { return 0; } // match: 0x00401000 // vtable +0x04 // stop: CRC\n"
+                           "int B() { return 1; } // match: 0x00401020\n");
+        stop_plan_free(&p);
+        char *dup = stop_insert_text(stopped, strlen(stopped), 0x00401000, 1, "again", &p);
+        CHECK(dup == NULL && !p.applied);
+        stop_plan_free(&p);
+        char *lifted = stop_lift_text(stopped, strlen(stopped), 0x00401000, &p);
+        REQUIRE(lifted != NULL && p.applied);
+        CHECK_STR(lifted, orig);
+        stop_plan_free(&p);
+        char *nolift = stop_lift_text(orig, sizeof orig - 1, 0x00401020, &p);
+        CHECK(nolift == NULL && !p.applied);
+        stop_plan_free(&p);
+        free(lifted), free(stopped);
+    }
+
     /* 2. Attached comment above // match: keeps comment attached and round-trips */
     {
         static const char orig[] =

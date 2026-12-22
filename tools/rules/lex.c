@@ -6,6 +6,7 @@
 
 #include "internal.h"
 #include "sev2/fs.h"
+#include "sev2/srcdef.h"
 
 static bool is_id0(unsigned char c) { return isalpha(c) || c == '_' || c == '$' || c >= 0x80; }
 static bool is_id(unsigned char c) { return isalnum(c) || c == '_' || c == '$' || c >= 0x80; }
@@ -524,6 +525,82 @@ static void annot_definition(Run *run, SrcFile *f, Annot *a) {
     }
 }
 
+/* A `stop:` or `pending:` comment (its body b, on line l) that marks an annotation: true when it is one. */
+static bool annot_mark(Run *run, SrcFile *f, Annot *a, const char *b, u32 l) {
+    if (str_prefix(b, "stop:")) {
+        a->stop = true;
+        const char *r = skip_ws(b + 5);
+        if (str_prefix(r, "ORIGINAL-ASM:")) {
+            a->original_asm = true;
+            if (!*skip_ws(r + strlen("ORIGINAL-ASM:"))) {
+                rl_finding(run, f, l, "annot", RULES_ERROR, "`// stop: ORIGINAL-ASM:` takes its evidence");
+            }
+        } else if (!*r) {
+            rl_finding(run, f, l, "annot", RULES_ERROR, "`// stop:` takes a reason (one line of evidence)");
+        }
+        if (a->kind == ANN_ADDR || a->kind == ANN_VTABLE) {
+            rl_finding(run, f, l, "annot", RULES_ERROR, "`// stop:` follows a match: or data: line only");
+        }
+        return true;
+    }
+    if (str_prefix(b, "pending:")) {
+        a->pending = true;
+        const char *r = skip_ws(b + 8);
+        size_t n = 0;
+        while (isalnum((unsigned char)r[n])) n++;
+        char *rule = xstrndup(r, n);
+        bool rid = n >= 2 && (rule[0] == 'R' || rule[0] == 'r') && strspn(rule + 1, "0123456789") == n - 1;
+        const char *reason = skip_ws(r + n);
+        while (*reason == ',' || *reason == ':') reason = skip_ws(reason + 1);
+        if (!rid) {
+            rl_finding(run, f, l, "annot", RULES_ERROR,
+                       "`// pending:` takes the [match] rule that fails and a reason: // pending: R4 <reason>");
+        } else if (!*reason) {
+            rl_finding(run, f, l, "annot", RULES_ERROR, "`// pending: %s` takes a reason", rule);
+        } else if (!is_match_rule(rule)) {
+            rl_finding(run, f, l, "annot", RULES_WARNING,
+                       "`// pending: %s`: not a [match] rule (R1, R2, R4, R13, R17, R18)", rule);
+        }
+        free(rule);
+        if (a->kind != ANN_MATCH) {
+            rl_finding(run, f, l, "annot", RULES_ERROR, "`// pending:` follows a match: line only");
+        }
+        return true;
+    }
+    return false;
+}
+
+static void both_marks(Run *run, SrcFile *f, const Annot *a) {
+    if (!a->stop || !a->pending) return;
+    rl_finding(run, f, a->line, "annot", RULES_ERROR,
+               "`// stop:` and `// pending:` on one annotation: pending marks exact bytes, stop a bound");
+}
+
+/* A `// match:` comment at the end of a one-line definition's own line (srcdef_line_match), with the marks after its
+ * address. */
+static void annot_line_end(Run *run, SrcFile *f, const Comment *c) {
+    size_t from = c->off, to = c->off;
+    while (from > 0 && f->text[from - 1] != '\n' && f->text[from - 1] != '\r') from--;
+    while (f->text[to] && f->text[to] != '\n' && f->text[to] != '\r') to++;
+    char *line = xstrndup(f->text + from, to - from);
+    SrcLineMatch lm = {0};
+    if (srcdef_line_match(line, &lm) && lm.comment == c->off - from) {
+        Annot a = {c->line, ANN_MATCH, false, 0, false, false, false, 0, NONE, NONE, NONE, 0, NULL};
+        char *addr = xstrndup(line + lm.comment, lm.marks - lm.comment);
+        annot_address(run, f, &a, strstr(addr, "match:") + strlen("match:"), "match:");
+        free(addr);
+        const char *stop = srcdef_line_mark(line + lm.marks, "stop:");
+        const char *pending = srcdef_line_mark(line + lm.marks, "pending:");
+        if (stop) annot_mark(run, f, &a, stop, c->line);
+        if (pending) annot_mark(run, f, &a, pending, c->line);
+        both_marks(run, f, &a);
+        a.def_line = c->line;
+        annot_definition(run, f, &a);
+        vec_push(&f->annots, a);
+    }
+    free(line);
+}
+
 void rl_lex_annots(Run *run, SrcFile *f) {
     /* the own-line // comment of each line */
     u32 *on_line = xmalloc((f->nlines + 2) * sizeof *on_line);
@@ -535,7 +612,11 @@ void rl_lex_annots(Run *run, SrcFile *f) {
     u8 *attached = xcalloc(f->comments.len + 1, 1);
     for (size_t i = 0; i < f->comments.len; i++) {
         const Comment *c = &f->comments.data[i];
-        if (!c->slashes || !c->own_line) continue;
+        if (!c->slashes) continue;
+        if (!c->own_line) {
+            annot_line_end(run, f, c);
+            continue;
+        }
         char *body = rl_comment_body(f, c);
         int kind = ann_kind(body);
         if (kind < 0) {
@@ -564,51 +645,10 @@ void rl_lex_annots(Run *run, SrcFile *f) {
                 free(b);
                 break;
             }
-            if (!past_vtable && str_prefix(b, "stop:")) {
-                attached[ci] = 1;
-                a.stop = true;
-                const char *r = skip_ws(b + 5);
-                if (str_prefix(r, "ORIGINAL-ASM:")) {
-                    a.original_asm = true;
-                    if (!*skip_ws(r + strlen("ORIGINAL-ASM:"))) {
-                        rl_finding(run, f, l, "annot", RULES_ERROR, "`// stop: ORIGINAL-ASM:` takes its evidence");
-                    }
-                } else if (!*r) {
-                    rl_finding(run, f, l, "annot", RULES_ERROR, "`// stop:` takes a reason (one line of evidence)");
-                }
-                if (a.kind == ANN_ADDR || a.kind == ANN_VTABLE) {
-                    rl_finding(run, f, l, "annot", RULES_ERROR, "`// stop:` follows a match: or data: line only");
-                }
-            } else if (!past_vtable && str_prefix(b, "pending:")) {
-                attached[ci] = 1;
-                a.pending = true;
-                const char *r = skip_ws(b + 8);
-                size_t n = 0;
-                while (isalnum((unsigned char)r[n])) n++;
-                char *rule = xstrndup(r, n);
-                bool rid = n >= 2 && (rule[0] == 'R' || rule[0] == 'r') && strspn(rule + 1, "0123456789") == n - 1;
-                const char *reason = skip_ws(r + n);
-                while (*reason == ',' || *reason == ':') reason = skip_ws(reason + 1);
-                if (!rid) {
-                    rl_finding(run, f, l, "annot", RULES_ERROR,
-                               "`// pending:` takes the [match] rule that fails and a reason: // pending: R4 <reason>");
-                } else if (!*reason) {
-                    rl_finding(run, f, l, "annot", RULES_ERROR, "`// pending: %s` takes a reason", rule);
-                } else if (!is_match_rule(rule)) {
-                    rl_finding(run, f, l, "annot", RULES_WARNING,
-                               "`// pending: %s`: not a [match] rule (R1, R2, R4, R13, R17, R18)", rule);
-                }
-                free(rule);
-                if (a.kind != ANN_MATCH) {
-                    rl_finding(run, f, l, "annot", RULES_ERROR, "`// pending:` follows a match: line only");
-                }
-            }
+            if (!past_vtable && annot_mark(run, f, &a, b, l)) attached[ci] = 1;
             free(b);
         }
-        if (a.stop && a.pending) {
-            rl_finding(run, f, a.line, "annot", RULES_ERROR,
-                       "`// stop:` and `// pending:` on one annotation: pending marks exact bytes, stop a bound");
-        }
+        both_marks(run, f, &a);
         a.def_line = !broken && l <= f->nlines ? l : 0;
         annot_definition(run, f, &a);
         vec_push(&f->annots, a);

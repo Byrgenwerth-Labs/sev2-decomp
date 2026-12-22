@@ -188,8 +188,8 @@ public:
 
  // match: 0x00BB3E30
     Asura_Vector_3 &Position(int frame) { return ConstantOffset ? Positions[0] : Positions[frame]; }
-    Asura_Quat &Quat(int frame) { return KeyFrames[frame].Quat; }
-    float &Time(int frame) { return KeyFrames[frame].Time; }
+    Asura_Quat &Quat(int frame) { return KeyFrames[frame].Quat; } // match: 0x00BB3EC0
+    float &Time(int frame) { return KeyFrames[frame].Time; } // match: 0x00BB3F10
     /* 0x0000 */ int NumberOfKeyFrames;
     /* 0x0004 */ bool ConstantOffset;
     /* 0x0008 */ Asura_Hierarchy_Bone_QuatKeyFrame *KeyFrames;
@@ -655,7 +655,7 @@ public:
     const char *GetName() const { return Name.GetString(); }
     // match: 0x00B73550
     unsigned int GetHashID() const { return m_uHashID; }
-    int GetNumberOfBones() const { return NumberOfBones; }
+    int GetNumberOfBones() const { return NumberOfBones; } // match: 0x00BA84F0
     // match: 0x00E4A2B0
     float GetDuration() const { return Duration; }
     float GetSpeed() const;
@@ -930,7 +930,7 @@ public:
     bool HasFacialAnimation() const { return m_bHasFacialAnimation; }
     bool GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const;
     bool GetPositionOfFlagEnd(int iFlag, float &fParametricPosition) const;
-    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagReferenceList; }
+    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagReferenceList; } // match: 0x00BBEF10
     /* 0x0000 */ Asura_String Name;
     /* 0x000C */ unsigned int m_uHashID;
     /* 0x0010 */ int NumberOfBones;

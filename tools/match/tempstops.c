@@ -9,6 +9,7 @@
 
 #include "match.h"
 #include "sev2/fs.h"
+#include "sev2/srcdef.h"
 
 const char TEMP_STOP_PREFIX[] = "// stop: VC9 -ZI temp layout";
 const char TEMP_STOP_LINE[] =
@@ -80,6 +81,35 @@ static void split_lines_preserve(const char *text, size_t len, StrList *out, boo
     *out = str_split_lines(text, len);
 }
 
+/* The stop of an annotation at the end of a one-line definition's line: it ends that line. */
+static void line_end_edit(char **line, const SrcLineMatch *lm, TempStopEdit *e) {
+    const char *stop = srcdef_line_mark(*line + lm->marks, "stop:");
+    if (e->op == TS_STOP) {
+        if (stop || srcdef_line_mark(*line + lm->marks, "pending:")) {
+            e->method = xstrdup("already has // stop: or // pending:");
+            return;
+        }
+        size_t n = strlen(*line);
+        while (n && ((*line)[n - 1] == ' ' || (*line)[n - 1] == '\t')) n--;
+        char *with = xprintf("%.*s %s", (int)n, *line, TEMP_STOP_LINE);
+        free(*line);
+        *line = with;
+        e->method = xstrdup("at the end of its line");
+    } else {
+        if (!stop || !str_prefix(stop, TEMP_STOP_PREFIX + 3)) {
+            e->method = xstrdup("temp-layout // stop: line not found");
+            return;
+        }
+        char *at = *line + (stop - *line);
+        while (at > *line && at[-1] != '/') at--; /* past the `//` */
+        at -= 2;
+        while (at > *line && (at[-1] == ' ' || at[-1] == '\t')) at--;
+        *at = 0;
+        e->method = xstrdup("taken off the end of its line");
+    }
+    e->applied = true;
+}
+
 char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, size_t nedits) {
     StrList lines = {0};
     bool crlf = false, trailing_nl = true;
@@ -96,6 +126,11 @@ char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, si
         }
         size_t m = e->annot_line - 1;
         u32 found_va = 0;
+        SrcLineMatch lm = {0};
+        if (srcdef_line_match(lines.data[m], &lm) && lm.va == e->va) { /* at the end of the definition's line */
+            line_end_edit(&lines.data[m], &lm, e);
+            continue;
+        }
         if (!parse_match_va(lines.data[m], &found_va) || found_va != e->va) {
             e->method = xstrdup("expected // match: annotation not found on line");
             continue;

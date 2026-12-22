@@ -78,7 +78,7 @@ public:
     static void StartGame();
     static void ForceClientUpdateAtEndOfFrame();
     static bool ShouldMessageBeSentToClient(const Asura_Message *pxMessage, unsigned int uClientID);
-    static bool ShouldMessageBeHandledOnClient(const Asura_Message *pxMsg) { return Project_ShouldMessageBeHandledOnClient(pxMsg); }
+    static bool ShouldMessageBeHandledOnClient(const Asura_Message *pxMsg) { return Project_ShouldMessageBeHandledOnClient(pxMsg); } // match: 0x00D81C30
     static Asura_Message *CreateMessage(unsigned short messageID, unsigned int dataSize, unsigned short usEntityClassification, const void *pData);
     static Asura_Message *DuplicateMessage(const Asura_Message *pxSrcMsg, bool bPointToExistingData);
     static void DestroyMessage(Asura_Message *message);
@@ -98,15 +98,15 @@ public:
     static bool RemoveMachineFromGame(const int iHandle);
     // match: 0x00D43F00
     static bool IsExternalNetworkActive() { return s_bExternalNetworkActive; }
-    static bool IsPlayingOnInternet() { return s_bIsPlayingOnInternet; }
-    static bool IsClient() { return s_pfnProject_ClientMessageHandler != NULL; }
-    static bool IsServer() { return s_pfnProject_ServerMessageHandler != NULL; }
+    static bool IsPlayingOnInternet() { return s_bIsPlayingOnInternet; } // match: 0x00DA2380
+    static bool IsClient() { return s_pfnProject_ClientMessageHandler != NULL; } // match: 0x00BD6490
+    static bool IsServer() { return s_pfnProject_ServerMessageHandler != NULL; } // match: 0x00BA1130
     // match: 0x01075EF0
     static bool IsDedicatedServer() { return s_bDedicatedServer; }
-    static bool IsWaitingForConnection() { return s_bWaitingForConnection; }
+    static bool IsWaitingForConnection() { return s_bWaitingForConnection; } // match: 0x014F1ED0
     // match: 0x0104EF40
     static bool IsConnectionOkay() { return s_bConnectionOkay; }
-    static void SetWaitingForConnection(bool b) { s_bWaitingForConnection = b; }
+    static void SetWaitingForConnection(bool b) { s_bWaitingForConnection = b; } // match: 0x0106E660
     // match: 0x01033070
     // Asura_Network::SetConnectionOkay
     static void SetConnectionOkay(bool b) { s_bConnectionOkay = b; }
@@ -120,7 +120,7 @@ public:
     static void SetMaxNumberOfPlayers(unsigned int);
     static unsigned int GetPeakNumberOfPlayers();
     static bool IsReadyForMessages();
-    static void SetReadyForMessages(bool b) { s_bReadyForMessages = b; }
+    static void SetReadyForMessages(bool b) { s_bReadyForMessages = b; } // match: 0x014EF3A0
     static void AddMessageToQueue(Asura_Message *pxMessage);
     static void AddMessageToQueue(const Asura_MessageHeader *pxMsgHeader, const void *pData, bool bWasSendGuaranteed);
     static float GetLatency();
@@ -148,12 +148,12 @@ public:
     // match: 0x010330B0
     // Asura_Network::SetReasonForDisconnection
     static void SetReasonForDisconnection(ASURA_NETWORK_DISCONNECT_REASON eReason) { s_eReasonForDisconnection = eReason; }
-    static ASURA_NETWORK_DISCONNECT_REASON GetReasonForDisconnection() { return s_eReasonForDisconnection; }
+    static ASURA_NETWORK_DISCONNECT_REASON GetReasonForDisconnection() { return s_eReasonForDisconnection; } // match: 0x0106EB60
     static const char *GetStringFromNDR(ASURA_NETWORK_DISCONNECT_REASON eReason);
     static void FlushBufferedMessages();
     static void StartClient(const char *szIPAddressToConnectTo);
-    static Asura_Network::MSG_LOG_LEVEL GetMsgLogLevel() { return s_eMsgLogLevel; }
-    static bool GetMsgLogReceived() { return s_bLogMessagesReceived; }
+    static Asura_Network::MSG_LOG_LEVEL GetMsgLogLevel() { return s_eMsgLogLevel; } // match: 0x01042470
+    static bool GetMsgLogReceived() { return s_bLogMessagesReceived; } // match: 0x0103F920
     // match: 0x0103F960
     static bool GetMsgLogSent() { return s_bLogMessagesSent; }
     static void SetMsgLogLevel(Asura_Network::MSG_LOG_LEVEL eLevel, bool bSent, bool bReceived);
@@ -165,7 +165,7 @@ public:
     static const char *GetEntityClassificationDesc(unsigned short usEntityClassification);
     static unsigned int GetMSecsSinceLastMessageReceived();
     static void RegisterClientForCreateMessages(unsigned int uGuid);
-    static void SetClientCreateMessagesSentFunction(void (__cdecl *pfnClientCreateMessagesSentFn)(unsigned int)) { s_pfnClientCreateMessagesSentFn = pfnClientCreateMessagesSentFn; }
+    static void SetClientCreateMessagesSentFunction(void (__cdecl *pfnClientCreateMessagesSentFn)(unsigned int)) { s_pfnClientCreateMessagesSentFn = pfnClientCreateMessagesSentFn; } // match: 0x014E75C0
     static void AddClientToIgnoreNetMsgUpdatesList(unsigned int uGuid);
     static void RemoveClientFromIgnoreNetMsgUpdatesList(unsigned int uGuid);
     static const Asura_NetMsg *RegisterNetMsg(unsigned short usMsgID, unsigned short usEntityClassification);

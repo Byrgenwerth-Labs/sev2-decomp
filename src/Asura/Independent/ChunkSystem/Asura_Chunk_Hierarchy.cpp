@@ -1088,8 +1088,8 @@ bool Asura_Chunk_Hierarchy_Skin::Process(int iFileHandle) const
 
 
 
+
 // match: 0x00C2ED60
-// stop: VC9 -ZI temp layout ($T id mod 1024) cyclic shift on 6 new/delete temps (-0x380..-0x344)
 Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xStream, Asura_Hierarchy_Skin *pxPreAllocatedSkin, bool bConvertMaterialIDs) const
 {
 

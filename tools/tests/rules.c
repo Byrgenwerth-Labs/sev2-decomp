@@ -504,7 +504,11 @@ static int test_annotations(void) {
                       "class MultiVtDup { int x; };\n" /* 37 */
                       "// vtable: 0x004030E0\n" /* 38: error, no class follows */
                       "// vtable: 0x004030F0\n" /* 39: error, no class follows */
-                      "int NotAClass();\n"},    /* 40 */
+                      "int NotAClass();\n"     /* 40 */
+                      "int I() { return 1; } // match: 0x00403100\n"  /* 41: at the end of its line */
+                      "int J() { return 1; } // match: 0x00403110 // stop:\n" /* 42: error, no reason */
+                      "int K() { return 1; } // match: 0x00403100\n"  /* 43: error, annotated again */
+                      "int L(); // match: 0x00403120\n"},             /* 44: a declaration: not an annotation */
     };
     RulesResult r;
     REQUIRE(run_case("annot", S, COUNTOF(S), &r));
@@ -528,6 +532,16 @@ static int test_annotations(void) {
     EXPECT(&r, "annot.cpp", 36, "annot", E);
     EXPECT(&r, "annot.cpp", 38, "annot", E);
     EXPECT(&r, "annot.cpp", 39, "annot", E);
+    NOTHING(&r, "annot.cpp", 41, NULL);
+    EXPECT(&r, "annot.cpp", 42, "annot", E);
+    EXPECT(&r, "annot.cpp", 43, "annot", E);
+    NOTHING(&r, "annot.cpp", 44, "annot");
+    bool ends = false;
+    for (size_t i = 0; i < r.functions.len; i++) {
+        const RulesFunction *fn = &r.functions.data[i];
+        ends |= fn->va == 0x00403100 && fn->annot_line == 41 && fn->last_line == 41 && !fn->stop;
+    }
+    CHECK(ends);
     rules_result_free(&r);
     return 0;
 }

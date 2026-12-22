@@ -26,15 +26,15 @@ public:
     // match: 0x017528A0
     Asura_Animation_IK_Chain *GetFirstChain() const { return m_pxFirstChain; }
     Asura_Animation_IK_Chain *FindChain(const unsigned int uChainID) const;
-    void SetLerp(const float fLerp) { m_fLerp = fLerp; }
+    void SetLerp(const float fLerp) { m_fLerp = fLerp; } // match: 0x01753030
     float GetLerp() const;
-    void Enable() { SetLerp(1.0f); }
-    void Disable() { SetLerp(0.0f); }
+    void Enable() { SetLerp(1.0f); } // match: 0x01752FD0
+    void Disable() { SetLerp(0.0f); } // match: 0x01753100
     bool IsActive() const;
     bool SetChainEnabled(const unsigned int uChainID, const bool bEnable);
     bool IsChainActive(const unsigned int uChainID) const;
-    void EnableRootBoneShift(float fHeightShift) { m_fRootBoneShift = fHeightShift; }
-    void DisableRootBoneShift() { m_fRootBoneShift = Asura_Maths::LargeFloat; }
+    void EnableRootBoneShift(float fHeightShift) { m_fRootBoneShift = fHeightShift; } // match: 0x015A5880
+    void DisableRootBoneShift() { m_fRootBoneShift = Asura_Maths::LargeFloat; } // match: 0x015A53B0
     void EnableRootBoneMovement(const float fLerpTime);
     void DisableRootBoneMovement(const float fLerpTime);
     // match: 0x0175B150

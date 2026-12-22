@@ -61,8 +61,8 @@ bool Axon_Behaviour_BTC_Condition::IsBaseOrDerivativeOf(const unsigned int uBeha
     return (uBehaviourType == 907u) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x018352A0
-// stop: CRC: $LN +5: with the empty then-branch of version 4 (lines 78..79, its else if on line 80) and an empty `else if (uVersion == 0) { }` on lines 130..132 the CRC is exact; held for the ruling on empty blocks
-void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -74,10 +74,10 @@ void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStre
 
     Axon_Behaviour_BTC_Base::ReadFromChunkStream(xStream);
 
-    if (uVersion == 4u) { return; }
-
-
-    if (uVersion == 3u) {
+    if (uVersion == 4u)
+    { // RULE-EXCEPTION: R17, compiled-out body: the target jumps from this empty block past its else (the $LN labels and the lines 78..79 count it)
+    }
+    else if (uVersion == 3u) {
 
         Axon_MetaValue xLHS, xRHS;
         xLHS.ReadFromChunkStream(xStream);
@@ -127,9 +127,9 @@ void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStre
         xStream >> uRHSPropertyHashID;
         xRHSConstant.OldReadFromChunkStream(xStream);
     }
-
-
-
+    else if (uVersion == 0u)
+    { // RULE-EXCEPTION: R17, compiled-out block of the one version left: the $LN labels count it, the lines 130..132 leave its gap and the CRC is exact only with it
+    }
 }
 // match: 0x01835880
 void Axon_Behaviour_BTC_Condition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
@@ -663,8 +663,8 @@ bool Axon_Behaviour_BTC_ExprCondition::IsBaseOrDerivativeOf(const unsigned int u
     return (uBehaviourType == 920u) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x018379F0
-// stop: CRC: $LN +1: the then-branch on lines 680..681 is empty and its else starts on line 682 (its jmp and block record; exact CRC and line table that way); held for the ruling on empty blocks
-void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -676,15 +676,15 @@ void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &x
 
     Axon_Behaviour_BTC_Base::ReadFromChunkStream(xStream);
 
-    if (uVersion == 2u) {
-
-
-        return;
+    if (uVersion == 2u)
+    { // RULE-EXCEPTION: R17, compiled-out body: the target jumps from this empty block past its else (the $LN labels and the lines 680..681 count it)
     }
-    Asura_Any_Expression xExpression;
-    xExpression.ReadFromChunkStream(xStream);
+    else
+    {
+        Asura_Any_Expression xExpression;
+        xExpression.ReadFromChunkStream(xStream);
+    }
 }
-
 // match: 0x01837B70
 void Axon_Behaviour_BTC_ExprCondition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

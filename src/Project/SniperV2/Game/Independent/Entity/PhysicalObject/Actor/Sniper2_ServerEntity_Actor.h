@@ -290,21 +290,21 @@ public:
     void SetStance(Sniper2_ActorStance eStance, Asura_Vector_3 *pxPos, bool bDontPlayAnim);
     // match: 0x01586510
     void SetFalling(bool bSet) { m_bFalling = bSet; }
-    bool IsFalling() const { return m_bFalling; }
+    bool IsFalling() const { return m_bFalling; } // match: 0x01544C30
     void SetAiming(bool bSet);
     // match: 0x01488870
     bool IsAiming() const { return m_bAiming; }
-    bool IsPlayerAtWindow() const { return m_bIsPlayerAtWindow; }
-    Sniper2_ActorStance GetStanceCoverTransitionPending() const { return static_cast<Sniper2_ActorStance>(m_eStanceCoverTransition); }
+    bool IsPlayerAtWindow() const { return m_bIsPlayerAtWindow; } // match: 0x01544C80
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const { return static_cast<Sniper2_ActorStance>(m_eStanceCoverTransition); } // match: 0x01544CD0
     // match: 0x01586580
     void SetLookingThroughBins(bool bSet) { m_bUsingBinoculars = bSet; }
-    bool IsLookingthroughBins() const { return m_bUsingBinoculars; }
-    Sniper2_CoverState GetCoverState() const { return m_eCoverState; }
+    bool IsLookingthroughBins() const { return m_bUsingBinoculars; } // match: 0x01544D20
+    Sniper2_CoverState GetCoverState() const { return m_eCoverState; } // match: 0x01544D70
     // match: 0x015865E0
     void SetCoverState(Sniper2_CoverState eCoverState) { m_eCoverState = eCoverState; }
     // match: 0x01582950
     void SetIdleForFidget(bool bSet) { m_bIsIdleForFidget = bSet; }
-    bool IsIdleForFidget() const { return m_bIsIdleForFidget; }
+    bool IsIdleForFidget() const { return m_bIsIdleForFidget; } // match: 0x01544DB0
     unsigned int GetForcedFidgetOverride() const;
     bool IsCausingADisturbance() const;
     void StartUpdating();
@@ -315,7 +315,7 @@ public:
     const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const { return m_pxPhysicsObjectHandler; }
     // match: 0x01579230
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
-    const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const { return m_xAnimSequenceData; }
+    const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const { return m_xAnimSequenceData; } // match: 0x01544E00
     const Asura_Collision_Object *GetActorCollisionObject() const;
     void GetEyesPosition(Asura_Vector_3 &xPosition, bool bUseCachedData) const;
     void GetChestPosition(Asura_Vector_3 &xPosition, bool bUseCachedData) const;
@@ -352,8 +352,8 @@ public:
     // match: 0x015792B0
     virtual bool IsADeadBody() const { return m_bDeadBody; }
     bool IsRagdoll() const;
-    bool IsClientPosAndOriTimeValid() const { return m_bClientPosAndOriTimeValid; }
-    float GetClientPosAndOriTime() const { return m_fClientPosAndOriTime; }
+    bool IsClientPosAndOriTimeValid() const { return m_bClientPosAndOriTimeValid; } // match: 0x01544EC0
+    float GetClientPosAndOriTime() const { return m_fClientPosAndOriTime; } // match: 0x01544F10
     // match: 0x0144ACF0
     void ZeroIncapacitatedTimer() { m_fIncapacitatedTimer = 0.0f; }
 
@@ -446,7 +446,7 @@ public:
     bool IsBeingRescued() const { return m_bIsBeingRescued; }
     void InitialiseResuscitation(unsigned int uRescuer, bool bAIRescuer, float fRequestTimestamp);
     void CancelResuscitation();
-    float GetResuscitationTimer() const { return m_fResuscitationTimer; }
+    float GetResuscitationTimer() const { return m_fResuscitationTimer; } // match: 0x01544FF0
     // match: 0x01545030
     bool IsBeingResuscitated() const { return m_uResuscitationSource != ASURA_GUID_UNREGISTERED || m_fPostResuscitationDelay > 0.0f; }
     void SetResuscitationTarget(unsigned int uTarget);
@@ -493,19 +493,19 @@ public:
     void SetSkipUpdatingCheck(bool bVal) { m_bSkipUpdatingCheck = bVal; }
     bool GetIsVehiclePassenger();
     void ClearVehiclePassengerFlag();
-    bool GetIsTankCommander() const { return m_bIsTankCommander; }
-    bool GetIsTruckDriver() const { return m_bIsTruckDriver; }
-    bool GetIsTruckFrontPassenger() const { return m_bIsTruckFrontPassenger; }
-    bool GetIsTruckTrooper1() const { return m_bIsTruckTrooper1; }
-    bool GetIsTruckTrooper2() const { return m_bIsTruckTrooper2; }
-    bool GetIsTruckTrooper3() const { return m_bIsTruckTrooper3; }
-    bool GetIsTruckTrooper4() const { return m_bIsTruckTrooper4; }
-    bool GetIsTruckTrooper5() const { return m_bIsTruckTrooper5; }
-    bool GetIsTruckTrooper6() const { return m_bIsTruckTrooper6; }
-    bool GetIsCarDriver() const { return m_bIsCarDriver; }
-    bool GetIsCarFrontPassenger() const { return m_bIsCarFrontPassenger; }
-    bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; }
-    bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; }
+    bool GetIsTankCommander() const { return m_bIsTankCommander; } // match: 0x015451A0
+    bool GetIsTruckDriver() const { return m_bIsTruckDriver; } // match: 0x015451F0
+    bool GetIsTruckFrontPassenger() const { return m_bIsTruckFrontPassenger; } // match: 0x01545240
+    bool GetIsTruckTrooper1() const { return m_bIsTruckTrooper1; } // match: 0x01545290
+    bool GetIsTruckTrooper2() const { return m_bIsTruckTrooper2; } // match: 0x015452E0
+    bool GetIsTruckTrooper3() const { return m_bIsTruckTrooper3; } // match: 0x01545330
+    bool GetIsTruckTrooper4() const { return m_bIsTruckTrooper4; } // match: 0x01545380
+    bool GetIsTruckTrooper5() const { return m_bIsTruckTrooper5; } // match: 0x015453D0
+    bool GetIsTruckTrooper6() const { return m_bIsTruckTrooper6; } // match: 0x01545420
+    bool GetIsCarDriver() const { return m_bIsCarDriver; } // match: 0x01545470
+    bool GetIsCarFrontPassenger() const { return m_bIsCarFrontPassenger; } // match: 0x015454C0
+    bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; } // match: 0x01545510
+    bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; } // match: 0x01545560
     // match: 0x015E9570
     void SetIsTankCommander(bool bVal) { m_bIsTankCommander = bVal; }
     // match: 0x015EED60

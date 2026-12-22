@@ -268,12 +268,12 @@ public:
 
     // match: 0x00FD95B0
     const Asura_GUIMenu_Widget_ListBoxEntry *GetDefaultEntryTemplate() const { return *m_xEntryTemplates.GetFront(); }
-    Asura_GUIMenu_Widget_ListBoxEntry *GetDefaultEntryTemplate() { return *m_xEntryTemplates.GetFront(); }
+    Asura_GUIMenu_Widget_ListBoxEntry *GetDefaultEntryTemplate() { return *m_xEntryTemplates.GetFront(); } // match: 0x00FB4250
     // match: 0x00FD4630
     const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplate(unsigned int uTemplateIndex) const { return m_xEntryTemplates[uTemplateIndex]; }
     // match: 0x00FD0220
     Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplate(unsigned int uTemplateIndex) { return m_xEntryTemplates[uTemplateIndex]; }  // pdbx: line 274
-    unsigned int GetNumEntryTemplates() const { return m_xEntryTemplates.GetSize(); }
+    unsigned int GetNumEntryTemplates() const { return m_xEntryTemplates.GetSize(); } // match: 0x00FD0280
     const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplateFromEntryIndex(unsigned int uEntry) const;
     unsigned int GetEntryTemplateIndexFromEntryIndex(unsigned int uEntry) const;
     const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplateFromEntryIndex_Cached(unsigned int uEntry) const;
