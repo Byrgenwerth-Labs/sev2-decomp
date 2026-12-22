@@ -10,7 +10,25 @@ class Asura_Vector_3;
 class Axon_Behaviour_GS2Interface;
 class Axon_Brain;
 
-// pdbx: 0x245FC, 100 bytes, vtable 0x01A12AF0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01A12AF0
 class Axon_Behaviour_GS2Actor : public Axon_Behaviour {
 public:
     enum LinkChoiceResult {
@@ -31,15 +49,28 @@ public:
     Axon_Behaviour_GS2Actor(Axon_Brain &xBrain);
     virtual ~Axon_Behaviour_GS2Actor();
     virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
-    virtual const char *GetName() const;
+
+    // match: 0x01467680
+    virtual const char *GetName() const { return "GS2 Actor"; }
     void SetInitialNodeGuid(const unsigned int uGuid) { m_uInitialNodeGuid = uGuid; }
     void SetTeleportToInitialNode(const bool bVal) { m_bTeleportToInitialNode = bVal; }
-    unsigned int GetCurrentEntityGuid() const;
+
+
+
+
+
+
+
+
+    // match: 0x017FBAE0
+    unsigned int GetCurrentEntityGuid() const { return m_uCurrentEntityGuid; }
+
     // match: 0x01806960
     const Asura_LinkList<unsigned int> &GetLinksToTake() const { return m_xLinksToTake; }
     // match: 0x018069A0
     const Asura_LinkList<unsigned int> &GetRoute() const { return m_xRoute; }
-    void IncrementAlongRoute();
+    // match: 0x017FD230
+    void IncrementAlongRoute() { m_xRoute.PopFront(); }
     // match: 0x018069E0
     void ClearRoute() { m_xRoute.Clear(); }
     void AppendRoute(const Asura_LinkList<unsigned int> &xRoute);
@@ -54,7 +85,16 @@ protected:
 public:
 protected:
     virtual Axon_Behaviour_GS2Actor::LinkChoiceResult ChooseLinkToTake(const unsigned int uSourceNodeGuid, unsigned int &uLinkGuid); // vtable +0x74
-    int GetCurrentState() const;
+
+
+
+
+
+
+
+
+    // match: 0x017FEBE0
+    int GetCurrentState() const { return m_iState; }
     bool ShouldSkipNextNode() const;
     bool ShouldSkipAllNodes() const;
     const Asura_LinkList<unsigned int> &GetNodesToSkip() const;
@@ -85,8 +125,5 @@ private:
     /* 0x004C */ Asura_LinkList<unsigned int> m_xNodesToSkip;
     /* 0x0058 */ Asura_LinkList<unsigned int> m_xRoute;
     static const char *s_pszStateStrings[5];
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 12u;
 };
-
-// match: 0x01467680
-inline const char *Axon_Behaviour_GS2Actor::GetName() const { return "GS2 Actor"; }

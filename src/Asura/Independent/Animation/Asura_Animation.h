@@ -189,7 +189,7 @@ public:
     float GetTightBoundingSphereRadius() const;
     float GetCoarseBoundingSphereRadius() const;
     const Asura_Vector_3 &GetBoundingSphereCentre() const;
-    const Asura_Bounding_Box &GetObjectSpaceAABB() const;
+    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); } // match: 0x0154A320
     void GetCoarseBoundingBox(Asura_Bounding_Box &xAABB);
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
     // match: 0x00B75A50
@@ -207,8 +207,8 @@ public:
     const Asura_Quat &GetOrientQuat() const { return m_xOrientQuat; }
     // match: 0x00B808E0
     unsigned int GetPositionUpdateStamp() const { return m_uPositionUpdateStamp; }
-    unsigned int GetLastRenderedFrameStamp() const;
-
+    // match: 0x00E153F0
+    unsigned int GetLastRenderedFrameStamp() const { return m_uLastRenderedFrameStamp; }
 
     // match: 0x00B72870
     const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin = 0) const { return m_apxSkins[uSkin]; }
@@ -252,12 +252,12 @@ public:
 
     // match: 0x0116D330
     void SetParent(Asura_Animation *pxParentAnimation) { m_pxParent = pxParentAnimation; }
-    void SetParentEntity(unsigned int uGUID);
 
-    bool GetRespectMaterialOverrides() const;
+    // match: 0x00EA0790
+    bool GetRespectMaterialOverrides() const { return m_bRespectMaterialOverrides; }
     void SetRespectMaterialOverrides(bool bRespectMaterialOverrides, bool bPropagateToAttachments);
-
-
+    // match: 0x00E14EB0
+    void SetParentEntity(unsigned int uGUID) { m_uParentEntityGuid = uGUID; }
     static void SetProjectAltSoundCallback(const Asura_Callback_Base_1Arg<bool,unsigned int const > &xAltSoundCallback);
 
 
@@ -316,7 +316,7 @@ public:
 
 
 
-    Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup);
+    Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup) { return m_xControllerData.CreateControllerAnimationFromCurrentPose(uControllerHash, uInitialFlags, uPriority, pxBlend, *this, pxCompassPositionOut, pxCompassOrientationOut, pxPosAndOriFunctor, pxParentGroup); } // match: 0x0155AB50
 
 
 
@@ -511,12 +511,12 @@ public:
     void SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments);
 
 
+    // match: 0x00EA3C90
+    void SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour) { m_xTextureAnimController.SetSelfIllumination(fContribution, fColourise, xColour); }
 
-    void SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour);
 
-
-
-    void SetSelfIlluminationEnable(bool bEnable);
+    // match: 0x00EA3D00
+    void SetSelfIlluminationEnable(bool bEnable) { m_xTextureAnimController.SetSelfIlluminationEnable(bEnable); }
     unsigned int GetMaterialOverrideMapID() const;
     void SetMaterialOverrideMapID(const unsigned int);
     bool GetBoneRelativePositionAndOrientation(const Asura_Vector_3 &xObjectSpacePos, const Asura_Quat &xObjectSpaceOri, int iBoneID, Asura_Vector_3 &xBoneRelativePos, Asura_Quat &xBoneRelativeOri) const;

@@ -133,7 +133,7 @@ void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int
         /* Follow the linker: when the owning module is a unit under src\, only its own copy decides and splices. */
         if (f->shared && unit_exists_for_module(g->c, f->owner)) continue;
         if (umap_get(&g->spliced, f->va)) continue; /* a header's function, compiled by several units */
-        /* an INSTANCE has no annotation of its own: the rules of its template definition's body apply */
+        /* an INSTANCE has no annotation of its own: the rules of its definition's body apply */
         u32 broken = g->have_rules ? rules_errors_in(&g->rules, f->instance ? f->instance_of : f->va) : 0;
         if (broken) {
             char *why = xprintf("%s (0x%08X): %u code-rule error%s in its body (rules.exe): not spliced; fix them, or "

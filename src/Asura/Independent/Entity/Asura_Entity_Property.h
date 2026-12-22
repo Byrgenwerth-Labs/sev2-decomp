@@ -1,5 +1,4 @@
 #pragma once
-
 class Asura_Any_Type;
 template <typename T1, typename T2, typename T3> class Asura_Callback_Base_2Arg;
 template <typename T1, typename T2, typename T3, typename T4, typename T5> class Asura_Callback_Base_4Arg;
@@ -8,22 +7,27 @@ template <typename T1, typename T2, typename T3, typename T4, typename T5> class
 class Asura_String;
 const unsigned int ASURA_ENT_PROP_BP_PARAM = 329191339u;
 const unsigned int ASURA_ENT_PROP_POSITION = 0x02A6AF24;
-// pdbx: 0x1A91, 4 bytes, vtable 0x019480A0
+// vtable: 0x019480A0
 class Asura_Ent_Prop_Enumerator {
 public:
-    Asura_Ent_Prop_Enumerator();
+    // match: 0x00D87FC0
+    Asura_Ent_Prop_Enumerator() {}
 private:
     Asura_Ent_Prop_Enumerator(const Asura_Ent_Prop_Enumerator &);
 public:
-    virtual ~Asura_Ent_Prop_Enumerator(); // vtable +0x00
-    virtual void BeginEnumeration(); // vtable +0x04
-    virtual void Enumerate(const unsigned int uPropertyHashID, const Asura_Any_Type &xValue, const unsigned int uVisFlags, const unsigned int uAccessFlags, const Asura_String &xName, const Asura_String &xDescription); // vtable +0x0C
-    virtual void Enumerate(const unsigned int uPropertyHashID, const Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData, const unsigned int uVisFlags, const unsigned int uAccessFlags, const Asura_String &xName, const Asura_String &xDescription, const Asura_String &xADName, const Asura_String &xADDescription); // vtable +0x08
-    virtual void EndEnumeration(); // vtable +0x10
+    // match: 0x00D88100
+    virtual ~Asura_Ent_Prop_Enumerator() {} // vtable +0x00
+    // match: 0x00D87EC0
+    virtual void BeginEnumeration() {} // vtable +0x04
+    // match: 0x00D88010
+    virtual void Enumerate(const unsigned int uPropertyHashID, const Asura_Any_Type &xValue, const unsigned int uVisFlags, const unsigned int uAccessFlags, const Asura_String &xName, const Asura_String &xDescription) {} // vtable +0x0C
+    // match: 0x00D88050
+    virtual void Enumerate(const unsigned int uPropertyHashID, const Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData, const unsigned int uVisFlags, const unsigned int uAccessFlags, const Asura_String &xName, const Asura_String &xDescription, const Asura_String &xADName, const Asura_String &xADDescription) {} // vtable +0x08
+    // match: 0x00D87F00
+    virtual void EndEnumeration() {} // vtable +0x10
 private:
     Asura_Ent_Prop_Enumerator &operator=(const Asura_Ent_Prop_Enumerator &);
 };
-
 // pdbx: 0x1C34, 1 bytes
 class Asura_Property_Interface {
 public:

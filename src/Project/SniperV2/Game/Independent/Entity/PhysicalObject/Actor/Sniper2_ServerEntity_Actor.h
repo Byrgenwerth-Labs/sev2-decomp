@@ -490,7 +490,7 @@ public:
     unsigned int GetDeadAnimHashID() const;
     // match: 0x014CFB30
     float GetPlayerLightValue() const { return m_fPlayerLightValue; }
-    void SetSkipUpdatingCheck(bool bVal);
+    void SetSkipUpdatingCheck(bool bVal) { m_bSkipUpdatingCheck = bVal; } // match: 0x015716E0
     bool GetIsVehiclePassenger();
     void ClearVehiclePassengerFlag();
     bool GetIsTankCommander() const { return m_bIsTankCommander; }
@@ -590,9 +590,9 @@ public:
     // match: 0x01467910
     void SetGS2CalledKill() { m_bGS2CalledKill = true; }
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
-    void StartUpdatingDeadPosition();
-    void SetCarryingBodyGuid(unsigned int uGuid);
-    void SetBeingCarriedByGuid(unsigned int uGuid);
+    void StartUpdatingDeadPosition() { m_bUpdatingDeadPosition = true; } // match: 0x01571730
+    void SetCarryingBodyGuid(unsigned int uGuid) { m_uCarryingBodyGuid = uGuid; } // match: 0x0154DB50
+    void SetBeingCarriedByGuid(unsigned int uGuid) { m_uBeingCarriedByGuid = uGuid; } // match: 0x0154DCA0
     unsigned int GetBeingCarriedByGuid() const { return m_uBeingCarriedByGuid; } // match: 0x0157E460
     virtual void TeleportByStaticMessage(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation);
 protected:

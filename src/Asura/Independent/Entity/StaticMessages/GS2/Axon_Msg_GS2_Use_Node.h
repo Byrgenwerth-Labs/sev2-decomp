@@ -15,10 +15,6 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    void SetNodeGuid(unsigned int uGuid);
-    unsigned int GetNodeGuid() const;
-    void SetTeleportToNode(bool bVal);
-    bool GetTeleportToNode() const;
 
 
 
@@ -51,10 +47,14 @@ public:
 
 
 
-
-
-
-
+    // match: 0x017FC880
+    void SetNodeGuid(unsigned int uGuid) { m_uNodeGuid = uGuid; }
+    // match: 0x017FBBE0
+    unsigned int GetNodeGuid() const { return m_uNodeGuid; }
+    // match: 0x017FC8D0
+    void SetTeleportToNode(bool bVal) { m_bTeleportToNode = bVal; }
+    // match: 0x017FBC20
+    bool GetTeleportToNode() const { return m_bTeleportToNode; }
     // match: 0x01812690
     void SetMustCreateNewGS2Behaviour(bool bVal) { m_bMustCreateNewGS2Behaviour = bVal; }
     bool GetMustCreateNewGS2Behaviour() const { return m_bMustCreateNewGS2Behaviour; }

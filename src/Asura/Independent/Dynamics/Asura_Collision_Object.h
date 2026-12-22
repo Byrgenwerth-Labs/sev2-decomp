@@ -50,7 +50,6 @@ public:
 
 
 
-
 // vtable: 0x01944F6C
 class Asura_Collision_Object {
 public:
@@ -58,7 +57,8 @@ public:
     virtual ~Asura_Collision_Object() {}
     // match: 0x00B71A00
     const Asura_Bounding_Box &GetBoundingBox() const { return m_xBoundingBox; }
-    float GetBoundingRadius() const;
+    // match: 0x00EA4730
+    float GetBoundingRadius() const { return m_fBoundingRadius; }
     virtual int FillPolyArray(int, Asura_Collision_Poly *&, const Asura_Vector_3 &, const Asura_Matrix_3x3 *) const;
     // match: 0x00D6BD90
     virtual bool LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const

@@ -1170,9 +1170,9 @@ void SortArray(float *afArray, int *afIndexArray, int iLength)
         }
     }
 }
+
 // match: 0x0168AFB0
-int Sniper2_Server::ChooseStartPointCoop(Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo, int iNumSP)
-{
+int Sniper2_Server::ChooseStartPointCoop(Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo, int iNumSP) {
     int iIndex = 0;
     unsigned int uActorGuid = pxPlayerInfo->GetPuppetGuid();
 
@@ -1253,9 +1253,9 @@ int Sniper2_Server::ChooseStartPointCoop(Sniper2_ServerEntity_PlayerInfo *pxPlay
 
     return iIndex;
 }
+
 // match: 0x0168B710
-int Sniper2_Server::ChooseStartPointNoTeam(unsigned int uActorGuid, int iNumSP)
-{
+int Sniper2_Server::ChooseStartPointNoTeam(unsigned int uActorGuid, int iNumSP) {
     int iIndex = 0;
     Asura_Vector_3 *axStartPositionPos = new Asura_Vector_3[iNumSP];
     float *afMinDistance = new float[iNumSP];

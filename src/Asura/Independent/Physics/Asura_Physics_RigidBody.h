@@ -51,7 +51,7 @@ public:
     const Asura_AVector3 &GetForceEffect() const;
     const Asura_AMatrix3x3 &GetOrientation() const;
     const Asura_AVector3 &GetRenderingPosition() const;
-    const Asura_AVector3 &GetCentreOfMass() const;
+    const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; } // match: 0x00EB9AE0
     // match: 0x010E6830
     const Asura_AVector3 &GetPreviousCentreOfMass() const { return m_xBodyState.m_xPreviousCentreOfMass; }
     const Asura_AVector3 &GetCollisionMeshCentre() const;
@@ -187,7 +187,8 @@ public:
     void SetHandleToIgnore(int);
     int GetHandleToIgnore() const;
     void SetAssociatedEntityGuid(unsigned int uGuid);
-    unsigned int GetAssociatedEntityGuid() const;
+    // match: 0x00D89C90
+    unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
     // match: 0x010E4F30
     Asura_Physics_RigidBodyInstance::COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     void SetCollisionProxy(Asura_Physics_RigidBodyInstance::COLLISION_PROXY eProxyType);
@@ -356,7 +357,6 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxExternallyControlledList;
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
     friend class Asura_TrackingHandlePool_Node<Asura_Physics_RigidBodyInstance>;
-
 
 
 

@@ -52,7 +52,8 @@ public:
     static Asura_ServerEntity_VolumeTrigger *FindEntity(unsigned int);
     void SetSpecificGuid(unsigned int);
     unsigned int GetSpecificGuid() const;
-    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
+    // match: 0x00D905A0
+    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { if (m_pxVolumeGroup == NULL) { return LargeFloat; } else { Asura_Bounding_Box xBB; m_pxVolumeGroup->GetEncompassingAABB(xBB); return xBB.GetSqdMinDistFromPoint(xPosition); } }
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual void Update();
@@ -66,7 +67,6 @@ protected:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     virtual bool ShouldTrigger();
     virtual bool ShouldUnTrigger();
-
 
 
 

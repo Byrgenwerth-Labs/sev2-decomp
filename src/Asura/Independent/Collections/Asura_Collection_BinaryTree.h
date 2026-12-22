@@ -10,7 +10,7 @@
 #include <new>
 
 class Asura_Chunk_Stream;
-struct Asura_CollectionTag_SortedKeyData;
+
 
 template <class KeyType, class DataType, class CmpType = Asura_GeneralPurposeFunctors::LessThan<KeyType> >
 class Asura_CollectionNode_BinaryTree;
@@ -130,7 +130,7 @@ public:
 
 
 
-
+    // match: 0x012916A0
     unsigned int GetSize() const { return m_iNumberOfNodes; }
     // match: 0x00CBEAC0
     bool IsEmpty() const { return m_iNumberOfNodes == 0; }
@@ -227,12 +227,12 @@ public:
     DataType &GetData();
     const DataType &GetData() const;
 
-
+    void GetData(KeyDataPair *&pxPair);
     // match: 0x00C40340
     void GetData(DataType *&pxData) { pxData = m_xKeyDataPair.GetPointer2(); }
     // match: 0x00BE3A40
     void GetData(const DataType *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
-    void GetData(KeyDataPair *&pxPair);
+    // match: 0x012B7300
     void GetData(const KeyDataPair *&pxPair) const { pxPair = &m_xKeyDataPair; }
     // match: 0x00BE6480
     Asura_CollectionNode_BinaryTree *GetLowerNode() { return m_pxLower; }
@@ -823,7 +823,7 @@ Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Asura_Collection_BinaryTree(Asur
 
 {
 }
-
+// match: 0x012A7C40
 template <class KeyT, class DataT, class CmpT>
 Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Asura_Collection_BinaryTree(const Asura_Collection_BinaryTree &xOther)
     : PARENT(xOther)
@@ -836,7 +836,7 @@ Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Asura_Collection_BinaryTree(cons
 
 
 
-
+// match: 0x012A7CD0
 template <class KeyT, class DataT, class CmpT>
 Asura_Collection_BinaryTree<KeyT, DataT, CmpT> &Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::operator=(const Asura_Collection_BinaryTree &xOther)
 {
@@ -884,7 +884,7 @@ typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::ConstIterator Asura_Col
 {
     return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this);
 }
-
+// match: 0x012C46F0
 template <class KeyT, class DataT, class CmpT>
 typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Iterator Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::GetEnd()
 {
@@ -896,7 +896,7 @@ typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Iterator Asura_Collecti
 
 
 
-
+// match: 0x012C4750
 template <class KeyT, class DataT, class CmpT>
 typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::SaveIterator Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::BeginSaveIteration() const
 {
@@ -952,7 +952,7 @@ typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Iterator Asura_Collecti
 
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
 }
-
+// match: 0x012C4590
 template <class KeyT, class DataT, class CmpT>
 bool Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Insert(const SerialisationDataType &xData)
 {

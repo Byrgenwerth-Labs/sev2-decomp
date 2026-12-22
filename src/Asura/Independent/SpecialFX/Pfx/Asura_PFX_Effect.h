@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Asura_Collection_Vector.h"
-
+#include "Core/Asura_Callback.h"
 #include "Rendering/Asura_Colour.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Visibility/Asura_Visibility_System.h"
@@ -255,3 +255,12 @@ inline float Asura_PFX_Effect::CalculateAirResistanceScale(const float fInputSca
 
 // match: 0x01202160
 inline void Asura_PFX_Effect::OnAddToThreadedUpdate() { m_bAddedToThreadedUpdate = true; }
+
+// match: 0x017783B0
+inline const Asura_Vector_3 &Asura_PFX_Effect::GetPosition() const { return m_xPosition; }
+
+// match: 0x01774580
+inline void Asura_PFX_Effect::InvalidateProjectCallback()
+{
+    s_xProjectRenderCallback.MakeNull();
+}

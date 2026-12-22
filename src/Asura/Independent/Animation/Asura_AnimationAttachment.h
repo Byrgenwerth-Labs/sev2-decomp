@@ -169,10 +169,10 @@ public:
 
     // match: 0x00B95170
     bool IsLinked() const { return m_pxParentAnimation != NULL; }
-
+    void SetRenderFlagsToRemove(const unsigned int);
     // match: 0x00E18600
     void SetRenderFlagsToAdd(const unsigned int uFlags) { m_uRenderFlagsToAdd = uFlags; }
-    void SetRenderFlagsToRemove(const unsigned int);
+    // match: 0x00E18650
     unsigned int GetRenderFlagsToAdd() const { return m_uRenderFlagsToAdd; }
     unsigned int GetRenderFlagsToRemove() const;
     void AddRenderFlags(const unsigned int);
@@ -728,7 +728,7 @@ private:
 // vtable: 0x0191F998
 // 0x60E4: 152 bytes, unique name VAsura_AnimationAttachment_ContainerInstance_Internal@@, property 0x0236
 class Asura_AnimationAttachment_ContainerInstance_Internal : public Asura_AnimationAttachment {
-    typedef Asura_AnimationAttachment PARENT; friend class Asura_ClientContainerInstance_Attachment;
+    typedef Asura_AnimationAttachment PARENT; friend class Asura_ClientContainerInstance_Attachment; friend class Asura_ClientContainerInstance_Mesh; // guess: the last friend
 private:
     Asura_AnimationAttachment_ContainerInstance_Internal(Asura_ClientContainerInstance_Attachment *);
 private:

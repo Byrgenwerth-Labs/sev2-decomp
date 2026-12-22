@@ -20,40 +20,48 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetAction(int);
     int GetAction() const;
-    bool IsActionAdd() const;
-    bool IsActionReplace() const;
+
+
     void SetBTHashID(unsigned int);
-    unsigned int GetBTHashID() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0187E150
+    bool IsActionAdd() const { return m_iAction == ACTION_ADD; }
+    bool IsActionReplace() const { return m_iAction == ACTION_REPLACE; }
+
+    // match: 0x017FBB20
+    unsigned int GetBTHashID() const { return m_uBTHashID; }
 private:
     /* 0x0000 */ int m_iAction;
     /* 0x0004 */ unsigned int m_uBTHashID;
 public:
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x0187E150
-inline bool Axon_Msg_BT_Set_Behaviour_Tree::IsActionAdd() const { return m_iAction == ACTION_ADD; }
-inline bool Axon_Msg_BT_Set_Behaviour_Tree::IsActionReplace() const { return m_iAction == ACTION_REPLACE; }

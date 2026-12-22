@@ -12,7 +12,7 @@ const unsigned int ASURA_GUID_ALL_CLIENTMACHINES = 8u;
 const unsigned int ASURA_GUID_OTHER_PLAYERS_CLIENTMACHINES = 10u;
 // guess: the PDB names it (100000, above ASURA_GUID_CLIENT_END); its header is inferred
 const unsigned int ASURA_GUID_TOOLSCREATEDENTITY_START = 100000u;
-
+#define ASURA_GUID_GAMECREATEDENTITY_START 10000000u // guess: a macro
 
 
 

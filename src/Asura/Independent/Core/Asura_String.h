@@ -491,12 +491,12 @@ public:
     int Compare(const char *, bool = true) const;
     // match: 0x00C943C0
     int Compare(const Asura_String &string, bool ignoreCase = true) const { return Compare(string.Buffer, ignoreCase); }
-    bool operator<(const Asura_String &) const;
+
     bool operator<(const char *) const;
-    bool operator>(const Asura_String &) const;
+
     bool operator>(const char *) const;
 
-    bool operator==(const char *) const;
+
     bool operator!=(const Asura_String &) const;
 
 
@@ -538,14 +538,14 @@ public:
 
 
 
-
-
-
-
+    // match: 0x012B7C30
+    bool operator>(const Asura_String &xOther) const { return Compare(xOther.Buffer) >= 1; }
+    // match: 0x01267660
+    bool operator==(const char *szBfr) const { return Compare(szBfr) == 0; }
     // match: 0x01656FE0
     bool operator!=(const char *szBfr) const { return Compare(szBfr) != 0; }
-
-
+    // match: 0x012B7BC0
+    bool operator<(const Asura_String &xOther) const { return Compare(xOther.Buffer) <= -1; }
     // match: 0x00C1B7B0
     bool operator==(const Asura_String &xOther) const { return Compare(xOther.Buffer) == 0; }
 
@@ -675,18 +675,18 @@ public:
 
 
 
-
-
-    void StripWhitespace(unsigned int);
-
-
-
-
-
-
-
-
-
+    // match: 0x00D87220
+    void StripWhitespace(unsigned int uStripFlags)
+    {
+        if (Buffer)
+        {
+            unsigned int uNewLen;
+            const char *szStripped = Asura_StringUtil::StripWhitespace(Buffer, uStripFlags, &uNewLen);
+            memmove(Buffer, szStripped, uNewLen + 1);
+            Buffer[uNewLen] = 0;
+            LengthInCharacters = uNewLen;
+        }
+    }
 
 
     bool StripExtension();
@@ -857,3 +857,179 @@ private:
 
     enum { NULL_STRING_CHUNK = 0x00FFFF00 };
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+extern bool evilg_bStringUnitTestExpectsFail;
+
+// match: 0x00D90660
+template <typename T>
+bool Asura_StringUtil::GetIntegralValue(const char *szToConvert, T *piValue, bool bForceHex)
+{
+
+
+
+    const bool bSuppressAsserts = evilg_bStringUnitTestExpectsFail;
+
+
+
+
+
+    if (!szToConvert || !*szToConvert)
+    {
+        return false;
+    }
+
+    const char *nptr = szToConvert;
+    char c;
+    T total = 0;
+
+
+    while (isspace(*nptr))
+    {
+        ++nptr;
+    }
+
+    c = *nptr++;
+    const char sign = c;
+    if (c == '-' || c == '+')
+    {
+        c = *nptr++;
+    }
+
+
+    bool bHex = bForceHex;
+    if (c == '0')
+    {
+        char c2 = *nptr;
+        if (c2)
+        {
+            if (c2 == 'X' || c2 == 'x')
+            {
+                bHex = true;
+                c = *++nptr;
+                ++nptr;
+            }
+            else if (isdigit(c2) && !bForceHex)
+            {
+
+                ASURA_ASSERT(false, "Octal values are not supported");
+                return false;
+            }
+        }
+    }
+
+    if (bHex)
+    {
+        if (sign == '-')
+        {
+            ASURA_ASSERT(bSuppressAsserts, "not supported");
+            return false;
+        }
+
+        const char *pcStartPos = nptr;
+
+
+
+
+        bool bAllowNegativeNumbers = T(-1) < T(0);
+
+        while (isdigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))
+        {
+            T newtotal = 0;
+
+            if (c >= 'a' && c <= 'f')
+            {
+                newtotal = (total << 4) + (c - 'a' + 10);
+            }
+            else if (c >= 'A' && c <= 'F')
+            {
+                newtotal = (total << 4) + (c - 'A' + 10);
+
+            } else {
+
+                newtotal = (total << 4) + (c - '0');
+            }
+
+            if (!bAllowNegativeNumbers && newtotal < total)
+            {
+                ASURA_ASSERTF(bSuppressAsserts, "overflow reading hex value %s into unsigned type", szToConvert);
+                return false;
+            }
+
+
+            total = newtotal;
+            c = *nptr++;
+        }
+
+
+        if (nptr == pcStartPos) return false;
+
+    } else {
+
+        if (!isdigit(c)) return false;
+
+        while (isdigit(c))
+        {
+            const T newtotal = (total * 10) + (c - '0');
+            if (newtotal < total)
+            {
+
+
+                if (newtotal - 1 > newtotal && !*nptr && sign == '-' && newtotal <= T(0) && newtotal != T(0))
+                { // RULE-EXCEPTION: R17, target emits an empty branch here (line 1005 holds only its jump)
+
+
+
+
+
+
+                } else {
+
+                    ASURA_ASSERTF(bSuppressAsserts, "Overflow trying to convert string (%s), value too large", szToConvert);
+                    return false;
+                }
+            }
+            total = newtotal;
+            c = *nptr++;
+        }
+    }
+
+
+
+    if (c && !isspace(c))
+    {
+        return false;
+    }
+
+
+
+
+    *piValue = (sign == '-') ? (T(0) - total) : total;
+    if (sign == '-' && *piValue > 0)
+    {
+        ASURA_ASSERTF(bSuppressAsserts || '-' != sign || *piValue <= 0, "-ve sign found when trying to convert string (%s) to unsigned type", szToConvert);
+        *piValue = total;
+        return false;
+    }
+
+    return true;
+}

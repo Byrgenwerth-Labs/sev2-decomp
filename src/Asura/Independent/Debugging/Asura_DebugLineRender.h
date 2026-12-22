@@ -215,13 +215,13 @@ private:
     float m_fFadeDuration;
     Asura_DebugLineRender_TimedLineSet &operator=(const Asura_DebugLineRender_TimedLineSet &);
 };
-
 class Asura_DebugLineRender {
 public:
     static void Initialise();
     static void Shutdown();
     static void Reset();
-    static Asura_DebugLineRender_LineSet *CreateOneShotLineSet(const unsigned int);
+    // match: 0x00EB9900
+    static Asura_DebugLineRender_LineSet *CreateOneShotLineSet(const unsigned int) { return NULL; }
     static Asura_DebugLineRender_LineSet *CreateTimedLineSet(const unsigned int, const float, const float);
     static bool DestroyLineSet(Asura_DebugLineRender_LineSet *);
     static void Update();
@@ -235,7 +235,7 @@ public:
     static unsigned int AddOBB(const Asura_OBB &, const unsigned int);
 
     static unsigned int AddAxis(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
-    static unsigned int AddAxis(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
+
     static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
 
 
@@ -444,10 +444,10 @@ public:
     }
 
 
-
-
-
-
+    // match: 0x00E19240
+    static unsigned int AddAxis(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const float fSize, const float fAlpha) {
+        return 0;
+    }
 
 
 

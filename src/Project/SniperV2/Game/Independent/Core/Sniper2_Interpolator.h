@@ -71,18 +71,18 @@ public:
 
 
 
+// match: 0x01576010
+template <typename T>
+Sniper2_Interpolator<T>::Sniper2_Interpolator(const T &xInitialValue, float fInitialTime) : m_xCurrentValue(xInitialValue), m_uFrameStamp(0), m_uNextSlot(1)
 
+{
+    m_afTimes[0] = fInitialTime < 0.0f ? Asura_Timers::GetServerAbsoluteTime() : fInitialTime;
+    m_axValues[0] = xInitialValue;
+    for (unsigned int uItr = 1; uItr < 2; ++uItr) {
 
-
-
-
-
-
-
-
-
-
-
+        m_afTimes[uItr] = -1.0f;
+    }
+}
 
 // match: 0x014DD500
 template <typename T>
