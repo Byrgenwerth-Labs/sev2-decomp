@@ -2,7 +2,7 @@
 
 #include "Input/Asura_ControlMapping.h"
 #include "Input/Asura_ControlMapping_HoldKey.h"
-
+#include "Input/Asura_ControlMapping_Combination.h"
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_ControlMapping_Combination;
