@@ -2,7 +2,7 @@
 
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Knowledge/Axon_Knowledge_System.h"
-
+#include "Knowledge/SenseTypes/Axon_Sense_Types.h"
 class Asura_String;
 
 const float fSNIPER2_KNOWLEDGE_INVALID_TIMER = LargeFloat;
