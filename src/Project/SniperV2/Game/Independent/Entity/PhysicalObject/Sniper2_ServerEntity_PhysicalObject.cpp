@@ -40,7 +40,7 @@
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Rendering/Asura_Project_Skin_Elements.h"
 #include "Teleport/Asura_Teleport_Messages.h"
-
+#include "Camera/Sniper2_Bullet_Camera.h"
 
 
 

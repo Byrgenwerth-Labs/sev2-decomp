@@ -85,7 +85,6 @@ public:
 
 
 
-
     // match: 0x0153C9A0
     virtual bool IsADeadBody() const { return false; } // vtable +0x10
     // match: 0x0153C9E0
@@ -113,7 +112,7 @@ public:
     virtual void OnApplyLinearImpulseFromMsg(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, unsigned int uFromGuid);
     virtual bool GetExplosionHitPosition(Asura_Vector_3 &xLocation, float &fBSRadius) const; // vtable +0x34
     virtual void PostSpawnInitialise(const unsigned int uSpawnController, const unsigned int uSpawnPoint);
-    const Asura_Collision_Object *GetCollisionObject() const;
+
     Asura_Physics_Object *GetPhysicsObject() const;
 
 
@@ -188,6 +187,5 @@ private:
     static Asura_Hashed_List<Sniper2_ServerEntity_PhysicalObject> s_xList;
 };
 
-// guess: placement: the PDB records no header for these two constants
-const unsigned int uSNIPER2_MAX_DAMAGED_BODY_PARTS = 10;
+// guess: placement: the PDB records no header for this constant
 const unsigned int uSNIPER2_DAMAGED_BODY_PART_CONTAINER_FIRST_ATTACHMENT_ID = 0xC01A3A6A;
