@@ -276,14 +276,13 @@ public:
         Asura_Physics_Island *const pxIsland = pxInstanceA->GetIsland() ? pxInstanceA->GetIsland() : pxInstanceB->GetIsland();
 
         ASURA_ASSERT(pxIsland, "At least one of these objects should have an island");
-
         if (pxIsland && pxPairing && (!bTestForPairingDuplication || !pxIsland->IsPairingPresent(pxPairing)))
         {
             pxIsland->AddPairing(pxPairing);
         }
     }
+
     // match: 0x010D1310
-    // stop: relocation CRC on ASURA_ASSERT ucIgnore local-static scope numbering (0 insns differ)
     void MergeIsland(Asura_Physics_Island *pxOtherIsland)
     {
         ASURA_ASSERT(pxOtherIsland != this, "Cannot merge with self");
@@ -364,6 +363,7 @@ public:
         pxOtherIsland->m_pxPairingNode = NULL;
         m_bRequestWakeAllObjects |= pxOtherIsland->ShouldWakeAllObjects();
     }
+
 
 
 

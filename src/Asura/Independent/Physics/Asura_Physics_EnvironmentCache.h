@@ -62,7 +62,7 @@ public:
     Asura_Physics_EnvironmentCache_Face *GetFaceList() const;
     // match: 0x010D3BD0
     Asura_Physics_EnvironmentCache_Edge *GetEdgeList() const { return m_pxEdgeList; }
-    Asura_Physics_EnvironmentCache_Vertex *GetVertexList() const { return m_pxVertexList; }
+    Asura_Physics_EnvironmentCache_Vertex *GetVertexList() const { return m_pxVertexList; } // match: 0x010D5330
     const Asura_Bounding_Box &GetCacheBoundingBox() const;
     void SetMatchingMaterialResponseID(const unsigned int uID);
     unsigned int GetMatchingMaterialResponseID() const;
