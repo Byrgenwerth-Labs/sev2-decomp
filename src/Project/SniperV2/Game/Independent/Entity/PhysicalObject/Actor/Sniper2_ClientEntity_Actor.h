@@ -899,3 +899,6 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 };
+
+// match: 0x0144AC50
+inline Sniper2_ClientEntity_Actor *Sniper2_ClientEntity_Actor::FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
