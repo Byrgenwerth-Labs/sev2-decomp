@@ -33,10 +33,6 @@
 
 
 
-
-
-
-
 // data: 0x01E64598
 Asura_Hashed_List<Sniper2_ClientEntity_PhysicsObject> Sniper2_ClientEntity_PhysicsObject::s_xList(5, false);
 
@@ -61,6 +57,7 @@ Sniper2_ClientEntity_PhysicsObject::~Sniper2_ClientEntity_PhysicsObject()
     m_pxDynamicObject = NULL;
     s_xList.RemoveFromList(this);
 }
+
 // match: 0x01593100
 // Sniper2_ClientEntity_PhysicsObject::PostCreateInitialise
 void Sniper2_ClientEntity_PhysicsObject::PostCreateInitialise()
@@ -72,6 +69,9 @@ void Sniper2_ClientEntity_PhysicsObject::PostCreateInitialise()
 
     Sniper2_ClientEntity_PhysicalObject::PostCreateInitialise();
 }
+
+
+
 
 // match: 0x015931F0
 // Sniper2_ClientEntity_PhysicsObject::SetupDynamicObject
@@ -184,6 +184,11 @@ bool Sniper2_ClientEntity_PhysicsObject::HandleMessage(const Asura_Message *pxMs
 
     return Asura_ClientEntity_PhysicsObject::HandleMessage(pxMsg) || Sniper2_ClientEntity_PhysicalObject::HandleMessage(pxMsg);
 }
+
+
+
+
+
 
 // match: 0x01593880
 // Sniper2_ClientEntity_PhysicsObject::ReadFromClientCreateStream
