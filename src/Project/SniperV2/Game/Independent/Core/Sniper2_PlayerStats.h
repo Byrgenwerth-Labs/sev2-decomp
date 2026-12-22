@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Input/Asura_ControlMapping.h"
 class Asura_Chunk_Stream;
 
 // guess: SNIPER2_STATS_CONTINUOUS: read by 157 modules; narrowest common header (157 readers); moved here to break include cycle with Sniper2_PlayerProfile.h
