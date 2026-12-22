@@ -800,8 +800,8 @@ inline void Asura_Entity_Client::RemoveFromUpdateableClientList(Asura_Entity_Cli
 
 
 
-
-
+// match: 0x00C80390
+inline Asura_GuidAndUserData::Asura_GuidAndUserData(const unsigned int uGuid) : m_uGuid(uGuid), m_uUserData(0u) {}
 
 
 

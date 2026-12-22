@@ -971,21 +971,21 @@ public:
         }
         return false;
     }
-    bool SkipString(unsigned int);
 
 
 
 
 
+    // match: 0x00C816B0
+    bool SkipString(unsigned int uVersionIntroduced)
+    {
+        if (Asura_Chunk_Stream_MinVersionHelper<uMinVersion>::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
 
-
-
-
-
-
-
-
-
+            m_xStream.SkipString();
+            return true;
+        }
+        return false;
+    }
 
 
     // match: 0x00CDF900
