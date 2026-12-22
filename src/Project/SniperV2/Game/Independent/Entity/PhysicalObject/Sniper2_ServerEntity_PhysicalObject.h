@@ -63,7 +63,7 @@ public:
     bool GetAABB(Asura_Bounding_Box &xAABB) const;
     void SetIgnoreForSurfaceReorientation(bool bIgnore);
     bool IsIgnoredForSurfaceReorientation() const;
-    const Asura_Collision_Object *GetCollisionObject() const;
+    const Asura_Collision_Object *GetCollisionObject() const { return m_pxDynamicObject == NULL ? NULL : m_pxDynamicObject->GetCollisionObject(); } // match: 0x0158BDC0
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     virtual void SendDamageMessageToClient(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x0C
     Asura_Physics_Object *GetPhysicsObject() const;
