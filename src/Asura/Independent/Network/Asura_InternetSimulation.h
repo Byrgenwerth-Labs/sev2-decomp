@@ -31,7 +31,7 @@ public:
     // match: 0x01036660
     static float GetDropPercent() { return s_xCurrentSettings.m_fDropPercent; }
     static void SetSettings(const Asura_NetSim_Settings &xSettings);
-    static const Asura_NetSim_Settings &GetSettings();
+    static const Asura_NetSim_Settings &GetSettings() { return s_xCurrentSettings; } // match: 0x0106C3F0
     static void Update(void *pInstance, bool (__cdecl *pfCallback)(void *, const char *, int, Asura_NetAddress, unsigned short));
     static bool AddToBuffer(const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort);
     static void SetMultithreadSafety(bool bSafe);

@@ -17,7 +17,7 @@ public:
 protected:
     virtual ~Asura_NetSocket(); // vtable +0x00
 public:
-    bool Bind(Asura_NetAddress xAddress, unsigned short &usPort);
+    bool Bind(Asura_NetAddress xAddress, unsigned short &usPort) { return API_Bind(xAddress, usPort); } // match: 0x0106BCD0
     void Close();
     void Update();
     bool Send(Asura_NetAddress xAddress, unsigned short usPort, const char *pcMessage, int iLength, bool bEncrypted);
@@ -30,12 +30,12 @@ public:
     virtual void AllocateConnectionsArray(unsigned int uMaxNumConnections); // vtable +0x04
     virtual void DeallocateConnectionsArray(); // vtable +0x08
     unsigned int GetSOCKET();
-    void SetListening(bool bListening);
-    bool IsConnected();
+    void SetListening(bool bListening) { m_bListening = bListening; } // match: 0x0106C950
+    bool IsConnected() { return m_bConnected; } // match: 0x0106BD60
     void SetBroadcastEnabled(bool bEnabled);
     bool SendClosed(Asura_NetAddress xAddress, unsigned short usPort, Asura_Close_Reason eReason);
     void UseAlternativeProtocol();
-    unsigned short GetPort() const;
+    unsigned short GetPort() const { return m_usPort; } // match: 0x0106BDA0
     Asura_NetAddress GetAddress() const;
     virtual int API_GetLastError() = 0; // vtable +0x0C
 protected:
