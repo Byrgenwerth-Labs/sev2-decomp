@@ -127,3 +127,6 @@ protected:
     /* 0x0068 */ bool m_bLastKnowledgeThatPlayedDialogueWasHistorical;
 public:
 };
+
+// match: 0x01453FD0
+inline Sniper2_Knowledge *Sniper2_Knowledge_System_Actor::GetBestHearingKnowledge() const { return m_pxBestHearingKnowledge; }
