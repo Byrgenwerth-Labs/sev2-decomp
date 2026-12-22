@@ -1324,8 +1324,8 @@ Asura_Blueprint &Asura_Blueprint::operator=(const Asura_Blueprint &xRhs)
 
 
 
+
 // match: 0x00C01080
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chunk_Stream &xStream, Asura_Parameter &xParameter, const bool bHasToolsData)
 {
     int iTemplateVersion = 0;

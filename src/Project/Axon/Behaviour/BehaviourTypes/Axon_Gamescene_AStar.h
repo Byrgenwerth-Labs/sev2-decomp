@@ -5,11 +5,43 @@
 class Asura_GenerateEntityNodeHash;
 class Asura_ServerEntity_Node;
 
-// pdbx: 0x8B9F, 60 bytes, vtable 0x01A12D4C
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01A12D4C
 class Asura_EntityNodeAStar : public Asura_AStarSearch<Asura_ServerEntity_Node,Asura_GenerateEntityNodeHash> {
 public:
-    Asura_EntityNodeAStar();
-    void SetDestinationNode(const Asura_ServerEntity_Node &xNode);
+    // match: 0x017FBCE0
+    Asura_EntityNodeAStar() : PARENT(8), m_pxDestinationNode(NULL) {}
+    // match: 0x017FBD50
+    void SetDestinationNode(const Asura_ServerEntity_Node &xNode) { m_pxDestinationNode = &xNode; }
 protected:
     virtual bool InitialiseSearch();
     virtual bool GetNumberOfLinks(const Asura_ServerEntity_Node &xNode, unsigned int &uNumLinks);

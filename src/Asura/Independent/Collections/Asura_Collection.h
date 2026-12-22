@@ -168,7 +168,8 @@ public:
 
 
     operator T const &() const { return m_xData; }
-    bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return &m_xData == &xOther.m_xData; }
+    // match: 0x018023D0
+    bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return m_xData == xOther.m_xData; }
 private:
     Asura_ConstReferenceWrapper &operator=(const Asura_ConstReferenceWrapper &);
     const T &m_xData;
@@ -294,43 +295,42 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00B4CF10
 inline Asura_Collection::~Asura_Collection() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00B4CE60
 inline Asura_Collection::Asura_Collection(Asura_CollectionHelper_Allocation *pxAllocator) : m_pxAllocator(pxAllocator) {}
 inline Asura_Collection::Asura_Collection(const Asura_Collection &xOther) : m_pxAllocator(xOther.m_pxAllocator) {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00B5AF10
 inline void Asura_Collection::SetAllocator(Asura_CollectionHelper_Allocation *pxAllocator)

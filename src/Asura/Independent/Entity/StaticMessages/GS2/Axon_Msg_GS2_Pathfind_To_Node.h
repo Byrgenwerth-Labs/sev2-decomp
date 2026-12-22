@@ -16,7 +16,42 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetDestinationNodeGuid(unsigned int);
-    unsigned int GetDestinationNodeGuid() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x017FBCA0
+    unsigned int GetDestinationNodeGuid() const { return m_uDestNodeGuid; }
 private:
     /* 0x0000 */ unsigned int m_uDestNodeGuid;
     static Axon_Msg_GS2_Pathfind_To_Node *s_pxGS2PathfindToNodeMessage;
