@@ -860,7 +860,7 @@ public:
     static int GetMultipleStripInstancingThreshold();
     static void Platform_RenderInstanceHierarchyDecal(const Asura_Animation *pxAnim, unsigned int uCamVisFlags);
 private:
-    friend class Asura_Animation_System;
+    friend class Asura_Animation_System; friend class Asura_Animation;
     static void Initialise();
     static void Shutdown();
     static void Reset();
