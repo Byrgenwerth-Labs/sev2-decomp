@@ -516,6 +516,8 @@ typedef struct {
     u32 nparams;     /* parameter count parsed from the definition's parameter list */
     bool has_nparams;
     bool is_template; /* preceded by template<...> or carrying template arguments */
+    bool line_end;    /* ANNOT_MATCH at the end of a one-line definition's own line (srcdef_line_match); def_line and a
+                       * temp-layout stop's stop_line are then `line` */
 } Annot;
 
 typedef VEC(Annot) AnnotList;
@@ -597,6 +599,8 @@ typedef struct {
     u32 va;
     AnnotKind kind;       /* ANNOT_MATCH (`// match:`, zero) or ANNOT_VTABLE (`// vtable:`) */
     u32 slot;             /* 1-based: the blank line that takes `// match: 0x<va>` (or `// vtable: 0x<va>`) */
+    bool line_end;        /* ANNOT_MATCH: `slot` is the line of a one-line definition, which gets ` // match: 0x<va>` after
+                           * its code, before any comment there */
     bool replace;         /* ANNOT_VTABLE: the slot line is a `// pdbx: ..., vtable 0x<va>` line, replaced in place */
     u32 def_line;         /* 1-based: the definition's first line, where the annotation must read it */
     const char *pdb_name; /* the PDB's name (a vtable's: its class), against the name the definition reads as */
@@ -621,8 +625,8 @@ bool claim_find_slot(const StrList *lines, u32 first_line, u32 *def_line_out, u3
  * parameter count) and leave the file's other annotations reading as before. Sets `applied`, `stripped` and `why`. */
 char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit *edits, size_t nedits,
                        size_t *len_out);
-/* Exposed for tests: the address of a trailing `// match: 0x<va>` comment at the end of a line of code, which the
- * annotation scan does not read (0: none, or a line that is only the comment). */
+/* Exposed for tests: the address of a `// match: 0x<va>` comment at the end of a line of code (0: none, or a line that
+ * is only the comment); the annotation scan reads it on a one-line definition only (srcdef_line_match). */
 u32 claim_trailing_va(const char *line);
 /* Exposed for tests: the address a `// pdbx: ..., vtable 0x<va>` comment line names (0: none, or not such a line);
  * *exact (may be NULL) when nothing follows the address. */

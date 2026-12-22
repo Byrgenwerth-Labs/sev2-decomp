@@ -177,7 +177,7 @@ C++ unit is compiled with `Sniper2_PC_PCH.h` forced in. Library objects (the CRT
 **Annotations** (a comment on the line before what it describes; one hex virtual address):
 
 ```cpp
-// match: 0x00401000                 a function compiled from this source
+// match: 0x00401000                 a function compiled from this source (or at the end of its line: below)
 // data: 0x...                       a global this source defines
 // addr: 0x...                       a function or global the target has and this source only declares
 // vtable: 0x...                     a vtable of the class defined next (consecutive lines for multiple vtables)
@@ -190,6 +190,10 @@ C++ unit is compiled with `Sniper2_PC_PCH.h` forced in. Library objects (the CRT
 A method is annotated with its qualified name on the next line (`Asura_Volume::Update`); overloads are told apart
 by their parameter count. A header's inline function carries its annotation in the header. The PDB already gives
 every address, so an annotation is a claim checked against the PDB, not a lookup.
+
+A function defined whole on one line, with no blank line above it for its annotation, carries it at the end of that
+line instead (owner's ruling), its mark after it: `int Get() const { return m_i; } // match: 0x00401000`, and
+`... // match: 0x00401000 // stop: <reason>`. A `// match:` at the end of any other line claims nothing.
 
 ### Stop and pending
 
@@ -281,6 +285,12 @@ The catalogue is the `decomp-code-rules` skill. Two laws apply always:
   `void*` boundary takes `static_cast`. A pun the original needed keeps `// RULE-EXCEPTION: <rule>, <reason>`.
 - **Inline assembly:** none, except an `__asm` helper the evidence shows the original had (R18); a function the
   original wrote in assembly is `ORIGINAL-ASM`.
+- **Empty blocks of compiled-out code** (owner's ruling): an `if` or `else` whose body was compiled out (a log, a debug
+  draw) stands empty in the source, and its function counts, only when all the evidence agrees: the PDB's labels or
+  scope numbers (or a jump in the bytes) count the block, the line table leaves a gap for it, the checksum is exact with
+  it and not without it, and its place and condition are clear. It takes `// RULE-EXCEPTION: R17, <that evidence>` on its
+  brace's line. If any of these is missing the function keeps its `// stop:`; an empty block is never a way to reach a
+  checksum.
 - **No steering:** a unit compiles with its module's own command line, unchanged. No option, `#pragma`,
   `__forceinline` or `__declspec(noinline)` is added to change code generation.
 - **Layout:** follows the line table where it shows (function and statement lines); otherwise 4-space indent,

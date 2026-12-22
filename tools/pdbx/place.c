@@ -10,6 +10,7 @@
 #include "pdbx.h"
 #include "sev2/fs.h"
 #include "sev2/pathmap.h"
+#include "sev2/srcdef.h"
 
 static u64 parse_num(const char *s) {
     u64 v = 0;
@@ -92,6 +93,7 @@ static int find_open_brace_line(const StrList *lines) {
 static bool has_match_annotation(const StrList *lines, int up_to) {
     for (int i = 0; i <= up_to && (size_t)i < lines->len; i++) {
         const char *p = skip_ws(lines->data[i]);
+        if (srcdef_line_match(p, NULL)) return true;
         if (p[0] != '/' || p[1] != '/') continue;
         p = skip_ws(p + 2);
         if (str_prefix(p, "match:")) return true;
@@ -243,6 +245,8 @@ static void collect_existing_match_vas(const StrList *hdr, U32Map *vas) {
                     continue;
                 }
             }
+            SrcLineMatch lm = {0};
+            if (srcdef_line_match(line, &lm)) umap_set(vas, lm.va, 1);
         }
         bool in_str = false, in_chr = false;
         for (const char *p = line; *p;) {

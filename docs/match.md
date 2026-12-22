@@ -361,6 +361,14 @@ header inline functions), packing up to 32 statics per guard word within a funct
 
 ## Annotations
 
+A `// match:` line stands above its definition. A function defined whole on one line (its signature, body and closing
+brace, nothing else) may carry it at the end of that line instead: `int Get() const { return m_i; } // match: 0x<va>`,
+with its mark after the address (`// match: 0x<va> // stop: <reason>`, `// pending: <rule> <reason>`; the mark runs to
+the end of the line; another comment may stand between). Every reader takes both forms (`match.exe`, `rules.exe`,
+`pdbx.exe` `linecheck`, `linealign`, `stop`, `place`), and `--temp-stops` and `pdbx.exe stop` write and lift a stop at
+the end of such a line. A `// match:` comment at the end of any other line (a declaration, the last line of a longer
+definition, a line that holds more than the definition) is not an annotation.
+
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
 `// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), treating
 LF, CRLF, bare CR, UTF-8 BOM and UTF-16LE/BE alike, accepting flexible horizontal spacing after `//`, and skipping
@@ -406,6 +414,8 @@ definition is found from our object's line table (the file and line of its first
 line that continue the definition (return type, template header, declarator, an initializer list before a blank line
 and the `{`; not a line that holds a `{` or ends with an access specifier) are its first lines, and the annotation
 takes the blank line directly above them, or above the `//` comment lines directly above them (`// Class::Method`).
+Where code stands there instead, a function defined whole on one line takes it at the end of that line, before any
+comment already there; no line moves.
 
 It lists the vtables too: each vtable of a run's unit's own module (not a `SHARED` copy) that is `MATCH` and that no
 `// vtable:` line anywhere under `src\` names (with or without `stop:`/`pending:`). Its class is the vtable's
@@ -437,9 +447,9 @@ per vtable (named ``vtable Class::`vftable'`` or ``vtable Class::`vftable'{for `
 
 | line | meaning |
 |---|---|
-| `CLAIM    0xVA  file:line  name  (line N)` | the annotation goes on line N (`[SHARED]`: the owner is not a unit; `; the trailing // match: on line M taken off`: below; `, the // pdbx: line it held`: a vtable's, in place of a `// pdbx:` line) |
+| `CLAIM    0xVA  file:line  name  (line N)` | the annotation goes on line N, or, `(the end of line N)`, at the end of the definition's own line (`[SHARED]`: the owner is not a unit; `; the trailing // match: on line M taken off`: below; `, the // pdbx: line it held`: a vtable's, in place of a `// pdbx:` line) |
 | `ROOM     0xVA  file:line  name  (took blank line N above\|below: K lines moved up\|down)` | `--make-room`: the annotation is inserted above the definition and blank line N above or below it is taken out, K lines moving by one (`took the end of the file`: nothing below it needed to stay) |
-| `NOSLOT   0xVA  file:line  name  (why)` | no blank line to take (the line above is code, an access specifier, an annotation for another address, or an orphan `// stop:`/`// pending:`; a vtable: no blank line left for it), or the file is not plain UTF-8 |
+| `NOSLOT   0xVA  file:line  name  (why)` | no blank line to take above a definition of several lines (the line above is code, an access specifier, an annotation for another address, or an orphan `// stop:`/`// pending:`; a vtable: no blank line left for it), or the file is not plain UTF-8 |
 | `NOROOM   0xVA  file:line  name  (why)` | `--make-room`: no room can be made either way (`below: ...; above: ...`, below), or one of the `NOSLOT` reasons other than code above |
 | `VERIFY   0xVA  file:line  name  (why)` | the edited text does not read back as this function's (or vtable's) annotation |
 | `REVERTED 0xVA  file:line  name  (why)` | `--make-room --write`: its file was written back as it was, because an edit there changed a function (`REGRESS` below) |
@@ -452,9 +462,9 @@ per vtable (named ``vtable Class::`vftable'`` or ``vtable Class::`vftable'{for `
 | `RTC      0xVA  name  (...)` | a unit that emits it claims nothing yet and its `.rtc` sections are not `MATCH`: a first claim there would claim them and fail the unit |
 | `NOCLASS  0xVA  vtable name  (why)` | a vtable: no single definition of its class in the files under `src\` that its unit read (none, several: `defined in N places: ...`, or specializations spelled otherwise) |
 | `COPY     0xVA  vtable name  (...)` | a vtable: another unit's `SHARED` copy is not `MATCH`, and a `// vtable:` line would claim it there and fail that unit |
-| `TRAILING file:line  0xVA  (why)` | a trailing `// match: 0x<va>` comment at the end of a line of code (which the annotation scan does not read) that no edit of the run takes off, in a file the run's units read: a person decides. `why`: it is on a declaration, names a function annotated elsewhere, or defined elsewhere, or one the run left without its annotation (`NOROOM`, ...) |
+| `TRAILING file:line  0xVA  (why)` | a `// match: 0x<va>` comment at the end of a line of code that is not a one-line definition (so not an annotation) that no edit of the run takes off, in a file the run's units read: a person decides. `why`: it is on a declaration, names a function annotated elsewhere, or defined elsewhere, or one the run left without its annotation (`NOROOM`, ...) |
 
-Then `claim: N units: U unclaimed MATCH functions: W to annotate, ..., S refused for their names, E for a code-rule
+Then `claim: N units: U unclaimed MATCH functions: W to annotate (E at the end of their line), ..., S refused for their names, E for a code-rule
 error, ...; trailing // match: comments: T to take off, L left; V unclaimed MATCH vtables: A to annotate (P in place of
 a // pdbx: line), ..., C without one definition of their class, R held by a unit's .rtc sections, H by a SHARED copy`.
 Without `--write` nothing is written. With `--write`, each `CLAIM` line's blank line becomes `<the definition's
@@ -472,7 +482,7 @@ write, and the next `match.exe` run says whether each claim holds. Exit codes: 0
 without its annotation (`NOSLOT`, `NOROOM`, `VERIFY`, `REVERTED`, `NAMES`, `RULES`, `NOCLASS`, `COPY`), 2 on a usage,
 setup, compile or write error.
 
-**Making room (`--make-room`).** Where code stands directly above a definition (packed one-line inline functions),
+**Making room (`--make-room`).** Where code stands directly above a definition of several lines,
 `--make-room` inserts `// match: 0x<va>` above it (above its `// Class::Method` comment lines) and takes out one blank
 line, below or above it; a vtable left without a blank line gets `// vtable: 0x<va>` inserted the same way above its
 class's annotation lines (several vtables of one class: one after the other, in address order, each taking a blank
@@ -511,8 +521,8 @@ no room (the reason, `below: ...; above: ...`, is given when neither has, as `NO
   object is in the file (when the PDB names a file of that name). A function above its PDB line may move down by one,
   and one below it may move up by one.
 
-A trailing `// match: 0x<va>` comment of the same function at the end of its line (or of the line above), which the
-annotation scan does not read, is taken off when the annotation is written above it. Each file's edits are read back
+A trailing `// match: 0x<va>` comment of the same function on one of its lines (or on the line above), where the
+annotation scan does not read it, is taken off when the annotation is written above it. Each file's edits are read back
 as `--claim`'s are, every other annotation at its moved line. With `--write`, every unit of the run that read a
 changed file (the unit itself, or a header of its compile, the precompiled header's included) is compiled and
 compared again, and each function or global that was `MATCH` in the first pass must still be; a file whose edit

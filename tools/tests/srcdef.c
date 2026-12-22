@@ -94,6 +94,42 @@ static int run(int argc, char **argv) {
     /* without scopes every definition is taken as one outside a class */
     CHECK_U64(first_of(&lines, NULL, 3, true, NULL, NULL), 4);
 
+    /* a `// match:` comment at the end of a one-line definition's line */
+    static const struct {
+        const char *line;
+        u32 va;
+        const char *marks;
+    } ENDS[] = {
+        {"    int Get() const { return m_a; } // match: 0x00401000", 0x00401000, ""},
+        {"Foo::Foo() : m_a(1), m_b(f(2)) { }  //match: 0x004010aB  ", 0x004010AB, ""},
+        {"bool operator()(int a) const { return a == '}'; } // match: 0x00401010 // vtable +0x04", 0x00401010,
+         "// vtable +0x04"},
+        {"T *Get() { if (a) { return \"{\"; } return 0; }; // match: 0x00401020 // stop: CRC", 0x00401020, "// stop: CRC"},
+        {"void F() { /* { */ } /* } */ // match: 0x00401030", 0x00401030, ""},
+        {"} // match: 0x00401000", 0, NULL},                             /* a longer definition's last line */
+        {"int F() { // match: 0x00401000", 0, NULL},                     /* ... its first line */
+        {"int F(); // match: 0x00401000", 0, NULL},                      /* a declaration */
+        {"int x; int F() { return x; } // match: 0x00401000", 0, NULL},  /* more than the definition */
+        {"int F() { return 1; } int x; // match: 0x00401000", 0, NULL},
+        {"int F() { return 1; } int G() { return 2; } // match: 0x00401000", 0, NULL},
+        {"struct S { int F() { return 1; } }; // match: 0x00401000", 0, NULL},
+        {"#define F() { } // match: 0x00401000", 0, NULL},
+        {"// int F() { return 1; } // match: 0x00401000", 0, NULL},
+        {"int F() { return 1; } // match: 0x00401000 (old)", 0, NULL},
+        {"int F() { return 1; } // match: 401000h", 0, NULL},
+        {"int F() { return 1; } // was match: 0x00401000", 0, NULL},
+        {"int F() { return \"// match: 0x00401000\"; }", 0, NULL},
+    };
+    for (size_t i = 0; i < COUNTOF(ENDS); i++) {
+        SrcLineMatch lm = {0};
+        bool yes = srcdef_line_match(ENDS[i].line, &lm);
+        CHECK_U64(yes ? lm.va : 0, ENDS[i].va);
+        if (yes && ENDS[i].marks) CHECK_STR(ENDS[i].line + lm.marks, ENDS[i].marks);
+    }
+    CHECK_STR(srcdef_line_mark("// vtable +0x04 // stop: a // pending: b", "stop:"), "stop: a // pending: b");
+    CHECK(srcdef_line_mark("// stop: a // pending: b", "pending:") == NULL);
+    CHECK(srcdef_line_mark("", "stop:") == NULL);
+
     CHECK(srcdef_is_ctor_name("Foo::Foo"));
     CHECK(srcdef_is_ctor_name("Ns::Bar<int,Baz<char> >::Bar<int,Baz<char> >"));
     CHECK(srcdef_is_ctor_name("Asura_Any_Type::Asura_Any_Type<float>"));

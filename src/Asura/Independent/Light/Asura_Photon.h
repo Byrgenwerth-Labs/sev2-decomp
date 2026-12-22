@@ -15,7 +15,7 @@ class Asura_Vector_3;
 class Asura_PhotonFunctor {
 public:
     // match: 0x00EB4420
-    virtual ~Asura_PhotonFunctor() { } // match: 0x00EB4420 // vtable +0x00
+    virtual ~Asura_PhotonFunctor() { } // vtable +0x00
     virtual void Execute(Asura_Photon &) = 0; // vtable +0x04
 protected:
     // match: 0x00EB4360

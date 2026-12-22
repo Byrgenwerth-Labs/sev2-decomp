@@ -224,6 +224,91 @@ bool srcdef_find(const StrList *lines, const SrcScopes *scopes, size_t start, bo
     return true;
 }
 
+/* ---- a one-line definition's `// match:` comment --------------------------------------------------------------- */
+
+bool srcdef_one_line_def(const char *line, size_t *end) {
+    const char *t = line;
+    while (*t == ' ' || *t == '\t') t++;
+    if (!*t || *t == '#') return false;
+    SrcLex st = {0};
+    char *code = srcdef_line_code(line, &st);
+    int paren = 0, brace = 0;
+    bool params = false, closed = false, ok = !st.in_block;
+    size_t last = 0; /* past the closing brace, or a `;` after it */
+    for (size_t i = 0; code[i] && ok; i++) {
+        char c = code[i];
+        if (c == ' ' || c == '\t' || c == '\r') continue;
+        if (closed) {
+            ok = c == ';' && code[last - 1] == '}';
+            last = i + 1;
+        } else if (brace) {
+            if (c == '{') brace++;
+            else if (c == '}' && --brace == 0) {
+                closed = true;
+                last = i + 1;
+            }
+        } else if (c == '(') {
+            paren++;
+        } else if (c == ')') {
+            ok = --paren >= 0;
+            params = true;
+        } else if (c == '{') {
+            ok = params && paren == 0;
+            brace = 1;
+        } else if (c == '}' || (c == ';' && paren == 0) || c == '\\') {
+            ok = false;
+        }
+    }
+    free(code);
+    if (!ok || !closed) return false;
+    if (end) *end = last;
+    return true;
+}
+
+bool srcdef_line_match(const char *line, SrcLineMatch *out) {
+    size_t at = 0;
+    if (!strstr(line, "match:") || !srcdef_one_line_def(line, &at)) return false;
+    const char *p = line + at;
+    for (;;) {
+        while (*p == ' ' || *p == '\t') p++;
+        const char *close = p[0] == '/' && p[1] == '*' ? strstr(p + 2, "*/") : NULL;
+        if (!close) break;
+        p = close + 2;
+    }
+    if (p[0] != '/' || p[1] != '/') return false;
+    size_t comment = (size_t)(p - line);
+    p += 2;
+    while (*p == ' ' || *p == '\t') p++;
+    if (!str_prefix(p, "match:")) return false;
+    p += 6;
+    while (*p == ' ' || *p == '\t') p++;
+    const char *e = p;
+    while (*e && *e != ' ' && *e != '\t' && *e != '\r') e++;
+    char *tok = xstrndup(p, (size_t)(e - p));
+    u32 va = 0;
+    bool ok = str_iprefix(tok, "0x") && str_parse_u32(tok, &va) && va;
+    free(tok);
+    while (*e == ' ' || *e == '\t' || *e == '\r') e++;
+    if (!ok || (*e && (e[0] != '/' || e[1] != '/'))) return false;
+    if (out) {
+        out->va = va;
+        out->comment = comment;
+        out->marks = (size_t)(e - line);
+    }
+    return true;
+}
+
+const char *srcdef_line_mark(const char *marks, const char *word) {
+    for (const char *p = strstr(marks, "//"); p; p = strstr(p + 2, "//")) {
+        const char *b = p + 2;
+        while (*b == ' ' || *b == '\t') b++;
+        if (str_prefix(b, word)) return b;
+        /* the rest of a mark's reason may hold `//`: a stop: or pending: runs to the end of the line */
+        if (str_prefix(b, "stop:") || str_prefix(b, "pending:")) return NULL;
+    }
+    return NULL;
+}
+
 /* ---- constructor names ---------------------------------------------------------------------------------------- */
 
 /* The last `::` component of s[0, n) at template depth 0, template arguments removed (allocated); *rest_n gets the

@@ -11,7 +11,7 @@ class Asura_Vector_3;
 class Asura_CoronaFunctor {
 public:
     // match: 0x00EB16A0
-    virtual ~Asura_CoronaFunctor() { } // match: 0x00EB16A0 // vtable +0x00
+    virtual ~Asura_CoronaFunctor() { } // vtable +0x00
     virtual void Execute(Asura_Corona &) = 0; // vtable +0x04
 protected:
     // match: 0x00EB15E0
