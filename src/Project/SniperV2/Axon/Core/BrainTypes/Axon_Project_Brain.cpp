@@ -100,8 +100,8 @@
 #include "Entity/PhysicalObject/PhysicsObject/Sniper2_ServerEntity_PhysicsObject.h"
 #include "Entity/Container/Sniper2_ServerEntity_Container.h"
 #include "Entity/Container/Sniper2_ClientEntity_Container.h"
-
-
+#include "Inventory/Sniper2_Inventory_System.h"
+#include "Inventory/Items/Sniper2_InventoryItem_Projectile.h"
 
 
 
@@ -3192,4 +3192,138 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
             xTargetPosition = xTargetChestPos + xRandomPosOnCircle;
         }
     }
+}
+// match: 0x01455E60
+float Axon_Project_Brain::GetAISniperHitTargetProbabilityAtDistance(const float fDistanceToTarget) const
+{
+    if (m_pxAISniperHitProbabilityDistanceGraph) {
+
+        return m_pxAISniperHitProbabilityDistanceGraph->GetValueAtTime(Asura_Maths::ClampToRange(fDistanceToTarget / m_fHitProbabilityRange, 0.0f, 1.0f));
+    }
+
+    return 1.0f;
+}
+// match: 0x01455F40
+void Axon_Project_Brain::DecrementNumInitialMisses()
+{
+    if (m_uNumInitialMisses > 0u) {
+
+        m_uNumInitialMisses--;
+    }
+}
+// match: 0x01455FA0
+void Axon_Project_Brain::GenerateNumShotsBeforeRelocateFromMinMax()
+{
+    m_uNumShotsBeforeRelocate = Asura_Random::GetIntU(m_uMinShotsBeforeRelocate, m_uMaxShotsBeforeRelocate);
+}
+// match: 0x01456020
+void Axon_Project_Brain::DecrementNumShotsBeforeRelocate()
+{
+    if (m_uNumShotsBeforeRelocate > 0u) {
+
+        m_uNumShotsBeforeRelocate--;
+    }
+}
+// match: 0x01456080
+Asura_Vector_3 Axon_Project_Brain::GetPredictedProjectileImpactPos() const
+{
+    const Sniper2_Inventory_System *pxInventorySystem = GetActor().GetInventorySystem();
+
+    if (pxInventorySystem) {
+
+        const Sniper2_InventoryItem_Projectile *pxGrenade = static_cast<const Sniper2_InventoryItem_Projectile *>(pxInventorySystem->GetItemByType(uSNIPER2_INVENTORY_GROUPHASH_ITEM, SNIPER2_INVENTORYITEMTYPE_PROJECTILE));
+
+        if (pxGrenade) {
+
+            if (pxGrenade->GetCurrentQuantity() > 0u) {
+
+                return pxGrenade->GetPredictedProjectileImpactPos();
+            }
+        }
+    }
+
+    return Asura_Maths::ZeroVector3;
+}
+// match: 0x01456170
+void Axon_Project_Brain::SetAlertState(SNIPER2_AI_ALERT_STATE eAlertState)
+{
+
+
+
+
+
+
+
+
+
+    if ((m_eAlertState == SNIPER2_ALERT_STATE_PASSIVE || m_eAlertState == SNIPER2_ALERT_STATE_SUSPICIOUS) && (eAlertState == SNIPER2_ALERT_STATE_ALERT || eAlertState == SNIPER2_ALERT_STATE_AGGRESSIVE)) {
+
+
+
+        if (!m_bForcedToMountTurret) {
+
+            m_bInitiallyAlerted = true;
+        }
+    }
+    else if (eAlertState == SNIPER2_ALERT_STATE_PASSIVE || eAlertState == SNIPER2_ALERT_STATE_SUSPICIOUS) {
+
+        m_bInitiallyAlerted = false;
+    }
+
+    if (m_eAlertState != eAlertState && eAlertState == SNIPER2_ALERT_STATE_PASSIVE) {
+
+        GetActor().PlayDialogue(Sniper2_ServerEntity_Actor::DIALOGUE_TYPE_PASS_RETURN_TO_PASSIVE);
+    }
+
+    m_eAlertState = eAlertState;
+}
+
+// match: 0x01456260
+bool Axon_Project_Brain::HasGrenade() const
+{
+    const Sniper2_Inventory_System *pxInventorySystem = GetActor().GetInventorySystem();
+
+    if (pxInventorySystem) {
+
+        const Sniper2_InventoryItem_Projectile *pxGrenade = static_cast<const Sniper2_InventoryItem_Projectile *>(pxInventorySystem->GetItemByType(uSNIPER2_INVENTORY_GROUPHASH_ITEM, SNIPER2_INVENTORYITEMTYPE_PROJECTILE));
+
+        if (pxGrenade) {
+
+            return pxGrenade->GetCurrentQuantity() > 0u;
+        }
+    }
+
+    return false;
+}
+// match: 0x01456330
+void Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight()
+{
+    if (GetActorToRescueGuid() == ASURA_GUID_UNREGISTERED) {
+
+        ASURA_ASSERT(false, "Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight(): No actor to rescue has been setup");
+        return;
+    }
+
+    Sniper2_ServerEntity_Actor *pxActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(GetActorToRescueGuid());
+    if (!pxActorToRescue) {
+
+        ASURA_ASSERT(false, "Axon_Project_Brain::TestSetRescuePositionAsLeftOrRight(): Actor to rescue cannot be found in Actors list");
+        return;
+    }
+
+    float fDistToRescueLeftPos = LargeFloat;
+    float fDistToRescueRightPos = LargeFloat;
+
+    if (pxActorToRescue->CanBeRescuedFromLeft()) {
+
+        fDistToRescueLeftPos = (pxActorToRescue->GetRescuePositionFromLeft() - GetActor().GetPosition()).MagnitudeSquared();
+    }
+
+    if (pxActorToRescue->CanBeRescuedFromRight()) {
+
+        fDistToRescueRightPos = (pxActorToRescue->GetRescuePositionFromRight() - GetActor().GetPosition()).MagnitudeSquared();
+    }
+
+
+    m_bRescuingFromLeft = fDistToRescueLeftPos < fDistToRescueRightPos;
 }
