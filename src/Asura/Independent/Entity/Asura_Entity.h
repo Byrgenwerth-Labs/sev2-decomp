@@ -140,7 +140,7 @@ public:
 
     // match: 0x00B3FC80
     unsigned int GetGuid() const { return m_uGuid; }
-    unsigned short GetClassification() const;
+    unsigned short GetClassification() const { return m_usClassification; } // match: 0x00BD6320
     // match: 0x00D6D560
     virtual void PostLoadInitialise() {} // vtable +0x0C
     virtual bool HandleMessage(const Asura_Message *pxMessage); // vtable +0x10
