@@ -882,9 +882,9 @@ T Asura_Graph<T>::GetMaxDiscreteValue(const float fGraphProportion) const
         tMax = Asura_Maths::Max<T>(tMax, GetValueAtTime_Discrete(fGraphProportion));
     }
 
-
     return tMax;
 }
+// match: 0x00DBCE60
 template <typename T>
 T Asura_Graph<T>::GetAreaUnderGraph(float fEndX) const
 {

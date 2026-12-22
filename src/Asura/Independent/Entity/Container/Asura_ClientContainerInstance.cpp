@@ -97,7 +97,7 @@
 
 
 
-#define ASURA_CONTAINER_INSTANCE_FLAG_SHARED_PHYSICS 0x10u
+#define ASURA_CONTAINER_INSTANCE_FLAG_SHARED_PHYSICS 0x10u // guess: only the name is known (an assert string)
 static float dbg_fRadiusThresholdForNoCollisionOnClientMachines = 1.0f;
 static const float g_fDebugIndent_Instance = 40.0f;
 
@@ -7537,8 +7537,8 @@ bool Asura_ClientContainerInstance_GraphColour::GetGraphColour(Asura_Container_G
 
 
 
-
 // match: 0x00EB6CD0
+// stop: 1 byte: the name of the xMin/xMax temporary is $S1 here, $S4 in the target (the TU's $S counter, as in other units that read Asura_Camera.h)
 bool GetMinMaxValuesFromGraph(const Asura_Graph<Asura_RGBA> &xGraph, Asura_RGBA &xMin, Asura_RGBA &xMax, bool bGetFinalGraphValue)
 {
     const unsigned int uNum = xGraph.GetNumDiscreteSamples();
@@ -8031,8 +8031,8 @@ void Asura_ClientContainerInstance_LinearForce::OnPositionChange(const Asura_Vec
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
 // match: 0x00EB8AE0
-void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned int uContextHash)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned int uContextHash) {
     switch (uContextHash) {
         case 0x666307F6: {
             if (IsEnabled()) {
@@ -8710,8 +8710,8 @@ const Asura_VolumeGroup &Asura_ClientContainerInstance_WaypointBlocker::GetWorld
 }
 
 
-
 // match: 0x00EBBB30
+// stop: relocation CRC only: the guard of pxLineSet is $S2 here, $S5 in the target (the TU's $S counter, as in other units that read Asura_Camera.h)
 void Asura_ClientContainerInstance_WaypointBlocker::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
 {
 

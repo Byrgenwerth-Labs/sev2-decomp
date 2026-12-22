@@ -728,7 +728,7 @@ private:
 // vtable: 0x0191F998
 // 0x60E4: 152 bytes, unique name VAsura_AnimationAttachment_ContainerInstance_Internal@@, property 0x0236
 class Asura_AnimationAttachment_ContainerInstance_Internal : public Asura_AnimationAttachment {
-    typedef Asura_AnimationAttachment PARENT; friend class Asura_ClientContainerInstance_Attachment; friend class Asura_ClientContainerInstance_Mesh;
+    typedef Asura_AnimationAttachment PARENT; friend class Asura_ClientContainerInstance_Attachment; friend class Asura_ClientContainerInstance_Mesh; // guess: the last friend
 private:
     Asura_AnimationAttachment_ContainerInstance_Internal(Asura_ClientContainerInstance_Attachment *);
 private:
