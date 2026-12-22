@@ -16,14 +16,45 @@ public:
     };
     typedef Asura_ServerEntity_Node PARENT;
     static Asura_Entity *Create(unsigned int uGuid);
-    static Sniper2_ServerEntity_TacticalNode *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Sniper2_ServerEntity_TacticalNode> *GetList();
-    const Asura_List<unsigned int> &GetConnectionList() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01443120
+    static Sniper2_ServerEntity_TacticalNode *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
+    // match: 0x01442780
+    static const Asura_Hashed_List<Sniper2_ServerEntity_TacticalNode> *GetList() { return &s_xList; }
+    // match: 0x01443850
+    const Asura_List<unsigned int> &GetConnectionList() const { return m_xConnections; }
     Asura_List<unsigned int> &GetConnectionList();
     const Asura_List<unsigned int> &GetObservationNodeList() const;
     // match: 0x0149BAF0
     Asura_List<unsigned int> &GetObservationNodeList() { return m_xObservationNodes; }
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
+
+
+
+
+
+
+
+
 protected:
     Sniper2_ServerEntity_TacticalNode(unsigned short usClassification, unsigned int uGuid);
     virtual ~Sniper2_ServerEntity_TacticalNode();
