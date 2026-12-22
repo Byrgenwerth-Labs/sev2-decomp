@@ -145,7 +145,7 @@ private:
     T1 *GetPointerToEnd();
     const T1 *GetPointerToEnd() const;
 public:
-    friend class Asura_ConstIterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> >;
+    friend class Asura_ConstIterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> >;    // guess: friends, the iterators call the private GetPointerToBegin
     friend class Asura_Iterator_RandomAccess<Asura_Collection_ArrayWrapper<T1, N1> >;
 
 
