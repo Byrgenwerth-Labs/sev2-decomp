@@ -1058,10 +1058,10 @@ inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const 
 
 
 
-
+        {
         xErrorString.CatPrint("< 0x%08X >", xIter.GetData());
+        }
     }
-
 
     xErrorString += ">> and <<";
 
@@ -1080,9 +1080,9 @@ inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const 
 
 
 
-
+        {
         xErrorString.CatPrint("0x%08X >", xIter.GetData());
-
+        }
     }
 
     xErrorString += "Have the same hash value. Change one of the tags names.";
