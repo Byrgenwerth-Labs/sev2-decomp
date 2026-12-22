@@ -378,8 +378,8 @@ void AsuraAssert_PlatformInitialise()
 
 
 
+
 // match: 0x013F0100
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_AssertFired(const char *file, int line, const char *condition, const char *desc, unsigned char *pucIgnore)
 {
     CriticalSectionHolder CritSec(g_xAssertCritSec);

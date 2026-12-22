@@ -2059,8 +2059,8 @@ inline void ResolveToPlane(const T &xPlaneNormal, const T &xVectorIn, T &xVector
 }
 
 namespace Asura_Maths {
+
 // match: 0x00B50510
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue,
     const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput) {
