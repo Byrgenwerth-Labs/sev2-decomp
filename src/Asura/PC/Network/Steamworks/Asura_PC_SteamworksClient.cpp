@@ -1180,8 +1180,8 @@ unsigned short Asura_PC_SteamworksClient::GetServerPort()
     return 0;
 } // pdbx: the closing brace's line entry is line 1182
 // pdbx: overlap: the first line entry of Asura_PC_SteamworksClient::InitiateP2PConnection is line 1186, but line 1219 is the first free one
+
 // match: 0x014071F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PC_SteamworksClient::InitiateP2PConnection
 bool Asura_PC_SteamworksClient::InitiateP2PConnection(CSteamID xSteamID) {
 
