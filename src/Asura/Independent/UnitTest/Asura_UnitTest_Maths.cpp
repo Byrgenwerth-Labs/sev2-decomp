@@ -2176,8 +2176,8 @@ void Asura_ComplexAddTest::PerformTest()
 
     ASURA_UNITTEST_CHECK(xC3.GetR() == 3.0f && xC3.GetI() == 7.0f);
 }
+
 // match: 0x013217B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ComplexAddEqualsTest::PerformTest() {
     Asura_Complex xC1(1.0f, 3.0f);
     Asura_Complex xC2(2.0f, 4.0f);
@@ -2811,8 +2811,8 @@ void SphericalHarmonics_3ZerothOrderTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(15.0f, xSH.GetZerothOrderOcclusionTerm());
 }
 // match: 0x0132AD20
-void SphericalHarmonics_3EvaluateInDirectionTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void SphericalHarmonics_3EvaluateInDirectionTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     Asura_Vector_3 xNormal(0.0f, 0.0f, 1.0f);
     Asura_Vector_3 xSecond(1.0f, 1.0f, 1.0f);

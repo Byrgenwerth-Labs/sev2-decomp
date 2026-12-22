@@ -1492,8 +1492,8 @@ Asura_Physics_Ragdoll_CollisionObject::Asura_Physics_Ragdoll_CollisionObject()
     : m_xPendingLinearImpulse(Asura_Maths::ZeroAVector3), m_xPendingAngularImpulse(Asura_Maths::ZeroAVector3), m_uAllBitFlags(0)
 {
 }
+
 // match: 0x01111C20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_CollisionObject::Integrate() {
     Asura_AVector3 xGravity = Asura_Physics_System::GetGravityDirection() * Asura_Physics_System::GetGravityScalar() * Asura_Physics_Ragdoll_System::GetTimeSlice() * Asura_Physics_Ragdoll_System::GetTimeSlice();
     UpdateGameTimeScaledDrag();
@@ -1588,8 +1588,8 @@ void Asura_Physics_Ragdoll_CollisionObject::ZeroMomentum()
     m_xBodyState.m_xLinearVelocity.Zero();
     m_xBodyState.m_xAngularVelocity.Zero();
 }
+
 // match: 0x01112900
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_CollisionObject::CalculateWorldInvInertiaTensor() {
     const Asura_AVector3 &xInvInertiaTensorDiagonal = m_pxDesc->GetInvInertiaTensor();
     Asura_AMatrix3x3 xM(xInvInertiaTensorDiagonal.GetX(), 0.0f, 0.0f, 0.0f, xInvInertiaTensorDiagonal.GetY(), 0.0f, 0.0f, 0.0f, xInvInertiaTensorDiagonal.GetZ());

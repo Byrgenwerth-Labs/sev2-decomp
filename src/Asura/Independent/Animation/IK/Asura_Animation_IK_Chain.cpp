@@ -244,8 +244,8 @@ void Asura_Animation_IK_Chain::SetBonesArrays(const int *piBonesArray, const int
         ASURA_ASSERT(*piItr == -1, "Not enough space in chain for data in array.");
     }
 }
+
 // match: 0x00BCDD10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation_IK_Chain::GetBoneDataFromAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTweenStore) {
     m_iAnimFlagsForLastFrame = xAnim.GetFlagsForAllAnimsLastFrame();
 
@@ -561,8 +561,8 @@ void Asura_Animation_IK_Chain::SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFram
 
 
 
+
 // match: 0x00BD0B00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation_IK_Chain::GetTarget(Asura_AVector3 *pxPos, Asura_Quat *pxQuatDelta, const bool bForceUpdate)
 {
     const float fAdjustedStartDist = m_fDistanceFadeStart * m_fDistanceFadeBaseFOV / Asura_Camera::GetVerticalFieldOfView();
@@ -1141,8 +1141,8 @@ bool Asura_Animation_IK_Chain::SatisfyAngularConstraints()
 }
 
 
+
 // match: 0x00BD2EC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation_IK_Chain::CollideNodes()
 {
     bool bDoneSomething = false;

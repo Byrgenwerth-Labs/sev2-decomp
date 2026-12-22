@@ -129,8 +129,8 @@ void Asura_DeferredShading::AddConsoleCommands()
 
 
 
+
 // match: 0x01144440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_DeferredShading::Shutdown()
 {
     Asura_DeferredShading::Platform_Shutdown();
@@ -308,8 +308,8 @@ void Asura_DeferredShading::AddProjector(Asura_Photon &xProjector)
     new Asura_RenderPhotonData(xProjector, fDistanceFade, fShadowStrength);
 }
 // match: 0x01145230
-void Asura_DeferredShading::Update()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_DeferredShading::Update() {
     if (Asura_Render::GetWireframe()) {
         return;
     }

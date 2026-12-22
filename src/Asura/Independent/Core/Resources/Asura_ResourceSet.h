@@ -326,8 +326,8 @@ inline bool Asura_ResourceSet<T, TKey, NLog2Buckets>::AddResource(TKey xKey, T &
     }
     return pxNewNode != NULL;
 }
-
 // match: 0x00CA4610
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T, typename TKey, int NLog2Buckets>
 inline void Asura_ResourceSet<T, TKey, NLog2Buckets>::DestroyResourceBank(const unsigned int uResourceBankIndex)
 {

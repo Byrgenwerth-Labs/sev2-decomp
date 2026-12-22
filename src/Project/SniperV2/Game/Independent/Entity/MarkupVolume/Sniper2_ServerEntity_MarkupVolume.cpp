@@ -56,8 +56,8 @@ Sniper2_ServerEntity_MarkupVolume::Sniper2_ServerEntity_MarkupVolume(const unsig
 
     s_xList.AddToList(this, true);
 }
-
 // match: 0x01649940
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_MarkupVolume::~Sniper2_ServerEntity_MarkupVolume
 Sniper2_ServerEntity_MarkupVolume::~Sniper2_ServerEntity_MarkupVolume()
 {
