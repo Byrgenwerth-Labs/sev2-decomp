@@ -8,9 +8,9 @@
 #include "Core/Asura_Maths.h"
 #include "Entity/Container/Asura_Container_UID.h"
 #include "Entity/Container/Asura_Container_System.h"
-
-
-
+#include "Entity/Container/Asura_ClientEntity_Container.h"
+#include "Entity/Container/Asura_ContainerEventContext.h"
+#include "Rendering/Asura_Primitive_Render.h"
 
 
 
@@ -927,191 +927,191 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
 
 
+// match: 0x00F18860
+void Asura_ServerContainerInstance_Collection::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
 
+    for (ChildConstIterator xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+        const Asura_ServerContainerInstance *pxChild = xIterator.GetData();
 
+        if (pxChild != NULL)
+        {
+            pxChild->WriteToChunkStream(xStream);
+        }
+    }
 
 
+    const Asura_ClientContainerInstance_Collection *pxClientCollection = NULL;
 
+    const Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetOwnerGuid());
+    if (pxClient != NULL)
+    {
+        const Asura_ClientContainerInstance *pxClientInstance = pxClient->FindFromUniqueID(GetUniqueID());
+        if (pxClientInstance != NULL && pxClientInstance->GetClassification() == AsuraContainerClass_Collection)
+        {
 
+            if (pxClientInstance->GetFlag(0x20000u))
+            {
+                pxClientCollection = static_cast<const Asura_ClientContainerInstance_Collection *>(pxClientInstance);
 
 
+                if (pxClientCollection->IsMeshAttachDataValid()
+                    || !pxClientCollection->GetFlag(0x40000u))
+                {
 
+                    pxClientCollection = NULL;
+                }
+            }
+        }
+    }
 
 
+    if (m_pxPosOrientData != NULL || m_xStateOverrideFlags.HasOverrides() || pxClientCollection != NULL)
+    {
+        unsigned int uSize = 4u;
+        unsigned int uDataSaveType = 0u;
 
+        if (m_pxPosOrientData != NULL)
+        {
 
+            uSize += sizeof(Asura_Container_PosOrientVel);
+            uDataSaveType |= 1u;
+        }
+        if (m_xStateOverrideFlags.HasOverrides())
+        {
 
+            uSize += 8 + 4 * m_xInputState.GetNumInputs();
+            uDataSaveType |= 2u;
+        }
+        if (pxClientCollection != NULL)
+        {
 
+            uSize += sizeof(Asura_Quat) + 2 * sizeof(Asura_Vector_3);
+            uDataSaveType |= 4u;
+        }
 
 
+        WriteHeader(xStream, uSize, 2);
 
 
+        const unsigned int uPos0 = xStream.GetPosition();
 
 
 
+        xStream << uDataSaveType;
 
 
+        if (m_pxPosOrientData != NULL)
+        {
+            xStream << m_pxPosOrientData->m_xPosition;
+            xStream << m_pxPosOrientData->m_xOrient;
+            xStream << m_pxPosOrientData->m_xLinVelocity;
+            xStream << m_pxPosOrientData->m_xAngVelocity;
+        }
 
 
+        if (m_xStateOverrideFlags.HasOverrides())
+        {
+            m_xStateOverrideFlags.WriteToChunkStream(xStream);
+            m_xInputState.WriteToChunkStream(xStream);
+        }
 
 
+        if (pxClientCollection != NULL)
+        {
+            xStream << pxClientCollection->GetSharedOrientQuat();
+            xStream << pxClientCollection->GetSharedPosition_Centre();
+            xStream << pxClientCollection->GetSharedPosition_Pivot();
+        }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        const unsigned int uWritten = xStream.GetPosition() - uPos0;
+        ASURA_ASSERTF(uSize == uWritten, "Asura_ServerContainerInstance_Collection: Incorrect chunk size: expected %u bytes, wrote %u bytes", uSize, uWritten);
+    }
+
+}
+
+
+
+
+// match: 0x00F18DA0
+void Asura_ServerContainerInstance_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream, unsigned short usVersion, Asura_ServerEntity_Container &xServerEntity)
+{
+    if (usVersion > 2)
+    {
+        ASURA_ASSERTF(0, "Unknown chunk version (%u) in Asura_ServerContainerInstance_Collection", usVersion);
+        return;
+    }
+
+    if (usVersion == 0 || usVersion == 1)
+    {
+        if (m_pxPosOrientData == NULL)
+        {
+            m_pxPosOrientData = new Asura_Container_PosOrientVel;
+        }
+
+        xStream >> m_pxPosOrientData->m_xPosition;
+        xStream >> m_pxPosOrientData->m_xOrient;
+
+        if (usVersion > 0)
+        {
+            xStream >> m_pxPosOrientData->m_xLinVelocity;
+            xStream >> m_pxPosOrientData->m_xAngVelocity;
+        }
+
+        xServerEntity.IncrementNumPhysicsParam();
+        return;
+    }
+
+
+    unsigned int uDataSaveType = 0u;
+    xStream >> uDataSaveType;
+
+    ASURA_ASSERTF(uDataSaveType>=1 && uDataSaveType<=7, "Invalid data save type %d", uDataSaveType);
+
+    if (uDataSaveType & 1)
+    {
+        if (m_pxPosOrientData == NULL)
+        {
+            m_pxPosOrientData = new Asura_Container_PosOrientVel;
+        }
+
+        xStream >> m_pxPosOrientData->m_xPosition;
+        xStream >> m_pxPosOrientData->m_xOrient;
+        xStream >> m_pxPosOrientData->m_xLinVelocity;
+        xStream >> m_pxPosOrientData->m_xAngVelocity;
+
+        xServerEntity.IncrementNumPhysicsParam();
+    }
+
+    if (uDataSaveType & 2)
+    {
+        m_xStateOverrideFlags.ReadFromChunkStream(xStream);
+        m_xInputState.ReadFromChunkStream(xStream);
+
+        if (m_xStateOverrideFlags.HasOverrides())
+        {
+            xServerEntity.IncrementNumOverrideStatesToSend();
+        }
+    }
+
+    if (uDataSaveType & 4)
+    {
+        if (m_pxSharedMeshCachedData == NULL)
+        {
+            m_pxSharedMeshCachedData = new Asura_Container_SharedMeshCachedData;
+            m_pxSharedMeshCachedData->m_uUniqueID = GetUniqueID();
+        }
+
+        xStream >> m_pxSharedMeshCachedData->m_xSharedOrientQuat;
+        xStream >> m_pxSharedMeshCachedData->m_xSharedPosition_Centre;
+        xStream >> m_pxSharedMeshCachedData->m_xSharedPosition_Pivot;
+
+        xServerEntity.IncrementNumSharedMeshCachedData();
+    }
+}
 
 
 
@@ -1409,167 +1409,167 @@ void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFu
 
 
 
+// match: 0x00F1A430
+void Asura_ServerContainerInstance_Collection::HandleEvents(Asura_EventContextCollection &xContexts)
+{
 
+    Asura_EventContext_ContainerInstance_UniqueID *pxContext_UniqueID = NULL;
+    if (xContexts.Find(pxContext_UniqueID))
+    {
+        pxContext_UniqueID->SetUniqueID(GetUniqueID());
+    }
 
 
+    for (EventCacheIterator xIterator = m_xEventCacheCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+        Asura_Event::Cache *pxCache = xIterator.GetData();
 
+        if (pxCache != NULL)
+        {
+            pxCache->Handle(xContexts);
+        }
+    }
+}
 
 
 
 
+// match: 0x00F1A570
+void Asura_ServerContainerInstance_Collection::OnAnimFinished(const Asura_ClientContainerInstance_Mesh &xMesh)
+{
 
+    const bool bHasOnAnimFinishEvents = GetContainer().HasMeshOnAnimFinishEvent();
+    if (bHasOnAnimFinishEvents && !m_xEventCacheCollection.IsEmpty())
+    {
 
 
+        const Asura_Collection_Vector<unsigned int> &xMeshList = GetContainer().GetMeshOnAnimFinishEvent();
+        const unsigned int uMeshContainerHash = xMesh.GetContainerHash();
+        if (xMeshList.Contains(uMeshContainerHash))
+        {
+            Asura_EventContextCollection *pxContext = m_xInterface.GetEventContext();
+            if (pxContext != NULL)
+            {
+                if (pxContext->IsEmpty())
+                {
+                    m_xInterface.InitialiseEventContext();
+                }
 
 
+                Asura_EventContext_Container_MeshAnimFinished *pxContext_MeshContainerHash = NULL;
+                if (pxContext->Find(pxContext_MeshContainerHash))
+                {
+                    pxContext_MeshContainerHash->SetMeshContainerHash(uMeshContainerHash);
+                }
 
 
+                HandleEvents(*pxContext);
 
 
+                if (pxContext_MeshContainerHash != NULL)
+                {
+                    pxContext_MeshContainerHash->SetMeshContainerHash(0u);
+                }
+            }
+        }
+    }
 
 
 
+    if (m_pxParentCollection != NULL && m_pxParentCollection->GetFlag(0x80000u))
+    {
+        m_pxParentCollection->OnAnimFinished(xMesh);
+    }
+}
 
 
 
 
 
+// match: 0x00F1A790
+void Asura_ServerContainerInstance_Collection::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
+{
 
+    const float fIndentSize = 40.0f;
+    const unsigned int uColour = IsOff() ? 0xFFFF0000 : 0xFFFFFFFF;
+    const unsigned int uNumEvents = m_xEventCacheCollection.GetSize();
+    const unsigned int uNumInputs = m_xInputState.GetNumInputs();
+    const unsigned int uTraversalFlags = GetTraversalFlags().GetFlags();
+    const unsigned int uTraversalClassificationBits = GetTraversalFlags().GetClassificationBits();
 
+    if (Asura_Container_System::GetDebugRenderInstanceStates())
+    {
 
+        if (uNumEvents > 0u)
+        {
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, uColour, "+ %08X - Collection (%d input(s), %d event(s), Trv: %08X/%08X)", m_uUniqueID, uNumInputs, uNumEvents, uTraversalFlags, uTraversalClassificationBits);
 
+        } else
+        {
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, uColour, "+ %08X - Collection (%d input(s), Trv: %08X/%08X)", m_uUniqueID, uNumInputs, uTraversalFlags, uTraversalClassificationBits);
+        }
+        xTextPosition[1u] += 14.0f;
 
 
+        xTextPosition[0u] += fIndentSize;
 
+        Asura_ServerContainerInstance_Collection *pxThis = const_cast<Asura_ServerContainerInstance_Collection *>(this);
+        const Asura_ServerContainerInstance_Health *pxHealthInstance = pxThis->FindHealth(false);
+        const float fHealthPercentage = pxHealthInstance == NULL ? 100.0f : pxHealthInstance->GetHealthPercent();
+        const Asura_Container_Collection &xCollection = GetContainer();
+        const Asura_ContainerStateMachine &xStateMachine = xCollection.GetStateMachine();
 
 
+        if (uNumInputs == 1u)
+        {
 
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, uColour, "> I/P State = %08X, O/P State = %08X", m_xInputState.GetStateHash(0u), xStateMachine.GetDamageOverrideState(m_xInputState, fHealthPercentage, 0u));
+            xTextPosition[1u] += 14.0f;
 
+        } else
+        {
+            Asura_Vector_2 xTextPositionInputState(xTextPosition);
+            Asura_Vector_2 xTextPositionOutputState(xTextPosition[0u], xTextPosition[1u] + 14.0f);
 
 
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPositionInputState, uColour, "> I/P State(s) = %08X", m_xInputState.GetStateHash(0u));
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPositionOutputState, uColour, "> O/P State(s) = %08X", xStateMachine.GetDamageOverrideState(m_xInputState, fHealthPercentage, 0u));
+            xTextPositionInputState[0u] += 294.0f;
+            xTextPositionOutputState[0u] += 294.0f;
 
+            for (unsigned int u = 1u; u < uNumInputs; u++)
+            {
+                Asura_Primitive_Render::DrawTextScreenAbs(xTextPositionInputState, uColour, ", %08X", m_xInputState.GetStateHash(u));
+                Asura_Primitive_Render::DrawTextScreenAbs(xTextPositionOutputState, uColour, ", %08X", xStateMachine.GetDamageOverrideState(m_xInputState, fHealthPercentage, u));
+                xTextPositionInputState[0u] += 140.0f;
+                xTextPositionOutputState[0u] += 140.0f;
+            }
+            xTextPosition[1u] += 28.0f;
+        }
+    }
 
 
 
+    for (ChildConstIterator xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+        const Asura_ServerContainerInstance *pxInstance = xIterator.GetData();
 
 
+        if (pxInstance != NULL && (Asura_Container_System::GetDebugRenderOffInstances() || !pxInstance->IsOff()))
+        {
 
+            pxInstance->DebugRender(uDepthLeftToDisplay, xTextPosition);
+        }
+    }
 
 
+    if (Asura_Container_System::GetDebugRenderInstanceStates())
+    {
 
+        xTextPosition[0u] -= fIndentSize;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1702,23 +1702,23 @@ void Asura_ServerContainerInstance_Health::FillFloatParam(Asura_Container_Create
 
 
 
+// match: 0x00F1B740
+void Asura_ServerContainerInstance_Health::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
+{
+
+    if (Asura_Container_System::GetDebugRenderInstanceStates())
+    {
+        const float fHealthPercentage = GetHealthPercent();
+        const unsigned int uTraversalFlags = GetTraversalFlags().GetFlags();
+        const unsigned int uTraversalClassificationBits = GetTraversalFlags().GetClassificationBits();
+        const unsigned int uColour = IsOff() ? 0xFFFF0000 : 0xFFFFFFFF;
 
 
+        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, uColour, "+ %08X - Health = %.0f (%.0f%%, Trv: %08X/%08X)", m_uUniqueID, m_fHealth, fHealthPercentage, uTraversalFlags, uTraversalClassificationBits);
+        xTextPosition[1u] += 14.0f;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1882,12 +1882,35 @@ bool Asura_ServerContainerInstance_Mesh::GetPhysicsPosition(Asura_Vector_3 &xPos
 
 
 
+// match: 0x00F1C050
+bool Asura_ServerContainerInstance_Mesh::GetCachedAABB(Asura_Bounding_Box &xAABB) const
+{
+    const unsigned int uGuid = GetOwnerGuid();
+    const Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(uGuid);
 
 
+    if (pxClient != NULL)
+    {
+        const unsigned int uUniqueID = GetUniqueID();
+        const Asura_ClientContainerInstance *pxClientInstance = pxClient->FindFromUniqueID(uUniqueID);
 
+        if (pxClientInstance != NULL)
+        {
+            pxClientInstance->GetRenderAABB(m_xRenderAABB);
+        }
+    }
 
 
+    if (m_xRenderAABB.IsValid())
+    {
+        xAABB = m_xRenderAABB;
+        return true;
 
+    } else
+    {
+        return false;
+    }
+}
 
 
 
@@ -1905,115 +1928,92 @@ bool Asura_ServerContainerInstance_Mesh::GetPhysicsPosition(Asura_Vector_3 &xPos
 
 
 
+// match: 0x00F1C170
+void Asura_ServerContainerInstance_Mesh::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    const Asura_Container_Mesh &xMeshContainer = GetContainer();
 
+    const bool bSaveAnimTimer = xMeshContainer.ShouldSaveAnimTimer() && m_fCurrentAnimTimer != 0.0f;
 
+    const bool bSavePosOri = m_pxPosOrientData != NULL;
 
+    if (!bSaveAnimTimer && !bSavePosOri)
+    {
+        return;
+    }
 
+    unsigned int uSize = 0u;
+    unsigned short usVersion = 0;
 
+    if (bSavePosOri)
+    {
 
+        uSize += sizeof(Asura_Container_PosOrientVel);
+        usVersion |= 1;
+    }
+    if (bSaveAnimTimer)
+    {
 
+        uSize += sizeof(float);
+        usVersion |= 2;
+    }
 
+    WriteHeader(xStream, uSize, usVersion);
 
 
+    if (bSavePosOri)
+    {
+        xStream << m_pxPosOrientData->m_xPosition;
+        xStream << m_pxPosOrientData->m_xOrient;
+        xStream << m_pxPosOrientData->m_xLinVelocity;
+        xStream << m_pxPosOrientData->m_xAngVelocity;
+    }
 
 
+    if (bSaveAnimTimer)
+    {
+        xStream << m_fCurrentAnimTimer;
+    }
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00F1C330
+void Asura_ServerContainerInstance_Mesh::ReadFromChunkStream(Asura_Chunk_Stream &xStream, unsigned short usVersion, Asura_ServerEntity_Container &xServerEntity)
+{
+    if (usVersion > 3)
+    {
+        ASURA_ASSERTF(0, "Unknown chunk version (%u) in Asura_ServerContainerInstance_Mesh", usVersion);
+        return;
+    }
+
+
+    if (usVersion == 0 || (usVersion & 1))
+    {
+        if (m_pxPosOrientData == NULL)
+        {
+            m_pxPosOrientData = new Asura_Container_PosOrientVel;
+        }
+
+        xStream >> m_pxPosOrientData->m_xPosition;
+        xStream >> m_pxPosOrientData->m_xOrient;
+
+        if (usVersion > 0)
+        {
+            xStream >> m_pxPosOrientData->m_xLinVelocity;
+            xStream >> m_pxPosOrientData->m_xAngVelocity;
+        }
+
+        xServerEntity.IncrementNumPhysicsParam();
+    }
+
+    if (usVersion & 2)
+    {
+        xStream >> m_fCurrentAnimTimer;
+    }
+}
 
 
 
@@ -2064,26 +2064,26 @@ bool Asura_ServerContainerInstance_Mesh::IsIgnoreForDamage() const
 
 
 
+// match: 0x00F1C6C0
+void Asura_ServerContainerInstance_Mesh::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
+{
+
+    if (Asura_Container_System::GetDebugRenderInstanceStates())
+    {
+        const unsigned int uTraversalFlags = GetTraversalFlags().GetFlags();
+        const unsigned int uTraversalClassificationBits = GetTraversalFlags().GetClassificationBits();
+        const unsigned int uColour = IsOff() ? 0xFFFF0000 : 0xFFFFFFFF;
 
 
 
 
 
 
+        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, uColour, "+ %08X - Mesh  (block=%d, anim-timer = %.3f, Trv: %08X/%08X)", m_uUniqueID, GetFlag(4u) != 0, m_fCurrentAnimTimer, uTraversalFlags, uTraversalClassificationBits);
+        xTextPosition[1u] += 14.0f;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -2173,42 +2173,42 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
+// match: 0x00F1CEF0
+void Asura_ServerContainerInstance_TwoBodyConstraint::CopyDataFromClientInstance(const Asura_ClientContainerInstance_BaseConstraint *pxClientInstance)
+{
+    if (pxClientInstance == NULL) return;
+
+
+    ASURA_ASSERTF(pxClientInstance->GetUniqueID() == GetUniqueID(), "UIDs differ (%x, %x)", pxClientInstance->GetUniqueID(), GetUniqueID());
+    ASURA_ASSERTF(pxClientInstance->GetClassification() == GetClassification(), "Classifications differ (%d, %d)", pxClientInstance->GetClassification(), GetClassification());
+
+
+    SetHealth(pxClientInstance->GetHealth());
+
+
+    const Asura_ClientContainerInstance_TwoBodyConstraint *pxClientTwoBody = static_cast<const Asura_ClientContainerInstance_TwoBodyConstraint *>(pxClientInstance);
 
 
 
 
+    if (pxClientInstance->GetFlag(0x10000u))
+    {
+        const Asura_Physics_Constraint_TwoBody *pxConstraint = pxClientTwoBody->FindConstraint();
+        if (pxConstraint != NULL && pxConstraint->IsValid())
+        {
+            if (m_pxRelative == NULL)
+            {
+                m_pxRelative = new Asura_Container_PosOrient[2];
+            }
 
+            m_pxRelative[0].m_xPosition = Asura_Vector_3(pxConstraint->GetPositionRelativeToA());
+            m_pxRelative[1].m_xPosition = Asura_Vector_3(pxConstraint->GetPositionRelativeToB());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            m_pxRelative[0].m_xOrient = Asura_Quat(pxConstraint->GetJointSpaceRelativeToA());
+            m_pxRelative[1].m_xOrient = Asura_Quat(pxConstraint->GetJointSpaceRelativeToB());
+        }
+    }
+}
 
 
 
@@ -2237,76 +2237,76 @@ bool Asura_ServerContainerInstance_TwoBodyConstraint::GetRelativePosOri(Asura_Co
 
 
 
+// match: 0x00F1D670
+void Asura_ServerContainerInstance_TwoBodyConstraint::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    unsigned int uSize = 8u;
+    unsigned int uDataSaveType = 0u;
 
+    if (m_pxRelative != NULL)
+    {
 
+        uSize += 2 * sizeof(Asura_Container_PosOrient);
+        uDataSaveType |= 1u;
+    }
 
 
+    WriteHeader(xStream, uSize, 1);
 
 
+    xStream << m_fHealth;
 
 
+    xStream << uDataSaveType;
 
+    if (m_pxRelative != NULL)
+    {
 
+        for (int i = 0; i < 2; i++)
+        {
+            xStream << m_pxRelative[i].m_xPosition;
+            xStream << m_pxRelative[i].m_xOrient;
+        }
+    }
+}
 
 
 
 
 
+// match: 0x00F1D790
+void Asura_ServerContainerInstance_TwoBodyConstraint::ReadFromChunkStream(Asura_Chunk_Stream &xStream, unsigned short usVersion, Asura_ServerEntity_Container &xServerEntity)
+{
+    if (usVersion == 0)
+    {
+        xStream >> m_fHealth;
+    }
+    else if (usVersion == 1)
+    {
+        xStream >> m_fHealth;
 
+        unsigned int uDataSaveType = 0u;
+        xStream >> uDataSaveType;
 
+        if (uDataSaveType & 1)
+        {
+            if (m_pxRelative == NULL)
+            {
+                m_pxRelative = new Asura_Container_PosOrient[2];
+            }
 
+            for (int i = 0; i < 2; i++)
+            {
+                xStream >> m_pxRelative[i].m_xPosition;
+                xStream >> m_pxRelative[i].m_xOrient;
+            }
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    } else
+    {
+        ASURA_ASSERTF(0, "Unknown chunk version (%u) in Asura_ServerContainerInstance_TwoBodyConstraint", usVersion);
+    }
+}
 
 
 
@@ -2361,14 +2361,26 @@ Asura_ServerContainerInstance_WaypointBlocker::Asura_ServerContainerInstance_Way
 Asura_ServerContainerInstance_WaypointBlocker::~Asura_ServerContainerInstance_WaypointBlocker() {
 } // pdbx: the closing brace's line entry is line 2362
 
+// match: 0x00F1DD20
+void Asura_ServerContainerInstance_WaypointBlocker::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
+{
 
+    if (Asura_Container_System::GetDebugRenderInstanceStates())
+    {
+        const unsigned int uTraversalFlags = m_xTraversalFlags.GetFlags();
+        const unsigned int uTraversalClassificationBits = m_xTraversalFlags.GetClassificationBits();
+        const unsigned int uTextColour = IsOff() ? 0xFFFF0000 : 0xFFFFFFFF;
 
 
 
 
 
+        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, uTextColour, "+ %08X - WaypointBlocker  block=%d  flags=0x%x (Trv: %08X/%08X)", m_uUniqueID, GetFlag(4u) != 0, GetContainer().GetWaypointBlockerFlags(), uTraversalFlags, uTraversalClassificationBits);
 
+        xTextPosition[1u] += 14.0f;
+    }
 
+}
 
 
 
@@ -2384,82 +2396,70 @@ Asura_ServerContainerInstance_WaypointBlocker::~Asura_ServerContainerInstance_Wa
 
 
 
+// match: 0x00F1DED0
+bool Asura_ServerContainerInstance_Interface::RegisterForHandleEvents(Asura_ServerContainerInstance_Collection &xCollection, const bool bIncludeParent, const bool bIncludeChildren)
+{
+    const unsigned int uUniqueID = xCollection.GetUniqueID();
+    HandleEventInstanceCollection::ConstIterator xFoundIterator(m_xHandleEventInstances.FindIterator(uUniqueID));
 
 
+    if (bIncludeParent)
+    {
+        Asura_ServerContainerInstance_Collection *pxParentCollection = xCollection.GetParentCollection();
+        if (pxParentCollection != NULL)
+        {
+            RegisterForHandleEvents(*pxParentCollection, true, false);
+        }
+    }
 
 
 
 
+    if (bIncludeChildren && xCollection.GetContainer().ShouldRegisterChildEvents())
+    {
+        Asura_ServerContainerInstance_Collection::ChildCollection &xChildren = xCollection.GetChildCollection();
+        for (Asura_ServerContainerInstance_Collection::ChildIterator xIterator = xChildren.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+        {
+            Asura_ServerContainerInstance *pxChild = xIterator.GetData();
+            if (pxChild != NULL && pxChild->HasOnParentStateChangeEvent())
+            {
 
+                Asura_ServerContainerInstance_Collection *pxChildCollection = Asura_Container_Cast<Asura_ServerContainerInstance_Collection>(pxChild);
+                if (pxChildCollection != NULL)
+                {
 
+                    RegisterForHandleEvents(*pxChildCollection, false, false);
+                }
+            }
+        }
+    }
 
 
+    if (xCollection.HasEvents())
+    {
 
+        Asura_Container_System::RegisterServerEntityForHandleEvents(xCollection.GetOwnerGuid());
 
 
+        if (xFoundIterator.IsValid())
+        {
+            const Asura_ServerContainerInstance_Collection &xFoundCollection = xFoundIterator.GetData();
 
 
+            return &xFoundCollection == &xCollection;
+        }
+        else
+        {
 
+            return m_xHandleEventInstances.Insert(uUniqueID, xCollection);
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    else
+    {
+    return false;
+    }
+}
 
 
 
@@ -2508,25 +2508,25 @@ void Asura_ServerContainerInstance_Interface::InitialiseEventContext()
 
 
 
+// match: 0x00F1E480
+bool Asura_ServerContainerInstance_Interface::RegisterConstraint(Asura_ServerContainerInstance_BaseConstraint &xConstraint)
+{
+    const unsigned int uUniqueID = xConstraint.GetUniqueID();
+    ASURA_ASSERT(uUniqueID != uASURA_CONTAINER_UNIQUE_ID_INVALID, "Invalid unique ID in RegisterConstraint.");
+
+    ConstraintInstanceCollection::ConstIterator xFoundIterator(m_xConstraintInstances.FindIterator(uUniqueID));
 
 
+    if (xFoundIterator.IsValid())
+    {
+
+        const Asura_ServerContainerInstance_BaseConstraint &xFoundInstance = xFoundIterator.GetData();
+        return &xFoundInstance == &xConstraint;
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return m_xConstraintInstances.Insert(uUniqueID, xConstraint);
+}
 
 
 // match: 0x00F1E620
@@ -2566,224 +2566,3 @@ void Asura_ServerContainerInstance_Interface::TraverseConstraints(Asura_Containe
         xFunctor.Process(&xConstraint);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: globals the PDB places in Asura_ServerContainerInstance.obj (their lines are not recorded):
-//   0x01961BE4  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
-//   0x01961BE8  const float LargeFloat;
-//   0x01961BEC  const float Pi;
-//   0x01961BF0  const float fSQRT_2;
-//   0x01BA6079  unsigned char ucIgnore;
-//   0x01BA607A  unsigned char ucIgnore;
-//   0x01BA607C  const float fONE_OVER_SQRT_2;
-
-// pdbx: functions the PDB places in Asura_ServerContainerInstance.obj whose lines are in other files (or that have none):
-//   0x00F1EAA0  Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>::Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:130
-//   0x00F1EB70  Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>::Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:130
-//   0x00F220E0  Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>::Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:131
-//   0x00F22130  Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>::Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:131
-//   0x00F1EAF0  Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>::operator Asura_ServerContainerInstance_Collection &  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:135
-//   0x00F1EBC0  Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>::operator Asura_ServerContainerInstance_BaseConstraint &  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:135
-//   0x00F1EB30  Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>::operator Asura_ServerContainerInstance_Collection const &  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:136
-//   0x00F1EC00  Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>::operator Asura_ServerContainerInstance_BaseConstraint const &  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:136
-//   0x00F1F350  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:233
-//   0x00F1F410  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:233
-//   0x00F1F3B0  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:234
-//   0x00F1F470  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:234
-//   0x00F21C90  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:297
-//   0x00F21E80  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:297
-//   0x00F21D90  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Compare  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:558
-//   0x00F21F10  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Compare  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:558
-//   0x00F21230  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Find  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:571
-//   0x00F218C0  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Find  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:571
-//   0x00F21370  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Insert  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:617
-//   0x00F21A00  Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Insert  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:617
-//   0x00F1FB80  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::BeginIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:872
-//   0x00F203F0  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::InsertReturningNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:912
-//   0x00F205A0  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::InsertReturningNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:912
-//   0x00F1F940  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Insert  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:941
-//   0x00F1FA60  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::Insert  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:941
-//   0x00F20390  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::FindNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:1051
-//   0x00F20540  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::FindNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:1051
-//   0x00F1F9B0  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::FindIterator  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:1057
-//   0x00F1FAD0  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::FindIterator  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:1057
-//   0x00F20E40  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::AllocateNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:1103
-//   0x00F214D0  Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >::AllocateNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_binarytree.h:1103
-//   0x00F1E8D0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:166
-//   0x00F1F070  Asura_Collection_Vector<Asura_ServerContainerInstance *>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:167
-//   0x00F1E990  Asura_Collection_Vector<Asura_ServerContainerInstance *>::IsIndexValid  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:182
-//   0x00F1EDB0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::GetSize  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:188
-//   0x00F21B60  Asura_Collection_Vector<Asura_ServerContainerInstance *>::GetCapacity  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:189
-//   0x00F1FF70  Asura_Collection_Vector<Asura_ServerContainerInstance *>::IsFull  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:191
-//   0x00F1E9E0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::BeginIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:204
-//   0x00F1EA40  Asura_Collection_Vector<Asura_ServerContainerInstance *>::BeginIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:205
-//   0x00F1F310  Asura_Collection_Vector<Asura_ServerContainerInstance *>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:237
-//   0x00F1FFC0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:240
-//   0x00F1F5D0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::Asura_Collection_Vector<Asura_ServerContainerInstance *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:278
-//   0x00F1F660  Asura_Collection_Vector<Asura_ServerContainerInstance *>::~Asura_Collection_Vector<Asura_ServerContainerInstance *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:310
-//   0x00F20000  Asura_Collection_Vector<Asura_ServerContainerInstance *>::Reserve  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:368
-//   0x00F20120  Asura_Collection_Vector<Asura_ServerContainerInstance *>::Release  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:409
-//   0x00F1F8D0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:423
-//   0x00F1F860  Asura_Collection_Vector<Asura_ServerContainerInstance *>::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:435
-//   0x00F1F6C0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::PushBack  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:527
-//   0x00F1F7D0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::Clear  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:689
-//   0x00F20AB0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::Allocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:748
-//   0x00F20BA0  Asura_Collection_Vector<Asura_ServerContainerInstance *>::Deallocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:771
-//   0x00F20190  Asura_Collection_Vector<Asura_ServerContainerInstance *>::ElementConstructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:793
-//   0x00F20240  Asura_Collection_Vector<Asura_ServerContainerInstance *>::ElementDestructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:811
-//   0x00F21E10  Asura_CollectionHelper_Allocation::Allocate<Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:48
-//   0x00F21F90  Asura_CollectionHelper_Allocation::Allocate<Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:48
-//   0x00F21BA0  Asura_CollectionHelper_Allocation::AllocateArray<Asura_ServerContainerInstance *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:51
-//   0x00F21C10  Asura_CollectionHelper_Allocation::DeallocateArray<Asura_ServerContainerInstance *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:52
-//   0x00F206F0  Asura_CollectionIterator_Factory<Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> > >::Create<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > const >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:74
-//   0x00F20290  Asura_CollectionIterator_Factory<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > >::Create<Asura_Collection_Vector<Asura_ServerContainerInstance *> const ,Asura_ServerContainerInstance * const>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x00F20310  Asura_CollectionIterator_Factory<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > >::Create<Asura_Collection_Vector<Asura_ServerContainerInstance *>,Asura_ServerContainerInstance *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x00F204C0  Asura_CollectionIterator_Factory<Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> > >::Create<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x00F20670  Asura_CollectionIterator_Factory<Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> > >::Create<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x00F1F190  Asura_CollectionHelper_Algorithms::Implementation::BinaryTree_StackElement<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:77
-//   0x00F1F250  Asura_CollectionHelper_Algorithms::Implementation::BinaryTree_StackElement<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:77
-//   0x00F1F1F0  Asura_CollectionHelper_Algorithms::Implementation::BinaryTree_StackElement<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:78
-//   0x00F1F2B0  Asura_CollectionHelper_Algorithms::Implementation::BinaryTree_StackElement<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_CollectionNode_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:78
-//   0x00F1EE90  Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:142
-//   0x00F1EFD0  Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:142
-//   0x00F1EDF0  Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:215
-//   0x00F1EF30  Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:215
-//   0x00F20910  Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:227
-//   0x00F20970  Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:227
-//   0x00F20FB0  Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:295
-//   0x00F21640  Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:295
-//   0x00F1FD50  Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:355
-//   0x00F1FE60  Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_binarytreedata.h:355
-//   0x00F1EC90  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::Next  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:87
-//   0x00F1ECF0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:94
-//   0x00F1ED50  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::IsIterating  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:96
-//   0x00F1F130  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::GetDataPointer  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:183
-//   0x00F1EC40  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:184
-//   0x00F20850  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:191
-//   0x00F208B0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:192
-//   0x00F20DB0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:216
-//   0x00F20C40  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:224
-//   0x00F1FCA0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:241
-//   0x00F1FD00  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> >::Increment  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:311
-//   0x00F22000  Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:50
-//   0x00F22070  Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:50
-//   0x00F1F4D0  Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::GetPointer2  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:84
-//   0x00F1F550  Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::GetPointer2  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:84
-//   0x00F1F510  Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> >::GetPointer2  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:85
-//   0x00F1F590  Asura_Pair<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> >::GetPointer2  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:85
-//   0x00F20760  Asura_Maths::IsPowerOf2  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:360
-//   0x00F1D250  Asura_Quat::Asura_Quat  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:1000
-//   0x00F18C90  Asura_ClientContainerInstance_Collection::GetSharedOrientQuat  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:857
-//   0x00F18CD0  Asura_ClientContainerInstance_Collection::GetSharedPosition_Centre  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:858
-//   0x00F18D10  Asura_ClientContainerInstance_Collection::GetSharedPosition_Pivot  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:859
-//   0x00F18D50  Asura_ClientContainerInstance_Collection::IsMeshAttachDataValid  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:861
-//   0x00F1DE50  Asura_Container_WaypointBlocker::GetWaypointBlockerFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container.h:1592
-//   0x00F1B6E0  Asura_Container_FloatParam::Asura_Container_FloatParam  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_messages.h:146
-//   0x00F22180  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Collection>::Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Collection>  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:176
-//   0x00F222A0  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Health>::Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Health>  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:176
-//   0x00F223C0  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Mesh>::Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Mesh>  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:176
-//   0x00F224E0  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_TwoBodyConstraint>::Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_TwoBodyConstraint>  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:176
-//   0x00F22680  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_OneBodyConstraint>::Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_OneBodyConstraint>  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:176
-//   0x00F228D0  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_WaypointBlocker>::Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_WaypointBlocker>  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:176
-//   0x00F221F0  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Collection>::CreateInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:184
-//   0x00F22310  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Health>::CreateInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:184
-//   0x00F22430  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_Mesh>::CreateInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:184
-//   0x00F22550  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_TwoBodyConstraint>::CreateInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:184
-//   0x00F226F0  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_OneBodyConstraint>::CreateInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:184
-//   0x00F22940  Asura_ContainerRegisterServerInstance<Asura_ServerContainerInstance_WaypointBlocker>::CreateInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:184
-//   0x00F19BB0  Asura_Container_OverrideFlags::GetFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:404
-//   0x00F16230  Asura_ServerContainerInstance_Properties::GetOwnerGuid  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:93
-//   0x00F15930  Asura_ServerContainerInstance::FillPhysicsParam  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:143
-//   0x00F15970  Asura_ServerContainerInstance::FillPhysicsParam  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:144
-//   0x00F159B0  Asura_ServerContainerInstance::FillFloatParam  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:147
-//   0x00F159F0  Asura_ServerContainerInstance::FillOverrideStates  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:153
-//   0x00F15A30  Asura_ServerContainerInstance::FillSharedMeshCachedData  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:156
-//   0x00F15A70  Asura_ServerContainerInstance::StorePhysicsParam  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:160
-//   0x00F15B20  Asura_ServerContainerInstance::ClampPosition  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:168
-//   0x00F15BD0  Asura_ServerContainerInstance::ResetPhysicsParam  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:174
-//   0x00F15C10  Asura_ServerContainerInstance::GetPhysicsVelocity  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:178
-//   0x00F15C50  Asura_ServerContainerInstance::GetPhysicsPosition  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:181
-//   0x00F15C90  Asura_ServerContainerInstance::GetStoredPhysicsData  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:184
-//   0x00F15CD0  Asura_ServerContainerInstance::GetCachedAABB  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:187
-//   0x00F15D10  Asura_ServerContainerInstance::FindFromUniqueID_Internal  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:191
-//   0x00F1BF40  Asura_ServerContainerInstance::GetParentCollection  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:217
-//   0x00F1E1B0  Asura_ServerContainerInstance::GetParentCollection  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:218
-//   0x00F15D70  Asura_ServerContainerInstance::ReadFromChunkStream  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:235
-//   0x00F15DB0  Asura_ServerContainerInstance::WriteToChunkStream  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:236
-//   0x00F15DF0  Asura_ServerContainerInstance::HasOnParentStateChangeEvent  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:256
-//   0x00F1CD90  Asura_ServerContainerInstance::DebugRender_Default  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:261
-//   0x00F174F0  Asura_ServerContainerInstance_Collection::GetStoredPhysicsData  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:352
-//   0x00F17530  Asura_ServerContainerInstance_Collection::GetInputState  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:377
-//   0x00F1E1F0  Asura_ServerContainerInstance_Collection::GetChildCollection  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:396
-//   0x00F16D90  Asura_ServerContainerInstance_Collection::GetChild  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:400
-//   0x00F1E230  Asura_ServerContainerInstance_Collection::HasEvents  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:412
-//   0x00F17570  Asura_ServerContainerInstance_Collection::HasOnParentStateChangeEvent  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:422
-//   0x00F1AF70  Asura_ServerContainerInstance_Health::Initialise  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:459
-//   0x00F1B360  Asura_ServerContainerInstance_Health::GetContainer  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:489
-//   0x00F1B920  Asura_ServerContainerInstance_Mesh::GetStoredPhysicsData  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:545
-//   0x00F1CAF0  Asura_ServerContainerInstance_BaseConstraint::GetContainer  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:593
-//   0x00F1CA90  Asura_ServerContainerInstance_BaseConstraint::GetInitialHealth  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:597
-//   0x00F1CCE0  Asura_ServerContainerInstance_BaseConstraint::SetHealth  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:599
-//   0x00F22600  Asura_ServerContainerInstance_TwoBodyConstraint::Asura_ServerContainerInstance_TwoBodyConstraint  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:631
-//   0x00F227A0  Asura_ServerContainerInstance_OneBodyConstraint::Asura_ServerContainerInstance_OneBodyConstraint  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:668
-//   0x00F1DBF0  Asura_ServerContainerInstance_WaypointBlocker::Initialise  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:696
-//   0x00F1DE90  Asura_ServerContainerInstance_WaypointBlocker::GetContainer  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:700
-//   0x00F1A750  Asura_ServerContainerInstance_Interface::GetEventContext  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:733
-//   0x00F19270  Asura_ServerEntity_Container::IncrementNumPhysicsParam  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:235
-//   0x00F192C0  Asura_ServerEntity_Container::IncrementNumOverrideStatesToSend  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:241
-//   0x00F19310  Asura_ServerEntity_Container::IncrementNumSharedMeshCachedData  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:245
-//   0x00F160D0  Asura_ServerEntity_Container::FindEntityIncludingDestroyed  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:609
-//   0x00F1D310  Asura_Physics_Constraint_RigidBodyData::GetRelativePosition  c:\sourcecode\asura_root\asura\independent\physics\constraints\asura_physics_constraint.h:49
-//   0x00F1D410  Asura_Physics_Constraint_RigidBodyData::GetRelativeJointSpace  c:\sourcecode\asura_root\asura\independent\physics\constraints\asura_physics_constraint.h:50
-//   0x00F1D2B0  Asura_Physics_Constraint_TwoBody::GetPositionRelativeToA  c:\sourcecode\asura_root\asura\independent\physics\constraints\asura_physics_constraint.h:309
-//   0x00F1D350  Asura_Physics_Constraint_TwoBody::GetPositionRelativeToB  c:\sourcecode\asura_root\asura\independent\physics\constraints\asura_physics_constraint.h:310
-//   0x00F1D3B0  Asura_Physics_Constraint_TwoBody::GetJointSpaceRelativeToA  c:\sourcecode\asura_root\asura\independent\physics\constraints\asura_physics_constraint.h:312
-//   0x00F1D450  Asura_Physics_Constraint_TwoBody::GetJointSpaceRelativeToB  c:\sourcecode\asura_root\asura\independent\physics\constraints\asura_physics_constraint.h:313
-//   0x00F19F40  Asura_Maths::Max<float>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x00F209D0  Asura_Maths::Max<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x00F21D20  Asura_Maths::Max<unsigned short>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x00F19FB0  Asura_Maths::Min<float>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:63
-//   0x00F20A40  Asura_Maths::Min<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:63
-//   0x00F207B0  Asura_Maths::GetCeilPow2  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:166
-//   0x00F1D4B0  Asura_Maths::Sqrt  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:249
-//   0x018C5020  `dynamic initializer for 'fONE_OVER_SQRT_2''  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:1347
-//   0x00F15E30  Asura_ServerContainerInstance::`scalar deleting destructor'  (no line entries)
-//   0x00F175D0  Asura_ServerContainerInstance_Collection::`scalar deleting destructor'  (no line entries)
-//   0x00F1AFF0  Asura_ServerContainerInstance_Health::`scalar deleting destructor'  (no line entries)
-//   0x00F1B060  Asura_ServerContainerInstance_Health::~Asura_ServerContainerInstance_Health  (no line entries)
-//   0x00F1B960  Asura_ServerContainerInstance_Mesh::`scalar deleting destructor'  (no line entries)
-//   0x00F1C890  Asura_ServerContainerInstance_BaseConstraint::`scalar deleting destructor'  (no line entries)
-//   0x00F1CE80  Asura_ServerContainerInstance_TwoBodyConstraint::`scalar deleting destructor'  (no line entries)
-//   0x00F1D5E0  Asura_Container_PosOrient::operator=  (no line entries)
-//   0x00F1DC50  Asura_ServerContainerInstance_WaypointBlocker::`scalar deleting destructor'  (no line entries)
-//   0x00F22810  Asura_ServerContainerInstance_OneBodyConstraint::`scalar deleting destructor'  (no line entries)
-//   0x00F22880  Asura_ServerContainerInstance_OneBodyConstraint::~Asura_ServerContainerInstance_OneBodyConstraint  (no line entries)
