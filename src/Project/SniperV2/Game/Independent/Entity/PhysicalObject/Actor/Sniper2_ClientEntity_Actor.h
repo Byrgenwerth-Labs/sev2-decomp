@@ -892,3 +892,9 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 };
+
+// match: 0x01776010
+inline void Sniper2_ClientEntity_Actor::SetSuppressDamageEffectMessages(bool bSuppress) { m_bSuppressDamageEffectMessages = bSuppress ? 1 : 0; }
+
+// match: 0x01775670
+inline void Sniper2_ClientEntity_Actor::AllowNormalDeathAnimInBulletCam() { m_bBulletCamAllowNormalDeathAnim = true; }
