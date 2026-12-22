@@ -21,7 +21,6 @@ public:
     Sniper2_ServerEntity_MultiDamageVolume(unsigned int uGuid);
     Sniper2_ServerEntity_MultiDamageVolume(Asura_Bounding_Box &xBox, bool bInitiallyActive);
     virtual ~Sniper2_ServerEntity_MultiDamageVolume();
-
     // match: 0x015408B0
     static Sniper2_ServerEntity_MultiDamageVolume *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     virtual void ApplyDamage();
@@ -29,7 +28,6 @@ public:
     Asura_VolumeGroup *GetVolumeGroup() const { return m_pxVolumeGroup; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-
     bool ContainsEntity(const Sniper2_ServerEntity_PhysicalObject *pxPhysical) const;
     // match: 0x01526E00
     bool IsInverted() const { return m_bInverted; }
