@@ -987,8 +987,8 @@ void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 
 
 
-
 // match: 0x0110F500
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll::UpdateAnimation()
 {
 
@@ -1615,8 +1615,8 @@ void Asura_Physics_Ragdoll_CollisionObject::UpdateGameTimeScaledDrag()
 }
 
 
+
 // match: 0x01112C70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AVector3 Asura_Physics_Ragdoll_CollisionObject::GetSupportPoint(const Asura_AVector3 &xAxis) const
 {
     Asura_AVector3 xExtents = m_pxDesc->GetCollisionExtents();
@@ -1859,8 +1859,8 @@ void Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle(Asura_Physics_T
 
 
 
+
 // match: 0x01113930
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asura_Bounding_Box &xBox, const Asura_AVector3 &xPos, const Asura_AMatrix3x3 &xOri) const
 {
     const Asura_AVector3 &xExtents = m_pxDesc->GetCollisionExtents();

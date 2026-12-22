@@ -2985,8 +2985,8 @@ void Sniper2_BulletCam_HitPhase_MultipleKill::UpdatePositions(Asura_Vector_3 &xB
 
 
 
+
 // match: 0x0178B7C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static bool MultipleKillSingleStepMovementQuery(const Asura_Vector_3 &xLastCameraPosition, const Asura_Matrix_3x3 &xBulletMatrix, const Asura_Vector_3 &xBasePos, const Asura_OBB &xOBB, float fCurrentAngle, float fCurrentCamOffset, unsigned short usFlagsToIgnore, int iHandleToIgnore, Asura_Vector_3 &xCameraPos)
 {
     float fSin, fCos;
