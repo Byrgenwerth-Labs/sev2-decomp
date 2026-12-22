@@ -191,7 +191,7 @@ TItr Find(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TCompari
 
 
 
-// match: 0x00BC1BC0
+
 template <typename TItr>
 TItr Find(const TItr &xBegin, const TItr &xEnd, const typename TItr::DataType &xKey)
 {

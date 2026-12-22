@@ -1585,8 +1585,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
 static float dbg_fHorizontalDeadzone = 0.3f;
 // data: 0x01A3998C
 static float dbg_fUseFormerCoverPosLimit = 0.5f;
+
 // match: 0x017230B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput, bool bFireKeyPressed, bool bCoverKeyPressed, bool bSprintKeyPressed)
 {
     if (!m_xOwner.GetInputHandler())
@@ -2255,8 +2255,8 @@ Sniper2_CoverState Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState(bool bLe
 
     return m_xOwner.GetCoverState(false);
 }
+
 // match: 0x01725E20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput) {
 
     Asura_Vector_3 xStartPos = m_xPosForTests - m_xFacingDir * (s_fDistanceToCover * 0.95f) - Asura_Vector_3(0.0f, s_fCoverMinimumHeight / 2.0f, 0.0f);
@@ -4703,8 +4703,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 }
 
 
-
 // match: 0x01732390
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
 {
 

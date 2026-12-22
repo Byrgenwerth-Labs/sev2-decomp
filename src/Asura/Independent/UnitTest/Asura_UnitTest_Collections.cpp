@@ -901,8 +901,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestGetFrontAndBack(Col
 
 
 
-
 // match: 0x012676D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename CollectionType, typename KeyType>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestErase(CollectionType &xCollection) {
     const unsigned int uNumToErase = 5;

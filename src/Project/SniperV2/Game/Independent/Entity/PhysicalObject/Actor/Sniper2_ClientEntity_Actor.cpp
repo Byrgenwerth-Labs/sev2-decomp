@@ -996,8 +996,8 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 
-
     // match: 0x01549B70
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // PickupSearchFunctor::operator()
     void operator()(Asura_ClientEntity_PickupObject &xEnginePickup)
     {
@@ -1068,8 +1068,8 @@ public:
         m_fNearestPickupDistance = fDist;
         m_pxNearestPickup = &xPickup;
     } };
-
 // match: 0x0154A4F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdatePickups() {
     if (!IsLocalPlayer() || m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED) {
 
@@ -1653,8 +1653,8 @@ bool Sniper2_ClientEntity_Actor::IsHostileToPlayer(bool bCheckAlive) const
 
     return bHasWeapon && bIsAlive && bIsActive && bIsHostile;
 }
+
 // match: 0x0154CEA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::GetBulletImpactCamPreferredInitialDirection
 void Sniper2_ClientEntity_Actor::GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &xPreferredDir, const Asura_Vector_3 &xImpactPos) const {
     if (GetIsTruckDriver() || GetIsTruckTrooper4() || GetIsTruckTrooper5() || GetIsTruckTrooper6()) {
@@ -1848,8 +1848,8 @@ void Sniper2_ClientEntity_Actor::UpdateFocusDistances()
 
     }
 }
+
 // match: 0x0154E040
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::Update
 void Sniper2_ClientEntity_Actor::Update()
 {
@@ -4939,8 +4939,8 @@ void Sniper2_ClientEntity_Actor::SetEmergencyIgnorePhysicsHandle(int xHandle)
 static float dbg_fConstrainedMovementMaxCorrectionSpeed = 0.3f; // data: 0x01A34AE8
 static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed; // data: 0x01E6437C
 static float dbg_fGravitySlideCompensation = -0.125f; // data: 0x01A34AEC
-
 // match: 0x0155C700
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateMovement() {
 
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
@@ -5113,8 +5113,8 @@ void Sniper2_ClientEntity_Actor::UpdateMovement() {
         }
     }
 }
-
 // match: 0x0155D470
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
     Asura_AVector3 xAimDir;
     Asura_Euler_3 xFlatEuler(0.0f, GetCurrentOrientation().Heading(), 0.0f);
@@ -9484,8 +9484,8 @@ float Sniper2_ClientEntity_Actor::GetCurrentAIVisionTimer(unsigned int uPlayer) 
         }
     }
 }
+
 // match: 0x01570480
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera
 void Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera(Asura_AVector3 &xAimDir, const Asura_AMatrix3x3 &xClientOri) {
     if (m_pxActorCamera != NULL) {
