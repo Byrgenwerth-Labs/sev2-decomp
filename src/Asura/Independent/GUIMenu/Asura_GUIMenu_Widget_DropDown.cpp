@@ -432,7 +432,7 @@ void Asura_GUIMenu_Widget_DropDown::Update(float fElapsedTime)
     }
 
     switch (GetCurrentState()) {
-        break;
+        break; // RULE-EXCEPTION: R17, unreachable break before first case required by target's +0x381 jmp
     case ASURA_GUIMENU_WIDGET_STATE_ROLL_ON:
         SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_HILIGHTED);
         break;
