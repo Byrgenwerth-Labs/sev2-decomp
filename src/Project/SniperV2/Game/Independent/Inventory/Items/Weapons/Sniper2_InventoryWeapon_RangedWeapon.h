@@ -26,6 +26,88 @@ struct Sniper2_DetailedLOS_BoneSurfaceIntersection;
 class Sniper2_DetailedLOS_Result;
 class Sniper2_Inventory_Group;
 
+// guess: Sniper2_BulletPathNode_DetailedEntityHit: out-of-line functions in Sniper2_InventoryWeapon_RangedWeapon.cpp (9)
+// pdbx: 0xB081, 68 bytes
+class Sniper2_BulletPathNode_DetailedEntityHit {
+public:
+    Sniper2_BulletPathNode_DetailedEntityHit();
+    Sniper2_BulletPathNode_DetailedEntityHit(const Sniper2_BulletPathNode_DetailedEntityHit &xCopyFrom);
+    ~Sniper2_BulletPathNode_DetailedEntityHit();
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *GetFirstBoneImpact() const;
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *GetLastBoneExit() const;
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > BeginBoneIntersectionIteration() const;
+    void CopyBoneIntersections(const Sniper2_DetailedLOS_Result *pxLOSResult);
+    void PackBoneIntersections(Asura_BitPacker &xBitPacker);
+    void UnpackBoneIntersections(Asura_BitUnpacker &xBitUnpacker);
+    /* 0x0000 */ Asura_Vector_3 m_xPredictedEntityPos;
+    /* 0x000C */ unsigned int m_uImpactSurface;
+    /* 0x0010 */ unsigned int m_uExitSurface;
+    /* 0x0014 */ unsigned int m_uImpactCollisionType;
+    /* 0x0018 */ unsigned int m_uExitCollisionType;
+    /* 0x001C */ int m_iImpactAttachID;
+    /* 0x0020 */ int m_iExitAttachID;
+private:
+    /* 0x0024 */ Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *> m_xBoneIntersections;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0xB069, 36 bytes
 class Sniper2_BulletPathNode {
 public:
@@ -57,8 +139,30 @@ public:
     /* 0x0020 */ Sniper2_BulletPathNode_DetailedEntityHit *m_pxDetailedEntityHit;
     // match: 0x016D4260
     Sniper2_BulletPathNode() : m_xPos(Asura_Maths::ZeroVector3), m_xNormal(Asura_Maths::ZeroVector3), m_uFlags(0), m_uMetaData(0), m_pxDetailedEntityHit(NULL) {}
-    ~Sniper2_BulletPathNode();
-    Sniper2_BulletPathNode &operator=(const Sniper2_BulletPathNode &xRHS);
+    // match: 0x016D4300
+    ~Sniper2_BulletPathNode()
+    {
+        delete m_pxDetailedEntityHit;
+    }
+    // match: 0x01770FE0
+    Sniper2_BulletPathNode &operator=(const Sniper2_BulletPathNode &xRHS) {
+        m_xPos = xRHS.m_xPos;
+        m_xNormal = xRHS.m_xNormal;
+        m_uFlags = xRHS.m_uFlags;
+        m_uMetaData = xRHS.m_uMetaData;
+
+        delete m_pxDetailedEntityHit;
+        if (xRHS.m_pxDetailedEntityHit != NULL)
+        {
+            m_pxDetailedEntityHit = new Sniper2_BulletPathNode_DetailedEntityHit(*xRHS.m_pxDetailedEntityHit);
+
+        }
+        else {
+            m_pxDetailedEntityHit = NULL;
+        }
+
+        return *this;
+    }
 };
 // pdbx: 0x24782, 560 bytes, vtable 0x01A033E0
 class Sniper2_InventoryWeapon_RangedWeapon : public Sniper2_InventoryItem_Weapon {
@@ -361,32 +465,3 @@ private:
     static int s_iShowFinalBulletPath;
     static float s_fPathLineLifeTime;
 };
-// guess: Sniper2_BulletPathNode_DetailedEntityHit: out-of-line functions in Sniper2_InventoryWeapon_RangedWeapon.cpp (9)
-// pdbx: 0xB081, 68 bytes
-class Sniper2_BulletPathNode_DetailedEntityHit {
-public:
-    Sniper2_BulletPathNode_DetailedEntityHit();
-    Sniper2_BulletPathNode_DetailedEntityHit(const Sniper2_BulletPathNode_DetailedEntityHit &xCopyFrom);
-    ~Sniper2_BulletPathNode_DetailedEntityHit();
-    const Sniper2_DetailedLOS_BoneSurfaceIntersection *GetFirstBoneImpact() const;
-    const Sniper2_DetailedLOS_BoneSurfaceIntersection *GetLastBoneExit() const;
-    Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > BeginBoneIntersectionIteration() const;
-    void CopyBoneIntersections(const Sniper2_DetailedLOS_Result *pxLOSResult);
-    void PackBoneIntersections(Asura_BitPacker &xBitPacker);
-    void UnpackBoneIntersections(Asura_BitUnpacker &xBitUnpacker);
-    /* 0x0000 */ Asura_Vector_3 m_xPredictedEntityPos;
-    /* 0x000C */ unsigned int m_uImpactSurface;
-    /* 0x0010 */ unsigned int m_uExitSurface;
-    /* 0x0014 */ unsigned int m_uImpactCollisionType;
-    /* 0x0018 */ unsigned int m_uExitCollisionType;
-    /* 0x001C */ int m_iImpactAttachID;
-    /* 0x0020 */ int m_iExitAttachID;
-private:
-    /* 0x0024 */ Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *> m_xBoneIntersections;
-};
-
-// match: 0x016D4300
-inline Sniper2_BulletPathNode::~Sniper2_BulletPathNode()
-{
-    delete m_pxDetailedEntityHit;
-}
