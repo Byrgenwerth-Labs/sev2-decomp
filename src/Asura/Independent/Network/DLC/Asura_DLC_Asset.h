@@ -5,7 +5,7 @@
 #include "Network/Asura_NetTransport_System.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Encrypt.h"
-
+#include "Blueprint/Asura_Blueprint_System.h"
 class Asura_Blueprint;
 class Asura_DLC_RetailUnit;
 template <typename T> class Asura_Collection_LinkedList;
