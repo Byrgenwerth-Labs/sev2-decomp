@@ -26,8 +26,8 @@ public:
     Asura_Navigation::TestParams &operator=(const Asura_Navigation::TestParams &xRHS);
     virtual bool IsValidWaypoint(const Asura_AI_NavVertex &xWP) const; // vtable +0x04
     virtual bool IsValidLink(const Asura_AI_NavConnection &xLink) const; // vtable +0x08
-    const Asura_Bounding_Box &GetNearestWaypointTestBB() const;
-
+    // match: 0x00B42DE0
+    const Asura_Bounding_Box &GetNearestWaypointTestBB() const { return m_xNearestWaypointTestBB; }
 
 
 
@@ -172,14 +172,10 @@ public:
     };
     // match: 0x00B5C3F0
     NavigationFunctor() : m_eStatus(STATUS_OK), m_pxTestParams(s_xDefaultTestParams.Clone()), m_pxAPParams(s_xDefaultAPParams.Clone()) {}
-    virtual ~NavigationFunctor(); // vtable +0x00
+    // match: 0x00B46BD0
+    virtual ~NavigationFunctor() { delete m_pxTestParams; delete m_pxAPParams; } // vtable +0x00
     void SetTestParams(const Asura_Navigation::TestParams &xParams);
     void SetAPParams(const Asura_Navigation::APParams &xParams);
-
-
-
-
-
 
 
 
@@ -277,13 +273,18 @@ public:
     const Asura_Navigation::APParams &GetAPParams() const;
     // match: 0x00B5C6E0
     Asura_Navigation::NavigationFunctor::Status GetStatus() const { return m_eStatus; }
-    virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const; // vtable +0x04
+    // match: 0x00B46CF0
+    virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const { return false; } // vtable +0x04
     Asura_Navigation::NavigationFunctorParams *GetNFParams();
-    virtual void SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams); // vtable +0x08
+    // match: 0x00B469F0
+    virtual void SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams) {} // vtable +0x08
 protected:
-    virtual bool VerifyInputData(); // vtable +0x0C
-    virtual Asura_Navigation::NavigationFunctorParams *CreateNFParams(); // vtable +0x10
-    virtual void FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams); // vtable +0x14
+    // match: 0x00B46D30
+    virtual bool VerifyInputData() { return m_pxTestParams && m_pxAPParams; } // vtable +0x0C
+    // match: 0x00B46A30
+    virtual Asura_Navigation::NavigationFunctorParams *CreateNFParams() { return NULL; } // vtable +0x10
+    // match: 0x00B46A70
+    virtual void FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams) {} // vtable +0x14
     // match: 0x00B5CA30
     void SetStatus(Asura_Navigation::NavigationFunctor::Status eStatus) { m_eStatus = eStatus; }
 private:
@@ -292,7 +293,6 @@ private:
     /* 0x000C */ Asura_Navigation::APParams *m_pxAPParams;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191BF74
 class SearchFunctor : public Asura_Navigation::NavigationFunctor {
@@ -654,13 +654,14 @@ public:
     typedef Asura_Navigation::NavigationFunctor PARENT;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191A35C
 class PathSmoothFunctor : public Asura_Navigation::PathRefineFunctor {
 public:
-    PathSmoothFunctor();
-    virtual ~PathSmoothFunctor();
+    // match: 0x00B46990
+    PathSmoothFunctor() {}
+    // match: 0x00B46B20
+    virtual ~PathSmoothFunctor() {}
     virtual Asura_Navigation::NavigationFunctor::Status BeginIterativeRefine();
     virtual Asura_Navigation::NavigationFunctor::Status IterateRefine(unsigned int uNumIterations);
     virtual Asura_Navigation::NavigationFunctor::Status StopRefine();
@@ -680,7 +681,6 @@ public:
     typedef Asura_Navigation::PathRefineFunctor PARENT;
 };
 }
-
 namespace Asura_Navigation {
 // vtable: 0x0191C390
 class AwayFromCombinedPathFindFunctor : public Asura_Navigation::AwayFromPathFindFunctor {

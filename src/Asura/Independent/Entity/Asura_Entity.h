@@ -2,7 +2,6 @@
 
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Entity/Asura_Entity_System.h"
-
 class Asura_Any_Type;
 class Asura_Blueprint;
 class Asura_Chunk_Memory_Stream;
@@ -15,7 +14,6 @@ struct Asura_EventAndMessage;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
-
 // vtable: 0x01945110
 class Asura_Entity {
     friend class Asura_EntityClass_Registry;
@@ -86,8 +84,10 @@ public:
     virtual void SetAsDestroyed(); // vtable +0x04
     bool HasBeenShutdown() const;
     virtual void PreDestructionShutdown(); // vtable +0x08
-    bool IsDestroyed() const;
-    unsigned int GetGuid() const;
+    // match: 0x00B4B2E0
+    bool IsDestroyed() const { return m_bReadyToBeDestroyed || Asura_Entity_System::IsDestroyingAllEntities(); }
+    // match: 0x00B3FC80
+    unsigned int GetGuid() const { return m_uGuid; }
     unsigned short GetClassification() const;
     // match: 0x00D6D560
     virtual void PostLoadInitialise() {} // vtable +0x0C
