@@ -74,18 +74,18 @@ public:
 
 
     unsigned short GetClassification() const;
-
-    unsigned int GetGuid() const { return m_uGuid; } // match: 0x0157E570
-
-    const Asura_Vector_3 &GetPosition() const { return m_xPosition; } // match: 0x0157E5B0
-
-    const Asura_Quat &GetOrientation() const { return m_xOrientation; } // match: 0x0157E5F0
-
-    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; } // match: 0x0157E630
-
-    float GetDamageMultiplier() const { return m_fDamageMultiplier; } // match: 0x0157E670
-
-    float GetTimer() const { return m_fTimer; } // match: 0x0157E6B0
+    // match: 0x0157E570
+    unsigned int GetGuid() const { return m_uGuid; }
+    // match: 0x0157E5B0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x0157E5F0
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; }
+    // match: 0x0157E630
+    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; }
+    // match: 0x0157E670
+    float GetDamageMultiplier() const { return m_fDamageMultiplier; }
+    // match: 0x0157E6B0
+    float GetTimer() const { return m_fTimer; }
 
 
 
