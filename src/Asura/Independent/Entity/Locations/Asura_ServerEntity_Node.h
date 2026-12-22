@@ -37,8 +37,8 @@ public:
 
 
 
-
-
+    template <typename RF>
+    static void FindNodesInRange(const Asura_Vector_3 &xPosition, const float fRange, RF &xRF);
 
     // match: 0x00DD57F0
     virtual bool HasClientEntities() const { return false; }
@@ -137,4 +137,138 @@ inline Asura_ServerEntity_Node *Asura_ServerEntity_Node::FindEntity(const unsign
 inline bool Asura_ServerEntity_Node::DebugTextPosOnScreen() const
 {
     return m_bDebugTextPosOnScreen;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x018305D0
+template <typename RF>
+void Asura_ServerEntity_Node::FindNodesInRange(const Asura_Vector_3 &xPosition, const float fRange, RF &xRF)
+{
+    s_xNodeKDTree.FindAllInRange(xPosition, fRange, xRF);
 }
