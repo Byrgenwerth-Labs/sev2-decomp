@@ -3,6 +3,7 @@
 #include "Collections/Asura_Collection_BinaryTree.h"
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Events/Asura_Event.h"
+#include "Entity/Container/Asura_Container.h"
 #include "Entity/Container/Asura_ContainerInstance.h"
 #include "Entity/Container/Asura_ContainerState.h"
 
