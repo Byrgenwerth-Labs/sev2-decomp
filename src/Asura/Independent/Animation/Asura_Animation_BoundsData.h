@@ -4,6 +4,7 @@
 #include "Collections/Asura_Collection_BitSet.h"
 #include "Animation/Asura_TextureAnimation.h"
 #include "Animation/Asura_AnimationController.h"
+#include "Animation/Asura_AnimationController_Animation.h"
 class Asura_Animation;
 class Asura_Bounding_Box;
 class Asura_Vector_3;
