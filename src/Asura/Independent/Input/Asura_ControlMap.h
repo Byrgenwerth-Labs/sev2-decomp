@@ -4,11 +4,11 @@
 #include "Input/Asura_ControlMapping_HoldKey.h"
 #include "Input/Asura_ControlMapping_Combination.h"
 #include "Input/Asura_ControlMapping_Axis.h"
+#include "Interface/Asura_Cursor.h"
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_ControlMapping_Combination;
 class Asura_ControlMapping_DeviceShake;
-
 
 
 
