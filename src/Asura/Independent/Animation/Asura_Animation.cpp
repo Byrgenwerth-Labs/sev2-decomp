@@ -29,16 +29,16 @@
 #include "Sound/Asura_Dialogue_System.h"
 #include "animation/Asura_PlatformHierarchy.h"
 
-extern unsigned int dvs_uRenderDebugInfoGuid;
-extern int dvs_uRenderDebugInfoMarkerIndex;
-extern bool dvs_bRenderFullAnimDebugInfo;
-extern bool dvs_bRenderAnimControllerDebugInfo;
-extern wchar_t dvs_wszRenderMarkerPointName[256];
-extern float dvs_fRenderDebugInfoScreenOffset;
-extern float dvs_fInterpolatedDebugInfoOffset;
-extern bool dvs_bRenderBoundingSpheres;
-extern bool dvs_bRenderAllBoundingSpheres;
-extern bool dvs_bRenderMarkerPoints;
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -582,11 +582,11 @@ void Asura_Animation::SetSkin(unsigned int uHashSkin, unsigned int uSkinIndex)
                             m_pxMergedSectionBB[iBoneIndex].Set(pxSkin->SectionData[iBoneIndex].m_pxLOSMesh->GetBoundingBox());
                             m_xMergedBBValidFlags[iBoneIndex] = true;
                         }
-                        else if (pxSkin->m_pxSectionBoundingBoxData && pxSkin->m_pxSectionBoundingBoxData[iBoneIndex].m_uValid)
+                        else if (pxSkin->m_pxSectionBoundingBoxData) { if (pxSkin->m_pxSectionBoundingBoxData[iBoneIndex].m_uValid)
                         {
                             m_pxMergedSectionBB[iBoneIndex].Set(pxSkin->m_pxSectionBoundingBoxData[iBoneIndex].m_xBB);
                             m_xMergedBBValidFlags[iBoneIndex] = true;
-                        }
+                        } }
                     }
                 }
 
