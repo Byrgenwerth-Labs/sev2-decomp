@@ -14,9 +14,9 @@
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
 #include "SpecialFX/PFX/Asura_PFX_Effect.h"
 #include "SpecialFX/PFX/Asura_PFX_System.h"
-
-
-
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 
 // data: 0x01E64958
 Asura_Hashed_List<Sniper2_ClientEntity_Trap> Sniper2_ClientEntity_Trap::s_xList(4, false);

@@ -10,10 +10,10 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Physics/Asura_Physics_Object.h"
-
-
-
-
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 
 
 
