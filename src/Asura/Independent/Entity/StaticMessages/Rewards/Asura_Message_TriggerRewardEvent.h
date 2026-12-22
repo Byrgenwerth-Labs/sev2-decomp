@@ -17,7 +17,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetEventHash(unsigned int uHash);
     unsigned int GetEventHash() const;
-    void SetEventData(int iEventData);
+    void SetEventData(int iEventData) { m_iEventData = iEventData; } // match: 0x0157E4E0
     int GetEventData() const;
 private:
     /* 0x0000 */ unsigned int m_uEventHash;
