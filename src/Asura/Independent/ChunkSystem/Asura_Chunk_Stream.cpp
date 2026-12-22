@@ -266,9 +266,9 @@ void Asura_Chunk_Stream::WriteResourceChunk_End()
 // match: 0x00C5D530
 void Asura_Chunk_Stream::WritePadding(const unsigned int uNumBytes, const unsigned char ucPadValue)
 {
-    unsigned int u;
-    u = 0u;
-    for (; u < uNumBytes; u = u + 1) {
+
+    for (unsigned int u = 0u; u < uNumBytes; u = u + 1) {
+
         operator<<(ucPadValue);
     }
 }
@@ -516,55 +516,55 @@ Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_RGBA &xValue) { r
 unsigned int Asura_Chunk_Stream::ReadString(char *szReadStringBuffer, unsigned int uBufferSize)
 {
     unsigned int uBytesRead = 0;
+
     uBufferSize = uBufferSize & 0xFFFFFFFC;
+
     char *pcDest = szReadStringBuffer;
+
     bool bEndFound = false;
     unsigned int uReadStringLength = 0;
     do {
+
         uBytesRead += Read(4u, pcDest);
+
         for (unsigned int u = 4; u--; ++uReadStringLength) {
+
             if (!*pcDest++) {
+
                 bEndFound = true;
                 break;
             }
         }
+
     } while (!bEndFound && uReadStringLength < uBufferSize);
+
+
     if (uReadStringLength >= uBufferSize) {
+
         szReadStringBuffer[uBufferSize - 1] = '\0';
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(0, "String was too long to read into buffer");
         char szTemp[4];
         do {
+
+
+
             pcDest = szTemp;
             uBytesRead += Read(4u, pcDest);
-            unsigned int u = 4;
-            while (u--) {
+
+            for (unsigned int u = 4; u--; ) {
+
                 if (!*pcDest++) {
+
+
                     return uBytesRead;
                 }
             }
+
         } while (true);
     }
+
     return uBytesRead;
 } // pdbx: the closing brace's line entry is line 567
-
-
-
-
-
-
-
-
 // match: 0x00C5EBC0
 unsigned int Asura_Chunk_Stream::ReadString(Asura_String *pxString)
 {
@@ -1037,22 +1037,22 @@ unsigned int Asura_Chunk_Memory_Stream::Skip(unsigned int uNumberOfBytes)
 // match: 0x00C60F40
 unsigned int Asura_Chunk_Memory_Stream::Write(unsigned int uNumberOfBytes, const void *pData)
 {
-    unsigned char *pucStart;
     if (m_bReadOnly) {
+
         ASURA_ASSERT(0, "Attempting to write to a read-only stream");
         return 0u;
     }
+
+
     if (uNumberOfBytes + m_uCurrentPosition > m_uSizeOfBlock) {
+
+
         if (m_bCanResize) {
+
+
             GrowBuffer(uNumberOfBytes + m_uCurrentPosition - m_uSizeOfBlock);
+
         } else {
-
-
-
-
-
-
-
 
 
 
@@ -1060,40 +1060,40 @@ unsigned int Asura_Chunk_Memory_Stream::Write(unsigned int uNumberOfBytes, const
             return 0u;
         }
     }
-    pucStart = m_pucStartOfBlock + m_uCurrentPosition;
-    Asura_Mem::Copy(pucStart, pData, uNumberOfBytes);
-    m_uCurrentPosition = m_uCurrentPosition + uNumberOfBytes;
-    m_iChunkSize = m_iChunkSize + uNumberOfBytes;
-    return uNumberOfBytes;
+    {
+
+        unsigned char *pucStart = m_pucStartOfBlock + m_uCurrentPosition;
+
+
+        Asura_Mem::Copy(pucStart, pData, uNumberOfBytes);
+
+        m_uCurrentPosition = m_uCurrentPosition + uNumberOfBytes;
+        m_iChunkSize = m_iChunkSize + uNumberOfBytes;
+
+
+        return uNumberOfBytes;
+    }
 } // pdbx: the closing brace's line entry is line 1076
-
-
-
-
-
-
-
-
 // match: 0x00C61100
 unsigned int Asura_Chunk_Memory_Stream::Write(unsigned int uNumberOfBytes, const void *pData, unsigned int uPosition)
 {
-    unsigned char *pucStart;
     if (m_bReadOnly) {
+
         ASURA_ASSERT(0, "Attempting to write to a read-only stream");
         return 0u;
     }
+
+
+
     if (uNumberOfBytes + uPosition > m_uSizeOfBlock) {
+
+
         if (m_bCanResize) {
+
+
             GrowBuffer(uNumberOfBytes + uPosition - m_uSizeOfBlock);
+
         } else {
-
-
-
-
-
-
-
-
 
 
 
@@ -1101,15 +1101,15 @@ unsigned int Asura_Chunk_Memory_Stream::Write(unsigned int uNumberOfBytes, const
             return 0u;
         }
     }
-    pucStart = m_pucStartOfBlock + uPosition;
-    Asura_Mem::Copy(pucStart, pData, uNumberOfBytes);
-    return uNumberOfBytes;
+    {
+
+
+
+        unsigned char *pucStart = m_pucStartOfBlock + uPosition;
+        Asura_Mem::Copy(pucStart, pData, uNumberOfBytes);
+        return uNumberOfBytes;
+    }
 } // pdbx: the closing brace's line entry is line 1112
-
-
-
-
-
 // match: 0x00C61290
 void Asura_Chunk_Memory_Stream::BeginPeek()
 {

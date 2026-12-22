@@ -2049,8 +2049,11 @@ bool Asura_StringUtil::FindStringPartByIndex(const wchar_t *wszString, const wch
 
     ASURA_ASSERT(wszString != NULL, "Invalid string");
     if (!wszString) return false;
+    {
 
-    unsigned int uIndex = 0;
+
+        unsigned int uIndex = 0;
+
 
     while (uStringPartIndex > 0) {
 
@@ -2061,19 +2064,16 @@ bool Asura_StringUtil::FindStringPartByIndex(const wchar_t *wszString, const wch
     }
     uStringPartStart = uIndex;
 
+
     while (wszString[uIndex] != wcSeparator && wszString[uIndex]) {
 
         ++uIndex;
         ++uStringPartLength;
     }
+    }
 
     return true;
 }
-
-
-
-
-
 // match: 0x00CE3500
 bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char cSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength)
 {
