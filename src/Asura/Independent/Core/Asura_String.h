@@ -197,10 +197,10 @@ public:
 
 
 
-    static unsigned int GetLength(const char *szString);
+    // match: 0x00BB27E0
+    static unsigned int GetLength(const char *szString) { return strlen(szString); }
     // match: 0x00CE8180
     static unsigned int GetLength(const wchar_t *wszString) { return wcslen(wszString); }
-
     static bool IsEmpty(const wchar_t *);
     static bool IsEmpty(const char *);
     static bool StringContainsTokens(const Asura_String &xString, const Asura_String &xTokens);
@@ -251,41 +251,41 @@ Asura_String operator+(const Asura_String &xLhs, const Asura_String &xRhs);
 
 class Asura_String {
 public:
-    Asura_String(const char *, unsigned int);
-    // addr: 0x00B8F9B0
-    Asura_String(const char *);
-    Asura_String(const Asura_String &);
-    Asura_String();
 
+    // match: 0x00B8CB30
+    Asura_String()
+    {
+        Buffer = NULL;
+        LengthInCharacters = 0;
+        MemoryAllocatedInBytes = 0;
+    }
+    // match: 0x00C058F0
+    Asura_String(const Asura_String &string)
+    {
+        AssignFrom(string);
+    }
+    // match: 0x00B8F9B0
+    Asura_String(const char *string)
+    {
+        AssignFrom(string);
+    }
+    // match: 0x00C05950
+    Asura_String(const char *string, unsigned int uLen)
+    {
+        Buffer = NULL;
+        LengthInCharacters = 0;
+        MemoryAllocatedInBytes = 0;
+        if (string != NULL && uLen != 0) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // addr: 0x00B8FA10
-    ~Asura_String();
+            Append(string, uLen);
+        }
+    }
+    // match: 0x00B8FA10
+    ~Asura_String()
+    {
+        MakeNull();
+    }
     int *IntCopy(int *) const;
-
-
     // match: 0x00B71BF0
     char *GetString()
     {
@@ -350,21 +350,21 @@ public:
     {
         return Asura_GetHashID_IgnoreExtension(Buffer);
     }
-
-    bool IsNull() const;
-
-
-
-
-    void MakeNull();
-
-
-
-
-
-
-
-
+    // match: 0x00C05B30
+    bool IsNull() const
+    {
+        return MemoryAllocatedInBytes == 0;
+    }
+    // match: 0x00B8CD40
+    void MakeNull()
+    {
+        if (Buffer != NULL) {
+            delete[] Buffer;
+            Buffer = NULL;
+        }
+        MemoryAllocatedInBytes = 0;
+        LengthInCharacters = 0;
+    }
 
 
     // match: 0x00C1B460
@@ -377,14 +377,14 @@ public:
 
         return true;
     }
-
-    void MakeBlank();
-
-
-
-
-
-
+    // match: 0x00DE3D70
+    void MakeBlank()
+    {
+        if (Buffer != NULL) {
+            delete[] Buffer;
+        }
+        AssignFrom("");
+    }
 
     bool IsValidIndex(const int) const;
 
@@ -403,21 +403,20 @@ public:
 
 
 
+    // match: 0x00B8CCC0
+    Asura_String &operator=(const char *szSource)
+    {
+        if (Buffer == NULL || szSource != Buffer) {
+
+            MakeNull();
+            AssignFrom(szSource);
+        }
+        return *this; }
+
+
+
     // match: 0x00C14550
     Asura_String &operator=(const Asura_String &xSource) { operator=(xSource.Buffer); return *this; }
-    Asura_String &operator=(const char *);
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -434,16 +433,17 @@ public:
     {
         Append(cSource);
     }
-    void operator+=(const Asura_Vector_3 &);
-    void operator+=(const unsigned int);
-
-    void operator+=(const unsigned __int64);
-    void operator+=(const __int64);
-    void operator+=(const Asura_String &);
     // match: 0x00C0DCC0
     void operator+=(const char *szSource) { if (szSource != NULL) { Append(szSource, static_cast<int>(strlen(szSource))); } }
 
 
+    void operator+=(const unsigned __int64);
+    void operator+=(const __int64);
+    // match: 0x00C059F0
+    void operator+=(const Asura_String &xSource)
+    {
+        Append(xSource.Buffer, xSource.LengthInCharacters);
+    }
 
 
 
@@ -462,11 +462,13 @@ public:
         Asura_StringUtil::ToString(iValue, xNumberString);
         Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
     }
-
-
-
-
-
+    // match: 0x016384D0
+    void operator+=(const unsigned int uValue)
+    {
+        Asura_String xNumberString;
+        Asura_StringUtil::ToString(uValue, xNumberString);
+        Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
+    }
     // match: 0x00F7D5A0
     void operator+=(const float fValue)
     {
@@ -474,162 +476,159 @@ public:
         Asura_StringUtil::ToString(fValue, xNumberString);
         Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
     }
+    // match: 0x016385A0
+    void operator+=(const Asura_Vector_3 &xVector)
+    {
+        Asura_String xVectorString;
+        Asura_StringUtil::ToString(xVector, xVectorString);
+        Append(xVectorString.Buffer, xVectorString.LengthInCharacters);
+    }
+    // match: 0x00BBACE0
+    bool EqualsIgnoringExtension(const char *szOther) const
+    {
+        for (int i = LengthInCharacters - 1; i >= 0; --i) {
 
+            if (Buffer[i] == '.') {
 
-
-
-
-
-
-
+                return strnicmp(Buffer, szOther, i + 1) == 0;
+            }
+        }
+        return stricmp(Buffer, szOther) == 0;
+    }
     bool EqualsIgnoringExtension(const Asura_String &) const;
-    bool EqualsIgnoringExtension(const char *) const;
     bool LessThanIgnoringExtension(const Asura_String &) const;
-    bool LessThanIgnoringExtension(const char *) const;
     bool GreaterThanIgnoringExtension(const Asura_String &) const;
-    bool GreaterThanIgnoringExtension(const char *) const;
-    int Compare(const char *, bool = true) const;
+    bool operator<(const char *) const;
+    bool operator>(const char *) const;
+    // match: 0x00BBADD0
+    bool LessThanIgnoringExtension(const char *szOther) const
+    {
+        for (int i = LengthInCharacters - 1; i >= 0; --i) {
+
+            if (Buffer[i] == '.') {
+
+                return strnicmp(Buffer, szOther, i + 1) <= -1;
+            }
+        }
+        return stricmp(Buffer, szOther) <= -1;
+    }
+    bool operator!=(const Asura_String &) const;
+    // match: 0x00BBAEC0
+    bool GreaterThanIgnoringExtension(const char *szOther) const
+    {
+        for (int i = LengthInCharacters - 1; i >= 0; --i) {
+
+            if (Buffer[i] == '.') {
+
+                return strnicmp(Buffer, szOther, i + 1) >= 1;
+            }
+        }
+        return stricmp(Buffer, szOther) >= 1;
+    }
+
+
+
+
+
     // match: 0x00C943C0
     int Compare(const Asura_String &string, bool ignoreCase = true) const { return Compare(string.Buffer, ignoreCase); }
 
-    bool operator<(const char *) const;
 
-    bool operator>(const char *) const;
-
-
-    bool operator!=(const Asura_String &) const;
-
-
+    // match: 0x00BBAFB0
+    int Compare(const char *szStringBuffer, bool ignoreCase = true) const
+    {
+        return Asura_StringUtil::Compare(Buffer, szStringBuffer, ignoreCase);
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x012B7C30
-    bool operator>(const Asura_String &xOther) const { return Compare(xOther.Buffer) >= 1; }
     // match: 0x01267660
     bool operator==(const char *szBfr) const { return Compare(szBfr) == 0; }
     // match: 0x01656FE0
     bool operator!=(const char *szBfr) const { return Compare(szBfr) != 0; }
     // match: 0x012B7BC0
     bool operator<(const Asura_String &xOther) const { return Compare(xOther.Buffer) <= -1; }
+    // match: 0x012B7C30
+    bool operator>(const Asura_String &xOther) const { return Compare(xOther.Buffer) >= 1; }
     // match: 0x00C1B7B0
     bool operator==(const Asura_String &xOther) const { return Compare(xOther.Buffer) == 0; }
-
     // match: 0x00C1B4C0
     bool StartsWith(const char *szPrefix, bool bIgnoreCase = false) const
     {
         return Asura_StringUtil::StartsWith(Buffer, szPrefix, bIgnoreCase);
     }
-
-    bool EndsWith(const char *, bool) const;
-
-
-
+    // match: 0x01650200
+    bool EndsWith(const char *szSuffix, bool bIgnoreCase) const
+    {
+        return Asura_StringUtil::EndsWith(Buffer, szSuffix, bIgnoreCase);
+    }
     // match: 0x00CE82F0
     bool Contains(const char *szString, int *piPositionInString = NULL) const
     {
         return Asura_StringUtil::Contains(Buffer, szString, piPositionInString);
     }
-
-
     void TidyFilename();
-    bool SplitFilename(Asura_String *, Asura_String *, Asura_String *) const;
-    // match: 0x00C62940
-    void MakeLowercase() { Asura_StringUtil::MakeLowercase(Buffer); }
+    // match: 0x00D69230
+    bool SplitFilename(Asura_String *path, Asura_String *filename, Asura_String *extension) const
+    {
+        if (IsNull()) { return false; }
+
+        Asura_String workspace(*this);
+
+
+        int p;
+        for (p = workspace.GetLength(); workspace[p] != '.' && p != 0; --p) {}
+
+        if (workspace[p] == '.') {
+
+            workspace[p] = 0;
+
+            if (extension != NULL) {
+
+                extension->operator=(&workspace[p + 1]);
+            }
+        } else if (extension != NULL) {
+
+            extension->MakeNull();
+        }
+
+
+
+
+        for (p = workspace.GetLength(); workspace[p] != '\\' && workspace[p] != '/' && p != 0; --p) {}
+
+        if (filename != NULL) {
+
+
+
+            if (p == 0 && workspace[p] != '\\' && workspace[p] != '/') {
+
+                filename->operator=(&workspace[0]);
+            } else {
+
+                filename->operator=(&workspace[p + 1]);
+            }
+        }
+
+
+
+        if (workspace[p] == '\\' || workspace[p] == '/') {
+
+
+            if (path != NULL) {
+
+                workspace[p] = 0;
+                path->operator=(&workspace[0]);
+            }
+        }
+
+
+        return true;
+
+    }
     void MakeUppercase();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00C62940
+    void MakeLowercase() { Asura_StringUtil::MakeLowercase(Buffer); }
 
 
 
@@ -653,26 +652,27 @@ public:
         LengthInCharacters = strlen(Buffer);
         MemoryAllocatedInBytes = LengthInCharacters + 1;
     }
+    // match: 0x01653400
+    void Replace(unsigned int uToReplaceStart, unsigned int uToReplaceLen, const char *szReplacementText)
+    {
+        char *szNew = Asura_StringUtil::Replace(Buffer, uToReplaceStart, uToReplaceLen, szReplacementText);
 
-    void Replace(unsigned int, unsigned int, const char *);
+        delete[] Buffer;
 
+        Buffer = szNew;
+        LengthInCharacters = strlen(Buffer);
+        MemoryAllocatedInBytes = LengthInCharacters + 1;
+    }
 
-
-
-
-
-
-
-
-
-
-    void Truncate(int);
-
-
-
-
-
-
+    // match: 0x00FBBEC0
+    void Truncate(int iMaxLength)
+    {
+        if (iMaxLength < LengthInCharacters) {
+            Buffer[iMaxLength] = 0;
+            LengthInCharacters = iMaxLength;
+            MemoryAllocatedInBytes = LengthInCharacters + 1;
+        }
+    }
 
 
     // match: 0x00D87220
@@ -687,21 +687,21 @@ public:
             LengthInCharacters = uNewLen;
         }
     }
+    // match: 0x00D694D0
+    bool StripExtension()
+    {
+        for (int i = LengthInCharacters - 1; i >= 0; --i) {
 
+            if (Buffer[i] == '.') {
 
-    bool StripExtension();
-
-
-
-
-
-
-
-
-
-
-
-
+                Buffer[i] = 0;
+                LengthInCharacters = i;
+                MemoryAllocatedInBytes = i + 1;
+                return true;
+            }
+        }
+        return false;
+    }
 
 
 
@@ -709,7 +709,6 @@ public:
 
 
     bool StripPath();
-
 
 
 
@@ -722,27 +721,30 @@ public:
             Asura_StringUtil::ReplaceAllChars(Buffer, cSearch, cReplace);
         }
     }
+    // match: 0x00C05A60
+    void Append(const char *szSource, unsigned int uSourceLen)
+    {
+        if (uSourceLen != 0) {
+            if (ExpandBy((IsNull() ? 1 : 0) + uSourceLen)) {
 
-
-    void Append(const unsigned int, const char *);
+                strncpy(Buffer + LengthInCharacters, szSource, uSourceLen);
+                LengthInCharacters += uSourceLen;
+                Buffer[LengthInCharacters] = 0;
+            }
+        }
+    }
     // match: 0x0119DFA0
     void Append(const Asura_String &xString)
     {
         Append(xString.Buffer, xString.LengthInCharacters);
     }
-    void Append(const char *, unsigned int);
-    void Prepend(const Asura_String &);
-    void Prepend(const char *, unsigned int);
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00C05B80
+    void Append(const unsigned int uValue, const char *szFormatString)
+    {
+        Asura_String xNumberString;
+        Asura_StringUtil::ToString(uValue, szFormatString, xNumberString);
+        Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
+    }
     // match: 0x00C84BA0
     void Append(const float fValue, const char *szFormatString)
     {
@@ -750,30 +752,24 @@ public:
         Asura_StringUtil::ToString(fValue, szFormatString, xNumberString);
         Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
     }
+    // match: 0x00C05CC0
+    void Prepend(const char *szSource, unsigned int uSourceLen)
+    {
+        if (uSourceLen != 0) {
+            if (ExpandBy((IsNull() ? 1 : 0) + uSourceLen)) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                Asura_Mem::Move(Buffer + uSourceLen, Buffer, LengthInCharacters);
+                strncpy(Buffer, szSource, uSourceLen);
+                LengthInCharacters += uSourceLen;
+                Buffer[LengthInCharacters] = 0;
+            }
+        }
+    }
+    // match: 0x00C05C50
+    void Prepend(const Asura_String &xString)
+    {
+        Prepend(xString.Buffer, xString.LengthInCharacters);
+    }
     // match: 0x00CE83C0
     Asura_String SubString(unsigned int uStart, unsigned int uLen) const
     {
@@ -787,58 +783,58 @@ public:
         }
         return Asura_String(Buffer + uStart, uLen);
     }
-
-
 private:
-    bool ExpandBy(int);
-    void AssignFrom(const Asura_String &);
-    void AssignFrom(const char *);
+    // match: 0x00C05DC0
+    bool ExpandBy(int bytes)
+    {
+        int newSize = MemoryAllocatedInBytes + bytes;
 
+        char *tempBuffer = new char[newSize];
+        if (tempBuffer != NULL) {
 
+            if (Buffer != NULL) {
 
+                strcpy(tempBuffer, Buffer);
+                delete[] Buffer;
+            }
 
+            Buffer = tempBuffer;
+            MemoryAllocatedInBytes = newSize;
 
+            return true;
 
+        } else {
 
+            return false;
+        }
+    }
+    // match: 0x00B8D390
+    void AssignFrom(const char *szSource)
+    {
+        if (szSource == NULL) {
 
+            Buffer = NULL;
+            LengthInCharacters = MemoryAllocatedInBytes = 0;
+        }
+        else {
 
+            LengthInCharacters = strlen(szSource);
+            MemoryAllocatedInBytes = LengthInCharacters + 1;
+            Buffer = new char[MemoryAllocatedInBytes];
+            if (Buffer != NULL) {
 
+                strcpy(Buffer, szSource);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            } else {
+                MakeNull();
+            }
+        }
+    }
+    // match: 0x00C05EB0
+    void AssignFrom(const Asura_String &xSource)
+    {
+        AssignFrom(xSource.Buffer);
+    }
     // match: 0x00CE8460
     void Append(const char cSource)
     {
@@ -849,6 +845,10 @@ private:
             ++LengthInCharacters;
         }
     }
+
+
+
+
 
 
     char *Buffer;
