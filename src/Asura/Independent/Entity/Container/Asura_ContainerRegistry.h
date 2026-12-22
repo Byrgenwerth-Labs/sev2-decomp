@@ -15,7 +15,7 @@ class Asura_ContainerRegistry {
 public:
     class Entry {
     public:
-        Entry();
+        Entry() : m_pfnAsuraContainerCreateFn(NULL), m_pfnClientInstanceCreateFn(NULL), m_pfnServerInstanceCreateFn(NULL) { }
         /* 0x0000 */ Asura_Container *(__cdecl *m_pfnAsuraContainerCreateFn)();
         /* 0x0004 */ Asura_ClientContainerInstance *(__cdecl *m_pfnClientInstanceCreateFn)(const Asura_Container &, Asura_ContainerInterface_ClientInstance &, Asura_ClientContainerInstance *);
         /* 0x0008 */ Asura_ServerContainerInstance *(__cdecl *m_pfnServerInstanceCreateFn)(const Asura_Container &, Asura_ServerContainerInstance_Interface &, Asura_ServerContainerInstance *);
@@ -35,10 +35,10 @@ public:
     static Asura_ServerContainerInstance *CreateServerInstance(const Asura_Container &xContainer, Asura_ServerContainerInstance_Interface &xInterface, Asura_ServerContainerInstance *pxParent);
     static Asura_ClientEntity_Container *CreateClientEntity();
     static Asura_ServerEntity_Container *CreateServerEntity(unsigned int uGuid);
-    static Asura_ContainerRegistry &GetInstance();
+    static Asura_ContainerRegistry &GetInstance() { static Asura_ContainerRegistry s_xInstance; return s_xInstance; }
     static int MapClassificationToIndex(unsigned int uClassification);
 private:
-    Asura_ContainerRegistry();
+    Asura_ContainerRegistry() : m_pfnClientEntityCreateFn(NULL), m_pfnServerEntityCreateFn(NULL) { }
 public:
 private:
     /* 0x0000 */ Asura_ContainerRegistry::Entry m_axRegistry[iCONTAINER_TYPES_MAX_NUMBER];

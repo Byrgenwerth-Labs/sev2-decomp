@@ -138,11 +138,11 @@ public:
 
 
 
-    Asura_ContainerInstance_HeuristicScore(const Asura_ContainerInstance_HeuristicScore &xOther);
+    Asura_ContainerInstance_HeuristicScore(const Asura_ContainerInstance_HeuristicScore &xOther) : m_uGuid(xOther.m_uGuid), m_uUniqueID(xOther.m_uUniqueID), m_uScore(xOther.m_uScore), m_bAlwaysCull(xOther.m_bAlwaysCull) { }
 private:
     Asura_ContainerInstance_HeuristicScore();
 public:
-    Asura_ContainerInstance_HeuristicScore &operator=(const Asura_ContainerInstance_HeuristicScore &xOther);
+    Asura_ContainerInstance_HeuristicScore &operator=(const Asura_ContainerInstance_HeuristicScore &xOther) { m_uGuid = xOther.m_uGuid; m_uUniqueID = xOther.m_uUniqueID; m_uScore = xOther.m_uScore; m_bAlwaysCull = xOther.m_bAlwaysCull; return *this; }
 
 
 
@@ -256,13 +256,13 @@ public:
     static bool IsBaseClassification(const unsigned int uClassification, const Asura_ContainerInterface_ClientInstance &xInterface);
     static void DestroyClientInstance(Asura_ClientContainerInstance *pxInstance);
     static void DestroyServerInstance(Asura_ServerContainerInstance *pxInstance);
-    static Asura_ResourceSet<Asura_Container,unsigned int,10> &GetSet();
-    static bool IsDoingStateChange();
-    static void SetDoingStateChange(bool bChanging);
+    static Asura_ResourceSet<Asura_Container,unsigned int,10> &GetSet() { return Asura_Container_System::s_xContainerSet; }
+    static bool IsDoingStateChange() { return Asura_Container_System::s_bDoingStateChange; }
+    static void SetDoingStateChange(bool bChanging) { Asura_Container_System::s_bDoingStateChange = bChanging; }
     static bool IsDoingActivate();
-    static void SetDoingActivate(bool bActivating);
+    static void SetDoingActivate(bool bActivating) { Asura_Container_System::s_bDoingActivate = bActivating; }
     static bool IsDoingDeactivate();
-    static void SetDoingDeactivate(bool bDeactivating);
+    static void SetDoingDeactivate(bool bDeactivating) { Asura_Container_System::s_bDoingDeactivate = bDeactivating; }
     static bool IsDoingCreate();
 
 
@@ -280,28 +280,28 @@ public:
 
     // match: 0x00EEA200
     static void SetDoingCreate(bool bCreating) { s_bDoingCreate = bCreating; }
-    static bool IsDoingCreateOrActivate();
+    static bool IsDoingCreateOrActivate() { return s_bDoingCreate || s_bDoingActivate; }
     static bool IsDoingDamageOverrideChange();
-    static void SetDoingDamageOverrideChange(bool bChanging);
+    static void SetDoingDamageOverrideChange(bool bChanging) { Asura_Container_System::s_bDoingDamageOverrideChange = bChanging; }
     static void SetReportObjectCollisions(bool);
     static void SetReportEnvironmentCollisions(bool);
-    static bool GetReportObjectCollisions();
-    static bool GetReportEnvironmentCollisions();
-    static bool GetReportObjectCollisionFX();
-    static bool GetReportEnvironmentCollisionFX();
+    static bool GetReportObjectCollisions() { return Asura_Container_System::s_bReportObjectCollision; }
+    static bool GetReportEnvironmentCollisions() { return Asura_Container_System::s_bReportEnvironmentCollision; }
+    static bool GetReportObjectCollisionFX() { return Asura_Container_System::s_bReportObjectCollisionFX; }
+    static bool GetReportEnvironmentCollisionFX() { return Asura_Container_System::s_bReportEnvironmentCollisionFX; }
     static void SetEnableHeartbeats(bool);
-    static bool GetEnableHeartbeats();
-    static bool GetDebugRenderOffInstances();
-    static unsigned int GetClientEntityDebugRenderGuid();
+    static bool GetEnableHeartbeats() { return Asura_Container_System::s_bEnableHeartbeats; }
+    static bool GetDebugRenderOffInstances() { return Asura_Container_System::s_bDebugRenderOffInstances; }
+    static unsigned int GetClientEntityDebugRenderGuid() { return Asura_Container_System::s_uClientEntityDebugRenderGuid; }
     // match: 0x01692BA0
     static void SetReportObjectCollisionFX(bool bReport) { s_bReportObjectCollisionFX = bReport; }
     // match: 0x01692BE0
     static void SetReportEnvironmentCollisionFX(bool bReport) { s_bReportEnvironmentCollisionFX = bReport; }
-    static unsigned int GetServerEntityDebugRenderGuid();
-    static unsigned int GetPrimitiveRenderCategory();
-    static bool GetDebugRenderInstanceStates();
-    static bool GetDebugRenderLinearForceVolumes();
-    static float GetRenderLinearImpulseDuration();
+    static unsigned int GetServerEntityDebugRenderGuid() { return Asura_Container_System::s_uServerEntityDebugRenderGuid; }
+    static unsigned int GetPrimitiveRenderCategory() { return Asura_Container_System::s_uPrimitiveRenderCategory; }
+    static bool GetDebugRenderInstanceStates() { return Asura_Container_System::s_bDebugRenderInstanceStates; }
+    static bool GetDebugRenderLinearForceVolumes() { return Asura_Container_System::s_bDebugRenderLinearForceVolumes; }
+    static float GetRenderLinearImpulseDuration() { return Asura_Container_System::s_fRenderLinearImpulseDuration; }
     static void SetMaxPhysicsBlocksBeforeCulling(const unsigned int);
     static void SetPhysicsBlockCullingHeuristic(Asura_ContainerHeuristic_Base *);
     typedef Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_Container_PhysicsBlock_Storage>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > PhysicsBlockStorageCollection;
