@@ -84,14 +84,14 @@ public:
     virtual const Asura_Hierarchy_Anim *GetHierarchyAnim() const; // vtable +0x34
     const Asura_Hierarchy_Skin *GetHierarchySkin() const;
 
-
     // match: 0x00E48DD0
     virtual void SetAnimHash(const unsigned int uHash) { m_uAnimHash = uHash; } // vtable +0x38
     void SetAnimFlags(const unsigned int uFlagsToSet) { m_uAnimFlags |= uFlagsToSet; }
     void ClearAnimFlags(const unsigned int uFlagsToClear) { m_uAnimFlags &= ~uFlagsToClear; }
     void SetAnimPriority(const unsigned int uPriority) { m_uAnimPriority = uPriority; }
     void SetControllerGroupHash(const unsigned int uHash) { m_uControllerGroupHash = uHash; }
-    void SetLeaveAnimAtEnd(const bool bValue) { m_bLeaveAnimAtEnd = bValue; } // match: 0x01538690
+    // match: 0x01538690
+    void SetLeaveAnimAtEnd(const bool bValue) { m_bLeaveAnimAtEnd = bValue; }
     void SetWaitForCompletion(const bool bValue) { m_bWaitForCompletion = bValue; }
     void SetDontCalculateVelocity(const bool bValue) { m_bDontCalculateVelocity = bValue; }
     void SetDontCalculateAngularVelocity(const bool bValue) { m_bDontCalculateAngularVelocity = bValue; }

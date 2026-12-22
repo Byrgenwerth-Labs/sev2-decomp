@@ -1,5 +1,4 @@
 #pragma once
-
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Entity/StaticMessages/Asura_StaticMessage_ClassesBase.h"
 class Asura_Blueprint;
@@ -41,7 +40,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetGS2NodeGuid() const { return m_uGS2NodeGuid; } // match: 0x0157E530
+    // match: 0x0157E530
+    unsigned int GetGS2NodeGuid() const { return m_uGS2NodeGuid; }
     typedef Asura_StaticMessage_Base PARENT;
 private:
     /* 0x0000 */ unsigned int m_uGS2NodeGuid;
@@ -93,9 +93,12 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetTarget() const { return m_uTarget; } // match: 0x015539E0
-    float GetCone() const { return m_fCone; } // match: 0x01553A20
-    bool GetLockCamera() const { return m_bLockCamera; } // match: 0x01553A60
+    // match: 0x015539E0
+    unsigned int GetTarget() const { return m_uTarget; }
+    // match: 0x01553A20
+    float GetCone() const { return m_fCone; }
+    // match: 0x01553A60
+    bool GetLockCamera() const { return m_bLockCamera; }
 protected:
     /* 0x0000 */ unsigned int m_uTarget;
     /* 0x0004 */ float m_fCone;
@@ -114,7 +117,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     // match: 0x01553AA0
     unsigned int GetWeapon() const { return m_uWeapon; }
-    int GetQuantity() const { return m_iQuantity; } // match: 0x01553AE0
+    // match: 0x01553AE0
+    int GetQuantity() const { return m_iQuantity; }
     // match: 0x01553B20
     bool GetSpawnPickup() const { return m_bSpawnPickup; }
 protected:
@@ -152,7 +156,6 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 // guess: Sniper2_Message_ConvertAIToPlayer: out-of-line functions in Sniper2_StaticMessage_Classes.cpp (3)
 // pdbx: 0x23DDA, 1 bytes
 class Sniper2_Message_ConvertAIToPlayer : public Asura_StaticMessage_Base {
@@ -165,7 +168,6 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 // guess: Sniper2_Message_DisableControls: out-of-line functions in Sniper2_StaticMessage_Classes.cpp (4)
 // pdbx: 0x239F9, 12 bytes
 class Sniper2_Message_DisableControls : public Asura_StaticMessage_Base {
@@ -184,10 +186,8 @@ protected:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 class Sniper2_Message_EnableControls : public Sniper2_Message_DisableControls {
 };
-
 // guess: Sniper2_Message_ForceCrouch: out-of-line functions in Sniper2_StaticMessage_Classes.cpp (3)
 // pdbx: 0x23DD6, 1 bytes
 class Sniper2_Message_ForceCrouch : public Asura_StaticMessage_Base {
@@ -398,13 +398,20 @@ public:
     void ForceStance(bool);
     void ForceAiming(bool);
     void ForceWeapon(bool);
-    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const { return static_cast<SNIPER2_WEAPON_SLOT>(m_uWeaponSlot); } // match: 0x01553820
-    bool GetAimingState() const { return m_bAiming; } // match: 0x01553860
-    Sniper2_ActorStance GetStanceToUse() const { return static_cast<Sniper2_ActorStance>(m_uStance); } // match: 0x015538A0
-    bool IsForcingStance() const { return m_bForceStance; } // match: 0x015538E0
-    bool IsForcingAiming() const { return m_bForceADS; } // match: 0x01553920
-    bool IsForcingWeapon() const { return m_bForceWeapon; } // match: 0x01553960
-    bool IsInstantTransition() const { return m_bInstantTransition; } // match: 0x015539A0
+    // match: 0x01553820
+    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const { return static_cast<SNIPER2_WEAPON_SLOT>(m_uWeaponSlot); }
+    // match: 0x01553860
+    bool GetAimingState() const { return m_bAiming; }
+    // match: 0x015538A0
+    Sniper2_ActorStance GetStanceToUse() const { return static_cast<Sniper2_ActorStance>(m_uStance); }
+    // match: 0x015538E0
+    bool IsForcingStance() const { return m_bForceStance; }
+    // match: 0x01553920
+    bool IsForcingAiming() const { return m_bForceADS; }
+    // match: 0x01553960
+    bool IsForcingWeapon() const { return m_bForceWeapon; }
+    // match: 0x015539A0
+    bool IsInstantTransition() const { return m_bInstantTransition; }
 private:
     /* 0x0000 */ unsigned int m_uWeaponSlot;
     /* 0x0004 */ unsigned int m_uStance;
@@ -415,13 +422,6 @@ private:
     /* 0x000C */ bool m_bInstantTransition;
 public:
 };
-
-
-
-
-
-
-
 
 
 

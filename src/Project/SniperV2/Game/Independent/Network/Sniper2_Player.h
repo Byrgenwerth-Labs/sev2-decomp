@@ -104,11 +104,11 @@ public:
     Sniper2_Actor_InputHandler *GetInputHandler() { return m_pxInputHandler; }
     // match: 0x01675B70
     const Sniper2_Actor_InputHandler *GetInputHandler() const { return m_pxInputHandler; }
-    Sniper2_Actor_Tagging_System *GetTaggingSystem() { return m_pxTaggingSystem; } // match: 0x015343C0
+    // match: 0x015343C0
+    Sniper2_Actor_Tagging_System *GetTaggingSystem() { return m_pxTaggingSystem; }
     const Sniper2_Actor_Tagging_System *GetTaggingSystem() const;
     bool IsLocalPlayer(unsigned int uGuid);
     void SetPuppetGuid(unsigned int uGuid);
-
     // match: 0x014E9BB0
     unsigned int GetPuppetGuid() const { return m_uPuppetGuid; }
     void SendActorCreateMessage(bool bRespawn);
