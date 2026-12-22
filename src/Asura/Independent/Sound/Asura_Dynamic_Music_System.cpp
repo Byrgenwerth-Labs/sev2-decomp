@@ -142,12 +142,12 @@ public:
 
 
 
+
     // match: 0x011A3C00
     bool HitBarBoundary() const { return m_bHitBarBoundaryThisFrame; }
     // match: 0x011A0050
     bool IsPlaying() const { return m_bPlaying; }
-    // match: 0x011A2FB0
-    bool ShouldPlayAfterStateLoad() const { return m_bPlayingSavedState; }
+    bool ShouldPlayAfterStateLoad() const { return m_bPlayingSavedState; } // match: 0x011A2FB0
     bool IsCompleted() const;
     void Pause();
     void Unpause();

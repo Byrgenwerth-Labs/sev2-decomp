@@ -457,10 +457,10 @@ void Asura_ContainerWrapper_ClientInstance::ChangeSkinAndAnim(unsigned int uOldS
 class Asura_Container_ServerFunctor_FindMesh : public Asura_Container_ServerFunctor
 {
 public:
+
     // match: 0x00F150F0
     Asura_Container_ServerFunctor_FindMesh() : m_pxBestMesh(NULL), m_uBestDepth(0xFFFFFFFF) {}
-    // match: 0x00F15170
-    virtual ~Asura_Container_ServerFunctor_FindMesh() {}
+    virtual ~Asura_Container_ServerFunctor_FindMesh() {} // match: 0x00F15170
     // match: 0x00F151D0
     virtual void Process(const Asura_ServerContainerInstance *pxEntry)
     {

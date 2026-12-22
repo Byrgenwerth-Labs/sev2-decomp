@@ -238,6 +238,7 @@ private:
 
 
 
+
 // pdbx: 0xE215, 8 bytes
 class Asura_Event {
 public:
@@ -269,10 +270,8 @@ public:
     ~Asura_Event();
     Asura_Event &operator=(const Asura_Event &xOther);
     bool CanCreateCache(const Asura_EventContextCollection &xContexts) const;
-    // match: 0x00EA9B20
-    Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const { return new Asura_Event::Cache(*this, xContexts); }
-    // match: 0x00EA7C50
-    static void DestroyCache(Asura_Event::Cache *&pxCache) { delete pxCache; pxCache = NULL; }
+    Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const { return new Asura_Event::Cache(*this, xContexts); } // match: 0x00EA9B20
+    static void DestroyCache(Asura_Event::Cache *&pxCache) { delete pxCache; pxCache = NULL; } // match: 0x00EA7C50
     // match: 0x00CFF680
     const Asura_EventCondition *GetCondition() const { return m_pxCondition; }
     // match: 0x00CFF6C0
@@ -282,6 +281,7 @@ private:
     /* 0x0004 */ Asura_EventAction *m_pxAction;
     static const unsigned int s_uChunkVersion;
 };
+
 
 
 
