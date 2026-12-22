@@ -61,8 +61,8 @@ public:
     static void EndGame();
     // match: 0x01678CE0
     static void SetEndGameReason(const Sniper2_Message_EndLevel *pxMsgData) { s_xMessageEndLevel = *pxMsgData; }
+
     // match: 0x01671C60
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static const Sniper2_Message_EndLevel &GetEndGameReason() { return s_xMessageEndLevel; }
     static void ContinueFromCheckPoint();
     static void ContinueToNextLevel();
