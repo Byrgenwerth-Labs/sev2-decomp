@@ -53,7 +53,7 @@ public:
 class Sniper2_Message_HUD_Prompt_Request : public Asura_StaticMessage_Base {
 public:
     void Initialise(Asura_StaticMessage *pxMessage);
-    unsigned int GetKeyID() const;
+    unsigned int GetKeyID() const { return m_uPromptID; }
 protected:
     /* 0x0000 */ unsigned int m_uPromptID;
     static char *s_szControlMaps[55];
@@ -71,10 +71,10 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetPageID() const;
-    unsigned int GetTextID() const;
-    bool UseTimer() const;
-    bool HighPriority() const;
+    unsigned int GetPageID() const { return m_uPageHash; }
+    unsigned int GetTextID() const { return m_uTextHash; }
+    bool UseTimer() const { return m_bUseTimer; }
+    bool HighPriority() const { return m_bPriorityPrompt; }
     typedef Sniper2_Message_HUD_Prompt_Request PARENT;
 private:
     /* 0x0004 */ bool m_bUseCustomText;

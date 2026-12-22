@@ -9,7 +9,7 @@ public:
     static void Shutdown();
     static void AddCommandConsoleVars();
     static void SetAutoRespawn(bool);
-    static bool GetAutoRespawn();
+
     static void SetTimeLimitSecs(unsigned int uTimeLimitSecs);
     // match: 0x01500EE0
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
@@ -34,8 +34,8 @@ public:
 
 
 
-
-
+    // match: 0x01682D50
+    static bool GetAutoRespawn() { return s_bAutoRespawn; }
 
 
 

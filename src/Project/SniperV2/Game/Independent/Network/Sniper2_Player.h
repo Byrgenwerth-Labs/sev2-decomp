@@ -3,7 +3,6 @@
 #include "Camera/Sniper2_Bullet_Camera.h"
 #include "Camera/Sniper2_Spectator_Camera.h"
 #include "Network/Asura_Player.h"
-
 class Asura_Chunk_Memory_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
@@ -15,7 +14,8 @@ class Sniper2_BulletPathNode;
 class Sniper2_Dynamic_Audio;
 class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_ServerEntity_Actor;
-// pdbx: 0x247AE, 3892 bytes
+// vtable: 0x019FDC28
+// vtable: 0x019FDC98
 class Sniper2_Player : public Asura_Entity_Player {
 public:
     typedef Asura_Entity_Player PARENT;
@@ -114,8 +114,13 @@ public:
     void SendPlayerPausedMessage(bool bPaused);
     void SendLoadoutConfirmMessage();
     void WriteToLoadoutStream(Asura_Chunk_Memory_Stream &xStream);
-    float GetRespawnTimeSecs();
-    void RequestRespawn();
+
+
+
+    // match: 0x01685050
+    float GetRespawnTimeSecs() { return m_fRespawnTimer; }
+    // match: 0x016851D0
+    void RequestRespawn() { m_bRequestRespawn = true; }
     void SetBulletCamThreshold(float fShotBulletCamScore);
     float GetBulletCamThreshold() const;
     bool CanActivateBulletCam(float fShotBulletCamScore, bool bIgnoreThreshold) const;
@@ -135,11 +140,6 @@ public:
     static void Platform_PostRenderAwarenessMeter();
     static void RenderPlayerCoordinates();
     void RenderAimingAid() const;
-
-
-
-
-
 
 
 
@@ -182,22 +182,36 @@ private:
     static Asura_Hashed_List<Sniper2_Player> s_xList;
 };
 
+
+
+
+
+
+
+
+
+
 // pdbx: 0x235E7, 8 bytes
 class Sniper2_MsgData_PlayerConnected : public Asura_MsgData_PlayerConnected {
 public:
-    void SetPlayerReady(bool bReady);
     bool GetPlayerReady() const;
-    void SetIsRestarting(bool bIsRestarting);
+    // match: 0x01683DB0
+    void SetPlayerReady(bool bReady) { m_bPlayerReady = bReady; }
+    // match: 0x01683E00
+    void SetIsRestarting(bool bIsRestarting) { m_bIsRestarting = bIsRestarting; }
     bool GetIsRestarting() const;
 private:
     /* 0x0004 */ bool m_bPlayerReady;
     /* 0x0005 */ bool m_bIsRestarting;
 };
 
+
 // pdbx: 0xB2D6, 8 bytes
 class Sniper2_PlayerLoadout_Confirm {
 public:
-    Sniper2_PlayerLoadout_Confirm();
+
+    // match: 0x016863B0
+    Sniper2_PlayerLoadout_Confirm() : m_uPlayerGuid(ASURA_GUID_UNREGISTERED), m_uLoadoutField(0) {}
     void SetPlayer(unsigned int);
     unsigned int GetPlayer() const;
     void SetLoadoutBP(unsigned int);
@@ -210,7 +224,14 @@ public:
     unsigned int GetItemOverride(unsigned int uItemIndex) const;
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+
+
+
+
+
+
+    // match: 0x016862A0
+    static unsigned char GetNumFields() { return 2; }
 private:
     /* 0x0000 */ unsigned int m_uPlayerGuid;
     union {

@@ -1,5 +1,5 @@
 #pragma once
-
+const unsigned int uSNIPER2_CHEAT_PLAYER_SHOWCOORDINATES = 0x745C0D4C; // guess: with the cheat system it is tested by
 template <typename T1, typename T2> class Asura_Collection_Map;
 
 // guess: Sniper2_Cheat_System: out-of-line functions in Sniper2_Cheat_System.cpp (6)

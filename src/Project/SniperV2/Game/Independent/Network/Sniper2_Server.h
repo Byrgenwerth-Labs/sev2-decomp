@@ -7,6 +7,8 @@ class Asura_Chunk_Memory_Stream;
 class Asura_Message;
 class Sniper2_ServerEntity_PlayerInfo;
 
+const unsigned int ASURA_GUID_FIRSTPLAYER = 1000; // guess: narrowest header of its users, the player and server units
+
 // 0x24CD7: 1 bytes, unique name VSniper2_Server@@, property 0x0236
 class Sniper2_Server {
 public:
@@ -59,4 +61,10 @@ private:
     static Asura_LinkList<AwaitingInitialisationData *> s_xClientsInitialising;
     static float s_fAllClientsInitialisedDelay;
     static bool s_bClientsInitialised;
+};
+
+// guess: sent by Sniper2_Player.cpp, handled by Sniper2_Server.cpp
+class Sniper2_Message_CreatePlayerActor {
+public:
+    /* 0x0000 */ bool m_bRespawn;
 };
