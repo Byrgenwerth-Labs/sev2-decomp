@@ -32,32 +32,32 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 #include "Network/Sniper2_Player.h"
-
-static float dbg_fCameraRadius = 0.08f; // data: 0x01A3A260
-static float dbg_fDefaultXRayRadius = 0.2f; // data: 0x01A3A264
-static float dbg_fDefaultInnerXRayRadius = 0.15f; // data: 0x01A3A268
-static float dbg_fDefaultInnerXRayExpandTimeProportion = 0.3f; // data: 0x01A3A26C
-static float dbg_fChasePathMovementQueryProportionalStep = 0.05f; // data: 0x01A3A270
-
+// data: 0x01A3A260
+static float dbg_fCameraRadius = 0.08f;
+// data: 0x01A3A264
+static float dbg_fDefaultXRayRadius = 0.2f;
+// data: 0x01A3A268
+static float dbg_fDefaultInnerXRayRadius = 0.15f;
+// data: 0x01A3A26C
+static float dbg_fDefaultInnerXRayExpandTimeProportion = 0.3f;
+// data: 0x01A3A270
+static float dbg_fChasePathMovementQueryProportionalStep = 0.05f;
 const float fEPSILON = 1.0e-5f;
 const float fDEFAULT_FOV_DEG = 46.7f;
-
-
-
-static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_StartPhase_ViewFirer> g_xAsura_AbstractClassFactory_Registration47; // data: 0x01E682BC
-static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_TravelPhase_Chase> g_xAsura_AbstractClassFactory_Registration48; // data: 0x01E682C0
-static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_TravelPhase_ViewBoth> g_xAsura_AbstractClassFactory_Registration49; // data: 0x01E682C4
-static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_CircleImpact> g_xAsura_AbstractClassFactory_Registration50; // data: 0x01E682C8
-static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_ExplosiveXRay> g_xAsura_AbstractClassFactory_Registration51; // data: 0x01E682CC
-static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_MultipleKill> g_xAsura_AbstractClassFactory_Registration52; // data: 0x01E682D0
-static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_Cutscene> g_xAsura_AbstractClassFactory_Registration53; // data: 0x01E682D4
-
-
-
-
-
-
-
+// data: 0x01E682BC
+static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_StartPhase_ViewFirer> g_xAsura_AbstractClassFactory_Registration47;
+// data: 0x01E682C0
+static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_TravelPhase_Chase> g_xAsura_AbstractClassFactory_Registration48;
+// data: 0x01E682C4
+static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_TravelPhase_ViewBoth> g_xAsura_AbstractClassFactory_Registration49;
+// data: 0x01E682C8
+static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_CircleImpact> g_xAsura_AbstractClassFactory_Registration50;
+// data: 0x01E682CC
+static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_ExplosiveXRay> g_xAsura_AbstractClassFactory_Registration51;
+// data: 0x01E682D0
+static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_MultipleKill> g_xAsura_AbstractClassFactory_Registration52;
+// data: 0x01E682D4
+static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_HitPhase_Cutscene> g_xAsura_AbstractClassFactory_Registration53;
 // match: 0x0177B950
 Sniper2_BulletCam_Phase::Sniper2_BulletCam_Phase()
 : m_xOwner(Sniper2_Game_Core::GetPlayer()->GetBulletCamera())
@@ -1142,8 +1142,8 @@ static float SetupTemporaryTrackingPath(const Sniper2_BulletPathNode *pxNodes, u
 }
 
 
-
 // match: 0x01781730
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_BulletCam_TravelPhase_Chase::Validate(const Sniper2_BulletPathNode *pxNodes, unsigned int uFirstRelevantNode, unsigned int uLastRelevantNode, bool bMPSync)
 {
     if (!PARENT::Validate(pxNodes, uFirstRelevantNode, uLastRelevantNode, bMPSync))
@@ -2038,7 +2038,7 @@ void Sniper2_BulletCam_HitPhase_CircleImpact::UpdatePositions(Asura_Vector_3 &xB
 
 
 
-
+// data: 0x01E682E0
 static Asura_Vector_3 xDOWN(0.0f, 1.0f, 0.0f);
 
 // match: 0x01785C20
@@ -2661,13 +2661,13 @@ void Sniper2_BulletCam_HitPhase_ExplosiveXRay::InitialiseFromMainBlueprint(const
     m_uMaxDamagedBodyParts = Asura_Maths::Min<unsigned int>(m_uMaxDamagedBodyParts, uSNIPER2_MAX_DAMAGED_BODY_PARTS);
     m_uMinDamagedBodyParts = Asura_Maths::Min<unsigned int>(m_uMinDamagedBodyParts, m_uMaxDamagedBodyParts);
 }
-
-
-
-
-
-
-
+// guess: ExplodablePartsSearchData: placed in the gap above its only user
+// pdbx: 0x106DF, 20 bytes
+struct ExplodablePartsSearchData {
+    /* 0x0000 */ unsigned int m_uBlueprintID;
+    /* 0x0004 */ Asura_Vector_3 m_xPosition;
+    /* 0x0010 */ float m_fDistanceFromSource;
+};
 // match: 0x017884D0
 void Sniper2_BulletCam_HitPhase_ExplosiveXRay::SetupBodyPartDamage()
 {
@@ -2886,7 +2886,7 @@ void Sniper2_BulletCam_HitPhase_MultipleKill::UpdatePositions(Asura_Vector_3 &xB
         float fEndDist = m_xOwner.GetTotalDist();
         if (m_axVictimDefinitions[m_uCurrentVictim].m_fImpactTime > fEPSILON)
         {
-            float fDist = (1.0f - fBlockElapsed / m_axVictimDefinitions[m_uCurrentVictim].m_fImpactTime) * m_axVictimStates[m_uCurrentVictim].m_fBulletInitialImpactOffset + fEndDist;
+            float fDist = m_axVictimStates[m_uCurrentVictim].m_fBulletInitialImpactOffset * (1.0f - fBlockElapsed / m_axVictimDefinitions[m_uCurrentVictim].m_fImpactTime) + fEndDist;
             xBulletPos = Sniper2_Tracking_Camera_Path::GetPosition(false, fDist);
         }
         else
@@ -2985,8 +2985,8 @@ void Sniper2_BulletCam_HitPhase_MultipleKill::UpdatePositions(Asura_Vector_3 &xB
 
 
 
-
 // match: 0x0178B7C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static bool MultipleKillSingleStepMovementQuery(const Asura_Vector_3 &xLastCameraPosition, const Asura_Matrix_3x3 &xBulletMatrix, const Asura_Vector_3 &xBasePos, const Asura_OBB &xOBB, float fCurrentAngle, float fCurrentCamOffset, unsigned short usFlagsToIgnore, int iHandleToIgnore, Asura_Vector_3 &xCameraPos)
 {
     float fSin, fCos;
@@ -3128,8 +3128,8 @@ bool Sniper2_BulletCam_HitPhase_MultipleKill::Validate(const Sniper2_BulletPathN
             {
                 xBulletPos = Sniper2_Tracking_Camera_Path::GetPosition(false, fSplineDistance + m_axVictimStates[u].m_fBulletInitialImpactOffset + fCurrentOffset);
                 float fTimeProportion = (m_axVictimDefinitions[u].m_fDuration > fEPSILON) ? fCurrentTime / m_axVictimDefinitions[u].m_fDuration : 0.0f;
-                float fCurrentAngle = fAngleChange * fTimeProportion + m_axVictimDefinitions[u].m_fInitialAngleFromShot;
-                float fCurrentCamOffset = fOffsetChange * fTimeProportion + m_axVictimDefinitions[u].m_fInitialOffset;
+                float fCurrentAngle = m_axVictimDefinitions[u].m_fInitialAngleFromShot + fAngleChange * fTimeProportion;
+                float fCurrentCamOffset = m_axVictimDefinitions[u].m_fInitialOffset + fOffsetChange * fTimeProportion;
                 bFailed |= !MultipleKillSingleStepMovementQuery(xLastCameraPosition, xBulletMatrix, xBulletPos, xOBB, fCurrentAngle, fCurrentCamOffset, usFlagsToIgnore, iHandleToIgnore, xCameraPos);
                 fCurrentOffset += fStep;
                 fCurrentTime += fTimeStep;
@@ -3137,13 +3137,13 @@ bool Sniper2_BulletCam_HitPhase_MultipleKill::Validate(const Sniper2_BulletPathN
             }
             xBulletPos = pxNodes[auVictimNodes[u]].m_xPos;
             float fImpactProportion = (m_axVictimDefinitions[u].m_fDuration > fEPSILON) ? m_axVictimDefinitions[u].m_fImpactTime / m_axVictimDefinitions[u].m_fDuration : 0.0f;
-            float fAngle = fAngleChange * fImpactProportion + m_axVictimDefinitions[u].m_fInitialAngleFromShot;
-            float fCamOffset = fOffsetChange * fImpactProportion + m_axVictimDefinitions[u].m_fInitialOffset;
+            float fAngle = m_axVictimDefinitions[u].m_fInitialAngleFromShot + fAngleChange * fImpactProportion;
+            float fCamOffset = m_axVictimDefinitions[u].m_fInitialOffset + fOffsetChange * fImpactProportion;
             bFailed |= !MultipleKillSingleStepMovementQuery(xLastCameraPosition, xBulletMatrix, xBulletPos, xOBB, fAngle, fCamOffset, usFlagsToIgnore, iHandleToIgnore, xCameraPos);
             xLastCameraPosition = xCameraPos;
             unsigned int uLastNode = (u == m_uNumVictims - 1) ? uLastRelevantNode : auVictimNodes[u + 1];
             if (uLastNode == auVictimNodes[u])
-            {
+            { // RULE-EXCEPTION: R17, the target jumps over the else from an empty then-branch
                 // The bullet stops in this victim, there is no path after the impact to test.
             }
             else
@@ -3164,8 +3164,8 @@ bool Sniper2_BulletCam_HitPhase_MultipleKill::Validate(const Sniper2_BulletPathN
                 {
                     xBulletPos = Sniper2_Tracking_Camera_Path::GetPosition(false, fCurrentOffset);
                     float fTimeProportion = (m_axVictimDefinitions[u].m_fDuration > fEPSILON) ? fCurrentTime / m_axVictimDefinitions[u].m_fDuration : 0.0f;
-                    float fCurrentAngle = fAngleChange * fTimeProportion + m_axVictimDefinitions[u].m_fInitialAngleFromShot;
-                    float fCurrentCamOffset = fOffsetChange * fTimeProportion + m_axVictimDefinitions[u].m_fInitialOffset;
+                    float fCurrentAngle = m_axVictimDefinitions[u].m_fInitialAngleFromShot + fAngleChange * fTimeProportion;
+                    float fCurrentCamOffset = m_axVictimDefinitions[u].m_fInitialOffset + fOffsetChange * fTimeProportion;
                     bFailed |= !MultipleKillSingleStepMovementQuery(xLastCameraPosition, xBulletMatrix, xBulletPos, xOBB, fCurrentAngle, fCurrentCamOffset, usFlagsToIgnore, iHandleToIgnore, xCameraPos);
                     fCurrentOffset += fStep;
                     fCurrentTime += fTimeStep;
@@ -3202,9 +3202,9 @@ bool Sniper2_BulletCam_HitPhase_MultipleKill::Validate(const Sniper2_BulletPathN
             {
                 float fOffsetDifference = m_axVictimDefinitions[u].m_fFinalOffset - m_axVictimDefinitions[u].m_fInitialOffset;
                 float fProportion = pxBestRange->m_fAngleEnd / fRotationRange;
-                m_axVictimDefinitions[u].m_fFinalOffset = fOffsetDifference * fProportion + m_axVictimDefinitions[u].m_fInitialOffset;
+                m_axVictimDefinitions[u].m_fFinalOffset = m_axVictimDefinitions[u].m_fInitialOffset + fOffsetDifference * fProportion;
                 fProportion = pxBestRange->m_fAngleStart / fRotationRange;
-                m_axVictimDefinitions[u].m_fInitialOffset += fOffsetDifference * fProportion;
+                m_axVictimDefinitions[u].m_fInitialOffset = m_axVictimDefinitions[u].m_fInitialOffset + fOffsetDifference * fProportion;
             }
             Sniper2_Rotating_Camera_Analyser::Shutdown();
         }
@@ -3328,7 +3328,7 @@ void Sniper2_BulletCam_HitPhase_MultipleKill::GetXRayPosition(Asura_Vector_3 &xP
 {
     xOri = m_xOwner.GetBulletOriMatrix();
     fRadius = dbg_fDefaultXRayRadius * m_fXRayFade;
-    if ((m_uCurrentVictim == 0) && (m_fElapsedTime >= m_fExitTime))
+    if ((m_uCurrentVictim != 0) || (m_fElapsedTime >= m_fExitTime))
     {
         xPos = m_xFirstExitPosition;
     }
@@ -3375,8 +3375,8 @@ void Sniper2_BulletCam_HitPhase_MultipleKill::GetInnerXRayPosition(Asura_Vector_
                 }
             }
         }
-        fRadius *= m_fXRayFade;
     }
+    fRadius *= m_fXRayFade;
 }
 
 
@@ -3412,7 +3412,7 @@ float Sniper2_BulletCam_HitPhase_MultipleKill::GetFieldOfView() const
 
     float fFOVChange = m_axVictimDefinitions[m_uCurrentVictim].m_fFinalFOV - m_axVictimDefinitions[m_uCurrentVictim].m_fInitialFOV;
 
-    return fFOVChange * fProportion + m_axVictimDefinitions[m_uCurrentVictim].m_fInitialFOV;
+    return m_axVictimDefinitions[m_uCurrentVictim].m_fInitialFOV + fFOVChange * fProportion;
 }
 // match: 0x0178C020
 void Sniper2_BulletCam_HitPhase_MultipleKill::InitialiseFromMainBlueprint(const Asura_Blueprint *pxMainBlueprint)

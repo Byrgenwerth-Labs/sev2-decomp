@@ -641,14 +641,6 @@ public:
     typedef Sniper2_BulletCam_HitPhase PARENT;
 };
 
-// guess: ExplodablePartsSearchData: read by 1 modules; narrowest common header (2 readers)
-// pdbx: 0x106DF, 20 bytes
-struct ExplodablePartsSearchData {
-    /* 0x0000 */ unsigned int m_uBlueprintID;
-    /* 0x0004 */ Asura_Vector_3 m_xPosition;
-    /* 0x0010 */ float m_fDistanceFromSource;
-};
-
 // guess: Sniper2_SynchronisedBulletCam_Data: read by 1 modules; narrowest common header (2 readers)
 // pdbx: 0xB206, 964 bytes
 class Sniper2_SynchronisedBulletCam_Data {
