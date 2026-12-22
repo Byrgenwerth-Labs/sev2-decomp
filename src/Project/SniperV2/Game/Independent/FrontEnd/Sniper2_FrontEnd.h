@@ -43,13 +43,13 @@ public:
     static void AddCommands();
     static void CustomiseMainLoop(bool bAdd);
     static void StartAsyncLoad(bool bInitialiseAsyncLoader, bool bSetLoadingScreen);
-    static bool IsLoading();
     static void RequestIIS();
-    static bool GetHasPassedThroughMainMenu();
+    // match: 0x014E7A20
+    static bool IsLoading() { return s_eState == SNIPER2_FRONTEND_LOADING_FRONTEND; }
     static void SetRequestedIIS(bool);
-
     static bool GetCheatUnlockLevels();
-
+    // match: 0x014E7B20
+    static bool GetHasPassedThroughMainMenu() { return s_bPassedThroughMainMenu; }
     // match: 0x014F5A50
     static bool GetHasRequestedIIS() { return s_bRequestedIIS; }
 private:

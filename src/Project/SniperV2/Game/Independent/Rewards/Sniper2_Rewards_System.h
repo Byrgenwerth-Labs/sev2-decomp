@@ -4,8 +4,6 @@ const unsigned int uSNIPER2_EVENT_LEVELCOMPLETE = 0x13E508BD; // guess: placemen
 
 class Sniper2_Rewards_System {
 public:
-    static void Initialise();
-
 
 
 
@@ -195,6 +193,8 @@ public:
 
     // match: 0x014F5760
     static void Update() { }
+    // match: 0x014E6380
+    static void Initialise() { }
     // match: 0x014F1190
     static void HandleEvent(unsigned int, int) { }
     // match: 0x014EFF50

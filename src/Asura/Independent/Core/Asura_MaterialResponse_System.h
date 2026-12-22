@@ -775,3 +775,10 @@ inline Asura_MaterialResponse_OverrideMap *Asura_MaterialResponse_System::GetOve
         return NULL;
     }
 }
+
+
+// match: 0x014E64F0
+inline unsigned int Asura_MaterialResponse::GetSurfaceTypeHash() const
+{
+    return m_uSurfaceTypeHash == 0 ? Asura_MaterialResponse_System::GetDefaultSurfaceTypeHash() : m_uSurfaceTypeHash;
+}

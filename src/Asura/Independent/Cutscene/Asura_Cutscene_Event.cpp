@@ -530,20 +530,16 @@ void Asura_Cutscene_Event_AnimationChange::PreDestructionCleanup(Asura_Cutscene 
 int Asura_Cutscene_Event_AnimationChange::ConvertAnimationChangeFlags(int iFlags)
 {
     int iControllerFlags = 1;
-    if (iFlags & 1) {
-        iControllerFlags |= 0x10000;
-    }
-    if (iFlags & 4) {
-        iControllerFlags |= 0x20000;
-    }
-    if (iFlags & 0x400) {
-        iControllerFlags |= 0x40000;
-    }
-    if (iFlags & 0x40) {
-        iControllerFlags |= 0x300000;
-    }
+    if (iFlags & 1) { iControllerFlags |= 0x10000; }
+    if (iFlags & 4) { iControllerFlags |= 0x20000; }
+    if (iFlags & 0x400) { iControllerFlags |= 0x40000; }
+    if (iFlags & 0x40) { iControllerFlags |= 0x300000; }
     return iControllerFlags;
 } // pdbx: the closing brace's line entry is line 538
+
+
+
+
 // match: 0x00D3C180
 Asura_Cutscene_Event_SecondaryAnimation::Asura_Cutscene_Event_SecondaryAnimation(Asura_Cutscene *pxCutscene)
     : Asura_Cutscene_Event_AnimationChange(pxCutscene)
@@ -553,6 +549,10 @@ Asura_Cutscene_Event_SecondaryAnimation::Asura_Cutscene_Event_SecondaryAnimation
     m_fDuration = 0.0f;
     m_uAnimControllerHash = 0u;
 } // pdbx: the closing brace's line entry is line 551
+
+
+
+
 
 
 
@@ -1687,11 +1687,8 @@ void Asura_Cutscene_Event_ChangePlayerCameraControl::UpdateAfterTrigger(Asura_Cu
 
 // match: 0x00D401F0
 Asura_Cutscene_Event_GUIMenu::Asura_Cutscene_Event_GUIMenu(Asura_Cutscene *pxCutscene)
-    : Asura_Cutscene_Event(25, pxCutscene), m_uGUIMenuHash(0u)
+    : Asura_Cutscene_Event(25, pxCutscene), m_uGUIMenuHash(0u), m_fDuration(0.0f), m_fLastUpdateTime(0.0f), m_bInitialised(false)
 {
-    m_fDuration = 0.0f;
-    m_fLastUpdateTime = 0.0f;
-    m_bInitialised = false;
 } // pdbx: the closing brace's line entry is line 1692
 // match: 0x00D40360
 void Asura_Cutscene_Event_GUIMenu::InitPage()
@@ -1703,6 +1700,8 @@ void Asura_Cutscene_Event_GUIMenu::InitPage()
 void Asura_Cutscene_Event_GUIMenu::DeInitPage()
 {
     if (m_bInitialised == true) {
+
+
         Asura_GUIMenu_System::DispatchMessageA(m_uGUIMenuHash, 0u, 8u, 0u, 0u);
         m_bInitialised = false;
     }
@@ -1711,17 +1710,18 @@ void Asura_Cutscene_Event_GUIMenu::DeInitPage()
 void Asura_Cutscene_Event_GUIMenu::UpdateAfterTrigger(Asura_Cutscene *pxCutscene)
 {
     if (m_fTriggerTime + m_fDuration > pxCutscene->Timer) {
+
         if (m_bInitialised == true) {
+
             m_fLastUpdateTime = pxCutscene->Timer;
         }
-        return;
     }
-    if (m_bInitialised == true) {
+    else if (m_bInitialised == true) {
+
+
         DeInitPage();
     }
 } // pdbx: the closing brace's line entry is line 1724
-
-
 // match: 0x00D40500
 void Asura_Cutscene_Event_GUIMenu::RenderAfterTrigger(Asura_Cutscene *pxCutscene)
 {
