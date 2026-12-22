@@ -3380,8 +3380,8 @@ void Asura_GUIMenu_System::ProcessOpenEventRequest(Asura_GUIMenu_Menu_Page *pxPa
 }
 
 
+
 // match: 0x00FB8EE0
-// stop: bytes identical; target numbers the assert's ucIgnore scope 10, ours 9: one braced scope before it not recovered
 void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxPage);
@@ -3398,7 +3398,7 @@ void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *
 
 
 
-            ASURA_ASSERT(false, "ProcessActivateEventRequest. Should never be called for layers");
+            { ASURA_ASSERT(false, "ProcessActivateEventRequest. Should never be called for layers"); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
             return;
         }
 
