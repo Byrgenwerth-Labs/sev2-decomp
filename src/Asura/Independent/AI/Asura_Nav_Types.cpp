@@ -8,7 +8,7 @@
 #include "BehaviourTrees/Axon_BehaviourTree_Types.h"
 
 // data: 0x01A2C0D8
-float dbg_fExtraNearestPositionDistanceToLookAhead = 5.0f;
+static float dbg_fExtraNearestPositionDistanceToLookAhead = 5.0f;
 // data: 0x01A3D8C4
 Asura_ResizingMempool *Asura_Navigation::s_pxPathPointsMempool = NULL;
 // data: 0x01A3D8EC
@@ -226,22 +226,23 @@ void Asura_Navigation::PathPoint::Initialise()
     m_ucFlags = 0;
     m_xPosition = Asura_Maths::ZeroVector3;
 }
+
 // match: 0x00B5A960
-// stop: relocation CRC 0x0B137485 vs 0xDEA3D822 (data CRC and all bytes/referents match; ucIgnore scope counter)
 void Asura_Navigation::PathPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
+
     if (uVersion == 0u) {
+
         xStream >> m_usWPID;
         xStream >> m_ucLinkIndex;
         xStream >> m_ucFlags;
         xStream >> m_xPosition;
-        return;
+
+    } else {
+
+        ASURA_ASSERTF(false, "Asura_Navigation::PathPoint::ReadConfigFromChunkStream - unhanded chunk version (%u)", uVersion);
     }
-
-
-
-    ASURA_ASSERTF(false, "Asura_Navigation::PathPoint::ReadConfigFromChunkStream - unhanded chunk version (%u)", uVersion);
 }
 // match: 0x00B5AAC0
 // Asura_Navigation::PathPoint::WriteToChunkStream
@@ -255,7 +256,6 @@ void Asura_Navigation::PathPoint::WriteToChunkStream(Asura_Chunk_Stream &xStream
 } // pdbx: the closing brace's line entry is line 256
 // data: 0x01A3D948
 Asura_LinkList<Asura_Navigation::AStarData> Asura_Navigation::AStarData::s_xAStarDataList; // dynamic initializer 0x018BB570
-
 
 
 
@@ -1358,40 +1358,40 @@ bool Asura_Navigation::FromToCombinedPathFindFunctor::IsBaseOrDerivativeOf(const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_FROMTO_COMBINED) ? true : Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 1360
+
 // match: 0x00B5E960
-// stop: relocation CRC 0x08DCCFAA vs 0x0F5ABD84 (data CRC and all bytes/referents match; scope/$T counter)
 void Asura_Navigation::FromToCombinedPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams) {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
+
     if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_FROMTOCOMBINED)) {
+
         const Asura_Navigation::FromToCombinedNFParams &xFTCNFParams = static_cast<const Asura_Navigation::FromToCombinedNFParams &>(xParams);
         m_bUseLOF = xFTCNFParams.m_bUseLOF;
         m_fLOFWeight = xFTCNFParams.m_fLOFWeight;
         m_bHasLOF = xFTCNFParams.m_bHasLOF;
         Asura_Any_Type xAnyType;
         Asura_Vector_3 xLOFToPosition;
-        if (xFTCNFParams.m_xLOFToPosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
-            if (xAnyType.CopyTo<Asura_Vector_3>(xLOFToPosition)) {
-                m_uLOFToWPID = Asura_AI_Navigation_System::GetNearestWaypointID(xLOFToPosition, GetTestParams());
-            }
+        if (xFTCNFParams.m_xLOFToPosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<Asura_Vector_3>(xLOFToPosition)) {
+
+            m_uLOFToWPID = Asura_AI_Navigation_System::GetNearestWaypointID(xLOFToPosition, GetTestParams());
         }
+
         m_bUseOpenClosed = xFTCNFParams.m_bUseOpenClosed;
         m_fOCWeight = xFTCNFParams.m_fOCWeight;
         m_fOCIdealDistance = xFTCNFParams.m_fOCIdealDistance;
+
         m_bUseAvoid = xFTCNFParams.m_bUseAvoid;
         m_fAvoidWeight = xFTCNFParams.m_fAvoidWeight;
-        if (xFTCNFParams.m_xAvoidRange.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
-            if (xAnyType.CopyTo<float>(m_fAvoidRangeSq)) {
-                m_fAvoidRangeSq = m_fAvoidRangeSq * m_fAvoidRangeSq;
-            }
+        if (xFTCNFParams.m_xAvoidRange.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<float>(m_fAvoidRangeSq)) {
+
+            m_fAvoidRangeSq = m_fAvoidRangeSq * m_fAvoidRangeSq;
         }
         if (xFTCNFParams.m_xAvoidPosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
+
             xAnyType.CopyTo<Asura_Vector_3>(m_xAvoidPosition);
         }
     }
 } // pdbx: the closing brace's line entry is line 1394
-
-
-
 
 
 
@@ -2063,40 +2063,40 @@ bool Asura_Navigation::AwayFromCombinedPathFindFunctor::IsBaseOrDerivativeOf(con
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_COMBINED) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2065
+
 // match: 0x00B60A60
-// stop: relocation CRC 0x42BDCFC3 vs 0x453BBDED (data CRC and all bytes/referents match; scope/$T counter)
 void Asura_Navigation::AwayFromCombinedPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams) {
     Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(xOwnerBehaviour, xParams);
+
     if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMCOMBINED)) {
+
         const Asura_Navigation::AwayFromCombinedNFParams &xAFCNFParams = static_cast<const Asura_Navigation::AwayFromCombinedNFParams &>(xParams);
         m_bUseLOF = xAFCNFParams.m_bUseLOF;
         m_fLOFWeight = xAFCNFParams.m_fLOFWeight;
         m_bHasLOF = xAFCNFParams.m_bHasLOF;
         Asura_Any_Type xAnyType;
         Asura_Vector_3 xLOFToPosition;
-        if (xAFCNFParams.m_xLOFToPosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
-            if (xAnyType.CopyTo<Asura_Vector_3>(xLOFToPosition)) {
-                m_uLOFToWPID = Asura_AI_Navigation_System::GetNearestWaypointID(xLOFToPosition, GetTestParams());
-            }
+        if (xAFCNFParams.m_xLOFToPosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<Asura_Vector_3>(xLOFToPosition)) {
+
+            m_uLOFToWPID = Asura_AI_Navigation_System::GetNearestWaypointID(xLOFToPosition, GetTestParams());
         }
+
         m_bUseOpenClosed = xAFCNFParams.m_bUseOpenClosed;
         m_fOCWeight = xAFCNFParams.m_fOCWeight;
         m_fOCIdealDistance = xAFCNFParams.m_fOCIdealDistance;
+
         m_bUseAvoid = xAFCNFParams.m_bUseAvoid;
         m_fAvoidWeight = xAFCNFParams.m_fAvoidWeight;
-        if (xAFCNFParams.m_xAvoidRange.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
-            if (xAnyType.CopyTo<float>(m_fAvoidRangeSq)) {
-                m_fAvoidRangeSq = m_fAvoidRangeSq * m_fAvoidRangeSq;
-            }
+        if (xAFCNFParams.m_xAvoidRange.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<float>(m_fAvoidRangeSq)) {
+
+            m_fAvoidRangeSq = m_fAvoidRangeSq * m_fAvoidRangeSq;
         }
         if (xAFCNFParams.m_xAvoidPosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty)) {
+
             xAnyType.CopyTo<Asura_Vector_3>(m_xAvoidPosition);
         }
     }
 } // pdbx: the closing brace's line entry is line 2099
-
-
-
 
 
 
