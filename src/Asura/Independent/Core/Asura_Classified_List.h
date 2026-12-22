@@ -162,15 +162,17 @@ bool Asura_Classified_List<T>::RemoveFromList(const T *pxObject)
         return false;
     }
 }
+// match: 0x00C26EB0
 template <typename T>
 T *Asura_Classified_List<T>::FindObject(unsigned int uGuid, bool bIgnoreDestroyedEntities) const
 {
-    return m_xHashedObjects.FindObject(uGuid, bIgnoreDestroyedEntities); // match: 0x00C26EB0
+    return m_xHashedObjects.FindObject(uGuid, bIgnoreDestroyedEntities);
 }
+// match: 0x00D76BA0
 template <typename T>
 void Asura_Classified_List<T>::Reset()
 {
-    m_xHashedObjects.Clear(); // match: 0x00D76BA0
+    m_xHashedObjects.Clear();
     for (Asura_Hashed_List_It<Asura_Classified_List_ClassMarker<T> > xCMIter(m_xClassMarkers, true); !xCMIter.Done(); xCMIter.Next()) {
         Asura_ClassifiedList_System::FreeClassMarker(xCMIter.GetCurrent());
     }
@@ -183,8 +185,6 @@ void Asura_Classified_List<T>::Reset()
     }
     m_pxClassifiedList = NULL;
 }
-
-
 
 
 // match: 0x00D8A570

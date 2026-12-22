@@ -86,37 +86,41 @@ public:
 
 
 
-
-
-        Status(const bool bActive, const bool bFrozen) : m_ucState(0) { SetActive(bActive); SetFrozen(bFrozen); } // match: 0x00D6D400
-        Status(const Asura_Entity::Status &xOther) : m_ucState(xOther.m_ucState) {} // match: 0x00D6DEB0
-        Status(Asura_Entity::Status xStatus1, Asura_Entity::Status xStatus2) : m_ucState(xStatus1.m_ucState) { Merge(xStatus2); } // match: 0x00D6DF00
+        // match: 0x00D6D400
+        Status(const bool bActive, const bool bFrozen) : m_ucState(0) { SetActive(bActive); SetFrozen(bFrozen); }
+        // match: 0x00D6DEB0
+        Status(const Asura_Entity::Status &xOther) : m_ucState(xOther.m_ucState) {}
+        // match: 0x00D6DF00
+        Status(Asura_Entity::Status xStatus1, Asura_Entity::Status xStatus2) : m_ucState(xStatus1.m_ucState) { Merge(xStatus2); }
     private: Status();
     public:
-        Asura_Entity::Status &operator=(const Asura_Entity::Status &xOther) { m_ucState = xOther.m_ucState; return *this; } // match: 0x00D71A70
+        // match: 0x00D71A70
+        Asura_Entity::Status &operator=(const Asura_Entity::Status &xOther) { m_ucState = xOther.m_ucState; return *this; }
         bool operator==(const Asura_Entity::Status &) const;
-
-        bool operator!=(const Asura_Entity::Status &xOther) const { return m_ucState != xOther.m_ucState; } // match: 0x00D6DF70
+        // match: 0x00D6DF70
+        bool operator!=(const Asura_Entity::Status &xOther) const { return m_ucState != xOther.m_ucState; }
         void Merge(const Asura_Entity::Status &xOther);
         void Merge(const Asura_Entity::Status &xStatus1, const Asura_Entity::Status &xStatus2);
-
-
-
-
-        void ReadFromChunkStream(Asura_Chunk_Stream &xStream) { xStream >> m_ucState; } // match: 0x00D76180
-        void WriteToChunkStream(Asura_Chunk_Stream &xStream) const { xStream << m_ucState; } // match: 0x00D728E0
-
-
-        void SetState(Asura_Entity::Status::State eState) { m_ucState = static_cast<unsigned char>(eState); } // match: 0x00D736B0
-        Asura_Entity::Status::State GetState() const { return static_cast<Asura_Entity::Status::State>(m_ucState); } // match: 0x00CAC4F0
-
-        void SetActive(const bool bActive) { if (bActive) { m_ucState |= ACTIVE_BIT; } else { m_ucState &= ~ACTIVE_BIT; } } // match: 0x00D6D480
-        bool IsActive() const { return (m_ucState & ACTIVE_BIT) != 0; } // match: 0x00D70790
-        bool IsInactive() const { return (m_ucState & ACTIVE_BIT) == 0; } // match: 0x00D6E060
-
-        void SetFrozen(const bool bFrozen) { if (bFrozen) { m_ucState |= FROZEN_BIT; } else { m_ucState &= ~FROZEN_BIT; } } // match: 0x00D6D4F0
-        bool IsFrozen() const { return (m_ucState & FROZEN_BIT) != 0; } // match: 0x00D6E0B0
-        bool IsUnfrozen() const { return !(m_ucState & FROZEN_BIT); } // match: 0x00E6AEF0
+        // match: 0x00D76180
+        void ReadFromChunkStream(Asura_Chunk_Stream &xStream) { xStream >> m_ucState; }
+        // match: 0x00D728E0
+        void WriteToChunkStream(Asura_Chunk_Stream &xStream) const { xStream << m_ucState; }
+        // match: 0x00D736B0
+        void SetState(Asura_Entity::Status::State eState) { m_ucState = static_cast<unsigned char>(eState); }
+        // match: 0x00CAC4F0
+        Asura_Entity::Status::State GetState() const { return static_cast<Asura_Entity::Status::State>(m_ucState); }
+        // match: 0x00D6D480
+        void SetActive(const bool bActive) { if (bActive) { m_ucState |= ACTIVE_BIT; } else { m_ucState &= ~ACTIVE_BIT; } }
+        // match: 0x00D70790
+        bool IsActive() const { return (m_ucState & ACTIVE_BIT) != 0; }
+        // match: 0x00D6E060
+        bool IsInactive() const { return (m_ucState & ACTIVE_BIT) == 0; }
+        // match: 0x00D6D4F0
+        void SetFrozen(const bool bFrozen) { if (bFrozen) { m_ucState |= FROZEN_BIT; } else { m_ucState &= ~FROZEN_BIT; } }
+        // match: 0x00D6E0B0
+        bool IsFrozen() const { return (m_ucState & FROZEN_BIT) != 0; }
+        // match: 0x00E6AEF0
+        bool IsUnfrozen() const { return !(m_ucState & FROZEN_BIT); }
     private:
         /* 0x0000 */ unsigned char m_ucState;
     };
@@ -125,24 +129,20 @@ protected:
     virtual ~Asura_Entity(); // vtable +0x00
 public:
     virtual void SetAsDestroyed(); // vtable +0x04
-
-
-
-
-
-    bool HasBeenShutdown() const { return m_bHasBeenShutdown; } // match: 0x00D862D0
+    // match: 0x00D862D0
+    bool HasBeenShutdown() const { return m_bHasBeenShutdown; }
     virtual void PreDestructionShutdown(); // vtable +0x08
 
 
 
+    // match: 0x00B4B2E0
+    bool IsDestroyed() const { return m_bReadyToBeDestroyed || Asura_Entity_System::IsDestroyingAllEntities(); }
 
-    bool IsDestroyed() const { return m_bReadyToBeDestroyed || Asura_Entity_System::IsDestroyingAllEntities(); } // match: 0x00B4B2E0
-
-
-    unsigned int GetGuid() const { return m_uGuid; } // match: 0x00B3FC80
+    // match: 0x00B3FC80
+    unsigned int GetGuid() const { return m_uGuid; }
     unsigned short GetClassification() const;
-
-    virtual void PostLoadInitialise() {} // vtable +0x0C, match: 0x00D6D560
+    // match: 0x00D6D560
+    virtual void PostLoadInitialise() {} // vtable +0x0C
     virtual bool HandleMessage(const Asura_Message *pxMessage); // vtable +0x10
     virtual void Update(); // vtable +0x14
 
@@ -186,10 +186,8 @@ public:
 
 
 
-
-    virtual bool AllowOverwriteOnLoad() const { return false; } // vtable +0x18, match: 0x00D6D5A0
-
-
+    // match: 0x00D6D5A0
+    virtual bool AllowOverwriteOnLoad() const { return false; } // vtable +0x18
 
 
 
@@ -208,11 +206,14 @@ public:
 
 
 
-
-    unsigned int GetBlueprintHashID() const { return m_uBlueprintHashID; } // match: 0x00D72800
-    unsigned int GetBlueprintTypeHashID() const { return m_uBlueprintTypeHashID; } // match: 0x00D72840
-    void SetBlueprintHashID(const unsigned int uHashID) { m_uBlueprintHashID = uHashID; } // match: 0x00D72500
-    void SetBlueprintTypeHashID(const unsigned int uHashID) { m_uBlueprintTypeHashID = uHashID; } // match: 0x00D72550
+    // match: 0x00D72800
+    unsigned int GetBlueprintHashID() const { return m_uBlueprintHashID; }
+    // match: 0x00D72840
+    unsigned int GetBlueprintTypeHashID() const { return m_uBlueprintTypeHashID; }
+    // match: 0x00D72500
+    void SetBlueprintHashID(const unsigned int uHashID) { m_uBlueprintHashID = uHashID; }
+    // match: 0x00D72550
+    void SetBlueprintTypeHashID(const unsigned int uHashID) { m_uBlueprintTypeHashID = uHashID; }
     void InitFromBlueprint();
     Asura_Blueprint *GetBlueprint() const;
     void SetEntityActive(bool bActive);
@@ -221,20 +222,19 @@ public:
 
 
 
-
-
-    bool IsEntityActive() const { return m_xStatus.GetState() == Asura_Entity::Status::ACTIVE && m_xTemplateStatus.GetState() == Asura_Entity::Status::ACTIVE; } // match: 0x00CAC460
-
-    bool GetEntityActiveIgnoringTemplate() const { return m_xStatus.IsActive(); } // match: 0x00D70730
-    bool GetTemplateInstanceActive() const { return m_xTemplateStatus.IsActive(); } // match: 0x00D72E00
+    // match: 0x00CAC460
+    bool IsEntityActive() const { return m_xStatus.GetState() == Asura_Entity::Status::ACTIVE && m_xTemplateStatus.GetState() == Asura_Entity::Status::ACTIVE; }
+    // match: 0x00D70730
+    bool GetEntityActiveIgnoringTemplate() const { return m_xStatus.IsActive(); }
+    // match: 0x00D72E00
+    bool GetTemplateInstanceActive() const { return m_xTemplateStatus.IsActive(); }
     void SetEntityFrozen(bool bFrozen);
     void SetTemplateInstanceFrozen(bool bFrozen);
 
 
 
-
-
-    bool IsEntityFrozen() const { return m_xStatus.IsFrozen() || m_xTemplateStatus.IsFrozen(); } // match: 0x00D6EC00
+    // match: 0x00D6EC00
+    bool IsEntityFrozen() const { return m_xStatus.IsFrozen() || m_xTemplateStatus.IsFrozen(); }
     bool GetEntityFrozenIgnoringTemplate() const;
     bool GetTemplateInstanceFrozen() const;
     void SetCanBeFrozen(const bool bSet);
@@ -251,8 +251,8 @@ public:
 
 
 
-
-    virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const { return usClassification == m_usClassification; } // vtable +0x1C, match: 0x00D6D5E0
+    // match: 0x00D6D5E0
+    virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const { return usClassification == m_usClassification; } // vtable +0x1C
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const; // vtable +0x20
     virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData); // vtable +0x24
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const; // vtable +0x28
@@ -263,55 +263,55 @@ public:
 
 
 
-
-    virtual void RenderDebugInfo() {} // vtable +0x2C, match: 0x00D6D630
+    // match: 0x00D6D630
+    virtual void RenderDebugInfo() {} // vtable +0x2C
     static void DoRenderDebugInfo();
 
 
 
-
-    virtual bool GetPositionForDialogue(Asura_Vector_3 &xPosition) const { return false; } // vtable +0x30, match: 0x00D6D670
+    // match: 0x00D6D670
+    virtual bool GetPositionForDialogue(Asura_Vector_3 &xPosition) const { return false; } // vtable +0x30
 protected:
     void Send(Asura_Message *pxMessage, unsigned int uTo) const;
 
+    // match: 0x00D6D6B0
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {} // vtable +0x34
 
-    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {} // vtable +0x34, match: 0x00D6D6B0
-
-
-    const Asura_Entity::Status &GetStatus() const { return m_xStatus; } // match: 0x00E0F910
-    const Asura_Entity::Status &GetTemplateStatus() const { return m_xTemplateStatus; } // match: 0x00E0F950
-
-
-
-
-    void SetStatusFromLoad(Asura_Entity::Status xStatus) { m_xStatus = xStatus; m_bStatusInitialised = 0; } // match: 0x00D725A0
-    void SetTemplateInstanceStatusFromLoad(Asura_Entity::Status xStatus) { m_xTemplateStatus = xStatus; } // match: 0x00D72610
-
-    void InitialiseClientEntityStatus() { m_xStatus.SetState(Asura_Entity::Status::ACTIVE); m_bStatusInitialised = 1; } // match: 0x00D73640
+    // match: 0x00E0F910
+    const Asura_Entity::Status &GetStatus() const { return m_xStatus; }
+    // match: 0x00E0F950
+    const Asura_Entity::Status &GetTemplateStatus() const { return m_xTemplateStatus; }
 
 
+    // match: 0x00D725A0
+    void SetStatusFromLoad(Asura_Entity::Status xStatus) { m_xStatus = xStatus; m_bStatusInitialised = 0; }
+    // match: 0x00D72610
+    void SetTemplateInstanceStatusFromLoad(Asura_Entity::Status xStatus) { m_xTemplateStatus = xStatus; }
+    // match: 0x00D73640
+    void InitialiseClientEntityStatus() { m_xStatus.SetState(Asura_Entity::Status::ACTIVE); m_bStatusInitialised = 1; }
 
-    virtual void OnEntityActivate() {} // vtable +0x38, match: 0x00D6D6F0
-    virtual void OnEntityDeactivate() {} // vtable +0x3C, match: 0x00D6D730
+    // match: 0x00D6D6F0
+    virtual void OnEntityActivate() {} // vtable +0x38
+    // match: 0x00D6D730
+    virtual void OnEntityDeactivate() {} // vtable +0x3C
 
 
-
-
-    virtual void OnEntityActivateMessage() {} // vtable +0x40, match: 0x00D6D770
-    virtual void OnEntityDeactivateMessage() {} // vtable +0x44, match: 0x00D6D7B0
+    // match: 0x00D6D770
+    virtual void OnEntityActivateMessage() {} // vtable +0x40
+    // match: 0x00D6D7B0
+    virtual void OnEntityDeactivateMessage() {} // vtable +0x44
     virtual void OnStatusInitialsed(Asura_Entity::Status xNewStatus); // vtable +0x48
     virtual void OnStatusChanged(Asura_Entity::Status xOldStatus, Asura_Entity::Status xNewStatus); // vtable +0x4C
-
-
-
-
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &) {} // vtable +0x50, match: 0x00D6D7F0
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &) const {} // vtable +0x54, match: 0x00D6D830
-    virtual void PostCreateInitialise() {} // vtable +0x58, match: 0x00D6D870
-    static void SkipDataInChunkStream(Asura_Chunk_Stream &) {} // match: 0x00D71AC0
-
-
-    void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; } // match: 0x0107F810
+    // match: 0x00D6D7F0
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &) {} // vtable +0x50
+    // match: 0x00D6D830
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &) const {} // vtable +0x54
+    // match: 0x00D6D870
+    virtual void PostCreateInitialise() {} // vtable +0x58
+    // match: 0x00D71AC0
+    static void SkipDataInChunkStream(Asura_Chunk_Stream &) {}
+    // match: 0x0107F810
+    void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; }
     Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList() const;
     Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList() const;
 private:
@@ -432,8 +432,8 @@ public:
 
 
 
-
-    virtual bool HasClientEntities() const { return true; } // vtable +0x5C, match: 0x00D6FEB0
+    // match: 0x00D6FEB0
+    virtual bool HasClientEntities() const { return true; } // vtable +0x5C
     void SetAlwaysUpdateClient(bool bEnable);
     void SetNeverUpdateClient();
     void SetUpdateClientEveryFrame(bool bEnable);
@@ -457,8 +457,8 @@ public:
 
 
 
-
-    bool GetShouldAddToClientUpdateListWhenActivated() const { return m_bShouldAddToClientUpdateListWhenActivated; } // match: 0x0107B7F0
+    // match: 0x0107B7F0
+    bool GetShouldAddToClientUpdateListWhenActivated() const { return m_bShouldAddToClientUpdateListWhenActivated; }
     void RequestClientUpdate();
     void SetNeverUpdates(bool bNeverUpdates);
 
@@ -468,8 +468,8 @@ public:
 
 
 
-
-    bool IsUpdateable() const { return m_bIsInServerUpdateableList != 0; } // match: 0x00D730A0
+    // match: 0x00D730A0
+    bool IsUpdateable() const { return m_bIsInServerUpdateableList != 0; }
     void SetThisAndClientsAsDestroyed();
     void SendMessagesForEvent(int iEventID);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
@@ -488,8 +488,8 @@ public:
 
 
 
-
-    virtual bool CanBeSavedToChunk() const { return false; } // vtable +0x60, match: 0x00D6FEF0
+    // match: 0x00D6FEF0
+    virtual bool CanBeSavedToChunk() const { return false; } // vtable +0x60
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     class SkippedServerData {
@@ -512,11 +512,11 @@ public:
 
 
 
-
-        SkippedServerData() : m_uBlueprintHashID(0u), m_uBlueprintTypeHashID(0u), m_xStatus(false, false), m_xTemplateStatus(false, false), m_bCanBeFrozen(true), m_iNumberOfEvents(0), m_pxEvents(NULL), m_bReadEvents(false) {} // match: 0x00DBF1A0
+        // match: 0x00DBF1A0
+        SkippedServerData() : m_uBlueprintHashID(0u), m_uBlueprintTypeHashID(0u), m_xStatus(false, false), m_xTemplateStatus(false, false), m_bCanBeFrozen(true), m_iNumberOfEvents(0), m_pxEvents(NULL), m_bReadEvents(false) {}
         ~SkippedServerData();
-
-        void SetReadEvents(bool bSet) { m_bReadEvents = bSet; } // match: 0x00E74AD0
+        // match: 0x00E74AD0
+        void SetReadEvents(bool bSet) { m_bReadEvents = bSet; }
         // match: 0x00E74B20
         void TakeOwnershipOfEvents(int &iNumberOfEvents, Asura_EventAndMessage *&pxEvents)
         {
@@ -543,24 +543,25 @@ public:
 
 
 
-
-    virtual bool IsChunkBufferServerOnly() const { return false; } // vtable +0x64, match: 0x00D6FF30
-
-    virtual bool GetCanBeQuicksaved() const { return true; } // vtable +0x68, match: 0x00D6FF70
-
-
+    // match: 0x00D6FF30
+    virtual bool IsChunkBufferServerOnly() const { return false; } // vtable +0x64
+    // match: 0x00D6FF70
+    virtual bool GetCanBeQuicksaved() const { return true; } // vtable +0x68
 
 
-    virtual bool IsDestroyedOnQuickload() const { return true; } // vtable +0x6C, match: 0x00D6FFB0
 
-
+    // match: 0x00D6FFB0
+    virtual bool IsDestroyedOnQuickload() const { return true; } // vtable +0x6C
 
 
 
 
-    int GetNumEvents() const { return m_iNumberOfEvents; } // match: 0x00E37820
-    const Asura_EventAndMessage *GetEvents() const { return m_pxEvents; } // match: 0x00E90000
-    Asura_EventAndMessage *GetEvents() { return m_pxEvents; } // match: 0x00E37860
+    // match: 0x00E37820
+    int GetNumEvents() const { return m_iNumberOfEvents; }
+    // match: 0x00E90000
+    const Asura_EventAndMessage *GetEvents() const { return m_pxEvents; }
+    // match: 0x00E37860
+    Asura_EventAndMessage *GetEvents() { return m_pxEvents; }
     virtual bool GetHasCreateMessage() const; // vtable +0x70
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed); // vtable +0x74
     virtual void MakeClientUpdateMessage(); // vtable +0x78
@@ -579,19 +580,18 @@ public:
 
 
 
-
-
-
-    static Asura_Entity_Server *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGuid, bIgnoreDestroyedEntities); } // match: 0x00C25AE0
+    // match: 0x00C25AE0
+    static Asura_Entity_Server *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGuid, bIgnoreDestroyedEntities); }
     static Asura_Entity_Server *FindObject(unsigned int, bool);
-    static const Asura_Classified_List<Asura_Entity_Server> *GetList() { return &s_xList; } // match: 0x00D45420
-    static const Asura_Classified_List<Asura_Entity_Server> *GetUpdateableList() { return &s_xUpdateableList; } // match: 0x00D865C0
+    // match: 0x00D45420
+    static const Asura_Classified_List<Asura_Entity_Server> *GetList() { return &s_xList; }
+    // match: 0x00D865C0
+    static const Asura_Classified_List<Asura_Entity_Server> *GetUpdateableList() { return &s_xUpdateableList; }
+    // match: 0x00D86600
     static void DestroyAllEntities()
     {
-        s_xList.DestroyAllObjects(); // match: 0x00D86600
-    
+        s_xList.DestroyAllObjects();
         if (s_xUpdateableList.GetNumEntries() > 0) {
-    
             ASURA_ASSERT(false, "Asura_Entity_Server::DestroyAllEntities(): Still have updatable classified-list entities following destruction of the main list - may be due to mis-classification of entities during construction.");
             s_xUpdateableList.Reset();
         }
@@ -634,10 +634,10 @@ protected:
 
 
 
-
-
-    bool SentBaseEventMessage() const { return m_bSentBaseEventMessage; } // match: 0x00D81FB0
-    void SetSentBaseEventMessage(bool bSet) { m_bSentBaseEventMessage = bSet; } // match: 0x00E86BF0
+    // match: 0x00D81FB0
+    bool SentBaseEventMessage() const { return m_bSentBaseEventMessage; }
+    // match: 0x00E86BF0
+    void SetSentBaseEventMessage(bool bSet) { m_bSentBaseEventMessage = bSet; }
 private:
     /* 0x0018 */ int m_iNumberOfEvents;
     /* 0x001C */ Asura_EventAndMessage *m_pxEvents;
@@ -709,29 +709,29 @@ public:
 
 
 
+    // match: 0x00D73C60
+    bool IsUpdateable() const { return (m_uClientFlags >> 1 & 1) != 0; }
+    // match: 0x00D762D0
+    virtual void PostCreateInitialise() { Asura_Entity::PostCreateInitialise(); }
 
-    bool IsUpdateable() const { return (m_uClientFlags >> 1 & 1) != 0; } // match: 0x00D73C60
-
-    virtual void PostCreateInitialise() { Asura_Entity::PostCreateInitialise(); } // match: 0x00D762D0
-
-
-    virtual bool GetCanPlayDialogue() const { return true; } // vtable +0x00, match: 0x00D73700
+    // match: 0x00D73700
+    virtual bool GetCanPlayDialogue() const { return true; } // vtable +0x00
     static bool HasRecentlyBeenDestroyed(unsigned int uGuid);
 
 
 
-
-
-
-    static Asura_Entity_Client *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGuid, bIgnoreDestroyedEntities); } // match: 0x00C25B40
-    static Asura_Entity_Client *FindObject(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGuid, bIgnoreDestroyedEntities); } // match: 0x00D81C80
-    static const Asura_Classified_List<Asura_Entity_Client> *GetList() { return &s_xList; } // match: 0x00D6F080
-    static const Asura_Classified_List<Asura_Entity_Client> *GetUpdateableList() { return &s_xUpdateableList; } // match: 0x00D866D0
+    // match: 0x00C25B40
+    static Asura_Entity_Client *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGuid, bIgnoreDestroyedEntities); }
+    // match: 0x00D81C80
+    static Asura_Entity_Client *FindObject(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGuid, bIgnoreDestroyedEntities); }
+    // match: 0x00D6F080
+    static const Asura_Classified_List<Asura_Entity_Client> *GetList() { return &s_xList; }
+    // match: 0x00D866D0
+    static const Asura_Classified_List<Asura_Entity_Client> *GetUpdateableList() { return &s_xUpdateableList; }
     // match: 0x00D86710
     static void DestroyAllEntities()
     {
         s_xList.DestroyAllObjects();
-    
         if (s_xUpdateableList.GetNumEntries() > 0) {
     
             ASURA_ASSERT(false, "Asura_Entity_Client::DestroyAllEntities(): Still have updatable classified-list entities following destruction of the main list - may be due to mis-classification of entities during construction.");
@@ -745,8 +745,8 @@ public:
     {
         pxEntity->AddToUpdateableList();
     }
-
-    static void RemoveFromUpdateableClientList(Asura_Entity_Client *pxEntity) { pxEntity->RemoveFromUpdateableList(); } // match: 0x00DAD3A0
+    // match: 0x00DAD3A0
+    static void RemoveFromUpdateableClientList(Asura_Entity_Client *pxEntity) { pxEntity->RemoveFromUpdateableList(); }
     static unsigned int GetNumUpdating();
 protected:
     Asura_Entity_Client(unsigned short usClassification, unsigned int uGuid);
@@ -799,28 +799,26 @@ public:
 
 
 
+    // match: 0x00C7FEE0
+    Asura_GuidAndUserData() : m_uGuid(999u), m_iUserData(0) {}
+    // match: 0x00C80390
+    Asura_GuidAndUserData(const unsigned int uGuid) : m_uGuid(uGuid), m_uUserData(0u) {}
 
-    Asura_GuidAndUserData() : m_uGuid(999u), m_iUserData(0) {} // match: 0x00C7FEE0
-    Asura_GuidAndUserData(const unsigned int uGuid) : m_uGuid(uGuid), m_uUserData(0u) {} // match: 0x00C80390
-
-
-
-    Asura_GuidAndUserData(const unsigned int uGuid, const int iUserData) : m_uGuid(uGuid), m_iUserData(iUserData) {} // match: 0x00C82AC0
-
-
+    // match: 0x00C82AC0
+    Asura_GuidAndUserData(const unsigned int uGuid, const int iUserData) : m_uGuid(uGuid), m_iUserData(iUserData) {}
 
 
-    Asura_GuidAndUserData(const unsigned int uGuid, const unsigned int uUserData) : m_uGuid(uGuid), m_iUserData(uUserData) {} // match: 0x0144CFF0
+
+    // match: 0x0144CFF0
+    Asura_GuidAndUserData(const unsigned int uGuid, const unsigned int uUserData) : m_uGuid(uGuid), m_iUserData(uUserData) {}
 
     // match: 0x00C873E0
     bool operator==(const Asura_GuidAndUserData &xRHS) const
     {
         return (m_uGuid == xRHS.m_uGuid && m_iUserData == xRHS.m_iUserData);
     }
-
-    bool operator!=(const Asura_GuidAndUserData &xRHS) const { return !(*this == xRHS); } // match: 0x018377D0
-
-
+    // match: 0x018377D0
+    bool operator!=(const Asura_GuidAndUserData &xRHS) const { return !(*this == xRHS); }
 
 
 
@@ -828,7 +826,9 @@ public:
 
 
 
-    void SetForceClassification(bool bVal) { bVal ? (m_usControlFlags |= 1 << FORCE_CLASSIFICATION) : (m_usControlFlags &= ~(1 << FORCE_CLASSIFICATION)); } // match: 0x0144A000
+
+    // match: 0x0144A000
+    void SetForceClassification(bool bVal) { bVal ? (m_usControlFlags |= 1 << FORCE_CLASSIFICATION) : (m_usControlFlags &= ~(1 << FORCE_CLASSIFICATION)); }
     bool GetForceClassification();
     /* 0x0000 */ unsigned int m_uGuid;
     union {
