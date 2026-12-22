@@ -778,8 +778,8 @@ void Asura_Cutscene_Handler::Reset()
 }
 
 
-
 // match: 0x00D44920
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Cutscene_Handler::DestroyCutscene_Callback(unsigned int /*uHash*/, Asura_Cutscene **ppxCutscene)
 {
     if (ppxCutscene != NULL && *ppxCutscene != NULL) {

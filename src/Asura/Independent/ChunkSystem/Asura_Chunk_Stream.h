@@ -314,10 +314,10 @@ private:
 
 
 
-
-
-
-
+// match: 0x00BE28B0
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_String &xString) { ReadString(&xString); return *this; }
+// match: 0x00BE1E60
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_String &xString) { WriteString(xString); return *this; }
 
 
 

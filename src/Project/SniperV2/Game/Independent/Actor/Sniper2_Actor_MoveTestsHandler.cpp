@@ -3002,8 +3002,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
     Asura_Maths::OrientationFromNormalAndDirection(xTargetOri, Asura_Vector_3(xCurrentOri.e12, xCurrentOri.e22, xCurrentOri.e32).operator-(), xFacing);
     return IsProneTargetOrientationValid(xTargetOri);
 }
-
 // match: 0x0172A070
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3 &xInput)
 {
 
@@ -4059,8 +4059,8 @@ bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDi
     m_xMoveDirection = xMoveDir;
     return true;
 }
+
 // match: 0x0172EDC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckTurret() {
     Asura_Hashed_List_It<Sniper2_ClientEntity_Turret> xTurretIt(Sniper2_ClientEntity_Turret::GetList(), true);
     while (!xTurretIt.Done())
