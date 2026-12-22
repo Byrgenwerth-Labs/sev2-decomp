@@ -37,7 +37,6 @@ class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_Message_ActorPlayerCommands;
 
-
 class Sniper2_ActorLoadout {
 public:
     Sniper2_ActorLoadout();
@@ -46,7 +45,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     Asura_Collection_Vector<unsigned int> &GetItemOverrideList();
     Asura_Collection_Vector<unsigned int> &GetItemCountOverrideList();
-    unsigned int GetLoadoutBP() const { return m_uLoadoutBP; } // match: 0x01585320
+    // match: 0x01585320
+    unsigned int GetLoadoutBP() const { return m_uLoadoutBP; }
     unsigned int GetRifleOverrideBP() const { return m_uRifleOverrideBP; } // match: 0x01585360
     unsigned int GetPistolOverrideBP() const { return m_uPistolOverrideBP; } // match: 0x015853A0
     unsigned int GetSMGOverrideBP() const { return m_uSMGOverrideBP; } // match: 0x015853E0
@@ -257,16 +257,16 @@ public:
     virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
     virtual bool GetCollisionAvoidanceEnclosingAABB(Asura_Bounding_Box &xAABB) const; // vtable +0x64
     virtual void SendOnDeathMessages();
-    void SetOccupiedTurretGuid(unsigned int uGuid) { m_uOccupiedTurret = uGuid; } // match: 0x01582900
+    // match: 0x01582900
+    void SetOccupiedTurretGuid(unsigned int uGuid) { m_uOccupiedTurret = uGuid; }
     unsigned int GetOccupiedTurretGuid() const;
-
     Axon_Project_Brain *GetProjectBrain() const;
     Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const { return static_cast<Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE>(m_eGroundType); }
-    virtual bool IsPlayer() const { return m_bIsPlayer; } // match: 0x01579190
-    virtual bool IsAIActor() const { return !m_bIsPlayer; } // match: 0x015791E0
+    // match: 0x01579190
+    virtual bool IsPlayer() const { return m_bIsPlayer; }
+    // match: 0x015791E0
+    virtual bool IsAIActor() const { return !m_bIsPlayer; }
     virtual bool IsControlledByAnyPlayer() const; // vtable +0x68
-
-
 
     // match: 0x015407E0
     bool IsMounted() const { return m_uOccupiedTurret != ASURA_GUID_UNREGISTERED; }
@@ -299,15 +299,15 @@ public:
     void SetLookingThroughBins(bool bSet) { m_bUsingBinoculars = bSet; } // match: 0x01586580
     bool IsLookingthroughBins() const { return m_bUsingBinoculars; }
     Sniper2_CoverState GetCoverState() const { return m_eCoverState; }
-    void SetCoverState(Sniper2_CoverState eCoverState) { m_eCoverState = eCoverState; } // match: 0x015865E0
-    void SetIdleForFidget(bool bSet) { m_bIsIdleForFidget = bSet; } // match: 0x01582950
+    // match: 0x015865E0
+    void SetCoverState(Sniper2_CoverState eCoverState) { m_eCoverState = eCoverState; }
+    // match: 0x01582950
+    void SetIdleForFidget(bool bSet) { m_bIsIdleForFidget = bSet; }
     bool IsIdleForFidget() const { return m_bIsIdleForFidget; }
     unsigned int GetForcedFidgetOverride() const;
     bool IsCausingADisturbance() const;
     void StartUpdating();
     void StopUpdating();
-
-
 
     // match: 0x015437E0
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() { return m_pxPhysicsObjectHandler; }
@@ -322,9 +322,12 @@ public:
     unsigned int GetWeaponInSlot(SNIPER2_WEAPON_SLOT eSlot) const;
     unsigned int GetInventoryItemByType(Sniper2InventoryItemType eType) const;
     void SetActorLoadout(const Sniper2_ActorLoadout &xLoadout);
-    unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const { return m_auCharacterSkinHashID[uIndex]; } // match: 0x01586020
-    void SetSkinHashIDByIndex(unsigned int uHash, unsigned int uIndex) { m_auCharacterSkinHashID[uIndex] = uHash; } // match: 0x01586070
-    virtual const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; } // match: 0x01579270
+    // match: 0x01586020
+    unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const { return m_auCharacterSkinHashID[uIndex]; }
+    // match: 0x01586070
+    void SetSkinHashIDByIndex(unsigned int uHash, unsigned int uIndex) { m_auCharacterSkinHashID[uIndex] = uHash; }
+    // match: 0x01579270
+    virtual const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; }
     void SetAimDirection(const Asura_Vector_3 &xAimDir);
     const Asura_Vector_3 &GetMovementDirection() const { return m_xMovementDirection; }
     void SetMovementDirection(const Asura_Vector_3 &xMovementDirection);
@@ -338,16 +341,13 @@ public:
     void ZeroIncapacitatedTimer();
     void SetToIncapacitatedCollisionGroup();
     void RestoreFromIncapacitatedCollisionGroup();
-
-
     float GetAIIncapacitatedResusOnTheSpotProbability() const;
     const Sniper2_Collision_Descriptor *GetDefaultCollisionDescriptor();
-    virtual bool IsADeadBody() const { return m_bDeadBody; } // match: 0x015792B0
+    // match: 0x015792B0
+    virtual bool IsADeadBody() const { return m_bDeadBody; }
     bool IsRagdoll() const;
     bool IsClientPosAndOriTimeValid() const { return m_bClientPosAndOriTimeValid; }
     float GetClientPosAndOriTime() const { return m_fClientPosAndOriTime; }
-
-
 
 
 
@@ -383,13 +383,16 @@ public:
     void SetInventoryFullHealthInfo(bool);
     void DropWeaponPickup(unsigned int uWeaponHash, bool bDropAmmo, Sniper2_InventoryItem_Weapon::WeaponLocationType eDropFrom);
     unsigned int GetSquadGuid() const;
-    virtual void SetSquadGuid(unsigned int uGuid) { m_uSquadGuid = uGuid; } // vtable +0x6C // match: 0x01579300
-    void SetDefaultBehaviourHash(unsigned int uHash) { m_uDefaultBehaviourID = uHash; } // match: 0x015782B0
+    // match: 0x01579300
+    virtual void SetSquadGuid(unsigned int uGuid) { m_uSquadGuid = uGuid; } // vtable +0x6C
+    // match: 0x015782B0
+    void SetDefaultBehaviourHash(unsigned int uHash) { m_uDefaultBehaviourID = uHash; }
     unsigned int GetDefaultBehaviourHash() const;
     bool IsElite() const;
     bool IsPreferredCloser() const;
     bool IsAISniper() const;
-    void SetShouldForceMovementDirection(bool bVal) { m_bForceMovementDirection = bVal; } // match: 0x0157B040
+    // match: 0x0157B040
+    void SetShouldForceMovementDirection(bool bVal) { m_bForceMovementDirection = bVal; }
     bool GetShouldForceMovementDirection() const { return m_bForceMovementDirection; }
     virtual unsigned int GetSurfaceTypeHash() const;
     void ClearAllAnchorPoints();
@@ -398,9 +401,6 @@ public:
     unsigned int GetCurrentAnchor() const;
     unsigned int GetCurrentSound() const;
     float GetAllowedSoundRange() const;
-
-
-
 
 
 
@@ -470,19 +470,19 @@ public:
     unsigned int GetVehicleGuid() { return m_uVehicleGuid; } // match: 0x01584500
     void SetIsTrooperPassenger(bool);
     bool GetIsTrooperPassenger() const;
-    bool GetIsInAnchor() const { return m_bIsInAnchor; } // match: 0x015805C0
-
+    // match: 0x015805C0
+    bool GetIsInAnchor() const { return m_bIsInAnchor; }
 
     // match: 0x0145A440
     bool GetIsIndoors() const { return m_bIsIndoors; }
     bool GetCorpseSearched() const { return m_bCorpseSearched; }
-    bool GetHighPriorityRagdoll() const { return m_bHighPriorityRagdoll; } // match: 0x0158D1E0
+    // match: 0x0158D1E0
+    bool GetHighPriorityRagdoll() const { return m_bHighPriorityRagdoll; }
     void SetHighPriorityRagdoll(bool);
     virtual bool GetExplosionHitPosition(Asura_Vector_3 &xLocation, float &fBSRadius) const;
     virtual void PostSpawnInitialise(const unsigned int uSpawnController, const unsigned int uSpawnPoint);
     bool AIActorHadNearMiss() const;
     void UpdatePlayerLightValue();
-
 
 
 
