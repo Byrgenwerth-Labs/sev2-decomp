@@ -217,8 +217,8 @@ void Sniper2_Maths::CreateArrow(const Asura_Vector_3 &xStart, const Asura_Vector
     pxLineSet->AddLine(xStart, xEnd, uColour);
     pxLineSet->AddLine(xStart + Asura_Vector_3(fDistance * 0.1f, -fDistance * 0.1f, 0.0f), xEnd, uColour);
 }
-
 // match: 0x01502870
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Maths::RayIntersectsOBB
 bool Sniper2_Maths::RayIntersectsOBB(const Asura_AVector3 &xRayOrigin, const Asura_AVector3 &xRayDirection, const Asura_OBB &xOBB, float *pfDistance, Asura_AVector3 *pxHitPosition, bool *pbInside, Asura_AVector3 *pxNormal)
 {

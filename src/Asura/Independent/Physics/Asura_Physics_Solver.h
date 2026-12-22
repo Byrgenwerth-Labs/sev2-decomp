@@ -594,8 +594,8 @@ inline void Asura_Physics_Solver_PairingContact::Solve_HighPenetration(Asura_Phy
     xBodyB.m_xSeparationLinearVelocity -= xContact.m_xNormal * fNormalImpulse * xBodyB.m_fInvMass;
     xBodyB.m_xSeparationAngularVelocity -= xContact.m_xAngularComponentBodyB_Normal * fNormalImpulse;
 }
-
 // match: 0x01138170
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Physics_Solver_SingleBodyContact::Solve_Clamped(Asura_Physics_Solver_SingleBodyContact &xContact)
 {
     Asura_Physics_Solver_Body *pxBody = xContact.m_pxBody;
@@ -647,8 +647,8 @@ inline void Asura_Physics_Solver_SingleBodyContact::Solve_Clamped(Asura_Physics_
         }
     }
 }
-
 // match: 0x011387D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Physics_Solver_SingleBodyContact::Solve_LowPenetration(Asura_Physics_Solver_SingleBodyContact &xContact)
 {
     Asura_Physics_Solver_Body *pxBody = xContact.m_pxBody;
@@ -700,8 +700,8 @@ inline void Asura_Physics_Solver_SingleBodyContact::Solve_LowPenetration(Asura_P
         }
     }
 }
-
 // match: 0x01138E50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Physics_Solver_SingleBodyContact::Solve_HighPenetration(Asura_Physics_Solver_SingleBodyContact &xContact)
 {
     Asura_Physics_Solver_Body *pxBody = xContact.m_pxBody;
@@ -1245,8 +1245,8 @@ static inline float ApproxAbsArcTan2(float fY, float fX)
 
 
 
-
 // match: 0x01141390
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename TJoint, typename TBody>
 inline void Asura_Physics_SetupConeTwistConstraint(Asura_Physics_Solver_ConeTwistConstraint &xConstraint, const TJoint &xJoint, const TBody &xObjectA, Asura_Physics_Solver_Body *const pxBodyA, const TBody &xObjectB, Asura_Physics_Solver_Body *const pxBodyB)
 {
