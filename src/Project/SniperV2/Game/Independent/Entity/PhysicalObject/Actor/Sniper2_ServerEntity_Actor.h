@@ -291,9 +291,9 @@ public:
     // match: 0x01586510
     void SetFalling(bool bSet) { m_bFalling = bSet; }
     bool IsFalling() const { return m_bFalling; } // match: 0x01544C30
-    void SetAiming(bool bSet);
-    // match: 0x01488870
-    bool IsAiming() const { return m_bAiming; }
+    // match: 0x01482670
+    void SetAiming(bool bSet) { m_bAiming = bSet; }
+    bool IsAiming() const { return m_bAiming; } // match: 0x01488870
     bool IsPlayerAtWindow() const { return m_bIsPlayerAtWindow; } // match: 0x01544C80
     Sniper2_ActorStance GetStanceCoverTransitionPending() const { return static_cast<Sniper2_ActorStance>(m_eStanceCoverTransition); } // match: 0x01544CD0
     void SetLookingThroughBins(bool bSet) { m_bUsingBinoculars = bSet; } // match: 0x01586580
