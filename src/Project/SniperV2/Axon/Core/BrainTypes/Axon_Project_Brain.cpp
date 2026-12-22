@@ -1,0 +1,1945 @@
+#include "Core/BrainTypes/Axon_Project_Brain.h"
+#include "Debugging/Asura_Assert.h"
+#include "Core/Asura_Handle.h"
+#include "Core/Asura_Maths.h"
+#include "Core/Maths/Asura_Interpolator.h"
+#include "Blackboard/Asura_Blackboard_System.h"
+#include "Blackboard/Asura_Blackboard.h"
+#include "Entity/Asura_Entity_System.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_Actor_BrainInterface.h"
+#include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad.h"
+#include "Entity/Sniper2_Entity_Classification.h"
+#include "Network/Asura_Guid.h"
+#include "Knowledge/Sniper2_Knowledge_System_Actor.h"
+#include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad_Infantry.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Blueprint/Asura_Blueprint_System.h"
+#include "Blueprint/Sniper2_Blueprint.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Core/Sniper2_Settings.h"
+#include "Core/Sniper2_Blackboard_Hash_List.h"
+#include "Behaviour/Axon_Behaviour.h"
+#include "BehaviourTrees/Axon_BehaviourTree_System.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Entity/Sniper2_Messages.h"
+#include "Entity/Sniper2_Entity_Property.h"
+#include "Entity/Asura_Entity_Property.h"
+#include "Entity/StaticMessages/PhysicalObject/Sniper2_Message_SetAlertState.h"
+#include "Entity/StaticMessages/PhysicalObject/Sniper2_Message_SetTargetingPriority.h"
+#include "Inventory/Sniper2_InventoryItem_Messages.h"
+#include "Inventory/Sniper2_Inventory_HashIDs.h"
+#include "Core/Sniper2_Enums.h"
+#include "Entity/Asura_Entity.h"
+#include "Core/Asura_Any_Type.h"
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Knowledge/SenseTypes/Axon_Sense_Types.h"
+#include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
+#include "Core/Asura_Timers.h"
+#include "Core/Asura_Maths.h"
+#include "Behaviour/BehaviourTypes/Axon_Behaviour_Movement.h"
+#include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
+#include "AI/Asura_Nav_Types.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01A315AC
+const char *s_szSniper2AIAlertStateDescription = "Sniper2 AI Alert State";
+// data: 0x01A315B0
+const char *s_szSniper2AIRouteTypeDescription = "Sniper2 AI Route Type";
+// data: 0x01A315B4
+const char *s_szSniper2AITouchTypeDescription = "Sniper2 AI Touch Type";
+// data: 0x01A315B8
+const char *s_szSniper2PosMovementOffsetOperationDescription = "Pos Movement Type";
+// data: 0x01A315BC
+const char *s_szSniper2OriMovementOffsetOperationDescription = "Ori Movement Type";
+// data: 0x01A315C0
+const char *s_szSniper2MovementStateDescription = "Movement State";
+// data: 0x01A315C4
+const char *s_szSniper2MovementSpeedDescription = "Movement Speed";
+// data: 0x01A315C8
+const char *s_szSniper2AIWeaponTypeDescription = "Weapon Type";
+// data: 0x01A315CC
+const char *s_szSniper2AIDialogueTypeDescription = "AI Dialogue Type";
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01A315D0
+const char *s_aszSniper2AIDialogueTypeStrings[22] = { "Heard Footstep", "Heard Rock", "Heard Weapons Fire", "Spotted Enemy", "Grenade", "Explosion", "Spotted Ally Corpse", "Spotted Ally Death", "Choose To Rescue Ally", "Start Rescue Ally", "Start Search For Player", "Become Incapacitated", "Return To Passive State", "Throw Grenade", "Reloading", "Been Shot", "Death", "Aggressive Chatter", "Start Firing", "Become Alert", "Alert Chatter", "Find Player" };
+// data: 0x01A31628
+const char *s_aszSniper2AIAlertStateStrings[4] = { "Passive", "Suspicious", "Alert", "Aggressive" };
+// data: 0x01A31638
+const char *s_aszSniper2RouteTypeStringsStrings[2] = { "Direct Route", "Flanking Route" };
+// data: 0x01A31640
+const char *s_aszSniper2AITouchTypeStrings[2] = { "Collision", "Damage" };
+// data: 0x01A31648
+const char *s_aszSniper2PosMovementOffsetOperationStrings[4] = { "Ignore Movement Offset", "Add Movement Offset", "Subtract Movement Offset", "Stretch Movement Offset" };
+// data: 0x01A31658
+const char *s_aszSniper2OriMovementOffsetOperationStrings[4] = { "Ignore Movement Offset", "Add Movement Offset", "Subtract Movement Offset", "Stretch Movement Offset" };
+// data: 0x01A31668
+const char *s_aszSniper2MovementStateStrings[11] = { "NORMAL", "CROUCH", "PRONE", "COVER_MID", "COVER_LEFT", "COVER_RIGHT", "INCAPACITATED", "PATROL", "CARRY_BODY", "BEING_CARRIED", "CROUCH_HIGH" };
+// data: 0x01A31694
+const char *s_aszSniper2MovementSpeedStrings[4] = { "MOVESPEED IDLE", "MOVESPEED SLOW", "MOVESPEED MEDIUM", "MOVESPEED FAST" };
+// data: 0x01A316A4
+const char *s_aszSniper2AIWeaponTypeStrings[4] = { "Pistol", "MG", "Rifle", "Other" };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014496C0
+Sniper2_SquadTargetingInfo::Sniper2_SquadTargetingInfo() : m_xRole(3, 0x443025F7), m_uTargetGuid(ASURA_GUID_UNREGISTERED), m_xTargetPosition(Asura_Maths::ZeroVector3)
+{
+}
+
+
+
+
+
+
+
+
+
+// data: 0x01E61EC8
+static float dbg_fDefaultTurnLimit = Asura_Maths::DegToRad(90.0f);
+// data: 0x01A316B4
+static float dvs_fAimingEaseTime = 0.2f;
+// data: 0x01A316B8
+unsigned int Axon_Project_Brain::s_uPosEvalRenderGuid = ASURA_GUID_UNREGISTERED;
+
+
+
+
+
+
+
+// data: 0x01E61ECC
+float Axon_Project_Brain::s_fFriendlyFireHorizontalConeAngle = 10.0f * Asura_Maths::DegToRadConstant;
+// data: 0x01E61ED0
+float Axon_Project_Brain::s_fFriendlyFireVerticalConeAngle = 10.0f * Asura_Maths::DegToRadConstant;
+
+
+// data: 0x01A316BC
+float Axon_Project_Brain::s_fFriendlyFireRange = 16.0f;
+// data: 0x01A316C0
+float Axon_Project_Brain::s_fFriendlyFireSineHalfHorizontalConeAngle = 0.0871557444f;
+// data: 0x01A316C4
+float Axon_Project_Brain::s_fFriendlyFireSineHalfVerticalConeAngle = 0.0871557444f;
+// data: 0x01A316C8
+unsigned int Axon_Project_Brain::s_auAISkillBPsHashIDs[3] = { 0x6BA8B285, 0x7EB241E6, 0x942A7A53 };
+// data: 0x01E61E38
+float Axon_Project_Brain::s_afAISkillLevelHitProbabilities[3];
+// data: 0x01E61E90
+bool Axon_Project_Brain::s_bFriendlyFireParamsLoaded = false;
+// data: 0x01E61E91
+bool Axon_Project_Brain::s_bAISkillLevelProbabilityLoaded = false;
+
+
+// data: 0x01A316D4
+static float s_fMinLookAheadDistance = 0.75f;
+// data: 0x01A316D8
+static float s_fMaxLookAheadDistance = 3.0f;
+// data: 0x01A316DC
+static float s_fMaxCharSpeed = 9.0f;
+// data: 0x01A316E0
+static float dbg_fNearMissProneTargetVerticalOffset = 0.8f;
+// data: 0x01A316E4
+static float dbg_fNearMissProneTargetHorizontalOffset = 0.4f;
+// data: 0x01A316E8
+static float dbg_fNearMissTargetCircleRadius = 1.0f;
+// data: 0x01A316EC
+static float dbg_fIdleAimPosDistFromTurret = 25.0f;
+// data: 0x01A316F0
+static float dbg_fApproachDistBehindTurretMountPos = -1.5f;
+// data: 0x01E61EA8
+static float dbg_fMaxAngle;
+// data: 0x01E61E44
+unsigned int uSNIPER2_COVER_LOW_POPOUT_LEFT;
+// data: 0x01E61E48
+unsigned int uSNIPER2_COVER_LOW_POPIN_LEFT;
+// data: 0x01E61E4C
+unsigned int uSNIPER2_COVER_LOW_POPOUT_RIGHT;
+// data: 0x01E61E50
+unsigned int uSNIPER2_COVER_LOW_POPIN_RIGHT;
+// data: 0x01E61E54
+unsigned int uSNIPER2_COVER_LOW_POPOUT_BEHIND;
+// data: 0x01E61E58
+unsigned int uSNIPER2_COVER_LOW_POPIN_BEHIND;
+// data: 0x01E61E5C
+unsigned int uSNIPER2_COVER_HIGH_POPOUT_LEFT;
+// data: 0x01E61E60
+unsigned int uSNIPER2_COVER_HIGH_POPIN_LEFT;
+// data: 0x01E61E64
+unsigned int uSNIPER2_COVER_HIGH_POPOUT_RIGHT;
+// data: 0x01E61E68
+unsigned int uSNIPER2_COVER_HIGH_POPIN_RIGHT;
+// data: 0x01E61E6C
+float fSNIPER_LOW_COVER_LEFT_MOVE_AMOUNT_SIDE;
+// data: 0x01E61E70
+float fSNIPER_LOW_COVER_LEFT_MOVE_AMOUNT_BACK;
+// data: 0x01E61E74
+float fSNIPER_LOW_COVER_RIGHT_MOVE_AMOUNT_SIDE;
+// data: 0x01E61E78
+float fSNIPER_LOW_COVER_RIGHT_MOVE_AMOUNT_BACK;
+// data: 0x01E61E7C
+float fSNIPER_LOW_COVER_BEHIND_MOVE_AMOUNT_BACK;
+// data: 0x01E61E80
+float fSNIPER_HIGH_COVER_LEFT_MOVE_AMOUNT_SIDE;
+// data: 0x01E61E84
+float fSNIPER_HIGH_COVER_LEFT_MOVE_AMOUNT_BACK;
+// data: 0x01E61E88
+float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_SIDE;
+// data: 0x01E61E8C
+float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_BACK;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01449740
+Axon_Project_Brain::Axon_Project_Brain(Sniper2_Actor_BrainInterface &xOwnerInterface)
+    : Axon_Brain(xOwnerInterface), m_iKnowledgeUpdateHandle(ASURA_INVALID_HANDLE), m_pxKnowledgeSystem(NULL), m_pxBlackboard(NULL), m_xActorInterface(xOwnerInterface), m_pxClientOwnerActor(NULL), m_xCurrentAimDirection(0.0f, 0.0f, 1.0f), m_xDesiredAimDirection(0.0f, 0.0f, 1.0f), m_fMaxAimDirAngularVelocity(Pi), m_fAimingEaseTimer(0.0f), m_xCurrentMovementDirection(0.0f, 0.0f, 1.0f), m_xDesiredMovementDirection(0.0f, 0.0f, 1.0f), m_fMaxMoveDirAngularVelocity(Pi * 40.0f), m_bUseAnimMovement(true), m_fTurnLimit(dbg_fDefaultTurnLimit), m_eWeaponState(WEAPON_STATE_IDLE), m_eWeaponMode(WEAPON_MODE_NORMAL), m_eSkillLevel(AI_SKILL_LEVEL_MEDIUM), m_bNextShotHit(true), m_eAlertState(SNIPER2_ALERT_STATE_PASSIVE), m_bInitiallyAlerted(false), m_iCollisionUpdateHandle(ASURA_INVALID_HANDLE), m_xOldFwdForAimDirReset(Asura_Maths::ZeroVector3), m_bGotOldFwdForAimDirReset(false), m_bContentWithRole(true), m_uActorToRescueGuid(ASURA_GUID_UNREGISTERED), m_bRescuingFromLeft(false), m_bResuscitateOnTheSpot(false), m_uTurretToMountGuid(ASURA_GUID_UNREGISTERED), m_bForcedToMountTurret(false), m_bUseTurretBehaviour(false), m_bRequestDismountTurret(false), m_bIsDismountingTurret(false), m_xForcedTarget(ASURA_GUID_UNREGISTERED, 0), m_xDesiredCoverpoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), m_xCurrentCoverpoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT), m_xReturnToCoverAnim(0u), m_xDesiredSniperPoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), m_xCurrentSniperPoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT), m_uCurrentSniperPoint(ASURA_GUID_UNREGISTERED), m_bAISniperShouldMiss(false), m_uNumInitialMisses(3u), m_fInitialMissesMinRange(30.0f), m_fAlwaysMissHitObjectProbability(50.0f), m_fAlwaysMissHitObjectCooldownTime(10.0f), m_fNearMissMaxRange(2.0f), m_fNearMissHitObjectProbability(25.0f), m_fNearMissHitObjectCooldownTime(20.0f), m_fNearMissHitObjectCooldownTimer(0.0f), m_fNearMissHitPolyProbability(50.0f), m_uNumShotsBeforeRelocate(4u), m_uMinShotsBeforeRelocate(3u), m_uMaxShotsBeforeRelocate(5u), m_fHitProbability(50.0f), m_fHitProbabilityRange(250.0f), m_pxAISniperHitProbabilityDistanceGraph(NULL), m_fSniperTimeDelayBetweenShots(3.0f), m_fSniperTimeShootLastSeenTarget(6.0f), m_fCosineProneSniperMaxAngleToTarget(0.9396f), m_fSniperTimeDelayBetweenGlints(15.0f), m_fSniperTimeSinceLastGlint(0.0f), m_fCosinePlayerLookAngleToSeeGlint(0.906f), m_iCurrentAIRequestedPhysicsObjectType(-1), m_fBurstFireMinPause(1.0f), m_fBurstFireMaxPause(2.0f), m_pxBurstFirePauseVSDistanceGraph(NULL), m_fBurstFireMaxDistance(100.0f), m_fBurstFireTurretMinPause(1.0f), m_fBurstFireTurretMaxPause(2.0f), m_pxBurstFireTurretPauseVSDistanceGraph(NULL), m_fBurstFireTurretMaxDistance(100.0f), m_uFidgetTemplateOverride(static_cast<unsigned int>(-1)), m_bReactingToGrenade(false), m_bActivelyAvoiding(false)
+{
+    m_pxBlackboard = Asura_Blackboard_System::CreateBBInstance(s_uBLACKBOARD_ACTOR_BRAIN_NAME_HASH);
+    m_xDesiredCoverpoint.SetForceClassification(true);
+    m_xCurrentCoverpoint.SetForceClassification(true);
+
+    m_xDesiredSniperPoint.SetForceClassification(true);
+    m_xCurrentSniperPoint.SetForceClassification(true);
+
+    m_xCollisionAvoider.SetBrain(this);
+}
+// match: 0x0144A110
+Axon_Project_Brain::~Axon_Project_Brain()
+{
+    if (m_pxKnowledgeSystem) {
+
+        delete m_pxKnowledgeSystem;
+    }
+
+    if (m_pxBlackboard) {
+
+        delete m_pxBlackboard;
+        m_pxBlackboard = NULL;
+    }
+
+    if (m_xNavData.m_puRoute) {
+
+        delete [] m_xNavData.m_puRoute;
+        m_xNavData.m_puRoute = NULL;
+    }
+}
+// match: 0x0144A320
+void Axon_Project_Brain::Initialise()
+{
+    if (!GetInitialBTHashID()) {
+
+        SetInitialBTHashID(GetActor().GetDefaultBehaviourHash());
+    }
+
+    PARENT::Initialise();
+
+    m_pxKnowledgeSystem = CreateKnowledgeSystem();
+    if (m_pxKnowledgeSystem) {
+
+        m_pxKnowledgeSystem->Initialise();
+    }
+
+    m_xNavData.m_puRoute = NULL;
+    m_xNavData.m_uCurrentRouteSegmentIndex = 0u;
+    m_xNavData.m_uNearestTacticalNode = ASURA_GUID_UNREGISTERED;
+    m_xNavData.m_uDestinationTacticalNode = ASURA_GUID_UNREGISTERED;
+    m_xNavData.m_uRouteLength = 0u;
+}
+// match: 0x0144A4F0
+void Axon_Project_Brain::PostLoadInitialise()
+{
+
+    if (m_iCurrentAIRequestedPhysicsObjectType != -1 && m_xOwnerPhyObjTypeStack.GetSize() > 0u) {
+
+        SetOwnerPhysicsObjectType(m_iCurrentAIRequestedPhysicsObjectType);
+        m_iCurrentAIRequestedPhysicsObjectType = -1;
+    }
+
+    PARENT::PostLoadInitialise();
+    UpdateClientActorPointer();
+
+    ResetOrientationToActorOrientation();
+    ResetMovementDirection();
+}
+// match: 0x0144A5C0
+void Axon_Project_Brain::OnActivate()
+{
+    PARENT::OnActivate();
+
+    UpdateClientActorPointer();
+
+    GenerateNumShotsBeforeRelocateFromMinMax();
+
+    AddToSquad();
+
+    Asura_Vector_3 xFwd = GetActor().GetOrientation().GetColumn2();
+    xFwd.Normalise();
+
+}
+// match: 0x0144A780
+void Axon_Project_Brain::AddToSquad()
+{
+    Sniper2_ServerEntity_Squad_Infantry *pxSquad = NULL;
+
+
+    if (GetActor().GetSquadGuid() != ASURA_GUID_UNREGISTERED) {
+
+        pxSquad = Sniper2_ServerEntity_Squad_Infantry::FindEntity(GetActor().GetSquadGuid(), true);
+        ASURA_ASSERTF(pxSquad, "Axon_Project_Brain::AddToSquad(): squad %u not found", GetActor().GetSquadGuid());
+
+    } else {
+
+        pxSquad = Sniper2_ServerEntity_Squad_Infantry::GetDefaultSquad(GetActor().GetAllegianceBPHashID());
+        ASURA_ASSERTF(pxSquad, "Axon_Project_Brain::AddToSquad(): default squad for actor allegiance 0x%08X not found", GetActor().GetAllegianceBPHashID());
+    }
+
+    if (pxSquad) {
+
+        if (pxSquad->CanBeAddedToThisSquad(GetOwnerGuid())) {
+
+            if (!pxSquad->IsMemberOfSquad(GetOwnerGuid())) {
+
+                pxSquad->AddMember(GetOwnerGuid());
+            }
+
+        } else {
+
+            ASURA_ASSERTF(false, "Axon_Project_Brain::AddToSquad(): failed to add actor %u to squad %u", GetOwnerGuid(), pxSquad->GetGuid());
+        }
+    }
+}
+// match: 0x0144AAE0
+void Axon_Project_Brain::OnDeactivate()
+{
+    PARENT::OnDeactivate();
+
+
+    if (GetActorToRescueGuid() != ASURA_GUID_UNREGISTERED) {
+
+        Sniper2_ServerEntity_Actor *pxServerActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(GetActorToRescueGuid());
+
+        if (pxServerActorToRescue) {
+
+            ClearMemberVariablesInRescuedActor();
+
+
+            pxServerActorToRescue->ZeroIncapacitatedTimer();
+        }
+
+
+        Sniper2_ClientEntity_Actor *pxOurClientActor = Sniper2_ClientEntity_Actor::FindEntity(GetActor().GetGuid());
+        if (pxOurClientActor) {
+
+            pxOurClientActor->SetCarryingBodyGuid(ASURA_GUID_UNREGISTERED);
+            pxOurClientActor->SetIsCarryingBody(false);
+        }
+    }
+
+    if (GetActor().IsDead()) {
+
+        RemoveFromSquad();
+    }
+
+    if (GetActorKnowledgeSystem()) {
+
+        GetActorKnowledgeSystem()->OnPause();
+    }
+}
+// match: 0x0144AD40
+void Axon_Project_Brain::OnPause()
+{
+    PARENT::OnPause();
+
+    if (GetActorKnowledgeSystem()) {
+
+        GetActorKnowledgeSystem()->OnPause();
+    }
+}
+// match: 0x0144ADB0
+void Axon_Project_Brain::RemoveFromSquad()
+{
+    Sniper2_ServerEntity_Squad_Infantry *pxSquad = GetSquad();
+
+    if (pxSquad) {
+
+        pxSquad->RemoveMember(GetOwnerGuid());
+
+    } else {
+
+        ASURA_ASSERTF(Asura_Entity_System::IsDestroyingAllEntities(), "Axon_Project_Brain :: RemoveToSquad - Could not remove actor to squad");
+    }
+}
+// match: 0x0144AEC0
+void Axon_Project_Brain::Shutdown()
+{
+    if (m_pxKnowledgeSystem) {
+
+        m_pxKnowledgeSystem->Shutdown();
+    }
+
+
+    DestroyList();
+
+
+    PARENT::Shutdown();
+
+    if (m_xNavData.m_puRoute) {
+
+        delete [] m_xNavData.m_puRoute;
+        m_xNavData.m_puRoute = NULL;
+    }
+
+    m_xNavData.m_uCurrentRouteSegmentIndex = 0u;
+    m_xNavData.m_uNearestTacticalNode = ASURA_GUID_UNREGISTERED;
+    m_xNavData.m_uDestinationTacticalNode = ASURA_GUID_UNREGISTERED;
+    m_xNavData.m_uRouteLength = 0u;
+}
+// match: 0x0144AFE0
+void Axon_Project_Brain::InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint)
+{
+    PARENT::InitialiseFromBlueprint(xBlueprint);
+
+    if (m_pxKnowledgeSystem) {
+
+        m_pxKnowledgeSystem->InitialiseFromBlueprint(xBlueprint);
+    }
+
+    m_fBurstFireMinPause = xBlueprint.GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_MIN_PAUSE, 1.0f);
+    m_fBurstFireMaxPause = xBlueprint.GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_MAX_PAUSE, 2.0f);
+
+    m_fBurstFireTurretMinPause = xBlueprint.GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_TURRET_MIN_PAUSE, 1.0f);
+    m_fBurstFireTurretMaxPause = xBlueprint.GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_TURRET_MAX_PAUSE, 2.0f);
+
+
+    m_fBurstFireMaxDistance = xBlueprint.GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_MAX_DISTANCE, 100.0f);
+    if (m_fBurstFireMaxDistance == 0.0f) {
+
+        ASURA_ASSERT(false, "BP Parameter AI.BurstFire.MaxDistance appears to be zero. Please fix");
+        m_fBurstFireMaxDistance = 100.0f;
+    }
+
+    const unsigned int uPauseVSDistanceGraphID = xBlueprint.GetParameterAsHash(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_PAUSE_VS_DISTANCE, 0u);
+
+
+    m_pxBurstFirePauseVSDistanceGraph = uPauseVSDistanceGraphID ? Asura_Blueprint_System::GetGraph<Asura_Vector_2>(uSNIPER2_BP_TYPE_ACTOR_BLUEPRINT_HASH, uPauseVSDistanceGraphID) : NULL;
+
+    m_fBurstFireTurretMaxDistance = xBlueprint.GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_TURRET_MAX_DISTANCE, 100.0f);
+    if (m_fBurstFireTurretMaxDistance == 0.0f) {
+
+        ASURA_ASSERT(false, "BP Parameter AI.BurstFireTurret.MaxDistance appears to be zero. Please fix");
+        m_fBurstFireTurretMaxDistance = 100.0f;
+    }
+
+    const unsigned int uTurretPauseVSDistanceGraphID = xBlueprint.GetParameterAsHash(uSNIPER2_BP_PARAM_AI_ACTOR_BURSTFIRE_TURRET_PAUSE_VS_DISTANCE, 0u);
+
+
+    m_pxBurstFireTurretPauseVSDistanceGraph = uTurretPauseVSDistanceGraphID ? Asura_Blueprint_System::GetGraph<Asura_Vector_2>(uSNIPER2_BP_TYPE_ACTOR_BLUEPRINT_HASH, uTurretPauseVSDistanceGraphID) : NULL;
+
+
+
+    unsigned int uAISniperSkillLevelHashID = xBlueprint.GetParameterAsHash(uSNIPER2_BP_PARAM_AI_ACTOR_SNIPER_SKILL_LEVEL, 0u);
+
+    if (uAISniperSkillLevelHashID) {
+
+        const Asura_Blueprint *pxAISniperSkillLevelBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(uSNIPER2_BP_TYPE_AI_BLUEPRINT_HASH, uAISniperSkillLevelHashID);
+
+        if (pxAISniperSkillLevelBlueprint) {
+
+
+            m_uNumInitialMisses = pxAISniperSkillLevelBlueprint->GetParameterAsUInt(uSNIPER2_BP_PARAM_AI_SKILL_NUM_INITIAL_MISSES, 3u);
+            m_fInitialMissesMinRange = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_INITIAL_MISSES_MIN_RANGE, 30.0f);
+
+
+            m_fAlwaysMissHitObjectProbability = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_ALWAYS_MISS_HIT_OBJECT_PROBABILITY, 50.0f);
+            m_fAlwaysMissHitObjectCooldownTime = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_ALWAYS_MISS_HIT_OBJECT_COOLDOWN_TIME, 10.0f);
+
+
+            m_fNearMissMaxRange = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_NEAR_MISS_MAX_RANGE, 2.0f);
+
+
+            m_fNearMissHitObjectProbability = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_NEAR_MISS_HIT_OBJECT_PROBABILITY, 25.0f);
+            m_fNearMissHitObjectCooldownTime = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_NEAR_MISS_HIT_OBJECT_COOLDOWN_TIME, 20.0f);
+
+
+            m_fNearMissHitPolyProbability = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_NEAR_MISS_HIT_POLY_PROBABILITY, 50.0f);
+
+
+            m_fHitProbability = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_HIT_PROBABILITY, 0.5f);
+            m_fHitProbabilityRange = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_HIT_PROBABILITY_RANGE, 250.0f);
+
+            const unsigned int uHitProbabilityDistanceGraphID = pxAISniperSkillLevelBlueprint->GetParameterAsHash(uSNIPER2_BP_PARAM_AI_SKILL_HIT_PROBABILITY_DISTANCE_GRAPH, 0u);
+
+
+            m_pxAISniperHitProbabilityDistanceGraph = uHitProbabilityDistanceGraphID ? Asura_Blueprint_System::GetGraph<float>(uSNIPER2_BP_TYPE_AI_BLUEPRINT_HASH, uHitProbabilityDistanceGraphID) : NULL;
+
+
+
+            int iSniperNumMissesToAdd = 0;
+            float fSniperHitChanceScale = 1.0f;
+
+
+            const Asura_Blueprint *pxAIDiff = Sniper2_Settings::GetDifficultyBPAI();
+            if (pxAIDiff) {
+
+                iSniperNumMissesToAdd = Sniper2_Blueprint_Helpers::GetParameterAsInt(pxAIDiff, uSNIPER2_BLUEPRINT_PARAM_DIFFICULTY_AI_SNIPERNUMMISSESTOADD, 0);
+                fSniperHitChanceScale = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxAIDiff, uSNIPER2_BLUEPRINT_PARAM_DIFFICULTY_AI_SNIPERHITCHANCESCALE, 1.0f);
+            }
+
+
+            m_fHitProbability *= fSniperHitChanceScale;
+
+
+            int iNumInitialMisses = m_uNumInitialMisses;
+
+            if (iNumInitialMisses + iSniperNumMissesToAdd >= 0) {
+
+                m_uNumInitialMisses = iNumInitialMisses + iSniperNumMissesToAdd;
+
+            } else {
+
+                ASURA_ASSERT(false, "SniperNumMissesToAdd in Game Difficulty BP, when added to Sniper Num Initial Misses results in value less than zero, please FIX");
+            }
+
+            m_uMinShotsBeforeRelocate = pxAISniperSkillLevelBlueprint->GetParameterAsUInt(uSNIPER2_BP_PARAM_AI_SKILL_MIN_SHOTS_BEFORE_RELOCATE, 3u);
+            m_uMaxShotsBeforeRelocate = pxAISniperSkillLevelBlueprint->GetParameterAsUInt(uSNIPER2_BP_PARAM_AI_SKILL_MAX_SHOTS_BEFORE_RELOCATE, 5u);
+
+            m_fSniperTimeDelayBetweenShots = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_TIME_DELAY_BETWEEN_SHOTS, 4.0f);
+
+            if (m_fSniperTimeDelayBetweenShots < 2.0f) {
+
+                m_fSniperTimeDelayBetweenShots = 2.0f;
+                ASURA_ASSERT(false, "Time Delay between shots for snipers should not be below 2 seconds, or else anim problems arise");
+            }
+
+
+            m_fSniperTimeShootLastSeenTarget = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_TIME_SHOOT_LAST_SEEN_TARGET, 6.0f);
+
+            const float fProneSniperMaxAngleToTarget = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_PRONE_SNIPER_MAX_ANGLE_TO_TARGET, 20.0f);
+            m_fCosineProneSniperMaxAngleToTarget = Asura_Maths::Cosine(Asura_Maths::DegToRad(fProneSniperMaxAngleToTarget));
+
+            m_fSniperTimeDelayBetweenGlints = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_TIME_DELAY_BETWEEN_GLINTS, 15.0f);
+
+
+            m_fSniperTimeSinceLastGlint = Asura_Random::GetFloat(m_fSniperTimeDelayBetweenGlints * 0.3f, m_fSniperTimeDelayBetweenGlints);
+
+            const float fPlayerLookAngleToSeeGlint = pxAISniperSkillLevelBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_PLAYER_LOOK_ANGLE_TO_SEE_GLINT, 25.0f);
+            m_fCosinePlayerLookAngleToSeeGlint = Asura_Maths::Cosine(Asura_Maths::DegToRad(fPlayerLookAngleToSeeGlint));
+        }
+    }
+
+
+    if (!s_bFriendlyFireParamsLoaded) {
+
+        const Asura_Blueprint *pxAIFriendlyFireBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(uSNIPER2_BP_TYPE_AI_BLUEPRINT_HASH, uSNIPER2_BP_NAME_AI_FRIENDLY_FIRE_TEST);
+        ASURA_ASSERT(pxAIFriendlyFireBlueprint, "Missing FriendlyFireTest Blueprint under AI BP");
+
+        if (pxAIFriendlyFireBlueprint) {
+
+            s_fFriendlyFireRange = pxAIFriendlyFireBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_FF_RANGE, 16.0f);
+            s_fFriendlyFireHorizontalConeAngle = Asura_Maths::DegToRad(pxAIFriendlyFireBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_FF_HORIZONTAL_CONE_ANGLE, 10.0f));
+            s_fFriendlyFireVerticalConeAngle = Asura_Maths::DegToRad(pxAIFriendlyFireBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_FF_VERICAL_CONE_ANGLE, 10.0f));
+
+
+            s_fFriendlyFireSineHalfHorizontalConeAngle = Asura_Maths::Sine(s_fFriendlyFireHorizontalConeAngle / 2.0f);
+            s_fFriendlyFireSineHalfVerticalConeAngle = Asura_Maths::Sine(s_fFriendlyFireVerticalConeAngle / 2.0f);
+        }
+    }
+
+
+
+
+    if (!s_bAISkillLevelProbabilityLoaded) {
+
+        for (unsigned int u = 0u; u < NUM_AI_SKILL_LEVELS; ++u) {
+
+            const Asura_Blueprint *pxAISkillBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(uSNIPER2_BP_TYPE_AI_BLUEPRINT_HASH, s_auAISkillBPsHashIDs[u]);
+            ASURA_ASSERT(pxAISkillBlueprint, "Missing AI Skill Blueprint");
+
+            if (pxAISkillBlueprint) {
+
+                s_afAISkillLevelHitProbabilities[u] = pxAISkillBlueprint->GetParameterAsFloat(uSNIPER2_BP_PARAM_AI_SKILL_HIT_PROBABILITY, 0.5f);
+            }
+        }
+
+        s_bAISkillLevelProbabilityLoaded = true;
+    }
+
+
+    if (xBlueprint.GetParameterAsBool(uSNIPER2_BP_PARAM_AI_IGNORES_WAYPOINT_ZONES, false)) {
+
+        m_xTestParams.m_uPathfinderFlags |= 0x10u;
+
+    } else {
+
+        m_xTestParams.m_uPathfinderFlags &= ~0x10u;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    m_eSkillLevel = AI_SKILL_LEVEL_HIGH;
+}
+// match: 0x0144BD00
+void Axon_Project_Brain::CreateInitialBehaviours()
+{
+
+
+    if (GetInitialBTHashID() == 0x835B3095) {
+
+        SetInitialBTHashID(0x4F4A5C84);
+    }
+
+    PARENT::CreateInitialBehaviours();
+
+    if (IsOnGamescene()) {
+
+        m_bShouldSaveBehaviours = true;
+    }
+}
+// match: 0x0144BDD0
+void Axon_Project_Brain::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << uCURRENT_CHUNK_VERSION;
+
+    if (m_bShouldSaveBehaviours) {
+
+        Axon_Behaviour *pxTopBehaviour = m_pxFirstBehaviour;
+        while (pxTopBehaviour) {
+
+            CullInactiveReferences(pxTopBehaviour);
+
+            pxTopBehaviour = pxTopBehaviour->GetStackChild();
+        }
+    }
+
+    PARENT::WriteToChunkStream(xStream);
+
+    if (m_pxBlackboard) {
+
+        xStream << true;
+        m_pxBlackboard->WriteToChunkStream(xStream);
+
+    } else {
+
+        xStream << false;
+    }
+
+    xStream << static_cast<unsigned int>(m_eSkillLevel);
+    xStream << m_bNextShotHit;
+
+
+    xStream << m_uCurrentSniperPoint;
+
+    xStream << m_uNumInitialMisses;
+    xStream << m_uNumShotsBeforeRelocate;
+
+    xStream << m_iCurrentAIRequestedPhysicsObjectType;
+
+    xStream << m_xForcedTarget.m_uGuid;
+    xStream << m_xForcedTarget.m_iUserData;
+
+    xStream << m_uFidgetTemplateOverride;
+
+    Asura_WriteToStream_Enum_Wrapper<SNIPER2_AI_ALERT_STATE> xAlertStateWrapper(m_eAlertState);
+    xStream << xAlertStateWrapper;
+
+    xStream << m_bInitiallyAlerted;
+
+    xStream << m_bContentWithRole;
+    xStream << m_xDesiredTargetingInfo.m_uTargetGuid;
+    xStream << m_xDesiredTargetingInfo.m_xRole.m_iValue;
+    xStream << m_xDesiredTargetingInfo.m_xRole.m_uTypeHashID;
+    xStream << m_xDesiredTargetingInfo.m_xTargetPosition;
+
+    xStream << m_uTurretToMountGuid;
+    xStream << m_bForcedToMountTurret;
+    xStream << m_bUseTurretBehaviour;
+
+    if (!m_bShouldSaveBehaviours && m_pxFirstBehaviour) {
+
+
+        xStream << m_pxFirstBehaviour->GetBTHashID();
+
+    } else {
+
+        xStream << 0u;
+    }
+
+    if (GetActorKnowledgeSystem()) {
+
+        xStream << true;
+        GetActorKnowledgeSystem()->WriteToChunkStream(xStream);
+
+    } else {
+
+        xStream << false;
+    }
+}
+// match: 0x0144C1C0
+void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    Asura_Chunk_Stream_ReadHelper<1> xReadHelper(xStream);
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
+
+        ASURA_ASSERTF(false, "Axon_Project_Brain::ReadFromChunkStream - unhandled chunk version (%u)", xReadHelper.GetVersion());
+        return;
+    }
+
+    PARENT::ReadFromChunkStream(xStream);
+
+    unsigned int uInitialBTHashID = GetInitialBTHashID();
+    xReadHelper.ReadOld(1, 3, uInitialBTHashID);
+    SetInitialBTHashID(uInitialBTHashID);
+
+
+    bool bBlackboardStreamed; xReadHelper.Read(2, bBlackboardStreamed, false);
+    if (bBlackboardStreamed) {
+
+
+
+
+        Asura_Blackboard *pxBlackboard = new Asura_Blackboard;
+        if (pxBlackboard) {
+
+            pxBlackboard->ReadFromChunkStream(xStream);
+
+        }
+
+
+        delete m_pxBlackboard;
+        m_pxBlackboard = pxBlackboard;
+    }
+
+
+
+    float fTimeSinceLastDamaged; xReadHelper.ReadOld(4, 7, fTimeSinceLastDamaged);
+
+    unsigned int uSkillLevel = 0;
+    xReadHelper.Read(4, uSkillLevel);
+    m_eSkillLevel = static_cast<AI_SKILL_LEVELS>(uSkillLevel);
+
+    xReadHelper.Read(5, m_bNextShotHit);
+
+
+    bool bIsAiming; xReadHelper.ReadOld(6, 7, bIsAiming);
+
+    xReadHelper.Read(8, m_uCurrentSniperPoint);
+    m_xCurrentSniperPoint.m_uGuid = m_uCurrentSniperPoint;
+
+    xReadHelper.Read(8, m_uNumInitialMisses);
+    xReadHelper.Read(8, m_uNumShotsBeforeRelocate);
+
+    xReadHelper.Read(8, m_iCurrentAIRequestedPhysicsObjectType);
+
+    xReadHelper.Read(9, m_xForcedTarget.m_uGuid);
+    xReadHelper.Read(9, m_xForcedTarget.m_iUserData);
+
+    xReadHelper.Read(10, m_uFidgetTemplateOverride);
+
+    Asura_ReadFromStream_Enum_Wrapper<SNIPER2_AI_ALERT_STATE> xAlertStateWrapper(m_eAlertState);
+    xReadHelper.Read(11, xAlertStateWrapper);
+
+    xReadHelper.Read(11, m_bInitiallyAlerted);
+
+    xReadHelper.Read(11, m_bContentWithRole);
+    xReadHelper.Read(11, m_xDesiredTargetingInfo.m_uTargetGuid);
+    xReadHelper.Read(11, m_xDesiredTargetingInfo.m_xRole.m_iValue);
+    xReadHelper.Read(11, m_xDesiredTargetingInfo.m_xRole.m_uTypeHashID);
+    xReadHelper.Read(11, m_xDesiredTargetingInfo.m_xTargetPosition);
+
+    xReadHelper.Read(11, m_uTurretToMountGuid);
+    xReadHelper.Read(11, m_bForcedToMountTurret);
+    xReadHelper.Read(11, m_bUseTurretBehaviour);
+
+
+    unsigned int uBTHash; xReadHelper.Read(11, uBTHash, 0u);
+    if (uBTHash) {
+
+      Axon_BehaviourTree *pxTree = Axon_BehaviourTree_System::GetBT(uBTHash);
+      if (pxTree) {
+
+
+
+
+          CreateAndPushBehaviourTree(uBTHash, true);
+      }
+  }
+
+
+  bool bKnowledgeDataSaved; xReadHelper.Read(11, bKnowledgeDataSaved, false);
+  if (bKnowledgeDataSaved) {
+
+      ASURA_ASSERT(GetActorKnowledgeSystem(), "No knowledge system created at restore time; unable to restore data. This might leave the chunk stream in a dodgy state.");
+      if (GetActorKnowledgeSystem()) {
+
+          GetActorKnowledgeSystem()->ReadFromChunkStream(xStream);
+      }
+  }
+}
+// match: 0x0144C8C0
+bool Axon_Project_Brain::HandleMessage(const Asura_Message *pxMessage)
+{
+    switch (pxMessage->GetMsgID()) {
+
+        case SNIPER2_MSGID_ITEM_BEGIN_IDLING: {
+
+            const Sniper2_Message_InventoryItem_BeginUsing *pxData = static_cast<const Sniper2_Message_InventoryItem_BeginUsing *>(pxMessage->GetData());
+
+
+            if (pxData && pxData->GetGroupHash() == uSNIPER2_INVENTORY_GROUPHASH_WEAPON) { pxData->GetUsageType(); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            return true;
+        }
+
+        case SNIPER2_MSGID_SET_ALERT_STATE: {
+
+            const Sniper2_Message_SetAlertState *pxData = static_cast<const Sniper2_Message_SetAlertState *>(pxMessage->GetData());
+            if (pxData && pxData->GetAlertState() != GetAlertState()) {
+
+                Asura_Enum_Wrapper xWrapper(pxData->GetAlertState(), s_uSNIPER2_AI_ALERT_STATE_ENUM_HASH);
+                SetProperty(SNIPER2_ENT_PROP_AI_ALERT_STATE, Asura_Any_Type(xWrapper), Asura_Any_Type::s_xEmpty);
+                CreateInitialKnowledge(pxData->IsPlayerKnowledge());
+
+            }
+
+            m_bInitiallyAlerted = false;
+
+            return true;
+        }
+
+        case SNIPER2_MSGID_SET_TARGETING_PRIORITY: {
+
+            const Sniper2_Message_SetTargetingPriority *pxData = static_cast<const Sniper2_Message_SetTargetingPriority *>(pxMessage->GetData());
+            if (pxData) {
+
+
+                if (pxData->GetTargetingPriority() == Sniper2_Message_SetTargetingPriority::SNIPER2_TARGETING_PRIORITISE) {
+
+
+
+
+
+
+
+                    const unsigned int uSpecificTargetGuid = pxData->GetTargetType() == Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPECIFICGUID ? pxData->GetSpecificGuid() : ASURA_GUID_UNREGISTERED;
+
+
+
+
+
+                    const Asura_Entity_Server *pxSpecificTarget = uSpecificTargetGuid == ASURA_GUID_UNREGISTERED ? NULL : Asura_Entity_Server::FindEntity(uSpecificTargetGuid, true);
+
+
+                    const bool bSpecificTargetIsASquad = pxSpecificTarget && pxSpecificTarget->GetClassification() == SNIPER2_ENTITYCLASS_SQUAD_INFANTRY;
+
+
+
+                    if (bSpecificTargetIsASquad) {
+
+                        Asura_GuidAndUserData xForcedTarget(ASURA_GUID_UNREGISTERED, 0);
+                        SetProperty(SNIPER2_ENT_PROP_AI_FORCED_TARGET, Asura_Any_Type(xForcedTarget), Asura_Any_Type::s_xEmpty);
+
+                    } else {
+
+                        unsigned int uClassification = 0;
+                        bool bSpecificTargetOK = true;
+
+                        if (pxSpecificTarget) {
+
+                            uClassification = pxSpecificTarget->GetClassification();
+
+                            Asura_Any_Type xAnyType;
+                            Asura_Vector_3 xSpecificTargetPos(Asura_Maths::ZeroVector3);
+
+                            if (!pxSpecificTarget->GetProperty(ASURA_ENT_PROP_POSITION, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo(xSpecificTargetPos)) {
+
+                                bSpecificTargetOK = false;
+                            }
+                        }
+
+                        if (!bSpecificTargetOK) {
+
+                            ASURA_ASSERTF(false, "SetTargetingPriority: Specific Guid %u does not have Positional Data, cant target it!!", uSpecificTargetGuid);
+
+                        } else {
+
+                            Asura_GuidAndUserData xForcedTarget(uSpecificTargetGuid, uClassification);
+                            SetProperty(SNIPER2_ENT_PROP_AI_FORCED_TARGET, Asura_Any_Type(xForcedTarget), Asura_Any_Type::s_xEmpty);
+                        }
+                    }
+
+                } else {
+
+                    if (pxData->GetTargetingPriority() == Sniper2_Message_SetTargetingPriority::SNIPER2_TARGETING_IGNORE) {
+
+                        Asura_GuidAndUserData xForcedTarget(ASURA_GUID_UNREGISTERED, 0);
+                        SetProperty(SNIPER2_ENT_PROP_AI_FORCED_TARGET, Asura_Any_Type(xForcedTarget), Asura_Any_Type::s_xEmpty);
+
+                    } else {
+
+                        ASURA_ASSERT(false, "Axon_Project_Brain::HandleMessage - SNIPER2_MSGID_SET_TARGETING_PRIORITY, has a new type of targeting priority been added?");
+                    }
+                }
+            }
+            break;
+        }
+    }
+
+
+
+
+    bool bKnowledgeReturnValue = false;
+
+    if (m_pxKnowledgeSystem) {
+
+        bKnowledgeReturnValue = m_pxKnowledgeSystem->HandleMessage(pxMessage);
+    }
+
+
+    switch (pxMessage->GetMsgID()) {
+
+        case SNIPER2_MSGID_ITEM_BEGIN_USING:
+        case SNIPER2_MSGID_ITEM_BEGIN_IDLING:
+
+            return true;
+        default: break;
+    }
+
+    return PARENT::HandleMessage(pxMessage) || bKnowledgeReturnValue;
+}
+// match: 0x0144D250
+void Axon_Project_Brain::DoPerFrameUpdate(const float fTimeslice)
+{
+    UpdateClientActorPointer();
+
+    DoKnowledgePerFrameUpdate(fTimeslice);
+
+    PARENT::DoPerFrameUpdate(fTimeslice);
+
+    UpdateAimDirection(fTimeslice);
+
+    if (m_bPaused || !m_bActive) {
+
+        return;
+    }
+
+    UpdateMovementDirection(fTimeslice);
+
+    UpdateShouldUseTurretBehaviour();
+
+    if (GetActorToRescueGuid() != ASURA_GUID_UNREGISTERED) {
+
+        Sniper2_ServerEntity_Actor *pxServerActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(GetActorToRescueGuid());
+
+        if (!pxServerActorToRescue || pxServerActorToRescue->IsDead()) {
+
+            ClearMemberVariablesInRescuedActor();
+
+
+            Sniper2_ClientEntity_Actor *pxOurClientActor = GetClientActor();
+            if (pxOurClientActor) {
+
+                pxOurClientActor->SetCarryingBodyGuid(ASURA_GUID_UNREGISTERED);
+                pxOurClientActor->SetIsCarryingBody(false);
+            }
+        }
+    }
+
+
+    if (m_fNearMissHitObjectCooldownTimer > 0.0f) {
+
+        m_fNearMissHitObjectCooldownTimer -= fTimeslice;
+    }
+
+    m_fSniperTimeSinceLastGlint -= fTimeslice;
+
+
+
+
+
+    m_bShouldSaveBehaviours = IsOnGamescene();
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+// match: 0x0144D460
+void Axon_Project_Brain::UpdateKnowledge(const float fTimeslice)
+{
+    if (m_pxKnowledgeSystem) {
+
+        m_pxKnowledgeSystem->Update(fTimeslice);
+    }
+}
+// match: 0x0144D4F0
+void Axon_Project_Brain::DoKnowledgePerFrameUpdate(const float fTimeslice)
+{
+    if (m_pxKnowledgeSystem) {
+
+        m_pxKnowledgeSystem->PerFrameUpdate(fTimeslice);
+    }
+}
+// match: 0x0144D580
+void Axon_Project_Brain::CreateAndActivateInitialBehaviourTree()
+{
+    CreateAndPushBehaviourTree(GetInitialBTHashID(), true);
+}
+// match: 0x0144D600
+bool Axon_Project_Brain::GetCurrentThreatVisible() const
+{
+    if (GetActorKnowledgeSystem() && GetActorKnowledgeSystem()->GetBestKnowledge()) {
+
+        const Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->GetBestKnowledge();
+
+        if (pxKnowledge->m_iSenseID == AXON_SENSE_TYPE_VISION && pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT) {
+
+            return true;
+        }
+    }
+
+    return false;
+}
+// match: 0x0144D6F0
+void Axon_Project_Brain::CreateAndPushNewBehaviourTree(const unsigned int uBTHashID)
+{
+    CreateAndPushBehaviourTree(uBTHashID, true);
+}
+// match: 0x0144D750
+void Axon_Project_Brain::UpdateAimDirection(const float fTimeslice)
+{
+
+
+    Sniper2_ClientEntity_Actor *pxClientActor = GetClientActor();
+
+    if (!pxClientActor) {
+
+        m_xCurrentAimDirection = m_xDesiredAimDirection;
+        GetActor().SetAimDirection(m_xDesiredAimDirection);
+        return;
+    }
+
+    Asura_Vector_3 xAimDir(m_xDesiredAimDirection);
+
+    switch (pxClientActor->GetAimDirectionUsage()) {
+
+        case Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET: {
+
+            Asura_Vector_3 xFwd = pxClientActor->GetCurrentOrientation().GetColumn2();
+
+            Asura_Quat xRot;
+            Asura_Vector_3 xAxis;
+
+            if (m_bGotOldFwdForAimDirReset) {
+
+                xRot.RotationFromAToB(m_xOldFwdForAimDirReset, xFwd);
+                xAimDir = xRot.RotateVector(xAimDir);
+            }
+
+            m_xOldFwdForAimDirReset = xFwd;
+            m_bGotOldFwdForAimDirReset = true;
+
+            xRot.RotationFromAToB(xAimDir, xFwd);
+            float fAngle = xRot.ToRotation(xAxis);
+            float fMaxAngle = pxClientActor->GetAimDirectionAngVel() * Asura_Timers::GetGameTimeSlice();
+
+            fAngle = Asura_Maths::ClampToRange(fAngle, -fMaxAngle, fMaxAngle);
+            xRot.FromRotation(fAngle, xAxis);
+            xAimDir = xRot.RotateVector(xAimDir);
+            xAimDir.Normalise();
+            m_xCurrentAimDirection = xAimDir;
+            SetLookDirection(xAimDir, s_xStandardSetParams);
+            ResetMovementDirection();
+
+            break;
+        }
+        default: {
+
+
+
+            m_bGotOldFwdForAimDirReset = false;
+            m_xCurrentAimDirection = m_xDesiredAimDirection;
+
+        }
+    }
+
+    GetActor().SetAimDirection(m_xDesiredAimDirection);
+    Asura_AVector3 xNewAimDir(m_xDesiredAimDirection);
+    pxClientActor->SetAimDirection(xNewAimDir, -1.0f);
+
+}
+
+
+// match: 0x0144DD60
+void Axon_Project_Brain::GetOrientation(Asura_Matrix_3x3 &xOrientation) const
+{
+    Asura_Maths::OrientationFromDirection(xOrientation, m_xCurrentAimDirection);
+}
+
+
+
+
+
+
+
+
+
+// match: 0x0144DDD0
+void Axon_Project_Brain::SetOrientation(const Asura_Matrix_3x3 &xOrientation, const Axon_Brain::SetParams &xSetParams)
+{
+
+
+
+
+
+
+
+
+
+
+    PARENT::SetOrientation(xOrientation, xSetParams);
+}
+// match: 0x0144DE30
+void Axon_Project_Brain::SetOrientation(const Asura_Vector_3 &xForwardDirection, const Axon_Brain::SetParams &xSetParams)
+{
+
+    if (xSetParams.m_bForce || IsPosAndOriContextHigherPriority(m_uCurrentLookContext, xSetParams.m_uContext)) {
+
+        m_uCurrentLookContext = xSetParams.m_uContext;
+        m_xDesiredAimDirection = xForwardDirection;
+        if (xSetParams.m_bForce) {
+
+            m_xCurrentAimDirection = m_xDesiredAimDirection;
+        }
+    }
+}
+
+// match: 0x0144DF10
+void Axon_Project_Brain::ResetOrientationToActorOrientation()
+{
+    const Asura_Matrix_3x3 &xOrientation = GetActor().GetOrientation();
+    Axon_Brain::SetParams xForceParam(true, 0u);
+
+    SetOrientation(xOrientation, xForceParam);
+    m_xDesiredAimDirection = xOrientation.GetColumn2();
+    m_xCurrentAimDirection = xOrientation.GetColumn2();
+}
+// match: 0x0144E0D0
+void Axon_Project_Brain::GetLookDirection(Asura_Vector_3 &xDirection) const
+{
+    m_xOwnerInterface.GetLookDirection(xDirection);
+}
+// match: 0x0144E140
+void Axon_Project_Brain::SetLookDirection(const Asura_Vector_3 &xDirection, const Axon_Brain::SetParams &xSetParams)
+{
+    if (m_pxClientOwnerActor && m_pxClientOwnerActor->GetMovementSystem() && m_pxClientOwnerActor->GetMovementSystem()->GetCurrentMove()) {
+
+
+
+        m_xDesiredAimDirection = xDirection;
+
+        return;
+    }
+
+    if (xDirection.ApproximatelyEquals(Asura_Maths::ZeroVector3)) {
+
+        return;
+    }
+
+    if (!xSetParams.m_bForce && !IsPosAndOriContextHigherPriority(m_uCurrentLookContext, xSetParams.m_uContext)) {
+
+        return;
+    }
+
+    Asura_Vector_3 xNormalisedAimDirection(xDirection);
+    xNormalisedAimDirection.Normalise();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    m_xDesiredAimDirection = xNormalisedAimDirection;
+    m_uCurrentLookContext = xSetParams.m_uContext;
+}
+// match: 0x0144E330
+void Axon_Project_Brain::SetLookPosition(const Asura_Vector_3 &xPosition, const Axon_Brain::SetParams &xSetParams)
+{
+
+    Asura_Vector_3 xCurrentPosition;
+    m_xOwnerInterface.GetPosition(xCurrentPosition, 0u);
+    Asura_Vector_3 xVecToTarget = xPosition - xCurrentPosition;
+    xVecToTarget.Normalise();
+    m_xDesiredAimDirection = xVecToTarget;
+
+}
+
+// match: 0x0144E450
+void Axon_Project_Brain::ForceMovementDirection(const Asura_Vector_3 &xMovementDirection)
+{
+    ASURA_ASSERT(!xMovementDirection.ApproximatelyEquals( Asura_Maths::ZeroVector3 ), "Axon_Project_Brain::SetMovementDirection - movement direction should never be zero");
+    ASURA_ASSERT(xMovementDirection == xMovementDirection, "Axon_Project_Brain::ForceMovementDirection - bad vector");
+    const Asura_Matrix_3x3 &xOurOrientM = GetActor().GetOrientation();
+    Asura_Vector_3 xDesiredLocalVector = xOurOrientM.ApplyTranspose(xMovementDirection);
+    xDesiredLocalVector.y = 0.0f;
+    xDesiredLocalVector.Normalise();
+    m_xCurrentMovementDirection = xDesiredLocalVector * xOurOrientM;
+    m_xDesiredMovementDirection = xDesiredLocalVector * xOurOrientM;
+    GetActor().SetMovementDirection(m_xCurrentMovementDirection);
+}
+// match: 0x0144E6D0
+const Asura_Vector_3 &Axon_Project_Brain::SetMovementDirection(const Asura_Vector_3 &xDirection)
+{
+    ASURA_ASSERT(!xDirection.ApproximatelyEquals( Asura_Maths::ZeroVector3 ), "Axon_Project_Brain::SetMovementDirection - movement direction should never be zero");
+    ASURA_ASSERT(xDirection == xDirection, "Axon_Project_Brain::SetMovementDirection - bad vector");
+
+
+
+    if (Asura_Maths::Abs(1.0f - xDirection.MagnitudeSquared()) > 0.00001f) {
+
+        Asura_Vector_3 xNormalisedDirection(xDirection);
+        xNormalisedDirection.Normalise();
+
+        m_xDesiredMovementDirection = xNormalisedDirection;
+
+    } else {
+
+        m_xDesiredMovementDirection = xDirection;
+    }
+
+    return m_xCurrentMovementDirection;
+}
+
+
+
+
+// match: 0x0144E930
+float Axon_Project_Brain::GetLookAheadDistance() const
+{
+    Asura_Vector_3 xAnimVelocity;
+
+    if (GetAnimVelocity(xAnimVelocity)) {
+
+        const float fSpeed = xAnimVelocity.Magnitude();
+        const float fLookAheadDistance = fSpeed / s_fMaxCharSpeed * s_fMaxLookAheadDistance;
+        return Asura_Maths::ClampToRange(fLookAheadDistance, s_fMinLookAheadDistance, s_fMaxLookAheadDistance);
+
+    } else {
+
+        return 1.0f;
+    }
+}
+
+
+// match: 0x0144EA70
+void Axon_Project_Brain::GetVelocity(Asura_Vector_3 &xVelocity) const
+{
+    if (!m_xOwnerInterface.GetAnimLinearVelocity(xVelocity)) {
+
+        xVelocity = Asura_Maths::ZeroVector3;
+    }
+}
+// match: 0x0144EB00
+void Axon_Project_Brain::SetVelocity(const Asura_Vector_3 &xVelocity, const Axon_Brain::SetParams &xSetParams)
+{
+    if (xSetParams.m_bForce || IsPosAndOriContextHigherPriority(m_uCurrentVelocityContext, xSetParams.m_uContext)) {
+
+        if (xVelocity.ApproximatelyEquals(Asura_Maths::ZeroVector3)) {
+
+            return;
+        }
+
+        m_uCurrentVelocityContext = xSetParams.m_uContext;
+
+
+
+        Asura_Vector_3 xNormalisedVelocity(xVelocity);
+        xNormalisedVelocity.Normalise();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if (xSetParams.m_bForce) {
+
+            ForceMovementDirection(xNormalisedVelocity);
+
+        } else {
+
+            SetMovementDirection(xNormalisedVelocity);
+        }
+    }
+}
+// match: 0x0144EC60
+bool Axon_Project_Brain::WillOrbitPosition(const Asura_Vector_3 &xPosition) const
+{
+    Asura_Vector_3 xMyPosition;
+    GetPosition(xMyPosition, 0u);
+
+    Asura_Vector_3 xMyNormal(0.0f, -1.0f, 0.0f);
+    Sniper2_Actor_BrainInterface &xOwnerInterface = static_cast<Sniper2_Actor_BrainInterface &>(m_xOwnerInterface);
+    if (xOwnerInterface.GetActor().GetStance() == 1) {
+
+        Asura_Matrix_3x3 xOri;
+        xOwnerInterface.GetOrientation(xOri);
+        xMyNormal = xOri.GetColumn1();
+    }
+
+    const float fMinTurnRadius = GetAnimationMovementSpeed(0.0f) / m_fMaxMoveDirAngularVelocity;
+    const float fMinTurnRadiusSq = fMinTurnRadius * fMinTurnRadius;
+
+    Asura_Vector_3 xRTurnCircleCentre = xMyPosition + (m_xCurrentMovementDirection ^ xMyNormal) * fMinTurnRadius;
+    Asura_Vector_3 xLTurnCircleCentre = xMyPosition + (xMyNormal ^ m_xCurrentMovementDirection) * fMinTurnRadius;
+
+
+    return (xPosition - xRTurnCircleCentre).MagnitudeSquared() < fMinTurnRadiusSq || (xPosition - xLTurnCircleCentre).MagnitudeSquared() < fMinTurnRadiusSq;
+}
+// match: 0x0144F000
+float Axon_Project_Brain::GetAnimationMovementSpeed(const float fApproximation) const
+{
+    Asura_Vector_3 xLinearVelocity;
+    if (m_xOwnerInterface.GetAnimLinearVelocity(xLinearVelocity)) {
+
+        return xLinearVelocity.Magnitude();
+
+    } else {
+
+        return fApproximation;
+    }
+}
+// match: 0x0144F0E0
+const Asura_Vector_3 &Axon_Project_Brain::ResetMovementDirection()
+{
+    m_xDesiredMovementDirection = GetActor().GetOrientation().GetColumn2();
+    m_xDesiredMovementDirection.Normalise();
+    m_xCurrentMovementDirection = m_xDesiredMovementDirection;
+    GetActor().SetMovementDirection(m_xCurrentMovementDirection);
+
+    ASURA_ASSERT(!m_xCurrentMovementDirection.ApproximatelyEquals( Asura_Maths::ZeroVector3 ), "Axon_Project_Brain::SetMovementDirection - movement direction should never be zero");
+
+    return m_xCurrentMovementDirection;
+}
+
+
+// match: 0x0144F280
+void Axon_Project_Brain::UpdateMovementDirection(const float fTimeslice)
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    m_xCurrentMovementDirection = m_xDesiredMovementDirection;
+
+    GetActor().SetMovementDirection(m_xDesiredMovementDirection);
+}
+// match: 0x0144F310
+void Axon_Project_Brain::ForceVelocity(const Asura_Vector_3 &xVelocity)
+{
+    m_xOwnerInterface.SetVelocity(xVelocity, Asura_Maths::ZeroVector3);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0144F390
+Axon_Behaviour *Axon_Project_Brain::GetBehaviour(const unsigned int uBehaviourID)
+{
+    if (!m_pxFirstBehaviour) { return NULL; }
+
+    if (m_pxFirstBehaviour->GetType() == uBehaviourID) { return m_pxFirstBehaviour; }
+
+    Axon_Behaviour *pxBehaviour = Axon_Behaviour::GetChildWithType(m_pxFirstBehaviour, uBehaviourID, true);
+    return pxBehaviour;
+}
+// match: 0x0144F470
+bool Axon_Project_Brain::IsInRangeOfFinalDestination(const float fRange)
+{
+    Axon_Behaviour *pxBehaviour = GetBehaviour(AXON_BEHAVIOUR_TYPE_MOVEMENT);
+    if (!pxBehaviour) { return false; }
+
+    Axon_Behaviour_Movement *pxMovementBehaviour = static_cast<Axon_Behaviour_Movement *>(pxBehaviour);
+
+    const Asura_ListElt<Asura_Navigation::PathPoint> *pxCurrentPointElt = pxMovementBehaviour->GetCurrentPathPoint();
+    if (pxCurrentPointElt) {
+
+        Asura_Vector_3 xPathPos(Asura_Maths::ZeroVector3);
+        bool bAtDestination = false;
+        Asura_Navigation::GetNearestPositionOnPath(pxCurrentPointElt, GetActor().GetPosition(), fRange, xPathPos, bAtDestination, false);
+
+        if (bAtDestination) {
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0144F640
+bool Axon_Project_Brain::IsPosAndOriContextHigherPriority(unsigned int uCurrentContext, unsigned int uRequestedContext)
+{
+    if (uRequestedContext == SNIPER2_POSANDORI_CONTEXT_REACTTOGRENADE) {
+
+        return true;
+    }
+
+    if (uCurrentContext == SNIPER2_POSANDORI_CONTEXT_CAMP) {
+
+
+        return uRequestedContext != AXON_POSANDORI_CONTEXT_UNSET && uRequestedContext != AXON_POSANDORI_CONTEXT_MOVEMENT;
+
+    } else if (uRequestedContext == SNIPER2_POSANDORI_CONTEXT_CAMP || uRequestedContext == AXON_POSANDORI_CONTEXT_FOLLOW_ACTOR || uRequestedContext == AXON_POSANDORI_CONTEXT_USE_COVERPOINT) {
+
+
+
+
+
+
+
+
+
+        return uCurrentContext == AXON_POSANDORI_CONTEXT_UNSET || uCurrentContext == AXON_POSANDORI_CONTEXT_MOVEMENT || uCurrentContext == SNIPER2_POSANDORI_CONTEXT_CAMP || uCurrentContext == AXON_POSANDORI_CONTEXT_FOLLOW_ACTOR || uCurrentContext == AXON_POSANDORI_CONTEXT_USE_COVERPOINT;
+
+    } else {
+
+        return PARENT::IsPosAndOriContextHigherPriority(uCurrentContext, uRequestedContext);
+    }
+}

@@ -330,7 +330,7 @@ private:
     static float s_fFriendlyFireVerticalConeAngle;
     static float s_fFriendlyFireSineHalfHorizontalConeAngle;
     static float s_fFriendlyFireSineHalfVerticalConeAngle;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 11;
 };
 // addr: 0x01E61E48
 extern unsigned int uSNIPER2_COVER_LOW_POPIN_LEFT;
@@ -464,3 +464,9 @@ extern float fSNIPER_HIGH_COVER_LEFT_MOVE_AMOUNT_BACK;
 extern float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_SIDE;
 // addr: 0x01E61E8C
 extern float fSNIPER_HIGH_COVER_RIGHT_MOVE_AMOUNT_BACK;
+
+enum Sniper2_PosAndOri_Context_IDs {
+    SNIPER2_POSANDORI_CONTEXT_CAMP = 1000,
+    SNIPER2_POSANDORI_STOP_AND_SHOOT = 1001,
+    SNIPER2_POSANDORI_CONTEXT_REACTTOGRENADE = 1002,
+};
