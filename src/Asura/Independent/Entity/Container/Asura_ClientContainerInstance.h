@@ -8,12 +8,12 @@
 #include "Entity/Container/Asura_ContainerInstance.h"
 #include "Entity/Container/Asura_ContainerState.h"
 #include "Entity/Container/Asura_Container_UID.h"
+#include "Entity/Container/Asura_ServerEntity_Container.h"
 #include "Light/Asura_Photon.h"
 #include "Physics/Asura_Physics_Object.h"
 #include "Physics/Constraints/Asura_Physics_Constraint.h"
 #include "SpecialFX/Asura_Corona_System.h"
 #include "SpecialFX/Asura_Lightshaft.h"
-
 #include "Volume/Asura_VolumeGroup.h"
 
 class ApplyForceMsg_ImpulseData;
