@@ -367,8 +367,8 @@ unsigned int Asura_Huffman_Decoder::Decompress(void *pvDest, unsigned int uNumBy
         lpent:
             p = static_cast<const unsigned char *>(static_cast<const void *>(psTableStart + (m_uBits & 0xFFE)));
 
-            m_iWid = p[0];
-        } while ((m_iAvailable -= m_iWid) >= 0);
+        } while ((m_iAvailable -= (m_iWid = p[0])) >= 0);
+
     } while (m_iAvailable > -32);
 
     return pucDest - pucDestStart;
