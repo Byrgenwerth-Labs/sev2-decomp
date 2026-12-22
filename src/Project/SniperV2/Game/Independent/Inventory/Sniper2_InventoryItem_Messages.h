@@ -87,7 +87,7 @@ private:
     /* 0x000D */ bool m_bFillGun;
 };
 
-// pdbx: 0xAFB5, 12 bytes
+
 class Sniper2_Message_InventoryItem_BeginUsing : public Sniper2_Message_InventoryItem {
 public:
     Sniper2_Message_InventoryItem_BeginUsing();

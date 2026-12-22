@@ -80,8 +80,8 @@ public:
     const Sniper2_Inventory_Item *GetCurrentInventoryItem() const;
     Sniper2_Inventory_Item *GetLastUsedInventoryItem();
     const Sniper2_Inventory_Item *GetLastUsedInventoryItem() const;
-    const Sniper2_Inventory_Item *GetItemByType(Sniper2InventoryItemType eWeaponType) const;
-    Sniper2_Inventory_Item *GetItemByType(Sniper2InventoryItemType eWeaponType);
+    const Sniper2_Inventory_Item *GetItemByType(const Sniper2InventoryItemType eWeaponType) const;
+    Sniper2_Inventory_Item *GetItemByType(const Sniper2InventoryItemType eWeaponType);
     Sniper2_Inventory_Item *GetItemByAttachmentID(const unsigned int uAttachID);
     Sniper2_Inventory_Item *GetItemByCriticalAttachmentID(const unsigned int uAttachID);
     Sniper2_Inventory_Item *GetItem(const unsigned int uHash) const;
@@ -112,7 +112,7 @@ protected:
     /* 0x001C */ unsigned int m_uDefaultItemHash;
     /* 0x0020 */ Asura_TemplateHashTree<Sniper2_Inventory_Item *> m_xItemTree;
     bool SetCurrentItem_Internal(const unsigned int uHash, const bool bInstant, const bool bSendMessage, const bool bForceReactivate);
-    bool RequestStateChange(Sniper2_Inventory_Group::State eNewState);
+    bool RequestStateChange(const Sniper2_Inventory_Group::State eNewState);
     bool CollectItem_Internal(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup, bool bFillGun);
     virtual bool AddNewItem(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup); // vtable +0x34
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState); // vtable +0x38

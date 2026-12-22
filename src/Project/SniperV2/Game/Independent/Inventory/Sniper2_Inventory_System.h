@@ -69,8 +69,8 @@ public:
     Sniper2_Inventory_Item *GetCurrentItem(const unsigned int uGroupHash);
     const Sniper2_Inventory_Item *GetCurrentItem(const unsigned int uGroupHash) const;
     unsigned int GetNumSelectableItems(const unsigned int uGroupHash) const;
-    Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, Sniper2InventoryItemType eWeaponType);
-    const Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, Sniper2InventoryItemType eWeaponType) const;
+    Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, const Sniper2InventoryItemType eWeaponType);
+    const Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, const Sniper2InventoryItemType eWeaponType) const;
     Sniper2_Inventory_Item *GetItemByCriticalAttachID(const unsigned int uAttachID);
 protected:
     /* 0x0000 */ unsigned int m_uOwnerGuid;

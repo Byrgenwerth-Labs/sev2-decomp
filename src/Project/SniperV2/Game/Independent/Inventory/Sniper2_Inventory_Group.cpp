@@ -444,8 +444,8 @@ void Sniper2_Inventory_Group::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         }
 
         SetCurrentItem(uCurrentItemHash, true);
-
-    } else {
+    }
+    else {
 
         ASURA_ASSERTF(false, "Sniper2_Inventory_Group::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
     }

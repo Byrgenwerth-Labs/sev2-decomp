@@ -15,8 +15,8 @@
 #include "Inventory/Sniper2_AmmoStore.h"
 #include "Inventory/Sniper2_InventoryItem_Messages.h"
 #include "Inventory/Sniper2_Inventory_Group.h"
+#include "Inventory/Sniper2_Inventory_HashIDs.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
 
 
 
@@ -364,7 +364,7 @@ void Sniper2_Inventory_System::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
                     case Sniper2_Inventory_Group::ITEM: {
 
-                        pxGroup = new Sniper2_Inventory_Group(*this, 0x317B13, static_cast<Sniper2_Inventory_Group::GroupType>(uGroupType));
+                        pxGroup = new Sniper2_Inventory_Group(*this, uSNIPER2_INVENTORY_GROUPHASH_ITEM, static_cast<Sniper2_Inventory_Group::GroupType>(uGroupType));
                         break;
                     }
                     default:
@@ -510,7 +510,7 @@ void Sniper2_Inventory_System::ReadFromClientCreateStream(Asura_Chunk_Memory_Str
 
                 case Sniper2_Inventory_Group::ITEM: {
 
-                    pxGroup = new Sniper2_Inventory_Group(*this, 0x317B13, static_cast<Sniper2_Inventory_Group::GroupType>(uGroupType));
+                    pxGroup = new Sniper2_Inventory_Group(*this, uSNIPER2_INVENTORY_GROUPHASH_ITEM, static_cast<Sniper2_Inventory_Group::GroupType>(uGroupType));
                     break;
                 }
                 default:
@@ -606,7 +606,7 @@ bool Sniper2_Inventory_System::HandleMessage(const Asura_Message *pxMessage)
             case SNIPER2_MSGID_DETACH_WEAPON:
             case SNIPER2_MSGID_PLAY_GLINT_EFFECT:
 
-                if (pxCurrentGroup->GetHash() == 0xD0CDC21C) {
+                if (pxCurrentGroup->GetHash() == uSNIPER2_INVENTORY_GROUPHASH_WEAPON) {
 
                     bMessageHandled |= pxCurrentGroup->HandleMessage(pxMessage);
                 }
