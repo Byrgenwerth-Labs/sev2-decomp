@@ -2673,16 +2673,16 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
-
     // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
         m_xCentre = Asura_AVector3(xBB.CalculateCentre());
         m_xOrientation.Identity();
     }
-
     // match: 0x00DCB160
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre)
     {
         SetHalfExtents(xBB);
@@ -2698,8 +2698,8 @@ public:
         m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
         SetOrientation(xOrientation);
     }
+
     // match: 0x00E2D250
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
@@ -3130,8 +3130,8 @@ namespace Asura_Maths {
         int I;
         float F;
     };
+
     // match: 0x00B6AE60
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     template <class T>
     inline void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint)
     {
