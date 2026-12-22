@@ -31,6 +31,22 @@ public:
     unsigned __int64 uSteamID;
     unsigned int uBlobSize;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0141A860
     const char *GetBlobAddress() const { return static_cast<const char *>(static_cast<const void *>(this + 1)); }
     // match: 0x0141A2F0
@@ -53,52 +69,36 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0141A330
 static bool IsSteamTCPMessage(const unsigned int uMsgID)
 {
     return (uMsgID > ASURA_RSSTCP_MSG_FIRST && uMsgID < ASURA_RSSTCP_MSG_LAST);
 }
-
-
-
 // match: 0x01419C50
 Asura_ReliableSocket_Client_Steamworks_TCP::Asura_ReliableSocket_Client_Steamworks_TCP()
     : Asura_ReliableSocket_Client_TCP(MessageCallbackOverride, DisconnectCallbackOverride, 1, 6)
 {
     m_bRegisteredWithServer = false;
 }
+
 // match: 0x01419D90
 void Asura_ReliableSocket_Client_Steamworks_TCP::Update()
 {
     Asura_ReliableSocket_Client_TCP::Update();
 }
+
 // match: 0x01419DE0
 void Asura_ReliableSocket_Client_Steamworks_TCP::DisconnectCallbackOverride(Asura_ReliableConnectionID xConnectionID, ASURA_TCP_DISCONNECT_REASON eReason, void *pUserData)
 {
     Asura_ReliableSocket_Client_Steamworks_TCP *pxThis = static_cast<Asura_ReliableSocket_Client_Steamworks_TCP *>(pUserData);
     if (pxThis->m_bRegisteredWithServer) {
+
         Asura_PC_SteamworksClient::TerminateServerConnection();
         pxThis->m_bRegisteredWithServer = false;
     }
     Asura_ReliableSocket_Client_TCP::DisconnectCallback(xConnectionID, eReason, pUserData);
 }
 // match: 0x01419E70
-// stop: CRC: ucIgnore scope 13 vs 12 with lines exact and $LN exact; only a second pair of braces in the case would give it, no evidence for that
 void Asura_ReliableSocket_Client_Steamworks_TCP::MessageCallbackOverride(Asura_ReliableConnectionID xConnectionID, unsigned short usMsgID, unsigned short usMsgBodySize, const char *pcMsgBody, void *pUserData)
 {
     if (IsSteamTCPMessage(usMsgID)) {
@@ -107,7 +107,7 @@ void Asura_ReliableSocket_Client_Steamworks_TCP::MessageCallbackOverride(Asura_R
 
         case ASURA_RSSTCP_MSG_SERVER_DETAILS:
             {
-                __Asura_OutputToDebugger("[Steam TCP Socket Client] Got server details\n");
+                ASURA_OUTPUT_TO_DEBUGGER("[Steam TCP Socket Client] Got server details\n");
 
 
 
@@ -162,7 +162,7 @@ void Asura_ReliableSocket_Client_Steamworks_TCP::MessageCallbackOverride(Asura_R
                         pxMsg->uBlobSize = uBlobSize;
                         Asura_Mem::Copy(pxMsg->GetBlobAddress(), pBlob, uBlobSize);
 
-                        __Asura_OutputToDebugger("[Steam TCP Socket Client] Sent client details\n");
+                        ASURA_OUTPUT_TO_DEBUGGER("[Steam TCP Socket Client] Sent client details\n");
 
                         pxClientSocket->SendMessageA(ASURA_RSSTCP_MSG_CLIENT_DETAILS, static_cast<unsigned short>(uNewMsgSize), pxMsg);
 
@@ -174,17 +174,18 @@ void Asura_ReliableSocket_Client_Steamworks_TCP::MessageCallbackOverride(Asura_R
                         pxClientSocket->Disconnect(true, ASURA_RS_DISCONNECT_REJECTED);
                     }
                 }
-            }
 
-            break;
+                break;
+            }
         }
     } else {
+
+
         Asura_ReliableSocket_Client_TCP::MessageCallback(xConnectionID, usMsgID, usMsgBodySize, pcMsgBody, pUserData);
     }
 }
 
 
-                   
 // match: 0x0141A390
 Asura_ReliableSocket_Listener_Steamworks_TCP::Asura_ReliableSocket_Listener_Steamworks_TCP()
     : Asura_ReliableSocket_Listener_TCP(MessageCallbackOverride, InitialDataCallbackOverride, ConnectCallback, DisconnectCallbackOverride, 1, 6)
@@ -192,7 +193,6 @@ Asura_ReliableSocket_Listener_Steamworks_TCP::Asura_ReliableSocket_Listener_Stea
     m_bAuthenticate = false;
 }
 // match: 0x0141A4E0
-// stop: CRC: ucIgnore scope 10 vs 9 with $LN exact; only a second pair of braces in the case would give it, no evidence for that
 void Asura_ReliableSocket_Listener_Steamworks_TCP::MessageCallbackOverride(Asura_ReliableConnectionID xConnectionID, unsigned short usMsgID, unsigned short usMsgBodySize, const char *pcMsgBody, void *pUserData)
 {
 
@@ -205,7 +205,7 @@ void Asura_ReliableSocket_Listener_Steamworks_TCP::MessageCallbackOverride(Asura
 
         case ASURA_RSSTCP_MSG_CLIENT_DETAILS:
             {
-                __Asura_OutputToDebugger("[Steam TCP Socket Listener] Got client details\n");
+                ASURA_OUTPUT_TO_DEBUGGER("[Steam TCP Socket Listener] Got client details\n");
 
                 const Asura_RSSTCP_Msg_ClientDetails *pxMsgData = static_cast<const Asura_RSSTCP_Msg_ClientDetails *>(static_cast<const void *>(pcMsgBody));
 
@@ -243,9 +243,9 @@ void Asura_ReliableSocket_Listener_Steamworks_TCP::MessageCallbackOverride(Asura
                         puAppIDs,
                         pxMsgData->ucNumAppIDs);
                 }
-            }
 
-            break;
+                break;
+            }
         }
     } else {
 
@@ -256,59 +256,67 @@ void Asura_ReliableSocket_Listener_Steamworks_TCP::MessageCallbackOverride(Asura
 // match: 0x0141A8A0
 void Asura_ReliableSocket_Listener_Steamworks_TCP::DisconnectCallbackOverride(Asura_ReliableConnectionID xConnectionID, ASURA_TCP_DISCONNECT_REASON eReason, void *pUserData)
 {
+
+
     Asura_ReliableSocket_Listener_Steamworks_TCP *pxListener = static_cast<Asura_ReliableSocket_Listener_Steamworks_TCP *>(pUserData);
     if (pxListener != NULL) {
+
         Asura_TCPSocket_Connection *pxConnection = pxListener->m_xTCPSocket.GetConnection(xConnectionID);
-
-
-
         ASURA_ASSERT(pxConnection, "Failed to find connection");
-        if (pxConnection != NULL) {
-            if (pxConnection->GetRemoteSteamID().IsValid()) {
-                Asura_PC_SteamworksServer::HandleUserDisconnection(pxConnection->GetRemoteSteamID());
-            }
+
+        if (pxConnection != NULL && pxConnection->GetRemoteSteamID().IsValid()) {
+
+            Asura_PC_SteamworksServer::HandleUserDisconnection(pxConnection->GetRemoteSteamID());
         }
     }
+
+
+
     Asura_ReliableSocket_Listener_TCP::DisconnectCallback(xConnectionID, eReason, pUserData);
 }
-
-
-
-
-
 // match: 0x0141A9D0
 void Asura_ReliableSocket_Listener_Steamworks_TCP::SteamAuthCallback_Accept(const CSteamID xSteamID, void *pUserData)
 {
-    __Asura_OutputToDebugger("[Steam TCP Socket Listener] Accepted client\n");
+
+    ASURA_OUTPUT_TO_DEBUGGER("[Steam TCP Socket Listener] Accepted client\n");
 }
 // match: 0x0141AA20
 void Asura_ReliableSocket_Listener_Steamworks_TCP::SteamAuthCallback_Reject(const CSteamID xSteamID, const unsigned int uReason, void *pUserData)
 {
     if (pUserData == NULL) {
+
         return;
     }
-    __Asura_OutputToDebugger("[Steam TCP Socket Listener] Rejected client (%u)\n", uReason);
+
+    ASURA_OUTPUT_TO_DEBUGGER("[Steam TCP Socket Listener] Rejected client (%u)\n", uReason);
+
     Asura_ReliableSocket_Listener_Steamworks_TCP *pxListener = static_cast<Asura_ReliableSocket_Listener_Steamworks_TCP *>(pUserData);
     if (pxListener != NULL) {
+
         Asura_TCPSocket_Connection *pxConnection = pxListener->m_xTCPSocket.GetConnection(xSteamID);
         if (pxConnection != NULL) {
+
             pxListener->Disconnect(pxConnection->GetID(), static_cast<ASURA_RELIABLE_SOCKET_DISCONNECT_REASON>(uReason));
         }
     }
 }
-
-
-
 // match: 0x0141AAF0
 void Asura_ReliableSocket_Listener_Steamworks_TCP::InitialDataCallbackOverride(Asura_ReliableConnectionID xConnectionID, void *pUserData)
 {
     Asura_ReliableSocket_Listener_Steamworks_TCP *pxSocket = static_cast<Asura_ReliableSocket_Listener_Steamworks_TCP *>(pUserData);
+
     if (pxSocket->m_bAuthenticate) {
+
+
+
         Asura_RSSTCP_Msg_ServerDetails xMsg;
         xMsg.uSteamID = Asura_PC_SteamworksServer::GetSteamID_uint64();
         xMsg.ucAuthLevel = static_cast<unsigned char>(Asura_PC_SteamworksServer::GetAuthLevel());
+
         pxSocket->SendMessageA(xConnectionID, ASURA_RSSTCP_MSG_SERVER_DETAILS, sizeof(xMsg), &xMsg);
-        __Asura_OutputToDebugger("[Steam TCP Socket Listener] Sent server details to client\n");
+
+        ASURA_OUTPUT_TO_DEBUGGER("[Steam TCP Socket Listener] Sent server details to client\n");
     }
+
     Asura_ReliableSocket_Listener_TCP::InitialDataCallback(xConnectionID, pUserData);
 }
