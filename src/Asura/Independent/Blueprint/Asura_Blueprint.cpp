@@ -216,201 +216,201 @@ bool Asura_Value::ConvertToAnyType(Asura_Any_Type &xAnyType) const
 
 
 // match: 0x00BFF000
-// stop: CRC relocation CRC differs on $LN/ucIgnore labels; 0 of 336 lines differ (data CRC identical)
+// stop: CRC: $LN numbering only (lines exact, blocks and ucIgnore scopes per the PDB); no line or block evidence names the construct
 void Asura_Value::ApplyOverride(Asura_Blueprint_Override_Type eOverrideType, const Asura_Value &xValue)
 {
+
+
+
+
     switch (eOverrideType) {
+
+
+
+
+
     case ABOT_SCALE:
         switch (xValue.GetValueType()) {
+
         case VT_INT:
         {
             const int iValue = xValue.GetIntValue();
             switch (GetValueType()) {
-            case VT_INT:
-                SetValue(GetIntValue() * iValue, NULL); break;
 
-            case VT_FLOAT:
-                SetValue(GetFloatValue() * iValue, NULL);
-                break;
-            default:
-                break;
+            case VT_INT: SetValue(GetIntValue() * iValue, NULL); break;
+            case VT_FLOAT: SetValue(GetFloatValue() * iValue, NULL); break;
             }
-            break;
         }
+        break;
+
         case VT_FLOAT:
         {
             const float fValue = xValue.GetFloatValue();
             switch (GetValueType()) {
-            case VT_INT:
-                SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) * fValue), NULL); break;
 
-            case VT_FLOAT:
-                SetValue(GetFloatValue() * fValue, NULL);
-                break;
-
-
+            case VT_INT: SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) * fValue), NULL); break;
+            case VT_FLOAT: SetValue(GetFloatValue() * fValue, NULL); break;
             }
-            break;
         }
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(false, "Asura_Value::ApplyOverride - unhandled value type.");
             break;
         }
         break;
+
+
+
+
 
     case ABOT_OFFSET:
         switch (xValue.GetValueType()) {
+
         case VT_INT:
         {
             const int iValue = xValue.GetIntValue();
             switch (GetValueType()) {
-            case VT_INT:
-                SetValue(GetIntValue() + iValue, NULL); break;
 
-            case VT_FLOAT:
-                SetValue(GetFloatValue() + iValue, NULL);
-                break;
-
-
+            case VT_INT: SetValue(GetIntValue() + iValue, NULL); break;
+            case VT_FLOAT: SetValue(GetFloatValue() + iValue, NULL); break;
             }
-            break;
         }
+        break;
+
         case VT_FLOAT:
         {
             const float fValue = xValue.GetFloatValue();
             switch (GetValueType()) {
-            case VT_INT:
-                SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) + fValue), NULL); break;
 
-            case VT_FLOAT:
-                SetValue(GetFloatValue() + fValue, NULL);
-                break;
-
-
+            case VT_INT: SetValue(Asura_Maths::FloatToInt_Near(static_cast<float>(GetIntValue()) + fValue), NULL); break;
+            case VT_FLOAT: SetValue(GetFloatValue() + fValue, NULL); break;
             }
-            break;
         }
+        break;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         default:
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(false, "Asura_Value::ApplyOverride - unhandled value type.");
             break;
         }
         break;
 
+
     case ABOT_FIXED:
         switch (xValue.GetValueType()) {
+
+
         case VT_INT:
             switch (GetValueType()) {
+
+
+
+
             case VT_INT:
                 SetValue(xValue.GetIntValue(), NULL);
+
                 break;
+
+
+
+
             case VT_FLOAT:
                 SetValue(static_cast<float>(xValue.GetIntValue()), NULL);
                 break;
 
 
             }
-            break;
+        break;
+
 
         case VT_FLOAT:
             switch (GetValueType()) {
+
+
+
+
+
             case VT_INT:
                 SetValue(Asura_Maths::FloatToInt_Near(xValue.GetFloatValue()), NULL);
+
                 break;
+
+
+
             case VT_FLOAT:
                 SetValue(xValue.GetFloatValue(), NULL);
                 break;
 
 
             }
-            break;
+        break;
+
 
         case VT_BOOL:
         case VT_STRING:
             SetValue(xValue);
             break;
 
+
         case VT_HASH:
             switch (GetValueType()) {
+
+
+
+
             case VT_HASH:
                 SetValue(xValue.GetHashIDValue(), NULL);
                 break;
 
 
             }
-            break;
+        break;
+
 
         default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(false, "Asura_Value::ApplyOverride - unhandled value type.");
             break;
         }
         break;
 
+
     case ABOT_NONE:
         break;
 
+
     default:
-
-
         ASURA_ASSERT(false, "Axon_Value_Base::ApplyOverride - unexpected override type");
         break;
     }
