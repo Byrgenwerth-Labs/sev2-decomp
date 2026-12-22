@@ -2183,154 +2183,76 @@ bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderBleedoutTimer(unsigned int uValu
     return true;
 
 }
-#if 0 // WIP // match: 0x016FA0F0
+// match: 0x016FA0F0
 // Sniper2_Actor_HUDHandler::ConsoleCmd_RenderCoopAmmoIndicators
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderCoopAmmoIndicators(bool bHelp)
 {
-    // pdbx: partial lift (60 of 403 instructions unrecognised)
-    const Sniper2_ClientEntity_Pickup *pxPickup;
-    const float fDistance;
-    const bool bIsRGP;
-    Asura_Bounding_Box xPhysicsBox;
-    Asura_GUIMenu_Root *pxRootObject;
-    STORED_WIDGETS uWidget;
-    float fAlpha;
-    Asura_GUIMenu_Element_Image *pxIndicator;
-    float fRange;
-    float fDelta;
-    const Sniper2_ClientEntity_AmmoMarker *pxAmmoMarker;
-    if (bHelp) {
-        return true;
-    }
-    if (Sniper2_Settings::IsCoop() && Sniper2_Actor_HUDHandler::s_pxHUDHandler != NULL) {
+    if (bHelp) return true;
+
+    if (Sniper2_Settings::IsCoop() && s_pxHUDHandler != NULL)
+    {
         Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Pickup> xIt(Sniper2_ClientEntity_Pickup::GetList(), true);
-        while (!xIt.Done()) {
-            pxPickup = xIt.GetCurrent();
+        while (!xIt.Done())
+        {
+            const Sniper2_ClientEntity_Pickup *pxPickup = xIt.GetCurrent();
             xIt.Next();
-            // unrec +0x0094: mov eax, dword ptr [edx + 4]
-            // unrec +0x0097: mov ecx, dword ptr [eax + 8]
-            // unrec +0x00A0: mov eax, dword ptr [edx + 4]
-            // unrec +0x00A3: mov edx, dword ptr [eax + 8]
-            // unrec +0x00AC: lea edx, [eax + edx + 4]
-            // unrec +0x00B6: mov eax, dword ptr [eax + ecx + 4]
-            // unrec +0x00BC: mov ecx, edx
-            // unrec +0x00BE: mov edx, dword ptr [eax + 4]
-            // unrec +0x00C1: call edx
-            // unrec +0x00CA: push eax
-            // unrec +0x00D5: mov edx, dword ptr [ecx + 4]
-            // unrec +0x00D8: mov eax, dword ptr [edx + 8]
-            // unrec +0x00DE: mov edx, dword ptr [ecx + 4]
-            // unrec +0x00E1: mov ecx, dword ptr [edx + 8]
-            // unrec +0x00E7: lea ecx, [edx + ecx + 4]
-            // unrec +0x00EE: mov eax, dword ptr [edx + eax + 4]
-            // unrec +0x00F4: mov edx, dword ptr [eax + 4]
-            // unrec +0x00F7: call edx
-            // unrec +0x0100: mov ecx, eax
-            // unrec +0x0102: call 0xb18f08
-            // unrec +0x0107: mov ecx, eax
-            // unrec +0x0109: call 0xafbe44
-            // unrec +0x010E: fstp dword ptr [ebp - 0x2c]
-            if (pxPickup->GetWeaponType() != SNIPER2_WT_RPG) {
-                bIsRGP = pxPickup->GetAmmoBPHash() == 0x1B9E9;
-                if (Sniper2_Actor_HUDHandler::s_fCoopAmmoIndicatorFar < fDistance) {
-                    if (bIsRGP) {
-                        // unrec +0x0163: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0166: mov edx, dword ptr [ecx + 4]
-                        // unrec +0x016C: lea ecx, [eax + edx + 4]
-                        // unrec +0x0170: call 0xae9578
-                        // unrec +0x0175: movzx ecx, al
-                        // unrec +0x0178: test ecx, ecx
-                        // unrec +0x017A: je 0x16fa4c8
-                        if (!pxPickup->WasDropped()) {
-                            if (!pxPickup->GetCollected()) {
-                                // unrec +0x01AF: mov edx, dword ptr [ecx + 4]
-                                // unrec +0x01B2: mov eax, dword ptr [edx + 8]
-                                // unrec +0x01B8: mov edx, dword ptr [ecx + 4]
-                                // unrec +0x01BB: mov ecx, dword ptr [edx + 8]
-                                // unrec +0x01C1: lea ecx, [edx + ecx + 4]
-                                // unrec +0x01C8: mov eax, dword ptr [edx + eax + 4]
-                                // unrec +0x01CC: mov edx, dword ptr [eax + 0x34]
-                                // unrec +0x01CF: call edx
-                                if (Asura_Camera::IsAABBInFrustum(xPhysicsBox)) {
-                                    uWidget = (bIsRGP != 0) + 67;
-                                    pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uWidget, 8u, false, true);
-                                    if (pxRootObject != NULL) {
-                                        if (pxRootObject->GetType() == 1001) {
-                                            pxIndicator = pxRootObject;
-                                            Asura_Vector_3 xExtents = xPhysicsBox.CalculateExtents();
-                                            Asura_Vector_3 xPosition = xPhysicsBox.CalculateCentre();
-                                            xPosition.y = xPosition.y - xExtents.y;
-                                            Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xPosition);
-                                            xPosition.x = xPosition.x - pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                            xPosition.y = xPosition.y - pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                            fAlpha = 1.0f;
-                                            if (Sniper2_Actor_HUDHandler::s_fCoopAmmoIndicatorNear >= fDistance) {
-                                                fRange = Sniper2_Actor_HUDHandler::s_fCoopAmmoIndicatorNear - 2.0f;
-                                                fDelta = Sniper2_Actor_HUDHandler::s_fCoopAmmoIndicatorNear - fDistance;
-                                                fAlpha = 1.0f - fDelta / fRange;
-                                            }
-                                            pxIndicator->GetColour();
-                                            pxIndicator->GetColour();
-                                            pxIndicator->GetColour();
-                                            pxIndicator->SetColour(pxIndicator->GetColour().m_fR, pxIndicator->GetColour().m_fG, pxIndicator->GetColour().m_fB, fAlpha);
-                                            pxIndicator->Reposition(xPosition.x, xPosition.y);
-                                            pxIndicator->Render(0u, pxIndicator->GetScaledWorldBounds());
-                                        }
-                                    }
-                                }
-                            }
+            const float fDistance = (pxPickup->GetCurrentPosition() - s_pxHUDHandler->m_xOwner.GetCurrentPosition()).Magnitude();
+            const bool bIsRGP = pxPickup->GetWeaponType() == SNIPER2_WT_RPG || pxPickup->GetAmmoBPHash() == 0x1B9E9;
+            if ((fDistance <= s_fCoopAmmoIndicatorFar || bIsRGP) && pxPickup->IsEntityActive() && !pxPickup->WasDropped() && !pxPickup->GetCollected())
+            {
+                Asura_Bounding_Box xPhysicsBox;
+                pxPickup->GetRenderAABB(xPhysicsBox);
+                if (Asura_Camera::IsAABBInFrustum(xPhysicsBox))
+                {
+                    STORED_WIDGETS uWidget = bIsRGP ? COOP_AMMO_INDICATOR_PANZ : COOP_AMMO_INDICATOR;
+                    Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uWidget, 8u, false, true);
+                    if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE)
+                    {
+                        Asura_GUIMenu_Element_Image *pxIndicator = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+                        Asura_Vector_3 xExtents = xPhysicsBox.CalculateExtents();
+                        Asura_Vector_3 xPosition = xPhysicsBox.CalculateCentre();
+                        xPosition.y -= xExtents.y;
+                        Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xPosition);
+                        xPosition.x -= pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
+                        xPosition.y -= pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
+                        float fAlpha = 1.0f;
+                        if (fDistance <= s_fCoopAmmoIndicatorNear)
+                        {
+                            float fRange = s_fCoopAmmoIndicatorNear - 2.0f;
+                            float fDelta = s_fCoopAmmoIndicatorNear - fDistance;
+                            fAlpha = 1.0f - (fDelta / fRange);
                         }
+                        pxIndicator->SetColour(pxIndicator->GetColour().m_fR, pxIndicator->GetColour().m_fG, pxIndicator->GetColour().m_fB, fAlpha);
+                        pxIndicator->Reposition(xPosition.x, xPosition.y);
+                        pxIndicator->Render(0u, pxIndicator->GetScaledWorldBounds());
                     }
-                    // unrec +0x03D8: jmp 0x16fa14a
-                    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_AmmoMarker> xIter(Sniper2_ClientEntity_AmmoMarker::GetList(), true);
-                    while (!xIter.Done()) {
-                        pxAmmoMarker = xIter.GetCurrent();
-                        xIter.Next();
-                        Asura_Vector_3 xPosition = pxAmmoMarker->GetPosition();
-                        // unrec +0x0448: mov eax, dword ptr [edx + 4]
-                        // unrec +0x044B: mov ecx, dword ptr [eax + 8]
-                        // unrec +0x0454: mov eax, dword ptr [edx + 4]
-                        // unrec +0x0457: mov edx, dword ptr [eax + 8]
-                        // unrec +0x0460: lea edx, [eax + edx + 4]
-                        // unrec +0x046A: mov eax, dword ptr [eax + ecx + 4]
-                        // unrec +0x0470: mov ecx, edx
-                        // unrec +0x0472: mov edx, dword ptr [eax + 4]
-                        // unrec +0x0475: call edx
-                        // unrec +0x047E: push eax
-                        // unrec +0x048C: call 0xb18f08
-                        // unrec +0x0491: mov ecx, eax
-                        // unrec +0x0493: call 0xafbe44
-                        // unrec +0x0498: fstp dword ptr [ebp - 0x10c]
-                        if (fDistance > Sniper2_Actor_HUDHandler::s_fCoopAmmoIndicatorFar) {
-                            // unrec +0x04B9: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x04BC: mov edx, dword ptr [ecx + 4]
-                            // unrec +0x04C5: lea ecx, [eax + edx + 4]
-                            // unrec +0x04C9: call 0xae9578
-                            // unrec +0x04CE: movzx ecx, al
-                            // unrec +0x04D1: test ecx, ecx
-                            // unrec +0x04D3: je 0x16fa707
-                            if (Asura_Camera::IsSphereInFrustum(xPosition, 0.0f)) {
-                                pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(COOP_AMMO_INDICATOR, 8u, false, true);
-                                if (pxRootObject != NULL) {
-                                    if (pxRootObject->GetType() == 1001) {
-                                        pxIndicator = pxRootObject;
-                                        Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xPosition);
-                                        xPosition.x = xPosition.x - pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                        xPosition.y = xPosition.y - pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                        pxIndicator->Reposition(xPosition.x, xPosition.y);
-                                        pxIndicator->Render(0u, pxIndicator->GetScaledWorldBounds());
-                                    }
-                                }
-                            }
-                        }
-                    }
+                }
+            }
+        }
+        Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_AmmoMarker> xIter(Sniper2_ClientEntity_AmmoMarker::GetList(), true);
+        while (!xIter.Done())
+        {
+            const Sniper2_ClientEntity_AmmoMarker *pxAmmoMarker = xIter.GetCurrent();
+            xIter.Next();
+            Asura_Vector_3 xPosition = pxAmmoMarker->GetPosition();
+            float fDistance = (xPosition - s_pxHUDHandler->m_xOwner.GetCurrentPosition()).Magnitude();
+            if (fDistance > s_fCoopAmmoIndicatorFar && pxAmmoMarker->IsEntityActive() && Asura_Camera::IsSphereInFrustum(xPosition, 0.0f))
+            {
+                Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(COOP_AMMO_INDICATOR, 8u, false, true);
+                if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE)
+                {
+                    Asura_GUIMenu_Element_Image *pxIndicator = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+                    Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xPosition);
+                    xPosition.x -= pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
+                    xPosition.y -= pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
+                    pxIndicator->Reposition(xPosition.x, xPosition.y);
+                    pxIndicator->Render(0u, pxIndicator->GetScaledWorldBounds());
                 }
             }
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 2501
-#endif // WIP
+}
 // match: 0x016FAC40
 // Sniper2_Actor_HUDHandler::RenderScopeHitIndicators
 void Sniper2_Actor_HUDHandler::RenderScopeHitIndicators()
@@ -2381,247 +2303,196 @@ bool Sniper2_Actor_HUDHandler::OpenRewardPopup(const wchar_t *wszName, unsigned 
     Asura_PrintfToBfr(m_wszRewardPopupProgress, L"%u / %u", 32u, true, uProgress, uTarget);
     return true;
 }
-#if 0 // WIP // match: 0x016FAF20
+// match: 0x016FAF20
 // Sniper2_Actor_HUDHandler::RenderAwarenessMeter
 void Sniper2_Actor_HUDHandler::RenderAwarenessMeter()
 {
-    // pdbx: partial lift (25 of 327 instructions unrecognised)
-    const Asura_Blueprint *pxTacticalDiff;
-    bool bEnabled;
-    Asura_Vector_3 xPosition;
-    float fCameraAngle;
-    float fAngle;
-    float fDot;
-    float fTimeDelta;
-    pxTacticalDiff = Sniper2_Settings::GetDifficultyBPTactical();
-    bEnabled = Sniper2_Blueprint_Helpers::GetParameterAsBool(pxTacticalDiff, 0x58178130, true);
-    if (!bEnabled) {
-        Sniper2_Actor_HUDHandler::s_bShowAwareness = false;
+    const Asura_Blueprint *pxTacticalDiff = Sniper2_Settings::GetDifficultyBPTactical();
+    bool bEnabled = Sniper2_Blueprint_Helpers::GetParameterAsBool(pxTacticalDiff, 0x58178130, true);
+    if (!bEnabled)
+    {
+        s_bShowAwareness = false;
     }
-    if (Sniper2_Actor_HUDHandler::s_bShowAwareness && bEnabled) {
-        if (!m_xOwner.IsIncapacitated()) {
-            if (m_xOwner.GetActorCamera()) {
-                if (m_xOwner.GetActorCamera()->GetCurrentMode() != Sniper2_Actor_Camera::FIRST_PERSON_CAM && m_pxAwarenessMeterInstance != NULL) {
-                    if (m_pxAwarenessMeterInstance->GetAnimation()) {
-                        // unrec +0x0129: mov eax, dword ptr [edx + 4]
-                        // unrec +0x012C: mov ecx, dword ptr [eax + 8]
-                        // unrec +0x0135: mov eax, dword ptr [edx + 4]
-                        // unrec +0x0138: mov edx, dword ptr [eax + 8]
-                        // unrec +0x0141: lea edx, [eax + edx + 4]
-                        // unrec +0x014B: mov eax, dword ptr [eax + ecx + 4]
-                        // unrec +0x0151: mov ecx, edx
-                        // unrec +0x0153: mov edx, dword ptr [eax + 4]
-                        // unrec +0x0156: call edx
-                        // unrec +0x015F: push eax
-                        // unrec +0x0163: call 0xb0a4b2
-                        if (m_xOwner.GetStance(false) != SNIPER2_CROUCH) {
-                            if (m_xOwner.GetStance(false) != SNIPER2_PRONE) {
-                                xPosition.y = xPosition.y - Sniper2_Actor_HUDHandler::s_fAwarenessMeterOffset_Standing;
-                                // unrec +0x019F: jmp 0x16fb0e7
-                                xPosition.y = xPosition.y - Sniper2_Actor_HUDHandler::s_fAwarenessMeterOffset_Crouched;
-                            } else {
-                                xPosition.y = xPosition.y - Sniper2_Actor_HUDHandler::s_fAwarenessMeterOffset_Prone;
-                            }
-                            Asura_Matrix_3x3 xOri;
-                            xOri.Identity();
-                            Asura_Vector_3 xCameraDirection(m_xOwner.GetActorCamera()->GetCameraDirection());
-                            if (Sniper2_Actor_HUDHandler::s_bRotateAwarenessMeterWithCamera) {
-                                Asura_Vector_3 xDirection(xCameraDirection);
-                                xDirection.y = 0.0f;
-                                Asura_Vector_3 xAxis;
-                                xAxis.x = m_xOwner.GetActorCamera()->GetCameraOrientation().e11;
-                                m_xOwner.GetActorCamera()->GetCameraOrientation();
-                                xAxis.y = 0.0f;
-                                xAxis.z = m_xOwner.GetActorCamera()->GetCameraOrientation().e31;
-                                m_xOwner.GetActorCamera()->GetCameraOrientation();
-                                fDot = xCameraDirection * xDirection;
-                                // unrec +0x02F8: fstp dword ptr [esp]
-                                // unrec +0x02FB: call 0x16fb740
-                                // unrec +0x0303: fstp dword ptr [ebp - 0xb4]
-                                if (fCameraAngle >= Sniper2_Actor_HUDHandler::s_fMaxCameraAngleBeforeInterp && 0.0f >= xCameraDirection.y) {
-                                    if (Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle != Sniper2_Actor_HUDHandler::s_fMaxAwarenessMeterAngle && Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTime > Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer) {
-                                        Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer = Asura_Timers::GetGameTimeSlice() + Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer;
-                                        fTimeDelta = Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer / Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTime;
-                                        Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle = Sniper2_Actor_HUDHandler::s_fMaxAwarenessMeterAngle * fTimeDelta;
-                                        if (Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle > Sniper2_Actor_HUDHandler::s_fMaxAwarenessMeterAngle) {
-                                            Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle = Sniper2_Actor_HUDHandler::s_fMaxAwarenessMeterAngle;
-                                        }
-                                    }
-                                } else {
-                                    if (Sniper2_Actor_HUDHandler::s_fMinCameraAngleBeforeInterp >= fCameraAngle && Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle != 0.0f && Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer > 0.0f) {
-                                        Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer = Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer - Asura_Timers::GetGameTimeSlice();
-                                        fTimeDelta = Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer / Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTime;
-                                        Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle = Sniper2_Actor_HUDHandler::s_fMaxAwarenessMeterAngle * fTimeDelta;
-                                        if (0.0f > Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle) {
-                                            Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle = 0.0f;
-                                        }
-                                    }
-                                }
-                                fAngle = Asura_Maths::DegToRad(-Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle);
-                                Asura_Quat xOrientation;
-                                xOrientation.FromRotation(fAngle, xAxis);
-                                xOrientation.ToMatrix(xOri);
-                            }
-                            Asura_MaterialResponse_System::SetMaterialProjectContextCallback(Sniper2_PlatformStencilSetup::MaterialContextCallback);
-                            Sniper2_PlatformStencilSetup::PrepareForAwarenessMeterRendering();
-                            Sniper2_PlatformStencilSetup::SetRenderingPlayer(true);
-                            // unrec +0x04E5: mov eax, dword ptr [edx + 4]
-                            // unrec +0x04E8: mov ecx, dword ptr [eax + 8]
-                            // unrec +0x04F1: lea ecx, [edx + ecx + 4]
-                            // unrec +0x04FD: mov edx, dword ptr [eax + 4]
-                            // unrec +0x0500: mov eax, dword ptr [edx + 8]
-                            // unrec +0x0509: mov eax, dword ptr [edx + eax + 4]
-                            // unrec +0x050D: mov edx, dword ptr [eax + 0x48]
-                            // unrec +0x0510: call edx
-                            // unrec +0x0519: mov ecx, eax
-                            // unrec +0x051B: call 0xb10d3f
-                            Sniper2_PlatformStencilSetup::SetRenderingPlayer(false);
-                            m_pxAwarenessMeterInstance->SetNewPosAndOri(xPosition, xOri);
-                            Sniper2_PlatformStencilSetup::SetRenderingAwarenessMode(Sniper2_PlatformStencilSetup::PHASE_PLAYERMASKED);
-                            m_pxAwarenessMeterInstance->Render(-1);
-                            Sniper2_PlatformStencilSetup::SetRenderingAwarenessMode(Sniper2_PlatformStencilSetup::PHASE_NORMAL);
-                            m_pxAwarenessMeterInstance->Render(-1);
-                            Sniper2_PlatformStencilSetup::SetRenderingAwarenessMode(Sniper2_PlatformStencilSetup::PHASE_NONE);
-                            Sniper2_PlatformStencilSetup::FinishAwarenessMeterRendering();
-                            Asura_MaterialResponse_System::SetMaterialProjectContextCallback(NULL);
-                        }
+    if (s_bShowAwareness && bEnabled)
+    {
+        if (!m_xOwner.IsIncapacitated() && m_xOwner.GetActorCamera() && m_xOwner.GetActorCamera()->GetCurrentMode() != Sniper2_Actor_Camera::FIRST_PERSON_CAM)
+        {
+            if (m_pxAwarenessMeterInstance != NULL && m_pxAwarenessMeterInstance->GetAnimation())
+            {
+                Asura_Vector_3 xPosition(m_xOwner.GetCurrentPosition());
+                switch (m_xOwner.GetStance(false))
+                {
+                    default:
+                    {
+                        xPosition.y -= s_fAwarenessMeterOffset_Standing;
+                        break;
+                    }
+                    case SNIPER2_CROUCH:
+                    {
+                        xPosition.y -= s_fAwarenessMeterOffset_Crouched;
+                        break;
+                    }
+                    case SNIPER2_PRONE:
+                    {
+                        xPosition.y -= s_fAwarenessMeterOffset_Prone;
+                        break;
                     }
                 }
+                Asura_Matrix_3x3 xOri;
+                xOri.Identity();
+                Asura_Vector_3 xCameraDirection(m_xOwner.GetActorCamera()->GetCameraDirection());
+                if (s_bRotateAwarenessMeterWithCamera)
+                {
+                    Asura_Vector_3 xDirection(xCameraDirection);
+                    xDirection.y = 0.0f;
+                    xDirection.Normalise();
+                    Asura_Vector_3 xAxis;
+                    xAxis.x = m_xOwner.GetActorCamera()->GetCameraOrientation().e11;
+                    xAxis.y = 0.0f;
+                    xAxis.z = m_xOwner.GetActorCamera()->GetCameraOrientation().e31;
+                    xAxis.Normalise();
+                    float fDot = xCameraDirection * xDirection;
+                    float fCameraAngle = Asura_Maths::RadToDeg(Asura_Maths::ArcCosine(fDot));
+                    if (fCameraAngle >= s_fMaxCameraAngleBeforeInterp && xCameraDirection.y <= 0.0f)
+                    {
+                        if (s_fAwarenessMeterAngle != s_fMaxAwarenessMeterAngle)
+                        {
+                            if (s_fAwarenessMeterInterTimer < s_fAwarenessMeterInterTime)
+                            {
+                                s_fAwarenessMeterInterTimer += Asura_Timers::GetGameTimeSlice();
+                                float fTimeDelta = s_fAwarenessMeterInterTimer / s_fAwarenessMeterInterTime;
+                                s_fAwarenessMeterAngle = s_fMaxAwarenessMeterAngle * fTimeDelta;
+                                if (s_fAwarenessMeterAngle > s_fMaxAwarenessMeterAngle)
+                                {
+                                    s_fAwarenessMeterAngle = s_fMaxAwarenessMeterAngle;
+                                }
+                            }
+                        }
+                    }
+                    else if (fCameraAngle <= s_fMinCameraAngleBeforeInterp)
+                    {
+                        if (s_fAwarenessMeterAngle != 0.0f)
+                        {
+                            if (s_fAwarenessMeterInterTimer > 0.0f)
+                            {
+                                s_fAwarenessMeterInterTimer -= Asura_Timers::GetGameTimeSlice();
+                                float fTimeDelta = s_fAwarenessMeterInterTimer / s_fAwarenessMeterInterTime;
+                                s_fAwarenessMeterAngle = s_fMaxAwarenessMeterAngle * fTimeDelta;
+                                if (s_fAwarenessMeterAngle < 0.0f)
+                                {
+                                    s_fAwarenessMeterAngle = 0.0f;
+                                }
+                            }
+                        }
+                    }
+                    float fAngle = Asura_Maths::DegToRad(-s_fAwarenessMeterAngle);
+                    Asura_Quat xOrientation;
+                    xOrientation.FromRotation(fAngle, xAxis);
+                    xOrientation.ToMatrix(xOri);
+                }
+                Asura_MaterialResponse_System::SetMaterialProjectContextCallback(Sniper2_PlatformStencilSetup::MaterialContextCallback);
+                Sniper2_PlatformStencilSetup::PrepareForAwarenessMeterRendering();
+                Sniper2_PlatformStencilSetup::SetRenderingPlayer(true);
+                m_xOwner.GetAnimation()->Render(0u, 0xFFFFFFFF);
+                Sniper2_PlatformStencilSetup::SetRenderingPlayer(false);
+                m_pxAwarenessMeterInstance->SetNewPosAndOri(xPosition, xOri);
+                Sniper2_PlatformStencilSetup::SetRenderingAwarenessMode(Sniper2_PlatformStencilSetup::PHASE_PLAYERMASKED);
+                m_pxAwarenessMeterInstance->Render(0xFFFFFFFF);
+                Sniper2_PlatformStencilSetup::SetRenderingAwarenessMode(Sniper2_PlatformStencilSetup::PHASE_NORMAL);
+                m_pxAwarenessMeterInstance->Render(0xFFFFFFFF);
+                Sniper2_PlatformStencilSetup::SetRenderingAwarenessMode(Sniper2_PlatformStencilSetup::PHASE_NONE);
+                Sniper2_PlatformStencilSetup::FinishAwarenessMeterRendering();
+                Asura_MaterialResponse_System::SetMaterialProjectContextCallback(NULL);
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 2700
-#endif // WIP
-#if 0 // WIP // match: 0x016FB970
+}
+// match: 0x016FB970
 // Sniper2_Actor_HUDHandler::RenderBuddyPosition
 void Sniper2_Actor_HUDHandler::RenderBuddyPosition()
 {
-    // pdbx: partial lift (20 of 537 instructions unrecognised)
-    Asura_GUIMenu_Root *pxRootObject;
-    Asura_Bounding_Rectangle xScreenBounds;
-    const Asura_GUIMenu_Element_Custom *pxCustomElement;
-    const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo;
-    const Sniper2_ClientEntity_Actor *pxPlayer;
-    STORED_WIDGETS uGUIImageID;
-    const Asura_Bounding_Box &xPhysicsBox;
-    Asura_GUIMenu_Element_Image *pxIndicator;
-    float fZoomDelta;
-    float fCurrentZoom;
-    float fHeightDelta;
-    float fHalfViewportWidth;
-    float fHalfViewportHeight;
-    Asura_GUIMenu_Element_Image *pxImage;
-    float fRotation;
-    if (Sniper2_Settings::IsCoop()) {
-        pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(BUDDY_POSITION_GROUP, 8u, false, true);
-        if (pxRootObject != NULL) {
-            if (pxRootObject->GetType() == 1007) {
-                pxCustomElement = pxRootObject;
-                xScreenBounds.MinX = pxCustomElement->GetScaledWorldBounds().MinX;
-                xScreenBounds.MinY = pxCustomElement->GetScaledWorldBounds().MinY;
-                xScreenBounds.MaxX = pxCustomElement->GetScaledWorldBounds().MaxX;
-                xScreenBounds.MaxY = pxCustomElement->GetScaledWorldBounds().MaxY;
-                pxCustomElement->GetScaledWorldBounds();
-                Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
-                while (!xIt.Done()) {
-                    pxPlayerInfo = xIt.GetCurrent();
-                    xIt.Next();
-                    // unrec +0x00D2: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x00D5: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x00DB: lea ecx, [eax + edx + 4]
-                    // unrec +0x00DF: call 0xb249d4
-                    // unrec +0x00E4: push eax
-                    // unrec +0x00E5: call 0xaeb274
-                    // unrec +0x00ED: movzx ecx, al
-                    // unrec +0x00F0: test ecx, ecx
-                    // unrec +0x00F2: jne 0x16fc1dc
-                    pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(pxPlayerInfo->GetPuppetGuid());
-                    if (pxPlayer != NULL) {
-                        if (pxPlayer->GetControllingPhysicsObjectHandler()) {
-                            if (pxPlayer->GetControllingPhysicsObjectHandler()->GetPhysicsObject()) {
-                                if (pxPlayer->GetControllingPhysicsObjectHandler()->GetPhysicsObject()) {
-                                    uGUIImageID = BUDDY_POSITION_INDICATOR_SNIPER;
-                                    if (!pxPlayer->IsIncapacitated()) {
-                                        // unrec +0x017E: mov ecx, dword ptr [eax + 4]
-                                        // unrec +0x0181: mov edx, dword ptr [ecx + 8]
-                                        // unrec +0x0187: lea ecx, [eax + edx + 4]
-                                        // unrec +0x018B: call 0xb040d5
-                                        // unrec +0x0190: movzx ecx, al
-                                        // unrec +0x0193: test ecx, ecx
-                                        // unrec +0x0195: je 0x16fbb17
-                                    }
-                                    uGUIImageID = BUDDY_POSITION_INCAP;
-                                    Sniper2_Actor_HUDHandler::s_bBuddyIncapModifier = true;
-                                    // unrec +0x01A5: jmp 0x16fbb32
-                                    if (pxPlayerInfo->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER) {
-                                        uGUIImageID = BUDDY_POSITION_INDICATOR_SPOTTER;
-                                    }
-                                    Sniper2_Actor_HUDHandler::s_bBuddyIncapModifier = false;
-                                    pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uGUIImageID, 8u, false, true);
-                                    if (pxRootObject != NULL) {
-                                        if (pxRootObject->GetType() == 1001) {
-                                            pxIndicator = pxRootObject;
-                                            xPhysicsBox = pxPlayer->GetControllingPhysicsObjectHandler()->GetPhysicsObject()->GetBoundingBox();
-                                            Asura_Vector_3 xMarkerPosition = xPhysicsBox.CalculateCentre();
-                                            Asura_Vector_3 xExtents = xPhysicsBox.CalculateExtents();
-                                            xMarkerPosition.y = xMarkerPosition.y - xExtents.y * 0.5f;
-                                            if (m_xOwner.GetInputHandler()) {
-                                                if (!m_xOwner.GetInputHandler()->LookingThroughBins()) {
-                                                    if (m_xOwner.GetInputHandler()->IsScoped()) {
-                                                        if (m_xOwner.GetCurrentWeapon()) {
-                                                        } else {
-                                                        }
-                                                        fCurrentZoom = 0.0f;
-                                                        fZoomDelta = 1.0f - fCurrentZoom;
-                                                        fHeightDelta = 0.699999988f * fZoomDelta + 0.300000012f;
-                                                        xMarkerPosition.y = xMarkerPosition.y - fHeightDelta;
-                                                    } else {
-                                                        xMarkerPosition.y = xMarkerPosition.y - 1.0f;
-                                                    }
-                                                    Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xMarkerPosition);
-                                                    if (0.0f <= xMarkerPosition.z) {
-                                                        if (!xScreenBounds.Contains(Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y))) {
-                                                            pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(BUDDY_POSITION_ARROW, 8u, false, true);
-                                                            if (pxRootObject != NULL) {
-                                                                if (pxRootObject->GetType() == 1001) {
-                                                                    pxImage = pxRootObject;
-                                                                    fHalfViewportWidth = xScreenBounds.GetWidth() * 0.5f;
-                                                                    fHalfViewportHeight = xScreenBounds.GetHeight() * 0.5f;
-                                                                    Asura_Vector_2 xScreenCentre = xScreenBounds.GetTopLeft() + xScreenBounds.GetDimension() * 0.5f;
-                                                                    xMarkerPosition.x = xMarkerPosition.x - xScreenCentre.x;
-                                                                    xMarkerPosition.y = xMarkerPosition.y - xScreenCentre.y;
-                                                                    fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-                                                                    Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
-                                                                    xMarkerPosition.x = Asura_Maths::ClampToRange<float>(xMarkerPosition, pxImage->GetScaledWorldBounds().GetHeight() * 0.5f + -fHalfViewportWidth, fHalfViewportWidth - pxImage->GetScaledWorldBounds().GetHeight() * 0.5f);
-                                                                    // unrec +0x0635: call 0xb0ba74
-                                                                    // unrec +0x063D: fstp dword ptr [ebp - 0x9c]
-                                                                    fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-                                                                    pxImage->SetRotation(-fRotation);
-                                                                    xMarkerPosition.x = xMarkerPosition.x + xScreenCentre.x;
-                                                                    xMarkerPosition.y = xMarkerPosition.y + xScreenCentre.y;
-                                                                    xMarkerPosition.x = xMarkerPosition.x - pxImage->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                                                    xMarkerPosition.y = xMarkerPosition.y - pxImage->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                                                    pxImage->Reposition(xMarkerPosition.x, xMarkerPosition.y);
-                                                                    pxImage->Render(2u, pxImage->GetScaledWorldBounds());
-                                                                }
-                                                            }
-                                                        } else {
-                                                            xMarkerPosition.x = xMarkerPosition.x - pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                                            xMarkerPosition.y = xMarkerPosition.y - pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                                            pxIndicator->Reposition(xMarkerPosition.x, xMarkerPosition.y);
-                                                            pxIndicator->Render(2u, pxIndicator->GetScaledWorldBounds());
-                                                        }
-
-
-
-                                                        // unrec +0x086C: jmp 0x16fba19
-
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+    if (Sniper2_Settings::IsCoop())
+    {
+        Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(BUDDY_POSITION_GROUP, 8u, false, true);
+        if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_CUSTOM)
+        {
+            const Asura_GUIMenu_Element_Custom *pxCustomElement = static_cast<Asura_GUIMenu_Element_Custom *>(pxRootObject);
+            Asura_Bounding_Rectangle xScreenBounds = pxCustomElement->GetScaledWorldBounds();
+            Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
+            while (!xIt.Done())
+            {
+                const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = xIt.GetCurrent();
+                xIt.Next();
+                if (!Sniper2_Game_Core::IsLocalPlayer(pxPlayerInfo->GetGuid()))
+                {
+                    const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(pxPlayerInfo->GetPuppetGuid());
+                    if (pxPlayer != NULL && pxPlayer->GetControllingPhysicsObjectHandler() && pxPlayer->GetControllingPhysicsObjectHandler()->GetPhysicsObject() && pxPlayer->GetControllingPhysicsObjectHandler()->GetPhysicsObject() != NULL)
+                    {
+                        STORED_WIDGETS uGUIImageID = BUDDY_POSITION_INDICATOR_SNIPER;
+                        if (pxPlayer->IsIncapacitated() || pxPlayer->IsDead())
+                        {
+                            uGUIImageID = BUDDY_POSITION_INCAP;
+                            s_bBuddyIncapModifier = true;
+                        }
+                        else
+                        {
+                            if (pxPlayerInfo->GetPlayerSlot() == 1)
+                            {
+                                uGUIImageID = BUDDY_POSITION_INDICATOR_SPOTTER;
+                            }
+                            s_bBuddyIncapModifier = false;
+                        }
+                        pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uGUIImageID, 8u, false, true);
+                        if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE)
+                        {
+                            Asura_GUIMenu_Element_Image *pxIndicator = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+                            const Asura_Bounding_Box &xPhysicsBox = pxPlayer->GetControllingPhysicsObjectHandler()->GetPhysicsObject()->GetBoundingBox();
+                            Asura_Vector_3 xMarkerPosition = xPhysicsBox.CalculateCentre();
+                            Asura_Vector_3 xExtents = xPhysicsBox.CalculateExtents();
+                            xMarkerPosition.y -= xExtents.y * 0.5f;
+                            if (m_xOwner.GetInputHandler() && (m_xOwner.GetInputHandler()->LookingThroughBins() || m_xOwner.GetInputHandler()->IsScoped()))
+                            {
+                                float fCurrentZoom = m_xOwner.GetCurrentWeapon() ? m_xOwner.GetCurrentWeapon()->GetCurrentWeaponZoom() : 0.0f;
+                                float fZoomDelta = 1.0f - fCurrentZoom;
+                                float fHeightDelta = 0.3f + (0.7f * fZoomDelta);
+                                xMarkerPosition.y -= fHeightDelta;
+                            }
+                            else
+                            {
+                                xMarkerPosition.y -= 1.0f;
+                            }
+                            Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xMarkerPosition);
+                            if (xMarkerPosition.z < 0.0f || !xScreenBounds.Contains(Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y)))
+                            {
+                                pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(BUDDY_POSITION_ARROW, 8u, false, true);
+                                if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE)
+                                {
+                                    Asura_GUIMenu_Element_Image *pxImage = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+                                    float fHalfViewportWidth = xScreenBounds.GetWidth() * 0.5f;
+                                    float fHalfViewportHeight = xScreenBounds.GetHeight() * 0.5f;
+                                    Asura_Vector_2 xScreenCentre = xScreenBounds.GetTopLeft() + xScreenBounds.GetDimension() * 0.5f;
+                                    xMarkerPosition.x -= xScreenCentre.x;
+                                    xMarkerPosition.y -= xScreenCentre.y;
+                                    float fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+                                    Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
+                                    xMarkerPosition.x = Asura_Maths::ClampToRange(xMarkerPosition.x, -fHalfViewportWidth + pxImage->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportWidth - pxImage->GetScaledWorldBounds().GetHeight() * 0.5f);
+                                    xMarkerPosition.y = Asura_Maths::ClampToRange(xMarkerPosition.y, -fHalfViewportHeight + pxImage->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportHeight - pxImage->GetScaledWorldBounds().GetHeight() * 0.5f);
+                                    fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+                                    pxImage->SetRotation(-fRotation);
+                                    xMarkerPosition.x += xScreenCentre.x;
+                                    xMarkerPosition.y += xScreenCentre.y;
+                                    xMarkerPosition.x -= pxImage->GetScaledWorldBounds().GetWidth() * 0.5f;
+                                    xMarkerPosition.y -= pxImage->GetScaledWorldBounds().GetHeight() * 0.5f;
+                                    pxImage->Reposition(xMarkerPosition.x, xMarkerPosition.y);
+                                    pxImage->Render(2u, pxImage->GetScaledWorldBounds());
                                 }
+                            }
+                            else
+                            {
+                                xMarkerPosition.x -= pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
+                                xMarkerPosition.y -= pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
+                                pxIndicator->Reposition(xMarkerPosition.x, xMarkerPosition.y);
+                                pxIndicator->Render(2u, pxIndicator->GetScaledWorldBounds());
                             }
                         }
                     }
@@ -2629,365 +2500,282 @@ void Sniper2_Actor_HUDHandler::RenderBuddyPosition()
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 2832
-#endif // WIP
-#if 0 // WIP // match: 0x016FC5C0
+}
+// match: 0x016FC5C0
 // Sniper2_Actor_HUDHandler::RenderObjectiveIndicator
 void Sniper2_Actor_HUDHandler::RenderObjectiveIndicator()
 {
-    // pdbx: partial lift (28 of 647 instructions unrecognised)
-    const Sniper2_ClientEntity_Actor *pxPlayer;
-    const Asura_ClientEntity_Objective *pxObjective;
-    unsigned int uCounter;
-    unsigned int uMarker;
-    STORED_WIDGETS uIndicatorToDisplay;
-    const Sniper2_ClientEntity_ObjectiveMarker *pxMarker;
-    Asura_GUIMenu_Root *pxRootObject;
-    float fHalfViewportWidth;
-    Asura_Bounding_Rectangle xScreenBounds;
-    const Asura_GUIMenu_Element_Custom *pxCustomElement;
-    float fHalfViewportHeight;
-    int iDistance;
-    Asura_GUIMenu_Element_Image *pxContainerItem;
-    float fAlpha;
-    Asura_GUIMenu_Element_Text *pxDistanceText;
-    Asura_GUIMenu_Element_Image *pxArrowImage;
-    float fRotation;
-    pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
-    if (pxPlayer != NULL) {
-        Asura_List_ConstIt<Asura_ClientEntity_Objective> xIter(Asura_ClientEntity_Objective::GetSortedList());
-        for (; !xIter.Done(); xIter.Next()) {
-            pxObjective = xIter.GetCurrent();
-            if (pxObjective != NULL) {
-                if (pxObjective->IsReady()) {
-                    uCounter = 0u;
-                    uMarker = 999u;
-                    uIndicatorToDisplay = NUM_STORED_WIDGETS;
-                    uCounter = uCounter + 1;
-                    uMarker = pxObjective->GetMarker(uCounter);
-                    pxMarker = Sniper2_ClientEntity_ObjectiveMarker::FindEntity(uMarker);
-                    if (pxMarker != NULL) {
-                        // unrec +0x00E3: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x00E6: mov edx, dword ptr [ecx + 4]
-                        // unrec +0x00EC: lea ecx, [eax + edx + 4]
-                        // unrec +0x00F0: call 0xae9578
-                        // unrec +0x00F5: movzx ecx, al
-                        // unrec +0x00F8: test ecx, ecx
-                        // unrec +0x00FA: je 0x16fc6d3
+    const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+    if (pxPlayer != NULL)
+    {
+        for (Asura_List_ConstIt<Asura_ClientEntity_Objective> xIter(Asura_ClientEntity_Objective::GetSortedList()); !xIter.Done(); xIter.Next())
+        {
+            const Asura_ClientEntity_Objective *pxObjective = xIter.GetCurrent();
+            if (pxObjective != NULL && pxObjective->IsReady())
+            {
+                unsigned int uCounter = 0;
+                unsigned int uMarker = 999;
+                do
+                {
+                    STORED_WIDGETS uIndicatorToDisplay = NUM_STORED_WIDGETS;
+                    uMarker = pxObjective->GetMarker(uCounter++);
+                    const Sniper2_ClientEntity_ObjectiveMarker *pxMarker = Sniper2_ClientEntity_ObjectiveMarker::FindEntity(uMarker);
+                    if (pxMarker != NULL && pxMarker->IsEntityActive())
+                    {
                         uIndicatorToDisplay = GetIndicatorID(uMarker, *pxObjective, *pxMarker);
                     }
-                    if (uIndicatorToDisplay < NUM_STORED_WIDGETS) {
-                        pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(OBJECTIVE_INDICATOR_GROUP, 8u, false, true);
-                        if (pxRootObject != NULL) {
-                            if (pxRootObject->GetType() == 1007) {
-                                pxCustomElement = pxRootObject;
-                                xScreenBounds.MinX = pxCustomElement->GetScaledWorldBounds().MinX;
-                                xScreenBounds.MinY = pxCustomElement->GetScaledWorldBounds().MinY;
-                                xScreenBounds.MaxX = pxCustomElement->GetScaledWorldBounds().MaxX;
-                                xScreenBounds.MaxY = pxCustomElement->GetScaledWorldBounds().MaxY;
-                                pxCustomElement->GetScaledWorldBounds();
-                                fHalfViewportWidth = xScreenBounds.GetWidth() * 0.5f;
-                                fHalfViewportHeight = xScreenBounds.GetHeight() * 0.5f;
-                                Asura_Vector_2 xScreenCentre = xScreenBounds.GetTopLeft() + xScreenBounds.GetDimension() * 0.5f;
-                                pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uIndicatorToDisplay, 8u, false, true);
-                                if (pxRootObject != NULL) {
-                                    if (pxRootObject->GetType() == 1001) {
-                                        pxContainerItem = pxRootObject;
-                                        Asura_Vector_3 xMarkerPosition(pxMarker->GetCurrentPosition());
-                                        Asura_RGBA xColourWithAlphaChange(pxContainerItem->GetColour());
-                                        fAlpha = xColourWithAlphaChange.m_fA;
-                                        // unrec +0x0292: mov ecx, dword ptr [eax + 4]
-                                        // unrec +0x0295: mov edx, dword ptr [ecx + 8]
-                                        // unrec +0x029B: mov ecx, dword ptr [eax + 4]
-                                        // unrec +0x029E: mov eax, dword ptr [ecx + 8]
-                                        // unrec +0x02A4: lea ecx, [ecx + eax + 4]
-                                        // unrec +0x02AB: mov edx, dword ptr [eax + edx + 4]
-                                        // unrec +0x02B1: mov eax, dword ptr [edx + 4]
-                                        // unrec +0x02B4: call eax
-                                        // unrec +0x02BD: push eax
-                                        // unrec +0x02CB: call 0xb18f08
-                                        // unrec +0x02D0: mov ecx, eax
-                                        // unrec +0x02D2: call 0xafbe44
-                                        // unrec +0x02D7: push ecx
-                                        // unrec +0x02D8: fstp dword ptr [esp]
-                                        // unrec +0x02DB: call 0x16f8ca0
-                                        // unrec +0x02E3: mov dword ptr [ebp - 0x108], eax
-                                        Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xMarkerPosition);
-                                        if (Sniper2_Settings::IsMultiPlayer()) {
-                                            if (Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_BOMBINGRUN && !Sniper2_Actor_HUDHandler::s_bDisplayObjectiveIndicators) {
-                                                if ((float)iDistance > Sniper2_Actor_HUDHandler::s_fBombingRunObjectiveDisplayRange) {
-                                                    // unrec +0x0336: jmp 0x16fd037
-                                                } else {
-                                                    if ((float)iDistance > Sniper2_Actor_HUDHandler::s_fBombingRunObjectiveDisplayRange / 2.0f) {
-                                                        fAlpha = (Sniper2_Actor_HUDHandler::s_fBombingRunObjectiveDisplayRange - (float)iDistance) / (Sniper2_Actor_HUDHandler::s_fBombingRunObjectiveDisplayRange / 2.0f);
-                                                        fAlpha = fAlpha * g_fCachedObjectiveIndicatorAlpha;
-                                                        xColourWithAlphaChange.m_fA = fAlpha;
-                                                    } else {
-                                                        xColourWithAlphaChange.m_fA = g_fCachedObjectiveIndicatorAlpha;
-                                                    }
-                                                }
-                                            }
+                    if (uIndicatorToDisplay < NUM_STORED_WIDGETS)
+                    {
+                        Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(OBJECTIVE_INDICATOR_GROUP, 8u, false, true);
+                        if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_CUSTOM)
+                        {
+                            const Asura_GUIMenu_Element_Custom *pxCustomElement = static_cast<Asura_GUIMenu_Element_Custom *>(pxRootObject);
+                            Asura_Bounding_Rectangle xScreenBounds = pxCustomElement->GetScaledWorldBounds();
+                            float fHalfViewportWidth = xScreenBounds.GetWidth() * 0.5f;
+                            float fHalfViewportHeight = xScreenBounds.GetHeight() * 0.5f;
+                            Asura_Vector_2 xScreenCentre = xScreenBounds.GetTopLeft() + xScreenBounds.GetDimension() * 0.5f;
+                            pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uIndicatorToDisplay, 8u, false, true);
+                            if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE)
+                            {
+                                Asura_GUIMenu_Element_Image *pxContainerItem = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+                                Asura_Vector_3 xMarkerPosition(pxMarker->GetCurrentPosition());
+                                Asura_RGBA xColourWithAlphaChange(pxContainerItem->GetColour());
+                                float fAlpha = xColourWithAlphaChange.m_fA;
+                                int iDistance = Asura_Maths::FloatToInt_Chop((xMarkerPosition - pxPlayer->GetCurrentPosition()).Magnitude());
+                                Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xMarkerPosition);
+                                if (Sniper2_Settings::IsMultiPlayer() && Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_BOMBINGRUN && !s_bDisplayObjectiveIndicators)
+                                {
+                                    if (static_cast<float>(iDistance) > s_fBombingRunObjectiveDisplayRange)
+                                        continue;
+                                    else
+                                    {
+                                        if (static_cast<float>(iDistance) > s_fBombingRunObjectiveDisplayRange / 2.0f)
+                                        {
+                                            fAlpha = (s_fBombingRunObjectiveDisplayRange - static_cast<float>(iDistance)) / (s_fBombingRunObjectiveDisplayRange / 2.0f);
+                                            fAlpha *= g_fCachedObjectiveIndicatorAlpha;
+                                            xColourWithAlphaChange.m_fA = fAlpha;
                                         }
-                                        if (xMarkerPosition.z > 0.0f) {
-                                            if (xScreenBounds.Contains(Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y))) {
-                                                if (Sniper2_Actor_HUDHandler::s_bDisplayObjectiveIndicators) {
-                                                    pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(OBJECTIVE_INDICATOR_DISTANCE, 8u, false, true);
-                                                    if (pxRootObject != NULL) {
-                                                        if (pxRootObject->GetType() == 1002) {
-                                                            pxDistanceText = pxRootObject;
-                                                            Asura_String xText;
-                                                            xText += iDistance;
-                                                            xText += "m";
-                                                            pxDistanceText->SetText(Asura_String(xText.GetString()));
-                                                            Asura_Vector_3 xTextPosition(xMarkerPosition);
-                                                            xTextPosition.x = xTextPosition.x - pxDistanceText->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                                            xTextPosition.y = xTextPosition.y - pxDistanceText->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                                            xTextPosition.y = pxContainerItem->GetScaledWorldBounds().GetHeight() + xTextPosition.y;
-                                                            pxDistanceText->Reposition(xTextPosition.x, xTextPosition.y);
-                                                            pxDistanceText->Render(0u, pxDistanceText->GetScaledWorldBounds());
-                                                        }
-                                                    }
-                                                } else {
-                                                    pxContainerItem->SetColour(xColourWithAlphaChange);
-                                                }
-                                                xMarkerPosition.x = xMarkerPosition.x - pxContainerItem->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                                xMarkerPosition.y = xMarkerPosition.y - pxContainerItem->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                                pxContainerItem->Reposition(xMarkerPosition.x, xMarkerPosition.y);
-                                                pxContainerItem->Render(0u, pxContainerItem->GetScaledWorldBounds());
-                                            } else {
-                                                if (Sniper2_Actor_HUDHandler::s_bDisplayObjectiveIndicators) {
-                                                    pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(OBJECTIVE_INDICATOR_ARROW, 8u, false, true);
-                                                    if (pxRootObject != NULL) {
-                                                        if (pxRootObject->GetType() == 1001) {
-                                                            pxArrowImage = pxRootObject;
-                                                            xColourWithAlphaChange = pxArrowImage->GetColour();
-                                                            if (Sniper2_Settings::IsMultiPlayer()) {
-                                                                if (Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_BOMBINGRUN) {
-                                                                    xColourWithAlphaChange.m_fA = fAlpha;
-                                                                }
-                                                            }
-                                                            xMarkerPosition.x = xMarkerPosition.x - xScreenCentre.x;
-                                                            xMarkerPosition.y = xMarkerPosition.y - xScreenCentre.y;
-                                                            fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-                                                            Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
-                                                            xMarkerPosition.x = Asura_Maths::ClampToRange<float>(xMarkerPosition, pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f + -fHalfViewportWidth, fHalfViewportWidth - pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f);
-                                                            // unrec +0x08F1: call 0xb0ba74
-                                                            // unrec +0x08F9: fstp dword ptr [ebp - 0xd4]
-                                                            fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-                                                            pxArrowImage->SetRotation(-fRotation);
-                                                            xMarkerPosition.x = xMarkerPosition.x + xScreenCentre.x;
-                                                            xMarkerPosition.y = xMarkerPosition.y + xScreenCentre.y;
-                                                            xMarkerPosition.x = xMarkerPosition.x - pxArrowImage->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                                            xMarkerPosition.y = xMarkerPosition.y - pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                                            pxArrowImage->Reposition(xMarkerPosition.x, xMarkerPosition.y);
-                                                            pxArrowImage->Render(0u, pxArrowImage->GetScaledWorldBounds());
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            // unrec +0x0A7B: jb 0x16fc660
-                                            // unrec +0x0A81: jmp 0x16fc60f
+                                        else
+                                        {
+                                            xColourWithAlphaChange.m_fA = g_fCachedObjectiveIndicatorAlpha;
                                         }
+                                    }
+                                }
+                                if (xMarkerPosition.z > 0.0f && xScreenBounds.Contains(Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y)))
+                                {
+                                    if (s_bDisplayObjectiveIndicators)
+                                    {
+                                        pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(OBJECTIVE_INDICATOR_DISTANCE, 8u, false, true);
+                                        if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT)
+                                        {
+                                            Asura_GUIMenu_Element_Text *pxDistanceText = static_cast<Asura_GUIMenu_Element_Text *>(pxRootObject);
+                                            Asura_String xText;
+                                            xText += iDistance;
+                                            xText += "m";
+                                            pxDistanceText->SetText(Asura_String(xText.GetString()));
+                                            Asura_Vector_3 xTextPosition(xMarkerPosition);
+                                            xTextPosition.x -= pxDistanceText->GetScaledWorldBounds().GetWidth() * 0.5f;
+                                            xTextPosition.y -= pxDistanceText->GetScaledWorldBounds().GetHeight() * 0.5f;
+                                            xTextPosition.y += pxContainerItem->GetScaledWorldBounds().GetHeight();
+                                            pxDistanceText->Reposition(xTextPosition.x, xTextPosition.y);
+                                            pxDistanceText->Render(0u, pxDistanceText->GetScaledWorldBounds());
+                                        }
+                                    }
+                                    else
+                                    {
+                                        pxContainerItem->SetColour(xColourWithAlphaChange);
+                                    }
+                                    xMarkerPosition.x -= pxContainerItem->GetScaledWorldBounds().GetWidth() * 0.5f;
+                                    xMarkerPosition.y -= pxContainerItem->GetScaledWorldBounds().GetHeight() * 0.5f;
+                                    pxContainerItem->Reposition(xMarkerPosition.x, xMarkerPosition.y);
+                                    pxContainerItem->Render(0u, pxContainerItem->GetScaledWorldBounds());
+                                }
+                                else if (s_bDisplayObjectiveIndicators)
+                                {
+                                    pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(OBJECTIVE_INDICATOR_ARROW, 8u, false, true);
+                                    if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE)
+                                    {
+                                        Asura_GUIMenu_Element_Image *pxArrowImage = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+                                        xColourWithAlphaChange = pxArrowImage->GetColour();
+                                        if (Sniper2_Settings::IsMultiPlayer() && Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_BOMBINGRUN)
+                                        {
+                                            xColourWithAlphaChange.m_fA = fAlpha;
+                                        }
+                                        xMarkerPosition.x -= xScreenCentre.x;
+                                        xMarkerPosition.y -= xScreenCentre.y;
+                                        float fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+                                        Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
+                                        xMarkerPosition.x = Asura_Maths::ClampToRange(xMarkerPosition.x, -fHalfViewportWidth + pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportWidth - pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f);
+                                        xMarkerPosition.y = Asura_Maths::ClampToRange(xMarkerPosition.y, -fHalfViewportHeight + pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportHeight - pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f);
+                                        fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+                                        pxArrowImage->SetRotation(-fRotation);
+                                        xMarkerPosition.x += xScreenCentre.x;
+                                        xMarkerPosition.y += xScreenCentre.y;
+                                        xMarkerPosition.x -= pxArrowImage->GetScaledWorldBounds().GetWidth() * 0.5f;
+                                        xMarkerPosition.y -= pxArrowImage->GetScaledWorldBounds().GetHeight() * 0.5f;
+                                        pxArrowImage->Reposition(xMarkerPosition.x, xMarkerPosition.y);
+                                        pxArrowImage->Render(0u, pxArrowImage->GetScaledWorldBounds());
                                     }
                                 }
                             }
                         }
                     }
                 }
+                while (uCounter < 8);
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 2998
-#endif // WIP
-#if 0 // WIP // match: 0x016FD480
+}
+// match: 0x016FD480
 // Sniper2_Actor_HUDHandler::UpdateAimingAid
 void Sniper2_Actor_HUDHandler::UpdateAimingAid()
 {
-    // pdbx: partial lift (45 of 451 instructions unrecognised)
-    Sniper2_Actor_HUDHandler::AimHelperEntity *pxBestHelper;
-    const Asura_Blueprint *pxWeaponDiff;
-    bool bNeedTag;
-    float fBestHelpDist;
-    bool bActive;
-    bool bEnabled;
-    const Sniper2_Actor_InputHandler *pxInputHandler;
-    const Sniper2_Actor_HeartRateHandler *pxHeartRateHandler;
-    Sniper2_Actor_HUDHandler::AimHelperEntity *pxHelper;
-    const Sniper2_ClientEntity_Actor *pxCurrent;
-    Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> > xIt;
-    bool bInclude;
-    bool bExclude;
-    float fDistFromReticule;
-    float fRange;
-    const Asura_LOS_OutputData *pxOutput;
-    float fDist;
-    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon;
-    bActive = false;
-    pxWeaponDiff = Sniper2_Settings::GetDifficultyBPWeapon();
-    bEnabled = Sniper2_Blueprint_Helpers::GetParameterAsBool(pxWeaponDiff, 0xFFA2A28, true);
-    bNeedTag = Sniper2_Blueprint_Helpers::GetParameterAsBool(pxWeaponDiff, 0xBC40F73F, true);
-    if (bEnabled) {
-        pxInputHandler = m_xOwner.GetInputHandler();
-        if (pxInputHandler != NULL) {
-            if (pxInputHandler->IsScoped()) {
-                pxHeartRateHandler = m_xOwner.GetHeartRateHandler();
-                if (pxHeartRateHandler != NULL && pxHeartRateHandler != NULL) {
-                    if (pxHeartRateHandler->GetIsEmptyLung()) {
-                        if (!m_xOwner.GetMovementSpeed()) {
-                            bActive = true;
-                        }
+    bool bActive = false;
+    const Asura_Blueprint *pxWeaponDiff = Sniper2_Settings::GetDifficultyBPWeapon();
+    bool bEnabled = Sniper2_Blueprint_Helpers::GetParameterAsBool(pxWeaponDiff, 0xFFA2A28, true);
+    bool bNeedTag = Sniper2_Blueprint_Helpers::GetParameterAsBool(pxWeaponDiff, 0xBC40F73F, true);
+    if (bEnabled)
+    {
+        const Sniper2_Actor_InputHandler *pxInputHandler = m_xOwner.GetInputHandler();
+        if (pxInputHandler != NULL && pxInputHandler->IsScoped())
+        {
+            const Sniper2_Actor_HeartRateHandler *pxHeartRateHandler = m_xOwner.GetHeartRateHandler();
+            if (pxHeartRateHandler != NULL)
+            {
+                if (pxHeartRateHandler != NULL && pxHeartRateHandler->GetIsEmptyLung())
+                {
+                    if (m_xOwner.GetMovementSpeed() == SNIPER2_MOVESPEED_IDLE)
+                    {
+                        bActive = true;
                     }
                 }
             }
         }
     }
-    if (!bActive) {
-        pxHelper = NULL;
-        Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> > xIt = m_xAimHelpers.BeginIteration();
-        while (xIt.IsValid()) {
-            xIt.GetData();
+    if (!bActive)
+    {
+        AimHelperEntity *pxHelper = NULL;
+        AimHelperCollection::Iterator xIt = m_xAimHelpers.BeginIteration();
+        while (xIt.IsValid())
+        {
             pxHelper = xIt.GetData();
             m_xAimHelpers.Erase(xIt);
-            operator delete(pxHelper);
+            delete pxHelper;
         }
         return;
     }
-    pxBestHelper = NULL;
-    fBestHelpDist = LargeFloat;
+    AimHelperEntity *pxBestHelper = NULL;
+    float fBestHelpDist = LargeFloat;
     Asura_Vector_2 xScreenCentre(Asura_Viewport::CentreX, Asura_Viewport::CentreY);
     Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Actor> xListItr(Sniper2_ClientEntity_Actor::GetList(), true);
-    for (; !xListItr.Done(); xListItr.Next()) {
-        pxCurrent = xListItr.GetCurrent();
-        // unrec +0x01C9: mov ecx, dword ptr [eax + 4]
-        // unrec +0x01CC: mov edx, dword ptr [ecx + 4]
-        // unrec +0x01D5: lea ecx, [eax + edx + 4]
-        // unrec +0x01D9: call 0xb249d4
-        // unrec +0x01E1: cmp eax, dword ptr [ecx + 0x28]
-        // unrec +0x01E4: je 0x16fd6aa
-        // unrec +0x01EC: mov ecx, dword ptr [eax + 4]
-        // unrec +0x01EF: mov edx, dword ptr [ecx + 8]
-        // unrec +0x01F8: lea ecx, [eax + edx + 4]
-        // unrec +0x01FC: call 0xb040d5
-        // unrec +0x0201: movzx ecx, al
-        // unrec +0x0204: test ecx, ecx
-        // unrec +0x0206: jne 0x16fd6aa
-        if (bNeedTag) {
-            if (!pxCurrent->HasBeenTagged()) {
+    for (; !xListItr.Done(); xListItr.Next())
+    {
+        const Sniper2_ClientEntity_Actor *pxCurrent = xListItr.GetCurrent();
+        if (pxCurrent->GetGuid() == m_uOwnerGuid || pxCurrent->IsDead() || (bNeedTag && !pxCurrent->HasBeenTagged()))
+        {
+            AimHelperEntity *pxHelper = NULL;
+            AimHelperCollection::Iterator xIt = m_xAimHelpers.FindIterator(pxCurrent->GetGuid());
+            if (xIt.IsValid())
+            {
+                pxHelper = xIt.GetData();
+                m_xAimHelpers.Erase(xIt);
+                delete pxHelper;
                 pxHelper = NULL;
-                // unrec +0x023A: mov ecx, dword ptr [eax + 4]
-                // unrec +0x023D: mov edx, dword ptr [ecx + 4]
-                // unrec +0x0246: lea ecx, [eax + edx + 4]
-                // unrec +0x024A: call 0xb249d4
-                // unrec +0x024F: push eax
-                m_xAimHelpers.FindIterator(&xIt);
-                if (xIt.IsValid()) {
-                    xIt.GetData();
-                    pxHelper = xIt.GetData();
-                    m_xAimHelpers.Erase(xIt);
-                    operator delete(pxHelper);
-                    pxHelper = NULL;
+            }
+        }
+        else
+        {
+            Asura_Vector_3 xTargetPos;
+            pxCurrent->GetEyesPosition(xTargetPos, false);
+            bool bInclude = false;
+            bool bExclude = true;
+            Asura_Vector_3 xScreenTargetPos(xTargetPos);
+            if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xScreenTargetPos, true) && xScreenTargetPos.z > 0.0f)
+            {
+                xScreenTargetPos.z = 0.0f;
+                xScreenTargetPos.x -= Asura_Viewport::CentreX;
+                xScreenTargetPos.y -= Asura_Viewport::CentreY;
+                xScreenTargetPos *= 1.0f / static_cast<float>(Asura_Viewport::GetHeight());
+                float fDistFromReticule = xScreenTargetPos.Magnitude();
+                if (fDistFromReticule < s_fHelperIncludeRadius)
+                {
+                    bInclude = true;
                 }
-            } else {
-                Asura_Vector_3 xTargetPos;
-                pxCurrent->GetEyesPosition(xTargetPos, false);
-                bInclude = false;
-                bExclude = true;
-                Asura_Vector_3 xScreenTargetPos(xTargetPos);
-                if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xScreenTargetPos, true) && xScreenTargetPos.z > 0.0f) {
-                    xScreenTargetPos.z = 0.0f;
-                    xScreenTargetPos.x = xScreenTargetPos.x - Asura_Viewport::CentreX;
-                    xScreenTargetPos.y = xScreenTargetPos.y - Asura_Viewport::CentreY;
-                    xScreenTargetPos *= 1.0f / (float)Asura_Viewport::GetHeight();
-                    fDistFromReticule = xScreenTargetPos.Magnitude();
-                    if (Sniper2_Actor_HUDHandler::s_fHelperIncludeRadius > fDistFromReticule) {
-                        bInclude = true;
-                    }
-                    if (Sniper2_Actor_HUDHandler::s_fHelperExcludeRadius > fDistFromReticule) {
-                        bExclude = false;
-                    }
+                if (fDistFromReticule < s_fHelperExcludeRadius)
+                {
+                    bExclude = false;
                 }
-                pxHelper = NULL;
-                // unrec +0x03F0: mov ecx, dword ptr [eax + 4]
-                // unrec +0x03F3: mov edx, dword ptr [ecx + 4]
-                // unrec +0x03FC: lea ecx, [eax + edx + 4]
-                // unrec +0x0400: call 0xb249d4
-                // unrec +0x0405: push eax
-                // unrec +0x040F: call 0xb223ff
-                // unrec +0x0414: movzx ecx, al
-                // unrec +0x0417: test ecx, ecx
-                // unrec +0x0419: je 0x16fd9fd
-                // unrec +0x0425: mov ecx, dword ptr [eax + 4]
-                // unrec +0x0428: mov edx, dword ptr [ecx + 4]
-                // unrec +0x0431: lea ecx, [eax + edx + 4]
-                // unrec +0x0435: call 0xb249d4
-                // unrec +0x043A: push eax
-                m_xAimHelpers.FindIterator(&xIt);
-                if (xIt.IsValid()) {
-                    xIt.GetData();
+            }
+            AimHelperEntity *pxHelper = NULL;
+            if (m_xAimHelpers.Contains(pxCurrent->GetGuid()))
+            {
+                AimHelperCollection::Iterator xIt = m_xAimHelpers.FindIterator(pxCurrent->GetGuid());
+                if (xIt.IsValid())
+                {
                     pxHelper = xIt.GetData();
-                    if (!bExclude) {
+                    if (!bExclude)
+                    {
                         Asura_Vector_3 xCamPos(*Asura_Camera::GetPosition());
                         Asura_Vector_3 xDirection(xTargetPos);
                         xDirection -= xCamPos;
-                        fRange = xDirection.Normalise();
+                        float fRange = xDirection.Normalise();
                         Asura_LOS_InputData xInput(xCamPos, xDirection, m_uOwnerGuid, fRange);
-                        pxOutput = Asura_LOS::TestAgainstEnvironment(&xInput);
-                        if (fRange > pxOutput->m_fDistanceToIntersection + 0.100000001f) {
+                        const Asura_LOS_OutputData *pxOutput = Asura_LOS::TestAgainstEnvironment(&xInput);
+                        if (pxOutput->m_fDistanceToIntersection + 0.1f < fRange)
+                        {
                             bExclude = true;
                         }
                     }
-                    if (bExclude) {
+                    if (bExclude)
+                    {
                         m_xAimHelpers.Erase(xIt);
-                        operator delete(pxHelper);
+                        delete pxHelper;
                         pxHelper = NULL;
                     }
                 }
-                // unrec +0x0578: jmp 0x16fdadb
-                if (bInclude) {
-                    pxHelper = new Sniper2_Actor_HUDHandler::AimHelperEntity;
-                    pxHelper->Zero();
+            }
+            else
+            {
+                if (bInclude)
+                {
+                    pxHelper = new AimHelperEntity;
+                    pxHelper->m_xScreenPos.Zero();
                     pxHelper->m_fActiveFactor = 0.0f;
-                    // unrec +0x0602: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x0605: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x060E: lea ecx, [eax + edx + 4]
-                    // unrec +0x0612: call 0xb249d4
-                    // unrec +0x061D: mov dword ptr [ecx + 8], eax
+                    pxHelper->m_uGuid = pxCurrent->GetGuid();
                     pxHelper->m_bPrimary = false;
-                    // unrec +0x0637: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x063A: mov eax, dword ptr [edx + 4]
-                    // unrec +0x0643: lea ecx, [ecx + eax + 4]
-                    // unrec +0x0647: call 0xb249d4
-                    // unrec +0x064C: push eax
-                    // unrec +0x0656: call 0xae67c9
-                }
-                if (pxHelper != NULL) {
-                    Asura_Vector_3 xAimPos(xTargetPos);
-                    pxWeapon = m_xOwner.GetCurrentWeapon();
-                    if (pxWeapon != NULL) {
-                        pxWeapon->CalculateAimPoint(xAimPos, pxCurrent->GetSmoothedVelocity());
-                    }
-                    Asura_Camera::ProjectWorldCoordsToScreenSpace(xAimPos, true);
-                    pxHelper->m_xScreenPos.x = xAimPos.x;
-                    pxHelper->m_xScreenPos.y = xAimPos.y;
-                    fDist = xScreenCentre - *pxHelper.Magnitude();
-                    if (fBestHelpDist > fDist) {
-                        fBestHelpDist = fDist;
-                        pxBestHelper = pxHelper;
-                    }
-                    pxHelper->m_bPrimary = false;
-                    if (1.0f > pxHelper->m_fActiveFactor) {
-                        pxHelper->m_fActiveFactor = Asura_Maths::Min<float>(1.0f, Asura_Timers::GetGameTimeSlice() / Sniper2_Actor_HUDHandler::s_fHelperFadeTime + pxHelper->m_fActiveFactor);
-                    }
+                    m_xAimHelpers.Insert(pxCurrent->GetGuid(), pxHelper);
                 }
             }
-            // unrec +0x07B2: jmp 0x16fd611
-            if (pxBestHelper != NULL) {
-                pxBestHelper->m_bPrimary = true;
+            if (pxHelper != NULL)
+            {
+                Asura_Vector_3 xAimPos(xTargetPos);
+                const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = m_xOwner.GetCurrentWeapon();
+                if (pxWeapon != NULL)
+                {
+                    pxWeapon->CalculateAimPoint(xAimPos, pxCurrent->GetSmoothedVelocity());
+                }
+                Asura_Camera::ProjectWorldCoordsToScreenSpace(xAimPos, true);
+                pxHelper->m_xScreenPos.x = xAimPos.x;
+                pxHelper->m_xScreenPos.y = xAimPos.y;
+                float fDist = (xScreenCentre - pxHelper->m_xScreenPos).Magnitude();
+                if (fDist < fBestHelpDist)
+                {
+                    fBestHelpDist = fDist;
+                    pxBestHelper = pxHelper;
+                }
+                pxHelper->m_bPrimary = false;
+                if (pxHelper->m_fActiveFactor < 1.0f)
+                {
+                    pxHelper->m_fActiveFactor = Asura_Maths::Min(1.0f, pxHelper->m_fActiveFactor + Asura_Timers::GetGameTimeSlice() / s_fHelperFadeTime);
+                }
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 3167
-#endif // WIP
+    if (pxBestHelper != NULL)
+    {
+        pxBestHelper->m_bPrimary = true;
+    }
+}
 // match: 0x016FE000
 // Sniper2_Actor_HUDHandler::EnableNoiseMeterSoundMasking
 void Sniper2_Actor_HUDHandler::EnableNoiseMeterSoundMasking(bool bMask)
@@ -3005,54 +2793,67 @@ void Sniper2_Actor_HUDHandler::EnableNoiseMeterSoundMasking(bool bMask)
         }
     }
 }
-#if 0 // WIP // match: 0x016FE0E0
+// match: 0x016FE0E0
 // Sniper2_Actor_HUDHandler::DisplayPetalGraph
 void Sniper2_Actor_HUDHandler::DisplayPetalGraph(const unsigned int uHighlightedWeaponHash)
 {
-    // pdbx: partial lift (1 of 107 instructions unrecognised)
-    Sniper2_Inventory_System *pxInventory;
-    Sniper2_Inventory_Group *pxGroup;
-    const Sniper2_Inventory_Item *pxHighlightedWeapon;
-    Asura_GUIMenu_Element_Base *pxSniperImage;
-    Asura_GUIMenu_Element_Base *pxPistolImage;
-    Asura_GUIMenu_Element_Base *pxSMGImage;
-    if (Sniper2_Actor_HUDHandler::s_pxHUDHandler != NULL) {
-        Sniper2_Actor_HUDHandler::s_bDisplayPetalGraph = true;
-        Sniper2_Actor_HUDHandler::s_fPetalGraphDisplayTimer = 0.0f;
-        pxInventory = Sniper2_Actor_HUDHandler::s_pxHUDHandler->m_xOwner.GetInventorySystem();
-        if (pxInventory != NULL) {
-            pxGroup = pxInventory->GetGroup(0xD0CDC21C);
-            if (pxGroup != NULL) {
-                pxHighlightedWeapon = pxGroup->GetItem(uHighlightedWeaponHash);
-                if (pxHighlightedWeapon != NULL) {
-                    pxSniperImage = Sniper2_FrontEnd_InGame::GetGUIMenuElement(WEAPON_SELECTOR_RIFLE_IMAGE, 0u, false, true);
-                    pxPistolImage = Sniper2_FrontEnd_InGame::GetGUIMenuElement(WEAPON_SELECTOR_PISTOL_IMAGE, 0u, false, true);
-                    pxSMGImage = Sniper2_FrontEnd_InGame::GetGUIMenuElement(WEAPON_SELECTOR_SMG_IMAGE, 0u, false, true);
-                    if (pxSniperImage != NULL && pxPistolImage != NULL && pxSMGImage != NULL) {
-                        if (pxHighlightedWeapon->GetWeaponType() - 1 <= SNIPER2_WT_MG) {
-                            // unrec +0x012C: jmp dword ptr [ecx*4 + 0x16fe2a4]
-                            pxSniperImage->SetStateOverride(32u);
-                            pxPistolImage->SetStateOverride(2u);
-                            pxSMGImage->SetStateOverride(2u);
-                            Sniper2_Actor_HUDHandler::DisplayRifleModifier(true);
-                            return;
-                            pxPistolImage->SetStateOverride(32u);
-                            pxSniperImage->SetStateOverride(2u);
-                            pxSMGImage->SetStateOverride(2u);
-                            Sniper2_Actor_HUDHandler::DisplayWeaponModifier(true);
-                            return;
-                            pxSMGImage->SetStateOverride(32u);
-                            pxSniperImage->SetStateOverride(2u);
-                            pxPistolImage->SetStateOverride(2u);
-                            Sniper2_Actor_HUDHandler::DisplayWeaponModifier(true);
+    if (s_pxHUDHandler != NULL)
+    {
+        s_bDisplayPetalGraph = true;
+        s_fPetalGraphDisplayTimer = 0.0f;
+        Sniper2_Inventory_System *pxInventory = s_pxHUDHandler->m_xOwner.GetInventorySystem();
+        if (pxInventory != NULL)
+        {
+            Sniper2_Inventory_Group *pxGroup = pxInventory->GetGroup(0xD0CDC21C);
+            if (pxGroup != NULL)
+            {
+                const Sniper2_Inventory_Item *pxHighlightedWeapon = pxGroup->GetItem(uHighlightedWeaponHash);
+                if (pxHighlightedWeapon != NULL)
+                {
+                    Asura_GUIMenu_Element_Base *pxSniperImage = static_cast<Asura_GUIMenu_Element_Base *>(Sniper2_FrontEnd_InGame::GetGUIMenuElement(WEAPON_SELECTOR_RIFLE_IMAGE, 0u, false, true));
+                    Asura_GUIMenu_Element_Base *pxPistolImage = static_cast<Asura_GUIMenu_Element_Base *>(Sniper2_FrontEnd_InGame::GetGUIMenuElement(WEAPON_SELECTOR_PISTOL_IMAGE, 0u, false, true));
+                    Asura_GUIMenu_Element_Base *pxSMGImage = static_cast<Asura_GUIMenu_Element_Base *>(Sniper2_FrontEnd_InGame::GetGUIMenuElement(WEAPON_SELECTOR_SMG_IMAGE, 0u, false, true));
+                    if (pxSniperImage != NULL && pxPistolImage != NULL && pxSMGImage != NULL)
+                    {
+                        switch (pxHighlightedWeapon->GetWeaponType())
+                        {
+                            case SNIPER2_WT_RIFLE:
+                            {
+                                pxSniperImage->SetStateOverride(32u);
+                                pxPistolImage->SetStateOverride(2u);
+                                pxSMGImage->SetStateOverride(2u);
+                                DisplayRifleModifier(true);
+                                break;
+                            }
+                            case SNIPER2_WT_PISTOL:
+                            {
+                                pxPistolImage->SetStateOverride(32u);
+                                pxSniperImage->SetStateOverride(2u);
+                                pxSMGImage->SetStateOverride(2u);
+                                DisplayWeaponModifier(true);
+                                break;
+                            }
+                            case SNIPER2_WT_SMG:
+                            case SNIPER2_WT_MG:
+                            case SNIPER2_WT_RPG:
+                            {
+                                pxSMGImage->SetStateOverride(32u);
+                                pxSniperImage->SetStateOverride(2u);
+                                pxPistolImage->SetStateOverride(2u);
+                                DisplayWeaponModifier(true);
+                                break;
+                            }
+                            default:
+                            {
+                                break;
+                            }
                         }
                     }
                 }
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 3256
-#endif // WIP
+}
 // match: 0x016FE3D0
 // Sniper2_Actor_HUDHandler::UpdateRewardPopup
 void Sniper2_Actor_HUDHandler::UpdateRewardPopup()
@@ -3154,112 +2955,68 @@ void Sniper2_Actor_HUDHandler::UpdateAIMReticule()
         }
     }
 }
-#if 0 // WIP // match: 0x016FE800
+// match: 0x016FE800
 // Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp)
 {
-    // pdbx: partial lift (31 of 431 instructions unrecognised)
-    Asura_GUIMenu_Root *pxRootObject;
-    Sniper2_ClientEntity_Actor *pxOwner;
-    Asura_GUIMenu_Element_Image *pxGrenIndicator;
-    float fHalfViewportWidth;
-    Asura_Vector_3 xPlayerPosition;
-    float fHalfViewportHeight;
-    const Asura_GUIMenu_Root *pxRoot;
-    const Sniper2_ClientProjectile_GenericProjectile *pxProjectile;
-    const Sniper2_GenericProjectileData *pxProjectileData;
-    Asura_Bounding_Box xPhysicsBox;
-    const float fProjectileMinDamageRadius;
-    Asura_Vector_3 xProjectilePosition;
-    const float fDistance;
-    const float fProjectileMaxDamageRadius;
-    const float fAlpha;
-    float fRotation;
-    if (!bHelp && Sniper2_Actor_HUDHandler::s_pxHUDHandler != NULL) {
-        pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(GRENADE_INDICATOR, 7u, false, true);
-        if (pxRootObject != NULL) {
-            if (pxRootObject->GetType() == 1001) {
-                pxGrenIndicator = pxRootObject;
-                pxOwner = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_HUDHandler::s_pxHUDHandler->m_uOwnerGuid);
-                if (pxOwner != NULL) {
-                    // unrec +0x0091: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x0094: mov edx, dword ptr [ecx + 8]
-                    // unrec +0x009A: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x009D: mov eax, dword ptr [ecx + 8]
-                    // unrec +0x00A3: lea ecx, [ecx + eax + 4]
-                    // unrec +0x00AA: mov edx, dword ptr [eax + edx + 4]
-                    // unrec +0x00B0: mov eax, dword ptr [edx + 4]
-                    // unrec +0x00B3: call eax
-                    // unrec +0x00BC: push eax
-                    // unrec +0x00C0: call 0xb0a4b2
-                    Asura_Bounding_Rectangle xRenderBounds;
-                    pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(GRENADE_INDICATOR_GROUP, 7u, false, true);
-                    if (pxRoot != NULL) {
-                        xRenderBounds.MinX = pxRoot->GetScaledWorldBounds().MinX;
-                        xRenderBounds.MinY = pxRoot->GetScaledWorldBounds().MinY;
-                        xRenderBounds.MaxX = pxRoot->GetScaledWorldBounds().MaxX;
-                        xRenderBounds.MaxY = pxRoot->GetScaledWorldBounds().MaxY;
-                        pxRoot->GetScaledWorldBounds();
-                    }
-                    fHalfViewportWidth = xRenderBounds.GetWidth() * 0.5f;
-                    fHalfViewportHeight = xRenderBounds.GetHeight() * 0.5f;
-                    Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile> xProjIt(Sniper2_ClientProjectile_GenericProjectile::GetList(), true);
-                    while (!xProjIt.Done()) {
-                        pxProjectile = xProjIt.GetCurrent();
-                        xProjIt.Next();
-                        if (pxProjectile->IsLaunched()) {
-                            pxProjectileData = pxProjectile->GetProjectileData();
-                            if (pxProjectileData != NULL) {
-                                if (pxProjectileData->GetProjectileHash() != 0x64ADE63) {
-                                    if (pxProjectileData->GetProjectileHash() == 0xC7E71F2B) {
-                                        // unrec +0x01E5: mov edx, dword ptr [ecx + 4]
-                                        // unrec +0x01E8: mov eax, dword ptr [edx + 8]
-                                        // unrec +0x01F1: mov edx, dword ptr [ecx + 4]
-                                        // unrec +0x01F4: mov ecx, dword ptr [edx + 8]
-                                        // unrec +0x01FD: lea ecx, [edx + ecx + 4]
-                                        // unrec +0x0207: mov eax, dword ptr [edx + eax + 4]
-                                        // unrec +0x020B: mov edx, dword ptr [eax + 0x34]
-                                        // unrec +0x020E: call edx
-                                        if (!Asura_Camera::IsAABBInFrustum(xPhysicsBox)) {
-                                            // unrec +0x0237: mov ecx, dword ptr [eax + 4]
-                                            // unrec +0x023A: mov edx, dword ptr [ecx + 8]
-                                            // unrec +0x0243: mov ecx, dword ptr [eax + 4]
-                                            // unrec +0x0246: mov eax, dword ptr [ecx + 8]
-                                            // unrec +0x024F: lea ecx, [ecx + eax + 4]
-                                            // unrec +0x0259: mov edx, dword ptr [eax + edx + 4]
-                                            // unrec +0x025F: mov eax, dword ptr [edx + 4]
-                                            // unrec +0x0262: call eax
-                                            // unrec +0x026B: push eax
-                                            // unrec +0x0272: call 0xb0a4b2
-                                            fProjectileMinDamageRadius = pxProjectileData->GetRadialFarRange();
-                                            fProjectileMaxDamageRadius = pxProjectileData->GetRadialNearRange();
-                                            fDistance = xPlayerPosition - xProjectilePosition.Magnitude();
-                                            if (fProjectileMinDamageRadius >= fDistance) {
-                                                Asura_RGBA xColourWithAlphaChange(pxRootObject->GetColour());
-                                                fAlpha = Asura_Maths::ClampToRange<float>(1.0f - (fDistance - fProjectileMaxDamageRadius) / (fProjectileMinDamageRadius - fProjectileMaxDamageRadius), 0.0f, 1.0f);
-                                                xColourWithAlphaChange.m_fA = fAlpha;
-                                                pxGrenIndicator->SetColour(xColourWithAlphaChange);
-                                                Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xProjectilePosition);
-                                                Asura_Vector_2 xScreenCentre = xRenderBounds.GetTopLeft() + xRenderBounds.GetDimension() * 0.5f;
-                                                xProjectilePosition.x = xProjectilePosition.x - xScreenCentre.x;
-                                                xProjectilePosition.y = xProjectilePosition.y - xScreenCentre.y;
-                                                fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xProjectilePosition.x, xProjectilePosition.y));
-                                                Sniper2_Maths::ProjectToScreenEdge(xProjectilePosition, fRotation);
-                                                xProjectilePosition.x = Asura_Maths::ClampToRange<float>(xProjectilePosition, pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f + -fHalfViewportWidth, fHalfViewportWidth - pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
-                                                // unrec +0x0567: call 0xb0ba74
-                                                // unrec +0x056F: fstp dword ptr [ebp - 0xd0]
-                                                fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xProjectilePosition.x, xProjectilePosition.y));
-                                                pxGrenIndicator->SetRotation(-fRotation);
-                                                xProjectilePosition.x = xProjectilePosition.x + xScreenCentre.x;
-                                                xProjectilePosition.y = xProjectilePosition.y + xScreenCentre.y;
-                                                xProjectilePosition.x = xProjectilePosition.x - pxGrenIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
-                                                xProjectilePosition.y = xProjectilePosition.y - pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
-                                                pxGrenIndicator->Reposition(xProjectilePosition.x, xProjectilePosition.y);
-                                                pxGrenIndicator->Render(0u, pxGrenIndicator->GetScaledWorldBounds());
-                                            }
-                                        }
-                                    }
-                                    // unrec +0x06CF: jmp 0x16fe948
+    if (!bHelp && s_pxHUDHandler != NULL)
+    {
+        Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(GRENADE_INDICATOR, 7u, false, true);
+        if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE)
+        {
+            Asura_GUIMenu_Element_Image *pxGrenIndicator = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
+            Sniper2_ClientEntity_Actor *pxOwner = Sniper2_ClientEntity_Actor::FindEntity(s_pxHUDHandler->m_uOwnerGuid);
+            if (pxOwner != NULL)
+            {
+                Asura_Vector_3 xPlayerPosition(pxOwner->GetCurrentPosition());
+                Asura_Bounding_Rectangle xRenderBounds;
+                const Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(GRENADE_INDICATOR_GROUP, 7u, false, true);
+                if (pxRoot != NULL)
+                {
+                    xRenderBounds = pxRoot->GetScaledWorldBounds();
+                }
+                float fHalfViewportWidth = xRenderBounds.GetWidth() * 0.5f;
+                float fHalfViewportHeight = xRenderBounds.GetHeight() * 0.5f;
+                Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile> xProjIt(Sniper2_ClientProjectile_GenericProjectile::GetList(), true);
+                while (!xProjIt.Done())
+                {
+                    const Sniper2_ClientProjectile_GenericProjectile *pxProjectile = xProjIt.GetCurrent();
+                    xProjIt.Next();
+                    if (pxProjectile->IsLaunched())
+                    {
+                        const Sniper2_GenericProjectileData *pxProjectileData = pxProjectile->GetProjectileData();
+                        if (pxProjectileData != NULL && (pxProjectileData->GetProjectileHash() == 0x64ADE63 || pxProjectileData->GetProjectileHash() == 0xC7E71F2B))
+                        {
+                            Asura_Bounding_Box xPhysicsBox;
+                            pxProjectile->GetRenderAABB(xPhysicsBox);
+                            if (!Asura_Camera::IsAABBInFrustum(xPhysicsBox))
+                            {
+                                Asura_Vector_3 xProjectilePosition(pxProjectile->GetCurrentPosition());
+                                const float fProjectileMinDamageRadius = pxProjectileData->GetRadialFarRange();
+                                const float fProjectileMaxDamageRadius = pxProjectileData->GetRadialNearRange();
+                                const float fDistance = (xPlayerPosition - xProjectilePosition).Magnitude();
+                                if (fDistance <= fProjectileMinDamageRadius)
+                                {
+                                    Asura_RGBA xColourWithAlphaChange(pxRootObject->GetColour());
+                                    const float fAlpha = Asura_Maths::ClampToRange(1.0f - ((fDistance - fProjectileMaxDamageRadius) / (fProjectileMinDamageRadius - fProjectileMaxDamageRadius)), 0.0f, 1.0f);
+                                    xColourWithAlphaChange.m_fA = fAlpha;
+                                    pxGrenIndicator->SetColour(xColourWithAlphaChange);
+                                    Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xProjectilePosition);
+                                    Asura_Vector_2 xScreenCentre = xRenderBounds.GetTopLeft() + xRenderBounds.GetDimension() * 0.5f;
+                                    xProjectilePosition.x -= xScreenCentre.x;
+                                    xProjectilePosition.y -= xScreenCentre.y;
+                                    float fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xProjectilePosition.x, xProjectilePosition.y));
+                                    Sniper2_Maths::ProjectToScreenEdge(xProjectilePosition, fRotation);
+                                    xProjectilePosition.x = Asura_Maths::ClampToRange(xProjectilePosition.x, -fHalfViewportWidth + pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportWidth - pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
+                                    xProjectilePosition.y = Asura_Maths::ClampToRange(xProjectilePosition.y, -fHalfViewportHeight + pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportHeight - pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
+                                    fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xProjectilePosition.x, xProjectilePosition.y));
+                                    pxGrenIndicator->SetRotation(-fRotation);
+                                    xProjectilePosition.x += xScreenCentre.x;
+                                    xProjectilePosition.y += xScreenCentre.y;
+                                    xProjectilePosition.x -= pxGrenIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
+                                    xProjectilePosition.y -= pxGrenIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
+                                    pxGrenIndicator->Reposition(xProjectilePosition.x, xProjectilePosition.y);
+                                    pxGrenIndicator->Render(0u, pxGrenIndicator->GetScaledWorldBounds());
                                 }
                             }
                         }
@@ -3269,8 +3026,7 @@ bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp)
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 3445
-#endif // WIP
+}
 // match: 0x016FF260
 // Sniper2_Actor_HUDHandler::UpdateGrenadeIndicator
 void Sniper2_Actor_HUDHandler::UpdateGrenadeIndicator()
@@ -3633,161 +3389,146 @@ void Sniper2_Collection_RenderedObjectives::Clear()
     Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.Clear();
     m_fCurrentOffset = 0.0f;
 } // pdbx: the closing brace's line entry is line 3828
-#if 0 // WIP // match: 0x01700B70
+// match: 0x01700B70
 // Sniper2_Collection_RenderedObjectives::UpdateRenderedObjective
 void Sniper2_Collection_RenderedObjectives::UpdateRenderedObjective()
 {
-    // pdbx: partial lift (1 of 76 instructions unrecognised)
-    unsigned int u;
-    Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &pxSniper2_Objective;
-    const Asura_ClientEntity_Objective *pxEngineObjective;
-    if (Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize() > 0) {
-        if (!Sniper2_FrontEnd_InGame::IsHUDOpen(false)) {
-            if (!Sniper2_FrontEnd_InGame::IsScopeMenuOpen(false)) {
-                if (Sniper2_FrontEnd_InGame::IsBinocularsMenuOpen(false)) {
-                    u = 0u;
-                    for (; u < Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize(); u = u + 1) {
-                        pxSniper2_Objective = Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[u];
-                        if (!pxSniper2_Objective.m_bRemoved) {
-                            pxEngineObjective = Asura_ClientEntity_Objective::FindEntity(pxSniper2_Objective.m_uAsuraObjective);
-                            if (pxSniper2_Objective.m_fDisplay_LifeSpan < Sniper2_Actor_HUDHandler::GetObjectivesDisplayTimer()) {
-                                if (pxEngineObjective != NULL) {
-                                    if (!pxEngineObjective->IsPending()) {
-                                        if (pxEngineObjective == NULL) {
-                                            pxSniper2_Objective.m_bRemoved = true;
-                                            m_fCurrentOffset = m_fCurrentOffset - 1.0f;
-                                        } else {
-                                            pxSniper2_Objective.m_fDisplay_LifeSpan = Asura_Timers::GetGameTimeSlice() + pxSniper2_Objective.m_fDisplay_LifeSpan;
-                                        }
-                                        return;
-                                        // unrec +0x011C: jmp 0x1700be5
-                                    }
-                                }
-                            }
-                        }
-                    }
+    if (s_xObjectivesRenderList.GetSize() > 0 && (Sniper2_FrontEnd_InGame::IsHUDOpen(false) || Sniper2_FrontEnd_InGame::IsScopeMenuOpen(false) || Sniper2_FrontEnd_InGame::IsBinocularsMenuOpen(false)))
+    {
+        for (unsigned int u = 0; u < s_xObjectivesRenderList.GetSize(); u++)
+        {
+            Sniper2_Rendered_Objective &pxSniper2_Objective = s_xObjectivesRenderList[u];
+            if (!pxSniper2_Objective.m_bRemoved)
+            {
+                const Asura_ClientEntity_Objective *pxEngineObjective = Asura_ClientEntity_Objective::FindEntity(pxSniper2_Objective.m_uAsuraObjective);
+                if (pxSniper2_Objective.m_fDisplay_LifeSpan >= Sniper2_Actor_HUDHandler::GetObjectivesDisplayTimer() || (pxEngineObjective != NULL && pxEngineObjective->IsPending()) || pxEngineObjective == NULL)
+                {
+                    pxSniper2_Objective.m_bRemoved = true;
+                    m_fCurrentOffset -= 1.0f;
                 }
+                else
+                {
+                    pxSniper2_Objective.m_fDisplay_LifeSpan += Asura_Timers::GetGameTimeSlice();
+                }
+                break;
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 3861
-#endif // WIP
-#if 0 // WIP // match: 0x01700D40
+}
+// match: 0x01700D40
 // Sniper2_Collection_RenderedObjectives::AddRenderedObjective
 void Sniper2_Collection_RenderedObjectives::AddRenderedObjective(const Asura_ClientEntity_Objective *pxObjective, int (__cdecl *pfnComparison)(const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &, const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &), bool bNewObjective, bool bUpdated)
 {
-    // pdbx: partial lift (5 of 152 instructions unrecognised)
-    unsigned int uIndex;
-    Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &xObjective;
     Sniper2_Actor_HUDHandler::SetObjectiveInfoDisplayConditions(true);
-    Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective xNewObjective;
-    // unrec +0x0038: mov ecx, dword ptr [eax + 4]
-    // unrec +0x003B: mov edx, dword ptr [ecx + 4]
-    // unrec +0x0041: lea ecx, [eax + edx + 4]
-    // unrec +0x0045: call 0xb249d4
-    // unrec +0x004A: mov dword ptr [ebp - 0x28], eax
+    Sniper2_Rendered_Objective xNewObjective;
+    xNewObjective.m_uAsuraObjective = pxObjective->GetGuid();
     xNewObjective.m_uObjectiveNumber = pxObjective->GetObjectiveNumber();
     xNewObjective.m_uState = pxObjective->GetState();
     xNewObjective.m_uCurrentValue = pxObjective->GetCurrentValue();
-    if (pxObjective->GetIsPermanentDisplay()) {
+    if (pxObjective->GetIsPermanentDisplay())
+    {
         xNewObjective.m_fDisplay_LifeSpan = -1.0f;
-    } else {
+    }
+    else
+    {
         xNewObjective.m_fDisplay_LifeSpan = 0.0f;
     }
     xNewObjective.m_bIsUpdatingTimer = pxObjective->IsUpdatingTimer();
     xNewObjective.m_bNewObjective = bNewObjective;
     xNewObjective.m_bObjectiveUpdated = bUpdated;
     xNewObjective.m_bRemoved = false;
-    if (pfnComparison != NULL) {
-        if (Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize() > 0) {
-            uIndex = 0u;
-            for (; uIndex < Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize(); uIndex = uIndex + 1) {
-                xObjective = Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[uIndex];
-                if (pfnComparison(xNewObjective, xObjective) < 0) {
-                    Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.InsertIndex(uIndex, xNewObjective);
-                    if (pxObjective->HasBreadcrumbs()) {
-                        Sniper2_Collection_RenderedObjectives::s_uCurrentBreadcrumb = pxObjective->GetCurrentVolumeMarker();
-                    }
-                    return;
-                } else {
-                    if (!pfnComparison(xNewObjective, xObjective)) {
-                        if (xObjective == xNewObjective) {
-                            return;
-                        }
+    if (pfnComparison != NULL && s_xObjectivesRenderList.GetSize() > 0)
+    {
+        for (unsigned int uIndex = 0; uIndex < s_xObjectivesRenderList.GetSize(); uIndex++)
+        {
+            Sniper2_Rendered_Objective &xObjective = s_xObjectivesRenderList[uIndex];
+            if (pfnComparison(xNewObjective, xObjective) < 0)
+            {
+                s_xObjectivesRenderList.InsertIndex(uIndex, xNewObjective);
+                if (pxObjective->HasBreadcrumbs())
+                {
+                    s_uCurrentBreadcrumb = pxObjective->GetCurrentVolumeMarker();
+                }
+                return;
+            }
+            else
+            {
+                if (pfnComparison(xNewObjective, xObjective) == 0)
+                {
+                    if (xObjective == xNewObjective)
+                    {
+                        return;
                     }
                 }
             }
-            if (Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize() < Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetCapacity()) {
-                Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.PushBack(xNewObjective);
-            } else {
-                ASURA_ASSERT(0, "Not enough room in the list for a new objective");
-            }
-        } else {
-            Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.PushFront(xNewObjective);
         }
-        if (pxObjective->HasBreadcrumbs()) {
-            Sniper2_Collection_RenderedObjectives::s_uCurrentBreadcrumb = pxObjective->GetCurrentVolumeMarker();
+        if (s_xObjectivesRenderList.GetSize() < s_xObjectivesRenderList.GetCapacity())
+        {
+            s_xObjectivesRenderList.PushBack(xNewObjective);
+        }
+        else
+        {
+            ASURA_ASSERT(0, "Not enough room in the list for a new objective");
         }
     }
-} // pdbx: the closing brace's line entry is line 3943
-#endif // WIP
-#if 0 // WIP // match: 0x01701150
+    else
+    {
+        s_xObjectivesRenderList.PushFront(xNewObjective);
+    }
+    if (pxObjective->HasBreadcrumbs())
+    {
+        s_uCurrentBreadcrumb = pxObjective->GetCurrentVolumeMarker();
+    }
+}
+// match: 0x01701150
 // Sniper2_Collection_RenderedObjectives::FindRenderedObjective
-Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *Sniper2_Collection_RenderedObjectives::FindRenderedObjective(int iIndex) const
+Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *Sniper2_Collection_RenderedObjectives::FindRenderedObjective(const int iIndex) const
 {
-    // pdbx: partial lift (1 of 43 instructions unrecognised)
-    const bool bSetupOK;
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter) {
-        if (iIndex >= Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize()) {
-            bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\actor\\sniper2_actor_hudhandler.cpp", 3947 + 2, "static_cast< u_int >( iIndex ) < s_xObjectivesRenderList.GetSize()", &ucIgnore);
-            if (bSetupOK) {
-                if (Asura_AssertfFired("Index %i is greater than the number of objectives %u", iIndex, Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize())) {
-                    // unrec +0x0097: int3
-                }
-            }
-        }
-    }
-    if (iIndex < Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetCapacity()) {
-        return &Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[iIndex];
+
+    ASURA_ASSERTF(static_cast< u_int >( iIndex ) < s_xObjectivesRenderList.GetSize(), "Index %i is greater than the number of objectives %u", iIndex, s_xObjectivesRenderList.GetSize());
+
+    if (static_cast<unsigned int>(iIndex) < s_xObjectivesRenderList.GetCapacity())
+    {
+        return &s_xObjectivesRenderList[iIndex];
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 3957
-#endif // WIP
-#if 0 // WIP // match: 0x01701260
+}
+// match: 0x01701260
 // Sniper2_Collection_RenderedObjectives::FindRenderedObjective
 Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *Sniper2_Collection_RenderedObjectives::FindRenderedObjective(unsigned int uGuid) const
 {
-    Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &xSniper2_Objective;
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> > xIter = Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.BeginIteration();
-    while (!xIter.IsDone()) {
-        xSniper2_Objective = xIter.GetData();
+    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Rendered_Objective> > xIter = s_xObjectivesRenderList.BeginIteration();
+    while (!xIter.IsDone())
+    {
+        Sniper2_Rendered_Objective &xSniper2_Objective = xIter.GetData();
         xIter.Next();
-        if (xSniper2_Objective.m_uAsuraObjective == uGuid) {
+        if (xSniper2_Objective.m_uAsuraObjective == uGuid)
+        {
             return &xSniper2_Objective;
         }
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 3975
-#endif // WIP
-#if 0 // WIP // match: 0x01701340
+}
+// match: 0x01701340
 // Sniper2_Collection_RenderedObjectives::FindAndEraseRenderedObjective
 bool Sniper2_Collection_RenderedObjectives::FindAndEraseRenderedObjective(const unsigned int uGuid)
 {
-    Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &xSniper2_Objective;
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> > xIter = Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.BeginIteration();
-    while (!xIter.IsDone()) {
-        xSniper2_Objective = xIter.GetData();
-        if (xSniper2_Objective.m_uAsuraObjective == uGuid) {
-            Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.Erase(xIter);
+    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Rendered_Objective> > xIter = s_xObjectivesRenderList.BeginIteration();
+    while (!xIter.IsDone())
+    {
+        Sniper2_Rendered_Objective &xSniper2_Objective = xIter.GetData();
+        if (xSniper2_Objective.m_uAsuraObjective == uGuid)
+        {
+            s_xObjectivesRenderList.Erase(xIter);
             return true;
-        } else {
+        }
+        else
+        {
             xIter.Next();
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 3996
-#endif // WIP
+}
 // match: 0x01701430
 // Sniper2_Collection_RenderedObjectives::FindAndEraseRenderedObjective
 bool Sniper2_Collection_RenderedObjectives::FindAndEraseRenderedObjective(const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *pxObjective)
@@ -3797,39 +3538,27 @@ bool Sniper2_Collection_RenderedObjectives::FindAndEraseRenderedObjective(const 
     }
     return false;
 } // pdbx: the closing brace's line entry is line 4006
-#if 0 // WIP // match: 0x017014A0
+// match: 0x017014A0
 // Sniper2_Collection_RenderedObjectives::ResetTimerAtIndex
 void Sniper2_Collection_RenderedObjectives::ResetTimerAtIndex(unsigned int uObjectiveIndex)
 {
-    // pdbx: partial lift (1 of 65 instructions unrecognised)
-    const bool bSetupOK;
-    Asura_ClientEntity_Objective *pxObjective;
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter) {
-        if (uObjectiveIndex >= Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize()) {
-            bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\actor\\sniper2_actor_hudhandler.cpp", 4009 + 1, "uObjectiveIndex < s_xObjectivesRenderList.GetSize()", &ucIgnore);
-            if (bSetupOK) {
-                if (Asura_AssertfFired("Index '%u' out of range.  There are less than '%u' objectives in the render list", uObjectiveIndex, uObjectiveIndex)) {
-                    // unrec +0x0090: int3
-                }
+    ASURA_ASSERTF(uObjectiveIndex < s_xObjectivesRenderList.GetSize(), "Index '%u' out of range.  There are less than '%u' objectives in the render list", uObjectiveIndex, uObjectiveIndex);
+    if (uObjectiveIndex < s_xObjectivesRenderList.GetSize())
+    {
+        Asura_ClientEntity_Objective *pxObjective = Asura_ClientEntity_Objective::FindEntity(s_xObjectivesRenderList[uObjectiveIndex].m_uAsuraObjective);
+        if (pxObjective != NULL)
+        {
+            if (pxObjective->GetIsPermanentDisplay())
+            {
+                s_xObjectivesRenderList[uObjectiveIndex].m_fDisplay_LifeSpan = -1.0f;
+            }
+            else
+            {
+                s_xObjectivesRenderList[uObjectiveIndex].m_fDisplay_LifeSpan = 0.0f;
             }
         }
     }
-    if (uObjectiveIndex < Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList.GetSize()) {
-        Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[uObjectiveIndex];
-        pxObjective = Asura_ClientEntity_Objective::FindEntity(Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[uObjectiveIndex].m_uAsuraObjective);
-        if (pxObjective != NULL) {
-            if (pxObjective->GetIsPermanentDisplay()) {
-                Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[uObjectiveIndex].m_fDisplay_LifeSpan = -1.0f;
-                Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[uObjectiveIndex];
-                return;
-            }
-            Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[uObjectiveIndex].m_fDisplay_LifeSpan = 0.0f;
-            Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList[uObjectiveIndex];
-        }
-    }
-} // pdbx: the closing brace's line entry is line 4027
-#endif // WIP
+}
 // match: 0x01701610
 // Sniper2_Collection_RenderedObjectives::CanRenderObjectives
 bool Sniper2_Collection_RenderedObjectives::CanRenderObjectives()
@@ -3845,65 +3574,68 @@ bool Sniper2_Collection_RenderedObjectives::CanRenderObjectives()
     }
     return false;
 } // pdbx: the closing brace's line entry is line 4043
-#if 0 // WIP // match: 0x017016C0
+// match: 0x017016C0
 // Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective::Render
 bool Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective::Render() const
 {
-    // pdbx: partial lift (1 of 167 instructions unrecognised)
-    const Asura_ClientEntity_Objective *pxObjective;
-    wchar_t szText[256];
-    const unsigned int uTargetCount;
-    pxObjective = Asura_ClientEntity_Objective::FindEntity(m_uAsuraObjective);
-    if (pxObjective != NULL) {
-        if (!m_bRemoved) {
-            if (Asura_HashedLocalisedText::IsValidString(pxObjective->GetTextPage(), pxObjective->GetTextHash())) {
-                szText[0] = 0;
-                if (m_bNewObjective) {
-                    if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x7D99AF7E)) {
-                        Asura_StringUtil::Concatenate(&szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x7D99AF7E), 256u);
-                    }
-                } else {
-                    if (m_bObjectiveUpdated) {
-                        if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x364CC799)) {
-                            Asura_StringUtil::Concatenate(&szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x364CC799), 256u);
-                        }
-                    } else {
-                        if (pxObjective->IsComplete()) {
-                            if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x20BC261B)) {
-                                Asura_StringUtil::Concatenate(&szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x20BC261B), 256u);
-                            }
-                        } else {
-                            if (pxObjective->IsFailed()) {
-                                if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x20BC261B)) {
-                                    Asura_StringUtil::Concatenate(&szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x31A9599F), 256u);
-                                }
-                            }
-                        }
-                    }
-                }
-                if (m_uState != 2u && m_uState != 3u) {
-                    Asura_StringUtil::Concatenate(&szText, pxObjective->GetObjectiveText(), 256u);
-                }
-                uTargetCount = pxObjective->GetTargetValue();
-                if (uTargetCount != 0u) {
-                    if (!pxObjective->IsComplete()) {
-                        if (!pxObjective->IsFailed()) {
-                            Asura_CommandConsole::Printf(L"%s (%u / %u)", &szText, m_uCurrentValue, uTargetCount);
-                        } else {
-                            Asura_CommandConsole::Printf(&szText);
-                        }
-                        return true;
-                        // unrec +0x0260: jmp 0x1701933
-                        Asura_CommandConsole::Printf(L"");
-                        return true;
-                    }
+    const Asura_ClientEntity_Objective *pxObjective = Asura_ClientEntity_Objective::FindEntity(m_uAsuraObjective);
+    if (pxObjective != NULL)
+    {
+        if (!m_bRemoved && Asura_HashedLocalisedText::IsValidString(pxObjective->GetTextPage(), pxObjective->GetTextHash()))
+        {
+            wchar_t szText[256];
+            szText[0] = L'\0';
+            if (m_bNewObjective)
+            {
+                if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x7D99AF7E))
+                {
+                    Asura_StringUtil::Concatenate(szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x7D99AF7E), 256u);
                 }
             }
+            else if (m_bObjectiveUpdated)
+            {
+                if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x364CC799))
+                {
+                    Asura_StringUtil::Concatenate(szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x364CC799), 256u);
+                }
+            }
+            else if (pxObjective->IsComplete())
+            {
+                if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x20BC261B))
+                {
+                    Asura_StringUtil::Concatenate(szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x20BC261B), 256u);
+                }
+            }
+            else if (pxObjective->IsFailed())
+            {
+                if (Asura_HashedLocalisedText::IsValidString(0x33155F, 0x20BC261B))
+                {
+                    Asura_StringUtil::Concatenate(szText, Asura_HashedLocalisedText::GetString(0x33155F, 0x31A9599F), 256u);
+                }
+            }
+            if (m_uState != 2 && m_uState != 3)
+            {
+                Asura_StringUtil::Concatenate(szText, pxObjective->GetObjectiveText(), 256u);
+            }
+            const unsigned int uTargetCount = pxObjective->GetTargetValue();
+            if (uTargetCount != 0 && !pxObjective->IsComplete() && !pxObjective->IsFailed())
+            {
+                Asura_CommandConsole::Printf(L"%s (%u / %u)", szText, m_uCurrentValue, uTargetCount);
+            }
+            else
+            {
+                Asura_CommandConsole::Printf(szText);
+            }
+            return true;
+        }
+        else
+        {
+            Asura_CommandConsole::Printf(L"");
+            return true;
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 4115
-#endif // WIP
+}
 // match: 0x01701A30
 // Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective::operator==
 bool Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective::operator==(const Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective &xOtherObjective) const
@@ -3997,582 +3729,152 @@ const wchar_t *Sniper2_HUD_ShotScoreTracker::GetStringFromShotLocation(const Sni
 {
     return Asura_HashedLocalisedText::GetString(0x33155F, Sniper2_HUD_ShotScoreTracker::s_uShotLocationTextIDs[xCurrentShot.m_eShotLocation]);
 } // pdbx: the closing brace's line entry is line 4216
-#if 0 // WIP // match: 0x01701EA0
+// match: 0x01701EA0
 // Sniper2_HUD_ShotScoreTracker::GetQualifiedShotString
 void Sniper2_HUD_ShotScoreTracker::GetQualifiedShotString(wchar_t *szString, const Sniper2_HUD_ShotScoreTracker::Shot &xCurrentShot)
 {
-    // pdbx: partial lift (1 of 201 instructions unrecognised)
-    const wchar_t *szShotString;
-    unsigned int uLength;
-    const bool bDisplayDistance;
-    const bool bDisplayShotLocation;
-    const bool bDisplayMovingTarget;
-    wchar_t szDistanceString[10];
-    const wchar_t *szLocationString;
-    const wchar_t *szTargetString;
-    const wchar_t *szKillString;
-    if (xCurrentShot.m_uVictomCount > 1u) {
-        szShotString = Sniper2_HUD_ShotScoreTracker::GetMuliKillString();
+    if (xCurrentShot.m_uVictomCount > 1)
+    {
+        const wchar_t *szShotString = GetMuliKillString();
         Asura_PrintfToBfr(szString, szShotString, Asura_StringUtil::GetLength(szShotString), true, xCurrentShot.m_uVictomCount);
-        return;
     }
-    uLength = 1u;
-    bDisplayDistance = xCurrentShot.m_fDistance >= Sniper2_HUD_ShotScoreTracker::s_fDistanceThreshold;
-    bDisplayMovingTarget = xCurrentShot.m_fMovementSpeed >= Sniper2_HUD_ShotScoreTracker::s_fMovementSpeedThreshold;
-    bDisplayShotLocation = xCurrentShot.m_eShotLocation != SL_INVALID;
-    if (bDisplayDistance) {
-        szDistanceString[0] = 0;
-        // unrec +0x00F7: call 0xaf363b
-        uLength = Asura_StringUtil::GetLength(&szDistanceString) + uLength;
-        Asura_StringUtil::Concatenate(szString, &szDistanceString, uLength);
-    }
-    if (bDisplayShotLocation) {
-        if (bDisplayMovingTarget) {
-            uLength = uLength + 1;
+    else
+    {
+        unsigned int uLength = 1u;
+        const bool bDisplayDistance = xCurrentShot.m_fDistance >= s_fDistanceThreshold;
+        const bool bDisplayMovingTarget = xCurrentShot.m_fMovementSpeed >= s_fMovementSpeedThreshold;
+        const bool bDisplayShotLocation = xCurrentShot.m_eShotLocation != SL_INVALID;
+        if (bDisplayDistance)
+        {
+            wchar_t szDistanceString[10];
+            szDistanceString[0] = L'\0';
+            Asura_PrintfToBfr(szDistanceString, L"%3.1fm", 10u, true, xCurrentShot.m_fDistance);
+            uLength += Asura_StringUtil::GetLength(szDistanceString);
+            Asura_StringUtil::Concatenate(szString, szDistanceString, uLength);
+        }
+        if (bDisplayShotLocation)
+        {
+            if (bDisplayMovingTarget)
+            {
+                uLength++;
+                Asura_StringUtil::Concatenate(szString, L" ", uLength);
+                const wchar_t *szTargetString = GetMovingTargetString(xCurrentShot);
+                uLength += Asura_StringUtil::GetLength(szTargetString);
+                Asura_StringUtil::Concatenate(szString, szTargetString, uLength);
+            }
+            uLength++;
             Asura_StringUtil::Concatenate(szString, L" ", uLength);
-            szTargetString = Sniper2_HUD_ShotScoreTracker::GetMovingTargetString(xCurrentShot);
-            uLength = Asura_StringUtil::GetLength(szTargetString) + uLength;
+            const wchar_t *szLocationString = GetStringFromShotLocation(xCurrentShot);
+            uLength += Asura_StringUtil::GetLength(szLocationString);
+            Asura_StringUtil::Concatenate(szString, szLocationString, uLength);
+        }
+        else if (bDisplayMovingTarget)
+        {
+            uLength++;
+            Asura_StringUtil::Concatenate(szString, L" ", uLength);
+            const wchar_t *szTargetString = GetMovingTargetString(xCurrentShot);
+            uLength += Asura_StringUtil::GetLength(szTargetString);
             Asura_StringUtil::Concatenate(szString, szTargetString, uLength);
         }
-        uLength = uLength + 1;
-        Asura_StringUtil::Concatenate(szString, L" ", uLength);
-        szLocationString = Sniper2_HUD_ShotScoreTracker::GetStringFromShotLocation(xCurrentShot);
-        uLength = Asura_StringUtil::GetLength(szLocationString) + uLength;
-        Asura_StringUtil::Concatenate(szString, szLocationString, uLength);
-        return;
+        else
+        {
+            uLength++;
+            Asura_StringUtil::Concatenate(szString, L" ", uLength);
+            const wchar_t *szKillString = Asura_HashedLocalisedText::GetString(0x33155F, 0x6D023434);
+            uLength += Asura_StringUtil::GetLength(szKillString);
+            Asura_StringUtil::Concatenate(szString, szKillString, uLength);
+        }
     }
-    if (bDisplayMovingTarget) {
-        uLength = uLength + 1;
-        Asura_StringUtil::Concatenate(szString, L" ", uLength);
-        szTargetString = Sniper2_HUD_ShotScoreTracker::GetMovingTargetString(xCurrentShot);
-        uLength = Asura_StringUtil::GetLength(szTargetString) + uLength;
-        Asura_StringUtil::Concatenate(szString, szTargetString, uLength);
-        return;
-    }
-    uLength = uLength + 1;
-    Asura_StringUtil::Concatenate(szString, L" ", uLength);
-    szKillString = Asura_HashedLocalisedText::GetString(0x33155F, 0x6D023434);
-    uLength = Asura_StringUtil::GetLength(szKillString) + uLength;
-    Asura_StringUtil::Concatenate(szString, szKillString, uLength);
-} // pdbx: the closing brace's line entry is line 4290
-#endif // WIP
-#if 0 // WIP // match: 0x01702260
+}
+// match: 0x01702260
 // Sniper2_Actor_HUDHandler::GetIndicatorID
 STORED_WIDGETS Sniper2_Actor_HUDHandler::GetIndicatorID(const unsigned int uMarker, const Asura_ClientEntity_Objective &xObjective, const Sniper2_ClientEntity_ObjectiveMarker &xMarker)
 {
-    // pdbx: partial lift (10 of 95 instructions unrecognised)
-    if (xMarker.GetMarkerType() <= Sniper2_ClientEntity_ObjectiveMarker::MARKER_K) {
-        // unrec +0x0044: jmp dword ptr [eax*4 + 0x17023ec]
-        if (dvs_UseObjectiveDisplayOption1) {
-            if (xObjective.HasBreadcrumbs()) {
-                if (xMarker.IsBreadcrumb()) {
-                    if (Sniper2_Actor_HUDHandler::s_bDisplayObjectiveIndicators) {
-                        if (uMarker == xObjective.GetCurrentVolumeMarker()) {
-                            return OBJECTIVE_INDICATOR_BREADCRUMB;
-                        }
+    switch (xMarker.GetMarkerType())
+    {
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_DEFAULT:
+        {
+            if (dvs_UseObjectiveDisplayOption1)
+            {
+                if (xObjective.HasBreadcrumbs() && xMarker.IsBreadcrumb())
+                {
+                    if (s_bDisplayObjectiveIndicators && uMarker == xObjective.GetCurrentVolumeMarker())
+                    {
+                        return OBJECTIVE_INDICATOR_BREADCRUMB;
                     }
-                } else {
-                    // unrec +0x00A3: add eax, 0x1b
-                    // unrec +0x00A6: jmp 0x17023d4
                 }
-                // unrec +0x00AB: jmp 0x1702380
-                if (xObjective.HasBreadcrumbs()) {
-                    if (xMarker.IsBreadcrumb()) {
-                        if (uMarker == xObjective.GetCurrentVolumeMarker()) {
-                            return OBJECTIVE_INDICATOR_BREADCRUMB;
-                        }
-                    } else {
-                        if (xObjective.GetCurrentVolumeMarker() != 999u) {
-                            if (Sniper2_Actor_HUDHandler::s_bDisplayObjectiveIndicators) {
-                                // unrec +0x0109: add eax, 0x1b
-                                // unrec +0x010C: jmp 0x17023d4
-                            }
-                            // unrec +0x010E: jmp 0x1702380
-                            // unrec +0x011B: add eax, 0x1b
-                            // unrec +0x011E: jmp 0x17023d4
-                            // unrec +0x0120: jmp 0x17023cf
-                            return OBJECTIVE_INDICATOR_A;
-                            return OBJECTIVE_INDICATOR_B;
-                            return OBJECTIVE_INDICATOR_C;
-                            return OBJECTIVE_INDICATOR_D;
-                            return OBJECTIVE_INDICATOR_E;
-                            return OBJECTIVE_INDICATOR_F;
-                            return OBJECTIVE_INDICATOR_G;
-                            return OBJECTIVE_INDICATOR_H;
-                            return OBJECTIVE_INDICATOR_I;
-                            return OBJECTIVE_INDICATOR_J;
-                            return OBJECTIVE_INDICATOR_K;
-                        }
-                    }
+                else
+                {
+                    return s_bDisplayObjectiveIndicators ? OBJECTIVE_INDICATOR_POSITION : OBJECTIVE_INDICATOR_POSITION_SMALL;
                 }
             }
+            else if (xObjective.HasBreadcrumbs())
+            {
+                if (xMarker.IsBreadcrumb())
+                {
+                    if (uMarker == xObjective.GetCurrentVolumeMarker())
+                    {
+                        return OBJECTIVE_INDICATOR_BREADCRUMB;
+                    }
+                }
+                else if (xObjective.GetCurrentVolumeMarker() == 999 || s_bDisplayObjectiveIndicators)
+                {
+                    return s_bDisplayObjectiveIndicators ? OBJECTIVE_INDICATOR_POSITION : OBJECTIVE_INDICATOR_POSITION_SMALL;
+                }
+            }
+            else
+            {
+                return s_bDisplayObjectiveIndicators ? OBJECTIVE_INDICATOR_POSITION : OBJECTIVE_INDICATOR_POSITION_SMALL;
+            }
+            break;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_A:
+        {
+            return OBJECTIVE_INDICATOR_A;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_B:
+        {
+            return OBJECTIVE_INDICATOR_B;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_C:
+        {
+            return OBJECTIVE_INDICATOR_C;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_D:
+        {
+            return OBJECTIVE_INDICATOR_D;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_E:
+        {
+            return OBJECTIVE_INDICATOR_E;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_F:
+        {
+            return OBJECTIVE_INDICATOR_F;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_G:
+        {
+            return OBJECTIVE_INDICATOR_G;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_H:
+        {
+            return OBJECTIVE_INDICATOR_H;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_I:
+        {
+            return OBJECTIVE_INDICATOR_I;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_J:
+        {
+            return OBJECTIVE_INDICATOR_J;
+        }
+        case Sniper2_ClientEntity_ObjectiveMarker::MARKER_K:
+        {
+            return OBJECTIVE_INDICATOR_K;
         }
     }
     return NUM_STORED_WIDGETS;
-} // pdbx: the closing brace's line entry is line 4385
-
-// pdbx: globals the PDB places in Sniper2_Actor_HUDHandler.obj (their lines are not recorded):
-//   0x01A051F0  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
-//   0x01A051F4  const float fASURA_PFX_PHYSICS_FRAMERATE;
-//   0x01A051F8  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_PAGE_HASH_SHOT_SCORE_TEXT_PAGE;
-//   0x01A051FC  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MOVING_TARGET;
-//   0x01A05200  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MOVING_TARGET_SPECIAL;
-//   0x01A05204  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_MULTI_KILL;
-//   0x01A05208  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_KILL;
-//   0x01A0520C  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_HEAD;
-//   0x01A05210  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_VITAL;
-//   0x01A05214  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uSNIPER2_TEXT_HASH_SHOT_SCORE_TARGET_DETONATION;
-//   0x01A05218  const unsigned int Sniper2_HUD_ShotScoreTracker::s_uShotLocationTextIDs[4];
-//   0x01A05228  const float LargeFloat;
-//   0x01A0522C  const float Pi;
-//   0x01A05230  const float fSQRT_2;
-//   0x01A39320  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_ANGLE_INITIAL;
-//   0x01A39324  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_ANGLE_FINAL;
-//   0x01A39328  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_OFFSET_INITIAL;
-//   0x01A3932C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_OFFSET_FINAL;
-//   0x01A39330  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_FOV_INITIAL;
-//   0x01A39334  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_FOV_FINAL;
-//   0x01A39338  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_LOOKATBULLET;
-//   0x01A3933C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TRACKBULLET;
-//   0x01A39340  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TIMESCALE_PREHIT;
-//   0x01A39344  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TIMESCALE_INTERNAL;
-//   0x01A39348  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TIMESCALE_POSTEXIT;
-//   0x01A3934C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_DURATION;
-//   0x01A39350  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_IMPACTTIME;
-//   0x01A39354  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_EXITTIME;
-//   0x01A39358  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_INHERIT_CAMERA;
-//   0x01A3935C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_INHERIT_TIMESCALE;
-//   0x01A39360  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_INHERIT_DURATION;
-//   0x01A39364  const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_MAXSCORE;
-//   0x01A39368  const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_MINSCORE;
-//   0x01A3936C  const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_WEIGHT;
-//   0x01A39370  float dbg_fOverLoadTimeout;
-//   0x01A39374  const char *szPFX_EFFECT_STATS_LOGFILE;
-//   0x01A39378  const char *szPFX_SOURCE_STATS_LOGFILE;
-//   0x01A3937C  unsigned int g_auFixedStats[4][3];
-//   0x01A393AC  int g_iCurScopeHUDIndex;
-//   0x01A393B0  bool dvs_UseObjectiveDisplayOption1;
-//   0x01A393B1  bool Sniper2_Actor_HUDHandler::s_bDisplayFSFXForHealth;
-//   0x01A393B2  bool Sniper2_Actor_HUDHandler::s_bHeartBeatOn;
-//   0x01A393B3  bool Sniper2_Actor_HUDHandler::s_bShowAwareness;
-//   0x01A393B4  float Sniper2_Actor_HUDHandler::s_fEmptyLungSaturateAtDuration;
-//   0x01A393B8  unsigned int Sniper2_Actor_HUDHandler::s_uActionPromptToShow;
-//   0x01A393BC  bool Sniper2_Actor_HUDHandler::s_bAllowNoise;
-//   0x01A393BD  bool Sniper2_Actor_HUDHandler::s_bRotateAwarenessMeterWithCamera;
-//   0x01A393BE  bool Sniper2_Actor_HUDHandler::s_bIconRenderOverride;
-//   0x01A393BF  bool Sniper2_Actor_HUDHandler::s_bDisplayWindMeter;
-//   0x01A393C0  float Sniper2_Actor_HUDHandler::s_fPetalGraphDisplayTime;
-//   0x01A393C4  float Sniper2_Actor_HUDHandler::s_fAllowedNoiseLevel;
-//   0x01A393C8  float Sniper2_Actor_HUDHandler::s_fNoiseBreachIndicationTimer;
-//   0x01A393CC  float Sniper2_Actor_HUDHandler::s_fHelperIncludeRadius;
-//   0x01A393D0  float Sniper2_Actor_HUDHandler::s_fHelperExcludeRadius;
-//   0x01A393D4  float Sniper2_Actor_HUDHandler::s_fHelperFadeTime;
-//   0x01A393D8  float Sniper2_Actor_HUDHandler::s_fMaxCrosshairSpread;
-//   0x01A393DC  int Sniper2_Actor_HUDHandler::s_iBuddyDownLoopSoundHandle;
-//   0x01A393E0  bool g_bOverrideHUDRender;
-//   0x01A393E1  bool g_bOnlyDisplayReiculeInADS;
-//   0x01A393E4  float dvs_fRewardPopupTime;
-//   0x01A393E8  float dvs_fBlurTime;
-//   0x01A393EC  float g_fCachedObjectiveIndicatorAlpha;
-//   0x01A393F4  unsigned int Sniper2_Collection_RenderedObjectives::s_uCurrentBreadcrumb;
-//   0x01A393F8  unsigned int Sniper2_Collection_RenderedObjectives::s_uCurrentObjective;
-//   0x01E67BA4  bool Sniper2_Actor_HUDHandler::s_bWaveComplete;
-//   0x01E67BA8  float Sniper2_Actor_HUDHandler::s_fWaveCountdownTimer;
-//   0x01E67BAC  int Sniper2_Actor_HUDHandler::s_iWaveNumber;
-//   0x01E67BB0  unsigned int g_uStandardCamFSFX;
-//   0x01E67BB4  bool Sniper2_Actor_HUDHandler::s_bHUDEnabled;
-//   0x01E67BB5  bool Sniper2_Actor_HUDHandler::s_bMultiplayerHUDEnabled;
-//   0x01E67BB6  bool dbg_bUsePerTargetAimHelper;
-//   0x01E67BB7  bool Sniper2_Actor_HUDHandler::s_bShowAimingHUD;
-//   0x01E67BB8  Sniper2_Actor_HUDHandler *Sniper2_Actor_HUDHandler::s_pxHUDHandler;
-//   0x01E67BBC  bool Sniper2_Actor_HUDHandler::s_bShowAimReticule;
-//   0x01E67BBD  bool Sniper2_Actor_HUDHandler::s_bFadeReticuleOnWeaponUse;
-//   0x01E67BBE  bool Sniper2_Actor_HUDHandler::s_bShowExplosiveTimer;
-//   0x01E67BBF  bool Sniper2_Actor_HUDHandler::s_bHeartBeat;
-//   0x01E67BC0  unsigned int Sniper2_Actor_HUDHandler::s_uShowGrenadeIndicator;
-//   0x01E67BC4  float Sniper2_Actor_HUDHandler::s_fGrenadeIndicatorAlpha;
-//   0x01E67BC8  float Sniper2_Actor_HUDHandler::s_fReticuleScale;
-//   0x01E67BCC  bool Sniper2_Actor_HUDHandler::s_bEmptyLung;
-//   0x01E67BCD  bool Sniper2_Actor_HUDHandler::s_bShowNoStanceChangeIcon;
-//   0x01E67BCE  bool Sniper2_Actor_HUDHandler::s_bHitScopeIndicatorActive;
-//   0x01E67BCF  bool Sniper2_Actor_HUDHandler::s_bHitIndicatorActive;
-//   0x01E67BD0  float Sniper2_Actor_HUDHandler::s_fEmptyLungDurationParametric;
-//   0x01E67BD4  unsigned int Sniper2_Actor_HUDHandler::s_uHeartRate;
-//   0x01E67BD8  bool Sniper2_Actor_HUDHandler::s_bNoStanceChange[4];
-//   0x01E67BDC  bool Sniper2_Actor_HUDHandler::s_bStance[4];
-//   0x01E67BE0  unsigned int Sniper2_Actor_HUDHandler::s_uRemainingItems;
-//   0x01E67BE4  const wchar_t *Sniper2_Actor_HUDHandler::s_wszItemName;
-//   0x01E67BE8  unsigned int Sniper2_Actor_HUDHandler::s_uItemImageHash;
-//   0x01E67BEC  unsigned int Sniper2_Actor_HUDHandler::s_uRemainingAmmo;
-//   0x01E67BF0  unsigned int Sniper2_Actor_HUDHandler::s_uRemainingAmmoInClip;
-//   0x01E67BF4  float Sniper2_Actor_HUDHandler::s_fPlayerFacingAngle;
-//   0x01E67BF8  float Sniper2_Actor_HUDHandler::s_fWindSpeed;
-//   0x01E67BFC  float Sniper2_Actor_HUDHandler::s_fWindDirection;
-//   0x01E67C00  float Sniper2_Actor_HUDHandler::s_fRemainingHealth;
-//   0x01E67C04  float Sniper2_Actor_HUDHandler::s_fHealthRechargeStartValue;
-//   0x01E67C08  float Sniper2_Actor_HUDHandler::s_fFullHealthRechargeValue;
-//   0x01E67C0C  float Sniper2_Actor_HUDHandler::s_fLowHealthRechargeValue;
-//   0x01E67C10  bool Sniper2_Actor_HUDHandler::s_bHealthRecharge;
-//   0x01E67C11  bool Sniper2_Actor_HUDHandler::s_bCanEmptyLungModifier;
-//   0x01E67C12  bool Sniper2_Actor_HUDHandler::s_bCanTargetAssistModifier;
-//   0x01E67C13  bool Sniper2_Actor_HUDHandler::s_bCanFocusTimeModifier;
-//   0x01E67C14  unsigned int Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveNew;
-//   0x01E67C18  unsigned int Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveComplete;
-//   0x01E67C1C  unsigned int Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveFailed;
-//   0x01E67C20  bool Sniper2_Actor_HUDHandler::s_bNearMissIndicatorActive;
-//   0x01E67C21  bool Sniper2_Actor_HUDHandler::s_bDisplayBleedoutTimer;
-//   0x01E67C22  bool Sniper2_Actor_HUDHandler::s_bDisplayRemainingEnemies;
-//   0x01E67C23  bool Sniper2_Actor_HUDHandler::s_bDisplayRoundStats;
-//   0x01E67C24  float Sniper2_Actor_HUDHandler::s_fAimingAidAlpha;
-//   0x01E67C28  bool Sniper2_Actor_HUDHandler::s_bDisplayWaveDescription;
-//   0x01E67C29  bool Sniper2_Actor_HUDHandler::s_bClosedForCutscene;
-//   0x01E67C2A  bool Sniper2_Actor_HUDHandler::s_bInScope;
-//   0x01E67C2B  bool Sniper2_Actor_HUDHandler::s_bInBinoculars;
-//   0x01E67C2C  float Sniper2_Actor_HUDHandler::s_fHeartRateAnimTimer;
-//   0x01E67C30  float Sniper2_Actor_HUDHandler::s_fResuscitationProgress;
-//   0x01E67C34  bool Sniper2_Actor_HUDHandler::s_bDisplay3DPointers;
-//   0x01E67C35  bool Sniper2_Actor_HUDHandler::s_bDisplayWeaponsAndAmmo;
-//   0x01E67C36  bool Sniper2_Actor_HUDHandler::s_bDisplayNextItemModifier;
-//   0x01E67C37  bool Sniper2_Actor_HUDHandler::s_bDisplayPreviousItemModifier;
-//   0x01E67C38  bool Sniper2_Actor_HUDHandler::s_bDisplayRifleModifier;
-//   0x01E67C39  bool Sniper2_Actor_HUDHandler::s_bDisplayWeaponModifier;
-//   0x01E67C3A  bool Sniper2_Actor_HUDHandler::s_bDisplayPetalGraph;
-//   0x01E67C3B  bool Sniper2_Actor_HUDHandler::s_bPulseCurrentNoise;
-//   0x01E67C3C  bool Sniper2_Actor_HUDHandler::s_bNoiseLevelForTagsOnly;
-//   0x01E67C3D  bool Sniper2_Actor_HUDHandler::s_bNoiseLevelBreached;
-//   0x01E67C3E  bool Sniper2_Actor_HUDHandler::s_bDisplayObjectiveInfo;
-//   0x01E67C3F  bool Sniper2_Actor_HUDHandler::s_bDisplayObjectiveIndicators;
-//   0x01E67C40  bool Sniper2_Actor_HUDHandler::s_bBuddyIncapModifier;
-//   0x01E67C41  bool Sniper2_Actor_HUDHandler::s_bDisplaySearchProgressBar;
-//   0x01E67C42  bool Sniper2_Actor_HUDHandler::s_bIsPlacingPart;
-//   0x01E67C43  bool Sniper2_Actor_HUDHandler::s_bCarryingPart;
-//   0x01E67C44  bool Sniper2_Actor_HUDHandler::s_bDisplayResuscitationProgress;
-//   0x01E67C45  bool Sniper2_Actor_HUDHandler::s_bRifleShotFired;
-//   0x01E67C46  bool Sniper2_Actor_HUDHandler::s_bRifleZoomToggled;
-//   0x01E67C47  bool Sniper2_Actor_HUDHandler::s_bDisplayShotScore;
-//   0x01E67C48  float Sniper2_Actor_HUDHandler::s_fBombingRunObjectiveDisplayRange;
-//   0x01E67C4C  float Sniper2_Actor_HUDHandler::s_fIncapacitatedTime;
-//   0x01E67C50  float Sniper2_Actor_HUDHandler::s_fRoundStatsDisplayTime;
-//   0x01E67C54  float Sniper2_Actor_HUDHandler::s_fRoundStatsDisplayTimer;
-//   0x01E67C58  float Sniper2_Actor_HUDHandler::s_fWaveDescriptionDisplayTime;
-//   0x01E67C5C  float Sniper2_Actor_HUDHandler::s_fWaveDescriptionDisplayTimer;
-//   0x01E67C60  float Sniper2_Actor_HUDHandler::s_fSearchProgress;
-//   0x01E67C64  float Sniper2_Actor_HUDHandler::s_fCoopAmmoIndicatorFar;
-//   0x01E67C68  float Sniper2_Actor_HUDHandler::s_fCoopAmmoIndicatorNear;
-//   0x01E67C6C  float Sniper2_Actor_HUDHandler::s_fObjectiveInfoVisibilityTimer;
-//   0x01E67C70  float Sniper2_Actor_HUDHandler::s_fMaxObjectiveInfoVisibilityTime;
-//   0x01E67C74  float Sniper2_Actor_HUDHandler::s_fMinCameraAngleBeforeInterp;
-//   0x01E67C78  float Sniper2_Actor_HUDHandler::s_fMaxCameraAngleBeforeInterp;
-//   0x01E67C7C  float Sniper2_Actor_HUDHandler::s_fMaxAwarenessMeterAngle;
-//   0x01E67C80  float Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTime;
-//   0x01E67C84  float Sniper2_Actor_HUDHandler::s_fAwarenessMeterInterTimer;
-//   0x01E67C88  float Sniper2_Actor_HUDHandler::s_fAwarenessMeterAngle;
-//   0x01E67C8C  float Sniper2_Actor_HUDHandler::s_fObjectivesDisplayTimer;
-//   0x01E67C90  float Sniper2_Actor_HUDHandler::s_fCurrentObjectiveIndicatorDisplayTime;
-//   0x01E67C94  float Sniper2_Actor_HUDHandler::s_fNoiseMaskingAnimatorLink;
-//   0x01E67C98  float Sniper2_Actor_HUDHandler::s_fWeaponsAndAmmoTime;
-//   0x01E67C9C  float Sniper2_Actor_HUDHandler::s_fWeaponsAndAmmoDisplayTimer;
-//   0x01E67CA0  float Sniper2_Actor_HUDHandler::s_fPetalGraphDisplayTimer;
-//   0x01E67CA4  float Sniper2_Actor_HUDHandler::s_fNoiseLevel;
-//   0x01E67CA8  float Sniper2_Actor_HUDHandler::s_fNoiseMeterMaxRange;
-//   0x01E67CAC  float Sniper2_Actor_HUDHandler::s_fNoiseMeter_DecayRate;
-//   0x01E67CB0  float Sniper2_Actor_HUDHandler::s_fNoiseMeter_PulseRate;
-//   0x01E67CB4  float Sniper2_Actor_HUDHandler::s_fNoiseMeter_DisplayPercentage;
-//   0x01E67CB8  float Sniper2_Actor_HUDHandler::s_fAwarenessMeterOffset_Standing;
-//   0x01E67CBC  float Sniper2_Actor_HUDHandler::s_fAwarenessMeterOffset_Crouched;
-//   0x01E67CC0  float Sniper2_Actor_HUDHandler::s_fAwarenessMeterOffset_Prone;
-//   0x01E67CC4  const Asura_Blueprint *Sniper2_Actor_HUDHandler::s_pxNoiseMeterBP;
-//   0x01E67CC8  bool Sniper2_Actor_HUDHandler::s_bShowBulletDropMarker;
-//   0x01E67CC9  bool Sniper2_Actor_HUDHandler::s_bLocalPlayerSessionKillsChanged;
-//   0x01E67CCA  bool Sniper2_Actor_HUDHandler::s_bPlayedDownSound;
-//   0x01E67CCB  bool Sniper2_Actor_HUDHandler::s_bPlayedRevivedSound;
-//   0x01E67CCC  float Sniper2_Actor_HUDHandler::s_fObjectiveOffset;
-//   0x01E67CD0  unsigned int Sniper2_Actor_HUDHandler::s_uRemainingAIDisplayCounter;
-//   0x01E67CD4  unsigned int Sniper2_Actor_HUDHandler::s_uCached_LocalPlayerSessionKills;
-//   0x01E67CD8  float Sniper2_Actor_HUDHandler::s_fDeathFadeMenuTimer;
-//   0x01E67CDC  unsigned int Sniper2_Actor_HUDHandler::s_uSoundType_BuddyDown;
-//   0x01E67CE0  unsigned int Sniper2_Actor_HUDHandler::s_uSoundType_BuddyDownLoop;
-//   0x01E67CE4  unsigned int Sniper2_Actor_HUDHandler::s_uSoundType_BuddyRevived;
-//   0x01E67CF0  float Sniper2_HUD_ShotScoreTracker::s_fDisplayTimer;
-//   0x01E67CF4  float Sniper2_HUD_ShotScoreTracker::s_fDistanceThreshold;
-//   0x01E67CF8  float Sniper2_HUD_ShotScoreTracker::s_fMovementSpeedThreshold;
-//   0x01E67D00  const float fONE_OVER_SQRT_2;
-//   0x01E67D04  const float fSNIPER2_KNOWLEDGE_INVALID_TIMER;
-//   0x01E67D08  const float Deg90;
-//   0x01E67D0C  const float fASURA_PFX_PHYSICS_TIMESLICE;
-//   0x01E67D14  const float RadToDegConstant;
-//   0x01E67D18  const float DegToRadConstant;
-
-// pdbx: functions the PDB places in Sniper2_Actor_HUDHandler.obj whose lines are in other files (or that have none):
-//   0x01706CA0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::IsEmpty  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:137
-//   0x01702670  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::BeginIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:152
-//   0x017026D0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::BeginIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:153
-//   0x017057B0  Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::GetKey  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:315
-//   0x01703B80  Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:322
-//   0x01703BE0  Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:323
-//   0x01705810  Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::GetNext  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:327
-//   0x01706CF0  Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::SetNext  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:329
-//   0x01704CD0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:370
-//   0x01704D60  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::~Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:386
-//   0x01705EC0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::SetNumBuckets  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:433
-//   0x017050C0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:453
-//   0x01705060  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:459
-//   0x01704DC0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Insert  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:520
-//   0x01706120  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Erase  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:549
-//   0x01704E30  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Erase  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:575
-//   0x01707580  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Clear  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:591
-//   0x017060C0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Release  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:607
-//   0x01706260  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Find  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:615
-//   0x01704EC0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::FindIterator  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:635
-//   0x01705000  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Contains  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:677
-//   0x01707650  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::AllocateNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:687
-//   0x017077E0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::DeallocateNode  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:717
-//   0x01707880  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::AllocateBuckets  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:738
-//   0x01707980  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::DeallocateBuckets  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:759
-//   0x01706350  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::Hash  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:782
-//   0x017063D0  Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >::InsertReturningBucket  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:789
-//   0x01708250  Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:863
-//   0x017024D0  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:166
-//   0x01702730  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:166
-//   0x01703780  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::IsIndexValid  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:182
-//   0x017037D0  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::IsIndexValid  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:182
-//   0x01702590  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::GetSize  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:188
-//   0x017027F0  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::GetSize  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:188
-//   0x017025D0  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::GetCapacity  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:189
-//   0x017081D0  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::GetCapacity  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:189
-//   0x01702830  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::IsFull  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:191
-//   0x01705700  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::IsFull  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:191
-//   0x01702610  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::BeginIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:204
-//   0x01702880  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::BeginIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:204
-//   0x01704130  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:237
-//   0x01704170  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:237
-//   0x01708190  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:240
-//   0x01708210  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:240
-//   0x01705120  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:262
-//   0x017086A0  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:262
-//   0x017051A0  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::~Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:310
-//   0x01708810  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::~Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:310
-//   0x01704770  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::Reserve  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:368
-//   0x01705200  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::Reserve  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:368
-//   0x01704890  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::Release  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:409
-//   0x01706800  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::Release  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:409
-//   0x01704C60  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:423
-//   0x01705520  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:423
-//   0x01705990  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::InsertIndexReturningData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:456
-//   0x01704A70  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::InsertIndex  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:500
-//   0x01704900  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::PushBack  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:527
-//   0x01705320  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::PushBack  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:527
-//   0x01704A10  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::PushFront  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:553
-//   0x017058E0  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::EraseIndex  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:609
-//   0x01706870  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::EraseIndex  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:609
-//   0x01704B70  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::Erase  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:625
-//   0x01705430  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::Erase  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:625
-//   0x01704AE0  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::Clear  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:689
-//   0x01707B80  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::Clear  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:689
-//   0x01705B30  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::Allocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:748
-//   0x01706920  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::Allocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:748
-//   0x01705C20  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::Deallocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:771
-//   0x01706A10  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::Deallocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:771
-//   0x01705CC0  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::ElementConstructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:793
-//   0x01706AB0  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::ElementConstructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:793
-//   0x01705D90  Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>::ElementDestructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:811
-//   0x01706B70  Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>::ElementDestructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:811
-//   0x01706F20  Asura_CollectionHelper_Algorithms::Shift<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective *,Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:620
-//   0x01707C10  Asura_CollectionHelper_Algorithms::Shift<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator *,Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:620
-//   0x017082C0  Asura_CollectionHelper_Allocation::Allocate<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:48
-//   0x01708330  Asura_CollectionHelper_Allocation::Deallocate<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:49
-//   0x01707150  Asura_CollectionHelper_Allocation::AllocateArray<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:51
-//   0x01707E40  Asura_CollectionHelper_Allocation::AllocateArray<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:51
-//   0x017083B0  Asura_CollectionHelper_Allocation::AllocateArray<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:51
-//   0x017071C0  Asura_CollectionHelper_Allocation::DeallocateArray<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:52
-//   0x01707EB0  Asura_CollectionHelper_Allocation::DeallocateArray<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:52
-//   0x01708420  Asura_CollectionHelper_Allocation::DeallocateArray<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> *>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:52
-//   0x017066C0  Asura_CollectionIterator_Factory<Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> > >::CreateInvalid<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:68
-//   0x01706720  Asura_CollectionIterator_Factory<Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> > >::Create<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> > const >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:74
-//   0x01706790  Asura_CollectionIterator_Factory<Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> > >::Create<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:74
-//   0x01705E40  Asura_CollectionIterator_Factory<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> > >::Create<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>,Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x01706640  Asura_CollectionIterator_Factory<Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> > >::Create<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x01706C20  Asura_CollectionIterator_Factory<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> > >::Create<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>,Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x01705850  Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::HashTable_InitialData<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:41
-//   0x017085D0  Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::GetBucket  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:45
-//   0x01708610  Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::GetNode  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:46
-//   0x01705750  Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::GetKey  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:101
-//   0x01702B50  Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:103
-//   0x01703B30  Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::IsIterating  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:108
-//   0x01702BF0  Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::IsValid  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:110
-//   0x01703270  Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:164
-//   0x01706E00  Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:173
-//   0x01707A30  Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> ><Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:174
-//   0x01707A90  Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:198
-//   0x017084A0  Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> ><Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:214
-//   0x01705590  Asura_ConstIterator_HashTable<Asura_Collection_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_Default_Hash<unsigned int> >,Sniper2_Actor_HUDHandler::AimHelperEntity *,Asura_CollectionNode_HashTable<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *> >::Next  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:303
-//   0x017031B0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::Next  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:87
-//   0x017036C0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::Next  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:87
-//   0x01703FA0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::IsIterating  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:96
-//   0x017040D0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::IsIterating  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:96
-//   0x01703210  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::IsDone  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:97
-//   0x01703720  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::IsDone  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:97
-//   0x01703F40  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::GetDataPointer  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:183
-//   0x01704070  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::GetDataPointer  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:183
-//   0x01703160  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:184
-//   0x01703670  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:184
-//   0x01706D40  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:191
-//   0x01706E60  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:191
-//   0x01706DA0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:192
-//   0x01706EC0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:192
-//   0x01707490  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:216
-//   0x017080A0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:216
-//   0x01707240  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:224
-//   0x01707F30  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:224
-//   0x01707520  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:249
-//   0x01708130  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:249
-//   0x01705660  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::Increment  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:311
-//   0x017056B0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::Increment  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:311
-//   0x01705DE0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective> >::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:330
-//   0x01706BC0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator> >::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:330
-//   0x01708570  Asura_Pair<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::Asura_Pair<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:50
-//   0x017058A0  Asura_Pair<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::GetValue1  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:82
-//   0x018F24E0  `dynamic initializer for 'Asura_AStarSearch<Sniper2_ServerEntity_TacticalNode,Sniper2_TacticalAStar_GenerateNodeHash>::s_xAStarNodeMempool''  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:82
-//   0x01704610  Asura_Pair<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::GetPointer2  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:84
-//   0x01704650  Asura_Pair<unsigned int,Sniper2_Actor_HUDHandler::AimHelperEntity *>::GetPointer2  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:85
-//   0x017029A0  Asura_List_ConstIt<Asura_ClientEntity_Objective>::Asura_List_ConstIt<Asura_ClientEntity_Objective>  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_list.h:541
-//   0x01702A60  Asura_List_ConstIt<Asura_ClientEntity_Objective>::GetCurrent  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_list.h:550
-//   0x01702AA0  Asura_List_ConstIt<Asura_ClientEntity_Objective>::Next  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_list.h:556
-//   0x01702B00  Asura_List_ConstIt<Asura_ClientEntity_Objective>::Done  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_list.h:565
-//   0x01703AE0  Asura_List_ConstIt<Asura_ClientEntity_Objective>::Restart  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_list.h:571
-//   0x017028E0  Asura_Hashed_List<Asura_ClientEntity_Objective>::FindEntity  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:222
-//   0x01702940  Asura_Hashed_List<Sniper2_ClientEntity_ObjectiveMarker>::FindEntity  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:222
-//   0x017041B0  Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker>::FlushDeletedNodes  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:235
-//   0x01704340  Asura_Hashed_List<Sniper2_ClientEntity_Pickup>::FlushDeletedNodes  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:235
-//   0x017044D0  Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile>::FlushDeletedNodes  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:235
-//   0x017039C0  Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile>::StartIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:273
-//   0x017042F0  Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker>::StartIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:273
-//   0x01704480  Asura_Hashed_List<Sniper2_ClientEntity_Pickup>::StartIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:273
-//   0x01703820  Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker>::FinishIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:278
-//   0x017038F0  Asura_Hashed_List<Sniper2_ClientEntity_Pickup>::FinishIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:278
-//   0x01703A10  Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile>::FinishIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:278
-//   0x01703310  Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>::Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:310
-//   0x01703C40  Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>::Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:310
-//   0x01703DC0  Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>::Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:310
-//   0x01702CF0  Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>::~Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:332
-//   0x01702F80  Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>::~Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:332
-//   0x017033E0  Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>::~Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:332
-//   0x01703440  Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:338
-//   0x01703D10  Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:338
-//   0x01703E90  Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:338
-//   0x01702D50  Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>::Next  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:347
-//   0x01702FE0  Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>::Next  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:347
-//   0x017034F0  Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>::Next  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:347
-//   0x01702E80  Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>::Done  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:370
-//   0x01703110  Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>::Done  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:370
-//   0x01703620  Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>::Done  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:370
-//   0x01704000  Asura_Hashed_List_It<Sniper2_ClientProjectile_GenericProjectile>::Restart  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:374
-//   0x01704690  Asura_Hashed_List_It<Sniper2_ClientEntity_Pickup>::Restart  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:374
-//   0x01704700  Asura_Hashed_List_It<Sniper2_ClientEntity_AmmoMarker>::Restart  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:374
-//   0x01702C40  Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Pickup>::Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Pickup>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:405
-//   0x01702ED0  Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_AmmoMarker>::Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_AmmoMarker>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:405
-//   0x01702CA0  Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Pickup>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:412
-//   0x01702F30  Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_AmmoMarker>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:412
-//   0x016FB840  Asura_MaterialResponse_System::SetMaterialProjectContextCallback  c:\sourcecode\asura_root\asura\independent\core\asura_materialresponse_system.h:709
-//   0x018F21A0  Asura_Maths::`dynamic initializer for 'Deg90''  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:162
-//   0x018F21F0  Asura_Maths::`dynamic initializer for 'DegToRadConstant''  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:167
-//   0x018F2240  Asura_Maths::`dynamic initializer for 'RadToDegConstant''  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:168
-//   0x01705FD0  Asura_Maths::IsPowerOf2  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:360
-//   0x016F5950  Asura_Maths::Lerp  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:385
-//   0x017010D0  Asura_ClientEntity_Objective::GetState  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:63
-//   0x016F4BE0  Asura_ClientEntity_Objective::GetCurrentVolumeMarker  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:70
-//   0x016F6240  Asura_ClientEntity_Objective::CanDisplay  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:73
-//   0x01701110  Asura_ClientEntity_Objective::GetIsPermanentDisplay  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:74
-//   0x016F4C20  Asura_ClientEntity_Objective::HasBreadcrumbs  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:75
-//   0x016F62C0  Asura_ClientEntity_Objective::IsUpdatingTimer  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:77
-//   0x016F4C60  Asura_ClientEntity_Objective::FindEntity  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:95
-//   0x016F6650  Asura_ClientEntity_ObjectiveMarker::GetAttachedEntityGuid  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objectivemarker.h:52
-//   0x016FA9F0  Asura_GUIMenu_Root::Reposition  c:\sourcecode\asura_root\asura\independent\guimenu\asura_guimenu_root.h:531
-//   0x018F2330  `dynamic initializer for 'fASURA_PFX_PHYSICS_TIMESLICE''  c:\sourcecode\asura_root\asura\independent\specialfx\pfx\asura_pfx_enums.h:74
-//   0x016FB700  Asura_Maths::DegToRad  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:44
-//   0x016FB740  Asura_Maths::RadToDeg  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:49
-//   0x016F4CC0  Asura_Maths::Max<float>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x017073B0  Asura_Maths::Max<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x016F5240  Asura_Maths::Min<float>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:63
-//   0x01707420  Asura_Maths::Min<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:63
-//   0x016FA990  Asura_Maths::Abs  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:68
-//   0x01706020  Asura_Maths::GetCeilPow2  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:166
-//   0x016F51E0  Asura_Maths::Sine  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:189
-//   0x016FB7E0  Asura_Maths::Cosine  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:194
-//   0x016FB780  Asura_Maths::ArcCosine  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:208
-//   0x016F4950  Asura_Maths::ArcTangent  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:212
-//   0x016F49B0  Asura_Maths::Sqrt  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:249
-//   0x016F5AF0  Asura_Maths::FloatToInt  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:274
-//   0x016F8CA0  Asura_Maths::FloatToInt_Chop  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:291
-//   0x016FF3C0  Asura_Maths::FloatToInt_Ceil  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:297
-//   0x018F2290  `dynamic initializer for 'fONE_OVER_SQRT_2''  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:1347
-//   0x018F22E0  `dynamic initializer for 'fSNIPER2_KNOWLEDGE_INVALID_TIMER''  c:\sourcecode\asura_root\project\sniperv2\axon\knowledge\sniper2_knowledge.h:30
-//   0x016F52B0  Sniper2_Actor_HeartRateHandler::GetHeartRate  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_heartratehandler.h:43
-//   0x016F8600  Sniper2_Actor_HeartRateHandler::GetTargetAssist  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_heartratehandler.h:50
-//   0x016F52F0  Sniper2_Actor_HeartRateHandler::GetEmptyLungDuration  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_heartratehandler.h:55
-//   0x016F5330  Sniper2_Actor_HeartRateHandler::ShouldHeartBeat  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_heartratehandler.h:60
-//   0x016F5370  Sniper2_Actor_HeartRateHandler::IsHit  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_heartratehandler.h:62
-//   0x01701060  Sniper2_Collection_RenderedObjectives::Sniper2_Rendered_Objective::Sniper2_Rendered_Objective  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:58
-//   0x01708650  Sniper2_Collection_RenderedObjectives::Sniper2_Collection_RenderedObjectives  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:75
-//   0x017087B0  Sniper2_Collection_RenderedObjectives::~Sniper2_Collection_RenderedObjectives  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:76
-//   0x016F8A80  Sniper2_Collection_RenderedObjectives::GetNumberOfRenderedObjectives  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:81
-//   0x016F61E0  Sniper2_Collection_RenderedObjectives::GetMaximumRenderedObjectives  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:82
-//   0x016F4A50  Sniper2_Collection_RenderedObjectives::GetCurrentBreadcrumb  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:97
-//   0x016F4A90  Sniper2_Collection_RenderedObjectives::SetCurrentBreadcrumb  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:98
-//   0x016F4AD0  Sniper2_Collection_RenderedObjectives::GetCurrentObjective  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:99
-//   0x016F4B10  Sniper2_Collection_RenderedObjectives::SetCurrentObjective  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:100
-//   0x016F4B50  Sniper2_Collection_RenderedObjectives::GetCurrentOffset  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:101
-//   0x01708720  Sniper2_HUD_ShotScoreTracker::Shot::Shot  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:131
-//   0x016F9FE0  Sniper2_HUD_ShotScoreTracker::GetQualifiedShotResult  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:146
-//   0x016F39A0  Sniper2_HUD_ShotScoreTracker::SetMovementSpeedThreshold  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:148
-//   0x016F39E0  Sniper2_HUD_ShotScoreTracker::SetShotThreshold  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:149
-//   0x016FE330  Sniper2_Actor_HUDHandler::DisplayRifleModifier  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:376
-//   0x016FE380  Sniper2_Actor_HUDHandler::DisplayWeaponModifier  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:384
-//   0x01700D00  Sniper2_Actor_HUDHandler::GetObjectivesDisplayTimer  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:405
-//   0x016F4B90  Sniper2_Actor_HUDHandler::SetObjectiveOffset  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:411
-//   0x01701C50  Sniper2_Actor_HUDHandler::DisplayShotScore  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_hudhandler.h:426
-//   0x016FC4F0  Sniper2_Actor_PhysicsObjectHandler::GetPhysicsObject  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_physicsobjecthandler.h:97
-//   0x017003D0  Sniper2_Actor_Tagging_System::AllowTaggingOfAllHostiles  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_taggingsystem.h:293
-//   0x016F5780  Sniper2_Settings::IsWindEnabled  c:\sourcecode\asura_root\project\sniperv2\game\independent\core\sniper2_settings.h:197
-//   0x016F57C0  Sniper2_ClientEntity_Affector_Wind::GetAffectorInstance  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\affectors\sniper2_cliententity_affector_wind.h:40
-//   0x016FAA80  Sniper2_ClientEntity_AmmoMarker::GetPosition  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\hudmarkers\sniper2_cliententity_coop_ammomarker.h:40
-//   0x016FAAE0  Sniper2_ClientEntity_AmmoMarker::GetList  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\hudmarkers\sniper2_cliententity_coop_ammomarker.h:43
-//   0x01702490  Sniper2_ClientEntity_ObjectiveMarker::GetMarkerType  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\objective\sniper2_cliententity_objectivemarker.h:53
-//   0x016F3A20  Sniper2_ClientEntity_ObjectiveMarker::SetPositionUpdateCallback  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\objective\sniper2_cliententity_objectivemarker.h:58
-//   0x016FD420  Sniper2_ClientEntity_ObjectiveMarker::FindEntity  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\objective\sniper2_cliententity_objectivemarker.h:61
-//   0x016FC530  Sniper2_ClientEntity_Actor::GetControllingPhysicsObjectHandler  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\actor\sniper2_cliententity_actor.h:481
-//   0x016F53B0  Sniper2_ClientEntity_Actor::GetHeartRateHandler  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\actor\sniper2_cliententity_actor.h:500
-//   0x016FFBD0  Sniper2_ClientEntity_Actor::GetIncapacitatedTimer  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\actor\sniper2_cliententity_actor.h:676
-//   0x016FFC10  Sniper2_ClientEntity_Actor::GetResuscitationTimer  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\actor\sniper2_cliententity_actor.h:678
-//   0x016FFC50  Sniper2_ClientEntity_Actor::GetResuscitationTime  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\actor\sniper2_cliententity_actor.h:679
-//   0x016FAB20  Sniper2_ClientEntity_Pickup::GetList  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\pickup\sniper2_cliententity_pickup.h:39
-//   0x016FAB60  Sniper2_ClientEntity_Pickup::WasDropped  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\pickup\sniper2_cliententity_pickup.h:62
-//   0x016FF1E0  Sniper2_ClientEntity_Projectile::IsLaunched  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\projectile\sniper2_cliententity_projectile.h:58
-//   0x016FF220  Sniper2_ClientProjectile_GenericProjectile::GetList  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\projectile\sniper2_clientprojectile_genericprojectile.h:72
-//   0x01700410  Sniper2_Message_Incoming_Wave_Description::GetDescriptionByIndex  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\sniper2_staticmessage_classes.h:810
-//   0x01700480  Sniper2_Message_Incoming_Wave_Description::GetDescriptionsCount  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\sniper2_staticmessage_classes.h:812
-//   0x017004C0  Sniper2_Message_Incoming_Wave_Description::GetWaveCount  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\sniper2_staticmessage_classes.h:813
-//   0x01700630  Sniper2_HUD_Scope::BeginZoomClickFSFX  c:\sourcecode\asura_root\project\sniperv2\game\independent\frontend\ingame\hud\sniper2_hud_scope.h:26
-//   0x016FF420  Sniper2_InventoryItem_Projectile::GetTimer  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\items\sniper2_inventoryitem_projectile.h:80
-//   0x016FC580  Sniper2_InventoryItem_Weapon::GetCurrentWeaponZoom  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\items\sniper2_inventoryitem_weapon.h:122
-//   0x016F8640  Sniper2_InventoryWeapon_RangedWeapon::GetFirstImpact  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\items\weapons\sniper2_inventoryweapon_rangedweapon.h:327
-//   0x016F4D70  Sniper2_AmmoType::GetUnlimited  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\sniper2_ammostore.h:93
-//   0x016F4D30  Sniper2_Inventory_Item::GetItemImageHash  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\sniper2_inventory_item.h:166
-//   0x01700500  Sniper2_Multiplayer_Game::ResetRemainingEnemies  c:\sourcecode\asura_root\project\sniperv2\game\independent\multiplayer\sniper2_multiplayer_game.h:98
-//   0x016FB880  Sniper2_PlatformStencilSetup::MaterialContextCallback  c:\sourcecode\asura_root\project\sniperv2\game\pc-cli\rendering\sniper2_platform_stencil_setup.h:28
-//   0x016FB8B0  Sniper2_PlatformStencilSetup::PrepareForAwarenessMeterRendering  c:\sourcecode\asura_root\project\sniperv2\game\pc-cli\rendering\sniper2_platform_stencil_setup.h:29
-//   0x016FB8E0  Sniper2_PlatformStencilSetup::SetRenderingPlayer  c:\sourcecode\asura_root\project\sniperv2\game\pc-cli\rendering\sniper2_platform_stencil_setup.h:30
-//   0x016FB910  Sniper2_PlatformStencilSetup::SetRenderingAwarenessMode  c:\sourcecode\asura_root\project\sniperv2\game\pc-cli\rendering\sniper2_platform_stencil_setup.h:31
-//   0x016FB940  Sniper2_PlatformStencilSetup::FinishAwarenessMeterRendering  c:\sourcecode\asura_root\project\sniperv2\game\pc-cli\rendering\sniper2_platform_stencil_setup.h:32
-//   0x016F3A60  Sniper2_Actor_HUDHandler::`scalar deleting destructor'  (no line entries)
-//   0x016FABA0  Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Pickup>::~Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Pickup>  (no line entries)
-//   0x016FABF0  Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_AmmoMarker>::~Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_AmmoMarker>  (no line entries)
-//   0x016FDFA0  Sniper2_Actor_HUDHandler::AimHelperEntity::AimHelperEntity  (no line entries)
-//   0x01910930  `dynamic atexit destructor for 'Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection''  (no line entries)
-//   0x01910980  `dynamic atexit destructor for 'Sniper2_Collection_RenderedObjectives::s_xObjectivesRenderList''  (no line entries)
-//   0x019109D0  `dynamic atexit destructor for 'Asura_AStarSearch<Sniper2_ServerEntity_TacticalNode,Sniper2_TacticalAStar_GenerateNodeHash>::s_xAStarNodeMempool''  (no line entries)
-
-#endif // WIP
+}
 // data: 0x01E67C42
 bool Sniper2_Actor_HUDHandler::s_bIsPlacingPart;
 // data: 0x01E67C43
