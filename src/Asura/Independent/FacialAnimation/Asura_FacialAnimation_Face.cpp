@@ -324,8 +324,8 @@ void Asura_FacialAnimation_Face::ReadFromChunkStream(Asura_Chunk_Stream &xStream
             m_pxMuscleGroups[u].ReadFromChunkStream(xStream);
         }
         m_xEyeValues.SetDefaults();
-    } break;
-
+        break;
+    }
     case 2: {
 
 
@@ -346,8 +346,8 @@ void Asura_FacialAnimation_Face::ReadFromChunkStream(Asura_Chunk_Stream &xStream
         }
         xStream.Skip(88);
         m_xEyeValues.SetDefaults();
-    } break;
-
+        break;
+    }
     case 3: {
         xStream >> m_uNumMuscleGroups;
         CreateMuscleGroups(m_uNumMuscleGroups);
@@ -385,8 +385,8 @@ void Asura_FacialAnimation_Face::ReadFromChunkStream(Asura_Chunk_Stream &xStream
             xStream >> m_pxEyeBones[i].m_fAngMax;
             xStream >> m_pxEyeBones[i].m_uFlags;
         }
-    } break;
-
+        break;
+    }
     default: {
 
 

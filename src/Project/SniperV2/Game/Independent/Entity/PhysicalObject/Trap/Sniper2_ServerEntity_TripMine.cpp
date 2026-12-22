@@ -8,7 +8,7 @@
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_Message.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

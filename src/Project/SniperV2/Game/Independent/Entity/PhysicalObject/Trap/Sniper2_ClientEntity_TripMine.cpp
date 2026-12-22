@@ -195,8 +195,8 @@ void Sniper2_ClientEntity_TripMine::InitialiseFromBlueprint(const Asura_Blueprin
     m_uWireSkinHash = xBlueprint.GetParameterAsHash(0xC467CB82, 0);
 }
 // match: 0x015D0680
-void Sniper2_ClientEntity_TripMine::CreatePlacementEffect() const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_ClientEntity_TripMine::CreatePlacementEffect() const {
     if (m_uPlacementCFX != 0u)
     {
 

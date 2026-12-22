@@ -118,9 +118,9 @@ void Asura_GUIMenu_Audio::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     ASURA_ASSERT(uItemCount <= ASURA_GUIMENU_AUDIO_TYPE_END_OF_LIST, "Asura_GUIMenu_Audio::ReadFromChunkStream - Too many sound types in GUIMenu audio file.");
 
     unsigned int uActualSpace = ASURA_GUIMENU_AUDIO_TYPE_END_OF_LIST;
-
+    unsigned int uTemp;
     for (u = 0; u < uItemCount; ++u) {
-        unsigned int uTemp;
+
         xStream >> uTemp;
         if (u < uActualSpace) {
             s_uSoundEventHash[u] = uTemp;
@@ -179,10 +179,10 @@ void Asura_GUIMenu_Audio::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 
 // match: 0x00F796C0
-// Asura_GUIMenu_Audio::ClearLocalVariables
 void Asura_GUIMenu_Audio::ClearLocalVariables()
 {
-    for (unsigned int u = 0; u < ASURA_GUIMENU_AUDIO_TYPE_END_OF_LIST; ++u) {
+    unsigned int u;
+    for (u = 0; u < ASURA_GUIMENU_AUDIO_TYPE_END_OF_LIST; ++u) {
         s_uSoundEventHash[u] = 0;
     }
     s_bDataChanged = false;

@@ -5,7 +5,7 @@
 #include "Core/Asura_ClassFactory.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_PlatformMaths.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

@@ -67,8 +67,8 @@ bool Sniper2_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage)
         }
         return true;
 
-        break;
     }
+break;
 
     default:
         return PARENT::HandleMessage(pxMessage);

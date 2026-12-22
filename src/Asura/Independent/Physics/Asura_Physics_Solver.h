@@ -146,17 +146,17 @@ public:
         Asura_AMatrix3x3 xMatrix = xContact.m_xAngularTransformBody;
         Asura_AVector3 xBody_LinearVelocity = xBody.m_xLinearVelocity;
         Asura_AVector3 xBody_AngularVelocity = xBody.m_xAngularVelocity;
-        const float fInvMass = xBody.m_fInvMass;
+        {
+            const float fInvMass = xBody.m_fInvMass;
+            Asura_AVector3 xVelocity = xContact.m_xTargetVelocity + xBody_LinearVelocity + (xBody_AngularVelocity ^ xContact.m_xRelativePosition);
+            const float fImpulseX = xVelocity.GetX() * xContact.m_fInvJacobianX;
+            const float fImpulseY = xVelocity.GetY() * xContact.m_fInvJacobianY;
+            const float fImpulseZ = xVelocity.GetZ() * xContact.m_fInvJacobianZ;
+            Asura_AVector3 xImpulse(fImpulseX, fImpulseY, fImpulseZ);
 
-        Asura_AVector3 xVelocity = xContact.m_xTargetVelocity + xBody_LinearVelocity + (xBody_AngularVelocity ^ xContact.m_xRelativePosition);
-        const float fImpulseX = xVelocity.GetX() * xContact.m_fInvJacobianX;
-        const float fImpulseY = xVelocity.GetY() * xContact.m_fInvJacobianY;
-        const float fImpulseZ = xVelocity.GetZ() * xContact.m_fInvJacobianZ;
-        Asura_AVector3 xImpulse(fImpulseX, fImpulseY, fImpulseZ);
-
-        xBody_LinearVelocity -= xImpulse * fInvMass;
-        xBody_AngularVelocity -= xImpulse * xMatrix;
-
+            xBody_LinearVelocity -= xImpulse * fInvMass;
+            xBody_AngularVelocity -= xImpulse * xMatrix;
+        }
         if (xContact.m_bDoSwingX || xContact.m_bDoSwingY || xContact.m_bDoTwistZ)
         {
             Asura_AMatrix3x3 xBodyInvInertiaTensor = xBody.m_xInvInertiaTensor;
@@ -272,25 +272,25 @@ public:
         Asura_AVector3 xBodyA_AngularVelocity = xBodyA.m_xAngularVelocity;
         Asura_AVector3 xBodyB_LinearVelocity = xBodyB.m_xLinearVelocity;
         Asura_AVector3 xBodyB_AngularVelocity = xBodyB.m_xAngularVelocity;
+        {
+            Asura_AVector3 xVelocityA = xBodyA_LinearVelocity + (xBodyA_AngularVelocity ^ xContact.m_xRelA);
+            Asura_AVector3 xVelocityB = xBodyB_LinearVelocity + (xBodyB_AngularVelocity ^ xContact.m_xRelB);
+            Asura_AVector3 xImpulse = (xContact.m_xTargetVelocity * s_fLinearPositionCoefficient) - ((xVelocityA - xVelocityB) * s_fLinearVelocityCoefficient);
+            xImpulse.SetX(xImpulse.GetX() * xContact.m_fInvJacobianX);
+            xImpulse.SetY(xImpulse.GetY() * xContact.m_fInvJacobianY);
+            xImpulse.SetZ(xImpulse.GetZ() * xContact.m_fInvJacobianZ);
 
-        Asura_AVector3 xVelocityA = xBodyA_LinearVelocity + (xBodyA_AngularVelocity ^ xContact.m_xRelA);
-        Asura_AVector3 xVelocityB = xBodyB_LinearVelocity + (xBodyB_AngularVelocity ^ xContact.m_xRelB);
-        Asura_AVector3 xImpulse = (xContact.m_xTargetVelocity * s_fLinearPositionCoefficient) - ((xVelocityA - xVelocityB) * s_fLinearVelocityCoefficient);
-        xImpulse.SetX(xImpulse.GetX() * xContact.m_fInvJacobianX);
-        xImpulse.SetY(xImpulse.GetY() * xContact.m_fInvJacobianY);
-        xImpulse.SetZ(xImpulse.GetZ() * xContact.m_fInvJacobianZ);
+            Asura_AVector3 xAngularImpulseA = xImpulse * xMatrixA;
+            Asura_AVector3 xAngularImpulseB = xImpulse * xMatrixB;
 
-        Asura_AVector3 xAngularImpulseA = xImpulse * xMatrixA;
-        Asura_AVector3 xAngularImpulseB = xImpulse * xMatrixB;
+            const float fInvMassA = xBodyA.m_fInvMass;
+            const float fInvMassB = xBodyB.m_fInvMass;
 
-        const float fInvMassA = xBodyA.m_fInvMass;
-        const float fInvMassB = xBodyB.m_fInvMass;
-
-        xBodyA_LinearVelocity += xImpulse * fInvMassA;
-        xBodyB_LinearVelocity -= xImpulse * fInvMassB;
-        xBodyA_AngularVelocity += xAngularImpulseA;
-        xBodyB_AngularVelocity -= xAngularImpulseB;
-
+            xBodyA_LinearVelocity += xImpulse * fInvMassA;
+            xBodyB_LinearVelocity -= xImpulse * fInvMassB;
+            xBodyA_AngularVelocity += xAngularImpulseA;
+            xBodyB_AngularVelocity -= xAngularImpulseB;
+        }
         if (xContact.m_bDoSwingX || xContact.m_bDoTwistZ)
         {
             Asura_AMatrix3x3 xBodyAInvInertiaTensor = xBodyA.m_xInvInertiaTensor;
@@ -1462,47 +1462,47 @@ inline void Asura_Physics_SetupConeTwistConstraint(Asura_Physics_Solver_ConeTwis
 
 
 
-
-    Asura_Quat xZeroTwist;
-    xZeroTwist.RotationFromAToB(xJBAxisZ, xJAAxisZ);
-
-
-    Asura_AVector3 xZeroTwistAxisX = xZeroTwist.RotateVector(xJBAxisX);
-
-
-
-    float fDotXY = xZeroTwistAxisX * xJAAxisY;
-    float fTwist = ApproxAbsArcTan2(fDotXY, xZeroTwistAxisX * xJAAxisX);
-
-    const float fTwistLimit = Asura_Maths::Max<float>(fASURA_CONE_TWIST_CONSTRAINT_MIN_TWIST_LIMIT, xJoint.GetTwistLimit());
-
-    if (fTwist > fTwistLimit)
-
-
     {
-        float fError = fTwist - fTwistLimit;
-
-        const float fScaledError = fError / Asura_Physics_System::s_fRagdollJointAlpha;
-
-        xConstraint.m_fTwistError = Asura_Maths::Min<float>((fScaledError * fScaledError) * fScaledError, fError);
+        Asura_Quat xZeroTwist;
+        xZeroTwist.RotationFromAToB(xJBAxisZ, xJAAxisZ);
 
 
+        Asura_AVector3 xZeroTwistAxisX = xZeroTwist.RotateVector(xJBAxisX);
 
 
 
-        float fSign = Asura_Maths::Sign(fDotXY);
-        Asura_AVector3 xAxis = (xJAAxisZ + xJBAxisZ) * fSign;
-        xAxis.Normalise();
+        float fDotXY = xZeroTwistAxisX * xJAAxisY;
+        float fTwist = ApproxAbsArcTan2(fDotXY, xZeroTwistAxisX * xJAAxisX);
 
-        xConstraint.m_xTwistAxis = xAxis;
-        xConstraint.m_fTwistInvJacobianDiagonal = Asura_Physics_Solver_ConeTwistConstraint::CalculateAngularJacobian(xAxis, xObjectA.GetWorldInvInertiaTensor(), xObjectB.GetWorldInvInertiaTensor());
-        xConstraint.m_fAccumulatedTwistImpulse = 0.0f;
-        xConstraint.m_bDoTwistZ = 1;
+        const float fTwistLimit = Asura_Maths::Max<float>(fASURA_CONE_TWIST_CONSTRAINT_MIN_TWIST_LIMIT, xJoint.GetTwistLimit());
+
+        if (fTwist > fTwistLimit)
+
+
+        {
+            float fError = fTwist - fTwistLimit;
+
+            const float fScaledError = fError / Asura_Physics_System::s_fRagdollJointAlpha;
+
+            xConstraint.m_fTwistError = Asura_Maths::Min<float>((fScaledError * fScaledError) * fScaledError, fError);
+
+
+
+
+
+            float fSign = Asura_Maths::Sign(fDotXY);
+            Asura_AVector3 xAxis = (xJAAxisZ + xJBAxisZ) * fSign;
+            xAxis.Normalise();
+
+            xConstraint.m_xTwistAxis = xAxis;
+            xConstraint.m_fTwistInvJacobianDiagonal = Asura_Physics_Solver_ConeTwistConstraint::CalculateAngularJacobian(xAxis, xObjectA.GetWorldInvInertiaTensor(), xObjectB.GetWorldInvInertiaTensor());
+            xConstraint.m_fAccumulatedTwistImpulse = 0.0f;
+            xConstraint.m_bDoTwistZ = 1;
+        }
+        else
+        {
+            xConstraint.m_fTwistError = 0.0f;
+            xConstraint.m_bDoTwistZ = 0;
+        }
     }
-    else
-    {
-        xConstraint.m_fTwistError = 0.0f;
-        xConstraint.m_bDoTwistZ = 0;
-    }
-
 }

@@ -10,7 +10,7 @@
 #include "Shakes/Asura_Shake_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
-
+#include "Rendering/Sniper2_Primitive_Render.h"
 // data: 0x019D5E08
 const float fSNIPER2_ANIMATION_IMPACT_LOS_TEST_NUDGE = 0.1f;
 
@@ -112,8 +112,8 @@ unsigned int Sniper2_AnimationEvent_System::s_uLastEvent = 0;
 
 
 
+
 // match: 0x014DF450
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_AnimationEvent_System::CreateAnimationEventForObject
 void Sniper2_AnimationEvent_System::CreateAnimationEventForObject(const unsigned int uEventTypeHash, const Sniper2_ClientEntity_PhysicalObject *const pxObject)
 {

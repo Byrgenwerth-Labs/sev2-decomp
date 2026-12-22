@@ -370,9 +370,9 @@ Asura_PC_SteamworksClient::~Asura_PC_SteamworksClient()
 void Asura_PC_SteamworksClient::Initialise()
 {
     if (!Asura_PC_Steamworks::IsInitialised()) { ASURA_ASSERT(false, "Steamworks not initialised"); return; }
-    const char *szPersona;
+
     if (SteamFriends()) {
-        szPersona = SteamFriends()->GetPersonaName();
+        const char *szPersona = SteamFriends()->GetPersonaName();
         MultiByteToWideChar(65001, 0, szPersona, -1, Asura_PC_SteamworksClient::s_awcSteamIDText, 128);
     }
     Asura_PC_SteamworksClient::s_xCallback_TicketResponse.Register(false);
@@ -400,8 +400,8 @@ void Asura_PC_SteamworksClient::Update()
     unsigned int uMsgSize;
     unsigned int uRecvSize;
     if (Asura_PC_SteamworksClient::s_xPeerConnectionList.GetNumEntries() > 0) {
-        Asura_List_It<Asura_SC_PeerConnection> xIt(Asura_PC_SteamworksClient::s_xPeerConnectionList);
-        for (; !xIt.Done(); xIt.Next()) {
+
+        for (Asura_List_It<Asura_SC_PeerConnection> xIt(Asura_PC_SteamworksClient::s_xPeerConnectionList); !xIt.Done(); xIt.Next()) {
             xIt.GetCurrent()->UpdateKeepAlive();
         }
         while (SteamNetworking()->IsP2PPacketAvailable(&uMsgSize)) {

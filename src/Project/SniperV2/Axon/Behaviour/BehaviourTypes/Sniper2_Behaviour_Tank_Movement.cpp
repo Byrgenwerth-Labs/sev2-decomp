@@ -349,8 +349,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
         }
         pxStartNode->SendMessagesForEvent(11);
         m_pxOurVehicle->SetMovementMode(0u);
-        break;
     }
+break;
     case TRAVERSAL_STATE_ON_LINK: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
         if (pxGS2Spline != NULL) {
@@ -372,8 +372,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
             m_xTurnVectorInterpolator.SetTargetWithAngularVelocity(xTurnDir, s_fMaxAngVelocity);
         }
         m_pxOurVehicle->SetMovementMode(4u);
-        break;
     }
+break;
     case TRAVERSAL_STATE_MOVE_TO_DESTINATION: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
         if (pxGS2Spline != NULL) {
@@ -398,8 +398,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
             }
         }
         m_pxOurVehicle->SetMovementMode(4u);
-        break;
     }
+break;
     case TRAVERSAL_STATE_SLOW_DOWN_FOR_DESTINATION: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
         if (pxGS2Spline != NULL) {
@@ -435,8 +435,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
             m_xLastDirection = xTurnDir;
         }
         m_pxOurVehicle->SetMovementMode(4u);
-        break;
     }
+break;
     case TRAVERSAL_STATE_AT_END: {
         Asura_ServerNode_GS2Node *pxGS2Node = Asura_ServerNode_GS2Node::FindEntity(m_uCurrentNodeGuid);
         if (pxGS2Node != NULL) {
@@ -479,8 +479,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
                 SwitchToTraversalState(TRAVERSAL_STATE_AT_NODE);
             }
         }
-        break;
     }
+break;
     case TRAVERSAL_STATE_AT_NODE: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
         if (pxGS2Spline != NULL) {
@@ -522,8 +522,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
             m_pxOurVehicle->SetMovementMode(0u);
             GetVehicleBrain().SetVelocity(Asura_Maths::ZeroVector3, Axon_Brain::s_xStandardSetParams);
         }
-        break;
     }
+break;
     case TRAVERSAL_STATE_STOP_TO_SHOOT_THREAT: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
         if (pxGS2Spline != NULL) {
@@ -564,8 +564,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
             }
         }
         m_pxOurVehicle->SetMovementMode(0u);
-        break;
     }
+break;
     case TRAVERSAL_STATE_STOP: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
         if (pxGS2Spline != NULL) {
@@ -587,8 +587,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
             }
         }
         m_pxOurVehicle->SetMovementMode(0u);
-        break;
     }
+break;
     case TRAVERSAL_STATE_TURN_TO_THREAT: {
         Sniper2_Knowledge *pxKnowledge = NULL;
         if (m_bThreatIsTurretThreat) {
@@ -645,8 +645,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
         }
         m_pxOurVehicle->SetMovementMode(1u);
         GetVehicleBrain().SetVelocity(Asura_Maths::ZeroVector3, Axon_Brain::s_xStandardSetParams);
-        break;
     }
+break;
     case TRAVERSAL_STATE_TURN_BACK_TO_ROUTE: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
         if (pxGS2Spline != NULL) {
@@ -692,8 +692,8 @@ void Sniper2_Behaviour_Tank_Movement::PerFrameUpdate(const float fTimeslice)
             m_pxOurVehicle->SetMovementMode(1u);
             GetVehicleBrain().SetVelocity(Asura_Maths::ZeroVector3, Axon_Brain::s_xStandardSetParams);
         }
-        break;
     }
+break;
     case TRAVERSAL_STATE_WAITING: {
         Sniper2_Knowledge *pxKnowledge = NULL;
         if (m_bThreatIsTurretThreat) {
@@ -1052,8 +1052,8 @@ void Sniper2_Behaviour_Tank_Movement::SwitchToTraversalState(Sniper2_Behaviour_T
                 pxGS2Node->SendMessagesForEvent(115);
             }
         }
-        break;
     }
+break;
     case TRAVERSAL_STATE_SLOW_DOWN_FOR_DESTINATION:
     case TRAVERSAL_STATE_MOVE_TO_DESTINATION: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
@@ -1110,8 +1110,8 @@ void Sniper2_Behaviour_Tank_Movement::SwitchToTraversalState(Sniper2_Behaviour_T
             m_xLastDirection = xTurnDir;
         }
         m_bCloseToDestination = false;
-        break;
     }
+break;
     case TRAVERSAL_STATE_AT_END: {
         m_fDistanceTraveled = 0.0f;
         ClearUsedSplineEventsList();
@@ -1143,8 +1143,8 @@ void Sniper2_Behaviour_Tank_Movement::SwitchToTraversalState(Sniper2_Behaviour_T
             GetVehicleBrain().SetVelocity(Asura_Maths::ZeroVector3, Axon_Brain::s_xStandardSetParams);
             pxGS2Node->SendMessagesForEvent(11);
         }
-        break;
     }
+break;
     case TRAVERSAL_STATE_AT_NODE: {
         m_fDistanceTraveled = 0.0f;
         ClearUsedSplineEventsList();
@@ -1178,8 +1178,8 @@ void Sniper2_Behaviour_Tank_Movement::SwitchToTraversalState(Sniper2_Behaviour_T
             m_fAngVelocity = 0.25f;
             GetVehicleBrain().SetVelocity(Asura_Maths::ZeroVector3, Axon_Brain::s_xStandardSetParams);
         }
-        break;
     }
+break;
     case TRAVERSAL_STATE_STOP_TO_SHOOT_THREAT:
     case TRAVERSAL_STATE_STOP: {
         Asura_ServerNode_GS2Spline *pxGS2Spline = Asura_ServerNode_GS2Spline::FindEntity(m_uCurrentSplineGuid);
@@ -1187,8 +1187,8 @@ void Sniper2_Behaviour_Tank_Movement::SwitchToTraversalState(Sniper2_Behaviour_T
             UpdateFollowPoint(pxGS2Spline);
             m_fDeceleration = 10.0f;
         }
-        break;
     }
+break;
     case TRAVERSAL_STATE_TURN_TO_THREAT: {
         GetVehicleBrain().SetVelocity(Asura_Maths::ZeroVector3, Axon_Brain::s_xStandardSetParams);
         break;
@@ -1604,15 +1604,15 @@ void Sniper2_Behaviour_Tank_Movement::UpdateAngVelocityForTurn(const float /*fTi
         if (fDot > 0.95f) {
             m_eTurnMovementState = TURN_MOVEMENT_CONSTANT;
         }
-        break;
     }
+break;
     case TURN_MOVEMENT_CONSTANT: {
         float fDot = xFwdVec * m_xDeccelFromDir;
         if (fDot > 0.95f) {
             m_eTurnMovementState = TURN_MOVEMENT_DECCELERATING;
         }
-        break;
     }
+break;
     case TURN_MOVEMENT_DECCELERATING: {
         m_fAngVelocity -= s_fAngVelocityAcceleration * Asura_Timers::GetGameTimeSlice();
         if (m_fAngVelocity < 0.25f) {

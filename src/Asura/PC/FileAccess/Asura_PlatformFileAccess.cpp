@@ -1345,80 +1345,80 @@ void Asura_FileAccess::Platform_FindFiles(const char *szDirectory, const char *s
     const char *szSlash = NULL;
 
 
+    {
+        for (unsigned int uIter = 0; uIter <= Asura_PC_SteamworksDLC::GetNumContentAppIDs(); ++uIter) {
 
-    for (unsigned int uIter = 0; uIter <= Asura_PC_SteamworksDLC::GetNumContentAppIDs(); ++uIter) {
-
-        if (uIter) {
+            if (uIter) {
 
 
 
-            if (!Asura_PC_Steamworks::IsInUse()) {
+                if (!Asura_PC_Steamworks::IsInUse()) {
 
-                break;
-            }
+                    break;
+                }
 
-            const int iAppID = Asura_PC_SteamworksDLC::GetContentAppID(uIter - 1);
+                const int iAppID = Asura_PC_SteamworksDLC::GetContentAppID(uIter - 1);
 
-            if (!Asura_PC_SteamworksDLC::UserOwnsContent(iAppID)) {
+                if (!Asura_PC_SteamworksDLC::UserOwnsContent(iAppID)) {
+
+                    continue;
+                }
+
+
+                char szContentDir[MAX_PATH];
+                if (!Asura_PC_SteamworksDLC::GetContentDirectory(iAppID, szContentDir, MAX_PATH)) {
+
+                    continue;
+                }
+
+                xTempString = Asura_String(szContentDir) + xPathPlusWildcard;
+                szFullPathPlusWildcard = xTempString.GetString();
+
+            } else if (bDLCOnly) {
+
 
                 continue;
             }
 
 
-            char szContentDir[MAX_PATH];
-            if (!Asura_PC_SteamworksDLC::GetContentDirectory(iAppID, szContentDir, MAX_PATH)) {
+            szSlash = strrchr(szFullPathPlusWildcard, '/');
 
-                continue;
+            char szTempBuffer[MAX_PATH];
+
+            if (szSlash && szSlash > szFullPathPlusWildcard) {
+
+                const int iLen = szSlash - szFullPathPlusWildcard;
+                strncpy(szTempBuffer, szFullPathPlusWildcard, iLen);
+                szTempBuffer[iLen] = '\0';
+                xDirList.AddToList(new Asura_String(szTempBuffer), true);
+
+            } else {
+
+                xDirList.AddToList(new Asura_String(szFullPathPlusWildcard), true);
             }
 
-            xTempString = Asura_String(szContentDir) + xPathPlusWildcard;
-            szFullPathPlusWildcard = xTempString.GetString();
+            if (bRecursive) {
 
-        } else if (bDLCOnly) {
+                const Asura_String &xRoot = *xDirList.GetHeadObject();
+                strcpy(szTempBuffer, xRoot.GetString());
+                strcpy(szTempBuffer + xRoot.GetLength(), "/*.*");
+                FindDirectories(szTempBuffer, xDirList);
+            }
 
 
-            continue;
         }
 
 
-        szSlash = strrchr(szFullPathPlusWildcard, '/');
 
-        char szTempBuffer[MAX_PATH];
+        if (szSlash && szSlash[1]) {
 
-        if (szSlash && szSlash > szFullPathPlusWildcard) {
-
-            const int iLen = szSlash - szFullPathPlusWildcard;
-            strncpy(szTempBuffer, szFullPathPlusWildcard, iLen);
-            szTempBuffer[iLen] = '\0';
-            xDirList.AddToList(new Asura_String(szTempBuffer), true);
+            szWildcard = szSlash + 1;
 
         } else {
 
-            xDirList.AddToList(new Asura_String(szFullPathPlusWildcard), true);
+            szWildcard = szFullPathPlusWildcard;
         }
-
-        if (bRecursive) {
-
-            const Asura_String &xRoot = *xDirList.GetHeadObject();
-            strcpy(szTempBuffer, xRoot.GetString());
-            strcpy(szTempBuffer + xRoot.GetLength(), "/*.*");
-            FindDirectories(szTempBuffer, xDirList);
-        }
-
-
     }
-
-
-
-    if (szSlash && szSlash[1]) {
-
-        szWildcard = szSlash + 1;
-
-    } else {
-
-        szWildcard = szFullPathPlusWildcard;
-    }
-
     char szBuffer[MAX_PATH];
 
 
