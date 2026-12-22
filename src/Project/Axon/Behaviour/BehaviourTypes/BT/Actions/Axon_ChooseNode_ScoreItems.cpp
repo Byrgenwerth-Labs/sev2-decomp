@@ -428,8 +428,8 @@ float Axon_ChooseNode_ScoreItem_NodeType::ScoreNode(const Axon_Behaviour &xOwner
 
 
 
+
 // match: 0x0182B2D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_ChooseNode_ScoreItem_Blueprint::Axon_ChooseNode_ScoreItem_Blueprint()
     : Axon_ChooseNode_ScoreItem(AXON_CN_SIT_BLUEPRINT), m_xBlueprint(Asura_Blueprint_Reference(), Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
 {
