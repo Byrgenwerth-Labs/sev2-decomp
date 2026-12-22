@@ -2,7 +2,7 @@
 
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_String.h"
-
+#include "Physics/Asura_Physics_Contact.h"
 class Asura_Chunk_Stream;
 class Asura_Physics_Ragdoll_Desc_CollisionObject;
 class Asura_Physics_Ragdoll_Desc_HierarchyNode;
