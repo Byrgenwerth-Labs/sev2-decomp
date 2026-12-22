@@ -226,7 +226,7 @@ enum ASURA_MSG_ID {
 class Asura_Message {
     friend class Asura_MessageHeader;
     friend class Asura_Network;
-    friend class Asura_Network_MessageBuffer;
+    friend class Asura_Network_MessageBuffer; friend class Asura_NetMsg_UpdateData; friend class Asura_NetMsg_SlaveInstance;
 public:
     Asura_Message();
 private:
