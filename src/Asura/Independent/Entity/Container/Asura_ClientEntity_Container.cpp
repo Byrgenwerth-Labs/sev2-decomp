@@ -2040,8 +2040,8 @@ void Asura_Container_ClientFunctor_ApplyImpulse::GetTraversalFlags(Asura_Contain
 {
     xFlags.Reset(AsuraContainerClass_Mesh);
 }
+
 // match: 0x00ED03C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Container_ClientFunctor_ApplyImpulse::ProcessMesh(Asura_ClientContainerInstance_Mesh *pxEntry) {
     Asura_Physics_Object *pxPhysics = pxEntry->GetPhysicsObject();
     if (pxPhysics && pxPhysics->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
