@@ -8,7 +8,7 @@
 #include "FrontEnd/Sniper2_FrontEnd_Lobby.h"
 #include "Interface/Asura_CommandConsole.h"
 #include "Network/Asura_NetLinkManager.h"
-
+#include "steam/ISteamMatchmaking.h"
 // data: 0x01A37938
 static const wchar_t *wszSNIPER2_VAR_FE_PROFILELOADANDSAVERESULT = L"Sniper2.FE.ProfileLoadAndSaveResult";
 // data: 0x01A3793C

@@ -7,7 +7,7 @@
 #include "Blueprint/Asura_Blueprint.h"
 #include "Camera/Asura_Camera.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
-
+#include "Actor/Sniper2_Actor_HUDHandler.h"
 
 
 // data: 0x01E66C18
