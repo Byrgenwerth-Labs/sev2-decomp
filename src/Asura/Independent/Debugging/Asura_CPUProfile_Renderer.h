@@ -38,7 +38,7 @@ public:
     static float GetYOffset();
     // match: 0x00B71FE0
     static bool IsDetailedEntityRender() { return s_bDetailedEntityRender; }
-    static bool IsDetailedSpecialFX();
+    static bool IsDetailedSpecialFX() { return s_bDetailedSFX; } // match: 0x00BC8FA0
     static float GetLastFrameTotalTime();
 private:
     static bool s_bBarsEnabled;
