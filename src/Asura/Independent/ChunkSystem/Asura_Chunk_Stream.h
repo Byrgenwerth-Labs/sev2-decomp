@@ -24,8 +24,7 @@ template<typename T>
 class Asura_ReadFromStream_Bitfield_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
-    // match: 0x00B35A10
-    Asura_ReadFromStream_Bitfield_Wrapper(T &xValue) : m_xValue(xValue) {}
+    Asura_ReadFromStream_Bitfield_Wrapper(T &xValue) : m_xValue(xValue) {} // match: 0x00B35A10
 private:
     Asura_ReadFromStream_Bitfield_Wrapper &operator=(const Asura_ReadFromStream_Bitfield_Wrapper &);
     T &m_xValue;
@@ -34,10 +33,8 @@ template<typename T>
 class Asura_WriteToStream_Bitfield_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
-    // match: 0x00B35A60
-    Asura_WriteToStream_Bitfield_Wrapper(const T &xValue) : m_xValue(xValue) {}
-    // match: 0x00B35AB0
-    void Add(const T xValue, const unsigned int uNumberOfBits) {}
+    Asura_WriteToStream_Bitfield_Wrapper(const T &xValue) : m_xValue(xValue) {} // match: 0x00B35A60
+    void Add(const T xValue, const unsigned int uNumberOfBits) {} // match: 0x00B35AB0
 private:
     Asura_WriteToStream_Bitfield_Wrapper &operator=(const Asura_WriteToStream_Bitfield_Wrapper &);
     const T &m_xValue;
@@ -184,8 +181,11 @@ protected:
 
 
 public:
-    // match: 0x00C15B80
-    Asura_Chunk_Stream() : m_eState(STREAM_READY), m_iChunkID(0), m_iExpectedEndPosition(-1), m_uChunkStartPosition(0u), m_iChunkSize(0), m_uResourceFileSizeOffset(0u) {}
+
+
+
+
+    Asura_Chunk_Stream() : m_eState(STREAM_READY), m_iChunkID(0), m_iExpectedEndPosition(-1), m_uChunkStartPosition(0u), m_iChunkSize(0), m_uResourceFileSizeOffset(0u) {} // match: 0x00C15B80
 
     // match: 0x00C15CC0
     virtual ~Asura_Chunk_Stream() {
@@ -199,11 +199,11 @@ public:
     virtual int PeekInt() = 0;
 
 
-    // match: 0x01242890
-    unsigned int PeekUInt() { return static_cast<unsigned int>(PeekInt()); }
 
-    // match: 0x00C15C10
-    virtual int GetFileHandle() const { return -1; }
+    unsigned int PeekUInt() { return static_cast<unsigned int>(PeekInt()); } // match: 0x01242890
+
+
+    virtual int GetFileHandle() const { return -1; } // match: 0x00C15C10
     virtual unsigned int GetPosition() const = 0;
 };
 
@@ -227,15 +227,17 @@ public:
 
 
 
-// match: 0x00C71C70
-inline void Asura_Chunk_Stream::Write2BytePadding() { WritePadding((2 - m_iChunkSize) & 1); }
-// match: 0x012416F0
-inline void Asura_Chunk_Stream::Write2BytePadding(const unsigned char ucPad) { WritePadding((2 - m_iChunkSize) & 1, ucPad); }
-// match: 0x01241760
-inline void Asura_Chunk_Stream::Write4BytePadding(const unsigned char ucPad) { WritePadding((4 - m_iChunkSize) & 3, ucPad); }
-// match: 0x00C719A0
-inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); }
+inline void Asura_Chunk_Stream::WritePadding(const unsigned int uNumBytes) { WritePadding(uNumBytes, s_ucPaddingValue); } // match: 0x00C25E90
+inline void Asura_Chunk_Stream::Write2BytePadding() { WritePadding((2 - m_iChunkSize) & 1); } // match: 0x00C71C70
+inline void Asura_Chunk_Stream::Write4BytePadding() { WritePadding((4 - m_iChunkSize) & 3); } // match: 0x00C25E20
+inline void Asura_Chunk_Stream::Write2BytePadding(const unsigned char ucPad) { WritePadding((2 - m_iChunkSize) & 1, ucPad); } // match: 0x012416F0
+inline void Asura_Chunk_Stream::Write4BytePadding(const unsigned char ucPad) { WritePadding((4 - m_iChunkSize) & 3, ucPad); } // match: 0x01241760
 
+
+
+
+
+inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); } // match: 0x00C719A0
 
 // vtable: 0x0192E400
 class Asura_Chunk_ChunkBuffer_Stream : public Asura_Chunk_Stream {
@@ -248,8 +250,7 @@ public:
     virtual unsigned int Skip(unsigned int);
     virtual unsigned int Write(unsigned int, const void *, unsigned int);
     virtual unsigned int Write(unsigned int, const void *);
-    // match: 0x00C619E0
-    virtual unsigned int GetPosition() const { return m_uCurrentPosition; }
+    virtual unsigned int GetPosition() const { return m_uCurrentPosition; } // match: 0x00C619E0
     virtual int PeekInt();
 private:
     char *m_pcStartOfBlock;
@@ -314,10 +315,8 @@ private:
 
 
 
-// match: 0x00BE28B0
-inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_String &xString) { ReadString(&xString); return *this; }
-// match: 0x00BE1E60
-inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_String &xString) { WriteString(xString); return *this; }
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_String &xString) { ReadString(&xString); return *this; } // match: 0x00BE28B0
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_String &xString) { WriteString(xString); return *this; } // match: 0x00BE1E60
 
 
 
@@ -541,13 +540,14 @@ Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_Array_Wr
 // vtable: 0x01926150
 class Asura_Chunk_File_Stream : public Asura_Chunk_Stream {
 public:
-    // match: 0x00C15AF0
-    Asura_Chunk_File_Stream(int iFileHandle) : m_iFileHandle(iFileHandle), m_pcPeekedDataPtr(NULL), m_uPeekedBytesRemaining(0u) {}
-    // match: 0x00C15E60
-    virtual ~Asura_Chunk_File_Stream() {}
 
-    // match: 0x00C15EC0
-    virtual int GetFileHandle() const { return m_iFileHandle; }
+
+    Asura_Chunk_File_Stream(int iFileHandle) : m_iFileHandle(iFileHandle), m_pcPeekedDataPtr(NULL), m_uPeekedBytesRemaining(0u) {} // match: 0x00C15AF0
+
+    virtual ~Asura_Chunk_File_Stream() {} // match: 0x00C15E60
+
+
+    virtual int GetFileHandle() const { return m_iFileHandle; } // match: 0x00C15EC0
     virtual unsigned int Read(unsigned int, void *);
     virtual unsigned int Skip(unsigned int);
     virtual unsigned int Write(unsigned int, const void *);
@@ -576,8 +576,8 @@ private:
 class Asura_Chunk_SaveBlock_Stream : public Asura_Chunk_Stream {
 public:
     Asura_Chunk_SaveBlock_Stream(Asura_SaveBlock_Base *);
-    // match: 0x00C16B00
-    virtual ~Asura_Chunk_SaveBlock_Stream() {}
+
+    virtual ~Asura_Chunk_SaveBlock_Stream() {} // match: 0x00C16B00
 
     virtual unsigned int Read(unsigned int, void *);
     virtual unsigned int Skip(unsigned int);
@@ -586,8 +586,8 @@ public:
     virtual unsigned int GetPosition() const;
 
 
-    // match: 0x00C16B60
-    virtual int PeekInt() { ASURA_ASSERT(false, "CHUNK ERROR: Asura_Chunk_SaveBlock_Stream::PeekInt - Peeking not allowed on SaveBlock Streams"); return 0; }
+
+    virtual int PeekInt() { ASURA_ASSERT(false, "CHUNK ERROR: Asura_Chunk_SaveBlock_Stream::PeekInt - Peeking not allowed on SaveBlock Streams"); return 0; } // match: 0x00C16B60
 
 private:
     Asura_SaveBlock_Base *m_pxSaveBlock;
@@ -596,8 +596,13 @@ private:
 class Asura_Chunk_SaveBlockReader_Stream : public Asura_Chunk_Stream {
 public:
     Asura_Chunk_SaveBlockReader_Stream(const Asura_SaveBlock_Base *);
-    // match: 0x00C606C0
-    virtual ~Asura_Chunk_SaveBlockReader_Stream() {}
+
+
+
+
+
+
+    virtual ~Asura_Chunk_SaveBlockReader_Stream() {} // match: 0x00C606C0
     virtual unsigned int Read(unsigned int, void *);
     virtual unsigned int Skip(unsigned int);
     virtual unsigned int Write(unsigned int, const void *, unsigned int);
@@ -614,7 +619,6 @@ private:
 class Asura_Chunk_Memory_Stream : public Asura_Chunk_Stream {
     Asura_Chunk_Memory_Stream(const Asura_Chunk_Memory_Stream &);
 public:
-    virtual ~Asura_Chunk_Memory_Stream();
     virtual unsigned int Read(unsigned int, void *);
     virtual unsigned int Skip(unsigned int);
     virtual unsigned int Write(unsigned int, const void *, unsigned int);
@@ -623,16 +627,12 @@ public:
     virtual int PeekInt();
     void SetPosition(unsigned int);
     const void *GetAddress() const;
-    void *GetAddress();
-    const void *GetStartAddress() const;
-    void *GetStartAddress();
-    const void *GetEndAddress() const;
+
+
+
     void *GetEndAddress();
     unsigned int GetMemorySize() const;
     unsigned char *TakeOwnershipOfMemory();
-
-
-
     // match: 0x00C72B30
     Asura_Chunk_Memory_Stream(const unsigned int uInitialSizeOfBlock, const bool bAllowResize) {
 
@@ -673,6 +673,30 @@ public:
         m_bOwnsBuffer = false;
         m_bCanResize = false;
     }
+
+
+    virtual ~Asura_Chunk_Memory_Stream()
+    {
+
+        if (m_bOwnsBuffer && !m_bReadOnly) {
+
+            delete[] m_pucStartOfBlock; // match: 0x00C26BB0
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+    void *GetAddress() { return m_pucStartOfBlock + m_uCurrentPosition; } // match: 0x00C67B40
+    const void *GetStartAddress() const;
+    void *GetStartAddress() { return m_pucStartOfBlock; } // match: 0x00DBA220
+    const void *GetEndAddress() const;
 private:
     void BeginPeek();
     void EndPeek();
@@ -688,30 +712,6 @@ private:
     /* 0x0033 */ bool m_bCanResize;
     Asura_Chunk_Memory_Stream &operator=(const Asura_Chunk_Memory_Stream &);
 };
-
-
-
-
-// match: 0x00C67B40
-inline void *Asura_Chunk_Memory_Stream::GetAddress() { return m_pucStartOfBlock + m_uCurrentPosition; }
-// match: 0x00DBA220
-inline void *Asura_Chunk_Memory_Stream::GetStartAddress() { return m_pucStartOfBlock; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -810,19 +810,15 @@ public:
 
 
     }
-    // match: 0x00C72CA0
-    virtual ~Asura_Chunk_Dummy_Stream() {}
 
-    // match: 0x00C72D00
-    virtual unsigned int Read(unsigned int uNumberOfBytes, void *pData) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; }
-    // match: 0x00C72D60
-    virtual unsigned int Skip(unsigned int uNumberOfBytes) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; }
-    // match: 0x00C72DC0
-    virtual unsigned int Write(unsigned int uNumberOfBytes, const void *pData) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; }
-    // match: 0x00C72E20
-    virtual unsigned int Write(unsigned int uNumberOfBytes, const void *pData, unsigned int iPosition) { return uNumberOfBytes; }
-    // match: 0x00C72E60
-    virtual unsigned int GetPosition() const { return m_uCurrentPosition; }
+    virtual ~Asura_Chunk_Dummy_Stream() {} // match: 0x00C72CA0
+
+
+    virtual unsigned int Read(unsigned int uNumberOfBytes, void *pData) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; } // match: 0x00C72D00
+    virtual unsigned int Skip(unsigned int uNumberOfBytes) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; } // match: 0x00C72D60
+    virtual unsigned int Write(unsigned int uNumberOfBytes, const void *pData) { m_uCurrentPosition += uNumberOfBytes; m_iChunkSize += uNumberOfBytes; return uNumberOfBytes; } // match: 0x00C72DC0
+    virtual unsigned int Write(unsigned int uNumberOfBytes, const void *pData, unsigned int iPosition) { return uNumberOfBytes; } // match: 0x00C72E20
+    virtual unsigned int GetPosition() const { return m_uCurrentPosition; } // match: 0x00C72E60
     virtual int PeekInt();
 private:
     /* 0x001C */ unsigned int m_uCurrentPosition;
@@ -830,6 +826,10 @@ private:
     /* 0x0024 */ unsigned int m_uPrePeekCurrentPosition;
     Asura_Chunk_Dummy_Stream(const Asura_Chunk_Dummy_Stream &);
     Asura_Chunk_Dummy_Stream &operator=(const Asura_Chunk_Dummy_Stream &);
+
+
+
+
 
 
 
@@ -863,19 +863,19 @@ private:
 template<unsigned int uMinVersion>
 class Asura_Chunk_Stream_MinVersionHelper {
 public:
-    // match: 0x00BE2A90
-    static bool IsVersionGuaranteed(unsigned int uVersionChanged) { return uMinVersion >= uVersionChanged; }
-    // match: 0x00BE21E0
-    static bool IsVersionSupported(unsigned int uVersionRead) { return uVersionRead >= uMinVersion; }
+
+    static bool IsVersionGuaranteed(unsigned int uVersionChanged) { return uMinVersion >= uVersionChanged; } // match: 0x00BE2A90
+    static bool IsVersionSupported(unsigned int uVersionRead) { return uVersionRead >= uMinVersion; } // match: 0x00BE21E0
 };
 
 template<>
 class Asura_Chunk_Stream_MinVersionHelper<0> {
 public:
-    // match: 0x00B36E80
-    static bool IsVersionGuaranteed(unsigned int uVersionChanged) { return false; }
-    // match: 0x00B36CF0
-    static bool IsVersionSupported(unsigned int uVersionRead) { return true; }
+
+
+
+    static bool IsVersionGuaranteed(unsigned int uVersionChanged) { return false; } // match: 0x00B36E80
+    static bool IsVersionSupported(unsigned int uVersionRead) { return true; } // match: 0x00B36CF0
 };
 
 
@@ -891,8 +891,8 @@ template<unsigned int uMinVersion>
 class Asura_Chunk_Stream_ReadHelper {
     typedef Asura_Chunk_Stream_MinVersionHelper<uMinVersion> VersionHelper;
 public:
-    // match: 0x00BE1F90
-    Asura_Chunk_Stream_ReadHelper(Asura_Chunk_Stream &xStream) : m_xStream(xStream), m_uReadVersion(0), m_uMaskedVersion(0) {}
+
+    Asura_Chunk_Stream_ReadHelper(Asura_Chunk_Stream &xStream) : m_xStream(xStream), m_uReadVersion(0), m_uMaskedVersion(0) {} // match: 0x00BE1F90
 
 
 
@@ -915,8 +915,8 @@ public:
         m_xStream >> uVersion;
         return SetAndCheckVersion(uVersion, uMaxVersion, uVersionMask);
     }
-    // match: 0x00CDF8C0
-    unsigned int GetVersion() const { return m_uReadVersion; }
+
+    unsigned int GetVersion() const { return m_uReadVersion; } // match: 0x00CDF8C0
 
     // match: 0x00BEE730
     template<typename T>
@@ -924,7 +924,6 @@ public:
     {
 
         if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
-
             m_xStream >> xValue;
             return true;
         }
@@ -941,6 +940,16 @@ public:
         }
         return false;
     }
+
+
+
+
+
+
+
+
+
+
     // match: 0x00BDEB70
     template<typename T>
     bool Read(unsigned int uVersionIntroduced, T &xValue, T xDefaultValue)
@@ -955,13 +964,6 @@ public:
 
 
 
-
-
-
-
-
-
-
     // match: 0x00D22C10
     bool Skip(unsigned int uVersionIntroduced, unsigned int uBytesToSkip)
     {
@@ -971,8 +973,6 @@ public:
         }
         return false;
     }
-
-
 
 
 
@@ -998,6 +998,7 @@ public:
         }
         return false;
     }
+
     // match: 0x00C18BA0
     template<typename T>
     bool ReadOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, T &xValue)
@@ -1021,6 +1022,10 @@ public:
         }
         return false;
     }
+
+
+
+
     // match: 0x00C24820
     bool SkipOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, unsigned int uBytesToSkip)
     {
@@ -1031,11 +1036,6 @@ public:
         }
         return false;
     }
-
-
-
-
-
 
 protected:
     // match: 0x00BE2060
@@ -1059,8 +1059,7 @@ template<typename T>
 class Asura_ReadFromStream_Enum_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
-    // match: 0x00F777E0
-    Asura_ReadFromStream_Enum_Wrapper(T &xValue) : m_xValue(xValue) {}
+    Asura_ReadFromStream_Enum_Wrapper(T &xValue) : m_xValue(xValue) {} // match: 0x00F777E0
 private:
     Asura_ReadFromStream_Enum_Wrapper &operator=(const Asura_ReadFromStream_Enum_Wrapper &);
     T &m_xValue;
@@ -1069,8 +1068,7 @@ template<typename T>
 class Asura_WriteToStream_Enum_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
-    // match: 0x01218BA0
-    Asura_WriteToStream_Enum_Wrapper(const T &xValue) : m_xValue(xValue) {}
+    Asura_WriteToStream_Enum_Wrapper(const T &xValue) : m_xValue(xValue) {} // match: 0x01218BA0
 private:
     Asura_WriteToStream_Enum_Wrapper &operator=(const Asura_WriteToStream_Enum_Wrapper &);
     const T &m_xValue;
@@ -1079,8 +1077,7 @@ template<typename T>
 class Asura_WriteToStream_Array_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
-    // match: 0x00C62620
-    Asura_WriteToStream_Array_Wrapper(unsigned int uCount, const T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
+    Asura_WriteToStream_Array_Wrapper(unsigned int uCount, const T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {} // match: 0x00C62620
 private:
     unsigned int m_uCount;
     const T *m_pxArray;
