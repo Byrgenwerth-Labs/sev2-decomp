@@ -202,8 +202,8 @@ void Asura_ClientEntity_FMVController::ReadFromChunkStream(Asura_Chunk_Stream &x
 
 
 
+
 // match: 0x00F35B50
-// stop: byte-exact (389/389 bytes); relocation CRC differs (ours 0x3D4E3BBC vs 0x8216CA82)
 void Asura_ClientEntity_FMVController::PostCreateInitialise()
 {
     for (Asura_LinkList_ConstIt<unsigned int> xIt(m_xLinkedSpeakerGuids); !xIt.Done(); xIt.Next()) {

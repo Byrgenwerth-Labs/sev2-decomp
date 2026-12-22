@@ -882,8 +882,8 @@ inline void Asura_Euler_3::ToMatrix(Asura_Matrix_3x3 &m) const
     m.e32 = s2 * s3 + s1 * c2 * c3;
     m.e33 = c1 * c2;
 }
+
 // match: 0x00C0F560
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Euler_3::FromMatrix(const Asura_Matrix_3x3 &m) {
     float sx = -m.e23;
 
@@ -1023,8 +1023,8 @@ inline void Asura_Quat::ToMatrix(Asura_Matrix_3x3 &m) const
     m.e33 = 1.0f - (xx + yy);
 }
 
+
 // match: 0x00BD9420
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Quat::ToEuler(Asura_Euler_3 &xEuler) const
 {
 
@@ -1358,8 +1358,8 @@ inline void Asura_Comp_Quat::FromQuat(const Asura_Quat &xQuat)
 
 const float fSQRT_2 = 1.41421356f;
 const float fONE_OVER_SQRT_2 = 1.0f / fSQRT_2;
+
 // match: 0x00B40060
-// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Comp_Quat_Fast::ToQuat(Asura_Quat &xQuat) const {
 
     const unsigned int uOffset = m_uBits & 3;

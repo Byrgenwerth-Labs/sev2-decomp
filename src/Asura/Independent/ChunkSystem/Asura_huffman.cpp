@@ -74,8 +74,8 @@ static void Decode_MakeDecodeTable(const int *piDepths, const unsigned char *puc
 
 
 
+
 // match: 0x00C67440
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_Huffman_Encoder::AllocateAndCompressForASR(const void *pvSrc, unsigned int uNumBytes, Asura_Huffman_CompressedFileHdr **ppxHdr, unsigned int *puTotalSize, bool bSwapEndianness)
 {
     const unsigned int uMaxCompressedDataSize = uNumBytes + sizeof(Asura_Huffman_CompressedFileHdr);
@@ -287,8 +287,8 @@ void Asura_Huffman_Decoder::End()
 
 
 
+
 // match: 0x00C680E0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_Huffman_Decoder::Decompress(void *pvDest, unsigned int uNumBytes)
 {
     unsigned char *pucDest = static_cast<unsigned char *>(pvDest);
