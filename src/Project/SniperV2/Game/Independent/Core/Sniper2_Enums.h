@@ -97,3 +97,5 @@ enum STORED_WIDGETS {
     GRENADE_INDICATOR_GROUP = 74,
     NUM_STORED_WIDGETS = 75,
 };
+// guess: the PDB names the value; that this header defines it is inferred from its name
+const unsigned int s_uSNIPER2_AI_ALERT_STATE_ENUM_HASH = 0xD36B84F3;

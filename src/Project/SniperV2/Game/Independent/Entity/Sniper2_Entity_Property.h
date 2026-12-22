@@ -18,3 +18,5 @@ const unsigned int SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT = 0x9C9A3590;
 // guess: placement: Sniper2_ServerEntity_PhysicalObject.obj reads sniper2_entity_property.h
 const unsigned int SNIPER2_ENT_PROP_ALLEGIANCE = 0xEAC16301;
 const unsigned int SNIPER2_ENT_PROP_IS_PLAYER = 0x811D042A;
+const unsigned int SNIPER2_ENT_PROP_AI_ALERT_STATE = 0x2423AA43;
+const unsigned int SNIPER2_ENT_PROP_AI_FORCED_TARGET = 0xDE3B92CC;
