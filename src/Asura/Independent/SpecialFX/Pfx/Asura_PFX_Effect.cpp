@@ -1048,8 +1048,8 @@ const Asura_PFX_Source *Asura_PFX_Effect::GetSource(unsigned int uSourceNum) con
     } else {
 
         ASURA_ASSERTF(false, "Source out of range. Creator Guid %u", m_uCreatorGuid);
-        return NULL; }
-
+        return NULL;
+    }
 }
 // match: 0x011EEAC0
 Asura_PFX_Source *Asura_PFX_Effect::GetSource(unsigned int uSourceNum)
@@ -1061,8 +1061,8 @@ Asura_PFX_Source *Asura_PFX_Effect::GetSource(unsigned int uSourceNum)
     } else {
 
         ASURA_ASSERTF(false, "Source out of range. Creator Guid %u", m_uCreatorGuid);
-        return NULL; }
-
+        return NULL;
+    }
 }
 // match: 0x011EEBD0
 void Asura_PFX_Effect::InitialisePhotons()
