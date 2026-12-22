@@ -627,8 +627,8 @@ void Asura_GUIMenu_Menu_Page::RemoveActiveWidget()
     m_pxActiveWidget = NULL;
     m_uHashActiveWidget = 0u;
 }
+
 // match: 0x00F995E0
-// stop: byte-exact; relocation CRC differs on internal label numbering
 bool Asura_GUIMenu_Menu_Page::CanRecieveInput() const
 {
     if (GetState() == 0x20000 || GetState() == 0x80000) {
@@ -1034,8 +1034,8 @@ bool Asura_GUIMenu_Menu_Page::IsWidgetOnMenu(unsigned int uHashId)
     return FindWidget(uHashId) != NULL;
 }
 
+
 // match: 0x00F9AC60
-// stop: byte-exact; relocation CRC differs on internal label/scope numbering
 bool Asura_GUIMenu_Menu_Page::HandleMessage(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
     bool bRet = false;
@@ -1058,14 +1058,12 @@ bool Asura_GUIMenu_Menu_Page::HandleMessage(const Asura_Message_GUIMenu_Notify *
             bRet = OnClicked(pxMessage);
             break;
         case 4:
-            if (pxMessage->uToID != 0u) {
-                if (pxMessage->uToID != GetID()) {
-                    m_uHashActiveWidget = pxMessage->uToID;
-                    m_pxActiveWidget = FindWidget(m_uHashActiveWidget);
+            if (pxMessage->uToID != 0u && pxMessage->uToID != GetID()) {
 
-                    if (m_pxActiveWidget != NULL) {
+                m_uHashActiveWidget = pxMessage->uToID;
+                m_pxActiveWidget = FindWidget(m_uHashActiveWidget);
 
-
+                if (m_pxActiveWidget != NULL) {
 
 
 
@@ -1079,13 +1077,15 @@ bool Asura_GUIMenu_Menu_Page::HandleMessage(const Asura_Message_GUIMenu_Notify *
 
 
 
-                        ASURA_ASSERTF(m_pxActiveWidget->IsWidget(), "initial widget %s on page %s is not widget type", m_pxActiveWidget->GetNameAsChar(), GetNameAsChar());
-                        if (!m_pxActiveWidget->IsWidget()) {
-                            m_pxActiveWidget = NULL;
-                            m_uHashActiveWidget = 0u;
-                        }
+
+
+                    ASURA_ASSERTF(m_pxActiveWidget->IsWidget(), "initial widget %s on page %s is not widget type", m_pxActiveWidget->GetNameAsChar(), GetNameAsChar());
+                    if (!m_pxActiveWidget->IsWidget()) {
+                        m_pxActiveWidget = NULL;
+                        m_uHashActiveWidget = 0u;
                     }
                 }
+
             }
             bRet = OnRollIn(pxMessage);
             break;
@@ -1924,15 +1924,15 @@ bool Asura_GUIMenu_Menu_Page::SelectWidget(unsigned int uWidgetHash)
 
 
 
+
 // match: 0x00F9C4B0
-// stop: byte-exact; relocation CRC differs on internal label numbering
 bool Asura_GUIMenu_Menu_Page::InitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
 {
     unsigned int uTransState;
     unsigned int uContainerCount;
-    if (!IsLayerType()) {
-        return false;
-    }
+    if (!IsLayerType()) { return false; }
+
+
     uTransState = 0x20000;
     m_bTransBack = pxParentPage->IsBackTransitionModeEnabled();
     if (m_bTransBack) {
@@ -1976,8 +1976,8 @@ bool Asura_GUIMenu_Menu_Page::InitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
 
 
 
+
 // match: 0x00F9C730
-// stop: byte-exact; relocation CRC differs on internal label numbering
 bool Asura_GUIMenu_Menu_Page::DeInitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
 {
     Asura_GUIMenu_Root *pxItem;
@@ -1985,9 +1985,9 @@ bool Asura_GUIMenu_Menu_Page::DeInitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
     unsigned int uContainerCount;
     unsigned int u;
     Asura_Message_GUIMenu_Notify xMsg;
-    if (!IsLayerType()) {
-        return false;
-    }
+    if (!IsLayerType()) { return false; }
+
+
     if (!pxParentPage->IsCloseImediateModeEnabled()) {
         uTransState = 0x40000;
         m_bTransBack = pxParentPage->IsBackTransitionModeEnabled();
@@ -1999,8 +1999,8 @@ bool Asura_GUIMenu_Menu_Page::DeInitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
     }
     GetOnDeInitCommand()->Execute(NULL, NULL);
     uContainerCount = GetContainerCount();
-    u = 0u;
-    for (; u < uContainerCount; u = u + 1) {
+    u = 0u; for (; u < uContainerCount; u = u + 1) {
+
         pxItem = m_ppxContainerParts[u];
 
         if (pxItem != NULL) {
@@ -2184,8 +2184,8 @@ bool Asura_GUIMenu_Menu_Page::OnInit(const Asura_Message_GUIMenu_Notify *pxMessa
 
 
 
+
 // match: 0x00F9CFB0
-// stop: byte-exact; relocation CRC differs on internal scope numbering
 bool Asura_GUIMenu_Menu_Page::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
     Asura_GUIMenu_Root *pxItem;
