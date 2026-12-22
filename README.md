@@ -62,7 +62,7 @@ build/tools/match.exe --gate                           # the byte gate
 
 <sub>Left: every function of `SniperV2_CLI_Debug.exe` in address order; green is matched (the byte gate's claimed set), yellow-green is in progress (compiled, not counted), grey is not started. Right: every started unit sized by its functions, in one column per category, filled from the bottom with its matched and in-progress shares; hatched blocks hold the units not started yet.</sub>
 
-57000 of 60942 functions matched (93.5%), 9650 of 10916 KB of code.
+57519 of 60942 functions matched (94.4%), 9880 of 10916 KB of code.
 <!-- status:end -->
 
 </details>
