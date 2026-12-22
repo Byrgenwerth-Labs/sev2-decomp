@@ -50,8 +50,8 @@ public:
     void SetLOSFlags(const unsigned int, const unsigned int);
     // match: 0x00BDE810
     void SetLockTargetAnimFlag(const int iFlag) { m_iLockTargetFlag = iFlag; }
+
     // match: 0x01760330
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_Animation_IK_Chain_LOS::SetLOSFunctor
     template<class T>
     void SetLOSFunctor(T *const pxLOSFunctor) { delete m_pxExternalLOSFunctorWrapper; m_pxExternalLOSFunctorWrapper = new TLOSFunctorWrapper<T>(pxLOSFunctor); }

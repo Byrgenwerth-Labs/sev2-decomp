@@ -212,8 +212,8 @@ void IntVector2PlusEqualsTest::PerformTest()
     xTemp += Asura_IntVector_2(1, 2);
     ASURA_UNITTEST_CHECK_EQUAL(xTemp, Asura_IntVector_2(3, 6));
 }
+
 // match: 0x012F2E30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void IntVector2SubtractionTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, 2), Asura_IntVector_2(2, 4) - Asura_IntVector_2(1, 2));
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(1, -6), Asura_IntVector_2(3, 5) - Asura_IntVector_2(2, 11));
@@ -966,8 +966,8 @@ void Asura_Vector_3UnaryMinusTest::PerformTest()
     ASURA_UNITTEST_CHECK(-xVec123 == xVecMinus123);
 }
 // match: 0x0130A360
-void Asura_Vector_3AdditionTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3AdditionTest::PerformTest() {
     Asura_Vector_3 xVector;
     xVector = xVec123 + xVec123;
     ASURA_UNITTEST_CHECK(xVector == xVec246);
@@ -1465,8 +1465,8 @@ void Asura_Matrix_3x3EqualityTest::PerformTest()
     ASURA_UNITTEST_CHECK(!(xMatrix0 == xMatrix9));
 }
 // match: 0x01316E40
-void Asura_Matrix_3x3InqualityTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Matrix_3x3InqualityTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix0(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_Matrix_3x3 xMatrix1(0.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_Matrix_3x3 xMatrix2(1.0f, 0.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
@@ -2228,8 +2228,8 @@ void Asura_ComplexMultiplyEqualsTest::PerformTest()
 
     ASURA_UNITTEST_CHECK(xC2.GetR() == -10.0f && xC2.GetI() == 10.0f);
 }
-
 // match: 0x013223E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ComplexConjugateTest::PerformTest() {
     Asura_Complex xC1(1.0f, 3.0f);
     xC1.Conjugate();
@@ -3027,8 +3027,8 @@ void OBBConstructorsTest::PerformTest()
     xRes1.MaxX = 4.0f; xRes1.MaxY = 2.0f; xRes1.MaxZ = 2.0f;
     ASURA_UNITTEST_CHECK(xRes1==xRes2);
 }
+
 // match: 0x0132F0A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void OBBBasicAccessorsTest::PerformTest() {
     Asura_Vector_3 xOrigin(0.0f, 0.0f, 0.0f);
     Asura_OBB xObb(1.0f);

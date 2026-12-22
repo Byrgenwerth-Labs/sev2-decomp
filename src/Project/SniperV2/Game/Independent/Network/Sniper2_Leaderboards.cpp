@@ -15,6 +15,7 @@
 #include "Core/Asura_Graph.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "steam/ISteamMatchmaking.h"
 #define SNIPER2_NUM_LEADERBOARDS 31
 // data: 0x019FD0A0
 static const unsigned int g_auLeaderboardNumStats[SNIPER2_NUM_LEADERBOARDS] = {
@@ -110,7 +111,6 @@ static const unsigned int g_axLB5StatIDs[11] = {
     SNIPER2_STATID_TOTAL_DISTANCE_SNIPER_SHOT,
     SNIPER2_STATID_PLAYER_REVIVALS
 };
-
 // data: 0x019FD284
 static const unsigned int g_axLB6StatIDs[13] = {
     SNIPER2_STATID_TOTAL_MISSION_SCORE,

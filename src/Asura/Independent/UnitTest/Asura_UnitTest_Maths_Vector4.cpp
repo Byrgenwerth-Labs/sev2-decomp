@@ -533,8 +533,8 @@ void Asura_AVector4SetXYZWTest::PerformTest()
     xVec4.SetW(7.0f);
     ASURA_UNITTEST_CHECK(xVec4 == xVec4567);
 }
+
 // match: 0x01376790
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector4GetElementTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec1234.GetElement(0u), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec1234.GetElement(1u), 0.0f);
@@ -546,8 +546,8 @@ void Asura_AVector4GetElementTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(7.0f, xVec4567.GetElement(3u), 0.0f);
 }
 // match: 0x013770B0
-void Asura_AVector4SetElementTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector4SetElementTest::PerformTest() {
     Asura_AVector4 xVec4;
 
     xVec4.ZeroW0();
