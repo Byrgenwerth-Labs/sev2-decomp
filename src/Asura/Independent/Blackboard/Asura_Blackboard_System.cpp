@@ -66,8 +66,8 @@ void Asura_Blackboard_System::Reset()
     s_pxInstance->ResetThis();
 }
 // match: 0x013D1BE0
-void Asura_Blackboard_System::Shutdown()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Blackboard_System::Shutdown() {
     s_pxInstance->ShutdownThis();
 
     delete s_pxInstance;

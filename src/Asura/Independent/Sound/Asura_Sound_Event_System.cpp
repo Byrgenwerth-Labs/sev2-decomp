@@ -253,303 +253,303 @@ void Asura_Sound_Event_System::Update()
 }
 
 // match: 0x011BE090
-// stop: incomplete: 3.5KB debug text renderer
+
 void Asura_Sound_Event_System::Debug_RenderEventList(const Asura_Vector_2 &xTopLeft, const Asura_Vector_2 &xBottomRight)
 {
+    Asura_Vector_2 xPos = xTopLeft;
+    const unsigned int uTextCol = Asura_Audio_Debug::GetColour1(1.0f);
+    const unsigned int uMiscCol = Asura_Audio_Debug::GetColour2(1.0f);
+
+    char szBuffer[128];
+
+
+    const float fWidth = xBottomRight.x - xTopLeft.x;
+
+    const unsigned int uNameChars = static_cast<unsigned int>((fWidth * 0.5f) / Asura_Primitive_Render::GetDebugFontWidth());
+    const unsigned int uVolHashColChars = static_cast<unsigned int>((fWidth * 0.2f) / Asura_Primitive_Render::GetDebugFontWidth());
+    const unsigned int uMixerChars = static_cast<unsigned int>((fWidth * 0.3f) / Asura_Primitive_Render::GetDebugFontWidth());
+
+    Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, "Active Sound Events (max %u)       : %u", 300, s_pxActiveEventHandleList->GetNumberOfActiveHandles());
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+
+
+    const Asura_Sound_Event_Instance *apxSortedEvents[300];
+    unsigned int uNumEvents = 0;
+    unsigned int uNumRangeCulledEvents = 0;
+    unsigned int uNumUnreleasedHandles = 0;
+    unsigned int uNumVoices = 0;
+
+    for (unsigned int uCurEvent = 0; uCurEvent < 300; ++uCurEvent)
+    {
+        const Asura_Sound_Event_Instance &xEventInstance = s_pxActiveEventList[uCurEvent];
+        uNumVoices += xEventInstance.GetNumVoices();
+        if ((xEventInstance.IsPlaying() || !xEventInstance.NoExternalHandle()) && !xEventInstance.IsRangeCulled())
+        {
+            if (xEventInstance.GetEvent())
+            {
+                apxSortedEvents[uNumEvents++] = &xEventInstance;
+
+            }
+
+
+
+            else
+            {
+                ++uNumUnreleasedHandles;
+            }
+        }
+        else if (xEventInstance.IsRangeCulled())
+        {
+            ++uNumRangeCulledEvents;
+        }
+    }
+    Asura_SortAndSearch::Quicksort<const Asura_Sound_Event_Instance *>(apxSortedEvents, uNumEvents, CompareEventInstances);
+
+    Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, "Handles used by range culled events : %u", uNumRangeCulledEvents);
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+    Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, "Handles waiting for release         : %u", uNumUnreleasedHandles);
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+    Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, "Audio voices used by events         : %u", uNumVoices);
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+
+    bool bFullBreak = false;
+    unsigned int uTotalControllers = 0;
+    unsigned int uPrevEventHash = 0;
+    for (unsigned int uCurEvent = 0; uCurEvent < uNumEvents; ++uCurEvent)
+    {
+        const Asura_Sound_Event_Instance &xEventInstance = *apxSortedEvents[uCurEvent];
+        const Asura_Sound_Event *pxEvent = xEventInstance.GetEvent();
+
+        ASURA_ASSERT(pxEvent, "no event for active event instance");
+        if (pxEvent)
+        {
+            unsigned int uNumControllers = xEventInstance.GetNumControllers();
+            uTotalControllers += uNumControllers;
+
+
+            unsigned int uHashID = pxEvent->GetHashID();
+            if (uPrevEventHash == uHashID)
+            {
+                continue;
+            }
+            uPrevEventHash = uHashID;
+
+
+            uNumVoices += xEventInstance.GetNumVoices();
+            unsigned int uNumInstances = 1;
+            for (unsigned int uTemp = uCurEvent + 1; uTemp < uNumEvents; ++uTemp)
+            {
+                const Asura_Sound_Event *pxNextEvent = apxSortedEvents[uTemp]->GetEvent();
+                if (!pxNextEvent || pxNextEvent->GetHashID() != uHashID)
+                {
+                    break;
+                }
+                ++uNumInstances;
+                uNumVoices += apxSortedEvents[uTemp]->GetNumVoices();
+                uNumControllers += apxSortedEvents[uTemp]->GetNumControllers();
+            }
+
+            const char *szName = "";
+            const char *szMixerName = "";
+
+            szName = pxEvent->GetName();
+            szMixerName = pxEvent->GetMixerChannelName();
+
+
+
+
+
+            if (uNumInstances > 1)
+            {
+                Asura_PrintfToBfr(szBuffer, "[%u] %s", uNameChars, true, uNumInstances, szName);
+                Asura_Primitive_Render::DrawTextScreenAbs(xPos, uTextCol, szBuffer);
+            }
+            else
+            {
+                Asura_PrintfToBfr(szBuffer, "%s", uNameChars, true, szName);
+                Asura_Primitive_Render::DrawTextScreenAbs(xPos, uTextCol, szBuffer);
+            }
+
+
+            xPos.x = xTopLeft.x + uNameChars * Asura_Primitive_Render::GetDebugFontWidth();
+
+
+
+
+
+
+
+
+
+            Asura_PrintfToBfr(szBuffer, "%Xh", uVolHashColChars, true, pxEvent->GetHashID());
+            Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, szBuffer);
+
+
+
+            xPos.x = xTopLeft.x + (uNameChars + uVolHashColChars) * Asura_Primitive_Render::GetDebugFontWidth();
+            Asura_PrintfToBfr(szBuffer, "%s", uMixerChars, true, szMixerName);
+            Asura_Primitive_Render::DrawTextScreenAbs(xPos, uTextCol, szBuffer);
+
+            xPos.x = xTopLeft.x;
+
+            xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+            if (xPos.y >= xBottomRight.y - Asura_Primitive_Render::GetDebugFontHeight())
+            {
+                break;
+            }
+
+
+
+            unsigned int uNumPlayables = pxEvent->GetNumPlayables();
+
+            for (unsigned int n = 0; n < uNumPlayables; ++n)
+            {
+                const Asura_Sound_Playable *pxPlayable = pxEvent->GetPlayableSound(n);
+
+                if (pxPlayable->IsEvent())
+                {
+                    const Asura_Sound_Event *pxChildEvent = static_cast<const Asura_Sound_Event *>(pxPlayable);
+
+                    ASURA_ASSERT(pxChildEvent, "Could not find playable event");
+
+                    if (pxChildEvent)
+                    {
+                        szMixerName = "";
+
+
+                        szName = pxChildEvent->GetName();
+                        szMixerName = pxChildEvent->GetMixerChannelName();
+
+
+
+
+
+                        Asura_PrintfToBfr(szBuffer, ">> %s", uNameChars, true, szName);
+                        Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, szBuffer);
+
+                        xPos.x = xTopLeft.x + (uNameChars + 1) * Asura_Primitive_Render::GetDebugFontWidth();
+
+                        Asura_PrintfToBfr(szBuffer, "%s", uMixerChars, true, szMixerName);
+                        Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, szBuffer);
+
+                        xPos.x = xTopLeft.x;
+
+                        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+                        if (xPos.y >= xBottomRight.y - Asura_Primitive_Render::GetDebugFontHeight() * 6.0f)
+                        {
+                            bFullBreak = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (bFullBreak)
+            {
+                break;
+            }
+        }
+    }
+
+
+
+    if (!bFullBreak && uNumRangeCulledEvents > 0)
+    {
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+        Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, "Range culled events", uNumUnreleasedHandles);
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+
+        uNumEvents = 0;
+        for (unsigned int uCurEvent = 0; uCurEvent < 300; ++uCurEvent)
+        {
+            const Asura_Sound_Event_Instance &xEventInstance = s_pxActiveEventList[uCurEvent];
+            if (xEventInstance.IsRangeCulled())
+            {
+                apxSortedEvents[uNumEvents] = &xEventInstance;
+                ++uNumEvents;
+            }
+        }
+        Asura_SortAndSearch::Quicksort<const Asura_Sound_Event_Instance *>(apxSortedEvents, uNumEvents, CompareEventInstances);
+
+        uPrevEventHash = 0;
+        for (unsigned int uCurEvent = 0; uCurEvent < uNumEvents; ++uCurEvent)
+        {
+            const Asura_Sound_Event_Instance &xEventInstance = *apxSortedEvents[uCurEvent];
+            const Asura_Sound_Event *pxEvent = xEventInstance.GetEvent();
+
+            ASURA_ASSERT(pxEvent, "no event for active event instance");
+            if (pxEvent)
+            {
+
+                unsigned int uHashID = pxEvent->GetHashID();
+                if (uPrevEventHash == uHashID)
+                {
+                    continue;
+                }
+                uPrevEventHash = uHashID;
+
+
+                uNumVoices += xEventInstance.GetNumVoices();
+                unsigned int uNumInstances = 1;
+                for (unsigned int uTemp = uCurEvent + 1; uTemp < uNumEvents; ++uTemp)
+                {
+                    const Asura_Sound_Event *pxNextEvent = apxSortedEvents[uTemp]->GetEvent();
+                    if (!pxNextEvent || pxNextEvent->GetHashID() != uHashID)
+                    {
+                        break;
+                    }
+                    ++uNumInstances;
+                    uNumVoices += apxSortedEvents[uTemp]->GetNumVoices();
+                }
+
+                const char *szName = "";
+                const char *szMixerName = "";
+
+                szName = pxEvent->GetName();
+                szMixerName = pxEvent->GetMixerChannelName();
+
+
+
+
+
+
+                if (uNumInstances > 1)
+                {
+                    Asura_PrintfToBfr(szBuffer, "[%u] %s", uNameChars, true, uNumInstances, szName);
+                    Asura_Primitive_Render::DrawTextScreenAbs(xPos, uTextCol, szBuffer);
+                }
+                else
+                {
+                    Asura_PrintfToBfr(szBuffer, "%s", uNameChars, true, szName);
+                    Asura_Primitive_Render::DrawTextScreenAbs(xPos, uTextCol, szBuffer);
+                }
+
+
+                xPos.x = xTopLeft.x + (uNameChars + 1) * Asura_Primitive_Render::GetDebugFontWidth();
+                Asura_PrintfToBfr(szBuffer, "%s", uMixerChars, true, szMixerName);
+                Asura_Primitive_Render::DrawTextScreenAbs(xPos, uTextCol, szBuffer);
+
+                xPos.x = xTopLeft.x;
+
+                xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+                if (xPos.y >= xBottomRight.y - Asura_Primitive_Render::GetDebugFontHeight() * 2.0f)
+                {
+                    break;
+                }
+            }
+        }
+    }
+
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+
+
+    if (xPos.y < xBottomRight.y - Asura_Primitive_Render::GetDebugFontHeight())
+    {
+        Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMiscCol, "%u/%u Event Controllers used", uTotalControllers, 128);
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Sound_Event_System::Debug_GetActiveEvents is line 555, but line 565 is the first free one
 // match: 0x011BF480
 void Asura_Sound_Event_System::Debug_GetActiveEvents(unsigned int &uActiveEvents, unsigned int &uMaxEvents)
 {

@@ -6091,8 +6091,8 @@ void Asura_ClientContainerInstance_Corona::SetStrobe(bool bStrobeOn)
 }
 
 
-
 // match: 0x00EB08D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ClientContainerInstance_Corona::UpdateCorona(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
     if (m_iCoronaHandle != -1) {

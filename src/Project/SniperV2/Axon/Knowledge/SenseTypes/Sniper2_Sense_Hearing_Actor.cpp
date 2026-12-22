@@ -157,8 +157,8 @@ bool Sniper2_Sense_Hearing_Actor::HandleMessage(const Asura_Message *pxMessage)
 
     return PARENT::HandleMessage(pxMessage);
 }
-
 // match: 0x014C9C20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
 {
     if (!GetActorKnowledgeSystem()) return;

@@ -412,8 +412,8 @@ void Asura_UnitTest_ChunkSystem::DoStreamTestAsuraTypesRead(Asura_Chunk_Stream &
     xStreamReader >> xAbbTest;
     ASURA_UNITTEST_CHECK(g_xAbb == xAbbTest);
 }
-
 // match: 0x01240320
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_UnitTest_ChunkSystem::DoStreamTestGetPosition(Asura_Chunk_Stream &xStream) {
 
     unsigned int uStartPosition = xStream.GetPosition();

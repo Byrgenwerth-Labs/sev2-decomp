@@ -117,7 +117,7 @@ public:
     // match: 0x015830F0
     static float GetFootstepSoundRangeHigh() { return s_fFootstepSoundRangeHigh; }
     static float GetFullMaskSoundTimeOut();
-    static void SetRenderAll(bool bEnable);
+    static void SetRenderAll(bool bEnable) { s_bRenderAllVar = bEnable; } // match: 0x014E9B30
 
 
     // match: 0x0145E990
@@ -133,7 +133,7 @@ public:
     // match: 0x0146EE40
     static bool GetRenderCollisionAvoidance() { return s_bRenderCollisionAvoidance; }
 
-    static void SetRenderAnimation(bool bEnabled);
+    static void SetRenderAnimation(bool bEnabled) { s_bRenderAnimationVar = bEnabled; } // match: 0x014E9B70
     static void UpdateCoverHeightValues();
 
 

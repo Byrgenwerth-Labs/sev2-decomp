@@ -74,7 +74,7 @@ public:
     bool HasTimedOut() const;
     char *GetClientRequestData() const;
     void ClearClientRequestData();
-    const Asura_Network_Buffer &GetOutgoingBuffer() const;
+    const Asura_Network_Buffer &GetOutgoingBuffer() const { return m_xOutgoingBuffer; } // match: 0x01045120
     static unsigned int Platform_GetMessageDataSize(const unsigned int uMessageID);
     static void Platform_FillMessageData(const unsigned int uMessageID, void *pData);
     static void Platform_ProcessMessageData(const unsigned int uMessageID, const void *pData);

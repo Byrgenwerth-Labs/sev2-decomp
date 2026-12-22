@@ -44,7 +44,7 @@ public:
     }
 
     bool operator<(const Asura_Metatag_Query_Element &) const;
-    bool operator==(const Asura_Metatag_Query_Element &) const;
+    bool operator==(const Asura_Metatag_Query_Element &xOther) const { return !operator!=(xOther); } // match: 0x016F0020
     // match: 0x00C18570
     bool operator!=(const Asura_Metatag_Query_Element &xOther) const
     {
@@ -67,7 +67,7 @@ public:
     // match: 0x00C17C00
     Asura_MetaTag_Query() : m_uNumElements(0u) {}
     bool Reserve(const unsigned int);
-    void Clear();
+    void Clear() { m_uNumElements = 0u; } // match: 0x016F0090
     bool PopBack();
     bool PopFront();
     bool PushFront(const Asura_Metatag_Query_Element &);
@@ -89,12 +89,12 @@ public:
     bool Contains(const unsigned int) const;
     // match: 0x00C182D0
     const Asura_Metatag_Query_Element *GetPointerToBegin() const { return m_axElements; }
-    Asura_Metatag_Query_Element *GetPointerToBegin();
+    Asura_Metatag_Query_Element *GetPointerToBegin() { return m_axElements; } // match: 0x016F0140
     // match: 0x00C18380
     const Asura_Metatag_Query_Element *GetPointerToEnd() const { return &m_axElements[m_uNumElements]; }
     Asura_Metatag_Query_Element *GetPointerToEnd();
     ConstIterator GetBegin() const;
-    Iterator GetBegin();
+    Iterator GetBegin() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToBegin()); } // match: 0x016F00D0
     ConstIterator GetEnd() const;
     Iterator GetEnd();
     void WriteTagsToString(Asura_StringBuffer<256> &, const Asura_MetaTag_Library *) const;

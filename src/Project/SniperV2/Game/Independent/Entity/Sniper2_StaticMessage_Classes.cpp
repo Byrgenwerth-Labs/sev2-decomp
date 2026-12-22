@@ -28,10 +28,10 @@
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
-
-
-
-
+#include "Core/Sniper2_TacticalNavigation.h"
+#include "Animation/Asura_Hierarchy_Tween.h"
+#include "Entity/Container/Asura_ContainerState.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 
@@ -80,8 +80,8 @@ Sniper2_Message_Incoming_Wave_Description *Sniper2_Message_Incoming_Wave_Descrip
 
 
 
-
 // match: 0x0150F600
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_StaticMessage_System::Project_RegisterStaticMessages()
 {
     Asura_StaticMessageNode **ppxNode;

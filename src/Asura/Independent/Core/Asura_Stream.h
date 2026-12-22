@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_Endian.h"
 // vtable: 0x01943F6C
 class Asura_Stream {
 public:
@@ -68,62 +68,62 @@ public:
         return false;
     }
     Asura_Stream &operator<<(const char *);
+    // match: 0x00D67A90
+    Asura_Stream &operator<<(const int iValue)
+    {
+        int iTemp = m_bSwapEndian ? Asura_Endian::SwapBytes(iValue) : iValue;
+
+        WriteData(sizeof(iTemp), &iTemp);
+        return *this;
+    }
+    // match: 0x00D67B80
+    Asura_Stream &operator<<(const unsigned int uValue)
+    {
+        unsigned int uTemp = m_bSwapEndian ? Asura_Endian::SwapBytes(uValue) : uValue;
+
+        WriteData(sizeof(uTemp), &uTemp);
+        return *this;
+    }
+    Asura_Stream &operator<<(const float);
     Asura_Stream &operator<<(char *);
     Asura_Stream &operator<<(const wchar_t);
-    Asura_Stream &operator<<(const unsigned char);
-    Asura_Stream &operator<<(const char);
-    Asura_Stream &operator<<(const unsigned short);
-    Asura_Stream &operator<<(const short);
-    Asura_Stream &operator<<(const float);
-    Asura_Stream &operator<<(const unsigned int);
-    Asura_Stream &operator<<(const int);
 
 
 
 
 
+    // match: 0x00D67C70
+    Asura_Stream &operator<<(const short sValue)
+    {
+        short sTemp = m_bSwapEndian ? Asura_Endian::SwapBytes(sValue) : sValue;
 
+        WriteData(sizeof(sTemp), &sTemp);
+        return *this;
+    }
+    // match: 0x00D67D60
+    Asura_Stream &operator<<(const unsigned short usValue)
+    {
+        unsigned short usTemp = m_bSwapEndian ? Asura_Endian::SwapBytes(usValue) : usValue;
 
+        WriteData(sizeof(usTemp), &usTemp);
+        return *this;
+    }
+    // match: 0x00D67E50
+    Asura_Stream &operator<<(const char cValue)
+    {
+        char cTemp = m_bSwapEndian ? Asura_Endian::SwapBytes(cValue) : cValue;
 
+        WriteData(sizeof(cTemp), &cTemp);
+        return *this;
+    }
+    // match: 0x00D6B270
+    Asura_Stream &operator<<(const unsigned char ucValue)
+    {
+        unsigned char ucTemp = m_bSwapEndian ? Asura_Endian::SwapBytes(ucValue) : ucValue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        WriteData(sizeof(ucTemp), &ucTemp);
+        return *this;
+    }
 
 
 
