@@ -3262,7 +3262,7 @@ void Asura_ClientContainerInstance_Collection::TeleportAndInitialise(const Asura
 
 
     if (!IsOff() && IsEnabled()) {
-        Asura_Bounding_Box xTemp;
+
 
 
         for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
@@ -3275,7 +3275,7 @@ void Asura_ClientContainerInstance_Collection::TeleportAndInitialise(const Asura
             }
         }
 
-
+        Asura_Bounding_Box xTemp;
 
 
         m_xRenderAABB.Reset();
@@ -3320,9 +3320,7 @@ void Asura_ClientContainerInstance_Collection::TeleportTo(const Asura_Vector_3 &
 
     if (!IsOff() && IsEnabled()) {
 
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
 
             Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
 
@@ -3332,6 +3330,8 @@ void Asura_ClientContainerInstance_Collection::TeleportTo(const Asura_Vector_3 &
             }
         }
     }
+
+
     Asura_ClientContainerInstance::TeleportTo(xPosition, xOrientation);
 }
 
@@ -3344,9 +3344,7 @@ void Asura_ClientContainerInstance_Collection::Render(unsigned int uOverallRende
 
     if (!IsOff() && IsEnabled() && CanRender()) {
 
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
 
             Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
 
@@ -3357,6 +3355,8 @@ void Asura_ClientContainerInstance_Collection::Render(unsigned int uOverallRende
         }
     }
 }
+
+
 
 
 
@@ -3392,32 +3392,30 @@ void Asura_ClientContainerInstance_Collection::SetTexturePriority()
 // match: 0x00EA8340
 void Asura_ClientContainerInstance_Collection::RegisterShadow(bool bShadowsDisabled, bool bCSMShadowsDisabled)
 {
+
     if (!IsOff() && IsEnabled()) {
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
             Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
             if (pxChildInstance != NULL) {
+
                 const bool bCanTraverse = pxChildInstance->CanTraverse(Asura_ContainerTraversalFlags(2u));
                 if (bCanTraverse) {
+
                     pxChildInstance->RegisterShadow(bShadowsDisabled, bCSMShadowsDisabled);
                 }
             }
         }
     }
 }
-
-
-
-
 // match: 0x00EA8490
 void Asura_ClientContainerInstance_Collection::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
 {
 
     if (!IsOff() && IsEnabled()) {
 
-        Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+        for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
 
             const Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
 
@@ -3428,6 +3426,8 @@ void Asura_ClientContainerInstance_Collection::RenderWithCallback(Asura_Animatio
         }
     }
 }
+
+
 
 // match: 0x00EA85B0
 bool Asura_ClientContainerInstance_Collection::GetRenderAABB(Asura_Bounding_Box &xAABB) const
@@ -3791,7 +3791,7 @@ bool Asura_ClientContainerInstance_Collection::LOSTest(const Asura_LOS_InputData
 
 
 // match: 0x00EA95A0
-// stop: relocation CRC only: bytes identical; the scope number of the second assert's ucIgnore is one higher in the target, source of the extra scope not found
+// stop: relocation CRC only: bytes identical; the second assert's ucIgnore is scope 33, ours 32; one more scope between the two asserts, no PDB block or line entry shows whose
 void Asura_ClientContainerInstance_Collection::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
 {
     BeginInitialisation(pxParentCollection, xData);
@@ -3799,16 +3799,16 @@ void Asura_ClientContainerInstance_Collection::Initialise(Asura_ClientContainerI
         ResetFlag(0x10);
 
 
-        if (GetContainer().HasMeshOnAnimFinishEvent()) {
-
+        if (GetContainer().HasMeshOnAnimFinishEvent())
+        {
             SetFlag(0x80000);
-
-        } else {
-            if (m_pxParentCollection != NULL && m_pxParentCollection->GetFlag(0x80000)) {
-
-                SetFlag(0x80000);
-            }
         }
+        else
+        if (m_pxParentCollection != NULL && m_pxParentCollection->GetFlag(0x80000))
+        {
+            SetFlag(0x80000);
+        }
+
 
         if (pxParentCollection == NULL) {
 
@@ -3941,9 +3941,7 @@ Asura_ClientContainerInstance *Asura_ClientContainerInstance_Collection::FindFro
 
     if (pxFoundInstance == NULL) {
 
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-
-        for (; xIterator.IsIterating() && pxFoundInstance == NULL; xIterator.Next()) {
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating() && pxFoundInstance == NULL; xIterator.Next()) {
 
             Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
 
@@ -3953,8 +3951,10 @@ Asura_ClientContainerInstance *Asura_ClientContainerInstance_Collection::FindFro
             }
         }
     }
+
     return pxFoundInstance;
 }
+
 
 
 
@@ -4316,45 +4316,45 @@ bool Asura_ClientContainerInstance_Collection::GetGraphColour(Asura_Container_Gr
 {
     const unsigned int uNumGraphColours = m_xCachedChildData.m_ucNumGraphColours;
     if (uNumGraphColours == 0) {
+
+
         return false;
     }
+
+
+
     bool bFound = false;
+
     if (uNumGraphColours > 4) {
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+
+
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
             Asura_ClientContainerInstance *pxChild = Asura_ClientContainerInstance::ConvertChild(xIterator.GetData());
             if (pxChild != NULL && pxChild->GetGraphColour(xOutput)) {
+
                 bFound = true;
+
             }
+
         }
     } else {
+
         for (unsigned int u = 0; u < uNumGraphColours; u++) {
+
             const unsigned int uIndex = m_xCachedChildData.m_aucGraph[u];
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERTF(m_xChildCollection.IsIndexValid(uIndex), "Out of range index (%u)", uIndex);
+
             Asura_ClientContainerInstance *pxChild = Asura_ClientContainerInstance::ConvertChild(m_xChildCollection[uIndex]);
             if (pxChild != NULL && pxChild->GetGraphColour(xOutput)) {
+
                 bFound = true;
             }
         }
     }
+
     return bFound;
 }
-
-
-
 
 
 
@@ -4365,45 +4365,45 @@ bool Asura_ClientContainerInstance_Collection::GetGraphColour(Asura_Container_Gr
 {
     const unsigned int uNumGraphColours = m_xCachedChildData.m_ucNumGraphColours;
     if (uNumGraphColours == 0) {
+
+
         return false;
     }
+
+
+
     bool bFound = false;
+
     if (uNumGraphColours > 4) {
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+
+
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
             Asura_ClientContainerInstance *pxChild = Asura_ClientContainerInstance::ConvertChild(xIterator.GetData());
             if (pxChild != NULL && pxChild->GetGraphColour(xCurrent, xMin, xMax, bGetFinalStateMinMax)) {
+
                 bFound = true;
+
             }
+
         }
     } else {
+
         for (unsigned int u = 0; u < uNumGraphColours; u++) {
+
             const unsigned int uIndex = m_xCachedChildData.m_aucGraph[u];
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERTF(m_xChildCollection.IsIndexValid(uIndex), "Out of range index (%u)", uIndex);
+
             Asura_ClientContainerInstance *pxChild = Asura_ClientContainerInstance::ConvertChild(m_xChildCollection[uIndex]);
             if (pxChild != NULL && pxChild->GetGraphColour(xCurrent, xMin, xMax, bGetFinalStateMinMax)) {
+
                 bFound = true;
             }
         }
     }
+
     return bFound;
 }
-
-
-
 
 
 
@@ -4602,17 +4602,17 @@ void Asura_ClientContainerInstance_Collection::Traverse(Asura_Container_ClientFu
 {
     xFunctor.Process(this);
 
-    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-
-    for (; xIterator.IsIterating() && !xFunctor.IsDone(); xIterator.Next()) {
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating() && !xFunctor.IsDone(); xIterator.Next()) {
 
         const Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
 
         if (pxChildInstance != NULL && pxChildInstance->CanTraverse(xFlags)) {
+
             pxChildInstance->Traverse(xFunctor, xFlags);
         }
     }
 }
+
 // match: 0x00EAC1B0
 void Asura_ClientContainerInstance_Collection::Traverse(Asura_Container_ClientFunctor_NonConst &xFunctor, const Asura_ContainerTraversalFlags &xFlags)
 {
@@ -5278,8 +5278,8 @@ void Asura_ClientContainerInstance_Attachment::OnStateChange()
 
 
 
+
 // match: 0x00EAE300
-// stop: relocation CRC only: bytes identical; the scope numbers of both asserts' ucIgnore are one higher in the target, source of the extra scope not found
 void Asura_ClientContainerInstance_Attachment::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
 {
     BeginInitialisation(pxParentCollection, xData);
@@ -5368,8 +5368,8 @@ void Asura_ClientContainerInstance_Attachment::Initialise(Asura_ClientContainerI
 
 
 
+
 // match: 0x00EAE670
-// stop: relocation CRC only: bytes identical; the scope numbers of both asserts' ucIgnore are one higher in the target, source of the extra scope not found
 bool Asura_ClientContainerInstance_Attachment::ApplyOffset(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOri, Asura_Vector_3 &xNewPosition, Asura_Matrix_3x3 &xNewOri) const
 {
     const Asura_Container_Attachment &xContainer = GetContainer();
@@ -9009,8 +9009,8 @@ bool Asura_ContainerInterface_ClientInstance::LOSTest(const Asura_LOS_InputData 
 // match: 0x00EBC9E0
 void Asura_ContainerInterface_ClientInstance::TraverseMeshes(Asura_Container_ClientFunctor &xFunctor) const
 {
-    Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ClientContainerInstance>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ClientContainerInstance> > xIterator = m_xMeshInstances.BeginIteration();
-    for (; xIterator.IsIterating(); xIterator.Next()) {
+    for (Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ClientContainerInstance>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ClientContainerInstance> > xIterator = m_xMeshInstances.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
         const Asura_ClientContainerInstance &xMesh = xIterator.GetData().operator Asura_ClientContainerInstance const &();
         xFunctor.Process(&xMesh);
     }
@@ -9034,19 +9034,19 @@ Asura_ClientContainerInstance *Asura_ContainerInterface_ClientInstance::FindFrom
     if (iHandle != -1) {
 
 
-        Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ClientContainerInstance>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ClientContainerInstance> > xIterator = m_xMeshInstances.BeginIteration();
+        for (Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ClientContainerInstance>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ClientContainerInstance> > xIterator = m_xMeshInstances.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
 
-        for (; xIterator.IsIterating(); xIterator.Next()) {
             Asura_ClientContainerInstance &xMesh = xIterator.GetData().operator Asura_ClientContainerInstance &();
-
             if (xMesh.FindFromRigidBodyHandle(iHandle)) {
 
                 return &xMesh;
             }
         }
     }
+
     return NULL;
 }
+
 
 
 
