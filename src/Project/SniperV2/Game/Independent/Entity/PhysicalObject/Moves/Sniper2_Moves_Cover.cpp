@@ -97,7 +97,7 @@ bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
                 if (fDotProduct >= Asura_Maths::Cosine(dbg_fLimitForBackwardMove)) {
 
                     m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(Asura_MoveData_PositionInterpolation::STRETCH_MOVEMENT_OFFSET);
-                    uParamID = 0x7483209;
+                    uParamID = uSNIPER2_BP_PARAM_ENTERCOVER_BACK_ANIM;
 
                 } else {
 
@@ -113,26 +113,26 @@ bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
                     }
                     if (xCP.y < 0.0f) {
 
-                        uParamID = 0x28E422EE;
+                        uParamID = uSNIPER2_BP_PARAM_EMERGE_TOCOVER_PLAYER_ALT_ANIM;
 
                     } else {
 
-                        uParamID = 0xADB263C0;
+                        uParamID = uSNIPER2_BP_PARAM_EMERGE_TOCOVER_PLAYER_ANIM;
                     }
                 }
 
             } else {
 
-                uParamID = 0x1E45F257;
+                uParamID = uSNIPER2_BP_PARAM_ENTERCOVER_CROUCHED_ANIM;
             }
 
         } else if (xActor.IsEmergedRight()) {
 
-            uParamID = 0x35EB2523;
+            uParamID = uSNIPER2_BP_PARAM_EMERGE_TOCOVER_RIGHT_ANIM;
 
         } else {
 
-            uParamID = 0x5BB0369A;
+            uParamID = uSNIPER2_BP_PARAM_EMERGE_TOCOVER_LEFT_ANIM;
         }
 
     } else {
@@ -142,11 +142,11 @@ bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
 
             if (xActor.IsStandUp()) {
 
-                uParamID = 0x3689E7A5;
+                uParamID = uSNIPER2_BP_PARAM_RUN_TO_COVER_ANIM;
 
             } else {
 
-                uParamID = 0xC4E69A7E;
+                uParamID = uSNIPER2_BP_PARAM_RUN_TO_COVER_CROUCHED_ANIM;
 
 
             }
@@ -154,15 +154,15 @@ bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
         } else if (fDotProduct > 0.0f) {
 
             fDurationPortion = dbg_fEnterCoverBackAnimPortion;
-            uParamID = 0x7483209;
+            uParamID = uSNIPER2_BP_PARAM_ENTERCOVER_BACK_ANIM;
         }
         else if (xActor.IsStandUp()) {
 
-            uParamID = 0x35CE3A71;
+            uParamID = uSNIPER2_BP_PARAM_ENTERCOVER_ANIM;
 
         } else {
 
-            uParamID = 0x1E45F257;
+            uParamID = uSNIPER2_BP_PARAM_ENTERCOVER_CROUCHED_ANIM;
         }
 
 
@@ -320,7 +320,7 @@ bool Sniper2_Move_ExitCover::Start(const Asura_Msg_Move *pxStartMsg)
 
         if (xActor.IsEmergedFromCover()) {
 
-            uParamID = 0xCC8ACC4F;
+            uParamID = uSNIPER2_BP_PARAM_CROUCH_TO_STAND_ANIM;
 
         } else {
 
@@ -328,20 +328,20 @@ bool Sniper2_Move_ExitCover::Start(const Asura_Msg_Move *pxStartMsg)
 
                 if (pxMsg->GetBaseDirection().GetZ() > 0.0f)
 
-                    uParamID = 0x5656A6FB;
+                    uParamID = uSNIPER2_BP_PARAM_COVER_TORUN_CROUCHED_F_ANIM;
 
                 else if (pxMsg->GetBaseDirection().GetZ() < 0.0f) {
 
-                    uParamID = 0x4F83447F;
+                    uParamID = uSNIPER2_BP_PARAM_COVER_TORUN_CROUCHED_B_ANIM;
 
                 } else {
 
-                    uParamID = 0x960F1702;
+                    uParamID = uSNIPER2_BP_PARAM_COVER_TORUN_CROUCHED_ANIM;
                 }
 
             } else {
 
-                uParamID = 0x31A89E51;
+                uParamID = uSNIPER2_BP_PARAM_EXITCOVER_CROUCHED_ANIM;
             }
         }
     }
@@ -585,10 +585,10 @@ bool Sniper2_Move_Cover_StopAtEnd::Start(const Asura_Msg_Move *pxStartMsg)
         return false;
     }
 
-    unsigned int uParamHashID = 0xA782A5FD;
+    unsigned int uParamHashID = uSNIPER2_BP_PARAM_COVER_STEP_LEFT_ANIM;
     if (xActor.IsFacingLeftInCover()) {
 
-        uParamHashID = 0x6466A220;
+        uParamHashID = uSNIPER2_BP_PARAM_COVER_STEP_RIGHT_ANIM;
     }
 
     if (!SetAnimHashIDFromMovesBlueprint(uParamHashID)) {
@@ -641,7 +641,7 @@ bool Sniper2_Move_CoverEmerge::Start(const Asura_Msg_Move *pxStartMsg)
 
         m_bIsRight = false;
         m_bIsLeft = false;
-        uParamID = 0x83C359FF;
+        uParamID = uSNIPER2_BP_PARAM_COVER_EMERGE_TOP_ANIM;
 
     } else {
 
@@ -649,19 +649,19 @@ bool Sniper2_Move_CoverEmerge::Start(const Asura_Msg_Move *pxStartMsg)
         m_bIsLeft = xActor.IsAtEndOfCover() && xActor.IsFacingLeftInCover();
         if (m_bIsLeft) {
 
-            uParamID = 0x566E1C85;
+            uParamID = uSNIPER2_BP_PARAM_COVER_EMERGE_LEFT_ANIM;
 
         } else if (m_bIsRight) {
 
-            uParamID = 0x92E9FC98;
+            uParamID = uSNIPER2_BP_PARAM_COVER_EMERGE_RIGHT_ANIM;
 
         } else {
 
-            uParamID = 0x83C359FF;
+            uParamID = uSNIPER2_BP_PARAM_COVER_EMERGE_TOP_ANIM;
         }
     }
 
-    if (uParamID == 0x83C359FF && xActor.IsPlayer()) {
+    if (uParamID == uSNIPER2_BP_PARAM_COVER_EMERGE_TOP_ANIM && xActor.IsPlayer()) {
 
         Asura_Vector_3 xLookDir;
         xActor.GetLookDirection(xLookDir);
@@ -670,11 +670,11 @@ bool Sniper2_Move_CoverEmerge::Start(const Asura_Msg_Move *pxStartMsg)
         Asura_Vector_3 xCP = xLookDir ^ pxMsg->GetBaseDirection();
         if (xCP.y > 0.0f) {
 
-            uParamID = 0xB4347D04;
+            uParamID = uSNIPER2_BP_PARAM_COVER_EMERGETOP_PLAYERALT_ANIM;
 
         } else {
 
-            uParamID = 0xFC836EEA;
+            uParamID = uSNIPER2_BP_PARAM_COVER_EMERGETOP_PLAYER_ANIM;
         }
     }
 
