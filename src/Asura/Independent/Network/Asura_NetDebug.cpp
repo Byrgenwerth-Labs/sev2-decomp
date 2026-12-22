@@ -1158,28 +1158,28 @@ void Asura_NetDebug_TrafficStats::RecordMessageInfo(unsigned int uMsgID, unsigne
 // match: 0x01040B20
 void Asura_NetDebug_TrafficStats::RecordMessageInfo_Internal(Asura_Collection_Map<unsigned int, Asura_NetDebug_PacketStatContainer> &xPacketStore, Asura_Collection_Vector<unsigned int> &xFixedList, unsigned int uValue, unsigned int uSizeInBytes, bool bGuaranteed, bool bNetMsg)
 {
-
-    Collection_Map_PacketStat::Iterator xIterator = xPacketStore.FindIterator(uValue);
-    if (xIterator.IsValid())
     {
-        xIterator.GetData().RecordMessageInfo(s_uActiveBufferIndex, uSizeInBytes, bGuaranteed, bNetMsg);
-    }
-
-
-    else
-    {
-        Asura_NetDebug_PacketStatContainer xNewPacketStatContainer;
-        xNewPacketStatContainer.RecordMessageInfo(s_uActiveBufferIndex, uSizeInBytes, bGuaranteed, bNetMsg);
-        xPacketStore.Insert(uValue, xNewPacketStatContainer);
-
-
-        if (!xFixedList.Contains(uValue))
-
+        Collection_Map_PacketStat::Iterator xIterator = xPacketStore.FindIterator(uValue);
+        if (xIterator.IsValid())
         {
-            xFixedList.PushBack(uValue);
+            xIterator.GetData().RecordMessageInfo(s_uActiveBufferIndex, uSizeInBytes, bGuaranteed, bNetMsg);
+        }
+
+
+        else
+        {
+            Asura_NetDebug_PacketStatContainer xNewPacketStatContainer;
+            xNewPacketStatContainer.RecordMessageInfo(s_uActiveBufferIndex, uSizeInBytes, bGuaranteed, bNetMsg);
+            xPacketStore.Insert(uValue, xNewPacketStatContainer);
+
+
+            if (!xFixedList.Contains(uValue))
+
+            {
+                xFixedList.PushBack(uValue);
+            }
         }
     }
-
 }
 // match: 0x010410C0
 bool Asura_NetDebug_TrafficStats::ConsoleCmd_EnableTrafficStats(bool bEnable, bool bInterrogate, bool bHelp)
@@ -1742,8 +1742,8 @@ void Asura_NetDebug_TrafficStats::Render()
                     }
                 }
             }
+            break;
         }
-        break;
     case DISPLAY_MEAN_SIZE_PER_MESSAGE_BY_MESSAGE_TYPE:
         {
             fMin = 0.0f;
@@ -1765,8 +1765,8 @@ void Asura_NetDebug_TrafficStats::Render()
                     }
                 }
             }
+            break;
         }
-        break;
     case DISPLAY_MEAN_SIZE_PER_MESSAGE_BY_ENTITY_TYPE:
         {
             if (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_TCP)
@@ -1794,8 +1794,8 @@ void Asura_NetDebug_TrafficStats::Render()
                     }
                 }
             }
+            break;
         }
-        break;
     case DISPLAY_TOTAL_BANDWIDTH_PLUS_PER_MACHINE:
         {
             bool bUDP = (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_UDP);
@@ -1872,8 +1872,8 @@ void Asura_NetDebug_TrafficStats::Render()
                     }
                 }
             }
+            break;
         }
-        break;
     case DISPLAY_LATENCY_PER_MACHINE:
     case DISPLAY_PACKETLOSS_PER_MACHINE:
     case DISPLAY_OUTGOING_BUFFER_USAGE_PER_MACHINE:
@@ -1914,15 +1914,15 @@ void Asura_NetDebug_TrafficStats::Render()
                                 fLatency = fMax;
                             }
                             RenderBar(fMin, fMax, 0.0f, fLatency, xMachineName.GetString(), 0xFFFFFFFF, -1.0f);
+                            break;
                         }
-                        break;
                     case DISPLAY_PACKETLOSS_PER_MACHINE:
                         {
                             float fPacketLoss = pxMachine->GetPacketLossPercent();
                             fPacketLoss = Asura_Maths::ClampToRange<float>(fPacketLoss, fMin, fMax);
                             RenderBar(fMin, fMax, 0.0f, fPacketLoss, xMachineName.GetString(), 0xFFFFFFFF, -1.0f);
+                            break;
                         }
-                        break;
                     case DISPLAY_OUTGOING_BUFFER_USAGE_PER_MACHINE:
                         {
                             Asura_NetConnection *pxConnection = pxMachine->GetConnectionHandle();
@@ -1933,8 +1933,8 @@ void Asura_NetDebug_TrafficStats::Render()
                                 const float fPeakUsage = xOutgoing.GetPeakBufferUsage(false) * 100.0f;
                                 RenderBar(fMin, fMax, 0.0f, fUsage, xMachineName.GetString(), 0xFFFFFFFF, fPeakUsage);
                             }
+                            break;
                         }
-                        break;
                     default:
 
 
@@ -2039,8 +2039,8 @@ void Asura_NetDebug_TrafficStats::Render()
                     }
                 }
             }
+            break;
         }
-        break;
     default:
         {
 
@@ -2412,8 +2412,8 @@ float Asura_NetDebug_TrafficStats::GetAbsolutePeak(const Asura_Collection_Map<un
 {
     float fMax = 0.0f;
 
-    for (Collection_Map_PacketStat::ConstIterator xIterator = xPacketStore.BeginIteration(); !xIterator.IsDone(); xIterator.Next())
-
+    Collection_Map_PacketStat::ConstIterator xIterator = xPacketStore.BeginIteration();
+    for (; !xIterator.IsDone(); xIterator.Next())
     {
         fMax = Asura_Maths::Max<float>(fMax, xIterator.GetData().GetAbsolutePeakData().GetValue(eValue));
     }
@@ -2426,8 +2426,8 @@ float Asura_NetDebug_TrafficStats::GetMaxMaxSizePerMessageID()
     unsigned int uBufferIndex = s_uActiveBufferIndex ^ 1;
     float fMax = 0.0f;
 
-    for (Collection_Map_PacketStat::ConstIterator xIterator = s_xPacketStoreByMessageType.BeginIteration(); !xIterator.IsDone(); xIterator.Next())
-
+    Collection_Map_PacketStat::ConstIterator xIterator = s_xPacketStoreByMessageType.BeginIteration();
+    for (; !xIterator.IsDone(); xIterator.Next())
     {
         const Asura_NetDebug_PacketStat &xData = xIterator.GetData().GetBuffer(uBufferIndex);
 
@@ -2445,8 +2445,8 @@ float Asura_NetDebug_TrafficStats::GetMaxMaxSizePerEntityClass()
     unsigned int uBufferIndex = s_uActiveBufferIndex ^ 1;
     float fMax = 0.0f;
 
-    for (Collection_Map_PacketStat::ConstIterator xIterator = s_xPacketStoreByEntityType.BeginIteration(); !xIterator.IsDone(); xIterator.Next())
-
+    Collection_Map_PacketStat::ConstIterator xIterator = s_xPacketStoreByEntityType.BeginIteration();
+    for (; !xIterator.IsDone(); xIterator.Next())
     {
         const Asura_NetDebug_PacketStat &xData = xIterator.GetData().GetBuffer(uBufferIndex);
 

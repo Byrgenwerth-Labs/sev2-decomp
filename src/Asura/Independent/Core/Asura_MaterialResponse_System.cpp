@@ -159,8 +159,8 @@ void Asura_MaterialResponse_System::Update()
 
         s_xAnimatedMaterials.Clear();
 
-        MaterialCollection::ConstIterator xIterator(s_xMaterialResponses.GetBegin());
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+        for (MaterialCollection::ConstIterator xIterator(s_xMaterialResponses.GetBegin()); xIterator.IsIterating(); xIterator.Next())
+        {
             const Asura_MaterialResponse &xMaterial = xIterator.GetData();
             const unsigned int uAnimationHash = xMaterial.GetTextureAnim();
 
@@ -178,8 +178,8 @@ void Asura_MaterialResponse_System::Update()
     }
 
 
-    AnimatedMaterialCollection::Iterator xMaterialIt = s_xAnimatedMaterials.GetBegin();
-    for (; xMaterialIt.IsIterating(); xMaterialIt.Next()) {
+    for (AnimatedMaterialCollection::Iterator xMaterialIt = s_xAnimatedMaterials.GetBegin(); xMaterialIt.IsIterating(); xMaterialIt.Next())
+    {
         const unsigned int uKey = xMaterialIt.GetKey();
         const Asura_MaterialResponse &xMaterial = xMaterialIt.GetData();
         unsigned short *pusPolyFlags = s_xMaterialPolygonFlags.Find(uKey);
