@@ -3,8 +3,8 @@
 #include "Core/Asura_StringBuffer.h"
 #include "Core/Asura_TextureManagement.h"
 #include "Core/Asura_Timers.h"
+#include "ChunkSystem/Asura_Chunk_ResourceFile.h"
 class Asura_Animation;
-
 class Asura_Semaphore;
 class Asura_String;
 
