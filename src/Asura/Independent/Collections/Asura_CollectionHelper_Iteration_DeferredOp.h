@@ -38,9 +38,9 @@ template <typename TIterator> class Asura_IteratorAdapter_DeferredOp;
 
 
 
-
-
-
+// vtable: 0x019A8E4C
+// vtable: 0x019A8E58
+// vtable: 0x019A8E64
 template <typename TCollection>
 class Asura_Collection_DeferredOp_Base {
 public:
@@ -66,9 +66,9 @@ protected:
 
 
 
-
-
-
+// vtable: 0x019A8DC8
+// vtable: 0x019A8DF8
+// vtable: 0x019A8E28
 template <typename TCollection>
 class Asura_Collection_DeferredOp_Clear : public Asura_Collection_DeferredOp_Base<TCollection> {
     Asura_Collection_DeferredOp_Clear(const Asura_Collection_DeferredOp_Clear<TCollection> &);
@@ -99,7 +99,7 @@ public:
 
 
 
-
+// vtable: 0x019A8E88
 template <typename TCollection, typename TKey>
 class Asura_Collection_DeferredOp_Key : public Asura_Collection_DeferredOp_Base<TCollection> {
 protected:
@@ -133,8 +133,8 @@ protected:
 
 
 
-
-
+// vtable: 0x019A8E70
+// vtable: 0x019A8E7C
 template <typename TCollection, typename TData>
 class Asura_Collection_DeferredOp_Data : public Asura_Collection_DeferredOp_Base<TCollection> {
 protected:
@@ -166,7 +166,7 @@ protected:
 
 
 
-
+// vtable: 0x019A8E34
 template <typename TCollection, typename TKey>
 class Asura_Collection_DeferredOp_EraseKey : public Asura_Collection_DeferredOp_Key<TCollection, TKey> {
     Asura_Collection_DeferredOp_EraseKey(const Asura_Collection_DeferredOp_EraseKey<TCollection, TKey> &);
@@ -200,8 +200,8 @@ public:
 
 
 
-
-
+// vtable: 0x019A8DD4
+// vtable: 0x019A8E04
 template <typename TCollection, typename TData>
 class Asura_Collection_DeferredOp_EraseData : public Asura_Collection_DeferredOp_Data<TCollection, TData> {
     Asura_Collection_DeferredOp_EraseData(const Asura_Collection_DeferredOp_EraseData<TCollection, TData> &);
@@ -268,7 +268,7 @@ public:
 
 
 
-
+// vtable: 0x019A8E40
 template <typename TCollection, typename TKey, typename TData>
 class Asura_Collection_DeferredOp_InsertKeyData : public Asura_Collection_DeferredOp_Key<TCollection, TKey> {
     const TData &m_xData;
@@ -306,8 +306,8 @@ public:
 
 
 
-
-
+// vtable: 0x019A8DEC
+// vtable: 0x019A8E1C
 template <typename TCollection, typename TData>
 class Asura_Collection_DeferredOp_PushBackData : public Asura_Collection_DeferredOp_Data<TCollection, TData> {
     Asura_Collection_DeferredOp_PushBackData(const Asura_Collection_DeferredOp_PushBackData<TCollection, TData> &);
@@ -340,8 +340,8 @@ public:
 
 
 
-
-
+// vtable: 0x019A8DE0
+// vtable: 0x019A8E10
 template <typename TCollection, typename TData>
 class Asura_Collection_DeferredOp_PushFrontData : public Asura_Collection_DeferredOp_Data<TCollection, TData> {
     Asura_Collection_DeferredOp_PushFrontData(const Asura_Collection_DeferredOp_PushFrontData<TCollection, TData> &);
@@ -953,7 +953,7 @@ bool Asura_SortedCollection_DeferredOpMediator<TCollection>::RegisterOperation_E
 template <typename TCollection>
 bool Asura_SortedCollection_DeferredOpMediator<TCollection>::RegisterOperation_Insert(const KeyType &xKey, const DataType &xData)
 {
-    DeferredOp *pxNewOperation = new Asura_Collection_DeferredOp_InsertKeyData<TCollection, KeyType, DataType>(xKey, xData);
+    DeferredOp *pxNewOperation = new Asura_Collection_DeferredOp_InsertKeyData<TCollection, typename TCollection::KeyType, DataType>(xKey, xData);
 
     if (this->m_xDeferredOperations.PushBack(pxNewOperation))
     {
