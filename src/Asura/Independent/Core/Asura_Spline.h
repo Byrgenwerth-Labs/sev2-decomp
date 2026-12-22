@@ -61,10 +61,10 @@ template <typename T> void RemoveCollectionElement(Asura_Collection_Vector<T> &x
 
 }
 // pdbx: 0x3F79, 60 bytes (instantiated as Asura_Spline<Asura_Vector_3>)
+// vtable: 0x0191A8AC
 template <typename T>
 class Asura_Spline {
 public:
-
 
     // match: 0x00B494F0
     Asura_Spline()

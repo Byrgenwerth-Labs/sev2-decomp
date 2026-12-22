@@ -1325,11 +1325,11 @@ private:
 // vtable: 0x01976598
 // vtable: 0x019765D0
 // vtable: 0x01976528
+// vtable: 0x01976608
+// vtable: 0x01976640
 template<class R, class A1, class A2, class A3>
-class Asura_Callback_Base_3Arg {
-public:
+class Asura_Callback_Base_3Arg { public:
     // match: 0x01012510
-
     virtual ~Asura_Callback_Base_3Arg() { }
     virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone() const = 0;
     virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone(void *) const = 0;
