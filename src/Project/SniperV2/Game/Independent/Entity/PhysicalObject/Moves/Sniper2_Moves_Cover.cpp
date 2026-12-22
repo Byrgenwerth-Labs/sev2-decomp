@@ -304,9 +304,9 @@ Sniper2_Move_ExitCover::Sniper2_Move_ExitCover(Asura_Movement_System &xParentSys
     SetTweenData(0.15f, 0.2f, false);
     m_bSupportCanTweenFlag = true;
 }
+
 // match: 0x015B8FA0
-bool Sniper2_Move_ExitCover::Start(const Asura_Msg_Move *pxStartMsg)
-{
+bool Sniper2_Move_ExitCover::Start(const Asura_Msg_Move *pxStartMsg) {
 
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
     const Sniper2_Msg_MoveStart *pxMsg = static_cast<const Sniper2_Msg_MoveStart *>(pxStartMsg);

@@ -17,8 +17,8 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *, unsigned int, Asura_AVecto
 {
     return 0;
 }
+
 // match: 0x010DEE30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
     float fDot0 = (pxInVertices[0] * xPlaneNormal) + fPlaneConstant;
@@ -902,8 +902,8 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetLargestHalfExtent() const
     }
     return Asura_Maths::ZeroAVector3;
 }
+
 // match: 0x010E8440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Physics_CCD::GetInitialVector
 Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, const bool bSwept)
 {

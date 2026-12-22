@@ -186,7 +186,7 @@ public:
 
 
 
-protected:
+protected: friend class Asura_Animation;
     Asura_AnimationAttachment();
     Asura_AnimationAttachment(const Asura_AnimationAttachment *);
 

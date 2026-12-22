@@ -7,7 +7,8 @@ class Asura_Vector_3;
 class Asura_LOS_InputData {
 public:
     Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore);
-    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange);
+    // match: 0x00B7CC20
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange) { Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange); }
     Asura_LOS_InputData(const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int, const bool);
     Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly);
     Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore);
@@ -28,7 +29,8 @@ public:
     void SetIgnoreNonStaticContainers(bool);
     bool GetIgnoreNonStaticContainers() const;
     void SetUpdateAnimationBoneData(bool);
-    bool GetUpdateAnimationBoneData() const;
+    // match: 0x00B78E50
+    bool GetUpdateAnimationBoneData() const { return m_bUpdateAnimationBoneData; }
     Asura_LOS_InputData &operator=(const Asura_LOS_InputData &xRhs);
     /* 0x0000 */ Asura_Vector_3 m_xOrigin;
     /* 0x000C */ Asura_Vector_3 m_xDirection;
@@ -49,7 +51,6 @@ public:
     /* 0x0030 */ unsigned int m_uPolyFlagsToIgnore;
     /* 0x0034 */ unsigned int m_uPolyFlagsToTestFor;
 };
-
 // guess: Asura_LOS: out-of-line functions in Asura_LOS.cpp (7)
 // pdbx: 0x81D9, 1 bytes
 class Asura_LOS {
@@ -67,7 +68,6 @@ public:
 protected:
     static Asura_LOS_OutputData s_xData;
 };
-
 // guess: Asura_LOS_OutputData: out-of-line functions in Asura_LOS.cpp (1)
 // pdbx: 0x23358, 40 bytes
 class Asura_LOS_OutputData {

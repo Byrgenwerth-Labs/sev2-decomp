@@ -46,3 +46,12 @@ public:
     // match: 0x00B71B90
     static const char *GetFilename(unsigned int uHashID, bool bAssertOnFail) { return NULL; }
 };
+
+class Asura_Universal_HashLookup {
+public:
+    static void Initialise();
+    static void Shutdown();
+    // match: 0x00B71BC0
+    static const char *GetName(unsigned int uHashID, bool bAssertOnFail) { return NULL; }
+    static void AddName(const char *, unsigned int);
+};
