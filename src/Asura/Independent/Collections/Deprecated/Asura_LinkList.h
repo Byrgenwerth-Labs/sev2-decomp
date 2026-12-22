@@ -179,11 +179,11 @@ public:
     }
     // match: 0x00B68FD0
     Asura_ListElt<T> *Front() const { return m_pxFront; }
-    Asura_ListElt<T> *Back() const { return m_pxBack; }
     // match: 0x012EAA50
     void PopFront() { Remove(Front()); }
     // match: 0x00B68C10
     void PopBack() { Remove(Back()); }
+    Asura_ListElt<T> *Back() const { return m_pxBack; }
     // match: 0x013BCBC0
     Asura_ListElt<T> *Find(const T &xToFind) const {
 
