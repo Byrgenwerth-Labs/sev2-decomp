@@ -2748,8 +2748,8 @@ void Sniper2_Bullet_Camera::TriggerInternalDamageEffect(unsigned int uPartIndex)
     }
 }
 
+
 // match: 0x01778F30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Bullet_Camera::AttachBodyPartContainer(unsigned int uPartIndex, const Asura_Blueprint *pxBP, Asura_Animation *pxAnim, const Asura_Container_InputState &xInputState)
 {
     if (pxAnim != NULL && pxBP != NULL)
@@ -3120,8 +3120,8 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
         }
     }
 }
+
 // match: 0x0177A7B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Bullet_Camera::FillDamagedBodyPartOBB(Asura_OBB &xOBB, const Asura_Blueprint &xBP, const Sniper2_ClientEntity_PhysicalObject &xVictim) const
 {
     Asura_AVector3 xOBBExtents = Asura_Maths::ZeroAVector3;

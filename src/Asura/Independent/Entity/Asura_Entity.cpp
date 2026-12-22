@@ -1086,9 +1086,9 @@ void Asura_Entity_Server::SkipDataInChunkStream(Asura_Chunk_Stream &xStream, Asu
     }
 }
 // match: 0x00D71B50
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Entity_Server::ReadFromChunkStream
-void Asura_Entity_Server::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Asura_Entity_Server::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
     xReadHelper.ReadAndCheckVersion(CURRENT_CHUNK_VERSION, ~0u);
     int iVersion = xReadHelper.GetVersion();

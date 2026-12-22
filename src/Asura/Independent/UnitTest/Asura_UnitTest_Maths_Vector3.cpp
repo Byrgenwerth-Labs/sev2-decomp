@@ -213,8 +213,8 @@ void Asura_AVector3SubtractionTest::PerformTest() {
     xVector = xVec123 - xVecMinus123;
     ASURA_UNITTEST_CHECK(xVector == xVec246);
 }
+
 // match: 0x013543C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ScalarMultiplicationTest::PerformTest() {
     Asura_AVector3 xVector;
     xVector = xVec123 * 2.0f;
@@ -226,8 +226,8 @@ void Asura_AVector3ScalarMultiplicationTest::PerformTest() {
     xVector = xVec123 * 0.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(Asura_Maths::ZeroAVector3));
 }
+
 // match: 0x01354710
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ScalarDivisionTest::PerformTest() {
     Asura_AVector3 xVector;
     xVector = xVec246 / 2.0f;
@@ -293,8 +293,8 @@ void Asura_AVector3InequalityTest::PerformTest()
     ASURA_UNITTEST_CHECK(!(xVecMinus123 != xVecMinus123));
     ASURA_UNITTEST_CHECK(xVec123 != xVecMinus123);
 }
+
 // match: 0x013564D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ComparisonsTest::PerformTest() {
 
     ASURA_UNITTEST_CHECK((xVec100 <= xVec100));
@@ -346,8 +346,8 @@ void Asura_AVector3ComparisonsTest::PerformTest() {
 
 
 
-
 // match: 0x01357B50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3VectorTimesEqualsTest::PerformTest()
 {
     Asura_AVector3 xTemp;
@@ -375,8 +375,8 @@ void Asura_AVector3VectorTimesEqualsTest::PerformTest()
     xTemp *= xVec100;
     ASURA_UNITTEST_CHECK(Asura_AVector3(1.0f, 0.0f, 0.0f) == xTemp);
 }
-
 // match: 0x01358130
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3NormaliseTest::PerformTest() {
     Asura_AVector3 xVector(xVec001);
     xVector.Normalise();
