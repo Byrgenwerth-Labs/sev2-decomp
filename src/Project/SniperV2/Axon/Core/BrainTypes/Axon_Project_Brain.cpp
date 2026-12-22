@@ -434,8 +434,8 @@ Axon_Project_Brain::Axon_Project_Brain(Sniper2_Actor_BrainInterface &xOwnerInter
 
     m_xCollisionAvoider.SetBrain(this);
 }
+
 // match: 0x0144A110
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_Project_Brain::~Axon_Project_Brain() {
     if (m_pxKnowledgeSystem) {
 
@@ -2102,8 +2102,8 @@ Asura_String Axon_Project_Brain::GetBehaviourName(const unsigned int uBehaviourT
 
 #include "Core/Asura_MemoryManagement_DebugOff.h"
 // match: 0x01450450
-Axon_Behaviour *Axon_Project_Brain::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Axon_Behaviour *Axon_Project_Brain::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory) {
     switch (uBehaviourType) {
 
 
@@ -2910,8 +2910,8 @@ void Axon_Project_Brain::GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosi
 
 
 
+
 // match: 0x01454960
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition)
 {
     bool bFoundObjectOrPolyToTarget = false;
