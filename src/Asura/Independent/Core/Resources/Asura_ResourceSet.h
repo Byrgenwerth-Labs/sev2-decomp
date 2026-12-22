@@ -264,14 +264,14 @@ inline T *Asura_ResourceSet<T, TKey, NLog2Buckets>::GetResource(TKey xKey)
 
 
 
+// match: 0x00EF1700
+template <typename T, typename TKey, int NLog2Buckets>
+inline T **Asura_ResourceSet<T, TKey, NLog2Buckets>::GetResourceAddress(TKey xKey)
+{
+    ResourceNode *pxResourceNode = LinearSearchForKeyPosition(xKey, GetBucketFromKey(xKey));
 
-
-
-
-
-
-
-
+    return (pxResourceNode != NULL && pxResourceNode->m_xKey == xKey) ? &pxResourceNode->m_pxResource : NULL;
+}
 // match: 0x00CA39B0
 template <typename T, typename TKey, int NLog2Buckets>
 inline bool Asura_ResourceSet<T, TKey, NLog2Buckets>::AddResource(TKey xKey, T &xResource, bool bAssertIfAlreadyInBank)

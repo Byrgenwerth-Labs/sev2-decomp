@@ -62,9 +62,9 @@ public:
     void DeleteAnimation();
     void SetupAnimation();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
-    unsigned int GetAnimFlags() const;
+    unsigned int GetAnimFlags() const { return m_uAnimFlags; } // match: 0x00FD07F0
     unsigned int GetSkinID(unsigned int uSkinIndex) const;
-    unsigned int GetAnimID() const;
+    unsigned int GetAnimID() const { return m_uAnimID; } // match: 0x00FD0830
     Asura_Animation *GetAnim() const;
     const Asura_Vector_3 &GetCameraOffset() const;
     const Asura_Euler_3 &GetRotationSpeed() const;

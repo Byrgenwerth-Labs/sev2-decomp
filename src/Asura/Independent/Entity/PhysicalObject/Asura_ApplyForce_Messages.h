@@ -43,7 +43,7 @@ public:
     unsigned int GetPlaySoundHash() const;
     // match: 0x0160AFB0
     unsigned int GetExtraInfoBPHash() const { return m_uExtraInfoBPHash; }
-    bool GetIgnoreMass() const;
+    bool GetIgnoreMass() const { return m_bIgnoreMass; } // match: 0x00ED0750
     void SetDamageAtNearRange(float);
     void SetDamageAtFarRange(float);
     void SetImpulseAtNearRange(float);

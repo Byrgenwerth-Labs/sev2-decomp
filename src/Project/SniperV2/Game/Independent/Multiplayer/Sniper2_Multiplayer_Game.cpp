@@ -733,8 +733,8 @@ bool Sniper2_Multiplayer_Game::CheckEmptyGame()
     return false;
 }
 // match: 0x017ACE00
-bool Sniper2_Multiplayer_Game::CheckAnyPlayerDied()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_Multiplayer_Game::CheckAnyPlayerDied() {
     Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true);
     while (!xIt.Done()) {
 

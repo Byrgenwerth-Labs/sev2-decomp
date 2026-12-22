@@ -1457,8 +1457,8 @@ void Asura_GUIMenu_System::GenerateUniqueElementName(unsigned int uType)
     s_uUniqueElementNumber++;
 }
 
+
 // match: 0x00FB3290
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_GUIMenu_Root *Asura_GUIMenu_System::Create(unsigned int uType, const Asura_Bounding_Rectangle &xRect, bool bAddToList)
 {
     Asura_GUIMenu_Root *pxItem = NULL;

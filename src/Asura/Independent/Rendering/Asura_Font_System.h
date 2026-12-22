@@ -94,7 +94,7 @@ public:
     static bool IsFontLoaded(const char *);
     static bool IsFontLoaded(const unsigned int);
     static bool DoesFontHandleExist(int iFontHandle);
-    static int GetCurrentFontHandle();
+    static int GetCurrentFontHandle() { return s_iCurrentFontHandle; } // match: 0x0103F9A0
     static void SetStartGlyph(int, int);
     static float GetFontHeight();
     static void SetPixelSpacing(float);
