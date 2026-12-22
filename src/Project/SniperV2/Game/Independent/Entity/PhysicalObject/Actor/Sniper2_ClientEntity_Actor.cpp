@@ -996,8 +996,8 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 
-
     // match: 0x01549B70
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // PickupSearchFunctor::operator()
     void operator()(Asura_ClientEntity_PickupObject &xEnginePickup)
     {
@@ -2490,8 +2490,8 @@ void Sniper2_ClientEntity_Actor::UpdateAnimation()
     }
 }
 // match: 0x01550CC0
-bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
         case ASURA_MSG_DESTRUCT:
@@ -4865,7 +4865,7 @@ void Sniper2_ClientEntity_Actor::ApplyBoneDamage(const int iBoneID, const unsign
             m_pxAnimationHandler->SetDamaged(true);
 
 
-            if (false) {
+            if (false) { // RULE-EXCEPTION: R17, target emits xor eax,eax and je around this block
 
 
                 Sniper2_ClientProjectile_GenericProjectile *pxProjectile = Sniper2_ClientProjectile_GenericProjectile::FindEntity(uAttackerGuid);
@@ -4940,8 +4940,8 @@ static float dbg_fConstrainedMovementMaxCorrectionSpeed = 0.3f; // data: 0x01A34
 static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed; // data: 0x01E6437C
 static float dbg_fGravitySlideCompensation = -0.125f; // data: 0x01A34AEC
 // match: 0x0155C700
-void Sniper2_ClientEntity_Actor::UpdateMovement()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_ClientEntity_Actor::UpdateMovement() {
 
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
 
@@ -5114,8 +5114,8 @@ void Sniper2_ClientEntity_Actor::UpdateMovement()
     }
 }
 // match: 0x0155D470
-void Sniper2_ClientEntity_Actor::UpdateAimDirection()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
     Asura_AVector3 xAimDir;
     Asura_Euler_3 xFlatEuler(0.0f, GetCurrentOrientation().Heading(), 0.0f);
 
@@ -5249,8 +5249,8 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection()
     }
 }
 // match: 0x0155E550
-Asura_Quat Sniper2_ClientEntity_Actor::UpdateOrientation()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_Quat Sniper2_ClientEntity_Actor::UpdateOrientation() {
     if (m_pxPhysicsObjectHandler == NULL || m_pxPhysicsObjectHandler->GetPhysicsObject() == NULL) {
 
         ASURA_ASSERT(false, "NULL Pointers, returning Identity.");
@@ -6010,7 +6010,7 @@ void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyT
 
     if (IsDead()) {
 
-        if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
+        if (GetParentGuid() != ASURA_GUID_UNREGISTERED) { // RULE-EXCEPTION: R17, target has je then a lone jmp past the else (+0x2B6): an empty then-branch
 
 
 
