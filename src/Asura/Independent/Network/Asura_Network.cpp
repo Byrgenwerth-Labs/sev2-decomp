@@ -186,30 +186,30 @@ public:
 
 
 
+
     // match: 0x01073190
-    // stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
     void Add(unsigned int uGuid)
     {
         if (uGuid > 1031u) {
+
+
+
             return;
         }
 
-
-
-
         ASURA_ASSERT(!Contains(uGuid), "duplicate guid in recycler");
+
         if (m_uNumEntries < 32u) {
+
             unsigned int uEntry = m_uNumEntries++;
             m_axEntries[uEntry].m_uGuid = uGuid;
             m_axEntries[uEntry].m_uTime = Asura_Timers::GetMSecsSinceStart();
-            return;
+
+        } else {
+
+            ASURA_ASSERT(false, "not enough storage to recycle guid");
         }
-
-
-
-        ASURA_ASSERT(false, "not enough storage to recycle guid");
     }
-
 
     // match: 0x010761A0
     unsigned int Get()
