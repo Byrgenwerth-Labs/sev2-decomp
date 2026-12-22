@@ -103,8 +103,8 @@ void Asura_ServerEntity_WaypointBlockerVolume::PreDestructionShutdown()
     Asura_Entity::PreDestructionShutdown();
 }
 // match: 0x00E931D0
-void Asura_ServerEntity_WaypointBlockerVolume::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_ServerEntity_WaypointBlockerVolume::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
 
 
     PARENT::ReadFromChunkStream(xStream);

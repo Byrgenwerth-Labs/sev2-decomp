@@ -2588,8 +2588,8 @@ void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNe
 
 
 
-
 // match: 0x01125960
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::SetPosition(const Asura_AVector3 &xNewPosition) {
     if (IsStatic()) {
 
@@ -4237,8 +4237,8 @@ void Asura_Physics_RigidBodyInstance::HandleOrientationConstraints() {
     }
 }
 
-
 // match: 0x0112AE00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::SetCollisionTestAABB(bool bUpdateEnvCache) {
 
     m_xBoundingBox.Reset();
