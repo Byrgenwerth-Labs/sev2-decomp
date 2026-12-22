@@ -768,8 +768,8 @@ void Sniper2_Animation_BodyRig::UpdateTurning(float fTime)
 
 
 
+
 // match: 0x014DA9F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Animation_BodyRig::UpdateAimAnims(float fTime)
 {
     Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = m_xOwnerActor.GetAnimationHandler();
@@ -1261,8 +1261,8 @@ void Sniper2_Animation_BodyRig::StopTurnAnim()
     }
 }
 // match: 0x014DCB00
-void Sniper2_Animation_BodyRig::UpdateBlinking()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Animation_BodyRig::UpdateBlinking() {
     m_fBlinkTimer -= Asura_Timers::GetGameTimeSlice();
     switch (m_eBlinkState) {
 

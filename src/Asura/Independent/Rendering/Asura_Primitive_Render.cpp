@@ -193,8 +193,8 @@ bool ReadHeader(unsigned int &uNumBytes, ASURA_DO_COMMAND &eCommand, bool &bWorl
 
 
 
-
 // match: 0x0115CE20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Initialise(const int iMemorySize)
 {
     s_pucListEnd = NULL;
@@ -1168,8 +1168,8 @@ bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
+
 // match: 0x01162160
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool RenderCylinder(const bool bWorldSpace, const bool bIgnoreZBuffer) {
     Asura_Vector_3 xPosition;
     if (!ReadVector(xPosition, false)) {

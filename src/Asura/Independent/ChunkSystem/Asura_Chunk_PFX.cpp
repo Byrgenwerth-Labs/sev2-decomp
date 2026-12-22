@@ -181,8 +181,8 @@ bool Asura_Chunk_PFX_ParticleTemp::Process(Asura_Chunk_Stream &xStream) const
 
 
 
-
 // match: 0x00C43410
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Chunk_PFX_SourceTemp::Process(Asura_Chunk_Stream &xStream) const
 {
     if (Asura_PFX_TemplateStorage<Asura_PFX_Source_Template, 10>::AddExistingTemplateToCurrentBank(m_uNameHash)) {
@@ -274,8 +274,8 @@ bool Asura_Chunk_PFX_EffectTemp::Process(Asura_Chunk_Stream &xStream) const {
 
 
 
+
 // match: 0x00C43B50
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Chunk_PFX_TrailTemp::Process(Asura_Chunk_Stream &xStream) const
 {
     ASURA_ASSERT(0 <= Version && Version <= CHUNK_VERSION, "Wrong version number");
