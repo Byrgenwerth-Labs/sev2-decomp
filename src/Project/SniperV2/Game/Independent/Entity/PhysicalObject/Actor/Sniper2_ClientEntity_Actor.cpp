@@ -1848,8 +1848,8 @@ void Sniper2_ClientEntity_Actor::UpdateFocusDistances()
 
     }
 }
+
 // match: 0x0154E040
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::Update
 void Sniper2_ClientEntity_Actor::Update()
 {
@@ -5113,8 +5113,8 @@ void Sniper2_ClientEntity_Actor::UpdateMovement() {
         }
     }
 }
-
 // match: 0x0155D470
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
     Asura_AVector3 xAimDir;
     Asura_Euler_3 xFlatEuler(0.0f, GetCurrentOrientation().Heading(), 0.0f);

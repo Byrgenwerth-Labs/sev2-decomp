@@ -1,7 +1,7 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Actions/Sniper2_BehaviourParams_BTA_FindPositionBehindNode.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
 
 
 
