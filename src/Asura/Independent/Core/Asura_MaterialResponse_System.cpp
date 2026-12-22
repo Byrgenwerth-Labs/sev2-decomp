@@ -84,58 +84,58 @@ void Asura_MaterialResponse_System::Initialise()
 
 
 
+
 // match: 0x00CB6FB0
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering
 void Asura_MaterialResponse_System::Reset(const bool bFullReset)
 {
     Platform_Reset(bFullReset);
-    MaterialCollection::Iterator xIt = s_xMaterialResponses.GetBegin();
-    while (xIt.IsIterating()) {
+
+
+
+
+
+    for (MaterialCollection::Iterator xIt = s_xMaterialResponses.GetBegin(); xIt.IsIterating();) {
+
         Asura_MaterialResponse &xMR = xIt.GetData();
+
         if (bFullReset || xMR.GetRemoveOnReset()) {
+
             if (&xMR == s_pxDefaultMaterial) {
+
                 s_pxDefaultMaterial = NULL;
             }
-            const unsigned int uKey = xIt.GetKey();
-            s_xMaterialPolygonFlags.Erase(uKey);
-            s_xMaterialResponses.Erase(xIt);
+
+
+
+
+
+
+            {
+                const unsigned int uKey = xIt.GetKey();
+
+                s_xMaterialPolygonFlags.Erase(uKey);
+                s_xMaterialResponses.Erase(xIt);
+            }
+
+
         } else {
+
             xIt.Next();
         }
     }
+
     ResetCurrentOverrideMap();
+
     if (bFullReset) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(s_xMaterialResponses.IsEmpty(), "");
         s_xOverrideMaps.Clear();
     }
+
     s_uNumMaterialsTextureLines = s_iNumTextureLinesForReset;
+
     s_xAnimatedMaterials.Clear();
 }
-
-
 // match: 0x00CB71D0
 void Asura_MaterialResponse_System::Shutdown()
 {
