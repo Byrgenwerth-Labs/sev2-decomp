@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_StringBuffer.h"
-
+#include "Debugging/Asura_DebugOverlay_Modes.h"
 class Asura_AVector3;
 class Asura_Bounding_Box;
 class Asura_Frustum;
