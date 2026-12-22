@@ -172,13 +172,13 @@ inline Asura_Physics_MovementQuery::~Asura_Physics_MovementQuery() { }
 
 // match: 0x00DA3A60
 inline const Asura_AVector3 &Asura_Physics_MovementQuery_Results::GetEndPosition() const { return m_xEndPosition; }
-
-
-
-
-
-
-
-
+// match: 0x00E29ED0
+inline const Asura_AVector3 &Asura_Physics_MovementQuery_Results::GetAllowedDisplacement() const { return m_xAllowedDisplacement; }
+// match: 0x016BB7C0
+inline const Asura_AVector3 &Asura_Physics_MovementQuery_Results::GetLastCollisionNormal() const { return m_xLastCollisionNormal; }
+// match: 0x0159DE20
+inline int Asura_Physics_MovementQuery_Results::GetLastCollidedObjectHandle() const { return m_iLastCollidedObjectHandle; }
+// match: 0x01721620
+inline unsigned int Asura_Physics_MovementQuery_Results::GetLastCollisonFaceFlags() const { return m_uLastCollisionFaceFlags; }
 // match: 0x00DA3AA0
 inline Asura_Physics_MovementQuery_Results::~Asura_Physics_MovementQuery_Results() { }
