@@ -91,7 +91,7 @@ public:
     virtual void DriverIsDismounting(bool bIsFastMethod); // vtable +0x70
     virtual void FrontPassengerIsDismounting(bool bIsFastMethod); // vtable +0x74
     virtual void PassengerIsDismounting(bool bIsFastMethod, bool bIsLeft, bool bIsBack); // vtable +0x78
-    bool IsVehicleDestroyed() const;
+    bool IsVehicleDestroyed() const { return m_bIsDestroyed; } // match: 0x01584540
     void DismountAllPassengers();
     unsigned int GetPassengerGuid(unsigned int uIndex) const;
     void SetPassengerGuid(unsigned int, unsigned int);
