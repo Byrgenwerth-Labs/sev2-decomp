@@ -27,6 +27,8 @@ class Sniper2TestTreeFunctor;
 
 // addr: 0x01A2C030
 extern const char *s_aszAIConnectionFlagsStrings[5];
+// addr: 0x01A3C9F0
+extern const Asura_Vector_3 s_axNormalTable[255];
 
 enum ASURA_AI_CONNECTION_FLAGS {
     ASURA_AI_CONNECTION_FLAGS_BLOCKED = 1,
@@ -37,8 +39,6 @@ enum ASURA_AI_CONNECTION_FLAGS {
     ASURA_AI_CONNECTION_FLAGS_BEGIN_PROJECT_SPECIFIC = 256,
 };
 struct Asura_AI_NavConnection {
-
-
 
 
 

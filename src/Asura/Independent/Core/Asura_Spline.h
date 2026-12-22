@@ -374,8 +374,8 @@ void Asura_Spline<T>::SetPointPositions(unsigned int uNumberOfPoints, const T *p
 
     OnChanged();
 }
-
-template <typename T> void Asura_Spline<T>::CalculateEndControlPoints() // match: 0x00B49CA0
+// match: 0x00B49CA0
+template <typename T> void Asura_Spline<T>::CalculateEndControlPoints()
 {
     ASURA_ASSERT((m_xPositions.GetSize() > 0), "No positions");
     if (m_uNumberOfPoints < 4) return;
@@ -383,8 +383,8 @@ template <typename T> void Asura_Spline<T>::CalculateEndControlPoints() // match
     m_xPositions[0] = m_xPositions[1] * 2.0f - m_xPositions[2];
     m_xPositions[m_uNumberOfPoints - 1] = m_xPositions[m_uNumberOfPoints - 2] * 2.0f - m_xPositions[m_uNumberOfPoints - 3];
 }
-
-template <typename T> bool Asura_Spline<T>::AddPoint(const unsigned int uIndexAfter, const T &xPosition) // match: 0x00B49E50
+// match: 0x00B49E50
+template <typename T> bool Asura_Spline<T>::AddPoint(const unsigned int uIndexAfter, const T &xPosition)
 {
     ASURA_ASSERT(0 < uIndexAfter && uIndexAfter < m_uNumberOfPoints - 1, "Index out of range");
     if (!AddCollectionElement<T>(m_xPositions, xPosition, uIndexAfter)) return false;
@@ -398,8 +398,8 @@ template <typename T> bool Asura_Spline<T>::AddPoint(const unsigned int uIndexAf
     OnChanged();
     return true;
 }
-
-template <typename T> void Asura_Spline<T>::RemovePoint(const unsigned int uIndex) // match: 0x00B49FB0
+// match: 0x00B49FB0
+template <typename T> void Asura_Spline<T>::RemovePoint(const unsigned int uIndex)
 {
     ASURA_ASSERT(m_uNumberOfPoints >= 4, "Must leave at least 3 control points in a spline");
     if (m_uNumberOfPoints <= 3)
@@ -479,17 +479,17 @@ template <typename T> void Asura_Spline<T>::OnChanged()
 
 
 
+// match: 0x00B4C700
+template <typename T> void Asura_Spline<T>::GetPositionInSection(unsigned int uSection, float fLerpValue, T &xOutput) const
+{
+    const bool bStraightBefore = uSection > 0 ? (m_xSectionFlags[uSection - 1] & 1) != 0 : false;
+    const bool bStraight = (m_xSectionFlags[uSection] & 1) != 0;
+    const bool bStraightAfter = uSection < m_uNumberOfPoints - 3 ? (m_xSectionFlags[uSection + 1] & 1) != 0 : false;
 
-
-
-
-
-
-
-
-
-
-
+    Asura_Maths::CalcCatmullRomPosition<T>(
+        m_xPositions[uSection], m_xPositions[uSection + 1], m_xPositions[uSection + 2], m_xPositions[uSection + 3],
+        fLerpValue, bStraightBefore, bStraight, bStraightAfter, xOutput);
+}
 
 // GetTangentInSection not defined: GetTangentInSection (0x00DF1CD0) needs Asura_Maths::CalcCatmullRomTangent (0x00DF1E70) in PCH header Asura_Maths.h; any addition there shifts the PCH $T count (temp-layout DIFF in MarkerPointData, FlowGraph_Nodes)
 

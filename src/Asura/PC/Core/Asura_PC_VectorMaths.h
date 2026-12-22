@@ -2637,13 +2637,29 @@ class Asura_Bounding_Box;
 
 class Asura_Ray {
 public:
-    Asura_Ray(const Asura_Vector_3 &, const Asura_Vector_3 &);
-    __m128 GetRayOriginX() const;
-    __m128 GetRayOriginY() const;
-    __m128 GetRayOriginZ() const;
-    __m128 GetInvRayDirX() const;
-    __m128 GetInvRayDirY() const;
-    __m128 GetInvRayDirZ() const;
+    // match: 0x00B55050
+    Asura_Ray(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection)
+    {
+        m_xRayOriginX = _mm_set_ps1(xRayOrigin.x);
+        m_xRayOriginY = _mm_set_ps1(xRayOrigin.y);
+        m_xRayOriginZ = _mm_set_ps1(xRayOrigin.z);
+
+        m_xInvRayDirX = _mm_set_ps1(1.0f / xRayDirection.x);
+        m_xInvRayDirY = _mm_set_ps1(1.0f / xRayDirection.y);
+        m_xInvRayDirZ = _mm_set_ps1(1.0f / xRayDirection.z);
+    }
+    // match: 0x00B55A50
+    __m128 GetRayOriginX() const { return m_xRayOriginX; }
+    // match: 0x00B55AC0
+    __m128 GetRayOriginY() const { return m_xRayOriginY; }
+    // match: 0x00B55B30
+    __m128 GetRayOriginZ() const { return m_xRayOriginZ; }
+    // match: 0x00B55BA0
+    __m128 GetInvRayDirX() const { return m_xInvRayDirX; }
+    // match: 0x00B55C10
+    __m128 GetInvRayDirY() const { return m_xInvRayDirY; }
+    // match: 0x00B55C80
+    __m128 GetInvRayDirZ() const { return m_xInvRayDirZ; }
 private:
     __m128 m_xRayOriginX;
     __m128 m_xRayOriginY;
@@ -2655,11 +2671,120 @@ private:
 
 class Asura_QuadAABB {
 public:
-    // addr: 0x00B4F7E0
-    void Set(const Asura_Bounding_Box &, const Asura_Bounding_Box &, const Asura_Bounding_Box &, const Asura_Bounding_Box &);
-    void Set(const Asura_Bounding_Box &);
-    unsigned int TestAABBs(const Asura_QuadAABB &) const;
-    unsigned int TestRay(const Asura_Ray &, float) const;
+    // match: 0x00B54600
+    void Set(const Asura_Bounding_Box &xAABB)
+    {
+        m_xMinX = _mm_set_ps1(xAABB.MinX);
+        m_xMaxX = _mm_set_ps1(xAABB.MaxX);
+
+        m_xMinY = _mm_set_ps1(xAABB.MinY);
+        m_xMaxY = _mm_set_ps1(xAABB.MaxY);
+
+        m_xMinZ = _mm_set_ps1(xAABB.MinZ);
+        m_xMaxZ = _mm_set_ps1(xAABB.MaxZ);
+    }
+
+    // match: 0x00B4F7E0
+    void Set(const Asura_Bounding_Box &xAABB0, const Asura_Bounding_Box &xAABB1, const Asura_Bounding_Box &xAABB2, const Asura_Bounding_Box &xAABB3)
+    {
+        m_xMinX = _mm_set_ps(xAABB3.MinX, xAABB2.MinX, xAABB1.MinX, xAABB0.MinX);
+        m_xMaxX = _mm_set_ps(xAABB3.MaxX, xAABB2.MaxX, xAABB1.MaxX, xAABB0.MaxX);
+
+        m_xMinY = _mm_set_ps(xAABB3.MinY, xAABB2.MinY, xAABB1.MinY, xAABB0.MinY);
+        m_xMaxY = _mm_set_ps(xAABB3.MaxY, xAABB2.MaxY, xAABB1.MaxY, xAABB0.MaxY);
+
+        m_xMinZ = _mm_set_ps(xAABB3.MinZ, xAABB2.MinZ, xAABB1.MinZ, xAABB0.MinZ);
+        m_xMaxZ = _mm_set_ps(xAABB3.MaxZ, xAABB2.MaxZ, xAABB1.MaxZ, xAABB0.MaxZ);
+    }
+
+    // match: 0x00B54760
+    unsigned int TestAABBs(const Asura_QuadAABB &xOther) const
+    {
+        const __m128 xMinX = _mm_max_ps(m_xMinX, xOther.m_xMinX);
+        const __m128 xMinY = _mm_max_ps(m_xMinY, xOther.m_xMinY);
+        const __m128 xMinZ = _mm_max_ps(m_xMinZ, xOther.m_xMinZ);
+        const __m128 xMaxX = _mm_min_ps(m_xMaxX, xOther.m_xMaxX);
+        const __m128 xMaxY = _mm_min_ps(m_xMaxY, xOther.m_xMaxY);
+        const __m128 xMaxZ = _mm_min_ps(m_xMaxZ, xOther.m_xMaxZ);
+
+        const __m128 xResultX = _mm_cmpge_ps(xMaxX, xMinX);
+        const __m128 xResultY = _mm_cmpge_ps(xMaxY, xMinY);
+        const __m128 xResultZ = _mm_cmpge_ps(xMaxZ, xMinZ);
+
+        const __m128 xResult = _mm_and_ps(_mm_and_ps(xResultX, xResultY), xResultZ);
+
+        return _mm_movemask_ps(xResult) & 0xf;
+    }
+
+    // match: 0x00B551E0
+    unsigned int TestRay(const Asura_Ray &xRay, float fMaxDistance) const
+    {
+        const __m128 xRayOriginX = xRay.GetRayOriginX();
+        const __m128 xRayOriginY = xRay.GetRayOriginY();
+        const __m128 xRayOriginZ = xRay.GetRayOriginZ();
+        const __m128 xInvRayDirX = xRay.GetInvRayDirX();
+        const __m128 xInvRayDirY = xRay.GetInvRayDirY();
+        const __m128 xInvRayDirZ = xRay.GetInvRayDirZ();
+
+        const __m128 xZero = _mm_setzero_ps();
+        __m128 xMin = xZero;
+        __m128 xMax = _mm_set_ps1(fMaxDistance);
+
+        {
+            const __m128 xF0 = _mm_sub_ps(m_xMinX, xRayOriginX);
+            const __m128 xF1 = _mm_sub_ps(m_xMaxX, xRayOriginX);
+
+            __m128 xP0 = _mm_mul_ps(xF0, xInvRayDirX);
+            __m128 xP1 = _mm_mul_ps(xF1, xInvRayDirX);
+
+            xP0 = _mm_and_ps(xP0, _mm_cmpneq_ps(xF0, xZero));
+            xP1 = _mm_and_ps(xP1, _mm_cmpneq_ps(xF1, xZero));
+
+            const __m128 xMinX = _mm_min_ps(xP0, xP1);
+            const __m128 xMaxX = _mm_max_ps(xP0, xP1);
+
+            xMin = _mm_max_ps(xMin, xMinX);
+            xMax = _mm_min_ps(xMax, xMaxX);
+        }
+
+        {
+            const __m128 xF0 = _mm_sub_ps(m_xMinY, xRayOriginY);
+            const __m128 xF1 = _mm_sub_ps(m_xMaxY, xRayOriginY);
+
+            __m128 xP0 = _mm_mul_ps(xF0, xInvRayDirY);
+            __m128 xP1 = _mm_mul_ps(xF1, xInvRayDirY);
+
+            xP0 = _mm_and_ps(xP0, _mm_cmpneq_ps(xF0, xZero));
+            xP1 = _mm_and_ps(xP1, _mm_cmpneq_ps(xF1, xZero));
+
+            const __m128 xMinY = _mm_min_ps(xP0, xP1);
+            const __m128 xMaxY = _mm_max_ps(xP0, xP1);
+
+            xMin = _mm_max_ps(xMin, xMinY);
+            xMax = _mm_min_ps(xMax, xMaxY);
+        }
+
+        {
+            const __m128 xF0 = _mm_sub_ps(m_xMinZ, xRayOriginZ);
+            const __m128 xF1 = _mm_sub_ps(m_xMaxZ, xRayOriginZ);
+
+            __m128 xP0 = _mm_mul_ps(xF0, xInvRayDirZ);
+            __m128 xP1 = _mm_mul_ps(xF1, xInvRayDirZ);
+
+            xP0 = _mm_and_ps(xP0, _mm_cmpneq_ps(xF0, xZero));
+            xP1 = _mm_and_ps(xP1, _mm_cmpneq_ps(xF1, xZero));
+
+            const __m128 xMinZ = _mm_min_ps(xP0, xP1);
+            const __m128 xMaxZ = _mm_max_ps(xP0, xP1);
+
+            xMin = _mm_max_ps(xMin, xMinZ);
+            xMax = _mm_min_ps(xMax, xMaxZ);
+        }
+
+        const __m128 xResult = _mm_cmpge_ps(xMax, xMin);
+
+        return _mm_movemask_ps(xResult) & 0xf;
+    }
     void GetAABB(Asura_Bounding_Box &, unsigned int) const;
 private:
     __m128 m_xMinX;

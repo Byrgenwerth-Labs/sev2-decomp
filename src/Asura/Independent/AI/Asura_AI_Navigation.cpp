@@ -11,8 +11,8 @@
 #include "Entity/Locations/OrientedNode/GameSceneNode/Asura_ServerNode_GS2Node.h"
 #include "Interface/Asura_CommandConsole.h"
 
-// addr: 0x01A3C9F0
-extern const Asura_Vector_3 s_axNormalTable[255];
+
+
 
 
 
@@ -206,8 +206,8 @@ void GS2WaypointData::DestroyGS2LookupData()
     }
 }
 // match: 0x00B3F230
-bool GS2WaypointData::CalculateGS2LookupData()
-{
+// stop: static-local guard symbol index ($S1 vs $S4 from earlier headers; bytes identical)
+bool GS2WaypointData::CalculateGS2LookupData() {
     DestroyGS2LookupData();
 
 
@@ -802,8 +802,8 @@ public:
 
     // match: 0x00B42F10
     NearestWaypointHelper(const Asura_Vector_3 &xHelperTestPosition, const Asura_Navigation::TestParams &xHelperTestParams) : m_xTestPosition(xHelperTestPosition), m_xTestParams(xHelperTestParams), m_uBestWPID(ASURA_INVALID_WAYPOINT_ID), m_fBestFactor(LargeFloat) {
-    }     // match: 0x00B561E0
-
+    }
+    // match: 0x00B561E0
     void VisitNode(const unsigned int uNodeIndex) {
         const Asura_AI_NavVertex *pxWaypoint = Asura_AI_Navigation_System::GetWaypoint(uNodeIndex);
         if (!pxWaypoint)
@@ -1799,10 +1799,10 @@ void Asura_AI_Navigation_System::DestroyNavigationFunctor(Asura_Navigation::Navi
 Asura_Navigation::NavigationFunctorParams *Asura_AI_Navigation_System::CreateNavigationFunctorParams(const int iType)
 {
 
-    switch (iType) {
+    switch (iType)
+    {
         case 10:
-        {
-            return new Asura_Navigation::FromToCombinedNFParams; }
+            return new Asura_Navigation::FromToCombinedNFParams;
 
         case 11:
             return new Asura_Navigation::FromToWithRangeNFParams;
@@ -1827,10 +1827,10 @@ Asura_Navigation::NavigationFunctorParams *Asura_AI_Navigation_System::CreateNav
 
         case 102:
             return new Asura_Navigation::BreadthFirstInDirToIdealNFParams;
+
+        default:
+            return NULL;
     }
-
-    return NULL;
-
 }
 // match: 0x00B45B10
 void Asura_AI_Navigation_System::DestroyNavigationFunctorParams(Asura_Navigation::NavigationFunctorParams *pxNavigationFunctorParams)

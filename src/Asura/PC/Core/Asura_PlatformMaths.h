@@ -675,17 +675,17 @@ inline float Asura_Vector_3::operator*(const Asura_Vector_3 &v) const
 {
     return x * v.x + y * v.y + z * v.z;
 }
+// match: 0x00B3F950
+inline Asura_Vector_3 Asura_Vector_3::operator*(const Asura_Matrix_3x3 &m) const
+{
+    Asura_Vector_3 result;
 
+    result.x = m.e11 * x + m.e12 * y + m.e13 * z;
+    result.y = m.e21 * x + m.e22 * y + m.e23 * z;
+    result.z = m.e31 * x + m.e32 * y + m.e33 * z;
 
-
-
-
-
-
-
-
-
-
+    return result;
+}
 
 
 
@@ -941,14 +941,14 @@ inline void Asura_Euler_3::Zero()
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x00B43910
+inline void Asura_Quat::Identity()
+{
+    x = 0.0f;
+    y = 0.0f;
+    z = 0.0f;
+    w = 1.0f;
+}
 
 
 
@@ -987,41 +987,41 @@ inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) 
 
 
 
+// match: 0x00B3FDF0
+inline void Asura_Quat::ToMatrix(Asura_Matrix_3x3 &m) const
+{
+    float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
+    s = 2.0f;
 
+    xs = x * s;
+    ys = y * s;
+    zs = z * s;
 
+    wx = w * xs;
+    wy = w * ys;
+    wz = w * zs;
 
+    xx = x * xs;
+    xy = x * ys;
+    xz = x * zs;
 
+    yy = y * ys;
+    yz = y * zs;
+    zz = z * zs;
 
+    m.e11 = 1.0f - (yy + zz);
+    m.e21 = xy + wz;
+    m.e31 = xz - wy;
 
+    m.e12 = xy - wz;
+    m.e22 = 1.0f - (xx + zz);
+    m.e32 = yz + wx;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    m.e13 = xz + wy;
+    m.e23 = yz - wx;
+    m.e33 = 1.0f - (xx + yy);
+}
 
 // match: 0x00BD9420
 // stop: SHARED REFERENT module-local helper copy (tool gap)
@@ -1494,30 +1494,30 @@ inline void Asura_Bounding_Box::Reset()
     MaxY = -LargeFloat;
     MaxZ = -LargeFloat;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x01326B40
-inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const Asura_Vector_3 &offset) const
+// match: 0x00B43EB0
+inline void Asura_Bounding_Box::Set(const Asura_Vector_3 &v)
 {
-    if (MaxX >= b.MinX + offset.x && b.MaxX + offset.x >= MinX &&
-        MaxY >= b.MinY + offset.y && b.MaxY + offset.y >= MinY &&
-        MaxZ >= b.MinZ + offset.z && b.MaxZ + offset.z >= MinZ) {
+    if (v.x > MaxX) MaxX = v.x;
+    if (v.y > MaxY) MaxY = v.y;
+    if (v.z > MaxZ) MaxZ = v.z;
 
-        return true;
-    } else {
-        return false;
-    }
+    if (v.x < MinX) MinX = v.x;
+    if (v.y < MinY) MinY = v.y;
+    if (v.z < MinZ) MinZ = v.z;
 }
+// match: 0x00B4F600
+inline void Asura_Bounding_Box::Set(const Asura_Bounding_Box &bb)
+{
+    if (bb.MaxX > MaxX) MaxX = bb.MaxX;
+    if (bb.MaxY > MaxY) MaxY = bb.MaxY;
+    if (bb.MaxZ > MaxZ) MaxZ = bb.MaxZ;
+
+    if (bb.MinX < MinX) MinX = bb.MinX;
+    if (bb.MinY < MinY) MinY = bb.MinY;
+    if (bb.MinZ < MinZ) MinZ = bb.MinZ;
+}
+
+
 
 
 
@@ -1548,6 +1548,18 @@ inline bool Asura_Bounding_Box::Contains(const Asura_Vector_3 &point) const
 
 
 
+// match: 0x01326B40
+inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const Asura_Vector_3 &offset) const
+{
+    if (MaxX >= b.MinX + offset.x && b.MaxX + offset.x >= MinX &&
+        MaxY >= b.MinY + offset.y && b.MaxY + offset.y >= MinY &&
+        MaxZ >= b.MinZ + offset.z && b.MaxZ + offset.z >= MinZ) {
+
+        return true;
+    } else {
+        return false;
+    }
+}
 
 
 
@@ -1580,28 +1592,16 @@ inline bool Asura_Bounding_Box::Contains(const Asura_Vector_3 &point) const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B42E20
+inline void Asura_Bounding_Box::Displace(const Asura_Vector_3 &displacement)
+{
+    MaxX += displacement.x;
+    MinX += displacement.x;
+    MaxY += displacement.y;
+    MinY += displacement.y;
+    MaxZ += displacement.z;
+    MinZ += displacement.z;
+}
 // match: 0x01322310
 inline Asura_Complex &Asura_Complex::operator*=(const Asura_Complex &xOther)
 {
