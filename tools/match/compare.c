@@ -1,4 +1,5 @@
 /* The object's functions against the target's: bytes, relocations, referents, statuses (match.h, docs/match.md). */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -250,8 +251,70 @@ static bool name_eq_nospace(const char *a, const char *b) {
     }
 }
 
+/* The parameter list "(...)" that ends `sig` (a trailing cv-qualifier aside), without spaces and class-key words, a
+ * leading `const`/`volatile` of a parameter after its type name (UnDecorateSymbolName writes `char const *`, the
+ * PDB's signature `const char *`). NULL when `sig` has no parameter list. */
+static char *canonical_params(const char *sig) {
+    const char *end = strrchr(sig, ')');
+    if (!end) return NULL;
+    const char *p = end;
+    int depth = 0;
+    for (;; p--) {
+        if (*p == ')') depth++;
+        else if (*p == '(' && --depth == 0) break;
+        if (p == sig) return NULL;
+    }
+    static const char *const KEYS[] = {"class", "struct", "union", "enum", "__w64"};
+    StrBuf out = {0}, cv = {0};
+    bool type_seen = false; /* the parameter's type name has begun */
+    depth = 0;
+    for (p++; p < end;) {
+        if (isalnum((unsigned char)*p) || *p == '_') {
+            const char *q = p;
+            while (q < end && (isalnum((unsigned char)*q) || *q == '_')) q++;
+            size_t n = (size_t)(q - p);
+            bool key = false;
+            for (size_t i = 0; i < sizeof KEYS / sizeof *KEYS; i++) {
+                key = key || (strlen(KEYS[i]) == n && memcmp(KEYS[i], p, n) == 0);
+            }
+            bool is_cv = (n == 5 && memcmp(p, "const", 5) == 0) || (n == 8 && memcmp(p, "volatile", 8) == 0);
+            if (is_cv && depth == 0 && !type_seen) {
+                sb_append(&cv, p, n);
+            } else if (!key) {
+                sb_append(&out, p, n);
+                type_seen = type_seen || depth == 0;
+            }
+            p = q;
+            continue;
+        }
+        if (depth == 0 && cv.len && (*p == '*' || *p == '&' || *p == ',')) {
+            sb_puts(&out, sb_cstr(&cv));
+            sb_free(&cv);
+            memset(&cv, 0, sizeof cv);
+        }
+        if (*p == '<' || *p == '(') depth++;
+        if (*p == '>' || *p == ')') depth--;
+        if (*p == ',' && depth == 0) type_seen = false;
+        if (*p != ' ') sb_putc(&out, *p);
+        p++;
+    }
+    if (cv.len) sb_puts(&out, sb_cstr(&cv));
+    sb_free(&cv);
+    char *r = xstrdup(sb_cstr(&out));
+    sb_free(&out);
+    return r;
+}
+
+bool same_parameters(const char *a, const char *b) {
+    char *pa = canonical_params(a), *pb = canonical_params(b);
+    bool same = pa && pb && strcmp(pa, pb) == 0;
+    free(pa);
+    free(pb);
+    return same;
+}
+
 /* The PDB procedure of one of our function symbols: by decorated name (publics, mangled), else by name among the
- * unit module's procedures (statics). `length` breaks ties between overloads. */
+ * unit module's procedures (statics). `length`, then the parameter types, break ties between overloads. */
 static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, bool skip_taken, bool *ambiguous) {
     const PdbTables *t = &m->c->tabs;
     *ambiguous = false;
@@ -278,6 +341,20 @@ static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, boo
             nfit++;
             fit = f;
         }
+    }
+    if (n > 1 && nfit != 1) {
+        /* static overloads of one size: the PDB gives no decorated name, but its signature names the parameters */
+        char *full = undecorate_full(s->name);
+        nfit = 0;
+        for (size_t i = 0; i < m->mod_funcs.len; i++) {
+            const PdbFunc *f = &t->funcs[m->mod_funcs.data[i]];
+            if (*f->mangled && s->storage_class == COFF_CLASS_EXTERNAL) continue;
+            if (!name_eq_nospace(f->name, und) || !same_parameters(full, f->sig)) continue;
+            if (skip_taken && umap_get(&m->taken, f->va)) continue;
+            nfit++;
+            fit = f;
+        }
+        free(full);
     }
     free(und);
     if (n <= 1) return best;

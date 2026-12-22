@@ -4312,6 +4312,19 @@ static int test_inline_find(void) {
     return 0;
 }
 
+/* Parameter types of a static overload: UnDecorateSymbolName's text against the PDB's signature. */
+static int test_same_parameters(void) {
+    CHECK(same_parameters("void __cdecl N(char const * *)", "void __cdecl N(const char **)"));
+    CHECK(!same_parameters("void __cdecl N(char const * *)", "void __cdecl N(const wchar_t **)"));
+    CHECK(!same_parameters("void __cdecl N(char const * *)", "void __cdecl N(char **)"));
+    CHECK(same_parameters("class S & __cdecl operator>>(class S &,struct A<int,class T> const &)",
+                          "S &__cdecl operator>>(S &, const A<int,T> &)"));
+    CHECK(!same_parameters("class S & __cdecl operator>>(class S &,struct A &)", "S &__cdecl operator>>(S &, B &)"));
+    CHECK(same_parameters("void __cdecl F(void (__cdecl*)(class T *),int)", "void __cdecl F(void (__cdecl *)(T *), int)"));
+    CHECK(!same_parameters("F", "F"));
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -4490,6 +4503,7 @@ static int run_tests(int argc, char **argv) {
     if (test_line_end_annotations()) return 1;
     if (test_claim_vtables()) return 1;
     if (test_inline_find()) return 1;
+    if (test_same_parameters()) return 1;
     test_crc_solver();
     return 0;
 }
