@@ -70,8 +70,8 @@ public:
 
     // match: 0x00D146E0
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream) { xStream >> m_xValue1; xStream >> m_xValue2; return true; }
+    // match: 0x012C8850
     bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const { xStream << m_xValue1; xStream << m_xValue2; return true; }
-
     void SetValue1(const T1 &xValue1) { m_xValue1 = xValue1; }
     void SetValue2(const T2 &xValue2) { m_xValue2 = xValue2; }
     T1 *GetPointer1() { return &m_xValue1; }
@@ -105,12 +105,12 @@ private:
 
 
 
-
-
-
-
-
-
+// match: 0x012C80B0
+template<typename T1, typename T2> Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Pair<T1, T2> &xPair)
+{
+    xPair.WriteToChunkStream(xStream);
+    return xStream;
+}
 
 // match: 0x00D14500
 template<typename T1, typename T2> Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Pair<T1, T2> &xPair)
@@ -126,5 +126,5 @@ template<typename T1, typename T2> Asura_Chunk_Stream &operator>>(Asura_Chunk_St
 template<typename TPair, typename TFirst>
 struct Asura_Pair_ReadFirst {
     // match: 0x00D04AF0
-    TFirst operator()(const TPair &xPair) const { return xPair.GetValue1(); }
+    TFirst operator()(const TPair &xValue) const { return xValue.GetValue1(); }
 };

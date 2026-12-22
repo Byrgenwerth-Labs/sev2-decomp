@@ -256,8 +256,8 @@ void Asura_Physics_Ragdoll_Desc_CollisionObject::WriteToChunkStream(Asura_Chunk_
 
     xStream << 0x00FFFF00;
 }
+
 // match: 0x0111BDC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_Desc_CollisionObject::CalculateInvInertiaTensorDiagonal()
 {
     const float fMIN_EXTENT = 0.01f;

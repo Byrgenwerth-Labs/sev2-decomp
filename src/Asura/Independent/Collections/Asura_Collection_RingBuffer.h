@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Collections/Asura_Collection.h"
-#include "UnitTest/Asura_UnitTest.h"
 
 class Asura_CollectionHelper_Allocation;
 struct Asura_CollectionTag_UnsortedData;
@@ -59,95 +58,4 @@ private:
     void DeallocBuffer(T *&, const unsigned int);
     void ElementDestruct(T *);
     // pdbx: omitted 6 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTestHelper_Erase: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB); trait-varying methods omitted
-template <typename T1, typename T2>
-class Asura_UnitTestHelper_Erase {
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTestHelper_FindIterator: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB); trait-varying methods omitted
-template <typename T1, typename T2>
-class Asura_UnitTestHelper_FindIterator {
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTestHelper_GetExpectedHash: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB); trait-varying methods omitted
-template <typename T1, typename T2>
-class Asura_UnitTestHelper_GetExpectedHash {
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTestHelper_GetExpectedString: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB); trait-varying methods omitted
-template <typename T1, typename T2>
-class Asura_UnitTestHelper_GetExpectedString {
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTestHelper_GetNumberStringIndex: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB); trait-varying methods omitted
-template <typename T1, typename T2>
-class Asura_UnitTestHelper_GetNumberStringIndex {
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTestHelper_Insert: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB); trait-varying methods omitted
-template <typename T1, typename T2>
-class Asura_UnitTestHelper_Insert {
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTestHelper_InsertReturningIterator: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB); trait-varying methods omitted
-template <typename T1, typename T2>
-class Asura_UnitTestHelper_InsertReturningIterator {
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
-
-// guess: Asura_UnitTest_Collection: read by 1 modules; narrowest common header (2 readers)
-// pdbx: class template (10 instances in PDB)
-template <typename T1, typename T2>
-class Asura_UnitTest_Collection : public Asura_UnitTest_Test {
-protected:
-    /* 0x0018 */ Asura_UnitTestHelper_Erase<T1, T2> m_xErase;
-    /* 0x0019 */ Asura_UnitTestHelper_FindIterator<T1, T2> m_xFindIterator;
-    /* 0x001A */ Asura_UnitTestHelper_Insert<T1, T2> m_xInsert;
-    /* 0x001B */ Asura_UnitTestHelper_InsertReturningIterator<T1, T2> m_xInsertReturningIterator;
-    /* 0x001C */ Asura_UnitTestHelper_GetNumberStringIndex<T1, T2> m_xGetNumberStringIndex;
-    /* 0x001D */ Asura_UnitTestHelper_GetExpectedHash<T1, T2> m_xGetExpectedHash;
-    /* 0x001E */ Asura_UnitTestHelper_GetExpectedString<T1, T2> m_xGetExpectedString;
-    Asura_UnitTest_Collection(const char *);
-private:
-    Asura_UnitTest_Collection();
-    Asura_UnitTest_Collection(const Asura_UnitTest_Collection<T1, T2> &);
-protected:
-    void InitialiseEmpty(T1 &);
-    void InitialiseFull(T1 &);
-    void TestClear(T1 &);
-    void TestSerialisation(T1 &, const bool);
-    void TestReserveSizeAndCapacity(T1 &);
-    void TestIterators(T1 &);
-    void TestExpectedOrder(T1 &);
-    void TestGetFrontAndBack(T1 &);
-    void TestErase(T1 &);
-    void TestInsert(T1 &);
-    void TestInsertReturningIterator(T1 &);
-    void TestFind(T1 &);
-    void TestPushPop(T1 &);
-    void TestAlgorithmSort(T1 &);
-    void TestCopy(T1 &);
-    void TestUnion();
-    void TestIncludes();
-    void TestSwap(T1 &);
-    void TestTransform();
-public:
-    typedef Asura_UnitTest_Test PARENT;
-private:
-    Asura_UnitTest_Collection<T1, T2> &operator=(const Asura_UnitTest_Collection<T1, T2> &);
 };

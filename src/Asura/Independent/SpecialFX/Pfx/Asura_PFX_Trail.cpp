@@ -55,8 +55,8 @@ Asura_PFX_Trail::~Asura_PFX_Trail() {}
 
 
 
+
 // match: 0x01211FB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     ASURA_ASSERT(pxSpline, "Missing spline");
@@ -102,8 +102,8 @@ void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *p
 
 
 
+
 // match: 0x012124D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Trail::InitialiseFromRay(const Asura_AVector3 &xStartPos, const Asura_AVector3 &xDir, const float fLength)
 {
     ASURA_ASSERT(m_pxTemplate, "Missing trail template");
@@ -524,8 +524,8 @@ void Asura_PFX_Trail::Teleport(const Asura_AVector3 &xDelta)
 
 
 
+
 // match: 0x012142E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PFX_Trail::SetPath
 void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned int uNumPositions, const Asura_Vector_3 *pxDirections)
 {
@@ -694,8 +694,8 @@ void Asura_PFX_Trail_Source::Stop(bool bImmediate)
         RemoveAllTrails();
     }
 }
+
 // match: 0x01214EB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PFX_Trail_Source::Restart
 void Asura_PFX_Trail_Source::Restart() {
     if (!GetTrailTemplate())
