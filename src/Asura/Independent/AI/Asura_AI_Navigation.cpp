@@ -83,11 +83,11 @@ void Asura_AI_NavVertex::SetNormal(const Asura_Vector_3 &xNormal)
 
     float fBestDotProduct = -1.0f;
     float fDotProduct = -1.0f;
-    for (unsigned char uc = 0; uc < 255; uc++) {
-
+    for (unsigned char uc = 0; uc < 255; uc++)
+    {
         fDotProduct = xNormal * s_axNormalTable[uc];
-        if (fDotProduct > fBestDotProduct) {
-
+        if (fDotProduct > fBestDotProduct)
+        {
             fBestDotProduct = fDotProduct;
             m_ucNormalIndex = uc;
         }
@@ -169,27 +169,27 @@ void GS2WaypointData::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xStream >> uVersion;
 
 
-    if (uVersion == uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    {
 
         int iNumEntries = 0;
         xStream >> iNumEntries;
 
-        for (int i = 0; i < iNumEntries; i++) {
-
+        for (int i = 0; i < iNumEntries; i++)
+        {
             GS2WaypointData::WaypointAndNodes *pxWPnNode = new GS2WaypointData::WaypointAndNodes;
             xStream >> pxWPnNode->m_usWPID;
             xStream >> pxWPnNode->m_usNumNodes;
             pxWPnNode->m_puGS2NodeGuids = new unsigned int[pxWPnNode->m_usNumNodes];
-            for (unsigned short usGuid = 0; usGuid < pxWPnNode->m_usNumNodes; usGuid++) {
-
+            for (unsigned short usGuid = 0; usGuid < pxWPnNode->m_usNumNodes; usGuid++)
+            {
                 xStream >> pxWPnNode->m_puGS2NodeGuids[usGuid];
             }
             m_xGS2WaypointList.AddToList(pxWPnNode, true);
         }
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERT(false, "ReadFromChunkStream() - unhandled chunk version.");
     }
 }
@@ -197,8 +197,8 @@ void GS2WaypointData::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 void GS2WaypointData::DestroyGS2LookupData()
 {
     Asura_Hashed_List_Deleter_It<GS2WaypointData::WaypointAndNodes> xListIter(&m_xGS2WaypointList);
-    while (!xListIter.Done()) {
-
+    while (!xListIter.Done())
+    {
         GS2WaypointData::WaypointAndNodes *pxToDelete = xListIter.GetCurrent();
         xListIter.DeleteCurrent();
         delete[] pxToDelete->m_puGS2NodeGuids;
@@ -211,31 +211,31 @@ bool GS2WaypointData::CalculateGS2LookupData()
     DestroyGS2LookupData();
 
 
-    for (Asura_Hashed_List_It<Asura_ServerNode_GS2Node> xGS2NodeIter(Asura_ServerNode_GS2Node::GetList()); !xGS2NodeIter.Done(); xGS2NodeIter.Next()) {
-
+    for (Asura_Hashed_List_It<Asura_ServerNode_GS2Node> xGS2NodeIter(Asura_ServerNode_GS2Node::GetList()); !xGS2NodeIter.Done(); xGS2NodeIter.Next())
+    {
         Asura_ServerNode_GS2Node *pxGS2Node = xGS2NodeIter.GetCurrent();
         if (!pxGS2Node) continue;
         pxGS2Node->SetWaypointID(ASURA_INVALID_WAYPOINT_ID);
     }
 
 
-    for (unsigned short usWPID = 0; usWPID < Asura_AI_Navigation_System::GetNumberOfWaypoints(); usWPID++) {
-
+    for (unsigned short usWPID = 0; usWPID < Asura_AI_Navigation_System::GetNumberOfWaypoints(); usWPID++)
+    {
         const Asura_AI_NavVertex *pxWP = Asura_AI_Navigation_System::GetWaypoint(usWPID);
-        if (!(pxWP->GetFlags() & 0x20)) {
-
+        if (!(pxWP->GetFlags() & 0x20))
+        {
             continue;
         }
 
         Asura_ServerNode_GS2Node *apxMatchingNodes[128];
 
         unsigned short usNumMatchingNodes = 0;
-        for (Asura_Hashed_List_It<Asura_ServerNode_GS2Node> xGS2NodeIter(Asura_ServerNode_GS2Node::GetList()); !xGS2NodeIter.Done(); xGS2NodeIter.Next()) {
-
+        for (Asura_Hashed_List_It<Asura_ServerNode_GS2Node> xGS2NodeIter(Asura_ServerNode_GS2Node::GetList()); !xGS2NodeIter.Done(); xGS2NodeIter.Next())
+        {
             Asura_ServerNode_GS2Node *pxGS2Node = xGS2NodeIter.GetCurrent();
 
-            if (!pxGS2Node || !pxGS2Node->GetPosition().ApproximatelyEquals(pxWP->m_xPosition)) {
-
+            if (!pxGS2Node || !pxGS2Node->GetPosition().ApproximatelyEquals(pxWP->m_xPosition))
+            {
                 continue;
             }
 
@@ -244,13 +244,13 @@ bool GS2WaypointData::CalculateGS2LookupData()
             pxGS2Node->GetOrientation(xNodeOrientM);
             Asura_Vector_3 xNodeUp = Asura_Vector_3(0.0f, -1.0f, 0.0f) * xNodeOrientM;
             static const float s_fCos15Degrees = Asura_Maths::Cosine(Asura_Maths::DegToRad(15.0f));
-            if (xNodeUp * pxWP->GetNormal() < s_fCos15Degrees) {
-
+            if (xNodeUp * pxWP->GetNormal() < s_fCos15Degrees)
+            {
                 continue;
             }
 
-            if (usNumMatchingNodes == 0xFFFF) {
-
+            if (usNumMatchingNodes == 0xFFFF)
+            {
                 ASURA_ASSERTF(false, "GenerateGS2LookupData - too many matching nodes for waypoint %u", usWPID);
             }
 
@@ -262,8 +262,8 @@ bool GS2WaypointData::CalculateGS2LookupData()
         pxWPnNodes->m_usNumNodes = usNumMatchingNodes;
         pxWPnNodes->m_puGS2NodeGuids = new unsigned int[usNumMatchingNodes];
 
-        for (unsigned short usMatchingNode = 0; usMatchingNode < usNumMatchingNodes; usMatchingNode++) {
-
+        for (unsigned short usMatchingNode = 0; usMatchingNode < usNumMatchingNodes; usMatchingNode++)
+        {
             pxWPnNodes->m_puGS2NodeGuids[usMatchingNode] = apxMatchingNodes[usMatchingNode]->GetGuid();
             apxMatchingNodes[usMatchingNode]->SetWaypointID(usWPID);
         }
@@ -276,14 +276,14 @@ bool GS2WaypointData::CalculateGS2LookupData()
 bool GS2WaypointData::GetGS2NodeGuidsFromWPIndex(const unsigned short usWPIndex, const unsigned int *&puNodeGuids, int &iNumNodesGuids)
 {
     const GS2WaypointData::WaypointAndNodes *pxWPnNode = m_xGS2WaypointList.FindEntity(usWPIndex);
-    if (pxWPnNode) {
-
+    if (pxWPnNode)
+    {
         puNodeGuids = pxWPnNode->m_puGS2NodeGuids;
         iNumNodesGuids = pxWPnNode->m_usNumNodes;
         return true;
-
-    } else {
-
+    }
+    else
+    {
         return false;
     }
 }
@@ -354,10 +354,10 @@ void Asura_AI_Navigation_System::RenderBlockedLinks(const unsigned int uColour)
 // match: 0x00B40590
 void Asura_AI_Navigation_System::ThisRenderWaypoints(const unsigned int uColour, const unsigned int uNumSegments, const unsigned int uNumSlices)
 {
-    for (unsigned short us = 0; us < s_usNumWaypoints; us++) {
-
-        if ((s_pxWaypointStorage[us].m_xPosition - Asura_Camera::GetCameraData(0).m_xPosition).MagnitudeSquared() > Axon_System::GetRenderNavRangeSQ()) {
-
+    for (unsigned short us = 0; us < s_usNumWaypoints; us++)
+    {
+        if ((s_pxWaypointStorage[us].m_xPosition - Asura_Camera::GetCameraData(0).m_xPosition).MagnitudeSquared() > Axon_System::GetRenderNavRangeSQ())
+        {
             continue;
         }
         Asura_DebugLineRender::AddSphere(s_pxWaypointStorage[us].m_xPosition, s_pxWaypointStorage[us].GetRadius(), uColour, uNumSegments, uNumSlices);
@@ -366,8 +366,8 @@ void Asura_AI_Navigation_System::ThisRenderWaypoints(const unsigned int uColour,
 // match: 0x00B40760
 void Asura_AI_Navigation_System::ThisRenderLinks(const unsigned int uColour)
 {
-    for (unsigned short us = 0; us < s_usNumWaypoints; us++) {
-
+    for (unsigned short us = 0; us < s_usNumWaypoints; us++)
+    {
         const Asura_AI_NavVertex &xSourceWP = s_pxWaypointStorage[us];
         const Asura_Vector_3 &xSourcePosition = xSourceWP.GetPosition();
         const Asura_Vector_3 &xSourceNormal = xSourceWP.GetNormal();
@@ -376,20 +376,20 @@ void Asura_AI_Navigation_System::ThisRenderLinks(const unsigned int uColour)
         const float fFromCamera = xFromCamera.Normalise();
 
 
-        if (fFromCamera * fFromCamera > Axon_System::GetRenderNavRangeSQ()) {
-
+        if (fFromCamera * fFromCamera > Axon_System::GetRenderNavRangeSQ())
+        {
             continue;
         }
 
         const Asura_Matrix_3x3 &xCameraOriM = Asura_Camera::GetCameraData(0).m_xOrientation;
         const Asura_Vector_3 xCameraDir(xCameraOriM.e13, xCameraOriM.e23, xCameraOriM.e33);
-        if (xFromCamera * xCameraDir < 0.0f) {
-
+        if (xFromCamera * xCameraDir < 0.0f)
+        {
             continue;
         }
 
-        for (unsigned int u = 0; u < xSourceWP.GetNumLinks(); u++) {
-
+        for (unsigned int u = 0; u < xSourceWP.GetNumLinks(); u++)
+        {
             const Asura_AI_NavVertex &xTargetWP = *xSourceWP.GetLinkedWaypoint(u);
             const Asura_Vector_3 &xTargetPosition = xTargetWP.GetPosition();
             const Asura_Vector_3 &xTargetNormal = xTargetWP.GetNormal();
@@ -411,8 +411,8 @@ void Asura_AI_Navigation_System::ThisRenderLinks(const unsigned int uColour)
 // match: 0x00B40E10
 void Asura_AI_Navigation_System::ThisRenderBlockedLinks(const unsigned int uColour)
 {
-    for (unsigned short us = 0; us < s_usNumWaypoints; us++) {
-
+    for (unsigned short us = 0; us < s_usNumWaypoints; us++)
+    {
         const Asura_AI_NavVertex &xSourceWP = s_pxWaypointStorage[us];
         const Asura_Vector_3 &xSourcePosition = xSourceWP.GetPosition();
         const Asura_Vector_3 &xSourceNormal = xSourceWP.GetNormal();
@@ -421,22 +421,22 @@ void Asura_AI_Navigation_System::ThisRenderBlockedLinks(const unsigned int uColo
         const float fFromCamera = xFromCamera.Normalise();
 
 
-        if (fFromCamera * fFromCamera > Axon_System::GetRenderNavRangeSQ()) {
-
+        if (fFromCamera * fFromCamera > Axon_System::GetRenderNavRangeSQ())
+        {
             continue;
         }
 
         const Asura_Matrix_3x3 &xCameraOriM = Asura_Camera::GetCameraData(0).m_xOrientation;
         const Asura_Vector_3 xCameraDir(xCameraOriM.e13, xCameraOriM.e23, xCameraOriM.e33);
-        if (xFromCamera * xCameraDir < 0.0f) {
-
+        if (xFromCamera * xCameraDir < 0.0f)
+        {
             continue;
         }
 
-        for (unsigned int u = 0; u < xSourceWP.GetNumLinks(); u++) {
-
-            if (!(xSourceWP.GetLink(u).GetFlags() & ASURA_AI_CONNECTION_FLAGS_BLOCKED)) {
-
+        for (unsigned int u = 0; u < xSourceWP.GetNumLinks(); u++)
+        {
+            if (!(xSourceWP.GetLink(u).GetFlags() & ASURA_AI_CONNECTION_FLAGS_BLOCKED))
+            {
                 continue;
             }
 
@@ -466,8 +466,8 @@ unsigned int Asura_AI_Navigation_System::GetPathPointColour(const Asura_Navigati
 // match: 0x00B413D0
 void Asura_AI_Navigation_System::PrintAllocations()
 {
-    if (GetInstance()) {
-
+    if (GetInstance())
+    {
         GetInstance()->ThisPrintAllocations();
     }
 }
@@ -488,8 +488,8 @@ void Asura_AI_Navigation_System::ThisPrintAllocations()
     Asura_CommandConsole::Printf("Waypoint tree: %u bytes, waypoint weights: %u bytes", s_xWaypointTree.GetNumberOfNodes() * sizeof(Asura_StaticBVH_Node), s_usNumWaypoints);
 
 
-    if (s_pxLOFData) {
-
+    if (s_pxLOFData)
+    {
         s_pxLOFData->PrintAllocations();
     }
 }
@@ -533,8 +533,8 @@ void Asura_AI_Navigation_System::ResetThis()
 // match: 0x00B41E70
 void Asura_AI_Navigation_System::UpdateThis()
 {
-    if (s_xWaypointsChangedThisFrame.GetSize() > 0) {
-
+    if (s_xWaypointsChangedThisFrame.GetSize() > 0)
+    {
         s_uConnectionGeneration++;
     }
 
@@ -542,8 +542,8 @@ void Asura_AI_Navigation_System::UpdateThis()
     UpdateAsynchFunctors(s_xAsynchRefines);
 
 
-    for (Asura_Collection_LinkedList<unsigned int>::Iterator xIt = s_xWaypointsChangedThisFrame.GetBegin(); !xIt.IsDone(); xIt.Next()) {
-
+    for (Asura_Collection_LinkedList<unsigned int>::Iterator xIt = s_xWaypointsChangedThisFrame.GetBegin(); !xIt.IsDone(); xIt.Next())
+    {
         s_pxWaypointStorage[xIt.GetData()].UnsetChanged();
     }
     s_xWaypointsChangedThisFrame.Clear();
@@ -559,8 +559,8 @@ void Asura_AI_Navigation_System::ShutdownThis()
 void Asura_AI_Navigation_System::Initialise()
 {
     s_pxThis = Project_CreateSystem();
-    if (s_pxThis) {
-
+    if (s_pxThis)
+    {
         s_pxThis->InitialiseThis();
     }
 
@@ -575,8 +575,8 @@ void Asura_AI_Navigation_System::Shutdown()
 {
     Asura_Navigation::Shutdown();
 
-    if (s_pxLOFData) {
-
+    if (s_pxLOFData)
+    {
         s_pxLOFData->Shutdown();
         delete s_pxLOFData;
         s_pxLOFData = NULL;
@@ -593,8 +593,8 @@ void Asura_AI_Navigation_System::Shutdown()
 
     Reset();
 
-    if (s_pxThis) {
-
+    if (s_pxThis)
+    {
         s_pxThis->ShutdownThis();
     }
 
@@ -606,8 +606,8 @@ void Asura_AI_Navigation_System::Reset()
 {
     Asura_Navigation::AStarData::ShutdownAStarStorage();
 
-    if (s_pxLOFData) {
-
+    if (s_pxLOFData)
+    {
         s_pxLOFData->Reset();
     }
 
@@ -647,16 +647,16 @@ void Asura_AI_Navigation_System::Reset()
 
 
 
-    if (GetInstance()) {
-
+    if (GetInstance())
+    {
         GetInstance()->ResetThis();
     }
 }
 // match: 0x00B42630
 void Asura_AI_Navigation_System::Update()
 {
-    if (GetInstance()) {
-
+    if (GetInstance())
+    {
         GetInstance()->UpdateThis();
     }
 }
@@ -672,8 +672,8 @@ void Asura_AI_Navigation_System::ReadUDWDataFromChunkStream(Asura_Chunk_Stream &
         unsigned int uNumUDWs;
 
         xStream >> uNumUDWs;
-        for (unsigned int u = 0; u < uNumUDWs; u++) {
-
+        for (unsigned int u = 0; u < uNumUDWs; u++)
+        {
             Asura_AI_Navigation_System::UserDefinedWaypoint *pxUDW = CreateUserDefinedWaypoint();
             pxUDW->ReadFromChunkStream(xStream);
 
@@ -682,14 +682,14 @@ void Asura_AI_Navigation_System::ReadUDWDataFromChunkStream(Asura_Chunk_Stream &
 
 
             DestroyUserDefinedWaypoint(pxUDW);
+
         }
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_AI_Navigation_System::ReadFromChunkStream - bad chunk version (%u)", uVersion);
     }
 }
-
 // match: 0x00B42880
 void Asura_AI_Navigation_System::ReadWPLDataFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -702,8 +702,8 @@ void Asura_AI_Navigation_System::ReadWPLDataFromChunkStream(Asura_Chunk_Stream &
         unsigned int uNumWLP;
 
         xStream >> uNumWLP;
-        for (unsigned int u = 0; u < uNumWLP; u++) {
-
+        for (unsigned int u = 0; u < uNumWLP; u++)
+        {
             Asura_AI_Navigation_System::WaypointLanePoint *pxWLP = CreateWaypointLanePoint();
             pxWLP->ReadFromChunkStream(xStream);
 
@@ -712,13 +712,13 @@ void Asura_AI_Navigation_System::ReadWPLDataFromChunkStream(Asura_Chunk_Stream &
 
 
             DestroyWaypointLanePoint(pxWLP);
+
         }
 
         unsigned int uNumWLL;
-
         xStream >> uNumWLL;
-        for (unsigned int u = 0; u < uNumWLL; u++) {
-
+        for (unsigned int u = 0; u < uNumWLL; u++)
+        {
             Asura_AI_Navigation_System::WaypointLaneLink *pxWLL = CreateWaypointLaneLink();
             pxWLL->ReadFromChunkStream(xStream);
 
@@ -727,13 +727,13 @@ void Asura_AI_Navigation_System::ReadWPLDataFromChunkStream(Asura_Chunk_Stream &
 
 
             DestroyWaypointLaneLink(pxWLL);
+
         }
 
         unsigned int uNumWLS;
         xStream >> uNumWLS;
-        for (unsigned int u = 0; u < uNumWLS; u++) {
-
-
+        for (unsigned int u = 0; u < uNumWLS; u++)
+        {
             Asura_AI_Navigation_System::WaypointLaneStructure *pxWLS = CreateWaypointLaneStructure();
             pxWLS->ReadFromChunkStream(xStream);
 
@@ -742,14 +742,14 @@ void Asura_AI_Navigation_System::ReadWPLDataFromChunkStream(Asura_Chunk_Stream &
 
 
             DestroyWaypointLaneStructure(pxWLS);
+
         }
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_AI_Navigation_System::ReadFromChunkStream - bad chunk version (%u)", uVersion);
     }
 }
-
 
 
 
@@ -806,18 +806,18 @@ public:
 
     void VisitNode(const unsigned int uNodeIndex) {
         const Asura_AI_NavVertex *pxWaypoint = Asura_AI_Navigation_System::GetWaypoint(uNodeIndex);
-        if (!pxWaypoint) {
-
+        if (!pxWaypoint)
+        {
             return;
         }
 
         const float fRadius = pxWaypoint->GetRadius();
         const float fFactor = (pxWaypoint->GetPosition() - m_xTestPosition).MagnitudeSquared();
 
-        if (fFactor < m_fBestFactor * fRadius) {
-
-            if (m_xTestParams.IsValidWaypoint(*pxWaypoint)) {
-
+        if (fFactor < m_fBestFactor * fRadius)
+        {
+            if (m_xTestParams.IsValidWaypoint(*pxWaypoint))
+            {
                 m_fBestFactor = fFactor / fRadius;
                 m_uBestWPID = uNodeIndex;
             }
@@ -837,19 +837,19 @@ unsigned int Asura_AI_Navigation_System::GetNearestWaypointID(const Asura_Vector
     xBB.Displace(xPosition);
     NearestWaypointHelper xHelper(xPosition, xTestParams);
     SearchWaypoints(xBB, xHelper);
-    if (xHelper.m_uBestWPID != ASURA_INVALID_WAYPOINT_ID) {
-
+    if (xHelper.m_uBestWPID != ASURA_INVALID_WAYPOINT_ID)
+    {
         return xHelper.m_uBestWPID;
     }
 
 
-    if (xTestParams.m_bAllowLinearSearch) {
-
+    if (xTestParams.m_bAllowLinearSearch)
+    {
         unsigned short usBestWPID = ASURA_INVALID_WAYPOINT_ID;
         float fBestFactor = LargeFloat;
 
-        for (unsigned short usWP = 0; usWP < s_usNumWaypoints; usWP++) {
-
+        for (unsigned short usWP = 0; usWP < s_usNumWaypoints; usWP++)
+        {
             const Asura_AI_NavVertex &xWP = s_pxWaypointStorage[usWP];
 
             const float fRadius = xWP.GetRadius();
@@ -863,10 +863,10 @@ unsigned int Asura_AI_Navigation_System::GetNearestWaypointID(const Asura_Vector
 
 
 
-            if (fFactor < fBestFactor * fRadius) {
-
-                if (xTestParams.IsValidWaypoint(xWP)) {
-
+            if (fFactor < fBestFactor * fRadius)
+            {
+                if (xTestParams.IsValidWaypoint(xWP))
+                {
                     fBestFactor = fFactor / fRadius;
                     usBestWPID = usWP;
                 }
@@ -874,9 +874,9 @@ unsigned int Asura_AI_Navigation_System::GetNearestWaypointID(const Asura_Vector
         }
 
         return usBestWPID;
-
-    } else {
-
+    }
+    else
+    {
         return ASURA_INVALID_WAYPOINT_ID;
     }
 }
@@ -884,40 +884,40 @@ unsigned int Asura_AI_Navigation_System::GetNearestWaypointID(const Asura_Vector
 Asura_AI_NavVertex *Asura_AI_Navigation_System::GetNearestWaypoint(const Asura_Vector_3 &xPosition, const Asura_Navigation::TestParams &xParams)
 {
     const unsigned int uNearestWaypointID = GetNearestWaypointID(xPosition, xParams);
-    if (uNearestWaypointID < s_usNumWaypoints) {
-
+    if (uNearestWaypointID < s_usNumWaypoints)
+    {
         return &s_pxWaypointStorage[uNearestWaypointID];
-
-    } else {
-
+    }
+    else
+    {
         return NULL;
     }
 }
 // match: 0x00B43000
 void Asura_AI_Navigation_System::UpdateNearestWaypointID(const Asura_Vector_3 &xPosition, unsigned int &uCurrentWaypointID, const Asura_Navigation::TestParams &xParams)
 {
-    if (uCurrentWaypointID == ASURA_INVALID_WAYPOINT_ID) {
-
+    if (uCurrentWaypointID == ASURA_INVALID_WAYPOINT_ID)
+    {
 
         uCurrentWaypointID = GetNearestWaypointID(xPosition, xParams);
-
-    } else {
-
+    }
+    else
+    {
 
 
 
         unsigned int uBestWaypointID = ASURA_INVALID_WAYPOINT_ID;
 
         const Asura_AI_NavVertex *pxNavVertex = GetWaypoint(uCurrentWaypointID);
-        if (pxNavVertex && xParams.IsValidWaypoint(*pxNavVertex)) {
-
+        if (pxNavVertex && xParams.IsValidWaypoint(*pxNavVertex))
+        {
             float fBestFactor = (xPosition - pxNavVertex->GetPosition()).MagnitudeSquared() / pxNavVertex->GetRadius();
             uBestWaypointID = uCurrentWaypointID;
 
-            for (unsigned char ucLinkIndex = 0; ucLinkIndex < pxNavVertex->m_ucNumConnections; ucLinkIndex++) {
-
-                if (!xParams.IsValidLink(pxNavVertex->GetLink(ucLinkIndex))) {
-
+            for (unsigned char ucLinkIndex = 0; ucLinkIndex < pxNavVertex->m_ucNumConnections; ucLinkIndex++)
+            {
+                if (!xParams.IsValidLink(pxNavVertex->GetLink(ucLinkIndex)))
+                {
                     continue;
                 }
 
@@ -927,10 +927,10 @@ void Asura_AI_Navigation_System::UpdateNearestWaypointID(const Asura_Vector_3 &x
                 const float fRadius = pxNextNavVertex->GetRadius();
                 const float fFactor = (xPosition - pxNextNavVertex->GetPosition()).MagnitudeSquared();
 
-                if (fFactor < fBestFactor * fRadius) {
-
-                    if (xParams.IsValidWaypoint(*pxNextNavVertex)) {
-
+                if (fFactor < fBestFactor * fRadius)
+                {
+                    if (xParams.IsValidWaypoint(*pxNextNavVertex))
+                    {
                         fBestFactor = fFactor / fRadius;
                         uBestWaypointID = pxConnection->m_usIndex;
                     }
@@ -938,12 +938,12 @@ void Asura_AI_Navigation_System::UpdateNearestWaypointID(const Asura_Vector_3 &x
             }
         }
 
-        if (uBestWaypointID != ASURA_INVALID_WAYPOINT_ID) {
-
+        if (uBestWaypointID != ASURA_INVALID_WAYPOINT_ID)
+        {
             uCurrentWaypointID = uBestWaypointID;
-
-        } else {
-
+        }
+        else
+        {
 
             uCurrentWaypointID = GetNearestWaypointID(xPosition, xParams);
         }
@@ -966,8 +966,8 @@ bool Asura_AI_Navigation_System::ResolveToValidPosition(Asura_Vector_3 &xPositio
     xWaypointToPosition = xPosition - pxNearestWaypoint->m_xPosition;
     const float fWaypointToPosition = xWaypointToPosition.Normalise();
     const float fModifiedRadius = pxNearestWaypoint->GetRadius() - xParams.m_fActorRadius;
-    if (fWaypointToPosition > fModifiedRadius) {
-
+    if (fWaypointToPosition > fModifiedRadius)
+    {
         xPosition = pxNearestWaypoint->m_xPosition + xWaypointToPosition * fModifiedRadius;
     }
 
@@ -986,8 +986,8 @@ public:
 
     // match: 0x00B56350
     void VisitNode(const unsigned int uNodeIndex) {
-        if (m_bIsInWaypointedSpace) {
-
+        if (m_bIsInWaypointedSpace)
+        {
             return;
         }
 
@@ -1026,12 +1026,12 @@ bool Asura_AI_Navigation_System::AtPosition(const Asura_Vector_3 &xCurrentPositi
 
     float fLargestRangeSq = Asura_Maths::Max(xParams.m_fMaxCoplanarOffset, xParams.m_fMaxPerpendicularOffset);
     fLargestRangeSq *= fLargestRangeSq;
-    if ((xCurrentPosition - xDesiredPosition).MagnitudeSquared() > fLargestRangeSq) {
-
+    if ((xCurrentPosition - xDesiredPosition).MagnitudeSquared() > fLargestRangeSq)
+    {
         return false;
-
-    } else if (xParams.m_bSphericalTestOnly) {
-
+    }
+    else if (xParams.m_bSphericalTestOnly)
+    {
         return true;
     }
 
@@ -1043,8 +1043,8 @@ bool Asura_AI_Navigation_System::AtPosition(const Asura_Vector_3 &xCurrentPositi
     xOrientedVolume.m_xBox.Set(Asura_Vector_3(xParams.m_fMaxCoplanarOffset, xParams.m_fMaxPerpendicularOffset, xParams.m_fMaxCoplanarOffset));
     xOrientedVolume.m_xBox.Displace(xDesiredPosition);
 
-    if (xParams.m_bUseNormal) {
-
+    if (xParams.m_bUseNormal)
+    {
         Asura_Matrix_3x3 xOrientationMatrix;
         Asura_Maths::OrientationFromNormal(xOrientationMatrix, xParams.m_xNormal);
         xOrientedVolume.m_xOrient.FromMatrix(xOrientationMatrix);
@@ -1196,8 +1196,8 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
         const Asura_Vector_3 xIntersectionPoint = xRayOrigin + xRayDirection * fIntersectionDistance;
         const float fDistanceOnCapSquared = (xIntersectionPoint - xCylinderStart).MagnitudeSquared();
 
-        if (fDistanceOnCapSquared <= fRadiusSq) {
-
+        if (fDistanceOnCapSquared <= fRadiusSq)
+        {
             ASURA_ASSERT(uNumIntersections < 2, "RayIntersectsCylinder - More than two intersections!");
             xIntersection[uNumIntersections] = xIntersectionPoint;
             uNumIntersections++;
@@ -1213,8 +1213,8 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
         const Asura_Vector_3 xIntersectionPoint = xRayEnd - xRayDirection * fIntersectionDistance;
         const float fDistanceOnCapSquared = (xIntersectionPoint - xCylinderStart).MagnitudeSquared();
 
-        if (fDistanceOnCapSquared <= fRadiusSq) {
-
+        if (fDistanceOnCapSquared <= fRadiusSq)
+        {
             ASURA_ASSERT(uNumIntersections < 2, "RayIntersectsCylinder - More than two intersections!");
             xIntersection[uNumIntersections] = xIntersectionPoint;
             uNumIntersections++;
@@ -1224,9 +1224,9 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
 
 
 
-    if (uNumIntersections < 2) {
-
-        if (((fDistanceROToCylinderStartAlongAxis + fCylinderHeight > 0.0f && fRayDotCylinderAxis >= 0.0f) ||
+    if (uNumIntersections < 2)
+    {
+        if (((fDistanceROToCylinderStartAlongAxis + fCylinderHeight > 0.0f && fRayDotCylinderAxis <= 0.0f) ||
             (fDistanceROToCylinderStartAlongAxis + fCylinderHeight > 0.0f && fRayDotCylinderAxis <= 0.0f)) &&
             fRayDotCylinderAxis != 0.0f)
         {
@@ -1235,8 +1235,8 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
             const Asura_Vector_3 xIntersectionPoint = xRayOrigin + xRayDirection * fIntersectionDistance;
             const float fDistanceOnCapSquared = (xIntersectionPoint - xCylinderEnd).MagnitudeSquared();
 
-            if (fDistanceOnCapSquared <= fRadiusSq) {
-
+            if (fDistanceOnCapSquared <= fRadiusSq)
+            {
                 ASURA_ASSERT(uNumIntersections < 2, "RayIntersectsCylinder - More than two intersections!");
                 xIntersection[uNumIntersections] = xIntersectionPoint;
                 uNumIntersections++;
@@ -1244,8 +1244,8 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
         }
     }
 
-    if (uNumIntersections < 2) {
-
+    if (uNumIntersections < 2)
+    {
         if (((fDistanceREToCylinderStartAlongAxis + fCylinderHeight < 0.0f && fRayDotCylinderAxis >= 0.0f) ||
             (fDistanceREToCylinderStartAlongAxis + fCylinderHeight > 0.0f && fRayDotCylinderAxis <= 0.0f)) &&
             fRayDotCylinderAxis != 0.0f)
@@ -1255,8 +1255,8 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
             const Asura_Vector_3 xIntersectionPoint = xRayEnd - xRayDirection * fIntersectionDistance;
             const float fDistanceOnCapSquared = (xIntersectionPoint - xCylinderEnd).MagnitudeSquared();
 
-            if (fDistanceOnCapSquared <= fRadiusSq) {
-
+            if (fDistanceOnCapSquared <= fRadiusSq)
+            {
                 ASURA_ASSERT(uNumIntersections < 2, "RayIntersectsCylinder - More than two intersections!");
                 xIntersection[uNumIntersections] = xIntersectionPoint;
                 uNumIntersections++;
@@ -1265,16 +1265,16 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
     }
 
 
-    if (uNumIntersections < 2) {
-
+    if (uNumIntersections < 2)
+    {
 
         Asura_Vector_3 xPerpendicularDirection = xRayDirection ^ xCylinderNormal;
         const float fPerpendicularLength = xPerpendicularDirection.Normalise();
         const float fShortestDistanceToAxis = xRayOriginToCylinderStart * xPerpendicularDirection;
         const float fShortestDistanceToAxisSquared = fShortestDistanceToAxis * fShortestDistanceToAxis;
 
-        if (fShortestDistanceToAxisSquared <= fRadiusSq) {
-
+        if (fShortestDistanceToAxisSquared <= fRadiusSq)
+        {
 
             const Asura_Vector_3 xD1 = xRayOriginToCylinderStart ^ xCylinderNormal;
             const float fDistanceToClosestPoint = xD1 * xPerpendicularDirection / fPerpendicularLength;
@@ -1284,31 +1284,31 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
             const float fFirstIntersectionDistance = fDistanceToClosestPoint - fS;
             const Asura_Vector_3 xFirstIntersectionPoint = xRayOrigin + xRayDirection * fFirstIntersectionDistance;
 
-            if (fFirstIntersectionDistance >= 0.0f) {
-
+            if (fFirstIntersectionDistance >= 0.0f)
+            {
                 ASURA_ASSERT(uNumIntersections < 2, "RayIntersectsCylinder - More than two intersections!");
                 xIntersection[uNumIntersections] = xFirstIntersectionPoint;
                 uNumIntersections++;
             }
 
 
-            if (uNumIntersections < 2) {
-
+            if (uNumIntersections < 2)
+            {
                 const float fSecondIntersectionDistance = fDistanceToClosestPoint + fS;
 
-                if (fSecondIntersectionDistance > fFirstIntersectionDistance) {
-
+                if (fSecondIntersectionDistance > fFirstIntersectionDistance)
+                {
                     const Asura_Vector_3 xSecondIntersectionPoint = xRayOrigin + xRayDirection * fSecondIntersectionDistance;
 
-                    if (fSecondIntersectionDistance >= 0.0f) {
-
+                    if (fSecondIntersectionDistance >= 0.0f)
+                    {
                         ASURA_ASSERT(uNumIntersections < 2, "RayIntersectsCylinder - More than two intersections!");
                         xIntersection[uNumIntersections] = xSecondIntersectionPoint;
                         uNumIntersections++;
                     }
-
-                } else {
-
+                }
+                else
+                {
                     ASURA_ASSERT(uNumIntersections < 2, "RayIntersectsCylinder - More than two intersections!");
                     xIntersection[uNumIntersections] = xFirstIntersectionPoint;
                     uNumIntersections++;
@@ -1318,8 +1318,8 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
     }
 
 
-    if (uNumIntersections == 1) {
-
+    if (uNumIntersections == 1)
+    {
         float fDistanceRayOriginToIntersection = (xIntersection[0] - xRayOrigin).Magnitude();
         float fLineDistance = xRayDirection.Magnitude();
 
@@ -1327,22 +1327,22 @@ static bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_
         *fMax = fDistanceRayOriginToIntersection / fLineDistance;
 
         return true;
+    }
 
-    } else if (uNumIntersections == 2) {
-
-
+    else if (uNumIntersections == 2)
+    {
         float fDistanceToFirstIntersection = (xIntersection[0] - xRayOrigin).Magnitude();
         float fDistanceToSecondIntersection = (xIntersection[1] - xRayOrigin).Magnitude();
         float fLineDistance = xRayDirection.Magnitude();
 
 
-        if (fDistanceToFirstIntersection > fDistanceToSecondIntersection) {
-
+        if (fDistanceToFirstIntersection > fDistanceToSecondIntersection)
+        {
             *fMin = fDistanceToSecondIntersection / fLineDistance;
             *fMax = fDistanceToFirstIntersection / fLineDistance;
-
-        } else {
-
+        }
+        else
+        {
             *fMin = fDistanceToFirstIntersection / fLineDistance;
             *fMax = fDistanceToSecondIntersection / fLineDistance;
         }
@@ -1376,13 +1376,13 @@ public:
         const Asura_AI_NavVertex *pxWaypoint = Asura_AI_Navigation_System::GetWaypoint(uNodeIndex);
 
 
-        if (!m_xTestParams.IsValidWaypoint(*pxWaypoint)) {
-
+        if (!m_xTestParams.IsValidWaypoint(*pxWaypoint))
+        {
             return;
         }
 
-        if (m_uNumParametricHits < MAX_HITS_ALLOWED) {
-
+        if (m_uNumParametricHits < MAX_HITS_ALLOWED)
+        {
             const Asura_Vector_3 &xCylinderNormal = pxWaypoint->GetNormal();
             const Asura_Vector_3 xCylinderPosition = pxWaypoint->m_xPosition - xCylinderNormal;
             const float fCylinderRadius = pxWaypoint->GetRadius();
@@ -1396,18 +1396,18 @@ public:
 
                 m_uNumParametricHits++;
             }
-
-        } else {
-
+        }
+        else
+        {
             ASURA_ASSERT(false, "LineSegmentHelper::VisitNode - run out of hit space");
         }
+
     }
     // match: 0x00B442F0
 
-
     bool MergedHitsCoverLine() {
-        if (m_uNumParametricHits == 0) {
-
+        if (m_uNumParametricHits == 0)
+        {
             return false;
         }
 
@@ -1418,33 +1418,33 @@ public:
         unsigned int u = 0;
 
 
-        while (m_axParametricHits[u].m_fMax < 0.0f) {
-
-            if (++u == m_uNumParametricHits) {
-
+        while (m_axParametricHits[u].m_fMax < 0.0f)
+        {
+            if (++u == m_uNumParametricHits)
+            {
                 return false;
             }
         }
 
-        if (m_axParametricHits[u].m_fMin > 0.0f) {
-
+        if (m_axParametricHits[u].m_fMin > 0.0f)
+        {
             return false;
         }
 
 
 
         float fLargestMax = m_axParametricHits[u].m_fMax;
-        while (fLargestMax < 1.0f) {
+        while (fLargestMax < 1.0f)
+        {
 
-
-            if (++u == m_uNumParametricHits) {
-
+            if (++u == m_uNumParametricHits)
+            {
                 return false;
             }
 
 
-            if (m_axParametricHits[u].m_fMin > fLargestMax) {
-
+            if (m_axParametricHits[u].m_fMin > fLargestMax)
+            {
                 return false;
             }
 
@@ -1459,16 +1459,16 @@ private:
     static int CompareHitFMin(const void *pData1, const void *pData2) {
         const ParametricHit *pxHit1 = static_cast<const ParametricHit *>(pData1);
         const ParametricHit *pxHit2 = static_cast<const ParametricHit *>(pData2);
-        if (pxHit1->m_fMin < pxHit2->m_fMin) {
-
+        if (pxHit1->m_fMin < pxHit2->m_fMin)
+        {
             return -1;
-
-        } else if (pxHit1->m_fMin > pxHit2->m_fMin) {
-
+        }
+        else if (pxHit1->m_fMin > pxHit2->m_fMin)
+        {
             return 1;
-
-        } else {
-
+        }
+        else
+        {
             return 0;
         }
     }
@@ -1511,11 +1511,11 @@ Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::AsynchSe
 
 
     AsynchSearch xAsynchSearch(xSearchFunctor);
-    if (!s_xAsynchSearches.Find(xAsynchSearch)) {
-
+    if (!s_xAsynchSearches.Find(xAsynchSearch))
+    {
         Asura_Navigation::NavigationFunctor::Status eStatus = xAsynchSearch.GetFunctor().BeginIterativeSearch();
-        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
-
+        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING)
+        {
             return eStatus;
         }
 
@@ -1524,8 +1524,8 @@ Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::AsynchSe
 
 
         eStatus = xAsynchSearch.GetFunctor().IterateSearch(20);
-        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
-
+        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING)
+        {
             return eStatus;
         }
 
@@ -1537,9 +1537,9 @@ Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::AsynchSe
 
         s_xAsynchSearches.PushBack(xAsynchSearch);
         return eStatus;
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERT(false, "Asura_AI_Navigation_System::AsynchSearchWaypoints - search already registered");
         return Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR;
     }
@@ -1549,12 +1549,12 @@ void Asura_AI_Navigation_System::AsynchStopSearchingWaypoints(Asura_Navigation::
 {
     AsynchSearch xAsynchSearch(xSearchFunctor);
     Asura_ListElt<Asura_AI_Navigation_System::AsynchSearch> *pxElt = s_xAsynchSearches.Find(xAsynchSearch);
-    if (pxElt) {
-
+    if (pxElt)
+    {
         s_xAsynchSearches.Remove(pxElt);
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERT(false, "Asura_AI_Navigation_System::AsynchStopSearchingWaypoints - search not registered");
     }
 }
@@ -1567,11 +1567,11 @@ Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::AsynchRe
 
 
     AsynchRefine xAsynchRefine(xRefineFunctor);
-    if (!s_xAsynchRefines.Find(xAsynchRefine)) {
-
+    if (!s_xAsynchRefines.Find(xAsynchRefine))
+    {
         Asura_Navigation::NavigationFunctor::Status eStatus = xAsynchRefine.GetFunctor().BeginIterativeRefine();
-        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
-
+        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING)
+        {
             return eStatus;
         }
 
@@ -1580,8 +1580,8 @@ Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::AsynchRe
 
 
         eStatus = xAsynchRefine.GetFunctor().IterateRefine(dbg_uNumInitialIterations);
-        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
-
+        if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_WORKING)
+        {
             return eStatus;
         }
 
@@ -1591,9 +1591,9 @@ Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::AsynchRe
 
         s_xAsynchRefines.PushBack(xAsynchRefine);
         return eStatus;
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERT(false, "Asura_AI_Navigation_System::AsynchRefineRoute - refine already registered");
         return Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR;
     }
@@ -1603,12 +1603,12 @@ void Asura_AI_Navigation_System::AsynchStopRefiningRoute(Asura_Navigation::PathR
 {
     AsynchRefine xAsynchRefine(xRefineFunctor);
     Asura_ListElt<Asura_AI_Navigation_System::AsynchRefine> *pxElt = s_xAsynchRefines.Find(xAsynchRefine);
-    if (pxElt) {
-
+    if (pxElt)
+    {
         s_xAsynchRefines.Remove(pxElt);
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERT(false, "Asura_AI_Navigation_System::AsynchStopRefiningRoute - refine not registered");
     }
 }
@@ -1617,14 +1617,14 @@ void Asura_AI_Navigation_System::AddWaypointWeight(const unsigned int uWaypointI
 {
     const int iTotal = s_pucWaypointWeights[uWaypointIndex] + ucWaypointWeight;
     ASURA_ASSERT(iTotal <= 255, "Asura_AI_Navigation_System::AddWaypointWeight - value overflow");
-    s_pucWaypointWeights[uWaypointIndex] = static_cast<unsigned char>(iTotal);
+    s_pucWaypointWeights[uWaypointIndex] = static_cast<unsigned char>(Asura_Maths::Min(iTotal, 255));
 }
 // match: 0x00B44DE0
 void Asura_AI_Navigation_System::RemoveWaypointWeight(const unsigned int uWaypointIndex, const unsigned char ucWaypointWeight)
 {
     const int iTotal = s_pucWaypointWeights[uWaypointIndex] - ucWaypointWeight;
     ASURA_ASSERT(iTotal >= 0, "Asura_AI_Navigation_System::RemoveWaypointWeight - value underflow");
-    s_pucWaypointWeights[uWaypointIndex] = static_cast<unsigned char>(iTotal);
+    s_pucWaypointWeights[uWaypointIndex] = static_cast<unsigned char>(Asura_Maths::Max(iTotal, 0));
 }
 // match: 0x00B44F00
 unsigned char Asura_AI_Navigation_System::GetWaypointWeight(const unsigned int uWaypointIndex)
@@ -1634,8 +1634,8 @@ unsigned char Asura_AI_Navigation_System::GetWaypointWeight(const unsigned int u
 // match: 0x00B44F40
 void Asura_AI_Navigation_System::MarkConnectionAsBlocked(const Asura_AI_NavConnection_Index &xConnectionIndex, const bool bBlock)
 {
-    if (xConnectionIndex.m_usWaypointIndex >= s_usNumWaypoints) {
-
+    if (xConnectionIndex.m_usWaypointIndex >= s_usNumWaypoints)
+    {
 
 
 
@@ -1649,8 +1649,8 @@ void Asura_AI_Navigation_System::MarkConnectionAsBlocked(const Asura_AI_NavConne
 
     Asura_AI_NavVertex &xWaypoint = s_pxWaypointStorage[xConnectionIndex.m_usWaypointIndex];
 
-    if (xConnectionIndex.m_usConnectionIndex >= xWaypoint.m_ucNumConnections) {
-
+    if (xConnectionIndex.m_usConnectionIndex >= xWaypoint.m_ucNumConnections)
+    {
 
 
 
@@ -1665,32 +1665,32 @@ void Asura_AI_Navigation_System::MarkConnectionAsBlocked(const Asura_AI_NavConne
     bool bDataChanged = false;
 
     Asura_AI_NavConnection &xConnection = xWaypoint.m_pxConnections[xConnectionIndex.m_usConnectionIndex];
-    if (bBlock) {
-
+    if (bBlock)
+    {
 
         bDataChanged = xConnection.m_usBlockCount == 0;
         xConnection.m_usBlockCount++;
         xConnection.m_usFlags |= ASURA_AI_CONNECTION_FLAGS_BLOCKED;
-
-    } else {
-
+    }
+    else
+    {
 
         ASURA_ASSERT(xConnection.m_usBlockCount > 0, "Block count has been reduced to less than 0!");
         xConnection.m_usBlockCount--;
-        if (xConnection.m_usBlockCount == 0) {
-
+        if (xConnection.m_usBlockCount == 0)
+        {
             bDataChanged = true;
             xConnection.m_usFlags &= ~ASURA_AI_CONNECTION_FLAGS_BLOCKED;
         }
     }
 
-    if (s_pfnBlockCallback) {
-
+    if (s_pfnBlockCallback)
+    {
         s_pfnBlockCallback(xConnectionIndex.m_usWaypointIndex, xConnectionIndex.m_usConnectionIndex, bBlock);
     }
 
-    if (bDataChanged && !xWaypoint.IsChanged()) {
-
+    if (bDataChanged && !xWaypoint.IsChanged())
+    {
         s_xWaypointsChangedThisFrame.PushBack(xConnectionIndex.m_usWaypointIndex);
         xWaypoint.SetChanged();
     }
@@ -1699,13 +1699,13 @@ void Asura_AI_Navigation_System::MarkConnectionAsBlocked(const Asura_AI_NavConne
 unsigned int Asura_AI_Navigation_System::GetConnectionOffset(const Asura_AI_NavConnection *pxConnection)
 {
     ASURA_ASSERT(pxConnection >= s_pxNavConnectionStorage && pxConnection < s_pxNavConnectionStorage + s_uNumConnections, "GetConnectionIndex connection not in storage");
-    if (pxConnection >= s_pxNavConnectionStorage && pxConnection < s_pxNavConnectionStorage + s_uNumConnections) {
+    if (pxConnection >= s_pxNavConnectionStorage && pxConnection < s_pxNavConnectionStorage + s_uNumConnections)
+    {
         return pxConnection - s_pxNavConnectionStorage;
     }
 
     return 0xFFFFFFFF;
 }
-
 // match: 0x00B453C0
 void Asura_AI_Navigation_System::SetBlockCallback(void (__cdecl *pfnCallback)(unsigned int, unsigned int, const bool))
 {
@@ -1715,8 +1715,8 @@ void Asura_AI_Navigation_System::SetBlockCallback(void (__cdecl *pfnCallback)(un
 const Asura_AI_NavConnection *Asura_AI_Navigation_System::GetWaypointLink(const unsigned int uStartWaypointIndex, const unsigned int uEndWaypointIndex)
 {
     const Asura_AI_NavVertex *pxStartWP = GetWaypoint(uStartWaypointIndex);
-    if (pxStartWP) {
-
+    if (pxStartWP)
+    {
         return pxStartWP->GetLinkTo(uEndWaypointIndex);
     }
 
@@ -1726,15 +1726,15 @@ const Asura_AI_NavConnection *Asura_AI_Navigation_System::GetWaypointLink(const 
 Asura_Navigation::NavigationFunctor *Asura_AI_Navigation_System::CreateNavigationFunctor(const int iType)
 {
     void *pMemory = AllocateNavigationFunctorMemory();
-    if (pMemory) {
-
+    if (pMemory)
+    {
         Asura_Navigation::NavigationFunctor *pxNavFunctor = CreateNavigationFunctorHere(iType, pMemory);
-        if (pxNavFunctor) {
-
+        if (pxNavFunctor)
+        {
             return pxNavFunctor;
-
-        } else {
-
+        }
+        else
+        {
             DeallocateNavigationFunctorMemory(pMemory);
         }
     }
@@ -1744,8 +1744,8 @@ Asura_Navigation::NavigationFunctor *Asura_AI_Navigation_System::CreateNavigatio
 // match: 0x00B455C0
 void Asura_AI_Navigation_System::DestroyNavigationFunctor(Asura_Navigation::NavigationFunctor *pxNavigationFunctor)
 {
-    if (pxNavigationFunctor) {
-
+    if (pxNavigationFunctor)
+    {
         pxNavigationFunctor->~NavigationFunctor();
         DeallocateNavigationFunctorMemory(pxNavigationFunctor);
     }
@@ -1800,33 +1800,33 @@ Asura_Navigation::NavigationFunctorParams *Asura_AI_Navigation_System::CreateNav
 {
 
     switch (iType) {
-        case 10: {
-
+        case 10:
+        {
             return new Asura_Navigation::FromToCombinedNFParams; }
 
-        case 11: {
-            return new Asura_Navigation::FromToWithRangeNFParams; }
+        case 11:
+            return new Asura_Navigation::FromToWithRangeNFParams;
 
-        case 50: {
-            return new Asura_Navigation::AwayFromNFParams(50); }
+        case 50:
+            return new Asura_Navigation::AwayFromNFParams(50);
 
-        case 51: {
-            return new Asura_Navigation::AwayFromCombinedNFParams; }
+        case 51:
+            return new Asura_Navigation::AwayFromCombinedNFParams;
 
-        case 52: {
-            return new Asura_Navigation::AwayFromInDirNFParams; }
+        case 52:
+            return new Asura_Navigation::AwayFromInDirNFParams;
 
-        case 53: {
-            return new Asura_Navigation::AwayFromInRangeNFParams; }
+        case 53:
+            return new Asura_Navigation::AwayFromInRangeNFParams;
 
-        case 100: {
-            return new Asura_Navigation::BreadthFirstNFParams(100); }
+        case 100:
+            return new Asura_Navigation::BreadthFirstNFParams(100);
 
-        case 101: {
-            return new Asura_Navigation::BreadthFirstInDirNFParams(101); }
+        case 101:
+            return new Asura_Navigation::BreadthFirstInDirNFParams(101);
 
-        case 102: {
-            return new Asura_Navigation::BreadthFirstInDirToIdealNFParams; }
+        case 102:
+            return new Asura_Navigation::BreadthFirstInDirToIdealNFParams;
     }
 
     return NULL;
@@ -1846,7 +1846,7 @@ struct Asura_AI_Nav_BVHCreator {
 
 
     // match: 0x00B4FA20
-    unsigned int GetNumberOfItems() const { return Asura_AI_Navigation_System::GetNumberOfWaypoints(); }
+    unsigned int GetNumberOfItems() const { return Asura_AI_Navigation_System::s_usNumWaypoints; }
 
     // match: 0x00B4FA60
     void GetAABB(const unsigned int uItemIndex, Asura_Bounding_Box &xAABB) {
@@ -1869,18 +1869,18 @@ struct Asura_AI_Nav_BVHCreator {
 
         unsigned int *puInverseNewOrder = new unsigned int[Asura_AI_Navigation_System::s_usNumWaypoints];
         if (!puInverseNewOrder) {
+
             ASURA_ASSERT(false, "Asura_AI_Nav_BVHCreator::ReorderItems - could not create new translation array");
             return;
         }
 
 
-
-        for (unsigned int u = 0; u < Asura_AI_Navigation_System::s_usNumWaypoints; u++) {
-
-            for (unsigned int v = 0; v < Asura_AI_Navigation_System::s_usNumWaypoints; v++) {
-
-                if (puNewOrder[v] == u) {
-
+        for (unsigned int u = 0; u < Asura_AI_Navigation_System::s_usNumWaypoints; u++)
+        {
+            for (unsigned int v = 0; v < Asura_AI_Navigation_System::s_usNumWaypoints; v++)
+            {
+                if (puNewOrder[v] == u)
+                {
                     puInverseNewOrder[u] = v;
                     break;
                 }
@@ -1897,8 +1897,8 @@ void Asura_AI_Navigation_System::CreateWaypointTree()
 {
     s_xWaypointTree.Reset();
 
-    if (s_usNumWaypoints == 0) {
-
+    if (s_usNumWaypoints == 0)
+    {
         return;
     }
 
@@ -1906,43 +1906,43 @@ void Asura_AI_Navigation_System::CreateWaypointTree()
     Asura_StaticBVH_Creator xCreator(s_xWaypointTree, xCreationHelper, true);
 }
 // match: 0x00B45CF0
-void Asura_AI_Navigation_System::TranslateWaypointData(const unsigned int *auTranslationArray)
+void Asura_AI_Navigation_System::TranslateWaypointData(const unsigned int auTranslationArray[])
 {
     Asura_AI_NavVertex *pxNewWPs = new Asura_AI_NavVertex[s_usNumWaypoints];
-    if (!pxNewWPs) {
+    if (!pxNewWPs)
+    {
         ASURA_ASSERT(false, "Asura_AI_Navigation_System::TranslateWaypointData - could not create new waypoint array");
         return;
     }
     Asura_AI_NavConnection *pxNewLinks = new Asura_AI_NavConnection[s_uNumConnections];
-    if (!pxNewLinks) {
-
+    if (!pxNewLinks)
+    {
         ASURA_ASSERT(false, "Asura_AI_Navigation_System::TranslateWaypointData - could not create new link array");
         delete[] pxNewWPs;
         return;
     }
 
 
-
-    for (unsigned int u = 0; u < s_usNumWaypoints; u++) {
-
+    for (unsigned int u = 0; u < s_usNumWaypoints; u++)
+    {
         pxNewWPs[auTranslationArray[u]] = s_pxWaypointStorage[u];
     }
 
 
     Asura_AI_NavConnection *pxWritePtr = pxNewLinks;
-    for (unsigned int u = 0; u < s_usNumWaypoints; u++) {
-
+    for (unsigned int u = 0; u < s_usNumWaypoints; u++)
+    {
         Asura_AI_NavConnection *pxFirstConnection = pxWritePtr;
-        for (unsigned int c = 0; c < pxNewWPs[u].GetNumLinks(); c++) {
-
+        for (unsigned int c = 0; c < pxNewWPs[u].GetNumLinks(); c++)
+        {
             *pxWritePtr++ = pxNewWPs[u].m_pxConnections[c];
         }
         pxNewWPs[u].m_pxConnections = pxFirstConnection;
     }
 
 
-    for (unsigned int u = 0; u < s_uNumConnections; u++) {
-
+    for (unsigned int u = 0; u < s_uNumConnections; u++)
+    {
         pxNewLinks[u].m_usIndex = static_cast<unsigned short>(auTranslationArray[pxNewLinks[u].m_usIndex]);
     }
 
@@ -1975,70 +1975,70 @@ unsigned int Asura_AI_Navigation_System::DetermineLargestNavigationFunctorSize()
 // match: 0x00B46340
 Asura_Navigation::NavigationFunctor *Asura_AI_Navigation_System::CreateNavigationFunctorHere(const int iType, void *pMemory)
 {
-    switch (iType) {
-        case 10: {
-
-
+    switch (iType)
+    {
+        case 10:
+        {
             return new (pMemory) Asura_Navigation::FromToPathFindFunctor;
         }
 
-        case 11: {
-
+        case 11:
+        {
             return new (pMemory) Asura_Navigation::FromToCombinedPathFindFunctor;
         }
 
-        case 12: {
-
+        case 12:
+        {
             return new (pMemory) Asura_Navigation::FromToWithRangePathFindFunctor;
         }
 
-        case 50: {
-
+        case 50:
+        {
             return new (pMemory) Asura_Navigation::AwayFromPathFindFunctor;
         }
 
-        case 51: {
-
+        case 51:
+        {
             return new (pMemory) Asura_Navigation::AwayFromCombinedPathFindFunctor;
         }
 
-        case 52: {
-
+        case 52:
+        {
             return new (pMemory) Asura_Navigation::AwayFromInDirPathFindFunctor;
         }
 
-        case 53: {
-
+        case 53:
+        {
             return new (pMemory) Asura_Navigation::AwayFromInRangePathFindFunctor;
         }
 
-        case 100: {
-
+        case 100:
+        {
             return new (pMemory) Asura_Navigation::BreadthFirstFunctor;
         }
 
-        case 101: {
-
+        case 101:
+        {
             return new (pMemory) Asura_Navigation::InDirectionFunctor;
         }
 
-        case 102: {
-
+        case 102:
+        {
             return new (pMemory) Asura_Navigation::InDirectionToIdealFunctor;
         }
 
-        case 510: {
-
+        case 510:
+        {
             return new (pMemory) Asura_Navigation::PathSmoothFunctor;
         }
 
-        case 511: {
-
+        case 511:
+        {
             return new (pMemory) Asura_Navigation::PathStripAndSmoothFunctor;
         }
 
-        default: {
-
+        default:
+        {
             ASURA_ASSERTF(false, "Unknown search functor type %d\n", iType);
             return NULL;
         }
@@ -2048,21 +2048,21 @@ Asura_Navigation::NavigationFunctor *Asura_AI_Navigation_System::CreateNavigatio
 // match: 0x00B46F30
 Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::RestartFunctorIfNecessary(Asura_AI_Navigation_System::AsynchSearch &xSearch)
 {
-    if (xSearch.GetFunctor().IsSearchInvalidated(s_xWaypointsChangedThisFrame)) {
+    if (xSearch.GetFunctor().IsSearchInvalidated(s_xWaypointsChangedThisFrame))
+    {
         xSearch.m_uNumAttempts++;
-        if (xSearch.m_uNumAttempts > 5) {
-
+        if (xSearch.m_uNumAttempts > 5)
+        {
             __Asura_OutputToDebugger("Asura_AI_Navigation_System::RestartFunctorIfNecessary - functor has been restarted many times\n");
         }
 
-
         Asura_Navigation::NavigationFunctor::Status eStatus = xSearch.GetFunctor().StopSearch();
         if (eStatus != Asura_Navigation::NavigationFunctor::STATUS_OK) {
+
             return eStatus;
         }
         return xSearch.GetFunctor().BeginIterativeSearch();
     }
-
 
     return Asura_Navigation::NavigationFunctor::STATUS_WORKING;
 }
@@ -2122,8 +2122,8 @@ template <typename T> void Asura_AI_Navigation_System::UpdateAsynchFunctors(Asur
     float fTotalTimeLeft = dbg_fPerFrameTime;
     unsigned int uNumFunctors = xFunctorList.Size();
     float fPerFunctorTime = fTotalTimeLeft;
-    if (uNumFunctors > 1) {
-
+    if (uNumFunctors > 1)
+    {
         fPerFunctorTime /= uNumFunctors;
     }
 
@@ -2131,25 +2131,25 @@ template <typename T> void Asura_AI_Navigation_System::UpdateAsynchFunctors(Asur
 
     unsigned int uNumFunctorsUpdated = 0;
     Asura_LinkList_It<T> xFunctorRegisterIter(xFunctorList);
-    while (!xFunctorRegisterIter.Done() && fTotalTimeLeft > 0.0f) {
-
+    while (!xFunctorRegisterIter.Done() && fTotalTimeLeft > 0.0f)
+    {
         T *pxFunctorRegister = xFunctorRegisterIter.GetCurrent();
 
         const float fInitialTimeInFrame = Asura_Timers::GetTimeInFrame();
 
         bool bShouldUnregisterFunctor = false;
 
-        if (bWaypointsChangedThisFrame) {
-
-            if (RestartFunctorIfNecessary(*pxFunctorRegister) != Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
-
+        if (bWaypointsChangedThisFrame)
+        {
+            if (RestartFunctorIfNecessary(*pxFunctorRegister) != Asura_Navigation::NavigationFunctor::STATUS_WORKING)
+            {
 
                 bShouldUnregisterFunctor = true;
             }
         }
 
-        if (!bShouldUnregisterFunctor) {
-
+        if (!bShouldUnregisterFunctor)
+        {
             const float fPostCheckTimeInFrame = Asura_Timers::GetTimeInFrame();
             const float fCheckDuration = fPostCheckTimeInFrame - fInitialTimeInFrame;
             const float fRemainingFunctorTime = fPerFunctorTime - fCheckDuration;
@@ -2158,8 +2158,8 @@ template <typename T> void Asura_AI_Navigation_System::UpdateAsynchFunctors(Asur
             const unsigned int uNumIterations = Asura_Maths::FloatToInt_Chop(fRemainingFunctorTime / pxFunctorRegister->GetIterationTimeAv());
 
 
-            if (IterateFunctor(pxFunctorRegister->GetFunctor(), uNumIterations) == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
-
+            if (IterateFunctor(pxFunctorRegister->GetFunctor(), uNumIterations) == Asura_Navigation::NavigationFunctor::STATUS_WORKING)
+            {
 
                 const float fIterationDuration = Asura_Timers::GetTimeInFrame() - fPostCheckTimeInFrame;
 
@@ -2168,16 +2168,16 @@ template <typename T> void Asura_AI_Navigation_System::UpdateAsynchFunctors(Asur
                 pxFunctorRegister->m_fTotalExecutionTime += fIterationDuration;
 
                 xFunctorRegisterIter.Next();
-
-            } else {
-
+            }
+            else
+            {
 
                 bShouldUnregisterFunctor = true;
             }
         }
 
-        if (bShouldUnregisterFunctor) {
-
+        if (bShouldUnregisterFunctor)
+        {
             Asura_ListElt<T> *pxElt = xFunctorRegisterIter.GetCurrentNode();
             xFunctorRegisterIter.Next();
             xFunctorList.Remove(pxElt);
@@ -2186,11 +2186,11 @@ template <typename T> void Asura_AI_Navigation_System::UpdateAsynchFunctors(Asur
 
         const float fUpdateTime = Asura_Timers::GetTimeInFrame() - fInitialTimeInFrame;
         fTotalTimeLeft -= fUpdateTime;
-        uNumFunctorsUpdated++;
+        const unsigned int uNumFunctorsLeft = uNumFunctors - ++uNumFunctorsUpdated;
 
-        const unsigned int uNumFunctorsLeft = uNumFunctors - uNumFunctorsUpdated;
         fPerFunctorTime = fTotalTimeLeft;
         if (uNumFunctorsLeft > 1) {
+
             fPerFunctorTime /= uNumFunctorsLeft;
         }
     }
@@ -2229,16 +2229,16 @@ void Asura_AI_Navigation_System::UserDefinedWaypoint::ReadFromChunkStream(Asura_
 
 
 
-    if (uVersion == uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    {
         xStream >> m_uID;
         UpdateCurrentID(m_uID);
         xStream >> m_xPosition;
         xStream >> m_xOrientQ;
         xStream >> m_uFlags;
-
-    } else {
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_AI_Navigation_System::UserDefinedWaypoint::ReadFromChunkStream - bad chunk version (%u)", uVersion);
     }
 }
@@ -2297,16 +2297,16 @@ void Asura_AI_Navigation_System::WaypointLanePoint::ReadFromChunkStream(Asura_Ch
 
 
 
-    if (uVersion == uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    {
         xStream >> m_uID;
         xStream >> m_uStructureID;
         xStream >> m_xPosition;
         xStream >> m_xNormal;
         AdjustID();
-    } else {
-
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_AI_Navigation_System::WaypointLanePoint::ReadFromChunkStream - bad chunk version (%u)", uVersion);
     }
 }
@@ -2387,17 +2387,17 @@ void Asura_AI_Navigation_System::WaypointLaneLink::ReadFromChunkStream(Asura_Chu
 
 
 
-    if (uVersion == uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    {
         xStream >> m_uID;
         xStream >> m_uStructureID;
         xStream >> m_uPointID1;
         xStream >> m_uPointID2;
         AdjustID();
         m_xSpline.ReadFromChunkStream(xStream);
-    } else {
-
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_AI_Navigation_System::WaypointLaneLink::ReadFromChunkStream - bad chunk version (%u)", uVersion);
     }
 }
@@ -2461,8 +2461,8 @@ void Asura_AI_Navigation_System::WaypointLaneStructure::ReadFromChunkStream(Asur
 
 
 
-    if (uVersion == uCURRENT_CHUNK_VERSION) {
-
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    {
         xStream >> m_uID;
         xStream >> m_bUseUserDefinedWaypointMaxRadius;
         xStream >> m_fWaypointsMaxRadius;
@@ -2470,17 +2470,17 @@ void Asura_AI_Navigation_System::WaypointLaneStructure::ReadFromChunkStream(Asur
         xStream >> m_fWaypointsMinRadius;
         xStream >> m_bMarkWaypointsAndLinksAsLane;
         AdjustID();
-
-    } else if (uVersion == 0) {
-
+    }
+    else if (uVersion == 0)
+    {
         xStream >> m_uID;
         xStream >> m_bUseUserDefinedWaypointMaxRadius;
         xStream >> m_fWaypointsMaxRadius;
         xStream >> m_bMarkWaypointsAndLinksAsLane;
         AdjustID();
-    } else {
-
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_AI_Navigation_System::WaypointLaneStructure::ReadFromChunkStream - bad chunk version (%u)", uVersion);
     }
 }
@@ -3523,5 +3523,5 @@ const Asura_Vector_3 s_axNormalTable[255] = {
     Asura_Vector_3(0.684021f, -0.23406982f, -0.69085693f),
     Asura_Vector_3(0.0f, -1.0f, 0.0f),
     Asura_Vector_3(0.0f, 1.0f, 0.0f),
-    Asura_Vector_3(1.0f, 0.0f, 0.0f),
-};
+
+    Asura_Vector_3(1.0f, 0.0f, 0.0f) };

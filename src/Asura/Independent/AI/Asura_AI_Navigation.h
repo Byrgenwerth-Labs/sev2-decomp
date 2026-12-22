@@ -385,7 +385,7 @@ public:
     };
 private:
     /* 0x0004 */ Asura_Hashed_List<GS2WaypointData::WaypointAndNodes> m_xGS2WaypointList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
 // vtable: 0x01919BC8
 class Asura_AI_Navigation_System {
@@ -607,7 +607,7 @@ public:
         // match: 0x00B48090
         void UpdateCurrentID(const unsigned int uID) { s_uCurrentID = Asura_Maths::Max(uID, s_uCurrentID); }
         static unsigned int s_uCurrentID;
-        static const unsigned int uCURRENT_CHUNK_VERSION;
+        static const unsigned int uCURRENT_CHUNK_VERSION = 0;
     };
     virtual Asura_AI_Navigation_System::UserDefinedWaypoint *CreateUserDefinedWaypoint(); // vtable +0x0C
     virtual void DestroyUserDefinedWaypoint(Asura_AI_Navigation_System::UserDefinedWaypoint *pxUDW); // vtable +0x10
@@ -647,7 +647,7 @@ public:
         /* 0x000C */ Asura_Vector_3 m_xPosition;
         /* 0x0018 */ Asura_Vector_3 m_xNormal;
         /* 0x0024 */ bool m_bVisited;
-        static const unsigned int uCURRENT_CHUNK_VERSION;
+        static const unsigned int uCURRENT_CHUNK_VERSION = 0;
         static unsigned int s_uMaxID;
     };
     virtual Asura_AI_Navigation_System::WaypointLanePoint *CreateWaypointLanePoint(); // vtable +0x14
@@ -694,7 +694,7 @@ public:
         /* 0x0010 */ unsigned int m_uPointID2;
         /* 0x0014 */ Asura_Spline<Asura_Vector_3> m_xSpline;
         /* 0x0050 */ bool m_bVisited;
-        static const unsigned int uCURRENT_CHUNK_VERSION;
+        static const unsigned int uCURRENT_CHUNK_VERSION = 0;
         static unsigned int s_uMaxID;
     };
     virtual Asura_AI_Navigation_System::WaypointLaneLink *CreateWaypointLaneLink(); // vtable +0x1C
@@ -745,7 +745,7 @@ public:
         /* 0x0010 */ float m_fWaypointsMinRadius;
         /* 0x0014 */ bool m_bMarkWaypointsAndLinksAsLane;
         /* 0x0015 */ bool m_bVisited;
-        static const unsigned int uCURRENT_CHUNK_VERSION;
+        static const unsigned int uCURRENT_CHUNK_VERSION = 1;
         static unsigned int s_uMaxID;
     };
     virtual Asura_AI_Navigation_System::WaypointLaneStructure *CreateWaypointLaneStructure(); // vtable +0x24
@@ -825,7 +825,7 @@ protected:
     virtual void ReadUDWDataFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x40
     virtual void ReadWPLDataFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x44
     virtual void CreateWaypointTree(); // vtable +0x48
-    virtual void TranslateWaypointData(const unsigned int *auTranslationArray); // vtable +0x4C
+    virtual void TranslateWaypointData(const unsigned int auTranslationArray[]); // vtable +0x4C
     virtual void ThisRenderWaypoints(const unsigned int uColour, const unsigned int uNumSegments, const unsigned int uNumSlices); // vtable +0x50
     virtual void ThisRenderLinks(const unsigned int uColour); // vtable +0x54
     virtual void ThisRenderBlockedLinks(const unsigned int uColour); // vtable +0x58
