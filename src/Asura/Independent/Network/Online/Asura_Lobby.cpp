@@ -822,12 +822,12 @@ void Asura_Lobby_ServerBlacklist::DebugListEntries()
 // match: 0x0109A610
 Asura_Lobby_System::Asura_Lobby_System()
 {
-Asura_NetAPIManager::InstanceHelper::Set<Asura_Lobby_System>(g_pxInstance, this);
+    Asura_NetAPIManager::InstanceHelper::Set<Asura_Lobby_System>(g_pxInstance, this);
 }
 // match: 0x0109A880
 Asura_Lobby_System::~Asura_Lobby_System()
 {
-Asura_NetAPIManager::InstanceHelper::Clear<Asura_Lobby_System>(g_pxInstance);
+    Asura_NetAPIManager::InstanceHelper::Clear<Asura_Lobby_System>(g_pxInstance);
 }
 // match: 0x0109A8E0
 void Asura_Lobby_System::Initialise()
@@ -1235,11 +1235,11 @@ void Asura_Lobby_System::Update()
 
     if (s_bInitialised && s_bInvitationPending && s_iNetworkDisconnectReason == 0 && Asura_NetLinkManager::CanConsumeInvites()) {
 
-        {
-        s_uGameCompletionHostedDVS = GetGameCompletionHistory().GetNumGamesHosted();
-        s_uGameCompletionStartedDVS = GetGameCompletionHistory().GetNumGamesStarted();
-        s_uGameCompletionCompletedDVS = GetGameCompletionHistory().GetNumGamesCompleted();
-        s_fGameCompletionRatioDVS = GetGameCompletionHistory().GetAdjustedCompletionRatio();
+        { // guess: a block of its own (one more scope before the next assert; its place is not known)
+            s_uGameCompletionHostedDVS = GetGameCompletionHistory().GetNumGamesHosted();
+            s_uGameCompletionStartedDVS = GetGameCompletionHistory().GetNumGamesStarted();
+            s_uGameCompletionCompletedDVS = GetGameCompletionHistory().GetNumGamesCompleted();
+            s_fGameCompletionRatioDVS = GetGameCompletionHistory().GetAdjustedCompletionRatio();
         }
 
 
@@ -2116,9 +2116,9 @@ void Asura_Lobby_System::JoinLobby(unsigned int uIndexOfSearchResult, bool bInde
 
             bool bConnectingToServer = false;
 
-            {
+            { // guess: a block of its own (one more scope before the last assert; its place is not known)
 
-            bConnectingToServer = xLobbyInfo.m_xSteamData.m_bIsDedicatedServer;
+                bConnectingToServer = xLobbyInfo.m_xSteamData.m_bIsDedicatedServer;
             }
             s_pxClientSocket = Asura_ReliableSocket_Client::Create(bConnectingToServer);
             s_pxClientSocket->SetCallback_Message(ClientMessageHandler);
@@ -2617,7 +2617,7 @@ void Asura_Lobby_System::ChangeState(ASURA_LOBBY_STATE eNewState)
             case ASURA_LOBBY_STATE_MIGRATING_DEADHOST: case ASURA_LOBBY_STATE_MIGRATING_PREGAME:
             case ASURA_LOBBY_STATE_MIGRATING_TEST:
                 { ExitState_Migrating(); break; }
-        }
+                default: { break; } }
 
 
 
@@ -2682,7 +2682,7 @@ void Asura_Lobby_System::BlacklistServerIfRequired(int iNetworkDisconnectionReas
                     s_pxServerBlacklist->AddEntry(s_pxSearchResults[s_uIndexOfLobbyToJoin]);
                 }
             }
-        default: { } }
+        default: { break; } }
     }
 
 
@@ -2956,7 +2956,7 @@ void Asura_Lobby_System::ExecuteState_PreGame()
                         s_bJoiningGameInProgress = false;
                     }
                 }
-                default: { } }
+                default: { break; } }
         }
     }
 
@@ -3712,7 +3712,7 @@ void Asura_Lobby_System::EnterState_PlayingGame()
 {
     s_fUpdateMessageTimer = 0.0f;
 
-    if (IsHost()) if (s_pxLobby != NULL) {
+    if (IsHost()) if (s_pxLobby != NULL) { // guess: two ifs, from the scope count of the next assert
 
         s_pxLobby->SetGameState(ASURA_LOBBY_GAMESTATE_PLAYING);
     }
@@ -4362,16 +4362,15 @@ void Asura_Lobby_System::ExecuteClientMigrationState_FindHost()
 
         ChangeClientMigrationState(ASURA_LOBBY_CLIENT_MIGRATIONSTATE_CONNECTING);
 
-        return;
-    }
-    if (s_eHostMigrationState == ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING) {
-
-
-
-
     } else {
 
+        if (s_eHostMigrationState == ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING) {
 
+
+
+
+            return;
+        }
 
         Asura_NetAddress xAddress;
         Asura_NetPort xPort;
@@ -5239,9 +5238,9 @@ bool Asura_Lobby_System::ConsoleCmd_OpenFriendsList(bool bHelp)
 // match: 0x010A9470
 bool Asura_Lobby_System::ConsoleCmd_UseRankedMatch(bool bUseRankedMatch, bool bInterrogate, bool bHelp)
 {
-    if (bHelp) {
+    // RULE-EXCEPTION: R17: the help branch is empty in the target (a jump over it, no code)
+    if (bHelp) { }
 
-    }
     else if (bInterrogate) {
 
         Asura_CommandConsole::Printf("%d", s_bUseRankedLobbies);
@@ -5255,9 +5254,9 @@ bool Asura_Lobby_System::ConsoleCmd_UseRankedMatch(bool bUseRankedMatch, bool bI
 // match: 0x010A9500
 bool Asura_Lobby_System::ConsoleCmd_AllowJoinInProgress(bool bAllowJoinInProgress, bool bInterrogate, bool bHelp)
 {
-    if (bHelp) {
+    // RULE-EXCEPTION: R17: the help branch is empty in the target (a jump over it, no code)
+    if (bHelp) { }
 
-    }
     else if (bInterrogate) {
 
         Asura_CommandConsole::Printf("%d", GetAllowJoinInProgress());
@@ -7726,18 +7725,18 @@ void Asura_Lobby_ConnectData::Fill()
 
 
 
-
-
+// data: 0x01BCF31C
+Asura_GameCompletionHistory *Asura_GameCompletionHistory::s_pxInstance = NULL;
 // match: 0x010B3680
 Asura_GameCompletionHistory::Asura_GameCompletionHistory()
     : m_bGetting(false), m_bWriting(false), m_bDataInitialised(false), m_bDataChanged(false)
 {
-Asura_NetAPIManager::InstanceHelper::Set<Asura_GameCompletionHistory>(s_pxInstance, this);
+    Asura_NetAPIManager::InstanceHelper::Set<Asura_GameCompletionHistory>(s_pxInstance, this);
 }
 // match: 0x010B39F0
 Asura_GameCompletionHistory::~Asura_GameCompletionHistory()
 {
-Asura_NetAPIManager::InstanceHelper::Clear<Asura_GameCompletionHistory>(s_pxInstance);
+    Asura_NetAPIManager::InstanceHelper::Clear<Asura_GameCompletionHistory>(s_pxInstance);
 }
 // match: 0x010B3A50
 Asura_GameCompletionHistory &Asura_GameCompletionHistory::GetInstance()
