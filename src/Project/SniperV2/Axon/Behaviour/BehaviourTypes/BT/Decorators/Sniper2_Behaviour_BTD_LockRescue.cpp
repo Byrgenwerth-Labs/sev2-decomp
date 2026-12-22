@@ -5,7 +5,7 @@
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

@@ -11,7 +11,7 @@
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Skin_Instance.h"
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

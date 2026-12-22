@@ -4,7 +4,7 @@
 #include "Camera/Sniper2_Tracking_Camera_Step.h"
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Physics/Asura_Physics_MovementQuery.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 // data: 0x01A3A440
 static float dbg_fCameraRadius = 0.08f;
 

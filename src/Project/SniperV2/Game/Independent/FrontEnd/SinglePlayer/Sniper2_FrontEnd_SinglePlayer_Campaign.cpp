@@ -13,7 +13,7 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
 #include "Network/Sniper2_Leaderboards.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 // data: 0x01E66C0C
 bool Sniper2_FrontEnd_SinglePlayer_Campaign::s_bCanContinue = false;
 

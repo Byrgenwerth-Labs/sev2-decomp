@@ -14,7 +14,7 @@
 #include "Knowledge/SenseTypes/Sniper2_Sense_Hearing.h"
 #include "Knowledge/Sniper2_Knowledge_System_Actor.h"
 #include "Rendering/Asura_Primitive_Render.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x019D4094
 static const float fDEFAULT_VISION_TIMER = 20.0f;
 

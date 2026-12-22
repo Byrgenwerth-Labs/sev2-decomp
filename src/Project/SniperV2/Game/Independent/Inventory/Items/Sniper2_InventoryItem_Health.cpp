@@ -7,8 +7,8 @@
 #include "Network/Asura_Network.h"
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Sound/Asura_Sound_Event_System.h"
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

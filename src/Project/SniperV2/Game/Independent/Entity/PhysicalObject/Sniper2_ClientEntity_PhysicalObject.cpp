@@ -29,7 +29,7 @@
 #include "Teleport/Asura_Teleport_Messages.h"
 #include "Entity/Damage/Sniper2_EntityDamage_Message_ApplyToEntity.h"
 #include "Inventory/Sniper2_Inventory_System.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 
 
 

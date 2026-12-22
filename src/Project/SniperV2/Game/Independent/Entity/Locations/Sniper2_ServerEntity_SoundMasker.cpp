@@ -5,7 +5,7 @@
 #include "Volume/Asura_VolumeGroup.h"
 #include "Core/Axon_Sound_Registry.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Hearing.h"
-
+#include "Knowledge/Sniper2_Knowledge.h"
 
 
 

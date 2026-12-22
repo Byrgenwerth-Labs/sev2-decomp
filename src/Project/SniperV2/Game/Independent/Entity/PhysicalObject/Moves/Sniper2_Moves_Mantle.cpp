@@ -1,5 +1,5 @@
 #include "Sniper2_Moves.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 
 
 

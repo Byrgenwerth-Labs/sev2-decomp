@@ -11,7 +11,7 @@
 #include "Network/Asura_Guid.h"
 #include "Network/Sniper2_Message_Compression.h"
 #include "Physics/Asura_Physics_Object.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

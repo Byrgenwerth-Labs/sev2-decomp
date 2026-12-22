@@ -3,7 +3,7 @@
 #include "Animation/Asura_Hierarchy.h"
 #include "Core/Asura_HashedList.h"
 #include "Network/Asura_Message.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 
