@@ -3553,8 +3553,8 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateAnimBlends(const bool bLoop, con
 // data: 0x01E6817C
 static float dbg_fDefaultFOV = Asura_Maths::DegToRad(53.0f);
 // match: 0x01758F30
-void Sniper2_Vertebrate_AnimationHandler::TweenToNewDirectionalAnimGroup(const Sniper2_Actor_AnimStateData *pxAnimDataACW, const Sniper2_Actor_AnimStateData *pxAnimDataCW, const unsigned int uSpeedItr, const float fDirBlendWeight, const bool bLoop, const float fTweenTime)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Vertebrate_AnimationHandler::TweenToNewDirectionalAnimGroup(const Sniper2_Actor_AnimStateData *pxAnimDataACW, const Sniper2_Actor_AnimStateData *pxAnimDataCW, const unsigned int uSpeedItr, const float fDirBlendWeight, const bool bLoop, const float fTweenTime) {
     if (m_pxAnimation == NULL) { return; }
 
     unsigned int uGroupFlags = 7u;
@@ -4094,8 +4094,8 @@ void Sniper2_Vertebrate_AnimationHandler::SetIKSolverDefault()
 
     m_xIKSolver.SetRootRootBoneMaxMovement(dvs_fRootBoneMaxMovement);
 }
-
 // match: 0x0175B380
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::SetIKSolverProned() {
 
     if (true) {

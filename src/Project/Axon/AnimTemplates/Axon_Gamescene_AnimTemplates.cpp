@@ -1293,8 +1293,8 @@ bool Axon_Gamescene_AnimTemplate::GetMovementOffset(float fTime, const Asura_Met
 
 
 
-
 // match: 0x017EEB20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Gamescene_AnimTemplate::GetMovementOffset(float fTime, const Asura_MetaTag_Query &xMetaTagContext, Asura_Vector_3 &xPosOffset, Asura_Quat &xOriOffsetQ) const
 {
     xPosOffset.Zero();
