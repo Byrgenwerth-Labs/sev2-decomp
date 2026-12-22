@@ -196,14 +196,14 @@ public:
 
 
 
-
-
+    void SetScale(const unsigned int, const float);
+    float GetValue(const unsigned int) const;
     // match: 0x0170F680
     // Asura_ControlMap::GetScale
     float GetScale(const unsigned int uMapping) const { return m_pfScales[uMapping]; }
-    void SetScale(const unsigned int, const float);
-    bool IsActive() const;
-    float GetValue(const unsigned int) const;
+
+    // match: 0x0100EA20
+    bool IsActive() const { return m_bActive; }
     // match: 0x00C12990
     unsigned int GetNumMappings() const { return m_uNumberOfMappings; }
     unsigned int GetNumMappingsOfType(const unsigned int) const;

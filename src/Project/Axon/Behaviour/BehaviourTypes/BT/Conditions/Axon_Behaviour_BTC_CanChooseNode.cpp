@@ -98,8 +98,8 @@ void Axon_Behaviour_BTC_CanChooseNode::WriteToChunkStream(Asura_Chunk_Stream &xS
     xStream << uCURRENT_CHUNK_VERSION;
     PARENT::WriteToChunkStream(xStream);
 }
-
 // match: 0x01832430
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Axon_Behaviour_BTC_CanChooseNode::DoCheckCondition
 bool Axon_Behaviour_BTC_CanChooseNode::DoCheckCondition(Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {

@@ -115,7 +115,11 @@ public:
     virtual void Render();
     void RenderDebugVariableSystem();
 
-    static void SetDVSBorder(float);
+
+
+
+    // match: 0x01005D20
+    static void SetDVSBorder(float fBorder) { s_fDVSBorder = fBorder; }
     static void DumpDVSTree();
     static void SetDVSCursorEnabled(bool);
     static bool GetDVSCursorEnabled();
@@ -137,10 +141,6 @@ public:
     virtual bool CanSupplyInput() const { return false; }
     // match: 0x010196B0
     virtual void GetInput(void (__cdecl *pfnInputCallback)(wchar_t)) {}
-
-
-
-
     // match: 0x010196F0
     virtual bool CanArchiveOutput() const { return false; }
     // match: 0x01019730

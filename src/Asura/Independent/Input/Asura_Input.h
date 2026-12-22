@@ -217,7 +217,7 @@ public:
     static bool GetRemoveDpadDiagonals() { return s_bRemoveDpadDiagonals; }
     static bool CheckKeyStrike(wchar_t, unsigned int, unsigned int);
     static bool CheckKeyModifiers(unsigned int, unsigned int);
-    static void UpdateInputBuffer(wchar_t *, unsigned int, unsigned int &, bool (__cdecl *)(wchar_t), const wchar_t *, unsigned int);
+    static void UpdateInputBuffer(wchar_t *, unsigned int, unsigned int &, bool (__cdecl *)(wchar_t), const wchar_t * = s_wszInputBuffer, unsigned int = s_uInputBufferSize);
 private:
     static void HandleKeyInput(wchar_t, wchar_t *, unsigned int, unsigned int &);
     static void Platform_Initialise();
