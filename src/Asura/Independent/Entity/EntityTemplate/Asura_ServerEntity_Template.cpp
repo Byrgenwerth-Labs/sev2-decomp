@@ -98,7 +98,7 @@ void Asura_ServerEntity_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     int iVersion = xReadHelper.GetVersion();
     int iMaster;
     xStream >> iMaster;
-    m_bMaster = bool(iMaster != 0);
+    m_bMaster = (iMaster != 0) ? true : false;
 
 
     xStream >> m_iNumInputs;

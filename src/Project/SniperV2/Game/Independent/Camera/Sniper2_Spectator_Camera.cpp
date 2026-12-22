@@ -142,7 +142,7 @@ void Sniper2_Spectator_Camera::UpdateFollowPlayer()
         if (pxPlayer != NULL && pxPlayer->IsLocalPlayer(m_uOwnerGuid) && pxPlayer->GetInputHandler() && pxPlayer->GetRespawnTimeSecs() == 0.0f) {
 
 
-            if (pxLocalPlayer->GetAllowToRespawn() && pxPlayer->GetInputHandler()->GetControlMapValue(0x2B) != 0.0f) {
+            if (pxLocalPlayer->GetAllowToRespawn() && pxPlayer->GetInputHandler()->GetControlMapValue(Sniper2_Actor_InputHandler::RESPAWN) != 0.0f) {
 
 
 
@@ -516,7 +516,7 @@ void Sniper2_Spectator_Camera::UpdateDeathCam() {
                 if (pxLocalPlayer != NULL) {
 
 
-                    if (pxLocalPlayer->GetAllowToRespawn() && pxPlayer->GetInputHandler()->GetControlMapValue(0x2B) != 0.0f) {
+                    if (pxLocalPlayer->GetAllowToRespawn() && pxPlayer->GetInputHandler()->GetControlMapValue(Sniper2_Actor_InputHandler::RESPAWN) != 0.0f) {
 
 
 
@@ -573,7 +573,7 @@ void Sniper2_Spectator_Camera::UpdateDeathCam() {
                 if (pxPlayer != NULL && pxPlayer->IsLocalPlayer(m_uOwnerGuid) && pxPlayer->GetInputHandler()) {
 
 
-                    Asura_Euler_3 xInputOrientation(pxPlayer->GetInputHandler()->GetControlMapValue(1), pxPlayer->GetInputHandler()->GetControlMapValue(0), 0.0f);
+                    Asura_Euler_3 xInputOrientation(pxPlayer->GetInputHandler()->GetControlMapValue(Sniper2_Actor_InputHandler::LOOK_UP_DOWN), pxPlayer->GetInputHandler()->GetControlMapValue(Sniper2_Actor_InputHandler::LOOK_LEFT_RIGHT), 0.0f);
                     m_xCameraEuler = GetCameraEuler() + (xInputOrientation * Asura_Timers::GetGameTimeSlice());
                     if (m_xCameraEuler.x > Pi / 2.0f) {
 
@@ -590,7 +590,7 @@ void Sniper2_Spectator_Camera::UpdateDeathCam() {
                     if (pxLocalPlayer != NULL) {
 
 
-                        if (pxLocalPlayer->GetAllowToRespawn() && pxPlayer->GetInputHandler()->GetControlMapValue(0x2B) != 0.0f && pxPlayer->GetRespawnTimeSecs() == 0.0f) {
+                        if (pxLocalPlayer->GetAllowToRespawn() && pxPlayer->GetInputHandler()->GetControlMapValue(Sniper2_Actor_InputHandler::RESPAWN) != 0.0f && pxPlayer->GetRespawnTimeSecs() == 0.0f) {
 
 
 
@@ -629,8 +629,8 @@ void Sniper2_Spectator_Camera::Update() {
 
         if (m_eSpectatorMode != DEATH_CAM) {
 
-            m_bGetNextCam = pxPlayer->GetInputHandler()->GetControlMapValue(0x29) != 0.0f;
-            m_bGetPreviousCam = pxPlayer->GetInputHandler()->GetControlMapValue(0x2A) != 0.0f;
+            m_bGetNextCam = pxPlayer->GetInputHandler()->GetControlMapValue(Sniper2_Actor_InputHandler::CAMERA_NEXT) != 0.0f;
+            m_bGetPreviousCam = pxPlayer->GetInputHandler()->GetControlMapValue(Sniper2_Actor_InputHandler::CAMERA_PREVIOUS) != 0.0f;
         }
     }
 

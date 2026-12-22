@@ -593,7 +593,7 @@ void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const un
     pxClient->m_xAddress = xAddress;
     pxClient->m_xAddress.m_uSteamID = xSteamID.ConvertToUint64();
     pxClient->m_usPort = usPort;
-    pxClient->m_bPendingAuth = bool(GetAuthLevel() > ASURA_PC_STEAMWORKS_NO_AUTHENTICATE);
+    pxClient->m_bPendingAuth = (GetAuthLevel() > ASURA_PC_STEAMWORKS_NO_AUTHENTICATE) ? true : false;
     pxClient->m_fConnectionTime = Asura_Timers::GetLocalUnscaledTime();
     Asura_Mem::Set(pxClient->m_auAppIDs, 0, sizeof(pxClient->m_auAppIDs));
     if (uNumAppIDs > 0u) {

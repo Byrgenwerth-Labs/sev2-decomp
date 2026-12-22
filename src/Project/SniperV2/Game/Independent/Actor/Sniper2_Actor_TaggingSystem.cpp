@@ -1535,7 +1535,7 @@ void Sniper2_Actor_Tagging_System::Update()
         UpdateCurrentTags();
 
 
-        Sniper2_Actor_Tagging_System::s_bLookingAtTag = bool(m_uCurrentTag != 999u);
+        Sniper2_Actor_Tagging_System::s_bLookingAtTag = (m_uCurrentTag != 999u) ? true : false;
 
         UpdateInfoDisplayConditions();
 

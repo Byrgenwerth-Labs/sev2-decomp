@@ -207,10 +207,11 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
     }
 
     switch (uLeaderboard) {
+
+
     case 0: {
-
-
-        return g_axLB1StatIDs[uColumn]; }
+        return g_axLB1StatIDs[uColumn];
+    }
 
     case 1:
     case 2:
@@ -223,8 +224,8 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
     case 9:
     case 10:
     case 11: {
-
-        return g_axLB2StatIDs[uColumn]; }
+        return g_axLB2StatIDs[uColumn];
+    }
 
     case 12:
     case 13:
@@ -236,31 +237,30 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
     case 19:
     case 20:
     case 21: {
-
-        return g_axLB3StatIDs[uColumn]; }
+        return g_axLB3StatIDs[uColumn];
+    }
 
     case 22:
     case 23:
     case 24: {
-
-        return g_axLB4StatIDs[uColumn]; }
+        return g_axLB4StatIDs[uColumn];
+    }
 
     case 25:
     case 26:
     case 27: {
-
-        return g_axLB5StatIDs[uColumn]; }
+        return g_axLB5StatIDs[uColumn];
+    }
 
     case 28:
     case 29:
     case 30: {
+        return g_axLB6StatIDs[uColumn];
+    }
 
-        return g_axLB6StatIDs[uColumn]; }
     default: {
-
-
-    ASURA_ASSERT(false, "unexpected leaderboard");
-    return 0;
+        ASURA_ASSERT(false, "unexpected leaderboard");
+        return 0;
     }
     }
 }
@@ -271,8 +271,8 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
 unsigned int Sniper2_Leaderboards::GetStatResultById(unsigned int uStatID, unsigned int uPlayerID)
 {
     switch (uStatID) {
-    case SNIPER2_STATID_NUM_OF_MATCHES:
 
+    case SNIPER2_STATID_NUM_OF_MATCHES:
         return 1;
     case SNIPER2_STATID_KILLS:
         return Sniper2_PlayerStats_System::GetSessionStats().GetStat(SNIPER2_SD_KILLS);
@@ -323,8 +323,8 @@ unsigned int Sniper2_Leaderboards::GetStatResultById(unsigned int uStatID, unsig
     case SNIPER2_STATID_PARTS_COLLECTED:
         return Sniper2_PlayerStats_System::GetSessionStats().GetStat(SNIPER2_SD_PARTSCOLLECTED);
 
-    case SNIPER2_STATID_CAREER_KILLS:
 
+    case SNIPER2_STATID_CAREER_KILLS:
         return Sniper2_PlayerStats_System::GetLocalStats().GetStat(SNIPER2_SD_KILLS);
     case SNIPER2_STATID_CAREER_TAGS:
         return Sniper2_PlayerStats_System::GetLocalStats().GetStat(SNIPER2_SD_TAGS);
@@ -414,19 +414,21 @@ unsigned int Sniper2_Leaderboards::GetStatResultById(unsigned int uStatID, unsig
         return Sniper2_PlayerStats_System::GetLocalStats().GetStat(SNIPER2_SD_BESTPOINTS);
     case SNIPER2_STATID_CAREER_PARTSCOLLECTED:
         return Sniper2_PlayerStats_System::GetLocalStats().GetStat(SNIPER2_SD_PARTSCOLLECTED);
+
+
     default: {
-
-
-
-
-
+        break;
+    }
+    }
     ASURA_ASSERT(false, "stat ID not found");
-    return 0; } }
+    return 0;
 }
 
 // match: 0x01679E40
 bool Sniper2_Leaderboards::IsAdditiveStat(unsigned int uStatID) {
     switch (uStatID) {
+
+
     case SNIPER2_STATID_KILLS:
     case SNIPER2_STATID_TOTAL_MISSION_SCORE:
     case SNIPER2_STATID_TOTAL_SCORE_SNIPER_SHOT:
@@ -443,20 +445,18 @@ bool Sniper2_Leaderboards::IsAdditiveStat(unsigned int uStatID) {
     case SNIPER2_STATID_TIME_BONUS:
     case SNIPER2_STATID_EXPLOSIVES_PLACED:
     case SNIPER2_STATID_EXPLOSIVES_SHOT: {
-        return true; }
+        return true;
+    }
+
 
     case SNIPER2_STATID_HIGHEST_MISSION_SCORE:
     case SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT:
     case SNIPER2_STATID_LONGEST_DISTANCE_SNIPER_SHOT:
     case SNIPER2_STATID_KILL_TO_DEATH_RATIO:
     case SNIPER2_STATID_BOTTLES_SHOT: {
-        return false; }
-
-
+        return false;
     }
-
-
-
+    }
 
     ASURA_ASSERT(false, "Unexpected stat being checked, defaulting to additive stat");
     return true;
@@ -508,8 +508,8 @@ bool Asura_Leaderboard_System::Project_ShouldWriteLeaderboard(unsigned int uLead
 {
     ASURA_ASSERT(uLeaderboard < SNIPER2_NUM_LEADERBOARDS, "invalid leaderboard");
     switch (uLeaderboard) {
-    case 0:
 
+    case 0:
         return true;
 
     case 1:
@@ -633,5 +633,6 @@ const char *Asura_Leaderboard_System::Project_GetDataFormatString(unsigned int u
 // match: 0x0167A6A0
 bool Asura_Leaderboard_System::Project_PrintColumnToConsole(unsigned int uLeaderboard, unsigned int uColumn, float fData)
 {
+
     return false;
 }

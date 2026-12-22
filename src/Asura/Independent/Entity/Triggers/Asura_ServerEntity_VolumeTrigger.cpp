@@ -98,7 +98,7 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
 
     const unsigned int uOccupierGuid = GetOccupierGuid();
     const bool bVolumeOccupied = (uOccupierGuid != 999u);
-    if (bVolumeOccupied == bool(!m_bTriggerOnNotOccupied))
+    if (bVolumeOccupied == (m_bTriggerOnNotOccupied ? false : true))
     {
         m_bHasAlreadyTriggered = 1;
         m_uTriggeringGuid = uOccupierGuid;
@@ -125,7 +125,7 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldUnTrigger()
 
     const unsigned int uOccupierGuid = GetOccupierGuid();
     const bool bVolumeOccupied = (uOccupierGuid != 999u);
-    if (bVolumeOccupied == bool(m_bTriggerOnNotOccupied != 0))
+    if (bVolumeOccupied == (m_bTriggerOnNotOccupied ? true : false))
     {
         return true;
     }

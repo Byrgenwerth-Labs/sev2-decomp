@@ -117,7 +117,7 @@ void Asura_ServerEntity_ObjectiveMarker::ReadFromChunkStream(Asura_Chunk_Stream 
     if (xHelper.GetVersion() > 0) {
         m_pxVolumeGroup->ReadFromChunkStream(xStream);
         if (xHelper.GetVersion() < 2u) {
-            m_bIsBreadcrumb = bool(m_pxVolumeGroup->GetNumberOfVolumes() > 0u);
+            m_bIsBreadcrumb = (m_pxVolumeGroup->GetNumberOfVolumes() > 0u) ? true : false;
         }
     }
 }
