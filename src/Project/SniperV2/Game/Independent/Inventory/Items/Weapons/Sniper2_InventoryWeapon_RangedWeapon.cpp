@@ -42,6 +42,10 @@
 #include "Actor/Sniper2_Actor_InputHandler.h"
 #include "Entity/Container/Sniper2_ClientEntity_Container.h"
 #include "Actor/Sniper2_Actor_HUDPromptHandler.h"
+#include "Entity/PhysicalObject/Projectile/Sniper2_Projectile_Messages.h"
+#include "Entity/Damage/Sniper2_EntityDamage_RequestVictim.h"
+#include "Network/Sniper2_Message_Compression.h"
+#include "Entity/Sniper2_Messages.h"
 // data: 0x01A38DAC
 float dbg_fSpreadLerpRate = 0.2f;
 // data: 0x01A38DB0
@@ -92,10 +96,6 @@ bool dvs_bInstantHit = false;
 bool dvs_bAlwaysSynchroniseMultiplayerBulletCam = false;
 // data: 0x01E673E8
 bool dvs_bShowScoreBreakdowns = false;
-
-
-
-
 
 
 
@@ -2059,6 +2059,78 @@ bool Sniper2_InventoryWeapon_RangedWeapon::IsOwnerLocalPlayer() const
     return false;
 }
 
+// match: 0x016CBCA0
+// Sniper2_InventoryWeapon_RangedWeapon::HandleMessage
+bool Sniper2_InventoryWeapon_RangedWeapon::HandleMessage(const Asura_Message *pxMessage)
+{
+    switch (pxMessage->GetMsgID()) {
+    case SNIPER2_MSGID_INVENTORY_ITEM_RELOAD: {
+
+
+        if (m_fLastMessageTimestamp > pxMessage->GetSentTime()) {
+
+            return true;
+        }
+
+        if (GetParentSystem().IsSlave()) {
+
+            const Sniper2_Message_InventoryItem_Reload *pxData = static_cast<const Sniper2_Message_InventoryItem_Reload *>(pxMessage->GetData());
+            if (pxData != NULL) {
+
+                SetCurrentAmmoQuantity(pxData->GetRoundsInGun());
+                Sniper2_AmmoType *pxAmmo = GetAmmoTypePtr();
+                if (pxAmmo != NULL) {
+
+                    pxAmmo->SetAmmoQuantity(pxData->GetRoundsInReserve());
+                }
+                m_fLastMessageTimestamp = pxMessage->GetSentTime();
+            }
+        }
+
+        return true;
+    }
+
+
+
+
+    case SNIPER2_MSGID_PLAY_GLINT_EFFECT: {
+
+        if (GetWeaponType() == SNIPER2_WT_RIFLE) {
+
+            PlayGlintEffect();
+            return true;
+
+        } else {
+
+            return false;
+        }
+    }
+
+
+
+    case SNIPER2_MSGID_INVENTORY_REMOVE_ITEM: {
+
+        SetCurrentAmmoQuantity(0u);
+
+        if (GetParentSystem().IsClientSide() && GetWeaponType() == SNIPER2_WT_RPG) {
+
+            Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
+
+            Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = pxActor != NULL ? pxActor->GetAttachmentManager() : NULL;
+            if (pxAttachmentManager != NULL) {
+
+                pxAttachmentManager->HideAttachment(m_uAmmoRoundAttachmentHash);
+            }
+        }
+
+        return true;
+    }
+    }
+
+
+    return Sniper2_Inventory_Item::HandleMessage(pxMessage);
+}
+
 // match: 0x016CBF90
 // Sniper2_InventoryWeapon_RangedWeapon::StopUsing
 void Sniper2_InventoryWeapon_RangedWeapon::StopUsing(const unsigned int uUsageType, bool bInstant)
@@ -2745,40 +2817,40 @@ float Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringTarget(const float fM
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::FireShot is line 2619, but line 2667 is the first free one
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x016CE260
+// Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint
+void Sniper2_InventoryWeapon_RangedWeapon::CalculateAimPoint(Asura_Vector_3 &xAimPoint, const Asura_Vector_3 &xTargetVelocity) const
+{
+    float fRange;
+    float fTime;
+    Sniper2_ClientEntity_PhysicalObject *pxOwner;
+    float fMuzzleVelocity;
+    float fDistance;
+    float fNextLOSRange;
+    pxOwner = GetParentSystem().GetParentClient();
+    if (pxOwner == NULL) {
+        return;
+    }
+    Asura_Vector_3 xStartPos(0.0f, 0.0f, 0.0f);
+    GetShotStartPosition(xStartPos, NULL, false);
+    fRange = (xAimPoint - xStartPos).Magnitude();
+    fTime = 1.0f;
+    if (m_fMuzzleVelocity > 0.0f) {
+        fTime = fRange / m_fMuzzleVelocity;
+    }
+    xAimPoint += xTargetVelocity * fTime;
+    Asura_Vector_3 xDirection = xAimPoint - xStartPos;
+    fRange = xDirection.Normalise();
+    fDistance = 0.0f;
+    Asura_Vector_3 xCurrentPos(xStartPos);
+    fMuzzleVelocity = m_fMuzzleVelocity;
+    while (fRange > fDistance) {
+        fNextLOSRange = dvs_fShotLOSStep;
+        fNextLOSRange = Asura_Maths::Min<float>(fNextLOSRange, fRange - fDistance);
+        fDistance = FindBulletImpact(xCurrentPos, xDirection, fNextLOSRange, &fMuzzleVelocity, NULL, false) + fDistance;
+    }
+    xAimPoint += xAimPoint - xCurrentPos;
+} // pdbx: the closing brace's line entry is line 2615
 
 
 
@@ -4522,10 +4594,56 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForLocations(const
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForMultiKill is line 4426, but line 4486 is the first free one
 
-
-
-
-
+// match: 0x016D4F80
+// Sniper2_InventoryWeapon_RangedWeapon::GetDamageResistanceForLocations
+float Sniper2_InventoryWeapon_RangedWeapon::GetDamageResistanceForLocations(const Sniper2_DetailedLOS_Result *pxDetailedLOS, unsigned int uDamageType)
+{
+    unsigned int uLegDamageResistance;
+    const Asura_Blueprint *pxWeaponDiff;
+    float fResistance;
+    unsigned int uGutDamageResistance;
+    unsigned int uArmDamageResistance;
+    unsigned int uChestDamageResistance;
+    unsigned int uHeadDamageResistance;
+    unsigned int u;
+    float fMultiplier;
+    SNIPER2_BODY_PART eBodyPart;
+    pxWeaponDiff = Sniper2_Settings::GetDifficultyBPWeapon();
+    uHeadDamageResistance = Sniper2_Blueprint_Helpers::GetParameterAsHash(pxWeaponDiff, 0x3596B2C8, 0u);
+    uChestDamageResistance = Sniper2_Blueprint_Helpers::GetParameterAsHash(pxWeaponDiff, 0xF19D69E9, 0u);
+    uGutDamageResistance = Sniper2_Blueprint_Helpers::GetParameterAsHash(pxWeaponDiff, 0x1D2FEA2E, 0u);
+    uArmDamageResistance = Sniper2_Blueprint_Helpers::GetParameterAsHash(pxWeaponDiff, 0xC8D6E744, 0u);
+    uLegDamageResistance = Sniper2_Blueprint_Helpers::GetParameterAsHash(pxWeaponDiff, 0xBFC56AF6, 0u);
+    fResistance = 0.0f;
+    u = 0u;
+    for (; u < pxDetailedLOS->m_uNumBones; u = u + 1) {
+        if (pxDetailedLOS->m_pbBonesHit[u]) {
+            fMultiplier = 1.0f;
+            eBodyPart = Sniper2_ClientEntity_Actor::GetBodyPartFromBoneID(u);
+            if (eBodyPart <= SNIPER2_BODY_PART_LEFT_LOWERLEG) {
+                fMultiplier = Sniper2_EntityDamage_RequestVictim::GetDamageResistanceFromBP(uLegDamageResistance, uDamageType);
+            } else {
+                if (eBodyPart <= SNIPER2_BODY_PART_LEFT_LOWERARM) {
+                    fMultiplier = Sniper2_EntityDamage_RequestVictim::GetDamageResistanceFromBP(uArmDamageResistance, uDamageType);
+                } else {
+                    if (eBodyPart == SNIPER2_BODY_PART_HEAD) {
+                        fMultiplier = Sniper2_EntityDamage_RequestVictim::GetDamageResistanceFromBP(uHeadDamageResistance, uDamageType);
+                    } else {
+                        if (eBodyPart == SNIPER2_BODY_PART_CHEST) {
+                            fMultiplier = Sniper2_EntityDamage_RequestVictim::GetDamageResistanceFromBP(uChestDamageResistance, uDamageType);
+                        } else {
+                            fMultiplier = Sniper2_EntityDamage_RequestVictim::GetDamageResistanceFromBP(uGutDamageResistance, uDamageType);
+                        }
+                    }
+                }
+            }
+            if (fMultiplier > fResistance) {
+                fResistance = fMultiplier;
+            }
+        }
+    }
+    return fResistance;
+} // pdbx: the closing brace's line entry is line 4423
 
 // match: 0x016D5190
 // Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForMultiKill
@@ -5038,27 +5156,54 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_F
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::ShouldAllowReload is line 4959, but line 5010 is the first free one
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x016D7060
+// Sniper2_InventoryWeapon_RangedWeapon::SendCreateProjectileMessage
+void Sniper2_InventoryWeapon_RangedWeapon::SendCreateProjectileMessage(const Asura_Vector_3 &xShotDirection)
+{
+    // pdbx: partial lift (5 of 128 instructions unrecognised)
+    unsigned int uOwnerGuid;
+    Asura_Message *pxMessage;
+    static unsigned char ucIgnore;
+    Sniper2_Message_CreateGenericProjectile *pxData;
+    Sniper2_ClientEntity_Actor *pxActor;
+    Asura_PhysicalObject_AttachmentManager *pxAttachmentManager;
+    uOwnerGuid = GetParentSystem().GetOwnerGuid();
+    pxMessage = Asura_Network::CreateMessage(32831, 60u, 0, NULL);
+    ASURA_ASSERT(pxMessage != NULL, "Unable to create message");
+    if (pxMessage != NULL) {
+        Asura_Vector_3 xOrigin;
+        Asura_Quat xOrientation;
+        Asura_Matrix_3x3 xOriMat;
+        GetShotStartPosition(xOrigin, NULL, false);
+        Asura_Maths::OrientationFromDirection(xOriMat, xShotDirection);
+        xOrientation.FromMatrix(xOriMat);
+        pxData = static_cast<Sniper2_Message_CreateGenericProjectile *>(pxMessage->GetData());
+        pxData->SetProjectileHash(GetPrimaryProjectile());
+        pxData->SetPosition(xOrigin);
+        pxData->SetActorVelocity(Asura_Maths::ZeroVector3);
+        pxData->SetDamageScale(1.0f);
+        pxData->SetLaunch(true);
+        pxData->SetOrientation(xOrientation);
+        pxData->SetTargetGuid(999u);
+        pxData->SetExplodeImmediately(false);
+        pxMessage->SetToGuid(uOwnerGuid);
+        pxMessage->SetFromGuid(uOwnerGuid);
+        Asura_Network::Send(pxMessage, true, true);
+        pxActor = GetParentSystem().GetParentClientActor();
+        if (pxActor != NULL) {
+            // unrec +0x01BA: mov ecx, dword ptr [eax + 4]
+            // unrec +0x01BD: mov edx, dword ptr [ecx + 8]
+            // unrec +0x01C6: lea ecx, [eax + edx + 4]
+            // unrec +0x01CA: call 0xadf316
+            // unrec +0x01CF: mov dword ptr [ebp - 0x164], eax
+        } else {
+        }
+        pxAttachmentManager = NULL;
+        if (pxAttachmentManager != NULL) {
+            pxAttachmentManager->HideAttachment(m_uAmmoRoundAttachmentHash);
+        }
+    }
+} // pdbx: the closing brace's line entry is line 4956
 
 // match: 0x016D7430
 // Sniper2_InventoryWeapon_RangedWeapon::ShouldAllowReload
@@ -5675,25 +5820,25 @@ Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityH
 } // pdbx: the closing brace's line entry is line 5523
 // pdbx: overlap: the first line entry of Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityHit is line 5534, but line 5589 is the first free one
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x016D98A0
+// Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityHit
+Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityHit(const Sniper2_BulletPathNode_DetailedEntityHit &xCopyFrom)
+    : m_xPredictedEntityPos(xCopyFrom.m_xPredictedEntityPos), m_uImpactSurface(xCopyFrom.m_uImpactSurface), m_uExitSurface(xCopyFrom.m_uExitSurface), m_uImpactCollisionType(xCopyFrom.m_uImpactCollisionType), m_uExitCollisionType(xCopyFrom.m_uExitCollisionType), m_iImpactAttachID(xCopyFrom.m_iImpactAttachID), m_iExitAttachID(xCopyFrom.m_iExitAttachID), m_xBoneIntersections(NULL)
+{
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxCurrent;
+    Sniper2_DetailedLOS_BoneSurfaceIntersection *pxNew;
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = xCopyFrom.BeginBoneIntersectionIteration();
+    while (!xIterator.IsDone()) {
+        xIterator.GetData();
+        pxCurrent = xIterator.GetData();
+        if (pxCurrent != NULL) {
+            pxNew = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+            Asura_Mem::Copy(pxNew, pxCurrent, sizeof(Sniper2_DetailedLOS_BoneSurfaceIntersection));
+            m_xBoneIntersections.PushBack(pxNew);
+        }
+        xIterator.Next();
+    }
+} // pdbx: the closing brace's line entry is line 5549
 
 
 
@@ -6077,3 +6222,87 @@ Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSur
 //   0x016D43A0  Sniper2_BulletPathNode_DetailedEntityHit::`scalar deleting destructor'  (no line entries)
 //   0x016DABD0  Asura_ListElt<Asura_Vector_2>::`scalar deleting destructor'  (no line entries)
 //   0x019105C0  `dynamic atexit destructor for 'Asura_AStarSearch<Sniper2_ServerEntity_TacticalNode,Sniper2_TacticalAStar_GenerateNodeHash>::s_xAStarNodeMempool''  (no line entries)
+// match: 0x016D9D00
+// Sniper2_BulletPathNode_DetailedEntityHit::CopyBoneIntersections
+void Sniper2_BulletPathNode_DetailedEntityHit::CopyBoneIntersections(const Sniper2_DetailedLOS_Result *pxLOSResult)
+{
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxCurrent;
+    Sniper2_DetailedLOS_BoneSurfaceIntersection *pxNew;
+    if (pxLOSResult == NULL) {
+        return;
+    }
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = pxLOSResult->BeginBoneIntersectionIteration();
+    while (!xIterator.IsDone()) {
+        xIterator.GetData();
+        pxCurrent = xIterator.GetData();
+        if (pxCurrent != NULL) {
+            pxNew = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+            Asura_Mem::Copy(pxNew, pxCurrent, sizeof(Sniper2_DetailedLOS_BoneSurfaceIntersection));
+            m_xBoneIntersections.PushBack(pxNew);
+        }
+        xIterator.Next();
+    }
+} // pdbx: the closing brace's line entry is line 5611
+
+// match: 0x016D9E70
+// Sniper2_BulletPathNode_DetailedEntityHit::PackBoneIntersections
+void Sniper2_BulletPathNode_DetailedEntityHit::PackBoneIntersections(Asura_BitPacker &xBitPacker)
+{
+    unsigned int uActualCount;
+    unsigned int uNumIntersections;
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *pxCurrent;
+    static unsigned char ucIgnore;
+    uNumIntersections = m_xBoneIntersections.GetSize();
+    Sniper2_Compression::PackUInt(xBitPacker, uNumIntersections);
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = BeginBoneIntersectionIteration();
+    uActualCount = 0u;
+    while (!xIterator.IsDone()) {
+        xIterator.GetData();
+        pxCurrent = xIterator.GetData();
+        if (pxCurrent != NULL) {
+            Sniper2_Compression::PackPositionVector(xBitPacker, pxCurrent->m_xPosition);
+            Sniper2_Compression::PackUnitVector(xBitPacker, pxCurrent->m_xNormal);
+            Sniper2_Compression::PackHashID(xBitPacker, pxCurrent->m_uSurface);
+            Sniper2_Compression::PackInt(xBitPacker, pxCurrent->m_iBoneID);
+            Sniper2_Compression::PackFloat(xBitPacker, pxCurrent->m_fDistanceToIntersection);
+            Sniper2_Compression::PackBool(xBitPacker, pxCurrent->m_bIsExit);
+            uActualCount = uActualCount + 1;
+        }
+        xIterator.Next();
+    }
+    AsuraAssert_CheckForInitialise();
+    if (ucIgnore != g_ucAssertIgnoreCounter && uActualCount != uNumIntersections) {
+        if (Asura_AssertFired("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\inventory\\items\\weapons\\sniper2_inventoryweapon_rangedweapon.cpp", 5614 + 27, "uActualCount == uNumIntersections", "Bone intersection packing count mismatch.", &ucIgnore)) {
+        }
+    }
+} // pdbx: the closing brace's line entry is line 5642
+
+// match: 0x016DA070
+// Sniper2_BulletPathNode_DetailedEntityHit::UnpackBoneIntersections
+void Sniper2_BulletPathNode_DetailedEntityHit::UnpackBoneIntersections(Asura_BitUnpacker &xBitUnpacker)
+{
+    unsigned int uNumIntersections;
+    Sniper2_DetailedLOS_BoneSurfaceIntersection *pxCurrent;
+    unsigned int u;
+    Sniper2_DetailedLOS_BoneSurfaceIntersection *pxNew;
+    Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = m_xBoneIntersections.BeginIteration();
+    while (!xIterator.IsDone()) {
+        xIterator.GetData();
+        pxCurrent = xIterator.GetData();
+        operator delete(pxCurrent);
+        m_xBoneIntersections.Erase(xIterator);
+    }
+    Sniper2_Compression::UnpackUInt(xBitUnpacker, uNumIntersections);
+    u = 0u;
+    for (; u < uNumIntersections; u = u + 1) {
+        pxNew = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
+        Sniper2_Compression::UnpackPositionVector(xBitUnpacker, pxNew->m_xPosition);
+        Sniper2_Compression::UnpackUnitVector(xBitUnpacker, pxNew->m_xNormal);
+        Sniper2_Compression::UnpackHashID(xBitUnpacker, pxNew->m_uSurface);
+        Sniper2_Compression::UnpackInt(xBitUnpacker, pxNew->m_iBoneID);
+        Sniper2_Compression::UnpackFloat(xBitUnpacker, pxNew->m_fDistanceToIntersection);
+        Sniper2_Compression::UnpackBool(xBitUnpacker, pxNew->m_bIsExit);
+        m_xBoneIntersections.PushBack(pxNew);
+    }
+} // pdbx: the closing brace's line entry is line 5674
+
