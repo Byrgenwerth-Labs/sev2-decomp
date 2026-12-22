@@ -827,25 +827,25 @@ template <typename T> Asura_Graph_Point<T> *Asura_Graph<T>::GetControlPoints() c
     }
     return NULL;
 }
+// match: 0x00D42F20
+template <typename T> T Asura_Graph<T>::GetAverageValue() const
+{
+    ASURA_ASSERT(m_uNumberOfDiscreteSamples, "No samples");
+
+    if (m_uNumberOfDiscreteSamples == 1) {
+
+        return GetDiscreteSample(0);
+    }
 
 
+    T xAverage = (GetDiscreteSample(0) + GetDiscreteSample(m_uNumberOfDiscreteSamples - 1)) * 0.5f;
+    for (unsigned int i = 1; i < m_uNumberOfDiscreteSamples - 1; i++) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        xAverage += GetDiscreteSample(i);
+    }
+    xAverage /= m_uNumberOfDiscreteSamples - 1;
+    return xAverage;
+}
 
 
 

@@ -307,8 +307,8 @@ public:
     static bool CheckAndRequestSkipCutscenes(float fMinPlayingTime);
     static bool GetCanSkipCutscenes(float fMinPlayingTime);
     static void RequestSkipCutscenes();
-    static void SetFSFX(const Asura_FSFX_Template *pxTemplate, float fIntensity);
-    static const Asura_FSFX_Template *GetFSFX();
+    static void SetFSFX(const Asura_FSFX_Template *pxTemplate, float fIntensity) { s_pxFSFXTemplate = pxTemplate; s_fFSFXIntensity = fIntensity; } // match: 0x00D42BE0
+    static const Asura_FSFX_Template *GetFSFX() { return s_pxFSFXTemplate; } // match: 0x00D42DC0
     static void RenderFSFX();
     static void TraverseAllCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
     static void TraverseAllCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);

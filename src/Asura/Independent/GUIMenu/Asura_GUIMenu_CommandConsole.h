@@ -41,13 +41,13 @@ public:
     Asura_GUIMenu_ConsoleItem();
     Asura_GUIMenu_ConsoleItem(const Asura_String &xName);
     Asura_GUIMenu_ConsoleItem(const Asura_GUIMenu_ConsoleItem &xOther);
-    virtual ~Asura_GUIMenu_ConsoleItem(); // vtable +0x00
-    const Asura_String &GetName() const { return m_xConsoleItemName; }
+    virtual ~Asura_GUIMenu_ConsoleItem() {} // match: 0x00D40A20
+    const Asura_String &GetName() const { return m_xConsoleItemName; } // match: 0x00D40B20
     bool IsBlank() const;
-    virtual void Update(); // vtable +0x04
-    virtual void Copy(const Asura_GUIMenu_ConsoleItem *pxItem); // vtable +0x08
-    virtual void SetName(const Asura_String &xName); // vtable +0x0C
-    virtual bool IsConsoleVar() const; // vtable +0x10
+    virtual void Update() {} // match: 0x00D40A80
+    virtual void Copy(const Asura_GUIMenu_ConsoleItem *pxItem) { m_xConsoleItemName = pxItem->GetName(); } // match: 0x00D40AC0
+    virtual void SetName(const Asura_String &xName) { m_xConsoleItemName = xName; } // match: 0x00D40B60
+    virtual bool IsConsoleVar() const { return false; } // match: 0x00D40BC0
 protected:
     /* 0x0004 */ Asura_String m_xConsoleItemName;
 };
@@ -72,7 +72,7 @@ public:
     Asura_GUIMenu_ConsoleVar();
     Asura_GUIMenu_ConsoleVar(const Asura_GUIMenu_ConsoleVar &xOther);
     Asura_GUIMenu_ConsoleVar(const Asura_String &xName);
-    virtual ~Asura_GUIMenu_ConsoleVar();
+    virtual ~Asura_GUIMenu_ConsoleVar() {} // match: 0x00D409C0
     // match: 0x00F72D60
     unsigned int GetHash() const { return m_uConsoleVarNameHash; }
     // match: 0x00D40F30
@@ -81,7 +81,7 @@ public:
     // match: 0x00F73950
     Asura_CommandConsole_VarRepository::Var *GetConsoleVar() const { return m_pxConsoleVar; }
     virtual void Update();
-    virtual bool IsConsoleVar() const;
+    virtual bool IsConsoleVar() const { return true; } // match: 0x00D40C70
     void UpdateConsoleVarPtr() const;
     void GetBoolValue(bool &bValue) const;
     void GetFloatValue(float &fValue) const;
