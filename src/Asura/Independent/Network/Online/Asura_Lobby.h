@@ -541,6 +541,17 @@ protected:
     static bool GetPlayerIsTalking(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool GetPlayerIsHost(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool GetPlayerMicrophoneAttached(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static void AddTeamConsoleCmdsAndVars();
+    template <class TEAM> static bool GetPlayerNameByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerReadyStatusByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerInGameStatusByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerNotReadyStatusByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerIsFriendByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerIsTalkingByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerIsMutedByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerHasMicByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool DoPlayerListActionByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetTeamName(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool DoPlayerListAction(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_ToggleReadyStatus(bool bHelp);
     static bool ConsoleCmd_OpenFriendsList(bool bHelp);
