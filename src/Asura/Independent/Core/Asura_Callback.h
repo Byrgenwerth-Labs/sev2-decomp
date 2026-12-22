@@ -312,8 +312,8 @@ private:
 
 
 
-
-
+// vtable: 0x019CA194
+// vtable: 0x019CA1B0
 // vtable: 0x019C9D30
 // vtable: 0x019C9D4C
 // vtable: 0x01A23C58
@@ -461,9 +461,9 @@ private:
 
 
 
-
-
-
+// vtable: 0x019D79A0
+// vtable: 0x019D79BC
+// vtable: 0x019D79D8
 // vtable: 0x0197665C
 template<class R, class U1>
 class Asura_Callback_UserData : public Asura_Callback_Base<R> {
@@ -713,8 +713,8 @@ private:
 
 
 
-
-
+// vtable: 0x019D78A0
+// vtable: 0x019D78FC
 // vtable: 0x019C9CE8
 // vtable: 0x0193BCA0
 template<class R, class A1>
@@ -847,8 +847,8 @@ private:
 
 
 
-
-
+// vtable: 0x019CA14C
+// vtable: 0x019CA170
 // vtable: 0x019C9CC4
 // vtable: 0x019C9D0C
 // vtable: 0x01A23C34
@@ -984,7 +984,7 @@ private:
     U1 m_xUserData;
     CallbackFnPtr m_pCallbackFnPtr;
 };
-
+// vtable: 0x019D78E0
 template<class R, class A1, class A2>
 class Asura_Callback_Base_2Arg {
 public:
@@ -1094,8 +1094,8 @@ public:
 
 
 
-
-
+// vtable: 0x019D793C
+// vtable: 0x019D7960
 // vtable: 0x019764E8
 template<class R, class A1>
 class Asura_Callback_Void_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
@@ -1228,7 +1228,7 @@ public:
 private:
     Asura_Callback_Base_2Arg<R, A1, A2> *m_pxCallback;
 };
-
+// vtable: 0x019D78C4
 template<class R, class A1, class A2, class A3, class A4>
 class Asura_Callback_Base_4Arg {
 public:
@@ -1291,7 +1291,7 @@ public:
 
 
 
-
+// vtable: 0x019D7984
 template<class R, class A1, class A2>
 class Asura_Callback_Void_2Arg : public Asura_Callback_Base_2Arg<R, A1, A2> {
     typedef R (__cdecl *CallbackFnPtr)(A1, A2);
@@ -1604,7 +1604,7 @@ private:
     Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *m_pxCallback;
 };
 
-
+// vtable: 0x019D7920
 template<class R, class A1, class A2, class A3, class A4>
 class Asura_Callback_Void_4Arg : public Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> {
     typedef R (__cdecl *CallbackFnPtr)(A1, A2, A3, A4);

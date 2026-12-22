@@ -184,8 +184,10 @@ public:
     unsigned int GetGibbedSkinElementFlags() const;
     int GetAttachmentID() const;
     bool GetIsSilent() const { return m_bSilent; } // match: 0x01562FC0
-    bool GetScoped() const { return m_bScoped; } // match: 0x01563000
-    bool GetHeadshot() const { return m_bHeadshot; } // match: 0x015629B0
+    // match: 0x01563000
+    bool GetScoped() const { return m_bScoped; }
+    // match: 0x015629B0
+    bool GetHeadshot() const { return m_bHeadshot; }
     void SetToDestroyAndGibBodyPart(unsigned int);
 protected:
     /* 0x0048 */ unsigned int m_uHitGuid;
@@ -204,8 +206,6 @@ protected:
 public:
     typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
 };
-
-
 
 
 

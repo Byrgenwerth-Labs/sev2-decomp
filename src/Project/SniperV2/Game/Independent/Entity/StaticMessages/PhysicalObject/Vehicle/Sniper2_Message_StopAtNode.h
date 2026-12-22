@@ -11,8 +11,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
+    // match: 0x015192D0
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
-
     // match: 0x014796B0
     unsigned int GetNodeGuid() const { return m_uNodeGuid; }
 

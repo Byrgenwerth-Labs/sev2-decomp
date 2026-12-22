@@ -183,6 +183,7 @@ public:
     void Restart();
     void Finish();
     unsigned int GetSequenceHash() const;
+    // match: 0x00FA8010
     const Asura_GUIMenu_Animator_Sequence *GetSequence() const { return m_pxSequence; }
     void ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent);
     const char *GetSequenceName() const;
@@ -211,7 +212,6 @@ private:
         };
     };
 };
-
 // guess: Asura_GUIMenu_Animator_Folder: out-of-line functions in Asura_GUIMenu_Animator.cpp (1)
 // pdbx: 0x1DE87, 1 bytes
 class Asura_GUIMenu_Animator_Folder {

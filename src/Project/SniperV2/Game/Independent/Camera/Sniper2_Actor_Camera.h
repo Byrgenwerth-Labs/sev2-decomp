@@ -6,7 +6,7 @@ class Asura_Matrix_3x3;
 class Asura_Vector_3;
 class Sniper2_ClientEntity_Actor;
 
-// pdbx: 0x24793, 1052 bytes, vtable 0x01A0B8C0
+// vtable: 0x01A0B8C0
 class Sniper2_Actor_Camera {
 public:
     enum Camera_Mode {
@@ -75,7 +75,8 @@ public:
     bool GetInScopeTransition() const;
     bool GetInADSTransition() const;
     const Asura_Vector_3 &GetCameraDirection() const { return m_xCameraDirection; } // match: 0x0155B4C0
-    const Asura_Vector_3 &GetPreviousCameraDirection() const { return m_xPreviousCameraDirection; } // match: 0x01570EA0
+    // match: 0x01570EA0
+    const Asura_Vector_3 &GetPreviousCameraDirection() const { return m_xPreviousCameraDirection; }
     void SetCameraDirection(const Asura_Vector_3 &xDirection);
     void InitialiseCameraDirection(const Asura_Vector_3 &xDirection);
     void PostSetCamera();
@@ -217,7 +218,6 @@ protected:
     /* 0x0414 */ float m_fFP_CameraTransitionTimeStationary;
     /* 0x0418 */ float m_fFP_CameraTransitionTimeMoving;
 };
-
 // match: 0x01777690
 inline void Sniper2_Actor_Camera::SetCameraPosition(const Asura_Vector_3 &xPos) { m_xCameraPosition = xPos; }
 

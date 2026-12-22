@@ -43,7 +43,7 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 
 
-// pdbx: 0xE531, 8 bytes, vtable 0x0195901C
+// vtable: 0x0195901C
 class Asura_Container_ServerFunctor : public Asura_Container_Functor {
 public:
 
@@ -60,7 +60,7 @@ public:
     virtual void Process(const Asura_ServerContainerInstance *) = 0; // vtable +0x08
 };
 
-// pdbx: 0xE597, 8 bytes, vtable 0x019630B0
+// vtable: 0x019630B0
 class Asura_Container_ServerFunctor_NonConst : public Asura_Container_Functor {
 public:
 

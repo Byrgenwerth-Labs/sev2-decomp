@@ -20,7 +20,6 @@ public:
 private:
     /* 0x0000 */ float m_fTurnAngle;
 };
-
 // pdbx: 0x24BE5, 72 bytes
 class Sniper2_Message_ActorPlayerCommands {
 public:
@@ -34,7 +33,8 @@ public:
     void FillActor(const Sniper2_ClientEntity_Actor &xActor);
     void Pack(Asura_BitPacker &xPacker) const;
     void Unpack(Asura_BitUnpacker &xUnpacker);
-    const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; } // match: 0x01586630
+    // match: 0x01586630
+    const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; }
     const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; } // match: 0x01586670
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; } // match: 0x015866B0
     const Asura_Quat &GetOrientation() const { return m_xOrientation; } // match: 0x015866F0
@@ -68,7 +68,6 @@ protected:
 private:
     Sniper2_Message_ActorPlayerCommands &operator=(const Sniper2_Message_ActorPlayerCommands &);
 };
-
 // pdbx: 0x11D37, 56 bytes
 class Sniper2_Message_ActorLaunchProjectile {
 public:
@@ -220,53 +219,53 @@ public:
     bool ShouldMaskSounds() const { return m_bMaskSounds; } // match: 0x015579B0
     unsigned int GetGroundType() const { return m_eGroundType; } // match: 0x01557A00
     unsigned int GetPlayerInfoGuid() const;
-    unsigned int GetCurrentAITargetGuid() const { return m_uCurrentAITarget; } // match: 0x01557A50
-    unsigned int GetCurrentAlertState() const { return m_uCurrentAlertState; } // match: 0x01557A90
+    // match: 0x01557A50
+    unsigned int GetCurrentAITargetGuid() const { return m_uCurrentAITarget; }
+    // match: 0x01557A90
+    unsigned int GetCurrentAlertState() const { return m_uCurrentAlertState; }
     float GetPlayerVisionTimer(unsigned int uPlayer) const;
     void SetPlayerVisionTimer(float fTimer, unsigned int uPlayer);
     void SetIsAwareOfPlayer(bool bAware, unsigned int uPlayer);
-    bool GetPlayerOnGS2() const { return m_bPlayerOnGS2; } // match: 0x01557AD0
-    bool GetCorpseSearched() const { return m_bCorpseSearched; } // match: 0x01557B20
-    bool GetInitiallyAlerted() const { return m_bIsInitiallyAlerted; } // match: 0x01557B70
-    unsigned int GetForcedFidgetOverride() const { return m_uForcedFidgetTemplateOverride; } // match: 0x01557BC0
-    bool GetIsTankCommander() const { return m_bIsTankCommander; } // match: 0x01557C00
-    bool GetIsTruckDriver() const { return m_bIsTruckDriver; } // match: 0x01557C50
-    bool GetIsTruckFrontPassenger() const { return m_bIsTruckFrontPassenger; } // match: 0x01557CA0
-    bool GetIsTruckTrooper1() const { return m_bIsTruckTrooper1; } // match: 0x01557CF0
-    bool GetIsTruckTrooper2() const { return m_bIsTruckTrooper2; } // match: 0x01557D40
-    bool GetIsTruckTrooper3() const { return m_bIsTruckTrooper3; } // match: 0x01557D90
-    bool GetIsTruckTrooper4() const { return m_bIsTruckTrooper4; } // match: 0x01557DE0
-    bool GetIsTruckTrooper5() const { return m_bIsTruckTrooper5; } // match: 0x01557E30
-    bool GetIsTruckTrooper6() const { return m_bIsTruckTrooper6; } // match: 0x01557E80
-    bool GetIsCarDriver() const { return m_bIsCarDriver; } // match: 0x01557ED0
-    bool GetIsCarFrontPassenger() const { return m_bIsCarFrontPassenger; } // match: 0x01557F20
-    bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; } // match: 0x01557F70
-    bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; } // match: 0x01557FC0
-    float GetIncapacitationEndTime() const { return m_fIncapacitationEndTime; } // match: 0x01558010
-    float GetResuscitationEndTime() const { return m_fResuscitationEndTime; } // match: 0x01558050
+    // match: 0x01557AD0
+    bool GetPlayerOnGS2() const { return m_bPlayerOnGS2; }
+    // match: 0x01557B20
+    bool GetCorpseSearched() const { return m_bCorpseSearched; }
+    // match: 0x01557B70
+    bool GetInitiallyAlerted() const { return m_bIsInitiallyAlerted; }
+    // match: 0x01557BC0
+    unsigned int GetForcedFidgetOverride() const { return m_uForcedFidgetTemplateOverride; }
+    // match: 0x01557C00
+    bool GetIsTankCommander() const { return m_bIsTankCommander; }
+    // match: 0x01557C50
+    bool GetIsTruckDriver() const { return m_bIsTruckDriver; }
+    // match: 0x01557CA0
+    bool GetIsTruckFrontPassenger() const { return m_bIsTruckFrontPassenger; }
+    // match: 0x01557CF0
+    bool GetIsTruckTrooper1() const { return m_bIsTruckTrooper1; }
+    // match: 0x01557D40
+    bool GetIsTruckTrooper2() const { return m_bIsTruckTrooper2; }
+    // match: 0x01557D90
+    bool GetIsTruckTrooper3() const { return m_bIsTruckTrooper3; }
+    // match: 0x01557DE0
+    bool GetIsTruckTrooper4() const { return m_bIsTruckTrooper4; }
+    // match: 0x01557E30
+    bool GetIsTruckTrooper5() const { return m_bIsTruckTrooper5; }
+    // match: 0x01557E80
+    bool GetIsTruckTrooper6() const { return m_bIsTruckTrooper6; }
+    // match: 0x01557ED0
+    bool GetIsCarDriver() const { return m_bIsCarDriver; }
+    // match: 0x01557F20
+    bool GetIsCarFrontPassenger() const { return m_bIsCarFrontPassenger; }
+    // match: 0x01557F70
+    bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; }
+    // match: 0x01557FC0
+    bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; }
+    // match: 0x01558010
+    float GetIncapacitationEndTime() const { return m_fIncapacitationEndTime; }
+    // match: 0x01558050
+    float GetResuscitationEndTime() const { return m_fResuscitationEndTime; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     // match: 0x01545B80

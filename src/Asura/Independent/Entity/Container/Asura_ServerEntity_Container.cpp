@@ -2706,7 +2706,7 @@ bool Asura_ServerEntity_Container::BlockLinkForInstance(const unsigned int uUniq
 
 
 
-
+// vtable: 0x0196382C
 class Asura_Container_ServerFunctor_BlockLinkByActiveStatus : public Asura_Container_ServerFunctor_NonConst {
 
 public:
@@ -2909,7 +2909,7 @@ void Asura_ServerEntity_Container::SetPendingVelocity(const Asura_Vector_3 &xLin
 
 
 
-
+// vtable: 0x019638D8
 class Asura_Container_ServerFunctor_UpdateStoredAnimTimers : public Asura_Container_ServerFunctor {
 
 public:
@@ -2985,7 +2985,7 @@ void Asura_ServerEntity_Container::UpdateStoredAnimTimerData() const
 
 
 
-
+// vtable: 0x019638E8
 class Asura_Container_ServerFunctor_UpdateStoredConstraintData : public Asura_Container_ServerFunctor {
 public:
     // match: 0x00F2E290

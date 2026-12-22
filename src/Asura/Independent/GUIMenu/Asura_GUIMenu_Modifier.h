@@ -46,7 +46,6 @@ enum ASURA_GUIMENU_MODIFY_TYPE {
     ASURA_GUIMENU_MODIFY_TEXT_DF_OUTLINE_COLOUR = 32,
     ASURA_GUIMENU_NUM_MODIFY_TYPES = 33,
 };
-
 // pdbx: 0xED96, 32 bytes
 class Asura_GUIMenu_Modifier {
 public:
@@ -67,6 +66,7 @@ public:
     Asura_GUIMenu_Modifier(const Asura_GUIMenu_Modifier &xOther);
     ~Asura_GUIMenu_Modifier();
     Asura_GUIMenu_Modifier &operator=(const Asura_GUIMenu_Modifier &xOther);
+    // match: 0x00FAE370
     void SetStateToModify(unsigned int uModifyState) { m_uModifyState = uModifyState; }
     // match: 0x00F891B0
     unsigned int GetStateBeingModified() const { return m_uModifyState; }
@@ -74,6 +74,7 @@ public:
     bool IsActivationConditionMet() const { return m_xActivationConditions.IsConditionMet(); }
     // match: 0x00F89240
     ASURA_GUIMENU_MODIFY_TYPE GetModifyType() const { return static_cast<ASURA_GUIMENU_MODIFY_TYPE>(m_uModifyType); }
+    // match: 0x00FAE3C0
     void SetModifyType(ASURA_GUIMENU_MODIFY_TYPE eModifyType) { m_uModifyType = eModifyType; }
     Asura_GUIMenu_Modifier::MODIFIER_TYPE GetDataType() const;
     void SetData(unsigned int uData);
