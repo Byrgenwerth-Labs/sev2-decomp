@@ -68,20 +68,55 @@ public:
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00DD59D0
     virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     // match: 0x00DD6E40
     static Asura_Hashed_List<Asura_ServerEntity_Node> *GetList() { return &s_xNodeList; }
-    static Asura_ServerEntity_Node *FindEntity(const unsigned int uGuid);
-    bool operator==(const Asura_ServerEntity_Node &xOther) const;
+    // match: 0x00DD9DC0
+    static Asura_ServerEntity_Node *FindEntity(const unsigned int uGuid) { return s_xNodeList.FindEntity(uGuid, true); }
+    // match: 0x01446EF0
+    bool operator==(const Asura_ServerEntity_Node &xOther) const
+    {
+        return GetGuid() == xOther.GetGuid();
+    }
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static void CreateKDTree();
     static void ResetKDTree();
+
+
+
+
+
+
 protected:
     // match: 0x00DE3AA0
     Asura_Vector_3 &GetDebugTextPos() { return m_xDebugTextPos; }
-    bool DebugTextPosOnScreen() const;
+    // match: 0x00DDA6E0
+    bool DebugTextPosOnScreen() const { return m_bDebugTextPosOnScreen; }
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
 private:
     union {
@@ -106,41 +141,6 @@ private:
     static Asura_Hashed_List<Asura_ServerEntity_Node> s_xNodeList;
     static Asura_KDTree<Asura_ServerEntity_Node const *,Asura_Vector_3,3> s_xNodeKDTree;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00DD9DC0
-inline Asura_ServerEntity_Node *Asura_ServerEntity_Node::FindEntity(const unsigned int uGuid)
-{
-    return s_xNodeList.FindEntity(uGuid, true);
-}
-
-// match: 0x00DDA6E0
-inline bool Asura_ServerEntity_Node::DebugTextPosOnScreen() const
-{
-    return m_bDebugTextPosOnScreen;
-}
-
-
-
 
 
 
