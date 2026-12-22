@@ -682,8 +682,8 @@ void Sniper2_Truck_AnimationHandler::UpdateWheelMoveAnims()
             PlayWheelAnims();
             SetWheelAnimDuration(fDurationToUse);
         }
-        break;
-    }
+    } break;
+
     default: {
 
 
@@ -1002,9 +1002,9 @@ void Sniper2_Truck_AnimationHandler::HandleMessage(const Asura_Message *pxMessag
                 }
             }
         }
-
-        return;
     }
+        return;
+
 
     case SNIPER2_MSGID_OPENDOOR: {
         const Sniper2_Message_Vehicle_OpenDoor *pxMsgData = static_cast<const Sniper2_Message_Vehicle_OpenDoor *>(pxMessage->GetData());

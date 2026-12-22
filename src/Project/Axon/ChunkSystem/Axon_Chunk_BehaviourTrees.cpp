@@ -32,7 +32,7 @@
 #include "Collections/Asura_Iterator_RandomAccessData.h"
 #include "Collections/Asura_Iterator_ListData.h"
 #include "Collections/Asura_CollectionHelper_Algorithms.h"
-
+#include "Blueprint/Asura_Blueprint.h"
 // match: 0x01875890
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Axon_Chunk_BehaviourTrees::Process

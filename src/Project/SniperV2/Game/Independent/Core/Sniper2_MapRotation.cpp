@@ -9,7 +9,7 @@
 #include "Multiplayer/Sniper2_Multiplayer_GameRules.h"
 #include "Network/DLC/Asura_DLC_Asset.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
-
+#include "Blueprint/Asura_Blueprint_System.h"
 // data: 0x01A33F08
 const char *szTIME_LIMIT_TOKEN = "TL=";
 

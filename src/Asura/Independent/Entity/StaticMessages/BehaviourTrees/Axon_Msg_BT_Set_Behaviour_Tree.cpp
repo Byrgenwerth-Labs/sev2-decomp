@@ -15,7 +15,7 @@
 #include "Entity/Asura_StaticMessageBlock.h"
 #include "Entity/Triggers/Asura_ServerEntity_LogicTrigger.h"
 #include "BehaviourTrees/Axon_BehaviourTree_System.h"
-
+#include "BehaviourTrees/Axon_BehaviourTree_Types.h"
 
 
 
