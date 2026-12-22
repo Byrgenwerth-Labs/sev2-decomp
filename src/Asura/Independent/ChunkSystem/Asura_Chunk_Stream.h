@@ -692,10 +692,10 @@ inline Asura_Chunk_Memory_Stream::Asura_Chunk_Memory_Stream(const unsigned int u
 
 
 
-
-
 // match: 0x00C67B40
 inline void *Asura_Chunk_Memory_Stream::GetAddress() { return m_pucStartOfBlock + m_uCurrentPosition; }
+// match: 0x00DBA220
+inline void *Asura_Chunk_Memory_Stream::GetStartAddress() { return m_pucStartOfBlock; }
 
 
 

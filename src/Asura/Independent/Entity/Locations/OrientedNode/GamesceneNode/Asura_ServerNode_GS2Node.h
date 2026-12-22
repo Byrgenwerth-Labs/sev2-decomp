@@ -127,3 +127,6 @@ inline bool Asura_ServerNode_GS2Node::ShouldFollowSurface(const bool bIgnoreTool
 {
     return (bIgnoreToolsOptimisation && m_bFollowSurfaceTools) || (!bIgnoreToolsOptimisation && m_bFollowSurface);
 }
+
+// match: 0x00DED550
+inline Asura_ServerNode_GS2Node *Asura_ServerNode_GS2Node::FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
