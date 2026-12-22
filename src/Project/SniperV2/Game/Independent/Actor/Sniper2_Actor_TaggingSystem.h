@@ -287,7 +287,7 @@ public:
     void RemoveTag(unsigned int uActor);
     void RemoveTag(Sniper2_Tag &xTag);
     void RemoveAllTags();
-    static void AllowTaggingOfAllHostiles();
+    static void AllowTaggingOfAllHostiles() { s_bTaggedAllowHostileEnemies = true; }
 private:
     Sniper2_Actor_Tagging_System();
     Sniper2_Actor_Tagging_System(unsigned int uOwnerGuid);

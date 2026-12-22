@@ -43,7 +43,7 @@ public:
     static Sniper2_Team_Player_Mapping_Data *GetTeamPlayerMappingData(Sniper2_Settings::Team eTeam, unsigned int uIndexInTeam);
     // match: 0x0166B760
     static Sniper2_Settings::Team GetWinningTeam() { return m_eWinningTeam; }
-    static void ResetRemainingEnemies();
+    static void ResetRemainingEnemies() { s_iRemainingEnemies = -1; }
     static void SetRemainingEnemies(int iRemainingEnemies);
     static int GetRemainingHostileAI();
     static int GetKillTallyAutoTagThreshold();

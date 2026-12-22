@@ -32,10 +32,10 @@ public:
     virtual ~Sniper2_ClientEntity_ObjectiveMarker();
     static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    Sniper2_ClientEntity_ObjectiveMarker::MARKER_TYPE GetMarkerType() const;
+    Sniper2_ClientEntity_ObjectiveMarker::MARKER_TYPE GetMarkerType() const { return m_eMarkerType; }
     typedef void __cdecl Sniper2_MarkerPositionUpdateCallback(Sniper2_ClientEntity_ObjectiveMarker &);
-    static void SetPositionUpdateCallback(void (__cdecl *pfnPositionUpdateFunction)(Sniper2_ClientEntity_ObjectiveMarker &));
-    static Sniper2_ClientEntity_ObjectiveMarker *FindEntity(const unsigned int uGuid);
+    static void SetPositionUpdateCallback(void (__cdecl *pfnPositionUpdateFunction)(Sniper2_ClientEntity_ObjectiveMarker &)) { s_pfnPositionUpdateCallback = pfnPositionUpdateFunction; }
+    static Sniper2_ClientEntity_ObjectiveMarker *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     static Asura_Hashed_List<Sniper2_ClientEntity_ObjectiveMarker> *GetList();
 private:
     /* 0x0068 */ Sniper2_ClientEntity_ObjectiveMarker::MARKER_TYPE m_eMarkerType;

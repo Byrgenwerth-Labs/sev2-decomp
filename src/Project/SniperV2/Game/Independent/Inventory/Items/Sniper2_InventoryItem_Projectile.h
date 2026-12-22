@@ -38,7 +38,7 @@ public:
     unsigned int GetMaxActiveProjectiles() const;
     void SetProjectileGuid(const unsigned int uGuid);
     unsigned int GetProjectileGuid() const;
-    float GetTimer() const;
+    float GetTimer() const { return m_fTimer; }
     // match: 0x01714F60
     // Sniper2_InventoryItem_Projectile::HasArc
     bool HasArc() const { return m_pxProjectileArc != NULL; }

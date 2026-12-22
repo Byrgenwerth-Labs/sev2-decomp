@@ -17,9 +17,9 @@ public:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void OnCreate(); // vtable +0x44
-    Asura_Vector_3 GetPosition() const;
+    Asura_Vector_3 GetPosition() const { return m_xPosition; }
     static Sniper2_ClientEntity_AmmoMarker *FindEntity(const unsigned int);
-    static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> *GetList();
+    static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> *GetList() { return &s_xList; }
 protected:
     Sniper2_ClientEntity_AmmoMarker(unsigned short usClassification);
     /* 0x0058 */ Asura_Vector_3 m_xPosition;

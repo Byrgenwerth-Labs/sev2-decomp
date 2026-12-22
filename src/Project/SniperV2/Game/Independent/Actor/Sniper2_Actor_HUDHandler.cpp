@@ -2572,7 +2572,7 @@ void Sniper2_Actor_HUDHandler::RenderObjectiveIndicator()
                                             Asura_String xText;
                                             xText += iDistance;
                                             xText += "m";
-                                            pxDistanceText->SetText(Asura_String(xText.GetString()));
+                                            pxDistanceText->SetText(xText.GetString());
                                             Asura_Vector_3 xTextPosition(xMarkerPosition);
                                             xTextPosition.x -= pxDistanceText->GetScaledWorldBounds().GetWidth() * 0.5f;
                                             xTextPosition.y -= pxDistanceText->GetScaledWorldBounds().GetHeight() * 0.5f;

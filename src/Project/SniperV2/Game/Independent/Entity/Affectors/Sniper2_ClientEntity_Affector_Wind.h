@@ -15,7 +15,7 @@ public:
     static float GetMaxWindSpeed();
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
-    static const Sniper2_ClientEntity_Affector_Wind *GetAffectorInstance();
+    static const Sniper2_ClientEntity_Affector_Wind *GetAffectorInstance() { return s_pxWindInstance; }
 protected:
     Sniper2_ClientEntity_Affector_Wind(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_Affector_Wind();

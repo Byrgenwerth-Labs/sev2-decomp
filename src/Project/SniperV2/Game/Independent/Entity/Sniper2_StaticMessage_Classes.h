@@ -801,10 +801,10 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    const Enemy_Description *GetDescriptionByIndex(unsigned int uIndex) const;
+    const Enemy_Description *GetDescriptionByIndex(unsigned int uIndex) const { return uIndex < 15 ? &m_axEnemyDescriptionList[uIndex] : NULL; }
     unsigned int GetMaxDescriptionsPerWave() const;
-    unsigned int GetDescriptionsCount() const;
-    unsigned int GetWaveCount() const;
+    unsigned int GetDescriptionsCount() const { return m_uDescriptionCount; }
+    unsigned int GetWaveCount() const { return m_uWaveCount; }
 protected:
     /* 0x0000 */ unsigned int m_uDescriptionCount;
     /* 0x0004 */ unsigned int m_uWaveCount;

@@ -10,23 +10,23 @@ public:
     void CalculateTimeToNextHeartBeat();
     void UpdateHeartRate();
     void Update();
-    float GetHeartRate() const;
+    float GetHeartRate() const { return m_fHeartRate; }
     void BoostHeartRate(float fBoost);
     // match: 0x01715A00
     // Sniper2_Actor_HeartRateHandler::GetRestingHeartRate
     float GetRestingHeartRate() const { return m_fRestingHeartRate; }
     bool GetIsEmptyLung() const;
     void SetIsEmptyLung(bool bSet);
-    bool GetTargetAssist() const;
+    bool GetTargetAssist() const { return m_bTargetAssist; }
     bool CanEmptyLung() const;
     bool CanTargetAssist() const;
     bool CanFocusTime() const;
-    float GetEmptyLungDuration() const;
+    float GetEmptyLungDuration() const { return m_fEmptyLungDuration; }
     float GetEmptyLungTimer() const;
     float GetMaxEmptyLungTime() const;
     void SetMaxEmptyLungTime(float);
-    bool ShouldHeartBeat() const;
-    bool IsHit() const;
+    bool ShouldHeartBeat() const { return m_bHeartBeat; }
+    bool IsHit() const { return m_bHit; }
     bool PlayHeartBeat();
     static void AddConsoleVars();
     static float GetEmptyLungTimeScale();

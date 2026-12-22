@@ -7,7 +7,7 @@ class Sniper2_HUD_Scope {
 public:
     static void AddCommands();
     static void AddVariables();
-    static void BeginZoomClickFSFX();
+    static void BeginZoomClickFSFX() { s_fZoomClickTimer = 0.0f; }
     static void DisplayAmmo(bool bLowAmmo);
     static void DisplayStanceIcons();
     static void ResetDisplayConditions();
