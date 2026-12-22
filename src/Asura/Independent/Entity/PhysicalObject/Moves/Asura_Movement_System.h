@@ -1,8 +1,6 @@
 #pragma once
-
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Collections/Deprecated/Asura_List.h"
-
 class Asura_AVector3;
 class Asura_Chunk_Stream;
 class Asura_ClientEntity_PhysicalObject;
@@ -11,7 +9,6 @@ class Asura_Message;
 class Asura_Move;
 class Asura_Quat;
 class Asura_Vector_3;
-
 // pdbx: 0x79A3, 8 bytes
 class Asura_Msg_Move {
 public:
@@ -43,7 +40,6 @@ protected:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
-
 class Asura_Msg_MoveChainComplete {
 public:
     unsigned int GetInitialMoveID() const;
@@ -60,13 +56,20 @@ private:
 // pdbx: 0x7C93, 56 bytes
 class Asura_Msg_Move_Start_AnimTemplateAnim : public Asura_Msg_Move {
 public:
-    unsigned int GetControllerGroupHash() const { return m_uControllerGroupHash; } // match: 0x01538490
-    unsigned int GetAnimTemplateUniqueID() const { return m_uAnimTemplateUniqueID; } // match: 0x015384D0
-    unsigned int GetAnimPriority() const { return m_uAnimPriority; } // match: 0x01538510
-    float GetTemplateStartTime() const { return m_fTemplateStartTime; } // match: 0x01538550
-    const Asura_Vector_3 &GetPosition() const { return m_xPos; } // match: 0x01538590
-    const Asura_Quat &GetOrientQ() const { return m_xOriQ; } // match: 0x015385D0
-    bool GetIsStartNotDestPosOri() const { return m_bIsStartNotDestPosOri; } // match: 0x01538610
+    // match: 0x01538490
+    unsigned int GetControllerGroupHash() const { return m_uControllerGroupHash; }
+    // match: 0x015384D0
+    unsigned int GetAnimTemplateUniqueID() const { return m_uAnimTemplateUniqueID; }
+    // match: 0x01538510
+    unsigned int GetAnimPriority() const { return m_uAnimPriority; }
+    // match: 0x01538550
+    float GetTemplateStartTime() const { return m_fTemplateStartTime; }
+    // match: 0x01538590
+    const Asura_Vector_3 &GetPosition() const { return m_xPos; }
+    // match: 0x015385D0
+    const Asura_Quat &GetOrientQ() const { return m_xOriQ; }
+    // match: 0x01538610
+    bool GetIsStartNotDestPosOri() const { return m_bIsStartNotDestPosOri; }
     // match: 0x01538650
     bool GetOwnerIsExternalControl() const { return m_bOwnerIsExternalControl; }
     // match: 0x017DE230
@@ -134,7 +137,6 @@ public:
     // match: 0x00E49700
     unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     const Asura_ClientEntity_PhysicalObject &GetOwner() const;
-
     // match: 0x00E18C20
     const Asura_Move *GetCurrentMove() const { return m_pxCurrentMove; }
     void GetInitialMovePosition(Asura_AVector3 &) const;
@@ -143,10 +145,8 @@ public:
     void UpdateMoveVelocityFromPosition(const float fTimeStep, const Asura_AVector3 &xPosition, const bool bWorldSpace);
     void UpdateMovePositionFromVelocity(const float fTimeStep, const Asura_AVector3 &xVelocity, const bool bWorldSpace);
     void UpdateMoveOrientationFromAngularVelocity(const float fTimerStep, const Asura_AVector3 &xAxis, const float fAngle, const bool bWorldSpace);
-
     // match: 0x00E53660
     void SetCurrentMoveOrientation(const Asura_Quat &xOrientation) { m_xPreviousMoveOrientation = m_xCurrentMoveOrientation; m_xCurrentMoveOrientation = xOrientation; }
-
     // match: 0x00E53040
     void SetCurrentMovePosition(const Asura_AVector3 &xPosition) { m_xPreviousMovePosition = m_xCurrentMovePosition; m_xCurrentMovePosition = xPosition; }
     void SetCurrentMoveVelocity(const Asura_Vector_3 &xVelocity);

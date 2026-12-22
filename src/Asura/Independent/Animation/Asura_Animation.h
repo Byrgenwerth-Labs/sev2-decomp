@@ -180,23 +180,24 @@ public:
     const Asura_Animation_BoundsData &GetCachedBoundsData() const { return m_xBoundsData; }
     // match: 0x00B87A60
     const Asura_Animation_ControllerData &GetCachedControllerData() const { return m_xControllerData; }
-    const Asura_Animation_ModelSpaceTransforms &GetCachedModelSpaceTransforms() const { return m_xModelSpaceTransforms; } // match: 0x015340A0
-
-
-
-
+    // match: 0x015340A0
+    const Asura_Animation_ModelSpaceTransforms &GetCachedModelSpaceTransforms() const { return m_xModelSpaceTransforms; }
     // match: 0x00B974E0
     float GetTightBoundingSphereRadius() const { m_xBoundsData.UpdateTightBoundingSphere(this); return m_xBoundsData.GetTightBoundingSphereRadius(); }
-    float GetCoarseBoundingSphereRadius() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetCoarseBoundingSphereRadius(); } // match: 0x00B97670
-    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); } // match: 0x0154A320
-    const Asura_Vector_3 &GetBoundingSphereCentre() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetBoundingSphereCentre(); } // match: 0x00B97550
+    // match: 0x00B97670
+    float GetCoarseBoundingSphereRadius() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetCoarseBoundingSphereRadius(); }
+    // match: 0x0154A320
+    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); }
+    // match: 0x00B97550
+    const Asura_Vector_3 &GetBoundingSphereCentre() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetBoundingSphereCentre(); }
     void GetCoarseBoundingBox(Asura_Bounding_Box &xAABB);
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
     // match: 0x00B75A50
     bool GetVelocity(Asura_Vector_3 *pxOutput) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetVelocity(pxOutput); }
     // match: 0x00E2A440
     bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetAngularVelocity(pxOutputAxis, pfOutputAngle); }
-    bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetMovementOffset(pxOutputPos, pxOutputQuat); } // match: 0x00B96830
+    // match: 0x00B96830
+    bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetMovementOffset(pxOutputPos, pxOutputQuat); }
     // match: 0x00BCEE00
     int GetFlagsForAllAnimsLastFrame() const { m_xControllerData.UpdateAnimFlags(this); return m_xControllerData.GetAnimFlagsForLastFrame(); }
     // match: 0x00B72F20
@@ -209,17 +210,16 @@ public:
     unsigned int GetPositionUpdateStamp() const { return m_uPositionUpdateStamp; }
     // match: 0x00E153F0
     unsigned int GetLastRenderedFrameStamp() const { return m_uLastRenderedFrameStamp; }
-
     // match: 0x00B72870
     const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin = 0) const { return m_apxSkins[uSkin]; }
     // match: 0x00B75BB0
     unsigned int GetSkinHashID(unsigned int uSkin) const { return m_apxSkins[uSkin] ? m_apxSkins[uSkin]->GetHashID() : 0; }
-
     // match: 0x01534160
     unsigned int GetSkinCount() const { return m_uSkinCount; }
     // match: 0x015340E0
     unsigned int GetRenderSkinCount() const { return GetSkinCount() > 1 ? 3 : GetSkinCount(); }
-    const Asura_Animation *GetParent() const { return m_pxParent; } // match: 0x01535110
+    // match: 0x01535110
+    const Asura_Animation *GetParent() const { return m_pxParent; }
     Asura_Animation *GetParent();
     // match: 0x00B728C0
     unsigned int GetParentEntityGUID() const { return m_uParentEntityGuid; }
@@ -315,8 +315,8 @@ public:
 
 
 
-
-    Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup) { return m_xControllerData.CreateControllerAnimationFromCurrentPose(uControllerHash, uInitialFlags, uPriority, pxBlend, *this, pxCompassPositionOut, pxCompassOrientationOut, pxPosAndOriFunctor, pxParentGroup); } // match: 0x0155AB50
+    // match: 0x0155AB50
+    Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup) { return m_xControllerData.CreateControllerAnimationFromCurrentPose(uControllerHash, uInitialFlags, uPriority, pxBlend, *this, pxCompassPositionOut, pxCompassOrientationOut, pxPosAndOriFunctor, pxParentGroup); }
 
 
 
@@ -585,10 +585,10 @@ protected:
 
 
 
-
     // match: 0x011100D0
     void IncrementNumTimerUpdates() { ++m_xControllerData.m_uTimerUpdateStamp; }
-    unsigned int GetNumTimerUpdatesAtLastBoneUpdate() const { return m_xControllerData.GetBonesUpdateStamp(); } // match: 0x00B96500
+    // match: 0x00B96500
+    unsigned int GetNumTimerUpdatesAtLastBoneUpdate() const { return m_xControllerData.GetBonesUpdateStamp(); }
     // match: 0x00B72900
     void SetLastRenderedFrameStamp(unsigned int uFrame) { m_uLastRenderedFrameStamp = uFrame; }
     void DestroyAllControllers();
