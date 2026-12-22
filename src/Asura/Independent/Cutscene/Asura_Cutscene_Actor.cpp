@@ -1171,8 +1171,8 @@ void Asura_ClientCutscene_Actor_Hierarchy::InitialiseAttachments()
     }
 }
 // match: 0x00D30210
-void Asura_ClientCutscene_Actor_Hierarchy::Finish()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_ClientCutscene_Actor_Hierarchy::Finish() {
     Asura_Cutscene_Actor_Hierarchy::Finish();
 
     for (int i = 0; i < m_iNumberOfAttachments; ++i)
