@@ -282,17 +282,6 @@ int Sniper2_InventoryWeapon_RangedWeapon::s_iShowFinalBulletPath = 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::RestartEffectActorAnim is line 289, but line 295 is the first free one
 // match: 0x016C5C40
 // Sniper2_InventoryWeapon_RangedWeapon::RestartEffectActorAnim
@@ -466,13 +455,6 @@ void Sniper2_InventoryWeapon_RangedWeapon::RestartEffectActorAnim(Sniper2_Ranged
 
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState is line 462, but line 467 is the first free one
-
-
-
-
-
-
-
 
 
 
@@ -1100,6 +1082,17 @@ void Sniper2_InventoryWeapon_RangedWeapon::SkipClientState()
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::DetachItem is line 1100, but line 1102 is the first free one
 // match: 0x016C82F0
 // Sniper2_InventoryWeapon_RangedWeapon::DetachItem
@@ -1117,24 +1110,16 @@ void Sniper2_InventoryWeapon_RangedWeapon::DetachItem(Asura_PhysicalObject_Attac
         }
         m_pxCasingEmitter = NULL;
     }
-    if (m_pxAmmoClipEmitter != NULL) {
-        if (m_pxAmmoClipEmitter != NULL) {
-            m_pxAmmoClipEmitter->~Sniper2_Ephemeron_Emitter();
-            // unrec +0x0112: mov dword ptr [ebp - 0x118], eax
+    if (m_pxAmmoClipEmitter != NULL) { if (m_pxAmmoClipEmitter != NULL) {
+            m_pxAmmoClipEmitter->~Sniper2_Ephemeron_Emitter(); // unrec +0x0112: mov dword ptr [ebp - 0x118], eax
         } else {
-        }
-        m_pxAmmoClipEmitter = NULL;
-    }
-    if (m_pxClientEffectsHandler != NULL) {
-        m_pxClientEffectsHandler->SetWeaponAnimAttachment(NULL);
-        if (m_pxClientEffectsHandler != NULL) {
-            m_pxClientEffectsHandler->~Sniper2_RangedWeapon_ClientEffectsHandler();
-            // unrec +0x018E: mov dword ptr [ebp - 0x118], eax
+        } m_pxAmmoClipEmitter = NULL;
+    } if (m_pxClientEffectsHandler != NULL) {
+        m_pxClientEffectsHandler->SetWeaponAnimAttachment(NULL); if (m_pxClientEffectsHandler != NULL) {
+            m_pxClientEffectsHandler->~Sniper2_RangedWeapon_ClientEffectsHandler(); // unrec +0x018E: mov dword ptr [ebp - 0x118], eax
         } else {
-        }
-        m_pxClientEffectsHandler = NULL;
-    }
-    Sniper2_InventoryItem_Weapon::DetachItem(xAttachmentManager);
+        } m_pxClientEffectsHandler = NULL;
+    } Sniper2_InventoryItem_Weapon::DetachItem(xAttachmentManager);
 } // pdbx: the closing brace's line entry is line 1125
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::RenderEmitters is line 1128, but line 1138 is the first free one
 // match: 0x016C8540
@@ -1149,6 +1134,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::RenderEmitters()
     }
 } // pdbx: the closing brace's line entry is line 1137
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::AddConsoleCmdsAndVars is line 1141, but line 1150 is the first free one
+
 // match: 0x016C85D0
 // Sniper2_InventoryWeapon_RangedWeapon::AddConsoleCmdsAndVars
 void Sniper2_InventoryWeapon_RangedWeapon::AddConsoleCmdsAndVars()
@@ -1171,6 +1157,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::AddConsoleCmdsAndVars()
     Asura_CommandConsole::AddVar(L"Sniper2.Weapon.MaxClipVelocity", &dvs_fSniper2_MaxClipVelocity, 0.0f, 100.0f);
 } // pdbx: the closing brace's line entry is line 1161
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetFakeRange is line 1164, but line 1172 is the first free one
+
 // match: 0x016C8820
 // Sniper2_InventoryWeapon_RangedWeapon::GetFakeRange
 float Sniper2_InventoryWeapon_RangedWeapon::GetFakeRange(float fActualRange)
@@ -1238,121 +1225,67 @@ float Sniper2_InventoryWeapon_RangedWeapon::s_fBulletCamRecentSequenceHighScoreD
 bool Sniper2_InventoryWeapon_RangedWeapon::s_bBulletCamScoreThresholdAddNewScore = false;
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x016C88E0
 // Sniper2_InventoryWeapon_RangedWeapon::Sniper2_InventoryWeapon_RangedWeapon
 Sniper2_InventoryWeapon_RangedWeapon::Sniper2_InventoryWeapon_RangedWeapon(Sniper2_Inventory_Group &xParentGroup, const unsigned int uBlueprintHash)
-    : Sniper2_InventoryItem_Weapon(SNIPER2_INVENTORYITEMTYPE_WEAPON_RANGED, xParentGroup, uBlueprintHash), m_pxClientEffectsHandler(NULL), m_pxCasingEmitter(NULL), m_pxAmmoClipEmitter(NULL), m_bAttackHeld(true), m_uBurstBulletsToFire(0u), m_uMaxBurstBulletsToFire(1u), m_xLastActorClipPos(Asura_Maths::ZeroVector3), m_xLastWeaponClipPos(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetProne(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetCrouch(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetCrouchMoving(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetStand(Asura_Maths::ZeroVector3), m_xFirstImpact(Asura_Maths::ZeroVector3), m_xTargetPosition(Asura_Maths::ZeroVector3), m_xPreviousTargetPosition(Asura_Maths::ZeroVector3)
+    : Sniper2_InventoryItem_Weapon(SNIPER2_INVENTORYITEMTYPE_WEAPON_RANGED, xParentGroup, uBlueprintHash), m_pxClientEffectsHandler(NULL), m_pxCasingEmitter(NULL), m_pxAmmoClipEmitter(NULL), m_bAttackHeld(true), m_uBurstBulletsToFire(0u), m_uMaxBurstBulletsToFire(1u), m_xLastActorClipPos(Asura_Maths::ZeroVector3), m_xLastWeaponClipPos(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetProne(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetCrouch(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetCrouchMoving(Asura_Maths::ZeroVector3), m_xWeaponADSOffsetStand(Asura_Maths::ZeroVector3), m_xFirstImpact(Asura_Maths::ZeroVector3), m_xTargetPosition(Asura_Maths::ZeroVector3), m_xPreviousTargetPosition(Asura_Maths::ZeroVector3), m_fGruntTimer(0.0f), m_bStartedFireLoop(false), m_bReAttachClip(false), m_bReloadHandled(false), m_bCasingToEject(false), m_uBPHashProjectile(0u), m_uAmmoClipAttachmentHash(0u), m_uClipMarkerHash(0u), m_uAmmoRoundAttachmentHash(0u), m_uRoundMarkerHash(0u), m_uScopeAttachmentHash(0u), m_uPickupWeaponBlueprintHash(0u), m_uPickupAmmoBlueprintHash(0u), m_fMinSpread(0.0f), m_fMaxSpread(0.300000012f), m_fBaseSpread(0.100000001f), m_fCurrentSpread(0.100000001f), m_fSpreadShotBoost(0.0299999993f), m_fSpreadHeatUp(0.300000012f), m_fSpreadCoolDown(0.300000012f), m_fSpreadCoolDownTimer(0.0f), m_fSpreadCoolDownDelayTime(0.25f), m_fProneSpreadModifier(0.300000012f), m_fCrouchSpreadModifier(0.600000024f), m_fStandSpreadModifier(1.0f), m_fWalkSpreadModifier(2.0f), m_fRunSpreadModifier(4.0f), m_fADSSpreadModifier(0.5f), m_bModifyShotBoost(false), m_fRateOfFire(1.0f), m_bRateOfFireFromAnim(false), m_uCurrentAmmoQuantity(10u), m_uMagazineSize(10u), m_uNumProjectilesPerShot(1u), m_uClickHash(0u), m_uClickHashDirect(0u), m_pxWeaponRecoil(NULL), m_uAmmoType(0u), m_fNextShotDelay(0.0f), m_fMuzzleVelocity(300.0f), m_fMaxHeadshotRange(0.0f), m_fScoreMultiplier(1.0f), m_bSingleBulletReload(false), m_uBurstFireMinShots(1u), m_uBurstFireMaxShots(1u), m_fForceReloadWhenAmmoFallTo(0.0f), m_fRadialDamageAtNearRange(0.0f), m_fRadialImpulseAtNearRange(0.0f), m_fRadialNearRange(0.0f), m_fRadialFarRange(0.0f), m_pxAISpreadVsDistanceGraph(NULL), m_fAISpreadMaxDistance(200.0f), m_fAISpreadInCoverModifier(1.0f), m_fHRBoostPerShot(1.0f), m_fChestKillzoneRadius(0.150000006f), m_fGutIncapacitateRadius(0.150000006f), m_uFlags(0u), m_bIsReloading(false), m_bCanReload(true)
 {
-    m_fGruntTimer = 0.0f;
-    m_bStartedFireLoop = false;
-    m_bReAttachClip = false;
-    m_bReloadHandled = false;
-    m_bCasingToEject = false;
-    m_uBPHashProjectile = 0u;
-    m_uAmmoClipAttachmentHash = 0u;
-    m_uClipMarkerHash = 0u;
-    m_uAmmoRoundAttachmentHash = 0u;
-    m_uRoundMarkerHash = 0u;
-    m_uScopeAttachmentHash = 0u;
-    m_uPickupWeaponBlueprintHash = 0u;
-    m_uPickupAmmoBlueprintHash = 0u;
-    m_fMinSpread = 0.0f;
-    m_fMaxSpread = 0.300000012f;
-    m_fBaseSpread = 0.100000001f;
-    m_fCurrentSpread = 0.100000001f;
-    m_fSpreadShotBoost = 0.0299999993f;
-    m_fSpreadHeatUp = 0.300000012f;
-    m_fSpreadCoolDown = 0.300000012f;
-    m_fSpreadCoolDownTimer = 0.0f;
-    m_fSpreadCoolDownDelayTime = 0.25f;
-    m_fProneSpreadModifier = 0.300000012f;
-    m_fCrouchSpreadModifier = 0.600000024f;
-    m_fStandSpreadModifier = 1.0f;
-    m_fWalkSpreadModifier = 2.0f;
-    m_fRunSpreadModifier = 4.0f;
-    m_fADSSpreadModifier = 0.5f;
-    m_bModifyShotBoost = false;
-    m_fRateOfFire = 1.0f;
-    m_bRateOfFireFromAnim = false;
-    m_uCurrentAmmoQuantity = 10u;
-    m_uMagazineSize = 10u;
-    m_uNumProjectilesPerShot = 1u;
-    m_uClickHash = 0u;
-    m_uClickHashDirect = 0u;
-    m_pxWeaponRecoil = NULL;
-    m_uAmmoType = 0u;
-    m_fNextShotDelay = 0.0f;
-    m_fMuzzleVelocity = 300.0f;
-    m_fMaxHeadshotRange = 0.0f;
-    m_fScoreMultiplier = 1.0f;
-    m_bSingleBulletReload = false;
-    m_uBurstFireMinShots = 1u;
-    m_uBurstFireMaxShots = 1u;
-    m_fForceReloadWhenAmmoFallTo = 0.0f;
-    m_fRadialDamageAtNearRange = 0.0f;
-    m_fRadialImpulseAtNearRange = 0.0f;
-    m_fRadialNearRange = 0.0f;
-    m_fRadialFarRange = 0.0f;
-    m_pxAISpreadVsDistanceGraph = NULL;
-    m_fAISpreadMaxDistance = 200.0f;
-    m_fAISpreadInCoverModifier = 1.0f;
-    m_fHRBoostPerShot = 1.0f;
-    m_fChestKillzoneRadius = 0.150000006f;
-    m_fGutIncapacitateRadius = 0.150000006f;
-    m_uFlags = 0u;
-    m_bIsReloading = false;
-    m_bCanReload = true;
+
+
     SetStateAsValid(Sniper2_Inventory_Item::BEGIN_USING);
     SetStateAsValid(Sniper2_Inventory_Item::END_USING);
-} // pdbx: the closing brace's line entry is line 1251
-// pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::~Sniper2_InventoryWeapon_RangedWeapon is line 1256, but line 1307 is the first free one
+
+}
+
 // match: 0x016C9150
 // Sniper2_InventoryWeapon_RangedWeapon::~Sniper2_InventoryWeapon_RangedWeapon
 Sniper2_InventoryWeapon_RangedWeapon::~Sniper2_InventoryWeapon_RangedWeapon()
 {
-    // pdbx: partial lift (3 of 61 instructions unrecognised)
-    if (m_pxClientEffectsHandler != NULL) {
-        m_pxClientEffectsHandler->~Sniper2_RangedWeapon_ClientEffectsHandler();
-        // unrec +0x006D: mov dword ptr [ebp - 0x118], eax
-    } else {
-    }
-    if (m_pxCasingEmitter != NULL) {
-        m_pxCasingEmitter->~Sniper2_Ephemeron_Emitter();
-        // unrec +0x00C0: mov dword ptr [ebp - 0x118], eax
-    } else {
-    }
-    if (m_pxAmmoClipEmitter != NULL) {
-        m_pxAmmoClipEmitter->~Sniper2_Ephemeron_Emitter();
-        // unrec +0x0113: mov dword ptr [ebp - 0x118], eax
-    } else {
-    }
-} // pdbx: the closing brace's line entry is line 1260
-// pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::PostLoadInitialise is line 1263, but line 1329 is the first free one
+    delete m_pxClientEffectsHandler;
+    delete m_pxCasingEmitter;
+    delete m_pxAmmoClipEmitter;
+}
 // match: 0x016C92F0
 // Sniper2_InventoryWeapon_RangedWeapon::PostLoadInitialise
-void Sniper2_InventoryWeapon_RangedWeapon::PostLoadInitialise()
-{
+void Sniper2_InventoryWeapon_RangedWeapon::PostLoadInitialise() {
     Sniper2_InventoryItem_Weapon::PostLoadInitialise();
+
     if (GetParentSystem().IsClientSide()) {
+
         if (m_pxClientEffectsHandler == NULL) {
+
             m_pxClientEffectsHandler = CreateClientEffectsHandler();
         }
         if (m_pxClientEffectsHandler != NULL) {
+
+
             m_pxClientEffectsHandler->PlayEffect(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_IDLE_STOWED);
         }
     }
-} // pdbx: the closing brace's line entry is line 1278
-// pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::CreateWeaponFromBlueprint is line 1282, but line 1344 is the first free one
+}
 // match: 0x016C93C0
 // Sniper2_InventoryWeapon_RangedWeapon::CreateWeaponFromBlueprint
 Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryWeapon_RangedWeapon::CreateWeaponFromBlueprint(unsigned int uBPHash, Sniper2_Inventory_Group &xWeaponGroup)
 {
-    Sniper2_InventoryWeapon_RangedWeapon *pxWeapon;
-    pxWeapon = new Sniper2_InventoryWeapon_RangedWeapon(xWeaponGroup, uBPHash);
+    Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = new Sniper2_InventoryWeapon_RangedWeapon(xWeaponGroup, uBPHash);
+
     pxWeapon->InitialiseFromBlueprint();
+
     return pxWeapon;
-} // pdbx: the closing brace's line entry is line 1288
-// pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::InitialiseFromBlueprint is line 1291, but line 1354 is the first free one
+}
 // match: 0x016C9490
 // Sniper2_InventoryWeapon_RangedWeapon::InitialiseFromBlueprint
 void Sniper2_InventoryWeapon_RangedWeapon::InitialiseFromBlueprint()
@@ -1515,6 +1448,12 @@ void Sniper2_InventoryWeapon_RangedWeapon::InitialiseFromBlueprint()
     }
 } // pdbx: the closing brace's line entry is line 1476
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::StartUsing is line 1485, but line 1516 is the first free one
+
+
+
+
+
+
 // match: 0x016CA460
 // Sniper2_InventoryWeapon_RangedWeapon::StartUsing
 void Sniper2_InventoryWeapon_RangedWeapon::StartUsing(const unsigned int uUsageType)
@@ -1540,6 +1479,22 @@ void Sniper2_InventoryWeapon_RangedWeapon::StartUsing(const unsigned int uUsageT
     HandleStartReloadEffects();
 } // pdbx: the closing brace's line entry is line 1521
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::HandleReload is line 1526, but line 1541 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x016CA640
 // Sniper2_InventoryWeapon_RangedWeapon::HandleReload
 void Sniper2_InventoryWeapon_RangedWeapon::HandleReload()
@@ -1603,15 +1558,27 @@ void Sniper2_InventoryWeapon_RangedWeapon::HandleReload()
 
 
 
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire is line 1610, but line 1613 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x016CAA90
 // Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire
 bool Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire(Asura_LinkList<Asura_Vector_2> &xList, Asura_Vector_2 &xVec, float &fMinRange, int &iErrorCount)
@@ -2042,6 +2009,14 @@ bool Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire(Asura_LinkList<Asura_Vec
 
 
 
+
+
+
+
+
+
+
+
 // match: 0x016CC040
 // Sniper2_InventoryWeapon_RangedWeapon::PlayGlintEffect
 void Sniper2_InventoryWeapon_RangedWeapon::PlayGlintEffect() const
@@ -2062,17 +2037,12 @@ void Sniper2_InventoryWeapon_RangedWeapon::PlayGlintEffect() const
             const unsigned int uOwnerGuid = xParentSystem.GetOwnerGuid();
             pxMessage->SetFromGuid(uOwnerGuid);
             pxMessage->SetToGuid(2u);
-
-            Asura_Network::Send(pxMessage, true, true);
-        }
-
-        return;
-    }
+            Asura_Network::Send(pxMessage, true, true); }
+        return; }
     AsuraAssert_CheckForInitialise();
     if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
         if (Asura_AssertFired("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\inventory\\items\\weapons\\sniper2_inventoryweapon_rangedweapon.cpp", 2048 + 23, "false", "No Client effects handler and we are not Server side, glint can not play!!", &ucIgnore)) {
-        }
-    }
+        } }
 } // pdbx: the closing brace's line entry is line 2073
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::HandleStartReloadEffects is line 2076, but line 2076 is the first free one
 // match: 0x016CC1A0
@@ -2094,6 +2064,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::HandleStartReloadEffects()
     }
 } // pdbx: the closing brace's line entry is line 2094
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::HandleStopReloadEffects is line 2097, but line 2095 is the first free one
+
+
 // match: 0x016CC2F0
 // Sniper2_InventoryWeapon_RangedWeapon::HandleStopReloadEffects
 void Sniper2_InventoryWeapon_RangedWeapon::HandleStopReloadEffects(bool bInstant)
@@ -2122,14 +2094,10 @@ void Sniper2_InventoryWeapon_RangedWeapon::HandleStopReloadEffects(bool bInstant
             if (!pxAttachmentManager->IsAttachmentLinked(m_uAmmoClipAttachmentHash)) {
                 pxAttachmentManager->UnhideAttachment(m_uAmmoClipAttachmentHash);
             }
-            if (GetWeaponType() == SNIPER2_WT_RPG && m_uRoundMarkerHash != 0u) {
-                if (pxAttachmentManager->GetAttachmentMarkerID(m_uAmmoRoundAttachmentHash) != m_uRoundMarkerHash) {
-                    pxAttachmentManager->MoveAttachment(m_uAmmoRoundAttachmentHash, m_uRoundMarkerHash, 0u);
-                    pxAttachmentManager->HideAttachment(m_uAmmoRoundAttachmentHash);
-                }
-            }
-        }
-    }
+            if (GetWeaponType() == SNIPER2_WT_RPG && m_uRoundMarkerHash != 0u) { if (pxAttachmentManager->GetAttachmentMarkerID(m_uAmmoRoundAttachmentHash) != m_uRoundMarkerHash) {
+                    pxAttachmentManager->MoveAttachment(m_uAmmoRoundAttachmentHash, m_uRoundMarkerHash, 0u); pxAttachmentManager->HideAttachment(m_uAmmoRoundAttachmentHash);
+                } }
+        } }
 } // pdbx: the closing brace's line entry is line 2128
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOV is line 2131, but line 2133 is the first free one
 // match: 0x016CC530
@@ -2152,22 +2120,14 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOV() const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::HandleStartFiringEffects is line 2159, but line 2169 is the first free one
+
+
+
+
+
+
+
 // match: 0x016CC740
 // Sniper2_InventoryWeapon_RangedWeapon::HandleStartFiringEffects
 void Sniper2_InventoryWeapon_RangedWeapon::HandleStartFiringEffects(const unsigned int uUsageType)
@@ -2178,19 +2138,14 @@ void Sniper2_InventoryWeapon_RangedWeapon::HandleStartFiringEffects(const unsign
         return;
     }
     if (!IsEmpty()) {
-        if (m_pxWeaponRecoil != NULL) {
-            // unrec +0x0069: push ecx
+        if (m_pxWeaponRecoil != NULL) { // unrec +0x0069: push ecx
             // unrec +0x006A: fstp dword ptr [esp]
             // unrec +0x0076: call 0xaf0715
             // unrec +0x007B: fstp dword ptr [ebp - 0xdc]
-        } else {
-        }
-        fRecoil = 0.0f;
-        m_pxClientEffectsHandler->DoWeaponRecoilGrunt(fRecoil);
-        m_fGruntTimer = 1.0f;
-        m_pxClientEffectsHandler->PlayEffect(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_BEGIN);
-    }
-    m_bStartedFireLoop = false;
+        } else { }
+        fRecoil = 0.0f; m_pxClientEffectsHandler->DoWeaponRecoilGrunt(fRecoil);
+        m_fGruntTimer = 1.0f; m_pxClientEffectsHandler->PlayEffect(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_BEGIN);
+    } m_bStartedFireLoop = false;
 } // pdbx: the closing brace's line entry is line 2174
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::HandleFireShotEffects is line 2179, but line 2194 is the first free one
 // match: 0x016CC880
@@ -2322,29 +2277,19 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdateFireEffects(const unsigned int 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::IsAttachIDCritical is line 2314, but line 2338 is the first free one
+
+
+
+
+
 // match: 0x016CCFB0
 // Sniper2_InventoryWeapon_RangedWeapon::IsAttachIDCritical
 bool Sniper2_InventoryWeapon_RangedWeapon::IsAttachIDCritical(unsigned int uAttachID) const
 {
     if (GetWeaponType() == SNIPER2_WT_RPG) {
         return uAttachID == m_uAmmoRoundAttachmentHash;
-    }
-    return false;
+    } return false;
 } // pdbx: the closing brace's line entry is line 2320
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetCriticalInventoryItem is line 2323, but line 2348 is the first free one
 // match: 0x016CD030
@@ -2353,8 +2298,7 @@ unsigned int Sniper2_InventoryWeapon_RangedWeapon::GetCriticalInventoryItem() co
 {
     if (GetWeaponType() == SNIPER2_WT_RPG) {
         return GetPrimaryProjectile();
-    }
-    return 0u;
+    } return 0u;
 } // pdbx: the closing brace's line entry is line 2329
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::PlayEffectAsMuzzleFlash is line 2332, but line 2358 is the first free one
 // match: 0x016CD0E0
@@ -2362,8 +2306,7 @@ unsigned int Sniper2_InventoryWeapon_RangedWeapon::GetCriticalInventoryItem() co
 void Sniper2_InventoryWeapon_RangedWeapon::PlayEffectAsMuzzleFlash(unsigned int uEffectHash)
 {
     if (m_pxClientEffectsHandler != NULL) {
-        m_pxClientEffectsHandler->DoMuzzleFlash(uEffectHash);
-    }
+        m_pxClientEffectsHandler->DoMuzzleFlash(uEffectHash); }
 } // pdbx: the closing brace's line entry is line 2337
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::NeedsRenderingWithEntity is line 2340, but line 2367 is the first free one
 // match: 0x016CD150
@@ -2494,7 +2437,16 @@ void Sniper2_InventoryWeapon_RangedWeapon::RenderWithEntity()
 
 
 
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringTarget is line 2478, but line 2502 is the first free one
+
+
+
 // match: 0x016CD980
 // Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringTarget
 float Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringTarget(const float fMaxRange, const Asura_Vector_3 &xFirePosition, const Asura_Matrix_3x3 &xFireOrientation, Asura_Vector_3 &xTargetPosition) const
@@ -4330,30 +4282,6 @@ float Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringTarget(const float fM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForRange is line 4314, but line 4362 is the first free one
 // match: 0x016D4CC0
 // Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForRange
@@ -4373,20 +4301,14 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForRange(float fRa
             if (u > 0u) {
                 // unrec +0x0078: movss xmm0, dword ptr [eax*4 + 0x1a38e14]
                 // unrec +0x0081: movss dword ptr [ebp - 0x20], xmm0
-            }
-            fParametric = fRange - fLowerRange;
-            fParametric = fParametric / (Sniper2_InventoryWeapon_RangedWeapon::s_afScoreRanges[u] - fLowerRange);
-            fLowerMultiplier = 1.0f;
-            if (u > 0u) {
-                // unrec +0x00CA: movss xmm0, dword ptr [eax*4 + 0x1a38e28]
+            } fParametric = fRange - fLowerRange;
+            fParametric = fParametric / (Sniper2_InventoryWeapon_RangedWeapon::s_afScoreRanges[u] - fLowerRange); fLowerMultiplier = 1.0f;
+            if (u > 0u) { // unrec +0x00CA: movss xmm0, dword ptr [eax*4 + 0x1a38e28]
                 // unrec +0x00D3: movss dword ptr [ebp - 0x38], xmm0
             }
-            fMultiplier = (Sniper2_InventoryWeapon_RangedWeapon::s_afScoreRangeMultipliers[u] - fLowerMultiplier) * fParametric;
-            fMultiplier = fMultiplier + fLowerMultiplier;
-            break;
-        }
-    }
-    return fMultiplier;
+            fMultiplier = (Sniper2_InventoryWeapon_RangedWeapon::s_afScoreRangeMultipliers[u] - fLowerMultiplier) * fParametric; fMultiplier = fMultiplier + fLowerMultiplier;
+            break; }
+    } return fMultiplier;
 } // pdbx: the closing brace's line entry is line 4339
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForLocations is line 4342, but line 4396 is the first free one
 // match: 0x016D4E20
@@ -4466,19 +4388,13 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForLocations(const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForMultiKill is line 4426, but line 4486 is the first free one
+
+
+
+
+
+
 // match: 0x016D5190
 // Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForMultiKill
 float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForMultiKill(unsigned int uKills)
@@ -4493,8 +4409,7 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForMultiKill(unsig
 // Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForKillStreak
 float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForKillStreak(unsigned int uStreak)
 {
-    uStreak = Asura_Maths::Min<unsigned int>(uStreak, Sniper2_InventoryWeapon_RangedWeapon::s_uMaximumKillStreakForScore);
-    return 1.0f + uStreak * Sniper2_InventoryWeapon_RangedWeapon::s_fKillStreakMultiplier;
+    uStreak = Asura_Maths::Min<unsigned int>(uStreak, Sniper2_InventoryWeapon_RangedWeapon::s_uMaximumKillStreakForScore); return 1.0f + uStreak * Sniper2_InventoryWeapon_RangedWeapon::s_fKillStreakMultiplier;
 } // pdbx: the closing brace's line entry is line 4440
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForDifficulty is line 4443, but line 4504 is the first free one
 // match: 0x016D5290
@@ -4509,10 +4424,8 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetScoreMultiplierForDifficulty()
     pxAIDiff = Sniper2_Settings::GetDifficultyBPAI();
     fScoreDifficultyMultiplier = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxAIDiff, 0x97E32DD3, 1.0f) * fScoreDifficultyMultiplier;
     pxWeaponDiff = Sniper2_Settings::GetDifficultyBPWeapon();
-    fScoreDifficultyMultiplier = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxWeaponDiff, 0x97E32DD3, 1.0f) * fScoreDifficultyMultiplier;
-    pxTacticalDiff = Sniper2_Settings::GetDifficultyBPTactical();
-    fScoreDifficultyMultiplier = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxTacticalDiff, 0x97E32DD3, 1.0f) * fScoreDifficultyMultiplier;
-    return fScoreDifficultyMultiplier;
+    fScoreDifficultyMultiplier = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxWeaponDiff, 0x97E32DD3, 1.0f) * fScoreDifficultyMultiplier; pxTacticalDiff = Sniper2_Settings::GetDifficultyBPTactical();
+    fScoreDifficultyMultiplier = Sniper2_Blueprint_Helpers::GetParameterAsFloat(pxTacticalDiff, 0x97E32DD3, 1.0f) * fScoreDifficultyMultiplier; return fScoreDifficultyMultiplier;
 } // pdbx: the closing brace's line entry is line 4456
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::AdjustBulletCamScore is line 4459, but line 4522 is the first free one
 // match: 0x016D5370
@@ -4529,6 +4442,7 @@ float Sniper2_InventoryWeapon_RangedWeapon::AdjustBulletCamScore(float fBaseScor
     return fAdjustedScore;
 } // pdbx: the closing brace's line entry is line 4470
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetImpactSurface is line 4474, but line 4536 is the first free one
+
 // match: 0x016D53F0
 // Sniper2_InventoryWeapon_RangedWeapon::GetImpactSurface
 unsigned int Sniper2_InventoryWeapon_RangedWeapon::GetImpactSurface(const unsigned int uSurface, const bool bHeadshot, const bool bFatal)
@@ -4702,7 +4616,42 @@ unsigned int Sniper2_InventoryWeapon_RangedWeapon::GetImpactSurface(const unsign
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetBulletStartMarker is line 4683, but line 4710 is the first free one
+
+
 // match: 0x016D60E0
 // Sniper2_InventoryWeapon_RangedWeapon::GetBulletStartMarker
 unsigned int Sniper2_InventoryWeapon_RangedWeapon::GetBulletStartMarker() const
@@ -4727,6 +4676,12 @@ unsigned int Sniper2_InventoryWeapon_RangedWeapon::GetBulletStartMarker() const
     }
     return 0xF650EB61;
 } // pdbx: the closing brace's line entry is line 4711
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetMaxRange is line 4714, but line 4735 is the first free one
 // match: 0x016D61F0
 // Sniper2_InventoryWeapon_RangedWeapon::GetMaxRange
@@ -4804,6 +4759,7 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetMaxRange() const
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition is line 4792, but line 4812 is the first free one
 // match: 0x016D6A20
 // Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition
@@ -4811,20 +4767,13 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition(Asura_Vector_3 &
 {
     // pdbx: partial lift (39 of 182 instructions unrecognised)
     unsigned int uMarkerPoint;
-    const Sniper2_ClientEntity_PhysicalObject *pxClientActor;
-    static unsigned char ucIgnore;
-
+    const Sniper2_ClientEntity_PhysicalObject *pxClientActor; static unsigned char ucIgnore;
     uMarkerPoint = GetBulletStartMarker();
-    if (uMarkerPoint == 0u) {
-        xStartPos = *Asura_Camera::GetPosition();
-        if (pxStartOri != NULL) {
-            pxStartOri->operator=(*Asura_Camera::GetOrientation());
-        }
-        return;
-    }
-    pxClientActor = GetParentSystem().GetParentClient();
-    if (pxClientActor != NULL) {
-        // unrec +0x008C: mov ecx, dword ptr [eax + 4]
+    if (uMarkerPoint == 0u) { xStartPos = *Asura_Camera::GetPosition();
+        if (pxStartOri != NULL) { pxStartOri->operator=(*Asura_Camera::GetOrientation());
+        } return;
+    } pxClientActor = GetParentSystem().GetParentClient();
+    if (pxClientActor != NULL) { // unrec +0x008C: mov ecx, dword ptr [eax + 4]
         // unrec +0x008F: mov edx, dword ptr [ecx + 8]
         // unrec +0x0095: lea ecx, [eax + edx + 4]
         // unrec +0x0099: call 0xae371d
@@ -4834,8 +4783,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition(Asura_Vector_3 &
         AsuraAssert_CheckForInitialise();
         if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
             const bool bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\inventory\\items\\weapons\\sniper2_inventoryweapon_rangedweapon.cpp", 4792 + 17, "false", &ucIgnore);
-            if (bSetupOK) {
-                // unrec +0x00F7: mov ecx, dword ptr [eax + 4]
+            if (bSetupOK) { // unrec +0x00F7: mov ecx, dword ptr [eax + 4]
                 // unrec +0x00FA: mov edx, dword ptr [ecx + 8]
                 // unrec +0x0100: lea ecx, [eax + edx + 4]
                 // unrec +0x0104: call 0xae7606
@@ -4848,8 +4796,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition(Asura_Vector_3 &
                 // unrec +0x0127: je 0x16d6b4a
                 // unrec +0x0129: int3
             }
-        }
-        // unrec +0x012D: mov ecx, dword ptr [eax + 4]
+        } // unrec +0x012D: mov ecx, dword ptr [eax + 4]
         // unrec +0x0130: mov edx, dword ptr [ecx + 8]
         // unrec +0x0136: mov ecx, dword ptr [eax + 4]
         // unrec +0x0139: mov eax, dword ptr [ecx + 8]
@@ -4859,8 +4806,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition(Asura_Vector_3 &
         // unrec +0x014F: call eax
         // unrec +0x0158: push eax
         // unrec +0x015C: call 0xae681e
-        if (pxStartOri != NULL) {
-            // unrec +0x016A: mov ecx, dword ptr [eax + 4]
+        if (pxStartOri != NULL) { // unrec +0x016A: mov ecx, dword ptr [eax + 4]
             // unrec +0x016D: mov edx, dword ptr [ecx + 8]
             // unrec +0x0173: mov ecx, dword ptr [eax + 4]
             // unrec +0x0176: mov eax, dword ptr [ecx + 8]
@@ -4870,38 +4816,25 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition(Asura_Vector_3 &
             // unrec +0x018C: call eax
             // unrec +0x0195: push eax
             // unrec +0x0199: call 0xae07bb
-        }
-        if (!bForceGun) {
-            if (GetParentSystem().IsPlayer()) {
-                if (GetWeaponType() != SNIPER2_WT_RPG) {
-                    if (GetWeaponType() != SNIPER2_WT_MG) {
-                        xStartPos -= *Asura_Camera::GetPosition();
-                        xStartPos = Asura_Camera::GetOrientation()->ApplyTranspose(xStartPos);
-                        xStartPos.x = (1.0f - dvs_fSniper2_PlayerShotFromCameraParametric) * xStartPos.x;
-                        xStartPos.y = (1.0f - dvs_fSniper2_PlayerShotFromCameraParametric) * xStartPos.y;
-                        xStartPos = Asura_Camera::GetPosition()->operator+(xStartPos * *Asura_Camera::GetOrientation());
-                        if (pxStartOri != NULL) {
-                            pxStartOri->operator=(*Asura_Camera::GetOrientation());
-                        }
-                    }
-                }
-            }
-        }
-    }
+        } if (!bForceGun) {
+            if (GetParentSystem().IsPlayer()) { if (GetWeaponType() != SNIPER2_WT_RPG) {
+                    if (GetWeaponType() != SNIPER2_WT_MG) { xStartPos -= *Asura_Camera::GetPosition();
+                        xStartPos = Asura_Camera::GetOrientation()->ApplyTranspose(xStartPos); xStartPos.x = (1.0f - dvs_fSniper2_PlayerShotFromCameraParametric) * xStartPos.x;
+                        xStartPos.y = (1.0f - dvs_fSniper2_PlayerShotFromCameraParametric) * xStartPos.y; xStartPos = Asura_Camera::GetPosition()->operator+(xStartPos * *Asura_Camera::GetOrientation());
+                        if (pxStartOri != NULL) { pxStartOri->operator=(*Asura_Camera::GetOrientation());
+                        } }
+                } }
+        } }
 } // pdbx: the closing brace's line entry is line 4832
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_FromMaterial is line 4841, but line 4897 is the first free one
 // match: 0x016D6D80
 // Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_FromMaterial
 void Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_FromMaterial(unsigned int uMaterialID, float *pfPenetrationStrength, float *pfPenetrationStrengthPerMetre, float *pfRicochetDampen, float *pfRicochetMinAngle, float *pfRicochetMaxAngle, float *pfDeflectionStrength)
 {
-    const Asura_MaterialResponse *pxMaterial;
-    unsigned int uSurfaceTypeID;
-    pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(uMaterialID, true);
-    uSurfaceTypeID = 0u;
-    if (pxMaterial != NULL) {
-        uSurfaceTypeID = pxMaterial->GetSurfaceTypeHash();
-        GetSurfaceParametersForBulletImpact_FromSurface(uSurfaceTypeID, pfPenetrationStrength, pfPenetrationStrengthPerMetre, pfRicochetDampen, pfRicochetMinAngle, pfRicochetMaxAngle, pfDeflectionStrength);
-    }
+    const Asura_MaterialResponse *pxMaterial; unsigned int uSurfaceTypeID;
+    pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(uMaterialID, true); uSurfaceTypeID = 0u;
+    if (pxMaterial != NULL) { uSurfaceTypeID = pxMaterial->GetSurfaceTypeHash();
+        GetSurfaceParametersForBulletImpact_FromSurface(uSurfaceTypeID, pfPenetrationStrength, pfPenetrationStrengthPerMetre, pfRicochetDampen, pfRicochetMinAngle, pfRicochetMaxAngle, pfDeflectionStrength); }
 } // pdbx: the closing brace's line entry is line 4857
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_FromSurface is line 4866, but line 4911 is the first free one
 // match: 0x016D6E30
@@ -4971,38 +4904,30 @@ void Sniper2_InventoryWeapon_RangedWeapon::GetSurfaceParametersForBulletImpact_F
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::ShouldAllowReload is line 4959, but line 5010 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x016D7430
 // Sniper2_InventoryWeapon_RangedWeapon::ShouldAllowReload
 bool Sniper2_InventoryWeapon_RangedWeapon::ShouldAllowReload()
@@ -5140,31 +5065,6 @@ bool Sniper2_InventoryWeapon_RangedWeapon::ShouldAllowReload()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::StillFiring is line 5097, but line 5173 is the first free one
 // match: 0x016D7DA0
 // Sniper2_InventoryWeapon_RangedWeapon::StillFiring
@@ -5176,12 +5076,9 @@ bool Sniper2_InventoryWeapon_RangedWeapon::StillFiring() const
         if (pxClientActor != NULL) {
             if (pxClientActor->IsMoveInProgress()) {
                 if (!pxClientActor->DoesMoveAllowWeaponUsage()) {
-                    return false;
-                }
-            }
-        }
-    }
-    return m_bAttackHeld;
+                    return false; }
+            } }
+    } return m_bAttackHeld;
 } // pdbx: the closing brace's line entry is line 5109
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetIgnoreNearbyObstructions is line 5112, but line 5191 is the first free one
 // match: 0x016D7E80
@@ -5231,12 +5128,10 @@ bool Sniper2_InventoryWeapon_RangedWeapon::GetIgnoreNearbyObstructions() const
 
 
 
-
-
-
-
-
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::WriteToChunkStream is line 5163, but line 5246 is the first free one
+
+
+
 // match: 0x016D81C0
 // Sniper2_InventoryWeapon_RangedWeapon::WriteToChunkStream
 void Sniper2_InventoryWeapon_RangedWeapon::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
@@ -5254,8 +5149,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::WriteToClientCreateStream(Asura_Chunk
 {
     Sniper2_InventoryItem_Weapon::WriteToClientCreateStream(xStream);
     xStream << m_uMaxBurstBulletsToFire;
-    xStream << m_uAmmoType;
-    xStream << m_uCurrentAmmoQuantity;
+    xStream << m_uAmmoType; xStream << m_uCurrentAmmoQuantity;
 } // pdbx: the closing brace's line entry is line 5180
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::ReadFromClientCreateStream is line 5183, but line 5267 is the first free one
 // match: 0x016D8310
@@ -5264,8 +5158,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::ReadFromClientCreateStream(Asura_Chun
 {
     Sniper2_InventoryItem_Weapon::ReadFromClientCreateStream(xStream);
     xStream >> m_uMaxBurstBulletsToFire;
-    xStream >> m_uAmmoType;
-    xStream >> m_uCurrentAmmoQuantity;
+    xStream >> m_uAmmoType; xStream >> m_uCurrentAmmoQuantity;
 } // pdbx: the closing brace's line entry is line 5189
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetCurrentBaseSpread is line 5192, but line 5277 is the first free one
 // match: 0x016D83B0
@@ -5274,8 +5167,7 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentBaseSpread() const
 {
     float fSpread;
     fSpread = m_fBaseSpread;
-    fSpread = GetCurrentSpreadMultiplier() * fSpread;
-    return Asura_Maths::ClampToRange<float>(fSpread, m_fMinSpread, m_fMaxSpread);
+    fSpread = GetCurrentSpreadMultiplier() * fSpread; return Asura_Maths::ClampToRange<float>(fSpread, m_fMinSpread, m_fMaxSpread);
 } // pdbx: the closing brace's line entry is line 5198
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetCurrentSpreadMultiplier is line 5201, but line 5287 is the first free one
 // match: 0x016D8480
@@ -5315,7 +5207,16 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentSpreadMultiplier() const
     }
     return fSpreadMultiplier;
 } // pdbx: the closing brace's line entry is line 5245
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadVsDistanceModifier is line 5248, but line 5325 is the first free one
+
+
+
 // match: 0x016D86A0
 // Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadVsDistanceModifier
 float Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadVsDistanceModifier(const float fDistance) const
@@ -5326,6 +5227,10 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadVsDistanceModifier(const 
     return 1.0f;
 } // pdbx: the closing brace's line entry is line 5255
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadDistanceToTargetMultiplier is line 5262, but line 5338 is the first free one
+
+
+
+
 
 
 
@@ -5356,10 +5261,8 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadTargetInCoverMultiplier(c
         if (pxAIClientTarget->IsInCover(false)) {
             if (!pxAIClientTarget->IsEmergedFromCover()) {
                 return GetAISpreadInCoverModifier();
-            }
-        }
-    }
-    return 1.0f;
+            } }
+    } return 1.0f;
 } // pdbx: the closing brace's line entry is line 5291
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::ReadyToFire is line 5296, but line 5374 is the first free one
 // match: 0x016D89F0
@@ -5383,12 +5286,9 @@ const Asura_Blueprint *Sniper2_InventoryWeapon_RangedWeapon::GetBlueprint() cons
 // Sniper2_InventoryWeapon_RangedWeapon::GetAmmoTypePtr
 Sniper2_AmmoType *Sniper2_InventoryWeapon_RangedWeapon::GetAmmoTypePtr() const
 {
-    Sniper2_AmmoStore *pxAmmoStore;
-    pxAmmoStore = GetParentSystem().GetAmmoStore();
-    if (pxAmmoStore != NULL) {
-        return pxAmmoStore->GetAmmoType(GetAmmoType());
-    }
-    return NULL;
+    Sniper2_AmmoStore *pxAmmoStore; pxAmmoStore = GetParentSystem().GetAmmoStore();
+    if (pxAmmoStore != NULL) { return pxAmmoStore->GetAmmoType(GetAmmoType());
+    } return NULL;
 } // pdbx: the closing brace's line entry is line 5318
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::IncreaseQuantityFromPickup is line 5321, but line 5403 is the first free one
 // match: 0x016D8B70
@@ -5412,14 +5312,10 @@ unsigned int Sniper2_InventoryWeapon_RangedWeapon::IncreaseQuantityFromPickup(co
         pxAmmo = GetAmmoTypePtr();
         if (pxAmmo != NULL) {
             uCollected = pxAmmo->GetAmmoQuantity() - uQuantityBefore;
-        }
-    }
-    if (bFillGun && uCollected < uQuantity) {
-        uNewClipSize = Asura_Maths::Min<unsigned int>(GetCurrentAmmoQuantity() + uQuantity - uCollected, GetMagazineSize());
-        uCollected = uNewClipSize - GetCurrentAmmoQuantity() + uCollected;
-        SetCurrentAmmoQuantity(uNewClipSize);
-    }
-    return uCollected;
+        } }
+    if (bFillGun && uCollected < uQuantity) { uNewClipSize = Asura_Maths::Min<unsigned int>(GetCurrentAmmoQuantity() + uQuantity - uCollected, GetMagazineSize());
+        uCollected = uNewClipSize - GetCurrentAmmoQuantity() + uCollected; SetCurrentAmmoQuantity(uNewClipSize);
+    } return uCollected;
 } // pdbx: the closing brace's line entry is line 5346
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::CanIncreaseFromPickup is line 5349, but line 5434 is the first free one
 // match: 0x016D8D50
@@ -5441,8 +5337,7 @@ bool Sniper2_InventoryWeapon_RangedWeapon::CanIncreaseFromPickup(const bool bFil
                 return false;
             }
         }
-    }
-    return true;
+    } return true;
 } // pdbx: the closing brace's line entry is line 5368
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::SetCurrentAmmoQuantity is line 5371, but line 5457 is the first free one
 // match: 0x016D8E90
@@ -5456,8 +5351,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::SetCurrentAmmoQuantity(const unsigned
 // Sniper2_InventoryWeapon_RangedWeapon::IncreaseAmmoQuantity
 unsigned int Sniper2_InventoryWeapon_RangedWeapon::IncreaseAmmoQuantity(const unsigned int uQuantity)
 {
-    m_uCurrentAmmoQuantity = Asura_Maths::Min<unsigned int>(m_uCurrentAmmoQuantity + uQuantity, m_uMagazineSize);
-    return m_uCurrentAmmoQuantity;
+    m_uCurrentAmmoQuantity = Asura_Maths::Min<unsigned int>(m_uCurrentAmmoQuantity + uQuantity, m_uMagazineSize); return m_uCurrentAmmoQuantity;
 } // pdbx: the closing brace's line entry is line 5379
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::DecreaseAmmoQuantity is line 5382, but line 5472 is the first free one
 // match: 0x016D8FA0
@@ -5466,10 +5360,8 @@ unsigned int Sniper2_InventoryWeapon_RangedWeapon::DecreaseAmmoQuantity(const un
 {
     if (m_uCurrentAmmoQuantity > uQuantity) {
         m_uCurrentAmmoQuantity = m_uCurrentAmmoQuantity - uQuantity;
-    } else {
-        m_uCurrentAmmoQuantity = 0u;
-    }
-    return m_uCurrentAmmoQuantity;
+    } else { m_uCurrentAmmoQuantity = 0u;
+    } return m_uCurrentAmmoQuantity;
 } // pdbx: the closing brace's line entry is line 5392
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::ReadyToAutoReloadNow is line 5395, but line 5484 is the first free one
 // match: 0x016D9020
@@ -5510,6 +5402,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::PlayWeaponSound(Sniper2_RangedWeapon_
     }
 } // pdbx: the closing brace's line entry is line 5429
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::SetupScoreBreakdown is line 5434, but line 5527 is the first free one
+
 // match: 0x016D9300
 // Sniper2_InventoryWeapon_RangedWeapon::SetupScoreBreakdown
 void Sniper2_InventoryWeapon_RangedWeapon::SetupScoreBreakdown(unsigned int uFinalScoreForStats, unsigned int uShotTicket)
@@ -5564,7 +5457,39 @@ void Sniper2_InventoryWeapon_RangedWeapon::SetupScoreBreakdown(unsigned int uFin
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityHit is line 5522, but line 5582 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x016D97E0
 // Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityHit
 Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityHit()
@@ -5572,6 +5497,10 @@ Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityH
 {
 } // pdbx: the closing brace's line entry is line 5523
 // pdbx: overlap: the first line entry of Sniper2_BulletPathNode_DetailedEntityHit::Sniper2_BulletPathNode_DetailedEntityHit is line 5534, but line 5589 is the first free one
+
+
+
+
 
 
 
@@ -5618,7 +5547,6 @@ Sniper2_BulletPathNode_DetailedEntityHit::~Sniper2_BulletPathNode_DetailedEntity
 
 
 // pdbx: overlap: the first line entry of Sniper2_BulletPathNode_DetailedEntityHit::GetLastBoneExit is line 5577, but line 5635 is the first free one
-
 
 
 
