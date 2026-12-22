@@ -478,20 +478,14 @@ inline Asura_Vector_2 Asura_Vector_2::operator-(const Asura_Vector_2 &v) const {
     return Asura_Vector_2(x - v.x, y - v.y);
 }
 
-
-
-
-
-
-
-
-
 // match: 0x00F8AFE0
-inline void Asura_Vector_2::operator-=(const Asura_Vector_2 &xOther)
-{
+inline void Asura_Vector_2::operator-=(const Asura_Vector_2 &xOther) {
     x -= xOther.x;
     y -= xOther.y;
 }
+
+
+
 
 // match: 0x01308900
 inline void Asura_Vector_2::operator/=(float f)
@@ -500,6 +494,12 @@ inline void Asura_Vector_2::operator/=(float f)
     x *= fInv;
     y *= fInv;
 }
+
+// match: 0x0103DB00
+inline bool Asura_Vector_2::operator==(const Asura_Vector_2 &v) const {
+    return x == v.x && y == v.y;
+}
+
 // match: 0x00FAFA40
 inline bool Asura_Vector_2::operator!=(const Asura_Vector_2 &v) const {
     return x != v.x || y != v.y;
@@ -706,10 +706,10 @@ inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float e
 
 
 
-
-
-
-
+// match: 0x01025320
+inline Asura_Vector_3 Asura_Vector_3::Vector_Multiply(const Asura_Vector_3 &v1) const {
+    return Asura_Vector_3(v1.x * x, v1.y * y, v1.z * z);
+}
 
 
 
