@@ -189,8 +189,8 @@ public:
 
 
 
-// guess: Asura_CollisionFX_Param: out-of-line functions in Asura_CollisionFX_System.cpp (1)
-// pdbx: 0x10CE5, 28 bytes
+
+
 class Asura_CollisionFX_Param {
 public:
     Asura_CollisionFX_Param();
@@ -202,37 +202,6 @@ public:
     /* 0x0014 */ float m_fSoundEventFadeOutTime;
     /* 0x0018 */ bool m_bEnableSlidingCollisions;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -278,18 +247,49 @@ public:
     static void SetThresholdMinSpeed(float fSpeed) {
         s_xParam.m_fThresholdMinSpeed = fSpeed;
     }
+
+
+
     // match: 0x01692B60
     static void SetEnableSlidingCollisions(bool bEnable) {
         s_xParam.m_bEnableSlidingCollisions = bEnable;
     }
+
+
+
+
     // match: 0x011D26D0
-    // Asura_CollisionFX_System::GetParameters
     static const Asura_CollisionFX_Param &GetParameters() { return s_xParam; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 protected:
     // match: 0x01691D80
     Asura_CollisionFX_System() {}
     // match: 0x01691E80
     virtual ~Asura_CollisionFX_System() {} // vtable +0x00
+
     virtual void InitialiseThis(); // vtable +0x04
     virtual void ShutdownThis(); // vtable +0x08
     virtual void ResetThis(); // vtable +0x0C

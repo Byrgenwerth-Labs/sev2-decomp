@@ -319,7 +319,7 @@ Asura_CFX_Effect *Sniper2_CollisionFX_System::CreateEffect(const Asura_Physics_C
 
 
 
-    if (iType == 0 && IsActorEntity(uEntity1)) {
+    if (iType == SNIPER2_CFX_TYPE_PHYSICS_IMPACT && IsActorEntity(uEntity1)) {
 
         if (2.5f > xCollInfo.GetRelVelocity().Magnitude()) {
 
@@ -487,11 +487,11 @@ Asura_CFX_Effect *Sniper2_CollisionFX_System::CreateEffect_Internal(unsigned int
         pxNewEffect->AddExtraPFX(&xPFXHashes);
 
 
-        if (iType == 3) {
+        if (iType == SNIPER2_CFX_TYPE_ANIMATION_EVENT) {
 
             pxNewEffect->SetFlags(224u);
 
-        } else if (iType == 4) {
+        } else if (iType == SNIPER2_CFX_TYPE_LOS) {
 
             pxNewEffect->SetFlags(192u);
             pxNewEffect->SetMinMaxRepeatDelay(0.0f, 0.0f);
@@ -517,7 +517,7 @@ void Sniper2_CollisionFX_System::RegisterAnimationEventCollision(const Asura_Vec
 {
     unsigned int uSurfaceHash = GetSurfaceTypeHashFromMaterialHash(uMaterialHash);
 
-    RegisterPresetCFX(xPosition, xForwardDirection, xNormal, uCFXHash, uSurfaceHash, uSourceGuid, 0u, 3, bUseDirectSound, false);
+    RegisterPresetCFX(xPosition, xForwardDirection, xNormal, uCFXHash, uSurfaceHash, uSourceGuid, 0u, SNIPER2_CFX_TYPE_ANIMATION_EVENT, bUseDirectSound, false);
 }
 
 
@@ -531,7 +531,7 @@ void Sniper2_CollisionFX_System::RegisterEffectFromLOSTest(const Asura_Vector_3 
 {
     unsigned int uSurfaceHash = GetSurfaceTypeHashFromMaterialHash(uMaterialHash);
 
-    RegisterPresetCFX(xPosition, xForwardDirection, xNormal, uCFXHash, uSurfaceHash, uSourceGuid, 0u, 4, iAttachID, false);
+    RegisterPresetCFX(xPosition, xForwardDirection, xNormal, uCFXHash, uSurfaceHash, uSourceGuid, 0u, SNIPER2_CFX_TYPE_LOS, iAttachID, false);
 }
 
 
@@ -543,7 +543,7 @@ void Sniper2_CollisionFX_System::RegisterEffectFromLOSTest(const Asura_Vector_3 
 // match: 0x01693880
 void Sniper2_CollisionFX_System::RegisterEntityEffectFromLOSTest(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, const unsigned int uCFXHash, const unsigned int uSourceGuid, const unsigned int uVictimGuid, const unsigned int uSurfaceHash, const int iAttachID)
 {
-    RegisterPresetCFX(xPosition, xForwardDirection, xNormal, uCFXHash, uSurfaceHash, uSourceGuid, uVictimGuid, 4, iAttachID, false);
+    RegisterPresetCFX(xPosition, xForwardDirection, xNormal, uCFXHash, uSurfaceHash, uSourceGuid, uVictimGuid, SNIPER2_CFX_TYPE_LOS, iAttachID, false);
 }
 // match: 0x01693900
 unsigned int Sniper2_CollisionFX_System::GetSurfaceTypeHashFromEnvironmentFace(const unsigned int uFaceID)

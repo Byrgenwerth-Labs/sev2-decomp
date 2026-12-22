@@ -8,29 +8,29 @@ class Asura_DecalSet_Properties;
 class Asura_Physics_CollisionFX_Report;
 class Asura_Vector_3;
 
+// guess: SNIPER2_CFX_TYPE in this header: the project's values of the base's iType
+enum SNIPER2_CFX_TYPE {
+    SNIPER2_CFX_TYPE_PHYSICS_IMPACT = 0,
+    SNIPER2_CFX_TYPE_PHYSICS_SLIDE = 1,
+    SNIPER2_CFX_TYPE_PROJECTILE_IMPACT = 2,
+    SNIPER2_CFX_TYPE_ANIMATION_EVENT = 3,
+    SNIPER2_CFX_TYPE_LOS = 4,
+};
+
 // vtable: 0x019FF354
 class Sniper2_CollisionFX_System : public Asura_CollisionFX_System {
 public:
     typedef Asura_CollisionFX_System PARENT;
     // guess: Project_CreateCFXSystem (a member of the base) constructs the protected class
     friend class Asura_CollisionFX_System;
-    static void RegisterAnimationEventCollision(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, unsigned int uCFXHash, unsigned int uMaterialHash, bool bUseDirectSound, unsigned int uSourceGuid);
-    static void RegisterEffectFromLOSTest(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, unsigned int uCFXHash, unsigned int uMaterialHash, unsigned int uSourceGuid, int iAttachID);
-    static void RegisterEntityEffectFromLOSTest(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, unsigned int uCFXHash, unsigned int uSourceGuid, unsigned int uVictimGuid, unsigned int uSurfaceHash, int iAttachID);
-    static unsigned int GetSurfaceTypeHashFromEnvironmentFace(unsigned int uFaceID);
-    static unsigned int GetSurfaceTypeHashFromMaterialHash(unsigned int uMaterialHash);
-    static unsigned int GetSurfaceTypeHashFromEntity(unsigned int uGuid);
-    static bool IsActorEntity(unsigned int uGuid);
+    static void RegisterAnimationEventCollision(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, const unsigned int uCFXHash, const unsigned int uMaterialHash, const bool bUseDirectSound, const unsigned int uSourceGuid);
+    static void RegisterEffectFromLOSTest(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, const unsigned int uCFXHash, const unsigned int uMaterialHash, const unsigned int uSourceGuid, const int iAttachID);
+    static void RegisterEntityEffectFromLOSTest(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, const unsigned int uCFXHash, const unsigned int uSourceGuid, const unsigned int uVictimGuid, const unsigned int uSurfaceHash, const int iAttachID);
+    static unsigned int GetSurfaceTypeHashFromEnvironmentFace(const unsigned int uFaceID);
+    static unsigned int GetSurfaceTypeHashFromMaterialHash(const unsigned int uMaterialHash);
+    static unsigned int GetSurfaceTypeHashFromEntity(const unsigned int uGuid);
+    static bool IsActorEntity(const unsigned int uGuid);
 protected:
-
-
-
-
-
-
-
-
-
 
 
 
@@ -129,20 +129,20 @@ protected:
     virtual ~Sniper2_CollisionFX_System() {} // match: 0x01691F30
     virtual void InitialiseThis();
     virtual Asura_CFX_Effect *CreateEffect(const Asura_Physics_CollisionFX_Report &xCollInfo, int iType);
-    static Asura_CFX_Effect *CreateEffect_Internal(unsigned int uInitialCollisionEffectHash, unsigned int uSurfaceTypeHash, int iType, int iAttachID, bool bUseDirectSound);
-    static void RegisterPresetCFX(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, unsigned int uCFXHash, unsigned int uSurfaceHash, unsigned int uSource, unsigned int uVictim, int iType, int iAttachID, bool bUseDirectSound);
+    static Asura_CFX_Effect *CreateEffect_Internal(unsigned int uInitialCollisionEffectHash, unsigned int uSurfaceTypeHash, int iType, const int iAttachID, bool bUseDirectSound);
+    static void RegisterPresetCFX(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, const unsigned int uCFXHash, const unsigned int uSurfaceHash, const unsigned int uSource, const unsigned int uVictim, const int iType, const int iAttachID, const bool bUseDirectSound);
 private:
-    static unsigned int GetCollisionEffectHashFromEntity(unsigned int uGuid);
-    static unsigned int GetCollisionEffectHashFromDamageType(unsigned int);
-    static unsigned int GetCollisionEffectHashFromSurfaceType(unsigned int uCollisionEffectHash, unsigned int uSurfaceTypeHash);
+    static unsigned int GetCollisionEffectHashFromEntity(const unsigned int uGuid);
+    static unsigned int GetCollisionEffectHashFromDamageType(const unsigned int);
+    static unsigned int GetCollisionEffectHashFromSurfaceType(const unsigned int uCollisionEffectHash, const unsigned int uSurfaceTypeHash);
 };
 
-// guess: Sniper2_CFX_Effect: out-of-line functions in Sniper2_CollisionFX_System.cpp (11)
+
 // vtable: 0x019FF3D4
 class Sniper2_CFX_Effect : public Asura_CFX_Effect_PFX_SE_Decal {
 public:
     typedef Asura_CFX_Effect_PFX_SE_Decal PARENT;
-    Sniper2_CFX_Effect(unsigned int uPFXHash, unsigned int uSEHash, int iAttachID, bool bExplosion, const Asura_DecalSet_Properties *pxDecalSetProperties, unsigned int uFlags, float fVolumeScale);
+    Sniper2_CFX_Effect(const unsigned int uPFXHash, const unsigned int uSEHash, const int iAttachID, const bool bExplosion, const Asura_DecalSet_Properties *pxDecalSetProperties, const unsigned int uFlags, const float fVolumeScale);
     virtual ~Sniper2_CFX_Effect();
     void AddExtraPFX(Asura_Collection_Vector<unsigned int> *const pxPFXHashVector);
     void AddExtraSounds(Asura_Collection_Vector<unsigned int> *const pxSoundEventHashVector);
