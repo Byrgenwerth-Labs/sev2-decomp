@@ -403,8 +403,8 @@ bool Asura_Shake::IsIgnoringDistanceForCamera(int iCamera) const {
 
 
 
-
 // match: 0x013BF420
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Shake::Apply(int iCameraIndex, Asura_Matrix_3x3 &xOrientation, float fDistCurve, float &fRumbleMotor1, float &fRumbleMotor2) const {
     if (m_bPaused) { return; }
 
