@@ -750,8 +750,8 @@ void Asura_PC_SteamworksClient::ReleaseAuthBlob()
     }
 } // pdbx: the closing brace's line entry is line 761
 // pdbx: overlap: the first line entry of Asura_PC_SteamworksClient::TerminateServerConnection is line 765, but line 784 is the first free one
+
 // match: 0x01405B20
-// Asura_PC_SteamworksClient::TerminateServerConnection
 void Asura_PC_SteamworksClient::TerminateServerConnection()
 {
     if (!Asura_PC_SteamworksClient::IsConnectedToServer()) {

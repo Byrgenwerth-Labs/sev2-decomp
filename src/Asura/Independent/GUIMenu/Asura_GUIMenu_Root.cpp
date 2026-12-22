@@ -1747,7 +1747,7 @@ void Asura_GUIMenu_Root::SetScaledWorldBounds(const Asura_Bounding_Rectangle &xB
     }
 }
 // match: 0x00FAA230
-// stop: incomplete: 2388 vs 2368 bytes (with the && assertf form)
+// stop: relocation CRC: ucIgnore scopes 32 and 53, ours 31 and 52; one more scope before the first assert, no PDB block or line entry shows whose
 void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 {
 
@@ -1781,11 +1781,11 @@ void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 
 
 
-            // guess: the relocation CRC needs one scope more before the first assert; which block it was is not known
-            {
-                xVirtualScale.x = pxParentMenu->GetVirtualSize().x / pxParentMenu->GetUnscaledLocalBounds().GetWidth();
-                xVirtualScale.y = pxParentMenu->GetVirtualSize().y / pxParentMenu->GetUnscaledLocalBounds().GetHeight();
-            }
+
+
+            xVirtualScale.x = pxParentMenu->GetVirtualSize().x / pxParentMenu->GetUnscaledLocalBounds().GetWidth();
+            xVirtualScale.y = pxParentMenu->GetVirtualSize().y / pxParentMenu->GetUnscaledLocalBounds().GetHeight();
+
         }
 
         if (ShouldApplyPageTurnOffset() && pxParentMenu != this) {
@@ -3097,19 +3097,20 @@ unsigned int Asura_GUIMenu_Root::ReadLocalChunkHeader(Asura_Chunk_Stream &xStrea
 
     return uChunkVersion;
 }
-
 // match: 0x00FAC6A0
+// stop: relocation CRC: ucIgnore scope 10, ours 9; one more scope before the assert, no PDB block or line entry shows whose
 // Asura_GUIMenu_Root::CheckVersionNumber
 bool Asura_GUIMenu_Root::CheckVersionNumber(const unsigned int uChunkVersion, Asura_GUIMenu_Root::Asura_GUIMenu_Object_Type eType, const int iFileHandle)
 {
-    // pdbx: partial lift (1 of 43 instructions unrecognised)
-    bool bRet;
-    unsigned int uCurrentVersion;
-    bRet = true;
-    uCurrentVersion = GetChunkVersionNumber(eType);
+    bool bRet = true;
+    unsigned int uCurrentVersion = GetChunkVersionNumber(eType);
+
     if (uChunkVersion > uCurrentVersion) {
+
         bRet = false;
     }
+
+
     if (!bRet) {
 
 
@@ -3122,21 +3123,20 @@ bool Asura_GUIMenu_Root::CheckVersionNumber(const unsigned int uChunkVersion, As
 
 
 
-        // evidence: target ucIgnore is scope ?9 (ours ?8 without this block); relocation CRC requires it
 
-        {
+
 
         ASURA_ASSERTF(false, "Unrecognised GUI Menu ROOT chunk version '%u'", uChunkVersion);
-
-        }
-
-
-
-
-
     }
+
+
+
+
+
     return bRet;
 }
+
+
 // match: 0x00FAC7A0
 bool Asura_GUIMenu_Root::ReadAllChildObjects(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParent)
 {
@@ -3153,8 +3153,8 @@ bool Asura_GUIMenu_Root::ReadAllChildObjects(Asura_Chunk_Stream &xStream, Asura_
 
     return true;
 }
+
 // match: 0x00FAC890
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_GUIMenu_Root::ReadChildObject
 bool Asura_GUIMenu_Root::ReadChildObject(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParent)
 {

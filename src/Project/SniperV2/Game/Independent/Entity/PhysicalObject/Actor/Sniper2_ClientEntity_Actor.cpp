@@ -996,8 +996,8 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 
+
     // match: 0x01549B70
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // PickupSearchFunctor::operator()
     void operator()(Asura_ClientEntity_PickupObject &xEnginePickup)
     {
@@ -1068,8 +1068,8 @@ public:
         m_fNearestPickupDistance = fDist;
         m_pxNearestPickup = &xPickup;
     } };
+
 // match: 0x0154A4F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdatePickups() {
     if (!IsLocalPlayer() || m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED) {
 
@@ -1326,8 +1326,8 @@ void Sniper2_ClientEntity_Actor::UpdatePickups() {
     }
 }
 // match: 0x0154BBB0
-bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly)
-{
+// stop: relocation CRC: ucIgnore scope 63, ours 61; two more scopes before the assert, no PDB block or line entry shows whose
+bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly) {
     bool bHandled = false;
     if (pxPickup != NULL) {
 
@@ -1425,15 +1425,15 @@ bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, b
                 break;
             }
             case PICKUP_TYPE_CRATE:
-            {
+
 
                 break;
-            }
+
             case PICKUP_TYPE_GOLD:
-            {
+
                 bPickedup = true;
                 break;
-            }
+
             default:
 
                 ASURA_ASSERT(false, "Pick up type unhandled");
@@ -1848,8 +1848,8 @@ void Sniper2_ClientEntity_Actor::UpdateFocusDistances()
 
     }
 }
-
 // match: 0x0154E040
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::Update
 void Sniper2_ClientEntity_Actor::Update()
 {
@@ -2489,8 +2489,8 @@ void Sniper2_ClientEntity_Actor::UpdateAnimation()
         }
     }
 }
+
 // match: 0x01550CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
@@ -3406,8 +3406,8 @@ bool Sniper2_ClientEntity_Actor::LOSTest(const Asura_LOS_InputData *pxInputData,
 
     return PARENT::LOSTest(pxInputData, pxOutputData);
 }
+
 // match: 0x01554CB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime) {
     PARENT::ReadFromClientCreateStream(xStream, fServerTime);
 
@@ -3972,8 +3972,8 @@ bool Sniper2_ClientEntity_Actor::IsAwareOfPlayer(unsigned int uPlayerGuid) const
         }
     }
 }
+
 // match: 0x01558190
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::MakePlayer(unsigned int uPlayerGuid) {
 
 
@@ -5931,8 +5931,8 @@ void Sniper2_ClientEntity_Actor::OnEntityDeactivate()
     Asura_ClientEntity_PhysicalObject::OnEntityDeactivate();
 }
 // match: 0x01561830
-void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied)
-{
+// stop: relocation CRC: ucIgnore scopes 104 and 116, ours 102 and 114, and one $LN label short; an empty else gives the exact CRC but the line gap 6126..6145 does not show which if has it
+void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied) {
     bool bDontFlinch = false;
 
     if (GetAnimSequenceHandler() != NULL) {
@@ -6124,8 +6124,8 @@ void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyT
 
                                 Asura_Decal_CreationParams xParams(xHit, pxOutput->m_xNormal, xProperties);
                                 Asura_Decal_System::AddDecal(xParams, true);
-                            } else { // RULE-EXCEPTION: R17, an empty else (the ucIgnore scopes and the $LN labels count one here)
                             }
+
                         }
                     }
 
@@ -7202,8 +7202,8 @@ bool Sniper2_ClientEntity_Actor::IsAimingOverLedge() const
 
     return false;
 }
+
 // match: 0x01566160
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::InitialiseMovementSystem() {
     if (m_pxMovementSystem == NULL) {
 
@@ -9484,8 +9484,8 @@ float Sniper2_ClientEntity_Actor::GetCurrentAIVisionTimer(unsigned int uPlayer) 
         }
     }
 }
-
 // match: 0x01570480
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera
 void Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera(Asura_AVector3 &xAimDir, const Asura_AMatrix3x3 &xClientOri) {
     if (m_pxActorCamera != NULL) {

@@ -35,7 +35,7 @@
 #include "Entity/Sniper2_StaticMessage_Classes.h"
 #include "Network/Asura_Network.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x01A366AC
 unsigned int Sniper2_ServerEntity_PlayerInfo::s_uActionRequestFrom = 999u;
 // data: 0x01E65F8C

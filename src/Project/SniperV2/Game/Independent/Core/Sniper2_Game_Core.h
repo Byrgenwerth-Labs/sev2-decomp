@@ -1,9 +1,9 @@
 #pragma once
-
+#include "Core/Asura_HashedList.h"
 class Asura_Animation;
 class Asura_ClientEntity_Objective;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
+#include "Entity/PlayerInfo/Sniper2_PlayerInfo_Stats.h"
 class Asura_Quat;
 class Asura_RGBA;
 class Asura_SaveBlock_Base;
@@ -78,7 +78,7 @@ public:
 
     // match: 0x01626F40
     static Asura_Hashed_List<Sniper2_PlayerInfo_Stats> *GetPlayerInfoStatsList() { return &s_xPlayerInfoStatsList; }
-    static Sniper2_PlayerInfo_Stats *GetPlayerInfoStats(const unsigned int uGuid);
+    static Sniper2_PlayerInfo_Stats *GetPlayerInfoStats(const unsigned int uGuid) { return s_xPlayerInfoStatsList.FindObject(uGuid, true); } // match: 0x0166C0C0
     static void FreePlayerInfoStatsList();
     static Asura_Entity *CreateServerPlayerInfo(const unsigned int uGuid, const int iRequestedPlayerSlot, const int iRequestedMultiplayerTeam, bool bIsAI);
     static bool LoadBlock(const Asura_SaveBlock_Base &xSaveBlock);

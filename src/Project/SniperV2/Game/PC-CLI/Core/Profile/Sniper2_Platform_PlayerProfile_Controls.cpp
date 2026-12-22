@@ -1,7 +1,7 @@
 #include "Core/Profile/Sniper2_PlayerProfile_Controls.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

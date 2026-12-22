@@ -1,5 +1,5 @@
 #include "SpecialFX/Sniper2_SkinEffect.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 
 
 

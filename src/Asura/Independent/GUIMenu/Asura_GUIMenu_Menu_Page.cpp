@@ -655,8 +655,8 @@ bool Asura_GUIMenu_Menu_Page::CanRecieveInputWhenNotSelected() const
     return (GetMenuPageFlags() & 2048) != 0;
 }
 
-
 // match: 0x00F99700
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Asura_GUIMenu_Menu_Page::ProcessInputActivity(const Asura_GUIMenu_Input &xInput)
 {
 
@@ -1344,8 +1344,8 @@ unsigned int Asura_GUIMenu_Menu_Page::GetMenuPageFlags() const
 
 
 
-
 // match: 0x00F9B620
+// stop: relocation CRC: the CRC is exact with the uChunkVersion >= 2 && <= 6 test as two ifs (more scopes and one more $LN label); no line entry shows two
 void Asura_GUIMenu_Menu_Page::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
 {
     unsigned int uStartupWidget;
@@ -1483,8 +1483,8 @@ void Asura_GUIMenu_Menu_Page::ReadFromChunkStream(Asura_Chunk_Stream &xStream, A
     {
         xStream.SkipString();
     }
-    // guess: two ifs on one line instead of && (the label numbers need one more; it could be another condition)
-    if (uChunkVersion >= 2u) if (uChunkVersion <= 6u)
+
+    if (uChunkVersion >= 2u && uChunkVersion <= 6u)
     {
         int iPlatform;
         xStream >> iPlatform;

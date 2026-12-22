@@ -150,12 +150,12 @@ public:
 
 
 
+    // match: 0x00EF8B30
+    bool operator<(const Asura_ContainerInstance_HeuristicScore &xOther) const
+    {
 
-
-    bool operator<(const Asura_ContainerInstance_HeuristicScore &xOther) const;
-
-
-
+        return (!m_bAlwaysCull && xOther.m_bAlwaysCull) || (m_bAlwaysCull == xOther.m_bAlwaysCull && m_uScore < xOther.m_uScore);
+    }
 
 
     bool operator>(const Asura_ContainerInstance_HeuristicScore &) const;

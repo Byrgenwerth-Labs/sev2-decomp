@@ -1,7 +1,7 @@
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_GS2Interface.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_GS2Actor.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

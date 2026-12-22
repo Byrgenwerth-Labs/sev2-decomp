@@ -593,9 +593,9 @@ void Sniper2_ServerEntity_Squad_Infantry::InitialiseMempools()
     s_pxTargetDataMempool = new Asura_Mempool(sizeof(Sniper2_SquadTarget), 128);
     s_pxTurretDataMempool = new Asura_Mempool(sizeof(Sniper2_SquadTurret), 128);
 }
+
 // match: 0x0163DE60
-void Sniper2_ServerEntity_Squad_Infantry::ShutdownMempools()
-{
+void Sniper2_ServerEntity_Squad_Infantry::ShutdownMempools() {
 
     ASURA_ASSERT(s_pxMemberDataMempool->GetNumAllocated() == 0, "Sniper2_ServerEntity_Squad_Infantry::ShutdownMempools\n- there are still Infantry squad member data allocated, deleting them now.");
 

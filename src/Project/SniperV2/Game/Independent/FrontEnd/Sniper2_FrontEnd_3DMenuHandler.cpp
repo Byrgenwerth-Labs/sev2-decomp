@@ -18,7 +18,7 @@
 #include "Network/Asura_Network.h"
 #include "Animation/Asura_Hierarchy_Tween.h"
 #include "Entity/Container/Asura_ContainerState.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 // data: 0x01E66614

@@ -717,8 +717,8 @@ void Asura_Network::ResetPlayerStatus()
 }
 
 
-
 // match: 0x01072210
+// stop: relocation CRC: ucIgnore scopes 16 and 31, ours 15 and 30; one more scope before the first assert, no PDB block or line entry shows whose
 void Asura_Network::Shutdown()
 {
 
@@ -762,7 +762,7 @@ void Asura_Network::Shutdown()
     } else {
 
 
-        { Asura_NetMsg::UnregisterAll(); } // guess: the extra braces (ucIgnore scope numbers)
+        Asura_NetMsg::UnregisterAll();
     }
 
 

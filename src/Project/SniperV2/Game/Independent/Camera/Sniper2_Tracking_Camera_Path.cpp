@@ -10,7 +10,7 @@
 #include "Visibility/Asura_Visibility_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

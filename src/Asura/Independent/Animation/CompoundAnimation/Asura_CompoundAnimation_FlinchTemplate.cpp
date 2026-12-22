@@ -5,11 +5,11 @@
 #include "Debugging/Asura_Assert.h"
 #include "Animation/Asura_Hierarchy.h"
 #include "Animation/Asura_Hierarchy_Tween.h"
+#include "Entity/Container/Asura_ContainerState.h"
 // data: 0x01923E98
 const unsigned int Asura_CompoundAnimation_FlinchTemplate_SweptAnim::s_uChunkVersion = 1u;
 // data: 0x01923E9C
 const unsigned int Asura_CompoundAnimation_FlinchTemplate::s_uChunkVersion = 1u;
-
 
 
 

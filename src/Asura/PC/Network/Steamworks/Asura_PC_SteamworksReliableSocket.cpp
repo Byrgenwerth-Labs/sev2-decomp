@@ -1047,7 +1047,7 @@ bool Asura_SteamReliableSocket_Connection::IsLocalUser() const
     return false;
 } // pdbx: the closing brace's line entry is line 1051
 // match: 0x01415A40
-// Asura_SteamReliableSocket_Listener::Asura_SteamReliableSocket_Listener
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_SteamReliableSocket_Listener::Asura_SteamReliableSocket_Listener()
 
 

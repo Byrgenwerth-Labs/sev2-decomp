@@ -26,7 +26,7 @@ public:
     void SetPosition(const Asura_Vector_3 &);
     void SetDirection(const Asura_Vector_3 &);
 protected:
-    Axon_Knowledge_System<T> *GetKnowledgeSystem() const;
+    Axon_Knowledge_System<T> *GetKnowledgeSystem() const { return m_pxKnowledgeSystem; } // match: 0x014C88C0
     /* 0x0004 */ Axon_Knowledge_System<T> *m_pxKnowledgeSystem;
     /* 0x0008 */ Asura_Vector_3 m_xPosition;
     /* 0x0014 */ Asura_Vector_3 m_xDirection;

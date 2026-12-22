@@ -674,3 +674,24 @@ inline bool Asura_Camera::IsAABBInFrustum(const Asura_Bounding_Box &xAABB)
 
     return true;
 }
+// match: 0x011F0920
+inline bool Asura_Camera::IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &xAABB, unsigned int uCamera)
+{
+    const Asura_CameraData &xCameraData = GetCameraData(uCamera);
+    const Asura_Frustum_Planes *pxPlanes = &xCameraData.m_xFrustum;
+    Asura_Vector_3 xCentre = xAABB.CalculateCentre();
+    Asura_Vector_3 xHalfDiagonal = xAABB.GetMax() - xCentre;
+
+    const unsigned int uNumberOfPlanes = 5;
+    for (unsigned int uPlaneIndex = 0; uPlaneIndex < uNumberOfPlanes; ++uPlaneIndex)
+    {
+        const Asura_Frustum_Planes::Plane ePlane = static_cast<Asura_Frustum_Planes::Plane>(uPlaneIndex);
+        const float fCentreProjection = pxPlanes->GetPlaneConstant(ePlane) - xCentre * pxPlanes->GetPlaneNormal(ePlane);
+
+        const float fDiagonalProjection = xHalfDiagonal * pxPlanes->GetAbsPlaneNormal(ePlane);
+
+        if (fCentreProjection + fDiagonalProjection < 0.0f) { return false; }
+    }
+
+    return true;
+}

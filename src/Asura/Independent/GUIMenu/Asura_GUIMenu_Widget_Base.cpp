@@ -477,20 +477,28 @@ unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID(Asura_GUIMenu_Navigation_Ex
     unsigned int auHashIDs[64];
     return GetNavExitID_Internal(uExit, auHashIDs, 0);
 }
-
 // match: 0x00FC3640
+// stop: relocation CRC: second ucIgnore scope 22, ours 21; one more scope between the two asserts, no PDB block or line entry shows whose
 unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID_Internal(Asura_GUIMenu_Navigation_Exit uExit, unsigned int *puHashIds, unsigned int uCount) const
 {
     unsigned int uHashExitID = 0;
 
     ASURA_ASSERT(uExit < ASURA_GUIMENU_UI_NAV_EXIT_MAX, "Asura_GUIMenu_Widget_Base::GetNavExitID - uExit >= ASURA_GUIMENU_UI_NAV_EXIT_MAX");
+
     uHashExitID = m_auHashNavID[uExit];
+
     if (uHashExitID != 0) {
+
         for (unsigned int u = 0; u < uCount; ++u) {
+
             if (uHashExitID == puHashIds[u]) {
+
+
                 return 0;
             }
         }
+
+
         const Asura_GUIMenu_Widget_Base *pxWidgetBase = Asura_GUIMenu_System::FindWidgetObjectByID(uHashExitID);
 
 
@@ -498,29 +506,54 @@ unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID_Internal(Asura_GUIMenu_Navi
 
 
 
+        ASURA_ASSERTF(pxWidgetBase, "broken navigation link in widget %s on menu page %s", GetNameAsChar(), FindOwnerMenu() ? FindOwnerMenu()->GetNameAsChar() : "unknown");
 
 
 
-
-
-
-
-
-        { ASURA_ASSERTF(pxWidgetBase, "broken navigation link in widget %s on menu page %s", GetNameAsChar(), FindOwnerMenu() ? FindOwnerMenu()->GetNameAsChar() : "unknown"); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
         if (pxWidgetBase) {
+
             bool bSkipPastWidget = !pxWidgetBase->IsSelectable();
-            Asura_GUIMenu_Root *pxParent = pxWidgetBase->GetParentObject();
-            while (pxParent) {
-                if (pxParent->IsWidget()) {
-                    Asura_GUIMenu_Widget_Base *pxParentWidget = static_cast<Asura_GUIMenu_Widget_Base *>(pxParent);
-                    bSkipPastWidget |= pxParentWidget->IsHiddenByConditionVar();
-                }
-                pxParent = pxParent->GetParentObject();
-            }
+            { // PDB block +0x18B..+0x1D2, pxParent
+
+
+
+
+
+
+
+
+
+                Asura_GUIMenu_Root *pxParent = pxWidgetBase->GetParentObject();
+                while (pxParent) {
+
+                    if (pxParent->IsWidget()) {
+
+                        Asura_GUIMenu_Widget_Base *pxParentWidget = static_cast<Asura_GUIMenu_Widget_Base *>(pxParent);
+                        bSkipPastWidget |= pxParentWidget->IsHiddenByConditionVar();
+                    }
+                    pxParent = pxParent->GetParentObject();
+                } }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             if (bSkipPastWidget) {
+
                 if (uCount < 64) {
-                    puHashIds[uCount] = uHashExitID;
-                    ++uCount;
+
+                    puHashIds[uCount++] = uHashExitID;
                     return pxWidgetBase->GetNavExitID_Internal(uExit, puHashIds, uCount);
                 }
             }
@@ -528,42 +561,9 @@ unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID_Internal(Asura_GUIMenu_Navi
     }
     return uHashExitID;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FC38F0
+
+
 void Asura_GUIMenu_Widget_Base::SetNavExitID(Asura_GUIMenu_Navigation_Exit uExit, unsigned int hashExitID)
 {
     ASURA_ASSERT(uExit < ASURA_GUIMENU_UI_NAV_EXIT_MAX, "Asura_GUIMenu_Widget_Base::GetNavExitID - uExit >= ASURA_GUIMENU_UI_NAV_EXIT_MAX");

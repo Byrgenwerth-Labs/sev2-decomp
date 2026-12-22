@@ -3,7 +3,7 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Timers.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

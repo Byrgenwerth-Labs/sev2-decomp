@@ -195,8 +195,8 @@ unsigned int Sniper2_Turret_AnimationHandler::PlayAnimation(const unsigned int u
         return 0;
     }
 }
-
 // match: 0x01749380
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Turret_AnimationHandler::Update() {
     if (m_pxAnimation == NULL)
     {
@@ -361,8 +361,8 @@ void Sniper2_Turret_AnimationHandler::Update() {
         m_uWeaponIdleAACAHash = pxAACA->GetControllerHash();
     }
 }
+
 // match: 0x0174A400
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Turret_AnimationHandler::UpdateAimAnim
 void Sniper2_Turret_AnimationHandler::UpdateAimAnim(const unsigned int uControllerHash, const unsigned int uGroupHash, const float fTargetTimer)
 {

@@ -1027,8 +1027,8 @@ void Asura_AMatrix4x4IdentityTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityAMatrix4x4 == xMatrix);
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityAMatrix4x4 == xMatrix2);
 }
+
 // match: 0x01382250
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix4x4MatrixMultiplyTest::PerformTest() {
     Asura_AMatrix4x4 xMatrix1(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatrix2(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);

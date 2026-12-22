@@ -539,8 +539,8 @@ unsigned int Asura_Physics_CCD::FindContactPointsFromSupportFeatures(Asura_AVect
 
 
 }
-
 // match: 0x010DFD70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, float &fPenetration, Asura_AVector3 &xAxis) {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
     const Asura_AMatrix3x3 &xObjectBOrient = xObjectB.GetOrientation();
@@ -647,8 +647,8 @@ bool Asura_Physics_CCD::FindPenetration_SphereVsTri(const Asura_Physics_Tri &xTr
 
 
 
-
 // match: 0x010E0620
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, const Asura_AVector3 &xRelativeVelocity, float &fTimeToImpact, Asura_AVector3 &xAxisUsed, bool bIgnoreInitialOverlap)
 {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
@@ -1087,7 +1087,7 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
         if (xAxis.MagnitudeSquared() < 0.001f) continue;
 
 
-        if ((xAxis * xAToB) > 0.0f) { xAxis = -xAxis; }
+        if ((xAxis * xAToB) > 0.0f) xAxis = -xAxis;
 
         xAxis.Normalise();
 
@@ -1125,21 +1125,21 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
 
 
     uBestAxis = uNumberOfSeparatingAxes;
+    { // PDB block +0x472..+0x513, u
+        for (unsigned int u = 0; u < uNumberOfSeparatingAxes; u++) {
 
-    for (unsigned int u = 0; u < uNumberOfSeparatingAxes; u++) {
 
+            if (axAxes[u].MagnitudeSquared() < 0.001f) continue;
 
-        if (axAxes[u].MagnitudeSquared() < 0.001f) continue;
+            const float f = afSeparationDistance[u];
 
-        const float f = afSeparationDistance[u];
+            if ((f >= 0.0f) && (f < fMinimumDistance)) {
 
-        if ((f >= 0.0f) && (f < fMinimumDistance)) {
-
-            uBestAxis = u;
-            fMinimumDistance = f;
+                uBestAxis = u;
+                fMinimumDistance = f;
+            }
         }
     }
-
 
     if (uBestAxis >= uNumberOfSeparatingAxes) {
 
@@ -2609,8 +2609,8 @@ Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body 
     return xV0;
 }
 
-
 // match: 0x010E8880
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fSeparation, bool bWarmStart)
 {
 
@@ -3015,8 +3015,8 @@ bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_Ragdoll_CollisionObject &xB
         }
     }
 }
-
 // match: 0x010E9B80
+// stop: relocation CRC: ucIgnore scopes 28 and 52, ours 27 and 51; one more scope before the first assert, no PDB block or line entry shows whose
 bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fRewindTime, float &fPenetration) {
 
     Asura_AVector3 xVel1 = xBody1.GetCentre() - xBody1.GetPreviousCentre();
@@ -3137,7 +3137,7 @@ bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, con
 
 
 
-            { ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!"); } // guess: the extra braces (ucIgnore scope numbers)
+            ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!");
             return false;
         }
 
@@ -3277,8 +3277,8 @@ bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, con
     }
 }
 
-
 // match: 0x010EABA0
+// stop: relocation CRC: ucIgnore scopes 22 and 46, ours 21 and 45; one more scope before the first assert, no PDB block or line entry shows whose
 bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis)
 {
 
@@ -3360,7 +3360,7 @@ bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, con
 
 
 
-            { ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!"); } // guess: the extra braces (ucIgnore scope numbers)
+            ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!");
             return false;
         }
 

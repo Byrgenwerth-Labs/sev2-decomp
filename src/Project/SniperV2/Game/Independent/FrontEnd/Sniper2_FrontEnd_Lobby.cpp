@@ -17,7 +17,7 @@
 #include "Network/Online/Asura_Matchmaking_System.h"
 #include "Network/Online/Asura_Party.h"
 #include "Network/Steamworks/Asura_PC_Steamworks.h"
-#include "Network/Asura_Network_Session.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Network/Asura_NetworkUtilities.h"
 #include "Network/Asura_NetLinkManager.h"
 #include "Network/Asura_NetTransport_System.h"
@@ -1208,8 +1208,8 @@ bool Sniper2_FrontEnd_Lobby::CreateLobby(bool bHelp)
 
 
 
-
 // match: 0x01662960
+// stop: relocation CRC: ucIgnore scope 26, ours 25; one more scope before the assert, no PDB block or line entry shows whose
 void Sniper2_FrontEnd_Lobby::CreateLobby()
 {
     int iGameType;
@@ -1252,7 +1252,7 @@ void Sniper2_FrontEnd_Lobby::CreateLobby()
             if (iGameType == 4) {
 
 
-                { iGameType = 0; } // guess: the extra braces (ucIgnore scope number)
+                iGameType = 0;
             }
 
         } else {

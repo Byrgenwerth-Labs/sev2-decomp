@@ -3018,139 +3018,139 @@ bool Asura_GUIMenu_Trigger_Collection::ReadFromChunkStream(Asura_Chunk_Stream &x
     Asura_GUIMenu_Trigger::Event_Type eEvent;
     unsigned int uEvent;
     unsigned int uNumberTriggers;
+
+
     unsigned int uSoundHash = 0;
     unsigned int uMusicHash = 0;
     unsigned int uDialogueHash = 0;
     Asura_GUIMenu_Trigger *pxTrigger;
     xStream >> uNumberTriggers;
+
+
+
     unsigned int uLoadedTriggerCount = 0;
+
+
     for (unsigned int i = 0; i < uNumberTriggers; ++i) {
+
         xStream >> uEvent;
         xStream >> uFlags;
+
         if (uVersion >= 1) {
+
             xStream >> uSoundHash;
         }
+
         if (uVersion >= 2) {
+
             xStream >> uMusicHash;
         }
+
         if (uVersion >= 6) {
+
             xStream >> uDialogueHash;
         }
-        if (uVersion < 3 && uFlags != 0) {
+
+        if (uVersion < 3) {
+
+            if (uFlags != 0) {
+
             if (uEvent == 17) {
+
                 uEvent = Asura_GUIMenu_Trigger::ON_TRANS_IN;
+
             } else if (uEvent == 18) {
+
                 uEvent = Asura_GUIMenu_Trigger::ENTER_STATE_MENU_PAGE_ACTIVE;
+
             } else if (uEvent == 19) {
+
                 uEvent = Asura_GUIMenu_Trigger::ON_TRANS_OUT;
+
             } else if (uEvent == 20) {
+
                 uEvent = Asura_GUIMenu_Trigger::EXIT_STATE_MENU_PAGE_ACTIVE;
+
             } else if (uEvent == 26) {
+
                 uEvent = Asura_GUIMenu_Trigger::ENTER_ALL_STATES;
+
             } else if (uEvent == 27) {
+
                 uEvent = Asura_GUIMenu_Trigger::EXIT_ALL_STATES;
             }
+            }
         }
+
         if (uFlags != 0) {
+
             if (!m_axTrigger) {
+
                 AllocateTriggers(uNumberTriggers);
             }
+
             eEvent = static_cast<Asura_GUIMenu_Trigger::Event_Type>(uEvent);
+
+
+
+
+
             pxTrigger = &m_axTrigger[uLoadedTriggerCount];
             uLoadedTriggerCount++;
+
+
             pxTrigger->SetEvent(eEvent);
             pxTrigger->SetActionFlags(uFlags);
             pxTrigger->SetPlaySoundEventHash(uSoundHash);
             pxTrigger->SetDynamicMusicTriggerHash(uMusicHash);
             pxTrigger->SetDialogueEventHash(uDialogueHash);
+
             if (uVersion >= 4) {
                 bool bHasCondition;
+
                 xStream >> bHasCondition;
                 if (bHasCondition) {
+
                     if (uVersion == 4) {
+
+
                         Asura_GUIMenu_ConditionVarManager *pxConditions = pxTrigger->GetConditions();
+
                         if (pxConditions) {
+
                             pxConditions->m_uNumConditionVars = 1;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                             pxConditions->m_pxConditionVars = new Asura_GUIMenu_ConditionVar[1];
                             pxConditions->m_pxConditionVars[0].ReadFromChunkStream(xStream);
+
                         } else {
+
+
                             Asura_GUIMenu_ConditionVar xCondition;
-                            if (xCondition.ReadFromChunkStream(xStream)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later ucIgnore scopes need it
+                            xCondition.ReadFromChunkStream(xStream);
                         }
+
                     } else {
+
                         if (pxTrigger->GetConditions()) {
+
                             pxTrigger->GetConditions()->ReadFromChunkStream(xStream);
+
                         } else {
-
-
-
-
-
-
-
 
 
                             ASURA_ASSERT(0, "Skipping unexpected condition variable in a GUIMenu trigger");
                             Asura_GUIMenu_ConditionVarManager xCondition;
                             xCondition.ReadFromChunkStream(xStream);
+
                         }
                     }
                 }
             }
         }
     }
+
     return true;
 }
-
-
 // match: 0x00F76B70
 bool Asura_GUIMenu_Trigger_Collection::SkipChunkData(Asura_Chunk_Stream &xStream)
 {

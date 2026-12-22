@@ -2,7 +2,7 @@
 #include "Entity/PhysicalObject/Vehicle/Truck/Sniper2_ServerVehicle_Truck.h"
 #include "Core/BrainTypes/Sniper2_Brain_Vehicle.h"
 #include "Knowledge/Sniper2_Knowledge_System_Vehicle.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 
 
 
