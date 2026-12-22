@@ -94,13 +94,15 @@ public:
     typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
 };
 
-// pdbx: 0xB105, 84 bytes, vtable 0x019E7788
+// vtable: 0x019E7788
 class Sniper2_EntityDamage_ApplyToEnvironment : public Sniper2_EntityDamage_ApplyDirectional {
     friend class Sniper2_Message_EntityDamage_ApplyToEnvironment;
 public:
     // match: 0x01606740
     Sniper2_EntityDamage_ApplyToEnvironment() {}
-    Sniper2_EntityDamage_ApplyToEnvironment(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uMaterialResponseHash, const unsigned short usPolyFlags, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, const unsigned int uShakeHash);
+    // match: 0x015C7F00
+    Sniper2_EntityDamage_ApplyToEnvironment(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uMaterialResponseHash, const unsigned short usPolyFlags, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, const unsigned int uShakeHash) : Sniper2_EntityDamage_ApplyDirectional(uTypeHash, uWeaponBPHash, fInitialDamage, uFromGuid, fTimeStamp, xPointOfImpact, xDirection, xNormal, uCollisionTypeHash, uParentGuid, 0), m_uMaterialResponseHash(uMaterialResponseHash), m_usPolyFlags(usPolyFlags), m_uShakeHash(uShakeHash) {
+    }
     Sniper2_EntityDamage_ApplyToEnvironment(const Sniper2_EntityDamage_ApplyToEnvironment &);
     // match: 0x01606CE0
     Sniper2_EntityDamage_ApplyToEnvironment &operator=(const Sniper2_EntityDamage_ApplyToEnvironment &xOther)

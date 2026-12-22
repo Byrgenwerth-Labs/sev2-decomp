@@ -71,8 +71,10 @@ protected:
     virtual void OnLaunch() {} // vtable +0x5C
     unsigned int GetLastHitGuid();
     float GetTimeSinceLastHit();
-    float GetTimer() const;
-    void SetTimer(float fTimer);
+    // match: 0x015C6FB0
+    float GetTimer() const { return m_fTimer; }
+    // match: 0x015C6FF0
+    void SetTimer(float fTimer) { m_fTimer = fTimer; }
     virtual void MakeClientUpdateMessage();
 public:
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;

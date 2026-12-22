@@ -81,7 +81,14 @@ public:
     const Asura_Matrix_3x3 &GetOrientation() const;
     void SetOrientation(const Asura_Matrix_3x3 &xOrient, bool bRotateAroundCentreOfMass);
     void SetOrientation(const Asura_Quat &xOrient);
-    void SetOrientationFromDir(const Asura_Vector_3 &xDir);
+    // match: 0x015C6F00
+    void SetOrientationFromDir(const Asura_Vector_3 &xDir)
+    {
+        Asura_Matrix_3x3 xOrient;
+
+        Asura_Maths::OrientationFromDirection(xOrient, xDir);
+        SetOrientation(xOrient, false);
+    }
     void SetOrientationFromEuler(const Asura_Euler_3 &);
     Asura_Physics_Object::AXIS_CONSTRAINT_ID GetAxisConstraint() const;
     void SetAxisConstraint(Asura_Physics_Object::AXIS_CONSTRAINT_ID eAxisConstraint);

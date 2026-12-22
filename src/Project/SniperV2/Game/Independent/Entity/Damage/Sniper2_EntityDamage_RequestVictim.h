@@ -161,7 +161,7 @@ public:
     }
 };
 
-// pdbx: 0xF542, 48 bytes, vtable 0x019E7790
+// vtable: 0x019E7790
 class Sniper2_EntityDamage_RequestSpatial : public Sniper2_EntityDamage_Request {
 public:
     float GetMaxImpulseStrength() const;
@@ -172,7 +172,9 @@ protected:
     /* 0x0028 */ unsigned int m_uIgnoreGuid;
     /* 0x002C */ unsigned int m_uCollisionTypeHash;
     Sniper2_EntityDamage_RequestSpatial();
-    Sniper2_EntityDamage_RequestSpatial(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const float fInitialDamage, const float fMaxImpulseStrength, const unsigned int uIgnoreGuid, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, unsigned int uDamageTicket);
+    // match: 0x015C8170
+    Sniper2_EntityDamage_RequestSpatial(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const float fInitialDamage, const float fMaxImpulseStrength, const unsigned int uIgnoreGuid, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, unsigned int uDamageTicket) : Sniper2_EntityDamage_Request(uTypeHash, uWeaponBPHash, fInitialDamage, uFromGuid, uFromMarkerPointHash, fTimeStamp, uParentGuid, uDamageTicket), m_fMaxImpulseStrength(fMaxImpulseStrength), m_uIgnoreGuid(uIgnoreGuid), m_uCollisionTypeHash(uCollisionTypeHash) {
+    }
     Sniper2_EntityDamage_RequestSpatial(const Sniper2_EntityDamage_RequestSpatial &);
     Sniper2_EntityDamage_RequestSpatial &operator=(const Sniper2_EntityDamage_RequestSpatial &xOther);
     bool LOSTest(Sniper2_ServerEntity_PhysicalObject &xFrom, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const float fMaxRange, const float fParametric, const bool bIgnoreEntities) const;
@@ -259,16 +261,16 @@ public:
 
 
 
-
-
 };
 
-// pdbx: 0xF55D, 72 bytes, vtable 0x019E778C
+// vtable: 0x019E778C
 class Sniper2_EntityDamage_RequestRadial : public Sniper2_EntityDamage_RequestSpatial {
     friend class Sniper2_Message_EntityDamage_RequestRadial; // guess: Sniper2_Message_EntityDamage_RequestRadial reads RequestRadial protected members in Pack and Unpack
 public:
     Sniper2_EntityDamage_RequestRadial();
-    Sniper2_EntityDamage_RequestRadial(const Asura_Vector_3 &xOrigin, const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const float finitialDamage, const float fMaxImpulseStrength, const unsigned int uIgnoreGuid, const float fRadiusFor100PercentDamage, const float fRadiusFor0PercentDamage, const bool bPerformLOSTest, const unsigned int uCollisionTypeHash, unsigned int uParentGuid, const bool bSecondary, unsigned int uDamageTicket);
+    // match: 0x015C8080
+    Sniper2_EntityDamage_RequestRadial(const Asura_Vector_3 &xOrigin, const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const float finitialDamage, const float fMaxImpulseStrength, const unsigned int uIgnoreGuid, const float fRadiusFor100PercentDamage, const float fRadiusFor0PercentDamage, const bool bPerformLOSTest, const unsigned int uCollisionTypeHash, unsigned int uParentGuid, const bool bSecondary, unsigned int uDamageTicket) : Sniper2_EntityDamage_RequestSpatial(uTypeHash, uWeaponBPHash, uFromGuid, uFromMarkerPointHash, fTimeStamp, finitialDamage, fMaxImpulseStrength, uIgnoreGuid, uCollisionTypeHash, uParentGuid, uDamageTicket), m_fRadiusFor100PercentDamage(fRadiusFor100PercentDamage), m_fRadiusFor0PercentDamage(fRadiusFor0PercentDamage), m_bPerformLOSTest(bPerformLOSTest), m_xOrigin(xOrigin) {
+    }
     Sniper2_EntityDamage_RequestRadial(const Sniper2_EntityDamage_RequestRadial &);
     Sniper2_EntityDamage_RequestRadial &operator=(const Sniper2_EntityDamage_RequestRadial &xOther);
     bool Apply() const;
@@ -286,8 +288,6 @@ protected:
 public:
     typedef Sniper2_EntityDamage_RequestSpatial PARENT;
 };
-
-
 
 
 

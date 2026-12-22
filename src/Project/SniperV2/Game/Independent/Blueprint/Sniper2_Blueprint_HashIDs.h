@@ -43,3 +43,7 @@ const unsigned int uSNIPER2_BP_PARAM_COVER_EMERGE_RIGHT_ANIM = 0x92E9FC98;
 const unsigned int uSNIPER2_BP_PARAM_CROUCH_TO_STAND_ANIM = 0xCC8ACC4F;
 const unsigned int uSNIPER2_BP_PARAM_COVER_STEP_LEFT_ANIM = 0xA782A5FD;
 const unsigned int uSNIPER2_BP_PARAM_COVER_STEP_RIGHT_ANIM = 0x6466A220;
+// guess: placement: Sniper2_ServerProjectile_GenericProjectile.obj reads sniper2_blueprint_hashids.h
+const unsigned int uSNIPER2_BP_TYPE_DLC_INVENTORY = 0x2D6282F8;
+const unsigned int uSNIPER2_BLUEPRINT_PARAM_PROJ_ORIENTTOVELOCITY = 0xCFBD765D;
+const unsigned int uSNIPER2_BLUEPRINT_PARAM_PROJ_REVERSEPROJECTILE = 0x65CA6A4B;
