@@ -293,7 +293,7 @@ public:
     void SetAllMaterialIDs(short iMaterialID);
     void SetAllMaterialResponseHashIDs(unsigned int uMaterialResponseHashID);
     const Asura_Vector_3 *GetVertexArray();
-    const Asura_StaticBVH &GetPolyTree() const;
+    const Asura_StaticBVH &GetPolyTree() const { return m_xPolyTree; } // match: 0x01114580
 private:
     /* 0x0028 */ unsigned int m_uNumberOfVertices;
     /* 0x002C */ Asura_Vector_3 *m_pxVertices;

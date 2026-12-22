@@ -130,3 +130,26 @@ protected:
 private:
     Asura_ContainerInstance &operator=(const Asura_ContainerInstance &);
 };
+
+// match: 0x00B9EF50
+inline bool Asura_ContainerTraversalFlags::CanTraverse(const Asura_ContainerTraversalFlags &xOther) const
+{
+    if (!(m_bFlagsValid && xOther.m_bFlagsValid) || (m_uFlags & xOther.m_uFlags)) {
+
+        if (!(m_bClassificationBitsValid && xOther.m_bClassificationBitsValid) || (m_uClassificationBits & xOther.m_uClassificationBits)) {
+
+
+            return true;
+
+        } else {
+
+
+            return false;
+        }
+
+    } else {
+
+
+        return false;
+    }
+}

@@ -61,12 +61,12 @@ public:
         return m_axData[uIndex];
     }
 
+
     const T &operator[](const unsigned int uIndex) const
     {
-        ASURA_ASSERT(( uIndex < uNumber ), "Asura_FixedArray::[] illegal index");
+        ASURA_ASSERT(( uIndex < uNumber ), "Asura_FixedArray:: const [] illegal index");
         return m_axData[uIndex];
     }
-
 
     // match: 0x00CAE200
     T &operator[](const int iIndex)

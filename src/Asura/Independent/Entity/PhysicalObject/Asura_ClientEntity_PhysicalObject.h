@@ -296,7 +296,7 @@ public:
 
 
 
-    static Asura_ClientEntity_PhysicalObject *FindEntity(unsigned int uGuid);
+    static Asura_ClientEntity_PhysicalObject *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); } // match: 0x00B97920
     // match: 0x00E18480
     static Asura_ClientEntity_PhysicalObject *FindEntityIncludingDestroyed(unsigned int uGuid) { return s_xList.FindObject(uGuid, false); }
     static const Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> *GetList();

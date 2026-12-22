@@ -83,7 +83,7 @@ public:
     // match: 0x010244C0
     bool IsActive() const { return m_bActive; }
     bool IsTooFaintToRender() const;
-    void SetPosition(const Asura_Vector_3 &xPosition);
+    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; m_bBBValid = false; } // match: 0x00B9B6B0
     int GetProjCubeTextureIndex() const;
     int GetProjCubeBlurredTextureIndex() const;
     const float *GetRGB() const;
@@ -196,7 +196,7 @@ public:
         xDir.z = -m_xOrient.e33;
         return xDir;
     }
-    void SetOrientation(const Asura_Matrix_3x3 &xOrient);
+    void SetOrientation(const Asura_Matrix_3x3 &xOrient) { m_xOrient = xOrient; m_bBBValid = false; } // match: 0x00B9B720
     // match: 0x00DB5500
     const Asura_Matrix_3x3 &GetOrientation() const { return m_xOrient; }
     // match: 0x010229A0

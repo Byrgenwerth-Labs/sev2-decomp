@@ -25,7 +25,7 @@ public:
     bool IsUsed() const { return m_uReferenceCount != 0; }
     void TransformPosition(Asura_AVector3 &xPosition) const;
     void TransformOrientation(Asura_AMatrix3x3 &xOrient) const;
-    bool IsMoving() const;
+    bool IsMoving() const { return !m_xLastPosition.ApproximatelyEquals(m_xPosition); } // match: 0x01110120
     void GetDisplacement(Asura_Vector_3 &xDisplacement) const;
 private:
     static Asura_Physics_RestFrame *s_pxHeadOfList;

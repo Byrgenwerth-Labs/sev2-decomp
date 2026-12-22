@@ -875,11 +875,11 @@ public:
         m_iCurrentHandle = m_xHandleListIterator.GetCurrentHandle();
         m_pxCurrentPointer = &m_pxCurrentNode->m_pxElementPool[m_iCurrentHandle];
     }
-
-    int GetCurrentHandle() const;
-
-
-
+    // match: 0x01116300
+    int GetCurrentHandle() const
+    {
+        return m_iCurrentHandle + m_pxCurrentNode->m_iLowestHandle;
+    }
     // match: 0x011DD9E0
     T *GetCurrentPointer() const
     {

@@ -65,7 +65,7 @@ public:
     static unsigned int GetNumEffects() { return s_xEffectTreeAll.GetNumberOfNodes(); }
     static bool CanCreateEffect();
     static Asura_PFX_Effect *GetEffectFromMainUpdate(unsigned int uEffectID);
-    static bool DoesEffectExist(unsigned int uEffectID);
+    static bool DoesEffectExist(unsigned int uEffectID) { return GetEffect(uEffectID) != NULL; } // match: 0x00B9BA90
     static bool SetEffectPosition(unsigned int &uEffectID, const Asura_Vector_3 &xPosition, bool bTeleport);
     static bool SetEffectPosition(unsigned int &uEffectID, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, bool bTeleport);
     static bool SetEffectPosition(unsigned int &uEffectID, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, bool bTeleport);

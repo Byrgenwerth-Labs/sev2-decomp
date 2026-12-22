@@ -48,7 +48,7 @@ public:
     // match: 0x01103800
     static unsigned int GetPhysicsUpdateCount() { return s_uPhysicsUpdateCount; }
     static void SetGravityScalar(const float);
-    static float GetGravityScalar();
+    static float GetGravityScalar() { return s_fPhysicsGravityScalar; } // match: 0x01112850
     static void UpdateBroadphaseIfStaticObjectsHaveChanged();
     static void SetGravityDirection(const Asura_AVector3 &xDirection);
     static const Asura_AVector3 &GetGravityDirection();
