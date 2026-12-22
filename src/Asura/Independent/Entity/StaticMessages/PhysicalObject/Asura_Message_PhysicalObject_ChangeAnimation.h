@@ -15,21 +15,21 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetAnimID(unsigned int);
-    unsigned int GetAnimID() const;
+
     void SetAnimFileID(unsigned int);
     unsigned int GetAnimFileID() const;
     void SetFlags(int);
-    int GetFlags() const;
+
     void SetTweenDuration(float);
-    float GetTweenDuration() const;
+
     void SetShouldUseStartTime(bool);
-    bool ShouldUseStartTime() const;
+
     void SetStartTime(float);
-    float GetStartTime() const;
+
     void SetShouldUseEndTime(bool);
-    bool ShouldUseEndTime() const;
+
     void SetEndTime(float);
-    float GetEndTime() const;
+
 private:
     int ConvertOldAnimFlags(int iOldFlags);
     /* 0x0000 */ unsigned int m_uAnimID;
@@ -41,4 +41,39 @@ private:
     /* 0x0018 */ unsigned int m_uUseEndTime;
     /* 0x001C */ float m_fEndTime;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E12B20
+    unsigned int GetAnimID() const { return m_uAnimID; }
+
+
+    // match: 0x00E12B60
+    int GetFlags() const { return m_iFlags; }
+    // match: 0x00E12BA0
+    float GetTweenDuration() const { return m_fTweenDuration; }
+    // match: 0x00E12BE0
+    bool ShouldUseStartTime() const { return m_uUseStartTime > 0; }
+    // match: 0x00E12C30
+    float GetStartTime() const { return m_fStartTime; }
+    // match: 0x00E12C70
+    bool ShouldUseEndTime() const { return m_uUseEndTime > 0; }
+    // match: 0x00E12CC0
+    float GetEndTime() const { return m_fEndTime; }
 };
