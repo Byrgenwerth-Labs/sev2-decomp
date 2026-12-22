@@ -2,6 +2,7 @@
 
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_Timers.h"
+#include "Entity/PhysicalObject/Moves/Asura_MoveData_Animation.h"
 class Asura_AVector3;
 class Asura_Message;
 class Asura_MoveData;
@@ -11,7 +12,6 @@ class Asura_MoveData_PositionInterpolation;
 class Asura_Movement_System;
 class Asura_Msg_Move;
 class Asura_Quat;
-
 // vtable: 0x01954FD0
 class Asura_Move {
     friend class Asura_Movement_System;
