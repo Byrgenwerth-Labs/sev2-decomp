@@ -412,8 +412,8 @@ void Sniper2_Actor_MoveTestsHandler::UpdateActorData()
     }
 }
 // match: 0x0171E790
-void Sniper2_Actor_MoveTestsHandler::Update()
-{
+// stop: incomplete: lifted draft (SIZE 1977 vs 2301 bytes)
+void Sniper2_Actor_MoveTestsHandler::Update() {
     bool bDoUpdate;
     bool bJustExitedCover;
     const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon;
@@ -590,7 +590,7 @@ void Sniper2_Actor_MoveTestsHandler::Update()
 
 
 // match: 0x0171F330
-// Sniper2_Actor_MoveTestsHandler::IsAtWindow
+// stop: incomplete: lifted draft (SIZE 1310 vs 1438 bytes)
 bool Sniper2_Actor_MoveTestsHandler::IsAtWindow()
 {
     float fHeight;
@@ -734,7 +734,7 @@ void Sniper2_Actor_MoveTestsHandler::DoAllChecks()
 
 
 // match: 0x0171FBC0
-// Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest
+// stop: incomplete: lifted draft (SIZE 1714 vs 2964 bytes)
 void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
 {
     Asura_Message *pxMessage;
@@ -1089,6 +1089,7 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
 
 
 
+
 // match: 0x01720B20
 bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
 {
@@ -1118,7 +1119,6 @@ bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
 
     if (m_eMoveType == SNIPER2_TO_PRONE || m_eMoveType == SNIPER2_TO_STAND || m_eMoveType == SNIPER2_TO_CROUCH || m_eMoveType == SNIPER2_TO_INCAPACITATED)
     {
-
 
 
 
@@ -1168,7 +1168,6 @@ bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
     {
 
 
-
         m_xOwner.SetCoverState(SNIPER2_COVER_NONE);
     }
 
@@ -1197,7 +1196,7 @@ float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xSt
 
 
 // match: 0x01721040
-// Sniper2_Actor_MoveTestsHandler::DistanceToObject
+// stop: incomplete: lifted draft (SIZE 922 vs 1202 bytes)
 float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xStartPos, float fmaxDist, const Asura_Vector_3 &xDir, unsigned short usFlagsToIgnore, int xHandle, float fStartDist, bool bEnvOnly, Asura_Vector_3 *pxOutputNormal)
 {
     float fRet;
@@ -1296,7 +1295,7 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
 
 
 // match: 0x01721B20
-// Sniper2_Actor_MoveTestsHandler::IsVolumeFree
+// stop: incomplete: lifted draft (SIZE 876 vs 1144 bytes)
 bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVolume, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, unsigned short usFlagsToIgnore, int xHandle, bool bStatic, bool bDynamic, bool bEnv)
 {
     bool bVolumeFree;
@@ -1439,7 +1438,7 @@ const Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::AdjustmentForWidthRestricti
     return xAdjustedPos;
 }
 // match: 0x01722490
-// Sniper2_Actor_MoveTestsHandler::ObjectHeight
+// stop: incomplete: lifted draft (SIZE 862 vs 1162 bytes)
 float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMinHeight, const Asura_Vector_3 &xStartPos, bool bEnvOnly)
 {
     float fRet;
@@ -1513,6 +1512,7 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
 
 
 
+
 // match: 0x01722A40
 bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDist, bool bEnvOnly)
 {
@@ -1558,7 +1558,6 @@ bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDis
         return false;
     }
 }
-
 // match: 0x01722EF0
 bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
 {
@@ -1587,7 +1586,7 @@ static float dbg_fHorizontalDeadzone = 0.3f;
 // data: 0x01A3998C
 static float dbg_fUseFormerCoverPosLimit = 0.5f;
 // match: 0x017230B0
-// Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement
+// stop: incomplete: lifted draft (SIZE 6833 vs 8316 bytes)
 void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput, bool bFireKeyPressed, bool bCoverKeyPressed, bool bSprintKeyPressed)
 {
     Sniper2_Actor_InputHandler::AIMING_TYPE eRequestedAim;
@@ -2254,13 +2253,11 @@ Sniper2_CoverState Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState(bool bLe
         }
     }
 
-
     return m_xOwner.GetCoverState(false);
 }
 // match: 0x01725E20
-// Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner
-void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput)
-{
+// stop: incomplete: lifted draft (SIZE 1088 vs 1324 bytes)
+void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput) {
     float fDist;
     float fAmount;
     Asura_Vector_3 xStartPos = m_xPosForTests - m_xFacingDir * Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover * 0.949999988f - Asura_Vector_3(0.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f, 0.0f);
@@ -2348,8 +2345,10 @@ void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput)
 
 
 
+
+
 // match: 0x017264A0
-// Sniper2_Actor_MoveTestsHandler::CheckConvexCorner
+// stop: incomplete: lifted draft (SIZE 1005 vs 1341 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckConvexCorner(Asura_Vector_3 &xInput)
 {
     float fDist;
@@ -2422,7 +2421,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckConvexCorner(Asura_Vector_3 &xInput)
 
 
 // match: 0x01726B30
-// Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove
+// stop: incomplete: lifted draft (SIZE 781 vs 1169 bytes)
 void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, bool bTopCheck, bool bBottomCheck, bool bAtRightEnd)
 {
     float fWorst;
@@ -2457,8 +2456,8 @@ void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, boo
     }
 }
 
-
-
+// data: 0x01A39990
+static float dbg_fEmergeRightBackwards = 0.234f;
 
 
 
@@ -2501,12 +2500,10 @@ bool Sniper2_Actor_MoveTestsHandler::CanEmergeTop(bool bForceCheck)
 
     return false;
 }
-// data: 0x01A39990
-static float dbg_fEmergeRightBackwards = 0.234f;
 // data: 0x01A39994
 static float dbg_fEmergeLeftBackwards = 0.534f;
 // match: 0x017273A0
-// Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover
+// stop: incomplete: lifted draft (SIZE 1951 vs 2023 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 {
     float fEmergeSideOffset;
@@ -2633,8 +2630,10 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 
 
 
+
+
 // match: 0x01727D80
-// Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation
+// stop: incomplete: lifted draft (SIZE 1515 vs 2233 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xNewAim)
 {
     Sniper2_Animation_BodyRig *pxBodyRig;
@@ -2752,59 +2751,59 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
 // Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree
 bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProportion)
 {
-    Sniper2_ClientEntity_Turret *pxTurret;
-    Asura_Bounding_Box xPostureBox;
-    float fAbsProportion;
-    Asura_AMatrix3x3 xOriA;
-    pxTurret = Sniper2_ClientEntity_Turret::FindEntity(m_xOwner.GetOccupiedTurretGuid());
-    if (pxTurret != NULL) {
-        if (m_xOwner.GetPhysicsObject()) {
-            if (m_xOwner.GetPhysicsObject()->GetCollisionObject()) {
-                Asura_AVector3 xTargetVector;
-                fAbsProportion = Asura_Maths::Abs(fTurnAngleProportion);
-                if (fAbsProportion > 1.0f) {
-                    xTargetVector = Sniper2_Actor_MoveTestsHandler::s_xTurretBigTurn;
-                } else {
-                    if (fAbsProportion > 0.5f) {
-                        xTargetVector = Sniper2_Actor_MoveTestsHandler::s_xTurretSmallTurn;
-                    } else {
-                        xTargetVector = Sniper2_Actor_MoveTestsHandler::s_xTurretSettle;
-                    }
-                }
-                if (fTurnAngleProportion > 0.0f) {
-                }
-                xTargetVector = xTargetVector * xOriA;
-                xPostureBox.MinX = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MinX;
-                xPostureBox.MaxX = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MaxX;
-                xPostureBox.MinY = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MinY;
-                xPostureBox.MaxY = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MaxY;
-                xPostureBox.MinZ = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MinZ;
-                xPostureBox.MaxZ = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MaxZ;
-                m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox();
-                xPostureBox.MaxY = xPostureBox.MaxY - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                Asura_OBB xOBB(xPostureBox, xOriA);
-                Asura_Physics_MovementQuery xMoveQuery(Asura_AVector3(m_xPosForTests), xTargetVector, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
-                xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
-                xMoveQuery.SetSecondHandleToIgnore(pxTurret->GetPhysicsObjectHandle());
-                xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
-                xMoveQuery.SetCollideWithStaticObjects(true);
-                xMoveQuery.SetCollideWithDynamicObjects(true);
-                xMoveQuery.SetCollideWithActorObjects(true);
-                xMoveQuery.SetCollideWithExternalControlObjects(true);
-                xMoveQuery.SetCollideWithEnvironment(true);
-                xMoveQuery.SetAllowCollisionsWithRenderMesh(false);
-                Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-                if (xMoveResults.GetLastCollidedObjectHandle() == -1) {
-                } else {
-                }
-                return false;
-            }
+    Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(m_xOwner.GetOccupiedTurretGuid());
+    if (pxTurret && m_xOwner.GetPhysicsObject() && m_xOwner.GetPhysicsObject()->GetCollisionObject())
+    {
+        Asura_AVector3 xTargetVector;
+        float fAbsProportion = Asura_Maths::Abs(fTurnAngleProportion);
+        if (fAbsProportion > 1.0f)
+        {
+            xTargetVector = s_xTurretBigTurn;
         }
+        else if (fAbsProportion > 0.5f)
+        {
+            xTargetVector = s_xTurretSmallTurn;
+        }
+        else
+        {
+            xTargetVector = s_xTurretSettle;
+        }
+
+        if (fTurnAngleProportion > 0.0f)
+        {
+            xTargetVector.SetX(-xTargetVector.GetX());
+        }
+
+
+
+        Asura_AMatrix3x3 xOriA(m_xOwner.GetCurrentOrientation());
+        xTargetVector = xTargetVector * xOriA;
+        Asura_Bounding_Box xPostureBox = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox();
+        xPostureBox.MaxY -= s_fAllowanceFromMetric;
+        Asura_OBB xOBB(xPostureBox, xOriA);
+
+        Asura_Physics_MovementQuery xMoveQuery(Asura_AVector3(m_xPosForTests), xTargetVector, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
+        xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
+        xMoveQuery.SetSecondHandleToIgnore(pxTurret->GetPhysicsObjectHandle());
+        xMoveQuery.SetFlagsToIgnore(s_usBaseFlagsIgnore);
+        xMoveQuery.SetCollideWithStaticObjects(true);
+        xMoveQuery.SetCollideWithDynamicObjects(true);
+        xMoveQuery.SetCollideWithActorObjects(true);
+        xMoveQuery.SetCollideWithExternalControlObjects(true);
+        xMoveQuery.SetCollideWithEnvironment(true);
+        xMoveQuery.SetAllowCollisionsWithRenderMesh(false);
+
+        Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
+
+
+        return xMoveResults.GetLastCollidedObjectHandle() == -1 && xMoveResults.GetLastCollisionNormal().Magnitude() == 0.0f;
     }
+
     return false;
 }
+
 // match: 0x017290F0
-// Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid
+// stop: incomplete: lifted draft (SIZE 2511 vs 2719 bytes)
 bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_Matrix_3x3 &xTargetOri)
 {
     const Sniper2_Collision_Descriptor *pxDesc;
@@ -3004,7 +3003,7 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
     return IsProneTargetOrientationValid(xTargetOri);
 }
 // match: 0x0172A070
-// Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation
+// stop: incomplete: lifted draft (SIZE 3004 vs 3299 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3 &xInput)
 {
     Asura_Matrix_3x3 xMat;
@@ -3152,6 +3151,7 @@ static float dbg_fTrapPlacementMaxAllowedVerticalDisplacement = 0.25f;
 
 
 
+
 // match: 0x0172B090
 bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Quat &xOri, Sniper2_InventoryItem_Trap::TrapType eType, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance)
 {
@@ -3221,7 +3221,7 @@ bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Qu
 
 }
 // match: 0x0172B530
-// Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement
+// stop: incomplete: lifted draft (SIZE 1279 vs 1387 bytes)
 bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &xPos, Asura_Quat &xOri, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance)
 {
     unsigned short uBackup;
@@ -3278,12 +3278,6 @@ bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &x
 }
 // data: 0x01A3999C
 static float dbg_fProneHeight = -0.5f;
-
-
-
-
-
-
 
 
 
@@ -3418,7 +3412,7 @@ bool Sniper2_Actor_MoveTestsHandler::CanDoStandToCrouch()
     return true;
 }
 // match: 0x0172C180
-// Sniper2_Actor_MoveTestsHandler::CanLieDown
+// stop: incomplete: lifted draft (SIZE 2534 vs 3062 bytes)
 bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceRequested)
 {
     const Sniper2_Collision_Descriptor *pxDesc;
@@ -3703,7 +3697,7 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
 
 
 // match: 0x0172D080
-// Sniper2_Actor_MoveTestsHandler::ProneCollisionTest
+// stop: incomplete: lifted draft (SIZE 1185 vs 1269 bytes)
 float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, Asura_Vector_3 xTestDir, Sniper2_ActorStance eStance)
 {
     float fDistAdjust;
@@ -3762,7 +3756,7 @@ bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3
 
 
 // match: 0x0172D750
-// Sniper2_Actor_MoveTestsHandler::ProneFloorVerification
+// stop: incomplete: lifted draft (SIZE 1375 vs 1416 bytes)
 bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3 &xStartPos, const Asura_Vector_3 &xStartDir, const Asura_Vector_3 &xTestDir, unsigned short usFlagsToIgnore, int xHandle, Asura_Vector_3 &xInOutFloorNormal, float fDistCheck, float *pfAdjustment)
 {
     float fLengthStepCheck;
@@ -3878,8 +3872,8 @@ Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_V
 static float dbg_fNormalDirVsInputDirAngle = Asura_Maths::DegToRad(80.0f);
 static float dbg_fSlopeDirVsInputDirAngle = Asura_Maths::DegToRad(15.0f);
 // match: 0x0172E020
-Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, float fLookDist, Asura_Vector_3 *pxOutputDir)
-{
+// stop: incomplete: lifted draft (SIZE 1147 vs 1323 bytes)
+Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, float fLookDist, Asura_Vector_3 *pxOutputDir) {
     const Asura_Physics_Object *pxPhys;
     float fDist;
     float fHeightChange;
@@ -3985,6 +3979,7 @@ static float dbg_fResuscitateCosAngle = 0.5f;
 static float dbg_fResuscitateLOSTestYOffset_Owner = 0.7f;
 // data: 0x01A399C4
 static float dbg_fResuscitateLOSTestYOffset_Buddy = 0.5f;
+
 // match: 0x0172E820
 bool Sniper2_Actor_MoveTestsHandler::CheckResuscitation(const Sniper2_ClientEntity_Actor &xTarget, const bool bAlreadyResuscitating)
 {
@@ -4067,7 +4062,7 @@ bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDi
     return true;
 }
 // match: 0x0172EDC0
-// Sniper2_Actor_MoveTestsHandler::CheckTurret
+// stop: incomplete: lifted draft (SIZE 1607 vs 2207 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckTurret()
 {
     Sniper2_ClientEntity_Turret *pxTurret;
@@ -4147,9 +4142,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret()
 
 
 
-
 // match: 0x0172F9D0
-// Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated
+// stop: incomplete: lifted draft (SIZE 2401 vs 3333 bytes)
 bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_Actor *pxActor, Asura_Vector_3 &xTargetPos)
 {
     const Sniper2_Collision_Descriptor *pxDesc;
@@ -4315,7 +4309,7 @@ bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_A
 
 
 // match: 0x01730A20
-// Sniper2_Actor_MoveTestsHandler::AIMoveRequest
+// stop: incomplete: lifted draft (SIZE 1163 vs 2359 bytes)
 bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, unsigned int uMoveTarget, Asura_Vector_3 *pxPos, bool bRescueFromLeft)
 {
     bool bMessageOK;
@@ -4501,7 +4495,7 @@ void Sniper2_Actor_MoveTestsHandler::DismountTurret()
 
 
 // match: 0x01731630
-// Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle
+// stop: incomplete: lifted draft (SIZE 2433 vs 2737 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 {
     float fHeight;
@@ -4710,7 +4704,7 @@ static float dbg_fPickUpBodyFallbackMaxDistanceSquared = 0.25f;
 
 
 // match: 0x01732390
-// Sniper2_Actor_MoveTestsHandler::CheckPickUpBody
+// stop: incomplete: lifted draft (SIZE 2730 vs 3142 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
 {
     const Asura_Blueprint *pxMovesBlueprint;
@@ -4916,7 +4910,7 @@ static float dbg_fChairHeight = 1.0f;
 
 
 // match: 0x017332F0
-// Sniper2_Actor_MoveTestsHandler::CheckStealthKill
+// stop: incomplete: lifted draft (SIZE 2580 vs 2969 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
 {
     Sniper2_ClientEntity_Actor *pxCurrent;
@@ -5113,7 +5107,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckDropBody()
 }
 
 // match: 0x017343D0
-// Sniper2_Actor_MoveTestsHandler::CheckClimbUp
+// stop: incomplete: lifted draft (SIZE 1680 vs 2072 bytes)
 void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
 {
     float fHeight;
@@ -5296,7 +5290,7 @@ bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
     }
 }
 // match: 0x017350E0
-// Sniper2_Actor_MoveTestsHandler::CanEnterCover
+// stop: incomplete: lifted draft (SIZE 4022 vs 4687 bytes)
 bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
 {
     Asura_AVector3 xDirection;
@@ -5561,7 +5555,7 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
 
 
 // match: 0x017367D0
-// Sniper2_Actor_MoveTestsHandler::CoverSizeVerification
+// stop: incomplete: lifted draft (SIZE 2012 vs 2212 bytes)
 bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCenterPosition, const Asura_Vector_3 &xCoverNormal, bool bDoRetest)
 {
     float fMinX;
@@ -5689,6 +5683,7 @@ bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCent
 
 
 
+
 // match: 0x017372A0
 void Sniper2_Actor_MoveTestsHandler::CoverFloorVerification(Asura_Vector_3 &xTargetPosition, const Asura_Vector_3 &xCoverNormal)
 {
@@ -5757,8 +5752,6 @@ void Sniper2_Actor_MoveTestsHandler::ShowTestVolume(const Asura_Bounding_Box &xB
         Asura_DebugLineRender::AddBoundingBox(xBB, xPosition, xOrientation, Sniper2_Actor_MoveTestsHandler::s_uCurrentColour);
     }
 }
-
-
 // match: 0x01737820
 // Sniper2_Actor_MoveTestsHandler::ShowTestRay
 void Sniper2_Actor_MoveTestsHandler::ShowTestRay(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection)
@@ -5803,7 +5796,7 @@ bool Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint(Asura_Bounding_Box 
     }
 }
 // match: 0x01737C10
-// Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable
+// stop: incomplete: lifted draft (SIZE 1326 vs 2474 bytes)
 bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, const Asura_Vector_3 &xCoverExit, unsigned int *puParamID)
 {
     const Asura_Blueprint *pxBlueprint;
