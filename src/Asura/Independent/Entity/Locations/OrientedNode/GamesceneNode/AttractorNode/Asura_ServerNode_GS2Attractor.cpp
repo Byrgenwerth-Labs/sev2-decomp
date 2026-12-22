@@ -133,9 +133,9 @@ bool Asura_ServerNode_GS2Attractor::HandleMessage(const Asura_Message *pxMessage
 
     return bHandled ? true : PARENT::HandleMessage(pxMessage);
 }
-
 // match: 0x00DE5C70
-void Asura_ServerNode_GS2Attractor::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Asura_ServerNode_GS2Attractor::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 

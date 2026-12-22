@@ -3950,9 +3950,9 @@ const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoo
 
     return pcRtn;
 }
-
 // match: 0x00FBA210
-void Asura_GUIMenu_System::RenderAnimatorInfo(Asura_GUIMenu_Root *pxRoot, unsigned int &uRow, unsigned int &uCol) {
+void Asura_GUIMenu_System::RenderAnimatorInfo(Asura_GUIMenu_Root *pxRoot, unsigned int &uRow, unsigned int &uCol)
+{
 
 
 

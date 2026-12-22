@@ -91,8 +91,8 @@ public:
     ~Sniper2_Focus_History() {
         delete[] m_pfFocusValues;
     }
-
     // match: 0x01554590
+
     void Initialise(unsigned int uNumVals, float fInitialValue, float fSamplesPerFrame) {
 
         delete[] m_pfFocusValues;

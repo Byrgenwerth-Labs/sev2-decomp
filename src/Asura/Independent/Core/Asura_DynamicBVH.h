@@ -755,8 +755,8 @@ void Asura_DynamicBVH<T>::TestAABB(const Asura_Bounding_Box &xAABB, F &xCBFuncto
 
 
 
+
 // match: 0x01576E10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template<typename T>
 template<class F>
 void Asura_DynamicBVH<T>::TestOBB(const Asura_OBB &xOBB, F &xCBFunctor) const

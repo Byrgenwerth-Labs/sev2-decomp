@@ -57,8 +57,8 @@ bool Axon_Behaviour_BTC_RangeCheck::IsBaseOrDerivativeOf(const unsigned int uBeh
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_RANGE_CHECK) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x0183F2B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Axon_Behaviour_BTC_RangeCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTC_RangeCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
