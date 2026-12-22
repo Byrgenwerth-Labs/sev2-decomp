@@ -462,8 +462,8 @@ void Sniper2_Actor_Map::InitialiseObjectiveDots()
     }
 }
 // match: 0x0171A2B0
-void Sniper2_Actor_Map::InitialiseLoadingScreenObjectiveDots(const Sniper2_LoadingScreen_ObjectiveInfo &xObjective)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Actor_Map::InitialiseLoadingScreenObjectiveDots(const Sniper2_LoadingScreen_ObjectiveInfo &xObjective) {
     if (s_pxMap != NULL) {
 
         s_pxMap->m_xObjectivesList.Reserve(xObjective.m_uMarkerCount);

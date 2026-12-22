@@ -228,7 +228,7 @@ public:
     const Asura_AnimationController_Group &GetRootControllerGroup() const { return m_xControllerData.GetRootControllerGroup(); }
     // match: 0x014DEC90
     const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) const { return const_cast<Asura_Animation_ControllerData &>(m_xControllerData).GetControllerGroupFromHash(uHash); }
-    const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) const;
+    const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) const { return m_xControllerData.GetControllerAnimationFromHash(uHash); }
     // match: 0x00B76850
     const Asura_Hierarchy_Tween *GetTweenStore() const { return m_xControllerData.GetTweenStore(); }
     // match: 0x00BA3120
@@ -748,10 +748,18 @@ public:
 
 
 
+    // match: 0x015A2A60
+    Asura_AnimationFromPose_RootPosAndOriFunctor_FixedLocation(const Asura_Vector_3 &xPos, const Asura_Quat &xOri)
+        : m_xPosition(xPos), m_xOrientation(xOri)
+    {}
 
-
-    Asura_AnimationFromPose_RootPosAndOriFunctor_FixedLocation(const Asura_Vector_3 &xPos, const Asura_Quat &xOri);
-    virtual bool CalculatePosAndOri(Asura_Vector_3 &xPos, Asura_Quat &xOri, const Asura_Hierarchy_Tween &xPose, const Asura_Animation &xParentAnim) const;
+    // match: 0x015A2B00
+    virtual bool CalculatePosAndOri(Asura_Vector_3 &xPos, Asura_Quat &xOri, const Asura_Hierarchy_Tween &xPose, const Asura_Animation &xParentAnim) const
+    {
+        xPos = m_xPosition;
+        xOri = m_xOrientation;
+        return true;
+    }
 private:
     /* 0x0004 */ const Asura_Vector_3 m_xPosition;
     /* 0x0010 */ const Asura_Quat m_xOrientation;

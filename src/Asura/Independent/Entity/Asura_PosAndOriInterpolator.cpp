@@ -888,8 +888,8 @@ void Asura_PosAndOriInterpolator::SetUseCubicSplineInterpolation(bool bEnable)
 
 }
 // match: 0x00DA58A0
-void Asura_PosAndOriInterpolator::SetTotalEntries(const unsigned int uNumEntries)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_PosAndOriInterpolator::SetTotalEntries(const unsigned int uNumEntries) {
     ASURA_ASSERT(uNumEntries > 1, "Seriously? You want less than 2 points in an interpolator? Doesn't sound very interpolatory to me, I'm going to go with 2 anyway.");
     m_uTotalEntries = Asura_Maths::Max<unsigned int>(2, uNumEntries);
     Asura_PosAndOriArrayEntry *pxOldEntries = m_pxEntries;

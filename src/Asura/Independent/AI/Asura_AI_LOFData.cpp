@@ -133,8 +133,8 @@ bool Asura_AI_LOFData::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     return true;
 }
-
 // match: 0x00B3CD30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_AI_LOFData::HasCoverFrom(const unsigned int uBaseWPID, const unsigned int uThreatWPID) const
 {
     if (m_pxWaypointLOFData == NULL) {

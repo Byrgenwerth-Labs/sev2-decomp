@@ -322,13 +322,13 @@ inline Asura_Collection::Asura_Collection(const Asura_Collection &xOther) : m_px
 
 
 
+// match: 0x00F31000
+inline Asura_Collection &Asura_Collection::operator=(const Asura_Collection &xOther)
+{
+    m_pxAllocator = xOther.m_pxAllocator;
 
-
-
-
-
-
-
+    return *this;
+}
 
 
 

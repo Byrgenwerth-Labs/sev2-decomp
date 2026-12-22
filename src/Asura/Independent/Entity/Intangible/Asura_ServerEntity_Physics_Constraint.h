@@ -219,11 +219,11 @@ public:
 
 
 
-
-
-
-
-
+// match: 0x00F2AE60
+inline Asura_ServerEntity_Physics_Constraint *Asura_ServerEntity_Physics_Constraint::FindEntity(unsigned int uGuid)
+{
+    return s_xList.FindEntity(uGuid);
+}
 
 
 

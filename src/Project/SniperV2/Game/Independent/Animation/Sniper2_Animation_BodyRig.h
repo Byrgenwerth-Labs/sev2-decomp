@@ -125,8 +125,9 @@ public:
 
     // match: 0x017518E0
     void SetTurnAnimations(const unsigned int uTurn45LeftAnimHash, const unsigned int uTurn45RightAnimHash, const unsigned int uTurn90LeftAnimHash, const unsigned int uTurn90RightAnimHash, const unsigned int uTurn180LeftAnimHash, const unsigned int uTurn180RightAnimHash) { m_uTurn45LeftAnimHash = uTurn45LeftAnimHash; m_uTurn45RightAnimHash = uTurn45RightAnimHash; m_uTurn90LeftAnimHash = uTurn90LeftAnimHash; m_uTurn90RightAnimHash = uTurn90RightAnimHash; m_uTurn180LeftAnimHash = uTurn180LeftAnimHash; m_uTurn180RightAnimHash = uTurn180RightAnimHash; }
-    unsigned int GetTurnRight90AnimHash() const;
-    unsigned int GetTurnLeft90AnimHash() const;
+    unsigned int GetTurnRight90AnimHash() const { return m_uTurn90RightAnimHash; }
+    // match: 0x015A1610
+    unsigned int GetTurnLeft90AnimHash() const { return m_uTurn90LeftAnimHash; }
     void GetAimDirection(Asura_AVector3 &xOutDirection) const;
     void SetAimDirection(const Asura_AVector3 &xDirection, const float fTime);
     void ResetAimDirection(const Asura_AVector3 &xDirection);
@@ -134,7 +135,6 @@ public:
     void GetCurrentAimDirection(Asura_AVector3 &xOutDirection) const;
     // match: 0x01566120
     float GetCurrentDownToUpParam() const { return m_fLookDownToUpParametric; }
-
 
 
 
