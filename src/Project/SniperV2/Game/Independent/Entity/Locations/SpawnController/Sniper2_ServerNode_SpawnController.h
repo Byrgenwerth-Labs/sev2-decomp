@@ -85,7 +85,6 @@ public:
 
 
 
-
 // vtable: 0x019ED700
 // pdbx: 0x15427, 208 bytes, vtable 0x019ED700
 class Sniper2_ServerNode_SpawnController : public Asura_ServerNode_SpawnController {
@@ -96,7 +95,8 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void Update();
-    static Sniper2_ServerNode_SpawnController *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); } // match: 0x0157F4D0
+    // match: 0x0157F4D0
+    static Sniper2_ServerNode_SpawnController *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     static Asura_Hashed_List<Sniper2_ServerNode_SpawnController> *GetList();
     static Asura_Entity *Create(const unsigned int uGuid);
     void SetSquadGuid(unsigned int);

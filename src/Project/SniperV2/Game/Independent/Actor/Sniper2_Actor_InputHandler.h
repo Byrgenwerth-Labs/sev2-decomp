@@ -220,8 +220,8 @@ public:
 
     static void AddConsoleVars();
 
-
-    void RequestAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType) { m_eRequestedAim = eType; } // match: 0x015537D0
+    // match: 0x015537D0
+    void RequestAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType) { m_eRequestedAim = eType; }
 
 
     // match: 0x01684B50

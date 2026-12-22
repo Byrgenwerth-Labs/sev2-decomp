@@ -32,21 +32,20 @@ static const int iASURA_STATICMESSAGEBLOCK_VERSION = 1;
 
 
 
-
 // match: 0x00DA8F20
 Asura_StaticMessageBlock::Asura_StaticMessageBlock()
 {
     m_uNumMessages = 0;
     m_pxMessages = NULL;
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
 
 // match: 0x00DA8F70
 Asura_StaticMessageBlock::~Asura_StaticMessageBlock()
@@ -55,12 +54,14 @@ Asura_StaticMessageBlock::~Asura_StaticMessageBlock()
     {
         m_pxMessages[i].DeallocateMessageData();
     }
+
     delete[] m_pxMessages;
     m_pxMessages = NULL;
+
+
+
+
 }
-
-
-
 
 
 
@@ -122,7 +123,6 @@ Asura_StaticMessageBlock::~Asura_StaticMessageBlock()
 
 
 // match: 0x00DA9020
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_StaticMessageBlock::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     ASURA_ASSERT(m_uNumMessages == 0, "Calling ReadFromChunkStream on a non-empty Asura_StaticMessageBlock");
@@ -152,20 +152,20 @@ void Asura_StaticMessageBlock::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     }
 
     if (bHasToolsData && iVersion >= 1)
+
+
+
+
+
+
+
+
+
     {
         xStream.Skip(sizeof(unsigned int));
     }
+
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -276,10 +276,10 @@ Asura_StaticMessage *Asura_StaticMessageBlock::GetMessagePointer(unsigned int uI
 
 
     ASURA_ASSERTF(uIndex<m_uNumMessages, "Invalid index for static message block: %d (maximum %d).", uIndex, m_uNumMessages);
+
+
     return &m_pxMessages[uIndex];
 }
-
-
 // match: 0x00DA9430
 const Asura_StaticMessage *Asura_StaticMessageBlock::GetMessagePointer(unsigned int uIndex) const
 {
@@ -296,10 +296,10 @@ const Asura_StaticMessage *Asura_StaticMessageBlock::GetMessagePointer(unsigned 
 
 
     ASURA_ASSERTF(uIndex<m_uNumMessages, "Invalid index for static message block: %d (maximum %d).", uIndex, m_uNumMessages);
+
+
     return &m_pxMessages[uIndex];
 }
-
-
 
 
 
@@ -323,31 +323,41 @@ void Asura_StaticMessageBlock::AddMessage(const Asura_StaticMessage &xMessage)
 
     Asura_StaticMessage *pxMessages = new Asura_StaticMessage[m_uNumMessages + 1];
 
+
     for (unsigned int i = 0; i < m_uNumMessages; ++i)
     {
         pxMessages[i] = m_pxMessages[i];
     }
     pxMessages[m_uNumMessages] = xMessage;
 
+
     delete[] m_pxMessages;
     m_pxMessages = pxMessages;
     ++m_uNumMessages;
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DA96F0
 void Asura_StaticMessageBlock::DeleteMessage(unsigned int uIndex)
 {
     ASURA_ASSERT(uIndex < m_uNumMessages, "");
+
+
+
+
+
+
+
+
+
     m_pxMessages[uIndex].DeallocateMessageData();
+
 
     for (unsigned int i = uIndex; i < m_uNumMessages - 1; ++i)
     {
@@ -356,45 +366,35 @@ void Asura_StaticMessageBlock::DeleteMessage(unsigned int uIndex)
 
     --m_uNumMessages;
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DA9840
 void Asura_StaticMessageBlock::DeleteAllMessages()
 {
     for (unsigned int i = 0; i < m_uNumMessages; ++i)
+
+
+
+
+
+
+
+
     {
         m_pxMessages[i].DeallocateMessageData();
     }
     delete[] m_pxMessages;
+
     m_pxMessages = NULL;
     m_uNumMessages = 0;
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00DA9900
 void Asura_StaticMessageBlock::AllocateMessages(unsigned int uNumMessages)
 {
     ASURA_ASSERT(!m_uNumMessages, "Not expecting AllocateMessages() to be called on a message block that already has messages");
+
     m_uNumMessages = uNumMessages;
+
     if (m_uNumMessages)
     {
-
-
         m_pxMessages = new Asura_StaticMessage[m_uNumMessages];
     }
     else
@@ -407,18 +407,17 @@ void Asura_StaticMessageBlock::AllocateMessages(unsigned int uNumMessages)
 void Asura_StaticMessageBlock::SendMessages(unsigned int uFrom, float fDelay, Asura_StaticMessage_Handler *pxHandler) const
 {
     ASURA_ASSERT(pxHandler, "No static message handler?");
-    if (!pxHandler)
-    {
-        pxHandler = &Asura_StaticMessage_System::GetCurrentHandler();
-    }
+    if (!pxHandler) { pxHandler = &Asura_StaticMessage_System::GetCurrentHandler(); }
 
     const Asura_StaticMessage *pxStaticMessage = m_pxMessages;
+
     for (unsigned int i = 0; i < m_uNumMessages; ++i, ++pxStaticMessage)
     {
         if (!Asura_StaticMessage_System::ShouldSendMessage(pxStaticMessage))
         {
             continue;
         }
+
 
         if (pxStaticMessage->m_fDelay + fDelay > 0.0f)
         {
@@ -430,7 +429,6 @@ void Asura_StaticMessageBlock::SendMessages(unsigned int uFrom, float fDelay, As
         }
     }
 }
-
 // match: 0x00DA9BE0
 void Asura_StaticMessageBlock::SendMessages(unsigned int uFrom, float fDelay) const
 {

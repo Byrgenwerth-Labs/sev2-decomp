@@ -325,8 +325,8 @@ void Asura_StaticBVH_Creator::CollapseTree(const unsigned int uConstructionNode,
         }
     }
 }
+
 // match: 0x00CDDC90
-// stop: REFERENT both CRCs exact, 12 assertion statics but only 11 ucIgnore records in PDB (missing 0x01B7BF2A at line 548)
 void Asura_StaticBVH_Creator::CollapseTree_BottomUp()
 {
 

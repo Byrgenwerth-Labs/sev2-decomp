@@ -15,7 +15,7 @@ class Asura_Vector_3;
 class Sniper2_MoveData_Animation;
 class Sniper2_Msg_MoveStart;
 
-// pdbx: 0x24A70, 128 bytes, vtable 0x019E2D30
+// vtable: 0x019E2D30
 class Sniper2_Move : public Asura_Move {
 public:
     Sniper2_Move(Asura_Movement_System &xParentSystem, const unsigned int uMoveHash);
@@ -136,7 +136,7 @@ public:
     typedef Asura_Move PARENT;
 };
 
-// pdbx: 0x24A72, 140 bytes, vtable 0x019E3050
+// vtable: 0x019E3050
 class Sniper2_Generic_Move : public Sniper2_Move {
 public:
     Sniper2_Generic_Move(Asura_Movement_System &xParentSystem, const unsigned int uHash);
@@ -291,7 +291,7 @@ private:
     /* 0x0081 */ bool m_bIsLeft;
 };
 
-// pdbx: 0x24A83, 128 bytes, vtable 0x019E3108
+// vtable: 0x019E3108
 class Sniper2_Move_Prone_EdgeTurn : public Sniper2_Move {
 public:
     Sniper2_Move_Prone_EdgeTurn(Asura_Movement_System &xParentSystem);
@@ -301,7 +301,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A85, 132 bytes, vtable 0x019E3200
+// vtable: 0x019E3200
 class Sniper2_Move_GrabBody : public Sniper2_Move {
 public:
     Sniper2_Move_GrabBody(Asura_Movement_System &xParentSystem);
@@ -316,7 +316,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A87, 132 bytes, vtable 0x019E32B8
+// vtable: 0x019E32B8
 class Sniper2_Move_Grabbed : public Sniper2_Move {
 public:
     Sniper2_Move_Grabbed(Asura_Movement_System &xParentSystem);
@@ -330,7 +330,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A8A, 132 bytes, vtable 0x019E33D0
+// vtable: 0x019E33D0
 class Sniper2_Move_PickupBody : public Sniper2_Move {
 public:
     Sniper2_Move_PickupBody(Asura_Movement_System &xParentSystem);
@@ -347,7 +347,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A8C, 132 bytes, vtable 0x019E3488
+// vtable: 0x019E3488
 class Sniper2_Move_Pickedup : public Sniper2_Move {
 public:
     Sniper2_Move_Pickedup(Asura_Movement_System &xParentSystem);
@@ -363,7 +363,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A8E, 132 bytes, vtable 0x019E3540
+// vtable: 0x019E3540
 class Sniper2_Move_Carried : public Sniper2_Move {
 public:
     Sniper2_Move_Carried(Asura_Movement_System &xParentSystem);
@@ -377,7 +377,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A90, 128 bytes, vtable 0x019E35F8
+// vtable: 0x019E35F8
 class Sniper2_Move_DropBody : public Sniper2_Move {
 public:
     Sniper2_Move_DropBody(Asura_Movement_System &xParentSystem);
@@ -391,7 +391,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A92, 132 bytes, vtable 0x019E36B0
+// vtable: 0x019E36B0
 class Sniper2_Move_Dropped : public Sniper2_Move {
 public:
     Sniper2_Move_Dropped(Asura_Movement_System &xParentSystem);
@@ -409,7 +409,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A94, 132 bytes, vtable 0x019E3768
+// vtable: 0x019E3768
 class Sniper2_Move_StealthKill : public Sniper2_Move {
 public:
     Sniper2_Move_StealthKill(Asura_Movement_System &xParentSystem);
@@ -423,7 +423,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A96, 132 bytes, vtable 0x019E3828
+// vtable: 0x019E3828
 class Sniper2_Move_StealthKilled : public Sniper2_Move {
 public:
     Sniper2_Move_StealthKilled(Asura_Movement_System &xParentSystem);
@@ -438,7 +438,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A9A, 132 bytes, vtable 0x019E3988
+// vtable: 0x019E3988
 class Sniper2_Move_ResuscitationStart : public Sniper2_Move {
 public:
     Sniper2_Move_ResuscitationStart(Asura_Movement_System &xParentSystem);
@@ -456,7 +456,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A9C, 132 bytes, vtable 0x019E3A50
+// vtable: 0x019E3A50
 class Sniper2_Move_ResuscitationLoop : public Sniper2_Move {
 public:
     Sniper2_Move_ResuscitationLoop(Asura_Movement_System &xParentSystem);
@@ -475,7 +475,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A9E, 132 bytes, vtable 0x019E3B18
+// vtable: 0x019E3B18
 class Sniper2_Move_ResuscitationEnd : public Sniper2_Move {
 public:
     Sniper2_Move_ResuscitationEnd(Asura_Movement_System &xParentSystem);
@@ -493,7 +493,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AA0, 136 bytes, vtable 0x019E3BD8
+// vtable: 0x019E3BD8
 class Sniper2_Move_SearchCorpse : public Sniper2_Move {
 public:
     Sniper2_Move_SearchCorpse(Asura_Movement_System &xParentSystem);
@@ -510,7 +510,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AA2, 132 bytes, vtable 0x019E3C98
+// vtable: 0x019E3C98
 class Sniper2_Move_UseCrate : public Sniper2_Move {
 public:
     Sniper2_Move_UseCrate(Asura_Movement_System &xParentSystem);
@@ -526,7 +526,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AA4, 136 bytes, vtable 0x019E3D50
+// vtable: 0x019E3D50
 class Sniper2_Move_Mount : public Sniper2_Move {
 public:
     Sniper2_Move_Mount(Asura_Movement_System &xParentSystem);
@@ -544,7 +544,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AA5, 128 bytes, vtable 0x019E3E08
+// vtable: 0x019E3E08
 class Sniper2_Move_Turret_Turn : public Sniper2_Move {
 public:
     Sniper2_Move_Turret_Turn(Asura_Movement_System &xParentSystem);
@@ -554,7 +554,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AA7, 136 bytes, vtable 0x019E3EF8
+// vtable: 0x019E3EF8
 class Sniper2_Move_Dismount : public Sniper2_Move {
 public:
     Sniper2_Move_Dismount(Asura_Movement_System &xParentSystem);
@@ -600,7 +600,7 @@ protected:
     /* 0x0088 */ Sniper2_Fall_Type m_eLandingForFallType;
 };
 
-// pdbx: 0x24AB4, 352 bytes, vtable 0x019E4428
+// vtable: 0x019E4428
 class Sniper2_Move_MovementStateTransition : public Sniper2_Move {
 public:
     Sniper2_Move_MovementStateTransition(Asura_Movement_System &xParentSystem);
@@ -753,7 +753,7 @@ protected:
 };
 
 // guess: Sniper2_Move_StanceTransition: out-of-line functions in Sniper2_Moves.cpp (5)
-// pdbx: 0x24AAA, 144 bytes, vtable 0x019E38E8
+// vtable: 0x019E38E8
 class Sniper2_Move_StanceTransition : public Sniper2_Move {
 public:
     virtual Asura_Move *Update();
@@ -768,7 +768,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AA8, 144 bytes, vtable 0x019E3FB0
+// vtable: 0x019E3FB0
 class Sniper2_Move_ToProne : public Sniper2_Move_StanceTransition {
 public:
     Sniper2_Move_ToProne(Asura_Movement_System &xParentSystem);
@@ -779,7 +779,7 @@ public:
     typedef Sniper2_Move_StanceTransition PARENT;
 };
 
-// pdbx: 0x24AAB, 144 bytes, vtable 0x019E40A8
+// vtable: 0x019E40A8
 class Sniper2_Move_ToIncapacitated : public Sniper2_Move_StanceTransition {
 public:
     Sniper2_Move_ToIncapacitated(Asura_Movement_System &xParentSystem);
@@ -790,7 +790,7 @@ public:
     typedef Sniper2_Move_StanceTransition PARENT;
 };
 
-// pdbx: 0x24AAC, 144 bytes, vtable 0x019E4168
+// vtable: 0x019E4168
 class Sniper2_Move_ToPlayerIncapacitated : public Sniper2_Move_StanceTransition {
 public:
     Sniper2_Move_ToPlayerIncapacitated(Asura_Movement_System &xParentSystem);
@@ -803,7 +803,7 @@ public:
     typedef Sniper2_Move_StanceTransition PARENT;
 };
 
-// pdbx: 0x24AAD, 144 bytes, vtable 0x019E4330
+// vtable: 0x019E4330
 class Sniper2_Move_ToCrouch : public Sniper2_Move_StanceTransition {
 public:
     Sniper2_Move_ToCrouch(Asura_Movement_System &xParentSystem);
@@ -815,7 +815,7 @@ public:
     typedef Sniper2_Move_StanceTransition PARENT;
 };
 
-// pdbx: 0x24AAF, 148 bytes, vtable 0x019E4230
+// vtable: 0x019E4230
 class Sniper2_Move_ToStand : public Sniper2_Move_StanceTransition {
 public:
     Sniper2_Move_ToStand(Asura_Movement_System &xParentSystem);

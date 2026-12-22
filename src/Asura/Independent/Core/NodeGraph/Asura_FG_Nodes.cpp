@@ -45,9 +45,9 @@ Asura_FG_StartNode::~Asura_FG_StartNode()
 // match: 0x00D169A0
 void Asura_FG_StartNode::OnEnterNode()
 {
+
     Finish(-1);
 }
-
 
 // match: 0x00D16A00
 bool Asura_FG_StartNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -198,31 +198,31 @@ Asura_FG_FlowGraphNode::~Asura_FG_FlowGraphNode()
 void Asura_FG_FlowGraphNode::OnEnterNode()
 {
     if (m_pxChildFlowGraph != NULL) {
+
         m_pxChildFlowGraph->Execute();
     }
 }
-
 
 // match: 0x00D17160
 void Asura_FG_FlowGraphNode::OnUpdateNode()
 {
     if (m_pxChildFlowGraph != NULL) {
+
         m_pxChildFlowGraph->Update();
         if (m_pxChildFlowGraph->IsFinished()) {
+
             Finish(-1);
         }
     }
 }
-
-
 // match: 0x00D171E0
 void Asura_FG_FlowGraphNode::OnExitNode()
 {
     if (m_pxChildFlowGraph != NULL) {
+
         m_pxChildFlowGraph->Stop();
     }
 }
-
 // match: 0x00D17240
 bool Asura_FG_FlowGraphNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -375,13 +375,13 @@ Asura_FlowGraph_WIP *Asura_FG_FlowGraphNode::CreateFlowGraph()
 // match: 0x00D176D0
 Asura_FG_GuideNode::Asura_FG_GuideNode()
 {
-}
 
+}
 // match: 0x00D177E0
 Asura_FG_GuideNode::~Asura_FG_GuideNode()
 {
-}
 
+}
 // match: 0x00D17840
 void Asura_FG_GuideNode::OnEnterNode()
 {
@@ -633,10 +633,10 @@ void Asura_FG_PauseNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 Asura_FG_RandomNode::Asura_FG_RandomNode()
     : m_xOutputWeights(0u, NULL)
 {
+
+
+
 }
-
-
-
 // match: 0x00D180C0
 Asura_FG_RandomNode::~Asura_FG_RandomNode()
 {
@@ -702,14 +702,14 @@ void Asura_FG_RandomNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
     xStream << 0;
     Asura_FG_Node::WriteToChunkStream(xStream);
     xStream << m_xOutputWeights.GetSize();
+
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<int,float> > > xIter = m_xOutputWeights.BeginIteration();
     for (; xIter.IsIterating(); xIter.Next()) {
+
         xStream << xIter.GetData().GetValue1();
         xStream << xIter.GetData().GetValue2();
     }
 }
-
-
 // match: 0x00D18630
 float Asura_FG_RandomNode::CalcTotalWeight() const
 {
@@ -1272,10 +1272,10 @@ void Asura_FG_BranchNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 // match: 0x00D190E0
 Asura_FG_AssignNode::Asura_FG_AssignNode()
 {
+
+
+
 }
-
-
-
 // match: 0x00D19200
 Asura_FG_AssignNode::~Asura_FG_AssignNode()
 {
@@ -1413,8 +1413,8 @@ void Asura_FG_AssignNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 
 
 
+
 // match: 0x00D19530
-// stop: byte-exact; relocation CRC differs on internal $LN labels in _RTC_CheckStackVars
 void Asura_FG_SwitchNode::OnEnterNode()
 {
     Asura_Any_Expression::Context xContext(GetParentFlowGraph()->GetOwnerGuid(), *GetParentFlowGraph());
@@ -1422,13 +1422,12 @@ void Asura_FG_SwitchNode::OnEnterNode()
     const unsigned int uNumToEvaluate = m_bUseDefault ? (uNumConditions - 1) : uNumConditions;
     for (unsigned int u = 0u; u < uNumToEvaluate; ++u) {
         Asura_Any_Type xResult;
-        if (m_xConditionOutputs[u].m_xCondition.Evaluate(xResult, xContext)) {
-            bool bResult;
-            if (xResult.CopyTo<bool>(bResult) && bResult) {
-                Finish(m_xConditionOutputs[u].m_iOutputHandle);
-                return;
-            }
+        bool bResult;
+        if (m_xConditionOutputs[u].m_xCondition.Evaluate(xResult, xContext) && xResult.CopyTo<bool>(bResult) && bResult) {
+            Finish(m_xConditionOutputs[u].m_iOutputHandle);
+            return;
         }
+
     }
     if (m_bUseDefault) {
         Finish(m_xConditionOutputs[uNumConditions - 1].m_iOutputHandle);
@@ -1438,24 +1437,25 @@ void Asura_FG_SwitchNode::OnEnterNode()
 
 
 
+
+
 // pdbx: overlap: the first line entry of Asura_FG_SwitchNode::OnUpdateNode is line 1445, but line 1445 is the first free one
 // match: 0x00D19760
-// stop: byte-exact; relocation CRC differs on internal $LN labels in _RTC_CheckStackVars
 void Asura_FG_SwitchNode::OnUpdateNode()
 {
     Asura_Any_Expression::Context xContext(GetParentFlowGraph()->GetOwnerGuid(), *GetParentFlowGraph());
     const unsigned int uNumConditions = m_xConditionOutputs.GetSize();
     for (unsigned int u = 0u; u < uNumConditions; ++u) {
         Asura_Any_Type xResult;
-        if (m_xConditionOutputs[u].m_xCondition.Evaluate(xResult, xContext)) {
-            bool bResult;
-            if (xResult.CopyTo<bool>(bResult) && bResult) {
-                Finish(m_xConditionOutputs[u].m_iOutputHandle);
-                return;
-            }
+        bool bResult;
+        if (m_xConditionOutputs[u].m_xCondition.Evaluate(xResult, xContext) && xResult.CopyTo<bool>(bResult) && bResult) {
+            Finish(m_xConditionOutputs[u].m_iOutputHandle);
+            return;
         }
+
     }
 } // pdbx: the closing brace's line entry is line 1461
+
 
 // pdbx: overlap: the first line entry of Asura_FG_SwitchNode::ReadFromChunkStream is line 1464, but line 1467 is the first free one
 // match: 0x00D19930
@@ -1528,8 +1528,8 @@ Asura_FG_SwitchNode::Asura_FG_SwitchNode()
 // Asura_FG_SwitchNode::~Asura_FG_SwitchNode
 Asura_FG_SwitchNode::~Asura_FG_SwitchNode()
 {
-} // pdbx: the closing brace's line entry is line 1530
 
+} // pdbx: the closing brace's line entry is line 1530
 // pdbx: functions the PDB places in Asura_FG_Nodes.obj whose lines are in other files (or that have none):
 //   0x00D1A030  Asura_Collection_Vector<Asura_FG_SwitchNode::ConditionOutput>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:166
 //   0x00D1A560  Asura_Collection_Vector<Asura_Pair<int,float> >::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:167

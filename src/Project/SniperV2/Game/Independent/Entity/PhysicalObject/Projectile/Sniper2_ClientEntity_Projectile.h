@@ -12,7 +12,8 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     static Sniper2_ClientEntity_Projectile *FindEntity(const unsigned int);
     static const Asura_Hashed_List<Sniper2_ClientEntity_Projectile> *GetList();
-    unsigned int GetOwnerGuid() { return m_uOwnerGuid; } // match: 0x01563A80
+    // match: 0x01563A80
+    unsigned int GetOwnerGuid() { return m_uOwnerGuid; }
     // match: 0x016FF1E0
     bool IsLaunched() const { return m_bIsLaunched; }
 protected:

@@ -77,284 +77,284 @@ Asura_Collection_HashTable<unsigned int, unsigned short, Asura_Default_Hash<unsi
 void Asura_MaterialResponse_System::Initialise()
 {
     s_uNumMaterialsTextureLines = 0u;
+
     Platform_Initialise();
+
+
+
+
 }
 
-
-
-
-
 // match: 0x00CB6FB0
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering
 void Asura_MaterialResponse_System::Reset(const bool bFullReset)
 {
     Platform_Reset(bFullReset);
-    MaterialCollection::Iterator xIt = s_xMaterialResponses.GetBegin();
-    while (xIt.IsIterating()) {
+
+
+
+
+
+    for (MaterialCollection::Iterator xIt = s_xMaterialResponses.GetBegin(); xIt.IsIterating();) {
+
         Asura_MaterialResponse &xMR = xIt.GetData();
+
         if (bFullReset || xMR.GetRemoveOnReset()) {
+
             if (&xMR == s_pxDefaultMaterial) {
+
                 s_pxDefaultMaterial = NULL;
             }
-            const unsigned int uKey = xIt.GetKey();
-            s_xMaterialPolygonFlags.Erase(uKey);
-            s_xMaterialResponses.Erase(xIt);
+
+
+
+
+
+
+            {
+                const unsigned int uKey = xIt.GetKey();
+
+                s_xMaterialPolygonFlags.Erase(uKey);
+                s_xMaterialResponses.Erase(xIt);
+            }
+
+
         } else {
+
             xIt.Next();
         }
     }
+
     ResetCurrentOverrideMap();
+
     if (bFullReset) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(s_xMaterialResponses.IsEmpty(), "");
         s_xOverrideMaps.Clear();
     }
+
     s_uNumMaterialsTextureLines = s_iNumTextureLinesForReset;
+
     s_xAnimatedMaterials.Clear();
 }
-
-
 // match: 0x00CB71D0
 void Asura_MaterialResponse_System::Shutdown()
 {
     Reset(true);
     Platform_Shutdown();
+
+
+
+
 }
-
-
-
-
 // match: 0x00CB7230
 void Asura_MaterialResponse_System::Update()
 {
+
+
+
+
+
     if (s_bMaterialChanged) {
+
+
         s_xAnimatedMaterials.Clear();
+
         MaterialCollection::ConstIterator xIterator(s_xMaterialResponses.GetBegin());
         for (; xIterator.IsIterating(); xIterator.Next()) {
             const Asura_MaterialResponse &xMaterial = xIterator.GetData();
             const unsigned int uAnimationHash = xMaterial.GetTextureAnim();
+
+
             if (uAnimationHash != 0ui64) {
+
                 const unsigned int uMaterialHash = xIterator.GetKey();
+
                 s_xAnimatedMaterials.Insert(uMaterialHash, Asura_ConstReferenceWrapper<Asura_MaterialResponse>(xMaterial));
             }
         }
+
+
         s_bMaterialChanged = false;
     }
+
 
     AnimatedMaterialCollection::Iterator xMaterialIt = s_xAnimatedMaterials.GetBegin();
     for (; xMaterialIt.IsIterating(); xMaterialIt.Next()) {
         const unsigned int uKey = xMaterialIt.GetKey();
         const Asura_MaterialResponse &xMaterial = xMaterialIt.GetData();
         unsigned short *pusPolyFlags = s_xMaterialPolygonFlags.Find(uKey);
+
+
         if (pusPolyFlags != NULL) {
+
             const unsigned short usFlags = GetPolygonFlags(xMaterial);
+
             *pusPolyFlags = usFlags;
+
         } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             ASURA_ASSERTF(false, "Cannot find polygon-flags for material %08X", uKey);
         }
     }
-}
 
+}
 // match: 0x00CB74D0
 Asura_MaterialResponse *Asura_MaterialResponse_System::CreateNewMaterial(const unsigned int uHashID, Asura_MaterialResponse **ppxExistingMaterial)
 {
+
     Asura_MaterialResponse *pxExistingMR = s_xMaterialResponses.Find(uHashID);
     if (pxExistingMR != NULL) {
+
         *ppxExistingMaterial = pxExistingMR;
         return NULL;
+
     } else {
+
         Asura_MaterialResponse xNewMR;
+
         xNewMR.m_uHashID = uHashID;
         MaterialCollection::Iterator xIterator = s_xMaterialResponses.InsertReturningIterator(uHashID, xNewMR);
+
         if (xIterator.IsValid()) {
+
             Asura_MaterialResponse *pxNewMR = xIterator.GetDataPointer();
+
             if (uHashID == 0x5C13D641u) {
+
+
                 s_pxDefaultMaterial = pxNewMR;
             }
+
+
             s_xMaterialPolygonFlags.Insert(uHashID, GetPolygonFlags(xNewMR));
+
             return pxNewMR;
+
         } else {
+
             return NULL;
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00CB76A0
 const Asura_MaterialResponse *Asura_MaterialResponse_System::GetMaterialByHashID(const unsigned int uNameHashID, const bool bCheckForOverrides)
 {
     unsigned int uSearchHash;
     if (bCheckForOverrides) {
+
         uSearchHash = GetOverriddenHash(uNameHashID);
+
     } else {
+
         uSearchHash = uNameHashID;
     }
+
+
+
+
+
+
+
+
+
+
     if (uSearchHash == 0u) {
+
         if (s_pxDefaultMaterial != NULL) {
+
             return s_pxDefaultMaterial;
+
         } else {
+
             uSearchHash = 0x5C13D641u;
         }
     }
+
+
     Asura_MaterialResponse *pxMaterial = s_xMaterialResponses.Find(uSearchHash);
     if (pxMaterial == NULL) {
+
         pxMaterial = s_xMaterialResponses.Find(0x5C13D641u);
     }
+
     if (pxMaterial != NULL) {
+
         return pxMaterial;
+
     } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(false, "Cannot find either specified material OR default-material");
         return NULL;
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00CB7960
 unsigned short Asura_MaterialResponse_System::GetPolygonFlags(const Asura_MaterialResponse &xMaterial)
 {
     Asura_MaterialResponse::RENDER_TYPE eRenderType = xMaterial.GetRenderType();
     unsigned short usFlags = 0;
+
     unsigned int uAnimatedFlags;
     if (xMaterial.GetAnimatedFlags(uAnimatedFlags)) {
+
         const bool bDontRender = (eRenderType == Asura_MaterialResponse::RENDER_TYPE_DONT_RENDER_BUT_CAST_SHADOW) || ((uAnimatedFlags & 0x80000u) != 0);
         const bool bIgnoreLOS = (uAnimatedFlags & 0x400000u) != 0;
         const bool bNoCollisions = (uAnimatedFlags & 0x200000u) != 0;
+
+
         if (bDontRender) {
+
             usFlags |= 2;
         }
         if (bNoCollisions) {
+
             usFlags |= 4;
         }
         if (bIgnoreLOS) {
+
             usFlags |= 40;
         }
         return usFlags;
+
     } else {
+
         usFlags = (eRenderType == Asura_MaterialResponse::RENDER_TYPE_DONT_RENDER_BUT_CAST_SHADOW) ? 2 : 0;
         return usFlags;
     }
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00CB7B20
 Asura_MaterialResponse_OverrideMap *Asura_MaterialResponse_System::CreateOverrideMap(const unsigned int uHashID, unsigned int uExpectedNumOverrides)
 {
     OverrideMapCollection::Iterator xIterator = s_xOverrideMaps.InsertReturningIterator(uHashID, Asura_MaterialResponse_OverrideMap());
+
     if (xIterator.IsValid()) {
+
         Asura_MaterialResponse_OverrideMap &xNewOverrideMap = xIterator.GetData();
+
         xNewOverrideMap.AllocateHashTable(uExpectedNumOverrides);
         return &xNewOverrideMap;
+
     } else {
-
-
-
-
 
         ASURA_ASSERTF(false, "Failed to create material-response override-map for hash ID 0x%08X. Duplicate?", uHashID);
         return NULL;
@@ -371,14 +371,14 @@ Asura_MaterialResponse_OverrideMap *Asura_MaterialResponse_System::CreateOverrid
 bool Asura_MaterialResponse_System::DestroyOverrideMap(const unsigned int uHash)
 {
     if (s_xOverrideMaps.Erase(uHash)) {
+
         if (uHash == s_uCurrentOverrideMapHash) {
+
             ResetCurrentOverrideMap();
         }
         return true;
+
     } else {
-
-
-
 
         ASURA_ASSERTF(false, "Failed to delete material-response override-map for hash-ID %08X", uHash);
         return false;
@@ -414,34 +414,34 @@ void Asura_MaterialResponse_System::SetGlobalResetPointHit()
 // match: 0x00CB8080
 unsigned __int64 Asura_MaterialResponse_System::CombineShaderHashes(const Asura_MaterialResponse *const pxMaterial1, const Asura_MaterialResponse *const pxMaterial2, const bool bSkin)
 {
+
     const unsigned __int64 uPartialHash1 = pxMaterial1 != NULL ? pxMaterial1->GetPartialShaderHash() : ASURA_HASH_ID_UNSET;
+
+
     const unsigned __int64 uPartialHash2 = pxMaterial2 != NULL ? pxMaterial2->GetPartialShaderHash() : ASURA_HASH_ID_UNSET;
-
-
-
 
 
     ASURA_ASSERT((uPartialHash1 == ASURA_HASH_ID_UNSET) || ((uPartialHash1 & uASURA_MRPS_HASH_BITMASK_TERMINATOR) != 0), "Invalid 64bit shader HashID");
 
     ASURA_ASSERT((uPartialHash2 == ASURA_HASH_ID_UNSET) || ((uPartialHash2 & uASURA_MRPS_HASH_BITMASK_TERMINATOR) != 0), "Invalid 64bit shader HashID");
+
+
     const unsigned __int64 uSecondaryTextures = uPartialHash2 & 0xFFFFFui64;
+
+
     unsigned __int64 uCombinedHash = uPartialHash1 | (uSecondaryTextures << 1);
+
     if (bSkin) {
+
+
         uCombinedHash |= 0x10000000ui64;
     }
 
 
-
-
-
-
-
-
-
     ASURA_ASSERT((uCombinedHash == ASURA_HASH_ID_UNSET) || ((uPartialHash1 & uASURA_MRPS_HASH_BITMASK_TERMINATOR) != 0), "Invalid 64bit shader HashID");
+
     return uCombinedHash;
 }
-
 
 
 
@@ -580,21 +580,21 @@ void Asura_MaterialResponse_System::SetCurrentOverrideMap(const unsigned int uHa
 // match: 0x00CB8480
 bool Asura_MaterialResponse_System::ShaderUsesParallaxMapping(const unsigned __int64 uShaderHash)
 {
+
     const unsigned __int64 uPlxBitNumber = 14;
     const unsigned __int64 uPlxBitMask = 3ui64 << uPlxBitNumber;
+
     return (uShaderHash & uPlxBitMask) != 0;
 }
-
-
 // match: 0x00CB8530
 unsigned __int64 Asura_MaterialResponse_System::StripParallaxBits(const unsigned __int64 uShaderHash)
 {
+
     const unsigned __int64 uPlxBitNumber = 14;
     const unsigned __int64 uPlxBitMask = 3ui64 << uPlxBitNumber;
+
     return uShaderHash & ~uPlxBitMask;
 }
-
-
 
 
 
@@ -613,11 +613,11 @@ Asura_RGBA Asura_MaterialResponse_System::GetAlbedoModifier(const Asura_Material
 {
     Asura_RGBA xColour(xMaterial.GetAlbedoModifierColour());
     if (s_pfnAlbedoModifierCallback != NULL) {
+
         s_pfnAlbedoModifierCallback(pxAnim, xMaterial.GetProjectContext(), xColour);
     }
     return xColour;
 }
-
 
 
 
@@ -661,24 +661,24 @@ Asura_MaterialResponse::Asura_MaterialResponse()
       m_fPrelightDiffuseStrength(1.0f)
 {
     for (unsigned int u = 0u; u < NUMBER_OF_TEXTURE_SLOTS; ++u) {
+
         m_auTextureHashes[u] = 0u;
         m_aiTextures[u] = -1;
     }
+
     for (unsigned int u = 0u; u < 2u; ++u) {
+
         m_afWaterUVControl[u * 3] = 0.0f;
         m_afWaterUVControl[u * 3 + 1] = 0.0f;
         m_afWaterUVControl[u * 3 + 2] = 1.0f;
+
         m_afWaterWaveControl[u * 3] = 0.0f;
         m_afWaterWaveControl[u * 3 + 1] = 1.0f;
         m_afWaterWaveControl[u * 3 + 2] = 1.0f;
     }
+
     m_bRemoveOnReset = Asura_MaterialResponse_System::IsGlobalResetPointHit();
 }
-
-
-
-
-
 // match: 0x00CB8C70
 Asura_MaterialResponse::~Asura_MaterialResponse()
 {
@@ -775,38 +775,38 @@ Asura_MaterialResponse::~Asura_MaterialResponse()
 void Asura_MaterialResponse::ValidateTextureIDs()
 {
     for (unsigned int u = 0u; u < NUMBER_OF_TEXTURE_SLOTS; ++u) {
+
         m_aiTextures[u] = Asura_Texture_Management::GetIndexFromHashID(m_auTextureHashes[u]);
     }
 }
-
 
 // match: 0x00CB8D40
 bool Asura_MaterialResponse::GetAnimatedFlags(unsigned int &uFlags) const
 {
     const unsigned int uTextureAnimHash = GetTextureAnim();
     if (uTextureAnimHash == 0u) {
+
         return false;
+
     } else {
+
         uFlags = Asura_TextureAnimation_System::GetMaterialFlags(uTextureAnimHash, NULL, 0u);
         return true;
     }
 }
-
-
-
 // match: 0x00CB8DC0
 bool Asura_MaterialResponse::GetAnimatedFlagState(const unsigned int uMaterialFlags) const
 {
+
     const unsigned int uTextureAnimHash = GetTextureAnim();
     if (uTextureAnimHash != 0u) {
+
         const unsigned int uAnimatedFlags = Asura_TextureAnimation_System::GetMaterialFlags(uTextureAnimHash, NULL, 0u);
         return (uAnimatedFlags & uMaterialFlags) != 0;
     }
+
     return false;
 }
-
-
-
 // match: 0x00CB8E50
 bool Asura_MaterialResponse::GetDontRender() const
 {
@@ -828,47 +828,47 @@ bool Asura_MaterialResponse::GetNoCollisions() const
     return GetAnimatedFlagState(0x200000u);
 }
 
+
 // match: 0x00CB9030
-// stop: byte-identical; relocation CRC differs on internal label/symbol numbering
 void Asura_MaterialResponse::GetSelfIllumination(const Asura_TextureAnimationController *const pxTextureAnimationController, float &fContribution, float &fColourise, Asura_RGBA &xColour) const
 {
+
     const Asura_TextureAnimationController_SelfIllumination *pxSelf = pxTextureAnimationController != NULL ? pxTextureAnimationController->GetSelfIllumination() : NULL;
     if (pxSelf != NULL && pxSelf->IsEnabled()) {
-        fContribution = pxSelf->GetContribution();
-        fColourise = pxSelf->GetColourise();
-        xColour = pxSelf->GetColour();
-        return;
+
+            fContribution = pxSelf->GetContribution();
+            fColourise = pxSelf->GetColourise();
+            xColour = pxSelf->GetColour();
+            return;
     }
+
     fContribution = m_fSelfIlluminationContribution;
     fColourise = m_fSelfIlluminationColourise;
     xColour = m_xSelfIlluminationColour;
+
     if (m_uTextureAnimHashID != 0u) {
+
         unsigned int uAddedFlags;
         unsigned int uRemovedFlags;
-        if (Asura_TextureAnimation_System::GetChangedMaterialFlags(m_uTextureAnimHashID, pxTextureAnimationController, &uAddedFlags, &uRemovedFlags) && (uRemovedFlags & 1u) != 0) {
-            fContribution = 0.0f;
+        if (Asura_TextureAnimation_System::GetChangedMaterialFlags(m_uTextureAnimHashID, pxTextureAnimationController, &uAddedFlags, &uRemovedFlags)) {
+
+            if (uRemovedFlags & 1u) {
+
+                fContribution = 0.0f;
+            }
         }
     }
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00CB93A0
 unsigned int Asura_MaterialResponse::GetStreamedTextureCount() const
 {
     unsigned int uCount = 0u;
     for (unsigned int u = 0u; u < NUMBER_OF_TEXTURE_SLOTS; ++u) {
+
         uCount += Asura_Texture_Streaming_System::IsTextureStreamed(m_aiTextures[u]);
     }
     return uCount;
 }
-
 // match: 0x00CB9440
 unsigned int Asura_MaterialResponse::GetLoadedTextureCount() const
 {
@@ -904,8 +904,8 @@ Asura_MaterialResponse_Override *Asura_MaterialResponse_OverrideMap::CreateDefau
 
         m_pxDefaultOverride = new Asura_MaterialResponse_Override;
         return m_pxDefaultOverride;
-    } else {
 
+    } else {
 
         ASURA_ASSERT(false, "Already have a default material-response override for this override-map, cannot create a second one.");
         return NULL;
@@ -924,52 +924,52 @@ Asura_MaterialResponse_Override *Asura_MaterialResponse_OverrideMap::CreateDefau
 bool Asura_MaterialResponse_OverrideMap::DestroyDefaultOverride()
 {
     if (m_pxDefaultOverride == NULL) {
+
         return false;
+
     } else {
+
         delete m_pxDefaultOverride;
         m_pxDefaultOverride = NULL;
         return true;
     }
 }
 
-
-
-
 // match: 0x00CB98E0
 Asura_MaterialResponse_Override *Asura_MaterialResponse_OverrideMap::CreateOverride(const unsigned int uMaterialHashIDToOverride)
 {
     ASURA_ASSERT(m_pxOverrides, "");
+
+
     if (m_pxOverrides->Contains(uMaterialHashIDToOverride)) {
-
-
 
         ASURA_ASSERTF(false, "Attemping to create duplicate material response override (hash ID 0x%08X)", uMaterialHashIDToOverride);
         return NULL;
     }
+
     OverrideCollection::Iterator xIterator = m_pxOverrides->InsertReturningIterator(uMaterialHashIDToOverride, Asura_MaterialResponse_Override_HashTableWrapper());
+
     if (xIterator.IsValid()) {
+
         Asura_MaterialResponse_Override &xNewOverride = xIterator.GetData();
+
         xNewOverride.SetMaterialHashIDToOverride(uMaterialHashIDToOverride);
         return &xNewOverride;
+
     } else {
+
         return NULL;
     }
 }
-
-
-
-
-
-
 
 // match: 0x00CB9B70
 bool Asura_MaterialResponse_OverrideMap::DestroyOverride(const unsigned int uMaterialHashIDToOverride)
 {
     if (m_pxOverrides->Erase(uMaterialHashIDToOverride)) {
+
         return true;
+
     } else {
-
-
 
         ASURA_ASSERTF(false, "No material response override with hash ID 0x%08X", uMaterialHashIDToOverride);
         return false;

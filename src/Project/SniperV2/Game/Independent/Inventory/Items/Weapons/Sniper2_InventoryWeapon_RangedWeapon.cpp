@@ -4787,7 +4787,7 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdatePlayerAimData() {
         }
     }
 }
-
+// match: 0x016D6A20
 // Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition
 void Sniper2_InventoryWeapon_RangedWeapon::GetShotStartPosition(Asura_Vector_3 &xStartPos, Asura_Matrix_3x3 *pxStartOri, bool bForceGun) const {
     unsigned int uMarkerPoint = GetBulletStartMarker();

@@ -44,19 +44,19 @@ public:
     // match: 0x00E49680
     const Asura_Movement_System &GetParentSystem() const { return m_xParentSystem; }
     void SetGravityIgnored(const bool bSet);
+    // match: 0x015AEBF0
     void SetAlwaysCheckNextMoves(const bool bSet) { m_bAlwaysCheckNextMoves = bSet; }
+    // match: 0x015AD100
     void SetLoopAtEnd(const bool bSet) { m_bLoopAtEnd = bSet; }
     void SetSuppressStartMessage(const bool);
     // match: 0x00E52290
     void SetSuppressAbortMessage(const bool bSet) { m_bSuppressAbortMessage = bSet; }
     void SetSuppressFinishMessage(const bool);
     void SetSuppressAllMessages(const bool);
-    bool IsGravityIgnored() const { return m_bGravityIgnored; } // match: 0x0155D3E0
+    // match: 0x0155D3E0
+    bool IsGravityIgnored() const { return m_bGravityIgnored; }
     bool IsPlayingAnimation() const;
     float GetAnimationParametricTimer() const;
-
-
-
 
     Asura_MoveData_Animation *GetAnimationData();
     // match: 0x017515D0

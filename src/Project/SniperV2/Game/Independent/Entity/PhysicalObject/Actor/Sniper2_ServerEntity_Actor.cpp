@@ -246,8 +246,8 @@ public:
     // match: 0x0158C070
     // ServerActorBVH_Iterator::ServerActorBVH_Iterator
     ServerActorBVH_Iterator(const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *pxStart) : m_xCurrent(pxStart, true) { }
-
-    void Next() { m_xCurrent.Next(); } // match: 0x01590000
+    // match: 0x01590000
+    void Next() { m_xCurrent.Next(); }
     Sniper2_ServerEntity_Actor *GetCurrent() { return m_xCurrent.GetCurrent(); } // match: 0x01590050
     void Restart() { m_xCurrent.Restart(); } // match: 0x015900A0
     bool Done() { return m_xCurrent.Done(); } // match: 0x015900F0

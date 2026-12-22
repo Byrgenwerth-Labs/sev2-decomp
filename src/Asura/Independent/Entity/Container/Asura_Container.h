@@ -63,7 +63,7 @@ class Asura_Vector_3;
 
 
 
-// pdbx: 0x2485F, 20 bytes, vtable 0x0195DC7C
+// vtable: 0x0195DC7C
 class Asura_Container {
     friend class Asura_ContainerRegistry; // guess: Asura_ContainerRegistry::CreateAsuraClass (0x00F0FDF0 +0x0072) writes the protected m_uClassification
 public:
@@ -82,7 +82,7 @@ public:
     unsigned int GetBlueprintHash() const { return m_uBlueprintHash; }
     // match: 0x00EDCEB0
     virtual unsigned int GetNumInputs() const { return 1u; } // vtable +0x10
-
+    // match: 0x00EED620
     unsigned short GetVersionNumber() const { return m_usVersionNumber; }
     // match: 0x00C19E00
     void SetVersionNumber(unsigned short usVersionNumber) { m_usVersionNumber = usVersionNumber; }
@@ -186,7 +186,7 @@ inline unsigned int Asura_Container::GetBlueprintParameter(unsigned int uParamet
 }
 
 
-// pdbx: 0x24861, 72 bytes, vtable 0x0195E578
+// vtable: 0x0195E578
 class Asura_Container_Mesh : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Mesh;
@@ -260,7 +260,7 @@ protected:
     /* 0x0040 */ float m_fInitialDelayDontRender;
     /* 0x0044 */ float m_fAnimTimeScaleOverride;
 };
-// pdbx: 0x24862, 28 bytes, vtable 0x0195E5A0
+// vtable: 0x0195E5A0
 class Asura_Container_SoundEvent : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_SoundEvent;
@@ -470,7 +470,7 @@ protected:
 
 
 
-// pdbx: 0x24863, 92 bytes, vtable 0x0195DC54
+// vtable: 0x0195DC54
 class Asura_Container_Collection : public Asura_Container {
 public:
     struct CachedChildData {
@@ -539,7 +539,7 @@ public:
 protected:
     /* 0x0054 */ mutable Asura_Container_Collection::CachedChildData m_xCachedData;
 };
-// pdbx: 0x24865, 64 bytes, vtable 0x0195DD90
+// vtable: 0x0195DD90
 class Asura_Container_Attachment : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Attachment;
@@ -568,7 +568,7 @@ protected:
     /* 0x0038 */ unsigned int m_uAttachmentFlags;
     /* 0x003C */ mutable unsigned int m_uCachedChildClass;
 };
-// pdbx: 0x24866, 108 bytes, vtable 0x0195E5C8
+// vtable: 0x0195E5C8
 class Asura_Container_PFX : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_PFX;
@@ -606,7 +606,7 @@ public:
     /* 0x000C */ Asura_RGBA m_xCoronaColour;
     /* 0x001C */ unsigned int m_uCoronaFlags;
 };
-// pdbx: 0x24867, 52 bytes, vtable 0x0195E5F0
+// vtable: 0x0195E5F0
 class Asura_Container_Corona : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Corona;
@@ -646,7 +646,7 @@ public:
     /* 0x0058 */ float m_fCoronaAngleRange;
     /* 0x005C */ Asura_Container_Corona_Param m_xCoronaParam;
 };
-// pdbx: 0x24868, 144 bytes, vtable 0x0195E618
+// vtable: 0x0195E618
 class Asura_Container_LightShaft : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_LightShaft;
@@ -696,7 +696,7 @@ public:
     /* 0x0050 */ float m_fDistFadeStart;
     /* 0x0054 */ float m_fDistFadeRange;
 };
-// pdbx: 0x24869, 124 bytes, vtable 0x0195E640
+// vtable: 0x0195E640
 class Asura_Container_Projector : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Projector;
@@ -740,7 +740,7 @@ public:
     /* 0x0058 */ float m_fDistFadeStart;
     /* 0x005C */ float m_fDistFadeRange;
 };
-// pdbx: 0x2486A, 132 bytes, vtable 0x0195E668
+// vtable: 0x0195E668
 class Asura_Container_Photon : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Photon;
@@ -753,7 +753,7 @@ protected:
     /* 0x0014 */ Asura_Container_Photon_Param m_xParam;
     /* 0x0074 */ Asura_ShadowParameters m_xShadowParam;
 };
-// pdbx: 0x2486B, 36 bytes, vtable 0x0195E08C
+// vtable: 0x0195E08C
 class Asura_Container_Strobe : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Strobe;
@@ -798,7 +798,7 @@ public:
     /* 0x0000 */ float m_fIntensity;
     /* 0x0004 */ Asura_RGBA m_xColour;
 };
-// pdbx: 0x2486C, 68 bytes, vtable 0x0195E690
+// vtable: 0x0195E690
 class Asura_Container_GraphColour : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_GraphColour;
@@ -809,7 +809,7 @@ public:
 protected:
     /* 0x0014 */ Asura_Container_GraphColour_Param m_xParam;
 };
-// pdbx: 0x2486D, 32 bytes, vtable 0x0195E18C
+// vtable: 0x0195E18C
 class Asura_Container_Health : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Health;
@@ -847,7 +847,7 @@ public:
     /* 0x0010 */ float m_fAngularDrag;
     /* 0x0014 */ float m_fMass;
 };
-// pdbx: 0x2486E, 44 bytes, vtable 0x0195E6B8
+// vtable: 0x0195E6B8
 class Asura_Container_Physics : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Physics;
@@ -865,7 +865,7 @@ public:
 protected:
     /* 0x0014 */ Asura_Container_Physics_Param m_xParam;
 };
-// pdbx: 0x24864, 24 bytes, vtable 0x0195E6E0
+// vtable: 0x0195E6E0
 class Asura_Container_Blueprint : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Blueprint;
@@ -878,7 +878,7 @@ public:
 protected:
     /* 0x0014 */ unsigned int m_uBlueprintTypeHash;
 };
-// pdbx: 0x2486F, 32 bytes, vtable 0x0195E2C0
+// vtable: 0x0195E2C0
 class Asura_Container_RadialForce : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_RadialForce;
@@ -895,7 +895,7 @@ protected:
     /* 0x0018 */ float m_fInitialDelay;
     /* 0x001C */ float m_fRepeatInterval;
 };
-// pdbx: 0x24870, 52 bytes, vtable 0x0195E330
+// vtable: 0x0195E330
 class Asura_Container_LinearForce : public Asura_Container {
 public:
     enum ASURA_CONTAINER_RADIALFORCE_FLAGS {
@@ -962,7 +962,7 @@ public:
         /* 0x0018 */ unsigned int m_uFlags;
     };
 };
-// pdbx: 0x24871, 48 bytes, vtable 0x0195E414
+// vtable: 0x0195E414
 class Asura_Container_BaseConstraint : public Asura_Container {
 public:
     // match: 0x00EE2F70
@@ -973,7 +973,7 @@ public:
 protected:
     /* 0x0014 */ Asura_Container_Constraint_Param m_xParam;
 };
-// pdbx: 0x24872, 56 bytes, vtable 0x0195E3EC
+// vtable: 0x0195E3EC
 class Asura_Container_TwoBodyConstraint : public Asura_Container_BaseConstraint {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_TwoBodyConstraint;
@@ -987,7 +987,7 @@ protected:
     /* 0x0030 */ unsigned int m_uMeshGroupAHash;
     /* 0x0034 */ unsigned int m_uMeshGroupBHash;
 };
-// pdbx: 0x24873, 52 bytes, vtable 0x0195E48C
+// vtable: 0x0195E48C
 class Asura_Container_OneBodyConstraint : public Asura_Container_BaseConstraint {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_OneBodyConstraint;
@@ -1000,7 +1000,7 @@ public:
 protected:
     /* 0x0030 */ unsigned int m_uMeshGroupHash;
 };
-// pdbx: 0x24874, 40 bytes, vtable 0x0195E504
+// vtable: 0x0195E504
 class Asura_Container_WaypointBlocker : public Asura_Container {
 public:
     typedef Asura_Container PARENT;
@@ -1012,6 +1012,7 @@ public:
     // match: 0x00EBBA50
     const Asura_VolumeGroup &GetVolumeGroup() const { return m_xVolumeGroup; }
     bool IsUsingVolumeGroup() const;
+    // match: 0x00F1DE50
     unsigned int GetWaypointBlockerFlags() const { return m_uWaypointBlockerFlags; }
     bool ShouldBlockNavDataGeneration() const;
     // match: 0x00EE3740

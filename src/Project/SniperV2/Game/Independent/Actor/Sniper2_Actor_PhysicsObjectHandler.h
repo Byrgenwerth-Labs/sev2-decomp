@@ -11,7 +11,6 @@ class Asura_OBB;
 class Asura_PosAndOriInterpolator;
 class Asura_Quat;
 class Asura_Vector_3;
-
 // vtable: 0x01A08B38
 class Sniper2_Actor_PhysicsObjectHandler {
 public:
@@ -48,22 +47,26 @@ public:
     void CalculateMovementUsingAngAndLinVelocity(const float fTimeStep, const Asura_AVector3 &xCurrentAngVelocityAxis, const float fCurrentAngVelocityAngle, const Asura_AVector3 &xCurrentLinVelocity, bool bFeelsGravity, bool bIsAI);
     void CalculateMovementUsingOrientationAndLinVelocity(const float fTimeStep, const Asura_Quat &xCurrentOrientation, const Asura_AVector3 &xCurrentLinVelocity, bool bFeelsGravity);
     void CalculateMovementUsingOrientationAndPosition(const float fTimeStep, const Asura_Quat &xCurrentOrientation, const Asura_AVector3 &xCurrentPosition, bool bFeelsGravity);
-    Asura_Physics_Object *GetPhysicsObject() { return m_pxPhysicsObject; } // match: 0x01547DC0
+    // match: 0x01547DC0
+    Asura_Physics_Object *GetPhysicsObject() { return m_pxPhysicsObject; }
     // match: 0x016FC4F0
     const Asura_Physics_Object *GetPhysicsObject() const { return m_pxPhysicsObject; }
     // match: 0x014DA8B0
     bool IsReorienting() const { return m_fReorientingTimer > 0.0f; }
-    unsigned int GetExtCtrlRequests() const { return m_ucExternalControlRequests; } // match: 0x0157A460
+    // match: 0x0157A460
+    unsigned int GetExtCtrlRequests() const { return m_ucExternalControlRequests; }
     // match: 0x0170FEE0
     const Asura_Quat &GetOrientationPassedIntoPhysics() const { return m_xOrientationPassedIntoPhysics; }
     void SetExtCtrlRequests(const unsigned int uRequests);
-    void SetOrientationPassedIntoPhysics(const Asura_Matrix_3x3 &xOri) { m_xOrientationPassedIntoPhysics.FromMatrix(xOri); } // match: 0x01559310
+    // match: 0x01559310
+    void SetOrientationPassedIntoPhysics(const Asura_Matrix_3x3 &xOri) { m_xOrientationPassedIntoPhysics.FromMatrix(xOri); }
     void SetSettingsForStance(Sniper2_ActorStance eStance);
     void Initialise(Asura_Physics_Object *pxPhysicsObject);
     void ChangeCollisionObject(const Asura_Collision_Object &xCollisionObject, Asura_Physics_Object::COLLISION_PROXY eCollisionProxy);
     void Reset(Sniper2_Actor_PhysicsObjectHandler::TYPE eType, const Asura_Collision_Object &xCollisionObject, Asura_Physics_Object::COLLISION_PROXY eCollisionProxy, const unsigned short usFlagsToIgnore);
     void ResetUsingWorldSpaceOrientation(const Asura_Quat &xOrientation);
-    void ResetUsingWorldSpaceOrientation(const Asura_Matrix_3x3 &xOrientation) { Asura_Quat xQuat(xOrientation); ResetUsingWorldSpaceOrientation(xQuat); } // match: 0x0155AE00
+    // match: 0x0155AE00
+    void ResetUsingWorldSpaceOrientation(const Asura_Matrix_3x3 &xOrientation) { Asura_Quat xQuat(xOrientation); ResetUsingWorldSpaceOrientation(xQuat); }
     Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE PerformOnGroundCheck() const;
     unsigned short GetFlagsToIgnore() const;
     static Asura_Physics_Object::COLLISION_PROXY GetActorCollisionProxy(unsigned short usActorClassification, bool bIsPlayer);

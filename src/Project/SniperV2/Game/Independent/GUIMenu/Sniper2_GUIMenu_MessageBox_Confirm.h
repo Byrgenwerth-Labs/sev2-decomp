@@ -18,8 +18,8 @@ public:
 
 
 
+
     // match: 0x017BB4E0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     virtual ~Sniper2_GUIMenu_MessageBox_Confirm() {}
     void OpenConfirmGoingForward(unsigned int uNextMenuHashID, Asura_GUIMenu_MessageBox::FLAGS eFlags);
     void OpenConfirmGoingBack(Asura_GUIMenu_MessageBox::FLAGS eFlags);

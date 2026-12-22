@@ -339,7 +339,7 @@ public:
 
 
 
-
+    // match: 0x00FACDC0
     void SetCarousel(bool bCarousel) { m_bCarousel = bCarousel; }
     bool GetCarousel() const;
     virtual bool RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject);

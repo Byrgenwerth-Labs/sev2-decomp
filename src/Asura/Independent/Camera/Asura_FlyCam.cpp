@@ -8,14 +8,14 @@
 #include <float.h>
 
 // data: 0x01A2C5DC
-float dbg_fFlycamDeadZone = 0.266f;
+static float dbg_fFlycamDeadZone = 0.266f;
 // data: 0x01A4499C
-float dbg_fGimbalLimit = Asura_Maths::DegToRad(85.0f);
+static float dbg_fGimbalLimit = Asura_Maths::DegToRad(85.0f);
 
 // data: 0x01A44982
-bool g_bCmdLoadActivated = false;
+static bool g_bCmdLoadActivated = false;
 // data: 0x01A44984
-int g_iDVSCamStorageIndex = 0;
+static int g_iDVSCamStorageIndex = 0;
 
 // data: 0x01A449A0
 Asura_ControlMap Asura_FlyCam::s_xControlMap;
@@ -48,8 +48,8 @@ float Asura_FlyCam::s_fCurrentYawSpeed = 0.0f;
 // data: 0x01A449BC
 Asura_Vector_3 Asura_FlyCam::s_xCurrentSpeed(0.0f, 0.0f, 0.0f);
 
+
 // match: 0x00C12730
-// stop: byte-exact CRC (wide string literal relocation symbol names)
 void Asura_FlyCam::Initialise()
 {
     if (!s_xControlMap.GetNumMappings()) {
@@ -232,8 +232,8 @@ void Asura_FlyCam::ResetControlMap()
     s_xControlMap.CreateMappings(MAX_MAPPINGS);
 }
 
+
 // match: 0x00C13990
-// stop: byte-exact CRC (wide string literal relocation symbol name)
 bool Asura_FlyCam::ConsoleCmd_LoadPosRot(bool bHelp)
 {
     if (bHelp) {
@@ -244,8 +244,8 @@ bool Asura_FlyCam::ConsoleCmd_LoadPosRot(bool bHelp)
     return true;
 }
 
+
 // match: 0x00C13A00
-// stop: byte-exact CRC (wide string literal relocation symbol name)
 bool Asura_FlyCam::ConsoleCmd_SavePosRot(bool bHelp)
 {
     if (bHelp) {
