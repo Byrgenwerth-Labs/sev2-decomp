@@ -1689,8 +1689,8 @@ void Asura_ServerEntity_Container::OnEntityDeactivate()
     }
     PARENT::OnEntityDeactivate();
 }
-
 // match: 0x00F29300
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerEntity_Container::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);
