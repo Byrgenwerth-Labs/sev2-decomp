@@ -422,6 +422,7 @@ public:
     // match: 0x00D7BED0
     static unsigned int GetPrimitiveRenderCategoryHash() { return s_uPrimitiveRenderCategoryHash; }
     static void HandleRadialForceMessage(const Asura_Message *pxMessage);
+
     static void ApplyRadialForceMessage(const ApplyForceMsg_ImpulseData &xImpulseData, const Asura_Vector_3 &xSourcePosition, unsigned int uSourceGuid, unsigned int uIgnoreGuid);
     static void SetHandleRadialForceMessageFunction(void (__cdecl *const)(const Asura_Message *));
 
