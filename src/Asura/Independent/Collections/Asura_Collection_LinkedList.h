@@ -359,11 +359,11 @@ public:
         xIterator.Next();
         return EraseNode(pxCurrentNode);
     }
-
     DataType *GetBack();
     const DataType *GetBack() const { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
     DataType *GetFront() { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
     const DataType *GetFront() const { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
+    // match: 0x018100A0
     Iterator FindIterator(typename Asura_ListArgument<T>::Type xTarget)
     {
         Iterator xIterator = GetBegin();
