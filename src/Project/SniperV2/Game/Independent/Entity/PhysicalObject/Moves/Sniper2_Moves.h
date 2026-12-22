@@ -643,13 +643,13 @@ protected:
 // pdbx: 0x114BC, 36 bytes
 class Sniper2_Msg_Move_MovementStateTransition_Start : public Asura_Msg_Move {
 public:
-    void SetAnimHash(const unsigned int uAnimHash);
-    void SetTargetMovementHeading(const float fHeading);
-    void SetTargetMovementSpeed(Sniper2_MovementSpeed eSpeed);
-    void SetHoldAnimAimingState(Sniper2_AimingState eAim);
-    void SetHoldAnimMovementState(Sniper2_MovementState eStance);
-    void SetHoldAnimRegion(const unsigned int uRegion);
-    void SetHoldAnimIndex(const unsigned int uAnimIndex);
+    void SetAnimHash(const unsigned int uAnimHash) { m_uAnimHash = uAnimHash; }
+    void SetTargetMovementHeading(const float fHeading) { m_fTargetMovementHeading = fHeading; }
+    void SetTargetMovementSpeed(Sniper2_MovementSpeed eSpeed) { m_eTargetMovementSpeed = eSpeed; }
+    void SetHoldAnimAimingState(Sniper2_AimingState eAim) { m_eHoldAnimAimingState = eAim; }
+    void SetHoldAnimMovementState(Sniper2_MovementState eStance) { m_eHoldAnimMovementState = eStance; }
+    void SetHoldAnimRegion(const unsigned int uRegion) { m_uHoldAnimRegion = uRegion; }
+    void SetHoldAnimIndex(const unsigned int uAnimIndex) { m_uHoldAnimIndex = uAnimIndex; }
     unsigned int GetAnimHash() const;
     float GetTargetMovementHeading() const;
     Sniper2_MovementSpeed GetTargetMovementSpeed() const;

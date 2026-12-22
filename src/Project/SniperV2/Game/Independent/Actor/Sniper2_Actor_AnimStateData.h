@@ -361,9 +361,9 @@ public:
     ~Sniper2_Actor_AnimStateData_Directional_Region();
     bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    unsigned int GetNumAnims() const;
-    float GetTweenAngleACW() const;
-    float GetTweenAngleCW() const;
+    unsigned int GetNumAnims() const { return m_uNumAnims; }
+    float GetTweenAngleACW() const { return m_fTweenAngleACW; }
+    float GetTweenAngleCW() const { return m_fTweenAngleCW; }
     float GetAngle(const unsigned int uAnimItr) const;
     unsigned int GetTweenOnAnimFlags(const unsigned int uAnimItr) const;
     const Sniper2_Actor_AnimStateData_RegionAngle *GetAnimData(const unsigned int uAnimItr) const;

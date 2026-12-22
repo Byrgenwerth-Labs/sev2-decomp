@@ -14,8 +14,8 @@ public:
     void PlayBespokeFidget(unsigned int uAnim);
     bool IsPlayingFidget() const;
     static void AddConsoleVariables();
-    static float GetRestMinTimerOverride();
-    static float GetRestMaxTimerOverride();
+    static float GetRestMinTimerOverride() { return s_fRestMinOverride; }
+    static float GetRestMaxTimerOverride() { return s_fRestMaxOverride; }
 protected:
     /* 0x0004 */ Sniper2_ClientEntity_Actor &m_xOwner;
 private:

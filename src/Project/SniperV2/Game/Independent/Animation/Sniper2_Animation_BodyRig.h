@@ -107,7 +107,7 @@ public:
     virtual void UpdateTimers(const float fTime);
     virtual void UpdateBoneData(const int iFirstBone, const int iLastBone);
     void SetAimAnimations(const unsigned int uAimDownUpHash, const unsigned int uAimRightLeftHash, const unsigned int uLookDownUpHash, const float fTweenTime);
-    void SetTurnAnimations(const unsigned int uTurn45LeftAnimHash, const unsigned int uTurn45RightAnimHash, const unsigned int uTurn90LeftAnimHash, const unsigned int uTurn90RightAnimHash, const unsigned int uTurn180LeftAnimHash, const unsigned int uTurn180RightAnimHash);
+    void SetTurnAnimations(const unsigned int uTurn45LeftAnimHash, const unsigned int uTurn45RightAnimHash, const unsigned int uTurn90LeftAnimHash, const unsigned int uTurn90RightAnimHash, const unsigned int uTurn180LeftAnimHash, const unsigned int uTurn180RightAnimHash) { m_uTurn45LeftAnimHash = uTurn45LeftAnimHash; m_uTurn45RightAnimHash = uTurn45RightAnimHash; m_uTurn90LeftAnimHash = uTurn90LeftAnimHash; m_uTurn90RightAnimHash = uTurn90RightAnimHash; m_uTurn180LeftAnimHash = uTurn180LeftAnimHash; m_uTurn180RightAnimHash = uTurn180RightAnimHash; }
     unsigned int GetTurnRight90AnimHash() const;
     unsigned int GetTurnLeft90AnimHash() const;
     void GetAimDirection(Asura_AVector3 &xOutDirection) const;
@@ -116,8 +116,8 @@ public:
     bool IsTurnRequiredForEmerged() const;
     void GetCurrentAimDirection(Asura_AVector3 &xOutDirection) const;
     float GetCurrentDownToUpParam() const;
-    void SetMaxAimDownUp(float fMaxDownUp);
-    void SetMaxAimRightLeft(float fMaxAimRight);
+    void SetMaxAimDownUp(float fMaxDownUp) { m_fMaxAimDownUp = fMaxDownUp; }
+    void SetMaxAimRightLeft(float fMaxAimRight) { m_fMaxAimRightLeft = fMaxAimRight; }
     float GetMaxAimDownUp() const;
     float GetMaxAimRightLeft() const;
     float GetEyeSquint() const;

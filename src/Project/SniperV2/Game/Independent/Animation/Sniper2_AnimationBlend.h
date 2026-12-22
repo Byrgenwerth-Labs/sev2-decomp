@@ -10,8 +10,8 @@ class Sniper2_AnimationBlend_TweenInUseGroup : public Asura_AnimationBlend_Anima
 public:
     Sniper2_AnimationBlend_TweenInUseGroup(const float fTweenInDuration, const bool bSyncToNext, const bool bAnimatedTweenIn, const bool bAnimatedTweenOut, const bool bSecondaryBlend);
     Sniper2_AnimationBlend_TweenInUseGroup(const float fTweenInDuration, const float fTweenOutDuration, const bool bSyncToNext, const bool bAnimatedTweenIn, const bool bAnimatedTweenOut, const bool bSecondaryBlend);
-    void SetUseAnimatedTweenIn(bool bAnimated);
-    void SetUseAnimatedTweenOut(bool bAnimated);
+    void SetUseAnimatedTweenIn(bool bAnimated) { m_bAnimatedTweenIn = bAnimated; }
+    void SetUseAnimatedTweenOut(bool bAnimated) { m_bAnimatedTweenOut = bAnimated; }
     virtual void Update(const float fTimeStep, Asura_AnimationController &xPreviousController);
     virtual Asura_AnimationBlend *Duplicate() const;
     virtual void PrintDebugInfo(unsigned int &uRow, unsigned int &uCol, float &fAlpha, const Asura_AnimationController_Group *pxParentGroup, const char *szFilename) const;

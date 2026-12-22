@@ -24,7 +24,7 @@ public:
     void ZeroWeightsAndBalances();
     void SetActive(const bool bActive);
     bool IsActive() const;
-    void SetLODDistance(const float fFOVScaledDistance);
+    void SetLODDistance(const float fFOVScaledDistance) { m_fLODRangeSq = fFOVScaledDistance * fFOVScaledDistance; }
     unsigned int GetFaceHash() const;
     bool IsPlayingFaceAnimation() const;
     unsigned int GetNumPlayingFaceAnimations() const;

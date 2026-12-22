@@ -46,7 +46,7 @@ public:
     void SetSlerpVelocity(const bool bSet);
     // match: 0x00BB6490
     bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
-    bool GetSyncToNext() const;
+    bool GetSyncToNext() const { return static_cast<bool>(m_bSyncToNext); }
     void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
     virtual Asura_AnimationBlend *Duplicate() const; // vtable +0x10
     virtual void PrintDebugInfo(unsigned int &uRow, unsigned int &uCol, float &fAlpha, const Asura_AnimationController_Group *pxParentGroup, const char *szFilename) const; // vtable +0x14

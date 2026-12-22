@@ -10,10 +10,10 @@ public:
     virtual ~Asura_Animation_IK_Chain_MarkerPoint();
 
     void SetMarkerPointHash(const unsigned int uHash);
-    void SetAnim(Asura_Animation *pxAnim);
+    void SetAnim(Asura_Animation *pxAnim) { m_pxAnim = pxAnim; }
     void SetUseOri(bool bUseOri);
     void SetMatrixOffset(const Asura_Matrix_3x3 &mOffset);
-    void SetAttachmentID(int iAttachmentID);
+    void SetAttachmentID(int iAttachID) { m_iAttachmentID = iAttachID; }
     static void AddConsoleVars();
 
 protected:

@@ -66,11 +66,11 @@ public:
     void ZeroMomentum();
     void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
-    void SetReportEnvironmentCollisionFX(bool bReport);
+    void SetReportEnvironmentCollisionFX(bool bReport) { m_bReportEnvironmentCollisionFX = bReport; }
     bool GetReportEnvironmentCollisionFX() const;
     void SetReportObjectCollisionFX(bool);
     bool GetReportObjectCollisionFX() const;
-    void SetAssociatedEntityGuid(unsigned int uGuid);
+    void SetAssociatedEntityGuid(unsigned int uGuid) { m_uEntityGuid = uGuid; }
     // match: 0x010DBE10
     unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
     const Asura_Physics_Ragdoll_Description *GetRagdollDescription() const;
@@ -117,7 +117,7 @@ public:
     float GetTimeSinceCreation() const;
     void WakeUp();
     void Sleep();
-    unsigned short GetFlagsOfPolysToIgnore() const;
+    unsigned short GetFlagsOfPolysToIgnore() const { return m_usFlagsOfPolysToIgnore; }
     void SetFlagsOfPolysToIgnore(const unsigned short usFlags);
     // match: 0x010D0E90
     bool GetIgnoreStaticObjects() const { return m_bIgnoreStaticObjects; }
@@ -147,10 +147,10 @@ public:
     // match: 0x014DE520
     // Asura_Physics_Ragdoll::SetBonePosition
     bool SetBonePosition(const unsigned int uBoneID, const Asura_Vector_3 &xPosition) { return false; }
-    void SetCollisionGroups(unsigned int uGroups);
+    void SetCollisionGroups(unsigned int uGroups) { m_uCollisionGroupsBelongedTo = uGroups; }
     // match: 0x010DD0E0
     unsigned int GetCollisionGroups() const { return m_uCollisionGroupsBelongedTo; }
-    void SetCollisionGroupsToCollideWith(unsigned int uGroups);
+    void SetCollisionGroupsToCollideWith(unsigned int uGroups) { m_uCollisionGroupsToCollideWith = uGroups; }
     // match: 0x010DD120
     unsigned int GetCollisionGroupsToCollideWith() const { return m_uCollisionGroupsToCollideWith; }
     // match: 0x010DCFD0

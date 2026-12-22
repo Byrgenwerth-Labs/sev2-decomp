@@ -72,7 +72,7 @@ public:
     void PlayActorAnim(const EffectType, float);
     void StopActorAnim(const bool);
     bool IsActorAnimPlaying(const EffectType) const;
-    EffectType GetEffectForLastActorAnim() const;
+    EffectType GetEffectForLastActorAnim() const { return m_eEffectForLastActorAnim; }
     unsigned int GetActorAnimFlagsForLastFrame() const;
     bool IsLocalPlayer();
     void SetWeaponAnimAttachment(Asura_AnimationAttachment *);

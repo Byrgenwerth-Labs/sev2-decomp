@@ -2,47 +2,59 @@
 
 #include "Animation/IK/Asura_Animation_IK_Chain.h"
 #include "Core/Asura_LOS.h"
+#include "Entity/Asura_Entity_System.h"
 
 class Asura_AVector3;
 class Asura_Entity_Renderable;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x01922BC4
 class Asura_Animation_IK_Chain_LOS : public Asura_Animation_IK_Chain {
 public:
-    class ExceptionFunctor;
-    class TLOSFunctorWrapperBase;
-    class ExceptionFunctor {
-    public:
-        ExceptionFunctor(Asura_LOS_OutputData &xOutputData);
-        void SetExclusionLists(const unsigned int uNumClassificationExceptions, const unsigned short *ausClassification, const unsigned int uNumGuidExceptions, const unsigned int *auGuid);
-        bool ShouldIgnore(const unsigned int uGuid, const Asura_Entity_Renderable &xEntity) const;
-        bool TestRay(Asura_Entity_Renderable &xEntity, const Asura_LOS_InputData &xInputData);
-        float GetInitialMaxDistance();
-        float GetMaxDistance();
-        bool ShouldStop();
-    private:
-        /* 0x0000 */ Asura_LOS_OutputData &m_rxOutData;
-        /* 0x0004 */ unsigned int m_uNumClassificationExceptions;
-        /* 0x0008 */ const unsigned short *m_ausClassification;
-        /* 0x000C */ unsigned int m_uNumGuidExceptions;
-        /* 0x0010 */ const unsigned int *m_auGuid;
-    };
-    class TLOSFunctorWrapperBase {
-    public:
-        virtual ~TLOSFunctorWrapperBase(); // vtable +0x00
-        virtual void TestEntitiesWithLOSFunctor(Asura_LOS_InputData &, Asura_LOS_OutputData &) = 0; // vtable +0x04
-    };
     Asura_Animation_IK_Chain_LOS(const unsigned int uNumBones, const Asura_AVector3 &xLocalLOSDirection);
     Asura_Animation_IK_Chain_LOS(const int *piBoneIDs, const int *piTwistBoneIDs, const Asura_AVector3 &xLocalLOSDirection);
     virtual ~Asura_Animation_IK_Chain_LOS();
-    void SetLocalLOSDirection(const Asura_AVector3 &xLocalLOSDirection);
-    void SetCosMaxAngleOfSurfaceToConsider(float fCosAngle);
+
+
+
+
+
+    // match: 0x0175B910
+    void SetLocalLOSDirection(const Asura_AVector3 &xLocalLOSDirection) { m_xLOSDirection = xLocalLOSDirection; m_bLosDirectionInObjectSpace = true; }
+    void SetCosMaxAngleOfSurfaceToConsider(float fCosAngle) { m_fCosMaxAngleOfSurfaceToConsider = fCosAngle; }
     void SetWorldSpaceLOSDirection(const Asura_AVector3 &);
-    void SetTestAgainstEverything(const unsigned int uEntityToIgnore);
-    void SetExclusionLists(const unsigned int uNumClassificationExceptions, const unsigned short *ausClassification, const unsigned int uNumGuidExceptions, const unsigned int *auGuid);
+    void SetTestAgainstEverything(const unsigned int uEntityToIgnore) { m_xLOSInputData.m_uEntityToIgnore = uEntityToIgnore; m_bTestAgainstEverything = true; }
+    void SetExclusionLists(const unsigned int uNumClassificationExceptions, const unsigned short *ausClassification, const unsigned int uNumGuidExceptions, const unsigned int *auGuid) { m_xExclusionFunctor.SetExclusionLists(uNumClassificationExceptions, ausClassification, uNumGuidExceptions, auGuid); }
     void SetLOSFlags(const unsigned int, const unsigned int);
     // match: 0x00BDE810
     void SetLockTargetAnimFlag(const int iFlag) { m_iLockTargetFlag = iFlag; }
+
+    // match: 0x01760330
+    // Asura_Animation_IK_Chain_LOS::SetLOSFunctor
+    template<class T>
+    void SetLOSFunctor(T *const pxLOSFunctor) { delete m_pxExternalLOSFunctorWrapper; m_pxExternalLOSFunctorWrapper = new TLOSFunctorWrapper<T>(pxLOSFunctor); }
     const Asura_LOS_InputData &GetLOSInputData() const;
     const Asura_LOS_OutputData &GetLOSOutputData() const;
     unsigned int GetLOSDataFrameStamp() const;
@@ -51,6 +63,31 @@ protected:
     virtual bool CalculateTarget();
 public:
     typedef Asura_Animation_IK_Chain PARENT;
+    class ExceptionFunctor {
+    public:
+        // match: 0x00BD4CE0
+        ExceptionFunctor(Asura_LOS_OutputData &xOutputData)
+            : m_rxOutData(xOutputData), m_uNumClassificationExceptions(0), m_ausClassification(NULL), m_uNumGuidExceptions(0), m_auGuid(NULL)
+        {}
+
+        // match: 0x0175B2C0
+        // Asura_Animation_IK_Chain_LOS::ExceptionFunctor::SetExclusionLists
+        void SetExclusionLists(const unsigned int uNumClassificationExceptions, const unsigned short *ausClassification, const unsigned int uNumGuidExceptions, const unsigned int *auGuid)
+
+        { m_uNumClassificationExceptions = uNumClassificationExceptions; m_ausClassification = ausClassification; m_uNumGuidExceptions = uNumGuidExceptions; m_auGuid = auGuid; }
+        bool ShouldIgnore(const unsigned int uGuid, const Asura_Entity_Renderable &xEntity) const;
+        bool TestRay(Asura_Entity_Renderable &xEntity, const Asura_LOS_InputData &xInputData);
+        // match: 0x00BD6A50
+        float GetInitialMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
+        float GetMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
+        bool ShouldStop() { return false; }
+    private:
+        /* 0x0000 */ Asura_LOS_OutputData &m_rxOutData;
+        /* 0x0004 */ unsigned int m_uNumClassificationExceptions;
+        /* 0x0008 */ const unsigned short *m_ausClassification;
+        /* 0x000C */ unsigned int m_uNumGuidExceptions;
+        /* 0x0010 */ const unsigned int *m_auGuid;
+    };
 private:
     /* 0x0110 */ Asura_Animation_IK_Chain_LOS::ExceptionFunctor m_xExclusionFunctor;
     /* 0x0130 */ Asura_AVector3 m_xLOSDirection;
@@ -64,22 +101,31 @@ private:
     /* 0x01C0 */ int m_iLockTargetFlag;
     /* 0x01C4 */ float m_fCosMaxAngleOfSurfaceToConsider;
     /* 0x01C8 */ float m_fLastLOSDistToInt;
-public:
-private:
+
+
+
+    // vtable: 0x01A0B754
+    class TLOSFunctorWrapperBase {
+    public:
+        // match: 0x01760680
+        // Asura_Animation_IK_Chain_LOS::TLOSFunctorWrapperBase::~TLOSFunctorWrapperBase
+        virtual ~TLOSFunctorWrapperBase() { } // vtable +0x00
+        virtual void TestEntitiesWithLOSFunctor(Asura_LOS_InputData &, Asura_LOS_OutputData &) = 0; // vtable +0x04
+    };
+    // vtable: 0x01A0B748
+    template<class T> class TLOSFunctorWrapper : public TLOSFunctorWrapperBase {
+    public:
+
+        // match: 0x01760450
+        TLOSFunctorWrapper(T *const pxFunctor) : m_pxFunctor(pxFunctor) { }
+        virtual ~TLOSFunctorWrapper() { delete m_pxFunctor; }
+        virtual void TestEntitiesWithLOSFunctor(Asura_LOS_InputData &xLOSInputData, Asura_LOS_OutputData &xLOSOutputData)
+        {
+            m_pxFunctor->SetOutputData(xLOSOutputData);
+            Asura_Entity_System::TestEntitiesWithLOSFunctor(&xLOSInputData, *m_pxFunctor);
+        }
+    private:
+        /* 0x0004 */ T *m_pxFunctor;
+    };
     /* 0x01CC */ Asura_Animation_IK_Chain_LOS::TLOSFunctorWrapperBase *m_pxExternalLOSFunctorWrapper;
 };
-
-
-
-
-// match: 0x00BD4CE0
-inline Asura_Animation_IK_Chain_LOS::ExceptionFunctor::ExceptionFunctor(Asura_LOS_OutputData &xOutputData)
-    : m_rxOutData(xOutputData), m_uNumClassificationExceptions(0), m_ausClassification(NULL), m_uNumGuidExceptions(0), m_auGuid(NULL)
-{}
-
-// match: 0x00BD6A50
-inline float Asura_Animation_IK_Chain_LOS::ExceptionFunctor::GetInitialMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
-// match: 0x00BD6A90
-inline float Asura_Animation_IK_Chain_LOS::ExceptionFunctor::GetMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
-// match: 0x00BD6AD0
-inline bool Asura_Animation_IK_Chain_LOS::ExceptionFunctor::ShouldStop() { return false; }

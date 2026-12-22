@@ -58,7 +58,7 @@ public:
     Asura_Move::OrientationUsage GetOrientationUsage() const;
     Asura_Move::PositionUsage GetPositionUsage() const;
     Asura_MoveData_Animation *GetAnimationData();
-    const Asura_MoveData_Animation *GetAnimationData() const;
+    const Asura_MoveData_Animation *GetAnimationData() const { return m_pxAnimationData; }
     unsigned int GetHash() const;
     unsigned int GetAnimFlagsForLastFrame() const;
     bool GetSuppressStartMessage() const;

@@ -24,12 +24,12 @@ public:
     void RemoveChain(Asura_Animation_IK_Chain &xChainToRemove);
     void RemoveChain(const unsigned int uChainID);
     void Clear();
-    Asura_Animation_IK_Chain *GetFirstChain() const;
+    Asura_Animation_IK_Chain *GetFirstChain() const { return m_pxFirstChain; }
     Asura_Animation_IK_Chain *FindChain(const unsigned int uChainID) const;
-    void SetLerp(const float fLerp);
+    void SetLerp(const float fLerp) { m_fLerp = fLerp; }
     float GetLerp() const;
-    void Enable();
-    void Disable();
+    void Enable() { SetLerp(1.0f); }
+    void Disable() { SetLerp(0.0f); }
     bool IsActive() const;
     bool SetChainEnabled(const unsigned int uChainID, const bool bEnable);
     bool IsChainActive(const unsigned int uChainID) const;
@@ -37,7 +37,7 @@ public:
     void DisableRootBoneShift();
     void EnableRootBoneMovement(const float fLerpTime);
     void DisableRootBoneMovement(const float fLerpTime);
-    void SetRootRootBoneMaxMovement(const float fMaxDist);
+    void SetRootRootBoneMaxMovement(const float fMaxDist) { m_fRootBoneMaxMovement = fMaxDist; }
     float GetRootRootBoneMaxMovement() const;
     const Asura_Vector_3 &GetRootBoneDisplacement() const;
     void UpdateBones(const Asura_Animation &xAnim, Asura_Hierarchy_Tween &xTweenStore);
