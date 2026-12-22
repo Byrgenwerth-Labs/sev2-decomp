@@ -318,7 +318,7 @@ Asura_Entity *Sniper2_ServerEntity_Actor::Create(unsigned int uGUID, unsigned in
 // Sniper2_ServerEntity_Actor::Sniper2_ServerEntity_Actor
 Sniper2_ServerEntity_Actor::Sniper2_ServerEntity_Actor(unsigned short usClassification, unsigned int uGUID)
     : Asura_Entity_Server(usClassification, uGUID)
-    , Asura_ServerEntity_PhysicalObject(usClassification, uGUID)
+    , Asura_ServerEntity_PhysicalObject(usClassification, ASURA_GUID_UNREGISTERED)
     , PARENT(usClassification, uGUID)
     , m_pxPhysicsObjectHandler(NULL)
     , m_pxInventorySystem(NULL)
@@ -514,7 +514,7 @@ void Sniper2_ServerEntity_Actor::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 
     unsigned int uPlayerGuid = 1000;
     unsigned int uExtCtrlRequests = 0;
-    int iStance = SNIPER2_STAND;
+    int iStance = SNIPER2_CROUCH;
     {
 
 
@@ -724,17 +724,17 @@ void Sniper2_ServerEntity_Actor::WriteToClientCreateStream(Asura_Chunk_Memory_St
     xStream.Write(sizeof(xAnimSD), &xAnimSD);
 
     xStream << GetPlayerInfoGuid();
-    xStream << GetGroundType();
+    xStream << static_cast<unsigned char>(GetGroundType());
     xStream << IsPlayer();
     xStream << IsPlayerOnGS2();
     xStream << IsADeadBody();
     xStream << m_uDeadAnimHashID;
-    xStream << m_bHighPriorityRagdoll;
+    xStream << static_cast<bool>(m_bHighPriorityRagdoll);
 
-    xStream << m_bAiming;
+    xStream << static_cast<bool>(m_bAiming);
 
-    xStream << GetMovementSpeed();
-    xStream << GetStance();
+    xStream << static_cast<unsigned int>(GetMovementSpeed());
+    xStream << static_cast<unsigned int>(GetStance());
 
     for (unsigned int u = 0; u < 3; ++u) {
 
@@ -930,8 +930,8 @@ void Sniper2_ServerEntity_Actor::PostLoadInitialise()
 
                 TakeDamage(GetHealth());
             }
-            m_xDeadPos = GetPosition();
-            m_xDeadOri = GetOrientation();
+            m_xDeadPos = pxCarrier->GetPosition();
+            m_xDeadOri = pxCarrier->GetOrientation();
             m_uBeingCarriedByGuid = ASURA_GUID_UNREGISTERED;
 
         } else {
@@ -2258,8 +2258,8 @@ bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura
                 if (GetProjectBrain() != NULL) {
 
 
-                    Asura_Any_Type xCoverAny;
                     unsigned int uCurrentCoverpoint;
+                    Asura_Any_Type xCoverAny;
 
                     if (GetProjectBrain()->GetProperty(0x294716CA, xCoverAny, Asura_Any_Type::s_xEmpty) && xCoverAny.CopyTo(uCurrentCoverpoint) && uCurrentCoverpoint != ASURA_GUID_UNREGISTERED) {
 
@@ -2542,9 +2542,9 @@ void Sniper2_ServerEntity_Actor::Update()
 
     if (IsAIActor() && Sniper2_Settings::IsMultiPlayer()) {
 
-        if ((pxClient != NULL && (pxClient->IsRagdoll() || !pxClient->IsEntityActive())) || Sniper2_Settings::GetIsGameEnding()) {
+        if ((pxClient == NULL || pxClient->IsRagdoll() || !pxClient->IsEntityActive())
+            && !Sniper2_Settings::GetIsGameEnding()) {
 
-            // TODOCOND
             bool bAllowToRespawn = false;
             Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(GetPlayerInfoGuid());
 
@@ -2944,10 +2944,10 @@ void Sniper2_ServerEntity_Actor::MakePlayer(unsigned int uPlayerGuid)
                 if (pxCollObj != NULL) {
 
                     m_usFlagsToIgnore |= 0x0800;
-
-
-
-                    m_pxPhysicsObjectHandler = new Sniper2_Actor_PhysicsObjectHandler(GetGuid(), Sniper2_Actor_PhysicsObjectHandler::TYPE_PLAYER, *pxCollObj, Sniper2_Actor_PhysicsObjectHandler::GetActorCollisionProxy(GetClassification(), m_bIsPlayer), m_usFlagsToIgnore);
+                    m_pxPhysicsObjectHandler = new Sniper2_Actor_PhysicsObjectHandler(GetGuid(),
+                        Sniper2_Actor_PhysicsObjectHandler::TYPE_PLAYER,
+                        *pxCollObj,
+                        Sniper2_Actor_PhysicsObjectHandler::GetActorCollisionProxy(GetClassification(), m_bIsPlayer), m_usFlagsToIgnore);
                     m_pxDynamicObject = m_pxPhysicsObjectHandler->GetPhysicsObject();
                     m_pxDynamicObject->SetGravityScale(2.0f);
                     m_pxDynamicObject->SetActorsDontPushMe(true);
@@ -3696,7 +3696,7 @@ void Sniper2_ServerEntity_Actor::RestoreHealth()
 
     if (m_eHealthType == SNIPER2_HEALTH_RESTORE) {
 
-        fNewHealth = fOldHealth + fHealthChangeThisUpdate;
+        fNewHealth = fHealthChangeThisUpdate + fOldHealth;
         if (fNewHealth > GetMaxHealth()) {
 
             fNewHealth = GetMaxHealth();
