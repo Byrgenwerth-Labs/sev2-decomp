@@ -403,8 +403,8 @@ Sniper2_ClientEntity_Actor::Sniper2_ClientEntity_Actor(unsigned short usClassifi
     m_xAIVisionTimerInterp_P1.Reset(m_fAIVisionTimer_P1, -1.0f);
     m_xAIVisionTimerInterp_P2.Reset(m_fAIVisionTimer_P2, -1.0f);
 }
+
 // match: 0x01548720
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_ClientEntity_Actor::~Sniper2_ClientEntity_Actor() {
     if (m_pxInventorySystem != NULL) {
 
@@ -4245,8 +4245,8 @@ void Sniper2_ClientEntity_Actor::MakePlayer()
         xIterator.Next();
     }
 }
+
 // match: 0x015595E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::MakeAI(unsigned int uPlayerInfoGuid) {
 
 
