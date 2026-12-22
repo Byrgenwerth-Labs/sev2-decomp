@@ -49,14 +49,14 @@ public:
     const Asura_LightShaft_Parameters &GetParams() const { return m_xParams; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+
     // match: 0x00DD41B0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_ServerEntity_Lightshaft.obj
     virtual bool CanBeSavedToChunk() const { return true; }
     static Asura_ServerEntity_LightShaft *FindEntity(unsigned int);
     static const Asura_Hashed_List<Asura_ServerEntity_LightShaft> *GetList();
     float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
+
     // match: 0x00DD41F0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_ServerEntity_Lightshaft.obj
     virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual void MakeClientUpdateMessage();

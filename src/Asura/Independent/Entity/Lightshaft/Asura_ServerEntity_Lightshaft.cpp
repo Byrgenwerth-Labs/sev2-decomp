@@ -33,8 +33,8 @@
 
 
 
+
 // data: 0x01BA2C8C
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Hashed_List<Asura_ServerEntity_LightShaft> Asura_ServerEntity_LightShaft::s_xList(5);
 
 
@@ -44,50 +44,58 @@ Asura_Hashed_List<Asura_ServerEntity_LightShaft> Asura_ServerEntity_LightShaft::
 
 
 
+
+
+
 // match: 0x00DD4110
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_ServerEntity_LightShaft::Asura_ServerEntity_LightShaft(unsigned short usClassification, unsigned int uGuid)
     : Asura_Entity_Server(usClassification, uGuid)
 {
     SetAlwaysUpdateClient(false);
+
     s_xList.AddToList(this, true);
 }
-
 // match: 0x00DD42A0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_ServerEntity_LightShaft::~Asura_ServerEntity_LightShaft()
 {
     s_xList.RemoveFromList(this);
 }
 // match: 0x00DD4320
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Entity *Asura_ServerEntity_LightShaft::Create(unsigned int uGuid)
 {
     return new Asura_ServerEntity_LightShaft(75, uGuid);
 }
 // match: 0x00DD43D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_LightShaft::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
 {
     Asura_ServerEntity_LightShaft *pxNew = new Asura_ServerEntity_LightShaft(75, uGuid);
     pxNew->ReadFromChunkStream(xStream);
 }
 // match: 0x00DD44A0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_LightShaft::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
     xStream >> uVersion;
     ASURA_ASSERT(uVersion <= LIGHTSHAFT_CHUNK_VERSION, "Unhandled Asura_ServerEntity_LightShaft chunk version");
+
     if (uVersion >= 3u) {
+
         Asura_Entity_Server::ReadFromChunkStream(xStream);
     }
-    ExtractParamsFromChunkStream(m_xParams, xStream, uVersion);
-    SetNeverUpdates(true);
-}
 
+    ExtractParamsFromChunkStream(m_xParams, xStream, uVersion);
+
+    SetNeverUpdates(true);
+
+
+
+
+
+
+
+
+}
 // match: 0x00DD45D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_LightShaft::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << LIGHTSHAFT_CHUNK_VERSION;
@@ -95,8 +103,10 @@ void Asura_ServerEntity_LightShaft::WriteToChunkStream(Asura_Chunk_Stream &xStre
     WriteParamsToChunkStream(m_xParams, xStream);
 }
 
+
+
+
 // match: 0x00DD4650
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_LightShaft::ExtractParamsFromChunkStream(Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream, unsigned int uVersion)
 {
     Asura_LightShaft_Parameters *pxParams = &xParams;
@@ -133,8 +143,18 @@ void Asura_ServerEntity_LightShaft::ExtractParamsFromChunkStream(Asura_LightShaf
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DD48B0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_LightShaft::WriteParamsToChunkStream(const Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream)
 {
     xStream << xParams.m_xPosition;
@@ -163,26 +183,137 @@ void Asura_ServerEntity_LightShaft::WriteParamsToChunkStream(const Asura_LightSh
     xStream << xParams.m_xCoronaColour;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DD4B30
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_LightShaft::MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed)
 {
     Asura_Chunk_Memory_Stream &xStream = Asura_Entity_Server::AcquireCreateStream();
+
+
+
+
+
     WriteParamsToChunkStream(m_xParams, xStream);
+
     unsigned int uSize = xStream.GetPosition();
+
     Asura_Message *pxMessage = Asura_Network::CreateMessage(153, uSize, GetClassification(), xStream.GetStartAddress());
     if (pxMessage != NULL) {
+
         pxMessage->SetToGuid(2u);
         pxMessage->SetFromGuid(GetGuid());
         if (bSendGuaranteed) {
+
             pxMessage->UseGuaranteedDelivery();
         }
         Asura_Network::SendToSpecificMachine(pxMessage, uRequestingClient, true);
     }
 }
-
 // match: 0x00DD4C40
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_LightShaft::MakeClientUpdateMessage()
 {
     Asura_Message *pxMsg = Asura_Network::CreateMessage(152, 0u, GetClassification(), NULL);
@@ -192,8 +323,11 @@ void Asura_ServerEntity_LightShaft::MakeClientUpdateMessage()
     Send(pxMsg, 2u);
 }
 
+
+
+
+
 // match: 0x00DD4CD0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_ServerEntity_LightShaft::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
 {
     switch (uProperty) {
