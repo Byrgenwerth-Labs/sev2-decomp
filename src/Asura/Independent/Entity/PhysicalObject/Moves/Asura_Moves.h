@@ -83,8 +83,8 @@ public:
     bool ShouldNextMoveIgnoreMovePos() const { return !GetPositionInterpolationData(); }
     // match: 0x00E59DA0
     bool ShouldNextMoveIgnoreMoveOri() const { return !GetOrientationInterpolationData(); }
-    Asura_Move::OrientationUsage GetOrientationUsage() const;
-
+    // match: 0x00E18EA0
+    Asura_Move::OrientationUsage GetOrientationUsage() const { return static_cast<OrientationUsage>(m_eOrientationUsage); }
     // match: 0x00E18CB0
     Asura_Move::PositionUsage GetPositionUsage() const { return static_cast<PositionUsage>(m_ePositionUsage); }
     // match: 0x00E59E00
