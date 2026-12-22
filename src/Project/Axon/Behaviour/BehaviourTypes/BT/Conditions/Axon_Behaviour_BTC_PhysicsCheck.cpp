@@ -8,10 +8,10 @@
 #include "Network/Asura_Guid.h"
 #include "Physics/Asura_Physics_MovementQuery.h"
 #include "Rendering/Asura_Font_System.h"
-
-
-
-
+#include "AI/Asura_AI_Navigation.h"
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
+#include "Animation/Asura_AnimationBlend.h"
+#include "Animation/Asura_AnimationController.h"
 // data: 0x01A3B178
 static float dbg_fMinPathfindPeriod = 1.0f;
 

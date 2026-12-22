@@ -123,6 +123,7 @@ private:
 // pdbx: 0x12685, 96 bytes, vtable 0x0195A8E0
 class Asura_ClientContainerInstance : public Asura_ContainerInstance {
 public:
+    friend class Asura_Container_System; // guess: Asura_Container_System::DestroyClientInstance (0x00EECF40 +0x0135) deletes through the protected destructor
     typedef Asura_ContainerInstance PARENT;
     unsigned int GetContainerHash() const;
     unsigned int GetClassification() const;
@@ -369,9 +370,11 @@ public:
     void SetInputStateOverride(const Asura_Container_InputStateWithOverride &xNewInputState);
     void SetInputStateOverrideFlags(const Asura_Container_OverrideFlags &);
     void SetInputStateOverrideStickyFlag();
-    void ResetInputStateOverride();
+    // match: 0x00ECF1F0
+    void ResetInputStateOverride() { m_xStateOverrideFlags.Reset(); }
     const Asura_Container_OverrideFlags &GetInputStateOverrideFlags() const;
-    bool HasInputStateOverrides() const;
+    // match: 0x00ECF290
+    bool HasInputStateOverrides() const { return m_xStateOverrideFlags.HasOverrides(); }
     virtual void TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void Render(unsigned int uOverallRenderFlags, const Asura_ContainerTraversalFlags &xTraversalFlags);
