@@ -1126,6 +1126,7 @@ bool Asura_Animation_IK_Chain::SatisfyLinearConstraints()
 
 
 
+
 // match: 0x00BD2E00
 bool Asura_Animation_IK_Chain::SatisfyAngularConstraints()
 {
@@ -1196,7 +1197,6 @@ bool Asura_Animation_IK_Chain::CollideNodes()
     }
     return bDoneSomething;
 }
-
 
 
 
