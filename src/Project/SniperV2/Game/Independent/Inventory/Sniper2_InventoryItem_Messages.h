@@ -69,6 +69,10 @@ public:
 
 
 
+
+
+
+
     // match: 0x016A5420
     void SetQuantity(const unsigned int uQuantity) { m_uQuantity = uQuantity; }
     // match: 0x016A5470
@@ -87,14 +91,10 @@ private:
     /* 0x000D */ bool m_bFillGun;
 };
 
-
 class Sniper2_Message_InventoryItem_BeginUsing : public Sniper2_Message_InventoryItem {
 public:
     Sniper2_Message_InventoryItem_BeginUsing();
     ~Sniper2_Message_InventoryItem_BeginUsing();
-
-
-
     // match: 0x016A9A80
     void SetTransitionType(const unsigned int uType) { ASURA_ASSERTF(uType < (1 << 8), "Not enough bits in message transition type %d", uType); m_uTransitionType = uType; }
     unsigned int GetTransitionType() const;
