@@ -3,10 +3,10 @@
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
 #include "Blueprint/Asura_Blueprint_System.h"
+#include "Core/Sniper2_Interpolator.h"
 class Sniper2_Inventory_Group;
 class Sniper2_Message_CreateTrap;
 class Sniper2_ServerEntity_Trap;
-
 // vtable: 0x01A02668
 class Sniper2_InventoryItem_Trap : public Sniper2_Inventory_Item {
 public:
