@@ -29,7 +29,8 @@ public:
     const Asura_Matrix_3x3 &GetOrientation() const;
     static Asura_Entity *Create(unsigned int uGuid);
     static Asura_ServerEntity_StartPoint *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Asura_ServerEntity_StartPoint> *GetList();
+    // match: 0x0168AD80
+    static const Asura_Hashed_List<Asura_ServerEntity_StartPoint> *GetList() { return &s_xList; }
 protected:
     /* 0x0028 */ Asura_Vector_3 m_xPosition;
     /* 0x0034 */ Asura_Matrix_3x3 m_xOrientation;
@@ -38,7 +39,6 @@ public:
 private:
     static Asura_Hashed_List<Asura_ServerEntity_StartPoint> s_xList;
 };
-
 // match: 0x00E67770
 inline const Asura_Vector_3 &Asura_ServerEntity_StartPoint::GetPosition() const
 {

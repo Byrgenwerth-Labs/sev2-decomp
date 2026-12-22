@@ -213,17 +213,17 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0168CD30
+    Asura_ListElt<T> *FindByGuidPtrT(const unsigned int uGuid) const {
+        for (Asura_ListElt<T> *pxElt = m_pxFront; pxElt; pxElt = pxElt->Next())
+        {
+            if (pxElt->Data()->GetGuid() == uGuid)
+            {
+                return pxElt;
+            }
+        }
+        return NULL;
+    }
 
     // match: 0x0180F8E0
     Asura_ListElt<T> *operator[](unsigned int u) const

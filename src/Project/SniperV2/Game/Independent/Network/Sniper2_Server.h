@@ -8,6 +8,18 @@ class Asura_Message;
 class Sniper2_ServerEntity_PlayerInfo;
 
 const unsigned int ASURA_GUID_FIRSTPLAYER = 1000; // guess: narrowest header of its users, the player and server units
+// guess: Asura_Guid.h constants (PDB names and values) the server unit needs, kept here: adding them to Asura_Guid.h changes VC9 $T temporary layouts in other units
+const unsigned int ASURA_GUID_SERVER = 0;
+const unsigned int ASURA_GUID_CLIENT = 1;
+const unsigned int ASURA_GUID_ALL_PLAYERS = 5;
+const unsigned int ASURA_GUID_ALL_CLIENTMACHINES = 8;
+const unsigned int ASURA_GUID_OTHER_PLAYERS_CLIENTMACHINES = 10;
+// guess: PDB constants of the start point blueprint and its parameters, kept here: adding them to Sniper2_Blueprint_HashIDs.h changes a VC9 $T temporary layout (Sniper2_Vertebrate_AnimationHandler.cpp)
+const unsigned int uSNIPER2_BP_TYPE_STARTPOINT = 0xA328FE6E;
+const unsigned int uSNIPER2_BP_BASE = 0x002E06D1;
+const unsigned int uSNIPER2_BP_TYPE_ACTOR_BLUEPRINT_HASH = 0x0585A9F5;
+const unsigned int uSNIPER2_BLUEPRINT_PARAM_STARTPOINT_STANCE = 0xCACDB730;
+const unsigned int uSNIPER2_BLUEPRINT_PARAM_STARTPOINT_PLAYER = 0xC53E9AE1;
 
 // 0x24CD7: 1 bytes, unique name VSniper2_Server@@, property 0x0236
 class Sniper2_Server {
@@ -38,6 +50,29 @@ private:
     static int ChooseStartPointPlayerSlot(PlayerSlot);
     static void AddClientForInitialisation(const unsigned int);
     static void SetupClientForInitialisation(const unsigned int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // 0x24CDA: 8 bytes, unique name UAwaitingInitialisationData@Sniper2_Server@@, property 0x0218
     struct AwaitingInitialisationData {
         // match: 0x0168CDC0
