@@ -50,9 +50,8 @@ bool Axon_Behaviour_BTC_CanSee::IsBaseOrDerivativeOf(const unsigned int uBehavio
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_CAN_SEE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01834B00
-// stop: relocation CRC 0x055F43B4 vs 0xCCB3E95E (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
-void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+// stop: CRC: $LN +1: the then-branch on lines 67..68 is empty and its else if starts on line 69 (its jmp and block record; exact CRC and line table that way); held for the ruling on empty blocks
+void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -64,9 +63,8 @@ void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 1) {
-        return;
-    }
+    if (uVersion == 1) { return; }
+
 
     if (uVersion == 0) {
 
@@ -168,7 +166,6 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
     }
 
 
-
     const Axon_BehaviourParams_BTC_CanSee &xCSParams = static_cast<const Axon_BehaviourParams_BTC_CanSee &>(xParams);
 
     Asura_Any_Type xAnyType;
@@ -179,7 +176,6 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
         return false;
     }
 
-
     const Axon_Brain *pxSourceBrain = Axon_System::GetBrain(xGuidAndType.m_uGuid);
     if (pxSourceBrain == NULL) {
 
@@ -187,13 +183,11 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
         return false;
     }
 
-
     if (!xCSParams.m_xTargetObject.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo(xGuidAndType)) {
 
 
         return false;
     }
-
 
     float fLifeTime = 0.0f;
     if (!xCSParams.m_xMaxKnowledgeLifeTime.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo(fLifeTime)) {
@@ -201,7 +195,6 @@ bool Axon_Behaviour_BTC_CanSee::CheckCondition(const Axon_Behaviour_BTC_Base::Co
 
         return false;
     }
-
 
     return pxSourceBrain->CanSee(xGuidAndType.m_uGuid, fLifeTime);
 }

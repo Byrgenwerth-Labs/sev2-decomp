@@ -121,18 +121,18 @@ void Sniper2_Behaviour_BTA_LookAt::PerFrameUpdate(const float fTimeslice)
     bool bExitOnAlignment;
 
 
-    if (GetLookAtPosition(xLookAtPosition) && GetTolerance(fTolerance) && GetExitOnAlignment(bExitOnAlignment)) if (TestLookAtPositionForProximity(xLookAtPosition)) // RULE-EXCEPTION: R35, PDB L124 holds all four calls, yet a single && chain is one label short (match.exe --diff: CRC, $LN base +1)
+    if (GetLookAtPosition(xLookAtPosition) && GetTolerance(fTolerance) && GetExitOnAlignment(bExitOnAlignment) && TestLookAtPositionForProximity(xLookAtPosition))
     {
         UpdateLookDirection(xLookAtPosition, fTolerance, bExitOnAlignment);
-
-        return;
     }
-    SetInError(true);
-    SetFinished(true);
-
+    else
+    {
+        SetInError(true);
+        SetFinished(true);
+    }
 }
+
 // match: 0x0148BC80
-// stop: incomplete: the two y-component copies compile to fld/fstp (12 bytes) where the target has a movss pair (16 bytes); no plain-copy spelling reproduces the target's SSE copy
 bool Sniper2_Behaviour_BTA_LookAt::TestLookAtPositionForProximity(Asura_Vector_3 &xLookAtPosition) {
     Asura_Vector_3 xOwnerEyesPosition;
     GetProjectBrain().GetPosition(xOwnerEyesPosition, 0x2FBC62);
@@ -168,7 +168,7 @@ bool Sniper2_Behaviour_BTA_LookAt::TestLookAtPositionForProximity(Asura_Vector_3
                 xOutVector *= 2.0f;
 
                 m_xProjectedPosition.x = xLookAtPosition.x + xOutVector.x;
-                m_xProjectedPosition.y = xLookAtPosition.y;
+                m_xProjectedPosition.y = (xLookAtPosition.y);    // the parentheses give the movss copy
                 m_xProjectedPosition.z = xLookAtPosition.z + xOutVector.z;
 
                 xLookAtPosition = m_xProjectedPosition;
@@ -194,7 +194,7 @@ bool Sniper2_Behaviour_BTA_LookAt::TestLookAtPositionForProximity(Asura_Vector_3
             xOutVector *= 2.0f;
 
             m_xProjectedPosition.x = xLookAtPosition.x + xOutVector.x;
-            m_xProjectedPosition.y = xLookAtPosition.y;
+            m_xProjectedPosition.y = (xLookAtPosition.y);    // the parentheses give the movss copy
             m_xProjectedPosition.z = xLookAtPosition.z + xOutVector.z;
 
             m_bPositionTooClose = true;

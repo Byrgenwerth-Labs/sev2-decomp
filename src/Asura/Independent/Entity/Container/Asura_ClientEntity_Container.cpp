@@ -78,10 +78,10 @@ void Asura_Container_PhysicsBlock::SetCollisionObject()
     }
 }
 
-
-
 // data: 0x01BA4940
 Asura_Container_PhysicsBlock_Storage::PhysicsBlockStorageCollection Asura_Container_PhysicsBlock_Storage::s_xPhysicsBlockStorageCollection(NULL);
+
+
 
 // match: 0x00EC93C0
 Asura_Container_PhysicsBlock_Storage::Asura_Container_PhysicsBlock_Storage()
@@ -491,12 +491,12 @@ void Asura_Container_PhysicsBlock_Storage::MovePhysics(Asura_Physics_Object *pxP
     }
 }
 
-
-
-
-
 // data: 0x01BA4950
 Asura_Hashed_List<Asura_ClientEntity_Container> Asura_ClientEntity_Container::s_xList(6);
+
+
+
+
 
 
 
@@ -540,8 +540,8 @@ Asura_ClientEntity_Container::~Asura_ClientEntity_Container()
 }
 
 
+
 // match: 0x00ECAF30
-// stop: relocation CRC 0xB751CFDD vs 0xE381C16A (lines exact, bytes match; ucIgnore static scope ordinals differ)
 bool Asura_ClientEntity_Container::HandleMessage(const Asura_Message *pxMessage)
 {
     ASURA_ASSERT(pxMessage, "Null message");
@@ -679,9 +679,9 @@ bool Asura_ClientEntity_Container::HandleMessage(const Asura_Message *pxMessage)
         }
 
 
-
+    default:
+        break;
     }
-
     return PARENT::HandleMessage(pxMessage);
 }
 
@@ -1188,8 +1188,8 @@ void Asura_ClientEntity_Container::Render()
 // match: 0x00ECD480
 void Asura_ClientEntity_Container::RenderDebugInfo()
 {
-    {
 
+    {
         const unsigned int uColour = 0xFFFFFFFF;
         Asura_Vector_3 xWorldPosition = GetCurrentPosition();
 
@@ -1201,22 +1201,22 @@ void Asura_ClientEntity_Container::RenderDebugInfo()
 
 
             Asura_Primitive_Render::SetRenderParams(0.0f, Asura_Container_System::GetPrimitiveRenderCategory(), false);
-
-            Asura_Vector_2 xPosition(Asura_Primitive_Render::GetDebugFontWidth(), Asura_Primitive_Render::GetDebugFontHeight());
-
-
-            Asura_Primitive_Render::DrawTextScreenAbs(xPosition, uColour, "%d: Client-Container (%d PB, %d dynamic)", GetGuid(), m_xPhysicsBlockStorage.GetNumber(), m_xPhysicsBlockStorage.GetNumDynamic());
-            xPosition[1] += Asura_Primitive_Render::GetDebugFontHeight();
-
-            if (m_pxInstance != NULL) {
-
-                const unsigned int uDepthLeftToDisplay = 0xFFFFFFFF;
+            {
+                Asura_Vector_2 xPosition(Asura_Primitive_Render::GetDebugFontWidth(), Asura_Primitive_Render::GetDebugFontHeight());
 
 
-                xPosition[0] += Asura_Primitive_Render::GetDebugFontWidth() * 2.0f;
-                m_pxInstance->DebugRender(uDepthLeftToDisplay, xPosition);
+                Asura_Primitive_Render::DrawTextScreenAbs(xPosition, uColour, "%d: Client-Container (%d PB, %d dynamic)", GetGuid(), m_xPhysicsBlockStorage.GetNumber(), m_xPhysicsBlockStorage.GetNumDynamic());
+                xPosition[1] += Asura_Primitive_Render::GetDebugFontHeight();
+
+                if (m_pxInstance != NULL) {
+
+                    const unsigned int uDepthLeftToDisplay = 0xFFFFFFFF;
+
+
+                    xPosition[0] += Asura_Primitive_Render::GetDebugFontWidth() * 2.0f;
+                    m_pxInstance->DebugRender(uDepthLeftToDisplay, xPosition);
+                }
             }
-
             Asura_Primitive_Render::UseDefaultRenderParams();
         }
     }
@@ -1616,7 +1616,6 @@ void Asura_ClientEntity_Container::SetHealth(unsigned int uUniqueID, float fHeal
     }
 }
 
-
 // data: 0x01BA4923
 static bool dbg_bResetAllPositions = false;
 
@@ -1625,6 +1624,7 @@ static bool dbg_bResetAllPositions = false;
 // vtable: 0x0195D668
 class Asura_Container_ClientFunctor_RestoreHealth : public Asura_Container_ClientFunctor_NonConst {
 public:
+
 
 
     // match: 0x00ECEE40
@@ -1874,10 +1874,10 @@ const Asura_Container_Blueprint *Asura_ClientEntity_Container::FindBlueprint(uns
     return NULL;
 }
 
-
-
 // vtable: 0x0195D694
 class Asura_Container_ClientFunctor_IsDamageable : public Asura_Container_ClientFunctor {
+
+
 
 public:
     // match: 0x00ECFAA0
@@ -2418,11 +2418,11 @@ protected:
             SetDone();
         }
     }
+
 private:
     /* 0x0008 */ Asura_Animation *m_pxAnimationToUnlink;
     /* 0x000C */ bool m_bUnlinked;
 };
-
 
 
 
@@ -2445,13 +2445,13 @@ bool Asura_ClientEntity_Container::UnlinkAnimation(Asura_Animation *pxAnimationT
     return false;
 }
 
-
-
-
-
 // vtable: 0x0195DA24
 class Asura_Container_ClientFunctor_RelinkAnimation : public Asura_Container_ClientFunctor_NonConst {
 public:
+
+
+
+
 
 
     // match: 0x00ED2470
@@ -2509,12 +2509,12 @@ protected:
             SetDone();
         }
     }
+
 private:
     /* 0x0008 */ Asura_Container_LinkedAnim_Data *m_pxData;
     /* 0x000C */ bool m_bRelinked;
     /* 0x000D */ const bool m_bCanChangeBoneID;
 };
-
 
 
 
@@ -2617,8 +2617,8 @@ void Asura_ClientEntity_Container::RestoreLinkedAnim(Asura_Container_LinkedAnim_
         Asura_ClientContainerInstance *pxCollectionInstance = m_pxInstance->FindFromUniqueID(uParentUniqueID);
         if (pxCollectionInstance) {
 
-            {
 
+            {
                 Asura_Container_ClientFunctor_RelinkAnimation xFunctor(pxData, false);
                 pxCollectionInstance->Traverse(xFunctor);
                 bRelinked = xFunctor.WasRelinkedSuccessfully();
@@ -2904,8 +2904,8 @@ void Asura_ClientEntity_Container::InitialiseEventContext()
 
 
 
-        Asura_EventContext_ClientEntityContainer *pxNewContext_ClientEntityContainer;
 
+        Asura_EventContext_ClientEntityContainer *pxNewContext_ClientEntityContainer;
         if (m_xHandleEventContexts.Create(pxNewContext_ClientEntityContainer)) {
 
             pxNewContext_ClientEntityContainer->SetEntity(*this);

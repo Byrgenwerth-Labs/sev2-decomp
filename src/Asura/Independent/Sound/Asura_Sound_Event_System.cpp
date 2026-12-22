@@ -47,10 +47,10 @@
 #include "Core/Asura_SortAndSearch.h"
 #include "Debugging/Asura_Logfile.h"
 #include "Debugging/Asura_DebugText.h"
+#include "Debugging/Asura_CPUProfile.h"
 #include "Debugging/Asura_CPUProfile_Renderer.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Camera/Asura_Camera.h"
-
 struct Asura_SoundEvent_InstanceCount {
     unsigned int m_uGroupID;
     unsigned int m_uCount;
@@ -635,166 +635,166 @@ void Asura_Sound_Event_System::Debug_RenderEventDrawSingle(int iHandle)
 
 
 
+
 // match: 0x011BF9C0
-// stop: relocation CRC only (1380/1380 bytes and all referents identical; ucIgnore scope numbering)
 void Asura_Sound_Event_System::PlayEvent(const Asura_Sound_Event *pxEvent, int *piHandleOut, const Asura_Vector_3 *pxPos, float fVolumeScale, unsigned int uSourceGuid, float fPitchScale)
 {
-    if (piHandleOut != NULL) {
 
+    if (piHandleOut != NULL) {
 
         ASURA_ASSERT(*piHandleOut == ASURA_INVALID_HANDLE, "handle is already set, possible leak");
     }
 
     ASURA_ASSERTF(pxEvent, "no event specified for sound event played for source guid %d", uSourceGuid);
     if (pxEvent == NULL) {
+
         if (piHandleOut != NULL) {
+
             *piHandleOut = ASURA_INVALID_HANDLE;
         }
         return;
     }
+
+
+
+
+
     const bool bEndlessPlayback = pxEvent->IsEndlessPlayback();
+
     if (bEndlessPlayback && piHandleOut == NULL) {
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(false, "can't play looping events without keeping the handle");
         return;
     }
-    ASURA_CPU_PROFILE_START(71, "Play Sound");
+
+    Asura_CPUProfile_Renderer::SetName(ASURA_CPU_PROFILE__ENGINE_DARK_GREY, "Play Sound"); Asura_CPUProfile_Renderer::StartProfile(ASURA_CPU_PROFILE__ENGINE_DARK_GREY);
+
     bool bCull = false;
     if (!pxEvent->CheckPlayProbability()) {
+
+
         bCull = true;
     }
+
+
     if (!bCull && !bEndlessPlayback && pxPos != NULL) {
+
         const float fOuterRadius = pxEvent->GetMaxOuterRadius();
 
-
-
-
-
-
-
-
         ASURA_ASSERTF(fOuterRadius > 0.f || !pxEvent->GetNumPlayables(), "Sound event %s has 0 or negative outer radius", pxEvent->GetName());
+
+
+
+
         if (fOuterRadius < LargeFloat) {
+
             if (!IsSphereInRange(*pxPos, fOuterRadius)) {
+
                 bCull = true;
             }
         }
     }
-    if (pxEvent->GetReplayDelay() > 0.0f) {
-        if (pxEvent->GetReplayDelay() + pxEvent->GetLastPlayTime() > Asura_Timers::GetMSecsSinceStart() * 0.001f) {
-            bCull = true;
-        }
+
+
+    if (pxEvent->GetReplayDelay() > 0.0f && pxEvent->GetReplayDelay() + pxEvent->GetLastPlayTime() > Asura_Timers::GetMSecsSinceStart() * 0.001f) {
+
+        bCull = true;
     }
-    if (!bCull && (!bEndlessPlayback || pxPos == NULL)) {
-        unsigned int uMaxAllowedInstances = pxEvent->GetMaxInstances();
-        if (uMaxAllowedInstances == 0u) {
-            uMaxAllowedInstances = GetDefaultMaxInstances();
-        }
-        if (uMaxAllowedInstances != 0u) {
-            const unsigned int uGroupID = pxEvent->GetInstanceGroupID();
-            if (GetNumActiveInstances(uGroupID) >= uMaxAllowedInstances) {
-                if (uMaxAllowedInstances == 0u) {
-                    bCull = true;
-                } else {
-                    switch (pxEvent->GetCappingBehaviour()) {
-                    case ASURA_SOUND_CAPPING_OLDEST:
-                        StopOldestInstance(uGroupID);
-                        break;
-                    case ASURA_SOUND_CAPPING_NEWEST:
+
+    if (!bCull) {
+
+
+        if (!bEndlessPlayback || pxPos == NULL) {
+
+
+            unsigned int uMaxAllowedInstances = pxEvent->GetMaxInstances();
+            if (uMaxAllowedInstances == 0u) uMaxAllowedInstances = GetDefaultMaxInstances();
+            if (uMaxAllowedInstances != 0u) {
+
+                const unsigned int uGroupID = pxEvent->GetInstanceGroupID();
+                if (GetNumActiveInstances(uGroupID) >= uMaxAllowedInstances) {
+
+                    if (uMaxAllowedInstances == 0u) {
+
                         bCull = true;
-                        break;
-                    case ASURA_SOUND_CAPPING_FARTHEST:
-                        StopFarthestInstance(uGroupID);
-                        break;
+
+                    } else {
+
+                        switch (pxEvent->GetCappingBehaviour()) {
+
+                        case ASURA_SOUND_CAPPING_OLDEST:
+                        {
+                            StopOldestInstance(uGroupID);
+
+                            break;
+                        }
+                        case ASURA_SOUND_CAPPING_NEWEST:
+                        {
+                            bCull = true;
+
+                            break;
+                        }
+                        case ASURA_SOUND_CAPPING_FARTHEST:
+                        {
+                            StopFarthestInstance(uGroupID);
+                            break;
+                        }
+                        }
                     }
                 }
             }
         }
     }
-    if ((!bCull || s_bSoundRegistryIgnoresCulling) && s_pfnSoundRegistryFn != NULL && uSourceGuid != 999u) {
-        s_pfnSoundRegistryFn(uSourceGuid, pxPos, pxEvent->GetSoundType(), pxEvent->GetOuterRadius());
-    }
 
+
+
+    if (!bCull || s_bSoundRegistryIgnoresCulling) {
+
+
+        if (s_pfnSoundRegistryFn != NULL && uSourceGuid != ASURA_GUID_UNREGISTERED) {
+
+            s_pfnSoundRegistryFn(uSourceGuid, pxPos, pxEvent->GetSoundType(), pxEvent->GetOuterRadius());
+        }
+    }
 
     if (bCull) {
+
         if (piHandleOut != NULL) {
+
             *piHandleOut = ASURA_INVALID_HANDLE;
         }
-        Asura_CPUProfile_Renderer::StopProfile(71);
+        Asura_CPUProfile_Renderer::StopProfile(ASURA_CPU_PROFILE__ENGINE_DARK_GREY);
         return;
     }
+
 
     int iHandle = ASURA_INVALID_HANDLE;
     bool bOK = (s_pxActiveEventHandleList != NULL) ? s_pxActiveEventHandleList->GetNewHandle(iHandle) : false;
+
     if (piHandleOut != NULL) {
+
         *piHandleOut = iHandle;
     }
     if (!bOK) {
+
         DumpInstancesToLogFile();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(false, "ran out of event instances to allocate");
-        Asura_CPUProfile_Renderer::StopProfile(71);
+        Asura_CPUProfile_Renderer::StopProfile(ASURA_CPU_PROFILE__ENGINE_DARK_GREY);
         return;
     }
 
+
+
     if (s_pxActiveEventList != NULL) {
+
         s_pxActiveEventList[iHandle].ResetNumSoundRegistryupdates();
         s_pxActiveEventList[iHandle].Play(pxEvent, pxPos, fVolumeScale, fPitchScale);
         s_pxActiveEventList[iHandle].SetHasExternalHandle(piHandleOut != NULL);
         s_pxActiveEventList[iHandle].SetSourceGuid(uSourceGuid);
     }
 
-    Asura_CPUProfile_Renderer::StopProfile(71);
+    Asura_CPUProfile_Renderer::StopProfile(ASURA_CPU_PROFILE__ENGINE_DARK_GREY);
 }
-
-
-
 // match: 0x011C0270
 int Asura_Sound_Event_System::CreatePhononInstance(const Asura_Phonon *pxPhonon)
 {
@@ -829,72 +829,72 @@ int Asura_Sound_Event_System::CreatePhononInstance(const Asura_Phonon *pxPhonon)
     }
     return iHandle;
 }
+
 // match: 0x011C0500
-// stop: relocation CRC only (239/239 bytes and all referents identical; ucIgnore scope numbering)
 void Asura_Sound_Event_System::UpdatePhononInstanceParameters(int iHandle, const Asura_Phonon *pxPhonon)
 {
     if (s_pxActiveEventHandleList == NULL) return;
 
     ASURA_ASSERT(s_pxActiveEventHandleList->IsActiveHandle(iHandle), "unexpected handle");
-    if (iHandle == ASURA_INVALID_HANDLE) return;
-    ASURA_ASSERT(false, "UpdatePhononInstanceParameters() not implemented yet"); }
+    if (iHandle == ASURA_INVALID_HANDLE) { return; }
+    ASURA_ASSERT(false, "UpdatePhononInstanceParameters() not implemented yet");
+}
 // match: 0x011C0630
-// stop: relocation CRC only (705/705 bytes and all referents identical; ucIgnore scope numbering)
 void Asura_Sound_Event_System::TriggerPhononInstanceEventPlay(int iHandle, const Asura_Phonon *pxPhonon)
 {
     if (s_pxActiveEventHandleList == NULL) return;
 
     ASURA_ASSERT(s_pxActiveEventHandleList->IsActiveHandle(iHandle), "unexpected handle");
-    if (iHandle == ASURA_INVALID_HANDLE) return;
+    if (iHandle == ASURA_INVALID_HANDLE) { return; }
     ASURA_ASSERT(!s_pxActiveEventList[iHandle].IsPlaying(), "Phonon already playing?");
-    const Asura_Sound_Event *pxEvent = pxPhonon->GetEvent();
 
+    const Asura_Sound_Event *pxEvent = pxPhonon->GetEvent();
     ASURA_ASSERT(pxEvent, "");
+
+
+
+
+
+
     if (!pxEvent->CheckPlayProbability()) {
+
+
         return;
     }
-    if (s_pfnSoundRegistryFn != NULL && pxPhonon->GetGuid() != 999u) {
+
+
+    if (s_pfnSoundRegistryFn != NULL && pxPhonon->GetGuid() != ASURA_GUID_UNREGISTERED) {
+
         Asura_Vector_3 xPos = pxPhonon->GetPosition();
         s_pfnSoundRegistryFn(pxPhonon->GetGuid(), &xPos, pxEvent->GetSoundType(), pxEvent->GetOuterRadius());
     }
+
+
+
+
     unsigned int uMaxAllowedInstances = pxEvent->GetMaxInstances();
-    if (uMaxAllowedInstances == 0u) {
-        uMaxAllowedInstances = GetDefaultMaxInstances();
-    }
+    if (uMaxAllowedInstances == 0u) uMaxAllowedInstances = GetDefaultMaxInstances();
     if (uMaxAllowedInstances != 0u) {
+
         const unsigned int uGroupID = pxEvent->GetInstanceGroupID();
         if (GetNumActiveInstances(uGroupID) >= uMaxAllowedInstances) {
+
             return;
         }
     }
-    if (pxEvent->GetReplayDelay() > 0.0f) {
-        if (pxEvent->GetReplayDelay() + pxEvent->GetLastPlayTime() > Asura_Timers::GetMSecsSinceStart() * 0.001f) {
-            return;
-        }
+
+
+    if (pxEvent->GetReplayDelay() > 0.0f && pxEvent->GetReplayDelay() + pxEvent->GetLastPlayTime() > Asura_Timers::GetMSecsSinceStart() * 0.001f) {
+
+        return;
     }
+
+
+
+
     s_pxActiveEventList[iHandle].Stop();
     s_pxActiveEventList[iHandle].Play(pxPhonon);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // pdbx: overlap: the first line entry of Asura_Sound_Event_System::Stop is line 903, but line 920 is the first free one
 // match: 0x011C09B0
@@ -1081,8 +1081,8 @@ void Asura_Sound_Event_System::UpdateEventInstance(int iHandle)
 
 
 
+
 // match: 0x011C1B00
-// stop: relocation CRC only (373/373 bytes and all referents identical; ucIgnore scope numbering)
 void Asura_Sound_Event_System::StopAllWithNoExternalHandleCallback(int iHandle)
 {
     if (!s_pxActiveEventHandleList || !s_pxActiveEventList) return;
@@ -1090,20 +1090,20 @@ void Asura_Sound_Event_System::StopAllWithNoExternalHandleCallback(int iHandle)
     ASURA_ASSERT(s_pxActiveEventHandleList->IsActiveHandle(iHandle), "unexpected handle");
     Asura_Sound_Event_Instance &xEventInstance = s_pxActiveEventList[iHandle];
     if (xEventInstance.NoExternalHandle()) {
+
         Stop(iHandle, 0.0f, true);
-        return;
+
+
+    } else {
+
+
+        const Asura_Sound_Event *pxEvent = xEventInstance.GetEvent();
+        const char *szEvent = pxEvent ? pxEvent->GetName() : "unknown";
+        ASURA_ASSERTF(false, "event %s still has outstanding handle\n", szEvent);
     }
-    const Asura_Sound_Event *pxEvent = xEventInstance.GetEvent();
-    const char *szEvent = pxEvent ? pxEvent->GetName() : "unknown";
 
 
-
-
-    ASURA_ASSERTF(false, "event %s still has outstanding handle\n", szEvent);
 }
-
-
-
 // match: 0x011C1CE0
 void Asura_Sound_Event_System::StopAllCallback(int iHandle)
 {
@@ -1387,7 +1387,7 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
     bHasDumpedInstances = true;
 
     const char *szLogfile = "logfiles\\SoundEvents.txt";
-    __Asura_LogfileOutput(szLogfile, " >> Start dump of sound event instances \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> Start dump of sound event instances \n\n ");
 
     const Asura_Sound_Event_Instance *apxSortedEvents[300];
     unsigned int uNumEvents = 0u;
@@ -1409,8 +1409,8 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
     }
 
     Asura_SortAndSearch::Quicksort<const Asura_Sound_Event_Instance *>(apxSortedEvents, uNumEvents, CompareEventInstances);
-    __Asura_LogfileOutput(szLogfile, "Handles used by range culled events {R}:  %u\n", uNumRangeCulledEvents);
-    __Asura_LogfileOutput(szLogfile, "Handles waiting for release :  %u\n", uNumUnreleasedHandles);
+    ASURA_LOGFILE_OUTPUT(szLogfile, "Handles used by range culled events {R}:  %u\n", uNumRangeCulledEvents);
+    ASURA_LOGFILE_OUTPUT(szLogfile, "Handles waiting for release :  %u\n", uNumUnreleasedHandles);
 
     unsigned int uTotalControllers = 0u;
     unsigned int uPrevEventHash = 0u;
@@ -1439,9 +1439,9 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
             const char *szName = "";
             szName = pxEvent->GetName();
             if (uNumInstances > 1u) {
-                __Asura_LogfileOutput(szLogfile, "[%u] %s %s\n", uNumInstances, szName, bRangeCulled ? "{R}" : "");
+                ASURA_LOGFILE_OUTPUT(szLogfile, "[%u] %s %s\n", uNumInstances, szName, bRangeCulled ? "{R}" : "");
             } else {
-                __Asura_LogfileOutput(szLogfile, "%s %s\n", szName, bRangeCulled ? "{R}" : "");
+                ASURA_LOGFILE_OUTPUT(szLogfile, "%s %s\n", szName, bRangeCulled ? "{R}" : "");
             }
             unsigned int uNumPlayables = pxEvent->GetNumPlayables();
             for (unsigned int n = 0u; n < uNumPlayables; ++n) {
@@ -1449,12 +1449,12 @@ void Asura_Sound_Event_System::DumpInstancesToLogFile()
                 if (pxPlayable->IsEvent()) {
                     const Asura_Sound_Event *pxChildEvent = static_cast<const Asura_Sound_Event *>(pxPlayable);
                     if (pxChildEvent != NULL) {
-                        __Asura_LogfileOutput(szLogfile, ">> %s\n", pxChildEvent->GetName());
+                        ASURA_LOGFILE_OUTPUT(szLogfile, ">> %s\n", pxChildEvent->GetName());
                     }
                 }
             }
         }
     }
-    __Asura_LogfileOutput(szLogfile, "%u/%u Event Controllers used\n", uTotalControllers, 128);
-    __Asura_LogfileOutput(szLogfile, " >> End dump of sound event instances \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, "%u/%u Event Controllers used\n", uTotalControllers, 128);
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> End dump of sound event instances \n\n ");
 }

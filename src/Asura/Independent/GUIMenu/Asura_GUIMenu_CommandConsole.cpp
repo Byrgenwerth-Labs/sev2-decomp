@@ -785,13 +785,41 @@ Asura_GUIMenu_ConditionVar::Asura_GUIMenu_ConditionVar()
 // Asura_GUIMenu_ConditionVar::IsConditionMet
 bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
     bool bVarBlank = m_xVar.IsBlank();
-    if (bVarBlank == true && m_xCmd.IsBlank() == true) {
-        return true;
+
+    if (bVarBlank == true) {
+
+
+        if (m_xCmd.IsBlank() == true) {
+
+            return true;
+        }
     }
+
+
+
+
+
+
     const Asura_CommandConsole_VarRepository::Var *pxVar = NULL;
     int iVarType = 0;
+
+
     if (!bVarBlank) {
+
         m_xVar.UpdateConsoleVarPtr();
 
 
@@ -811,50 +839,29 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(m_xVar.GetHash() != ASURA_HASH_ID_UNSET, "Asura_GUIMenu_ConditionVar::IsConditionMet - Console Var Hash Name is UNSET. A programmer should investigate why this is.");
-        pxVar = m_xVar.GetConsoleVar();
 
+        pxVar = m_xVar.GetConsoleVar();
 
         ASURA_ASSERTF(pxVar, "Asura_GUIMenu_ConditionVar::IsConditionMet - Failed to find a command console var using Hash of %s.", m_xVar.GetName().GetString());
         if (pxVar == NULL) {
+
             return true;
         }
+
         iVarType = pxVar->GetType();
+
+
         if (m_bUseCachedVar == true) {
+
             switch (iVarType) {
+
             case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
             {
                 bool bVar;
                 m_xVar.GetBoolValue(bVar);
                 if (bVar == m_bCachedValue) {
+
                     return m_bCachedResult;
                 }
                 break;
@@ -864,6 +871,7 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
                 int iVar;
                 m_xVar.GetIntValue(iVar);
                 if (iVar == m_iCachedValue) {
+
                     return m_bCachedResult;
                 }
                 break;
@@ -873,16 +881,27 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
                 float fVar;
                 m_xVar.GetFloatValue(fVar);
                 if (fVar == m_fCachedValue) {
+
                     return m_bCachedResult;
                 }
+
+
                 break;
             }
             }
             m_bUseCachedVar = false;
         }
+
+
+
     } else {
+
+
         bool bRetVal = m_xCmd.Execute(NULL, CommandCallback);
+
         if (bRetVal) {
+
+
             bool bArg;
             bool bReturn;
             int iArg;
@@ -890,37 +909,18 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
             float fArg;
             float fReturn;
             if (Asura_StringUtil::GetBoolValue(m_xValue.GetString(), &bArg) && Asura_StringUtil::GetBoolValue(s_awszCmdOutput, &bReturn)) {
+
                 return IsConditionMet<bool>(bReturn, bArg);
+
             } else if (Asura_StringUtil::GetIntValue(m_xValue.GetString(), &iArg, false) && Asura_StringUtil::GetIntValue(s_awszCmdOutput, &iReturn, false)) {
+
                 return IsConditionMet<int>(iReturn, iArg);
+
             } else if (Asura_StringUtil::GetFloatValue(m_xValue.GetString(), &fArg) && Asura_StringUtil::GetFloatValue(s_awszCmdOutput, &fReturn)) {
+
                 return IsConditionMet<float>(fReturn, fArg);
+
             } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                 ASURA_ASSERTF(false, "IsConditionMet: Failed to parse value from either test value (%s) or command output (%S), for command '%s'", m_xValue.GetString(), s_awszCmdOutput, m_xCmd.GetName().GetString());
                 return true;
@@ -928,87 +928,87 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
         }
         return false;
     }
+
     switch (iVarType) {
+
+
+
+
+
+
+
+
+
     case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
     {
         bool bVar;
         m_xVar.GetBoolValue(bVar);
+
         bool bCompare;
         if (Asura_StringUtil::GetBoolValue(m_xValue.GetString(), &bCompare)) {
+
+
             m_bCachedResult = IsConditionMet<bool>(bVar, bCompare);
             m_bCachedValue = bVar;
             m_bUseCachedVar = true;
             return m_bCachedResult;
+
+
+
+
         } else {
+
             if (pxVar != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERTF(false, "Failed to get bool value from \"%s\" (variable \"%S\")", m_xValue.GetString(), pxVar->GetName());
-            } else {
 
+            } else {
 
                 ASURA_ASSERTF(false, "Failed to get bool value from \"%s\"", m_xValue.GetString());
             }
         }
         break;
     }
+
+
+
+
+
+
+
+
     case Asura_CommandConsole_VarRepository::Var::TYPE_INT:
     {
         int iVar;
         m_xVar.GetIntValue(iVar);
+
         int iCompare;
         if (Asura_StringUtil::GetIntValue(m_xValue.GetString(), &iCompare, false)) {
+
+
             m_bCachedResult = IsConditionMet<int>(iVar, iCompare);
             m_iCachedValue = iVar;
             m_bUseCachedVar = true;
             return m_bCachedResult;
+
+
+
+
         } else {
+
             unsigned int uHash = Asura_GetHashID(m_xValue.GetString());
+
             if (uHash != 0) {
+
                 return IsConditionMet<int>(iVar, uHash);
+
             } else {
+
                 if (pxVar != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                     ASURA_ASSERTF(false, "Failed to get int value from \"%s\" (variable \"%S\")", m_xValue.GetString(), pxVar->GetName());
-                } else {
 
+                } else {
 
                     ASURA_ASSERTF(false, "Failed to get int value from \"%s\"", m_xValue.GetString());
                 }
@@ -1016,38 +1016,38 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
         }
         break;
     }
+
+
+
+
+
+
+
+
     case Asura_CommandConsole_VarRepository::Var::TYPE_FLOAT:
     {
         float fVar;
         m_xVar.GetFloatValue(fVar);
+
         float fCompare;
         if (Asura_StringUtil::GetFloatValue(m_xValue.GetString(), &fCompare)) {
+
+
             m_bCachedResult = IsConditionMet<float>(fVar, fCompare);
             m_fCachedValue = fVar;
             m_bUseCachedVar = true;
             return m_bCachedResult;
+
+
+
+
         } else {
+
             if (pxVar != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERTF(false, "Failed to get float value from \"%s\" (variable \"%S\")", m_xValue.GetString(), pxVar->GetName());
-            } else {
 
+            } else {
 
                 ASURA_ASSERTF(false, "Failed to get float value from \"%s\"", m_xValue.GetString());
             }
@@ -1057,12 +1057,12 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
     default:
 
         ASURA_ASSERT(false, "unsupported variable type");
+
+
         break;
     }
     return true;
 }
-
-
 // match: 0x00F7D040
 template <typename T>
 bool Asura_GUIMenu_ConditionVar::IsConditionMet(T tVarVal, T tCompVal) const

@@ -5,7 +5,7 @@
 
 class Sniper2_LobbySettings;
 
-// pdbx: 0x23580, 1 bytes
+
 class Sniper2_FrontEnd_Lobby {
 public:
     static bool Initialise();
@@ -60,8 +60,9 @@ public:
     static bool Dedicated_CanStartGame() { return CanStartGame(); }
     // match: 0x017DA4E0
     static void Dedicated_RequestStartGame() { RequestStartGame(); }
+
+
     // match: 0x01654C30
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static unsigned int GetDedicatedMapHash() { return s_uDedicatedMapHash; }
     static const Asura_Lobby_ListEntry *Browse_GetListGame(unsigned int uGameIndex);
     static void Browse_ListGameJoin(unsigned int uGameIndex);
@@ -229,7 +230,7 @@ private:
     static float s_fLastLobbyAttributesUpdateTime;
 };
 // guess: Sniper2_Lobby_BinaryData: out-of-line functions in Sniper2_FrontEnd_Lobby.cpp (1)
-// pdbx: 0xA701, 32 bytes
+
 class Sniper2_Lobby_BinaryData {
 public:
     void Reset();
@@ -254,7 +255,8 @@ protected:
     static unsigned int s_uDefaultTimeLimitSecs;
     static unsigned int s_uDefaultScoreLimit;
 };
-// pdbx: 0x9CFB, 48 bytes
+
+
 class Sniper2_LobbySettings {
 public:
     void Reset();
@@ -282,7 +284,7 @@ inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetTimeLimitSecs() { retur
 // match: 0x017DA800
 inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetScoreLimit() { return s_xLobbySettings.m_xBinaryData.m_uScoreLimit; }
 // guess: Sniper2_Lobby_Player_Data: read by 6 modules; narrowest common header (21 readers)
-// pdbx: 0x249B4, 16 bytes
+
 struct Sniper2_Lobby_Player_Data {
     /* 0x0000 */ char m_cReqPlayerSlot;
     /* 0x0001 */ char m_cPlayerLobbyStatus;
