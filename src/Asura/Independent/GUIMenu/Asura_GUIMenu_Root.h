@@ -15,10 +15,11 @@ class Asura_GUIMenu_Widget_Base;
 struct Asura_Message_GUIMenu_Notify;
 class Asura_String;
 class Asura_Vector_2;
+
 // pdbx: 0xEE34, 32 bytes
 class Asura_GUIMenu_Input {
 public:
- // match: 0x00F9A280
+    // match: 0x00F9A280
     Asura_GUIMenu_Input() : m_uButtonPresses(0u), m_xCursorPos(0.0f, 0.0f), m_bUseCursor(false), m_bIsDragging(false), m_bWasDragging(false), m_bDragReleased(false), m_xDragOrigin(0.0f, 0.0f) {  }
     // match: 0x00F9A340
     Asura_Vector_2 GetDrag() const { return (!m_bIsDragging && !m_bDragReleased) ? Asura_Maths::ZeroVector2 : (m_xCursorPos - m_xDragOrigin); }
@@ -35,9 +36,177 @@ public:
 // pdbx: 0xEE3C, 1 bytes
 class Asura_GUIMenu_ToolComment {
 public:
- // match: 0x00FAC480
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FAC480
     Asura_GUIMenu_ToolComment() {}
- // match: 0x00FAC4C0
+    // match: 0x00FAC4C0
     ~Asura_GUIMenu_ToolComment() {}
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 };
@@ -224,12 +393,106 @@ private:
 public:
     virtual ~Asura_GUIMenu_Root(); // vtable +0x00
     virtual void Render(unsigned int) = 0; // vtable +0x04
- // match: 0x00F818C0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F818C0
     virtual void Initialise() { RecurseInitialiseAnimators(false); } // vtable +0x08
     virtual void Update(float fElapsedTime); // vtable +0x0C
     virtual void Copy(const Asura_GUIMenu_Root *pxSource); // vtable +0x10
-    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput); // vtable +0x14
- // match: 0x00FA6900
+    // match: 0x00F7F6A0
+    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput) { return 0; } // vtable +0x14
+    // match: 0x00FA6900
     virtual bool HandleMessage(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0x18
     virtual void CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType); // vtable +0x1C
     void ApplyDisplayConditionSettings();
@@ -238,22 +501,44 @@ public:
     Asura_Vector_2 GetUnscaledLocalPos() const;
     void SetUnscaledLocalPos(const Asura_Vector_2 &xPos);
     Asura_Vector_2 GetScaledWorldPos() const;
-    virtual Asura_Vector_2 GetChildPosOffset() const; // vtable +0x20
-    virtual const Asura_Bounding_Rectangle &GetScaledWorldBounds() const; // vtable +0x24
+
+
+
+
+
+
+
+    // match: 0x00F7F6E0
+    virtual Asura_Vector_2 GetChildPosOffset() const { return Asura_Maths::ZeroVector2; } // vtable +0x20
+
+    // match: 0x00F7F740
+    virtual const Asura_Bounding_Rectangle &GetScaledWorldBounds() const { return m_xScaledWorldBounds; } // vtable +0x24
     virtual void SetUnscaledLocalBounds(const Asura_Bounding_Rectangle &xBounds); // vtable +0x28
-    const Asura_Bounding_Rectangle &GetUnscaledLocalBounds() const;
-    virtual const Asura_Bounding_Rectangle &CalculateDisplayArea(); // vtable +0x2C
-    virtual bool ShouldUpdateDisplayArea() const; // vtable +0x30
- // match: 0x00FD1C30
+
+    // match: 0x00F8AB00
+    const Asura_Bounding_Rectangle &GetUnscaledLocalBounds() const { return m_xUnscaledLocalBounds; }
+
+    // match: 0x00F7F780
+    virtual const Asura_Bounding_Rectangle &CalculateDisplayArea() { return GetScaledWorldBounds(); } // vtable +0x2C
+    // match: 0x00F7F7E0
+    virtual bool ShouldUpdateDisplayArea() const { return false; } // vtable +0x30
+    // match: 0x00FD1C30
     bool IsExcludedFromDisplayArea() const { return GetFlag(0x10000); }
     virtual void Resize(const Asura_Bounding_Rectangle &xBounds); // vtable +0x34
-    virtual void Reposition(const Asura_Vector_2 &xPosition); // vtable +0x38
- // match: 0x016FA9F0
+
+    // match: 0x00F7F820
+    virtual void Reposition(const Asura_Vector_2 &xPosition) { Translate(xPosition - GetScaledWorldPos()); } // vtable +0x38
+    // match: 0x016FA9F0
     void Reposition(const float fX, const float fY) { Reposition(Asura_Vector_2(fX, fY)); }
     virtual void Translate(const Asura_Vector_2 &xOffset); // vtable +0x3C
     void SetScaledWorldBounds(const Asura_Bounding_Rectangle &xBounds);
-    virtual Asura_GUIMenu_Root *GetResizeChild(const unsigned int u); // vtable +0x40
-    virtual unsigned int GetResizeChildCount() const; // vtable +0x44
+
+
+
+    // match: 0x00F7F8B0
+    virtual Asura_GUIMenu_Root *GetResizeChild(const unsigned int u) { return GetContainerItem(u); } // vtable +0x40
+    // match: 0x00F7F910
+    virtual unsigned int GetResizeChildCount() const { return GetContainerCount(); } // vtable +0x44
     void FixupBoundsFromChildren();
     virtual Asura_GUIMenu_Widget_Base *FindSelectableWidgetAtPos(const Asura_Vector_2 &xPos); // vtable +0x48
     bool PageTurnElementExistsAtPos(const Asura_Vector_2 &xPos);
@@ -268,29 +553,51 @@ public:
     void SetColour(unsigned int uRGBAColourValue);
     void SetColourFromRGBA(unsigned int uRGBAColourValue);
     void SetColourFromARGB(unsigned int uARGBColourValue);
- // match: 0x00F9B100
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F9B100
     void SetParentObject(Asura_GUIMenu_Root *pxParent) { m_pxParent = pxParent; }
- // match: 0x00F86F50
+    // match: 0x00F86F50
     Asura_GUIMenu_Root *GetParentObject() const { return m_pxParent; }
-    virtual Asura_GUIMenu_Root *GetParentObjectForIDGeneration() const; // vtable +0x54
+    // match: 0x00F7F970
+    virtual Asura_GUIMenu_Root *GetParentObjectForIDGeneration() const { return m_pxParent; } // vtable +0x54
     Asura_GUIMenu_Menu_Page *FindOwnerMenu() const;
     void ChangeFlag(unsigned int uNewFlag, bool bTF);
     bool GetFlag(unsigned int uFlag) const;
     void ToggleFlag(unsigned int uFlag);
     unsigned int GetFlags() const;
     unsigned int *GetFlagsPtr();
- // match: 0x00FA7430
+
+    // match: 0x00FA7430
     void SetFlags(unsigned int uFlags) { m_uFlags = uFlags; }
- // match: 0x00F80A80
+
+
+
+
+    // match: 0x00F80A80
     bool IsRenderingDisabled() const { return (m_uFlags & 0x100) != 0; }
     void SetRenderingDisabledFlag(bool bDisableRendering, bool bNoAnims);
- // match: 0x00F83C60
+    // match: 0x00F83C60
     bool IsHiddenByConditionVar() const { return (m_uFlags & 512) != 0; }
-    virtual void SetHiddenByConditionVar(bool bTF); // vtable +0x58
- // match: 0x00FA7A90
+    // match: 0x00F7F9B0
+    virtual void SetHiddenByConditionVar(bool bTF) { ChangeFlag(512, bTF); } // vtable +0x58
+    // match: 0x00FA7A90
     unsigned int GetDisplayConditionCount() { return m_xDisplayConditions.m_uNumConditionVars; }
     unsigned int GetDisplayConditionCountIncludingChildren();
- // match: 0x00FBB1D0
+    // match: 0x00FBB1D0
     Asura_GUIMenu_ConditionVarManager *GetDisplayConditions() { return &m_xDisplayConditions; }
     void InitialiseHideAnimations();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion); // vtable +0x5C
@@ -301,28 +608,97 @@ public:
     bool ReadChildObject(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParent);
     void ReadStyleFragsFromChunckStream(Asura_Chunk_Stream &xStream, unsigned int uChunkVersion);
     bool IsActionEnabled(unsigned int uFlags);
- // match: 0x00F813D0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F813D0
     unsigned int GetID() const { return m_uHashID; }
     void SetID(unsigned int uHashID);
-    virtual void ChildIDChanged(unsigned int uOldID, unsigned int uNewID); // vtable +0x60
+    // match: 0x00F7FA10
+    virtual void ChildIDChanged(unsigned int uOldID, unsigned int uNewID) {} // vtable +0x60
     virtual void SetName(const Asura_String &xName); // vtable +0x68
     virtual void SetName(const char *szName); // vtable +0x64
- // match: 0x00F59070
+    // match: 0x00F59070
     unsigned int GetNameHash() const { return m_uHashName; }
     void SetNameHash(const unsigned int);
     void GenerateHashID();
     virtual void ForceGenerateAllSubIDs(); // vtable +0x6C
- // match: 0x00F90DA0
+
+    // match: 0x00F90DA0
     const char *GetNameAsChar() const { return m_xName.GetString(); }
- // match: 0x00FB9E20
+    // match: 0x00FB9E20
     const Asura_String *GetNamePointer() const { return &m_xName; }
     bool HasName();
     const Asura_String GenerateFullyQualifiedName() const;
- // match: 0x00FA6940
+
+
+
+
+
+
+
+    // match: 0x00FA6940
     virtual bool Whisper(const Asura_Message_GUIMenu_Notify *pxNotify) { return false; } // vtable +0x70
     virtual void TextInputEnded(bool Cancelled); // vtable +0x74
     Asura_GUIMenu_Root *FindContainerObject(const unsigned int uHashID) const;
     virtual bool AddToThisContainer(Asura_GUIMenu_Root *pxObject); // vtable +0x78
+
+
+
+
+
+    // match: 0x00F7FA50
     unsigned short GetContainerCount() const { return m_usContainerPartsCount; }
     Asura_GUIMenu_Root *GetContainerItem(unsigned int uIndex) const;
     bool MoveItemToIndex(Asura_GUIMenu_Root *pxObject, unsigned int uIndex);
@@ -330,7 +706,10 @@ public:
     virtual bool IsContainerFull(); // vtable +0x80
     void CheckAndExpandContainerIfNecessary();
     virtual bool IsContainerEmpty(); // vtable +0x84
- // match: 0x00F9E0B0
+
+
+
+    // match: 0x00F9E0B0
     Asura_GUIMenu_Root *FindContainerItemByID(unsigned int uHashID) const { return FindContainerObject(uHashID); }
     Asura_GUIMenu_Root *FindContainerItemByLocalNameHash(unsigned int uHashLocalName, bool bRecurseChildren) const;
     virtual ASURA_TRANSLUCENCY_MODE GetTranslucencyMode() const; // vtable +0x88
@@ -349,7 +728,50 @@ public:
     Asura_GUIMenu_Modifier *GetModifier(unsigned int uIndex) const;
     void CopyModifiers(const Asura_GUIMenu_Root &xSource);
     Asura_GUIMenu_Modifier *FindModifier(ASURA_GUIMENU_MODIFY_TYPE eType);
- // match: 0x00F89280
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F89280
     unsigned char GetAnimatorCount() const { return m_ucAnimatorCount; }
     Asura_GUIMenu_Animator *GetAnimator(unsigned int uIndex) const;
     const Asura_GUIMenu_Animator *GetAnimatorBySequenceHash(unsigned int uHash) const;
@@ -360,28 +782,62 @@ public:
     void RecurseInitialiseAnimators(bool bInitMenuPage);
     Asura_GUIMenu_Animator *AddAnimator(const Asura_GUIMenu_Animator &xAnimator);
     void CopyAnimators(const Asura_GUIMenu_Root &xSource);
- // match: 0x00FB01C0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FB01C0
     void SetPosMode(const unsigned int uAxis, Asura_GUIMenu_Root::Asura_GUIMenu_Anchoring_Flag eFlag) { m_aePosMode[uAxis] = eFlag; }
- // match: 0x00FAADC0
+    // match: 0x00FAADC0
     Asura_GUIMenu_Root::Asura_GUIMenu_Anchoring_Flag GetPosMode(const unsigned int uAxis) const { return m_aePosMode[uAxis]; }
- // match: 0x00FAAE10
+    // match: 0x00FAAE10
     const Asura_Vector_2 &GetPosOrigin() const { return m_xPosOrigin; }
     virtual Asura_Vector_2 GetRelativeDimensionScale(const Asura_Vector_2 &xParentScale) const; // vtable +0x9C
     virtual void ApplyScalingFlagsToChildren(); // vtable +0xA0
     virtual void ApplyAnchoringFlagsToChildren(); // vtable +0xA4
     bool GetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scaling_Flag eFlag) const;
     void SetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scaling_Flag eFlagsToSet, const bool bFlagSet);
- // match: 0x00FA7480
+
+
+
+
+    // match: 0x00FA7480
     unsigned char GetScalingFlags() const { return m_ucScalingFlags; }
- // match: 0x00F81E60
+    // match: 0x00F81E60
     void SetScalingFlags(const unsigned char uFlags) { m_ucScalingFlags = uFlags; }
     unsigned char *GetScalingFlagsPtr();
     void RenderDebugBounds();
     void RenderDebugBounds(unsigned int uColor);
     virtual void ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent, bool bPassToChildren); // vtable +0xA8
     Asura_GUIMenu_Trigger_Collection *GetEditiableTriggerCollection();
-    virtual void RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol); // vtable +0xAC
- // match: 0x00FD25F0
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F7FA90
+    virtual void RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol) {} // vtable +0xAC
+    // match: 0x00FD25F0
     float GetHideTimer() { return m_fHideTimer; }
     Asura_GUIMenu_ConsoleCmd *GetPopulationFunction();
     Asura_GUIMenu_ConsoleCmd *GetVisibilityFunction();
@@ -390,9 +846,11 @@ public:
     void SetPopulationIndex(unsigned int uIndex);
     void SetVisibilityIndex(unsigned int uIndex);
     bool GetPopulationResult();
- // match: 0x00FAAE50
+
+
+    // match: 0x00FAAE50
     bool ShouldApplyPageTurnOffset() const { return m_bPageTurning; }
- // match: 0x00F89B40
+    // match: 0x00F89B40
     static Asura_GUIMenu_Root *GetPopulationObject() { return s_pxPopulationObject; }
     void GetPageTurnLimitsRecursive(float &fMinX, float &fMaxX);
 protected:
@@ -407,7 +865,23 @@ private:
     void AllocateAnimatorArraySpace(unsigned char ucMaxAnimatorCount);
     void AllocateFunctions();
     static void VisibilityCallback(const wchar_t *wszOutput);
-    virtual void (__cdecl *GetStaticPopulationCallback())(const wchar_t *); // vtable +0xB0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F7FAD0
+    virtual void (__cdecl *GetStaticPopulationCallback())(const wchar_t *) { return NULL; } // vtable +0xB0
 public:
 protected:
     /* 0x0004 */ unsigned short m_usType;
@@ -446,8 +920,3 @@ private:
     static bool s_bVisibileFromCallback;
     static Asura_GUIMenu_Root *s_pxPopulationObject;
 };
- // match: 0x00F8AB00
-inline const Asura_Bounding_Rectangle &Asura_GUIMenu_Root::GetUnscaledLocalBounds() const
-{
-    return m_xUnscaledLocalBounds;
-}

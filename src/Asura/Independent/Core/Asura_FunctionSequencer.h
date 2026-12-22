@@ -8,7 +8,6 @@
 
 template <typename T1, typename T2, typename T3> class Asura_ConstIterator_List;
 template <typename T1, typename T2, typename T3> class Asura_Iterator_List;
-
 // pdbx: class template (1 instance in PDB)
 template <typename T> class Asura_FunctionSequencerT;
 template <typename T>
@@ -23,7 +22,8 @@ public:
         FunctionNode(unsigned int, const Asura_Callback_Base<void> &);
         void SetDebugInfo(const char *, const char *, unsigned int);
         void Execute() const;
-        void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; } // match: 0x00CB2340
+        // match: 0x00CB2340
+        void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }
         bool IsEnabled() const;
         const char *GetFunctionString() const;
         const char *GetReadableString() const;
