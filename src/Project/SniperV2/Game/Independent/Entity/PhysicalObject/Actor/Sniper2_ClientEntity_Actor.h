@@ -693,6 +693,7 @@ public:
     bool GetHighPriorityRagdoll() const { return static_cast<bool>(m_bHighPriorityRagdoll); }
     bool Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly);
     bool IsAISniper() const { return m_bIsAISniper; } // match: 0x01553730
+    // match: 0x01734170
     unsigned int GetCurrentAITargetGuid() const { return m_uCurrentAITarget; }
     bool GetIsTankCommander() const { return m_bIsTankCommander; } // match: 0x01572ED0
     bool GetIsTruckDriver() const { return m_bIsTruckDriver; } // match: 0x0154D220
@@ -988,7 +989,6 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
-
 // match: 0x01776010
 inline void Sniper2_ClientEntity_Actor::SetSuppressDamageEffectMessages(bool bSuppress) { m_bSuppressDamageEffectMessages = bSuppress ? 1 : 0; }
 

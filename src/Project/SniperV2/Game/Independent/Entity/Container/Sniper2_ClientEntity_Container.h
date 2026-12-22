@@ -17,6 +17,7 @@ public:
     void SetIgnoredForSurfaceReorientation(bool bIgnore);
     bool IsIgnoredForSurfaceReorientation() const;
     bool IsIgnoredForMoves() const;
+    // match: 0x01721930
     bool IsIgnoredForCover() const { return m_bIgnoreForCover; }
     virtual void ProcessProjectCreateMessageData(unsigned int uNumBytes, const void *pData);
     virtual void PostChangeInitialisation();
@@ -33,7 +34,6 @@ protected:
 public:
     static Sniper2_ClientEntity_Container *FindEntity(unsigned int uGuid);
 };
-
 
 
 

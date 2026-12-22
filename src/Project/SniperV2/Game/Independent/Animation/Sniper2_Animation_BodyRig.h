@@ -157,18 +157,26 @@ public:
     void SetBlinkRate(const float, const float);
     void Blink();
     bool HasTurnLeft45Anim() const { return m_uTurn45LeftAnimHash != 0; }
+    // match: 0x01728990
     bool HasTurnRight45Anim() const { return m_uTurn45RightAnimHash != 0; }
     void RequestTurn(const float fTurnAngle);
     bool IsTurning() const;
     void UpdateCanTurn();
+    // match: 0x017289E0
     bool IsTurretAboutToSettle() const { return m_fIdleTimer + Asura_Timers::GetGameTimeSlice() > s_fTurnIdleTurretTime; }
+    // match: 0x01728A70
     void ResetTurnIdleTimer() { m_fIdleTimer = 0.0f; }
     float GetTurnAnimAngVel() const;
     static void AddConsoleCmdsAndVars();
+    // match: 0x01728AC0
     static float GetStartTurn90Percentage() { return s_fStartTurn90Percentage; }
+    // match: 0x01728B00
     static float GetStartTurn45Percentage() { return s_fStartTurn45Percentage; }
+    // match: 0x01728B40
     static float GetStartTurretBigTurnPercentage() { return s_fStartTurnMountedPercentage; }
+    // match: 0x01728B80
     static float GetStartTurretSmallTurnPercentage() { return s_fStartTurnSmallMountedPercentage; }
+    // match: 0x01728BC0
     static float GetStartTurretSettlePercentage() { return s_fTurretSettleMinPercentage; }
     typedef Asura_Animation_BoneDataModifier PARENT;
 private:
