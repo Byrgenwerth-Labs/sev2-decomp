@@ -156,20 +156,20 @@ public:
     void SetBlinkDuration(const float);
     void SetBlinkRate(const float, const float);
     void Blink();
-    bool HasTurnLeft45Anim() const;
-    bool HasTurnRight45Anim() const;
+    bool HasTurnLeft45Anim() const { return m_uTurn45LeftAnimHash != 0; }
+    bool HasTurnRight45Anim() const { return m_uTurn45RightAnimHash != 0; }
     void RequestTurn(const float fTurnAngle);
     bool IsTurning() const;
     void UpdateCanTurn();
-    bool IsTurretAboutToSettle() const;
-    void ResetTurnIdleTimer();
+    bool IsTurretAboutToSettle() const { return m_fIdleTimer + Asura_Timers::GetGameTimeSlice() > s_fTurnIdleTurretTime; }
+    void ResetTurnIdleTimer() { m_fIdleTimer = 0.0f; }
     float GetTurnAnimAngVel() const;
     static void AddConsoleCmdsAndVars();
-    static float GetStartTurn90Percentage();
-    static float GetStartTurn45Percentage();
-    static float GetStartTurretBigTurnPercentage();
-    static float GetStartTurretSmallTurnPercentage();
-    static float GetStartTurretSettlePercentage();
+    static float GetStartTurn90Percentage() { return s_fStartTurn90Percentage; }
+    static float GetStartTurn45Percentage() { return s_fStartTurn45Percentage; }
+    static float GetStartTurretBigTurnPercentage() { return s_fStartTurnMountedPercentage; }
+    static float GetStartTurretSmallTurnPercentage() { return s_fStartTurnSmallMountedPercentage; }
+    static float GetStartTurretSettlePercentage() { return s_fTurretSettleMinPercentage; }
     typedef Asura_Animation_BoneDataModifier PARENT;
 private:
     Sniper2_Animation_BodyRig &operator=(const Sniper2_Animation_BodyRig &);

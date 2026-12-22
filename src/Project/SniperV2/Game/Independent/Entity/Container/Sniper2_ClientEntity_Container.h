@@ -17,7 +17,7 @@ public:
     void SetIgnoredForSurfaceReorientation(bool bIgnore);
     bool IsIgnoredForSurfaceReorientation() const;
     bool IsIgnoredForMoves() const;
-    bool IsIgnoredForCover() const;
+    bool IsIgnoredForCover() const { return m_bIgnoreForCover; }
     virtual void ProcessProjectCreateMessageData(unsigned int uNumBytes, const void *pData);
     virtual void PostChangeInitialisation();
     const Asura_ClientContainerInstance_Mesh *FindFromUniqueID_Mesh(unsigned int uUniqueID) const;
