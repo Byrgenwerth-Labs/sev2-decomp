@@ -335,6 +335,8 @@ protected:
 
 
 
+
+
     // match: 0x00B6A9C0
     unsigned int *GetStorage() { return m_pxStorageArray; }
     // match: 0x00B6A800
@@ -354,8 +356,6 @@ private:
     unsigned int m_uCapacity;
     unsigned int m_uStorageArraySize;
 };
-
-
 
 
 
