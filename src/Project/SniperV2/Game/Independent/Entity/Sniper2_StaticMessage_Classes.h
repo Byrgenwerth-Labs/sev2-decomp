@@ -2,7 +2,6 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Entity/StaticMessages/Asura_StaticMessage_ClassesBase.h"
-
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
@@ -12,8 +11,7 @@ public:
         CURRENT_CHUNK_VERSION = 3,
     };
     void Initialise(Asura_StaticMessage *pxMessage);
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const; void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     // match: 0x014F1000
     bool GetIsSuccess() const { return m_bIsSuccess; }
     // match: 0x014F1040
@@ -22,11 +20,13 @@ public:
     unsigned int GetEndGameState() const { return m_uEndGameState; }
     // match: 0x014F06F0
     bool GetDisableFade() const { return m_bDisableFade; }
-    void SetIsSuccess(bool bSuccess);
     void SetTextHashID(unsigned int);
-    void SetEndGameState(unsigned int uEndGameState);
+    // match: 0x014F8C50
+    void SetEndGameState(unsigned int uEndGameState) { m_uEndGameState = uEndGameState; }
     void SetDisableFade(bool);
     typedef Asura_StaticMessage_Base PARENT;
+    // match: 0x014F8C00
+    void SetIsSuccess(bool bSuccess) { m_bIsSuccess = bSuccess; }
 private:
     /* 0x0000 */ bool m_bIsSuccess;
     /* 0x0004 */ unsigned int m_uTextHashID;

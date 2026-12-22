@@ -102,13 +102,14 @@ protected:
     float DistanceToObject(const Asura_Vector_3 &xStartPos, float fmaxDist, const Asura_Vector_3 &xDir, float fStartDist, bool bEnvOnly, Asura_Vector_3 *pxOutputNormal);
 public:
     static void Initialise(bool bForce);
-    static void ShutDown();
     static bool AreContextMovePrompted();
     static unsigned int GetMoveColour(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE);
     static Asura_Vector_3 GetIncapacitatedPickupLeftOffsetVec();
     static Asura_Vector_3 GetIncapacitatedPickupRightOffsetVec();
     static void AddConsoleVars();
     static bool s_bContextMovePrompted;
+    // match: 0x014F5A10
+    static void ShutDown() { s_bContextParamInitialised = false; }
 protected:
     void SendStartMoveRequest();
     void RequestEndOfCoverMove(bool bFloorCheck, bool bTopCheck, bool bBottomCheck, bool bAtRightEnd);
@@ -267,6 +268,5 @@ protected:
     static Asura_AVector3 s_xTurretBigTurn;
     static unsigned int s_uMoveColours[34];
 };
-
 // pdbx: class templates owned here that were not generalised:
 //   ASURA_STATIC_ASSERTION_FAILURE (1 instance: only 1 complete instance (cannot distinguish template parameter from fixed types))

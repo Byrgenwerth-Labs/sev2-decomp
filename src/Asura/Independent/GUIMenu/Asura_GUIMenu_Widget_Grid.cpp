@@ -189,8 +189,8 @@ bool Asura_GUIMenu_Widget_Grid::UpdateScrollbar(Asura_GUIMenu_Element_Path *pxPa
     }
     return false;
 }
-
 // match: 0x00FCC290
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Asura_GUIMenu_Widget_Grid::ProcessInputActivity(const Asura_GUIMenu_Input &xInput)
 {
     if (IsHiddenByConditionVar() == true) {
