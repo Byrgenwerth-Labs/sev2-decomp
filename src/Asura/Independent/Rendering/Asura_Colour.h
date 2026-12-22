@@ -95,27 +95,27 @@ public:
         m_fB = Asura_Maths::ClampToRange(m_fB, 0.0f, 1.0f);
         m_fA = Asura_Maths::ClampToRange(m_fA, 0.0f, 1.0f);
     }
+    // match: 0x011EB0B0
+    float GetLuminance() const
+    {
+        return 0.3f * m_fR + 0.59f * m_fG + 0.11f * m_fB;
+    }
+    // match: 0x011EAF90
+    void ClampLuminance(float fMaxLuminance)
+    {
+        ASURA_ASSERT(fMaxLuminance > 0.0f, "Luminance can't be -ve");
 
+        const float fLum = GetLuminance();
 
-    float GetLuminance() const;
+        if (fLum > fMaxLuminance)
+        {
+            const float fScale = fMaxLuminance / fLum;
 
-
-
-
-    void ClampLuminance(float fMaxLuminance);
-
-
-
-
-
-
-
-
-
-
-
-
-
+            m_fR *= fScale;
+            m_fG *= fScale;
+            m_fB *= fScale;
+        }
+    }
 
 
     // match: 0x00CFDFA0
@@ -196,3 +196,25 @@ public:
     float m_fB;
     float m_fA;
 };
+// match: 0x00FD3D40
+inline unsigned int Asura_RGBA::ToUIntRGBA(bool bClamp) const
+{
+    unsigned int uColour;
+
+    if (bClamp)
+    {
+        uColour = Asura_Maths::FloatToInt(Asura_Maths::ClampToRange(m_fR, 0.0f, 1.0f) * 255.0f); uColour <<= 8;
+        uColour += Asura_Maths::FloatToInt(Asura_Maths::ClampToRange(m_fG, 0.0f, 1.0f) * 255.0f); uColour <<= 8;
+        uColour += Asura_Maths::FloatToInt(Asura_Maths::ClampToRange(m_fB, 0.0f, 1.0f) * 255.0f); uColour <<= 8;
+        uColour += Asura_Maths::FloatToInt(Asura_Maths::ClampToRange(m_fA, 0.0f, 1.0f) * 255.0f);
+    }
+    else
+    {
+        uColour = Asura_Maths::FloatToInt(m_fR * 255.0f); uColour <<= 8;
+        uColour += Asura_Maths::FloatToInt(m_fG * 255.0f); uColour <<= 8;
+        uColour += Asura_Maths::FloatToInt(m_fB * 255.0f); uColour <<= 8;
+        uColour += Asura_Maths::FloatToInt(m_fA * 255.0f);
+    }
+
+    return uColour;
+}

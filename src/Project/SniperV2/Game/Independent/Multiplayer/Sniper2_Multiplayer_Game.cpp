@@ -732,9 +732,9 @@ bool Sniper2_Multiplayer_Game::CheckEmptyGame()
 
     return false;
 }
+
 // match: 0x017ACE00
-bool Sniper2_Multiplayer_Game::CheckAnyPlayerDied()
-{
+bool Sniper2_Multiplayer_Game::CheckAnyPlayerDied() {
     Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true);
     while (!xIt.Done()) {
 

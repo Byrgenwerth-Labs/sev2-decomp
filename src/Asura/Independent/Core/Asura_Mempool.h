@@ -765,36 +765,36 @@ public:
 
         return m_pxHandleList->IsActiveHandle(iHandle) ? &m_pxElementPool[iHandle] : NULL;
     }
+    // match: 0x01027170
+    void Traverse(void (__cdecl *pfnCallback)(T *))
+    {
+        Asura_Tracking_Handle_List_Iterator xTraversePosition = m_pxHandleList->GetIterator();
+        xTraversePosition.Begin();
 
-    void Traverse(void (__cdecl *)(T *, void *), void *);
-    void Traverse(void (__cdecl *)(T *));
+        while (!xTraversePosition.End()) {
+
+            pfnCallback(&m_pxElementPool[xTraversePosition.GetCurrentHandle()]);
+            xTraversePosition.Next();
+        }
+    }
+    // match: 0x01027270
+    void Traverse(void (__cdecl *pfnCallback)(T *, void *), void *pData)
+    {
+        Asura_Tracking_Handle_List_Iterator xTraversePosition = m_pxHandleList->GetIterator();
+        xTraversePosition.Begin();
+
+        while (!xTraversePosition.End()) {
+
+            pfnCallback(&m_pxElementPool[xTraversePosition.GetCurrentHandle()], pData);
+            xTraversePosition.Next();
+        }
+    }
 
     T *m_pxElementPool;
     Asura_Tracking_Handle_List *m_pxHandleList;
     int m_iLowestHandle;
     Asura_TrackingHandlePool_Node *m_pxNextNode;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1002,32 +1002,32 @@ public:
         }
         return NULL;
     }
-    void Traverse(void (__cdecl *)(T *, void *), void *);
-    void Traverse(void (__cdecl *)(T *));
     bool ContainsHandle(int);
+    // match: 0x01026A00
+    void Traverse(void (__cdecl *pfnCallback)(T *))
+    {
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
 
+        while (pxNode) {
+
+            pxNode->Traverse(pfnCallback);
+
+            pxNode = pxNode->m_pxNextNode;
+        }
+    }
+    // match: 0x01026A80
+    void Traverse(void (__cdecl *pfnCallback)(T *, void *), void *pData)
+    {
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
+
+        while (pxNode) {
+
+            pxNode->Traverse(pfnCallback, pData);
+
+            pxNode = pxNode->m_pxNextNode;
+        }
+    }
 private:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

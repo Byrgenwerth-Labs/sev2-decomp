@@ -655,8 +655,8 @@ bool Asura_GUIMenu_Menu_Page::CanRecieveInputWhenNotSelected() const
     return (GetMenuPageFlags() & 2048) != 0;
 }
 
-
 // match: 0x00F99700
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Asura_GUIMenu_Menu_Page::ProcessInputActivity(const Asura_GUIMenu_Input &xInput)
 {
 

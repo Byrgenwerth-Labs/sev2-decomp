@@ -17,7 +17,7 @@
 #include "Network/Online/Asura_Matchmaking_System.h"
 #include "Network/Online/Asura_Party.h"
 #include "Network/Steamworks/Asura_PC_Steamworks.h"
-#include "Network/Asura_Network_Session.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Network/Asura_NetworkUtilities.h"
 #include "Network/Asura_NetLinkManager.h"
 #include "Network/Asura_NetTransport_System.h"

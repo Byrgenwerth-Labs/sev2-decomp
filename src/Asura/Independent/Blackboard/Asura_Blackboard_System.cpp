@@ -65,9 +65,9 @@ void Asura_Blackboard_System::Reset()
 {
     s_pxInstance->ResetThis();
 }
+
 // match: 0x013D1BE0
-void Asura_Blackboard_System::Shutdown()
-{
+void Asura_Blackboard_System::Shutdown() {
     s_pxInstance->ShutdownThis();
 
     delete s_pxInstance;

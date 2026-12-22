@@ -342,7 +342,7 @@ public:
     void RestoreHealth();
     void RegenHealth();
     bool IsImmuneToRegularDamage() const;
-    void ActivateBulletCamInvulnerability();
+    void ActivateBulletCamInvulnerability() { m_fInvulnerabilityTimer = m_fPostBulletCamInvulnerabilityTime; } // match: 0x01774620
     // match: 0x01544E80
     float GetIncapacitatedTimer() const { return m_fIncapacitatedTimer; }
     void SetIncapacitatedTimer();
@@ -449,8 +449,8 @@ public:
     float GetResuscitationTimer() const { return m_fResuscitationTimer; } // match: 0x01544FF0
     // match: 0x01545030
     bool IsBeingResuscitated() const { return m_uResuscitationSource != ASURA_GUID_UNREGISTERED || m_fPostResuscitationDelay > 0.0f; }
-    void SetResuscitationTarget(unsigned int uTarget);
-    bool IsResuscitating() const;
+    void SetResuscitationTarget(unsigned int uTarget) { m_uResuscitationTarget = uTarget; } // match: 0x01493890
+    bool IsResuscitating() const { return m_uResuscitationTarget != ASURA_GUID_UNREGISTERED; } // match: 0x01493A70
     static const Asura_String &GetStanceTypeString(unsigned int uType);
     static void AddConsoleCmdsAndVars();
     static void AllowAllSounds(bool bAllow);

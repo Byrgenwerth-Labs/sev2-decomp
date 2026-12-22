@@ -76,7 +76,7 @@ public:
     virtual void UpdateBoundingBox();
     virtual unsigned int GetCollisionGroupsToCollideWith();
     virtual bool ShouldIgnoreHandle(int iHandleToIgnore);
-    void SetBrain(Sniper2_Brain_Vehicle *pxBrain);
+    void SetBrain(Sniper2_Brain_Vehicle *pxBrain) { m_pxBrain = pxBrain; } // match: 0x01462F20
 protected:
     /* 0x005C */ Sniper2_Brain_Vehicle *m_pxBrain;
 };

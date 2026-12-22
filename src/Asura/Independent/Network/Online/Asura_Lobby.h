@@ -334,7 +334,7 @@ public:
     static bool IsAutomatching();
     static void SetNumPlayersBeingWaitedFor(unsigned int uNumPlayers);
     static unsigned int GetNumPlayersBeingWaitedFor();
-    static unsigned int GetNumSearchResults();
+    static unsigned int GetNumSearchResults() { return s_uNumSearchResults; } // match: 0x010B9E90
     static const Asura_Lobby_ListEntry &GetSearchResultByIndex(unsigned int uIndex, bool bIndexIsSorted);
     static void SetProjectSearchResultComparator(int (__cdecl *pfnComparator)(const Asura_Lobby_ListEntry &, const Asura_Lobby_ListEntry &));
     static bool GetUnsortedSearchResultIndex(unsigned int &uIndex);
@@ -361,7 +361,7 @@ public:
     static ASURA_LOBBY_GAMESTATE GetGameState();
     // match: 0x010370E0
     static ASURA_LOBBY_STATE GetState() { return s_eLobbyState; }
-    static ASURA_LOBBY_SEARCHSTATE GetSearchState();
+    static ASURA_LOBBY_SEARCHSTATE GetSearchState() { return s_eSearchState; } // match: 0x010B9ED0
     // match: 0x0109E270
     static int GetErrorCode() { return s_iNetworkDisconnectReason; }
     static void ClearErrorCode();
@@ -1117,7 +1117,7 @@ public:
     bool IsRanked() const;
     bool IsBlacklisted() const;
     short GetPing() const;
-    const wchar_t *GetDescription() const;
+    const wchar_t *GetDescription() const { return m_awcDescription; } // match: 0x010BAFC0
     const Asura_Lobby_Attributes &GetAttributes() const;
     /* 0x0030 */ wchar_t m_awcDescription[40];
     /* 0x0080 */ unsigned int m_uNumPlayers;
