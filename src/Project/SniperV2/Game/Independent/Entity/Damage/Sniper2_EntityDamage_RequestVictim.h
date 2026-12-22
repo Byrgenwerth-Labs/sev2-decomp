@@ -73,7 +73,7 @@ public:
     Sniper2_EntityDamage_RequestVictim(const Sniper2_EntityDamage_RequestVictim &);
     Sniper2_EntityDamage_RequestVictim &operator=(const Sniper2_EntityDamage_RequestVictim &xOther);
     bool Apply();
-    unsigned int GetEntityToDamage() const;
+    unsigned int GetEntityToDamage() const { return m_uEntityToDamage; } // match: 0x01602FB0
 
 
 
