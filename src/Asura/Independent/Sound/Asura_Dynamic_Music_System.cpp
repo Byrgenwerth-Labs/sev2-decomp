@@ -1323,8 +1323,8 @@ void Asura_Dynamic_Music_System::Update_Resuming()
 
         case RESUME_STATE_NONE: return;
         case RESUME_STATE_LOADING: return;
-
         case RESUME_STATE_CREATING: {
+
 
             for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
 
@@ -1337,9 +1337,9 @@ void Asura_Dynamic_Music_System::Update_Resuming()
 
             return;
         }
-
-
         case RESUME_STATE_PREPARING: {
+
+
 
             bool bStillResuming = false;
 
@@ -1371,10 +1371,10 @@ void Asura_Dynamic_Music_System::Update_Resuming()
                     }
                 }
             }
-
-            break;
         }
+            break;
         default: {
+
 
             ASURA_ASSERT(false, "Unhandled case in dynamic music resume state");
             break;
@@ -2282,8 +2282,8 @@ void Asura_Dynamic_Music_System::Stop()
 
 
 
+
 // match: 0x011A5580
-// stop: relocation CRC 0xA65060E4 vs 0xDB0D08DB (data CRC and all bytes/referents match; ucIgnore scope numbering)
 void Asura_Dynamic_Music_System::Debug_GetCompactInfo(char *const szTrackName, char *const szTriggerSummmary, unsigned int uSizeOfBuffers)
 {
     if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
@@ -2296,43 +2296,43 @@ void Asura_Dynamic_Music_System::Debug_GetCompactInfo(char *const szTrackName, c
         Asura_PrintfToBfr(szTrackName, "Track: %s", uSizeOfBuffers, true, s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetName());
     }
 
-    if (!s_pxCurrentTrigger) {
-
+    if (!s_pxCurrentTrigger)
+    {
         Asura_StringUtil::Copy(szTriggerSummmary, "No trigger active", uSizeOfBuffers);
-
-        return;
     }
-    Asura_Dynamic_Music_Trigger_Data *pxData = GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
+    else
+    {
+        Asura_Dynamic_Music_Trigger_Data *pxData = GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
 
-    if (pxData) {
+        if (pxData) {
 
-        if (s_pxCurrentTrigger->m_fTriggerTime > 0.0f) {
+            if (s_pxCurrentTrigger->m_fTriggerTime > 0.0f) {
 
-            switch (pxData->m_eType) {
+                switch (pxData->m_eType) {
 
-                case DYNAMIC_MUSIC_TRIGGER_TRANSITION: Asura_PrintfToBfr(szTriggerSummmary, "Transition trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
-                case DYNAMIC_MUSIC_TRIGGER_PLAY: Asura_PrintfToBfr(szTriggerSummmary, "Play trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
-                case DYNAMIC_MUSIC_TRIGGER_STOP: Asura_PrintfToBfr(szTriggerSummmary, "Stop trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
-                case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: Asura_PrintfToBfr(szTriggerSummmary, "Join/Release trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
-                case DYNAMIC_MUSIC_NUM_TRIGGER_TYPES: {
-                    ASURA_ASSERT(false, "Unknown trigger type");
+                    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: Asura_PrintfToBfr(szTriggerSummmary, "Transition trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
+                    case DYNAMIC_MUSIC_TRIGGER_PLAY: Asura_PrintfToBfr(szTriggerSummmary, "Play trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
+                    case DYNAMIC_MUSIC_TRIGGER_STOP: Asura_PrintfToBfr(szTriggerSummmary, "Stop trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
+                    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: Asura_PrintfToBfr(szTriggerSummmary, "Join/Release trigger active (%.1f Secs)", uSizeOfBuffers, true, s_pxCurrentTrigger->m_fTriggerTime); break;
+                case DYNAMIC_MUSIC_NUM_TRIGGER_TYPES:
+                        ASURA_ASSERT(false, "Unknown trigger type");
+
                 }
-            }
-        } else {
+            } else {
 
-            switch (pxData->m_eType) {
+                switch (pxData->m_eType) {
 
-                case DYNAMIC_MUSIC_TRIGGER_TRANSITION: Asura_StringUtil::Copy(szTriggerSummmary, "Transition trigger active (waiting)", uSizeOfBuffers); break;
-                case DYNAMIC_MUSIC_TRIGGER_PLAY: Asura_StringUtil::Copy(szTriggerSummmary, "Play trigger active (waiting)", uSizeOfBuffers); break;
-                case DYNAMIC_MUSIC_TRIGGER_STOP: Asura_StringUtil::Copy(szTriggerSummmary, "Stop trigger active (waiting)", uSizeOfBuffers); break;
-                case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: Asura_StringUtil::Copy(szTriggerSummmary, "Join/Release trigger active (waiting)", uSizeOfBuffers); break;
-                case DYNAMIC_MUSIC_NUM_TRIGGER_TYPES: {
-                    ASURA_ASSERT(false, "Unknown trigger type");
+                    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: Asura_StringUtil::Copy(szTriggerSummmary, "Transition trigger active (waiting)", uSizeOfBuffers); break;
+                    case DYNAMIC_MUSIC_TRIGGER_PLAY: Asura_StringUtil::Copy(szTriggerSummmary, "Play trigger active (waiting)", uSizeOfBuffers); break;
+                    case DYNAMIC_MUSIC_TRIGGER_STOP: Asura_StringUtil::Copy(szTriggerSummmary, "Stop trigger active (waiting)", uSizeOfBuffers); break;
+                    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: Asura_StringUtil::Copy(szTriggerSummmary, "Join/Release trigger active (waiting)", uSizeOfBuffers); break;
+                case DYNAMIC_MUSIC_NUM_TRIGGER_TYPES:
+                        ASURA_ASSERT(false, "Unknown trigger type");
+
                 }
             }
         }
     }
-
 }
 
 // match: 0x011A5940
@@ -2462,8 +2462,8 @@ void Asura_Dynamic_Music_System::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura
 void Asura_Dynamic_Music_System::HandleMessage(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
-
         case ASURA_MSG_DYNAMIC_MUSIC_TRIGGER: {
+
 
             const Asura_MsgData_DynamicMusic_Trigger *pxData = static_cast<const Asura_MsgData_DynamicMusic_Trigger *>(pxMessage->GetData());
 
@@ -2475,11 +2475,11 @@ void Asura_Dynamic_Music_System::HandleMessage(const Asura_Message *pxMessage)
 
 
             ActivateTrigger(pxData->m_uTriggerHash, NULL);
-
-            break;
         }
-
+            break;
         case ASURA_MSG_DYNAMIC_MUSIC_AUTOMATION: {
+
+
 
             ASURA_ASSERT(Asura_Network::IsServer(), "DMS Automation should only run on the server");
 

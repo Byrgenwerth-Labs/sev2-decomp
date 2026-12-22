@@ -115,23 +115,23 @@ void Asura_Dynamic_Music_Layer_Transition_Trigger_Data::ReadFromChunkStream(Asur
     } else {
         m_xPrevTrackAmplitude.ReadFromChunkStream(xStream);
         m_xNewTrackAmplitude.ReadFromChunkStream(xStream);
+        {
+            const float fCheck1 = m_xPrevTrackAmplitude.Evaluate(0.0f);
+            const float fCheck2 = m_xNewTrackAmplitude.Evaluate(0.0f);
+            if (fCheck1 < -1.0f || fCheck1 > 10.0f || fCheck2 < -1.0f || fCheck2 > 10.0f) {
+                m_xPrevTrackAmplitude.ClearControlPoints();
+                m_xPrevTrackAmplitude.AddControlPoint(0.0f, 1.0f);
+                m_xPrevTrackAmplitude.AddControlPoint(5.0f, 0.0f);
+                m_xPrevTrackAmplitude.AddControlPoint(60.0f, 0.0f);
 
-        const float fCheck1 = m_xPrevTrackAmplitude.Evaluate(0.0f);
-        const float fCheck2 = m_xNewTrackAmplitude.Evaluate(0.0f);
-        if (fCheck1 < -1.0f || fCheck1 > 10.0f || fCheck2 < -1.0f || fCheck2 > 10.0f) {
-            m_xPrevTrackAmplitude.ClearControlPoints();
-            m_xPrevTrackAmplitude.AddControlPoint(0.0f, 1.0f);
-            m_xPrevTrackAmplitude.AddControlPoint(5.0f, 0.0f);
-            m_xPrevTrackAmplitude.AddControlPoint(60.0f, 0.0f);
-
-            m_xNewTrackAmplitude.ClearControlPoints();
-            m_xNewTrackAmplitude.AddControlPoint(0.0f, 0.0f);
-            m_xNewTrackAmplitude.AddControlPoint(1.0f, 0.0f);
-            m_xNewTrackAmplitude.AddControlPoint(5.0f, 1.0f);
-            m_xNewTrackAmplitude.AddControlPoint(60.0f, 1.0f);
+                m_xNewTrackAmplitude.ClearControlPoints();
+                m_xNewTrackAmplitude.AddControlPoint(0.0f, 0.0f);
+                m_xNewTrackAmplitude.AddControlPoint(1.0f, 0.0f);
+                m_xNewTrackAmplitude.AddControlPoint(5.0f, 1.0f);
+                m_xNewTrackAmplitude.AddControlPoint(60.0f, 1.0f);
+            }
         }
     }
-
     if (iVersion >= 2) {
         xStream >> m_bUseIntro;
         for (int i = 0; i < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; i++) {

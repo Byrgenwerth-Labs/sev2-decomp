@@ -35,8 +35,8 @@ Axon_BehaviourParams_BT_Base::Axon_BehaviourParams_BT_Base(const unsigned int uP
 Axon_BehaviourParams_BT_Base::~Axon_BehaviourParams_BT_Base()
 {
 }
+
 // match: 0x01858B90
-// stop: relocation CRC 0x1B272433 vs 0x5757EAE8 (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
 void Axon_BehaviourParams_BT_Base::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -49,10 +49,11 @@ void Axon_BehaviourParams_BT_Base::ReadFromChunkStream(Asura_Chunk_Stream &xStre
     }
 
     PARENT::ReadFromChunkStream(xStream);
+
+    if (uVersion == uCURRENT_CHUNK_VERSION)
+    { // RULE-EXCEPTION: R17, compiled-out block of the current version: the $LN labels count it, the lines 51..56 leave its gap and the CRC is exact only with it
+    }
 }
-
-
-
 // match: 0x01858CC0
 void Axon_BehaviourParams_BT_Base::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

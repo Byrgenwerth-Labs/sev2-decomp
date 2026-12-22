@@ -315,36 +315,36 @@ void Asura_Message_Container_Create::FillOut(Asura_Container_Create_Stream &xStr
 
     if (m_ucNumProjectBytes > 0)
     {
-
-
         char szBuffer[256];
+
+
         xStream.Read(m_ucNumProjectBytes, szBuffer);
         pxClient->ProcessProjectCreateMessageData(m_ucNumProjectBytes, szBuffer);
     }
 
 
     Asura_Container_System::SetDoingCreate(true);
-
-    const bool bChanged = pxClient->SetInputState(xInputState, fServerTime);
-    if (bChanged)
     {
+        const bool bChanged = pxClient->SetInputState(xInputState, fServerTime);
+        if (bChanged)
+        {
 
-        pxClient->ProcessStateChange();
+            pxClient->ProcessStateChange();
+        }
+
+
+        if (m_ucNumOverrideStates > 0)
+        {
+            pxClient->ProcessOverrideStates(m_ucNumOverrideStates, xStream, fServerTime);
+        }
+
+
+
+        if (m_ucNumForcedOffInstances > 0)
+        {
+            pxClient->ProcessForcedOffInstanceParam(m_ucNumForcedOffInstances, xStream, fServerTime);
+        }
     }
-
-
-    if (m_ucNumOverrideStates > 0)
-    {
-        pxClient->ProcessOverrideStates(m_ucNumOverrideStates, xStream, fServerTime);
-    }
-
-
-
-    if (m_ucNumForcedOffInstances > 0)
-    {
-        pxClient->ProcessForcedOffInstanceParam(m_ucNumForcedOffInstances, xStream, fServerTime);
-    }
-
     Asura_Container_System::SetDoingCreate(false);
 
 

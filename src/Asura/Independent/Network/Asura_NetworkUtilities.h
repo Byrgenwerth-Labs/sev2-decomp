@@ -113,12 +113,12 @@ public:
     {
         Asura_NetworkUtilities::GetInstance()->API_ClearID(*this);
     }
-    bool FillWithLocalPlayer();
 
-
+    // match: 0x0106E820
+    bool FillWithLocalPlayer() {
+        return Asura_NetworkUtilities::GetInstance()->API_FillIDWithLocalPlayer(*this);
+    }
     // match: 0x0103ABD0
-
-
     void ChangeByteOrder()
     {
 

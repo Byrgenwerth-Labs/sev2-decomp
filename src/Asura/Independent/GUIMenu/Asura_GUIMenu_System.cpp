@@ -3054,10 +3054,10 @@ void Asura_GUIMenu_System::RemoveWidgetFromSearchCache(unsigned int uWidgetHash)
 
 bool Asura_GUIMenu_System::ShouldPause()
 {
-    unsigned int u;
-    u = 0u;
-    for (; u < s_uMenuPageCount; u = u + 1) {
+    for (unsigned int u = 0u; u < s_uMenuPageCount; u = u + 1) {
+
         if (IsMenuPageActive(u)) {
+
             if (s_apxMenuPages[u]->ShouldPause()) {
 
                 return true;
@@ -4772,13 +4772,16 @@ void Asura_GUIMenu_System::DeferLayersOpeningMenuPage(Asura_GUIMenu_Menu_Page *p
 bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    Asura_GUIMenu_System::RenderUpdatePageData *pxWaitingData;
+
+
+
     pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxMenu);
+
     if (pxData != NULL && pxData->m_pxWaitingForPageToClose != NULL) {
 
 
 
-        pxWaitingData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxData->m_pxWaitingForPageToClose);
+        Asura_GUIMenu_System::RenderUpdatePageData *pxWaitingData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxData->m_pxWaitingForPageToClose);
 
         if (pxWaitingData != NULL && pxWaitingData->m_uActivationCount > 0u) {
 
@@ -4796,9 +4799,6 @@ bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 
     return false;
 }
-
-
-
 // match: 0x00FBC9F0
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageWaitingToClose(Asura_GUIMenu_Menu_Page *pxMenu)
 {
@@ -4924,19 +4924,19 @@ void Asura_GUIMenu_System::UpdateSoundEntries()
 // match: 0x00FBD0A0
 void Asura_GUIMenu_System::DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
 {
-    Asura_Message_GUIMenu_Notify xMessage;
     if (pxRoot != NULL) {
+        Asura_Message_GUIMenu_Notify xMessage;
+
+
         xMessage.uToID = pxRoot->GetID();
         xMessage.uFromID = uFrom;
         xMessage.uActionType = uActionType;
         xMessage.WidgetType = uWidgetType;
         xMessage.uData = uData;
+
         pxRoot->Whisper(&xMessage);
     }
 }
-
-
-
 // match: 0x00FBD170
 void Asura_GUIMenu_System::DispatchMessageA(unsigned int uTo, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
 {
