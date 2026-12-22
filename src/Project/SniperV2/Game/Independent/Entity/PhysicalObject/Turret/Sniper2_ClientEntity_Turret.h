@@ -51,7 +51,7 @@ public:
     virtual bool IsLocalPlayer() const;
     // match: 0x015FBA40
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
-
+    // match: 0x015A8060
     Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler() { return m_pxTurretAnimationHandler; }
     const Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler() const;
     virtual void Update();

@@ -59,10 +59,10 @@ public:
     virtual bool Start(const bool bLoopAtEnd, Asura_Animation &xAnimation);
     virtual bool Update(const float fTimeStep);
     virtual void StopLoopedAnims();
-
     float GetParametricStartTime();
+    // match: 0x0159D350
     float GetParametricEndTime() { return m_fParametricEndTime; }
-
+    // match: 0x0159D670
     bool AlwaysReCalculateFinalMovementOffset() const { return m_bAlwaysReCalculateFinalMovementOffset; }
     void SetPlayInMovementGroup(bool bSet) { m_bPlayInMovementGroup = bSet; }
     // match: 0x0159F160

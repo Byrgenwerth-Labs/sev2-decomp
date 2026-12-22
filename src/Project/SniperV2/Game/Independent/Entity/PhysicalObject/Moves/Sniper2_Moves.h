@@ -124,8 +124,8 @@ protected:
 
 
 
-
-    float GetParametricTimer() const { return m_pxSniper2AnimationData ? m_pxSniper2AnimationData->GetParametricTimer() : 0.0f; } // match: 0x015A0D30
+    // match: 0x015A0D30
+    float GetParametricTimer() const { return m_pxSniper2AnimationData ? m_pxSniper2AnimationData->GetParametricTimer() : 0.0f; }
     float GetTweenInDuration() const;
     float GetTweenOutDuration() const;
     float GetAnimationDuration() const { return m_pxSniper2AnimationData ? m_pxSniper2AnimationData->GetAnimationDuration() : 0.0f; } // match: 0x0159E700
@@ -206,18 +206,18 @@ public:
 
 
 
-
 // vtable: 0x019E3050
 class Sniper2_Generic_Move : public Sniper2_Move {
 public:
     Sniper2_Generic_Move(Asura_Movement_System &xParentSystem, const unsigned int uHash);
-    virtual bool Start(const Asura_Msg_Move *pxStartMsg) { return Start(pxStartMsg, true); } // match: 0x015A0760
+    // match: 0x015A0760
+    virtual bool Start(const Asura_Msg_Move *pxStartMsg) { return Start(pxStartMsg, true); }
     bool Start(const Asura_Msg_Move *pxStartMsg, bool bIgnoreCover);
     virtual Asura_Move *Update();
     virtual void Finish();
     virtual void Abort();
-
-    virtual const char *GetName() const { return "Sniper2_Generic_Move"; } // match: 0x015A07C0
+    // match: 0x015A07C0
+    virtual const char *GetName() const { return "Sniper2_Generic_Move"; }
 protected:
     void MakeCleanFinish();
     /* 0x0080 */ float m_fTweenInDuration;
@@ -514,17 +514,16 @@ private:
 
 
 
-
 // vtable: 0x019E3108
 class Sniper2_Move_Prone_EdgeTurn : public Sniper2_Move {
 public:
     Sniper2_Move_Prone_EdgeTurn(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
-    virtual const char *GetName() const { return "Sniper2_Move_Prone_EdgeTurn"; } // match: 0x015A1080
+    // match: 0x015A1080
+    virtual const char *GetName() const { return "Sniper2_Move_Prone_EdgeTurn"; }
     static unsigned int GetStaticHash() { return 0x6C39587; } // match: 0x015A10C0
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -544,7 +543,8 @@ public:
     Sniper2_Move_GrabBody(Asura_Movement_System &, const unsigned int);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual Asura_Move *Update();
-    virtual const char *GetName() const { return "Sniper2_Move_GrabBody"; } // match: 0x015A16D0
+    // match: 0x015A16D0
+    virtual const char *GetName() const { return "Sniper2_Move_GrabBody"; }
     static unsigned int GetStaticHash() { return 0x5FCBD8A; } // match: 0x015A1710
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
@@ -565,21 +565,20 @@ public:
 
 
 
-
 // vtable: 0x019E32B8
 class Sniper2_Move_Grabbed : public Sniper2_Move {
 public:
     Sniper2_Move_Grabbed(Asura_Movement_System &xParentSystem);
     Sniper2_Move_Grabbed(Asura_Movement_System &, const unsigned int);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
-    virtual const char *GetName() const { return "Sniper2_Move_Grabbed"; } // match: 0x015A2260
+    // match: 0x015A2260
+    virtual const char *GetName() const { return "Sniper2_Move_Grabbed"; }
     static unsigned int GetStaticHash() { return 0x852891E3; } // match: 0x01553B60
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
 public:
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -602,16 +601,16 @@ public:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
     virtual void UpdateStates(const float fTimeStep);
-    void SetPickupBlueprint(unsigned int uPickupBlueprint) { m_uPickupBlueprint = uPickupBlueprint; } // match: 0x015A1FB0
-
-    virtual const char *GetName() const { return "Sniper2_Move_PickupBody"; } // match: 0x015A2D50
+    // match: 0x015A1FB0
+    void SetPickupBlueprint(unsigned int uPickupBlueprint) { m_uPickupBlueprint = uPickupBlueprint; }
+    // match: 0x015A2D50
+    virtual const char *GetName() const { return "Sniper2_Move_PickupBody"; }
     static unsigned int GetStaticHash() { return 0xF9385C30; } // match: 0x015A2000
 protected:
     /* 0x0080 */ unsigned int m_uPickupBlueprint;
 public:
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -634,9 +633,10 @@ public:
     Sniper2_Move_Pickedup(Asura_Movement_System &, const unsigned int);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
-    void SetPickupBlueprint(unsigned int uPickupBlueprint) { m_uPickupBlueprint = uPickupBlueprint; } // match: 0x015A2C50
-
-    virtual const char *GetName() const { return "Sniper2_Move_Pickedup"; } // match: 0x015A33D0
+    // match: 0x015A2C50
+    void SetPickupBlueprint(unsigned int uPickupBlueprint) { m_uPickupBlueprint = uPickupBlueprint; }
+    // match: 0x015A33D0
+    virtual const char *GetName() const { return "Sniper2_Move_Pickedup"; }
     static unsigned int GetStaticHash() { return 0xD4B8F6B7; } // match: 0x01553BA0
 protected:
     /* 0x0080 */ unsigned int m_uPickupBlueprint;
@@ -657,21 +657,20 @@ public:
 
 
 
-
 // vtable: 0x019E3540
 class Sniper2_Move_Carried : public Sniper2_Move {
 public:
     Sniper2_Move_Carried(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual Asura_Move *Update();
-    virtual const char *GetName() const { return "Sniper2_Move_Carried"; } // match: 0x015A38C0
+    // match: 0x015A38C0
+    virtual const char *GetName() const { return "Sniper2_Move_Carried"; }
     static unsigned int GetStaticHash() { return 0x95843218; } // match: 0x015549D0
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
 public:
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -695,11 +694,11 @@ public:
     virtual void Finish();
     virtual void Abort();
     virtual Asura_Move *Update();
-    virtual const char *GetName() const { return "Sniper2_Move_DropBody"; } // match: 0x015A3C50
+    // match: 0x015A3C50
+    virtual const char *GetName() const { return "Sniper2_Move_DropBody"; }
     static unsigned int GetStaticHash() { return 0xEF6BA3; } // match: 0x015A3C90
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -723,7 +722,8 @@ public:
     virtual bool HasFinished() const;
     virtual void Finish();
     virtual void Abort();
-    virtual const char *GetName() const { return "Sniper2_Move_Dropped"; } // match: 0x015A4260
+    // match: 0x015A4260
+    virtual const char *GetName() const { return "Sniper2_Move_Dropped"; }
     static unsigned int GetStaticHash() { return 0xE741BAEE; } // match: 0x01553BE0
 protected:
     virtual void UpdateStates(const float fTimeStep);
@@ -745,21 +745,20 @@ public:
 
 
 
-
 // vtable: 0x019E3768
 class Sniper2_Move_StealthKill : public Sniper2_Move {
 public:
     Sniper2_Move_StealthKill(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
-    virtual const char *GetName() const { return "Sniper2_Move_StealthKill"; } // match: 0x015A4E70
+    // match: 0x015A4E70
+    virtual const char *GetName() const { return "Sniper2_Move_StealthKill"; }
     static unsigned int GetStaticHash() { return 0xB074560F; } // match: 0x015688B0
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
 public:
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -781,7 +780,8 @@ public:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual bool HasFinished() const;
     virtual void Finish();
-    virtual const char *GetName() const { return "Sniper2_Move_StealthKilled"; } // match: 0x015A54A0
+    // match: 0x015A54A0
+    virtual const char *GetName() const { return "Sniper2_Move_StealthKilled"; }
     static unsigned int GetStaticHash() { return 0x64B71AEE; } // match: 0x01553C20
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
@@ -827,13 +827,13 @@ public:
 
 
 
-
 // vtable: 0x019E3988
 class Sniper2_Move_ResuscitationStart : public Sniper2_Move {
 public:
     Sniper2_Move_ResuscitationStart(Asura_Movement_System &xParentSystem);
     Sniper2_Move_ResuscitationStart(Asura_Movement_System &, const unsigned int);
-    virtual const char *GetName() const { return "Sniper2_Move_ResuscitationStart"; } // match: 0x015A60E0
+    // match: 0x015A60E0
+    virtual const char *GetName() const { return "Sniper2_Move_ResuscitationStart"; }
     static unsigned int GetStaticHash() { return 0x514A0B6F; } // match: 0x0156DD20
 protected:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
@@ -859,13 +859,13 @@ public:
 
 
 
-
 // vtable: 0x019E3A50
 class Sniper2_Move_ResuscitationLoop : public Sniper2_Move {
 public:
     Sniper2_Move_ResuscitationLoop(Asura_Movement_System &xParentSystem);
     Sniper2_Move_ResuscitationLoop(Asura_Movement_System &, const unsigned int);
-    virtual const char *GetName() const { return "Sniper2_Move_ResuscitationLoop"; } // match: 0x015A65C0
+    // match: 0x015A65C0
+    virtual const char *GetName() const { return "Sniper2_Move_ResuscitationLoop"; }
     static unsigned int GetStaticHash() { return 0xF217E9F7; } // match: 0x015A61E0
 protected:
     virtual bool ShouldStart() const;
@@ -892,13 +892,13 @@ public:
 
 
 
-
 // vtable: 0x019E3B18
 class Sniper2_Move_ResuscitationEnd : public Sniper2_Move {
 public:
     Sniper2_Move_ResuscitationEnd(Asura_Movement_System &xParentSystem);
     Sniper2_Move_ResuscitationEnd(Asura_Movement_System &, const unsigned int);
-    virtual const char *GetName() const { return "Sniper2_Move_ResuscitationEnd"; } // match: 0x015A6AB0
+    // match: 0x015A6AB0
+    virtual const char *GetName() const { return "Sniper2_Move_ResuscitationEnd"; }
     static unsigned int GetStaticHash() { return 0x10112F28; } // match: 0x01553C60
 protected:
     virtual bool ShouldStart() const;
@@ -925,7 +925,6 @@ public:
 
 
 
-
 // vtable: 0x019E3BD8
 class Sniper2_Move_SearchCorpse : public Sniper2_Move {
 public:
@@ -934,7 +933,8 @@ public:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
     virtual Asura_Move *Update();
-    virtual const char *GetName() const { return "Sniper2_Move_SearchCorpse"; } // match: 0x015A7140
+    // match: 0x015A7140
+    virtual const char *GetName() const { return "Sniper2_Move_SearchCorpse"; }
     static unsigned int GetStaticHash() { return 0x82147CB6; } // match: 0x015A7180
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
@@ -942,7 +942,6 @@ protected:
 public:
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -966,14 +965,14 @@ public:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
     virtual Asura_Move *Update();
-    virtual const char *GetName() const { return "Sniper2_Move_UseCrate"; } // match: 0x015A76A0
+    // match: 0x015A76A0
+    virtual const char *GetName() const { return "Sniper2_Move_UseCrate"; }
     static unsigned int GetStaticHash() { return 0xA090D2E; } // match: 0x0154D820
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
 public:
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -997,7 +996,8 @@ public:
     virtual void Abort();
     virtual void Finish();
     virtual Asura_Move *Update();
-    virtual const char *GetName() const { return "Sniper2_Move_Mount"; } // match: 0x015A7AC0
+    // match: 0x015A7AC0
+    virtual const char *GetName() const { return "Sniper2_Move_Mount"; }
     static unsigned int GetStaticHash() { return 0x95A482C7; } // match: 0x015A7B00
 protected:
     /* 0x0080 */ unsigned int m_uTurretGuid;
@@ -1019,17 +1019,16 @@ public:
 
 
 
-
 // vtable: 0x019E3E08
 class Sniper2_Move_Turret_Turn : public Sniper2_Move {
 public:
     Sniper2_Move_Turret_Turn(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
-    virtual const char *GetName() const { return "Sniper2_Move_Turret_Turn"; } // match: 0x015A8670
+    // match: 0x015A8670
+    virtual const char *GetName() const { return "Sniper2_Move_Turret_Turn"; }
     static unsigned int GetStaticHash() { return 0x3449EA9A; } // match: 0x014DC8B0
     typedef Sniper2_Move PARENT;
 };
-
 
 
 
@@ -1053,7 +1052,8 @@ public:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
     virtual Asura_Move *Update();
-    virtual const char *GetName() const { return "Sniper2_Move_Dismount"; } // match: 0x015A8B90
+    // match: 0x015A8B90
+    virtual const char *GetName() const { return "Sniper2_Move_Dismount"; }
     static unsigned int GetStaticHash() { return 0x2B8672DD; } // match: 0x015A8BD0
 protected:
     /* 0x0080 */ unsigned int m_uParamHashID;
@@ -1098,19 +1098,18 @@ public:
 
 
 
-
 // vtable: 0x019E40A8
 class Sniper2_Move_ToIncapacitated : public Sniper2_Move_StanceTransition {
 public:
     Sniper2_Move_ToIncapacitated(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
-    virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const { return false; } // match: 0x015A9D00
-
-    virtual const char *GetName() const { return "Sniper2_Move_ToIncapacitated"; } // match: 0x015A9D40
+    // match: 0x015A9D00
+    virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const { return false; }
+    // match: 0x015A9D40
+    virtual const char *GetName() const { return "Sniper2_Move_ToIncapacitated"; }
     static unsigned int GetStaticHash() { return 0x15B9607F; } // match: 0x015A9D80
     typedef Sniper2_Move_StanceTransition PARENT;
 };
-
 
 
 
@@ -1129,15 +1128,15 @@ public:
     Sniper2_Move_ToPlayerIncapacitated(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual bool ShouldStart() const;
-    virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const { return false; } // match: 0x015AA510
+    // match: 0x015AA510
+    virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const { return false; }
     virtual void HandleAnimFlags(unsigned int uAllAnimsFlags);
 
-
-    virtual const char *GetName() const { return "Sniper2_Move_ToPlayerIncapacitated"; } // match: 0x015AA550
+    // match: 0x015AA550
+    virtual const char *GetName() const { return "Sniper2_Move_ToPlayerIncapacitated"; }
     static unsigned int GetStaticHash() { return 0xE82EC0FE; } // match: 0x015AA590
     typedef Sniper2_Move_StanceTransition PARENT;
 };
-
 
 
 
@@ -1158,11 +1157,11 @@ public:
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const;
     virtual void Finish();
-    virtual const char *GetName() const { return "Sniper2_Move_ToCrouch"; } // match: 0x015AB200
+    // match: 0x015AB200
+    virtual const char *GetName() const { return "Sniper2_Move_ToCrouch"; }
     static unsigned int GetStaticHash() { return 0xCBF78E87; } // match: 0x015AB240
     typedef Sniper2_Move_StanceTransition PARENT;
 };
-
 
 
 
@@ -1182,7 +1181,8 @@ public:
     Sniper2_Move_ToStand(Asura_Movement_System &xParentSystem);
     Sniper2_Move_ToStand(Asura_Movement_System &, const unsigned int);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
-    virtual const char *GetName() const { return "Sniper2_Move_ToStand"; } // match: 0x015AA9A0
+    // match: 0x015AA9A0
+    virtual const char *GetName() const { return "Sniper2_Move_ToStand"; }
     static unsigned int GetStaticHash() { return 0x30C0DD69; } // match: 0x015AA9E0
 protected:
     /* 0x0090 */ unsigned int m_uParamHashID;
@@ -1255,7 +1255,6 @@ protected:
 
 
 
-
 // vtable: 0x019E4428
 class Sniper2_Move_MovementStateTransition : public Sniper2_Move {
 public:
@@ -1264,7 +1263,8 @@ public:
     virtual void UpdateStates(const float fTimeStep);
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;
     virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const;
-    virtual const char *GetName() const { return "Sniper2_Move_MovementStateTransition"; } // match: 0x015ABC80
+    // match: 0x015ABC80
+    virtual const char *GetName() const { return "Sniper2_Move_MovementStateTransition"; }
     static unsigned int GetStaticHash() { return 0xF8485345; } // match: 0x0155D430
 protected:
     /* 0x0080 */ Asura_Vector_3 m_xTargetMovementDirection;
@@ -1335,8 +1335,8 @@ public:
     void SetHoldAnimMovementState(Sniper2_MovementState eStance) { m_eHoldAnimMovementState = eStance; } // match: 0x0175D2E0
     void SetHoldAnimRegion(const unsigned int uRegion) { m_uHoldAnimRegion = uRegion; } // match: 0x0175D330
     void SetHoldAnimIndex(const unsigned int uAnimIndex) { m_uHoldAnimIndex = uAnimIndex; } // match: 0x0175D380
-
-    unsigned int GetAnimHash() const { return m_uAnimHash; } // match: 0x015AC260
+    // match: 0x015AC260
+    unsigned int GetAnimHash() const { return m_uAnimHash; }
     float GetTargetMovementHeading() const { return m_fTargetMovementHeading; } // match: 0x015AC2A0
     Sniper2_MovementSpeed GetTargetMovementSpeed() const { return m_eTargetMovementSpeed; } // match: 0x015AC2E0
     Sniper2_AimingState GetHoldAnimAimingState() const { return m_eHoldAnimAimingState; } // match: 0x015AC320

@@ -182,7 +182,7 @@ public:
     Asura_Message *Update(unsigned int uPuppetGuid);
     // match: 0x01684E50
     void SetOwnerPuppetGuid(unsigned int uOwnerPuppetGuid) { m_uOwnerPuppetGuid = uOwnerPuppetGuid; }
-
+    // match: 0x015A0660
     const Asura_Vector_3 &GetMovementInput() const { return m_xMovementInput; }
     // match: 0x0171E6B0
     const Asura_Vector_3 &GetUnmodifiedInput() const { return m_xTrueInput; }
