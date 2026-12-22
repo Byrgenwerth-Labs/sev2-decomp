@@ -2,7 +2,7 @@
 
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Knowledge/Sniper2_Knowledge_System.h"
-
+#include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 class Asura_Chunk_Stream;
 class Asura_Vector_3;
 class Axon_Project_Brain;
