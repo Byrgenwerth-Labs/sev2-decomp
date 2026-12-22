@@ -323,8 +323,8 @@ bool Asura_NetConnection::HandlePong(const char *pcMessage, int iLength)
     const unsigned int uPingTime = *reinterpret_cast<const unsigned int *>(pcMessage); // RULE-EXCEPTION: R4, network pong payload is a u32 timestamp
     m_pxMachineInfo->SetPing(uCurTime - uPingTime);
     return true; }
+
 // match: 0x0103A110
-// stop: relocation CRC only (2027/2027 bytes and all referents identical; ucIgnore scope / $LN label numbering)
 bool Asura_NetConnection::HandleClientRequest(const char *pcMessage, int iLength)
 {
     if (m_eState != ASURA_CONNECTION_CONNECTING) {
@@ -419,14 +419,14 @@ bool Asura_NetConnection::HandleClientRequest(const char *pcMessage, int iLength
         return true;
     }
     const unsigned int uPasswordHash = pxConnectData->m_uNBOPasswordHash;
-    if (Asura_NetTransport_System::GetPasswordHash() != 0) {
-        if (uPasswordHash != Asura_NetTransport_System::GetPasswordHash()) {
-            Asura_Network_ConnectionRejectedData xRejectionReason;
-            xRejectionReason.m_uNBOReason = 9;
-            LogToFile("Rejecting connection. Reason [ASURA_NDR_PASSWORD]");
-            Reject(reinterpret_cast<const char *>(&xRejectionReason), sizeof(Asura_Network_ConnectionRejectedData)); // RULE-EXCEPTION: R4, network rejection payload
-            return true;
-        }
+    if (Asura_NetTransport_System::GetPasswordHash() != 0 && uPasswordHash != Asura_NetTransport_System::GetPasswordHash()) {
+
+        Asura_Network_ConnectionRejectedData xRejectionReason;
+        xRejectionReason.m_uNBOReason = 9;
+        LogToFile("Rejecting connection. Reason [ASURA_NDR_PASSWORD]");
+        Reject(reinterpret_cast<const char *>(&xRejectionReason), sizeof(Asura_Network_ConnectionRejectedData)); // RULE-EXCEPTION: R4, network rejection payload
+        return true;
+
     }
     const unsigned int uCurHash = Asura_GetHashID_Binary(&Asura_NetTransport_System::s_auServerChallenge[0], sizeof(unsigned int));
     const unsigned int uChallengeResponse = pxConnectData->m_uNBOChallengeResponse;
@@ -636,9 +636,9 @@ bool Asura_NetConnection::HandleMessage(const char *pcMessage, int iLength)
             LogMessage(usMessageID, usSequenceNumber, ANTSCON_RECEIVED);
         }
         if (RegisterSequenceNumber(usSequenceNumber)) {
-            if (dbg_bOutputReliableMessages) {
-                __Asura_OutputToDebugger("...duplicate rejected\n", usSequenceNumber);
-            }
+            if (dbg_bOutputReliableMessages) { __Asura_OutputToDebugger("...duplicate rejected\n", usSequenceNumber); }
+
+
             if (usMessageID == 61450) {
                 const unsigned int uMaxIdleTimeMSecs = 10000;
                 if (GetIdleTime() > uMaxIdleTimeMSecs) {
@@ -650,9 +650,9 @@ bool Asura_NetConnection::HandleMessage(const char *pcMessage, int iLength)
             }
             return true;
         }
-        if (dbg_bOutputReliableMessages) {
-            __Asura_OutputToDebugger("...accepted\n", usSequenceNumber);
-        }
+        if (dbg_bOutputReliableMessages) { __Asura_OutputToDebugger("...accepted\n", usSequenceNumber); }
+
+
     }
     m_uLastReceiveTime = Asura_Timers::GetMSecsSinceStart();
     pcMessage += 4;
