@@ -1824,9 +1824,9 @@ void Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocksForAllPhysica
 
     ShutdownWaypointLinkBlockCalculations();
 }
+
 // match: 0x00E38C50
-bool Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocks()
-{
+bool Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocks() {
     if (!WaypointLinkBlockCalculationsInitialised()) {
 
 

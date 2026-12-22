@@ -317,9 +317,9 @@ void Asura_ServerEntity_Node::WriteToChunkStream(Asura_Chunk_Stream &xStream) co
 
 
 }
+
 // match: 0x00DD6480
-void Asura_ServerEntity_Node::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Asura_ServerEntity_Node::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     int iVersion;
 
     xStream >> iVersion;
