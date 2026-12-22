@@ -133,9 +133,18 @@ void *__cdecl Asura_C_UtilityAllocate(unsigned int uNumBytes);
 void __cdecl Asura_C_UtilityDeallocate(void *pMem);
 }
 
-// addr: 0x00B4F530
-void *__cdecl Asura_AllocateAlign(unsigned int uNumBytes, ASURA_ALIGN_ID eAlignment, const char *szFile, int iLine, unsigned int uReturnAddr);
-// addr: 0x00B4F5A0
-void __cdecl Asura_DeallocateAlign(void *pMem, const char *szFile, int iLine);
+// match: 0x00B4F530
+inline void *__cdecl Asura_AllocateAlign(unsigned int uNumBytes, ASURA_ALIGN_ID eAlignment, const char *szFile, int iLine, unsigned int uReturnAddr)
+{
+    const unsigned int uPlatformFlags = 0;
+
+    return Asura_MemoryManagement_System::Allocate(uNumBytes, ASURA_NEWALIGN, eAlignment, szFile, iLine, uPlatformFlags, uReturnAddr);
+}
+
+// match: 0x00B4F5A0
+inline void __cdecl Asura_DeallocateAlign(void *pMem, const char *szFile, int iLine)
+{
+    Asura_MemoryManagement_System::Deallocate(pMem, ASURA_DELETEALIGN, szFile, iLine);
+}
 
 #include "Core/Asura_MemoryManagement_DebugOn.h"

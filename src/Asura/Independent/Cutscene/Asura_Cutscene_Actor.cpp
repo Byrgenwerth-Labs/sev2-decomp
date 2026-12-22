@@ -1170,9 +1170,9 @@ void Asura_ClientCutscene_Actor_Hierarchy::InitialiseAttachments()
         m_ppxAttachments[i]->Initialise();
     }
 }
+
 // match: 0x00D30210
-void Asura_ClientCutscene_Actor_Hierarchy::Finish()
-{
+void Asura_ClientCutscene_Actor_Hierarchy::Finish() {
     Asura_Cutscene_Actor_Hierarchy::Finish();
 
     for (int i = 0; i < m_iNumberOfAttachments; ++i)

@@ -742,8 +742,8 @@ unsigned int Sniper2_ServerVehicle_Tank::GetInitialStateForDestroyedContainer(bo
     }
 }
 
-
 // match: 0x015EA010
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerVehicle_Tank::KillPassengers(const Sniper2_EntityDamage_RequestVictim &xDamage)
 {
     if (m_uCommanderGuid != ASURA_GUID_UNREGISTERED) {

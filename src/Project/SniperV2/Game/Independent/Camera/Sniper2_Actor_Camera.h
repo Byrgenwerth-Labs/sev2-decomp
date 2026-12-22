@@ -217,3 +217,9 @@ protected:
     /* 0x0414 */ float m_fFP_CameraTransitionTimeStationary;
     /* 0x0418 */ float m_fFP_CameraTransitionTimeMoving;
 };
+
+// match: 0x01777690
+inline void Sniper2_Actor_Camera::SetCameraPosition(const Asura_Vector_3 &xPos) { m_xCameraPosition = xPos; }
+
+// match: 0x017776F0
+inline void Sniper2_Actor_Camera::SetCameraOrientation(const Asura_Matrix_3x3 &xOri) { m_xCameraOrientation = xOri; }

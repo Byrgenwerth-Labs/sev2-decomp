@@ -41,9 +41,9 @@ bool Axon_BehaviourParams_BTD_Timer::IsBaseOrDerivativeOf(const unsigned int uPa
 {
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTD_TIMER) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
+
 // match: 0x01870770
-void Axon_BehaviourParams_BTD_Timer::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_BehaviourParams_BTD_Timer::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 

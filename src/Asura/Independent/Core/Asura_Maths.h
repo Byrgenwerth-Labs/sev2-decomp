@@ -874,15 +874,15 @@ inline float *Asura_Matrix_3x3::operator[](int iIdx)
 {
     return Element[iIdx];
 }
+// match: 0x00B43E60
+inline const float *Asura_Matrix_3x3::operator[](int iIdx) const
+{
+    return Element[iIdx];
+}
 // match: 0x00CC4B30
 inline Asura_Vector_3 Asura_Matrix_3x3::GetColumn0() const { return Asura_Vector_3(e11, e21, e31); }
 // match: 0x00CC4BB0
 inline Asura_Vector_3 Asura_Matrix_3x3::GetColumn1() const { return Asura_Vector_3(e12, e22, e32); }
-
-
-
-
-
 
 
 
@@ -1262,13 +1262,13 @@ inline Asura_Vector_2 Asura_Bounding_Rectangle::CalculateCentre() const
 
 
 
-
-
-
-
-
-
-
+// match: 0x00B43500
+inline void Asura_Bounding_Box::SetToPoint(const Asura_Vector_3 &xPoint)
+{
+    MinX = MaxX = xPoint.x;
+    MinY = MaxY = xPoint.y;
+    MinZ = MaxZ = xPoint.z;
+}
 
 // match: 0x00D7EC00
 inline bool Asura_Bounding_Box::IsValid() const
@@ -1291,20 +1291,20 @@ inline bool Asura_Bounding_Box::IsValidAndSensiblySized() const
 
 
 
+// match: 0x00B4FB70
+// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; the target has the literal 1299, so Grow was defined in-class at line 1294 (Asura_Bounding_Box is at line 315 in shared PCH)
+inline void Asura_Bounding_Box::Grow(const float fIncrease)
+{
+    ASURA_ASSERT(( fIncrease >= 0.0f ), "Asura_Bounding_Box::Grow - must grow by a +ve amount.");
 
+    MinX = MinX - fIncrease;
+    MinY = MinY - fIncrease;
+    MinZ = MinZ - fIncrease;
 
-
-
-
-
-
-
-
-
-
-
-
-
+    MaxX = MaxX + fIncrease;
+    MaxY = MaxY + fIncrease;
+    MaxZ = MaxZ + fIncrease;
+}
 
 // match: 0x013AA560
 // stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)
@@ -1370,8 +1370,8 @@ inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale)
     MaxY *= xScale[1];
     MaxZ *= xScale[2];
 }
-
-
+// match: 0x00B4FCC0
+inline void Asura_Bounding_Box::Zero() { MinX = MaxX = MinY = MaxY = MinZ = MaxZ = 0.0f; }
 
 
 
@@ -2059,6 +2059,61 @@ inline void ResolveToPlane(const T &xPlaneNormal, const T &xVectorIn, T &xVector
 }
 
 namespace Asura_Maths {
+// match: 0x00B50510
+template <typename T>
+void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue,
+    const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput)
+{
+    ASURA_ASSERT(0.0f <= fLerpValue && fLerpValue <= 1.0f, "CalcCatmullRomPosition - interpolation parameter out of range");
+
+    if (bStraight) {
+        // interpolate linearly
+        xOutput = xP1 * (1.0f - fLerpValue) + xP2 * fLerpValue;
+        return;
+    }
+
+    const float fLerpSquared = fLerpValue * fLerpValue;
+    const float fLerpCubed = fLerpSquared * fLerpValue;
+
+    if (bStraightBefore) {
+
+        if (bStraightAfter) {
+            xOutput =
+                xP0 * (-0.5f * fLerpCubed + fLerpSquared - 0.5f * fLerpValue) +
+                xP1 * (2.5f * fLerpCubed - 4.0f * fLerpSquared + 0.5f * fLerpValue + 1.0f) +
+                xP2 * (-2.5f * fLerpCubed + 3.5f * fLerpSquared) +
+                xP3 * (0.5f * fLerpCubed - 0.5f * fLerpSquared);
+        } else {
+            xOutput =
+                xP0 * (-0.5f * fLerpCubed + fLerpSquared - 0.5f * fLerpValue) +
+                xP1 * (2.0f * fLerpCubed - 3.5f * fLerpSquared + 0.5f * fLerpValue + 1.0f) +
+                xP2 * (-2.0f * fLerpCubed + 3.0f * fLerpSquared) +
+                xP3 * (0.5f * fLerpCubed - 0.5f * fLerpSquared);
+        }
+    } else {
+        if (bStraightAfter) {
+            xOutput =
+                xP0 * (-0.5f * fLerpCubed + fLerpSquared - 0.5f * fLerpValue) +
+                xP1 * (2.0f * fLerpCubed - 3.0f * fLerpSquared + 1.0f) +
+                xP2 * (-2.0f * fLerpCubed + 2.5f * fLerpSquared + 0.5f * fLerpValue) +
+                xP3 * (0.5f * fLerpCubed - 0.5f * fLerpSquared);
+        } else {
+            xOutput =
+                xP0 * (-0.5f * fLerpCubed + fLerpSquared - 0.5f * fLerpValue) +
+                xP1 * (1.5f * fLerpCubed - 2.5f * fLerpSquared + 1.0f) +
+                xP2 * (-1.5f * fLerpCubed + 2.0f * fLerpSquared + 0.5f * fLerpValue) +
+                xP3 * (0.5f * fLerpCubed - 0.5f * fLerpSquared);
+        }
+    }
+}
+}
+
+
+
+
+
+
+namespace Asura_Maths {
 // match: 0x01301FF0
 static inline bool IsPowerOf2(unsigned int u)
 {
@@ -2079,61 +2134,6 @@ static inline unsigned int Power(unsigned int x, unsigned int y)
     return uResult;
 }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2698,8 +2698,8 @@ public:
         m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
         SetOrientation(xOrientation);
     }
-
     // match: 0x00E2D250
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
@@ -2930,8 +2930,8 @@ public:
 
         return true;
     }
+
     // match: 0x013AEEB0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
@@ -3169,3 +3169,40 @@ inline T Square(const T xValue)
     return xValue * xValue;
 }
 }
+
+// pdbx: 0xCE73, 16 bytes
+class Asura_Plane {
+public:
+    // match: 0x0177B830
+    Asura_Plane() {}
+    // match: 0x01778650
+    Asura_Plane &operator=(const Asura_Plane &xPlane) { m_xXYZD = xPlane.m_xXYZD; return *this; }
+    // match: 0x017783F0
+    float CalculateClosestDistance(const Asura_Vector_3 &xPoint) const
+    {
+        return CalculateClosestDistance(Asura_AVector4(xPoint, 0.0f));
+    }
+    // match: 0x017786B0
+    Asura_Plane(const Asura_Vector_3 &xPoint, const Asura_Vector_3 &xNormal) : m_xXYZD(xNormal, -(xPoint * xNormal))
+    {
+    }
+    // match: 0x01778460
+    float CalculateClosestDistance(const Asura_AVector4 &xPoint) const
+    {
+        float fDistance = m_xXYZD.DotProduct3(xPoint) + m_xXYZD.GetW();
+        return fDistance;
+    }
+    Asura_Plane(const Asura_AVector3 &, const Asura_AVector3 &);
+    Asura_Plane(const float, const float, const float, const float);
+    Asura_Plane(const Asura_Plane &);
+    float CalculateClosestDistance(const Asura_AVector3 &) const;
+    bool CalculateIntersectionT(const Asura_AVector4 &, const Asura_AVector4 &, float &) const;
+    bool CalculateIntersectionT(const Asura_AVector3 &, const Asura_AVector3 &, float &) const;
+    bool CalculateIntersectionT(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    void CalculateClosestPoint(const Asura_AVector3 &, Asura_AVector3 &) const;
+    void CalculateClosestPoint(const Asura_Vector_3 &, Asura_Vector_3 &) const;
+    bool CalculateIntersectionPoint(const Asura_AVector3 &, const Asura_AVector3 &, Asura_AVector3 &) const;
+    bool CalculateIntersectionPoint(const Asura_Vector_3 &, const Asura_Vector_3 &, Asura_Vector_3 &) const;
+private:
+    /* 0x0000 */ Asura_AVector4 m_xXYZD;
+};

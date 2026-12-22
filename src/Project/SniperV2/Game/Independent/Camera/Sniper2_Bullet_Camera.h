@@ -343,7 +343,7 @@ private:
     /* 0x0014 */ Sniper2_Blueprint_ParameterEnumerator_PhaseSelector::PhaseData m_axPhaseData[30];
     /* 0x017C */ unsigned int m_uNumValidPhases;
     /* 0x0180 */ const Asura_Blueprint *m_pxBlueprint;
-    /* 0x0184 */ unsigned int m_uSelectedPhase;
+    /* 0x0184 */ mutable unsigned int m_uSelectedPhase;
 };
 
 // guess: Sniper2_Msg_SynchronisedBulletCam: out-of-line functions in Sniper2_Bullet_Camera.cpp (7)

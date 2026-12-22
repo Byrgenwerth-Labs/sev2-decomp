@@ -988,3 +988,9 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
+
+// match: 0x01776010
+inline void Sniper2_ClientEntity_Actor::SetSuppressDamageEffectMessages(bool bSuppress) { m_bSuppressDamageEffectMessages = bSuppress ? 1 : 0; }
+
+// match: 0x01775670
+inline void Sniper2_ClientEntity_Actor::AllowNormalDeathAnimInBulletCam() { m_bBulletCamAllowNormalDeathAnim = true; }

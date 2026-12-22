@@ -55,9 +55,9 @@ Sniper2_Move_EnterCover::Sniper2_Move_EnterCover(Asura_Movement_System &xParentS
 
 // data: 0x01E646F0
 static float dbg_fLimitForBackwardMove = Asura_Maths::DegToRad(120.0f);
+
 // match: 0x015B7ED0
-bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg)
-{
+bool Sniper2_Move_EnterCover::Start(const Asura_Msg_Move *pxStartMsg) {
     m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_ENTER_COVER;
 
 

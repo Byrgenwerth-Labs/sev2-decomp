@@ -168,9 +168,9 @@ float Axon_Behaviour_BTA_TurnTo::OrientateToPosition(Asura_Vector_3 xPositionToT
 
     return OrientateToDirection(xVecToTarget);
 }
+
 // match: 0x01822D80
-float Axon_Behaviour_BTA_TurnTo::OrientateToDirection(Asura_Vector_3 xDirectionToTurnTo)
-{
+float Axon_Behaviour_BTA_TurnTo::OrientateToDirection(Asura_Vector_3 xDirectionToTurnTo) {
 
     Asura_Matrix_3x3 xOwnerOrient(Asura_Maths::IdentityMatrix3x3);
     GetBrain().GetOrientation(xOwnerOrient);
