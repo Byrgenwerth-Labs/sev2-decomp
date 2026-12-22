@@ -84,7 +84,8 @@ private:
     static bool UpdateMatchmaking();
     static void UpdateLobbySettings();
     static void UpdateLobbyAttributes();
-    static void RequestLobbyAttributesUpdate() { s_bRequestLobbyAttributesUpdate = true; } // match: 0x01666910
+    // match: 0x01666910
+    static void RequestLobbyAttributesUpdate() { s_bRequestLobbyAttributesUpdate = true; }
     static void InitialiseGameSettings();
     static void CopyGameSettingsToAttributes(Asura_Lobby_Attributes &xAttributes);
     static bool SetupGameFromLobbyAttributes(const Asura_Lobby_Attributes &xAttributes);
@@ -230,7 +231,6 @@ private:
     static float s_fLastLobbyAttributesUpdateTime;
 };
 // guess: Sniper2_Lobby_BinaryData: out-of-line functions in Sniper2_FrontEnd_Lobby.cpp (1)
-
 class Sniper2_Lobby_BinaryData {
 public:
     void Reset();
@@ -256,7 +256,6 @@ protected:
     static unsigned int s_uDefaultScoreLimit;
 };
 
-
 class Sniper2_LobbySettings {
 public:
     void Reset();
@@ -264,7 +263,8 @@ public:
     static void SetDefaultMaxPlayers(unsigned int uPlayers) { s_uDefaultMaxPlayers = uPlayers; }
     // match: 0x01652060
     static void SetDefaultGametype(unsigned char ucGameType) { s_ucDefaultGametype = ucGameType; }
-    static unsigned char GetDefaultGametype() { return s_ucDefaultGametype; } // match: 0x01662D30
+    // match: 0x01662D30
+    static unsigned char GetDefaultGametype() { return s_ucDefaultGametype; }
     /* 0x0000 */ unsigned int m_uMaxPlayers;
     /* 0x0004 */ unsigned int m_uPrivateSlots;
     /* 0x0008 */ unsigned char m_ucQuickmatch;

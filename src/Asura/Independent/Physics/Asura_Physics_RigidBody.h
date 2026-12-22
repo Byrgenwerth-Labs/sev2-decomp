@@ -44,7 +44,7 @@ public:
     bool IsStatic() const { return m_bStatic; } // match: 0x010D0BB0
     bool IsAsleep() const { return m_bAsleep; } // match: 0x010CFAD0
     bool IsWideAwake() const;
-    // match: 0x0110A920
+ // match: 0x0110A920
     bool ShouldWakePartner() const { return (!m_bMotionless && !m_bAsleep); }
     bool HasContacts() const;
     bool HasConstraints() const;
@@ -52,12 +52,12 @@ public:
     const Asura_AMatrix3x3 &GetOrientation() const;
     const Asura_AVector3 &GetRenderingPosition() const;
     const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; } // match: 0x00EB9AE0
-    // match: 0x010E6830
+ // match: 0x010E6830
     const Asura_AVector3 &GetPreviousCentreOfMass() const { return m_xBodyState.m_xPreviousCentreOfMass; }
     const Asura_AVector3 &GetCollisionMeshCentre() const;
     Asura_AVector3 GetHalfExtents() const;
     unsigned int GetSupportFeature(Asura_AVector3 *pxSupportPoints, const Asura_AVector3 &xAxis) const;
-    // match: 0x010E4E50
+ // match: 0x010E4E50
     const Asura_Physics_RigidBodyDefinition *GetDefinition() const { return m_pxDefinition; }
     float GetInvMass(bool bReturnEffectiveValue) const;
     const Asura_AMatrix3x3 &GetInvInertiaTensorDiagonal() const;
@@ -92,7 +92,7 @@ public:
     void ApplyImpulseAtRelativePosition(const Asura_AVector3 &xRel, const Asura_AVector3 &xImpulse);
     void GetVelocitiesOfBody(Asura_AVector3 &xLinearVelocity, Asura_AVector3 &xAngularVelocity) const;
     Asura_AVector3 CalculateVelocityOfPointOnBody(const Asura_AVector3 &xPoint) const;
-    // match: 0x01105030
+ // match: 0x01105030
     void CalculateVelocityOfRelativePointOnBody(const Asura_AVector3 &xRelPoint, Asura_AVector3 &xVelocity) const
     {
         xVelocity = m_xBodyState.m_xLinearVelocity + (m_xBodyState.m_xAngularVelocity ^ xRelPoint);
@@ -100,7 +100,7 @@ public:
     void SetVelocitiesOfBody(const Asura_AVector3 &xLinearVelocity, const Asura_AVector3 &xAngularVelocity);
     void SetAngularVelocityOfBody(const Asura_AVector3 &xAngularVelocity);
     void SetLinearVelocityOfBody(const Asura_AVector3 &xLinearVelocity);
-    // match: 0x011426B0
+ // match: 0x011426B0
     const Asura_AMatrix3x3 &GetWorldInvInertiaTensor() const { return m_xBodyState.m_xWorldInvInertiaTensor; }
     void ZeroMomentum();
     void ZeroAngularMomentum();
@@ -110,14 +110,14 @@ public:
     const Asura_AVector3 &GetGravityDirection() const;
     const Asura_AVector3 &GetOwnGravityDirection() const;
     void SetOwnGravityDirection(const Asura_AVector3 &xDirection);
-    // match: 0x010CFC40
+ // match: 0x010CFC40
     bool GetUseOwnGravityDirection() const { return m_bUseOwnGravityDirection; }
     void SetUseOwnGravityDirection(bool bUseOwnGravityDirection);
     float GetElasticity() const;
     void SetElasticity(float fElasticity);
     float GetFriction() const;
     void SetFriction(float fFriction);
-    // match: 0x010CFB20
+ // match: 0x010CFB20
     bool IsMeshDefinitionInvalid()
     {
         if (m_pxDefinition == NULL)
@@ -153,12 +153,13 @@ public:
     void ClearObstructionFlags();
     void CalculateRenderingPosition() const;
     void CheckSleepStatus();
-    // match: 0x010F93E0
+ // match: 0x010F93E0
     static Asura_TrackingHandlePool<Asura_Physics_RigidBodyInstance> *GetPool() { return &s_xInstancePool; }
-    Asura_Physics_RigidBodyInstance *GetNextInstance() const { return m_pxNextInstance; } // match: 0x010D0C50
-    // match: 0x010D7380
+ // match: 0x010D0C50
+    Asura_Physics_RigidBodyInstance *GetNextInstance() const { return m_pxNextInstance; }
+ // match: 0x010D7380
     Asura_Physics_RigidBodyInstance *GetNext() const { return m_pxNextInstance; }
-    // match: 0x010F9910
+ // match: 0x010F9910
     void AddToList(Asura_Physics_RigidBodyInstance **ppxListHead)
     {
         if (*ppxListHead != NULL) {
@@ -168,9 +169,12 @@ public:
         m_ppxPrevInstanceNextPointer = ppxListHead;
         *ppxListHead = this;
     }
-    static Asura_Physics_RigidBodyInstance *&GetDynamicList() { return s_pxDynamicList; } // match: 0x010D0C90
-    static Asura_Physics_RigidBodyInstance *&GetExternallyControlledList() { return s_pxExternallyControlledList; } // match: 0x010D0CD0
-    static Asura_Physics_RigidBodyInstance *&GetStaticList() { return s_pxStaticList; } // match: 0x010D0D10
+ // match: 0x010D0C90
+    static Asura_Physics_RigidBodyInstance *&GetDynamicList() { return s_pxDynamicList; }
+ // match: 0x010D0CD0
+    static Asura_Physics_RigidBodyInstance *&GetExternallyControlledList() { return s_pxExternallyControlledList; }
+ // match: 0x010D0D10
+    static Asura_Physics_RigidBodyInstance *&GetStaticList() { return s_pxStaticList; }
     const Asura_AVector3 GetPositionOnInstanceFace(unsigned int uFace, unsigned int uVertex);
     void GetInstanceFaceNormal(Asura_AVector3 &xNormal, const unsigned int uFace);
     unsigned short GetFlagsOfPolysToIgnore() const;
@@ -180,20 +184,21 @@ public:
     bool HasHitSomething() const;
     bool HasHitAnObject() const;
     bool IsSupported() const;
-    Asura_Physics_Island *GetIsland() { return m_pxIsland; } // match: 0x010D0D50
-    // match: 0x010CFC90
+ // match: 0x010D0D50
+    Asura_Physics_Island *GetIsland() { return m_pxIsland; }
+ // match: 0x010CFC90
     void SetIsland(Asura_Physics_Island *pxIsland) { m_pxIsland = pxIsland; }
     int GetHandle() const;
     void SetHandleToIgnore(int);
     int GetHandleToIgnore() const;
     void SetAssociatedEntityGuid(unsigned int uGuid);
-    // match: 0x00D89C90
+ // match: 0x00D89C90
     unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
-    // match: 0x010E4F30
+ // match: 0x010E4F30
     Asura_Physics_RigidBodyInstance::COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     void SetCollisionProxy(Asura_Physics_RigidBodyInstance::COLLISION_PROXY eProxyType);
     void SetUseAsRestFrame(bool bUseAsRestFrame);
-    // match: 0x0110A9A0
+ // match: 0x0110A9A0
     bool HasOwnRestFrame() const { return m_bOwnsRestFrame; }
     void LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame);
     void UnlinkFromRestFrame();
@@ -220,25 +225,25 @@ public:
     void SetActorsSlideOffMe(bool bSlide);
     bool GetActorsSlideOffMe() const;
     void SetActorsDontPushMe(bool bDontPush);
-    // match: 0x010D9800
+ // match: 0x010D9800
     bool GetActorsDontPushMe() const { return m_bActorsDontPushMe; }
     void SetIgnoreDynamicObjects(bool);
-    // match: 0x010D9850
+ // match: 0x010D9850
     bool GetIgnoreDynamicObjects() const { return m_bIgnoreDynamicObjects; }
-    // match: 0x010D0D90
+ // match: 0x010D0D90
     const Asura_Physics_ObjectCollisionReport *GetObjectCollisionReportList() const { return m_pxObjectCollisionReports; }
     const Asura_Physics_EnvironmentCollisionReport *GetEnvironmentCollisionReportList() const;
     void ClearCollisionReports();
     void AddObjectCollisionReport(const Asura_Physics_RigidBodyInstance *xCollidee);
-    // match: 0x010D0DD0
+ // match: 0x010D0DD0
     const Asura_Bounding_Box &GetBroadphaseAABB() const { return m_xBoundingBox; }
     void SetCollisionGroups(unsigned int uGroups);
-    // match: 0x010DD060
+ // match: 0x010DD060
     unsigned int GetCollisionGroups() const { return m_uCollisionGroupsBelongedTo; }
     void SetCollisionGroupsToCollideWith(unsigned int uGroups);
-    // match: 0x010DD0A0
+ // match: 0x010DD0A0
     unsigned int GetCollisionGroupsToCollideWith() const { return m_uCollisionGroupsToCollideWith; }
-    // match: 0x011034C0
+ // match: 0x011034C0
     bool CollisionGroupsAllowCollision(const Asura_Physics_RigidBodyInstance *pxOther) const
     {
         if ((GetCollisionGroupsToCollideWith() & pxOther->GetCollisionGroups()) == 0)
@@ -360,13 +365,8 @@ private:
 
 
 
-
-
-
-
-
 public:
-    // match: 0x010F9810
+ // match: 0x010F9810
     void RemoveFromCurrentList()
     {
         if (m_pxNextInstance != NULL) {
@@ -382,13 +382,13 @@ public:
     }
 };
 
-// match: 0x010F9380
+ // match: 0x010F9380
 inline Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::GetInstancePointer(int iHandle)
 {
     return GetPool()->GetPointer(iHandle);
 }
 
-// match: 0x010E8030
+ // match: 0x010E8030
 // stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetRenderingPosition() const
 {
@@ -396,76 +396,76 @@ inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetRenderingPositi
     return m_xInstancePosition;
 }
 
-// match: 0x010F9760
+ // match: 0x010F9760
 inline float Asura_Physics_RigidBodyInstance::GetInvMass(bool bReturnEffectiveValue) const
 {
     return (bReturnEffectiveValue && (m_bStatic || m_bExternallyControlled)) ? 0.0f : m_fInvMass;
 }
 
-// match: 0x010FC500
+ // match: 0x010FC500
 inline void Asura_Physics_RigidBodyInstance::Sleep()
 {
     m_bAsleep = 1;
 }
 
-// match: 0x010FCA60
+ // match: 0x010FCA60
 inline void Asura_Physics_RigidBodyInstance::SetActorIsSuperSlidy(bool bSuperSlidy) { m_bActor_SuperSlidy = bSuperSlidy; }
 
-// match: 0x010FC950
+ // match: 0x010FC950
 inline bool Asura_Physics_RigidBodyInstance::GetActorIsSuperSlidy() const { return m_bActor_SuperSlidy; }
 
-// match: 0x010FCCA0
+ // match: 0x010FCCA0
 inline void Asura_Physics_RigidBodyInstance::SetActorSuperSlidyOnFloor(bool bSuperSlidy) { m_bActor_SuperSlidyOnFloor = bSuperSlidy; }
 
-// match: 0x010FCB90
+ // match: 0x010FCB90
 inline bool Asura_Physics_RigidBodyInstance::GetActorSuperSlidyOnFloor() const { return m_bActor_SuperSlidyOnFloor; }
 
-// match: 0x010FCED0
+ // match: 0x010FCED0
 inline void Asura_Physics_RigidBodyInstance::SetActorShouldTreatSteepSlopesAsVertical(bool bVertical) { m_bActor_TreatSteepSlopesAsVertical = bVertical; }
 
-// match: 0x010FCDC0
+ // match: 0x010FCDC0
 inline bool Asura_Physics_RigidBodyInstance::GetActorShouldTreatSteepSlopesAsVertical() const { return m_bActor_TreatSteepSlopesAsVertical; }
 
-// match: 0x010FD0C0
+ // match: 0x010FD0C0
 inline void Asura_Physics_RigidBodyInstance::SetActorMoveAsVehicle(bool bMoveAsVehicle) { m_bActor_MoveAsVehicle = bMoveAsVehicle; }
 
-// match: 0x010FD300
+ // match: 0x010FD300
 inline void Asura_Physics_RigidBodyInstance::SetActorDontPushActors(bool bDontPushActors) { m_bActor_DontPushActors = bDontPushActors; }
 
-// match: 0x010FD1F0
+ // match: 0x010FD1F0
 inline bool Asura_Physics_RigidBodyInstance::GetActorDontPushActors() const { return m_bActor_DontPushActors; }
 
-// match: 0x011010D0
+ // match: 0x011010D0
 inline void Asura_Physics_RigidBodyInstance::SetAllSurfacesWalkable(bool bSet) { m_bAllSurfacesWalkable = bSet; }
 
-// match: 0x011011F0
+ // match: 0x011011F0
 inline bool Asura_Physics_RigidBodyInstance::GetAllSurfacesWalkable() const { return m_bAllSurfacesWalkable; }
 
-// match: 0x01101300
+ // match: 0x01101300
 inline void Asura_Physics_RigidBodyInstance::SetNotWalkableSurfaceFlags(unsigned short usFlags) { m_usNotWalkableSurfaceFlags = usFlags; }
 
-// match: 0x01101410
+ // match: 0x01101410
 inline unsigned short Asura_Physics_RigidBodyInstance::GetNotWalkableSurfaceFlags() const { return m_usNotWalkableSurfaceFlags; }
 
-// match: 0x01101520
+ // match: 0x01101520
 inline void Asura_Physics_RigidBodyInstance::SetPolyFlagsToReturnForActorCollision(unsigned short usFlags) { m_usPolyFlagsToReturnForActorCollision = usFlags; }
 
-// match: 0x01101630
+ // match: 0x01101630
 inline unsigned short Asura_Physics_RigidBodyInstance::GetPolyFlagsToReturnForActorCollision() const { return m_usPolyFlagsToReturnForActorCollision; }
 
-// match: 0x010FB820
+ // match: 0x010FB820
 inline void Asura_Physics_RigidBodyInstance::ApplyVelocityChange(const Asura_AVector3 &xDelta)
 {
     m_xBodyState.m_xLinearVelocity += xDelta;
 }
 
-// match: 0x010FBDC0
+ // match: 0x010FBDC0
 inline void Asura_Physics_RigidBodyInstance::ApplyAngularVelocityChange(const Asura_AVector3 &xDelta)
 {
     m_xBodyState.m_xAngularVelocity += xDelta;
 }
 
-// match: 0x010FBA50
+ // match: 0x010FBA50
 inline void Asura_Physics_RigidBodyInstance::ApplyVelocityChangeAtRelativePosition(const Asura_AVector3 &xRel, const Asura_AVector3 &xDelta)
 {
     m_xBodyState.m_xLinearVelocity += xDelta;
@@ -474,41 +474,41 @@ inline void Asura_Physics_RigidBodyInstance::ApplyVelocityChangeAtRelativePositi
     }
 }
 
-// match: 0x010FBB40
+ // match: 0x010FBB40
 inline void Asura_Physics_RigidBodyInstance::ApplyImpulseAtRelativePosition(const Asura_AVector3 &xRel, const Asura_AVector3 &xImpulse)
 {
     m_xBodyState.m_xLinearVelocity += xImpulse * GetInvMass(true);
     m_xBodyState.m_xAngularVelocity += (xRel ^ xImpulse) * GetInvInertiaTensorDiagonal();
 }
 
-// match: 0x010FEB10
+ // match: 0x010FEB10
 inline void Asura_Physics_RigidBodyInstance::SetUseOwnGravityDirection(bool bUseOwnGravityDirection) { m_bUseOwnGravityDirection = bUseOwnGravityDirection; }
 
-// match: 0x010FF000
+ // match: 0x010FF000
 inline float Asura_Physics_RigidBodyInstance::GetElasticity() const { return m_fElasticity; }
 
-// match: 0x010FF160
+ // match: 0x010FF160
 inline void Asura_Physics_RigidBodyInstance::SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
 
-// match: 0x010FF7B0
+ // match: 0x010FF7B0
 inline float Asura_Physics_RigidBodyInstance::GetFriction() const { return m_fFriction; }
 
-// match: 0x010FF8E0
+ // match: 0x010FF8E0
 inline void Asura_Physics_RigidBodyInstance::SetFriction(float fFriction) { m_fFriction = fFriction; }
 
-// match: 0x010FF270
+ // match: 0x010FF270
 inline float Asura_Physics_RigidBodyInstance::GetDrag() const { return m_fDrag; }
 
-// match: 0x010FF570
+ // match: 0x010FF570
 inline float Asura_Physics_RigidBodyInstance::GetAngularDrag() const { return m_fAngularDrag; }
 
-// match: 0x011002D0
+ // match: 0x011002D0
 inline unsigned short Asura_Physics_RigidBodyInstance::GetFlagsOfPolysToIgnore() const
 {
     return m_xEnvironmentCache.GetFlagsOfPolysToIgnore();
 }
 
-// match: 0x011003F0
+ // match: 0x011003F0
 inline void Asura_Physics_RigidBodyInstance::SetFlagsOfPolysToIgnore(const unsigned short usFlagsOfPolysToIgnore)
 {
     if (usFlagsOfPolysToIgnore != GetFlagsOfPolysToIgnore()) {
@@ -517,19 +517,19 @@ inline void Asura_Physics_RigidBodyInstance::SetFlagsOfPolysToIgnore(const unsig
     }
 }
 
-// match: 0x010FFB40
+ // match: 0x010FFB40
 inline bool Asura_Physics_RigidBodyInstance::HasHitSomething() const { return m_bHasHitSomething; }
 
-// match: 0x010FFE80
+ // match: 0x010FFE80
 inline bool Asura_Physics_RigidBodyInstance::HasHitAnObject() const { return m_bHasHitAnObject; }
 
-// match: 0x010FFCE0
+ // match: 0x010FFCE0
 inline bool Asura_Physics_RigidBodyInstance::IsSupported() const { return m_bIsSupported; }
 
-// match: 0x010FE940
+ // match: 0x010FE940
 inline void Asura_Physics_RigidBodyInstance::SetAssociatedEntityGuid(unsigned int uGuid) { m_uEntityGuid = uGuid; }
 
-// match: 0x010FB4E0
+ // match: 0x010FB4E0
 inline void Asura_Physics_RigidBodyInstance::SetCollisionProxy(Asura_Physics_RigidBodyInstance::COLLISION_PROXY eProxyType)
 {
     m_eCollisionProxy = eProxyType;
@@ -537,74 +537,74 @@ inline void Asura_Physics_RigidBodyInstance::SetCollisionProxy(Asura_Physics_Rig
     SetCollisionTestAABB(false);
 }
 
-// match: 0x01100780
+ // match: 0x01100780
 inline bool Asura_Physics_RigidBodyInstance::HasRestFrame() const { return m_pxRestFrame != NULL; }
 
-// match: 0x010FD860
+ // match: 0x010FD860
 inline bool Asura_Physics_RigidBodyInstance::ShouldReactToEnvironmentCollisions() const { return m_bReactToEnvironmentCollisions; }
 
-// match: 0x010FD970
+ // match: 0x010FD970
 inline void Asura_Physics_RigidBodyInstance::SetShouldReactToEnvironmentCollisions(bool bIgnore) { m_bReactToEnvironmentCollisions = bIgnore; }
 
-// match: 0x010FDA90
+ // match: 0x010FDA90
 inline bool Asura_Physics_RigidBodyInstance::ShouldReactToObjectCollisions() const { return m_bReactToObjectCollisions; }
 
-// match: 0x010FDBA0
+ // match: 0x010FDBA0
 inline void Asura_Physics_RigidBodyInstance::SetShouldReactToObjectCollisions(bool bIgnore) { m_bReactToObjectCollisions = bIgnore; }
 
-// match: 0x010FDE10
+ // match: 0x010FDE10
 inline void Asura_Physics_RigidBodyInstance::SetReportObjectCollisions(bool bReport) { m_bReportObjectCollisions = bReport; }
 
-// match: 0x010FDCC0
+ // match: 0x010FDCC0
 inline bool Asura_Physics_RigidBodyInstance::GetReportObjectCollisions() const { return m_bReportObjectCollisions && !IsStatic(); }
 
-// match: 0x010FE150
+ // match: 0x010FE150
 inline void Asura_Physics_RigidBodyInstance::SetReportEnvironmentCollisions(bool bReport) { m_bReportEnvironmentCollisions = bReport; }
 
-// match: 0x010FE000
+ // match: 0x010FE000
 inline bool Asura_Physics_RigidBodyInstance::GetReportEnvironmentCollisions() const { return m_bReportEnvironmentCollisions && !IsStatic(); }
 
-// match: 0x010FE380
+ // match: 0x010FE380
 inline void Asura_Physics_RigidBodyInstance::SetReportObjectCollisionFX(bool bReport) { m_bReportObjectCollisionFX = bReport; }
 
-// match: 0x010FE4B0
+ // match: 0x010FE4B0
 inline bool Asura_Physics_RigidBodyInstance::GetReportObjectCollisionFX() const { return m_bReportObjectCollisionFX && !IsStatic(); }
 
-// match: 0x010FE600
+ // match: 0x010FE600
 inline void Asura_Physics_RigidBodyInstance::SetReportEnvironmentCollisionFX(bool bReport) { m_bReportEnvironmentCollisionFX = bReport; }
 
-// match: 0x010FE730
+ // match: 0x010FE730
 inline bool Asura_Physics_RigidBodyInstance::GetReportEnvironmentCollisionFX() const { return m_bReportEnvironmentCollisionFX && !IsStatic(); }
 
-// match: 0x010FD540
+ // match: 0x010FD540
 inline void Asura_Physics_RigidBodyInstance::SetActorsSlideOffMe(bool bSlide) { m_bActorsSlideOffMe = bSlide; }
 
-// match: 0x010FD430
+ // match: 0x010FD430
 inline bool Asura_Physics_RigidBodyInstance::GetActorsSlideOffMe() const { return m_bActorsSlideOffMe; }
 
-// match: 0x010FD730
+ // match: 0x010FD730
 inline void Asura_Physics_RigidBodyInstance::SetActorsDontPushMe(bool bDontPush) { m_bActorsDontPushMe = bDontPush; }
 
-// match: 0x010FE280
+ // match: 0x010FE280
 inline const Asura_Physics_EnvironmentCollisionReport *Asura_Physics_RigidBodyInstance::GetEnvironmentCollisionReportList() const { return m_pxEnvironmentCollisionReports; }
 
-// match: 0x01100DF0
+ // match: 0x01100DF0
 inline void Asura_Physics_RigidBodyInstance::SetCollisionGroups(unsigned int uGroups) { m_uCollisionGroupsBelongedTo = uGroups; }
 
-// match: 0x01100FC0
+ // match: 0x01100FC0
 inline void Asura_Physics_RigidBodyInstance::SetCollisionGroupsToCollideWith(unsigned int uGroups) { m_uCollisionGroupsToCollideWith = uGroups; }
 
-// match: 0x011211E0
+ // match: 0x011211E0
 inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetForceEffect() const { return m_xForceEffect; }
 
-// match: 0x01121220
+ // match: 0x01121220
 inline float Asura_Physics_RigidBodyInstance::GetGameTimeScaledDrag() const { return m_fGameTimeScaledDrag; }
 
-// match: 0x01121260
+ // match: 0x01121260
 inline float Asura_Physics_RigidBodyInstance::GetGameTimeScaledAngularDrag() const { return m_fGameTimeScaledAngularDrag; }
 
-// match: 0x0112F760
+ // match: 0x0112F760
 inline Asura_Physics_RigidBodyInstance::Asura_Physics_RigidBodyInstance() {}
 
-// match: 0x0112F480
+ // match: 0x0112F480
 inline Asura_Physics_RigidBodyInstance::~Asura_Physics_RigidBodyInstance() {}

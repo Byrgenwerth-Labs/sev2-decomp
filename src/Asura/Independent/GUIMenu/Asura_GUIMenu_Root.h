@@ -19,8 +19,10 @@ class Asura_Vector_2;
 // pdbx: 0xEE34, 32 bytes
 class Asura_GUIMenu_Input {
 public:
-    Asura_GUIMenu_Input() : m_uButtonPresses(0u), m_xCursorPos(0.0f, 0.0f), m_bUseCursor(false), m_bIsDragging(false), m_bWasDragging(false), m_bDragReleased(false), m_xDragOrigin(0.0f, 0.0f) {  } // match: 0x00F9A280
-    Asura_Vector_2 GetDrag() const { return (!m_bIsDragging && !m_bDragReleased) ? Asura_Maths::ZeroVector2 : (m_xCursorPos - m_xDragOrigin); } // match: 0x00F9A340
+    // match: 0x00F9A280
+    Asura_GUIMenu_Input() : m_uButtonPresses(0u), m_xCursorPos(0.0f, 0.0f), m_bUseCursor(false), m_bIsDragging(false), m_bWasDragging(false), m_bDragReleased(false), m_xDragOrigin(0.0f, 0.0f) {  }
+    // match: 0x00F9A340
+    Asura_Vector_2 GetDrag() const { return (!m_bIsDragging && !m_bDragReleased) ? Asura_Maths::ZeroVector2 : (m_xCursorPos - m_xDragOrigin); }
     Asura_Vector_2 GetCursorVelocity() const { return m_xCursorVelocity; }
     /* 0x0000 */ unsigned int m_uButtonPresses;
     /* 0x0004 */ Asura_Vector_2 m_xCursorPos;
@@ -34,8 +36,6 @@ public:
 // pdbx: 0xEE3C, 1 bytes
 class Asura_GUIMenu_ToolComment {
 public:
-
-
 
 
 

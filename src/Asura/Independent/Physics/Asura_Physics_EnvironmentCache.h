@@ -34,7 +34,7 @@ class Asura_Physics_EnvironmentCache_Vertex;
 
 class Asura_Physics_EnvironmentCache {
 public:
-    // match: 0x00BCCCA0
+ // match: 0x00BCCCA0
     Asura_Physics_EnvironmentCache()
     {
         m_pxFaceList = NULL;
@@ -43,7 +43,7 @@ public:
 
         Reset();
     }
-    // match: 0x00BCD3E0
+ // match: 0x00BCD3E0
     ~Asura_Physics_EnvironmentCache()
     {
         Reset();
@@ -60,50 +60,50 @@ public:
 
 
 
+ // match: 0x010EFC70
+    unsigned short GetFlagsOfPolysToIgnore() const { return m_usFlagsOfPolysToIgnore; }
+ // match: 0x00BCCD20
+    void SetFlagsOfPolysToIgnore(const unsigned short usFlagsOfPolysToIgnore) { m_usFlagsOfPolysToIgnore = usFlagsOfPolysToIgnore; }
 
-
-    unsigned short GetFlagsOfPolysToIgnore() const { return m_usFlagsOfPolysToIgnore; } // match: 0x010EFC70
-    void SetFlagsOfPolysToIgnore(const unsigned short usFlagsOfPolysToIgnore) { m_usFlagsOfPolysToIgnore = usFlagsOfPolysToIgnore; } // match: 0x00BCCD20
-
-    // match: 0x010EFCB0
+ // match: 0x010EFCB0
     bool GetFacesOnly() const
     {
         return m_bFacesOnly;
     }
-    // match: 0x00BCCD70
+ // match: 0x00BCCD70
     void SetFacesOnly(const bool bFaces)
     {
         m_bFacesOnly = bFaces;
     }
-    // match: 0x00BD3410
+ // match: 0x00BD3410
     Asura_Physics_EnvironmentCache_Face *GetFaceList() const
     {
         return m_pxFaceList;
     }
-    // match: 0x010D3BD0
+ // match: 0x010D3BD0
     Asura_Physics_EnvironmentCache_Edge *GetEdgeList() const
     {
         return m_pxEdgeList;
     }
-    // match: 0x010D5330
+ // match: 0x010D5330
     Asura_Physics_EnvironmentCache_Vertex *GetVertexList() const
     {
         return m_pxVertexList;
     }
-    // match: 0x010EF7C0
+ // match: 0x010EF7C0
     const Asura_Bounding_Box &GetCacheBoundingBox() const
     {
         return m_xCacheBoundingBox;
     }
-
-    void SetMatchingMaterialResponseID(const unsigned int uID) { m_uMatchingMaterialResponseID = uID; } // match: 0x013CBF40
-    unsigned int GetMatchingMaterialResponseID() const { return m_uMatchingMaterialResponseID; } // match: 0x010EFD00
-    bool HasMatchingMaterialResponseID() const { return m_uMatchingMaterialResponseID != 0; } // match: 0x010EFD40
-
+    // match: 0x013CBF40
+    void SetMatchingMaterialResponseID(const unsigned int uID) { m_uMatchingMaterialResponseID = uID; }
+ // match: 0x010EFD00
+    unsigned int GetMatchingMaterialResponseID() const { return m_uMatchingMaterialResponseID; }
+    // match: 0x010EFD40
+    bool HasMatchingMaterialResponseID() const { return m_uMatchingMaterialResponseID != 0; }
     void AddFaceToCache(unsigned int uFace);
     void AddEdgeToCache(unsigned int uFace, unsigned int uEdge);
     void AddVertexToCache(unsigned int uVert);
-
     static unsigned int s_uNumberOfCacheUpdates;
 
 private:
