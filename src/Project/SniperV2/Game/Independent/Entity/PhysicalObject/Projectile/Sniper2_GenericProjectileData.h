@@ -1,9 +1,9 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_HashTree.h"
 #include "Physics/Asura_Physics_Object.h"
-
 class Asura_Collision_Box;
-template <typename T> class Asura_TemplateHashTree;
+
 
 // pdbx: 0x24C60, 172 bytes
 class Sniper2_GenericProjectileData {
