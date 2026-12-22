@@ -55,8 +55,8 @@ public:
 
 
 
-
-    virtual void Render(unsigned int uState) { PARENT::Render(uState); } // match: 0x00F7FB90
+    // match: 0x00F7FB90
+    virtual void Render(unsigned int uState) { PARENT::Render(uState); }
     virtual void Render(unsigned int uState, const Asura_Bounding_Rectangle &xBounds);
     virtual void Copy(const Asura_GUIMenu_Root *pxSource);
     void DeleteAnimation();

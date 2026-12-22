@@ -159,14 +159,14 @@ inline void Asura_Render_States::RequestZBufferEnabled(bool b)
 }
 inline void Asura_Render_States::RequestZBufferCompareMode(ASURA_ZBUFFERCMP_ID mode)
 {
-    if (ZBufferCompareMode != mode) { SetZBufferCompareMode(mode); } // match: 0x00F80A10
+    // match: 0x00F80A10
+    if (ZBufferCompareMode != mode) { SetZBufferCompareMode(mode); }
 }
 inline void Asura_Render_States::RequestZBufferWriteEnabled(bool b)
 {
-    if (ZBufferWriteEnabled != b) { SetZBufferWriteEnabled(b); } // match: 0x00D57FE0
+    // match: 0x00D57FE0
+    if (ZBufferWriteEnabled != b) { SetZBufferWriteEnabled(b); }
 }
-
-
 
 
 

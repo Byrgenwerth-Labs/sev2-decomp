@@ -299,12 +299,12 @@ public:
     static float GetNearClip() { return s_pxCurrentCamera->m_fNearClip; }
     static bool HasNearClipChanged(const float);
     static bool HasFarClipChanged(const float);
-    static float GetHorizontalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewX * 2.0f; } // match: 0x00F80BE0
+    // match: 0x00F80BE0
+    static float GetHorizontalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewX * 2.0f; }
     // match: 0x00B82960
     static float GetVerticalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewY * 2.0f; }
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
-
     // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
     // match: 0x01145570

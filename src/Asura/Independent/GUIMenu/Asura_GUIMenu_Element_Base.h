@@ -130,10 +130,10 @@ public:
 
 
 
-
-
-    virtual bool OnInit(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xB8, match: 0x00F7FB10
-    virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xBC, match: 0x00F7FB50
+    // match: 0x00F7FB10
+    virtual bool OnInit(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xB8
+    // match: 0x00F7FB50
+    virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xBC
 protected:
     /* 0x00A8 */ unsigned int m_uStateOverride;
     /* 0x00AC */ bool m_bClipToParent;
