@@ -20,7 +20,7 @@ class Asura_Lobby_Player;
 class Asura_Lobby_PlayerData;
 class Asura_Lobby_SearchCriterion;
 class Asura_Lobby_ServerBlacklist;
-
+class Asura_Lobby_Team;
 // guess: ASURA_GAME_COMPLETION_RECORD: read by 70 modules; narrowest common header (70 readers)
 // pdbx: 0x9CE6, 4 bytes
 enum ASURA_GAME_COMPLETION_RECORD {
@@ -158,8 +158,10 @@ public:
     void SetBinaryData(const void *pData);
     const void *GetBinaryData() const;
     void Project_ChangeByteOrder();
-    bool operator==(const Asura_Lobby_Attributes &xAttributes) const;
-    bool operator!=(const Asura_Lobby_Attributes &xAttributes) const;
+    // match: 0x010AFD90
+    bool operator==(const Asura_Lobby_Attributes &xAttributes) const { return Asura_Mem::Compare(m_aiAttributes, xAttributes.m_aiAttributes, 20) == 0 && Asura_Mem::Compare(m_aucAttributeData, xAttributes.m_aucAttributeData, 32) == 0; }
+    // match: 0x010AFD20
+    bool operator!=(const Asura_Lobby_Attributes &xAttributes) const { return !(*this == xAttributes); }
 private:
     /* 0x0000 */ Asura_FixedArray<int,5> m_aiAttributes;
     /* 0x0014 */ unsigned char m_aucAttributeData[32];
@@ -170,27 +172,38 @@ class Asura_GameCompletionHistory {
 public:
     class GameCompletionRecord {
     public:
-        GameCompletionRecord();
-        void Reset();
+        // match: 0x010B3870
+        GameCompletionRecord() { Reset(); }
+        // match: 0x010B38D0
+        void Reset() { m_uNumGamesHosted = m_uNumGamesStarted = m_uNumGamesCompleted = 0; }
         /* 0x0000 */ unsigned int m_uNumGamesHosted;
         /* 0x0004 */ unsigned int m_uNumGamesStarted;
         /* 0x0008 */ unsigned int m_uNumGamesCompleted;
     };
     typedef Asura_AbstractClassFactory<Asura_GameCompletionHistory> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_GameCompletionHistory *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_GameCompletionHistory> &GetClassFactory();
+    // match: 0x010B3730
+    virtual Asura_GameCompletionHistory *Duplicate() const { Asura_GameCompletionHistory *pxNewClass; if (Asura_GameCompletionHistory::GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
+    // match: 0x010B37F0
+    static Asura_AbstractClassFactory<Asura_GameCompletionHistory> &GetClassFactory() { static Asura_AbstractClassFactory<Asura_GameCompletionHistory> xClassFactory; return xClassFactory; }
     virtual ~Asura_GameCompletionHistory(); // vtable +0x08
     static Asura_GameCompletionHistory &GetInstance();
     void Reset();
     float GetAdjustedCompletionRatio() const;
-    unsigned int GetNumGamesHosted() const;
-    unsigned int GetNumGamesStarted() const;
-    unsigned int GetNumGamesCompleted() const;
-    void IncrementNumGamesHosted();
-    void IncrementNumGamesStarted();
-    void IncrementNumGamesCompleted();
-    bool IsDataInitialised() const;
+    // match: 0x0109CD10
+    unsigned int GetNumGamesHosted() const { return GetRecord().m_uNumGamesHosted; }
+    // match: 0x0109CD70
+    unsigned int GetNumGamesStarted() const { return GetRecord().m_uNumGamesStarted; }
+    // match: 0x0109CDD0
+    unsigned int GetNumGamesCompleted() const { return GetRecord().m_uNumGamesCompleted; }
+    // match: 0x010A4A30
+    void IncrementNumGamesHosted() { GetRecord().m_uNumGamesHosted++; m_bDataChanged = true; }
+    // match: 0x010A4AB0
+    void IncrementNumGamesStarted() { GetRecord().m_uNumGamesStarted++; m_bDataChanged = true; }
+    // match: 0x010AA400
+    void IncrementNumGamesCompleted() { GetRecord().m_uNumGamesCompleted++; m_bDataChanged = true; }
+    // match: 0x010990A0
+    bool IsDataInitialised() const { return m_bDataInitialised; }
     bool HasDataChanged() const;
     bool IsGettingData() const;
     bool IsWritingData() const;
@@ -198,8 +211,10 @@ public:
     void GetData_Start() { API_GetData_Start(); }
     // match: 0x0104D5F0
     bool GetData_Update() { return API_GetData_Update(); }
-    void WriteData_Start();
-    bool WriteData_Update();
+    // match: 0x0109E6F0
+    void WriteData_Start() { API_WriteData_Start(); }
+    // match: 0x0109E750
+    bool WriteData_Update() { return API_WriteData_Update(); }
 protected:
     Asura_GameCompletionHistory();
     virtual void API_GetData_Start() = 0; // vtable +0x0C
@@ -208,8 +223,10 @@ protected:
     virtual bool API_WriteData_Update() = 0; // vtable +0x18
 public:
 protected:
-    const Asura_GameCompletionHistory::GameCompletionRecord &GetRecord() const;
-    Asura_GameCompletionHistory::GameCompletionRecord &GetRecord();
+    // match: 0x0109CE30
+    const Asura_GameCompletionHistory::GameCompletionRecord &GetRecord() const { return m_axRecord[GetIndex()]; }
+    // match: 0x010A4B30
+    Asura_GameCompletionHistory::GameCompletionRecord &GetRecord() { return m_axRecord[GetIndex()]; }
     ASURA_GAME_COMPLETION_RECORD GetIndex() const;
     /* 0x0004 */ Asura_GameCompletionHistory::GameCompletionRecord m_axRecord[2];
     /* 0x001C */ bool m_bGetting;
@@ -222,12 +239,16 @@ protected:
 // pdbx: 0xA067, 4 bytes, vtable 0x0198A020
 class Asura_Lobby_HostScoreCalculator_Item {
 public:
-    virtual ~Asura_Lobby_HostScoreCalculator_Item(); // vtable +0x00
+    // match: 0x01098D50
+    virtual ~Asura_Lobby_HostScoreCalculator_Item() {} // vtable +0x00
     virtual float CalculateScore() = 0; // vtable +0x04
-    virtual bool HasScoreChanged(); // vtable +0x08
-    virtual void UpdateDebugOutput(unsigned int &uX, unsigned int &uY); // vtable +0x0C
+    // match: 0x01098C10
+    virtual bool HasScoreChanged() { return false; } // vtable +0x08
+    // match: 0x01098CA0
+    virtual void UpdateDebugOutput(unsigned int &uX, unsigned int &uY) {} // vtable +0x0C
 protected:
-    Asura_Lobby_HostScoreCalculator_Item();
+    // match: 0x01098C50
+    Asura_Lobby_HostScoreCalculator_Item() {}
 };
 
 // pdbx: 0xA079, 36 bytes, vtable 0x01989EE4
@@ -235,9 +256,11 @@ class Asura_Lobby_HostScoreCalculator {
 public:
     Asura_Lobby_HostScoreCalculator(Asura_Lobby_HostScoreCalculator_Item **ppxItems);
     Asura_Lobby_HostScoreCalculator(Asura_Lobby_HostScoreCalculator_Item **ppxItems, float fZ0, float fZ1, float fBands);
-    virtual ~Asura_Lobby_HostScoreCalculator(); // vtable +0x00
+    // match: 0x01098320
+    virtual ~Asura_Lobby_HostScoreCalculator() {} // vtable +0x00
     bool Update();
-    char GetScore() const;
+    // match: 0x010A24B0
+    char GetScore() const { return m_cScore; }
     void UpdateDebugOutput(unsigned int &uX, unsigned int &uY) const;
 private:
     bool AddItems(Asura_Lobby_HostScoreCalculator_Item **ppxItems);
@@ -257,8 +280,10 @@ class Asura_Lobby_System {
 public:
     typedef Asura_AbstractClassFactory<Asura_Lobby_System> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_Lobby_System *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_Lobby_System> &GetClassFactory();
+    // match: 0x0109A680
+    virtual Asura_Lobby_System *Duplicate() const { Asura_Lobby_System *pxNewClass; if (Asura_Lobby_System::GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
+    // match: 0x0109A740
+    static Asura_AbstractClassFactory<Asura_Lobby_System> &GetClassFactory() { static Asura_AbstractClassFactory<Asura_Lobby_System> xClassFactory; return xClassFactory; }
     typedef int (__cdecl *SearchResultComparator)(const Asura_Lobby_ListEntry &, const Asura_Lobby_ListEntry &);
     typedef bool (__cdecl *ServerMessageCallback)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *);
     typedef bool (__cdecl *ClientMessageCallback)(unsigned short, unsigned short, const char *);
@@ -318,10 +343,13 @@ public:
     static void SetupHostMigration(bool bMigrateOnDeadHost, bool bMigrateOnDeadHostInGame, bool bMigrateOnGameStart, bool bMigrateGame);
     static void ShutdownHostMigration();
     static bool CanMigrateOnDeadHost();
-    static bool GetMigrateOnDeadHostInGame();
-    static bool GetMigrateOnDeadHost();
+    // match: 0x010ACB50
+    static bool GetMigrateOnDeadHostInGame() { return s_bMigrateOnDeadHostInGame && !IsConnectedToDedicatedServer(); }
+    // match: 0x010ACBD0
+    static bool GetMigrateOnDeadHost() { return s_bMigrateOnDeadHost && !IsConnectedToDedicatedServer(); }
     static bool GetMigrateOnGameStart();
-    static bool GetMigrateGame();
+    // match: 0x0109C180
+    static bool GetMigrateGame() { return s_bMigrateGame && !IsConnectedToDedicatedServer(); }
     static void ServerMessageHandler(const Asura_ReliableConnectionID &xID, unsigned short usMsgID, unsigned short usMsgBodySize, const char *pcMsgBody);
     static void ClientMessageHandler(unsigned short usMsgID, unsigned short usMsgBodySize, const char *pcMsgBody);
     static void SendInitialMessage(const Asura_ReliableConnectionID &xID);
@@ -332,17 +360,22 @@ public:
     // match: 0x010370E0
     static ASURA_LOBBY_STATE GetState() { return s_eLobbyState; }
     static ASURA_LOBBY_SEARCHSTATE GetSearchState();
-    static int GetErrorCode();
+    // match: 0x0109E270
+    static int GetErrorCode() { return s_iNetworkDisconnectReason; }
     static void ClearErrorCode();
-    static const wchar_t *GetLocalPlayerName();
+    // match: 0x010B35C0
+    static const wchar_t *GetLocalPlayerName() { return s_awcLocalPlayerName; }
     static void GetDefaultLocalPlayerName(wchar_t *wszBuffer, unsigned int uBufferLen);
-    static bool GetLocalPlayerReady();
+    // match: 0x010B22E0
+    static bool GetLocalPlayerReady() { return s_bLocalPlayerReady; }
     static void ClearLocalPlayerReady();
     static bool HasGameFinished();
     static void SetLocalPlayerSkill(int);
-    static int GetLocalPlayerSkill();
+    // match: 0x010AAF20
+    static int GetLocalPlayerSkill() { return s_iLocalPlayerSkill; }
     static int GetPlayerSkillForMatchmaking();
-    static const unsigned char *GetLocalPlayersProjectData();
+    // match: 0x010B3600
+    static const unsigned char *GetLocalPlayersProjectData() { return s_aucProjectClientData; }
     static void SetLocalPlayerGuid(unsigned int uGuid);
     static unsigned int GetPlayerGuid(const Asura_Lobby_GameConnectData &xConnectData);
     static void SetPlayerGuid(const Asura_Lobby_GameConnectData &xConnectData, unsigned int uGuid);
@@ -356,12 +389,15 @@ public:
     static void SetPlayerTeamByGuid(unsigned int uClientGuid, unsigned char ucTeam);
     static void SetLocalPlayersRequestedTeam(unsigned char ucTeam);
     static unsigned char GetLocalPlayersRequestedTeam();
-    static bool IsTeamChangeAllowed(unsigned char ucNewTeam);
+    // match: 0x010B1970
+    static bool IsTeamChangeAllowed(unsigned char ucNewTeam) { return Project_IsTeamChangeAllowed(ucNewTeam); }
     static void SetTeamName(unsigned char ucTeam, const wchar_t *wszName);
     static void SetLocalPlayersProjectData(const void *pData);
     static void SetPlayersProjectServerData(const void *pData, unsigned int uPlayerIndex);
-    static bool IsForcingTeamBalancingPreGame();
-    static bool IsForcingTeamBalancingInGame();
+    // match: 0x010AB2F0
+    static bool IsForcingTeamBalancingPreGame() { return s_bForceTeamBalancingPreGame; }
+    // match: 0x010AB330
+    static bool IsForcingTeamBalancingInGame() { return s_bForceTeamBalancingInGame; }
     static void SetForceTeamBalancingPreGame(bool bForce);
     static void SetForceTeamBalancingInGame(bool);
     static bool ChangeNumberOfTeams(unsigned char ucNumTeams);
@@ -370,7 +406,8 @@ public:
     static bool IsUsingRankedLobbies() { return s_bUseRankedLobbies; }
     static void SetAllowJoinInProgress(bool bAllowJoinInProgress);
     static bool GetAllowJoinInProgress();
-    static bool IsJoiningGameInProgress();
+    // match: 0x0109C200
+    static bool IsJoiningGameInProgress() { return s_bJoiningGameInProgress; }
     static bool IsGameInProgress();
     static void SetAllowReturnToLobbyAfterGame(bool bAllowReturnToLobbyAfterGame);
     static bool GetAllowReturnToLobbyAfterGame();
@@ -389,7 +426,8 @@ public:
     static const Asura_Lobby_Player *GetPlayerByIndex(unsigned int uIndex);
     static const Asura_Lobby_Player *FindLocalPlayer();
     static unsigned int GetNumTeams();
-    static unsigned int GetSizeOfLargestParty();
+    // match: 0x010AF5E0
+    static unsigned int GetSizeOfLargestParty() { return s_ucLargestPartySize; }
     static unsigned __int64 GetCurrentLobbyId();
     static void SetInvitation(const Asura_Lobby_ListEntry &xInvitationDetails);
     static unsigned int GetPrivateSlotPassword();
@@ -401,10 +439,13 @@ public:
     static void SetIsHostingDedicatedServer(bool bIsDedicated);
     // match: 0x0108E020
     static bool IsHostingDedicatedServer() { return s_bIsHostingDedicatedServer; }
-    static bool IsConnectedToDedicatedServer();
+    // match: 0x0109C240
+    static bool IsConnectedToDedicatedServer() { return s_bConnectedToDedicatedServer; }
     static bool SetPassword(const wchar_t *wszPassword);
-    static const wchar_t *GetPassword();
-    static bool HasPassword();
+    // match: 0x0109C280
+    static const wchar_t *GetPassword() { return s_wszPassword; }
+    // match: 0x0109C2C0
+    static bool HasPassword() { return s_wszPassword[0] != 0; }
     static void SetProjectCallback(void (__cdecl *pfnCallback)(ASURA_LOBBY_EVENT, const void *));
     static void (__cdecl *GetProjectCallback())(ASURA_LOBBY_EVENT, const void *);
     static void SetProjectServerMessageHandler(bool (__cdecl *pfnHandler)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *));
@@ -514,7 +555,8 @@ protected:
     static void ExecuteClientMigrationState_Disconnecting();
     static void ExecuteClientMigrationState_FindHost();
     static void ExecuteClientMigrationState_Connecting();
-    static void SetLocalPlayerDataChanged();
+    // match: 0x010A24F0
+    static void SetLocalPlayerDataChanged() { s_bLocalPlayerDataChanged = true; }
     static bool SetupHostPort();
     static void UpdateNetworkConnection();
     static void UpdateLobby();
@@ -541,6 +583,17 @@ protected:
     static bool GetPlayerIsTalking(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool GetPlayerIsHost(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool GetPlayerMicrophoneAttached(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static void AddTeamConsoleCmdsAndVars();
+    template <class TEAM> static bool GetPlayerNameByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerReadyStatusByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerInGameStatusByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerNotReadyStatusByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerIsFriendByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerIsTalkingByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerIsMutedByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetPlayerHasMicByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool DoPlayerListActionByTeam(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
+    template <class TEAM> static bool GetTeamName(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool DoPlayerListAction(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_ToggleReadyStatus(bool bHelp);
     static bool ConsoleCmd_OpenFriendsList(bool bHelp);
@@ -655,41 +708,29 @@ protected:
     static bool (__cdecl *s_pfnProjectServerMessageHandler)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *);
     static bool (__cdecl *s_pfnProjectClientMessageHandler)(unsigned short, unsigned short, const char *);
 };
-// pdbx: 0xA208, 16 bytes
-class Asura_Lobby_Team {
-public:
-    Asura_Lobby_Team(unsigned int uMaxPlayers);
-    ~Asura_Lobby_Team();
-    void AddPlayer(unsigned int uPlayerIndex);
-    void RemovePlayer(unsigned int uPlayerIndex);
-    void UpdateMappingsForPlayerRemoval(unsigned int uIndexOfPlayerBeingRemoved);
-    void SetTeamName(const wchar_t *wszName);
-    const wchar_t *GetTeamName() const;
-    unsigned int GetNumPlayers() const;
-    unsigned int GetPlayerMapping(unsigned int uTeamPlayerIndex) const;
-private:
-    /* 0x0000 */ const wchar_t *m_wszTeamName;
-    /* 0x0004 */ unsigned int m_uMaxPlayers;
-    /* 0x0008 */ unsigned int *m_puPlayerMapping;
-    /* 0x000C */ unsigned int m_uNumPlayersInTeam;
-};
 
 // pdbx: 0x24754, 56 bytes
 class Asura_Lobby_PlayerStatusMsg {
 public:
     Asura_Lobby_PlayerStatusMsg(const Asura_Lobby_Player &xPlayer);
     unsigned int GetClientGuid() const;
-    bool GetHasClientGuid() const;
+    // match: 0x010B1F80
+    bool GetHasClientGuid() const { return m_bHasClientGuid; }
     bool GetReadyStatus() const;
-    bool GetInGameStatus() const;
+    // match: 0x010B2000
+    bool GetInGameStatus() const { return m_bInGame; }
     bool HasRegistered() const;
-    unsigned char GetTeam() const;
+    // match: 0x010B2080
+    unsigned char GetTeam() const { return m_ucTeam; }
     const unsigned char *GetProjectClientData() const;
-    const unsigned char *GetProjectServerData() const;
+    // match: 0x010B2100
+    const unsigned char *GetProjectServerData() const { return m_aucProjectServerData; }
     const Asura_Chat_Data &GetChatData() const;
-    Asura_ReliableConnectionID GetID() const;
+    // match: 0x010AE510
+    Asura_ReliableConnectionID GetID() const { return m_xID; }
     char GetHostScore() const;
-    unsigned char GetPartyReservedSlots() const;
+    // match: 0x010B21C0
+    unsigned char GetPartyReservedSlots() const { return m_ucPartyReservedSlots; }
     unsigned char GetPartySize() const;
 private:
     /* 0x0000 */ unsigned int m_uGuid;
@@ -712,12 +753,16 @@ private:
 class Asura_Lobby_ClientStatusMsg {
 public:
     Asura_Lobby_ClientStatusMsg(bool bReady, bool bInGame, unsigned char ucRequestedTeam, bool bRegistered, const unsigned char *pucData, char cHostScore, const Asura_Chat_Data &xChatData);
-    bool IsReady() const;
-    bool IsInGame() const;
+    // match: 0x010B1AF0
+    bool IsReady() const { return m_bReady; }
+    // match: 0x010B1B30
+    bool IsInGame() const { return m_bInGame; }
     unsigned char GetRequestedTeam() const;
-    bool HasRegistered() const;
+    // match: 0x010B1BB0
+    bool HasRegistered() const { return m_bRegistered; }
     const unsigned char *GetProjectClientData() const;
-    const Asura_Chat_Data &GetChatData() const;
+    // match: 0x010B1C30
+    const Asura_Chat_Data &GetChatData() const { return m_xChatData; }
     char GetHostScore() const;
 private:
     /* 0x0000 */ bool m_bReady;
@@ -989,7 +1034,8 @@ public:
     Asura_Lobby_Player *FindLocalPlayer() const;
     bool TakeReservation(const Asura_NetPlayerID &xPartyHostID, unsigned char &ucPartySize) const;
     Asura_Lobby_HostScoreCalculator &GetHostScoreCalc();
-    const Asura_Lobby_HostScoreCalculator &GetHostScoreCalc() const;
+    // match: 0x010B3640
+    const Asura_Lobby_HostScoreCalculator &GetHostScoreCalc() const { return m_xLocalHostScore; }
     const Asura_Lobby_Player &FindUniqueBestHost() const;
     const Asura_Lobby_Player *FindBestHost() const;
     const Asura_Lobby_Player *FindCurrentHost() const;
@@ -1012,11 +1058,14 @@ public:
     void SetAutomatchNumPlayersAwaited(unsigned int uPlayers);
     void SetNextRound();
     void ClearDataChangedFlag();
-    bool HasDataChanged();
+    // match: 0x010A79E0
+    bool HasDataChanged() { return m_bDataChanged; }
     void ClearAttribsChangedFlag();
-    void UpdateAttributes();
+    // match: 0x0109CE90
+    void UpdateAttributes() { API_UpdateAttributes(); ClearAttribsChangedFlag(); }
     bool HaveAttribsChanged();
-    __int64 GetLastAttribUpdateTime();
+    // match: 0x010ACD50
+    __int64 GetLastAttribUpdateTime() { return m_xLastAttribUpdate; }
     void ResetAllClientGuids();
     void BuildLocalMuteFlags(Asura_Lobby_MuteFlags &);
     virtual Asura_Lobby_Player *API_AllocatePlayer() = 0; // vtable +0x04
@@ -1073,122 +1122,135 @@ public:
     /* 0x0088 */ wchar_t m_wszPassword[32];
 };
 
-// pdbx: 0x24752, 152 bytes
-class Asura_Lobby_PlayerData : public Asura_Platform_Lobby_PlayerData {
-public:
-    Asura_Lobby_PlayerData();
-    Asura_Lobby_PlayerData(Asura_ReliableConnectionID xID, const Asura_Lobby_ConnectData &xConnectData, unsigned char ucTeam, unsigned char ucPartySize);
-    /* 0x0018 */ unsigned int m_uClientGuid;
-    /* 0x001C */ wchar_t m_awcName[32];
-    /* 0x005C */ bool m_bReady;
-    /* 0x005D */ bool m_bInGame;
-    /* 0x005E */ bool m_bRegistered;
-    /* 0x005F */ bool m_bHasGuid;
-    /* 0x0060 */ unsigned char m_ucTeam;
-    /* 0x0061 */ unsigned char m_aucProjectClientData[16];
-    /* 0x0071 */ unsigned char m_aucProjectServerData[1];
-    /* 0x0074 */ Asura_Chat_Data m_xChatData;
-    /* 0x0080 */ char m_cHostScore;
-    /* 0x0081 */ unsigned char m_ucPartyReservedSlots;
-    /* 0x0082 */ unsigned char m_ucPartySize;
-    /* 0x0084 */ Asura_ReliableConnectionID m_xID;
-    /* 0x0088 */ Asura_NetPlayerID m_xPartyHostID;
-    /* 0x0090 */ ASURA_LOBBY_SLOT_TYPE m_eAllowedSlotType;
-};
 
-// vtable: 0x019918CC
-class Asura_Lobby_Player {
-public:
-    Asura_Lobby_Player(Asura_Lobby &xLobbyParent);
-    virtual ~Asura_Lobby_Player(); // vtable +0x00
-    void Initialise(const Asura_Lobby_PlayerData *pxData);
-    void UpdateData(const Asura_Lobby_ClientStatusMsg *pxData);
-    void UpdateData(const Asura_Lobby_PlayerStatusMsg *pxData);
-    // match: 0x010C3A00
-    const Asura_Platform_Lobby_PlayerData &GetPlatformData() const { return m_xData; }
-    // match: 0x0108FD50
-    const Asura_ReliableConnectionID &GetID() const { return m_xData.m_xID; }
-    const Asura_Lobby_PlayerData *GetDataPtr() const;
-    // match: 0x01090B40
-    const Asura_NetPlayerID &GetPlayerID() const { return m_xData; }
-    bool GetHasClientGuid() const;
-    // match: 0x01090B80
-    unsigned int GetClientGuid() const { return m_xData.m_uClientGuid; }
-    // match: 0x01090BC0
-    const wchar_t *GetName() const { return m_xData.m_awcName; }
-    bool GetReadyStatus() const;
-    bool GetInGameStatus() const;
-    bool HasRegistered() const;
-    // match: 0x01090C00
-    unsigned char GetTeamIndex() const { return m_xData.m_ucTeam; }
-    const unsigned char *GetProjectClientData() const;
-    const unsigned char *GetProjectServerData() const;
-    // match: 0x01090C40
-    const Asura_Chat_Data &GetChatData() const { return m_xData.m_xChatData; }
-    ASURA_LOBBY_SLOT_TYPE GetAllowedSlotType() const;
-    char GetHostScore() const;
-    unsigned char GetPartyReservedSlots() const;
-    unsigned char GetPartySize() const;
-    bool HasDataChanged() const;
-    void ClearDataChanged();
-    bool IsNewData() const;
-    void ClearNewData();
-    float GetTimer() const;
-    void SetTimer(float fTime);
-    void UpdateTimer();
-    void SetLatency(short sLatency);
-    short GetLatency() const;
-    unsigned int GetConnectionTimeStamp() const;
-    // match: 0x0108FD90
-    bool IsLocalPlayer() const { return m_bLocalPlayer; }
-    bool IsBetterHost(const Asura_Lobby_Player *pxOther) const;
-    bool IsABestHost() const;
-    // match: 0x0108FAF0
-    bool IsMuted() const { return m_bMutedLocally; }
-    void SetClientGuid(unsigned int uGuid);
-    void SetHasClientGuid(bool bHasGuid);
-    void SetReadyStatus(bool bReady);
-    void SetInGameStatus(bool bInGame);
-    void SetRegistered(bool bRegistered);
-    void SetChatData(const Asura_Chat_Data &xData);
-    void SetHostScore(const char cHostScore);
-    void SetPartyReservedSlots(unsigned char ucNum);
-    void SetPartySize(unsigned char);
-    // match: 0x01091750
-    void SetChatChannel(ASURA_CHAT_TYPE eType, unsigned char uChannels) { m_xData.m_xChatData.m_aucDataChannels[eType] = uChannels; m_bDataChanged = 1; }
-    void SetTeam(unsigned char ucTeam);
-    void SetProjectClientData(const void *pData);
-    void SetProjectServerData(const void *pData);
-    void SetMuteStatus(bool bMuted);
-    void SetConnectionID(Asura_ReliableConnectionID xID);
-    void UpdateDebugOutput(unsigned int &uX, unsigned int &uY) const;
-    ASURA_LOBBY_NATTYPE GetNATType();
-    void SetNATType(ASURA_LOBBY_NATTYPE uNewNATType);
-    bool operator==(const Asura_Lobby_GameConnectData &) const;
-    bool operator==(const Asura_Platform_Lobby_PlayerData &) const;
-    void DoPlayerListAction() const;
-    virtual void API_Initialise() = 0; // vtable +0x04
-    virtual void API_DoPlayerListAction(const Asura_Platform_Lobby_PlayerData &) const = 0; // vtable +0x08
-    virtual ASURA_LOBBY_NATTYPE API_GetNATType() const = 0; // vtable +0x0C
-protected:
-    /* 0x0008 */ Asura_Lobby_PlayerData m_xData;
-    /* 0x00A0 */ Asura_Lobby &m_xLobbyParent;
-    /* 0x00A4 */ float m_fTimer;
-    /* 0x00A8 */ unsigned int m_uConnectionTimeStamp;
-    union {
-        /* 0x00AC */ unsigned char m_ucPlayerFlags;
-        struct {
-            /* 0x00AC:0 */ unsigned int m_bLocalPlayer : 1;
-            /* 0x00AC:1 */ unsigned int m_bDataChanged : 1;
-            /* 0x00AC:2 */ unsigned int m_bDataNew : 1;
-            /* 0x00AC:3 */ unsigned int m_bMutedLocally : 1;
-            /* 0x00AC:4 */ unsigned int PLAYER_UNUSED : 4;
-        };
-    };
-    /* 0x00B0 */ short m_sLatency;
-    /* 0x00B4 */ ASURA_LOBBY_NATTYPE m_eNATType;
-    static bool s_bShowDebugOutputProjectData;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1221,22 +1283,6 @@ inline Asura_Lobby_LobbyData::Asura_Lobby_LobbyData()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010A2980
 inline Asura_Lobby_ConnectData::Asura_Lobby_ConnectData()
     : m_cHostScore('\0'), m_uPassword(0u), m_ucPartyReservedSlots(0)
@@ -1246,88 +1292,17 @@ inline Asura_Lobby_ConnectData::Asura_Lobby_ConnectData()
     Asura_Mem::Set(&m_xPartyHostID, 0, 8u);
     Asura_Mem::Set(&m_aucProjectClientData, 0, 16u);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x010C8970
-inline Asura_Lobby_PlayerData::Asura_Lobby_PlayerData()
-    : m_uClientGuid(999u), m_bReady(false), m_bInGame(false), m_bRegistered(false), m_bHasGuid(false), m_ucTeam(0), m_cHostScore('\0'), m_ucPartyReservedSlots(0), m_ucPartySize(0), m_eAllowedSlotType(ASURA_LOBBY_SLOT_INVALID)
-{
-    m_awcName[0] = 0;
-    Asura_Mem::Set(&m_aucProjectClientData, 0, 16u);
-    Asura_Mem::Set(&m_aucProjectServerData, 0, 1u);
-    Asura_Mem::Set(&m_xPartyHostID, 0, 8u);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x010A1040
-// stop: incomplete: partial lift (unrec member copy)
-inline Asura_Lobby_PlayerData::Asura_Lobby_PlayerData(Asura_ReliableConnectionID xID, const Asura_Lobby_ConnectData &xConnectData, unsigned char ucTeam, unsigned char ucPartySize)
-    : Asura_Platform_Lobby_PlayerData(xConnectData), m_uClientGuid(999u), m_bReady(false), m_bInGame(false), m_bRegistered(false), m_bHasGuid(false), m_ucTeam(ucTeam), m_xChatData(xConnectData.m_xChatData), m_cHostScore(xConnectData.m_cHostScore), m_ucPartyReservedSlots(xConnectData.m_ucPartyReservedSlots), m_ucPartySize(ucPartySize), m_xID(xID), m_xPartyHostID(xConnectData.m_xPartyHostID)
-{
-    bool bPasswordOK;
-    Asura_Mem::Copy(m_aucProjectClientData, xConnectData.m_aucProjectClientData, 16u);
-    Asura_Mem::Set(m_aucProjectServerData, 0, 1u);
-    Asura_PrintfToBfr(m_awcName, L"%s", 32u, true, xConnectData.m_awcName);
-
-    if (Asura_Lobby_System::IsHostingDedicatedServer()) {
-
-
-        m_eAllowedSlotType = ASURA_LOBBY_SLOT_PUBLIC;
-
-        return;
+// pdbx: 0x24752, 152 bytes
+class Asura_Lobby_PlayerData : public Asura_Platform_Lobby_PlayerData {
+public:
+    // match: 0x010C8970
+    Asura_Lobby_PlayerData()
+        : m_uClientGuid(999u), m_bReady(false), m_bInGame(false), m_bRegistered(false), m_bHasGuid(false), m_ucTeam(0), m_cHostScore('\0'), m_ucPartyReservedSlots(0), m_ucPartySize(0), m_eAllowedSlotType(ASURA_LOBBY_SLOT_INVALID)
+    {
+        m_awcName[0] = 0;
+        Asura_Mem::Set(&m_aucProjectClientData, 0, 16u);
+        Asura_Mem::Set(&m_aucProjectServerData, 0, 1u);
+        Asura_Mem::Set(&m_xPartyHostID, 0, 8u);
     }
 
 
@@ -1336,42 +1311,175 @@ inline Asura_Lobby_PlayerData::Asura_Lobby_PlayerData(Asura_ReliableConnectionID
 
 
 
-    if (xConnectData.m_uPassword != Asura_Lobby_System::GetPrivateSlotPassword()) {
-        bPasswordOK = !Asura_Lobby_System::GetPrivateSlotPassword();
-        ASURA_ASSERT(bPasswordOK || (xConnectData.m_uPassword == ASURA_HASH_ID_UNSET), "Invalid private slot password supplied");
-        m_eAllowedSlotType = bPasswordOK ? ASURA_LOBBY_SLOT_PRIVATE : ASURA_LOBBY_SLOT_PUBLIC;
 
+    // match: 0x010A1040
+    Asura_Lobby_PlayerData(Asura_ReliableConnectionID xID, const Asura_Lobby_ConnectData &xConnectData, unsigned char ucTeam, unsigned char ucPartySize) : Asura_Platform_Lobby_PlayerData(xConnectData), m_uClientGuid(999), m_bReady(false), m_bInGame(false), m_bRegistered(false), m_bHasGuid(false), m_ucTeam(ucTeam), m_xChatData(xConnectData.m_xChatData), m_cHostScore(xConnectData.m_cHostScore), m_ucPartyReservedSlots(xConnectData.m_ucPartyReservedSlots), m_ucPartySize(ucPartySize), m_xID(xID), m_xPartyHostID(xConnectData.m_xPartyHostID)
+    {
+        Asura_Mem::Copy(m_aucProjectClientData, xConnectData.m_aucProjectClientData, 16);
+        Asura_Mem::Set(m_aucProjectServerData, 0, 1);
+        Asura_PrintfToBfr(m_awcName, L"%s", 32, true, xConnectData.m_awcName);
+
+
+
+
+
+        if (Asura_Lobby_System::IsHostingDedicatedServer()) {
+
+
+            m_eAllowedSlotType = ASURA_LOBBY_SLOT_PUBLIC;
+
+        } else {
+
+
+
+
+
+
+
+
+            bool bPasswordOK = xConnectData.m_uPassword == Asura_Lobby_System::GetPrivateSlotPassword() || Asura_Lobby_System::GetPrivateSlotPassword() == ASURA_HASH_ID_UNSET;
+            ASURA_ASSERT(bPasswordOK || (xConnectData.m_uPassword == ASURA_HASH_ID_UNSET), "Invalid private slot password supplied");
+            m_eAllowedSlotType = bPasswordOK ? ASURA_LOBBY_SLOT_PRIVATE : ASURA_LOBBY_SLOT_PUBLIC;
+        }
     }
-}
+    /* 0x0018 */ unsigned int m_uClientGuid;
+    /* 0x001C */ wchar_t m_awcName[32];
+    /* 0x005C */ bool m_bReady;
+    /* 0x005D */ bool m_bInGame;
+    /* 0x005E */ bool m_bRegistered;
+    /* 0x005F */ bool m_bHasGuid;
+    /* 0x0060 */ unsigned char m_ucTeam;
+    /* 0x0061 */ unsigned char m_aucProjectClientData[16];
+    /* 0x0071 */ unsigned char m_aucProjectServerData[1];
+    /* 0x0074 */ Asura_Chat_Data m_xChatData;
+    /* 0x0080 */ char m_cHostScore;
+    /* 0x0081 */ unsigned char m_ucPartyReservedSlots;
+    /* 0x0082 */ unsigned char m_ucPartySize;
+    /* 0x0084 */ Asura_ReliableConnectionID m_xID;
+    /* 0x0088 */ Asura_NetPlayerID m_xPartyHostID;
+    /* 0x0090 */ ASURA_LOBBY_SLOT_TYPE m_eAllowedSlotType;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// vtable: 0x019918CC
+class Asura_Lobby_Player {
+public:
+    Asura_Lobby_Player(Asura_Lobby &xLobbyParent);
+    virtual ~Asura_Lobby_Player(); // vtable +0x00
+    void Initialise(const Asura_Lobby_PlayerData *pxData);
+    void UpdateData(const Asura_Lobby_ClientStatusMsg *pxData);
+    void UpdateData(const Asura_Lobby_PlayerStatusMsg *pxData);
+    // match: 0x010C3A00
+    const Asura_Platform_Lobby_PlayerData &GetPlatformData() const { return m_xData; }
+    // match: 0x0108FD50
+    const Asura_ReliableConnectionID &GetID() const { return m_xData.m_xID; }
+    // match: 0x010A7870
+    const Asura_Lobby_PlayerData *GetDataPtr() const { return &m_xData; }
+    // match: 0x01090B40
+    const Asura_NetPlayerID &GetPlayerID() const { return m_xData; }
+    // match: 0x010A4920
+    bool GetHasClientGuid() const { return m_xData.m_bHasGuid; }
+    // match: 0x01090B80
+    unsigned int GetClientGuid() const { return m_xData.m_uClientGuid; }
+    // match: 0x01090BC0
+    const wchar_t *GetName() const { return m_xData.m_awcName; }
+    bool GetReadyStatus() const;
+    // match: 0x010A5970
+    bool GetInGameStatus() const { return m_xData.m_bInGame; }
+    // match: 0x010A4320
+    bool HasRegistered() const { return m_xData.m_bRegistered; }
+    // match: 0x01090C00
+    unsigned char GetTeamIndex() const { return m_xData.m_ucTeam; }
+    // match: 0x010A7BB0
+    const unsigned char *GetProjectClientData() const { return m_xData.m_aucProjectClientData; }
+    // match: 0x010A7BF0
+    const unsigned char *GetProjectServerData() const { return m_xData.m_aucProjectServerData; }
+    // match: 0x01090C40
+    const Asura_Chat_Data &GetChatData() const { return m_xData.m_xChatData; }
+    // match: 0x010B2F10
+    ASURA_LOBBY_SLOT_TYPE GetAllowedSlotType() const { return m_xData.m_eAllowedSlotType; }
+    // match: 0x010A7C30
+    char GetHostScore() const { return m_xData.m_cHostScore; }
+    // match: 0x010A3E10
+    unsigned char GetPartyReservedSlots() const { return m_xData.m_ucPartyReservedSlots; }
+    // match: 0x010AB370
+    unsigned char GetPartySize() const { return m_xData.m_ucPartySize; }
+    // match: 0x010A78B0
+    bool HasDataChanged() const { return m_bDataChanged; }
+    // match: 0x010A12D0
+    void ClearDataChanged() { m_bDataChanged = false; }
+    // match: 0x010A7900
+    bool IsNewData() const { return m_bDataNew; }
+    // match: 0x010A7950
+    void ClearNewData() { m_bDataNew = false; }
+    // match: 0x010A4F60
+    float GetTimer() const { return m_fTimer; }
+    // match: 0x010AAAA0
+    void SetTimer(float fTime) { m_fTimer = fTime; }
+    void UpdateTimer();
+    // match: 0x010AB430
+    void SetLatency(short sLatency) { m_sLatency = sLatency; }
+    // match: 0x010B2F50
+    short GetLatency() const { return m_sLatency; }
+    unsigned int GetConnectionTimeStamp() const;
+    // match: 0x0108FD90
+    bool IsLocalPlayer() const { return m_bLocalPlayer; }
+    bool IsBetterHost(const Asura_Lobby_Player *pxOther) const;
+    bool IsABestHost() const;
+    // match: 0x0108FAF0
+    bool IsMuted() const { return m_bMutedLocally; }
+    // match: 0x010AAAF0
+    void SetClientGuid(unsigned int uGuid) { m_xData.m_uClientGuid = uGuid; m_bDataChanged = true; }
+    // match: 0x010AAB50
+    void SetHasClientGuid(bool bHasGuid) { m_xData.m_bHasGuid = bHasGuid; m_bDataChanged = true; }
+    // match: 0x010B19C0
+    void SetReadyStatus(bool bReady) { m_xData.m_bReady = bReady; m_bDataChanged = true; }
+    // match: 0x010A1320
+    void SetInGameStatus(bool bInGame) { m_xData.m_bInGame = bInGame; m_bDataChanged = true; }
+    // match: 0x010B1A20
+    void SetRegistered(bool bRegistered) { m_xData.m_bRegistered = bRegistered; m_bDataChanged = true; }
+    // match: 0x010B1A80
+    void SetChatData(const Asura_Chat_Data &xData) { m_xData.m_xChatData = xData; m_bDataChanged = true; }
+    // match: 0x0109E4B0
+    void SetHostScore(const char cHostScore) { m_xData.m_cHostScore = cHostScore; m_bDataChanged = true; }
+    // match: 0x010B1EE0
+    void SetPartyReservedSlots(unsigned char ucNum) { m_xData.m_ucPartyReservedSlots = ucNum; m_bDataChanged = true; }
+    void SetPartySize(unsigned char);
+    // match: 0x01091750
+    void SetChatChannel(ASURA_CHAT_TYPE eType, unsigned char uChannels) { m_xData.m_xChatData.m_aucDataChannels[eType] = uChannels; m_bDataChanged = 1; }
+    void SetTeam(unsigned char ucTeam);
+    void SetProjectClientData(const void *pData);
+    void SetProjectServerData(const void *pData);
+    // match: 0x010A8F60
+    void SetMuteStatus(bool bMuted) { m_bMutedLocally = bMuted; }
+    void SetConnectionID(Asura_ReliableConnectionID xID);
+    void UpdateDebugOutput(unsigned int &uX, unsigned int &uY) const;
+    ASURA_LOBBY_NATTYPE GetNATType();
+    void SetNATType(ASURA_LOBBY_NATTYPE uNewNATType);
+    bool operator==(const Asura_Lobby_GameConnectData &) const;
+    bool operator==(const Asura_Platform_Lobby_PlayerData &) const;
+    void DoPlayerListAction() const;
+    virtual void API_Initialise() = 0; // vtable +0x04
+    virtual void API_DoPlayerListAction(const Asura_Platform_Lobby_PlayerData &) const = 0; // vtable +0x08
+    virtual ASURA_LOBBY_NATTYPE API_GetNATType() const = 0; // vtable +0x0C
+protected:
+    /* 0x0008 */ Asura_Lobby_PlayerData m_xData;
+    /* 0x00A0 */ Asura_Lobby &m_xLobbyParent;
+    /* 0x00A4 */ float m_fTimer;
+    /* 0x00A8 */ unsigned int m_uConnectionTimeStamp;
+    union {
+        /* 0x00AC */ unsigned char m_ucPlayerFlags;
+        struct {
+            /* 0x00AC:0 */ unsigned int m_bLocalPlayer : 1;
+            /* 0x00AC:1 */ unsigned int m_bDataChanged : 1;
+            /* 0x00AC:2 */ unsigned int m_bDataNew : 1;
+            /* 0x00AC:3 */ unsigned int m_bMutedLocally : 1;
+            /* 0x00AC:4 */ unsigned int PLAYER_UNUSED : 4;
+        };
+    };
+    /* 0x00B0 */ short m_sLatency;
+    /* 0x00B4 */ ASURA_LOBBY_NATTYPE m_eNATType;
+    static bool s_bShowDebugOutputProjectData;
+};
 
 // match: 0x010C88A0
 inline Asura_Lobby_Player::Asura_Lobby_Player(Asura_Lobby &xLobbyParent)
@@ -1383,114 +1491,6 @@ inline Asura_Lobby_Player::Asura_Lobby_Player(Asura_Lobby &xLobbyParent)
     m_sLatency = -1;
     m_eNATType = ASURA_LOBBY_NATTYPE_UNKNOWN;
 }
-
-
-// match: 0x010A7870
-inline const Asura_Lobby_PlayerData *Asura_Lobby_Player::GetDataPtr() const { return &m_xData; }
-
-
-// match: 0x010A4920
-inline bool Asura_Lobby_Player::GetHasClientGuid() const { return m_xData.m_bHasGuid; }
-
-
-// match: 0x010A5970
-inline bool Asura_Lobby_Player::GetInGameStatus() const { return m_xData.m_bInGame; }
-
-// match: 0x010A7BB0
-inline const unsigned char *Asura_Lobby_Player::GetProjectClientData() const { return m_xData.m_aucProjectClientData; }
-
-// match: 0x010B2F10
-inline ASURA_LOBBY_SLOT_TYPE Asura_Lobby_Player::GetAllowedSlotType() const { return m_xData.m_eAllowedSlotType; }
-
-
-
-// match: 0x010A7C30
-inline char Asura_Lobby_Player::GetHostScore() const { return m_xData.m_cHostScore; }
-// match: 0x010AB370
-inline unsigned char Asura_Lobby_Player::GetPartySize() const { return m_xData.m_ucPartySize; }
-
-
-
-
-// match: 0x010A78B0
-inline bool Asura_Lobby_Player::HasDataChanged() const { return m_ucPlayerFlags >> 1 & 1; }
-
-// match: 0x010A7900
-inline bool Asura_Lobby_Player::IsNewData() const { return m_ucPlayerFlags >> 2 & 1; }
-
-// match: 0x010A4F60
-inline float Asura_Lobby_Player::GetTimer() const { return m_fTimer; }
-
-
-
-// match: 0x010AB430
-inline void Asura_Lobby_Player::SetLatency(short sLatency) { m_sLatency = sLatency; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x010AAAF0
-inline void Asura_Lobby_Player::SetClientGuid(unsigned int uGuid)
-{
-    m_xData.m_uClientGuid = uGuid;
-    m_ucPlayerFlags = static_cast<unsigned char>(m_ucPlayerFlags | 2);
-}
-// match: 0x0109E4B0
-inline void Asura_Lobby_Player::SetHostScore(const char cHostScore)
-{
-    m_xData.m_cHostScore = cHostScore;
-    m_ucPlayerFlags = static_cast<unsigned char>(m_ucPlayerFlags | 2);
-}
-
-
-
-
-
-// match: 0x010A8F60
-inline void Asura_Lobby_Player::SetMuteStatus(bool bMuted) { m_ucPlayerFlags = static_cast<unsigned char>(m_ucPlayerFlags & 0xFFFFFFF7 | (bMuted & 1) << 3); }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1611,11 +1611,11 @@ inline void Asura_Lobby::ClearDataChangedFlag() { m_bDataChanged = false; }
 // match: 0x0109CF00
 inline void Asura_Lobby::ClearAttribsChangedFlag()
 {
-    // pdbx: partial lift (1 of 6 instructions unrecognised)
+
     m_bAttributesChanged = false;
     m_xLastAttribUpdate = Asura_Timers::GetCurTicks();
-    // unrec +0x003B: mov dword ptr [ecx + 0xc4], edx
-} // pdbx: the closing brace's line entry is line 1617
+
+}
 
 
 // match: 0x010ACD10
@@ -1662,29 +1662,38 @@ inline bool Asura_Lobby::HaveAttribsChanged() { return m_bAttributesChanged; }
 
 
 
+// pdbx: 0xA208, 16 bytes
+class Asura_Lobby_Team {
+public:
+    // match: 0x010AD9C0
+    Asura_Lobby_Team(unsigned int uMaxPlayers)
+    {
 
-
-// match: 0x010AD9C0
-inline Asura_Lobby_Team::Asura_Lobby_Team(unsigned int uMaxPlayers)
-{
-
-    m_wszTeamName = L"";
-    m_uMaxPlayers = uMaxPlayers;
-    m_puPlayerMapping = new unsigned int[uMaxPlayers];
-    m_uNumPlayersInTeam = 0u;
-}
-
-
-
-
-
-
-
+        m_wszTeamName = L"";
+        m_uMaxPlayers = uMaxPlayers;
+        m_puPlayerMapping = new unsigned int[uMaxPlayers];
+        m_uNumPlayersInTeam = 0u;
+    }
+    // match: 0x010ADE20
+    ~Asura_Lobby_Team() { delete[] m_puPlayerMapping; }
+    void AddPlayer(unsigned int uPlayerIndex);
+    void RemovePlayer(unsigned int uPlayerIndex);
+    void UpdateMappingsForPlayerRemoval(unsigned int uIndexOfPlayerBeingRemoved);
+    void SetTeamName(const wchar_t *wszName);
+    const wchar_t *GetTeamName() const;
+    // match: 0x010B0E80
+    unsigned int GetNumPlayers() const { return m_uNumPlayersInTeam; }
+    unsigned int GetPlayerMapping(unsigned int uTeamPlayerIndex) const;
+private:
+    /* 0x0000 */ const wchar_t *m_wszTeamName;
+    /* 0x0004 */ unsigned int m_uMaxPlayers;
+    /* 0x0008 */ unsigned int *m_puPlayerMapping;
+    /* 0x000C */ unsigned int m_uNumPlayersInTeam;
+};
 // match: 0x010AFF80
 inline void Asura_Lobby_Team::SetTeamName(const wchar_t *wszName) { m_wszTeamName = wszName; }
 // match: 0x010B1160
 inline const wchar_t *Asura_Lobby_Team::GetTeamName() const { return m_wszTeamName; }
-
 
 
 
@@ -1710,11 +1719,11 @@ inline Asura_Lobby_PlayerStatusMsg::Asura_Lobby_PlayerStatusMsg(const Asura_Lobb
     Asura_Mem::Copy(&m_aucProjectClientData, xPlayer.GetProjectClientData(), 16u);
     Asura_Mem::Copy(&m_aucProjectServerData, xPlayer.GetProjectServerData(), 1u);
     m_xChatData = xPlayer.GetChatData();
-    xPlayer.GetChatData();
     m_xID = xPlayer.GetID();
     m_cHostScore = static_cast<char>(xPlayer.GetHostScore());
     m_ucPartyReservedSlots = static_cast<unsigned char>(xPlayer.GetPartyReservedSlots());
     m_ucPartySize = static_cast<unsigned char>(xPlayer.GetPartyReservedSlots() + 1);
+
 
 
 }
