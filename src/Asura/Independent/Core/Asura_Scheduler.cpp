@@ -108,12 +108,12 @@ void Asura_Scheduler::ResetUpdateStatistics()
 }
 
 // match: 0x00CD49D0
-// stop: relocation CRC only ($LN / static-local scope index; bytes identical)
+// stop: CRC: the two statics are 12 scopes short at their only line-table slot (269-273, before the third loop): compiled-out code; blocks per the PDB
 // Asura_Scheduler::Update
 void Asura_Scheduler::Update()
 {
-    static float dbg_fSchedulerPreemptiveExecutionDurationOverestimate = 1.5f;
-    static float dbg_fSchedulerPreemptiveExecutionOverduePercentage = 0.15f;
+
+
     m_bMidUpdate = true;
 
     const float fScaledTimeAtStartOfFrame = Asura_Timers::GetLocalScaledTime();
@@ -161,23 +161,23 @@ void Asura_Scheduler::Update()
         m_xQueue.RemoveFromList(pxTask);
         m_xToBeRegistered.AddToList(pxTask, true);
     }
-
-    HandleVector::ConstIterator xIt(m_xToBeUpdated.GetEnd());
-    for (xIt.Previous(); xIt.IsIterating(); xIt.Previous()) {
-        const int iHandleToMove = xIt.GetData();
-        for (Asura_List_It<QueueEntry> xQueueIter(&m_xQueue); !xQueueIter.Done(); xQueueIter.Next()) {
-            QueueEntry *pxEntry = xQueueIter.GetCurrent();
-            if (pxEntry->m_iHandle == iHandleToMove) {
-                pxEntry->m_fNextScaledExecutionTime = fInitialScaledTime;
-                pxEntry->m_bUpdatePeriodHasChanged = true;
-                m_xQueue.RemoveFromList(pxEntry);
-                m_xQueue.PushHead(pxEntry);
-                break;
+    {
+        HandleVector::ConstIterator xIt(m_xToBeUpdated.GetEnd());
+        for (xIt.Previous(); xIt.IsIterating(); xIt.Previous()) {
+            const int iHandleToMove = xIt.GetData();
+            for (Asura_List_It<QueueEntry> xQueueIter(&m_xQueue); !xQueueIter.Done(); xQueueIter.Next()) {
+                QueueEntry *pxEntry = xQueueIter.GetCurrent();
+                if (pxEntry->m_iHandle == iHandleToMove) {
+                    pxEntry->m_fNextScaledExecutionTime = fInitialScaledTime;
+                    pxEntry->m_bUpdatePeriodHasChanged = true;
+                    m_xQueue.RemoveFromList(pxEntry);
+                    m_xQueue.PushHead(pxEntry);
+                    break;
+                }
             }
         }
+        m_xToBeUpdated.Clear();
     }
-    m_xToBeUpdated.Clear();
-
     while ((pxTask = m_xQueue.GetHeadObject()) != NULL) {
         const float fInitialInFrameTimeThisIteration = Asura_Timers::GetTimeInFrame();
         const float fInitialScaledTimeThisIteration = fScaledTimeAtStartOfFrame + fInitialInFrameTimeThisIteration * Asura_Timers::GetGameTimeScale();
@@ -198,7 +198,8 @@ void Asura_Scheduler::Update()
         m_xQueue.RemoveFromList(pxTask);
         m_xToBeRegistered.AddToList(pxTask, true);
     }
-
+    static float dbg_fSchedulerPreemptiveExecutionDurationOverestimate = 1.5f;
+    static float dbg_fSchedulerPreemptiveExecutionOverduePercentage = 0.15f;
     while ((pxTask = m_xQueue.GetHeadObject()) != NULL) {
         const float fInitialInFrameTimeThisIteration = Asura_Timers::GetTimeInFrame();
         const float fInitialScaledTimeThisIteration = fScaledTimeAtStartOfFrame + fInitialInFrameTimeThisIteration * Asura_Timers::GetGameTimeScale();
@@ -243,7 +244,6 @@ void Asura_Scheduler::Update()
         m_xToBeUnregistered.Clear();
     }
 }
-
 
 
 
