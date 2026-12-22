@@ -55,7 +55,8 @@ public:
     static void Shutdown();
     // match: 0x0109CFF0
     static bool IsIdle() { return s_eMatchmakingState == ASURA_MATCHMAKING_STATE_NONE; }
-    static bool IsInitialised() { return s_bInitialised; } // match: 0x01661E50
+    // match: 0x01661E50
+    static bool IsInitialised() { return s_bInitialised; }
     // match: 0x0109D030
     static bool IsFinished() { return s_eMatchmakingState == ASURA_MATCHMAKING_STATE_FINISHED; }
     // match: 0x0109CF70
@@ -116,7 +117,8 @@ public:
     static float GetPingCutoffWorst();
     static int GetHostScoreInitialThreshold();
     static int GetHostScoreThresholdIncrement();
-    static void SetProjectCallback(void (__cdecl *pfnCallback)(ASURA_MATCHMAKING_EVENT, const void *)) { s_pfnProjectCallback = pfnCallback; } // match: 0x016600E0
+    // match: 0x016600E0
+    static void SetProjectCallback(void (__cdecl *pfnCallback)(ASURA_MATCHMAKING_EVENT, const void *)) { s_pfnProjectCallback = pfnCallback; }
     static void SetAsuraCallback(void (__cdecl *)(ASURA_MATCHMAKING_EVENT, const void *));
     static void NotifyEvents(ASURA_MATCHMAKING_EVENT eEvent, const void *pParam);
 private:
