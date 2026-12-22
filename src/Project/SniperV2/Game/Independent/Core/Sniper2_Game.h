@@ -73,8 +73,8 @@ public:
     static int GetReasonForDisconnection() { return s_iNetworkDisconnectReason; }
     static void ClearReasonForDisconnection();
     static bool ShouldShowConnectionMenu();
-    static bool IsInGame();
-
+    // match: 0x014E79E0
+    static bool IsInGame() { return s_eState == SNIPER2_GAMESTATE_PLAYING; }
     // match: 0x017BF700
     static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
     // match: 0x01585620

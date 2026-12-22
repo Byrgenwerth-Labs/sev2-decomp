@@ -87,24 +87,24 @@ protected:
     /* 0x0064 */ unsigned int m_uTargetGuid;
 };
 
-
-
-
 class Sniper2_Message_CreateGenericProjectile {
 public:
-    void SetPosition(const Asura_Vector_3 &xPos);
+    // match: 0x016B9C10
+    void SetPosition(const Asura_Vector_3 &xPos) { m_xPosition = xPos; }
+    // match: 0x016B9C70
+    void SetOrientation(const Asura_Quat &xOri) { m_xOrientation = xOri; }
     // match: 0x015C5A20
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
-    void SetOrientation(const Asura_Quat &xOri);
+
     // match: 0x015C5A60
     const Asura_Quat &GetOrientation() const { return m_xOrientation; }
-    void SetDamageScale(const float fScale);
+
     // match: 0x015C5AA0
     float GetDamageScale() const { return m_fDamageScale; }
-    void SetProjectileHash(const unsigned int uHash);
+
     // match: 0x015C5AE0
     unsigned int GetProjectileHash() const { return m_uHash; }
-    void SetLaunch(const bool bLaunch);
+
     // match: 0x015C5B20
     bool GetLaunch() const { return m_bLaunch; }
     // match: 0x016D7380
@@ -113,9 +113,17 @@ public:
     // match: 0x016D73E0
     void SetTargetGuid(const unsigned int uGuid) { m_uTargetGuid = uGuid; }
     unsigned int GetTargetGuid() const;
-    void SetExplodeImmediately(const bool bExplodeImmediately);
+
     // match: 0x015C5B60
     bool GetExplodeImmediately() const { return m_bExplodeImmediately; }
+    // match: 0x016B9DC0
+    void SetExplodeImmediately(const bool bExplodeImmediately) { m_bExplodeImmediately = bExplodeImmediately; }
+    // match: 0x016B9D70
+    void SetLaunch(const bool bLaunch) { m_bLaunch = bLaunch; }
+    // match: 0x016B9D20
+    void SetProjectileHash(const unsigned int uHash) { m_uHash = uHash; }
+    // match: 0x016B9CD0
+    void SetDamageScale(const float fScale) { m_fDamageScale = fScale; }
 protected:
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
     /* 0x000C */ Asura_Vector_3 m_xActorVel;
