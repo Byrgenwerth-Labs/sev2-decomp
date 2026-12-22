@@ -627,28 +627,28 @@ void Asura_GUIMenu_Menu_Page::RemoveActiveWidget()
     m_pxActiveWidget = NULL;
     m_uHashActiveWidget = 0u;
 }
-
 // match: 0x00F995E0
 bool Asura_GUIMenu_Menu_Page::CanRecieveInput() const
 {
+
     if (GetState() == 0x20000 || GetState() == 0x80000) {
+
+
+
+
         if (m_fFocusTimer < fASURA_MAX_MENU_INPUT_DELAY_TIME) {
+
             return false;
         }
+
     } else if (GetState() == 0x40000 || GetState() == 0x100000) {
+
+
         return false;
     }
+
     return true;
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00F996A0
 bool Asura_GUIMenu_Menu_Page::CanRecieveInputWhenNotSelected() const
 {
@@ -1040,24 +1040,36 @@ bool Asura_GUIMenu_Menu_Page::HandleMessage(const Asura_Message_GUIMenu_Notify *
 {
     bool bRet = false;
     unsigned int uMessageType = pxMessage->uActionType & 65535;
+
+
     if (uMessageType != 0u) {
+
         switch (uMessageType) {
+
         case 7:
             bRet = OnInit(pxMessage);
             break;
+
         case 8:
             bRet = OnDeInit(pxMessage);
             break;
+
         case 1:
             bRet = OnDataChange(pxMessage);
             break;
+
         case 2:
             bRet = OnDataRequest(pxMessage);
             break;
+
         case 3:
             bRet = OnClicked(pxMessage);
             break;
+
         case 4:
+
+
+
             if (pxMessage->uToID != 0u && pxMessage->uToID != GetID()) {
 
                 m_uHashActiveWidget = pxMessage->uToID;
@@ -1067,46 +1079,34 @@ bool Asura_GUIMenu_Menu_Page::HandleMessage(const Asura_Message_GUIMenu_Notify *
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
                     ASURA_ASSERTF(m_pxActiveWidget->IsWidget(), "initial widget %s on page %s is not widget type", m_pxActiveWidget->GetNameAsChar(), GetNameAsChar());
+
                     if (!m_pxActiveWidget->IsWidget()) {
+
                         m_pxActiveWidget = NULL;
                         m_uHashActiveWidget = 0u;
                     }
                 }
-
             }
+
             bRet = OnRollIn(pxMessage);
             break;
+
         case 5:
             bRet = OnRollOut(pxMessage);
             break;
+
         case 6:
             bRet = OnEnable(pxMessage);
             break;
+
         default:
             break;
         }
     }
+
     return bRet;
 }
-
-
-
-
-
-
 
 
 // match: 0x00F9AFF0
@@ -1928,30 +1928,42 @@ bool Asura_GUIMenu_Menu_Page::SelectWidget(unsigned int uWidgetHash)
 // match: 0x00F9C4B0
 bool Asura_GUIMenu_Menu_Page::InitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
 {
-    unsigned int uTransState;
-    unsigned int uContainerCount;
     if (!IsLayerType()) { return false; }
 
-
-    uTransState = 0x20000;
+    unsigned int uTransState = 0x20000;
     m_bTransBack = pxParentPage->IsBackTransitionModeEnabled();
+
     if (m_bTransBack) {
+
         uTransState = 0x80000;
     }
+
+
+
     RecurseInitialiseAnimators(true);
-    uContainerCount = GetContainerCount();
+
+    const unsigned int uContainerCount = GetContainerCount();
+
     for (unsigned int u = 0u; u < uContainerCount; u++) {
+
         m_ppxContainerParts[u]->InitialiseHideAnimations();
     }
+
     m_fFocusTimer = 0.0f;
+
+
+
     m_fStateTimer = Asura_Maths::Min<float>(fASURA_MAX_MENU_TRANSITION_TIME, GetTransitionDuration(uTransState));
     SetState(uTransState);
 
+
     for (unsigned int u = 0u; u < uContainerCount; u++) {
+
         Asura_GUIMenu_System::DispatchMessageA(m_ppxContainerParts[u], GetID(), 7u, 0u, 0u);
     }
 
     for (unsigned int u = 0u; u < uContainerCount; u++) {
+
         if (!m_ppxContainerParts[u]->IsWidget()) {
 
 
@@ -1965,47 +1977,37 @@ bool Asura_GUIMenu_Menu_Page::InitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
 
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00F9C730
 bool Asura_GUIMenu_Menu_Page::DeInitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
 {
     Asura_GUIMenu_Root *pxItem;
-    unsigned int uTransState;
-    unsigned int uContainerCount;
-    unsigned int u;
-    Asura_Message_GUIMenu_Notify xMsg;
+
     if (!IsLayerType()) { return false; }
 
-
     if (!pxParentPage->IsCloseImediateModeEnabled()) {
-        uTransState = 0x40000;
+
+        unsigned int uTransState = 0x40000;
         m_bTransBack = pxParentPage->IsBackTransitionModeEnabled();
+
         if (m_bTransBack) {
+
             uTransState = 0x100000;
         }
+
         m_fStateTimer = Asura_Maths::Min<float>(fASURA_MAX_MENU_TRANSITION_TIME, GetTransitionDuration(uTransState));
         SetState(uTransState);
     }
+
     GetOnDeInitCommand()->Execute(NULL, NULL);
-    uContainerCount = GetContainerCount();
-    u = 0u; for (; u < uContainerCount; u = u + 1) {
+
+    const unsigned int uContainerCount = GetContainerCount();
+    for (unsigned int u = 0u; u < uContainerCount; u++) {
 
         pxItem = m_ppxContainerParts[u];
 
         if (pxItem != NULL) {
 
-
+            Asura_Message_GUIMenu_Notify xMsg;
 
             xMsg.uToID = pxItem->GetID();
             xMsg.uFromID = GetID();
@@ -2019,8 +2021,6 @@ bool Asura_GUIMenu_Menu_Page::DeInitLayer(Asura_GUIMenu_Menu_Page *pxParentPage)
 
     return true;
 }
-
-
 
 
 
@@ -2188,57 +2188,57 @@ bool Asura_GUIMenu_Menu_Page::OnInit(const Asura_Message_GUIMenu_Notify *pxMessa
 // match: 0x00F9CFB0
 bool Asura_GUIMenu_Menu_Page::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
-    Asura_GUIMenu_Root *pxItem;
-    bool bHandledMessage;
-    unsigned int uContainerCount;
-    unsigned int u;
     m_pxSuppressInputUntilMenuClosed = NULL;
-    bHandledMessage = false;
+
+    Asura_GUIMenu_Root *pxItem;
+    bool bHandledMessage = false;
+
+
     if (pxMessage->uToID == GetID()) {
 
+
         if (GetState() != 0x100000 && GetState() != 0x40000) {
+
+
+
+
             if (m_bTransBack == true) {
+
+
                 m_fStateTimer = Asura_Maths::Min<float>(fASURA_MAX_MENU_TRANSITION_TIME, GetTransitionDuration(0x100000));
                 SetState(0x100000);
                 m_bTransBack = false;
+
             } else {
+
+
                 m_fStateTimer = Asura_Maths::Min<float>(fASURA_MAX_MENU_TRANSITION_TIME, GetTransitionDuration(0x40000));
                 SetState(0x40000);
             }
 
             if (IsCloseImediateModeEnabled() == true) {
+
                 m_fStateTimer = 0.0f;
             }
 
-            uContainerCount = GetContainerCount();
-            u = 0u;
-            for (; u < uContainerCount; u = u + 1) {
+            const unsigned int uContainerCount = GetContainerCount();
+            for (unsigned int u = 0u; u < uContainerCount; u++) {
+
                 pxItem = m_ppxContainerParts[u];
+
                 Asura_GUIMenu_System::DispatchMessageA(pxItem, GetID(), 8u, 0u, 0u);
             }
-        } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
+        }
+        else {
 
             ASURA_ASSERT(false, "Trying to call OnDeInit for a page already transitioning out");
         }
+
         bHandledMessage = true;
     }
+
     return bHandledMessage;
 }
-
-
 
 
 // match: 0x00F9D240
@@ -2418,22 +2418,24 @@ bool Asura_GUIMenu_Menu_Page::IsSuppressingInputWhileMenuCloses()
 // match: 0x00F9DAE0
 void Asura_GUIMenu_Menu_Page::GetBackMenuAndWidgetHash(unsigned int &uOutMenuHash, unsigned int &uOutWidgetHash, bool bGetLocalOnly)
 {
-    Asura_GUIMenu_Menu_Page *pxMenuPage;
-    unsigned int uHashMenuTemp;
-    unsigned int uHashWidgetTemp;
     uOutMenuHash = m_uHashBackMenuID;
     uOutWidgetHash = m_uHashBackWidgetID;
+
     if (!bGetLocalOnly) {
+
         if (m_uHashBackMenuID != 0u) {
-            pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(m_uHashBackMenuID);
+
+            Asura_GUIMenu_Menu_Page *pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(m_uHashBackMenuID);
             while (pxMenuPage != NULL) {
+
                 if (pxMenuPage->CanBackIntoThisMenu()) {
+
                     uOutMenuHash = pxMenuPage->GetID();
                     return;
 
                 } else {
-
-
+                    unsigned int uHashMenuTemp;
+                    unsigned int uHashWidgetTemp;
 
 
                     pxMenuPage->GetBackMenuAndWidgetHash(uHashMenuTemp, uHashWidgetTemp, false);
@@ -2446,13 +2448,11 @@ void Asura_GUIMenu_Menu_Page::GetBackMenuAndWidgetHash(unsigned int &uOutMenuHas
                     uOutMenuHash = uHashMenuTemp;
                     uOutWidgetHash = uHashWidgetTemp;
                 }
-
-
-
-
             }
         }
     }
+
+
 }
 
 
