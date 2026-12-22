@@ -135,7 +135,7 @@ unsigned int Sniper2_Actor_MoveTestsHandler::s_uMoveColours[34] = {
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 0
 };
-#pragma warning(disable: 4702 4700 4189 4100 4101 4701 4127 4244)
+#pragma warning(disable : 4700 4702) // the stop: incomplete drafts below are lifted bodies (unreachable code, uninitialised locals)
 
 static const float fSNIPER2_INPUT_DEADZONE = 0.1f;
 static const float fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD = 0.8f;
@@ -431,8 +431,8 @@ void Sniper2_Actor_MoveTestsHandler::Update() {
             bDoUpdate = false;
         }
     }
-    if (m_xOwner.GetInputHandler()) {
-    }
+    m_xOwner.GetInputHandler();
+
     if (bDoUpdate && !bJustExitedCover) {
         if (!m_xOwner.IsMounted()) {
             if (!m_xOwner.IsPlayerOnGS2()) {
@@ -447,8 +447,8 @@ void Sniper2_Actor_MoveTestsHandler::Update() {
                                 if (m_xOwner.GetActorCamera()) {
                                     if (!m_xOwner.GetActorCamera()->GetCurrentMode()) {
                                         if (CanEnterCover()) {
-                                            if (m_xOwner.GetInputHandler()) {
-                                            }
+                                            m_xOwner.GetInputHandler();
+
                                             if (m_xOwner.GetStanceCoverTransitionPending() == SNIPER2_PRONE) {
                                                 m_eCoverMoveType = SNIPER2_ENTER_COVER;
                                                 if (m_xOwner.IsProned()) {
@@ -1219,9 +1219,9 @@ float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xSt
     bIgnoreResult = false;
     if (xMoveResults.GetLastCollidedObjectHandle() != -1) {
         pxRigidBody = Asura_Physics_RigidBodyInstance::GetInstancePointer(xMoveResults.GetLastCollidedObjectHandle());
-        if (pxRigidBody != NULL) {
-        } else {
-        }
+
+
+
         pxClient = NULL;
         bIgnoreResult = bEnvOnly;
         if (pxClient != NULL) {
@@ -1229,9 +1229,9 @@ float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xSt
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForCover();
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForProne();
         } else {
-            if (pxRigidBody != NULL) {
-            } else {
-            }
+
+
+
             pxContainer = NULL;
             if (pxContainer != NULL) {
                 bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForMoves();
@@ -1323,17 +1323,17 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
         if (xMoveResults.GetLastCollidedObjectHandle() != -1) {
             bIgnoreResult = false;
             pxRigidBody = Asura_Physics_RigidBodyInstance::GetInstancePointer(xMoveResults.GetLastCollidedObjectHandle());
-            if (pxRigidBody != NULL) {
-            } else {
-            }
+
+
+
             pxClient = NULL;
             if (pxClient != NULL) {
                 bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForMoves();
                 bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForCover();
             } else {
-                if (pxRigidBody != NULL) {
-                } else {
-                }
+
+
+
                 pxContainer = NULL;
                 if (pxContainer != NULL) {
                     bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForMoves();
@@ -1460,9 +1460,9 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
     bIgnoreResult = false;
     if (xMoveResults.GetLastCollidedObjectHandle() != -1) {
         pxRigidBody = Asura_Physics_RigidBodyInstance::GetInstancePointer(xMoveResults.GetLastCollidedObjectHandle());
-        if (pxRigidBody != NULL) {
-        } else {
-        }
+
+
+
         pxClient = NULL;
         if (pxClient != NULL) {
             bIgnoreResult = bEnvOnly;
@@ -1470,9 +1470,9 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForCover();
         } else {
 
-            if (pxRigidBody != NULL) {
-            } else {
-            }
+
+
+
             pxContainer = NULL;
             if (pxContainer != NULL) {
                 bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForMoves();
@@ -1644,22 +1644,22 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
             xReversePlayerSpaceInputDir = xReversePlayerSpaceInput;
         }
         fCosLimit = Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fCoverDirExitAngleLimit);
-        if (xReversePlayerSpaceInputDir.z > fCosLimit && xReversePlayerSpaceInput.z > fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD) {
-        } else {
-        }
-        bTowardsInput = false;
-        if (-fCosLimit > xReversePlayerSpaceInputDir.z && -fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD > xReversePlayerSpaceInput.z) {
-        } else {
-        }
-        bAwayInput = false;
-        if (!bTowardsInput && !bAwayInput && -dbg_fHorizontalDeadzone > xReversePlayerSpaceInput.x) {
-        } else {
-        }
-        bLeftInput = false;
-        if (!bTowardsInput && !bAwayInput && xReversePlayerSpaceInput.x > dbg_fHorizontalDeadzone) {
-        } else {
-        }
-        bRightInput = false;
+
+
+
+        bTowardsInput = xReversePlayerSpaceInputDir.z > fCosLimit && xReversePlayerSpaceInput.z > fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD;
+
+
+
+        bAwayInput = -fCosLimit > xReversePlayerSpaceInputDir.z && -fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD > xReversePlayerSpaceInput.z;
+
+
+
+        bLeftInput = !bTowardsInput && !bAwayInput && -dbg_fHorizontalDeadzone > xReversePlayerSpaceInput.x;
+
+
+
+        bRightInput = !bTowardsInput && !bAwayInput && xReversePlayerSpaceInput.x > dbg_fHorizontalDeadzone;
         bCoverKeyDisabled = m_xOwner.GetInputHandler()->GetIsControlDisabled(46u);
         m_eCoverMoveType = SNIPER2_NONE;
         m_eMoveType = SNIPER2_NONE;
@@ -1851,8 +1851,8 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
                                                                         Sniper2_Actor_HUDHandler::SetActionPromptIndex(m_eMoveType, m_eCoverMoveType);
 
 
-                                                                        if (!bLeftInput && !bRightInput) {
-                                                                        }
+
+
 
 
 
@@ -1902,8 +1902,8 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
 
 
-                                                                                            if (bRightInput) {
-                                                                                            }
+
+
                                                                                             if (bLeftInput && !bLeftInput) {
                                                                                                 bCanPlaceBox1 = false;
                                                                                                 bCanPlaceBox2 = false;
@@ -2443,9 +2443,9 @@ void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, boo
     }
     if (fWorst != fINVALID_MEASUREMENT) {
         m_xCoverMovePosition = m_xPosForTests + m_xDirForTests * (Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric - fWorst);
-        if (bAtRightEnd) {
-        } else {
-        }
+
+
+
         m_xCoverMoveDirection = m_xDirForTests;
         Asura_Vector_3 xOffset = m_xCoverMovePosition - m_xPosForTests;
         m_xPosForTests = m_xCoverMovePosition;
@@ -2649,9 +2649,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
     float fTurnAngle;
     float fAngleProportion;
     pxHandler = m_xOwner.GetAnimationHandler();
-    if (pxHandler != NULL) {
-    } else {
-    }
+
+
+
     pxBodyRig = NULL;
     if (pxBodyRig == NULL) {
         return;
@@ -2679,22 +2679,22 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
         fAbsPhi = Asura_Maths::Abs(fOSAimPhi);
         fMaxAimRightLeft = pxBodyRig->GetMaxAimRightLeft();
         fTurnAngle = 0.0f;
-        if (m_xOwner.IsMounted()) {
-        } else {
-        }
+        m_xOwner.IsMounted();
+
+
         fTurnBig = Sniper2_Animation_BodyRig::GetStartTurn90Percentage();
-        if (m_xOwner.IsMounted()) {
-        } else {
-        }
+        m_xOwner.IsMounted();
+
+
         fTurnSmall = Sniper2_Animation_BodyRig::GetStartTurn45Percentage();
-        if (m_xOwner.IsMounted()) {
-        } else {
-        }
+        m_xOwner.IsMounted();
+
+
         fTurnSettle = 1.0f;
         if (fAbsPhi > fTurnBig * fMaxAimRightLeft) {
-            if (m_xOwner.IsMounted()) {
-            } else {
-            }
+            m_xOwner.IsMounted();
+
+
             fAngleProportion = 1.0f;
             if (0.0f > fOSAimPhi) {
                 fTurnAngle = -fMaxAimRightLeft * fAngleProportion;
@@ -2703,9 +2703,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
             }
         } else {
             if (fAbsPhi > fTurnSmall * fMaxAimRightLeft) {
-                if (m_xOwner.IsMounted()) {
-                } else {
-                }
+                m_xOwner.IsMounted();
+
+
                 fAngleProportion = 0.5f;
                 if (0.0f > fOSAimPhi) {
                     if (pxBodyRig->HasTurnLeft45Anim()) {
@@ -2879,9 +2879,9 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
                 fDist = fINVALID_MEASUREMENT;
             }
             if (fDist == fINVALID_MEASUREMENT) {
-                if (bFoundStairs) {
-                } else {
-                }
+
+
+
                 fPushOffset = Sniper2_Actor_MoveTestsHandler::s_fProneAnkleOffset;
                 if (bTurnedLeft) {
                     fPushOffset = fPushOffset + xPronePosture.MaxX;
@@ -2904,9 +2904,9 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
                 }
             }
         } else {
-            if (bFoundStairs) {
-            } else {
-            }
+
+
+
             fPushOffset = Sniper2_Actor_MoveTestsHandler::s_fProneElbowOffset;
             if (bTurnedLeft) {
                 fPushOffset = fPushOffset + xPronePosture.MinX;
@@ -3045,9 +3045,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
     Asura_Vector_3 xNormal(0.0f, 0.0f, 0.0f);
     m_uExtraFlagsToIgnore = 8192;
     if (xInput.z != 0.0f) {
-        if (xInput.z > 0.0f) {
-        } else {
-        }
+
+
+
         fAddon = xCollBB.MinZ - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
         xStartPos = m_xPosForTests + xLocalX * (xCollBB.MaxX - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric) + xLocalZ * fAddon - xLocalDown * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
         xLOSStairs.m_uPolyFlagsToTestFor = 8192u;
@@ -3063,9 +3063,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
             }
         }
         if (!bIgnoreZ) {
-            if (xInput.z > 0.0f) {
-            } else {
-            }
+
+
+
             fAddon = Sniper2_Actor_MoveTestsHandler::s_fProneAnkleOffset - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
             xStartPos = m_xPosForTests + xLocalX * (xCollBB.MaxX - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric) + xLocalZ * fAddon - xLocalDown * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
             fDist = DistanceToObject(xStartPos, Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck, xLocalDown, 0.0f, false, &xNormal);
@@ -3079,9 +3079,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
                     bIgnoreZ = true;
                     xNormal.Zero();
                     if (xInput.x != 0.0f) {
-                        if (xInput.x > 0.0f) {
-                        } else {
-                        }
+
+
+
                         fAddon = xCollBB.MinX - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
                         xStartPos = m_xPosForTests + xLocalX * fAddon + xLocalZ * xCollBB.MaxZ - xLocalDown * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
                         xLOSStairs.m_uPolyFlagsToTestFor = 8192u;
@@ -3430,9 +3430,9 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
     m_uMoveTestsBits = m_uMoveTestsBits & 0xFFFFBFFF;
     m_uExtraFlagsToIgnore = 0;
     pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0xF159DCE1);
-    if (pxDesc != NULL) {
-    } else {
-    }
+
+
+
     pxCollBox = NULL;
     if (pxCollBox == NULL) {
         return false;
@@ -4160,9 +4160,9 @@ bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_A
         return false;
     }
     pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0xF159DCE1);
-    if (pxDesc != NULL) {
-    } else {
-    }
+
+
+
     pxCollBox = NULL;
     if (pxCollBox == NULL) {
         return false;
@@ -4347,9 +4347,9 @@ bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandle
                         Asura_Vector_3 xLyingDirection(xIncapacitatedAIOri.e13, 0.0f, xIncapacitatedAIOri.e33);
                         pxActor->SetCarryingBodyGuid(uMoveTarget);
                         pxData->SetMoveID(Sniper2_Move_GrabBody::GetStaticHash());
-                        if (bRescueFromLeft) {
-                        } else {
-                        }
+
+
+
                         pxData->SetMoveBPHashID(Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupRightBlueprint);
                         pxData->SetTargetGuidForMove(uMoveTarget);
                     } else {
@@ -4374,8 +4374,8 @@ bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandle
                     if (Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(eMoveType, pxActor, Asura_Maths::ZeroVector3, &uParamHash)) {
                         Asura_Vector_3 xDirection(xActorOri.e13, xActorOri.e23, xActorOri.e33);
                         pxData->SetAnimParamHashID(uParamHash);
-                        if (pxPos != NULL) {
-                        }
+
+
                         if (eMoveType == SNIPER2_TO_PRONE) {
                             pxData->SetMoveID(Sniper2_Move_ToProne::GetStaticHash());
                         } else {
@@ -4514,8 +4514,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
     Asura_Vector_3 xAdjustment(0.0f, 0.0f, 0.0f);
     fHeightDetection = Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
     if (HasObjectAhead(fHeightDetection, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance, false)) {
-        if (fDistToObj <= Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth) {
-        }
+
+
         m_eMoveType = SNIPER2_NONE;
         return;
         fHeight = ObjectHeight(2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight, fHeightDetection, m_xPosForTests + m_xDirForTests * fDistToObj - m_xMoveDirection * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric, false);
@@ -4541,8 +4541,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
                 } else {
                     fThickness = Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness + fCODE_METRIC_SAFETY - fDistToObj2;
                     uVolumeTestBPHAsh = 0u;
-                    if ((m_uActorSummaryBits & 7) != 2u) {
-                    }
+
+
                     uVolumeTestBPHAsh = 0xE45E0C42;
                     uVolumeTestBPHAsh = 0x3F1A0F83;
                     if (!SetBoxSizeFromBlueprint(xVaultMantleBB, uVolumeTestBPHAsh)) {
@@ -4731,9 +4731,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
     Asura_AVector3 xRecentredTarget;
     pxMovesBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, m_xOwner.GetMovesBPHashID());
     Asura_Collection_Vector<unsigned int> xPickupBPs(0u);
-    if (pxMovesBlueprint == NULL) {
-    } else {
-    }
+
+
+
     uNumPickupBPs = pxMovesBlueprint->EnumerateParamsIntoCollection<unsigned int>(0xFA0690C2, 2u, xPickupBPs);
     m_xOwner.SetCarryingBodyGuid(999u);
     if (uNumPickupBPs > 0u) {
@@ -4745,7 +4745,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
                     Asura_LOS_InputData xInput(xDeadBodyPos, Asura_Vector_3(Asura_Physics_System::GetGravityDirection()), 0u, dbg_fRagdollMaxDistanceToFloor, false, Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
                     pxOutput = Sniper2_LOS::TestAgainstEnvPlusPhysicsAndLiftsObj(&xInput, 0u, NULL);
                     if (dbg_fRagdollMaxDistanceToFloor > pxOutput->m_fDistanceToIntersection) {
-                        // TODO xDeadBodyPos += (null).operator*(pxOutput->m_fDistanceToIntersection);
+                        xDeadBodyPos += Asura_Vector_3(Asura_Physics_System::GetGravityDirection()) * pxOutput->m_fDistanceToIntersection;
                     }
                     Asura_Vector_3 xVectorToDeadBody = xDeadBodyPos - xOwnerPos;
                     fDistanceToDeadBody = xVectorToDeadBody.Normalise();
@@ -4969,9 +4969,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
                                         if (bSpaceCheckOK) {
                                             Asura_OBB xOBB(2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
                                             Asura_AVector3 xStart(m_xPosForTests);
-                                            if (bSeated) {
-                                            } else {
-                                            }
+
+
+
                                             Asura_AVector3 xDisplacement(xVectorToVictim * fDisToVictim);
                                             Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
                                             xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
@@ -4988,9 +4988,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
                                             if (!pxCurrent->GetPhysicsObject() && !bNoHit) {
                                                 if (xMoveResults.GetLastCollidedObjectHandle() != -1) {
                                                     pxRigidBody = Asura_Physics_RigidBodyInstance::GetInstancePointer(xMoveResults.GetLastCollidedObjectHandle());
-                                                    if (pxRigidBody != NULL) {
-                                                    } else {
-                                                    }
+
+
+
                                                     uGuid = 999u;
                                                     bNoHit = true;
                                                 }
@@ -5127,8 +5127,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
         fTargetMinHeight = Sniper2_Actor_MoveTestsHandler::s_fClimbHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
     }
     if (HasObjectAhead(fTargetMinHeight, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance, false)) {
-        if (fDistToObj <= Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth) {
-        }
+
+
         m_eMoveType = SNIPER2_NONE;
         return;
         Asura_Matrix_3x3 xMat;
@@ -5348,16 +5348,16 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
         Asura_Vector_3 xNormal(xLastResults.GetLastCollisionNormal());
         if (xLastResults.GetLastCollidedObjectHandle() != -1) {
             pxRigidBody = Asura_Physics_RigidBodyInstance::GetInstancePointer(xLastResults.GetLastCollidedObjectHandle());
-            if (pxRigidBody != NULL) {
-            } else {
-            }
+
+
+
             pxClient = NULL;
             if (pxClient != NULL) {
                 bIgnoreResult = pxClient->IsIgnoredForCover();
             } else {
-                if (pxRigidBody != NULL) {
-                } else {
-                }
+
+
+
                 pxContainer = NULL;
                 if (pxContainer != NULL) {
                     bIgnoreResult = pxContainer->IsIgnoredForCover();
@@ -5808,9 +5808,9 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
     bool bWasCrouching;
     bool bWasIncapacitated;
     bool bWasProne;
-    if (pxActor != NULL) {
-    } else {
-    }
+
+
+
     pxAnimData = NULL;
     if (pxAnimData == NULL) {
         return false;
@@ -5828,24 +5828,24 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
             bMovingForwards = false;
             uParamID = 0u;
             if (eMoveType == SNIPER2_TO_PRONE) {
-                if (pxActor->IsProned()) {
-                } else {
-                }
+
+
+
                 bWasCrouching = pxActor->IsCrouching();
-                if (pxActor->IsProned()) {
-                } else {
-                }
+
+
+
                 bWasStandUp = pxActor->IsStandUp();
-                if (pxActor->IsProned()) {
-                } else {
-                }
+
+
+
                 bWasIncapacitated = pxActor->IsIncapacitated();
                 if (bWasIncapacitated) {
                     uParamID = 0x83A40F3;
                 } else {
                     if (bWasCrouching) {
-                        if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM) {
-                        } else {
+                        if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
+
                             uParamID = 0x772AE7C1;
                         }
                     } else {
@@ -5853,8 +5853,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
                             if (eMovementSpeed != SNIPER2_MOVESPEED_BEGIN) {
                                 if (!bMovingForwards) {
                                     uParamID = 0x209AEBDD;
-                                } else {
                                 }
+
                             } else {
                                 uParamID = 0x209AEBDD;
                             }
@@ -5863,67 +5863,67 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
                 }
             } else {
                 if (eMoveType == SNIPER2_TO_STAND) {
-                    if (pxActor->IsStandUp()) {
-                    } else {
-                    }
+
+
+
                     bWasCrouching = pxActor->IsCrouching();
-                    if (pxActor->IsStandUp()) {
-                    } else {
-                    }
+
+
+
                     bWasProne = pxActor->IsProned();
                     if (bWasProne) {
-                        if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM) {
-                        } else {
+                        if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
+
                             uParamID = 0x995C50B9;
                         }
                     } else {
                         if (bWasCrouching) {
-                            if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM) {
-                            } else {
+                            if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
+
                                 uParamID = 0xCC8ACC4F;
                             }
                         }
                     }
                 } else {
                     if (eMoveType == SNIPER2_TO_INCAPACITATED) {
-                        if (pxActor->IsIncapacitated()) {
-                        } else {
-                        }
+
+
+
                         bWasCrouching = pxActor->IsCrouching();
-                        if (pxActor->IsIncapacitated()) {
-                        } else {
-                        }
+
+
+
                         bWasProne = pxActor->IsProned();
                         if (bWasCrouching) {
                             uParamID = 0x54A31EF9;
-                        } else {
                         }
+
                     } else {
                         if (eMoveType == SNIPER2_TO_CROUCH) {
-                            if (pxActor->IsCrouching()) {
-                            } else {
-                            }
+
+
+
                             bWasStandUp = pxActor->IsStandUp();
-                            if (pxActor->IsCrouching()) {
-                            } else {
-                            }
+
+
+
                             bWasProne = pxActor->IsProned();
-                            if (pxActor->IsCrouching()) {
-                            } else {
-                            }
+
+
+
                             bWasIncapacitated = pxActor->IsIncapacitated();
                             if (bWasIncapacitated) {
                                 uParamID = 0xEC0625AF;
                             } else {
                                 if (bWasProne) {
-                                    if (eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM) {
-                                    } else {
+                                    if (!(eMovementSpeed == SNIPER2_MOVESPEED_MEDIUM)) {
+
                                         uParamID = 0x28896177;
                                     }
                                 } else {
                                     if (bWasStandUp) {
-                                        if (eMovementSpeed != SNIPER2_MOVESPEED_BEGIN) {
-                                        } else {
+                                        if (!(eMovementSpeed != SNIPER2_MOVESPEED_BEGIN)) {
+
                                             uParamID = 0xDFBAD805;
                                         }
                                     }
@@ -5945,8 +5945,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
                     uParamID = 0xCC8ACC4F;
                 }
             } else {
-                if (!pxActor->GetMovementSpeed()) {
-                }
+
+
                 uParamID = 0x5656A6FB;
                 uParamID = 0x31A89E51;
             }
