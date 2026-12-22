@@ -379,8 +379,8 @@ public:
     // match: 0x00E73250
     static void SetNextClientGuid(unsigned int uGuid) { NextClientGuid = uGuid; }
     static Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList();
-
-
+    // match: 0x00E19200
+    static bool ShouldRenderClientPosOri() { return s_bRenderClientPosOri; }
 
     // match: 0x00D6FD30
     static Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList() { return &s_xConstantClientUpdateList; }
@@ -392,7 +392,7 @@ public:
     static int GetNumRenderableEntities();
     static void SendRequestCreateMessage(const unsigned int, const unsigned short);
     static bool ShouldRenderServerPosOri();
-    static bool ShouldRenderClientPosOri();
+
     static void SetRenderingUsesBVH(const bool);
     static bool IsRenderingUsesBVH();
     static bool IsDebugRenderEnabled();
