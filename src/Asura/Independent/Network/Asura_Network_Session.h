@@ -52,7 +52,8 @@ private:
 public:
     // match: 0x0107DFE0
     bool IsValid() const { return m_bValid; }
-    Asura_NetAddress GetAddress() const;
+    // match: 0x010C6C90
+    Asura_NetAddress GetAddress() const { return m_xServerAddress; }
     // match: 0x010C6CF0
     unsigned short GetPort() const { return m_usServerPort; }
     // match: 0x010C6D30
@@ -83,7 +84,6 @@ public:
     void PrepareConnection() const;
     void Platform_PrepareConnection() const;
 private:
-
 
 
 

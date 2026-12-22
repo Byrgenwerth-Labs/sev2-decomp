@@ -270,7 +270,8 @@ public:
     Asura_NetPort() : m_usPort(0), m_usVPort(0) {}
     // match: 0x01082680
     Asura_NetPort(unsigned short usPort) { Platform_Set(usPort); }
-    void Set(unsigned short usPort);
+    // match: 0x010C72F0
+    void Set(unsigned short usPort) { Platform_Set(usPort); }
     void Set(unsigned short, unsigned short);
     // match: 0x010887F0
     unsigned short GetPort() const { return m_usPort; }
@@ -281,7 +282,6 @@ private:
     /* 0x0000 */ unsigned short m_usPort;
     /* 0x0002 */ unsigned short m_usVPort;
 };
-
 // pdbx: 0x9DB5, 4 bytes
 class Asura_ReliableConnectionID {
 public:

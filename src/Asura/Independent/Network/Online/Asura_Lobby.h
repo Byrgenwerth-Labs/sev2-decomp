@@ -424,7 +424,8 @@ public:
     static const char *GetGameAddress() { return s_bPlatformInitialisingGameConnectionDone ? s_acGameAddress : NULL; }
     static Asura_ReliableSocket_Listener *GetHostSocket();
     static Asura_ReliableSocket_Client *GetClientSocket();
-    static void SetTCPListenPort(unsigned short uListenTCPPort);
+    // match: 0x010C5C90
+    static void SetTCPListenPort(unsigned short uListenTCPPort) { s_uListenTCPPort = uListenTCPPort; }
     static unsigned short GetTCPListenPort();
     static unsigned short GetBoundTCPPort();
     static unsigned int GetNumPlayers();
@@ -500,7 +501,6 @@ protected:
 public:
     virtual void API_FillConnectData(Asura_Lobby_ConnectData &) = 0; // vtable +0x9C
     virtual unsigned __int64 API_GetLobbyID(const Asura_Lobby_ListEntry &) const = 0; // vtable +0xA0
-
 
 
 
@@ -1364,7 +1364,8 @@ public:
 class Asura_Lobby_Player {
 public:
     Asura_Lobby_Player(Asura_Lobby &xLobbyParent);
-    virtual ~Asura_Lobby_Player(); // vtable +0x00
+    // match: 0x010C8B10
+    virtual ~Asura_Lobby_Player() {} // vtable +0x00
     void Initialise(const Asura_Lobby_PlayerData *pxData);
     void UpdateData(const Asura_Lobby_ClientStatusMsg *pxData);
     void UpdateData(const Asura_Lobby_PlayerStatusMsg *pxData);
@@ -1480,7 +1481,6 @@ protected:
     /* 0x00B4 */ ASURA_LOBBY_NATTYPE m_eNATType;
     static bool s_bShowDebugOutputProjectData;
 };
-
 // match: 0x010C88A0
 inline Asura_Lobby_Player::Asura_Lobby_Player(Asura_Lobby &xLobbyParent)
     : m_xLobbyParent(xLobbyParent)
@@ -1869,15 +1869,6 @@ inline const Asura_Lobby_Attributes &Asura_Lobby_ListEntry::GetAttributes() cons
 
 
 
-
-
-
-
-
-
-
-
-
 // match: 0x0109B110
 inline Asura_Lobby_SearchCriterion::Asura_Lobby_SearchCriterion()
 {
@@ -1895,5 +1886,7 @@ inline void Asura_Lobby_SearchCriterion::Set(unsigned int uAttributeID, ASURA_LO
 }
 // match: 0x010C6BD0
 inline unsigned int Asura_Lobby_SearchCriterion::GetAttributeID() const { return m_uAttributeID; }
+// match: 0x010C6C10
+inline ASURA_LOBBY_SEARCH_OPERATOR Asura_Lobby_SearchCriterion::GetSearchOperator() const { return m_eOperator; }
 // match: 0x010C6C50
 inline int Asura_Lobby_SearchCriterion::GetValue() const { return m_iValue; }
