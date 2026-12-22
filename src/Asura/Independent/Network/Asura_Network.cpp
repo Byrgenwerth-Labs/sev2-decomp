@@ -168,11 +168,11 @@ const char *GetStringFromNDR_Internal(ASURA_NETWORK_DISCONNECT_REASON eReason)
 class Asura_Network_GuidRecycler {
 public:
     // match: 0x01071F30
+
     Asura_Network_GuidRecycler()
     {
         m_uNumEntries = 0u;
     }
-
     // match: 0x01073110
     bool Contains(unsigned int uGuid)
     {
@@ -249,12 +249,12 @@ public:
 
 
     // match: 0x01071F80
+
     Asura_Network_ClientMachineStatus()
     {
         m_uNumberOfPlayers = 0u;
         m_uMaxNumberOfPlayers = 0u;
     }
-
     // match: 0x01076440
     void Initialise(unsigned int uMaxNumberOfPlayers)
     {
@@ -323,16 +323,16 @@ public:
 
 
 
+
     // match: 0x01074CF0
-    unsigned int GetNumberOfPlayers() const
-    {
-        return m_uNumberOfPlayers;
-    }
+    unsigned int GetNumberOfPlayers() const { return m_uNumberOfPlayers; }
+
     // match: 0x01074D30
-    unsigned int GetPlayerGuid(unsigned int uIdx) const
-    {
-        return m_auPlayerGuids[uIdx];
-    }
+    unsigned int GetPlayerGuid(unsigned int uIdx) const { return m_auPlayerGuids[uIdx]; }
+
+
+
+
 
 private:
     unsigned int m_uMaxNumberOfPlayers;
