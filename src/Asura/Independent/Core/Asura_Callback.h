@@ -314,8 +314,8 @@ private:
 
 
 
-
-
+// vtable: 0x019C9D30
+// vtable: 0x019C9D4C
 // vtable: 0x01A23C58
 template<class R, class T, class A1, int iUserData>
 class Asura_Callback_MemberFunctionWithUserData : public Asura_Callback_Base<R> {
@@ -715,7 +715,7 @@ private:
 
 
 
-
+// vtable: 0x019C9CE8
 // vtable: 0x0193BCA0
 template<class R, class A1>
 class Asura_Callback_Base_1Arg {
@@ -849,8 +849,8 @@ private:
 
 
 
-
-
+// vtable: 0x019C9CC4
+// vtable: 0x019C9D0C
 // vtable: 0x01A23C34
 template<class R, class A1, class T>
 class Asura_Callback_MemberFunction_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
