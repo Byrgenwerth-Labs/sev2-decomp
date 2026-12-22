@@ -959,3 +959,6 @@ inline int Asura_Hierarchy_Anim::GetMovementBoneIndex() const
 
 // match: 0x00CEAF70
 inline bool Asura_Hierarchy_Skin::GetStreamTextures() const { return m_bStreamTextures; }
+
+// match: 0x00D311D0
+inline bool Asura_Hierarchy_Anim::HasFacialAnimation() const { return m_bHasFacialAnimation; }
