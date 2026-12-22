@@ -7,7 +7,21 @@ class Asura_Chunk_Memory_Stream;
 class Asura_Message;
 class Sniper2_ServerEntity_PlayerInfo;
 
-// 0x24CD7: 1 bytes, unique name VSniper2_Server@@, property 0x0236
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_Server {
 public:
     static void OnGameCoreInitialise();
@@ -36,10 +50,33 @@ private:
     static int ChooseStartPointPlayerSlot(PlayerSlot);
     static void AddClientForInitialisation(const unsigned int);
     static void SetupClientForInitialisation(const unsigned int);
-    // 0x24CDA: 8 bytes, unique name UAwaitingInitialisationData@Sniper2_Server@@, property 0x0218
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     struct AwaitingInitialisationData {
+
         // match: 0x0168CDC0
-        // Sniper2_Server::AwaitingInitialisationData::GetGuid
         unsigned int GetGuid() { return m_uClientGuid; }
         /* 0x0000 */ unsigned int m_uClientGuid;
         enum ClientAwaitingInitialisationState {
@@ -59,4 +96,10 @@ private:
     static Asura_LinkList<AwaitingInitialisationData *> s_xClientsInitialising;
     static float s_fAllClientsInitialisedDelay;
     static bool s_bClientsInitialised;
+};
+
+// guess: placement: of the headers its three users read (Sniper2_Player, Sniper2_Server, Sniper2_ServerEntity_Actor), the narrowest
+class Sniper2_Message_CreatePlayerActor {
+public:
+    /* 0x0000 */ bool m_bRespawn;
 };

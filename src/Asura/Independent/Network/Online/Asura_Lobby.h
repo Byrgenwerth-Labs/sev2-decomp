@@ -374,7 +374,8 @@ public:
     static bool IsGameInProgress();
     static void SetAllowReturnToLobbyAfterGame(bool bAllowReturnToLobbyAfterGame);
     static bool GetAllowReturnToLobbyAfterGame();
-    static void SetDontReturnToLobbyOnce(bool bDontReturnToLobbyOnce);
+    // match: 0x014F1F10
+    static void SetDontReturnToLobbyOnce(bool bDontReturnToLobbyOnce) { s_bDontReturnToLobbyOnce = bDontReturnToLobbyOnce; }
     static bool GetDontReturnToLobbyOnce();
     static void SetNeedUDPConnection(bool);
     static void SetLobbyAttributes(const Asura_Lobby_Attributes &xAttributes);
@@ -654,7 +655,6 @@ protected:
     static bool (__cdecl *s_pfnProjectServerMessageHandler)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *);
     static bool (__cdecl *s_pfnProjectClientMessageHandler)(unsigned short, unsigned short, const char *);
 };
-
 // pdbx: 0xA208, 16 bytes
 class Asura_Lobby_Team {
 public:

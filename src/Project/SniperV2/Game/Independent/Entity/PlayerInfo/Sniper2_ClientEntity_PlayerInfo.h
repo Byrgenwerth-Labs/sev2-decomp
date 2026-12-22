@@ -42,9 +42,9 @@ public:
     static Sniper2_ClientEntity_PlayerInfo *Create(const Asura_Message *pxCreateMessage, Sniper2_PlayerInfo_Stats &xStats);
     static Asura_Entity *Create(const Asura_Message *pxCreateMessage);
     static Sniper2_ClientEntity_PlayerInfo *FindEntity(unsigned int uGuid);
-    static Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> *GetList();
+    // match: 0x014EEF80
+    static Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> *GetList() { return &s_xList; }
     void InitialisePlayerData(const wchar_t *pwcCurrentPlayerName);
-
 
 
 

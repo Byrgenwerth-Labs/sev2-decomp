@@ -112,8 +112,8 @@ public:
         int m_iBloomBlurPasses;
         float m_fBloomBlurAlphaBlend;
     };
-
     HDRSettings m_xHDRSettings;
+    // match: 0x01681430
     void ResetNearFarClip() { Platform_InitialiseNearFarClip(); }
 private:
     friend class Asura_Camera;

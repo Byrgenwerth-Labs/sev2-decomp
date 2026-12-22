@@ -6,8 +6,6 @@
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
-
-// pdbx: 0x236D1, 16 bytes
 class Sniper2_Message_EndLevel : public Asura_StaticMessage_Base {
 public:
     enum {
@@ -16,10 +14,14 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    bool GetIsSuccess() const;
-    unsigned int GetTextHashID() const;
-    unsigned int GetEndGameState() const;
-    bool GetDisableFade() const;
+    // match: 0x014F1000
+    bool GetIsSuccess() const { return m_bIsSuccess; }
+    // match: 0x014F1040
+    unsigned int GetTextHashID() const { return m_uTextHashID; }
+    // match: 0x014F1080
+    unsigned int GetEndGameState() const { return m_uEndGameState; }
+    // match: 0x014F06F0
+    bool GetDisableFade() const { return m_bDisableFade; }
     void SetIsSuccess(bool bSuccess);
     void SetTextHashID(unsigned int);
     void SetEndGameState(unsigned int uEndGameState);
@@ -31,8 +33,6 @@ private:
     /* 0x0008 */ unsigned int m_uEndGameState;
     /* 0x000C */ bool m_bDisableFade;
 };
-
-// pdbx: 0x236D6, 4 bytes
 class Sniper2_Message_ConvertPlayerToAI : public Asura_StaticMessage_Base {
 public:
     enum {
@@ -48,12 +48,12 @@ private:
     static Sniper2_Message_ConvertPlayerToAI *s_pxCurrentMessage;
 public:
 };
-
 // pdbx: 0x24898, 4 bytes
 class Sniper2_Message_HUD_Prompt_Request : public Asura_StaticMessage_Base {
 public:
     void Initialise(Asura_StaticMessage *pxMessage);
-    unsigned int GetKeyID() const;
+    // match: 0x01683720
+    unsigned int GetKeyID() const { return m_uPromptID; }
 protected:
     /* 0x0000 */ unsigned int m_uPromptID;
     static char *s_szControlMaps[55];
@@ -61,7 +61,6 @@ protected:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 // pdbx: 0x2489B, 16 bytes
 class Sniper2_Message_Add_Tutorial_Prompt : public Sniper2_Message_HUD_Prompt_Request {
 public:
@@ -71,10 +70,12 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    unsigned int GetPageID() const;
-    unsigned int GetTextID() const;
-    bool UseTimer() const;
-    bool HighPriority() const;
+    // match: 0x01683760
+    unsigned int GetPageID() const { return m_uPageHash; }
+    unsigned int GetTextID() const { return m_uTextHash; }
+    bool UseTimer() const { return m_bUseTimer; }
+    // match: 0x01683820
+    bool HighPriority() const { return m_bPriorityPrompt; }
     typedef Sniper2_Message_HUD_Prompt_Request PARENT;
 private:
     /* 0x0004 */ bool m_bUseCustomText;
@@ -83,7 +84,6 @@ private:
     /* 0x0008 */ unsigned int m_uPageHash;
     /* 0x000C */ unsigned int m_uTextHash;
 };
-
 // pdbx: 0x236E1, 12 bytes
 class Sniper2_Message_LockZoom : public Asura_StaticMessage_Base {
 public:
