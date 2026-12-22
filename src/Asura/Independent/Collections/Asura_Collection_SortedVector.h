@@ -31,7 +31,7 @@ public:
     void Reserve(const unsigned int uCapacity) { m_xMyCollection.Reserve(uCapacity); }
     // match: 0x01048D90
     void Release() { m_xMyCollection.Release(); }
-    // match: 0x00D035B0
+    // match: 0x00D910B0
     bool Insert(const T2 &xData)
     {
         Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xData, T3());

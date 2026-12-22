@@ -81,7 +81,8 @@ public:
     // match: 0x00E0BFD0
     bool IsRandomRetrigger() const { return m_xPFXEffectData.m_fMaxRetriggerTime != 0.0f; }
     float GetAge() const;
-    static Asura_ClientEntity_PFX_Effect *FindEntity(unsigned int uGUID);
+    // match: 0x00D36F70
+    static Asura_ClientEntity_PFX_Effect *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Asura_ClientEntity_PFX_Effect> *GetList();
 protected:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Stream &xStream); // vtable +0x0C

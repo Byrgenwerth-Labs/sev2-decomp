@@ -260,3 +260,10 @@ class CmpBDSizeLargeToSmall {
 public:
     bool operator()(const BehaviourData &xLHS, const BehaviourData &xRHS) const;
 };
+
+// match: 0x00DEDF20
+inline void Axon_Brain::SetInitialGS2NodeGuid(unsigned int uGuid) { m_uInitialGS2NodeGuid = uGuid; }
+// match: 0x00DEDF70
+inline void Axon_Brain::SetTeleportToInitialGS2Node(bool bVal) { m_bTeleportToInitialGS2Node = bVal; }
+// match: 0x00DEDFD0
+inline void Axon_Brain::SetInitialBTHashID(const unsigned int uBTHashID) { m_uInitialBTHashID = uBTHashID; }

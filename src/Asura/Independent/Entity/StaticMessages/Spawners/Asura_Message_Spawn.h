@@ -46,16 +46,16 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
+// match: 0x00DEDBD0
+inline bool Asura_Message_Spawn::IsBlueprintSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u; }
+// match: 0x00DEDC40
+inline unsigned int Asura_Message_Spawn::GetBlueprintHashID() const { return m_uBPHashID; }
+// match: 0x00DEDC80
+inline unsigned int Asura_Message_Spawn::GetBlueprintTypeHashID() const { return m_uBPTypeHashID; }
+// match: 0x00DEDCC0
+inline unsigned int Asura_Message_Spawn::GetBTHash() const { return m_uBTHashID; }
+// match: 0x00DEC4D0
+inline bool Asura_Message_Spawn::AllowMaxInPlayOverload() const { return m_bAllowMaxInPlayOverload; }
 // match: 0x00DFDBE0
 inline unsigned int Asura_Message_Spawn::GetSpawnPointGuid() const { return m_uSpawnPointGuid; }
 // match: 0x00DFC5C0

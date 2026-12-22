@@ -3348,9 +3348,9 @@ void Sniper2_Actor_HUDHandler::UpdateAIMReticule()
         }
     }
 }
+
 // match: 0x016FE800
-bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp)
-{
+bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp) {
     if (!bHelp && s_pxHUDHandler != NULL)
     {
         Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(GRENADE_INDICATOR, 7u, false, true);
