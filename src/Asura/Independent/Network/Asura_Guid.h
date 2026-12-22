@@ -1,7 +1,7 @@
 #pragma once
 
 #define ASURA_GUID_UNREGISTERED 999
-#define ASURA_GUID_FIRSTPLAYER 1000
+const unsigned int ASURA_GUID_FIRSTPLAYER = 1000u;
 
 
 

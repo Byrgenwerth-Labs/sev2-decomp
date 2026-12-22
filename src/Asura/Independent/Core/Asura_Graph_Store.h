@@ -81,10 +81,10 @@ public:
     {
     }
     // match: 0x00FFB630
-    Asura_GraphStoreNode_Graph() { m_xGraph.Initialise(32, GetDefaultValue(), GetDefaultValue(), 0.0f, 1.0f); }
-private:
-    Asura_GraphStoreNode_Graph(const Asura_GraphStoreNode_Graph &);
-public:
+    Asura_GraphStoreNode_Graph()
+    {
+        m_xGraph.Initialise(32, GetDefaultValue(), GetDefaultValue(), 0.0f, 1.0f);
+    }
     // match: 0x00CA1360
     virtual ~Asura_GraphStoreNode_Graph() { }
 
@@ -100,9 +100,9 @@ protected:
     Asura_Graph<T> m_xGraph;
 
 private:
+    Asura_GraphStoreNode_Graph(const Asura_GraphStoreNode_Graph &);
     Asura_GraphStoreNode_Graph &operator=(const Asura_GraphStoreNode_Graph &);
 };
-
 
 
 

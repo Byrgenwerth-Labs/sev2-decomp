@@ -1,5 +1,5 @@
 #pragma once
-
+// guess: the PDB names these constants without a header; Asura_Shake_System.obj, which uses them, reads this one
 const unsigned int uASURA_BLUEPRINT_TYPE_SHAKES = 0xCA24922D;
 
 const unsigned int uASURA_BP_PARAM_DISTANCE_MAX = 0xC50717EB;

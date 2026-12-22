@@ -1,4 +1,5 @@
 #include "Shakes/Asura_Shake_System.h"
+#include "Animation/Asura_Animation.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_HashIDs.h"
 #include "Blueprint/Asura_Blueprint_System.h"
@@ -20,7 +21,6 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Player.h"
 #include "Rendering/Asura_Render.h"
-
 
 
 
@@ -299,8 +299,8 @@ void Asura_Shake::Update(bool bIgnoreTime) {
 
                 } else {
 
-                    if (Asura_Shake_System::s_pfnNonRenderablePositionCallback != NULL && Asura_Shake_System::s_pfnNonRenderablePositionCallback(m_uSourceGuid, m_xPosition)) { // RULE-EXCEPTION: R17, the target emits an empty then-block here (je to the else, then jmp past it)
-
+                    if (Asura_Shake_System::s_pfnNonRenderablePositionCallback != NULL && Asura_Shake_System::s_pfnNonRenderablePositionCallback(m_uSourceGuid, m_xPosition)) { // RULE-EXCEPTION: R17, an empty then-block in the original too: the jmp over the else has its own line entry (L306)
+                        // the callback has written the position
 
 
                     } else {
@@ -786,8 +786,8 @@ bool Asura_Shake_System::ShouldCreateShake(Asura_Shake &xShake, unsigned int uSo
 
 
         return true;
-    }
-    else if (xShake.IsLooping() || 0.0f >= xShake.GetMaxDuration()) {
+
+    } else if (xShake.IsLooping() || 0.0f >= xShake.GetMaxDuration()) {
 
         return true;
 
@@ -844,8 +844,8 @@ bool Asura_Shake_System::ShouldCreateShake(Asura_Shake &xShake, unsigned int uSo
 
                 } else {
 
-                    if (s_pfnNonRenderablePositionCallback != NULL && s_pfnNonRenderablePositionCallback(uSourceGuid, xShakePosition)) { // RULE-EXCEPTION: R17, the target emits an empty then-block here (je to the else, then jmp past it)
-
+                    if (s_pfnNonRenderablePositionCallback != NULL && s_pfnNonRenderablePositionCallback(uSourceGuid, xShakePosition)) { // RULE-EXCEPTION: R17, an empty then-block in the original too: the jmp over the else has its own line entry (L851)
+                        // the callback has written the position
 
 
                     } else {
