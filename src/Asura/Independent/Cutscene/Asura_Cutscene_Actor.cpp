@@ -1067,7 +1067,7 @@ Asura_Vector_3 Asura_Cutscene_Actor_Hierarchy::GetPositionForDialogue() const
 
 
 
-
+// data: 0x01B9A8F8
 bool Asura_ClientCutscene_Actor_Hierarchy::DontRender;
 // match: 0x00D2F880
 Asura_ClientCutscene_Actor_Hierarchy::Asura_ClientCutscene_Actor_Hierarchy(Asura_Cutscene *pxCutscene, Asura_Cutscene_Actor_Type eActorType)
@@ -1507,10 +1507,10 @@ unsigned int Asura_ClientCutscene_Actor_Hierarchy::PlaySecondaryAnimation(int iA
     unsigned int uAnimHash = xAnimationName.GetHash();
 
     iFlags |= 4 | 8;
-    if (bAutoRemove) iFlags |= 2;
-
-
-
+    if (bAutoRemove)
+    {
+        iFlags |= 2;
+    }
 
     Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(fWeight, fTweenIn, fTweenOut);
     Asura_AnimationController_Animation *pxNewAnimation = m_pxAnimation->CreateControllerAnimation(iFlags, 0, uAnimHash, pxBlend, NULL);
@@ -1548,10 +1548,10 @@ unsigned int Asura_ClientCutscene_Actor_Hierarchy::PlaySecondaryAnimationToPos(i
     unsigned int uAnimHash = xAnimationName.GetHash();
 
     iFlags |= 4 | 8;
-    if (bAutoRemove) iFlags |= 2;
-
-
-
+    if (bAutoRemove)
+    {
+        iFlags |= 2;
+    }
     if (fStartTimer > fEndTimer)
     {
 
@@ -1673,7 +1673,7 @@ void Asura_ClientCutscene_Actor_Hierarchy::GetSoundPosition(Asura_Vector_3 &xPos
 
 
 
-
+// data: 0x01B9A903
 bool Asura_ClientCutscene_Actor_Camera::Disable;
 
 // data: 0x01B9A910
@@ -1996,12 +1996,12 @@ void Asura_Cutscene_Actor_Camera::UpdateAsuraCamera() const
 
 
 
-
-
-
         Cutscene->UpdateClipPlanes((m_uCameraFlags & 2) ? m_fNearClip : -1.0f, (m_uCameraFlags & 4) ? m_fFarClip : -1.0f);
     }
 }
+
+
+
 // match: 0x00D34020
 void Asura_ClientCutscene_Actor_Camera::Update(float frameTime)
 {

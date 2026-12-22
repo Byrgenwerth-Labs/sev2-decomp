@@ -10,7 +10,6 @@ public:
         CHUNK_VERSION = 2,
     };
     Asura_Cutscene_Camera_Shake();
-    ~Asura_Cutscene_Camera_Shake();
     Asura_Cutscene_Camera_Shake &operator=(const Asura_Cutscene_Camera_Shake &xFrom);
     void CopyFrom(const Asura_Cutscene_Camera_Shake &xFrom);
     void Lerp(const Asura_Cutscene_Camera_Shake &xInput1, const Asura_Cutscene_Camera_Shake &xInput2, float fLambda);
@@ -22,18 +21,26 @@ public:
     float GetFrequency() const;
     float GetPitch() const;
     float GetYaw() const;
+    // match: 0x00D2CD80
+    ~Asura_Cutscene_Camera_Shake() {}
     float GetRoll() const;
     float GetSpeedScale() const;
     float GetMinScale() const;
-    // match: 0x00D39C60
-    // Asura_Cutscene_Camera_Shake::IsEnabled
-    bool IsEnabled() const { return static_cast<bool>(m_bEnabled); }
     void SetFrequency(float);
     void SetPitch(float);
     void SetYaw(float);
     void SetRoll(float);
     void SetSpeedScale(float);
     void SetMinScale(float);
+
+
+
+
+
+
+    // match: 0x00D39C60
+    // Asura_Cutscene_Camera_Shake::IsEnabled
+    bool IsEnabled() const { return static_cast<bool>(m_bEnabled); }
     void SetEnabled(bool);
 protected:
     /* 0x0000 */ float m_fFrequency;

@@ -7,7 +7,7 @@ class Asura_Chunk_Stream;
 class Asura_ClientEntity_ActorController;
 class Asura_Ent_Prop_Enumerator;
 template <typename T> class Asura_HashTable;
-template <typename T> class Asura_Hashed_List;
+#include "Core/Asura_HashedList.h"
 class Asura_Message;
 class Asura_NetMsg;
 // pdbx: 0x8B1C, 44 bytes, vtable 0x01964560
@@ -73,8 +73,8 @@ inline void Asura_ServerEntity_ActorController::OnPuppetDestroyed() { ChangePupp
 inline unsigned int Asura_ServerEntity_ActorController::GetHashID() const { return GetPuppetGuid(); }
 
 
-
-
+// match: 0x00D2DAC0
+inline Asura_ServerEntity_ActorController *Asura_ServerEntity_ActorController::FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
 // match: 0x01086F00
 inline Asura_ServerEntity_ActorController *Asura_ServerEntity_ActorController::FindControllerForPuppet(const unsigned int uPuppetGuid)
 {
