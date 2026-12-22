@@ -98,8 +98,8 @@ void Asura_ServerEntity_ObjectiveMarker::MakeCreateMessage(unsigned int uRequest
 
 
 
+
 // match: 0x00E0ACE0
-// stop: unsigned > 0 emits xor/cmp/sbb/neg instead of target's test eax, eax / seta cl (4-byte codegen diff)
 void Asura_ServerEntity_ObjectiveMarker::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_Chunk_Stream_ReadHelper<uMIN_SUPPORTED_CHUNK_VERSION> xHelper(xStream);
@@ -117,7 +117,7 @@ void Asura_ServerEntity_ObjectiveMarker::ReadFromChunkStream(Asura_Chunk_Stream 
     if (xHelper.GetVersion() > 0) {
         m_pxVolumeGroup->ReadFromChunkStream(xStream);
         if (xHelper.GetVersion() < 2u) {
-            m_bIsBreadcrumb = (m_pxVolumeGroup->GetNumberOfVolumes() > 0u);
+            m_bIsBreadcrumb = bool(m_pxVolumeGroup->GetNumberOfVolumes() > 0u);
         }
     }
 }

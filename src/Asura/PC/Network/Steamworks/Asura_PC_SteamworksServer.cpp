@@ -350,14 +350,14 @@ void Asura_PC_SteamworksServer::AddServerProperty(const char *szKey, const char 
     }
 }
 
+
 // match: 0x0141B910
-// stop: relocation CRC 0xA5C3165E vs 0xFCD78B13 ($LN label numbers / ls_uNumMasterServers; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::Update()
 {
     SteamGameServer_RunCallbacks();
 
-    static unsigned int ls_uNumMasterServers = 0;
     if (SteamMasterServerUpdater()) {
+        static unsigned int ls_uNumMasterServers = 0;
         unsigned int uNumMasterServers = SteamMasterServerUpdater()->GetNumMasterServers();
         if (ls_uNumMasterServers < uNumMasterServers) {
             Asura_CommandConsole::PrintRaw(L"\n");
@@ -375,15 +375,15 @@ void Asura_PC_SteamworksServer::Update()
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL && pxClient->m_bPendingAuth) {
-            if (Asura_Timers::GetLocalUnscaledTime() - pxClient->m_fConnectionTime > 10.0f) {
-                RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
-                SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
-                s_xClientList.RemoveFromList(pxClient);
-                delete pxClient;
-                return;
-            }
+        if (pxClient != NULL && pxClient->m_bPendingAuth && Asura_Timers::GetLocalUnscaledTime() - pxClient->m_fConnectionTime > 10.0f) {
+            RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
+            SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
+            s_xClientList.RemoveFromList(pxClient);
+            delete pxClient;
+            return;
         }
+
+
     }
 }
 
@@ -529,8 +529,8 @@ unsigned __int64 Asura_PC_SteamworksServer::GetSteamID_uint64()
     return CSteamID().ConvertToUint64();
 }
 
+
 // match: 0x0141C290
-// stop: VC9 codegen emits xor ecx,ecx; test eax,eax; setg cl vs target test eax,eax; setg al at +0x30D (all calls/CFG/referents identical)
 void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const unsigned int uIP, const unsigned short usPort, const void *pAuthBlob, const unsigned int uAuthBlobSize, const unsigned int *puAppIDs, const unsigned int uNumAppIDs)
 {
     if (!IsServerRunning() || !SteamGameServer()) {
@@ -541,12 +541,12 @@ void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const un
     Asura_List_It<Asura_PC_Steamworks_ServerBan> xIter(s_xBanList);
     while (!xIter.Done()) {
         Asura_PC_Steamworks_ServerBan *pxBan = xIter.GetCurrent();
-        if (pxBan != NULL) {
-            if (pxBan->m_uSteamID == xSteamID.ConvertToUint64()) {
-                RunCallback_RejectClient(xSteamID, 26u);
-                return;
-            }
+        if (pxBan != NULL && pxBan->m_uSteamID == xSteamID.ConvertToUint64()) {
+            RunCallback_RejectClient(xSteamID, 26u);
+            return;
         }
+
+
         xIter.Next();
     }
 
@@ -593,7 +593,7 @@ void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const un
     pxClient->m_xAddress = xAddress;
     pxClient->m_xAddress.m_uSteamID = xSteamID.ConvertToUint64();
     pxClient->m_usPort = usPort;
-    pxClient->m_bPendingAuth = (GetAuthLevel() > ASURA_PC_STEAMWORKS_NO_AUTHENTICATE);
+    pxClient->m_bPendingAuth = bool(GetAuthLevel() > ASURA_PC_STEAMWORKS_NO_AUTHENTICATE);
     pxClient->m_fConnectionTime = Asura_Timers::GetLocalUnscaledTime();
     Asura_Mem::Set(pxClient->m_auAppIDs, 0, sizeof(pxClient->m_auAppIDs));
     if (uNumAppIDs > 0u) {
@@ -623,31 +623,31 @@ void Asura_PC_SteamworksServer::HandleUserDisconnection(CSteamID xSteamID)
         }
     }
 }
+
 // match: 0x0141C8E0
-// stop: relocation CRC 0x47D28958 vs 0x31F65139 ($LN15..$LN17 / ucIgnore scope; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::Callback_ClientApprove(const GSClientApprove_t *const pxParam)
 {
     ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Got client approval callback\n");
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL) {
-            if (pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
-                for (unsigned int uAppID = 0u; uAppID < pxClient->m_uNumAppIDs; ++uAppID) {
-                    if (SteamGameServer()->UserHasLicenseForApp(pxClient->m_xAddress.GetAsCSteamID(), pxClient->m_auAppIDs[uAppID]) != k_EUserHasLicenseResultHasLicense) {
-                        ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Client does not own the reported content\n");
-                        RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
-                        SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
-                        s_xClientList.RemoveFromList(pxClient);
-                        delete pxClient;
-                        return;
-                    }
+        if (pxClient != NULL && pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
+            for (unsigned int uAppID = 0u; uAppID < pxClient->m_uNumAppIDs; ++uAppID) {
+                if (SteamGameServer()->UserHasLicenseForApp(pxClient->m_xAddress.GetAsCSteamID(), pxClient->m_auAppIDs[uAppID]) != k_EUserHasLicenseResultHasLicense) {
+                    ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Client does not own the reported content\n");
+                    RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), 3u);
+                    SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
+                    s_xClientList.RemoveFromList(pxClient);
+                    delete pxClient;
+                    return;
                 }
-                RunCallback_AcceptClient(pxClient->m_xAddress.GetAsCSteamID());
-                pxClient->m_bPendingAuth = false;
-                return;
             }
+            RunCallback_AcceptClient(pxClient->m_xAddress.GetAsCSteamID());
+            pxClient->m_bPendingAuth = false;
+            return;
         }
+
+
     }
 
 
@@ -663,84 +663,84 @@ void Asura_PC_SteamworksServer::Callback_ClientApprove(const GSClientApprove_t *
 
     ASURA_ASSERT(false, "Failed to find client for authorisation approval");
 }
+
 // match: 0x0141CBC0
-// stop: relocation CRC 0xC895B589 vs 0xE38306C3 ($LN label numbers / ucIgnore scope; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::Callback_ClientDeny(const GSClientDeny_t *const pxParam)
 {
     ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Got client denial callback (%d)\n", pxParam->m_eDenyReason);
+
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
+
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL) {
-            if (pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
-                unsigned int uRejectReason = 1u;
-                switch (pxParam->m_eDenyReason) {
-                case k_EDenyInvalid:
-                case k_EDenyUnknownText:
-                case k_EDenyMemoryCorruption:
-                    uRejectReason = 1u;
-                    break;
-                case k_EDenyNotLoggedOn:
-                case k_EDenyLoggedInElseWhere:
-                case k_EDenySteamOwnerLeftGuestUser:
-                    uRejectReason = 3u;
-                    break;
-                case k_EDenyGeneric:
-                case k_EDenyNoLicense:
-                case k_EDenyIncompatibleAnticheat:
-                    uRejectReason = 3u;
-                    break;
-                case k_EDenyInvalidVersion:
-                case k_EDenyIncompatibleSoftware:
-                    uRejectReason = 7u;
-                    break;
-                case k_EDenyCheater:
-                    uRejectReason = 3u;
-                    break;
-                case k_EDenySteamResponseTimedOut:
-                case k_EDenySteamValidationStalled:
-                    uRejectReason = 4u;
-                    break;
-                case k_EDenySteamConnectionLost:
-                case k_EDenySteamConnectionError:
-                    uRejectReason = 5u;
-                    break;
-                }
-                RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), uRejectReason);
-                SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
-                s_xClientList.RemoveFromList(pxClient);
-                delete pxClient;
-                return;
+        if (pxClient != NULL && pxClient->m_xAddress.GetAsCSteamID() == pxParam->m_SteamID) {
+
+            unsigned int uRejectReason = 1u;
+
+            switch (pxParam->m_eDenyReason) {
+
+
+            case k_EDenyInvalid:
+            case k_EDenyUnknownText:
+            case k_EDenyMemoryCorruption: {
+                uRejectReason = 1u;
+
+                break;
             }
+
+            case k_EDenyNotLoggedOn:
+            case k_EDenyLoggedInElseWhere:
+            case k_EDenySteamOwnerLeftGuestUser: {
+                uRejectReason = 3u;
+
+                break;
+            }
+
+            case k_EDenyGeneric:
+            case k_EDenyNoLicense:
+            case k_EDenyIncompatibleAnticheat: {
+                uRejectReason = 3u;
+
+                break;
+            }
+
+            case k_EDenyInvalidVersion:
+            case k_EDenyIncompatibleSoftware: {
+                uRejectReason = 7u;
+
+                break;
+            }
+
+            case k_EDenyCheater: {
+                uRejectReason = 3u;
+
+                break;
+            }
+
+            case k_EDenySteamResponseTimedOut:
+            case k_EDenySteamValidationStalled: {
+                uRejectReason = 4u;
+
+                break;
+            }
+
+            case k_EDenySteamConnectionLost:
+            case k_EDenySteamConnectionError: {
+                uRejectReason = 5u;
+
+                break;
+            }
+            }
+            RunCallback_RejectClient(pxClient->m_xAddress.GetAsCSteamID(), uRejectReason);
+
+
+            SteamGameServer()->SendUserDisconnect(pxClient->m_xAddress.GetAsCSteamID());
+            s_xClientList.RemoveFromList(pxClient);
+            delete pxClient;
+
+            return;
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(false, "Failed to find client for authorisation denial");
 }
 
