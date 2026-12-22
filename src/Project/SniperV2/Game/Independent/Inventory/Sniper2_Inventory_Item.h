@@ -11,7 +11,6 @@ class Asura_PhysicalObject_AttachmentManager;
 class Sniper2_ClientEntity_PhysicalObject;
 class Sniper2_Inventory_Group;
 class Sniper2_Inventory_System;
-
 // guess: SNIPER2_WEAPON_TYPE: read by 232 modules; narrowest common header (232 readers)
 // pdbx: 0xB008, 4 bytes
 enum SNIPER2_WEAPON_TYPE {
@@ -30,7 +29,6 @@ enum SNIPER2_WEAPON_TYPE {
     SNIPER2_WT_ROCK = 12,
     SNIPER2_NUM_WEAPON_TYPES = 13,
 };
-
 // guess: Sniper2InventoryItemType: read by 232 modules; narrowest common header (232 readers)
 // pdbx: 0xAFE3, 4 bytes
 enum Sniper2InventoryItemType {
@@ -42,7 +40,6 @@ enum Sniper2InventoryItemType {
     SNIPER2_INVENTORYITEMTYPE_BINOCULARS = 5,
     NUM_SNIPER2_INVENTORYITEMTYPES = 6,
 };
-
 // vtable: 0x01A016C8
 // pdbx: 0x2479F, 92 bytes, vtable 0x01A016C8
 class Sniper2_Inventory_Item {
@@ -102,6 +99,7 @@ public:
     virtual bool AllowTurning() const { return true; } // vtable +0x38
     bool IsActive() const { return IsActive(GetCurrentState()); }
 protected:
+    // match: 0x016A5F50
     bool IsActive(Sniper2_Inventory_Item::State eState) const { return eState != INACTIVE; }
 public:
     bool IsInactive() const { return IsInactive(GetCurrentState()); }
@@ -130,6 +128,8 @@ protected:
 public:
     unsigned int GetPickupBlueprintHash() const;
     Sniper2_Inventory_System &GetParentSystem() const;
+    void SetEntityGuid(const unsigned int);
+    // match: 0x016D4220
     Sniper2_Inventory_Group &GetParentGroup() const { return m_xParentGroup; }
     // match: 0x01489DB0
     Sniper2InventoryItemType GetItemType() const { return m_eItemType; }
@@ -142,7 +142,7 @@ public:
     unsigned int GetCurrentUsageType() const { return m_uCurrentUsageType; }
     // match: 0x016B6F00
     unsigned int GetCurrentTransitionType() const { return m_uCurrentTransitionType; }
-    void SetEntityGuid(const unsigned int);
+    // match: 0x016C61C0
     unsigned int GetEntityGuid() const { return m_uEntityGuid; }
     // match: 0x016C50F0
     void SetPriority(const unsigned int uPriority) { m_uPriority = uPriority; }

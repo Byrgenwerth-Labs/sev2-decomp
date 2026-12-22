@@ -65,9 +65,11 @@ public:
     unsigned int GetProjectileHash() const;
     void SetLaunch(const bool bLaunch);
     bool GetLaunch() const;
-    void SetActorVelocity(const Asura_Vector_3 &ActorVel);
+    // match: 0x016D7380
+    void SetActorVelocity(const Asura_Vector_3 &ActorVel) { m_xActorVel = ActorVel; }
     const Asura_Vector_3 &GetActorVelocity() const;
-    void SetTargetGuid(const unsigned int uGuid);
+    // match: 0x016D73E0
+    void SetTargetGuid(const unsigned int uGuid) { m_uTargetGuid = uGuid; }
     unsigned int GetTargetGuid() const;
     void SetExplodeImmediately(const bool bExplodeImmediately);
     bool GetExplodeImmediately() const;
