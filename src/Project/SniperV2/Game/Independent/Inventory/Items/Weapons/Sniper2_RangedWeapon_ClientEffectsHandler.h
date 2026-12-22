@@ -72,6 +72,7 @@ public:
     void PlayActorAnim(const EffectType, float);
     void StopActorAnim(const bool);
     bool IsActorAnimPlaying(const EffectType) const;
+    // match: 0x0174F6A0
     EffectType GetEffectForLastActorAnim() const { return m_eEffectForLastActorAnim; }
     unsigned int GetActorAnimFlagsForLastFrame() const;
     bool IsLocalPlayer();
@@ -121,7 +122,6 @@ private:
 public:
     const Sniper2_RangedWeapon_ClientData *GetClientData() const;
 };
-
 class Sniper2_BulletTrail_Data {
 public:
     unsigned int m_uPoints;

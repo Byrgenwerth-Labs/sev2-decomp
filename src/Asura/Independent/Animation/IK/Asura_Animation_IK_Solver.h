@@ -6,7 +6,6 @@ class Asura_Animation;
 class Asura_Animation_IK_Chain;
 class Asura_Hierarchy_Tween;
 class Asura_Vector_3;
-
 // pdbx: 0xAC92, 72 bytes
 class Asura_Animation_IK_Solver {
 public:
@@ -24,6 +23,7 @@ public:
     void RemoveChain(Asura_Animation_IK_Chain &xChainToRemove);
     void RemoveChain(const unsigned int uChainID);
     void Clear();
+    // match: 0x017528A0
     Asura_Animation_IK_Chain *GetFirstChain() const { return m_pxFirstChain; }
     Asura_Animation_IK_Chain *FindChain(const unsigned int uChainID) const;
     void SetLerp(const float fLerp) { m_fLerp = fLerp; }
@@ -37,6 +37,7 @@ public:
     void DisableRootBoneShift();
     void EnableRootBoneMovement(const float fLerpTime);
     void DisableRootBoneMovement(const float fLerpTime);
+    // match: 0x0175B150
     void SetRootRootBoneMaxMovement(const float fMaxDist) { m_fRootBoneMaxMovement = fMaxDist; }
     float GetRootRootBoneMaxMovement() const;
     const Asura_Vector_3 &GetRootBoneDisplacement() const;
@@ -55,7 +56,6 @@ private:
     /* 0x0040 */ float m_fRootBoneLerpTime;
     /* 0x0044 */ float m_fRootBoneMaxMovement;
 };
-
 // guess: ChainAndCollection: out-of-line functions in Asura_Animation_IK_Solver.cpp (1)
 // pdbx: 0x22A95, 8 bytes
 class ChainAndCollection {

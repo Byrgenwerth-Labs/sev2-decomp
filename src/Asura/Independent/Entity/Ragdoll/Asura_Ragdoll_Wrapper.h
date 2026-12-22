@@ -52,7 +52,7 @@ public:
 
 
 
-
+    // match: 0x01751C10
     float GetFadeParametric() const { return IsFadingOut() ? m_fFadeOutTimer / m_fFadeOutDuration : 1.0f; }
     void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;

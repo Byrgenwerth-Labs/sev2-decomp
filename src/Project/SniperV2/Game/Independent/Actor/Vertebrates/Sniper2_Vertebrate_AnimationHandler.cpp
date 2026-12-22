@@ -23,6 +23,7 @@
 #include "Core/Sniper2_CollisionAvoidance_Controller.h"
 #include "Core/Sniper2_Game_Core.h"
 #include "Core/Sniper2_Maths.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 #include "Debugging/Asura_DebugText.h"
 #include "Entity/Asura_Entity_System.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
@@ -92,7 +93,6 @@ static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
 static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
 static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
 static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
-
 
 
 
@@ -4095,8 +4095,8 @@ void Sniper2_Vertebrate_AnimationHandler::SetIKSolverDefault()
     m_xIKSolver.SetRootRootBoneMaxMovement(dvs_fRootBoneMaxMovement);
 }
 // match: 0x0175B380
-void Sniper2_Vertebrate_AnimationHandler::SetIKSolverProned()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Vertebrate_AnimationHandler::SetIKSolverProned() {
 
     if (true) {
 
@@ -4363,12 +4363,12 @@ Sniper2_AimingState Sniper2_Vertebrate_AnimationHandler::GetNewAimingState() con
                     }
                     break;
                 }
+                default:
+                {
+                    break;
+                }
             }
         }
-
-
-
-
 
 
         if (AreAnyFlinchPlaying() && !m_xOwnerActor.IsMounted()) {

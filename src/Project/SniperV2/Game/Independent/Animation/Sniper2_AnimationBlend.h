@@ -4,13 +4,14 @@
 
 class Asura_AnimationController;
 class Asura_AnimationController_Group;
-
 // vtable: 0x019D5CD0
 class Sniper2_AnimationBlend_TweenInUseGroup : public Asura_AnimationBlend_AnimatedTween {
 public:
     Sniper2_AnimationBlend_TweenInUseGroup(const float fTweenInDuration, const bool bSyncToNext, const bool bAnimatedTweenIn, const bool bAnimatedTweenOut, const bool bSecondaryBlend);
     Sniper2_AnimationBlend_TweenInUseGroup(const float fTweenInDuration, const float fTweenOutDuration, const bool bSyncToNext, const bool bAnimatedTweenIn, const bool bAnimatedTweenOut, const bool bSecondaryBlend);
+    // match: 0x01757560
     void SetUseAnimatedTweenIn(bool bAnimated) { m_bAnimatedTweenIn = bAnimated; }
+    // match: 0x017575B0
     void SetUseAnimatedTweenOut(bool bAnimated) { m_bAnimatedTweenOut = bAnimated; }
     virtual void Update(const float fTimeStep, Asura_AnimationController &xPreviousController);
     virtual Asura_AnimationBlend *Duplicate() const;

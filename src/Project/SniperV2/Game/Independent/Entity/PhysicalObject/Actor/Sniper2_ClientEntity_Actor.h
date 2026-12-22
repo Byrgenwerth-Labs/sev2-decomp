@@ -214,6 +214,7 @@ public:
     virtual bool GetCanPlayDialogue() const;
     virtual void SetStance(Sniper2_ActorStance eStance, bool bDontPlayAnim); // vtable +0xC8
     Sniper2_ActorStance GetStance(bool bCheckValid) const;
+    // match: 0x0174FDC0
     void SetStanceChangeDelay(float fDelay) { m_fStanceChangeDelay = fDelay; }
     virtual bool WasCrouching() const; // vtable +0xCC
     virtual bool WasProne() const; // vtable +0xD0
@@ -261,7 +262,6 @@ public:
     bool IsStealthKillingVictim() const;
     bool IsReloading() const;
     bool IsUsingItem(bool bFullyUsing, SNIPER2_WEAPON_TYPE eItemType) const;
-
     // match: 0x017123D0
     bool IsChangeToRunAllowed() const { return m_fNoSpeedChangeTimer == 0.0f; }
     virtual void StartNoChangeToRunTimer(); // vtable +0xF8
@@ -272,6 +272,7 @@ public:
     unsigned int GetStealthKillerGuid() const;
     void SetStealthKillerGuid(unsigned int uGuid);
     void SetCarryState(Sniper2_CarryState eState);
+    // match: 0x01751A00
     Sniper2_CarryState GetCarryState() { return m_eCarryState; }
     unsigned int GetCarryingBodyGuid() const;
     unsigned int GetBeingCarriedByGuid() const;
@@ -282,7 +283,6 @@ public:
     float GetCurrentFarFocusDistance() const { return m_fCurrFarFocusDistance; }
     void UpdateFocusDistances();
     Sniper2_Fall_Type GetFallType() const;
-
     // match: 0x01714EF0
     bool DoesFallAllowADSChange() { return m_fTimeFalling < s_fADSDropFallingTimeThreshold; }
     void SetCoverState(Sniper2_CoverState eState);
@@ -390,6 +390,7 @@ public:
     Sniper2_Inventory_Item *GetCurrentItem();
     const Sniper2_Inventory_Item *GetCurrentItem() const;
     unsigned short GetFlagsToIgnore() const;
+    // match: 0x0174AE60
     void FlagMovementSystemForDestruction() { m_bDestroyMovementSystem = true; }
     virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateData() const; // vtable +0x124
     virtual const Sniper2_Actor_AnimStateData *GetIdleAnimStateData() const; // vtable +0x128
@@ -451,7 +452,6 @@ public:
     bool IsResuscitating() const;
     void SetResuscitating(bool bResuscitating);
     unsigned int GetResuscitationTarget();
-
     // match: 0x0170DE60
     void SetResuscitationTarget(unsigned int uGuid) { m_uResuscitationTarget = uGuid; }
     bool IsResuscitationComplete() const;
@@ -542,6 +542,7 @@ public:
     bool GetSoundMasked() const;
     bool GetCorpseSearched() const;
     void SetCorpseSearched(bool bSet);
+    // match: 0x0174AEC0
     bool GetHighPriorityRagdoll() const { return static_cast<bool>(m_bHighPriorityRagdoll); }
     bool Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly);
     bool IsAISniper() const;
@@ -840,7 +841,6 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
     friend class Sniper2_ClientEntity_PlayerInfo;
 };
-
 // guess: PickupSearchFunctor: out-of-line functions in Sniper2_ClientEntity_Actor.cpp (2)
 // pdbx: 0x1621A, 112 bytes
 class PickupSearchFunctor {

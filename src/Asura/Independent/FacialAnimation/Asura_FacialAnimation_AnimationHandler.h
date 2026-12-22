@@ -7,7 +7,6 @@ class Asura_AnimationController_Group;
 class Asura_Dialogue_Line;
 class Asura_FacialAnimation_BoneDataModifier;
 class Asura_FacialAnimation_FaceAnimationInstance;
-
 // vtable: 0x019BB314
 class Asura_FacialAnimation_AnimationHandler {
 public:
@@ -24,6 +23,7 @@ public:
     void ZeroWeightsAndBalances();
     void SetActive(const bool bActive);
     bool IsActive() const;
+    // match: 0x0175BF50
     void SetLODDistance(const float fFOVScaledDistance) { m_fLODRangeSq = fFOVScaledDistance * fFOVScaledDistance; }
     unsigned int GetFaceHash() const;
     bool IsPlayingFaceAnimation() const;

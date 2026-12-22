@@ -46,6 +46,7 @@ public:
     void SetSlerpVelocity(const bool bSet);
     // match: 0x00BB6490
     bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
+    // match: 0x0175F1A0
     bool GetSyncToNext() const { return static_cast<bool>(m_bSyncToNext); }
     void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
     virtual Asura_AnimationBlend *Duplicate() const; // vtable +0x10
@@ -70,7 +71,6 @@ protected:
 private:
     Asura_AnimationBlend &operator=(const Asura_AnimationBlend &);
 };
-
 // vtable: 0x01920030
 class Asura_AnimationBlend_Tween : public Asura_AnimationBlend {
 public:

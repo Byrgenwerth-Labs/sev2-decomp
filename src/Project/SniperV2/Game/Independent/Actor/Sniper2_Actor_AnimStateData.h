@@ -346,7 +346,6 @@ protected:
 public:
     typedef Sniper2_Actor_AnimStateData PARENT;
 };
-
 // pdbx: 0x24717, 112 bytes
 class Sniper2_Actor_AnimStateData_Directional_Region {
 public:
@@ -361,8 +360,10 @@ public:
     ~Sniper2_Actor_AnimStateData_Directional_Region();
     bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    // match: 0x01758E70
     unsigned int GetNumAnims() const { return m_uNumAnims; }
     float GetTweenAngleACW() const { return m_fTweenAngleACW; }
+    // match: 0x01758EF0
     float GetTweenAngleCW() const { return m_fTweenAngleCW; }
     float GetAngle(const unsigned int uAnimItr) const;
     unsigned int GetTweenOnAnimFlags(const unsigned int uAnimItr) const;
@@ -406,7 +407,6 @@ private:
     /* 0x006C */ unsigned int m_uBankRightAnimHash;
 public:
 };
-
 // vtable: 0x01A04C98
 class Sniper2_Actor_AnimStateData_RegionAngle : public Sniper2_Actor_AnimStateData_Animation {
 public:
