@@ -53,10 +53,13 @@ public:
     static void Update();
     static void UpdateDebugOutput();
     static void Shutdown();
-    static bool IsIdle();
+    // match: 0x0109CFF0
+    static bool IsIdle() { return s_eMatchmakingState == ASURA_MATCHMAKING_STATE_NONE; }
     static bool IsInitialised();
-    static bool IsFinished();
-    static bool IsActive();
+    // match: 0x0109D030
+    static bool IsFinished() { return s_eMatchmakingState == ASURA_MATCHMAKING_STATE_FINISHED; }
+    // match: 0x0109CF70
+    static bool IsActive() { return !IsIdle() && !IsFinished(); }
     // match: 0x010BB7B0
     static bool HasErrorOccurred() { return s_eMatchmakingState == ASURA_MATCHMAKING_STATE_ERROR; }
     // match: 0x010BC810

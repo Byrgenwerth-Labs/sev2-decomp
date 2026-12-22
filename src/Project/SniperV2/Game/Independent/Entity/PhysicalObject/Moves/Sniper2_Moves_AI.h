@@ -790,11 +790,18 @@ protected:
 
 class Sniper2_Move_AnimTemplateAnim : public Asura_Move_AnimTemplateAnim<Sniper2_Move> {
 public:
-    Sniper2_Move_AnimTemplateAnim(Asura_Movement_System &xParentSystem);
+    Sniper2_Move_AnimTemplateAnim(Asura_Movement_System &xParentSystem) : PARENT(xParentSystem) {} // match: 0x01568280
     static unsigned int GetStaticHash();
 protected:
-    virtual bool Start(const Asura_Msg_Move *pxStartMsg);
-    virtual const char *GetName() const;
+    virtual bool Start(const Asura_Msg_Move *pxStartMsg) // match: 0x01568370
+    {
+        Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+        xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+        return PARENT::Start(pxStartMsg);
+    }
+    virtual const char *GetName() const { return "Sniper2_Move_AnimTemplateAnim"; } // match: 0x01568480
 public:
     typedef Asura_Move_AnimTemplateAnim<Sniper2_Move> PARENT;
 };

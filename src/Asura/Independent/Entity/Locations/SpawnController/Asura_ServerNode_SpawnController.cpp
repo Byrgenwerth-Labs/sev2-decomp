@@ -504,9 +504,9 @@ Asura_ServerNode_SpawnController::~Asura_ServerNode_SpawnController()
 {
     s_xList.RemoveFromList(this);
 }
+
 // match: 0x00DFA940
-void Asura_ServerNode_SpawnController::PreDestructionShutdown()
-{
+void Asura_ServerNode_SpawnController::PreDestructionShutdown() {
     for (SpawnRequestCollection::Iterator xIter = m_xCachedSpawnRequests.GetBegin(); xIter.IsIterating(); xIter.Next()) {
         DestroyEntityCreationData(xIter.GetData());
     }
