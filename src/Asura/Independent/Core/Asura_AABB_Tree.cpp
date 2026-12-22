@@ -605,8 +605,8 @@ Asura_AABB_Tree *Asura_AABB_Tree::LoadTree(int schemaVersion, int hFileHandle, i
 
 
 
-
 // match: 0x00C6FC00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_AABB_Tree_Creator::Create
 Asura_AABB_Tree *Asura_AABB_Tree_Creator::Create(int iNumObjs, bool (__cdecl *pfnPopulateArraysCallback)(unsigned int, Asura_Bounding_Box *, Asura_Vector_3 *))
 {

@@ -1700,9 +1700,9 @@ ASURA_RELIABLE_SOCKET_LISTENER_STATE Asura_SteamReliableSocket_Listener::GetStat
     }
 } // pdbx: the closing brace's line entry is line 1701
 // match: 0x01417980
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_SteamReliableSocket_Listener::AddConnection
-Asura_SteamReliableSocket_Connection *Asura_SteamReliableSocket_Listener::AddConnection(unsigned __int64 ulSteamID, unsigned short usPort)
-{
+Asura_SteamReliableSocket_Connection *Asura_SteamReliableSocket_Listener::AddConnection(unsigned __int64 ulSteamID, unsigned short usPort) {
     Asura_SteamReliableSocket_Connection *pxConnection = new Asura_SteamReliableSocket_Connection;
     if (pxConnection != NULL) {
         pxConnection->m_xAddress.SetFromCSteamID(ulSteamID);
