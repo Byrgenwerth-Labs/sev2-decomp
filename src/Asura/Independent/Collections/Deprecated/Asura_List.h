@@ -310,41 +310,41 @@ public:
 
         return pxObject;
     }
+    const T *GetTailObject() const; T *GetTailObject();
+    // match: 0x01882640
+    T *PopTailObject() {
+        if (m_pxTail == NULL) {
 
-    const T *GetTailObject() const;
-    T *GetTailObject();
-    T *PopTailObject();
+            return NULL;
+        }
 
+        Asura_List_Node<T> *pxNode = m_pxTail;
+        T *pxObject = pxNode->m_pxObject;
 
+        if (pxNode->m_pxPrev != NULL) {
 
+            pxNode->m_pxPrev->m_pxNext = pxNode->m_pxNext;
+            m_pxTail = pxNode->m_pxPrev;
 
+        } else {
 
+            m_pxHead = NULL;
+            m_pxTail = NULL;
+        }
 
+        if (s_pMemReturnFuncPtr == NULL) {
 
+            delete pxNode;
 
+        } else {
 
+            s_pMemReturnFuncPtr(pxNode);
+        }
 
+        --m_iNumEntries;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return pxObject;
+    }
     // match: 0x013F5960
     void ClearList()
     {
