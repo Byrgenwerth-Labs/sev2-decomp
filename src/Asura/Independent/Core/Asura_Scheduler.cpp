@@ -114,13 +114,13 @@ void Asura_Scheduler::ResetUpdateStatistics()
     m_xAvExecutionPeriodFraction.Reset();
     m_xAvPerFrameTime.Reset();
     m_xAvTasksPerFrame.Reset();
-
 }
 // match: 0x00CD49D0
 // stop: CRC: the two statics are 12 scopes short at their only line-table slot (269-273, before the third loop): compiled-out code; blocks per the PDB
 void Asura_Scheduler::Update()
 {
     m_bMidUpdate = true;
+
     const float fScaledTimeAtStartOfFrame = Asura_Timers::GetLocalScaledTime();
     const float fInitialInFrameTime = Asura_Timers::GetTimeInFrame();
     const float fInitialScaledTime = fScaledTimeAtStartOfFrame + fInitialInFrameTime * Asura_Timers::GetGameTimeScale();
