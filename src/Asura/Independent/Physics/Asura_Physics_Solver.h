@@ -54,7 +54,7 @@ public:
     static void Solve_LowPenetration(Asura_Physics_Solver_SingleBodyContact &xContact);
     static void Solve_HighPenetration(Asura_Physics_Solver_SingleBodyContact &xContact);
 
-    static float CalculateAngularJacobian(const Asura_AVector3 &xAxis, const Asura_AMatrix3x3 &xInvInertiaTensor);
+
     /* 0x0000 */ Asura_AVector3 m_xRel;
     /* 0x0010 */ Asura_AVector3 m_xNormal;
     /* 0x0020 */ Asura_AVector3 m_xTangent;

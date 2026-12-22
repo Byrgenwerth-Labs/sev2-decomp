@@ -25,7 +25,7 @@ public:
     // match: 0x00B35A10
     Asura_ReadFromStream_Bitfield_Wrapper(T &xValue) : m_xValue(xValue) {}
 private:
-    Asura_ReadFromStream_Bitfield_Wrapper &operator=(const Asura_ReadFromStream_Bitfield_Wrapper &);
+
     T &m_xValue;
 };
 template<typename T>
@@ -37,7 +37,7 @@ public:
     // match: 0x00B35AB0
     void Add(const T xValue, const unsigned int uNumberOfBits) {}
 private:
-    Asura_WriteToStream_Bitfield_Wrapper &operator=(const Asura_WriteToStream_Bitfield_Wrapper &);
+
     const T &m_xValue;
 };
 template<typename T>
@@ -1061,7 +1061,7 @@ public:
     // match: 0x00F777E0
     Asura_ReadFromStream_Enum_Wrapper(T &xValue) : m_xValue(xValue) {}
 private:
-    Asura_ReadFromStream_Enum_Wrapper &operator=(const Asura_ReadFromStream_Enum_Wrapper &);
+
     T &m_xValue;
 };
 template<typename T>
@@ -1071,7 +1071,7 @@ public:
     // match: 0x01218BA0
     Asura_WriteToStream_Enum_Wrapper(const T &xValue) : m_xValue(xValue) {}
 private:
-    Asura_WriteToStream_Enum_Wrapper &operator=(const Asura_WriteToStream_Enum_Wrapper &);
+
     const T &m_xValue;
 };
 template<typename T>

@@ -535,7 +535,7 @@ public:
     // match: 0x00CD5700
     unsigned int GetSizeOfElement() const { return m_uElementSize; }
 private:
-    Asura_ResizingMempool &operator=(const Asura_ResizingMempool &);
+
 
 
     // match: 0x00B475A0
