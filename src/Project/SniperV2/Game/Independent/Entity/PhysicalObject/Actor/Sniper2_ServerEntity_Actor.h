@@ -275,14 +275,14 @@ public:
 
 
 
-
-
+    // match: 0x014CFAE0
+    bool IsProned() const { return m_eActorStance == SNIPER2_PRONE; }
     // match: 0x01469030
     Sniper2_MovementSpeed GetMovementSpeed() const { return m_eMovementSpeed; }
     // match: 0x01469070
     void SetMovementSpeed(Sniper2_MovementSpeed eMovementSpeed) { m_eMovementSpeed = eMovementSpeed; }
-    bool IsCrouching() const;
-    bool IsProned() const;
+    // match: 0x014CFA90
+    bool IsCrouching() const { return m_eActorStance == SNIPER2_CROUCH; }
     bool IsStandUp() const { return m_eActorStance == SNIPER2_STAND; } // match: 0x0158B020
     // match: 0x014690C0
     bool IsIncapacitated() const { return m_eActorStance == SNIPER2_INCAPACITATED; }
@@ -481,9 +481,14 @@ public:
     virtual void PostSpawnInitialise(const unsigned int uSpawnController, const unsigned int uSpawnPoint);
     bool AIActorHadNearMiss() const;
     void UpdatePlayerLightValue();
-    float GetPlayerLightValue() const;
+
+
+
+
     void SetDeadAnimHashID(unsigned int);
     unsigned int GetDeadAnimHashID() const;
+    // match: 0x014CFB30
+    float GetPlayerLightValue() const { return m_fPlayerLightValue; }
     void SetSkipUpdatingCheck(bool bVal);
     bool GetIsVehiclePassenger();
     void ClearVehiclePassengerFlag();
@@ -500,13 +505,8 @@ public:
     bool GetIsCarFrontPassenger() const { return m_bIsCarFrontPassenger; }
     bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; }
     bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; }
-    void SetIsTankCommander(bool bVal);
-
-
-
-
-
-
+    // match: 0x015E9570
+    void SetIsTankCommander(bool bVal) { m_bIsTankCommander = bVal; }
     // match: 0x015EED60
     void SetIsTruckDriver(bool bVal) { m_bIsTruckDriver = bVal; }
     // match: 0x015EEDC0
@@ -880,6 +880,7 @@ inline void Sniper2_ServerEntity_Actor::OnOutOfWorld()
 }
 
 // guess: SNIPER_SKIN_SLOT (0x995A, with INTERNALS): used by Sniper2_ServerEntity_Actor.cpp; its header is not in the line records
+// RULE-EXCEPTION: R1, the PDB holds two enums of this name: 0x995A here, 0x24720 (TEMPORARY for INTERNALS) in Sniper2_SkinEffect.h
 enum SNIPER_SKIN_SLOT {
     SNIPER_SKIN_SLOT_BODY = 0,
     SNIPER_SKIN_SLOT_HEAD = 1,

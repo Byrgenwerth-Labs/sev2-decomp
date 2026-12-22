@@ -245,6 +245,7 @@ protected:
 
 // guess: SNIPER_SKIN_SLOT: read by Sniper2_Core.obj; its header is not in the line records
 // pdbx: 0x24720, 4 bytes
+// RULE-EXCEPTION: R1, the PDB holds two enums of this name: 0x24720 here, 0x995A (INTERNALS for TEMPORARY) in Sniper2_ServerEntity_Actor.h
 enum SNIPER_SKIN_SLOT {
     SNIPER_SKIN_SLOT_BODY = 0,
     SNIPER_SKIN_SLOT_HEAD = 1,

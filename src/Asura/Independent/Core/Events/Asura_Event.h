@@ -35,7 +35,8 @@ public:
         // match: 0x00D0BE50
         // Asura_EventCondition::Cache::Cache
         Cache(const Asura_EventCondition::Cache &xOther) : m_pxCondition(xOther.m_pxCondition) { }
-        const Asura_EventCondition &GetCondition() const;
+        // match: 0x00EFFE60
+        const Asura_EventCondition &GetCondition() const { return *m_pxCondition; }
     private:
         /* 0x0004 */ const Asura_EventCondition *m_pxCondition;
         Asura_EventCondition::Cache &operator=(const Asura_EventCondition::Cache &);
@@ -65,7 +66,8 @@ protected:
     // match: 0x00D0C560
     // Asura_EventCondition::Asura_EventCondition
     Asura_EventCondition(const Asura_EventCondition &xOther) { }
-    Asura_EventCondition &operator=(const Asura_EventCondition &xOther);
+    // match: 0x00EFE570
+    Asura_EventCondition &operator=(const Asura_EventCondition &xOther) { return *this; }
 };
 // vtable: 0x0193C10C
 // pdbx: 0xE1AE, 4 bytes, vtable 0x0193C10C

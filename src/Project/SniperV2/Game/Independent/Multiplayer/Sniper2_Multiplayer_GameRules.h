@@ -20,8 +20,34 @@ public:
     static unsigned int GetScoreLimit() { return s_uScoreLimit; }
     static void SetRespawnTimeSecs(unsigned int uRespawnTimeSecs);
     static unsigned int GetRespawnTimeSecs() { return s_uRespawnTimeSecs; } // match: 0x015793D0
-    static void SetForceEndMatch(bool bForceGameOver);
-    static bool GetForceEndMatch();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x017AB4A0
+    static void SetForceEndMatch(bool bForceGameOver) { s_bForceGameOver = bForceGameOver; }
+    static bool GetForceEndMatch() { return s_bForceGameOver; } // match: 0x017AC940
     static const wchar_t *GetGametypeName(GameType eGameType);
 private:
     static bool s_bAutoRespawn;
@@ -31,7 +57,6 @@ private:
     static bool s_bForceGameOver;
     static wchar_t *s_awszGameTypeName[];
 };
-
 // guess: Sniper2_Msg_StartGame: read by 2 modules; narrowest common header (15 readers)
 // pdbx: 0x141E3, 12 bytes
 class Sniper2_Msg_StartGame {

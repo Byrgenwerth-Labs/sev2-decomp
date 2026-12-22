@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 class Asura_Message;
 class Sniper2_Inventory_System;
 
-// pdbx: 0x24A6B, 92 bytes, vtable 0x01A00BF0
+// vtable: 0x01A00BF0
 class Sniper2_Inventory_Group {
 public:
     enum GroupType {
@@ -80,8 +80,8 @@ public:
     const Sniper2_Inventory_Item *GetCurrentInventoryItem() const;
     Sniper2_Inventory_Item *GetLastUsedInventoryItem();
     const Sniper2_Inventory_Item *GetLastUsedInventoryItem() const;
-    const Sniper2_Inventory_Item *GetItemByType(Sniper2InventoryItemType eWeaponType) const;
-    Sniper2_Inventory_Item *GetItemByType(Sniper2InventoryItemType eWeaponType);
+    const Sniper2_Inventory_Item *GetItemByType(const Sniper2InventoryItemType eWeaponType) const;
+    Sniper2_Inventory_Item *GetItemByType(const Sniper2InventoryItemType eWeaponType);
     Sniper2_Inventory_Item *GetItemByAttachmentID(const unsigned int uAttachID);
     Sniper2_Inventory_Item *GetItemByCriticalAttachmentID(const unsigned int uAttachID);
     Sniper2_Inventory_Item *GetItem(const unsigned int uHash) const;
@@ -112,7 +112,7 @@ protected:
     /* 0x001C */ unsigned int m_uDefaultItemHash;
     /* 0x0020 */ Asura_TemplateHashTree<Sniper2_Inventory_Item *> m_xItemTree;
     bool SetCurrentItem_Internal(const unsigned int uHash, const bool bInstant, const bool bSendMessage, const bool bForceReactivate);
-    bool RequestStateChange(Sniper2_Inventory_Group::State eNewState);
+    bool RequestStateChange(const Sniper2_Inventory_Group::State eNewState);
     bool CollectItem_Internal(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup, bool bFillGun);
     virtual bool AddNewItem(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup); // vtable +0x34
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState); // vtable +0x38
@@ -134,27 +134,27 @@ private:
             /* 0x0050:2 */ unsigned int m_bIgnoredByChunkStream : 1;
         };
     };
-    /* 0x0054 */ bool m_bSentClientCreate;
+    /* 0x0054 */ mutable bool m_bSentClientCreate; // guess: written by the const WriteToClientCreateStream
     /* 0x0058 */ float m_fTimeInState;
     Sniper2_Inventory_Group &operator=(const Sniper2_Inventory_Group &);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 8;
 };
 // match: 0x014857B0
 inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetCurrentInventoryItem() { return GetItem(m_uCurrentItemHash); }
+// match: 0x016B0FF0
+inline const Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetCurrentInventoryItem() const { return GetItem(m_uCurrentItemHash); }
+// match: 0x016AF920
+inline bool Sniper2_Inventory_Group::IsIgnoredByChunkStream() const { return m_bIgnoredByChunkStream; }
+// match: 0x016AF970
+inline Sniper2_Inventory_Group::GroupType Sniper2_Inventory_Group::GetGroupType() const { return m_eGroupType; }
+// match: 0x016B0E90
+inline unsigned int Sniper2_Inventory_Group::GetPendingItem() const { return m_uPendingItemHash; }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
+// match: 0x016A3300
+inline unsigned int Sniper2_Inventory_Group::GetNumItems() const { return m_xItemTree.GetNumberOfNodes(); }
 
 
 
@@ -172,6 +172,12 @@ inline bool Sniper2_Inventory_Group::IsAnyItemActive() const { return GetCurrent
 inline bool Sniper2_Inventory_Group::IsCurrentItemActive() const { return GetCurrentState() == ITEM_ACTIVE; }
 
 
+// match: 0x016A2660
+inline bool Sniper2_Inventory_Group::ChangeToLastUsedItem() { return SetCurrentItem(m_uLastUsedItemHash, false); }
+// match: 0x016A26C0
+inline bool Sniper2_Inventory_Group::ChangeToNextItem(const bool bAllowWrap, bool bRequestDirectSelectOverride) { return SetCurrentItem(GetNextItem(m_uCurrentItemHash, bAllowWrap, false, bRequestDirectSelectOverride), false); }
+// match: 0x016A2740
+inline bool Sniper2_Inventory_Group::ChangeToPreviousItem(const bool bAllowWrap, bool bRequestDirectSelectOverride) { return SetCurrentItem(GetPreviousItem(m_uCurrentItemHash, bAllowWrap, bRequestDirectSelectOverride), false); }
 
 
 
@@ -208,14 +214,8 @@ inline bool Sniper2_Inventory_Group::IsCurrentItemActive() const { return GetCur
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x016A27C0
+inline bool Sniper2_Inventory_Group::GetCanSetNewItem(const bool bInstant) const { return true; }
 
 // match: 0x01485900
 inline Sniper2_Inventory_Group::State Sniper2_Inventory_Group::GetCurrentState() const { return m_eCurrentState; }

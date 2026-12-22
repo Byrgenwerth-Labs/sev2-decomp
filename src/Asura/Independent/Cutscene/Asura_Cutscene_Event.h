@@ -95,7 +95,7 @@ public:
     // match: 0x00D3E9F0
     int GetType() const { return m_iType; }
     // match: 0x00D2AD10
-    bool ShouldSkipWhenAdvancingTime() { return (m_bIgnoreWhenAdvancingToTime != 0); }
+    bool ShouldSkipWhenAdvancingTime() { return m_bIgnoreWhenAdvancingToTime; }
     bool IsEnabled() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, const Asura_Chunk_CutsceneEvent *pxChunk); // vtable +0x20
     /* 0x0004 */ Asura_Cutscene *m_pxCutscene;

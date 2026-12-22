@@ -305,9 +305,9 @@ Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(
 {
     m_pxData = &m_xData;
 }
-template<class T> struct Asura_Collection_LinkedList_Param { typedef const T &Type; }; // guess: the same argument types as Asura_ListArgument
-template<> struct Asura_Collection_LinkedList_Param<unsigned int> { typedef const unsigned int Type; };
-template<class T> struct Asura_Collection_LinkedList_Param<T *> { typedef T *const Type; };
+
+
+
 template<class T>
 class Asura_Collection_LinkedList : public Asura_Collection {
 public:
@@ -359,11 +359,11 @@ public:
         xIterator.Next();
         return EraseNode(pxCurrentNode);
     }
-    bool FindAndErase(typename Asura_Collection_LinkedList_Param<DataType>::Type);
     DataType *GetBack();
     const DataType *GetBack() const { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
     DataType *GetFront() { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
     const DataType *GetFront() const { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
+    // match: 0x018100A0
     Iterator FindIterator(typename Asura_ListArgument<T>::Type xTarget)
     {
         Iterator xIterator = GetBegin();
@@ -381,7 +381,7 @@ public:
     }
     ConstIterator FindIterator(const DataType &) const;
     bool Contains(const DataType &) const;
-    unsigned int GetSize() const;
+    unsigned int GetSize() const { return m_uSize; }
     // match: 0x010353F0
     bool IsEmpty() const { return m_uSize == 0; }
     // match: 0x00C923E0
@@ -433,7 +433,7 @@ private:
         }
         return pxNewNode;
     }
-    NodeBaseType *FindNode(const DataType &);
+
     // match: 0x00C99940
     bool EraseNode(NodeBaseType *pxNode)
     {
@@ -471,19 +471,19 @@ private:
 
 
 
+    // match: 0x01810510
+    NodeBaseType *FindNode(typename Asura_ListArgument<T>::Type xTarget)
+    {
+        for (Iterator xIterator = GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
 
+            if (xIterator.GetData() == xTarget) {
 
+                return xIterator.GetCurrentNode();
+            }
+        }
 
-
-
-
-
-
-
-
-
-
-
+        return NULL;
+    }
 
 
 
@@ -614,20 +614,20 @@ public:
 
 
 
+    // match: 0x01810020
+    bool FindAndErase(typename Asura_ListArgument<T>::Type xTarget)
+    {
+        NodeBaseType *pxCurrentNode = FindNode(xTarget);
 
+        if (!pxCurrentNode) {
 
+            return false;
 
+        } else {
 
-
-
-
-
-
-
-
-
-
-
+            return EraseNode(pxCurrentNode);
+        }
+    }
 
 
 

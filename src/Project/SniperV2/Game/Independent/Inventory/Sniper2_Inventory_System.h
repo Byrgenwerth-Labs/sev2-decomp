@@ -61,16 +61,19 @@ public:
     bool IsPlayer() const;
     bool IsAIActor() const;
     bool InfiniteAmmo() const;
-    unsigned int GetStreak() const;
-    void IncrementStreak();
-    void ResetStreak();
+    // match: 0x016D4BA0
+    unsigned int GetStreak() const { return m_uKillStreak; }
+    // match: 0x016D4BE0
+    void IncrementStreak() { m_uKillStreak++; }
+    // match: 0x016D4C30
+    void ResetStreak() { m_uKillStreak = 0; }
     unsigned int GetCurrentItemID(const unsigned int uGroupHash) const;
     unsigned int GetPendingItemID(const unsigned int uGroupHash) const;
     Sniper2_Inventory_Item *GetCurrentItem(const unsigned int uGroupHash);
     const Sniper2_Inventory_Item *GetCurrentItem(const unsigned int uGroupHash) const;
     unsigned int GetNumSelectableItems(const unsigned int uGroupHash) const;
-    Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, Sniper2InventoryItemType eWeaponType);
-    const Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, Sniper2InventoryItemType eWeaponType) const;
+    Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, const Sniper2InventoryItemType eWeaponType);
+    const Sniper2_Inventory_Item *GetItemByType(const unsigned int uGroupHash, const Sniper2InventoryItemType eWeaponType) const;
     Sniper2_Inventory_Item *GetItemByCriticalAttachID(const unsigned int uAttachID);
 protected:
     /* 0x0000 */ unsigned int m_uOwnerGuid;
@@ -87,7 +90,7 @@ private:
         /* 0x003C:0 */ unsigned int m_bIsMaster : 1;
     };
     Sniper2_Inventory_System &operator=(const Sniper2_Inventory_System &);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };
 
 
@@ -108,3 +111,11 @@ inline Sniper2_Inventory_Group *Sniper2_Inventory_System::GetGroup(const unsigne
 }
 // match: 0x016AA9E0
 inline bool Sniper2_Inventory_System::IsClientSide() const { return m_pxParentClient != NULL; }
+// match: 0x016B0A00
+inline Sniper2_ServerEntity_PhysicalObject *Sniper2_Inventory_System::GetParentServer() const { return m_pxParentServer; }
+// match: 0x0154FEF0
+inline Sniper2_AmmoStore *Sniper2_Inventory_System::GetAmmoStore() const { return m_pxAmmoStore; }
+// match: 0x015593C0
+inline void Sniper2_Inventory_System::SetAsMaster() { m_bIsMaster = true; }
+// match: 0x01559410
+inline void Sniper2_Inventory_System::SetAsSlave() { m_bIsMaster = false; }

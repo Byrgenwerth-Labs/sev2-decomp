@@ -43,9 +43,9 @@ class Asura_ListElt {
     friend class Asura_LinkList<T>;
 public:
     // match: 0x00B69D30
-    Asura_ListElt(const T &xNew, Asura_ListElt<T> *pxNext, Asura_ListElt<T> *pxPrev)
-        : m_pxNext(pxNext), m_pxPrev(pxPrev), m_xData(xNew)
+    Asura_ListElt(const T &xNew, Asura_ListElt<T> *pxNext, Asura_ListElt<T> *pxPrev) : m_pxNext(pxNext), m_pxPrev(pxPrev), m_xData(xNew)
     {
+
         if (m_pxNext) m_pxNext->m_pxPrev = this;
         if (m_pxPrev) m_pxPrev->m_pxNext = this;
     }
@@ -63,8 +63,6 @@ private:
     // match: 0x00B69E80
     ~Asura_ListElt() {}
     Asura_ListElt<T> &operator=(const Asura_ListElt<T> &);
-
-
     // match: 0x00B69EE0
     void SetNext(Asura_ListElt<T> *pxNext)
     {
@@ -72,8 +70,7 @@ private:
         if (m_pxNext) m_pxNext->m_pxPrev = this;
     }
     // match: 0x00B69F40
-    void SetPrev(Asura_ListElt<T> *pxPrev)
-    {
+    void SetPrev(Asura_ListElt<T> *pxPrev) {
         m_pxPrev = pxPrev;
         if (m_pxPrev) m_pxPrev->m_pxNext = this;
     }
@@ -94,13 +91,10 @@ private:
 
 
 
-
-
-
-
 template <class T>
 class Asura_LinkList {
 public:
+
     // match: 0x00B6C2B0
     Asura_LinkList()
         : m_pxFront(0), m_pxBack(0), m_uSize(0)
@@ -112,17 +106,21 @@ public:
 
 
 
+
+
     // match: 0x00B6C310
     ~Asura_LinkList()
     {
         Clear();
     }
+
+
+
+
     // match: 0x00B68C70
     static unsigned int GetMemoryElementSize() { return sizeof(Asura_ListElt<T>); }
     static void SetMemorySupplyFunction(void *(__cdecl *pMemSupplyFuncPtr)()) { s_pMemSupplyFuncPtr = pMemSupplyFuncPtr; }
     static void SetMemoryReturnFunction(void (__cdecl *pMemReturnFuncPtr)(void *)) { s_pMemReturnFuncPtr = pMemReturnFuncPtr; }
-
-
     // match: 0x00B68970
     void Clear()
     {
@@ -132,6 +130,7 @@ public:
             pxNextElt = pxElt->m_pxNext;
             s_pMemReturnFuncPtr ? s_pMemReturnFuncPtr(pxElt) : delete pxElt;
         }
+
         m_pxBack = 0;
         m_pxFront = 0;
         m_uSize = 0;
@@ -139,8 +138,8 @@ public:
     // match: 0x00DE4030
     Asura_ListElt<T> *Push_Front(const T &xNew) { return PushFront(xNew); }
     // match: 0x00B68D30
-    Asura_ListElt<T> *PushFront(const T &xNew)
-    {
+    Asura_ListElt<T> *PushFront(const T &xNew) {
+
         m_uSize++;
         if (s_pMemSupplyFuncPtr)
         {
@@ -150,7 +149,8 @@ public:
             pxNew->SetData(xNew);
             m_pxFront = pxNew;
         }
-        else {
+        else
+        {
             m_pxFront = new Asura_ListElt<T>(xNew, m_pxFront, 0);
         }
         if (!m_pxBack) m_pxBack = m_pxFront;
@@ -158,8 +158,9 @@ public:
     }
     // match: 0x00DE4090
     Asura_ListElt<T> *Push_Back(const T &xNew) { return PushBack(xNew); }
-    Asura_ListElt<T> *PushBack(const T &xNew)
-    {
+    // match: 0x00B68E80
+    Asura_ListElt<T> *PushBack(const T &xNew) {
+
         m_uSize++;
         if (s_pMemSupplyFuncPtr)
         {
@@ -171,23 +172,66 @@ public:
         }
         else
         {
-
             m_pxBack = new Asura_ListElt<T>(xNew, 0, m_pxBack);
         }
         if (!m_pxFront) m_pxFront = m_pxBack;
         return m_pxBack;
     }
+    // match: 0x00B68FD0
     Asura_ListElt<T> *Front() const { return m_pxFront; }
-    Asura_ListElt<T> *Back() const { return m_pxBack; }
     // match: 0x012EAA50
     void PopFront() { Remove(Front()); }
     // match: 0x00B68C10
     void PopBack() { Remove(Back()); }
+    Asura_ListElt<T> *Back() const { return m_pxBack; }
     // match: 0x013BCBC0
-    Asura_ListElt<T> *Find(const T &xToFind) const
+    Asura_ListElt<T> *Find(const T &xToFind) const {
+
+        for (Asura_ListElt<T> *pxElt = m_pxFront; pxElt != NULL; pxElt = pxElt->Next())
+        {
+            if (pxElt->Data() == xToFind)
+            {
+                return pxElt;
+            }
+        }
+        return NULL;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0180F8E0
+    Asura_ListElt<T> *operator[](unsigned int u) const
     {
-        for (Asura_ListElt<T> *pxElt = m_pxFront; pxElt != NULL; pxElt = pxElt->Next()) {
-            if (pxElt->Data() == xToFind) {
+        for (Asura_ListElt<T> *pxElt = m_pxFront; pxElt != NULL; pxElt = pxElt->Next(), --u)
+        {
+            if (u == 0)
+            {
                 return pxElt;
             }
         }
@@ -201,79 +245,36 @@ public:
     // match: 0x013BC9D0
     bool Remove(Asura_ListElt<T> *pxToRemove)
     {
-        if (pxToRemove != NULL) {
+        if (pxToRemove != NULL)
+        {
             --m_uSize;
-            if (pxToRemove->m_pxNext != NULL) {
+            if (pxToRemove->m_pxNext != NULL)
+            {
                 pxToRemove->m_pxNext->m_pxPrev = pxToRemove->m_pxPrev;
-            } else {
+            }
+            else
+            {
                 m_pxBack = pxToRemove->m_pxPrev;
             }
-            if (pxToRemove->m_pxPrev != NULL) {
+
+            if (pxToRemove->m_pxPrev != NULL)
+            {
                 pxToRemove->m_pxPrev->m_pxNext = pxToRemove->m_pxNext;
-            } else {
+            }
+            else
+            {
                 m_pxFront = pxToRemove->m_pxNext;
             }
+
             s_pMemReturnFuncPtr ? s_pMemReturnFuncPtr(pxToRemove) : delete pxToRemove;
+
             return true;
-        } else {
+        }
+        else
+        {
             return false;
         }
     }
-
-
-
-
-
-
-
-    // match: 0x0180F8E0
-    Asura_ListElt<T> *operator[](unsigned int uIndex) const
-    {
-        for (Asura_ListElt<T> *pxCurr = m_pxFront; pxCurr != NULL; pxCurr = pxCurr->Next(), --uIndex) {
-            if (uIndex == 0) {
-                return pxCurr;
-            }
-        }
-        return NULL;
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     // match: 0x00FA1F70
     Asura_ListElt<T> *Insert(const T &xNew, int (__cdecl *pfnComparison)(const T &, const T &))
@@ -285,19 +286,17 @@ public:
             {
                 return InsertBefore(pxNode, xNew);
             }
+
             pxNode = pxNode->Next();
         }
+
+
         return PushBack(xNew);
     }
     // match: 0x012EAC60
     Asura_ListElt<T> *Insert_After(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertAfter(pxElt, xNew); }
-
-
-
-
-
-    Asura_ListElt<T> *InsertAfter(Asura_ListElt<T> *pxElt, const T &xNew)
-    {
+    // match: 0x00B69190
+    Asura_ListElt<T> *InsertAfter(Asura_ListElt<T> *pxElt, const T &xNew) {
         if (pxElt)
         {
             m_uSize++;
@@ -315,6 +314,7 @@ public:
 
             if (pxElt->m_pxNext && !pxElt->m_pxNext->m_pxNext)
             {
+
                 m_pxBack = pxElt->m_pxNext;
             }
             return pxElt->m_pxNext;
@@ -327,8 +327,7 @@ public:
     // match: 0x012EACC0
     Asura_ListElt<T> *Insert_Before(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertBefore(pxElt, xNew); }
     // match: 0x00FBEC60
-    Asura_ListElt<T> *InsertBefore(Asura_ListElt<T> *pxElt, const T &xNew)
-    {
+    Asura_ListElt<T> *InsertBefore(Asura_ListElt<T> *pxElt, const T &xNew) {
         if (pxElt)
         {
             m_uSize++;
@@ -339,13 +338,14 @@ public:
                 pxNew->SetPrev(pxElt->Prev());
                 pxElt->SetPrev(pxNew);
             }
-            else {
+            else
+            {
                 pxElt->m_pxPrev = new Asura_ListElt<T>(xNew, pxElt, pxElt->m_pxPrev);
             }
 
-
             if (pxElt->m_pxPrev && !pxElt->m_pxPrev->m_pxPrev)
             {
+
                 m_pxFront = pxElt->m_pxPrev;
             }
             return pxElt->m_pxPrev;
@@ -357,7 +357,19 @@ public:
     }
     // match: 0x00B69480
     unsigned int Size() const { return m_uSize; }
-    Asura_LinkList<T> &operator=(const Asura_LinkList<T> &);
+    // match: 0x0180F970
+    Asura_LinkList<T> &operator=(const Asura_LinkList<T> &xList)
+    {
+        if (this != &xList)
+        {
+            Clear();
+            for (const Asura_ListElt<T> *pxIt = xList.m_pxFront; pxIt != NULL; pxIt = pxIt->Next())
+            {
+                PushBack(pxIt->Data());
+            }
+        }
+        return *this;
+    }
 
 private:
     Asura_ListElt<T> *m_pxFront;
@@ -376,18 +388,12 @@ void (__cdecl *Asura_LinkList<T>::s_pMemReturnFuncPtr)(void *) = 0;
 template <typename T>
 class Asura_LinkList_It {
 public:
-    Asura_LinkList_It(Asura_LinkList<T> *pxList, Asura_ListElt<T> *pxListElt = NULL)
-    {
-        m_pxList = pxList;
-        if (pxListElt == NULL)
-        {
-            Restart();
-        }
-        else
-        {
-            m_pxCurrentNode = pxListElt;
-        }
-    }
+
+
+
+
+
+    // match: 0x00B69520
     Asura_LinkList_It(Asura_LinkList<T> &xList, Asura_ListElt<T> *pxListElt = NULL)
     {
         m_pxList = &xList;
@@ -400,90 +406,162 @@ public:
             m_pxCurrentNode = pxListElt;
         }
     }
+    // match: 0x00B69880
+    Asura_LinkList_It(Asura_LinkList<T> *pxList, Asura_ListElt<T> *pxListElt = NULL)
+    {
+        ASURA_ASSERT(pxList, "");
+        m_pxList = pxList;
+        if (pxListElt == NULL)
+        {
+            Restart();
+        }
+        else
+        {
+            m_pxCurrentNode = pxListElt;
+        }
+    }
+
+    // match: 0x00B695A0
     T *GetCurrent() const
     {
         return &m_pxCurrentNode->Data();
     }
-    Asura_ListElt<T> *GetCurrentNode() const;
+    // match: 0x00B69950
+    Asura_ListElt<T> *GetCurrentNode() const
+    {
+        return m_pxCurrentNode;
+    }
+
     T *GetNext() const;
-    void DeleteCurrent();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0107D2B0
+    void DeleteCurrent()
+    {
+        if (m_pxCurrentNode != NULL)
+        {
+            Asura_ListElt<T> *pxToDelete = m_pxCurrentNode;
+            Next();
+            m_pxList->Remove(pxToDelete);
+        }
+    }
+
+    // match: 0x00B69600
     void Next()
     {
+
         if (m_pxCurrentNode != NULL)
         {
             goto ReEnterLoop;
         }
-        else
-        {
-            m_pxCurrentNode = m_pxList->Front();
-        }
+
+        m_pxCurrentNode = m_pxList->Front();
+
         while (m_pxCurrentNode != NULL)
         {
+
             return;
+
         ReEnterLoop:
             m_pxCurrentNode = m_pxCurrentNode->Next();
         }
     }
+
+    // match: 0x00B69690
     bool Done() const
     {
         return m_pxCurrentNode == NULL;
     }
+
     // match: 0x00B69CD0
     void Restart()
     {
         m_pxCurrentNode = NULL;
         Next();
     }
+
 private:
     Asura_LinkList<T> *m_pxList;
     Asura_ListElt<T> *m_pxCurrentNode;
 };
+
 template <class T>
 class Asura_LinkList_ConstIt {
 public:
-    Asura_LinkList_ConstIt(const Asura_LinkList<T> *pxList, const Asura_ListElt<T> *pxStart = NULL)
-        : m_pxList(pxList)
+
+
+
+
+
+
+
+    // match: 0x013BB6C0
+    Asura_LinkList_ConstIt(const Asura_LinkList<T> &xList, const Asura_ListElt<T> *pxListElt = NULL)
     {
-        if (pxStart == NULL) {
+        m_pxList = &xList;
+        if (pxListElt == NULL)
+        {
             Restart();
-        } else {
-            m_pxCurrentNode = pxStart;
+        }
+        else
+        {
+            m_pxCurrentNode = pxListElt;
         }
     }
 
-    // match: 0x013BB6C0
-    Asura_LinkList_ConstIt(const Asura_LinkList<T> &xList, const Asura_ListElt<T> *pxStart = NULL)
-        : m_pxList(&xList)
-    {
-        if (pxStart == NULL) {
-            Restart();
-        } else {
-            m_pxCurrentNode = pxStart;
-        }
-    }
+    Asura_LinkList_ConstIt(const Asura_LinkList<T> *pxList, const Asura_ListElt<T> *pxListElt = NULL);
+
+
+
+
+
+
+
+
+
+
+
+
 
     // match: 0x013BB740
     const T *GetCurrent() const
     {
         return &m_pxCurrentNode->Data();
     }
-
+    // match: 0x0180FB50
     const Asura_ListElt<T> *GetCurrentNode() const
     {
         return m_pxCurrentNode;
     }
 
     // match: 0x013BB7A0
-    // stop: target has unreachable Next() call after break in while loop under -W4 -WX (112 vs 114 bytes)
     void Next()
     {
-        if (m_pxCurrentNode == NULL) {
-            m_pxCurrentNode = m_pxList->Front();
-        } else {
-            m_pxCurrentNode = m_pxCurrentNode->Next();
+
+        if (m_pxCurrentNode != NULL)
+        {
+            goto ReEnterLoop;
         }
-        while (m_pxCurrentNode != NULL) {
-            break;
+
+        m_pxCurrentNode = m_pxList->Front();
+
+        while (m_pxCurrentNode != NULL)
+        {
+
+            return;
+
+        ReEnterLoop:
+            m_pxCurrentNode = m_pxCurrentNode->Next();
         }
     }
 
@@ -506,89 +584,11 @@ private:
 };
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 template <typename T>
 class Asura_LinkList_ReverseIt {
 public:
     Asura_LinkList_ReverseIt(Asura_LinkList<T> *pxList);
+
 
 
 
@@ -629,29 +629,29 @@ public:
 
 
 
+
     // match: 0x00FBE540
-    // stop: target has one jmp fewer before Back() than goto-into-loop form gives (116 vs 114 bytes), as Asura_LinkList_It::Next
     void Next()
     {
-        if (m_pxCurrentNode != NULL) {
 
+        if (m_pxCurrentNode != NULL)
+        {
             goto ReEnterLoop;
-        } else {
-
-            m_pxCurrentNode = m_pxList->Back();
         }
-        while (m_pxCurrentNode != NULL) {
 
+        m_pxCurrentNode = m_pxList->Back();
 
-
-
+        while (m_pxCurrentNode != NULL)
+        {
 
             return;
-        ReEnterLoop: m_pxCurrentNode = m_pxCurrentNode->Prev();
+
+        ReEnterLoop:
+            m_pxCurrentNode = m_pxCurrentNode->Prev();
         }
     }
-    // match: 0x00FBE5D0
 
+    // match: 0x00FBE5D0
     bool Done() const
     {
         return m_pxCurrentNode == NULL;
@@ -667,4 +667,3 @@ private:
     Asura_LinkList<T> *m_pxList;
     Asura_ListElt<T> *m_pxCurrentNode;
 };
-

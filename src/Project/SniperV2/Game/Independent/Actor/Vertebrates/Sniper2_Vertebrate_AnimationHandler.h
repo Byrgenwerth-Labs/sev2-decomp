@@ -83,7 +83,7 @@ struct Sniper2_Flinch_Blend {
     /* 0x0004 */ unsigned int m_uSecondaryDirFlinch;
     /* 0x0008 */ float m_fPrimaryDirWeight;
     /* 0x000C */ float m_fSecondaryDirWeight;
-    // 0x01755D40: emitted only by callers not yet written
+    // match: 0x01755D40
     // Sniper2_Flinch_Blend::Clear
     void Clear()
     {
@@ -270,22 +270,22 @@ public:
     // 0xAED0: 20 bytes, unique name VSniper2_IK_LOSFunctor@Sniper2_Vertebrate_AnimationHandler@@, property 0x020A
     class Sniper2_IK_LOSFunctor {
     public:
-        // 0x0175B810: emitted only by callers not yet written
+        // match: 0x0175B810
         // Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::Sniper2_IK_LOSFunctor
         Sniper2_IK_LOSFunctor() : m_pxOutData(NULL), m_uNumClassificationExceptions(0u), m_ausClassification(NULL), m_uNumGuidExceptions(0u), m_auGuid(NULL) { }
         void SetExclusionLists(const unsigned int, const unsigned short *, const unsigned int, const unsigned int *);
-        // 0x01760540: emitted only by callers not yet written
+        // match: 0x01760540
         // Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::SetOutputData
         void SetOutputData(Asura_LOS_OutputData &xLOSOut) { m_pxOutData = &xLOSOut; }
         bool ShouldIgnore(const unsigned int, const Asura_Entity_Renderable &) const;
         bool TestRay(Asura_Entity_Renderable &, const Asura_LOS_InputData &);
-        // 0x01760DE0: emitted only by callers not yet written
+        // match: 0x01760DE0
         // Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::GetInitialMaxDistance
         float GetInitialMaxDistance() { return m_pxOutData ? m_pxOutData->m_fDistanceToIntersection : LargeFloat; }
-        // 0x01760E60: emitted only by callers not yet written
+        // match: 0x01760E60
         // Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::GetMaxDistance
         float GetMaxDistance() { return m_pxOutData ? m_pxOutData->m_fDistanceToIntersection : LargeFloat; }
-        // 0x01760EE0: emitted only by callers not yet written
+        // match: 0x01760EE0
         // Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::ShouldStop
         bool ShouldStop() { return false; }
     private:

@@ -2664,7 +2664,7 @@ void Sniper2_ServerEntity_Actor::Update()
                 Asura_Vector_3 xChestPos;
                 GetChestPosition(xChestPos, true);
                 Asura_Vector_3 xForward = xRenderPos - xChestPos;
-                if (xForward.ApproximatelyEquals(Asura_Maths::ZeroVector3, 0.000001f)) {
+                if (xForward.ApproximatelyEquals(Asura_Maths::ZeroVector3, 0.000001f)) { // RULE-EXCEPTION: R17, the target jumps over an empty branch here (its code was compiled out)
 
 
 

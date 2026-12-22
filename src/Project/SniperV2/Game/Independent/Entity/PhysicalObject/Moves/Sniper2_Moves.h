@@ -48,7 +48,10 @@ public:
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const; // vtable +0x68
     virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const; // vtable +0x6C
     bool GetCanFinishEarly() const;
-    bool GetPlayInMovementGroup() const;
+    // match: 0x016E4BC0
+    bool GetPlayInMovementGroup() const {
+        return m_pxSniper2AnimationData ? m_pxSniper2AnimationData->GetPlayInMovementGroup() : false;
+    }
     virtual Sniper2_CoverState GetCoverStateOverride() const; // vtable +0x70
     virtual void HandleAnimFlags(unsigned int uAllAnimsFlags); // vtable +0x74
     // match: 0x01596FC0
@@ -197,7 +200,7 @@ public:
     typedef Sniper2_Generic_Move PARENT;
 };
 
-// pdbx: 0x24A78, 136 bytes, vtable 0x019E5F18
+// vtable: 0x019E5F18
 class Sniper2_Move_EnterCover : public Sniper2_Move {
 public:
     Sniper2_Move_EnterCover(Asura_Movement_System &xParentSystem);
@@ -207,15 +210,17 @@ public:
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;
     virtual Sniper2_CoverState GetCoverStateOverride() const;
     virtual void Finish();
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015B7D90
+    virtual const char *GetName() const { return "Sniper2_Move_EnterCover"; }
+    // match: 0x015B7DD0
+    static unsigned int GetStaticHash() { return 0x022589F1; }
     typedef Sniper2_Move PARENT;
 private:
     /* 0x0080 */ unsigned int m_uLeftAnimHashID;
     /* 0x0084 */ bool m_bIsLeft;
 };
 
-// pdbx: 0x24A7A, 132 bytes, vtable 0x019E6058
+// vtable: 0x019E6058
 class Sniper2_Move_ExitCover : public Sniper2_Move {
 public:
     Sniper2_Move_ExitCover(Asura_Movement_System &xParentSystem);
@@ -223,14 +228,16 @@ public:
     virtual Asura_Move *Update();
     virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const;
     virtual void Finish();
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015B8E60
+    virtual const char *GetName() const { return "Sniper2_Move_ExitCover"; }
+    // match: 0x015B8EA0
+    static unsigned int GetStaticHash() { return 0xEA05DD07; }
     typedef Sniper2_Move PARENT;
 private:
     /* 0x0080 */ unsigned int m_uLeftAnimHashID;
 };
 
-// pdbx: 0x24A7C, 176 bytes, vtable 0x019E6118
+// vtable: 0x019E6118
 class Sniper2_Move_Cover_CornerTurn : public Sniper2_Move {
 public:
     Sniper2_Move_Cover_CornerTurn(Asura_Movement_System &xParentSystem);
@@ -239,8 +246,10 @@ public:
     virtual Asura_Move *Update();
     void SpecialUpdatePos(const float fTimeStep);
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015B9730
+    virtual const char *GetName() const { return "Sniper2_Move_Cover_CornerTurn"; }
+    // match: 0x015B9770
+    static unsigned int GetStaticHash() { return 0xC0157A6C; }
     typedef Sniper2_Move PARENT;
 private:
     /* 0x0080 */ Asura_Vector_3 m_xFinalDir;
@@ -251,27 +260,31 @@ private:
     /* 0x00AC */ bool m_bSpecialPosInterpFinished;
 };
 
-// pdbx: 0x24A7E, 132 bytes, vtable 0x019E61D8
+// vtable: 0x019E61D8
 class Sniper2_Move_Cover_StopAtEnd : public Sniper2_Move {
 public:
     Sniper2_Move_Cover_StopAtEnd(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015BA610
+    virtual const char *GetName() const { return "Sniper2_Move_Cover_StopAtEnd"; }
+    // match: 0x015BA650
+    static unsigned int GetStaticHash() { return 0xBEA06FAC; }
     typedef Sniper2_Move PARENT;
 private:
     /* 0x0080 */ bool m_bForceSpeed;
 };
 
-// pdbx: 0x24A80, 132 bytes, vtable 0x019E6298
+// vtable: 0x019E6298
 class Sniper2_Move_CoverEmerge : public Sniper2_Move {
 public:
     Sniper2_Move_CoverEmerge(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual Asura_Move *Update();
     virtual bool ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const;
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015BAC10
+    virtual const char *GetName() const { return "Sniper2_Move_CoverEmerge"; }
+    // match: 0x015BAC50
+    static unsigned int GetStaticHash() { return 0x38DA9598; }
     typedef Sniper2_Move PARENT;
 private:
     /* 0x0080 */ bool m_bIsRight;
@@ -639,17 +652,18 @@ protected:
     /* 0x0038 */ bool m_bTeleportWhenStarting;
     /* 0x0039 */ bool m_bRevertPhysics;
 };
-
 // pdbx: 0x114BC, 36 bytes
 class Sniper2_Msg_Move_MovementStateTransition_Start : public Asura_Msg_Move {
 public:
-    void SetAnimHash(const unsigned int uAnimHash);
-    void SetTargetMovementHeading(const float fHeading);
-    void SetTargetMovementSpeed(Sniper2_MovementSpeed eSpeed);
-    void SetHoldAnimAimingState(Sniper2_AimingState eAim);
-    void SetHoldAnimMovementState(Sniper2_MovementState eStance);
-    void SetHoldAnimRegion(const unsigned int uRegion);
-    void SetHoldAnimIndex(const unsigned int uAnimIndex);
+    // match: 0x0175D1A0
+    void SetAnimHash(const unsigned int uAnimHash) { m_uAnimHash = uAnimHash; }
+    void SetTargetMovementHeading(const float fHeading) { m_fTargetMovementHeading = fHeading; }
+    void SetTargetMovementSpeed(Sniper2_MovementSpeed eSpeed) { m_eTargetMovementSpeed = eSpeed; }
+    void SetHoldAnimAimingState(Sniper2_AimingState eAim) { m_eHoldAnimAimingState = eAim; }
+    void SetHoldAnimMovementState(Sniper2_MovementState eStance) { m_eHoldAnimMovementState = eStance; }
+    void SetHoldAnimRegion(const unsigned int uRegion) { m_uHoldAnimRegion = uRegion; }
+    // match: 0x0175D380
+    void SetHoldAnimIndex(const unsigned int uAnimIndex) { m_uHoldAnimIndex = uAnimIndex; }
     unsigned int GetAnimHash() const;
     float GetTargetMovementHeading() const;
     Sniper2_MovementSpeed GetTargetMovementSpeed() const;
@@ -668,7 +682,6 @@ protected:
 public:
     typedef Asura_Msg_Move PARENT;
 };
-
 // pdbx: 0x114DF, 108 bytes
 class Sniper2_Msg_AIMoveStart_WithTargetPosAndOri : public Asura_Msg_Move {
 public:
@@ -813,19 +826,6 @@ protected:
 public:
     typedef Sniper2_Move_StanceTransition PARENT;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

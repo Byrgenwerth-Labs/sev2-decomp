@@ -20,28 +20,81 @@ public:
         MAX_STATES = 4
     };
 
-    virtual void Reset();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E48C90
+    virtual void Reset() { m_pxParentMove = NULL; }
     void SetStartType(const StartType);
     StartType GetStartType() const;
     void SetParentMove(const Asura_Move *);
-    const Asura_Move *GetParentMove() const;
+
+    // match: 0x00E499F0
+    const Asura_Move *GetParentMove() const { return m_pxParentMove; }
     State GetState() const;
     bool IsWaiting() const;
     bool IsUpdating() const;
     bool IsFinished() const;
 
 protected:
-    Asura_MoveData();
-    virtual ~Asura_MoveData();
-    void ChangeState(const State);
+
+
+
+    // match: 0x00E48C30
+    Asura_MoveData() : m_pxParentMove(NULL), m_uMoveDataFlags(0u) {}
+    // match: 0x00E48D50
+    virtual ~Asura_MoveData() {}
+    // match: 0x00E48FF0
+    void ChangeState(const State eState) { m_eState = eState; }
     const Asura_Move *m_pxParentMove;
 
 private:
     Asura_MoveData(const Asura_MoveData &);
     Asura_MoveData &operator=(const Asura_MoveData &);
-
-
-
     union {
         unsigned int m_uMoveDataFlags;
         struct {
@@ -49,5 +102,4 @@ private:
             unsigned int m_eState : 4;
         };
     };
-
 };

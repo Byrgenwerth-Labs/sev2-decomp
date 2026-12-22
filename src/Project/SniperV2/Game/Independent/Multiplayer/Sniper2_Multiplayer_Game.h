@@ -5,9 +5,48 @@
 template <typename T1, int N1> class Asura_Collection_ArrayWrapper;
 class Sniper2_Multiplayer_Team;
 class Sniper2_PlayerInfo_Stats;
-class Sniper2_Team_Player_Mapping_Data;
 
-// pdbx: 0x24765, 1 bytes
+class Sniper2_Team_Player_Mapping_Data {
+public:
+    /* 0x0000 */ unsigned int m_uPlayerGuid;
+    /* 0x0004 */ unsigned int m_uComparatorValue;
+    /* 0x0008 */ bool m_bIsPlayerMarkerInScreen;
+    /* 0x0009 */ bool m_bIsLocalPlayerLookingAtPlayer;
+};
+
+// guess: this header: the publics give the class and s_eTEAM, the PDB has no type record
+class Sniper2_Multiplayer_Team1 {
+public:
+    static const Sniper2_Settings::Team s_eTEAM = Sniper2_Settings::SNIPER2_TEAM_ONE;
+};
+// guess: this header, as Sniper2_Multiplayer_Team1
+class Sniper2_Multiplayer_Team2 {
+public:
+    static const Sniper2_Settings::Team s_eTEAM = Sniper2_Settings::SNIPER2_TEAM_TWO;
+};
+
+// guess: SNIPER2_ENDGAME_STATE in this header: the values of s_uEndGameState
+enum SNIPER2_ENDGAME_STATE {
+    SNIPER2_ENDGAME_DESIGNREQUEST = 0,
+    SNIPER2_ENDGAME_TIMELIMIT = 1,
+    SNIPER2_ENDGAME_SCORELIMIT = 2,
+    SNIPER2_ENDGAME_LACKOFPLAYERS = 3,
+    SNIPER2_ENDGAME_FORCEENDMATCH = 4,
+    SNIPER2_ENDGAME_PLAYER_DIED = 5,
+    SNIPER2_ENDGAME_ALL_PLAYERS_INCAPACITATED = 6,
+    SNIPER2_ENDGAME_PLAYERALONE = 7,
+    SNIPER2_NUM_ENDGAME_STATES = 8,
+};
+
+// guess: SNIPER2_SCORETYPE in this header: the values GetGameModeScoreType returns
+enum SNIPER2_SCORETYPE {
+    SNIPER2_SCORETYPE_KILLS = 0,
+    SNIPER2_NUM_SCORETYPES = 1,
+};
+
+
+
+
 class Sniper2_Multiplayer_Game {
 public:
     static void Initialise();
@@ -18,14 +57,20 @@ public:
     static void BeginMultiplayerMatch();
     static bool CheckMultiplayerMatchStatus();
     static void EndMultiplayerMatch();
+
+
+
+
     // match: 0x017DA030
     static bool IsMultiplayerMatchInProgress() { return s_bMultiplayerMatchInProgress; }
     static float GetMatchTimeRemaining();
     static float GetMatchEndTimeElapsed();
-    static unsigned int GetEndGameState();
+    // match: 0x017AB0C0
+    static unsigned int GetEndGameState() { return s_uEndGameState; }
     // match: 0x01678D40
     static void SetEndGameState(unsigned int uEndGameState) { s_uEndGameState = uEndGameState; }
-    static void SetEndGameMessageSent();
+    static void SetEndGameMessageSent() { s_bEndGameMessageSent = true; } // match: 0x01687DE0
+
     static bool CheckOtherPlayerBackInLobby();
     static bool CheckOtherPlayerLeftLobby();
     static bool CheckOtherPlayerLobbyState(unsigned int uLobbyState);
@@ -41,12 +86,19 @@ public:
     static unsigned int GetTeamPlayerIndex(Sniper2_Settings::Team eTeam, unsigned int uIndexInTeam);
     static unsigned int GetNumPlayersForTeam(Sniper2_Settings::Team eTeam);
     static Sniper2_Team_Player_Mapping_Data *GetTeamPlayerMappingData(Sniper2_Settings::Team eTeam, unsigned int uIndexInTeam);
+
+
+
+
+
+
     // match: 0x0166B760
     static Sniper2_Settings::Team GetWinningTeam() { return m_eWinningTeam; }
+    // match: 0x01700500
     static void ResetRemainingEnemies() { s_iRemainingEnemies = -1; }
-    static void SetRemainingEnemies(int iRemainingEnemies);
-    static int GetRemainingHostileAI();
-    static int GetKillTallyAutoTagThreshold();
+    static void SetRemainingEnemies(int iRemainingEnemies) { s_iRemainingEnemies = iRemainingEnemies; } // match: 0x01563B60
+    static int GetRemainingHostileAI() { return s_iRemainingEnemies; } // match: 0x015361C0
+    static int GetKillTallyAutoTagThreshold() { return s_iKillTallyAutoTagThreshold; } // match: 0x01536200
 protected:
     static bool ShouldEndMultiplayerMatch();
     static bool CheckTimeLimit();
@@ -77,7 +129,39 @@ public:
 protected:
     static Asura_Collection_ArrayWrapper<Sniper2_Multiplayer_Team *,2> m_apxTeams;
 };
-// pdbx: 0xA752, 28 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_Multiplayer_Team {
 public:
     Sniper2_Multiplayer_Team(Sniper2_Settings::Team eTeam, unsigned int uMaxPlayers);
@@ -87,14 +171,35 @@ public:
     unsigned int GetPlayerMapping(unsigned int uTeamPlayerIndex) const;
     Sniper2_Team_Player_Mapping_Data *GetPlayerMappingData(unsigned int uTeamPlayerIndex) const;
     void Update();
-    void DataUpdated();
-    unsigned int GetNumPlayers() const;
-    void IncreaseTeamPoints(unsigned int uPoints);
-    unsigned int GetTeamPoints();
-    unsigned int GetTeamColour();
+
+
+
+
+
+
+
+
+    // match: 0x017AC110
+    void DataUpdated() { m_bRequestUpdate = true; }
+    // match: 0x017AC4D0
+    unsigned int GetNumPlayers() const { return m_uNumPlayersInTeam; }
+
+    // match: 0x017AC0A0
+    void IncreaseTeamPoints(unsigned int uPoints) { m_uTeamPoints += uPoints; DataUpdated(); }
+    unsigned int GetTeamPoints() { return m_uTeamPoints; } // match: 0x017ABE10
+    unsigned int GetTeamColour() { return m_uTeamColour; } // match: 0x017ABF60
 private:
     void SortPlayerMapping();
     static int LocalSortComparator(const void *pData1, const void *pData2);
+    template <class T> static void AddTeamConsoleCmdsAndVars();
+    template <class T> static void RemoveTeamConsoleCmdsAndVars();
+    template <class T> static bool Cmd_GetTeamSize(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    template <class T> static bool Cmd_GetTeamPoints(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    template <class T> static bool Cmd_GetPlayerName(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    template <class T> static bool Cmd_GetPlayerKills(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    template <class T> static bool Cmd_PopulatePlayerIcon(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    template <class T> static bool Cmd_IsPlayerMarkerInScreen(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    template <class T> static bool Cmd_IsLocalPlayerLookingAtPlayer(unsigned int uIndex, bool bInterrogate, bool bHelp);
     /* 0x0000 */ bool m_bRequestUpdate;
     /* 0x0004 */ Sniper2_Settings::Team m_eTeam;
     /* 0x0008 */ unsigned int m_uMaxPlayers;

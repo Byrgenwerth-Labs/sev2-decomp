@@ -7,8 +7,8 @@
 #include "Rendering/Asura_Render.h"
 #include "Cutscene/Asura_Cutscene.h"
 
-// data: 0x0193F52C
-static const float fASURA_DEFAULT_SUBTITLE_FADE_TIME = 0.25f;
+
+
 // data: 0x01A2D234
 static bool dbg_bEnableSubtitles = true;
 

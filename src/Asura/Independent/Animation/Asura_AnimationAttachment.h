@@ -149,7 +149,7 @@ public:
     // match: 0x00B94420
     virtual void SetAlpha(float fAlpha, bool bSetAttachments) { }
     virtual void SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments) { }
-
+    // match: 0x00B718E0
     int GetMarkerPointIndex() const { return m_iMarkerPointIndex; }
     void SetMarkerPointIndex(int iIndex) { m_iMarkerPointIndex = iIndex; }
     unsigned int GetMarkerPointSkinIndex() const { return m_uMarkerPointSkinIndex; }

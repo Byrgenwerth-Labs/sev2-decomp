@@ -131,7 +131,8 @@ public:
     void GetCurrentMoveVelocity(Asura_AVector3 &xVelocity) const { xVelocity = m_xCurrentMoveVelocity; }
     void GetInitialMoveVelocity(Asura_Vector_3 &) const;
     void GetInitialMoveVelocity(Asura_AVector3 &) const;
-    unsigned int GetOwnerGuid() const;
+    // match: 0x00E49700
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     const Asura_ClientEntity_PhysicalObject &GetOwner() const;
     Asura_ClientEntity_PhysicalObject &GetOwner();
     // match: 0x00E18C20
@@ -221,7 +222,6 @@ private:
     static bool s_bUseDeferredUpdate;
     static bool s_bRunningDeferredUpdate;
 };
-
 
 
 

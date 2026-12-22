@@ -72,10 +72,12 @@ public:
     void PlayActorAnim(const EffectType, float);
     void StopActorAnim(const bool);
     bool IsActorAnimPlaying(const EffectType) const;
-    EffectType GetEffectForLastActorAnim() const;
+    // match: 0x0174F6A0
+    EffectType GetEffectForLastActorAnim() const { return m_eEffectForLastActorAnim; }
     unsigned int GetActorAnimFlagsForLastFrame() const;
     bool IsLocalPlayer();
-    void SetWeaponAnimAttachment(Asura_AnimationAttachment *);
+    // match: 0x016C8180
+    void SetWeaponAnimAttachment(Asura_AnimationAttachment *pxWeaponAnimAttachment) { m_pxWeaponAnimAttachment = pxWeaponAnimAttachment; }
     void PlayWeaponAnim(const EffectType);
     void StopWeaponAnim(bool);
     void RemoveWeaponAnims();
@@ -119,9 +121,9 @@ private:
     static float s_fGlintAboutFireBrightness;
     static Asura_HashTable<Sniper2_RangedWeapon_ClientData> s_xClientDataTree;
 public:
-    const Sniper2_RangedWeapon_ClientData *GetClientData() const;
+    // match: 0x016D5A80
+    const Sniper2_RangedWeapon_ClientData *GetClientData() const { return m_pxClientData; }
 };
-
 class Sniper2_BulletTrail_Data {
 public:
     unsigned int m_uPoints;
@@ -212,11 +214,14 @@ public:
     virtual ~Sniper2_Ephemeron_Emitter();
     void Render();
     void Launch(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, const Asura_Vector_3 &xVel);
-    void SetMaxTime(float fMaxTime);
+    // match: 0x016C81D0
+    void SetMaxTime(float fMaxTime) { m_fMaxTime = fMaxTime; }
     void SetMaxImpactsForSound(unsigned int uMaxImpacts);
-    void SetSoundEventHash(unsigned int uSoundHash);
+    // match: 0x016C8220
+    void SetSoundEventHash(unsigned int uSoundHash) { m_uSoundEventHash = uSoundHash; }
     void SetFOVScaledVisibleDistanceFromCam(float fDist);
-    bool NeedsRender() const;
+    // match: 0x016CD210
+    bool NeedsRender() const { return m_bNeedsRender; }
 private:
     void PlayImpactSound(const Asura_Vector_3 &xPosition, float fVol);
     // pdbx: 0x2478A, 12 bytes
