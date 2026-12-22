@@ -412,31 +412,35 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateTargetKnowledge()
 
 
 // match: 0x014834A0
-// stop: CRC: relocation CRC mismatch on RTC $LN labels (0x16465C87 vs 0x4D84ED7A); bytes and all referents identical
 void Sniper2_Behaviour_BTA_AlertSniping::AdjustPostureForAngleToTarget(const unsigned int uTargetGuid, SNIPER_FOV_SECTOR_POSTURE eCurrentPosture)
 {
-    if (m_fAdjustPostureTimer > 0.0f) {
-        return;
-    }
+    if (m_fAdjustPostureTimer > 0.0f) { return; }
 
     Sniper2_ServerEntity_Actor *pxTargetActor = Sniper2_ServerEntity_Actor::FindEntity(uTargetGuid);
+
     if (pxTargetActor != NULL) {
+
         Asura_Vector_3 xTargetPosition;
         pxTargetActor->GetEyesPosition(xTargetPosition, true);
+
         Asura_Vector_3 xMuzzlePosition;
         const bool bFoundMuzzle = GetProjectBrain().GetInterface().GetMarkerLocationFromHash(0x1A7D2, &xMuzzlePosition, NULL, true, -1);
+
         if (bFoundMuzzle) {
+
             Asura_Vector_3 xTargetPositionWithMuzzleYOffset(xTargetPosition);
             xTargetPositionWithMuzzleYOffset.SetY(xMuzzlePosition.GetY());
 
             Asura_Vector_3 xMuzzleToTargetVec = xTargetPosition - xMuzzlePosition;
             Asura_Vector_3 xMuzzleToTargetMuzzleYOffsetVec = xTargetPositionWithMuzzleYOffset - xMuzzlePosition;
+
             xMuzzleToTargetVec.Normalise();
             xMuzzleToTargetMuzzleYOffsetVec.Normalise();
 
             const float fDot = xMuzzleToTargetVec * xMuzzleToTargetMuzzleYOffsetVec;
 
             SNIPER_FOV_SECTOR eFoundFOVSector = MAX_SNIPER_FOV_SECTORS;
+
             const bool bCanProne = m_pxCurrentSniperPoint->HasPostureForSectorWithThisDirection(SNIPER_FOV_PRONE, m_xDesiredLookDirection, eFoundFOVSector);
             const bool bCanCrouch = m_pxCurrentSniperPoint->HasPostureForSectorWithThisDirection(SNIPER_FOV_CROUCH, m_xDesiredLookDirection, eFoundFOVSector);
             const bool bCanStand = m_pxCurrentSniperPoint->HasPostureForSectorWithThisDirection(SNIPER_FOV_STAND, m_xDesiredLookDirection, eFoundFOVSector);
@@ -444,87 +448,83 @@ void Sniper2_Behaviour_BTA_AlertSniping::AdjustPostureForAngleToTarget(const uns
             SNIPER_FOV_SECTOR_POSTURE eOldDesiredPosture = m_eDesiredPosture;
 
             switch (eCurrentPosture) {
+
+
             case SNIPER_FOV_PRONE:
                 if (fDot <= dbg_fCosAngle11Degrees && fDot >= dbg_fCosAngle50Degrees) {
+
+
+
                     if (xMuzzlePosition.y > xTargetPosition.y || fDot <= GetProjectBrain().GetCosineProneSniperMaxAngleToTarget()) {
+
+
                         if (bCanCrouch) {
+
                             m_eDesiredPosture = SNIPER_FOV_CROUCH;
+
                         } else if (bCanStand) {
+
                             m_eDesiredPosture = SNIPER_FOV_STAND;
                         }
+
                     }
                 } else if (fDot <= dbg_fCosAngle50Degrees) {
+
+
                     if (bCanStand) {
+
                         m_eDesiredPosture = SNIPER_FOV_STAND;
+
                     } else if (bCanCrouch) {
+
                         m_eDesiredPosture = SNIPER_FOV_CROUCH;
                     }
                 }
                 break;
 
+
+
             case SNIPER_FOV_CROUCH:
                 if (bCanProne && fDot > dbg_fCosAngle8Degrees) {
+
+
                     m_eDesiredPosture = SNIPER_FOV_PRONE;
+
                 } else if (bCanStand && fDot <= dbg_fCosAngle50Degrees) {
+
+
                     m_eDesiredPosture = SNIPER_FOV_STAND;
                 }
                 break;
 
+
+
             case SNIPER_FOV_STAND:
                 if (bCanProne && fDot > dbg_fCosAngle8Degrees) {
+
+
                     m_eDesiredPosture = SNIPER_FOV_PRONE;
+
                 } else if (bCanCrouch && fDot <= dbg_fCosAngle11Degrees && fDot >= dbg_fCosAngle50Degrees) {
+
+
                     m_eDesiredPosture = SNIPER_FOV_CROUCH;
                 }
+
+
+
+
+                break;
+            default:
                 break;
             }
-
             if (eOldDesiredPosture != m_eDesiredPosture) {
+
                 m_fAdjustPostureTimer = dbg_fMinTimeBetweenAdjustPosture;
             }
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01483A30
 void Sniper2_Behaviour_BTA_AlertSniping::UpdateMovingToLinkedSniperPoint()
 {
@@ -617,8 +617,8 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateAimAtTarget(const float fTimeslic
 
 
 
+
 // match: 0x01483EF0
-// stop: CRC: relocation CRC mismatch on RTC $LN labels (0xE7B867C9 vs 0x1483DE05); bytes and all referents identical
 void Sniper2_Behaviour_BTA_AlertSniping::UpdateShouldRelocateCheck()
 {
     if (GetProjectBrain().GetNumShotsBeforeRelocate() > 0) {
@@ -660,39 +660,38 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateShouldRelocateCheck()
                     SwitchToState(ALERTSNIPINGSTATE_MOVING_TO_LINKED_SNIPERPOINT);
                 }
             }
-            return;
-        }
 
-        if (uNumActiveLinkedSniperPoints > 0u) {
-            unsigned int uNearestActiveLinkedSniperPointGuid = ASURA_GUID_UNREGISTERED;
-            float fNearestActiveLinkedSniperPointDist = LargeFloat;
-            Asura_Vector_3 xCurrentSniperPointPos(m_pxCurrentSniperPoint->GetPosition());
+        } else {
 
-            for (unsigned int u = 0u; u < uNumLinkedSniperPoints; ++u) {
-                const unsigned int uLinkedGuid = m_pxCurrentSniperPoint->GetLinkedSniperPointGuid(u);
-                const Sniper2_ServerNode_SniperPoint *pxLinkedSniperPoint = Sniper2_ServerNode_SniperPoint::FindEntity(uLinkedGuid);
-                if (pxLinkedSniperPoint != NULL && pxLinkedSniperPoint->IsEntityActive()) {
-                    Asura_Vector_3 xVecToLinkedSniperPoint = pxLinkedSniperPoint->GetPosition() - xCurrentSniperPointPos;
-                    const float fDistToLinkedSniperPoint = xVecToLinkedSniperPoint.Magnitude();
-                    if (fDistToLinkedSniperPoint < fNearestActiveLinkedSniperPointDist) {
-                        fNearestActiveLinkedSniperPointDist = fDistToLinkedSniperPoint;
-                        uNearestActiveLinkedSniperPointGuid = uLinkedGuid;
+            if (uNumActiveLinkedSniperPoints > 0u) {
+                unsigned int uNearestActiveLinkedSniperPointGuid = ASURA_GUID_UNREGISTERED;
+                float fNearestActiveLinkedSniperPointDist = LargeFloat;
+                Asura_Vector_3 xCurrentSniperPointPos(m_pxCurrentSniperPoint->GetPosition());
+
+                for (unsigned int u = 0u; u < uNumLinkedSniperPoints; ++u) {
+                    const unsigned int uLinkedGuid = m_pxCurrentSniperPoint->GetLinkedSniperPointGuid(u);
+                    const Sniper2_ServerNode_SniperPoint *pxLinkedSniperPoint = Sniper2_ServerNode_SniperPoint::FindEntity(uLinkedGuid);
+                    if (pxLinkedSniperPoint != NULL && pxLinkedSniperPoint->IsEntityActive()) {
+                        Asura_Vector_3 xVecToLinkedSniperPoint = pxLinkedSniperPoint->GetPosition() - xCurrentSniperPointPos;
+                        const float fDistToLinkedSniperPoint = xVecToLinkedSniperPoint.Magnitude();
+                        if (fDistToLinkedSniperPoint < fNearestActiveLinkedSniperPointDist) {
+                            fNearestActiveLinkedSniperPointDist = fDistToLinkedSniperPoint;
+                            uNearestActiveLinkedSniperPointGuid = uLinkedGuid;
+                        }
                     }
                 }
-            }
 
-            if (uNearestActiveLinkedSniperPointGuid != ASURA_GUID_UNREGISTERED) {
-                m_uLinkedSniperPointToMoveTo = uNearestActiveLinkedSniperPointGuid;
-                m_eDesiredFOVSector = MAX_SNIPER_FOV_SECTORS;
-                m_eDesiredPosture = NUMBER_OF_FOV_POSTURES;
-                m_fMinTimeToStayAtThisSniperPoint = dbg_fMinTimeToStayAtNewSniperPointAfterRelocate;
-                SwitchToState(ALERTSNIPINGSTATE_MOVING_TO_LINKED_SNIPERPOINT);
+                if (uNearestActiveLinkedSniperPointGuid != ASURA_GUID_UNREGISTERED) {
+                    m_uLinkedSniperPointToMoveTo = uNearestActiveLinkedSniperPointGuid;
+                    m_eDesiredFOVSector = MAX_SNIPER_FOV_SECTORS;
+                    m_eDesiredPosture = NUMBER_OF_FOV_POSTURES;
+                    m_fMinTimeToStayAtThisSniperPoint = dbg_fMinTimeToStayAtNewSniperPointAfterRelocate;
+                    SwitchToState(ALERTSNIPINGSTATE_MOVING_TO_LINKED_SNIPERPOINT);
+                }
             }
         }
     }
 }
-
-
 
 
 
@@ -779,44 +778,77 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateShootAtTarget(const float)
 
 
 
+
+
 // match: 0x014847E0
-// stop: CRC: relocation CRC mismatch on RTC $LN labels (0x009A3E1A vs 0xCA1C0C7C); bytes and all referents identical
 void Sniper2_Behaviour_BTA_AlertSniping::SwitchToState(Sniper2_Behaviour_BTA_AlertSniping::eAlertSnipingState eNextState)
 {
+
     switch (m_eAlertSnipingState) {
+
+
+
     case ALERTSNIPINGSTATE_SNIPING:
         DestroyChildWithType(1002u, true, false);
         break;
+
+
+
     case ALERTSNIPINGSTATE_MOVING_TO_LINKED_SNIPERPOINT:
         DestroyChildWithType(5u, true, false);
+
+
+
+
+
+        break;
+    default:
         break;
     }
-
     m_eAlertSnipingState = eNextState;
 
+
     switch (eNextState) {
+
+
+
+    default:
+        break;
+
+
     case ALERTSNIPINGSTATE_MOVING_TO_LINKED_SNIPERPOINT:
         {
             Axon_Behaviour_Movement *pxMovement = static_cast<Axon_Behaviour_Movement *>(CreateChildWithType(5u, NULL, true));
+
             Sniper2_ServerNode_SniperPoint *pxLinkedSniperPointToMoveTo = Sniper2_ServerNode_SniperPoint::FindEntity(m_uLinkedSniperPointToMoveTo);
-            if (pxLinkedSniperPointToMoveTo != NULL && pxMovement != NULL) {
-                if (pxMovement->FindPathTo(pxLinkedSniperPointToMoveTo->GetPosition())) {
-                    if (m_pxCurrentSniperPoint != NULL) {
-                        m_pxCurrentSniperPoint->SetIsOccupied(false);
-                    }
-                    m_pxCurrentSniperPoint = pxLinkedSniperPointToMoveTo;
-                    m_pxCurrentSniperPoint->SetIsOccupied(true);
 
-                    const unsigned int uCurrentSniperPoint = m_pxCurrentSniperPoint->GetGuid();
-                    GetProjectBrain().SetCurrentSniperPointGuid(uCurrentSniperPoint);
-                    Asura_GuidAndUserData xCurrentSniperPoint(uCurrentSniperPoint, 32777);
-                    GetProjectBrain().SetProperty(0x9C9A3590, Asura_Any_Type(xCurrentSniperPoint), Asura_Any_Type::s_xEmpty);
+            if (pxLinkedSniperPointToMoveTo != NULL && pxMovement != NULL) if (pxMovement->FindPathTo(pxLinkedSniperPointToMoveTo->GetPosition())) {
 
-                    m_uLinkedSniperPointToMoveTo = ASURA_GUID_UNREGISTERED;
-                    pxMovement->StartPathTraversal();
-                    m_fTimeToShootAtLastSeenTarget = 0.0f;
-                    return;
+
+                if (m_pxCurrentSniperPoint != NULL) {
+
+                    m_pxCurrentSniperPoint->SetIsOccupied(false);
                 }
+
+
+                m_pxCurrentSniperPoint = pxLinkedSniperPointToMoveTo;
+                m_pxCurrentSniperPoint->SetIsOccupied(true);
+
+                const unsigned int uCurrentSniperPoint = m_pxCurrentSniperPoint->GetGuid();
+
+
+                GetProjectBrain().SetCurrentSniperPointGuid(uCurrentSniperPoint);
+                Asura_GuidAndUserData xCurrentSniperPoint(uCurrentSniperPoint, 32777);
+                GetProjectBrain().SetProperty(0x9C9A3590, Asura_Any_Type(xCurrentSniperPoint), Asura_Any_Type::s_xEmpty);
+
+
+                m_uLinkedSniperPointToMoveTo = ASURA_GUID_UNREGISTERED;
+
+
+                pxMovement->StartPathTraversal();
+                m_fTimeToShootAtLastSeenTarget = 0.0f;
+
+                return;
             }
             SetFinished(true);
             SetInError(true);
@@ -824,38 +856,6 @@ void Sniper2_Behaviour_BTA_AlertSniping::SwitchToState(Sniper2_Behaviour_BTA_Ale
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01484AD0
 void Sniper2_Behaviour_BTA_AlertSniping::Update(const float fTimeslice)
 {

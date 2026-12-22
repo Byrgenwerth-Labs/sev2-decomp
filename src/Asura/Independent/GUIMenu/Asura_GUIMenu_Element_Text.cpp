@@ -1530,8 +1530,8 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
     }
 }
 
+
 // match: 0x00F96460
-// stop: CRC: bytes, line table and the three statics' scopes match; no $LN offset solves the relocation CRC
 void Asura_GUIMenu_Element_Text::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, float &fScrollRate, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &, unsigned int &, const wchar_t **, int &)
 {
 
@@ -1683,12 +1683,12 @@ void Asura_GUIMenu_Element_Text::ApplyAnimatorChanges(Asura_GUIMenu_Animator *px
                 m_pxDFSettings->m_xOutlineColour = pxAnim->GetRGBAData();
             }
             break;
+        default: break;
         }
     } else {
         pxAnim->Start();
     }
 }
-
 // match: 0x00F96E10
 void Asura_GUIMenu_Element_Text::UpdateScrolling(const float fFontScale, const float fRectWidth, const float fScrollRate, float &fStringWidth, float &fPadWidth)
 {

@@ -49,35 +49,35 @@ Asura_Entity *Asura_ServerNode_LiftNode::Create(unsigned int uGuid)
 {
     return new Asura_ServerNode_LiftNode(63, uGuid);
 }
+
 // match: 0x00DE9860
-// stop: byte-exact (272/272 bytes); relocation CRC differs (ours 0x84D4B433 vs 0xACABCDAF)
 bool Asura_ServerNode_LiftNode::HandleMessage(const Asura_Message *pxMessage) {
-    if (pxMessage == NULL) {
-        return false;
-    }
+    if (pxMessage == NULL) return false;
+
     switch (pxMessage->GetMsgID()) {
+
     case 72:
         {
             ASURA_ASSERT(pxMessage->GetData(), "message has no data");
             if (pxMessage->GetData()) {
+
                 const Asura_Message_Lift_Node_SetFlags *pxLiftMessage = static_cast<const Asura_Message_Lift_Node_SetFlags *>(pxMessage->GetData());
                 if (pxLiftMessage->GetStopHereOff()) {
+
                     SetStopHere(false);
+
                 } else if (pxLiftMessage->GetStopHereOn()) {
+
                     SetStopHere(true);
                 }
             }
             return true;
         }
     }
+
+
     return Asura_ServerEntity_Node::HandleMessage(pxMessage);
 }
-
-
-
-
-
-
 // match: 0x00DE9AB0
 void Asura_ServerNode_LiftNode::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
 {

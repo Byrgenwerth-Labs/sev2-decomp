@@ -339,13 +339,13 @@ void Asura_ServerEntity_TimelineTrigger::SetTriggerTime(unsigned int uOutput, fl
     }
 }
 
+
 // match: 0x00E8D8D0
-// stop: byte-exact (816/816 bytes); relocation CRC differs (ours 0xE90C1487 vs 0xCB43E093)
 bool Asura_ServerEntity_TimelineTrigger::HandleMessage(const Asura_Message *pxMessage)
 {
-    if (pxMessage == NULL) {
-        return false;
-    }
+    if (pxMessage == NULL) { return false; }
+
+
     switch (pxMessage->GetMsgID()) {
     case ASURA_MSG_TIMELINETRIGGER_ENABLEMESSAGE:
     case ASURA_MSG_TIMELINETRIGGER_DISABLEMESSAGE:
@@ -403,10 +403,10 @@ bool Asura_ServerEntity_TimelineTrigger::HandleMessage(const Asura_Message *pxMe
         m_fTimer = 0.0f;
         SetEntityActive(true);
         return true;
+    default: break;
     }
     return Asura_ServerEntity_Activatable::HandleMessage(pxMessage);
 }
-
 // match: 0x00E8DE10
 bool Asura_ServerEntity_TimelineTrigger::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {

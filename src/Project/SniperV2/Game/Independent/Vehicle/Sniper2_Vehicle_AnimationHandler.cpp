@@ -483,8 +483,8 @@ Sniper2_Vehicle_BoneDataModifier_TracksPairedWheel::Sniper2_Vehicle_BoneDataModi
 }
 
 
+
 // match: 0x017D5720
-// stop: relocation CRC 0xBE69FEC8 vs 0x4F04A735 (exact bytes; $LN label numbering)
 void Sniper2_Vehicle_BoneDataModifier_TracksPairedWheel::UpdateGroundPosition(bool bLOSPermitted)
 {
     Asura_Vector_3 xLinkBonePos;
@@ -520,47 +520,47 @@ void Sniper2_Vehicle_BoneDataModifier_TracksPairedWheel::UpdateGroundPosition(bo
         m_fLastExtremeTargetYOffset = fLinkBoneOffset;
         m_fTrailingWheelChangeDelay = 0.0f;
         m_bWasTravellingForwards = true;
-        return;
-    }
-    if (bForwardMovement != m_bWasTravellingForwards) {
-        m_fFrontWheelTargetYOffset = fLinkBoneOffset;
-        m_fBackWheelTargetYOffset = fLinkBoneOffset;
-        m_fLastExtremeTargetYOffset = fLinkBoneOffset;
-        m_fTrailingWheelChangeDelay = 0.0f;
-        m_bWasTravellingForwards = bForwardMovement;
-        return;
-    }
-    float fDelay = dbg_fTrailingWheelDelayTime;
-    Asura_Vector_3 xFrontBonePos;
-    Asura_Vector_3 xBackBonePos;
-    if (m_pxAnimation->GetBoneLocation(m_iFrontWheelBone, &xFrontBonePos, NULL, false) && m_pxAnimation->GetBoneLocation(m_iBackWheelBone, &xBackBonePos, NULL, false)) {
-        const float fForwardOffset = xFrontBonePos.z - xBackBonePos.z;
-        if (fForwardOffset > 0.001f) {
-            fDelay = Asura_Maths::Abs(fForwardVelocity / fForwardOffset);
-        }
-    }
-    float &fLeadingTarget = bForwardMovement ? m_fFrontWheelTargetYOffset : m_fBackWheelTargetYOffset;
-    float &fTrailingTarget = bForwardMovement ? m_fBackWheelTargetYOffset : m_fFrontWheelTargetYOffset;
-    if (m_fTrailingWheelChangeDelay <= 0.0f && Asura_Maths::Abs(fLeadingTarget - fLinkBoneOffset) > 0.001f) {
-        m_fLastExtremeTargetYOffset = fLinkBoneOffset;
-        m_fTrailingWheelChangeDelay = fDelay;
     } else {
-        if ((m_fLastExtremeTargetYOffset - fLinkBoneOffset) * Asura_Maths::Sign(m_fLastExtremeTargetYOffset) > dbg_fEarlyExtremeChangeAmount) {
-            fTrailingTarget = m_fLastExtremeTargetYOffset;
+        if (bForwardMovement != m_bWasTravellingForwards) {
+            m_fFrontWheelTargetYOffset = fLinkBoneOffset;
+            m_fBackWheelTargetYOffset = fLinkBoneOffset;
             m_fLastExtremeTargetYOffset = fLinkBoneOffset;
-            m_fTrailingWheelChangeDelay = fDelay;
+            m_fTrailingWheelChangeDelay = 0.0f;
+            m_bWasTravellingForwards = bForwardMovement;
         } else {
-            if (Asura_Maths::Abs(m_fLastExtremeTargetYOffset) < Asura_Maths::Abs(fLinkBoneOffset)) {
+            float fDelay = dbg_fTrailingWheelDelayTime;
+            Asura_Vector_3 xFrontBonePos;
+            Asura_Vector_3 xBackBonePos;
+            if (m_pxAnimation->GetBoneLocation(m_iFrontWheelBone, &xFrontBonePos, NULL, false) && m_pxAnimation->GetBoneLocation(m_iBackWheelBone, &xBackBonePos, NULL, false)) {
+                const float fForwardOffset = xFrontBonePos.z - xBackBonePos.z;
+                if (fForwardOffset > 0.001f) {
+                    fDelay = Asura_Maths::Abs(fForwardVelocity / fForwardOffset);
+                }
+            }
+            float &fLeadingTarget = bForwardMovement ? m_fFrontWheelTargetYOffset : m_fBackWheelTargetYOffset;
+            float &fTrailingTarget = bForwardMovement ? m_fBackWheelTargetYOffset : m_fFrontWheelTargetYOffset;
+            if (m_fTrailingWheelChangeDelay <= 0.0f && Asura_Maths::Abs(fLeadingTarget - fLinkBoneOffset) > 0.001f) {
                 m_fLastExtremeTargetYOffset = fLinkBoneOffset;
+                m_fTrailingWheelChangeDelay = fDelay;
+            } else {
+                if ((m_fLastExtremeTargetYOffset - fLinkBoneOffset) * Asura_Maths::Sign(m_fLastExtremeTargetYOffset) > dbg_fEarlyExtremeChangeAmount) {
+                    fTrailingTarget = m_fLastExtremeTargetYOffset;
+                    m_fLastExtremeTargetYOffset = fLinkBoneOffset;
+                    m_fTrailingWheelChangeDelay = fDelay;
+                } else {
+                    if (Asura_Maths::Abs(m_fLastExtremeTargetYOffset) < Asura_Maths::Abs(fLinkBoneOffset)) {
+                        m_fLastExtremeTargetYOffset = fLinkBoneOffset;
+                    }
+                    m_fTrailingWheelChangeDelay -= Asura_Timers::GetGameTimeSlice();
+                    if (m_fTrailingWheelChangeDelay <= 0.0f) {
+                        fTrailingTarget = m_fLastExtremeTargetYOffset;
+                        m_fTrailingWheelChangeDelay = 0.0f;
+                    }
+                }
             }
-            m_fTrailingWheelChangeDelay -= Asura_Timers::GetGameTimeSlice();
-            if (m_fTrailingWheelChangeDelay <= 0.0f) {
-                fTrailingTarget = m_fLastExtremeTargetYOffset;
-                m_fTrailingWheelChangeDelay = 0.0f;
-            }
+            fLeadingTarget = fLinkBoneOffset;
         }
     }
-    fLeadingTarget = fLinkBoneOffset;
 }
 
 

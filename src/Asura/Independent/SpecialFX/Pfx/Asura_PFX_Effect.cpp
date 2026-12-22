@@ -461,13 +461,13 @@ Asura_PFX_Effect::~Asura_PFX_Effect()
 
 
 
+
 // match: 0x011ECC00
-// stop: bytes and referents identical (data CRC 0xCD0420F9); reloc CRC 0x88229DC5 vs 0x6D483569 (internal label numbering)
 void Asura_PFX_Effect::Update()
 {
-    if (m_xSources.IsEmpty()) {
-        return;
-    }
+    if (m_xSources.IsEmpty()) { return; }
+
+
     const float fTimeSlice = Asura_Timers::GetGameTimeSlice();
     if (m_bUsingMovementBBs) {
         m_fMovementBBTimer = m_fMovementBBTimer + fTimeSlice;
@@ -487,8 +487,10 @@ void Asura_PFX_Effect::Update()
         }
     }
     const bool bVisible = (UpdateCameraFlags() != 0);
-    if (bVisible && !m_bWasVisible && m_pxTemplate->m_bPregenerate && m_pxTemplate->m_bLooping) {
-        Pregenerate();
+    if (bVisible && !m_bWasVisible) {
+        if (m_pxTemplate->m_bPregenerate && m_pxTemplate->m_bLooping) {
+            Pregenerate();
+        }
     }
     m_bWasVisible = bVisible;
     const float fAgeIncrement = (m_pxTemplate->m_fLifeTime > 0.0f) ? (fTimeSlice / m_pxTemplate->m_fLifeTime) : 0.0f;
@@ -545,8 +547,6 @@ void Asura_PFX_Effect::Update()
         }
     }
 }
-
-
 
 
 

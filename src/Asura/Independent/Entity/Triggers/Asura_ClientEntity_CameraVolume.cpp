@@ -225,13 +225,13 @@ void Asura_CameraMultiVolume::SkipChunkStream(Asura_Chunk_Stream &xStream)
 
 
 
+
 // match: 0x00E6DDD0
-// stop: byte-exact (215/215 bytes); relocation CRC differs (ours 0x611C9598 vs 0x1FC03D59)
 bool Asura_CameraMultiVolume::Contains(const Asura_Vector_3 &xPosition) const
 {
-    if (m_iNumOBB == 0) {
-        return true;
-    }
+    if (m_iNumOBB == 0) return true;
+
+
 
     ASURA_ASSERT(m_pxVolumes, "Null volume pointer");
     for (int i = 0; i < m_iNumOBB; i++) {

@@ -550,8 +550,8 @@ void Asura_Sound_Mixer_System::UnmuteMaster()
         s_pxInstance->SetChanged();
     }
 }
+
 // match: 0x011C4FA0
-// stop: CRC: 100% byte-identical, internal ucIgnore scope numbering across 6 asserts differs (reloc CRC 0x303DA40A vs 0x1843754E)
 // Asura_Sound_Mixer_System::QueuePreset
 bool Asura_Sound_Mixer_System::QueuePreset(unsigned int uPreset, float fFadeInTimeOverride)
 {
@@ -580,14 +580,14 @@ bool Asura_Sound_Mixer_System::QueuePreset(unsigned int uPreset, float fFadeInTi
     bool bReplace = false;
     unsigned int uInsertSpace = 0;
     while (uInsertSpace < ASURA_SOUND_MIXER_LIST_SIZE) {
-        if (s_axPresetList[uInsertSpace].m_uHashID == 0) {
-            break;
-        }
+        if (s_axPresetList[uInsertSpace].m_uHashID == 0) break;
+
+
         const Asura_Sound_Mixer_Preset *pxPreset = FindPresetInternal(s_axPresetList[uInsertSpace].m_uHashID);
         if (pxPreset) {
-            if (pxPreset->GetPriority() > pxNewPreset->GetPriority() && bSpaceInList) {
-                break;
-            }
+            if (pxPreset->GetPriority() > pxNewPreset->GetPriority() && bSpaceInList) break;
+
+
             if (pxPreset->GetLifeTime() != 0.0f && pxNewPreset->GetLifeTime() != 0.0f) {
                 bReplace = true;
                 break;
@@ -619,9 +619,9 @@ bool Asura_Sound_Mixer_System::QueuePreset(unsigned int uPreset, float fFadeInTi
         }
     }
     unsigned int uTopPresetPosition = ASURA_SOUND_MIXER_LIST_SIZE - 1;
-    while (s_axPresetList[uTopPresetPosition].m_uHashID == 0) {
-        --uTopPresetPosition;
-    }
+    while (s_axPresetList[uTopPresetPosition].m_uHashID == 0) { --uTopPresetPosition; }
+
+
     if (!bReplace) {
         for (int i = uTopPresetPosition; i >= static_cast<int>(uInsertSpace); --i) {
             if (i < ASURA_SOUND_MIXER_LIST_SIZE - 1) {
@@ -667,8 +667,8 @@ bool Asura_Sound_Mixer_System::QueuePreset(unsigned int uPreset, float fFadeInTi
     }
     return true;
 }
+
 // match: 0x011C5690
-// stop: CRC: 100% byte-identical, internal ucIgnore scope numbering across 6 asserts differs (reloc CRC 0xB44417FF vs 0x3D0C846B)
 bool Asura_Sound_Mixer_System::UnqueuePreset(unsigned int uPreset, float fFadeOutTimeOverride)
 {
     if (!s_pxInstance) {
@@ -676,44 +676,44 @@ bool Asura_Sound_Mixer_System::UnqueuePreset(unsigned int uPreset, float fFadeOu
         ASURA_ASSERTF(s_pxInstance, "Attempt to unqueue preset 0x%x while Asura_Sound_Mixer_System inactive", uPreset);
         return false;
     }
+
+
     if (uPreset == uMIXER_HASHID_DEFAULT) {
-
-
 
         ASURA_ASSERT(uPreset == uMIXER_HASHID_DEFAULT, "Trying to unqueue default preset in mixer - illegal");
         return false;
     }
+
+
     Asura_Sound_Mixer_Preset *pxPreset = FindPresetInternal(uPreset);
-
-
     ASURA_ASSERTF(pxPreset, "Can't find preset 0x%x in mixer system to unqueue", uPreset);
-    if (!pxPreset) {
-        return false;
-    }
+    if (!pxPreset) return false;
+
+
     unsigned int uOldTopPresetHash = s_pxTopPreset->m_uHashID;
+
+
     bool bFoundUnexpiredPreset = false;
     unsigned int uRemovalLoop = 0;
     while (uRemovalLoop < ASURA_SOUND_MIXER_LIST_SIZE) {
+
         if (s_axPresetList[uRemovalLoop].m_uHashID == uPreset) {
+
+
             if (s_axPresetList[uRemovalLoop].m_fExpiryTime > Asura_Timers::GetLocalScaledTime()) {
+
                 bFoundUnexpiredPreset = true;
+
             } else {
+
+
                 s_axPresetList[uRemovalLoop].Reset();
                 break;
             }
         }
+
         ++uRemovalLoop;
         if (uRemovalLoop >= ASURA_SOUND_MIXER_LIST_SIZE) {
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -721,46 +721,46 @@ bool Asura_Sound_Mixer_System::UnqueuePreset(unsigned int uPreset, float fFadeOu
             return false;
         }
     }
+
+
     while (uRemovalLoop + 1 < ASURA_SOUND_MIXER_LIST_SIZE && s_axPresetList[uRemovalLoop + 1].m_uHashID != 0) {
+
         s_axPresetList[uRemovalLoop] = s_axPresetList[uRemovalLoop + 1];
         s_axPresetList[uRemovalLoop + 1].Reset();
         ++uRemovalLoop;
     }
+
+
     s_pxTopPreset = &s_axPresetList[uRemovalLoop - 1];
+
+
     if (s_pxTopPreset->m_uHashID != uOldTopPresetHash) {
+
         float fFadeOutTime = (fFadeOutTimeOverride >= 0.0f) ? fFadeOutTimeOverride : 1.0f;
+
         if (fFadeOutTimeOverride < 0.0f) {
+
+
             Asura_Sound_Mixer_Preset *pxOldPreset = FindPresetInternal(uOldTopPresetHash);
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(pxOldPreset, "Couldn't find old top preset");
-            if (pxOldPreset) {
-                fFadeOutTime = pxOldPreset->GetFadeOutTime();
-            }
+            if (pxOldPreset) fFadeOutTime = pxOldPreset->GetFadeOutTime();
+
+
         }
         unsigned int uPresetToApply = 0;
         while (uPresetToApply < ASURA_SOUND_MIXER_LIST_SIZE && s_axPresetList[uPresetToApply].m_uHashID != 0) {
+
+
+
+
             bool bResult = SetPresetInternal(s_axPresetList[uPresetToApply].m_uHashID, fFadeOutTime);
-
-
-
-
             ASURA_ASSERT(bResult, "Preset applied in DeactivatePreset not found, this should be impossible");
             ++uPresetToApply;
         }
     }
+
     return true;
 }
-
 
 // match: 0x011C5BF0
 // Asura_Sound_Mixer_System::IsPresetQueued

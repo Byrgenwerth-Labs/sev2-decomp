@@ -1069,17 +1069,17 @@ bool Asura_Chat_System::HandleData(const void *pData, int)
 
 
 
+
 // match: 0x01091BD0
-// stop: byte-exact, relocation CRC differs on ucIgnore scope
 void Asura_Chat_System::HandleTextData(const Asura_Chat_Text_Data *pxData)
 {
     ASURA_ASSERT(pxData, "");
     ASURA_ASSERT(!pxData || pxData->IsValid(), "Received invalid chat text data - discarding");
     if (Asura_Chat_System::s_bInitialised && pxData != NULL && pxData->IsValid(-1)) {
-        Asura_Chat_System::s_uLastHistoryEntry = Asura_Chat_System::s_uLastHistoryEntry + 1;
-        if (Asura_Chat_System::s_uLastHistoryEntry >= 5u) {
-            Asura_Chat_System::s_uLastHistoryEntry = 0u;
-        }
+        Asura_Chat_System::s_uLastHistoryEntry = Asura_Chat_System::s_uLastHistoryEntry + 1; if (Asura_Chat_System::s_uLastHistoryEntry >= 5u) Asura_Chat_System::s_uLastHistoryEntry = 0u;
+
+
+
         Asura_Chat_Text_Data &xHistoryCopy = Asura_Chat_System::s_paxIncomingData[Asura_Chat_System::s_uLastHistoryEntry];
         xHistoryCopy = *pxData;
         const wchar_t *awcSenderName = xHistoryCopy.GetSenderName();

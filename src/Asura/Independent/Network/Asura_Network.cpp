@@ -1298,22 +1298,22 @@ void Asura_Network::BufferMessageToAllRemoteClients(const Asura_Message *pxMessa
 
 
 
+
 // match: 0x01073E30
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 void Asura_Network::BufferMessageToSingleClient(const Asura_Message *pxMessage, int iMachine)
 {
+
     if (iMachine == 0) {
+
         BufferMessageToServer(pxMessage);
-        return;
+
+    } else {
+
+        ASURA_ASSERT(IsServer(), "only server should send messages to clients");
+
+        s_pxMsgBuffManager->AddMessage(pxMessage, iMachine);
     }
-
-
-
-    ASURA_ASSERT(IsServer(), "only server should send messages to clients");
-    s_pxMsgBuffManager->AddMessage(pxMessage, iMachine);
 }
-
-
 
 // match: 0x01073F10
 // stop: 0-byte-diff relocation CRC on VC9 internal switch/ucIgnore label
@@ -2231,55 +2231,55 @@ int Asura_Network::AddMachineToGame(const unsigned int uMaxNumberOfPlayers)
 
 
 
+
 // match: 0x01076540
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 bool Asura_Network::RemoveMachineFromGame(const int iHandle)
 {
     ASURA_ASSERT(Asura_Network::IsNetworkInitialised(), "network not initialised");
     ASURA_ASSERT(IsServer(), "Shouldn't be called on a client machine");
-    if (!IsServer()) {
-        return false;
-    }
+    if (!IsServer()) return false;
+
+
     for (unsigned int uPlayerToRemove = 0u; uPlayerToRemove < s_pxClientMachineStatus[iHandle].GetNumberOfPlayers(); ++uPlayerToRemove) {
+
         unsigned int uGuid = s_pxClientMachineStatus[iHandle].GetPlayerGuid(uPlayerToRemove);
-        unsigned int uPlayer = 0u;
-        for (; uPlayer < s_uNumberOfPlayers; ++uPlayer) {
+        unsigned int uPlayer;
+        for (uPlayer = 0u; uPlayer < s_uNumberOfPlayers; ++uPlayer) {
+
             if (s_pxPlayerInfo[uPlayer].m_uGuid == uGuid) {
+
+
                 s_pxPlayerInfo[uPlayer] = s_pxPlayerInfo[s_uNumberOfPlayers - 1];
                 break;
             }
         }
+
+
         RemoveClientFromInitialisationLists(uGuid);
-
-
-
-
-
-
 
         ASURA_ASSERT(uPlayer != s_uNumberOfPlayers, "failed to find player to remove");
         --s_uNumberOfPlayers;
     }
+
+
     if (s_pxGuidRecycler != NULL) {
+
         for (unsigned int u = 0u; u < s_pxClientMachineStatus[iHandle].GetNumberOfPlayers(); ++u) {
+
             s_pxGuidRecycler->Add(s_pxClientMachineStatus[iHandle].GetPlayerGuid(u));
         }
     }
+
     s_pxClientMachineStatus[iHandle].RemovePlayers();
+
     s_pxClientMachineStatus[iHandle].Reset();
+
     s_pxClientMachineHandleList->ReleaseHandle(iHandle);
+
     --s_uNumberOfMachines;
+
     return true;
 }
-
-
-
-
-
-
-
-
-
 // match: 0x01076970
 void Asura_Network::AddPlayerToMachine(unsigned int uClientGuid, unsigned int uMachineNumber)
 {
