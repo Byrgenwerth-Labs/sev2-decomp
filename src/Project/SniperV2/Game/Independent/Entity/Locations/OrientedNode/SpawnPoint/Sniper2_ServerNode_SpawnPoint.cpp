@@ -9,7 +9,7 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/StaticMessages/Spawners/Sniper2_Message_Spawn.h"
 #include "Network/Asura_Message.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 
@@ -72,8 +72,8 @@ void Sniper2_ServerNode_SpawnPoint::WriteToChunkStream(Asura_Chunk_Stream &xStre
 }
 
 
-
 // match: 0x0161F9A0
+// stop: relocation CRC: ucIgnore scope 18, ours 15; three more scopes and one $LN label before the assert, no line entry shows whose
 void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uLookAheadVersion = xStream.PeekUInt();
@@ -95,7 +95,7 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
         xStream >> m_uAnchorGuid;
     }
 
-    if (uVersion < 1000) { if (uVersion > 1002) { // guess: two ifs, the relocation CRC needs one more braced if before the assert
+    if (uVersion < 1000 && uVersion > 1002) {
 
 
 
@@ -110,7 +110,7 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 
 
         ASURA_ASSERTF(false, "Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    } }
+    }
 }
 // match: 0x0161FB60
 Asura_SpawnEntityCreationData *Sniper2_ServerNode_SpawnPoint::CreateEntityCreationData()

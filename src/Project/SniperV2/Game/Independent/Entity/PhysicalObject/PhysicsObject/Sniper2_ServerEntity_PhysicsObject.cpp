@@ -7,7 +7,7 @@
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 static const unsigned int g_uCurrentChunkVersion = 6;
 
 

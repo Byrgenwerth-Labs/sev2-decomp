@@ -161,8 +161,8 @@ bool Asura_FileAccess::Platform_FileExists(const char *szFilename)
     WIN32_FILE_ATTRIBUTE_DATA xFileInfo;
     return GetFileAttributesEx(szRealFilename, GetFileExInfoStandard, &xFileInfo) != 0;
 }
-
 // match: 0x013F25D0
+// stop: relocation CRC: ucIgnore scopes 10 and 20, ours 9 and 19; one more scope before the first assert, no PDB block or line entry shows whose
 unsigned int Asura_FileAccess::Platform_GetFileSize(const char *szFilename) {
     const char *szRealFilename = szFilename;
 
@@ -191,7 +191,7 @@ unsigned int Asura_FileAccess::Platform_GetFileSize(const char *szFilename) {
 
 
 
-        { ASURA_ASSERTF(false, "Could not get size of file %s", szFilename); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
+        ASURA_ASSERTF(false, "Could not get size of file %s", szFilename);
 
         return 0;
     }

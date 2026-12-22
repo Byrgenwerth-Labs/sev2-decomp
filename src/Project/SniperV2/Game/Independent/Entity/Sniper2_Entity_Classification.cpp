@@ -70,9 +70,9 @@
 #include "Entity/Triggers/Sniper2_ServerEntity_SearchTrigger.h"
 #include "Entity/Triggers/Sniper2_ServerEntity_StateTrigger.h"
 #include "Entity/Triggers/Sniper2_ServerEntity_VolumeTrigger.h"
-
-
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
+#include "SpecialFX/Sniper2_SkinEffect.h"
 
 
 

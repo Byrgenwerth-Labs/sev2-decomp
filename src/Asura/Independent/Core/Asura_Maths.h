@@ -2112,58 +2112,58 @@ void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &x
 
 
 
+namespace Asura_Maths {
+// match: 0x00DF1E70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+template <typename T>
+void CalcCatmullRomTangent(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue, const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput) {
+    ASURA_ASSERT(0.0f <= fLerpValue && fLerpValue <= 1.0f, "CalcCatmullRomTangent - interpolation parameter out of range");
 
+    if (bStraight) {
 
+        xOutput = xP2 - xP1;
+        return;
+    }
 
+    const float fLerpSquared = fLerpValue * fLerpValue;
 
+    if (bStraightBefore) {
 
+        if (bStraightAfter) {
 
+            xOutput =
+                xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+                xP1 * (7.5f * fLerpSquared - 8.0f * fLerpValue + 0.5f) +
+                xP2 * (-7.5f * fLerpSquared + 7.0f * fLerpValue) +
+                xP3 * (1.5f * fLerpSquared - fLerpValue);
 
+        } else {
 
+            xOutput =
+                xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+                xP1 * (6.0f * fLerpSquared - 7.0f * fLerpValue + 0.5f) +
+                xP2 * (-6.0f * fLerpSquared + 6.0f * fLerpValue) +
+                xP3 * (1.5f * fLerpSquared - fLerpValue);
+        }
 
+    } else if (bStraightAfter) {
 
+        xOutput =
+            xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+            xP1 * (6.0f * fLerpSquared - 6.0f * fLerpValue) +
+            xP2 * (-6.0f * fLerpSquared + 5.0f * fLerpValue + 0.5f) +
+            xP3 * (1.5f * fLerpSquared - fLerpValue);
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        xOutput =
+            xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+            xP1 * (4.5f * fLerpSquared - 5.0f * fLerpValue) +
+            xP2 * (-4.5f * fLerpSquared + 4.0f * fLerpValue + 0.5f) +
+            xP3 * (1.5f * fLerpSquared - fLerpValue);
+    }
+}
+}
 
 
 

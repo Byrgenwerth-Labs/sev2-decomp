@@ -9,7 +9,7 @@
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
 #include "Debugging/Asura_Version.h"
 #include "Camera/Asura_Camera.h"
-
+#include "FrontEnd/Sniper2_FrontEnd_HashIDs.h"
 
 
 

@@ -671,8 +671,8 @@ void Asura_Entity_System::RegisterGameCreatedGuid(unsigned int guid)
 
 
 
-
 // match: 0x00D819D0
+// stop: relocation CRC: ucIgnore scope 13, ours 12; one more scope before the assert, no PDB block or line entry shows whose (else if gives 484 bytes vs 482)
 // Asura_Entity_System::DeliverMessageToClientEntity
 bool Asura_Entity_System::DeliverMessageToClientEntity(const Asura_Message *pxMessage)
 {
@@ -681,7 +681,7 @@ bool Asura_Entity_System::DeliverMessageToClientEntity(const Asura_Message *pxMe
     if (Asura_Entity_Client::HasRecentlyBeenDestroyed(pxMessage->From))
     {
 
-        { __Asura_OutputToDebugger("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From); } // guess: the block
+        __Asura_OutputToDebugger("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From);
         return false;
     }
     if (g_uMessageRecursionCount > 20)
@@ -1342,8 +1342,8 @@ void Asura_Entity_ProfileData::HandleEntities(const Asura_DynamicBVH<TEntity> &x
 
 
 
-
 // match: 0x00D99770
+// stop: relocation CRC: the CRC is exact with one more scope before the asserts; no PDB block or line entry shows whose
 template <class TEntity, class THandlePolicy>
 bool Asura_Entity_ProfileData::HandleEntity(TEntity &xEntity, THandlePolicy &xHandlePolicy)
 {
@@ -1377,7 +1377,7 @@ bool Asura_Entity_ProfileData::HandleEntity(TEntity &xEntity, THandlePolicy &xHa
     }
 
 
-    { ASURA_ASSERTF(false, "Failed to find classification %d when handling entity %d", usClassification, xEntity.GetGuid()); } // guess: the block
+    ASURA_ASSERTF(false, "Failed to find classification %d when handling entity %d", usClassification, xEntity.GetGuid());
     return false;
 }
 
@@ -1953,8 +1953,8 @@ const Asura_DynamicBVH<Asura_Entity_Renderable> &Asura_Entity_System::GetLineOfS
     return Asura_Entity_Renderable::GetLineOfSightBVH();
 }
 // match: 0x00D851F0
-bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage)
-{
+// stop: relocation CRC: ucIgnore scopes 46 and 68, ours 45 and 65; some case bodies are braced, no PDB block or line entry shows which
+bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage) {
 
     if (Asura_Network::IsServer() && !Asura_Network::IsExternalNetworkActive())
     {
@@ -2008,11 +2008,11 @@ bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage)
             case AsuraEntityClass_LookAtTrigger:
             case AsuraEntityClass_DebugWaypointTrigger:
             case AsuraEntityClass_Container:
-            {
+
 
                 SendRequestCreateMessage(pxMessage->GetFromGuid(), usClassification);
                 return true;
-            }
+
             }
             break;
         }
@@ -2078,19 +2078,19 @@ bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage)
             break;
         }
         case ASURA_MSG_DESTRUCT:
-        {
+
             UnhandledDestroyMessage(pxMessage->From);
 
             break;
-        }
+
 
 
 
         case ASURA_MSG_HIDE:
         case ASURA_MSG_UNHIDE:
-        {
+
             break;
-        }
+
         case ASURA_MSG_CUTSCENECONTROLLER_PROFILE_CUTSCENE:
         case ASURA_MSG_CUTSCENECONTROLLER_ACTIVATE:
         {

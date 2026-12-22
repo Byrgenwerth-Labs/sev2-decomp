@@ -418,24 +418,24 @@ void Asura_Physics_System::UpdateThread()
 
         Asura_Physics_Broadphase_System::ResetExternalControlBroadphase();
 
-
-        for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetExternallyControlledList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance())
-        {
-            pxInstance->ClearObstructionFlags();
-            pxInstance->ClearCollisionReports();
-
-            if (pxInstance->IsMeshDefinitionInvalid()) continue;
-            // guess: the three IsIgnore() tests are braced (ucIgnore scope numbers of the asserts below)
-            if (pxInstance->IsIgnore()) { continue; }
-
-
-
-            if (!pxInstance->m_bIgnoreDynamicObjects)
+        { // PDB block +0xFB..+0x16D, pxInstance
+            for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetExternallyControlledList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance())
             {
-                Asura_Physics_Broadphase_System::AddObjectToExternalControlBroadphase(pxInstance, false, true);
+                pxInstance->ClearObstructionFlags();
+                pxInstance->ClearCollisionReports();
+
+                if (pxInstance->IsMeshDefinitionInvalid()) continue;
+
+                if (pxInstance->IsIgnore()) continue;
+
+
+
+                if (!pxInstance->m_bIgnoreDynamicObjects)
+                {
+                    Asura_Physics_Broadphase_System::AddObjectToExternalControlBroadphase(pxInstance, false, true);
+                }
             }
         }
-
 
 
         Asura_Physics_RestFrame::UpdateAll();
@@ -443,75 +443,75 @@ void Asura_Physics_System::UpdateThread()
 
 
         Asura_Physics_Island::ResetAllIslands();
+        { // PDB block +0x177..+0x364, fGameTimeScale
+            const float fGameTimeScale = GetGameTimeScale();
 
-        const float fGameTimeScale = GetGameTimeScale();
-
-        g_fActorTimeDelta = Asura_Maths::Floor(g_fTimeLeft / s_fPhysicsTime);
+            g_fActorTimeDelta = Asura_Maths::Floor(g_fTimeLeft / s_fPhysicsTime);
 
 
 
-        for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetDynamicList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance())
-        {
-            if (pxInstance->IsActor())
+            for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetDynamicList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance())
             {
-                if (pxInstance->IsMeshDefinitionInvalid()) continue;
-
-                if (pxInstance->IsIgnore()) { continue; }
-
-
+                if (pxInstance->IsActor())
                 {
-                    Asura_Physics_Island *pxIsland = Asura_Physics_Island::Create();
-                    pxIsland->Add(pxInstance);
-                }
+                    if (pxInstance->IsMeshDefinitionInvalid()) continue;
 
-                if (pxInstance->m_bFeelsGravity)
-                {
+                    if (pxInstance->IsIgnore()) continue;
 
 
-                    pxInstance->m_xJumpVelocity += pxInstance->GetGravityDirection() * (pxInstance->GetGravityScale() * s_fPhysicsGravityScalar * g_fActorTimeDelta * s_fPhysicsTime * fGameTimeScale);
-                }
-                else if (pxInstance->GetActorMoveAsVehicle())
-                {
-                    pxInstance->m_xJumpVelocity.Zero();
-                }
-
-                pxInstance->PreMoveActor();
-
-
-                Asura_Bounding_Box xAABB = pxInstance->GetBroadphaseAABB();
-
-                Asura_Physics_Island *pxIsland = Asura_Physics_Island::GetFirstIsland();
-
-
-                pxIsland = pxIsland->GetNext();
-
-
-                while (pxIsland != NULL)
-                {
-                    Asura_Physics_Island_ObjectNode *pxNode = pxIsland->GetFirstObjectNode();
-
-                    while (pxNode != NULL)
                     {
-                        Asura_Physics_RigidBodyInstance *pxOtherActor = pxNode->m_pxData;
-
-
-
-                        if (xAABB.Intersects(pxOtherActor->GetBroadphaseAABB()))
-                        {
-                            pxIsland->MergeIsland(pxInstance->GetIsland());
-                            break;
-                        }
-
-                        pxNode = pxNode->m_pxNextNode;
+                        Asura_Physics_Island *pxIsland = Asura_Physics_Island::Create();
+                        pxIsland->Add(pxInstance);
                     }
 
+                    if (pxInstance->m_bFeelsGravity)
+                    {
+
+
+                        pxInstance->m_xJumpVelocity += pxInstance->GetGravityDirection() * (pxInstance->GetGravityScale() * s_fPhysicsGravityScalar * g_fActorTimeDelta * s_fPhysicsTime * fGameTimeScale);
+                    }
+                    else if (pxInstance->GetActorMoveAsVehicle())
+                    {
+                        pxInstance->m_xJumpVelocity.Zero();
+                    }
+
+                    pxInstance->PreMoveActor();
+
+
+                    Asura_Bounding_Box xAABB = pxInstance->GetBroadphaseAABB();
+
+                    Asura_Physics_Island *pxIsland = Asura_Physics_Island::GetFirstIsland();
+
+
                     pxIsland = pxIsland->GetNext();
+
+
+                    while (pxIsland != NULL)
+                    {
+                        Asura_Physics_Island_ObjectNode *pxNode = pxIsland->GetFirstObjectNode();
+
+                        while (pxNode != NULL)
+                        {
+                            Asura_Physics_RigidBodyInstance *pxOtherActor = pxNode->m_pxData;
+
+
+
+                            if (xAABB.Intersects(pxOtherActor->GetBroadphaseAABB()))
+                            {
+                                pxIsland->MergeIsland(pxInstance->GetIsland());
+                                break;
+                            }
+
+                            pxNode = pxNode->m_pxNextNode;
+                        }
+
+                        pxIsland = pxIsland->GetNext();
+                    }
+
                 }
 
             }
-
         }
-
 
 
         g_pxActorMovementTask->SetHeadOfQueue(Asura_Physics_Island::GetFirstIsland());
@@ -586,88 +586,88 @@ void Asura_Physics_System::UpdateThread()
 
 
 
-
-        for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetDynamicList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance())
-        {
-            if (pxInstance->IsIgnore()) { continue; }
-
-
-            Asura_Physics_Broadphase_System::AddObjectToStaticBroadphase(pxInstance, true, false);
-
-
-            if (!pxInstance->m_bIgnoreExternalControlObjects)
+        { // PDB block +0x4A3..+0x6D4, xRagdollItr and pxInstance
+            for (Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetDynamicList(); pxInstance != NULL; pxInstance = pxInstance->GetNextInstance())
             {
-                Asura_Physics_Broadphase_System::AddObjectToExternalControlBroadphase(pxInstance, true, false);
-            }
+                if (pxInstance->IsIgnore()) continue;
 
 
-
-            if (!pxInstance->m_bIgnoreDynamicObjects)
-            {
-                Asura_Physics_Broadphase_System::AddObjectToDynamicBroadphase(pxInstance, true, true);
-            }
+                Asura_Physics_Broadphase_System::AddObjectToStaticBroadphase(pxInstance, true, false);
 
 
-            if (!pxInstance->GetIsland() && !pxInstance->IsAsleep())
-            {
-                Asura_Physics_Island *pxIsland = Asura_Physics_Island::Create();
-                pxIsland->Add(pxInstance);
-            }
-        }
-
-
-
-        Asura_Physics_Ragdoll_System::FinishRagdollUpdate();
-
-
-        Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xRagdollItr = Asura_Physics_Ragdoll_System::GetIterator();
-
-        for (xRagdollItr.Begin(); !xRagdollItr.End(); xRagdollItr.Next())
-        {
-            Asura_Physics_Ragdoll *const pxRagdoll = xRagdollItr.GetCurrentPointer();
-
-            if (pxRagdoll != NULL && !pxRagdoll->IsIgnore())
-            {
-
-
-                if (!pxRagdoll->GetIgnoreStaticObjects())
+                if (!pxInstance->m_bIgnoreExternalControlObjects)
                 {
-                    Asura_Physics_Broadphase_System::AddObjectToStaticBroadphase(pxRagdoll, true);
-                }
-
-
-                if (!pxRagdoll->GetIgnoreExternalControlObjects())
-                {
-                    Asura_Physics_Broadphase_System::AddObjectToExternalControlBroadphase(pxRagdoll, true);
-                }
-
-
-                if (!pxRagdoll->GetIgnoreDynamicObjects())
-                {
-                    Asura_Physics_Broadphase_System::AddObjectToDynamicBroadphase(pxRagdoll, true);
+                    Asura_Physics_Broadphase_System::AddObjectToExternalControlBroadphase(pxInstance, true, false);
                 }
 
 
 
+                if (!pxInstance->m_bIgnoreDynamicObjects)
+                {
+                    Asura_Physics_Broadphase_System::AddObjectToDynamicBroadphase(pxInstance, true, true);
+                }
 
 
-                if (!pxRagdoll->GetIsland() && !pxRagdoll->IsAsleep())
+                if (!pxInstance->GetIsland() && !pxInstance->IsAsleep())
                 {
                     Asura_Physics_Island *pxIsland = Asura_Physics_Island::Create();
-                    pxIsland->Add(pxRagdoll);
+                    pxIsland->Add(pxInstance);
                 }
+            }
 
 
-                if (pxRagdoll->IsAsleep())
+
+            Asura_Physics_Ragdoll_System::FinishRagdollUpdate();
+
+
+            Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xRagdollItr = Asura_Physics_Ragdoll_System::GetIterator();
+
+            for (xRagdollItr.Begin(); !xRagdollItr.End(); xRagdollItr.Next())
+            {
+                Asura_Physics_Ragdoll *const pxRagdoll = xRagdollItr.GetCurrentPointer();
+
+                if (pxRagdoll != NULL && !pxRagdoll->IsIgnore())
                 {
-                    pxRagdoll->CheckForObjectsWakingUs();
+
+
+                    if (!pxRagdoll->GetIgnoreStaticObjects())
+                    {
+                        Asura_Physics_Broadphase_System::AddObjectToStaticBroadphase(pxRagdoll, true);
+                    }
+
+
+                    if (!pxRagdoll->GetIgnoreExternalControlObjects())
+                    {
+                        Asura_Physics_Broadphase_System::AddObjectToExternalControlBroadphase(pxRagdoll, true);
+                    }
+
+
+                    if (!pxRagdoll->GetIgnoreDynamicObjects())
+                    {
+                        Asura_Physics_Broadphase_System::AddObjectToDynamicBroadphase(pxRagdoll, true);
+                    }
+
+
+
+
+
+                    if (!pxRagdoll->GetIsland() && !pxRagdoll->IsAsleep())
+                    {
+                        Asura_Physics_Island *pxIsland = Asura_Physics_Island::Create();
+                        pxIsland->Add(pxRagdoll);
+                    }
+
+
+                    if (pxRagdoll->IsAsleep())
+                    {
+                        pxRagdoll->CheckForObjectsWakingUs();
+                    }
+
+
+                    pxRagdoll->SetIsInContactWithObject(false);
                 }
-
-
-                pxRagdoll->SetIsInContactWithObject(false);
             }
         }
-
 
 
 
@@ -2012,8 +2012,8 @@ float Asura_Physics_System::SquaredDistanceBetweenLineSegments(const Asura_AVect
 
     return xV.MagnitudeSquared();
 }
-
 // match: 0x010D61C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::MoveParticle(Asura_Vector_3 &xPosition, Asura_Vector_3 &xVelocity, float fElasticity, unsigned short usFlagsOfPolysToIgnore)
 {
     bool bCollisionOccurred = false;

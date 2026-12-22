@@ -1457,8 +1457,8 @@ void Asura_GUIMenu_System::GenerateUniqueElementName(unsigned int uType)
     s_uUniqueElementNumber++;
 }
 
-
 // match: 0x00FB3290
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_GUIMenu_Root *Asura_GUIMenu_System::Create(unsigned int uType, const Asura_Bounding_Rectangle &xRect, bool bAddToList)
 {
     Asura_GUIMenu_Root *pxItem = NULL;
@@ -3380,8 +3380,8 @@ void Asura_GUIMenu_System::ProcessOpenEventRequest(Asura_GUIMenu_Menu_Page *pxPa
 }
 
 
-
 // match: 0x00FB8EE0
+// stop: relocation CRC: ucIgnore scope 10, ours 9; one more scope before the assert, no PDB block or line entry shows whose
 void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxPage);
@@ -3398,7 +3398,7 @@ void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *
 
 
 
-            { ASURA_ASSERT(false, "ProcessActivateEventRequest. Should never be called for layers"); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
+            ASURA_ASSERT(false, "ProcessActivateEventRequest. Should never be called for layers");
             return;
         }
 

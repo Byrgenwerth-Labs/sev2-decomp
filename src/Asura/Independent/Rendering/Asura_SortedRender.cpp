@@ -410,111 +410,111 @@ void Asura_SortedRender::AddAnimation(Asura_Animation *pxAnimation, unsigned int
 
     const Asura_Hierarchy_Skin *pxSkin = pxAnimation->GetSkin(0);
     ASURA_ASSERT(pxSkin, "");
-    if (s_pxCustomRendererStack != NULL && s_pxCustomRendererStack->ShouldReplaceAsuraRender(pxAnimation)) { return; }
+
+    if (s_pxCustomRendererStack != NULL && s_pxCustomRendererStack->ShouldReplaceAsuraRender(pxAnimation)) {
+
+        return;
+    }
+
+
 
 
 
 
     const bool bAlpha = (1.0f != pxAnimation->GetAlpha()) || pxSkin->HasAnyTransparentMaterials(pxAnimation->GetRespectMaterialOverrides());
+
+
+
     Asura_SortedRenderItem_Type eType = pxSkin->IsSkinnedModel() ? ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_SMOOTH_SKIN : ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_HIERARCHICAL;
+
+
     if (bAlpha) {
+
+
         unsigned int uCamBit = 1 << (Asura_Camera::GetNumberOfCameras() - 1);
         for (int iCam = Asura_Camera::GetNumberOfCameras(); iCam--; uCamBit >>= 1) {
+
+
             if (!(uCamBit & uCamVisFlags)) continue;
-            if (Asura_Hierarchy_System::ShouldJustRenderForCurCam() && iCam != static_cast<int>(Asura_Camera::GetCameraIndex())) { continue; }
 
 
 
+            if (Asura_Hierarchy_System::ShouldJustRenderForCurCam() && iCam != static_cast<int>(Asura_Camera::GetCameraIndex())) {
 
+                continue;
+            }
 
 
             Asura_SortedRenderItem_Animation *pxAnimItem = static_cast<Asura_SortedRenderItem_Animation *>(AllocateSpace(sizeof(Asura_SortedRenderItem_Animation)));
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(pxAnimItem, "");
+
             pxAnimItem->m_eType = eType;
             pxAnimItem->m_pxAnimation = pxAnimation;
             pxAnimItem->m_uCamVisFlags = uCamBit;
             pxAnimItem->m_uRenderFlags = uRenderFlags;
+
             SetSortedRenderItemZoneHashID(pxAnimItem);
+
             pxAnimItem->SetupDepthSortKey(iCam, pxAnimation->GetPosition(), true);
         }
-    } else {
-        Asura_SortedRenderItem_Animation *pxAnimItem = static_cast<Asura_SortedRenderItem_Animation *>(AllocateSpace(sizeof(Asura_SortedRenderItem_Animation)));
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    ASURA_ASSERT(pxAnimItem, "");
-    pxAnimItem->m_eType = eType;
-    pxAnimItem->m_pxAnimation = pxAnimation;
-    pxAnimItem->m_uCamVisFlags = uCamVisFlags;
-    pxAnimItem->m_uRenderFlags = uRenderFlags;
-    SetSortedRenderItemZoneHashID(pxAnimItem);
-    const int iSortKey = pxSkin->Platform_GetTextureIndex();
-    pxAnimItem->SetupSortKey(iSortKey, bAlpha);
-    if (Asura_Hierarchy_System::IsInstancingEnabled()) {
-        const unsigned int uSecondSortKey = pxSkin->GetHashID();
-        pxAnimItem->SetupSecondSortKey(uSecondSortKey);
     }
+    else {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        Asura_SortedRenderItem_Animation *pxAnimItem = static_cast<Asura_SortedRenderItem_Animation *>(AllocateSpace(sizeof(Asura_SortedRenderItem_Animation)));
+        ASURA_ASSERT(pxAnimItem, "");
+
+            pxAnimItem->m_eType = eType;
+            pxAnimItem->m_pxAnimation = pxAnimation;
+            pxAnimItem->m_uCamVisFlags = uCamVisFlags;
+            pxAnimItem->m_uRenderFlags = uRenderFlags;
+
+            SetSortedRenderItemZoneHashID(pxAnimItem);
+
+            const int iSortKey = pxSkin->Platform_GetTextureIndex();
+            pxAnimItem->SetupSortKey(iSortKey, bAlpha);
+
+            if (Asura_Hierarchy_System::IsInstancingEnabled()) {
+
+
+                const unsigned int uSecondSortKey = pxSkin->GetHashID();
+                pxAnimItem->SetupSecondSortKey(uSecondSortKey);
+            }
     }
 }
-
-
-
-
-
-
 
 
 

@@ -8,7 +8,7 @@
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
 #include "Physics/Asura_Physics_Object.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

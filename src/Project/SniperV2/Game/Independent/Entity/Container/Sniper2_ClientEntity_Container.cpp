@@ -12,7 +12,7 @@
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
 #include "Physics/Asura_Physics_Object.h"
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

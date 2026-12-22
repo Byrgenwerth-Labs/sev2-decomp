@@ -18,7 +18,7 @@
 #include "Network/Asura_Network.h"
 #include "Physics/Asura_Physics_Object.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

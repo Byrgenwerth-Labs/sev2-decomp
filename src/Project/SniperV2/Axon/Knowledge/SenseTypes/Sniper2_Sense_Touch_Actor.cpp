@@ -8,7 +8,7 @@
 #include "Knowledge/Sniper2_Knowledge_System_Actor.h"
 #include "Physics/Asura_Physics_CollisionReport.h"
 #include "Physics/Asura_Physics_Object.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

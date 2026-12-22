@@ -987,8 +987,8 @@ inline void Asura_MetaTaggedResource_Library<T>::RemoveMetaTagsListToHash(const 
     }
 }
 // match: 0x00BE53C0
-template <typename T>
-inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const char *pcaText, unsigned int uTagListHash, const Asura_Collection_Vector<unsigned int> &xTagList) const
+// stop: relocation CRC: the CRC is exact with one more scope in each of the two loops' ifs; no PDB block or line entry shows whose
+template <typename T> inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const char *pcaText, unsigned int uTagListHash, const Asura_Collection_Vector<unsigned int> &xTagList) const
 {
     const Asura_Collection_Vector<unsigned int> *pxFoundTagsList = m_xMetaTagsListToHashVerify.Find(uTagListHash);
     if (pxFoundTagsList == NULL)
@@ -1058,9 +1058,9 @@ inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const 
 
 
 
-        {
+
         xErrorString.CatPrint("< 0x%08X >", xIter.GetData());
-        }
+
     }
 
     xErrorString += ">> and <<";
@@ -1080,9 +1080,9 @@ inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const 
 
 
 
-        {
+
         xErrorString.CatPrint("0x%08X >", xIter.GetData());
-        }
+
     }
 
     xErrorString += "Have the same hash value. Change one of the tags names.";

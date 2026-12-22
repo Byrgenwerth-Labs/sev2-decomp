@@ -520,8 +520,8 @@ void Sniper2_Vertebrate_AnimationHandler::Shutdown() {
         m_auSkinHashes[u] = 0u;
     }
 }
-
 // match: 0x0174BF40
+// stop: relocation CRC: ucIgnore scope 16, ours 15; one more scope before the assert, no PDB block or line entry shows whose
 void Sniper2_Vertebrate_AnimationHandler::UpdateSkin()
 {
     {
@@ -563,7 +563,7 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateSkin()
                 if (pxNewSkin == NULL) {
 
 
-                    { ASURA_ASSERTF(m_auSkinHashes[u] == ASURA_HASH_ID_UNSET, "Failed to find skin with hash %08x.", m_auSkinHashes[u]); }
+                    ASURA_ASSERTF(m_auSkinHashes[u] == ASURA_HASH_ID_UNSET, "Failed to find skin with hash %08x.", m_auSkinHashes[u]);
 
                 } else {
 

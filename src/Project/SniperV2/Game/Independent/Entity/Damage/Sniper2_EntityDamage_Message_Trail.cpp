@@ -10,7 +10,7 @@
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Entity/Damage/Sniper2_EntityDamage.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

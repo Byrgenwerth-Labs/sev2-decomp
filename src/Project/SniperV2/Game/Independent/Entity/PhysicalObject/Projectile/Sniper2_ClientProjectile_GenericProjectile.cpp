@@ -17,7 +17,7 @@
 #include "Sound/Asura_Sound_Event_System.h"
 #include "SpecialFX/PFX/Asura_PFX_Effect.h"
 #include "SpecialFX/PFX/Asura_PFX_System.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x01E6478C
 Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile> Sniper2_ClientProjectile_GenericProjectile::s_xList(6, false);
 

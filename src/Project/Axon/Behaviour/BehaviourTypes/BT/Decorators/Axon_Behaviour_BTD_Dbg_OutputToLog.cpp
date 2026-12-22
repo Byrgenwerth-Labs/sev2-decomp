@@ -3,7 +3,7 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Dbg_OutputToLog.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

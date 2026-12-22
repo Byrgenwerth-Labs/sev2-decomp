@@ -136,8 +136,8 @@ Asura_GUIMenu_Element_StatusText::~Asura_GUIMenu_Element_StatusText()
 
 
 
+
 // match: 0x00F8E140
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Element_StatusText::SetEnableSpecialEffects(bool bEnable)
 {
     if (bEnable == true && m_pxSpecialEffectsSettings == NULL) {
