@@ -130,8 +130,8 @@ static void *Asura_MemHeap_Test_Trim(unsigned int uSize)
     }
     return NULL;
 }
+
 // match: 0x01392170
-// stop: CRC only, bytes and lines exact: the scope solver finds no ucIgnore scope and $LN label numbers that give the target's checksum
 void MemHeapGeneralTestsTest::PerformTest() {
 
     int iHigh;
