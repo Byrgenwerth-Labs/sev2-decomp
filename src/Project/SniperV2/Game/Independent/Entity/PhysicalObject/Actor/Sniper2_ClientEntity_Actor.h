@@ -196,7 +196,6 @@ public:
     // match: 0x016D6950
 
     void ToggleFocusFromReticle() {
-
         m_bGetRangeFromReticle = !m_bGetRangeFromReticle;
     }
     // match: 0x016D69A0
@@ -494,7 +493,8 @@ public:
     Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() { return m_pxHeartRateHandler; }
     // match: 0x016F53B0
     const Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() const { return m_pxHeartRateHandler; }
-    Sniper2_Actor_MoveTestsHandler *GetMoveTestsHandler() const { return m_pxMoveTestsHandler; } // match: 0x016B66D0
+    // match: 0x016B66D0
+    Sniper2_Actor_MoveTestsHandler *GetMoveTestsHandler() const { return m_pxMoveTestsHandler; }
     // match: 0x015779C0
     virtual bool CanCurrentlyUseMoves() const { return m_pxMovementSystem != NULL; }
     virtual bool IsMoveInProgress() const; // vtable +0x10C
@@ -714,8 +714,10 @@ public:
     void ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject); void SetEmergencyIgnorePhysicsHandle(int xHandle);
     // match: 0x014F6CF0
     bool IsPlayerOnGS2() const { return m_uActorFlags >> 18 & 1; }
-    bool IsPlayerThrowingGrenadeFromCover() const { return m_uActorFlags >> 19 & 1; } // match: 0x016B6F50
-    void SetPlayerThrowingGrenadeFromCover(bool bThrow) { m_bPlayerCoverGrenadeThrow = bThrow; } // match: 0x016B6FA0
+    // match: 0x016B6F50
+    bool IsPlayerThrowingGrenadeFromCover() const { return m_uActorFlags >> 19 & 1; }
+    // match: 0x016B6FA0
+    void SetPlayerThrowingGrenadeFromCover(bool bThrow) { m_bPlayerCoverGrenadeThrow = bThrow; }
     // match: 0x01553690
     void SetVehicleDismountAnim(unsigned int uAnimHash) { m_uVehicleDismountAnim = uAnimHash; }
     // match: 0x015AFCC0

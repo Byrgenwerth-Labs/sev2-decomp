@@ -12,6 +12,8 @@
 #include "Entity/StaticMessages/Asura_StaticMessage_ClassesBase.h"
 #include "Network/Asura_Network.h"
 #include "Entity/Container/Asura_Container.h"
+#include "Entity/DynamicLight/Asura_ServerEntity_DynamicLight.h"
+#include "Entity/Triggers/Asura_ServerEntity_LookAtTrigger.h"
 #define ASURA_CHUNK_STATICMESSAGES_VERSION 11
 #define ASURA_STATICMESSAGE_MAXDELAYEDMESSAGES 100
 
@@ -20,8 +22,6 @@ int Asura_Chunk_StaticMessages::s_iStaticMessageHeaderVersion = -1;
 
 // data: 0x01A44CC0
 static bool dbg_bCheckGuardBytesForEveryChunkEntity = false;
-
-
 
 
 
