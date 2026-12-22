@@ -3,7 +3,7 @@
 #include "Collections/Asura_Collection.h"
 #include "Collections/Asura_CollectionHelper_Allocation.h"
 
-class Asura_CollectionHelper_Allocation;
+
 struct Asura_CollectionTag_UnsortedData;
 
 
@@ -256,11 +256,11 @@ inline const Asura_Collection_BitSet_Base<T> operator~(const Asura_Collection_Bi
 template <int N>
 class Asura_BitSet_StaticMemoryPolicy : public Asura_Collection {
 public:
-    static const bool Copyconstructable;
+    static const bool Copyconstructable = true;
     typedef unsigned int StorageDataType;
 protected:
     Asura_BitSet_StaticMemoryPolicy();
-    void operator=(const Asura_BitSet_StaticMemoryPolicy<N> &xOther);
+
 
 
 
@@ -279,7 +279,7 @@ protected:
     unsigned int GetUnderlyingDataSizeInBits() const { return s_uStorageDataTypeSizeInBits; }
     // match: 0x00B7E5E0
     unsigned int GetStorageSize() const { return s_uStorageArraySize; }
-public:
+    void operator=(const Asura_BitSet_StaticMemoryPolicy<N> &xOther);
     typedef Asura_Collection PARENT;
 private:
     static const unsigned int s_uStorageDataTypeSizeInBits = 32;
@@ -302,7 +302,7 @@ public:
     typedef unsigned int StorageDataType;
     bool Reserve(unsigned int uCapacity);
     void Reset();
-    static const bool Copyconstructable;
+    static const bool Copyconstructable = true;
 protected:
     Asura_BitSet_DynamicMemoryPolicy();
     Asura_BitSet_DynamicMemoryPolicy(const Asura_BitSet_DynamicMemoryPolicy &xOther);
@@ -348,8 +348,8 @@ protected:
     // match: 0x00B6A690
     unsigned int GetStorageSize() const { return m_uStorageArraySize; }
     bool AllocateCapacity(unsigned int uCapacity, bool bCopyData, bool bClearData);
-public:
     typedef Asura_Collection PARENT;
+
 private:
     static const unsigned int s_uStorageDataTypeSizeInBits = 32;
     unsigned int *m_pxStorageArray;
@@ -385,7 +385,7 @@ private:
 template <typename T>
 class Asura_BitSet_WrapperMemoryPolicy : public Asura_Collection {
 public:
-    static const bool Copyconstructable;
+    static const bool Copyconstructable = false;
     typedef T StorageDataType;
 protected:
     Asura_BitSet_WrapperMemoryPolicy(const Asura_BitSet_WrapperMemoryPolicy<T> &);
@@ -408,8 +408,8 @@ protected:
     // match: 0x01293150
     unsigned int GetStorageSize() const { return m_uStorageArraySize; }
     void Wrap(T *pxMemory, unsigned int uCapacity);
-public:
     typedef Asura_Collection PARENT;
+
 private:
     static const unsigned int s_uStorageDataTypeSizeInBits = sizeof(T) * 8;
     T *m_pxStorageArray;
@@ -425,7 +425,7 @@ private:
 class Asura_Collection_Dynamic_BitSet : public Asura_Collection_BitSet_Base<Asura_BitSet_DynamicMemoryPolicy> {
 public:
     typedef Asura_Collection_BitSet_Base<Asura_BitSet_DynamicMemoryPolicy> PARENT;
-    Asura_Collection_Dynamic_BitSet(unsigned int uCapacity = 0, Asura_CollectionHelper_Allocation *pxAllocator = NULL); // guess: the default values (the PDB shows a default ctor closure)
+    Asura_Collection_Dynamic_BitSet(unsigned int uCapacity = 0, Asura_CollectionHelper_Allocation *pxAllocator = NULL); // guess: the values: AStarData's copy constructor (0x00B5B2F0) default-constructs its member with 0, 0
     Asura_Collection_Dynamic_BitSet &operator=(const Asura_Collection_BitSet_Base<Asura_BitSet_DynamicMemoryPolicy> &xOther);
     Asura_Collection_Dynamic_BitSet &operator=(const Asura_Collection_Dynamic_BitSet &xOther);
 };
@@ -646,11 +646,11 @@ inline void Asura_Collection_BitSet_Base<T>::SetAllBits(bool bValue)
 
             StorageDataType uMask = (1 << (GetCapacity() % this->GetUnderlyingDataSizeInBits())) - 1;
             StorageDataType uUnMask = ~uMask;
-            this->GetStorage()[this->GetStorageSize() - 1] &= uUnMask;
+            this->GetStorage()[this->GetStorageSize() - 1] &= uUnMask; // BUG: the original only clears the last block, for bValue true as well
 
         } else {
 
-            this->GetStorage()[this->GetStorageSize() - 1] = 0;
+            this->GetStorage()[this->GetStorageSize() - 1] = 0; // BUG: for bValue true as well
         }
     }
 }
@@ -772,7 +772,7 @@ inline void Asura_BitSet_DynamicMemoryPolicy::Reset()
 // match: 0x00B5AFE0
 inline bool Asura_BitSet_DynamicMemoryPolicy::AllocateCapacity(unsigned int uCapacity, bool bCopyData, bool bClearData)
 {
-    unsigned int uNewStorageSize = (uCapacity + 31) >> 5;
+    unsigned int uNewStorageSize = (uCapacity + s_uStorageDataTypeSizeInBits - 1) / s_uStorageDataTypeSizeInBits;
 
     if (uNewStorageSize > m_uStorageArraySize) {
 
@@ -785,7 +785,7 @@ inline bool Asura_BitSet_DynamicMemoryPolicy::AllocateCapacity(unsigned int uCap
 
         } else {
 
-            m_pxAllocator->AllocateArray<unsigned int>(m_pxStorageArray, uNewStorageSize);
+            m_pxAllocator->AllocateArray<unsigned int>(m_pxStorageArray, uNewStorageSize); // BUG: the original allocates into m_pxStorageArray, not pxNewStorageArray, so the assert below fires
         }
 
         ASURA_ASSERT(pxNewStorageArray, "Asura_BitSet_DynamicMemoryPolicy failed to allcoate bit map sotrage");
