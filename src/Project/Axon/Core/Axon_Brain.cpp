@@ -366,7 +366,7 @@ void Axon_Brain::RenderHeadDebugText()
     GetPosition(xBasePosition, 0);
 
     Asura_Vector_3 xEyesPosition;
-    GetPosition(xEyesPosition, 0x2FBC62);
+    GetPosition(xEyesPosition, uASURA_HASHID_MARKER_EYES);
     xEyesPosition.y -= 1.0f;
 
     if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xEyesPosition, true) && xEyesPosition.z > 0.0f) {

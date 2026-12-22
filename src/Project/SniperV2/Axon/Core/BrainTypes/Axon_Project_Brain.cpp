@@ -119,7 +119,7 @@
 #include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
 #include "AI/Asura_AI_Navigation.h"
 #include "Camera/Asura_Camera.h"
-
+#include "Core/Axon_HashIDs.h"
 // guess: declared in this file: Axon_Project_Brain.obj is the first object that has them, after every header constant
 const unsigned int ls_uAlertStateHeadDebugTextID = 0x688B77E6;
 const unsigned int ls_uSquadRoleHeadDebugTextID = 0x61AE738B;
@@ -798,11 +798,11 @@ void Axon_Project_Brain::InitialiseFromBlueprint(const Asura_Blueprint &xBluepri
 
     if (xBlueprint.GetParameterAsBool(uSNIPER2_BP_PARAM_AI_IGNORES_WAYPOINT_ZONES, false)) {
 
-        m_xTestParams.m_uPathfinderFlags |= 0x10u;
+        m_xTestParams.m_uPathfinderFlags |= ASURA_AI_PATHFINDER_FLAGS_IGNOREZONES;
 
     } else {
 
-        m_xTestParams.m_uPathfinderFlags &= ~0x10u;
+        m_xTestParams.m_uPathfinderFlags &= ~ASURA_AI_PATHFINDER_FLAGS_IGNOREZONES;
     }
 
 
@@ -2183,7 +2183,7 @@ Axon_Behaviour *Axon_Project_Brain::CreateBehaviourHere(const unsigned int uBeha
 // match: 0x01451630
 void Axon_Project_Brain::InitialiseTestParams(const Asura_Blueprint &xBlueprint)
 {
-    m_xTestParams.m_uPathfinderFlags = 3u;
+    m_xTestParams.m_uPathfinderFlags = ASURA_AI_PATHFINDER_FLAGS_NOBLOCKED | ASURA_AI_PATHFINDER_FLAGS_NOFALL;
     m_xTestParams.m_bAllowLinearSearch = false;
     m_xTestParams.m_bRejectIsolatedWPs = true;
 }
@@ -3521,7 +3521,7 @@ Asura_Vector_3 Axon_Project_Brain::GetTurretIdleAimPosition() const
     } else {
 
 
-        GetPosition(xTurretPos, 0xE5A85D03u);
+        GetPosition(xTurretPos, uASURA_HASHID_MARKER_TARGET_1);
         GetLookDirection(xTurretIdleAimDir);
 
         xTurretIdleAimDir *= dbg_fIdleAimPosDistFromTurret;

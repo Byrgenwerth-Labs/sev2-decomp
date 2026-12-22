@@ -6,8 +6,6 @@ class Asura_Animation;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
-const unsigned int uASURA_HASHID_MARKER_EYES = 0x002FBC62;
-
 // guess: Asura_Animation_MarkerPointData: out-of-line functions in Asura_Animation_MarkerPointData.cpp (5)
 // pdbx: 0x6E2F, 20 bytes
 class Asura_Animation_MarkerPointData {
