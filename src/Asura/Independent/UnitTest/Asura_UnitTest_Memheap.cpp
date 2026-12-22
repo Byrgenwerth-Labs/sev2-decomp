@@ -130,8 +130,8 @@ static void *Asura_MemHeap_Test_Trim(unsigned int uSize)
     }
     return NULL;
 }
-
 // match: 0x01392170
+// stop: relocation CRC: six ucIgnore scopes 12, 31, 48, 65, 78, 95 (from solving the CRC), ours 1, 2, 3, 4, 4, 5 lower: one more per ASURA_UNITTEST_CHECK; no record shows the macro form
 void MemHeapGeneralTestsTest::PerformTest() {
 
     int iHigh;

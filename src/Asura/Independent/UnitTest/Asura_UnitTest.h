@@ -76,10 +76,10 @@ Asura_String StringFrom(const Asura_Vector_3 &);
 
 // guess: macro names from the test failure paths and the single-line expansions.
 #define ASURA_UNITTEST_CHECK(condition) \
-    { if (!(condition)) { \
+    if (!(condition)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, #condition)); \
         __debugbreak(); \
-    } }
+    }
 
 #define ASURA_UNITTEST_CHECK_EQUAL(expected, actual) \
     if ((expected) != (actual)) { \
