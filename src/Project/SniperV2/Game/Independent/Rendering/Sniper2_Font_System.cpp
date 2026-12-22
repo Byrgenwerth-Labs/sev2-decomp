@@ -5,7 +5,7 @@
 #include "Core/Asura_Hash.h"
 #include "Core/Sniper2_Game_Core.h"
 #include "Core/Sniper2_Settings.h"
-#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Input/Asura_Input.h"
 #include "Interface/Asura_CommandConsole.h"
@@ -14,7 +14,7 @@
 #include "Rendering/Asura_Render.h"
 #include "Core/Asura_TextureManagement.h"
 #include "Core/Asura_TiledTextureManagement.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 // data: 0x01A385F0
 static const char *g_szFontsFilename = "Fonts\\fonts.asr";
 // data: 0x01A385F4

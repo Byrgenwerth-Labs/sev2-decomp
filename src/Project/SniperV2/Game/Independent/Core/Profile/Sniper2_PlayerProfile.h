@@ -89,18 +89,18 @@ private:
     /* 0x0289 */ bool m_bHasCompletedGame;
 };
 
-
 // match: 0x0152A690
 inline bool Sniper2_PlayerProfile::TutorialsEnabled() const { return m_xGeneralGameSettings.TutorialsEnabled(); }
-inline void Sniper2_PlayerProfile::SetTutorialsEnabled(bool bEnabled) { m_xGeneralGameSettings.SetTutorialsEnabled(bEnabled); } // match: 0x01670A30
+// match: 0x01670A30
+inline void Sniper2_PlayerProfile::SetTutorialsEnabled(bool bEnabled) { m_xGeneralGameSettings.SetTutorialsEnabled(bEnabled); }
 // match: 0x0170C180
 inline bool Sniper2_PlayerProfile::HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const { return m_xGeneralGameSettings.HasTutorialBeenDisplayed(eID); }
 // match: 0x0170AAB0
 inline void Sniper2_PlayerProfile::SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed) { m_xGeneralGameSettings.SetTutorialDisplayed(eID, bDisplayed); }
 
-
 // match: 0x01670900
 inline bool Sniper2_PlayerProfile::GetDisableTutorialAlreadyPoppedUp() const { return m_bDisableTutorialAlreadyPoppedUp; }
-inline void Sniper2_PlayerProfile::SetDisableTutorialAlreadyPoppedUp(bool bSet) { m_bDisableTutorialAlreadyPoppedUp = bSet; } // match: 0x01670940
+// match: 0x01670940
+inline void Sniper2_PlayerProfile::SetDisableTutorialAlreadyPoppedUp(bool bSet) { m_bDisableTutorialAlreadyPoppedUp = bSet; }
 // match: 0x01670990
 inline bool Sniper2_PlayerProfile::GetHasCompletedGame() const { return m_bHasCompletedGame; }

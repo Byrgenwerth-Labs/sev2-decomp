@@ -6,7 +6,7 @@
 #include "Entity/Asura_Entity_Renderable.h"
 #include "Entity/Asura_Entity_System.h"
 #include "Interface/Asura_CommandConsole.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 // data: 0x01922B60
 static const float fLAST_LOS_ORIGIN_INITIAL_COMPONENT = 1.0e15f;
 // data: 0x01A4361C

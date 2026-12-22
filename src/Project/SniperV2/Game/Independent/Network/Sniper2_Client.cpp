@@ -20,8 +20,8 @@
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
 #include "SpecialFX/PFX/Asura_PFX_Enums.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
-
-
+#include "Animation/Asura_Hierarchy_Tween.h"
+#include "Entity/Container/Asura_ContainerState.h"
 
 
 

@@ -793,10 +793,10 @@ public:
     Sniper2_Move_AnimTemplateAnim(Asura_Movement_System &xParentSystem) : PARENT(xParentSystem) {}
     static unsigned int GetStaticHash();
 protected:
-    virtual bool Start(const Asura_Msg_Move *pxStartMsg) // match: 0x01568370
+    // match: 0x01568370
+    virtual bool Start(const Asura_Msg_Move *pxStartMsg)
     {
         Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
-
         xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
 
         return PARENT::Start(pxStartMsg);

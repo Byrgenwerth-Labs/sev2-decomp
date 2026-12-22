@@ -106,8 +106,8 @@ struct Asura_DecalManager_DecalSet {
 
     // match: 0x01562680
     unsigned int GetNumDecals() const { return m_iNumDecals; }
-    const char *GetName() const { return m_xSetName.GetString(); } // match: 0x015626C0
-
+    // match: 0x015626C0
+    const char *GetName() const { return m_xSetName.GetString(); }
 private:
     Asura_String m_xSetName;
     unsigned int m_uSetNameHash;

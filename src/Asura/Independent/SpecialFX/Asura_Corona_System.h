@@ -1,7 +1,5 @@
 #pragma once
-
 #include "Core/Asura_Mempool.h"
-
 class Asura_Bounding_Box;
 class Asura_Corona;
 template <typename T> class Asura_DynamicBVH;
@@ -43,8 +41,10 @@ public:
     /* 0x002C */ float m_fBlue;
     /* 0x0030 */ float m_fVolumetricDepthScale;
     void Render();
-    void SetPreRenderFunctor(Asura_CoronaFunctor *pxFunctor) { m_pxPreRenderFunctor = pxFunctor; } // match: 0x00EB1510
-    void SetColour(const Asura_RGBA &xColour) { m_fRed = xColour.m_fR; m_fGreen = xColour.m_fG; m_fBlue = xColour.m_fB; } // match: 0x00EB1250
+    // match: 0x00EB1510
+    void SetPreRenderFunctor(Asura_CoronaFunctor *pxFunctor) { m_pxPreRenderFunctor = pxFunctor; }
+    // match: 0x00EB1250
+    void SetColour(const Asura_RGBA &xColour) { m_fRed = xColour.m_fR; m_fGreen = xColour.m_fG; m_fBlue = xColour.m_fB; }
 protected:
     /* 0x0034 */ Asura_CoronaFunctor *m_pxPreRenderFunctor;
 };

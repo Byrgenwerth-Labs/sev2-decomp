@@ -188,7 +188,8 @@ public:
     const Asura_Vector_3 &GetUnmodifiedInput() const { return m_xTrueInput; }
     const Asura_Euler_3 &GetLookInput() const;
     float GetControlMapValue(const unsigned int uMapping) const;
-    bool GetInteractControlConsumed() const { return m_bInteractControlConsumed; } // match: 0x0154B9D0
+    // match: 0x0154B9D0
+    bool GetInteractControlConsumed() const { return m_bInteractControlConsumed; }
     // match: 0x016D7D50
     bool GetFireControlConsumed() const { return m_bFireControlConsumed; }
     void SetFireControlConsumed() { m_bFireControlConsumed = true; } // match: 0x01725A20
@@ -206,23 +207,22 @@ public:
     bool IsIdleForAutoCenter() const;
     void TriggerWeaponRecoil(float fRecoilStrength);
 
-
-
     // match: 0x0171E6F0
     bool IsRunningAgainstWall() const { return m_bRunningAtWall; }
     Sniper2_MovementSpeed GetInputSpeed() const { return static_cast<Sniper2_MovementSpeed>(m_eInputSpeed); } // match: 0x0171E740
-    bool IsAimingDownSights() const { return m_eCurrentAim == AT_ADS; } // match: 0x0154BA20
-    bool LookingThroughBins() const { return m_eCurrentAim == AT_BINOCULARS; } // match: 0x0154BA70
-    bool IsScoped() const { return m_eCurrentAim == AT_SCOPE; } // match: 0x0154BAC0
-    void SetIsUsingSpectatorOrKillCam(bool bUse) { m_bUsingSpectatorOrKillCam = bUse; } // match: 0x01554980
+    // match: 0x0154BA20
+    bool IsAimingDownSights() const { return m_eCurrentAim == AT_ADS; }
+    // match: 0x0154BA70
+    bool LookingThroughBins() const { return m_eCurrentAim == AT_BINOCULARS; }
+    // match: 0x0154BAC0
+    bool IsScoped() const { return m_eCurrentAim == AT_SCOPE; }
+    // match: 0x01554980
+    void SetIsUsingSpectatorOrKillCam(bool bUse) { m_bUsingSpectatorOrKillCam = bUse; }
     // match: 0x01681550
     bool IsUsingSpectatorOrKillCam() { return m_bUsingSpectatorOrKillCam; }
-
     static void AddConsoleVars();
-
     // match: 0x015537D0
     void RequestAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType) { m_eRequestedAim = eType; }
-
 
     // match: 0x01684B50
     void ForceAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType) { SetAimType(eType); m_eRequestedAim = eType; }

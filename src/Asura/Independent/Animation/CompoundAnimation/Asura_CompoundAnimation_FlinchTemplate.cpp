@@ -4,7 +4,7 @@
 #include "Core/Asura_ClassFactory.h"
 #include "Debugging/Asura_Assert.h"
 #include "Animation/Asura_Hierarchy.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 // data: 0x01923E98
 const unsigned int Asura_CompoundAnimation_FlinchTemplate_SweptAnim::s_uChunkVersion = 1u;
 // data: 0x01923E9C

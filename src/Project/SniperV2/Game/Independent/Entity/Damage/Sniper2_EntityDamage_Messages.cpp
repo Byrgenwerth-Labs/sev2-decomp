@@ -24,7 +24,8 @@
 #include "Input/Asura_Input.h"
 #include "Interface/Asura_CommandConsole.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
-#include "Core/Sniper2_Enums.h"// match: 0x016093F0
+#include "Core/Sniper2_Enums.h"
+// match: 0x016093F0
 void Sniper2_EntityDamage_Messages::Pack(Asura_BitPacker &xBitPacker, const Sniper2_EntityDamage &xData)
 {
     Sniper2_Compression::PackDamageHash(xBitPacker, xData.m_uTypeHash);
@@ -34,7 +35,6 @@ void Sniper2_EntityDamage_Messages::Pack(Asura_BitPacker &xBitPacker, const Snip
     Sniper2_Compression::PackUInt(xBitPacker, xData.m_uDamageTicket);
     Sniper2_Compression::PackFloat(xBitPacker, xData.m_fInitialDamage);
 }
-
 
 
 

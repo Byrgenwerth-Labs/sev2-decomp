@@ -274,9 +274,9 @@ public:
     void SetPhysicsObjectIgnore(const bool bSet) { if (m_pxDynamicObject) { m_pxDynamicObject->SetIgnore(bSet); } } // match: 0x00E3A8E0
     bool IsPhysicsObjectIgnored() const { return m_pxDynamicObject ? m_pxDynamicObject->IsIgnore() : true; } // match: 0x00E39B30
     void SetPhysicsObjectHandleToIgnore(const int xHandle) { if (m_pxDynamicObject) { m_pxDynamicObject->SetHandleToIgnore(xHandle); } } // match: 0x00E171A0
-    int GetPhysicsObjectHandle() const { return m_pxDynamicObject ? m_pxDynamicObject->GetHandle() : -1; } // match: 0x00DCBC40
+    // match: 0x00DCBC40
+    int GetPhysicsObjectHandle() const { return m_pxDynamicObject ? m_pxDynamicObject->GetHandle() : -1; }
     void SleepPhysicsObject();
-
 
 
 
