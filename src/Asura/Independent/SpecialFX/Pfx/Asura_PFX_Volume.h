@@ -117,7 +117,7 @@ public:
 };
 
 // match: 0x00C49650
-// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+
 static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_Volume &xVolume)
 {
     xVolume.ReadFromChunkStream(xStream);
