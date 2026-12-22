@@ -42,6 +42,7 @@ public:
     Asura_EventContextCollection *Clone() const;
     // match: 0x00D0F990
     unsigned int GetFlags() const { return m_uFlags; }
+    // match: 0x00EC0B90
     template <typename T>
     bool Create(T *&pxContext)
     {
@@ -61,7 +62,6 @@ public:
         }
     }
     typedef Asura_Collection_HashTable<unsigned int,Asura_EventContext *,Asura_Default_Hash<unsigned int> > ContextCollection;
-
 
 
 

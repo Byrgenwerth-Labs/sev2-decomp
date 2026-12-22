@@ -36,9 +36,10 @@ public:
     const Asura_AMatrix3x3 &GetRelativeJointSpace() const { return m_xRelativeJointSpace; }
     // match: 0x0113FF80
     void SetHandle(const int iPhysicsHandle) { m_iHandle = iPhysicsHandle; }
-    void SetRelativePosition(const Asura_AVector3 &xRelativePosition);
+    void SetRelativePosition(const Asura_AVector3 &xRelativePosition) { m_xRelativePosition = xRelativePosition; } // match: 0x00EBAFB0
     void SetRelativeJointSpace(const Asura_AMatrix3x3 &xRelativeJointSpace);
-    void SetRelativeJointSpace(const Asura_Quat &xQuatRelativeJointSpace);
+    // match: 0x00EBB010
+    void SetRelativeJointSpace(const Asura_Quat &xQuatRelativeJointSpace) { xQuatRelativeJointSpace.ToMatrix(m_xRelativeJointSpace); }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     Asura_Physics_RigidBodyInstance *FindRigidBodyInstance() const;
@@ -50,7 +51,6 @@ private:
     /* 0x0040 */ int m_iHandle;
 public:
 };
-
 // pdbx: 0x5B49, 36 bytes
 class Asura_Physics_Constraint {
 public:
@@ -68,14 +68,14 @@ public:
     };
     // match: 0x0113C2A0
     bool IsAsleep() const { return m_bAsleep; }
-    bool IsDestroyed() const;
+    bool IsDestroyed() const { return m_bDestroyed; } // match: 0x00EBA090
     bool IsDestructible() const;
     // match: 0x01140EF0
     bool IsIgnore() const { return IsDestroyed(); }
     // match: 0x00DCC160
     bool IsValid() const { return m_bIsValid; }
-    void WakeUp();
-    float GetHealth() const;
+    void WakeUp() { m_bAsleep = false; } // match: 0x00EBAC90
+    float GetHealth() const { return m_fHealth; } // match: 0x00EBA0D0
     // match: 0x0113C2F0
     float GetImpulseThreshold() const { return m_fImpulseThreshold; }
     // match: 0x0113C330
@@ -216,7 +216,7 @@ public:
     Asura_Physics_RigidBodyInstance *FindRigidBodyInstanceB() const { return m_xBodyB.FindRigidBodyInstance(); }
     bool SetupConeTwist(Asura_Physics_Solver_ConeTwistConstraint &xConstraint, Asura_Physics_Solver_Data *const pxSolver);
     static Asura_Physics_Constraint_TwoBody Create(Asura_Chunk_Stream &xStream);
-private:
+private: friend class Asura_ClientContainerInstance_TwoBodyConstraint; // guess: the friend; its CopyDataFromServerInstance reaches the private bodies with no accessor call
     void CheckSleepiness();
     /* 0x0030 */ Asura_Physics_Constraint_RigidBodyData m_xBodyA;
     /* 0x0080 */ Asura_Physics_Constraint_RigidBodyData m_xBodyB;
