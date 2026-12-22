@@ -683,8 +683,8 @@ void Asura_PFX_Effect::CalculateTrailElementTexCoords(Asura_Vector_2 *pxUV, Asur
     pxUV2[1].x = fFrame1U;
     pxUV2[1].y = fFrame1V1;
 }
-
 // match: 0x011F7BE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Effect::CalculateTrailElementVertexPositions(Asura_AVector3 *pxPositions, Asura_RGBA &xColour, const Asura_AVector3 &xElementPos, Asura_AVector3 &xAxis, const Asura_AVector3 &xCameraPos, const float fElementParametric, const float fTrailAge, const Asura_PFX_Trail_Template *pxTemplate)
 {
     const float fParametric = pxTemplate->m_bUniform ? fTrailAge : fElementParametric;
