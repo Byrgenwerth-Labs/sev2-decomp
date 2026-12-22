@@ -380,8 +380,8 @@ void Asura_Skin_Instance::SetNewPosAndOri(const Asura_Vector_3 &xPos, const Asur
 
 
 
-
 // match: 0x0116E060
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Skin_Instance::Render(unsigned int uCamVisFlags)
 {
     if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS)) {
@@ -530,8 +530,8 @@ void Asura_Skin_Instance::RenderShadow(const unsigned int uCamVisFlags)
 
 
 
+
 // match: 0x0116E600
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Skin_Instance::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput)
 {
     ASURA_ASSERT(pxInput && pxOutput, "NULL pointer");
