@@ -1,7 +1,7 @@
 #include "ChunkSystem/Asura_Chunk_PFX.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_TextureManagement.h"
-#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Template_Storage.h"
 #include "SpecialFX/Pfx/Asura_PFX_Templates.h"
 

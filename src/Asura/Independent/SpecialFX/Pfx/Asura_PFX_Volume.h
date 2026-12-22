@@ -74,14 +74,14 @@ struct Asura_PFX_Volume_Torusoid_Desc {
 
 
 
-
-
-
-
-
 class Asura_PFX_Volume {
 public:
-    Asura_PFX_Volume();
+    // match: 0x00C44EE0
+    Asura_PFX_Volume() : m_eType(ASURA_PFX_VOLUME_POINT), m_uFlags(0) {
+    }
+
+
+
     // match: 0x0169A480
     Asura_PFX_Volume(const Asura_Bounding_Box &xBB) : m_eType(ASURA_PFX_VOLUME_CUBOID), m_uFlags(0) {
         m_xCuboidDesc.m_xBB = xBB;
