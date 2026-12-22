@@ -2114,9 +2114,9 @@ void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &x
 
 namespace Asura_Maths {
 // match: 0x00DF1E70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
-void CalcCatmullRomTangent(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue, const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput)
-{
+void CalcCatmullRomTangent(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue, const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput) {
     ASURA_ASSERT(0.0f <= fLerpValue && fLerpValue <= 1.0f, "CalcCatmullRomTangent - interpolation parameter out of range");
 
     if (bStraight) {

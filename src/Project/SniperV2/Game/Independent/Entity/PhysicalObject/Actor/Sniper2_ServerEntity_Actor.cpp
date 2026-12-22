@@ -312,8 +312,8 @@ Asura_Entity *Sniper2_ServerEntity_Actor::Create(unsigned int uGUID, unsigned in
 
 
 
+
 // match: 0x01578300
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_Actor::Sniper2_ServerEntity_Actor
 Sniper2_ServerEntity_Actor::Sniper2_ServerEntity_Actor(unsigned short usClassification, unsigned int uGUID)
     : Asura_Entity_Server(usClassification, uGUID)
@@ -3491,8 +3491,8 @@ unsigned int Sniper2_ServerEntity_Actor::GetInventoryItemByType(Sniper2Inventory
 
 
 
-
 // match: 0x01585A10
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_Actor::InitialiseSkinsFromBlueprint
 void Sniper2_ServerEntity_Actor::InitialiseSkinsFromBlueprint(const Asura_Blueprint &xBlueprint)
 {
