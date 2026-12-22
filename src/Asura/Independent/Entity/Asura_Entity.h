@@ -237,7 +237,7 @@ public:
     bool IsEntityFrozen() const { return m_xStatus.IsFrozen() || m_xTemplateStatus.IsFrozen(); }
     bool GetEntityFrozenIgnoringTemplate() const;
     bool GetTemplateInstanceFrozen() const;
-    void SetCanBeFrozen(const bool bSet);
+    void SetCanBeFrozen(const bool bSet) { m_bCanBeFrozen = bSet; } // match: 0x01625A00
     bool CanBeFrozen() const;
 
 
