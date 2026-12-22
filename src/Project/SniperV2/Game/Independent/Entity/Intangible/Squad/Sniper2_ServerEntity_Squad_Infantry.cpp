@@ -176,8 +176,8 @@ void Sniper2_ServerEntity_Squad_Infantry::WriteToChunkStream(Asura_Chunk_Stream 
     xStream << m_bInitAlertEventSent;
     xStream << m_bAggressiveEventSent;
 }
+
 // match: 0x0163C740
-// stop: relocation CRC 0x82815490 vs 0x9076CEB0 (data CRC and all bytes/referents match; ucIgnore scope numbering)
 void Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
@@ -199,7 +199,7 @@ void Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         case 0xABAAAD87:
-
+        {
             ASURA_ASSERT(! s_pxDefaultAlliedSquad, "Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream - already got a default Allied Infantry squad and another loaded");
 
             if (s_pxDefaultAlliedSquad == NULL) {
@@ -207,11 +207,11 @@ void Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream(Asura_Chunk_Stream
                 s_pxDefaultAlliedSquad = this;
             }
             break;
-
+        }
 
 
         case 0xB587E586:
-
+        {
             ASURA_ASSERT(! s_pxDefaultGermanSquad, "Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream - already got a default German Infantry squad and another loaded");
 
             if (s_pxDefaultGermanSquad == NULL) {
@@ -219,11 +219,11 @@ void Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream(Asura_Chunk_Stream
                 s_pxDefaultGermanSquad = this;
             }
             break;
-
+        }
 
 
         case 0x6DEE1DC7:
-
+        {
             ASURA_ASSERT(! s_pxDefaultNeutralSquad, "Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream - already got a default Neutral Infantry squad and another loaded");
 
             if (s_pxDefaultNeutralSquad == NULL) {
@@ -231,11 +231,11 @@ void Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream(Asura_Chunk_Stream
                 s_pxDefaultNeutralSquad = this;
             }
             break;
-
+        }
 
 
         case 0x5CB7CF93:
-
+        {
             ASURA_ASSERT(! s_pxDefaultRussianSquad, "Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream - already got a default Russian Infantry squad and another loaded");
 
             if (s_pxDefaultRussianSquad == NULL) {
@@ -243,7 +243,7 @@ void Sniper2_ServerEntity_Squad_Infantry::ReadFromChunkStream(Asura_Chunk_Stream
                 s_pxDefaultRussianSquad = this;
             }
             break;
-
+        }
 
         default:
 

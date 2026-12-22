@@ -345,9 +345,9 @@ void Asura_GUIMenu_Element_StatusText::Copy(const Asura_GUIMenu_Root *pxSource)
 void Asura_GUIMenu_Element_StatusText::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType)
 {
     Asura_GUIMenu_Root::CopySpecial(pxSource, eCopyType);
-    const Asura_GUIMenu_Element_StatusText *pxSourceText;
+
     if (pxSource->GetType() == 1001) {
-        pxSourceText = static_cast<const Asura_GUIMenu_Element_StatusText *>(pxSource);
+        const Asura_GUIMenu_Element_StatusText *pxSourceText = static_cast<const Asura_GUIMenu_Element_StatusText *>(pxSource);
         if (eCopyType == Asura_GUIMenu_Root::COPY_MAIN) {
             m_uFontNameHash = pxSourceText->GetFontNameHash();
             SetFontScale(pxSourceText->GetFontScale());
@@ -532,13 +532,13 @@ void Asura_GUIMenu_Element_StatusText::CreateDFSettings()
 bool Asura_GUIMenu_Element_StatusText::UsesDFFont() const
 {
     int iFontID;
-    const Asura_Font *pxFont;
+
     iFontID = m_iFontID;
     if (iFontID == -1 && m_uFontNameHash != 0u) {
         iFontID = GetFontID();
     }
     if (iFontID != -1) {
-        pxFont = Asura_Font_System::GetFont(iFontID);
+        const Asura_Font *pxFont = Asura_Font_System::GetFont(iFontID);
         if (pxFont != NULL) {
             return pxFont->IsDistanceFieldFont();
         }
@@ -1102,7 +1102,7 @@ void Asura_GUIMenu_Element_StatusText::ReadFromChunkStream(Asura_Chunk_Stream &x
 // match: 0x00F90E00
 void Asura_GUIMenu_Element_StatusText::AllocateStatusTextArraySpace(unsigned int uMaxStatusTextCount)
 {
-
+    unsigned int u;
 
     ASURA_ASSERT(m_pxTextInfoEntries == NULL, "Asura_GUIMenu_Element_StatusText::AllocateStatusTextArraySpace - container array is already allocated.  Ignoring new request.");
 
@@ -1114,7 +1114,7 @@ void Asura_GUIMenu_Element_StatusText::AllocateStatusTextArraySpace(unsigned int
 
         m_uTextInfoEntryCount = 0u;
 
-        for (unsigned int u = 0u; u < m_uMaxTextInfoEntryCount; ++u) {
+        for (u = 0u; u < m_uMaxTextInfoEntryCount; ++u) {
             Asura_Mem::Set(&m_pxTextInfoEntries[u], 0, sizeof(Asura_GUIMenu_StatusText_Info));
         }
     }

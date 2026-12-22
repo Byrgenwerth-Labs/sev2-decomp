@@ -1091,9 +1091,9 @@ void Asura_NetMsg_System::Reset() {
 
     s_bCanAddMessages = false;
 }
+
 // match: 0x01052A60
 // Asura_NetMsg_System::SkipMessageData
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_NetMsg_System::SkipMessageData(const Asura_NetMsg &xNetMsg, Asura_BitUnpacker &xBitUnpacker) {
 
     bool bSkippedLastUpdate;

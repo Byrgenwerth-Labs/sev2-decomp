@@ -106,8 +106,10 @@ void Asura_GUIMenu_System::Platform_InitInputMappings()
 // match: 0x013E7720
 void Asura_GUIMenu_System::Platform_ShutdownInputMappings()
 {
+    unsigned int u;
+
     if (s_pxMenuControlMaps != NULL) {
-        for (unsigned int u = 0; u < 1; u++) {
+        for (u = 0; u < 1; u++) {
             s_pxMenuControlMaps[u].DeleteMappings();
         }
 
@@ -115,8 +117,6 @@ void Asura_GUIMenu_System::Platform_ShutdownInputMappings()
         s_pxMenuControlMaps = NULL;
     }
 }
-
-
 
 
 

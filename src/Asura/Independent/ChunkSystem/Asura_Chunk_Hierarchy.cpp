@@ -1277,78 +1277,78 @@ Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xS
                 bool bManualCollisionMesh;
                 xStream >> bManualCollisionMesh;
             }
-            int iSize;
 
-
-
-
-
-
-
-
-
-
-
-
-
-            xStream >> iSize;
-
-            if (iSize != 0)
             {
-                int iCollisionMeshVersion;
-                pxSkin->SectionData[i].m_pxLOSMesh = new Asura_CollisionMesh;
-                pxSkin->SectionData[i].m_pxLOSMesh->ReadFromChunkStream(xStream, bConvertMaterialIDs, &iCollisionMeshVersion);
+                int iSize;
+
+
+
+
+
+
+
+
+
+
+
+                xStream >> iSize;
+
+                if (iSize != 0)
+                {
+                    int iCollisionMeshVersion;
+                    pxSkin->SectionData[i].m_pxLOSMesh = new Asura_CollisionMesh;
+                    pxSkin->SectionData[i].m_pxLOSMesh->ReadFromChunkStream(xStream, bConvertMaterialIDs, &iCollisionMeshVersion);
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         }
     }
 

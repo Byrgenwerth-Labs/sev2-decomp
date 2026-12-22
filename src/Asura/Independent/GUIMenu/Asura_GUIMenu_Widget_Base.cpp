@@ -101,11 +101,11 @@ Asura_GUIMenu_Widget_Base::Asura_GUIMenu_Widget_Base()
       m_uCurrentState(ASURA_GUIMENU_WIDGET_STATE_DEFAULT),
       m_bHasBeenThroughOnInit(false)
 {
-    for (unsigned int u = 0; u < ASURA_GUIMENU_UI_NAV_EXIT_MAX; ++u) {
+    unsigned int u;
+    for (u = 0; u < ASURA_GUIMENU_UI_NAV_EXIT_MAX; ++u) {
         m_auHashNavID[u] = 0;
     }
 }
-
 // match: 0x00FC2880
 Asura_GUIMenu_Widget_Base::~Asura_GUIMenu_Widget_Base()
 {

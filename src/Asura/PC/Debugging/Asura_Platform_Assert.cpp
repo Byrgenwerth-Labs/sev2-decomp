@@ -249,9 +249,9 @@ void Asura_AssertDialog::OnInitDialog(HWND hWnd)
         char szText[8192];
         const char *pcFrom = m_pszText;
         char *pcTo = szText;
-        unsigned int iPos = 0;
 
-        while (iPos < 8189 && *pcFrom) {
+
+        for (unsigned int iPos = 0; iPos < 8189 && *pcFrom; ) {
             if (*pcFrom == '\n') {
                 *pcTo++ = '\r';
                 *pcTo++ = '\n';

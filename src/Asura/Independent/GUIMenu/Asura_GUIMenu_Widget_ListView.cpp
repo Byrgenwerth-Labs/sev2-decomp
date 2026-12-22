@@ -495,8 +495,8 @@ void Asura_GUIMenu_Widget_ListView_Grid::Update()
                 } else {
                     m_fScrollOffsetX = (m_fScrollTransitionEndValue - m_fScrollTransitionStartValue) * fCoeff + m_fScrollTransitionStartValue;
                 }
+                break;
             }
-            break;
         case SCROLLING_STATE_UP:
         case SCROLLING_STATE_DOWN:
             {

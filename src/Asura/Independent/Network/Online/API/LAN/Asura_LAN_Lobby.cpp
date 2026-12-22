@@ -264,12 +264,12 @@ void Asura_LAN_Lobby_System::API_Terminate()
 // Asura_LAN_Lobby_System::API_Update
 void Asura_LAN_Lobby_System::API_Update()
 {
-    unsigned int uSessionID;
+
     if (!Asura_Network::IsNetworkInitialised()) {
         Asura_NetTransport_System::Update();
     }
     if (Asura_Lobby_System::IsHost() && Asura_Lobby_System::s_pxLobby != NULL) {
-        uSessionID = Asura_Lobby_System::s_pxLobby->GetDataPtr()->m_xSteamData.m_uSessionID;
+        unsigned int uSessionID = Asura_Lobby_System::s_pxLobby->GetDataPtr()->m_xSteamData.m_uSessionID;
         if (uSessionID != 0u) {
             if (Asura_NetTransport_System::GetServerSessionID() != uSessionID) {
                 Asura_NetTransport_System::SetServerSessionID(uSessionID);
@@ -786,8 +786,8 @@ bool Asura_LAN_Lobby_System::API_ReturnToLobby()
 // Asura_LAN_Lobby_System::API_JoinLobbyFromCommandLine
 bool Asura_LAN_Lobby_System::API_JoinLobbyFromCommandLine(const wchar_t *wszPartyDetails)
 {
-    char acDetails[64];
     if (wszPartyDetails != NULL) {
+        char acDetails[64];
         Asura_PrintfToBfr(acDetails, "%S", 64u, true, wszPartyDetails);
         Asura_NetTransport_System::GetAddressFromString(acDetails, &s_pxSearchResults[0].m_xLANData.m_xAddress, &s_pxSearchResults[0].m_xLANData.m_usPort);
         if (s_pxSearchResults[0].m_xLANData.m_xAddress && s_pxSearchResults[0].m_xLANData.m_usPort) {
@@ -831,16 +831,16 @@ void Asura_LAN_Lobby_Player::API_Initialise()
             {
                 unsigned int uFreePrivateSlots = GetFreeSlots(&m_xLobbyParent, ASURA_LOBBY_SLOT_PRIVATE);
                 m_xData.m_xSteamData.m_eUsedSlotType = (uFreePrivateSlots > 0u) ? ASURA_LOBBY_SLOT_PRIVATE : ASURA_LOBBY_SLOT_PUBLIC;
+                break;
             }
-            break;
         case ASURA_LOBBY_SLOT_PUBLIC:
             {
                 unsigned int uFreePublicSlots = GetFreeSlots(&m_xLobbyParent, ASURA_LOBBY_SLOT_PUBLIC);
                 if (uFreePublicSlots > 0u) {
                     m_xData.m_xSteamData.m_eUsedSlotType = ASURA_LOBBY_SLOT_PUBLIC;
                 }
+                break;
             }
-            break;
         default:
             {
 

@@ -249,8 +249,8 @@ bool Asura_ClientEntity_LookAtTrigger::HandleMessage(const Asura_Message *pxMess
         }
         m_fUpdateTimer = Asura_Random::GetSeededFloat(0.0f, fLOOKAT_TRIGGER_UPDATE_TIME);
         m_bReceivedCreateMessage = 1;
-        return true;
     }
+        return true;
     }
     return Asura_Entity::HandleMessage(pxMessage);
 }

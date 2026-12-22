@@ -1207,9 +1207,9 @@ void Asura_MemHeap::MallocConsolidate()
 void Asura_MemHeap::MallocInitState()
 {
     Asura_Memheap_Malloc_Chunk *pBinChunk;
-    unsigned int u;
-    u = 1u;
-    for (; u < 96u; u = u + 1) {
+
+
+    for (unsigned int u = 1u; u < 96u; ++u) {
         pBinChunk = GetBinAt(u);
         pBinChunk->m_pxNextChunk = pBinChunk;
         pBinChunk->m_pxPrevChunk = pBinChunk;
@@ -2183,7 +2183,7 @@ bool Asura_MemHeap::SystemTrim(unsigned int uPad)
     unsigned int uNumPagesToRelease;
     unsigned int uNumBytesToRelease;
     char *pcCurEndOfMem;
-    char *pcNewEndOfMem;
+
     if (m_pfnTrimFunction == NULL) {
         return false;
     }
@@ -2195,7 +2195,7 @@ bool Asura_MemHeap::SystemTrim(unsigned int uPad)
     uNumBytesToRelease = uNumPagesToRelease * m_xMallocState.m_uPagesize;
     pcCurEndOfMem = static_cast<char *>(MoreMemory(0u));
     if (pcCurEndOfMem == reinterpret_cast<char *>(m_xMallocState.m_pxTopChunk) + uTopSize) { // RULE-EXCEPTION: R4, dlmalloc chunk pointer arithmetic
-        pcNewEndOfMem = static_cast<char *>(m_pfnTrimFunction(uNumBytesToRelease));
+        char *pcNewEndOfMem = static_cast<char *>(m_pfnTrimFunction(uNumBytesToRelease));
 
         if (pcNewEndOfMem != NULL) {
 
@@ -2310,7 +2310,7 @@ void Asura_MemHeap::Wipe()
     unsigned int uPagesize = m_xMallocState.m_uPagesize;
     unsigned int uMaxPages = m_xMallocState.m_uMaxPages;
     Asura_Memheap_Malloc_Chunk *pBinChunk;
-    unsigned int u;
+
     Asura_Mem::Set(&m_xMallocState, 0, 868u);
     Asura_Mem::Set(&m_xMallinfo, 0, 40u);
     m_bUpdateMallinfo = true;
@@ -2322,8 +2322,8 @@ void Asura_MemHeap::Wipe()
 
 
 
-    u = 1u;
-    for (; u < 96u; u = u + 1) {
+
+    for (unsigned int u = 1u; u < 96u; ++u) {
         pBinChunk = GetBinAt(u);
         pBinChunk->m_pxNextChunk = pBinChunk;
         pBinChunk->m_pxPrevChunk = pBinChunk;

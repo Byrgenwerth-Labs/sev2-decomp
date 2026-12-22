@@ -207,22 +207,22 @@ bool Asura_Chunk_Entity::Process(const char *pcChunkBuffer) const
                     bParseChunk = false;
                 }
             }
-        }
-
-        if (bParseChunk && !Project_Process(pcChunkBuffer))
-        {
-            Asura_Chunk_ChunkBuffer_Stream xStream(pcChunkBuffer);
-            bParseChunk = Asura_EntityClass_Registry::CreateServerEntityFromChunkStream(Classification, uGuid, xStream) != NULL;
-            ASURA_ASSERTF(bParseChunk, "Unknown entity type %s while loading chunk data, guid: %u", Asura_Network::GetEntityClassificationDesc(Classification), Guid);
-        }
 
 
-        if (dbg_bCheckGuardBytesForEveryChunkEntity)
-        {
-            Asura_MemoryManagement_System::CheckMallocGuardBytes();
+            if (bParseChunk && !Project_Process(pcChunkBuffer))
+            {
+                Asura_Chunk_ChunkBuffer_Stream xStream(pcChunkBuffer);
+                bParseChunk = Asura_EntityClass_Registry::CreateServerEntityFromChunkStream(Classification, uGuid, xStream) != NULL;
+                ASURA_ASSERTF(bParseChunk, "Unknown entity type %s while loading chunk data, guid: %u", Asura_Network::GetEntityClassificationDesc(Classification), Guid);
+            }
+
+
+            if (dbg_bCheckGuardBytesForEveryChunkEntity)
+            {
+                Asura_MemoryManagement_System::CheckMallocGuardBytes();
+            }
         }
     }
-
 
     if (!bParseChunk)
     {

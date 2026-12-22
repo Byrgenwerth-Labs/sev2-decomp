@@ -826,11 +826,11 @@ Asura_GUIMenu_ButtonSettings_Manager::~Asura_GUIMenu_ButtonSettings_Manager()
 // match: 0x00F7E790
 void Asura_GUIMenu_ButtonSettings_Manager::Initialise(unsigned int uMaxSettings)
 {
+    unsigned int u;
     if (uMaxSettings > 0 && !m_pxButtonSettings) {
 
-
         m_pxButtonSettings = new Asura_GUIMenu_ButtonSettings[uMaxSettings];
-        for (unsigned int u = 0; u < uMaxSettings; ++u) {
+        for (u = 0; u < uMaxSettings; ++u) {
             m_pxButtonSettings[u].m_uButtonAction = 0x10;
         }
     }
@@ -894,14 +894,14 @@ Asura_GUIMenu_ButtonSettings *Asura_GUIMenu_ButtonSettings_Manager::GetButtonSet
 // match: 0x00F7EDD0
 Asura_GUIMenu_ButtonSettings *Asura_GUIMenu_ButtonSettings_Manager::GetButtonSettingsDataFromKeyPress(unsigned int uButtonAcceptType)
 {
-    for (unsigned int u = 0; u < m_uNumButtonSettings; ++u) {
+    unsigned int u;
+    for (u = 0; u < m_uNumButtonSettings; ++u) {
         if (m_pxButtonSettings[u].m_uButtonAction == uButtonAcceptType) {
             return &m_pxButtonSettings[u];
         }
     }
     return NULL;
 }
-
 // match: 0x00F7EE60
 Asura_GUIMenu_ButtonSettings *Asura_GUIMenu_ButtonSettings_Manager::AddButtonSettingsData(unsigned int uButtonAcceptType)
 {
@@ -924,13 +924,13 @@ void Asura_GUIMenu_ButtonSettings_Manager::Execute(unsigned int uButtonAcceptTyp
 // match: 0x00F7EF80
 void Asura_GUIMenu_ButtonSettings_Manager::Execute(unsigned int uButtonAcceptType, int iArgument, bool bPlaySoundEffect) const
 {
-    for (unsigned int u = 0; u < m_uNumButtonSettings; ++u) {
+    unsigned int u;
+    for (u = 0; u < m_uNumButtonSettings; ++u) {
         if (m_pxButtonSettings[u].m_uButtonAction & uButtonAcceptType) {
             m_pxButtonSettings[u].m_xCommands.Execute(iArgument, bPlaySoundEffect);
         }
     }
 }
-
 
 
 

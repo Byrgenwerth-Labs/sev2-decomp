@@ -103,8 +103,8 @@ void Asura_ServerEntity_AnimPreviewObject::ReadFromChunkStream(Asura_Chunk_Strea
         m_xAnimList.Reserve(xHashIDList.GetSize());
 
 
-        for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xConstIt(xHashIDList.BeginIteration());
-             !xConstIt.IsDone(); xConstIt.Next()) {
+        Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xConstIt(xHashIDList.BeginIteration());
+        for (; !xConstIt.IsDone(); xConstIt.Next()) {
 
 
 

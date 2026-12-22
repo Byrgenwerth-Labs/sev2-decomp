@@ -242,9 +242,9 @@ bool Asura_VideoToTexture::Open_Internal(const char *szFilename, void *pPreBuffe
         m_ePlayerState = PLAYER_STATE_ERROR;
         return false;
     }
-
     Asura_LinkList<Asura_VideoToTexture *> &xVideoStorage = Asura_VideoToTexture_System::GetVideoStorage();
-    for (Asura_ListElt<Asura_VideoToTexture *> *pxElement = xVideoStorage.Front(); pxElement != NULL; pxElement = pxElement->Next()) {
+    Asura_ListElt<Asura_VideoToTexture *> *pxElement;
+    for (pxElement = xVideoStorage.Front(); pxElement != NULL; pxElement = pxElement->Next()) {
         Asura_VideoToTexture *pxData = pxElement->Data();
         unsigned int uState = pxData->GetPlayerState();
         if (this != pxData && uState >= PLAYER_STATE_FILE_OPENING && uState < PLAYER_STATE_DESTROYING) {
@@ -814,8 +814,8 @@ bool Asura_VideoToTexture::CreateSubmixVoices()
     if (piVoiceHandles == NULL) return false;
 
     Asura_LinkList_ConstIt<SpeakerProperty> xIt(m_xSpeakerPropertyList);
-    unsigned int uSubVoice = 0;
-    for (; !xIt.Done(); xIt.Next()) {
+
+    for (unsigned int uSubVoice = 0; !xIt.Done(); xIt.Next()) {
         SpeakerProperty xProp(*xIt.GetCurrent());
         int iThisSubmix = Asura_Audio_System::CreateSubmixVoice(true, false, 0);
         ASURA_ASSERT(iThisSubmix != ASURA_INVALID_HANDLE, "Can't create submix voice");

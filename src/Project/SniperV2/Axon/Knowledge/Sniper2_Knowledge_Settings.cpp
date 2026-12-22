@@ -358,15 +358,15 @@ float Sniper2_Knowledge_Settings::GetRangeForSoundType(unsigned int uSoundType) 
                 {
                     const float fHearingFootstepScale = pxAIDiff->GetParameterAsFloat(0x96246A9C, 1.0f);
                     fRange *= fHearingFootstepScale;
+                    break;
                 }
-                break;
             case AXON_SOUND_TYPE_GUNFIRE:
             case SNIPER2_SOUND_TYPE_SNIPER_FIRE:
                 {
                     const float fHearingGunfireScale = pxAIDiff->GetParameterAsFloat(0x09AB08C8, 1.0f);
                     fRange *= fHearingGunfireScale;
+                    break;
                 }
-                break;
             default:
                 break;
             }

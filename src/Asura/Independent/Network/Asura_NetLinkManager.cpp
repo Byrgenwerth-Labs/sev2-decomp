@@ -187,8 +187,8 @@ void Asura_NetLinkManager::Update()
             if (bFinished) {
                 SetStatus(ASURA_NETLINK_CONNECTED);
             }
+            break;
         }
-        break;
 
     case ASURA_NETLINK_CONNECTED:
         Update_Connected();
