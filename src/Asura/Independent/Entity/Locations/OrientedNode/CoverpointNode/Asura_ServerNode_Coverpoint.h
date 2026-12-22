@@ -2,10 +2,11 @@
 
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
 #include "Core/Asura_HashedList.h"
+
 class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Euler_3;
-template <typename T> class Asura_Hashed_List;
+
 class Asura_Vector_3;
 
 // vtable: 0x0194C9A0
@@ -14,15 +15,12 @@ public:
     enum {
         MAX_NUM_EMERGE_POINTS = 2,
     };
-    enum {
-        CURRENT_CHUNK_VERSION = 12,
-    };
-    struct DistanceData;
-    struct EmergePoint;
+
     struct DistanceData {
         /* 0x0000 */ unsigned char ucMax;
         /* 0x0001 */ unsigned char ucMin;
     };
+
     struct EmergePoint {
         /* 0x0000 */ Asura_Vector_3 m_xPosition;
         /* 0x000C */ Asura_Euler_3 m_xOrientation;
@@ -35,14 +33,16 @@ public:
         /* 0x0030 */ float m_fCosHalfHorizontalAngle;
         /* 0x0034 */ float m_fHalfVerticalAngle;
     };
+
     typedef Asura_ServerNode_OrientedNode PARENT;
+
     Asura_ServerNode_Coverpoint(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerNode_Coverpoint();
     static Asura_Entity *Create(unsigned int uGuid);
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    static Asura_Hashed_List<Asura_ServerNode_Coverpoint> *GetList();
+
     const Asura_Vector_3 &GetEmergePointPosition(unsigned int uEmergepointIndex) const;
     const Asura_Euler_3 &GetEmergePointOrientation(unsigned int uEmergepointIndex) const;
 
@@ -83,7 +83,7 @@ public:
 
 
 
-
+    static Asura_Hashed_List<Asura_ServerNode_Coverpoint> *GetList() { return &s_xValidCoverpointList; }
     // match: 0x01494C90
     static Asura_ServerNode_Coverpoint *FindEntity(unsigned int uGuid) { return s_xValidCoverpointList.FindEntity(uGuid); }
     void SetCoverDataNumSlices(unsigned int);
@@ -113,7 +113,7 @@ public:
     void EmergePoint_GetSliceAndSegmentFromDirection_UsingAngle(unsigned int uEmergePointIndex, Asura_Vector_3 &xTestDirection, int &iSlice, int &iSegment) const;
     void UpdateAngles();
     void RemoveFromHashedListIfValid();
-    Asura_ServerNode_Coverpoint::DistanceData ***GetEmergePointData() const;
+    DistanceData ***GetEmergePointData() const;
     static unsigned char s_ucMaxRange;
 protected:
     /* 0x0050 */ float m_fCosHalfHorizontalFOV;
@@ -140,12 +140,8 @@ protected:
             /* 0x0080:16 */ unsigned int m_usNearestWaypoint : 16;
         };
     };
-public:
-protected:
-    /* 0x0084 */ Asura_ServerNode_Coverpoint::EmergePoint m_axEmergePoint[2];
-    /* 0x00F4 */ bool m_abEmergePointValid[2];
-public:
-protected:
+    /* 0x0084 */ EmergePoint m_axEmergePoint[MAX_NUM_EMERGE_POINTS];
+    /* 0x00F4 */ bool m_abEmergePointValid[MAX_NUM_EMERGE_POINTS];
     /* 0x00F8 */ union {
         /* 0x0000 */ unsigned char m_ucEmergePointFlags;
         struct {
@@ -153,9 +149,9 @@ protected:
             /* 0x0000:1 */ unsigned int m_bIsValid : 1;
             /* 0x0000:2 */ unsigned int SpareBits_EmergePoint : 6;
         };
-    } m_aucEmergePointFlags[2];
-    /* 0x0100 */ Asura_ServerNode_Coverpoint::DistanceData **m_pxCoverPointDistanceData;
-    /* 0x0104 */ Asura_ServerNode_Coverpoint::DistanceData ***m_pxEmergePointDistanceData;
+    } m_aucEmergePointFlags[MAX_NUM_EMERGE_POINTS];
+    /* 0x0100 */ DistanceData **m_pxCoverPointDistanceData;
+    /* 0x0104 */ DistanceData ***m_pxEmergePointDistanceData;
     static unsigned int s_uNumValidCoverpoints;
     static unsigned int s_uCoverDataNumSlices;
     static unsigned int s_uCoverDataNumSegments;
@@ -164,5 +160,7 @@ protected:
     static float s_fCharacterEmergeHeightForLowCover;
 private:
     static Asura_Hashed_List<Asura_ServerNode_Coverpoint> s_xValidCoverpointList;
-public:
+    enum {
+        CURRENT_CHUNK_VERSION = 12,
+    };
 };

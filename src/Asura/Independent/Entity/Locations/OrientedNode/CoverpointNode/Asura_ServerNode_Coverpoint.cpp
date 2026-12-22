@@ -1472,7 +1472,7 @@ void Asura_ServerNode_Coverpoint::GetSliceAndSegmentFromDirection_UsingAngle(Asu
 
     float fTestAngle = Asura_Maths::ArcSine(fTheta);
 
-    fTestAngle = fTestAngle; // RULE-EXCEPTION: R17, the target stores fTestAngle back into itself
+    fTestAngle = fTestAngle; // RULE-EXCEPTION: R17, the bytes load and store fTestAngle in a statement of its own
 
     if (fTestAngle > m_fHalfVerticalFOV) {
 
@@ -1592,7 +1592,7 @@ void Asura_ServerNode_Coverpoint::EmergePoint_GetSliceAndSegmentFromDirection_Us
 
     float fTestAngle = Asura_Maths::ArcSine(fTheta);
 
-    fTestAngle = fTestAngle; // RULE-EXCEPTION: R17, the target stores fTestAngle back into itself
+    fTestAngle = fTestAngle; // RULE-EXCEPTION: R17, the bytes load and store fTestAngle in a statement of its own
 
     if (fTestAngle > fHalfVerticalAngle) {
 
