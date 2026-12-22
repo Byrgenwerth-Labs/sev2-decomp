@@ -203,7 +203,7 @@ public:
     bool IsLooping() const;
     bool IsReversed() const;
     bool ShouldTween() const { return (m_bTween | m_bAnimatedTween) != 0; }
-    bool ShouldAnimateTween() const { return m_bAnimatedTween; }
+    bool ShouldAnimateTween() const { return m_bAnimatedTween != 0; }
     bool HasShadow() const { return (m_uRenderFlags & 0x40000000) != 0x40000000; }
     bool HasNoCollisions() const { return (m_uContainerMeshFlags & 16) != 0; }
     bool IsIgnoreForLOS() const { return (m_uContainerMeshFlags & 32) != 0; }
@@ -268,20 +268,20 @@ public:
     Asura_Container_SoundEvent() : m_uSoundEventHash(0u), m_uSEFlags(0u) { }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EA5D80
     unsigned int GetSoundEventHash() const { return GetBlueprintParameter(0xEBEBFAEB, m_uSoundEventHash); }
+    // match: 0x00EA5430
     bool IsTransitionOnly() const { return GetBlueprintParameter(0x889EDA81, (m_uSEFlags & 1) != 0); }
+    // match: 0x00EA5A70
     bool IsUsingStrobe() const { return GetBlueprintParameter(0x1718B968, (m_uSEFlags & 2) != 0); }
+    // match: 0x00EA5AE0
     bool IsInvertingStrobe() const { return GetBlueprintParameter(0x4069DC77, (m_uSEFlags & 4) != 0); }
+    // match: 0x00EA5B50
     bool IsTriggerOnStrobe() const { return GetBlueprintParameter(0x18437D78, (m_uSEFlags & 8) != 0); }
 protected:
     /* 0x0014 */ unsigned int m_uSoundEventHash;
     /* 0x0018 */ unsigned int m_uSEFlags;
 };
-
-
-
-
-
 
 
 
@@ -606,13 +606,13 @@ public:
     /* 0x000C */ Asura_RGBA m_xCoronaColour;
     /* 0x001C */ unsigned int m_uCoronaFlags;
 };
-
 // pdbx: 0x24867, 52 bytes, vtable 0x0195E5F0
 class Asura_Container_Corona : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Corona;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB0D10
     bool HasNoDistanceFadeOut() const { return (m_xParam.m_uCoronaFlags & 1) != 0; }
     bool UsesVisibilityTest() const;
     bool IsUsingStrobe() const { return m_xParam.IsUsingStrobe(); }
@@ -646,13 +646,13 @@ public:
     /* 0x0058 */ float m_fCoronaAngleRange;
     /* 0x005C */ Asura_Container_Corona_Param m_xCoronaParam;
 };
-
 // pdbx: 0x24868, 144 bytes, vtable 0x0195E618
 class Asura_Container_LightShaft : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_LightShaft;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB2000
     bool IsUsingStrobe() const { return m_xParam.m_xCoronaParam.IsUsingStrobe(); }
     const Asura_Container_LightShaft_Param &GetParam() const { return m_xParam; }
     const Asura_Container_Corona_Param &GetCoronaParam() const { return m_xParam.m_xCoronaParam; }
@@ -696,13 +696,13 @@ public:
     /* 0x0050 */ float m_fDistFadeStart;
     /* 0x0054 */ float m_fDistFadeRange;
 };
-
 // pdbx: 0x24869, 124 bytes, vtable 0x0195E640
 class Asura_Container_Projector : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Projector;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB3410
     const Asura_Container_Projector_Param &GetParam() const { return m_xParam; }
     const Asura_ShadowParameters &GetShadowParam() const { return m_xShadowParam; }
 protected:
@@ -740,20 +740,19 @@ public:
     /* 0x0058 */ float m_fDistFadeStart;
     /* 0x005C */ float m_fDistFadeRange;
 };
-
 // pdbx: 0x2486A, 132 bytes, vtable 0x0195E668
 class Asura_Container_Photon : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Photon;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB4BB0
     const Asura_Container_Photon_Param &GetParam() const { return m_xParam; }
     const Asura_ShadowParameters &GetShadowParam() const { return m_xShadowParam; }
 protected:
     /* 0x0014 */ Asura_Container_Photon_Param m_xParam;
     /* 0x0074 */ Asura_ShadowParameters m_xShadowParam;
 };
-
 // pdbx: 0x2486B, 36 bytes, vtable 0x0195E08C
 class Asura_Container_Strobe : public Asura_Container {
 public:
@@ -761,6 +760,7 @@ public:
     Asura_Container_Strobe();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB5FF0
     float GetMinTimeOff() const { return GetBlueprintParameter(0x27C744F0, m_fMinTimeOff); }
     float GetMaxTimeOff() const { return GetBlueprintParameter(0x946F8D9E, m_fMaxTimeOff); }
     float GetMinTimeOn() const { return GetBlueprintParameter(0x4359023E, m_fMinTimeOn); }
@@ -771,7 +771,6 @@ protected:
     /* 0x001C */ float m_fMinTimeOn;
     /* 0x0020 */ float m_fMaxTimeOn;
 };
-
 // pdbx: 0xE3F0, 48 bytes
 class Asura_Container_GraphColour_Param {
 public:
@@ -779,6 +778,7 @@ public:
     void ResetToDefaults(bool bInitialiseGraphs);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, bool bExporting) const;
+    // match: 0x00EB6AC0
     bool IsFlickerEnabled() const { return (m_uFlags & 1) != 0; }
     bool IsColourEnabled() const { return (m_uFlags & 2) != 0; }
     bool IsRangeEnabled() const { return (m_uFlags & 4) != 0; }
@@ -788,28 +788,27 @@ public:
     /* 0x0008 */ Asura_Graph<Asura_RGBA> m_xColourRangeGraph;
     /* 0x001C */ Asura_Graph<float> m_xFlickerGraph;
 };
-
 // pdbx: 0xE3FD, 20 bytes
 class Asura_Container_GraphColour_Output {
 public:
+    // match: 0x00EA3F20
     Asura_Container_GraphColour_Output() { Reset(); }
     void Reset() { m_fIntensity = 1.0f; m_xColour.Set(1.0f, 1.0f, 1.0f, 1.0f); }
     Asura_Container_GraphColour_Output &operator*=(const Asura_Container_GraphColour_Output &xRight) { m_fIntensity *= xRight.m_fIntensity; m_xColour.m_fR *= xRight.m_xColour.m_fR; m_xColour.m_fG *= xRight.m_xColour.m_fG; m_xColour.m_fB *= xRight.m_xColour.m_fB; m_xColour.m_fA *= xRight.m_xColour.m_fA; return *this; }
     /* 0x0000 */ float m_fIntensity;
     /* 0x0004 */ Asura_RGBA m_xColour;
 };
-
 // pdbx: 0x2486C, 68 bytes, vtable 0x0195E690
 class Asura_Container_GraphColour : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_GraphColour;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB65A0
     const Asura_Container_GraphColour_Param &GetParam() const { return m_xParam; }
 protected:
     /* 0x0014 */ Asura_Container_GraphColour_Param m_xParam;
 };
-
 // pdbx: 0x2486D, 32 bytes, vtable 0x0195E18C
 class Asura_Container_Health : public Asura_Container {
 public:
@@ -817,6 +816,7 @@ public:
     Asura_Container_Health();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB7350
     float GetInitialHealth() const { return GetBlueprintParameter(0x19E0D6A0, m_fInitialHealth); }
     float GetMaxHealth() const { return GetBlueprintParameter(0x960CC0, m_fMaxHealth); }
     float GetEnergyAbsorption() const { return GetBlueprintParameter(0x1B29EF57, m_fEnergyAbsorption); }
@@ -861,7 +861,7 @@ public:
     float GetDrag() const { return GetBlueprintParameter(0x2F2D34, m_xParam.m_fDrag); }
     float GetAngularDrag() const { return GetBlueprintParameter(0x80C53A16, m_xParam.m_fAngularDrag); }
     float GetMass() const { return GetBlueprintParameter(0x3306F4, m_xParam.m_fMass); }
-    float GetInvMass() const;
+    float GetInvMass() const { const float fMass = GetMass(); return (fMass > 0.0f) ? 1.0f / fMass : 10.0f; } // match: 0x00EA18A0
 protected:
     /* 0x0014 */ Asura_Container_Physics_Param m_xParam;
 };
@@ -895,7 +895,6 @@ protected:
     /* 0x0018 */ float m_fInitialDelay;
     /* 0x001C */ float m_fRepeatInterval;
 };
-
 // pdbx: 0x24870, 52 bytes, vtable 0x0195E330
 class Asura_Container_LinearForce : public Asura_Container {
 public:
@@ -909,6 +908,7 @@ public:
     virtual ~Asura_Container_LinearForce();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EB86D0
     bool IsTransitionOnly() const { return (m_uLinearForceFlags & 1) != 0; }
     bool ShouldApplyToOtherEntities() const { return (m_uLinearForceFlags & 2) != 0; }
     bool ShouldApplyToThisEntity() const { return (m_uLinearForceFlags & 4) != 0; }
@@ -924,7 +924,6 @@ protected:
     /* 0x0020 */ float m_fSphericalVolumeRadius;
     /* 0x0024 */ Asura_VolumeGroup m_xVolumeGroup;
 };
-
 // pdbx: 0xE473, 28 bytes
 class Asura_Container_Constraint_Param {
 public:
@@ -932,6 +931,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetFlags() const;
+    // match: 0x00EB9D40
     float GetHealth() const { return m_fHealth; }
     float GetImpulseThreshold() const;
     float GetSeparationLimit() const;
@@ -987,7 +987,6 @@ protected:
     /* 0x0030 */ unsigned int m_uMeshGroupAHash;
     /* 0x0034 */ unsigned int m_uMeshGroupBHash;
 };
-
 // pdbx: 0x24873, 52 bytes, vtable 0x0195E48C
 class Asura_Container_OneBodyConstraint : public Asura_Container_BaseConstraint {
 public:
@@ -996,11 +995,11 @@ public:
     virtual ~Asura_Container_OneBodyConstraint();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EBB560
     unsigned int GetMeshGroupHash() const { return m_uMeshGroupHash; }
 protected:
     /* 0x0030 */ unsigned int m_uMeshGroupHash;
 };
-
 // pdbx: 0x24874, 40 bytes, vtable 0x0195E504
 class Asura_Container_WaypointBlocker : public Asura_Container {
 public:
@@ -1010,6 +1009,7 @@ public:
     virtual ~Asura_Container_WaypointBlocker();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00EBBA50
     const Asura_VolumeGroup &GetVolumeGroup() const { return m_xVolumeGroup; }
     bool IsUsingVolumeGroup() const;
     unsigned int GetWaypointBlockerFlags() const { return m_uWaypointBlockerFlags; }

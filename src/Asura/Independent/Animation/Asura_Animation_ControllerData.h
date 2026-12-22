@@ -29,7 +29,8 @@ public:
     void UpdateZerothBone(const Asura_Animation *pxAnim);
     void UpdateVelocities(const Asura_Animation *pxAnim);
     void UpdateAnimFlags(const Asura_Animation *pxAnim);
-    unsigned int GetTimerUpdateStamp() const;
+    // match: 0x00EA3900
+    unsigned int GetTimerUpdateStamp() const { return m_uTimerUpdateStamp; }
     unsigned int GetBonesUpdateStamp() const;
     unsigned int GetBoneZeroUpdateStamp() const;
     unsigned int GetVelocityUpdateStamp() const;
@@ -38,7 +39,6 @@ public:
     Asura_AnimationController_Group &GetRootControllerGroup() { return *m_pxRootControllerGroup; }
     // match: 0x00B75B30
     const Asura_AnimationController_Group &GetRootControllerGroup() const { return *m_pxRootControllerGroup; }
-
 
 
 

@@ -35,9 +35,11 @@ public:
     static Asura_ServerContainerInstance *CreateServerInstance(const Asura_Container &xContainer, Asura_ServerContainerInstance_Interface &xInterface, Asura_ServerContainerInstance *pxParent);
     static Asura_ClientEntity_Container *CreateClientEntity();
     static Asura_ServerEntity_Container *CreateServerEntity(unsigned int uGuid);
+    // match: 0x00EC7A80
     static Asura_ContainerRegistry &GetInstance() { static Asura_ContainerRegistry s_xInstance; return s_xInstance; }
     static int MapClassificationToIndex(unsigned int uClassification);
 private:
+    // match: 0x00EC7AF0
     Asura_ContainerRegistry() : m_pfnClientEntityCreateFn(NULL), m_pfnServerEntityCreateFn(NULL) { }
 public:
 private:
@@ -45,8 +47,6 @@ private:
     /* 0x0180 */ Asura_ClientEntity_Container *(__cdecl *m_pfnClientEntityCreateFn)();
     /* 0x0184 */ Asura_ServerEntity_Container *(__cdecl *m_pfnServerEntityCreateFn)(unsigned int);
 };
-
-
 
 
 

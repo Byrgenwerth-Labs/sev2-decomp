@@ -864,27 +864,27 @@ template <typename T> Asura_Graph_Point<T> *Asura_Graph<T>::GetControlPoints() c
 
 
 
+// match: 0x00EBD250
+template <typename T>
+T Asura_Graph<T>::GetMaxDiscreteValue(const float fGraphProportion) const
+{
+    ASURA_ASSERT(m_uNumberOfDiscreteSamples > 0, "No samples");
+    T tMax = GetDiscreteSample(0);
+    const unsigned int uLastSample = Asura_Maths::FloatToInt_Chop((m_uNumberOfDiscreteSamples - 1) * fGraphProportion);
+
+    for (unsigned int u = 1; u <= uLastSample; u++)
+    {
+        tMax = Asura_Maths::Max<T>(tMax, GetDiscreteSample(u));
+    }
+
+    if (fGraphProportion < 1.0f)
+    {
+        tMax = Asura_Maths::Max<T>(tMax, GetValueAtTime_Discrete(fGraphProportion));
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00DBCE60
+    return tMax;
+}
 template <typename T>
 T Asura_Graph<T>::GetAreaUnderGraph(float fEndX) const
 {

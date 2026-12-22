@@ -11,19 +11,19 @@ class Asura_Quat;
 template <typename T> class Asura_TrackingHandlePool;
 template <typename T> class Asura_TrackingHandlePool_Iterator;
 class Asura_Vector_3;
-
-// pdbx: 0x126AC, 4 bytes, vtable 0x0195C2D0
+// vtable: 0x0195C2D0
 class Asura_PhotonFunctor {
 public:
-    virtual ~Asura_PhotonFunctor(); // vtable +0x00
+    // match: 0x00EB4420
+    virtual ~Asura_PhotonFunctor() { } // match: 0x00EB4420 // vtable +0x00
     virtual void Execute(Asura_Photon &) = 0; // vtable +0x04
 protected:
-    Asura_PhotonFunctor();
+    // match: 0x00EB4360
+    Asura_PhotonFunctor() { }
 private:
     Asura_PhotonFunctor(const Asura_PhotonFunctor &);
     Asura_PhotonFunctor &operator=(const Asura_PhotonFunctor &);
 };
-
 // pdbx: 0x249F1, 460 bytes
 class Asura_Photon {
 public:
@@ -89,11 +89,11 @@ public:
     const float *GetRGB() const;
     bool IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const;
     bool IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const;
-    void SetIsProjector(bool bEnable);
+    // match: 0x00EB4220
+    void SetIsProjector(bool bEnable) { m_bIsProjector = bEnable; m_bBBValid = false; }
     void SetIsSpotLight(bool);
     void SetAngularFalloff(float fInnerAngle, float fOuterAngle);
     float GetAngularFalloffScale() const;
-
     // match: 0x00DB5420
     const Asura_Vector_3 &GetPosition() const {
         return m_xPosition;
@@ -235,8 +235,8 @@ public:
 
 
 
-
-    void SetPreRenderFunctor(Asura_PhotonFunctor *pxFunctor);
+    // match: 0x00EB4290
+    void SetPreRenderFunctor(Asura_PhotonFunctor *pxFunctor) { m_pxPreRenderFunctor = pxFunctor; }
     // match: 0x01027CB0
     void ExecutePreRenderFunctor() { if (m_pxPreRenderFunctor) m_pxPreRenderFunctor->Execute(*this); }
     // match: 0x01028C60
@@ -297,7 +297,8 @@ public:
     void SetFalloffTextureIndex(int);
     void SetDetailTextureIndex(int);
     void SetScale(float);
-    void SetIntensity(float fIntensity);
+    // match: 0x00EB3EC0
+    void SetIntensity(float fIntensity) { m_fIntensity = fIntensity; }
     void UpdateUVs();
     void UpdateVertices();
     bool PointInFrustum(Asura_Vector_3 xPoint, float fThresholdDist) const;
@@ -306,7 +307,6 @@ public:
     int GetTextureIndex() const;
     int GetDetailTextureIndex() const;
     int GetFalloffTextureIndex() const;
-
 
 
 

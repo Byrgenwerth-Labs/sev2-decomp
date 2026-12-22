@@ -63,17 +63,17 @@ public:
     Asura_Container_ClientFunctor() { }
     virtual void Process(const Asura_ClientContainerInstance *) = 0; // vtable +0x08
 };
-
-// pdbx: 0x127C4, 8 bytes, vtable 0x0195ACB8
+// vtable: 0x0195ACB8
 class Asura_Container_ClientFunctor_NonConst : public Asura_Container_Functor {
 public:
+    // match: 0x00E9F070
     Asura_Container_ClientFunctor_NonConst() { }
     virtual void Process(Asura_ClientContainerInstance *) = 0; // vtable +0x08
 };
-
-// pdbx: 0x127D4, 12 bytes, vtable 0x0195CED4
+// vtable: 0x0195CED4
 class Asura_Container_ClientFunctor_SetExternallyControlled : public Asura_Container_ClientFunctor_NonConst {
 public:
+    // match: 0x00EBD120
     Asura_Container_ClientFunctor_SetExternallyControlled(bool bExternallyControlled) : m_bExternallyControlled(bExternallyControlled) { }
 private:
     Asura_Container_ClientFunctor_SetExternallyControlled();
@@ -106,12 +106,12 @@ private:
     /* 0x0008 */ unsigned int m_uContextHash;
     Asura_ContainerIdentifier_ClientInstance &operator=(const Asura_ContainerIdentifier_ClientInstance &);
 };
-
 // pdbx: 0x127F4, 28 bytes
 class Asura_ContainerInstance_Properties {
 public:
     Asura_ContainerInstance_Properties(Asura_ClientEntity_Container *pxOwner, unsigned int uEntityGuid) : m_iNumRenderShadow(0), m_iNumPhysics(0), m_iNumDynamicPhysics(0), m_iNumLOS(0), m_uNumHealthInstances(0u), m_pxOwner(pxOwner), m_uEntityGuid(uEntityGuid) { }
     bool AddDynamicPhysics(Asura_Physics_Object *pxPhysics, unsigned int uUniqueID_Storage, unsigned int uUniqueID_Mesh, bool bShouldInitFromShared, bool bCullingAllowed);
+    // match: 0x00E9E1C0
     unsigned int GetOwnerGuid() const { return m_uEntityGuid; }
     /* 0x0000 */ int m_iNumRenderShadow;
     /* 0x0004 */ int m_iNumPhysics;
@@ -122,14 +122,14 @@ private:
     /* 0x0014 */ Asura_ClientEntity_Container *const m_pxOwner;
     /* 0x0018 */ const unsigned int m_uEntityGuid;
 };
-
-// pdbx: 0x12685, 96 bytes, vtable 0x0195A8E0
+// vtable: 0x0195A8E0
 class Asura_ClientContainerInstance : public Asura_ContainerInstance {
 public:
     friend class Asura_Container_System; // guess: Asura_Container_System::DestroyClientInstance (0x00EECF40 +0x0135) deletes through the protected destructor
     typedef Asura_ContainerInstance PARENT;
     unsigned int GetContainerHash() const;
     unsigned int GetClassification() const;
+    // match: 0x00EA2310
     unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     unsigned int GetClassificationSkipAttachment() const;
     virtual bool ChangeState(const Asura_Container_InputState &xInputState) { return true; } // vtable +0x08
@@ -231,13 +231,13 @@ protected:
     /* 0x0030 */ Asura_Vector_3 m_xCachedPosition;
     /* 0x003C */ Asura_Matrix_3x3 m_xCachedOrientation;
 };
-
-// pdbx: 0x249F5, 148 bytes, vtable 0x0195ACC8
+// vtable: 0x0195ACC8
 class Asura_ClientContainerInstance_Mesh : public Asura_ClientContainerInstance {
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Mesh ContainerType;
     Asura_ClientContainerInstance_Mesh(const Asura_Container_Mesh &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent);
+    // match: 0x00E9F490
     virtual Asura_Animation *GetAnimation() const { return m_pxAnimation; }
     const Asura_Physics_Object *GetPhysicsObject() const { return m_pxPhysicsObject; }
     Asura_Physics_Object *GetPhysicsObject() { return m_pxPhysicsObject; }
@@ -300,8 +300,7 @@ protected:
     /* 0x008C */ float m_fCreatedLocalTime;
     /* 0x0090 */ ASURA_PHYSICS_OBJECT_TYPE m_ePhysicsTypeBeforeExternalControl;
 };
-
-// pdbx: 0x1290E, 100 bytes, vtable 0x0195AFC8
+// vtable: 0x0195AFC8
 class Asura_ClientContainerInstance_SoundEvent : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_SoundEvent>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -311,6 +310,7 @@ public:
     virtual void TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData);
+    // match: 0x00EA5BC0
     const Asura_Container_SoundEvent &GetContainer() const { return static_cast<const Asura_Container_SoundEvent &>(m_xContainer); }
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
     virtual void OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, bool bInformParent);
@@ -324,7 +324,7 @@ protected:
     /* 0x0060 */ int m_iSoundEventHandle;
 };
 
-// pdbx: 0x128B7, 256 bytes, vtable 0x0195B138
+// vtable: 0x0195B138
 class Asura_ClientContainerInstance_Collection : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Collection>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -462,8 +462,7 @@ protected:
     /* 0x00E8 */ Asura_Vector_3 m_xSharedPosition_Centre;
     /* 0x00F4 */ Asura_Vector_3 m_xSharedPosition_Pivot;
 };
-
-// pdbx: 0x2375E, 112 bytes, vtable 0x0195B8E8
+// vtable: 0x0195B8E8
 class Asura_ClientContainerInstance_Attachment : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Attachment>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -478,6 +477,7 @@ public:
     virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, unsigned int uRenderFlags) const;
     virtual bool GetTightBoundingSphere(float &fRadius, Asura_Vector_3 &xCentre) const;
     virtual bool GetCoarseBoundingSphere(float &fRadius, Asura_Vector_3 &xCentre) const;
+    // match: 0x00EAD270
     virtual bool GetRenderAABB(Asura_Bounding_Box &xAABB) const { return m_pxChild == NULL ? false : m_pxChild->GetRenderAABB(xAABB); }
     virtual void Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData);
     virtual bool FindMarkerPoint(Asura_ClientContainerInstance_Attachment *pxAttachment);
@@ -520,8 +520,7 @@ protected:
     /* 0x0068 */ unsigned int m_iMarkerIndex;
     /* 0x006C */ Asura_AnimationAttachment_ContainerInstance_Internal *m_pxAnimAttachment;
 };
-
-// pdbx: 0x129CB, 104 bytes, vtable 0x0195BC00
+// vtable: 0x0195BC00
 class Asura_ClientContainerInstance_PFX : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_PFX>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -531,6 +530,7 @@ public:
     virtual void TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData);
+    // match: 0x00EAFA20
     const Asura_Container_PFX &GetContainer() const { return static_cast<const Asura_Container_PFX &>(m_xContainer); }
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
     virtual void OnEffectFinished(); // vtable +0xA0
@@ -545,11 +545,11 @@ protected:
     /* 0x0060 */ unsigned int m_uEffectID;
     /* 0x0064 */ bool m_bTeleport;
 };
-
-// pdbx: 0x129E5, 104 bytes, vtable 0x0195BD20
+// vtable: 0x0195BD20
 class Asura_ClientContainerInstance_Corona : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Corona>; // guess: its CreateInstance calls the protected constructor
 public:
+    // vtable: 0x0195BF00
     class PreRenderFunctor : public Asura_CoronaFunctor {
     public:
         PreRenderFunctor(Asura_ClientContainerInstance_Corona &xInstance) : m_xIdentifier(xInstance, 0u) { }
@@ -580,11 +580,11 @@ protected:
     /* 0x0060 */ int m_iCoronaHandle;
     /* 0x0064 */ Asura_ClientContainerInstance_Corona::PreRenderFunctor *m_pxPreRenderFunctor;
 };
-
-// pdbx: 0x12A10, 104 bytes, vtable 0x0195BF18
+// vtable: 0x0195BF18
 class Asura_ClientContainerInstance_LightShaft : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_LightShaft>; // guess: its CreateInstance calls the protected constructor
 public:
+    // vtable: 0x0195C0E8
     class PreRenderFunctor : public Asura_LightShaftFunctor {
     public:
         PreRenderFunctor(Asura_ClientContainerInstance_LightShaft &xInstance) : m_xIdentifier(xInstance, 0u) { }
@@ -616,11 +616,11 @@ protected:
     /* 0x0060 */ Asura_LightShaft *m_pxLightShaft;
     /* 0x0064 */ Asura_ClientContainerInstance_LightShaft::PreRenderFunctor *m_pxPreRenderFunctor;
 };
-
-// pdbx: 0x12A3B, 104 bytes, vtable 0x0195C100
+// vtable: 0x0195C100
 class Asura_ClientContainerInstance_Projector : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Projector>; // guess: its CreateInstance calls the protected constructor
 public:
+    // vtable: 0x0195C2C4
     class PreRenderFunctor : public Asura_PhotonFunctor {
     public:
         PreRenderFunctor(Asura_ClientContainerInstance_Projector &xInstance) : m_xIdentifier(xInstance, 0u) { }
@@ -653,11 +653,11 @@ protected:
     /* 0x0060 */ Asura_Photon *m_pxProjector;
     /* 0x0064 */ Asura_ClientContainerInstance_Projector::PreRenderFunctor *m_pxPreRenderFunctor;
 };
-
-// pdbx: 0x12A66, 104 bytes, vtable 0x0195C2E8
+// vtable: 0x0195C2E8
 class Asura_ClientContainerInstance_Photon : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Photon>; // guess: its CreateInstance calls the protected constructor
 public:
+    // vtable: 0x0195C48C
     class PreRenderFunctor : public Asura_PhotonFunctor {
     public:
         PreRenderFunctor(Asura_ClientContainerInstance_Photon &xInstance) : m_xIdentifier(xInstance, 0u) { }
@@ -690,13 +690,13 @@ protected:
     /* 0x0060 */ Asura_Photon *m_pxPhoton;
     /* 0x0064 */ Asura_ClientContainerInstance_Photon::PreRenderFunctor *m_pxPreRenderFunctor;
 };
-
-// pdbx: 0x12A8A, 96 bytes, vtable 0x0195C4A0
+// vtable: 0x0195C4A0
 class Asura_ClientContainerInstance_Strobe : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Strobe>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Strobe ContainerType;
+    // match: 0x00EB5D10
     virtual void SetStrobe(bool bStrobeOn) { }
     virtual void Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData);
     const Asura_Container_Strobe &GetContainer() const { return static_cast<const Asura_Container_Strobe &>(m_xContainer); }
@@ -706,8 +706,7 @@ protected:
     virtual ~Asura_ClientContainerInstance_Strobe();
     virtual void OnTimerExpired(unsigned int uContextHash);
 };
-
-// pdbx: 0x12AA0, 128 bytes, vtable 0x0195C568
+// vtable: 0x0195C568
 class Asura_ClientContainerInstance_GraphColour : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_GraphColour>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -716,6 +715,7 @@ public:
     const Asura_Container_GraphColour_Param &GetParam() const;
     virtual bool GetGraphColour(Asura_Container_GraphColour_Output &xOutput);
     virtual bool GetGraphColour(Asura_Container_GraphColour_Output &xCurrent, Asura_Container_GraphColour_Output &xMin, Asura_Container_GraphColour_Output &xMax, bool bGetFinalStateMinMax);
+    // match: 0x00EB65E0
     const Asura_Container_GraphColour &GetContainer() const { return static_cast<const Asura_Container_GraphColour &>(m_xContainer); }
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
 protected:
@@ -726,14 +726,14 @@ protected:
     /* 0x0068 */ unsigned int m_uCacheFrameNumber;
     /* 0x006C */ Asura_Container_GraphColour_Output m_xCacheOutput;
 };
-
-// pdbx: 0x128F7, 100 bytes, vtable 0x0195C638
+// vtable: 0x0195C638
 class Asura_ClientContainerInstance_Health : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Health>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Health ContainerType;
     virtual void Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData);
+    // match: 0x00EA75A0
     bool IsOff() const { return GetFlag(32u); }
     float GetHealthPercent() const;
     float GetHealth() const { return m_fHealth; }
@@ -749,21 +749,20 @@ protected:
     virtual void SetParam_Float(float fValue) { SetHealth(fValue); }
     /* 0x0060 */ float m_fHealth;
 };
-
-// pdbx: 0x12958, 96 bytes, vtable 0x0195C700
+// vtable: 0x0195C700
 class Asura_ClientContainerInstance_Physics : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Physics>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Physics ContainerType;
+    // match: 0x00EA19B0
     const Asura_Container_Physics &GetContainer() const { return static_cast<const Asura_Container_Physics &>(m_xContainer); }
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
 protected:
     Asura_ClientContainerInstance_Physics(const Asura_Container_Physics &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent);
     virtual ~Asura_ClientContainerInstance_Physics() { }
 };
-
-// pdbx: 0x12AB3, 96 bytes, vtable 0x0195C7D0
+// vtable: 0x0195C7D0
 class Asura_ClientContainerInstance_Blueprint : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Blueprint>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -771,20 +770,21 @@ public:
     typedef Asura_Container_Blueprint ContainerType;
     unsigned int GetBlueprintTypeHash() const;
     unsigned int GetBlueprintHash() const;
+    // match: 0x00EABAA0
     const Asura_Container_Blueprint &GetContainer() const { return static_cast<const Asura_Container_Blueprint &>(m_xContainer); }
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
 protected:
     Asura_ClientContainerInstance_Blueprint(const Asura_Container_Blueprint &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent);
     virtual ~Asura_ClientContainerInstance_Blueprint() { }
 };
-
-// pdbx: 0x12AC7, 96 bytes, vtable 0x0195C890
+// vtable: 0x0195C890
 class Asura_ClientContainerInstance_RadialForce : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_RadialForce>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_RadialForce ContainerType;
     virtual void Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData);
+    // match: 0x00EB80D0
     const Asura_Container_RadialForce &GetContainer() const { return static_cast<const Asura_Container_RadialForce &>(m_xContainer); }
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
     virtual void OnTimerExpired(unsigned int uContextHash);
@@ -792,8 +792,7 @@ protected:
     Asura_ClientContainerInstance_RadialForce(const Asura_Container_RadialForce &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent);
     virtual ~Asura_ClientContainerInstance_RadialForce() { }
 };
-
-// pdbx: 0x12AE2, 116 bytes, vtable 0x0195C960
+// vtable: 0x0195C960
 class Asura_ClientContainerInstance_LinearForce : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_LinearForce>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -802,6 +801,7 @@ public:
     virtual void Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData);
     virtual void TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
+    // match: 0x00EB8910
     const Asura_Container_LinearForce &GetContainer() const { return static_cast<const Asura_Container_LinearForce &>(m_xContainer); }
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
     virtual void OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, bool bInformParent);
@@ -814,8 +814,7 @@ protected:
     /* 0x0060 */ Asura_VolumeGroup m_xAbsoluteVolumeGroup;
     /* 0x0070 */ bool m_bVolumesNeedUpdate;
 };
-
-// pdbx: 0x12AFB, 104 bytes, vtable 0x0195CA40
+// vtable: 0x0195CA40
 class Asura_ClientContainerInstance_BaseConstraint : public Asura_ClientContainerInstance {
 public:
     typedef Asura_ClientContainerInstance PARENT;
@@ -832,18 +831,19 @@ protected:
     virtual void InitialiseConstraint(const Asura_Vector_3 &, const Asura_Matrix_3x3 &) = 0; // vtable +0xA0
     int GetPhysicsHandle(unsigned int uMeshGroupHash, unsigned int uIndex) const;
     virtual const Asura_Physics_Constraint *FindBaseConstraint() const = 0; // vtable +0xA4
+    // match: 0x00EB9DC0
     virtual void SetParam_Float(float fValue) { SetHealth(fValue); }
     void SetHealth(float fHealth);
     /* 0x0060 */ int m_iConstraintHandle;
     /* 0x0064 */ float m_fHealthOnCreation;
 };
-
-// pdbx: 0x12B11, 104 bytes, vtable 0x0195CB60
+// vtable: 0x0195CB60
 class Asura_ClientContainerInstance_TwoBodyConstraint : public Asura_ClientContainerInstance_BaseConstraint {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_TwoBodyConstraint>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance_BaseConstraint PARENT;
     typedef Asura_Container_TwoBodyConstraint ContainerType;
+    // match: 0x00EBAD60
     const Asura_Container_TwoBodyConstraint &GetContainer() const { return static_cast<const Asura_Container_TwoBodyConstraint &>(m_xContainer); }
     Asura_Physics_Constraint_TwoBody *FindConstraint() const;
 protected:
@@ -854,13 +854,13 @@ protected:
     virtual const Asura_Physics_Constraint *FindBaseConstraint() const { return FindConstraint(); }
     void CopyDataFromServerInstance(Asura_Physics_Constraint_TwoBody *pxConstraint);
 };
-
-// pdbx: 0x12B25, 104 bytes, vtable 0x0195CCD0
+// vtable: 0x0195CCD0
 class Asura_ClientContainerInstance_OneBodyConstraint : public Asura_ClientContainerInstance_BaseConstraint {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_OneBodyConstraint>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance_BaseConstraint PARENT;
     typedef Asura_Container_OneBodyConstraint ContainerType;
+    // match: 0x00EBB5A0
     const Asura_Container_OneBodyConstraint &GetContainer() const { return static_cast<const Asura_Container_OneBodyConstraint &>(m_xContainer); }
     Asura_Physics_Constraint_OneBody *FindConstraint() const;
 protected:
@@ -870,8 +870,7 @@ protected:
     virtual void InitialiseConstraint(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual const Asura_Physics_Constraint *FindBaseConstraint() const { return FindConstraint(); }
 };
-
-// pdbx: 0x12B3B, 116 bytes, vtable 0x0195CDA0
+// vtable: 0x0195CDA0
 class Asura_ClientContainerInstance_WaypointBlocker : public Asura_ClientContainerInstance {
     friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_WaypointBlocker>; // guess: its CreateInstance calls the protected constructor
 public:
@@ -881,17 +880,18 @@ public:
     virtual void TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, bool bInformParent);
+    // match: 0x00EBBA90
     const Asura_Container_WaypointBlocker &GetContainer() const { return static_cast<const Asura_Container_WaypointBlocker &>(m_xContainer); }
     const Asura_VolumeGroup &GetWorldSpaceVolumeGroup();
     virtual void DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const;
 protected:
     Asura_ClientContainerInstance_WaypointBlocker(const Asura_Container_WaypointBlocker &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent);
+    // match: 0x00EBB6E0
     virtual ~Asura_ClientContainerInstance_WaypointBlocker() { }
     void UpdateVolumePosition();
     /* 0x0060 */ Asura_VolumeGroup m_xAbsoluteVolumeGroup;
     /* 0x0070 */ bool m_bVolumesNeedUpdate;
 };
-
 // pdbx: 0x12632, 52 bytes
 class Asura_ContainerInterface_ClientInstance {
 public:
@@ -917,6 +917,7 @@ public:
     Asura_ClientContainerInstance *GetRootInstance();
     const Asura_ClientContainerInstance *GetRootInstance() const;
     void SetEventContext(Asura_EventContextCollection *pxEventContext) { m_pxEventContext = pxEventContext; }
+    // match: 0x00EA9250
     Asura_EventContextCollection *GetEventContext() { return m_pxEventContext; }
     void InitialiseEventContext();
     void SetClientEntity(Asura_ClientEntity_Container *pxClientEntity) { m_pxClientEntity = pxClientEntity; }
@@ -939,7 +940,6 @@ private:
     /* 0x0031 */ bool m_bIsToolsEntity;
     Asura_ContainerInterface_ClientInstance &operator=(const Asura_ContainerInterface_ClientInstance &);
 };
-
 // pdbx: 0x24A0C, 52 bytes, vtable 0x0196381C
 class Asura_Container_ClientFunctor_GetBlockedLinks : public Asura_Container_ClientFunctor_NonConst {
 public:
@@ -962,14 +962,14 @@ private:
 };
 
 // guess: Asura_Container_ClientFunctor_SetIgnorePhysics: out-of-line functions in Asura_ClientContainerInstance.cpp (4)
-// pdbx: 0x1F1DD, 12 bytes, vtable 0x0195ACA8
+// vtable: 0x0195ACA8
 class Asura_Container_ClientFunctor_SetIgnorePhysics : public Asura_Container_ClientFunctor_NonConst {
 public:
     Asura_Container_ClientFunctor_SetIgnorePhysics(bool bIgnore);
     virtual void Process(Asura_ClientContainerInstance *pxEntry);
     virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
 private:
-    void ProcessMesh(Asura_ClientContainerInstance_Mesh *pxMesh);
+    void ProcessMesh(Asura_ClientContainerInstance_Mesh *const pxMesh);
     /* 0x0008 */ bool m_bIgnore;
 };
 

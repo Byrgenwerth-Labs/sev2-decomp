@@ -187,6 +187,7 @@ public:
     Asura_EventContext_ClientContainerInstance() : m_pxInstance(NULL) {}
     // match: 0x00F0DBD0
     Asura_EventContext_ClientContainerInstance(const Asura_EventContext_ClientContainerInstance &xOther) : Asura_EventContext(xOther), m_pxInstance(xOther.m_pxInstance) {}
+    // match: 0x00EA9C10
     void SetInstance(Asura_ClientContainerInstance *pxInstance) { m_pxInstance = pxInstance; }
     // match: 0x00EFDD30
     Asura_ClientContainerInstance *GetInstance() { return m_pxInstance; }
@@ -198,7 +199,6 @@ public:
 private:
     Asura_EventContext_ClientContainerInstance &operator=(const Asura_EventContext_ClientContainerInstance &);
 };
-
 
 
 

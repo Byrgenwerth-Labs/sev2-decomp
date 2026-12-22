@@ -8,7 +8,7 @@ class Asura_LightShaft;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
-// pdbx: 0x1278B, 4 bytes, vtable 0x0195C0F4
+// vtable: 0x0195C0F4
 class Asura_LightShaftFunctor {
 public:
 
@@ -35,15 +35,15 @@ public:
 
 
 
-
-    virtual ~Asura_LightShaftFunctor(); // vtable +0x00
+    // match: 0x00EB2C40
+    virtual ~Asura_LightShaftFunctor() { } // match: 0x00EB2C40 // vtable +0x00
     virtual void Execute(Asura_LightShaft &) = 0; // vtable +0x04
 protected:
 
 
 
-
-    Asura_LightShaftFunctor();
+    // match: 0x00EB2B80
+    Asura_LightShaftFunctor() { }
 private:
     Asura_LightShaftFunctor(const Asura_LightShaftFunctor &);
     Asura_LightShaftFunctor &operator=(const Asura_LightShaftFunctor &);
@@ -149,8 +149,8 @@ public:
     void UpdateBoundingBox();
     void Render();
 
-
-    void SetPreRenderFunctor(Asura_LightShaftFunctor *pxFunctor);
+    // match: 0x00EB2AB0
+    void SetPreRenderFunctor(Asura_LightShaftFunctor *pxFunctor) { m_pxPreRenderFunctor = pxFunctor; }
 private:
     /* 0x0000 */ int m_iHandle;
     /* 0x0004 */ Asura_Vector_3 m_xPos;

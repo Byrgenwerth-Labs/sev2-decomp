@@ -36,6 +36,7 @@ public:
     void RemoveClassification(const ASURA_CONTAINER_CLASSIFICATION);
     void SetClassificationBits(const unsigned int uClassificationBits) { m_uValidityFlags |= 2; m_uClassificationBits = uClassificationBits; }
     void ResetClassification();
+    // match: 0x00E9BD50
     unsigned int GetClassificationBits() const { if (m_bClassificationBitsValid) { return m_uClassificationBits; } else { return 0xFFFFFFFF; } }
     bool GetClassificationBits(unsigned int &) const;
 private:
@@ -49,7 +50,6 @@ private:
         };
     };
 };
-
 // pdbx: 0xE4ED, 8 bytes, vtable 0x0191FC1C
 class Asura_Container_Functor {
 public:
@@ -66,11 +66,11 @@ protected:
 private:
     Asura_Container_Functor &operator=(const Asura_Container_Functor &);
 };
-
 // pdbx: 0xE502, 4 bytes
 class Asura_Container_Handle {
     static const unsigned int uInvalidValue;
 public:
+    // match: 0x00EBBCD0
     Asura_Container_Handle() : m_uValue(0xFFFFFFFF) { }
     Asura_Container_Handle(const unsigned int);
     Asura_Container_Handle(const Asura_Container_Handle &xOther) : m_uValue(xOther.m_uValue) { }
@@ -85,37 +85,47 @@ public:
     Asura_Container_Handle &operator++(int) { Increment(1u); return *this; }
     bool IsInvalid() const;
     bool IsValid() const { return m_uValue != 0xFFFFFFFF; }
+    // match: 0x00EBCFD0
     unsigned int GetValue() const { return m_uValue; }
 private:
     /* 0x0000 */ unsigned int m_uValue;
     void Increment(const unsigned int uAmount) { m_uValue += uAmount; while (m_uValue == 0xFFFFFFFF) { m_uValue += uAmount; } }
 };
-
-// pdbx: 0xE51E, 28 bytes, vtable 0x0195A9A0
+// vtable: 0x0195A9A0
 class Asura_ContainerInstance {
 public:
     bool CanTraverse(const Asura_ContainerTraversalFlags &xFlags) const { return m_xTraversalFlags.CanTraverse(xFlags); }
     virtual void DebugRender(const unsigned int, Asura_Vector_2 &) const = 0; // vtable +0x00
     void DebugRender_DefaultBase(Asura_Vector_2 &xTextPosition, const char *szElementName, bool bOff) const;
+    // match: 0x00EA7AB0
     void SetUniqueID(const unsigned int uUniqueID) { m_uUniqueID = uUniqueID; }
     unsigned int GetUniqueID() const { return m_uUniqueID; }
+    // match: 0x00E9D4D0
     bool GetFlag(const unsigned int uFlag) const { return (m_uInstanceFlags & uFlag) != 0; }
+    // match: 0x00E9CA30
     void SetFlag(const unsigned int uFlag) { m_uInstanceFlags |= uFlag; }
+    // match: 0x00E9D0B0
     void ResetFlag(const unsigned int uFlag) { m_uInstanceFlags = ~uFlag & m_uInstanceFlags; }
+    // match: 0x00EB61B0
     void ToggleFlag(const unsigned int uFlag) { m_uInstanceFlags ^= uFlag; }
+    // match: 0x00EAB200
     const Asura_ContainerTraversalFlags &GetTraversalFlags() const { return m_xTraversalFlags; }
 protected:
     /* 0x0004 */ const Asura_Container &m_xContainer;
     /* 0x0008 */ unsigned int m_uInstanceFlags;
     /* 0x000C */ unsigned int m_uUniqueID;
     /* 0x0010 */ Asura_ContainerTraversalFlags m_xTraversalFlags;
+    // match: 0x00E9C4C0
     Asura_ContainerInstance(const Asura_Container &xContainer, const unsigned int uInstanceFlags) : m_xContainer(xContainer), m_uInstanceFlags(uInstanceFlags), m_uUniqueID(0xFFFFFFFF) { ResetTraversalFlags(static_cast<ASURA_CONTAINER_CLASSIFICATION>(xContainer.GetClassification()), 0u); }
 private:
     Asura_ContainerInstance();
     Asura_ContainerInstance(const Asura_ContainerInstance &);
 protected:
+    // match: 0x00E9C5D0
     virtual ~Asura_ContainerInstance() { } // vtable +0x04
+    // match: 0x00E9C610
     void ResetTraversalFlags(ASURA_CONTAINER_CLASSIFICATION eClassification, const unsigned int uFlags) { m_xTraversalFlags.Reset(eClassification, uFlags); }
+    // match: 0x00EAB240
     void MergeTraversalFlags(const Asura_ContainerTraversalFlags &xFlags) { m_xTraversalFlags.Merge(xFlags); }
 private:
     Asura_ContainerInstance &operator=(const Asura_ContainerInstance &);

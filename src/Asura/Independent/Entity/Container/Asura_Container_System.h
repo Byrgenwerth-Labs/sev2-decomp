@@ -257,6 +257,7 @@ public:
     static void DestroyClientInstance(Asura_ClientContainerInstance *pxInstance);
     static void DestroyServerInstance(Asura_ServerContainerInstance *pxInstance);
     static Asura_ResourceSet<Asura_Container,unsigned int,10> &GetSet() { return Asura_Container_System::s_xContainerSet; }
+    // match: 0x00E9F900
     static bool IsDoingStateChange() { return Asura_Container_System::s_bDoingStateChange; }
     static void SetDoingStateChange(bool bChanging) { Asura_Container_System::s_bDoingStateChange = bChanging; }
     static bool IsDoingActivate();
@@ -264,7 +265,6 @@ public:
     static bool IsDoingDeactivate();
     static void SetDoingDeactivate(bool bDeactivating) { Asura_Container_System::s_bDoingDeactivate = bDeactivating; }
     static bool IsDoingCreate();
-
 
 
 

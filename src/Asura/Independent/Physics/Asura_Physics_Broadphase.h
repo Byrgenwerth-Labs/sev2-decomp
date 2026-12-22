@@ -86,7 +86,8 @@ public:
     ~Asura_Ragdoll_Broadphase_Query();
     void Reset();
     void MakeQuery(const Asura_Bounding_Box &xBroadphaseAABB);
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Physics_Ragdoll *> > GetIterator();
+    // match: 0x00EB9680
+    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Physics_Ragdoll *> > GetIterator() { return m_xRagdollVector.GetBegin(); }
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Physics_Ragdoll *> > GetIterator() const;
 private:
     /* 0x0000 */ Asura_Collection_Vector<Asura_Physics_Ragdoll *> m_xRagdollVector;
