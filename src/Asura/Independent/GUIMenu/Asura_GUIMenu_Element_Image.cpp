@@ -443,7 +443,8 @@ void Asura_GUIMenu_Element_Image::Render_Tile(unsigned int uState, const Asura_B
                 xQuad.Y[u] *= fHeight;
                 xQuad.Y[u] += fY;
             }
-        } else {
+        }
+        else {
             xQuad.SetRotatedRectXY(fX, fY, fWidth, fHeight, fRotation);
         }
     }
@@ -605,7 +606,8 @@ void Asura_GUIMenu_Element_Image::Render_Texture(unsigned int uState, const Asur
                 Asura_Render::Overlay.Y[u] *= fHeight;
                 Asura_Render::Overlay.Y[u] += fY + fHeight * 0.5f;
             }
-        } else {
+        }
+        else {
             Asura_Render::Overlay.SetRotatedRectXY(fWidth * 0.5f + fX, fHeight * 0.5f + fY, fWidth, fHeight, fRotation);
         }
     }
@@ -647,8 +649,6 @@ void Asura_GUIMenu_Element_Image::Render_Texture(unsigned int uState, const Asur
     }
 } // pdbx: the closing brace's line entry is line 890
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Element_Image::GetUV is line 896, but line 896 is the first free one
-
-
 
 
 
@@ -1293,147 +1293,147 @@ void Asura_GUIMenu_Element_Image::MultiplyAlphaValueInUIntColour(unsigned int &u
 void Asura_GUIMenu_Element_Image::ApplyModifierChanges(unsigned int uStateToMatch, float &fPosX, float &fPosY, float &fWidth, float &fHeight, Asura_RGBA &xColour, unsigned int &uGouraudColourTL, unsigned int &uGouraudColourTR, unsigned int &uGouraudColourBL, unsigned int &uGouraudColourBR, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, int &iTextureID, Asura_GUIMenu_UV *pxUVList, float &fRotation, float &fCrossFade)
 {
     ASURA_ASSERT(pxUVList, "Missing UV list");
-    if (pxUVList == NULL) {
-        return;
-    }
+    if (pxUVList == NULL) { return; }
+
+
     unsigned int u;
-    unsigned int uModifierCount = GetModifierCount();
+    unsigned int uModifierCount;
     unsigned int uModifierState;
     Asura_GUIMenu_Modifier *pxMod;
+    uModifierCount = GetModifierCount();
+
     for (u = 0u; u < uModifierCount; ++u) {
+
         pxMod = GetModifier(u);
-
-
-
         ASURA_ASSERT(pxMod, "modifier count / modifiers out of sync?");
         if (pxMod != NULL) {
+
             uModifierState = pxMod->GetStateBeingModified();
+
             if ((uModifierState & uStateToMatch) != 0 && pxMod->IsActivationConditionMet()) {
+
                 switch (pxMod->GetModifyType()) {
-                case ASURA_GUIMENU_MODIFY_POSITION: {
-                    Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
-                    fPosX += xDeltaPos.x;
-                    fPosY += xDeltaPos.y;
-                    break;
-                }
-                case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE: {
-                    Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
-                    Asura_GUIMenu_Menu_Page *pxPage = FindOwnerMenu();
-                    Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
-                    if (pxPage != NULL) {
-                        xDims = pxPage->GetScaledWorldBounds().GetDimension();
+
+                    case ASURA_GUIMENU_MODIFY_POSITION:
+                    {
+                        Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
+
+                        fPosX += xDeltaPos.x;
+                        fPosY += xDeltaPos.y;
+                        break;
                     }
-                    fPosX += xDeltaPos.x * xDims.x;
-                    fPosY += xDeltaPos.y * xDims.y;
-                    break;
-                }
-                case ASURA_GUIMENU_MODIFY_COLOUR: {
-                    xColour = pxMod->GetColourData();
-                    unsigned int uModifyColour = xColour.ToUIntARGB(false) & 0xFFFFFF;
-                    uGouraudColourTL = (uGouraudColourTL & 0xFF000000) | uModifyColour;
-                    uGouraudColourTR = (uGouraudColourTR & 0xFF000000) | uModifyColour;
-                    uGouraudColourBL = (uGouraudColourBL & 0xFF000000) | uModifyColour;
-                    uGouraudColourBR = (uGouraudColourBR & 0xFF000000) | uModifyColour;
-                    break;
-                }
-                case ASURA_GUIMENU_MODIFY_ALPHA_SCALED: {
-                    xColour.m_fA *= pxMod->GetFloatData();
-                    MultiplyAlphaValueInUIntColour(uGouraudColourTL, pxMod->GetFloatData());
-                    MultiplyAlphaValueInUIntColour(uGouraudColourTR, pxMod->GetFloatData());
-                    MultiplyAlphaValueInUIntColour(uGouraudColourBL, pxMod->GetFloatData());
-                    MultiplyAlphaValueInUIntColour(uGouraudColourBR, pxMod->GetFloatData());
-                    break;
-                }
-                case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE: {
-                    eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
-                    break; }
-                case ASURA_GUIMENU_MODIFY_WIDTH: {
-                    fWidth = pxMod->GetFloatData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_HEIGHT: {
-                    fHeight = pxMod->GetFloatData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_TEXTURE: {
-                    iTextureID = pxMod->GetTextureIndexData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_UVS: {
-                    Asura_GUIMenu_UV_Set *pxUVSet = pxMod->GetUVSetData();
-                    if (pxUVSet != NULL) {
-                        pxUVList[0] = pxUVSet->xUV0;
-                        pxUVList[1] = pxUVSet->xUV1;
+
+                    case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
+                    {
+                        Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
+                        Asura_GUIMenu_Menu_Page *pxPage = FindOwnerMenu();
+
+                        Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
+
+                        if (pxPage != NULL) {
+
+                            xDims = pxPage->GetScaledWorldBounds().GetDimension();
+                        }
+
+                        fPosX += xDeltaPos.x * xDims.x;
+                        fPosY += xDeltaPos.y * xDims.y;
+                        break;
                     }
-                    break;
-                }
-                case ASURA_GUIMENU_MODIFY_IMAGE_ROTATE: {
-                    fRotation = pxMod->GetFloatData();
-                    break; }
-                default: {
+
+                    case ASURA_GUIMENU_MODIFY_COLOUR:
+                    {
+                        xColour = pxMod->GetColourData();
+
+                        unsigned int uModifyColour = xColour.ToUIntARGB(false) & 0xFFFFFF;
+                        uGouraudColourTL = (uGouraudColourTL & 0xFF000000) | uModifyColour;
+                        uGouraudColourTR = (uGouraudColourTR & 0xFF000000) | uModifyColour;
+                        uGouraudColourBL = (uGouraudColourBL & 0xFF000000) | uModifyColour;
+                        uGouraudColourBR = (uGouraudColourBR & 0xFF000000) | uModifyColour;
+                        break;
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
+                    {
+                        xColour.m_fA *= pxMod->GetFloatData();
+
+                        MultiplyAlphaValueInUIntColour(uGouraudColourTL, pxMod->GetFloatData());
+                        MultiplyAlphaValueInUIntColour(uGouraudColourTR, pxMod->GetFloatData());
+                        MultiplyAlphaValueInUIntColour(uGouraudColourBL, pxMod->GetFloatData());
+                        MultiplyAlphaValueInUIntColour(uGouraudColourBR, pxMod->GetFloatData());
+
+                        break;
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE:
+                    {
+                        eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
+                        break;
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_WIDTH:
+                    {
+                        fWidth = pxMod->GetFloatData();
+                        break;
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_HEIGHT:
+                    {
+                        fHeight = pxMod->GetFloatData();
+                        break;
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_TEXTURE:
+                    {
+                        iTextureID = pxMod->GetTextureIndexData();
+                        break;
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_UVS:
+                    {
+                        Asura_GUIMenu_UV_Set *pxUVSet = pxMod->GetUVSetData();
+                        if (pxUVSet != NULL) {
+
+                            pxUVList[0] = pxUVSet->xUV0;
+                            pxUVList[1] = pxUVSet->xUV1;
+                        }
+
+                        break;
+                    }
+
+                    case ASURA_GUIMENU_MODIFY_IMAGE_ROTATE:
+                    {
+                        fRotation = pxMod->GetFloatData();
+                        break;
+                    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    ASURA_ASSERT(false, "unhandled modify type");
-                    break; }
+                    default:
+                    {
+                        ASURA_ASSERT(false, "unhandled modify type");
+                        break;
+                    }
                 }
             }
-
         }
     }
+
+
 
     const Asura_GUIMenu_Root *pxElementItr = this;
     while (pxElementItr != NULL) {
+
         for (u = 0u; u < pxElementItr->GetAnimatorCount(); ++u) {
+
             Asura_GUIMenu_Animator *pxAnim = pxElementItr->GetAnimator(u);
-
-
-
-
             ASURA_ASSERT(pxAnim, "shouldn't fail");
+
+
             ApplyAnimatorChanges(pxAnim, uStateToMatch, fPosX, fPosY, fWidth, fHeight, xColour, uGouraudColourTL, uGouraudColourTR, uGouraudColourBL, uGouraudColourBR, eTranslucencyMode, iTextureID, pxUVList, fRotation, fCrossFade);
         }
+
         pxElementItr = pxElementItr->GetParentObject();
     }
 }
-
-
-
 
 
 
@@ -1453,9 +1453,9 @@ void Asura_GUIMenu_Element_Image::ApplyModifierChanges(unsigned int uStateToMatc
 void Asura_GUIMenu_Element_Image::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, float &fPosX, float &fPosY, float &fWidth, float &fHeight, Asura_RGBA &xColour, unsigned int &uGouraudColourTL, unsigned int &uGouraudColourTR, unsigned int &uGouraudColourBL, unsigned int &uGouraudColourBR, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, int &iTextureID, Asura_GUIMenu_UV *pxUVList, float &fRotation, float &fCrossFade)
 {
     ASURA_ASSERT(pxUVList, "Missing UV list");
-    if (pxUVList == NULL) {
-        return;
-    }
+    if (pxUVList == NULL) { return; }
+
+
     if (pxAnim->ShouldUseAnimator(uStateToMatch)) {
         switch (pxAnim->GetModifyType()) {
         case ASURA_GUIMENU_MODIFY_POSITION: {
