@@ -1408,8 +1408,8 @@ void Sniper2_Projectile_Arc::Update()
     }
 
 }
+
 // match: 0x016BBEA0
-// stop: temp layout: $T wrap (14 slots, frame +0x10)
 void Sniper2_Projectile_Arc::UpdateArc() {
     Asura_Vector_3 xStart(m_xPosition);
     Asura_Vector_3 xPowerVector(m_xVelocity);
