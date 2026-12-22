@@ -744,8 +744,8 @@ void Sniper2_FrontEnd_Lobby::Filter_Update()
 void Sniper2_FrontEnd_Lobby::Filter_DeInit()
 {
 }
+
 // match: 0x016617E0
-// stop: relocation CRC 0x2F84C13B vs 0xACF2D0D8: ucIgnore is in scope 29 here, 30 in the target; one more scope before it, and no block record or line entry shows whose
 void Sniper2_FrontEnd_Lobby::LobbyEventCallback(ASURA_LOBBY_EVENT eCallback, const void *pParam)
 {
     bool bIsMatchmaking = Asura_Matchmaking_System::IsActive();
@@ -829,10 +829,10 @@ void Sniper2_FrontEnd_Lobby::LobbyEventCallback(ASURA_LOBBY_EVENT eCallback, con
         }
         break;
     }
-
     default:
+    {
         ASURA_ASSERTF(false, "Unhandled lobby event %d", eCallback);
-    }
+    } }
 }
 // match: 0x01661AB0
 void Sniper2_FrontEnd_Lobby::MatchmakingEventCallback(ASURA_MATCHMAKING_EVENT eCallback, const void *pParam)
