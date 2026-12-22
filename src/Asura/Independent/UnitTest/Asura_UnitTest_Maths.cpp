@@ -2768,8 +2768,8 @@ void Hermite_SplineGetTest::PerformTest()
     ASURA_UNITTEST_CHECK(xOut5 == xTargetVel);
 }
 
+
 // match: 0x01329AD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SphericalHarmonics_3ZeroTest::PerformTest()
 {
     Asura_SphericalHarmonics_Order3 xSH;

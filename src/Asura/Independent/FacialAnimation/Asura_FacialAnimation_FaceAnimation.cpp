@@ -137,8 +137,8 @@ Asura_FacialAnimation_FaceAnimation::Asura_FacialAnimation_FaceAnimation(const u
 
 
 
+
 // match: 0x013DD380
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_FacialAnimation_FaceAnimation::~Asura_FacialAnimation_FaceAnimation()
 {
     delete[] m_pxMuscleGroupAnimations;
