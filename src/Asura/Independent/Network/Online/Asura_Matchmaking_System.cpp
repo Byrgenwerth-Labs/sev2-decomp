@@ -611,61 +611,61 @@ void Asura_Matchmaking_System::EnterState_Connecting()
     Asura_Matchmaking_System::s_bConnectingStateHasJoinedLobby = false;
 }
 
+
 // match: 0x010BA370
-// stop: byte-exact; relocation CRC differs on internal $LN label numbering
 void Asura_Matchmaking_System::ExecuteState_Connecting()
 {
-    // pdbx: partial lift (3 of 40 instructions unrecognised)
-    ASURA_LOBBY_STATE eLobbyState;
-    eLobbyState = Asura_Lobby_System::GetState();
+    ASURA_LOBBY_STATE eLobbyState = Asura_Lobby_System::GetState();
     if (!Asura_Matchmaking_System::s_bConnectingStateHasJoinedLobby) {
-        if (eLobbyState != ASURA_LOBBY_STATE_TERMINATING && Asura_Matchmaking_System::s_uBestLobby < 100u) {
-            Asura_Matchmaking_System::s_pbLobbyAttempted[Asura_Matchmaking_System::s_uBestLobby] = true;
-            Asura_Lobby_System::JoinLobby(Asura_Matchmaking_System::s_uBestLobby, false);
-            Asura_Lobby_System::SetAutomatching(true);
-            Asura_Matchmaking_System::s_bConnectingStateHasJoinedLobby = true;
+
+
+        if (eLobbyState != ASURA_LOBBY_STATE_TERMINATING) {
+
+            if (Asura_Matchmaking_System::s_uBestLobby < 100u) {
+
+
+                Asura_Matchmaking_System::s_pbLobbyAttempted[Asura_Matchmaking_System::s_uBestLobby] = true;
+                Asura_Lobby_System::JoinLobby(Asura_Matchmaking_System::s_uBestLobby, false);
+
+
+
+                Asura_Lobby_System::SetAutomatching(true);
+
+                Asura_Matchmaking_System::s_bConnectingStateHasJoinedLobby = true;
+            }
         }
-        return;
-    }
-    switch (eLobbyState) {
-    case ASURA_LOBBY_STATE_INVALID:
-        Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_CHOOSING);
-        break;
-    case ASURA_LOBBY_STATE_PRE_GAME:
-        Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_WAITING);
-        break;
-    case ASURA_LOBBY_STATE_STARTING_GAME:
-    case ASURA_LOBBY_STATE_PLAYING_GAME:
-        Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_FINISHED);
-        break;
+
+    } else {
+
+        switch (eLobbyState) {
+
+
+
+        case ASURA_LOBBY_STATE_INVALID:
+            Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_CHOOSING);
+            break;
+
+
+
+        case ASURA_LOBBY_STATE_PRE_GAME:
+            Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_WAITING);
+            break;
+
+
+
+        case ASURA_LOBBY_STATE_STARTING_GAME:
+        case ASURA_LOBBY_STATE_PLAYING_GAME:
+            Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_FINISHED);
+
+
+
+
+            break;
+        default:
+            break;
+        }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010BA4A0
 void Asura_Matchmaking_System::EnterState_Hosting()
 {
