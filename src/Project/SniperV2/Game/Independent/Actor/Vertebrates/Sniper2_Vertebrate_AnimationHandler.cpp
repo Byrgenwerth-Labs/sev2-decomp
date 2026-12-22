@@ -23,6 +23,7 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
+#include "Entity/PhysicalObject/Moves/Sniper2_Moves_AI.h"
 #include "Entity/Ragdoll/Asura_Ragdoll_Wrapper.h"
 #include "FacialAnimation/Asura_FacialAnimation_AnimationHandler.h"
 #include "FacialAnimation/Asura_FacialAnimation_AnimationHandler_PhysicalObject.h"
@@ -31,6 +32,8 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
+#include "Inventory/Sniper2_Inventory_Group.h"
+#include "Inventory/Sniper2_Inventory_System.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Network/Sniper2_Message_Compression.h"
 #include "Network/Sniper2_Player.h"
@@ -81,9 +84,6 @@ static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
 static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
 static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
 static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
-
-
-
 
 
 
@@ -2454,85 +2454,192 @@ void Sniper2_Vertebrate_AnimationHandler::StopFlinchesInGroup(unsigned int uGrou
     }
 }
 
+// match: 0x01753CD0
+void Sniper2_Vertebrate_AnimationHandler::PlayFlinchAnimation(int iBoneHit, float fBaseWeight, const Asura_Vector_3 &xImpactDirection, bool bForceTorso, bool bDeathReplacement, bool bPlayLegFlinches) {
+    const Sniper2_Actor_AnimStateData *pxState = GetCurrentAnimStateData();
+    if (m_pxAnimation == NULL || pxState == NULL) {
 
 
 
 
 
+        return;
+    }
 
+    Asura_AnimationController_Group *pxLegsGroup = m_pxAnimation->GetControllerGroupFromHash(m_uRootLegsFlinchGroupHash);
+    Asura_AnimationController_Group *pxArmsGroup = m_pxAnimation->GetControllerGroupFromHash(m_uRootArmsFlinchGroupHash);
+    Asura_AnimationController_Group *pxTorsoGroup = m_pxAnimation->GetControllerGroupFromHash(m_uRootTorsoFlinchGroupHash);
 
+    Asura_Blueprint *pxHitReaction = Asura_Blueprint_System::GetBlueprintByHashID(0xAA552ABCu, pxState->GetHitReactionBPHash());
 
 
+    if (m_xOwnerActor.IsAIActor()) {
 
 
 
+        if (m_xOwnerActor.GetMovementSystem() && m_xOwnerActor.GetMovementSystem()->GetCurrentMove() && m_xOwnerActor.GetMovementSystem()->GetCurrentMove()->GetHash() == Sniper2_Move_AICover_In::GetStaticHash()) {
 
+            pxHitReaction = Asura_Blueprint_System::GetBlueprintByHashID(0xAA552ABCu, 0x1E98C000u);
+        }
+    }
 
 
+    int iFlags = m_pxAnimation->GetFlagsForAllAnimsLastFrame();
+    if (iFlags & 0x1000) {
 
 
+        return;
+    }
 
+    if (pxHitReaction == NULL) {
 
+        char szState[32];
+        Sniper2_Actor_AnimStateData::GetStateDescription(szState, 32, m_eAimingState, m_eMovementState, m_xOwnerActor.GetMovementSpeed());
 
+        ASURA_ASSERTF(false, "PlayFlinch: Could not get the hit reaction blueprint\nState: %s", szState);
+        return;
+    }
 
+    bool bIsPlayingLegsFlinch = pxLegsGroup != NULL;
+    bool bIsPlayingArmsFlinch = pxArmsGroup != NULL;
+    bool bIsPlayingTorsoFlinch = pxTorsoGroup != NULL;
 
+    float fWeight = fBaseWeight;
 
+    bool bRehit = bIsPlayingLegsFlinch || bIsPlayingArmsFlinch || bIsPlayingTorsoFlinch;
 
+    bool bFiring = false;
+    Asura_AnimationController_Group *pxFiringGroup = m_pxAnimation->GetControllerGroupFromHash(m_uRootFiringGroupHash);
+    bFiring = pxFiringGroup != NULL && !pxFiringGroup->IsFinished();
+    if (bFiring && !m_xOwnerActor.IsAIActor()) {
 
+        fWeight *= dvs_fFiringWeight;
+    }
 
+    unsigned int uNullFlags = 0xDu;
+    unsigned int uFlags = uNullFlags | 0x80000u;
 
 
 
 
+    unsigned int uBaseParamHash = Sniper2_ClientEntity_Actor::GetFlinchRegionFromBoneID(iBoneHit);
 
+    float fProbability = pxHitReaction->GetParameterAsFloat(Asura_ConcatenateHashID(uBaseParamHash, szARMFLINCH_USE_HITDIR), 0.0f);
+    bool bPlayArmsFlinch = pxHitReaction->GetParameterAsBool(Asura_ConcatenateHashID(uBaseParamHash, szPLAY_ARMS), false) && !bForceTorso;
+    bool bArmsUseRandomDir = Asura_Random::GetFloat(0.0f, 1.0f) > fProbability;
+    fProbability = pxHitReaction->GetParameterAsFloat(Asura_ConcatenateHashID(uBaseParamHash, szLEGFLINCH_USE_HITDIR), 0.0f);
+    bool bPlayLegsFlinch = pxHitReaction->GetParameterAsBool(Asura_ConcatenateHashID(uBaseParamHash, szPLAY_LEGS), false) && !bForceTorso && !m_xOwnerActor.IsPlayer() && bPlayLegFlinches;
+    bool bLegsUseRandomDir = Asura_Random::GetFloat(0.0f, 1.0f) > fProbability;
+    fProbability = pxHitReaction->GetParameterAsFloat(Asura_ConcatenateHashID(uBaseParamHash, szTORSOFLINCH_USE_HITDIR), 0.0f);
+    bool bPlayTorsoFlinch = pxHitReaction->GetParameterAsBool(Asura_ConcatenateHashID(uBaseParamHash, szPLAY_TORSO), false) || bForceTorso;
+    bool bTorsoUseRandomDir = Asura_Random::GetFloat(0.0f, 1.0f) > fProbability && !bForceTorso;
+    fProbability = pxHitReaction->GetParameterAsFloat(Asura_ConcatenateHashID(uBaseParamHash, szHEADFLINCH_USE_HITDIR), 0.0f);
+    bool bPlayHeadFlinch = pxHitReaction->GetParameterAsBool(Asura_ConcatenateHashID(uBaseParamHash, szPLAY_HEAD), false) && !bForceTorso;
+    bool bHeadUseRandomDir = Asura_Random::GetFloat(0.0f, 1.0f) > fProbability;
+    fWeight *= pxHitReaction->GetParameterAsFloat(Asura_ConcatenateHashID(uBaseParamHash, szWEIGHT_MODIFIER), 1.0f);
 
 
+    Asura_Vector_3 xRandomDir(Asura_Random::GetFloat(-1.0f, 1.0f), 0.0f, Asura_Random::GetFloat(-1.0f, 1.0f));
 
 
+    while (xRandomDir.Magnitude() == 0.0f) {
 
+        xRandomDir = Asura_Vector_3(Asura_Random::GetFloat(-1.0f, 1.0f), 0.0f, Asura_Random::GetFloat(-1.0f, 1.0f));
+    }
+    xRandomDir.Normalise();
 
+    Sniper2_Flinch_Blend xFlinchBlend;
+    xFlinchBlend.Clear();
 
+    if (bPlayArmsFlinch) {
 
+        if (pxArmsGroup == NULL) {
 
 
 
 
 
+            m_uRootArmsFlinchGroupHash = RecreateFlinchGroup(0xA4CDBC78u, szROOTARMSFLINCHGROUPNAME, pxArmsGroup, 0x180u);
+        }
 
+        if (bArmsUseRandomDir) {
 
+            xFlinchBlend.m_fPrimaryDirWeight = 1.0f;
 
+            xFlinchBlend.m_uPrimaryDirFlinch = m_xOwnerActor.GetDeathOrFlinchAnim(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_LEFT_ARM), xRandomDir, false, false, false, false);
 
+        } else {
 
+            m_xOwnerActor.GetFlinchBlend(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_LEFT_ARM), xImpactDirection, xFlinchBlend);
+        }
 
+        xFlinchBlend.m_fPrimaryDirWeight *= fWeight;
+        xFlinchBlend.m_fSecondaryDirWeight *= fWeight;
 
+        if (bRehit && !m_xOwnerActor.IsAIActor()) {
 
+            xFlinchBlend.m_fPrimaryDirWeight *= dvs_fRehitWeight;
+            xFlinchBlend.m_fSecondaryDirWeight *= dvs_fRehitWeight;
+        }
 
+        if (xFlinchBlend.m_uPrimaryDirFlinch != 0u && pxArmsGroup != NULL) {
 
+            Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fPrimaryDirWeight, 0.1f, 0.3f);
+            PlayAnimation(uFlags, 0x180u, xFlinchBlend.m_uPrimaryDirFlinch, pxBlend, pxArmsGroup, 0.0f);
+        }
 
+        if (xFlinchBlend.m_uSecondaryDirFlinch != 0u && pxArmsGroup != NULL) {
 
+            Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fSecondaryDirWeight, 0.1f, 0.3f);
+            PlayAnimation(uFlags, 0x180u, xFlinchBlend.m_uSecondaryDirFlinch, pxBlend, pxArmsGroup, 0.0f);
+        }
+    }
 
+    xFlinchBlend.Clear();
 
+    if (bPlayLegsFlinch) {
 
+        if (pxLegsGroup == NULL) {
 
 
 
 
 
+            m_uRootLegsFlinchGroupHash = RecreateFlinchGroup(0x71E5E92Au, szROOTLEGSFLINCHGROUPNAME, pxLegsGroup, 0x200u);
+        }
 
+        xFlinchBlend.m_fPrimaryDirWeight = 1.0f;
 
+        if (bLegsUseRandomDir) {
 
 
+            xFlinchBlend.m_uPrimaryDirFlinch = m_xOwnerActor.GetDeathOrFlinchAnim(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_LEFT_LEG), xRandomDir, false, false, false, false);
 
+        } else {
 
+            if (m_xOwnerActor.IsAIActor() && m_xOwnerActor.GetMovementSpeed() >= SNIPER2_MOVESPEED_MEDIUM) {
 
+                Asura_Vector_3 xBaseTargetMoveDir;
+                if (Asura_Network::IsServer()) {
 
 
+                    Asura_AVector3 xMovementDirection;
+                    m_xOwnerActor.GetMovementDirection(xMovementDirection);
+                    xBaseTargetMoveDir = xMovementDirection;
 
 
 
 
+                } else {
 
+                    Asura_Vector_3 xVel;
+                    m_xOwnerActor.GetCurrentVelocity(xVel);
+                    const Asura_Matrix_3x3 &xOri = m_xOwnerActor.GetCurrentOrientation();
+                    Asura_Vector_3 xDown(xOri.e12, xOri.e22, xOri.e32);
+                    xVel = xVel - xDown * (xVel * xDown);
+                }
 
+                xBaseTargetMoveDir.Normalise();
 
 
 
@@ -2540,303 +2647,196 @@ void Sniper2_Vertebrate_AnimationHandler::StopFlinchesInGroup(unsigned int uGrou
 
 
 
+                xFlinchBlend.m_uPrimaryDirFlinch = m_xOwnerActor.GetDeathOrFlinchAnimForMovement(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_LEFT_LEG), xBaseTargetMoveDir, false, false, false, true);
 
+            } else {
 
 
+                xFlinchBlend.m_uPrimaryDirFlinch = m_xOwnerActor.GetDeathOrFlinchAnim(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_LEFT_LEG), xImpactDirection, false, false, false, true);
+            }
+        }
 
 
 
+        if (xFlinchBlend.m_uPrimaryDirFlinch != 0u && pxLegsGroup != NULL && !bIsPlayingLegsFlinch) {
 
+            if (m_xOwnerActor.IsAIActor() && m_xOwnerActor.GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE) {
 
+                unsigned int uMovingAnimFlags = uFlags | 0x1000000u | 0x800000u | 0x400000u;
+                float fBlendInTime = m_xOwnerActor.GetMovementSpeed() == SNIPER2_MOVESPEED_SLOW ? 0.1f : 0.3f;
 
+                Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fPrimaryDirWeight, fBlendInTime, 0.3f);
+                PlayAnimation(uMovingAnimFlags, 0x200u, xFlinchBlend.m_uPrimaryDirFlinch, pxBlend, pxLegsGroup, 0.0f);
 
+            } else {
 
+                Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fPrimaryDirWeight, 0.1f, 0.3f);
+                PlayAnimation(uFlags, 0x200u, xFlinchBlend.m_uPrimaryDirFlinch, pxBlend, pxLegsGroup, 0.0f);
+            }
+        }
+    }
 
+    xFlinchBlend.Clear();
 
+    if (bPlayTorsoFlinch) {
 
+        if (pxTorsoGroup == NULL) {
 
 
 
 
 
+            m_uRootTorsoFlinchGroupHash = RecreateFlinchGroup(0x3D31A69Cu, szROOTTORSOFLINCHGROUPNAME, pxTorsoGroup, 0x180u);
+        }
 
+        if (bTorsoUseRandomDir) {
 
+            xFlinchBlend.m_fPrimaryDirWeight = 1.0f;
 
+            xFlinchBlend.m_uPrimaryDirFlinch = m_xOwnerActor.GetDeathOrFlinchAnim(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_CHEST), xRandomDir, false, false, false, false);
 
+        } else {
 
 
+            Asura_Vector_3 xRealDir(xImpactDirection);
 
 
+            if (Sniper2_ClientEntity_Actor::GetBodyPartFromBoneID(iBoneHit) == SNIPER2_BODY_PART_CROTCH || Sniper2_ClientEntity_Actor::GetBodyPartFromBoneID(iBoneHit) == SNIPER2_BODY_PART_BUTT || Sniper2_ClientEntity_Actor::GetBodyPartFromBoneID(iBoneHit) == SNIPER2_BODY_PART_ABDOMEN) {
 
+                xRealDir = -xImpactDirection;
+            }
+            m_xOwnerActor.GetFlinchBlend(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_CHEST), xRealDir, xFlinchBlend);
+        }
 
+        xFlinchBlend.m_fPrimaryDirWeight *= fWeight;
+        xFlinchBlend.m_fSecondaryDirWeight *= fWeight;
+        if (bRehit && !m_xOwnerActor.IsAIActor()) {
 
+            xFlinchBlend.m_fPrimaryDirWeight *= dvs_fRehitWeight;
+            xFlinchBlend.m_fSecondaryDirWeight *= dvs_fRehitWeight;
+        }
 
+        if (xFlinchBlend.m_uPrimaryDirFlinch != 0u && pxTorsoGroup != NULL) {
 
 
+            Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fPrimaryDirWeight, 0.1f, 0.3f);
+            PlayAnimation(uFlags, 0x180u, xFlinchBlend.m_uPrimaryDirFlinch, pxBlend, pxTorsoGroup, 0.0f);
+        }
 
+        if (xFlinchBlend.m_uSecondaryDirFlinch != 0u && pxTorsoGroup != NULL) {
 
+            Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fSecondaryDirWeight, 0.1f, 0.3f);
+            PlayAnimation(uFlags, 0x180u, xFlinchBlend.m_uSecondaryDirFlinch, pxBlend, pxTorsoGroup, 0.0f);
+        }
+    }
 
+    xFlinchBlend.Clear();
 
+    if (bPlayHeadFlinch) {
 
+        if (pxTorsoGroup == NULL) {
 
 
 
 
 
+            m_uRootTorsoFlinchGroupHash = RecreateFlinchGroup(0x3D31A69Cu, szROOTTORSOFLINCHGROUPNAME, pxTorsoGroup, 0x180u);
+        }
 
+        if (bHeadUseRandomDir) {
 
+            xFlinchBlend.m_fPrimaryDirWeight = 1.0f;
 
+            xFlinchBlend.m_uPrimaryDirFlinch = m_xOwnerActor.GetDeathOrFlinchAnim(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_HEAD), xRandomDir, false, false, false, false);
 
+        } else {
 
+            m_xOwnerActor.GetFlinchBlend(Sniper2_ClientEntity_Actor::GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART_HEAD), xImpactDirection, xFlinchBlend);
+        }
 
+        xFlinchBlend.m_fPrimaryDirWeight *= fWeight;
+        xFlinchBlend.m_fSecondaryDirWeight *= fWeight;
+        if (bRehit && !m_xOwnerActor.IsAIActor()) {
 
+            xFlinchBlend.m_fPrimaryDirWeight *= dvs_fRehitWeight;
+            xFlinchBlend.m_fSecondaryDirWeight *= dvs_fRehitWeight;
+        }
 
+        if (xFlinchBlend.m_uPrimaryDirFlinch != 0u && pxTorsoGroup != NULL) {
 
 
+            Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fPrimaryDirWeight, 0.1f, 0.3f);
+            PlayAnimation(uFlags, 0x180u, xFlinchBlend.m_uPrimaryDirFlinch, pxBlend, pxTorsoGroup, 0.0f);
+        }
 
+        if (xFlinchBlend.m_uSecondaryDirFlinch != 0u && pxTorsoGroup != NULL) {
 
+            Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Secondary(xFlinchBlend.m_fSecondaryDirWeight, 0.1f, 0.3f);
+            PlayAnimation(uFlags, 0x180u, xFlinchBlend.m_uSecondaryDirFlinch, pxBlend, pxTorsoGroup, 0.0f);
+        }
+    }
 
 
+    unsigned int uFaceAnimHash = m_xOwnerActor.GetDeathOrFlinchFacialAnim(bDeathReplacement);
+    uFlags = 0x80005u;
+    Asura_AnimationBlend_AnimatedTween *pxFacialAnimBlend = NULL;
 
+    if (!bDeathReplacement) {
 
+        uFlags |= 2u;
+        pxFacialAnimBlend = new Asura_AnimationBlend_AnimatedTween(0.1f, 0.1f, false);
 
 
+        ++m_uNumHits;
+        m_fSpeedRestrictionTimer = m_fRestrictionDuration;
 
+    } else {
 
+        pxFacialAnimBlend = new Asura_AnimationBlend_AnimatedTween(0.1f, false);
+        uFlags |= 8u;
+        uFlags |= 0x10000u;
+    }
 
+    if (pxFacialAnimBlend != NULL && uFaceAnimHash != 0u) {
 
+        if (m_uFacialFlinchACHash != 0u) {
 
+            Asura_AnimationController_Animation *pxAACA = GetAnimation()->GetControllerAnimationFromHash(m_uFacialFlinchACHash);
+            if (pxAACA != NULL) {
 
+                pxAACA->Stop();
+            }
+        }
+        pxFacialAnimBlend->SetPlayOnStateIn(true);
+        pxFacialAnimBlend->SetDeltasUseBlends(true);
+        m_uFacialFlinchACHash = PlayAnimation(uFlags, 0x180u, uFaceAnimHash, pxFacialAnimBlend, NULL, 0.0f);
 
+    } else if (pxFacialAnimBlend != NULL) {
 
+        delete pxFacialAnimBlend;
+    }
 
 
 
 
 
+    if (m_xOwnerActor.IsAIActor() && m_xOwnerActor.GetInventorySystem() && m_xOwnerActor.GetInventorySystem()->IsMaster() && !bDeathReplacement) {
 
+        Sniper2_Inventory_System *pxInventory = m_xOwnerActor.GetInventorySystem();
+        if (pxInventory != NULL) {
 
+            Sniper2_Inventory_Group *pxGroup = pxInventory->GetGroup(0xD0CDC21Cu);
+            if (pxGroup != NULL) {
 
+                Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(pxGroup->GetCurrentInventoryItem());
+                if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsUsing(false)) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    pxCurrentWeapon->RequestEndUsage(false, 0u);
+                }
+            }
+        }
+    }
+}
 
 
 
