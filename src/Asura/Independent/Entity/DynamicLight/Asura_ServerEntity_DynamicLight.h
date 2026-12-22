@@ -25,7 +25,7 @@ enum ASURA_DYNAMICLIGHT_TYPE {
     ASURA_DYNAMICLIGHT_SUNLIGHT = 4,
 };
 
-// guess: the unnamed flags enum of m_uFlags; the PDB names no tag
+// guess: the unnamed enum 0x156E4 is in this header: the PDB records it right after ASURA_DYNAMICLIGHT_TYPE (0x156E2)
 enum {
     ASURA_DYNAMICLIGHTFLAG_SHOWVOLUME = 1,
     ASURA_DYNAMICLIGHTFLAG_MOVING = 2,

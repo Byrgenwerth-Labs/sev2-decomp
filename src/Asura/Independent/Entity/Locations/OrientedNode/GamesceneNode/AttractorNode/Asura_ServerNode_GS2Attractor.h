@@ -12,7 +12,7 @@ class Asura_String;
 class Axon_BehaviourParams;
 class Axon_BehaviourTree;
 
-// guess: the header of the enum is not recorded; the attractor's m_iAttractType holds its values
+// guess: the enum is in this header: its values go in m_iAttractType, and a project extends it (AXON_GS2_AAT_FIRST_PROJECT_SPECIFIC)
 enum Axon_GS2_AttractorAttractType {
     AXON_GS2_AAT_ANYTHING = 0,
     AXON_GS2_AAT_SPECIFIC_GUID = 1,
@@ -132,7 +132,7 @@ private:
 
 
         // match: 0x00DE8520
-        bool operator()(const Asura_ServerNode_GS2Attractor::PhyObjAndRange &xLHS, const Asura_ServerNode_GS2Attractor::PhyObjAndRange &xRHS) const
+        bool operator()(const PhyObjAndRange &xLHS, const PhyObjAndRange &xRHS) const
         {
             return xLHS.m_fRangeSq < xRHS.m_fRangeSq;
         }
@@ -140,7 +140,7 @@ private:
     class CmpPhyObjAndRangesReverse {
     public:
         // match: 0x00DE8690
-        bool operator()(const Asura_ServerNode_GS2Attractor::PhyObjAndRange &xLHS, const Asura_ServerNode_GS2Attractor::PhyObjAndRange &xRHS) const
+        bool operator()(const PhyObjAndRange &xLHS, const PhyObjAndRange &xRHS) const
         {
             return xLHS.m_fRangeSq > xRHS.m_fRangeSq;
         }
