@@ -122,13 +122,13 @@ static void GetNarrowCopyOfFmtSpec(char *pxDst, const CHAR_TYPE *pxFmtSpec, unsi
 
 
 // match: 0x00CE6990
-// stop: MISSING/EXTRA same-size static overloads have no decorated PDB names (tool gap)
+
 static void GetNullDescriptionString(const char **ppcNullDesc)
 {
     *ppcNullDesc = "[NULL]";
 }
 // match: 0x00CE6E20
-// stop: MISSING/EXTRA same-size static overloads have no decorated PDB names (tool gap)
+
 static void GetNullDescriptionString(const wchar_t **ppwNullDesc)
 {
     *ppwNullDesc = L"[NULL]";
