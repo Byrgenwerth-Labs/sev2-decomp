@@ -229,14 +229,14 @@ class Asura_CollectionNode_DoublyLinkedList_Base {
 public:
     Asura_CollectionNode_DoublyLinkedList_Base();
     void SetData(const T &);
-
+    const T *GetDataPointer() const;
     // match: 0x010CBFF0
     void SetPrevious(Asura_CollectionNode_DoublyLinkedList_Base *pxNode) { m_pxPrevious = pxNode; }
     // match: 0x010CC040
     void SetNext(Asura_CollectionNode_DoublyLinkedList_Base *pxNode) { m_pxNext = pxNode; }
     const T &GetData() const;
     T &GetData() { return *m_pxData; }
-    const T *GetDataPointer() const;
+    // match: 0x00C79EF0
     T *GetDataPointer() { return m_pxData; }
     const Asura_CollectionNode_DoublyLinkedList_Base *GetPrevious() const;
     // match: 0x010CC670
@@ -343,14 +343,14 @@ public:
         return pxNewNode != NULL;
     }
     Iterator InsertReturningIterator(const DataType &);
-
-
+    // match: 0x00C79E40
+    DataType *GetBack() { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
     // match: 0x00C98CC0
     ~Asura_Collection_LinkedList()
     {
         Clear();
     }
-    bool PopBack();
+
 
     // match: 0x00C98E60
     bool Erase(Iterator &xIterator)
@@ -359,7 +359,7 @@ public:
         xIterator.Next();
         return EraseNode(pxCurrentNode);
     }
-    DataType *GetBack();
+
     const DataType *GetBack() const { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
     DataType *GetFront() { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
     const DataType *GetFront() const { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
@@ -630,10 +630,10 @@ public:
     }
 
 
-
-
-
-
+    // match: 0x00C7A190
+    bool PopBack() {
+        return EraseNode(m_xBackSentinel.GetPrevious());
+    }
     // match: 0x0119E550
     bool PopFront()
     {
