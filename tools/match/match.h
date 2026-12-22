@@ -414,6 +414,9 @@ u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 /* Parses a VC9 function-local static name "?<local>@?<scope>?<enclosing>@..." into its local name and numeric
  * lexical scope (MSVC encoding: '0'..'9' -> 1..10; 'A'..'P'+ ending in '@' -> base-16). */
 bool parse_local_static(const char *name, char **local_out, u32 *scope_out);
+
+/* Whether two function signatures (an UnDecorateSymbolName text, the PDB's) have the same parameter types. */
+bool same_parameters(const char *a, const char *b);
 /* Parses a VC9 internal label "$LN<n>" (n >= 1). */
 bool parse_ln_label(const char *name, u32 *num_out);
 
