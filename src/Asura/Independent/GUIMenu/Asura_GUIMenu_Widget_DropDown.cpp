@@ -295,7 +295,7 @@ void Asura_GUIMenu_Widget_DropDown::AddImageElementCallback(const wchar_t *wszPo
 
 
 // match: 0x00FC8B50
-// stop: CRC 0 of 337 lines differ (internal $LN label numbering off by 2 in switch)
+// stop: relocation CRC: the PDB labels the last two cases $LN4 and $LN3, ours $LN2 and $LN1; with two more labels after them the CRC still needs 4 scopes and 1 label between the two assertions (PDB lines 391..427), form unknown
 void Asura_GUIMenu_Widget_DropDown::Update(float fElapsedTime)
 {
     Asura_GUIMenu_Widget_ListBox *pxListBox = GetListBox();
@@ -376,63 +376,63 @@ void Asura_GUIMenu_Widget_DropDown::Update(float fElapsedTime)
     for (unsigned int u = 0u; u < uContainerCount; ++u) {
         s_uPopulationElementIndex = u;
         Asura_GUIMenu_ConsoleCmd *pxPopFunction = GetPopulationFunctionForItem(m_ppxContainerParts[u]->GetID());
-        if (pxPopFunction != NULL && ShouldUsePopulationFunction(pxPopFunction) == true) {
-            switch (m_ppxContainerParts[u]->GetType()) {
-            case ASURA_GUIMENU_TYPEID_ELEMENT_TEXT:
-                pxPopFunction->Execute(acBuffer, AddTextElementCallback);
-                break;
-            case ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE:
-                if (ShouldUsePopulationFunction(pxPopFunction)) {
-                    pxPopFunction->Execute(acBuffer, AddImageElementCallback);
+        if (pxPopFunction != NULL)
+        {
+            if (ShouldUsePopulationFunction(pxPopFunction) == true) {
+                switch (m_ppxContainerParts[u]->GetType()) {
+                case ASURA_GUIMENU_TYPEID_ELEMENT_TEXT:
+                    pxPopFunction->Execute(acBuffer, AddTextElementCallback);
+                    break;
+                case ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE:
+                    if (ShouldUsePopulationFunction(pxPopFunction)) {
+                        pxPopFunction->Execute(acBuffer, AddImageElementCallback);
+                    }
+                    break;
+                default:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    ASURA_ASSERT(false, "Unhandled element type in drop down");
+                    break;
                 }
-                break;
-            default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                ASURA_ASSERT(false, "Unhandled element type in drop down");
-                break;
             }
         }
     }
 
     switch (GetCurrentState()) {
-        // RULE-EXCEPTION: R17, unreachable break before first case required by target's +0x381 jmp
-        break;
+        break; // RULE-EXCEPTION: R17, unreachable break before first case required by target's +0x381 jmp
     case ASURA_GUIMENU_WIDGET_STATE_ROLL_ON:
         SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_HILIGHTED);
         break;

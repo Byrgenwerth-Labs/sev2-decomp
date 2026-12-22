@@ -338,31 +338,31 @@ inline Asura_Collection_Vector<T> &Asura_Collection_Vector<T>::operator=(const A
     return *this;
 }
 
+// match: 0x00C89370
+template <class T>
+inline bool Asura_Collection_Vector<T>::operator==(const Asura_Collection_Vector<T> &xOther) const
+{
+    if (this != &xOther)
+    {
+        if (m_uSize != xOther.m_uSize)
+        {
+            return false;
+        }
 
+        for (unsigned int u = 0u; u < m_uSize; ++u)
+        {
+            if (m_pxData[u] == xOther.m_pxData[u])
+            { // RULE-EXCEPTION: R17, +0x7D je and +0x7F jmp over the else are an empty block, PDB lines 349 and 352 leave its two braces, the size is exact only with it
+            }
+            else
+            {
+                return false;
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return true;
+}
 
 
 

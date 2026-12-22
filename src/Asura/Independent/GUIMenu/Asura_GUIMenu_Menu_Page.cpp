@@ -1794,8 +1794,8 @@ void Asura_GUIMenu_Menu_Page::ReadFromChunkStream(Asura_Chunk_Stream &xStream, A
 
 
 
+
 // match: 0x00F9BCD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Menu_Page::AutoResize()
 {
 

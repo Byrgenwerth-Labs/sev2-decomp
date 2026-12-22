@@ -22,11 +22,7 @@ struct Asura_Blueprint_Reference {
     /* 0x0004 */ unsigned int m_uBPHashID;
     Asura_Blueprint_Reference();
     Asura_Blueprint_Reference(const Asura_Blueprint_Reference &xRef);
-    // match: 0x00C0DD30
-    Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID)
-        : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID)
-    {
-    }
+    Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID);
     bool IsSet() const;
     void Reset();
     bool operator==(const Asura_Blueprint_Reference &xRHS) const;
@@ -40,19 +36,231 @@ struct Asura_Blueprint_Param_Reference {
     /* 0x0008 */ unsigned int m_uBPParamHashID;
     Asura_Blueprint_Param_Reference();
     Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef);
-    // match: 0x00C0DD80
-    Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID)
-        : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID), m_uBPParamHashID(uBPParamHashID)
-    {
-    }
+    Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID);
     bool IsSet() const;
     void Reset();
     bool operator==(const Asura_Blueprint_Param_Reference &xRHS) const;
     bool operator!=(const Asura_Blueprint_Param_Reference &) const;
 };
 
+
+
+
+
+
+
+
+
+
+// match: 0x00C834C0
+inline Asura_Blueprint_Reference::Asura_Blueprint_Reference() : m_uBPTypeHashID(0u), m_uBPHashID(0u) {
+}
+
+
+// match: 0x00C83C40
+inline Asura_Blueprint_Reference::Asura_Blueprint_Reference(const Asura_Blueprint_Reference &xRef) : m_uBPTypeHashID(xRef.m_uBPTypeHashID), m_uBPHashID(xRef.m_uBPHashID) {
+}
+
+
+// match: 0x00C0DD30
+inline Asura_Blueprint_Reference::Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID) : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID) {
+}
+inline bool Asura_Blueprint_Reference::IsSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u; } // match: 0x00C84A60
+
+
+
+
+
+// match: 0x00C86470
+inline bool Asura_Blueprint_Reference::operator==(const Asura_Blueprint_Reference &xRHS) const {
+    return m_uBPTypeHashID == xRHS.m_uBPTypeHashID && m_uBPHashID == xRHS.m_uBPHashID;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C80F50
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference() : m_uBPTypeHashID(0u), m_uBPHashID(0u), m_uBPParamHashID(0u) {
+}
+
+
+
+// match: 0x00C82040
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef) : m_uBPTypeHashID(xRef.m_uBPTypeHashID), m_uBPHashID(xRef.m_uBPHashID), m_uBPParamHashID(xRef.m_uBPParamHashID) {
+}
+
+
+
+// match: 0x00C0DD80
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID) : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID), m_uBPParamHashID(uBPParamHashID) {
+}
+inline bool Asura_Blueprint_Param_Reference::IsSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u && m_uBPParamHashID != 0u; } // match: 0x00C81320
+// match: 0x00D6ECA0
+inline void Asura_Blueprint_Param_Reference::Reset() {
+    m_uBPTypeHashID = 0u;
+    m_uBPHashID = 0u;
+    m_uBPParamHashID = 0u;
+}
+// match: 0x00C82320
+inline bool Asura_Blueprint_Param_Reference::operator==(const Asura_Blueprint_Param_Reference &xRHS) const {
+
+
+
+    return m_uBPTypeHashID == xRHS.m_uBPTypeHashID && m_uBPHashID == xRHS.m_uBPHashID && m_uBPParamHashID == xRHS.m_uBPParamHashID;
+}
+
 extern const Asura_Blueprint_Reference xASURA_BP_REF_UNSET;
 extern const Asura_Blueprint_Param_Reference xASURA_BP_PARAM_REF_UNSET;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0x1DDF, 1 bytes
 class Asura_Blueprint_System {
@@ -81,9 +289,11 @@ public:
     static Asura_Graph<T> *GetGraph(const unsigned int uTypeHashID, const unsigned int uGraphHashID)
     {
         Asura_BlueprintType *pxType = GetType(uTypeHashID);
-        if (pxType != NULL) {
+        if (pxType != NULL)
+        {
             return pxType->m_xGraphStore.GetGraph<T>(uGraphHashID);
         }
+
         return NULL;
     }
     static void EstablishAllLinkage(const unsigned int uTypeHashID);
@@ -98,216 +308,6 @@ private:
     static Asura_Collection_HashTable<unsigned int, Asura_BlueprintType *, Asura_Default_Hash<unsigned int> > s_xBlueprintTypes;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-// match: 0x00C80F50
-inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference() : m_uBPTypeHashID(0u), m_uBPHashID(0u), m_uBPParamHashID(0u) {
-}
-// match: 0x00C82040
-inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef) : m_uBPTypeHashID(xRef.m_uBPTypeHashID), m_uBPHashID(xRef.m_uBPHashID), m_uBPParamHashID(xRef.m_uBPParamHashID) {
-}
-// match: 0x00C81320
-inline bool Asura_Blueprint_Param_Reference::IsSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u && m_uBPParamHashID != 0u; }
-// match: 0x00D6ECA0
-inline void Asura_Blueprint_Param_Reference::Reset()
-{
-    m_uBPTypeHashID = 0u;
-    m_uBPHashID = 0u;
-    m_uBPParamHashID = 0u;
-}
-// match: 0x00C82320
-inline bool Asura_Blueprint_Param_Reference::operator==(const Asura_Blueprint_Param_Reference &xRHS) const {
-
-
-
-    return m_uBPTypeHashID == xRHS.m_uBPTypeHashID && m_uBPHashID == xRHS.m_uBPHashID && m_uBPParamHashID == xRHS.m_uBPParamHashID;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

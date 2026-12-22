@@ -3153,8 +3153,8 @@ bool Asura_GUIMenu_Root::ReadAllChildObjects(Asura_Chunk_Stream &xStream, Asura_
 
     return true;
 }
-
 // match: 0x00FAC890
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_GUIMenu_Root::ReadChildObject
 bool Asura_GUIMenu_Root::ReadChildObject(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParent)
 {

@@ -4121,8 +4121,8 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
         m_bIsInContactWithFloor = false;
     }
 }
-
 // match: 0x0112A400
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::HandleOrientationConstraints() {
     if (m_bAxiallyAligned) {
 
