@@ -1,6 +1,6 @@
 #pragma once
-
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ServerEntity_Vehicle.h"
+#include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
