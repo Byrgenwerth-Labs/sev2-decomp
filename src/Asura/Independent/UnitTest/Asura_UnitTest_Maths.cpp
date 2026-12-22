@@ -834,8 +834,8 @@ void Asura_Vector_2BinaryOperatorsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_Vector_2(1.5f,2.0f)==xVector2);
     ASURA_UNITTEST_CHECK(xVec34 != xVec12);
 }
+
 // match: 0x01308980
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_2DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(11.0f, xVec12 * xVec34, 0.000001f);
 }

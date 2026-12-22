@@ -500,10 +500,10 @@ inline void Asura_Vector_2::operator/=(float f)
     x *= fInv;
     y *= fInv;
 }
-
-
-
-
+// match: 0x00FAFA40
+inline bool Asura_Vector_2::operator!=(const Asura_Vector_2 &v) const {
+    return x != v.x || y != v.y;
+}
 
 // match: 0x00F8B050
 inline float Asura_Vector_2::operator*(const Asura_Vector_2 &xOther) const

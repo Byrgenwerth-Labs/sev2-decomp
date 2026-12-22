@@ -647,8 +647,8 @@ bool Asura_Physics_CCD::FindPenetration_SphereVsTri(const Asura_Physics_Tri &xTr
 
 
 
+
 // match: 0x010E0620
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, const Asura_AVector3 &xRelativeVelocity, float &fTimeToImpact, Asura_AVector3 &xAxisUsed, bool bIgnoreInitialOverlap)
 {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
@@ -781,8 +781,8 @@ bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xO
 
     return false;
 }
+
 // match: 0x010E0F80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsTri(const Asura_OBB &xOBB, const Asura_AVector3 &xVelocity, const Asura_Physics_Tri &xTri, Asura_AVector3 &xAxisUsed, unsigned int &uFirstPlane, bool &bHitEdge, bool bCheckVelocityVsNormal) {
     bHitEdge = false;
 
@@ -3015,8 +3015,8 @@ bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_Ragdoll_CollisionObject &xB
         }
     }
 }
+
 // match: 0x010E9B80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fRewindTime, float &fPenetration) {
 
     Asura_AVector3 xVel1 = xBody1.GetCentre() - xBody1.GetPreviousCentre();

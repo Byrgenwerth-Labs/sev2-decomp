@@ -3111,20 +3111,20 @@ inline void Asura_Bounding_Rectangle::Displace(const Asura_Vector_2 &xDisp)
     MinY += xDisp.y;
     MaxY += xDisp.y;
 }
+// match: 0x00FAFAD0
+inline void Asura_Bounding_Rectangle::Set(const Asura_Vector_2 &v)
+{
+    if (v.x > MaxX) MaxX = v.x;
+    if (v.y > MaxY) MaxY = v.y;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (MinX > v.x) MinX = v.x;
+    if (MinY > v.y) MinY = v.y;
+}
+// match: 0x00F94630
+inline bool Asura_Bounding_Rectangle::Contains(const Asura_Vector_2 &point) const {
+    if (point.x >= MinX && MaxX >= point.x && point.y >= MinY && MaxY >= point.y) return true;
+    return false;
+}
 
 namespace Asura_Maths {
     // match: 0x00B5B640
