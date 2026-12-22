@@ -32,7 +32,6 @@ public:
             INACTIVE_AND_FROZEN = 2,
             ACTIVE_BUT_FROZEN = 3,
         };
-        Status(Asura_Entity::Status::State eState);
 
 
 
@@ -86,12 +85,13 @@ public:
 
 
 
-        // match: 0x00D6D400
-        Status(const bool bActive, const bool bFrozen) : m_ucState(0) { SetActive(bActive); SetFrozen(bFrozen); }
-        // match: 0x00D6DEB0
-        Status(const Asura_Entity::Status &xOther) : m_ucState(xOther.m_ucState) {}
-        // match: 0x00D6DF00
-        Status(Asura_Entity::Status xStatus1, Asura_Entity::Status xStatus2) : m_ucState(xStatus1.m_ucState) { Merge(xStatus2); }
+
+
+        Status(const Asura_Entity::Status::State eState) : m_ucState(static_cast<unsigned char>(eState)) {} // match: 0x00E0BF80
+        Status(const bool bActive, const bool bFrozen) : m_ucState(0) { SetActive(bActive); SetFrozen(bFrozen); } // match: 0x00D6D400
+        Status(const Asura_Entity::Status &xOther) : m_ucState(xOther.m_ucState) {} // match: 0x00D6DEB0
+        Status(Asura_Entity::Status xStatus1, Asura_Entity::Status xStatus2) : m_ucState(xStatus1.m_ucState) { Merge(xStatus2); } // match: 0x00D6DF00
+
     private: Status();
     public:
         // match: 0x00D71A70

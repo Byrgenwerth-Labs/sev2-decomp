@@ -37,7 +37,7 @@ class Asura_Vector_3;
 // vtable: 0x01950674
 class Asura_PFX_Effect_PostCreateFunctor {
 public:
-    virtual ~Asura_PFX_Effect_PostCreateFunctor(); // vtable +0x00
+    virtual ~Asura_PFX_Effect_PostCreateFunctor() {} // match: 0x00E0C8C0
     virtual void PostCreate(Asura_PFX_Effect *) = 0; // vtable +0x04
 };
 
@@ -86,7 +86,7 @@ public:
     void SetCollisionPlane(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection);
     bool GetCollisionPlane(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection) const;
     virtual bool GetGravityPosition(Asura_Vector_3 *pxPosition) const; // vtable +0x10
-    void SetRenderType(ASURA_PFX_RENDER_TYPE eRenderType);
+    void SetRenderType(ASURA_PFX_RENDER_TYPE eRenderType) { m_eRenderType = eRenderType; } // match: 0x00E0CE70
     void SetForceRenderOnMainThread(bool bSet);
     void SetInvisibleByAttachment(bool bInvisible);
     // match: 0x01214970
