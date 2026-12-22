@@ -207,8 +207,8 @@ public:
     const Asura_Quat &GetOrientQuat() const { return m_xOrientQuat; }
     // match: 0x00B808E0
     unsigned int GetPositionUpdateStamp() const { return m_uPositionUpdateStamp; }
-    unsigned int GetLastRenderedFrameStamp() const;
-
+    // match: 0x00E153F0
+    unsigned int GetLastRenderedFrameStamp() const { return m_uLastRenderedFrameStamp; }
 
     // match: 0x00B72870
     const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin = 0) const { return m_apxSkins[uSkin]; }
@@ -252,8 +252,8 @@ public:
 
     // match: 0x0116D330
     void SetParent(Asura_Animation *pxParentAnimation) { m_pxParent = pxParentAnimation; }
-    void SetParentEntity(unsigned int uGUID);
-
+    // match: 0x00E14EB0
+    void SetParentEntity(unsigned int uGUID) { m_uParentEntityGuid = uGUID; }
     bool GetRespectMaterialOverrides() const;
     void SetRespectMaterialOverrides(bool bRespectMaterialOverrides, bool bPropagateToAttachments);
 
