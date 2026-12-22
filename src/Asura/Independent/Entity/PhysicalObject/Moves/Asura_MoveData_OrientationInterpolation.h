@@ -47,24 +47,33 @@ public:
     void SetSpeed(const float);
     void SetHermiteBlend(const bool);
     void SetSnapToFinal(const bool);
-    bool IsDurationBased() const;
+    // match: 0x00E5BC10
+    bool IsDurationBased() const { return static_cast<bool>(m_bDurationBased); }
     bool IsSpeedBased() const;
     // match: 0x00E4C930
-    // Asura_MoveData_OrientationInterpolation::IsHermiteBlend
     bool IsHermiteBlend() const { return static_cast<bool>(m_bHermiteBlend); }
     void SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::MovementOffsetOperation eOperation);
     // match: 0x00E4E470
     // Asura_MoveData_OrientationInterpolation::GetMovementOffsetOperation
     Asura_MoveData_OrientationInterpolation::MovementOffsetOperation GetMovementOffsetOperation() const { return static_cast<MovementOffsetOperation>(m_eMovementOffsetOperation); }
-    const Asura_Quat &GetInitial() const;
-    const Asura_Quat &GetCurrent() const;
-    const Asura_Quat &GetFinal() const;
-    const Asura_Quat &GetMovementOffsetCurrent() const;
-    const Asura_Quat &GetMovementOffsetFinal() const;
-    const Asura_Quat &GetActual() const;
-    float GetTimer() const;
-    float GetDuration() const;
-    float GetParametricTimer() const;
+    // match: 0x00E5BC60
+    const Asura_Quat &GetInitial() const { return m_xInitial; }
+    // match: 0x00E5BCA0
+    const Asura_Quat &GetCurrent() const { return m_xCurrent; }
+    // match: 0x00E5BCE0
+    const Asura_Quat &GetFinal() const { return m_xFinal; }
+    // match: 0x00E5BD20
+    const Asura_Quat &GetMovementOffsetCurrent() const { return m_xMovementOffsetCurrent; }
+    // match: 0x00E5BD60
+    const Asura_Quat &GetMovementOffsetFinal() const { return m_xMovementOffsetFinal; }
+    // match: 0x00E5BDA0
+    const Asura_Quat &GetActual() const { return m_xActual; }
+    // match: 0x00E5BDE0
+    float GetTimer() const { return m_fTimer; }
+    // match: 0x00E5BE20
+    float GetDuration() const { return m_fDuration; }
+    // match: 0x00E5BE60
+    float GetParametricTimer() const { return m_fTimer / m_fDuration; }
     float GetSpeed() const;
 protected:
     void CalculateWSSlerp(const float fParametricTimer, const Asura_Quat &xFinalOrientation, Asura_Quat &xCurrentOrientation) const;

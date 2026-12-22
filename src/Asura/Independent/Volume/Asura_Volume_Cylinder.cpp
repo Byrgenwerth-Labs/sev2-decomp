@@ -359,8 +359,8 @@ void Asura_Volume_Cylinder::MoveVolume(const Asura_Quat &xRotate, const Asura_Ve
     }
 }
 // match: 0x013AC9B0
-void Asura_Volume_Cylinder::Contract(const float fDistance)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Volume_Cylinder::Contract(const float fDistance) {
     m_fRadius -= fDistance * 2.0f;
     m_fHeight -= fDistance;
 

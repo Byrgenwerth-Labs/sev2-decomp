@@ -200,7 +200,6 @@ public:
     static void SetPatchesSubdivLevel(int);
     static bool GetStaticSubdivision();
     static void SetStaticSubdivision(bool);
-    static bool GetCutsceneHasCameraControl();
 
 
 
@@ -234,9 +233,10 @@ public:
 
 
 
-
-
-
+    // match: 0x00D33E80
+    static bool GetCutsceneHasCameraControl() {
+        return s_bCutsceneHasCameraControl;
+    }
     // match: 0x00D28CF0
     static void SetCutsceneHasCameraControl(bool b) {
         s_bCutsceneHasCameraControl = b;

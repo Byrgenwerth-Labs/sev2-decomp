@@ -89,22 +89,36 @@ public:
     void SetFinal(const Asura_AVector3 &);
     void SetDuration(const float);
     void SetSpeed(const float);
-    bool IsDurationBased() const;
-    bool IsSpeedBased() const;
+    // match: 0x00E5BEB0
+    bool IsDurationBased() const { return static_cast<bool>(m_bDurationBased); }
+    // match: 0x00E5BF00
+    bool IsSpeedBased() const { return static_cast<bool>(m_bSpeedBased); }
     void SetMovementOffsetOperation(const MovementOffsetOperation);
-    MovementOffsetOperation GetMovementOffsetOperation() const;
+    // match: 0x00E580A0
+    MovementOffsetOperation GetMovementOffsetOperation() const { return static_cast<MovementOffsetOperation>(m_eMovementOffsetOperation); }
     void SetVelocityOperation(const VelocityOperation);
-    VelocityOperation GetVelocityOperation() const;
-    const Asura_AVector3 &GetInitial() const;
-    const Asura_AVector3 &GetCurrent() const;
-    const Asura_AVector3 &GetFinal() const;
-    const Asura_AVector3 &GetMovementOffsetCurrent() const;
-    const Asura_AVector3 &GetMovementOffsetFinal() const;
-    const Asura_AVector3 &GetActual() const;
-    float GetTimer() const;
-    float GetDuration() const;
-    float GetParametricTimer() const;
-    float GetSpeed() const;
+    // match: 0x00E5D0C0
+    VelocityOperation GetVelocityOperation() const { return static_cast<VelocityOperation>(m_eVelocityOperation); }
+    // match: 0x00E5BF50
+    const Asura_AVector3 &GetInitial() const { return m_xInitial; }
+    // match: 0x00E5BF90
+    const Asura_AVector3 &GetCurrent() const { return m_xCurrent; }
+    // match: 0x00E5BFD0
+    const Asura_AVector3 &GetFinal() const { return m_xFinal; }
+    // match: 0x00E5C010
+    const Asura_AVector3 &GetMovementOffsetCurrent() const { return m_xMovementOffsetCurrent; }
+    // match: 0x00E5C050
+    const Asura_AVector3 &GetMovementOffsetFinal() const { return m_xMovementOffsetFinal; }
+    // match: 0x00E5C090
+    const Asura_AVector3 &GetActual() const { return m_xActual; }
+    // match: 0x00E5C0D0
+    float GetTimer() const { return m_fTimer; }
+    // match: 0x00E5C110
+    float GetDuration() const { return m_fDuration; }
+    // match: 0x00E5C150
+    float GetParametricTimer() const { return m_fTimer / m_fDuration; }
+    // match: 0x00E5C1A0
+    float GetSpeed() const { return m_fSpeed; }
 protected:
     bool UpdateDurationBased(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_Quat &, const Asura_Quat &);
     bool UpdateDurationBased(const float, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_Quat &, const Asura_Quat &);

@@ -81,7 +81,14 @@ public:
     const Asura_Matrix_3x3 &GetOrientation() const;
     void SetOrientation(const Asura_Matrix_3x3 &xOrient, bool bRotateAroundCentreOfMass);
     void SetOrientation(const Asura_Quat &xOrient);
-    void SetOrientationFromDir(const Asura_Vector_3 &xDir);
+    // match: 0x015C6F00
+    void SetOrientationFromDir(const Asura_Vector_3 &xDir)
+    {
+        Asura_Matrix_3x3 xOrient;
+
+        Asura_Maths::OrientationFromDirection(xOrient, xDir);
+        SetOrientation(xOrient, false);
+    }
     void SetOrientationFromEuler(const Asura_Euler_3 &);
     Asura_Physics_Object::AXIS_CONSTRAINT_ID GetAxisConstraint() const;
     void SetAxisConstraint(Asura_Physics_Object::AXIS_CONSTRAINT_ID eAxisConstraint);
@@ -193,7 +200,8 @@ public:
     void SetPolyFlagsToReturnForActorCollision(unsigned short usFlags);
     unsigned short GetPolyFlagsToReturnForActorCollision() const;
     const Asura_AVector3 &GetCentreOfMass() const;
-    const Asura_Physics_RigidBodyInstance *GetRigidBodyInstance() const;
+    // match: 0x01541AD0
+    const Asura_Physics_RigidBodyInstance *GetRigidBodyInstance() const { return m_pxRigidBodyInstance; }
 private:
     static Asura_MempoolFactory_Template<Asura_Physics_Object> s_xFactory;
     /* 0x0000 */ ASURA_PHYSICS_OBJECT_TYPE m_eType;

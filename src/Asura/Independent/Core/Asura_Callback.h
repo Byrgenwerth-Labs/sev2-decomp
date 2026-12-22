@@ -6,27 +6,27 @@
 // guess: template parameter names are absent from the PDB.
 template<class R> class Asura_Callback_Base;
 
-template<class R>
-class Asura_Callback_Wrapper {
-public:
-    // match: 0x00F5AC00
-    Asura_Callback_Wrapper() : m_pxCallback(0) {}
-    Asura_Callback_Wrapper(const Asura_Callback_Base<R> *);
-    Asura_Callback_Wrapper(const Asura_Callback_Base<R> &);
-    Asura_Callback_Wrapper(const Asura_Callback_Wrapper &);
-    const Asura_Callback_Wrapper &operator=(const Asura_Callback_Wrapper &);
-    ~Asura_Callback_Wrapper();
-    bool operator==(const Asura_Callback_Wrapper &) const;
-    void SetCallback(const Asura_Callback_Base<R> *);
-    const Asura_Callback_Base<R> *GetCallback() const;
-    bool IsValid() const;
-    // match: 0x00F5A820
-    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
-    void MakeNull();
-    R Execute() const;
-private:
-    Asura_Callback_Base<R> *m_pxCallback;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -152,10 +152,22 @@ public:
 private:
     CallbackFnPtr m_pCallbackFnPtr;
 };
+template<class R>
+class Asura_Callback_Wrapper {
+public:
 
 
 
+    // match: 0x00F5AC00
+    Asura_Callback_Wrapper()
+    {
+        m_pxCallback = 0;
+    }
 
+    Asura_Callback_Wrapper(const Asura_Callback_Base<R> *);
+    Asura_Callback_Wrapper(const Asura_Callback_Base<R> &);
+    Asura_Callback_Wrapper(const Asura_Callback_Wrapper &);
+    const Asura_Callback_Wrapper &operator=(const Asura_Callback_Wrapper &);
 
 
 
@@ -179,7 +191,14 @@ private:
 
 
 
+    // match: 0x013C56A0
+    ~Asura_Callback_Wrapper() {
+        delete m_pxCallback;
+    }
 
+    bool operator==(const Asura_Callback_Wrapper &) const;
+    void SetCallback(const Asura_Callback_Base<R> *);
+    const Asura_Callback_Base<R> *GetCallback() const;
 
 
 
@@ -197,50 +216,31 @@ private:
 
 
 
+    // match: 0x013C1D10
+    bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
+    // match: 0x00F5A820
+    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
 
 
 
 
 
 
+    // match: 0x013C1DB0
+    void MakeNull() {
+        delete m_pxCallback;
+        m_pxCallback = 0;
+    }
 
 
+    // match: 0x013C1E70
+    R Execute() const {
+        return m_pxCallback->Execute();
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+private:
+    Asura_Callback_Base<R> *m_pxCallback;
+};
 
 
 
