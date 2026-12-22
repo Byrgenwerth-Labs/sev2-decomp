@@ -103,9 +103,9 @@
 #include "Inventory/Sniper2_Inventory_System.h"
 #include "Inventory/Items/Sniper2_InventoryItem_Projectile.h"
 #include "Entity/PhysicalObject/Turret/Sniper2_ServerEntity_Turret.h"
-
-
-
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Sniper2_BehaviourParams_BTD_ModifyTraversal.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_Actor_Messages.h"
+#include "Network/Asura_Network.h"
 
 
 
@@ -3575,4 +3575,140 @@ Sniper2_ServerEntity_Squad_Infantry *Axon_Project_Brain::GetSquad() const
 void Axon_Project_Brain::RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid)
 {
     m_xCollisionAvoider.RequestActiveAvoidance(xObjectToAvoid);
+}
+// match: 0x01457850
+void Axon_Project_Brain::SendTurnMessage(const float fTurnAngle)
+{
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_REQUEST_TURN, sizeof(Sniper2_Message_Actor_RequestTurn), GetActor().GetClassification(), NULL);
+    if (pxMessage) {
+
+        Sniper2_Message_Actor_RequestTurn *pxData = static_cast<Sniper2_Message_Actor_RequestTurn *>(pxMessage->GetData());
+        pxData->SetTurnAngle(fTurnAngle);
+        pxMessage->SetToGuid(2u);
+        pxMessage->SetFromGuid(GetActor().GetGuid());
+        Asura_Network::Send(pxMessage, true, true);
+    }
+}
+// match: 0x014579C0
+void Axon_Project_Brain::RegisterDamage(unsigned int uSourceGuid, float fDamageAmount, unsigned int uDamageType)
+{
+
+    if (uSourceGuid != ASURA_GUID_UNREGISTERED && GetActorKnowledgeSystem()) {
+
+        Sniper2_ServerEntity_PhysicalObject *pxSource = Sniper2_ServerEntity_PhysicalObject::FindEntity(uSourceGuid);
+
+
+
+        if (pxSource && pxSource->GetClassification() == SNIPER2_ENTITYCLASS_TURRET) {
+
+            Sniper2_ServerEntity_Turret *pxTurret = static_cast<Sniper2_ServerEntity_Turret *>(pxSource);
+            pxSource = Sniper2_ServerEntity_PhysicalObject::FindEntity(pxTurret->GetOccupierGuid());
+        }
+
+        if (pxSource) {
+
+            Asura_Vector_3 xOurPosition;
+            m_xOwnerInterface.GetPosition(xOurPosition, 0u);
+            Asura_Vector_3 xSourcePosition(pxSource->GetPosition());
+
+            Asura_Vector_3 xDirection = xSourcePosition - xOurPosition;
+            float fDistance = xDirection.Normalise();
+
+            GetActorKnowledgeSystem()->AddTouchData(uSourceGuid, pxSource->GetClassification(), fDamageAmount, xSourcePosition, xDirection, uDamageType, fDistance);
+        }
+    }
+}
+// match: 0x01457C10
+void Axon_Project_Brain::PushOwnerPhysicsObjectType(const int iType)
+{
+    PARENT::PushOwnerPhysicsObjectType(iType);
+
+
+    m_iCurrentAIRequestedPhysicsObjectType = iType;
+}
+// match: 0x01457C80
+void Axon_Project_Brain::PopOwnerPhysicsObjectType()
+{
+
+    const int *piBack = m_xOwnerPhyObjTypeStack.GetBack();
+    if (piBack) {
+
+        m_iCurrentAIRequestedPhysicsObjectType = *piBack;
+
+    } else {
+
+        m_iCurrentAIRequestedPhysicsObjectType = -1;
+    }
+
+    PARENT::PopOwnerPhysicsObjectType();
+}
+// match: 0x01457D10
+bool Axon_Project_Brain::HasForcedTarget() const
+{
+    return m_xForcedTarget.m_uGuid != ASURA_GUID_UNREGISTERED;
+}
+// match: 0x01457D60
+bool Axon_Project_Brain::IsForcedTargetAnActor() const
+{
+    if (m_xForcedTarget.m_uGuid != ASURA_GUID_UNREGISTERED) {
+
+        const Sniper2_ServerEntity_Actor *pxActorTarget = Sniper2_ServerEntity_Actor::FindEntity(m_xForcedTarget.m_uGuid);
+
+        return pxActorTarget != NULL;
+    }
+
+    return false;
+}
+// match: 0x01457DF0
+void Axon_Project_Brain::GetBurstFireMinAndMaxPause(float &fMinPause, float &fMaxPause, const float fDistanceToTaget)
+{
+    Asura_Vector_2 xMinMaxBurstPause;
+    if (m_pxBurstFirePauseVSDistanceGraph) {
+
+        xMinMaxBurstPause = m_pxBurstFirePauseVSDistanceGraph->GetValueAtTime(Asura_Maths::ClampToRange(fDistanceToTaget / m_fBurstFireMaxDistance, 0.0f, 1.0f));
+
+        fMinPause = xMinMaxBurstPause.x;
+        fMaxPause = xMinMaxBurstPause.y;
+
+    } else {
+
+        fMinPause = m_fBurstFireMinPause;
+        fMaxPause = m_fBurstFireMaxPause;
+    }
+}
+// match: 0x01457F80
+void Axon_Project_Brain::GetBurstFireTurretMinAndMaxPause(float &fMinPause, float &fMaxPause, const float fDistanceToTaget)
+{
+    Asura_Vector_2 xMinMaxBurstPause;
+    if (m_pxBurstFireTurretPauseVSDistanceGraph) {
+
+        xMinMaxBurstPause = m_pxBurstFireTurretPauseVSDistanceGraph->GetValueAtTime(Asura_Maths::ClampToRange(fDistanceToTaget / m_fBurstFireTurretMaxDistance, 0.0f, 1.0f));
+
+        fMinPause = xMinMaxBurstPause.x;
+        fMaxPause = xMinMaxBurstPause.y;
+
+    } else {
+
+        fMinPause = m_fBurstFireTurretMinPause;
+        fMaxPause = m_fBurstFireTurretMaxPause;
+    }
+}
+
+// match: 0x01458110
+const Sniper2_BehaviourParams_BTD_ModifyTraversal *Axon_Project_Brain::GetModifyTraversalParams(const Axon_Behaviour &xThisBehaviour) const
+{
+    const Axon_Behaviour *pxParent = xThisBehaviour.GetParent();
+    while (pxParent && !pxParent->IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTD_MODIFYTRAVERSAL)) {
+
+        pxParent = pxParent->GetParent();
+    }
+
+    if (pxParent) {
+
+
+        const Sniper2_Behaviour_BTD_ModifyTraversal &xMTBehaviour = static_cast<const Sniper2_Behaviour_BTD_ModifyTraversal &>(*pxParent);
+        return &static_cast<const Sniper2_BehaviourParams_BTD_ModifyTraversal &>(xMTBehaviour.GetParams());
+    }
+
+    return NULL;
 }
