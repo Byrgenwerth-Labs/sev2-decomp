@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity/Asura_Entity.h"
+#include "Volume/Asura_VolumeGroup.h"
 
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
@@ -8,9 +9,22 @@ class Asura_Message;
 class Asura_Quat;
 class Asura_Vector_3;
 class Asura_Volume;
-class Asura_VolumeGroup;
 
-// pdbx: 0x1578B, 124 bytes, vtable 0x019EC058
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019EC058
 class Sniper2_ServerEntity_GamePlayVolume : public Asura_Entity_Server {
 public:
     enum GamePlayAreaType {
@@ -33,14 +47,16 @@ public:
         FLAG_CONTAINERS = 6,
         FLAG_END_ENUM = 7,
     };
-    enum {
-        MAX_LINKED_GAMEPLAYVOLUMES = 6,
-    };
-    enum {
-        CURRENT_CHUNK_VERSION = 0,
-    };
-    virtual bool Contains(const Asura_Vector_3 &xPosition) const; // vtable +0x7C
-    unsigned int GetNumberOfVolumes() const;
+
+
+
+
+
+
+    // match: 0x0160D860
+    virtual bool Contains(const Asura_Vector_3 &xPosition) const { return m_pxVolumeGroup->Contains(xPosition); } // vtable +0x7C
+    // match: 0x0160EDE0
+    unsigned int GetNumberOfVolumes() const { return m_pxVolumeGroup->GetNumberOfVolumes(); }
     Asura_Quat *GetVolumeOrient(unsigned int) const;
     Asura_Volume *GetVolume(unsigned int);
     void AddVolume(Asura_Volume *);
@@ -49,14 +65,33 @@ public:
     void DisplaceVolumes(Asura_Vector_3 &);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual bool CanBeSavedToChunk() const;
+
+
+
+    // match: 0x0160D8C0
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void PostLoadInitialise();
-    virtual bool HasClientEntities() const;
+    // match: 0x0160D900
+    virtual bool HasClientEntities() const { return false; }
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     static Asura_Entity *Create(const unsigned int uGuid);
     static Sniper2_ServerEntity_GamePlayVolume *GetVolumeThatContainsPosition(const Asura_Vector_3 &xPosition, const unsigned int uCurrentGPVGuid);
-    static Sniper2_ServerEntity_GamePlayVolume *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Sniper2_ServerEntity_GamePlayVolume> *GetList();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0160F800
+    static Sniper2_ServerEntity_GamePlayVolume *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
+    // match: 0x0160F860
+    static const Asura_Hashed_List<Sniper2_ServerEntity_GamePlayVolume> *GetList() { return &s_xList; }
     static const char **GetAreaTypeNames();
     void SetPosition(const Asura_Vector_3 &);
     const Asura_Vector_3 &GetPosition() const;
@@ -68,21 +103,35 @@ public:
     unsigned int GetCoverPointGuid(unsigned int) const;
     unsigned int GetGuardPointGuid(unsigned int) const;
     unsigned int GetGS2Guid(unsigned int) const;
-    unsigned int GetLinkedGamePlayVolumeGuid(int iIndex) const;
+
+
+
+
+
+    // match: 0x0160F8A0
+    unsigned int GetLinkedGamePlayVolumeGuid(int iIndex) const { return m_puLinkedGamePlayVolumes[iIndex]; }
     void SetLinkedGamePlayVolumeGuid(int, unsigned int);
-    unsigned int GetNumLinkedGamePlayVolumes() const;
+    // match: 0x0160F8F0
+    unsigned int GetNumLinkedGamePlayVolumes() const { return m_uNumLinkedGamePlayVolumes; }
     void SetNumLinkedGamePlayVolumes(unsigned int);
-    unsigned int GetGamePlayAreaType() const;
+    // match: 0x0160F930
+    unsigned int GetGamePlayAreaType() const { return m_eGamePlayAreaType; }
     void SetGamePlayAreaType(unsigned int);
     void SetBitFlags(int);
     int GetBitFlags();
-    bool IncludeAllTypes();
-    bool IncludeTriggers();
-    bool IncludeLights();
-    bool IncludePhysicsObjects();
-    bool IncludePFX();
+    // match: 0x0160E900
+    bool IncludeAllTypes() { return (m_iBitFlags & (1 << FLAG_ALL_LISTED_TYPES)) ? true : false; }
+    // match: 0x0160E950
+    bool IncludeTriggers() { return (m_iBitFlags & (1 << FLAG_TRIGGERS)) ? true : false; }
+    // match: 0x0160E9A0
+    bool IncludeLights() { return (m_iBitFlags & (1 << FLAG_LIGHTS)) ? true : false; }
+    // match: 0x0160E9F0
+    bool IncludePhysicsObjects() { return (m_iBitFlags & (1 << FLAG_PHYSICSOBJECTS)) ? true : false; }
+    // match: 0x0160EA40
+    bool IncludePFX() { return (m_iBitFlags & (1 << FLAGS_PFX)) ? true : false; }
     bool IncludeSounds();
-    bool IncludeContainers();
+    // match: 0x0160EA90
+    bool IncludeContainers() { return (m_iBitFlags & (1 << FLAG_CONTAINERS)) ? true : false; }
     void SetIncludeAllTypes(bool);
     void SetIncludeTriggers(bool);
     void SetIncludeLights(bool);
@@ -90,6 +139,9 @@ public:
     void SetIncludePFX(bool);
     void SetIncludeSounds(bool);
     void SetIncludeContainers(bool);
+    enum {
+        MAX_LINKED_GAMEPLAYVOLUMES = 6,
+    };
 protected:
     Sniper2_ServerEntity_GamePlayVolume(const unsigned int uGuid);
     virtual ~Sniper2_ServerEntity_GamePlayVolume();
@@ -107,13 +159,16 @@ protected:
     /* 0x0044 */ unsigned int m_uNumGS2Guids;
     /* 0x0048 */ Asura_Vector_3 m_xPosition;
     /* 0x0054 */ unsigned int m_eGamePlayAreaType;
-    static const char *s_aszAreaTypeNames[7];
+    static const char *s_aszAreaTypeNames[MAX_AREA_TYPES];
     /* 0x0058 */ int m_iBitFlags;
-    /* 0x005C */ unsigned int m_puLinkedGamePlayVolumes[6];
+    /* 0x005C */ unsigned int m_puLinkedGamePlayVolumes[MAX_LINKED_GAMEPLAYVOLUMES];
     /* 0x0074 */ unsigned int m_uNumLinkedGamePlayVolumes;
     /* 0x0078 */ unsigned int m_uProjectileBlueprintHash;
 public:
     typedef Asura_Entity_Server PARENT;
+    enum {
+        CURRENT_CHUNK_VERSION = 0,
+    };
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_GamePlayVolume> s_xList;
 };

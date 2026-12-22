@@ -78,8 +78,8 @@ inline void Asura_Blackboard::SetName(const Asura_String &xName) { m_xName = xNa
 
 // match: 0x013D25F0
 inline void Asura_Blackboard::SetTemplateHashID(const unsigned int uHashID) { m_uTemplateHashID = uHashID; }
-
-
+// match: 0x00C7BCB0
+inline const Asura_String &Asura_Blackboard::GetName() const { return m_xName; }
 
 
 // match: 0x013D27E0

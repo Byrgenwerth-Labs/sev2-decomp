@@ -3,25 +3,25 @@
 #include "Collections/Asura_CollectionHelper_Allocation.h"
 #include "Collections/Asura_CollectionHelper_Iteration.h"
 
-template <class T>
-struct Asura_Collection_Param {
-    typedef const T &Type;
-};
+template <typename T> class Asura_ConstReferenceWrapper;
+// guess: a collection's functions take a built-in type, a pointer or an Asura_ConstReferenceWrapper by value and any other type by const reference
+template <class T> struct Asura_Collection_Param { typedef const T &Type; };
+template <class T> struct Asura_Collection_Param<T *> { typedef T *const Type; };
+template <class T> struct Asura_Collection_Param<Asura_ConstReferenceWrapper<T> > { typedef const Asura_ConstReferenceWrapper<T> Type; };
+template <> struct Asura_Collection_Param<bool> { typedef const bool Type; };
+template <> struct Asura_Collection_Param<char> { typedef const char Type; };
+template <> struct Asura_Collection_Param<unsigned char> { typedef const unsigned char Type; };
+template <> struct Asura_Collection_Param<short> { typedef const short Type; };
+template <> struct Asura_Collection_Param<unsigned short> { typedef const unsigned short Type; };
+template <> struct Asura_Collection_Param<int> { typedef const int Type; };
+template <> struct Asura_Collection_Param<unsigned int> { typedef const unsigned int Type; };
+template <> struct Asura_Collection_Param<long> { typedef const long Type; };
+template <> struct Asura_Collection_Param<unsigned long> { typedef const unsigned long Type; };
+template <> struct Asura_Collection_Param<float> { typedef const float Type; };
+template <> struct Asura_Collection_Param<double> { typedef const double Type; };
 
-template <>
-struct Asura_Collection_Param<int> {
-    typedef const int Type;
-};
 
-template <>
-struct Asura_Collection_Param<unsigned int> {
-    typedef const unsigned int Type;
-};
 
-template <class T>
-struct Asura_Collection_Param<T *> {
-    typedef T *const Type;
-};
 
 class Asura_Collection {
 public:
@@ -183,10 +183,10 @@ private:
 
 
 
-template <typename T, bool bSmall = (sizeof(T) <= sizeof(void *))>
-struct Asura_CollectionParamType { typedef const T &Type; };
-template <typename T>
-struct Asura_CollectionParamType<T, true> { typedef const T Type; };
+
+
+
+
 
 template <typename T>
 class Asura_ConstReferenceWrapper {

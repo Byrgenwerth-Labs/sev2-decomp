@@ -33,13 +33,13 @@ public:
     virtual bool IntersectsOBB(const Asura_OBB &xOBB) const { return m_pxVolumeGroup->IntersectsOBB(xOBB); } // vtable +0xA8
     // match: 0x00E90B50
     virtual bool HasClientEntities() const { return PARENT::HasClientEntities() || m_bTriggersOnClient; }
-    unsigned int GetNumberOfVolumes() const;
+    // match: 0x0160EBE0
+    unsigned int GetNumberOfVolumes() const { return m_pxVolumeGroup->GetNumberOfVolumes(); }
     Asura_Quat *GetVolumeOrient(unsigned int) const;
-    Asura_Volume *GetVolume(unsigned int uIndex);
     // match: 0x0152BA70
     const Asura_VolumeGroup *GetVolumeGroup() const { return m_pxVolumeGroup; }
-    Asura_VolumeGroup *GetVolumeGroup();
-    void AddVolume(Asura_Volume *);
+    // match: 0x0160EC40
+    Asura_Volume *GetVolume(unsigned int uIndex) { return m_pxVolumeGroup->GetVolume(uIndex); }
     void RemoveVolume(Asura_Volume *);
     void RemoveVolume(unsigned int);
     void DisplaceVolumes(Asura_Vector_3 &);
@@ -59,13 +59,13 @@ public:
     void UpdatePreviousParentObjectPosition();
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
+    Asura_VolumeGroup *GetVolumeGroup();
+    void AddVolume(Asura_Volume *);
 protected:
     Asura_ServerEntity_VolumeTrigger(unsigned short usClassification, unsigned int uGuid);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     virtual bool ShouldTrigger();
     virtual bool ShouldUnTrigger();
-
-
 
 
 

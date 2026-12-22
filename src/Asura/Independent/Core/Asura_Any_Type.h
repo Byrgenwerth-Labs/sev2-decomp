@@ -197,8 +197,8 @@ public:
     }
 private:
     Asura_Any_Type(const unsigned int);
+    Asura_Any_Type &operator=(const unsigned int);
 public:
-
     // match: 0x00DDAE70
     template <typename T>
     Asura_Any_Type(const T &xValue) : m_pxAnyBase(Any<T>::Create(xValue)) {
@@ -213,28 +213,28 @@ public:
             m_pxAnyBase = NULL;
         }
     }
-
-
-    Asura_Any_Type &operator=(const Asura_Any_Type &xRHS);
-
-
-
-
-
-
-
-
-
-
-private:
-    Asura_Any_Type &operator=(const unsigned int);
-public:
-
-
-    // match: 0x00B6B530
-    template <typename T>
-    Asura_Any_Type &operator=(const T &xValue)
+    // match: 0x00C7AE00
+    Asura_Any_Type &operator=(const Asura_Any_Type &xRHS)
     {
+        if (m_pxAnyBase != xRHS.m_pxAnyBase)
+        {
+            if (m_pxAnyBase != NULL)
+            {
+                AnyBase::Destroy(m_pxAnyBase);
+            }
+            if (xRHS.m_pxAnyBase != NULL)
+            {
+                m_pxAnyBase = xRHS.m_pxAnyBase->Clone();
+            }
+            else
+            {
+                m_pxAnyBase = NULL;
+            }
+        }
+        return *this;
+    }
+    // match: 0x00B6B530
+    template <typename T> Asura_Any_Type &operator=(const T &xValue) {
         if (m_pxAnyBase != NULL)
         {
 
@@ -254,18 +254,18 @@ public:
         ASURA_ASSERT(GetType() != Asura_Any_Types::TYPE_UNKNOWN, "Asura_Any_Type::operator= - unknown type");
         return *this;
     }
-
-
-    bool operator==(const Asura_Any_Type &xRHS) const;
-
-
-
-
-
-
-
-
-
+    // match: 0x00C7E6A0
+    bool operator==(const Asura_Any_Type &xRHS) const
+    {
+        if (m_pxAnyBase != NULL && xRHS.m_pxAnyBase != NULL)
+        {
+            return m_pxAnyBase->Equals(*xRHS.m_pxAnyBase);
+        }
+        else
+        {
+            return m_pxAnyBase == xRHS.m_pxAnyBase;
+        }
+    }
     // match: 0x00B6B3F0
     int GetType() const { return (m_pxAnyBase != NULL) ? m_pxAnyBase->GetType() : Asura_Any_Types::TYPE_NONE; }
 
@@ -371,6 +371,7 @@ public:
             }
         }
     };
+    // vtable: 0x01931018
     template <typename T> class Any : public AnyBase {
     public:
         // match: 0x00B6B7F0
@@ -391,7 +392,6 @@ public:
             } else {
                 return false;
             }
-
         }
         // match: 0x00B6B670
         static AnyBase *Create(const T &xValue) {
