@@ -12,7 +12,7 @@ public:
     Sniper2_Actor_Movement_System(Sniper2_ClientEntity_Actor &xOwner);
     // match: 0x015683F0
     Sniper2_ClientEntity_Actor &GetActorOwner() { return m_xOwner; }
-    const Sniper2_ClientEntity_Actor &GetActorOwner() const;
+    const Sniper2_ClientEntity_Actor &GetActorOwner() const { return m_xOwner; }
     virtual bool IsControlledByAnyPlayer(const unsigned int uGUID) const;
     virtual bool IsControlledByLocalPlayer(const unsigned int uGUID) const;
     bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;

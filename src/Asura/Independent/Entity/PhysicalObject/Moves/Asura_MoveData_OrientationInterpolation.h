@@ -39,9 +39,9 @@ public:
         m_xCurrent = m_xInitial;
         m_xActual = m_xInitial;
     }
-    void SetInitial(const Asura_Matrix_3x3 &xInitial);
+    void SetInitial(const Asura_Matrix_3x3 &xInitial) { m_bInitialSet = 1; m_xInitial.FromMatrix(xInitial); m_xCurrent = m_xInitial; m_xActual = m_xInitial; }
     void SetFinal(const Asura_Quat &xFinal);
-    void SetFinal(const Asura_Matrix_3x3 &xFinal);
+    void SetFinal(const Asura_Matrix_3x3 &xFinal) { m_bFinalSet = 1; m_xFinal.FromMatrix(xFinal); }
     void SetSingularityHintAxis(const Asura_AVector3 &xAxisLS);
     void SetDuration(const float fDuration);
     void SetSpeed(const float);

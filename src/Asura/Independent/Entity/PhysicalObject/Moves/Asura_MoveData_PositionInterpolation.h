@@ -82,11 +82,11 @@ public:
     void Finish();
     bool HasReachedFinal(const Asura_AVector3 &) const;
     bool HasExceededDuration() const;
-    void SetInitial(const Asura_Vector_3 &);
+    void SetInitial(const Asura_Vector_3 &xInitial) { m_bInitialSet = true; m_xInitial = xInitial; m_xCurrent = m_xInitial; m_xActual = m_xInitial; }
     // match: 0x00E50430
     void SetInitial(const Asura_AVector3 &xInitial) { m_bInitialSet = true; m_xInitial = xInitial; m_xCurrent = m_xInitial; m_xActual = m_xInitial; }
     void SetFinal(const Asura_Vector_3 &);
-    void SetFinal(const Asura_AVector3 &);
+    void SetFinal(const Asura_AVector3 &xFinal) { m_bFinalSet = true; m_xFinal = xFinal; }
     void SetDuration(const float);
     void SetSpeed(const float);
     // match: 0x00E5BEB0
