@@ -1,4 +1,5 @@
 #include "Entity/Locations/Spline/GamesceneSpline/Asura_ServerNode_GS2Spline.h"
+#include "Entity/Locations/OrientedNode/GamesceneNode/Asura_ServerNode_GS2Node.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Any_Type.h"
 #include "Core/Asura_Graph.h"
@@ -11,7 +12,6 @@
 #include "BehaviourTrees/Axon_BehaviourTree_System.h"
 #include "Debugging/Asura_DebugLineRender.h"
 #include "Rendering/Asura_Font_System.h"
-
 
 
 

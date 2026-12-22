@@ -42,7 +42,7 @@ public:
     unsigned int GetParentControllerHash() const;
     unsigned int GetPriority() const;
     unsigned int GetControllerFlags() const;
-    void SetName(const char *szName);
+    void SetName(const char *szName) { m_szName = szName; } // match: 0x013DC100
     // match: 0x00B6F950
     void SetAsuraAnimation(Asura_Animation *pxAsuraAnimation) { m_pxAsuraAnimation = pxAsuraAnimation; }
     void SetBlendToNextController(Asura_AnimationBlend *pxController);

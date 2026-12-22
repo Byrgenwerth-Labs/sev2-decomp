@@ -51,7 +51,7 @@ public:
     static float GetDebugInfoScreenOffset();
     static void SetPrintFullDebugInfo(bool bFull);
     static bool GetPrintFullDebugInfo();
-    static Asura_MetaTag_Library &GetMetaTagLibrary();
+    static Asura_MetaTag_Library &GetMetaTagLibrary() { return s_xMetaTagLibrary; } // match: 0x00BFD1D0
 
 
 

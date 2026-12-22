@@ -103,8 +103,8 @@ public:
     void SetAllegianceBPHashID(const unsigned int uAllegianceBPHashID) { m_uAllegianceBPHashID = uAllegianceBPHashID; }
     // match: 0x0144AA60
     unsigned int GetAllegianceBPHashID() const { return m_uAllegianceBPHashID; }
-    // match: 0x0150EB60
-    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); }
+
+    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); } // match: 0x0150EB60
     // match: 0x0153CB80
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return NULL; } // vtable +0x2C
     // match: 0x0153CBC0
