@@ -32,7 +32,7 @@ public:
     void SetPatch(unsigned int uPatchHash);
     unsigned int GetPatchHash();
 
-    const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() const;
+
     void SetAccolade(unsigned int uAccoladeHash);
     unsigned int GetAccoladeHash();
     Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetAccoladeIcon();
@@ -80,7 +80,7 @@ public:
 
     // match: 0x017AF640
     Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() { return m_xPatchIcon; }
-
+    const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() const { return m_xPatchIcon; } // match: 0x017B2E10
 
 
 

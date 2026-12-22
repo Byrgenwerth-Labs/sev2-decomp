@@ -82,7 +82,7 @@ public:
 
     // match: 0x017AE500
     T1 *GetFront() { return (N1 == 0) ? NULL : &m_xData[0]; }
-    const T1 *GetFront() const;
+    const T1 *GetFront() const { return (N1 == 0) ? NULL : &m_xData[0]; } // match: 0x017B2EB0
 
 
 
