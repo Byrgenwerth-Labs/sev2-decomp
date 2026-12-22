@@ -70,8 +70,10 @@ public:
     void SetIgnoreBoneForLOS(const unsigned int, bool);
     bool GetIgnoreBoneForLOS(const unsigned int uBone);
     float GetCachedTightBoundingSphereRadius() const;
-    float GetCachedCoarseBoundingSphereRadius() const;
-    const Asura_Vector_3 &GetCachedBoundingSphereCentre() const;
+    // match: 0x00B7C3F0
+    float GetCachedCoarseBoundingSphereRadius() const { return m_xBoundsData.GetCoarseBoundingSphereRadius(); }
+    // match: 0x00B7C450
+    const Asura_Vector_3 &GetCachedBoundingSphereCentre() const { return m_xBoundsData.GetBoundingSphereCentre(); }
     const Asura_Bounding_Box &GetCachedObjectSpaceAABB() const;
     void GetCachedCoarseBoundingBox(Asura_Bounding_Box &xAABB) const;
     void GetCachedVelocity(Asura_Vector_3 *) const;
@@ -88,25 +90,33 @@ public:
     const Asura_Bounding_Box &GetObjectSpaceAABB() const;
     void GetCoarseBoundingBox(Asura_Bounding_Box &xAABB);
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
-    bool GetVelocity(Asura_Vector_3 *pxOutput) const;
+    // match: 0x00B75A50
+    bool GetVelocity(Asura_Vector_3 *pxOutput) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetVelocity(pxOutput); }
     bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
     // match: 0x00BCEE00
     int GetFlagsForAllAnimsLastFrame() const { m_xControllerData.UpdateAnimFlags(this); return m_xControllerData.GetAnimFlagsForLastFrame(); }
-    const Asura_Vector_3 &GetPosition() const;
-    const Asura_Matrix_3x3 &GetOrientation() const;
-    const Asura_Quat &GetOrientQuat() const;
+    // match: 0x00B72F20
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x00B72F60
+    const Asura_Matrix_3x3 &GetOrientation() const { return m_xOrientation; }
+    // match: 0x00B75B70
+    const Asura_Quat &GetOrientQuat() const { return m_xOrientQuat; }
     unsigned int GetPositionUpdateStamp() const;
     unsigned int GetLastRenderedFrameStamp() const;
-    const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin = 0) const;
-    unsigned int GetSkinHashID(unsigned int uSkin) const;
+    // match: 0x00B72870
+    const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin = 0) const { return m_apxSkins[uSkin]; }
+    // match: 0x00B75BB0
+    unsigned int GetSkinHashID(unsigned int uSkin) const { return m_apxSkins[uSkin] ? m_apxSkins[uSkin]->GetHashID() : 0; }
     unsigned int GetSkinCount() const;
     unsigned int GetRenderSkinCount() const;
     const Asura_Animation *GetParent() const;
     Asura_Animation *GetParent();
-    unsigned int GetParentEntityGUID() const;
+    // match: 0x00B728C0
+    unsigned int GetParentEntityGUID() const { return m_uParentEntityGuid; }
     unsigned int GetRootParentEntityGUID() const;
-    const Asura_AnimationController_Group &GetRootControllerGroup() const;
+    // match: 0x00B73D30
+    const Asura_AnimationController_Group &GetRootControllerGroup() const { return m_xControllerData.GetRootControllerGroup(); }
     // match: 0x00BA3120
     Asura_AnimationController_Group &GetRootControllerGroup() { return m_xControllerData.GetRootControllerGroup(); }
     // match: 0x014DEC90
@@ -115,8 +125,10 @@ public:
     Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) { return m_xControllerData.GetControllerGroupFromHash(uHash); }
     const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) const;
     Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
-    const Asura_Hierarchy_Tween *GetTweenStore() const;
-    Asura_Hierarchy_Tween *GetTweenStore();
+    // match: 0x00B76850
+    const Asura_Hierarchy_Tween *GetTweenStore() const { return m_xControllerData.GetTweenStore(); }
+    // match: 0x00B78190
+    Asura_Hierarchy_Tween *GetTweenStore() { return m_xControllerData.GetTweenStore(); }
     Asura_Animation_ControllerData &GetControllerData();
     void SetSkin(unsigned int uHashSkin, unsigned int uSkinIndex);
     // match: 0x0116D330
@@ -162,8 +174,10 @@ public:
     const Asura_AnimationAttachment *GetAttachmentFromMarkerIndex(int iMarkerIndex) const;
     Asura_AnimationAttachment *GetAttachmentByID(int iID);
     const Asura_AnimationAttachment *GetAttachmentByID(int iID) const;
-    Asura_AnimationAttachment *GetFirstAttachment();
-    const Asura_AnimationAttachment *GetFirstAttachment() const;
+    // match: 0x00B71E80
+    Asura_AnimationAttachment *GetFirstAttachment() { return m_pxFirstAttachment; }
+    // match: 0x00B77000
+    const Asura_AnimationAttachment *GetFirstAttachment() const { return m_pxFirstAttachment; }
     void DestroyAllAttachments();
     void UpdateAttachmentLocations() const;
     typedef void __cdecl ProjectInitialiseCallback(Asura_Animation *);
@@ -180,7 +194,8 @@ public:
     const Asura_TextureAnimationController *GetTextureAnimController() const;
     bool GetSkinElementVisibility(int iElement) const;
     void SetSkinElementVisibility(int iElement, bool bVisible);
-    int GetNumSkinElements() const;
+    // match: 0x00B704D0
+    int GetNumSkinElements() const { return m_iNumSkinElements; }
     bool IsUsingDamageMap() const;
     float GetBoneDamageMapValue(int iBone) const;
     void SetBoneDamageMapValue(int iBone, float fValue);
@@ -213,7 +228,8 @@ protected:
     void InvalidateBonesUpdateFrameStamp();
     void IncrementNumTimerUpdates();
     unsigned int GetNumTimerUpdatesAtLastBoneUpdate() const;
-    void SetLastRenderedFrameStamp(unsigned int uFrame);
+    // match: 0x00B72900
+    void SetLastRenderedFrameStamp(unsigned int uFrame) { m_uLastRenderedFrameStamp = uFrame; }
     void DestroyAllControllers();
     static void PlaySoundsForLastFrame_Traverse(unsigned int uHash, const Asura_AnimationController_Animation *pxControllerAnimation);
     /* 0x0004 */ unsigned int m_uMaterialOverrideMapID;
@@ -253,11 +269,11 @@ protected:
     /* 0x0120 */ float *m_pafBoneDamage;
     /* 0x0124 */ int m_iDamageMapBoneCount;
     /* 0x0128 */ bool m_bIsUsingDamageMap;
-    /* 0x012C */ Asura_Animation_SoundInstance *m_pxFirstSoundInstance;
-    /* 0x0130 */ Asura_Lighting_Solution *m_pxLightingSolution;
-    /* 0x0134 */ Asura_Animation_BoundsData m_xBoundsData;
+    /* 0x012C */ mutable Asura_Animation_SoundInstance *m_pxFirstSoundInstance;
+    /* 0x0130 */ mutable Asura_Lighting_Solution *m_pxLightingSolution;
+    /* 0x0134 */ mutable Asura_Animation_BoundsData m_xBoundsData;
     /* 0x0170 */ mutable Asura_Animation_ControllerData m_xControllerData;
-    /* 0x01B4 */ Asura_Animation_MarkerPointData m_xMarkerPointData;
+    /* 0x01B4 */ mutable Asura_Animation_MarkerPointData m_xMarkerPointData;
     static void (__cdecl *s_pfnProjectInitialiseCallback)(Asura_Animation *);
     static void (__cdecl *s_pfnProjectShutdownCallback)(Asura_Animation *);
     static Asura_Callback_Wrapper_1Arg<bool,unsigned int const > s_xAltSoundCallback;
@@ -266,20 +282,19 @@ private:
     friend class Asura_Animation_ModelSpaceTransforms;
     friend class Asura_Animation_MarkerPointData;
     friend class Asura_AnimationController_Group; friend class Asura_AnimationController_Animation; friend class Asura_AnimationAttachment; friend class Asura_AnimationAttachment_Animation; friend class Asura_AnimationAttachment_BoneRelativeAnimation; friend class Asura_AnimationAttachment_BoneRelative;
-    /* 0x01C8 */ Asura_Animation_ModelSpaceTransforms m_xModelSpaceTransforms;
+    /* 0x01C8 */ mutable Asura_Animation_ModelSpaceTransforms m_xModelSpaceTransforms;
 };
-
 // match: 0x00B808E0
 inline unsigned int Asura_Animation::GetPositionUpdateStamp() const { return m_uPositionUpdateStamp; }
-
 // pdbx: 0x6B8C, 4 bytes, vtable 0x0191DCB8
 class Asura_AnimationFromPose_RootPosAndOriFunctor {
 public:
-    Asura_AnimationFromPose_RootPosAndOriFunctor();
-    virtual ~Asura_AnimationFromPose_RootPosAndOriFunctor(); // vtable +0x00
+    // match: 0x00B7C620
+    Asura_AnimationFromPose_RootPosAndOriFunctor() { }
+    // match: 0x00B7C6E0
+    virtual ~Asura_AnimationFromPose_RootPosAndOriFunctor() { } // vtable +0x00
     virtual bool CalculatePosAndOri(Asura_Vector_3 &, Asura_Quat &, const Asura_Hierarchy_Tween &, const Asura_Animation &) const = 0; // vtable +0x04
 };
-
 // pdbx: 0x6E97, 32 bytes, vtable 0x019E33C0
 class Asura_AnimationFromPose_RootPosAndOriFunctor_FixedLocation : public Asura_AnimationFromPose_RootPosAndOriFunctor {
 public:
@@ -289,7 +304,6 @@ private:
     /* 0x0004 */ const Asura_Vector_3 m_xPosition;
     /* 0x0010 */ const Asura_Quat m_xOrientation;
 };
-
 // guess: Asura_AnimationFromPose_RootPosAndOriFunctor_ActorRagdollToFloor: out-of-line functions in Asura_Animation.cpp (2)
 // pdbx: 0x6EA9, 12 bytes, vtable 0x0191DCAC
 class Asura_AnimationFromPose_RootPosAndOriFunctor_ActorRagdollToFloor : public Asura_AnimationFromPose_RootPosAndOriFunctor {

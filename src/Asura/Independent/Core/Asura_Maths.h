@@ -770,8 +770,8 @@ inline float Asura_Vector_3::GetElement(unsigned int u) const
 
 
 
-
-
+// match: 0x00B7CBD0
+inline void Asura_Vector_3::SetY(float fY) { y = fY; }
 
 
 
@@ -851,19 +851,19 @@ inline Asura_Matrix_3x3::Asura_Matrix_3x3() { }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B70390
+inline void Asura_Matrix_3x3::operator=(const Asura_Matrix_3x3 &xOtherMat)
+{
+    e11 = xOtherMat.e11;
+    e12 = xOtherMat.e12;
+    e13 = xOtherMat.e13;
+    e21 = xOtherMat.e21;
+    e22 = xOtherMat.e22;
+    e23 = xOtherMat.e23;
+    e31 = xOtherMat.e31;
+    e32 = xOtherMat.e32;
+    e33 = xOtherMat.e33;
+}
 
 
 
@@ -1306,7 +1306,6 @@ inline bool Asura_Bounding_Box::IsValidAndSensiblySized() const
 
 
 
-
 // match: 0x013AA560
 // stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)
 inline void Asura_Bounding_Box::Shrink(const float fDecrease)
@@ -1357,19 +1356,18 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
 
 
 
+// match: 0x00B78C70
+inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale)
+{
+    ASURA_ASSERT(((xScale[0] > 0.0f) && (xScale[1] > 0.0f) && (xScale[2] > 0.0f)), "Must scale by a +ve amount");
+    MinX *= xScale[0];
+    MinY *= xScale[1];
+    MinZ *= xScale[2];
 
-
-
-
-
-
-
-
-
-
-
-
-
+    MaxX *= xScale[0];
+    MaxY *= xScale[1];
+    MaxZ *= xScale[2];
+}
 
 
 
@@ -1450,8 +1448,8 @@ inline float Asura_Bounding_Box::CalculateRadius() const
 {
     return CalculateExtents().Magnitude() * 0.5f;
 }
-
-
+// match: 0x00B72C40
+inline Asura_Vector_3 Asura_Bounding_Box::GetMax() const { return Asura_Vector_3(MaxX, MaxY, MaxZ); }
 
 
 

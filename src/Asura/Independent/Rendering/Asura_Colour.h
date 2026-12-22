@@ -4,20 +4,27 @@
 
 class Asura_RGBA {
 public:
-    Asura_RGBA();
-    Asura_RGBA(const Asura_RGBA &xOther);
-    Asura_RGBA(float fR, float fG, float fB, float fA);
+    // match: 0x00B6F9A0
+    Asura_RGBA() { }
+    // match: 0x00B7B8E0
+    Asura_RGBA(const Asura_RGBA &xOther) { m_fR = xOther.m_fR; m_fG = xOther.m_fG; m_fB = xOther.m_fB; m_fA = xOther.m_fA; }
+    // match: 0x00B7B790
+    Asura_RGBA(float fR, float fG, float fB, float fA) { m_fR = fR; m_fG = fG; m_fB = fB; m_fA = fA; }
     // match: 0x00F8DEE0
     Asura_RGBA(unsigned int uRGB, unsigned int uAlpha) { FromUIntARGB((uAlpha << 24) | uRGB); }
-    Asura_RGBA(unsigned int uARGB);
-
-    Asura_RGBA &operator=(const Asura_RGBA &xOther);
+    // match: 0x00B7B670
+    Asura_RGBA(unsigned int uARGB) { FromUIntARGB(uARGB); }
+    // match: 0x00B70450
+    Asura_RGBA &operator=(const Asura_RGBA &xOther) { m_fR = xOther.m_fR; m_fG = xOther.m_fG; m_fB = xOther.m_fB; m_fA = xOther.m_fA; return *this; }
     Asura_RGBA operator+(const Asura_RGBA &c) const;
     Asura_RGBA operator-(const Asura_RGBA &c) const;
-    Asura_RGBA operator*(float fScale) const;
-    Asura_RGBA operator+=(const Asura_RGBA &xOther);
+    // match: 0x00B7B6D0
+    Asura_RGBA operator*(float fScale) const { return Asura_RGBA(m_fR * fScale, m_fG * fScale, m_fB * fScale, m_fA * fScale); }
+    // match: 0x00B7B810
+    Asura_RGBA operator+=(const Asura_RGBA &xOther) { m_fR += xOther.m_fR; m_fG += xOther.m_fG; m_fB += xOther.m_fB; m_fA += xOther.m_fA; return *this; }
     Asura_RGBA operator-=(const Asura_RGBA &);
-    Asura_RGBA operator*=(float fScale);
+    // match: 0x00B7B960
+    Asura_RGBA operator*=(float fScale) { m_fR *= fScale; m_fG *= fScale; m_fB *= fScale; m_fA *= fScale; return *this; }
     bool operator==(const Asura_RGBA &c) const;
     bool operator!=(const Asura_RGBA &c) const;
     // match: 0x00F89F30
@@ -78,8 +85,8 @@ public:
         }
         return uColour;
     }
-
-    Asura_RGBA &FromUIntARGB(unsigned int uARGB);
+    // match: 0x00B7BD20
+    Asura_RGBA &FromUIntARGB(unsigned int uARGB) { m_fB = (uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fG = (uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fR = (uARGB & 0xff) / 255.0f; uARGB >>= 8; m_fA = (uARGB & 0xff) / 255.0f; return *this; }
     Asura_RGBA &FromUIntRGBA(unsigned int uRGBA);
     unsigned int ToUIntABGR(bool) const;
     unsigned int ToUIntRGBA(bool bClamp) const;

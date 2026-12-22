@@ -283,18 +283,18 @@ public:
 
     // addr: 0x00B8FA10
     ~Asura_String();
-    const char *GetString() const;
-    char *GetString();
     int *IntCopy(int *) const;
 
 
-
-
-
-
-
-
-
+    // match: 0x00B71BF0
+    char *GetString()
+    {
+        return Buffer;
+    }
+    // match: 0x00B73590
+    const char *GetString() const {
+        return Buffer;
+    }
 
 
 

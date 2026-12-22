@@ -60,7 +60,8 @@ public:
     static void Start();
     static void End();
     static void RenderTransparentItems();
-    static bool IsTransparentPass();
+    // match: 0x00B79DD0
+    static bool IsTransparentPass() { return s_bTransparentPass; }
 
 
 

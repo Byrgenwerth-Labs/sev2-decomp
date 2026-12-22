@@ -136,8 +136,10 @@ public:
     typedef bool __cdecl MaterialMatchesProperyFn(const unsigned int);
     Asura_Hierarchy_Skin();
     virtual ~Asura_Hierarchy_Skin(); // vtable +0x00
-    const char *GetName() const;
-    unsigned int GetHashID() const;
+    // match: 0x00B7BEF0
+    const char *GetName() const { return Name.GetString(); }
+    // match: 0x00B6FD70
+    unsigned int GetHashID() const { return m_uNameHashID; }
     unsigned int GetBoneHierarchyHash() const;
     unsigned int GetBoneHashID(int iBoneID) const;
     int GetNumberOfBones() const;
@@ -158,7 +160,8 @@ public:
     /* 0x0014 */ Asura_Hierarchy_Section *SectionData;
     /* 0x0018 */ Asura_Hierarchy_SectionBoundingBox *m_pxSectionBoundingBoxData;
     void SetupBB();
-    const Asura_Bounding_Box &GetBB() const;
+    // match: 0x00B79A50
+    const Asura_Bounding_Box &GetBB() const { return m_xBB; }
     float GetBoundingRadius() const;
     const Asura_Collision_Object *GetCollisionObject() const;
     const Asura_Bounding_Box &GetCollisionBB() const;
@@ -193,8 +196,10 @@ public:
     int GetParentBoneIndex(int iBoneIndex) const;
     bool GetBoneIndex(const char *boneName, int &boneIndex);
     bool GetMarkerPointIndex(const char *, int &) const;
-    bool GetMarkerPointIndex(unsigned int uMarkerHash, int &iMarkerIndex) const;
-    unsigned int GetMarkerPointHashID(int iMarkerIndex) const;
+    // match: 0x00B71A40
+    bool GetMarkerPointIndex(unsigned int uMarkerHash, int &iMarkerIndex) const { for (int i = 0; i < NumberOfMarkerPoints; i++) { if (MarkerPoint[i].uNameHash == uMarkerHash) { iMarkerIndex = i; return true; } } return false; }
+    // match: 0x00B71AD0
+    unsigned int GetMarkerPointHashID(int iMarkerIndex) const { if (iMarkerIndex < 0 || iMarkerIndex >= NumberOfMarkerPoints) { return 0; } return MarkerPoint[iMarkerIndex].uNameHash; }
     bool GetMarkerPositionInRestPose(unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
     void CopyFromRootSkin(const Asura_Hierarchy_Skin *pxRootSkin);
     Asura_Hierarchy_Skin *GetDetailSkinFromDistance(float fDistance);
@@ -231,7 +236,6 @@ private:
     /* 0x0094 */ Asura_Mesh *m_pxMesh;
     /* 0x0098 */ Asura_Hierarchy_Skin_BoneLODLevel m_axBoneLODLevels[3];
 };
-
 // pdbx: 0x668F, 136 bytes
 class Asura_Hierarchy_Anim {
     friend class Asura_Chunk_Hierarchy_CompressedAnim;
@@ -239,7 +243,8 @@ public:
     Asura_Hierarchy_Anim();
     ~Asura_Hierarchy_Anim();
     const char *GetName() const;
-    unsigned int GetHashID() const;
+    // match: 0x00B73550
+    unsigned int GetHashID() const { return m_uHashID; }
     int GetNumberOfBones() const;
     float GetDuration() const;
     float GetSpeed() const;
@@ -254,8 +259,6 @@ public:
     // match: 0x00BBCE80
     bool HasCompressedKeyFrames() const { return m_uTotalNumberOfCompressedKeyFrames != 0; }
     int GetNumberOfKeyFrames(const unsigned int uBone) const;
-
-
 
 
 

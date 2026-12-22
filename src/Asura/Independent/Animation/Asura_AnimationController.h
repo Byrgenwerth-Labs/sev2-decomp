@@ -43,14 +43,16 @@ public:
     unsigned int GetPriority() const;
     unsigned int GetControllerFlags() const;
     void SetName(const char *szName);
-    void SetAsuraAnimation(Asura_Animation *pxAsuraAnimation);
+    // match: 0x00B6F950
+    void SetAsuraAnimation(Asura_Animation *pxAsuraAnimation) { m_pxAsuraAnimation = pxAsuraAnimation; }
     void SetBlendToNextController(Asura_AnimationBlend *pxController);
     void SetBlendToPreviousController(Asura_AnimationBlend *pxController);
     void SetControllerHash(const unsigned int uHash);
     void SetParentControllerHash(const unsigned int uHash);
     void SetPriority(const unsigned int uPriority);
     void SetControllerFlags(unsigned int uFlags);
-    bool IsActive() const;
+    // match: 0x00B73070
+    bool IsActive() const { return (m_uControllerFlags & 1) != 0; }
     void ReplaceBlendToNextController(Asura_AnimationBlend *pxNewBlend);
     void ReplaceBlendToPreviousController(Asura_AnimationBlend *pxNewBlend);
     virtual Asura_AnimationController *Duplicate(Asura_Animation *) const = 0; // vtable +0x38
@@ -71,8 +73,6 @@ private:
     Asura_AnimationController(const Asura_AnimationController &);
     Asura_AnimationController &operator=(const Asura_AnimationController &);
 };
-
-
 
 
 
