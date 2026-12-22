@@ -129,8 +129,8 @@ public:
 
 
 
-
-    const Asura_Movement_System *GetMovementSystem() const;
+    // match: 0x01467FD0
+    const Asura_Movement_System *GetMovementSystem() const { return m_pxMovementSystem; }
     // match: 0x00E10DA0
     virtual bool CanCurrentlyUseMoves() const { return m_pxMovementSystem != NULL; } // vtable +0x60
     // match: 0x00E3DCB0
