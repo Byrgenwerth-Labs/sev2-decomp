@@ -671,8 +671,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(Co
         }
     }
 }
-
 // match: 0x01297460
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename CollectionType, typename KeyType> template <typename ITERATOR>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(CollectionType &xCollection, Asura_IteratorTag_Bidirectional) {
 

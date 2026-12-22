@@ -539,8 +539,8 @@ unsigned int Asura_Physics_CCD::FindContactPointsFromSupportFeatures(Asura_AVect
 
 
 }
+
 // match: 0x010DFD70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, float &fPenetration, Asura_AVector3 &xAxis) {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
     const Asura_AMatrix3x3 &xObjectBOrient = xObjectB.GetOrientation();
@@ -1024,8 +1024,8 @@ float Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsTri(const Asura_OBB &x
 
 
 
+
 // match: 0x010E1E10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_Physics_Tri &xTri, float &fPenetration, Asura_AVector3 &xPenetrationAxis)
 {
     const Asura_AMatrix3x3 &xObjectOrient = xOBB.GetOrientation();
@@ -1254,8 +1254,8 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
 
     return false;
 }
+
 // match: 0x010E2D40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::DoesOBBIntersectSphere(const Asura_OBB &xOBB, const Asura_AVector3 &xSphereCentre, const float fRadius, float &fPenetration, Asura_AVector3 &xPenetrationAxis)
 {
 
@@ -2560,8 +2560,8 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetLargestHalfExtent() const
 
 
 
+
 // match: 0x010E8440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, const bool bSwept)
 {
 
@@ -3016,8 +3016,8 @@ bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_Ragdoll_CollisionObject &xB
     }
 }
 // match: 0x010E9B80
-bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fRewindTime, float &fPenetration)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fRewindTime, float &fPenetration) {
 
     Asura_AVector3 xVel1 = xBody1.GetCentre() - xBody1.GetPreviousCentre();
     Asura_AVector3 xVel2 = xBody2.GetCentre() - xBody2.GetPreviousCentre();

@@ -680,7 +680,7 @@ void Sniper2_Actor_Camera::AddConsoleCmdsAndVars() {
 
 }
 // match: 0x01766D10
-// Sniper2_Actor_Camera::Update
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_Camera::Update() {
     Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
     if (pxOwnerActor == NULL)

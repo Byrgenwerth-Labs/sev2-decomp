@@ -1242,8 +1242,8 @@ static unsigned int ClipPolyToV(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Ver
 }
 
 
-
 // match: 0x013CA440
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, bool bUseWrappedProjection)
 {
     if (!xParams.IsDataValid())
