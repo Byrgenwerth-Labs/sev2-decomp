@@ -558,7 +558,7 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 }
 
 // match: 0x00FD1DB0
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering in switch default assert (ours 58, target 59)
+// stop: CRC: ucIgnore scope one short before the default assert; lines, blocks and break positions per the PDB
 bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate) {
     char acBuffer[12];
 
@@ -696,8 +696,8 @@ bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, co
                         pxTextElement->SetEnableSpecialEffects(uEntry == 0);
                     }
                 }
+                break;
             }
-            break;
 
             case ASURA_GUIMENU_TYPEID_ELEMENT_ANIMATION:
             {
