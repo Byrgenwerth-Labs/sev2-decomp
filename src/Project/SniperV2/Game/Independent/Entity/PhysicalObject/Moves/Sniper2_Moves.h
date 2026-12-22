@@ -626,9 +626,11 @@ public:
     typedef Asura_Msg_Move PARENT;
     // match: 0x01435C90
     void SetTargetPosition(Asura_Vector_3 xTarget) { m_xPosition = xTarget; }
-    void SetTargetBaseDirection(Asura_Vector_3 xTarget);
+    // match: 0x014DC8F0
+    void SetTargetBaseDirection(Asura_Vector_3 xTarget) { m_xBaseDirection = xTarget; }
     void SetTargetSecondaryDirection(Asura_Vector_3 xTarget);
-    void SetAnimParamHashID(unsigned int uHash);
+    // match: 0x014DC950
+    void SetAnimParamHashID(unsigned int uHash) { m_uAnimParamHash = uHash; }
     void SetMoveBPHashID(unsigned int uHash);
     void SetTeleportWeaponOnStart(bool bTeleport);
     void SetRevertPhysicsObject(bool bRevert);
@@ -640,7 +642,7 @@ public:
     unsigned int GetMoveBPHashID() const;
     bool GetTeleportWeaponOnStart() const;
     bool GetRevertPhysicsObject() const;
-    unsigned int GetTargetGuidForMove() const;
+    unsigned int GetTargetGuidForMove() const { return m_uTargetGuid; } // match: 0x0157E830
     void Clear();
 protected:
     /* 0x0008 */ Asura_Vector_3 m_xPosition;
@@ -1023,10 +1025,8 @@ public:
 
 
 
-
-
-
-
+// match: 0x014DC8B0
+inline unsigned int Sniper2_Move_Turret_Turn::GetStaticHash() { return 0x3449EA9A; }
 
 
 

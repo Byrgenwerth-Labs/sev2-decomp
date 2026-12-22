@@ -10,61 +10,86 @@ template<typename T> struct Asura_Default_Hash;
 template<typename TKey, typename TVal, typename THash> class Asura_Collection_HashTable;
 template<typename T> class Asura_Collection_Vector;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_Shake {
 public:
     Asura_Shake();
+
     void Start(unsigned int uSourceGuid, int iHandle);
-    void Start(const Asura_Vector_3 &xPos, int iHandle);
+    void Start(const Asura_Vector_3 &xSourcePosition, int iHandle);
     void Start(int iHandle);
-    void Update(bool bUseScaledTime);
-    void Apply(int iCameraIndex, Asura_Matrix_3x3 &xMatrix, float fScale, float &fMotor1, float &fMotor2) const;
-    bool CalculateDistanceCurve(Asura_Vector_3 &xPos, float &fDist) const;
 
-    // match: 0x013C14E0
-    // Asura_Shake::SetScale
-    void SetScale(float fScale) { m_fScale = fScale; }
+    void Update(bool bIgnoreTime);
+    void Apply(int iCameraIndex, Asura_Matrix_3x3 &xOrientation, float fDistCurve, float &fRumbleMotor1, float &fRumbleMotor2) const;
+    bool CalculateDistanceCurve(Asura_Vector_3 &xCamPos, float &fDistanceCurve) const;
 
-    // match: 0x013C17A0
-    // Asura_Shake::SetPaused
-    void SetPaused(bool bPaused) { m_bPaused = bPaused; }
+
+
+
+
+
+
+
 
     const Asura_Vector_3 &GetPosition();
 
+    // match: 0x013C14E0
+    void SetScale(float fScale) { m_fScale = fScale; }
+    // match: 0x013C17A0
+    void SetPaused(bool bPaused) { m_bPaused = bPaused; }
     // match: 0x013C12A0
-    // Asura_Shake::GetSourceGuid
     unsigned int GetSourceGuid() const { return m_uSourceGuid; }
-
     // match: 0x013C0B20
-    // Asura_Shake::GetMaxDuration
     float GetMaxDuration() const { return m_fMaxDuration; }
+    // match: 0x013C0B60
+    float GetMaxDistance() const { return m_fMaxDistance; }
+    // match: 0x013C0BA0
+    bool GetOnlyPlayForSourcePlayer() const { return m_bOnlyPlayForSourcePlayer; }
+    // match: 0x013C0BE0
+    bool GetSourceIgnoresDistance() const { return m_bSourceIgnoresDistance; }
 
     unsigned int GetFlags() const;
-
-    // match: 0x013C0B60
-    // Asura_Shake::GetMaxDistance
-    float GetMaxDistance() const { return m_fMaxDistance; }
-
     int GetHandle() const;
-
-    // match: 0x013C0BA0
-    // Asura_Shake::GetOnlyPlayForSourcePlayer
-    bool GetOnlyPlayForSourcePlayer() const { return m_bOnlyPlayForSourcePlayer != 0; }
-
-    // match: 0x013C0BE0
-    // Asura_Shake::GetSourceIgnoresDistance
-    bool GetSourceIgnoresDistance() const { return m_bSourceIgnoresDistance != 0; }
-
     bool GetLooping() const;
     bool HasNoRandomYOffset() const;
     bool HasNoRandomZOffset() const;
     bool HasShakeFinished() const;
-    bool IsActiveForCamera(int iCameraIndex) const;
-    bool IsIgnoringDistanceForCamera(int iCameraIndex) const;
-    bool IsPaused() const;
 
     // match: 0x013C0C30
-    // Asura_Shake::IsLooping
-    bool IsLooping() const { return m_bLooping != 0; }
+    bool IsLooping() const { return m_bLooping; }
+
+    bool IsActiveForCamera(int iCamera) const;
+    bool IsIgnoringDistanceForCamera(int iCamera) const;
+    bool IsPaused() const;
 
     void SetParametersFromBlueprint(Asura_Blueprint *pxBlueprint);
     void Platform_SetParametersFromBlueprint(Asura_Blueprint *pxBlueprint);
@@ -106,69 +131,82 @@ protected:
     bool m_bPaused;
     int m_iHandle;
 };
-
 class Asura_Shake_System {
+    friend class Asura_Shake; // guess: Asura_Shake::Update and Apply use its protected members
 public:
     static void Initialise();
     static void Shutdown();
     static void Reset();
-    static bool HandleMessage(const Asura_Message *pxMessage);
+
+    static bool HandleMessage(const Asura_Message *pxMsg);
+
     static void Update();
     static void ApplyShakes();
+
     static int StartShake(unsigned int uBlueprint, unsigned int uSourceGuid);
-    static int StartShake(unsigned int uBlueprint, const Asura_Vector_3 &xPos);
+    static int StartShake(unsigned int uBlueprint, const Asura_Vector_3 &xSourcePosition);
     static int StartShake(Asura_Shake &xShake, unsigned int uSourceGuid);
-    static int StartShake(Asura_Shake &xShake, const Asura_Vector_3 &xPos);
+    static int StartShake(Asura_Shake &xShake, const Asura_Vector_3 &xSourcePosition);
     static int StartShake(Asura_Shake &xShake);
+
     static void ScaleShake(unsigned int uSourceGuid, float fScale);
-    static void ScaleShakeByID(int iHandle, float fScale);
+    static void ScaleShakeByID(int iShakeID, float fScale);
+
     static void StopShake(unsigned int uSourceGuid);
-    static void StopShakeByID(int iHandle);
+    static void StopShakeByID(int iShakeID);
     static void StopAllShakes();
+
     static void PauseShake(unsigned int uSourceGuid, bool bPaused);
-    static void PauseShakeByID(int iHandle, bool bPaused);
+    static void PauseShakeByID(int iShakeID, bool bPaused);
     static void PauseAllShakes(bool bPaused);
+
     static bool IsSourceLocalPlayer(unsigned int uSourceGuid);
-    static bool IsShakeLooping(int iHandle);
+    static bool IsShakeLooping(int iShakeHandle);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     // match: 0x0150BAA0
-    // Asura_Shake_System::IsRumbleActive
     static bool IsRumbleActive() { return s_bIsRumbleActive; }
-
     static bool IsCameraShakeActive();
-
     // match: 0x0150BAE0
-    // Asura_Shake_System::SetRumbleActive
     static void SetRumbleActive(bool bIsRumbleActive) { s_bIsRumbleActive = bIsRumbleActive; }
-
     static void SetCameraShakeActive(bool bActive);
 
     // match: 0x014E6170
-    // Asura_Shake_System::SetCameraIndexCallback
     static void SetCameraIndexCallback(int (__cdecl *pfnCameraIndexCallback)(unsigned int)) { s_pfnGetCameraIndexCallback = pfnCameraIndexCallback; }
-
     // match: 0x014E61B0
-    // Asura_Shake_System::SetCullShakeCallback
     static void SetCullShakeCallback(bool (__cdecl *pfnCullShakeCallback)(const Asura_Shake &, int)) { s_pfnCullShakeCallback = pfnCullShakeCallback; }
 
     static void SetPositionOfNonRenderableEntityCallback(bool (__cdecl *pfnCallback)(unsigned int, Asura_Vector_3 &));
     static void SetPlatformControllerIndexCallback(int (__cdecl *pfnCallback)(int));
 
     // match: 0x014E61F0
-    // Asura_Shake_System::SetIsLocalPlayerCallback
     static void SetIsLocalPlayerCallback(bool (__cdecl *pfnIsLocalPlayerCallback)(unsigned int)) { s_pfnIsLocalPlayerCallback = pfnIsLocalPlayerCallback; }
 
-    static int GetCameraIndex(unsigned int uSourceGuid);
+    static int GetCameraIndex(unsigned int uSourceEntity);
     static void SetShouldCreateShakeCallback(const Asura_Callback_Base<bool> &xCallback);
     static void SetShouldCreateShakeCallback(bool (__cdecl *pfnCallback)());
 
     // match: 0x013C01B0
-    // Asura_Shake_System::InvalidateShouldCreateShakeCallback
     static void InvalidateShouldCreateShakeCallback() { s_xShouldCreateShakeCallback.MakeNull(); }
 
 protected:
     static void InitialiseCmdsAndVars();
-    static bool ShouldCreateShake(Asura_Shake &xShake, unsigned int uSourceGuid, const Asura_Vector_3 *const pxPos);
+    static bool ShouldCreateShake(Asura_Shake &xShake, unsigned int uSourceGuid, const Asura_Vector_3 *const pxPosition);
+
     static void Platform_SetRumble(int iCameraIndex, float fRumbleMotor1, float fRumbleMotor2);
     static bool Platform_BinarySecondMotor(int iCameraIndex);
     static void Platform_Initialise();

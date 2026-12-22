@@ -27,14 +27,14 @@
 #include "Entity/StaticMessages/Spawners/Sniper2_Message_Spawn.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Multiplayer/Sniper2_Multiplayer_Game.h"
 
-// data: 0x01A3428C
-static unsigned int g_auFixedStats[4][3] = {
-    { 1011, 1012, 1014 },
-    { 1004, 1024, 1026 },
-    { 1011, 1031, 0 },
-    { 1011, 1020, 0 },
-};
+
+
+
+
+
+
 
 // data: 0x01A342C0
 char *Sniper2_Message_HUD_Prompt_Request::s_szControlMaps[55] = {
@@ -80,8 +80,8 @@ Sniper2_Message_Incoming_Wave_Description *Sniper2_Message_Incoming_Wave_Descrip
 
 
 
+
 // match: 0x0150F600
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_StaticMessage_System::Project_RegisterStaticMessages()
 {
     Asura_StaticMessageNode **ppxNode;

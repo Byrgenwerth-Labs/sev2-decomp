@@ -56,16 +56,16 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
+    // match: 0x016D4720
+    const bool &GetTaggedByBuddy() const { return m_bTaggedByBuddy; }
+    // match: 0x016D4760
+    const unsigned int &GetGuid() const { return m_uTagGuid; }
+    // match: 0x016DA9D0
+    bool IsDestroyed() const { return false; }
+    // match: 0x016D47A0
+    static Sniper2_Tag *FindEntity(unsigned int uTagGuid) { return s_xList.FindEntity(uTagGuid, true); }
+    // match: 0x016D4800
+    static Asura_Hashed_List<Sniper2_Tag> &GetList() { return s_xList; }
     // match: 0x0173FCD0
     void SetAllegiance(unsigned int uAllegiance) { m_uAllegiance = uAllegiance; }
     void SetLifeSpan(float);
@@ -76,9 +76,9 @@ public:
     const float &GetDistanceFromPlayer() const;
     const float &GetLifeTimer() const;
     const unsigned int &GetAllegiance() const;
-    const bool &GetTaggedByBuddy() const;
-    const unsigned int &GetGuid() const;
-    bool IsDestroyed() const;
+
+
+
     bool IsFriendly() const;
     bool GetUseTagBulletCam() const;
     // match: 0x0173DB20
@@ -87,8 +87,8 @@ public:
     virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const { return TAG_POSITION_INDICATOR_BG; } // vtable +0x10
     // match: 0x0173DBA0
     virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return TAG_POSITION_ARROW; } // vtable +0x14
-    static Sniper2_Tag *FindEntity(unsigned int uTagGuid);
-    static Asura_Hashed_List<Sniper2_Tag> &GetList();
+
+
 protected:
     virtual void EnterStateInitialise(); // vtable +0x18
 
@@ -273,13 +273,13 @@ public:
 
 
 
-
-
+    // match: 0x015412B0
+    static int GetKillTallyAutoTagThreshold() { return s_iKillTallyAutoTagThreshold; }
     // match: 0x0173F520
     static float GetTagInitialLifeSpan() { return s_pxTaggingSystem ? s_pxTaggingSystem->m_fTageLifeSpan : 0.0f; }
     // match: 0x0173F590
     static float GetTaggedBulletCamLimit() { return s_fTaggedBulletCamLimit; }
-    static int GetKillTallyAutoTagThreshold();
+
     void AddTag(const Sniper2_ClientEntity_PhysicalObject *pxActor, bool bTaggedByBuddy, bool bPlayerTag);
     void AddTag(unsigned int uActor, bool bTaggedByBuddy, bool bPlayerTag);
     void AddLocalEnvironmentTag(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xOrientation);
@@ -357,16 +357,16 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0153E230
+    void SetOwnerGuid(unsigned int uGuid) { s_uOwnerGuid = uGuid; }
+    // match: 0x0153E280
+    void SetTagGuid(unsigned int uGuid) { m_uTagGuid = uGuid; }
+    // match: 0x0153E2D0
+    void SetIsNewTag(bool bNewTag) { m_bIsNewTag = bNewTag; }
+    // match: 0x0153E330
+    void SetTaggedByPlayer(bool bTaggedByPlayer) { m_bTaggedByPlayer = bTaggedByPlayer; }
+    // match: 0x0153E390
+    void SetAsEnvironmentTag(bool bEnvironmentTag) { m_bIsEnvironmentTag = bEnvironmentTag; }
     // match: 0x017455A0
     Sniper2_Message_Tag_Complete()
         : m_uTagGuid(999u)
@@ -379,16 +379,16 @@ private:
 public:
     // match: 0x01745640
     ~Sniper2_Message_Tag_Complete() {}
-    void SetOwnerGuid(unsigned int uGuid);
+
     unsigned int GetOwnerGuid() const;
-    void SetTagGuid(unsigned int uGuid);
+
     unsigned int GetTagGuid() const;
     bool IsNewTag() const;
-    void SetIsNewTag(bool bNewTag);
+
     bool WasTaggedByPlayer() const;
-    void SetTaggedByPlayer(bool bTaggedByPlayer);
+
     bool IsEnvironmentTag() const;
-    void SetAsEnvironmentTag(bool bEnvironmentTag);
+
     const Asura_Vector_3 &GetEnvironmentPosition() const;
     // match: 0x01743460
     void SetEnvironmentPosition(Asura_Vector_3 xPosition) { m_xEnvironmentLookAtPosition = xPosition; }

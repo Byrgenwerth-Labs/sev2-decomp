@@ -130,11 +130,11 @@ public:
     virtual void RenderDebugInfo() {} // vtable +0x2C
     static void DoRenderDebugInfo();
     // match: 0x00D6D670
-    virtual bool GetPositionForDialogue(Asura_Vector_3 &) const { return false; } // vtable +0x30
+    virtual bool GetPositionForDialogue(Asura_Vector_3 &xPosition) const { return false; } // vtable +0x30
 protected:
     void Send(Asura_Message *pxMessage, unsigned int uTo) const;
     // match: 0x00D6D6B0
-    virtual void InitialiseFromBlueprint(const Asura_Blueprint &) {} // vtable +0x34
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {} // vtable +0x34
     // match: 0x00E0F910
     const Asura_Entity::Status &GetStatus() const { return m_xStatus; }
     // match: 0x00E0F950
@@ -800,8 +800,8 @@ inline void Asura_Entity_Client::RemoveFromUpdateableClientList(Asura_Entity_Cli
 
 
 
-
-
+// match: 0x00C80390
+inline Asura_GuidAndUserData::Asura_GuidAndUserData(const unsigned int uGuid) : m_uGuid(uGuid), m_uUserData(0u) {}
 
 
 

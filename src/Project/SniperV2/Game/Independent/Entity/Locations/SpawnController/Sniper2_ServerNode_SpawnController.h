@@ -96,7 +96,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void Update();
-    static Sniper2_ServerNode_SpawnController *FindEntity(const unsigned int uGuid);
+    static Sniper2_ServerNode_SpawnController *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); } // match: 0x0157F4D0
     static Asura_Hashed_List<Sniper2_ServerNode_SpawnController> *GetList();
     static Asura_Entity *Create(const unsigned int uGuid);
     void SetSquadGuid(unsigned int);

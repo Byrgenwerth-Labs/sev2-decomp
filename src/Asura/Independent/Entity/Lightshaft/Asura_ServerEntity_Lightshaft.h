@@ -45,8 +45,8 @@ public:
     static Asura_Entity *Create(unsigned int uGuid);
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static void ExtractParamsFromChunkStream(Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream, unsigned int uVersion);
-    static void WriteParamsToChunkStream(const Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream);
-    const Asura_LightShaft_Parameters &GetParams() const;
+    // match: 0x0160EB20
+    const Asura_LightShaft_Parameters &GetParams() const { return m_xParams; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00DD41B0
@@ -63,6 +63,7 @@ public:
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     /* 0x0028 */ Asura_LightShaft_Parameters m_xParams;
     static const unsigned int LIGHTSHAFT_CHUNK_VERSION = 4;
+    static void WriteParamsToChunkStream(const Asura_LightShaft_Parameters &xParams, Asura_Chunk_Stream &xStream);
 protected:
     virtual ~Asura_ServerEntity_LightShaft();
 private:
@@ -70,7 +71,6 @@ private:
 public:
     typedef Asura_Entity_Server PARENT;
 };
-
 
 
 

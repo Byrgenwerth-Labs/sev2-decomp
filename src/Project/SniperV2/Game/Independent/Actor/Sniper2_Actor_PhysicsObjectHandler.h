@@ -51,10 +51,10 @@ public:
     Asura_Physics_Object *GetPhysicsObject();
     // match: 0x016FC4F0
     const Asura_Physics_Object *GetPhysicsObject() const { return m_pxPhysicsObject; }
-    bool IsReorienting() const;
-    unsigned int GetExtCtrlRequests() const;
+    // match: 0x014DA8B0
+    bool IsReorienting() const { return m_fReorientingTimer > 0.0f; }
+    unsigned int GetExtCtrlRequests() const { return m_ucExternalControlRequests; } // match: 0x0157A460
     // match: 0x0170FEE0
-    // Sniper2_Actor_PhysicsObjectHandler::GetOrientationPassedIntoPhysics
     const Asura_Quat &GetOrientationPassedIntoPhysics() const { return m_xOrientationPassedIntoPhysics; }
     void SetExtCtrlRequests(const unsigned int uRequests);
     void SetOrientationPassedIntoPhysics(const Asura_Matrix_3x3 &xOri);

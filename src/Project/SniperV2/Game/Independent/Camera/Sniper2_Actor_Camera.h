@@ -48,7 +48,8 @@ public:
     float GetMaxZoom() const;
     // match: 0x0176DFD0
     unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
-    Sniper2_Actor_Camera::Camera_Mode GetCurrentMode() const;
+    // match: 0x016CBB00
+    Sniper2_Actor_Camera::Camera_Mode GetCurrentMode() const { return m_eCurrentMode; }
     // match: 0x01714E70
     // Sniper2_Actor_Camera::GetPreviousMode
     Sniper2_Actor_Camera::Camera_Mode GetPreviousMode() const { return m_ePreviousMode; }

@@ -37,6 +37,21 @@ class Asura_Quat;
 class Asura_String;
 class Asura_Vector_3;
 
+// guess: the header of the hierarchy render flags; no line information names it
+enum Asura_HierarchyRenderFlags {
+    ASURA_HIERARCHY_RENDER_MASK_ENGINE = 0xFFFFFF00,
+    ASURA_HIERARCHY_RENDER_MASK_PROJECT = 0xFF,
+    ASURA_HIERARCHY_RENDER_LIGHT_FROM_COMPASS = 0x400000,
+    ASURA_HIERARCHY_RENDER_UPDATEBONESALWAYS = 0x1000000,
+    ASURA_HIERARCHY_RENDER_DONTRENDER = 0x2000000,
+    ASURA_HIERARCHY_RENDER_FORCE_AMBIENT_COLOUR_ONLY = 0x4000000,
+    ASURA_HIERARCHY_RENDER_BONES_IN_WORLDSPACE = 0x8000000,
+    ASURA_HIERARCHY_RENDER_NO_FRUSTUM_TEST = 0x10000000,
+    ASURA_HIERARCHY_RENDER_NO_CSM_SHADOW = 0x20000000,
+    ASURA_HIERARCHY_RENDER_NO_SHADOW = 0x40000000,
+    ASURA_HIERARCHY_RENDER_NO_SOUND = 0x80000000,
+};
+
 // pdbx: 0x6626, 20 bytes
 class Asura_Hierarchy_Bone_QuatKeyFrame {
 public:
@@ -136,8 +151,10 @@ public:
     typedef bool __cdecl MaterialMatchesProperyFn(const unsigned int);
     Asura_Hierarchy_Skin();
     virtual ~Asura_Hierarchy_Skin(); // vtable +0x00
-    const char *GetName() const;
-    unsigned int GetHashID() const;
+    // match: 0x00B7BEF0
+    const char *GetName() const { return Name.GetString(); }
+    // match: 0x00B6FD70
+    unsigned int GetHashID() const { return m_uNameHashID; }
     unsigned int GetBoneHierarchyHash() const;
     unsigned int GetBoneHashID(int iBoneID) const;
     int GetNumberOfBones() const;
@@ -158,7 +175,8 @@ public:
     /* 0x0014 */ Asura_Hierarchy_Section *SectionData;
     /* 0x0018 */ Asura_Hierarchy_SectionBoundingBox *m_pxSectionBoundingBoxData;
     void SetupBB();
-    const Asura_Bounding_Box &GetBB() const;
+    // match: 0x00B79A50
+    const Asura_Bounding_Box &GetBB() const { return m_xBB; }
     float GetBoundingRadius() const;
     const Asura_Collision_Object *GetCollisionObject() const;
     const Asura_Bounding_Box &GetCollisionBB() const;
@@ -193,8 +211,10 @@ public:
     int GetParentBoneIndex(int iBoneIndex) const;
     bool GetBoneIndex(const char *boneName, int &boneIndex);
     bool GetMarkerPointIndex(const char *, int &) const;
-    bool GetMarkerPointIndex(unsigned int uMarkerHash, int &iMarkerIndex) const;
-    unsigned int GetMarkerPointHashID(int iMarkerIndex) const;
+    // match: 0x00B71A40
+    bool GetMarkerPointIndex(unsigned int uMarkerHash, int &iMarkerIndex) const { for (int i = 0; i < NumberOfMarkerPoints; i++) { if (MarkerPoint[i].uNameHash == uMarkerHash) { iMarkerIndex = i; return true; } } return false; }
+    // match: 0x00B71AD0
+    unsigned int GetMarkerPointHashID(int iMarkerIndex) const { if (iMarkerIndex < 0 || iMarkerIndex >= NumberOfMarkerPoints) { return 0; } return MarkerPoint[iMarkerIndex].uNameHash; }
     bool GetMarkerPositionInRestPose(unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
     void CopyFromRootSkin(const Asura_Hierarchy_Skin *pxRootSkin);
     Asura_Hierarchy_Skin *GetDetailSkinFromDistance(float fDistance);
@@ -231,7 +251,6 @@ private:
     /* 0x0094 */ Asura_Mesh *m_pxMesh;
     /* 0x0098 */ Asura_Hierarchy_Skin_BoneLODLevel m_axBoneLODLevels[3];
 };
-
 // pdbx: 0x668F, 136 bytes
 class Asura_Hierarchy_Anim {
     friend class Asura_Chunk_Hierarchy_CompressedAnim;
@@ -239,7 +258,8 @@ public:
     Asura_Hierarchy_Anim();
     ~Asura_Hierarchy_Anim();
     const char *GetName() const;
-    unsigned int GetHashID() const;
+    // match: 0x00B73550
+    unsigned int GetHashID() const { return m_uHashID; }
     int GetNumberOfBones() const;
 
     float GetSpeed() const;
@@ -254,26 +274,6 @@ public:
     // match: 0x00BBCE80
     bool HasCompressedKeyFrames() const { return m_uTotalNumberOfCompressedKeyFrames != 0; }
     int GetNumberOfKeyFrames(const unsigned int uBone) const;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -772,7 +772,6 @@ public:
 
 
 
-
     float GetKeyFrameTime(const unsigned int, const unsigned int) const;
     unsigned int GetBoneFirstKeyframeIndex(const unsigned int uBone) const;
     const unsigned short *GetCompressedTimeKeyFrames() const;
@@ -798,7 +797,8 @@ public:
     void DeleteCompressedKeyFrames();
     const Asura_Hierarchy_Sound *GetSoundPropertiesFromAnimSoundID(int iAnimSoundID) const;
     void DetermineMovementScaleBone();
-    bool HasFacialAnimation() const;
+    // match: 0x00D311D0
+    bool HasFacialAnimation() const { return m_bHasFacialAnimation; }
     bool GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const;
     bool GetPositionOfFlagEnd(int iFlag, float &fParametricPosition) const;
     Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList();
@@ -860,7 +860,7 @@ public:
     static int GetMultipleStripInstancingThreshold();
     static void Platform_RenderInstanceHierarchyDecal(const Asura_Animation *pxAnim, unsigned int uCamVisFlags);
 private:
-    friend class Asura_Animation_System;
+    friend class Asura_Animation_System; friend class Asura_Animation;
     static void Initialise();
     static void Shutdown();
     static void Reset();

@@ -2,6 +2,8 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Actor/Sniper2_Actor_PhysicsObjectHandler.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Blueprint/Asura_Blueprint_System.h"
 #include "Core/Sniper2_Interpolator.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
@@ -10,7 +12,6 @@ template <int N> struct ASURA_STATIC_ASSERTION_FAILURE;
 class Asura_AMatrix3x3;
 class Asura_AVector3;
 class Asura_AnimationFromPose_RootPosAndOriFunctor;
-class Asura_Blueprint;
 class Asura_Bounding_Box;
 class Asura_Chunk_Memory_Stream;
 class Asura_ClientEntity_PickupObject;
@@ -111,10 +112,39 @@ public:
     void Initialise(unsigned int uNumVals, float fInitialValue, float fSamplesPerFrame);
     float GetMinFocusValue() const;
     float GetMaxFocusValue() const;
-    bool HistoryCanBeUpdated() const;
-    void AddValueToFocusHistory(const float fVal);
-    void ToggleFocusFromReticle();
-    bool GetFocusFromReticleThisFrame() const;
+    // match: 0x016D66B0
+    bool HistoryCanBeUpdated() const
+    {
+        const float fGameTime = Asura_Timers::GetServerAbsoluteTime();
+        const float fDelta = fGameTime - m_fLastUpdateTime;
+        if (fDelta < m_fUpdateRate) {
+            return false;
+        }
+        return true;
+    }
+    // match: 0x016D6730
+    void AddValueToFocusHistory(const float fVal)
+    {
+        if (m_uMaxIndex != 0) {
+            const float fDefaultMinSampleDifference = 0.5f;
+            const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xA4A1F279);
+            const float fFocusHistoryDelta = pxBP ? pxBP->GetParameterAsFloat(0xC34F627D, fDefaultMinSampleDifference) : fDefaultMinSampleDifference;
+            for (unsigned int u = 0; u < m_uMaxIndex; u++) {
+                if (Asura_Maths::ApproximatelyEquals(fVal, m_pfFocusValues[u], fFocusHistoryDelta)) {
+                    return;
+                }
+            }
+            m_pfFocusValues[m_uCurrIndex++] = fVal;
+            if (m_uCurrIndex >= m_uMaxIndex) {
+                m_uCurrIndex = 0;
+            }
+            m_fLastUpdateTime = Asura_Timers::GetServerAbsoluteTime();
+        }
+    }
+    // match: 0x016D6950
+    void ToggleFocusFromReticle() { m_bGetRangeFromReticle = !m_bGetRangeFromReticle; }
+    // match: 0x016D69A0
+    bool GetFocusFromReticleThisFrame() const { return m_bGetRangeFromReticle; }
     void PlayMountedAnimation();
 private:
     /* 0x0000 */ float *m_pfFocusValues;
@@ -247,7 +277,8 @@ public:
     bool IsPlayingFallMove() const;
     bool IsMounting() const;
     bool IsDismounting() const;
-    bool IsInCover(bool bIgnoreMoveOverride) const;
+    // match: 0x014DA6A0
+    bool IsInCover(bool bIgnoreMoveOverride) const { return GetCoverState(bIgnoreMoveOverride) != SNIPER2_COVER_NONE; }
     bool IsEmergingFromCover() const;
     bool IsEnteringCover() const;
     bool IsExitingCover() const;
@@ -290,7 +321,8 @@ public:
     bool IsBeginningExitCover() const;
     bool IsFinishingExitCover() const { return GetCoverState(false) == SNIPER2_COVER_END_EXIT; }
     bool IsBeginningEnterCover() const;
-    bool IsEmergedFromCover() const;
+    // match: 0x014DA700
+    bool IsEmergedFromCover() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_TOP || GetCoverState(false) == SNIPER2_COVER_EMERGED_LEFT || GetCoverState(false) == SNIPER2_COVER_EMERGED_RIGHT; }
     bool IsEmergedTop() const;
     // match: 0x015B88A0
     bool IsEmergedRight() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_RIGHT; }
@@ -322,7 +354,8 @@ public:
     void UpdateSoundPresets();
     virtual const Asura_Vector_3 &GetCurrentPosition() const;
     virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
-    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const;
+    // match: 0x014DA7A0
+    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const { return static_cast<Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE>(m_eGroundType); }
     Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler();
     const Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler() const { return GetControllingPhysicsObjectHandlerHelper(); }
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
@@ -337,7 +370,8 @@ public:
     Sniper2_Actor_InputHandler *GetInputHandler();
     const Sniper2_Actor_InputHandler *GetInputHandler() const;
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
-    Sniper2_Actor_HeartRateHandler *GetHeartRateHandler();
+    // match: 0x016D4530
+    Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() { return m_pxHeartRateHandler; }
     const Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() const { return m_pxHeartRateHandler; }
     Sniper2_Actor_MoveTestsHandler *GetMoveTestsHandler() const;
     virtual bool CanCurrentlyUseMoves() const;
@@ -413,10 +447,12 @@ public:
     void GetFlinchBlend(int iBone, const Asura_Vector_3 &xDir, Sniper2_Flinch_Blend &xBlend);
     void OnPickup(Sniper2_ClientEntity_Pickup *);
     void SetOccupiedTurretGuid(unsigned int uGuid);
-    unsigned int GetOccupiedTurretGuid() const;
+    // match: 0x014DA7F0
+    unsigned int GetOccupiedTurretGuid() const { return m_uOccupiedTurretGuid; }
     unsigned int GetTargetTurretGuid() const;
     void SetTargetTurretGuid(unsigned int uGuid);
-    bool IsMounted() const;
+    // match: 0x014D96F0
+    bool IsMounted() const { return m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED; }
     void ForceDismountTurret();
     virtual bool IsADeadBody() const;
     virtual bool IsRagdoll() const; // vtable +0x12C
@@ -425,12 +461,14 @@ public:
     virtual void SetRagDollAsleep() const; // vtable +0x130
     virtual void WakeUpRagDoll() const; // vtable +0x134
     void UnmakeRagdoll(const Asura_AnimationFromPose_RootPosAndOriFunctor *pxRagdollPosAndOriFunctor);
-    bool HasDroppedWeapon() const;
-    bool IsReorienting() const;
-    void SetTurnAnimAngularVelocityMultiplier(const float fScale);
+    bool HasDroppedWeapon() const { return m_bDroppedWeapon; } // match: 0x015828C0
+    // match: 0x014DA830
+    bool IsReorienting() const { return m_pxPhysicsObjectHandler ? m_pxPhysicsObjectHandler->IsReorienting() : false; }
+    // match: 0x014DC860
+    void SetTurnAnimAngularVelocityMultiplier(const float fScale) { m_fTurnAnimAngVelScale = fScale; }
     Asura_Vector_3 GetDownVector() const;
     Asura_Vector_3 GetForwardVector() const;
-    float GetTurnAnimAngVelScale() const;
+    float GetTurnAnimAngVelScale() const { return m_fTurnAnimAngVelScale; } // match: 0x01588390
     static void CreateConsoleVars();
     Asura_Vector_3 GetLastDamageImpulse() const;
     void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const;
@@ -487,7 +525,8 @@ public:
     static bool TestRayAgainstTargetingSpheres(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const float fMaxRange, const unsigned int uGuidToIgnore, unsigned int *const puFirstHitGuid, float *const pfFirstHitDistance, float *const pfHitRadiusParametric);
     float GetInnerTargetingRadius() const;
     float GetOuterTargetingRadius() const;
-    Sniper2_Focus_History &GetFocusHistory();
+    // match: 0x016D69E0
+    Sniper2_Focus_History &GetFocusHistory() { return m_xFocusHistory; }
     const Sniper2_Focus_History &GetFocusHistory() const;
     bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;
     const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const;
@@ -513,7 +552,7 @@ public:
     void ActivateBulletCamAnimUpdates();
     void AllowNormalDeathAnimInBulletCam();
     void PlayDeathAnimFromBulletCam(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
-    bool IsBulletCamAnimUpdateAllowed() const;
+    bool IsBulletCamAnimUpdateAllowed() const { return m_bBulletCamAnimUpdateAllowed; } // match: 0x01588120
     void ApplyBoneDamage(const int iBoneID, const unsigned int uAttackerGuid);
     void AcquirePhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);
     void ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);
@@ -546,7 +585,8 @@ public:
     bool ShouldUnemerge() const { return m_bShouldUnemerge; }
     void SetShouldEmerge(bool bVal) { m_bShouldEmerge = bVal; }
     void SetShouldUnemerge(bool bVal) { m_bShouldUnemerge = bVal; }
-    bool GetSoundMasked() const;
+    // match: 0x016D4570
+    bool GetSoundMasked() const { return m_bSoundMasked; }
     bool GetCorpseSearched() const;
     void SetCorpseSearched(bool bSet);
     // match: 0x0174AEC0

@@ -21,14 +21,16 @@ public:
     };
     // match: 0x00E521B0
     unsigned int GetMoveID() const { return m_uID; }
-    void SetMoveID(const unsigned int uInput);
+    void SetForceAbort(const bool bInput);
     // match: 0x00E521F0
     bool GetIgnoredByOwner() const { return (m_usAsuraFlags & ASURA_MSG_MOVE_FLAG_IGNOREDBYOWNER) != 0; }
     void SetIgnoredByOwner(const bool bInput);
     // match: 0x00E52240
     bool GetForceAbort() const { return (m_usAsuraFlags & ASURA_MSG_MOVE_START_FLAG_FORCEABORT) != 0; }
-    void SetForceAbort(const bool bInput);
-    void ClearFlags();
+    // match: 0x00E5A400
+    void SetMoveID(const unsigned int uInput) { m_uID = uInput; }
+    // match: 0x00E5A450
+    void ClearFlags() { m_usAsuraFlags = 0; m_usProjectFlags = 0; }
     unsigned short GetProjectFlags() const;
     void SetProjectFlags(unsigned short);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -40,16 +42,14 @@ protected:
     /* 0x0006 */ unsigned short m_usProjectFlags;
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;
-public:
 };
 
-// pdbx: 0x7C7C, 8 bytes
 class Asura_Msg_MoveChainComplete {
 public:
     unsigned int GetInitialMoveID() const;
     // match: 0x00E539B0
     void SetInitialMoveID(const unsigned int uID) { m_uInitialMoveID = uID; }
-    unsigned int GetFinalMoveID() const;
+    unsigned int GetFinalMoveID() const { return m_uFinalMoveID; } // match: 0x0157E4A0
     // match: 0x00E53A00
     void SetFinalMoveID(const unsigned int uID) { m_uFinalMoveID = uID; }
 private:
@@ -111,18 +111,18 @@ public:
     bool IsControlledByAnyPlayer() const;
     // match: 0x00E515C0
     virtual bool IsControlledByLocalPlayer(const unsigned int uGuid) const { return false; } // vtable +0x18
-    bool IsControlledByLocalPlayer() const;
+
     void GetCurrentMoveOrientation(Asura_Matrix_3x3 &xOrientation) const;
-    void GetCurrentMoveOrientation(Asura_Quat &xOrientation) const;
+
     void GetPreviousMoveOrientation(Asura_Matrix_3x3 &) const;
     void GetPreviousMoveOrientation(Asura_Quat &) const;
     // match: 0x017698F0
     void GetInitialMoveOrientation(Asura_Matrix_3x3 &xOrientation) const { m_xInitialMoveOrientation.ToMatrix(xOrientation); }
     void GetInitialMoveOrientation(Asura_Quat &) const;
     void GetCurrentMovePosition(Asura_Vector_3 &xPosition) const;
-    void GetCurrentMovePosition(Asura_AVector3 &xPosition) const;
+
     void GetPreviousMovePosition(Asura_Vector_3 &) const;
-    void GetPreviousMovePosition(Asura_AVector3 &xPosition) const;
+
     // match: 0x01769950
     void GetInitialMovePosition(Asura_Vector_3 &xPosition) const { xPosition = m_xInitialMovePosition; }
     void GetInitialMovePosition(Asura_AVector3 &) const;
@@ -134,7 +134,7 @@ public:
     // match: 0x00E49700
     unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     const Asura_ClientEntity_PhysicalObject &GetOwner() const;
-    Asura_ClientEntity_PhysicalObject &GetOwner();
+
     // match: 0x00E18C20
     const Asura_Move *GetCurrentMove() const { return m_pxCurrentMove; }
     bool IsMoveInProgress() const;
@@ -143,20 +143,20 @@ public:
     void UpdateMoveVelocityFromPosition(const float fTimeStep, const Asura_AVector3 &xPosition, const bool bWorldSpace);
     void UpdateMovePositionFromVelocity(const float fTimeStep, const Asura_AVector3 &xVelocity, const bool bWorldSpace);
     void UpdateMoveOrientationFromAngularVelocity(const float fTimerStep, const Asura_AVector3 &xAxis, const float fAngle, const bool bWorldSpace);
-    void SetCurrentMoveOrientation(const Asura_Matrix_3x3 &xOrientation);
+
     // match: 0x00E53660
     void SetCurrentMoveOrientation(const Asura_Quat &xOrientation) { m_xPreviousMoveOrientation = m_xCurrentMoveOrientation; m_xCurrentMoveOrientation = xOrientation; }
-    void SetCurrentMovePosition(const Asura_Vector_3 &xPosition);
+
     // match: 0x00E53040
     void SetCurrentMovePosition(const Asura_AVector3 &xPosition) { m_xPreviousMovePosition = m_xCurrentMovePosition; m_xCurrentMovePosition = xPosition; }
     void SetCurrentMoveVelocity(const Asura_Vector_3 &xVelocity);
     // match: 0x00E530C0
     void SetCurrentMoveVelocity(const Asura_AVector3 &xVelocity) { SetCurrentMoveVelocity(Asura_Vector_3(xVelocity)); }
-    void SetInitialMoveOrientation(const Asura_Matrix_3x3 &xOrientation);
+
     void SetInitialMoveOrientation(const Asura_Quat &);
-    void SetInitialMovePosition(const Asura_Vector_3 &xPosition);
+
     void SetInitialMovePosition(const Asura_AVector3 &);
-    void SetInitialMoveVelocity(const Asura_Vector_3 &xVelocity);
+
     void SetInitialMoveVelocity(const Asura_AVector3 &);
     void GetLSMOInitialOrientation(Asura_Quat &) const;
     // match: 0x00E4E4C0
@@ -167,22 +167,14 @@ public:
     // Asura_Movement_System::GetLSMOFinalOrientation
     void GetLSMOFinalOrientation(Asura_Quat &xOrientation) const { xOrientation = m_xLSMOFinalOrientation; }
     void GetLSMOInitialPosition(Asura_AVector3 &) const;
-    void GetLSMOCurrentPosition(Asura_AVector3 &xPosition) const;
+
     void GetLSMOPreviousPosition(Asura_AVector3 &) const;
-    void GetLSMOFinalPosition(Asura_AVector3 &xPosition) const;
+
     static void DeferredUpdate();
     static void SetUseDeferredUpdate(bool bUseDeferred);
 protected:
     void AddMove(Asura_Move *pxMove);
     bool StartMove(Asura_Move &xMove, const Asura_Msg_Move *pxStartMsg);
-    void ResetStationaryTimer();
-    bool UpdateStationaryTimer(const float fTimeStep, const float fMaxDuration);
-    void SetLSMOInitialOrientation(const Asura_Quat &xOrientation);
-    void SetLSMOCurrentOrientation(const Asura_Quat &xOrientation);
-    void SetLSMOFinalOrientation(const Asura_Quat &xOrientation);
-    void SetLSMOInitialPosition(const Asura_AVector3 &xPosition);
-    void SetLSMOCurrentPosition(const Asura_AVector3 &xPosition);
-    void SetLSMOFinalPosition(const Asura_AVector3 &xPosition);
     void SetSendChainCompleteMessages(bool bSendMessages);
     virtual void SendChainCompleteMessage(unsigned int uFinalMoveID) const; // vtable +0x1C
     unsigned int GetFirstMoveInChain() const;
@@ -221,81 +213,89 @@ private:
     static Asura_TemplateHashTree<Asura_Movement_System *> s_xDeferredUpdateTree;
     static bool s_bUseDeferredUpdate;
     static bool s_bRunningDeferredUpdate;
+    friend class Asura_Move; // guess: Asura_Move's constructor, updates and interrupt search call the protected AddMove, SetLSMO* and read m_xInitialMoveList
+
+
+
+
+
+
+
+public:
+    // match: 0x00E585D0
+    void GetCurrentMoveOrientation(Asura_Quat &xOrientation) const { xOrientation = m_xCurrentMoveOrientation; }
+    // match: 0x00E58B50
+    void GetCurrentMovePosition(Asura_AVector3 &xPosition) const { xPosition = m_xCurrentMovePosition; }
+    // match: 0x00E5A9D0
+    void GetPreviousMovePosition(Asura_AVector3 &xPosition) const { xPosition = m_xPreviousMovePosition; }
+    // match: 0x00E57AD0
+    Asura_ClientEntity_PhysicalObject &GetOwner() { return m_xOwner; }
+    // match: 0x00E5C360
+    bool IsControlledByLocalPlayer() const { return IsControlledByLocalPlayer(m_uOwnerGuid); }
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E59EE0
+    void SetCurrentMoveOrientation(const Asura_Matrix_3x3 &xOrientation) { m_xPreviousMoveOrientation = m_xCurrentMoveOrientation; m_xCurrentMoveOrientation.FromMatrix(xOrientation); }
+
+
+
+
+    // match: 0x00E5A010
+    void SetCurrentMovePosition(const Asura_Vector_3 &xPosition) { m_xPreviousMovePosition = m_xCurrentMovePosition; m_xCurrentMovePosition = xPosition; }
+
+
+
+
+    // match: 0x00E5A090
+    void SetInitialMoveOrientation(const Asura_Matrix_3x3 &xOrientation) { m_xInitialMoveOrientation.FromMatrix(xOrientation); }
+
+
+    // match: 0x00E5A0F0
+    void SetInitialMovePosition(const Asura_Vector_3 &xPosition) { m_xInitialMovePosition = xPosition; }
+
+
+    // match: 0x00E5A150
+    void SetInitialMoveVelocity(const Asura_Vector_3 &xVelocity) { ASURA_ASSERT((xVelocity.MagnitudeSquared() < (250.0f * 250.f)), "Suspicious velocity set for move."); m_xInitialMoveVelocity = xVelocity; }
+
+
+
+
+
+
+
+    // match: 0x00E5CA40
+    void GetLSMOCurrentPosition(Asura_AVector3 &xPosition) const { xPosition = m_xLSMOCurrentPosition; }
+    // match: 0x00E583F0
+    void GetLSMOFinalPosition(Asura_AVector3 &xPosition) const { xPosition = m_xLSMOFinalPosition; }
+
+protected:
+    // match: 0x00E5AA30
+    void ResetStationaryTimer() { m_fStationaryTimer = 0.0f; }
+    // match: 0x00E5AA80
+    bool UpdateStationaryTimer(const float fTimeStep, const float fMaxDuration) { m_fStationaryTimer += fTimeStep; return m_fStationaryTimer < fMaxDuration; }
+    // match: 0x00E57B10
+    void SetLSMOInitialOrientation(const Asura_Quat &xOrientation) { m_xLSMOInitialOrientation = xOrientation; m_xLSMOPreviousOrientation = xOrientation; m_xLSMOCurrentOrientation = xOrientation; }
+    // match: 0x00E580F0
+    void SetLSMOCurrentOrientation(const Asura_Quat &xOrientation) { m_xLSMOPreviousOrientation = m_xLSMOCurrentOrientation; m_xLSMOCurrentOrientation = xOrientation; }
+    // match: 0x00E57BD0
+    void SetLSMOFinalOrientation(const Asura_Quat &xOrientation) { m_xLSMOFinalOrientation = xOrientation; }
+    // match: 0x00E57C40
+    void SetLSMOInitialPosition(const Asura_AVector3 &xPosition) { m_xLSMOInitialPosition = xPosition; m_xLSMOPreviousPosition = xPosition; m_xLSMOCurrentPosition = xPosition; }
+    // match: 0x00E58190
+    void SetLSMOCurrentPosition(const Asura_AVector3 &xPosition) { m_xLSMOPreviousPosition = m_xLSMOCurrentPosition; m_xLSMOCurrentPosition = xPosition; }
+    // match: 0x00E57CD0
+    void SetLSMOFinalPosition(const Asura_AVector3 &xPosition) { m_xLSMOFinalPosition = xPosition; }
+
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x015969A0

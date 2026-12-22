@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Sniper2_Settings.h"
-
+#include "Network/Sniper2_Stats.h"
 template <typename T1, int N1> class Asura_Collection_ArrayWrapper;
 class Sniper2_Multiplayer_Team;
 class Sniper2_PlayerInfo_Stats;
@@ -154,13 +154,13 @@ protected:
 
 
 
-
-
-
-
-
-
-
+// guess: this header: the 22 modules with a copy are exactly those that read it
+static unsigned int g_auFixedStats[4][3] = {
+    { SNIPER2_STATID_TOTAL_MISSION_SCORE, SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT, SNIPER2_STATID_LONGEST_DISTANCE_SNIPER_SHOT },
+    { SNIPER2_STATID_KILLS, SNIPER2_STATID_WAVES_COMPLETED, SNIPER2_STATID_PLAYER_REVIVALS },
+    { SNIPER2_STATID_TOTAL_MISSION_SCORE, SNIPER2_STATID_PARTS_COLLECTED, SNIPER2_STATID_INVALID },
+    { SNIPER2_STATID_TOTAL_MISSION_SCORE, SNIPER2_STATID_TAGGED_KILLS, SNIPER2_STATID_INVALID },
+};
 
 class Sniper2_Multiplayer_Team {
 public:

@@ -15,9 +15,59 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetShakeHash(unsigned int);
-    unsigned int GetShakeHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x013C1B30
+    unsigned int GetShakeHash() const { return m_uShake; }
     void SetSourceGuid(unsigned int);
-    unsigned int GetSourceGuid() const;
+    // match: 0x013C1B70
+    unsigned int GetSourceGuid() const { return m_uSourceGuid; }
 private:
     /* 0x0000 */ unsigned int m_uShake;
     /* 0x0004 */ unsigned int m_uSourceGuid;

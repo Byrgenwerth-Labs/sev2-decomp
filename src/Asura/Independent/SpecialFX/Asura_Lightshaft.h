@@ -11,9 +11,38 @@ class Asura_Vector_3;
 // pdbx: 0x1278B, 4 bytes, vtable 0x0195C0F4
 class Asura_LightShaftFunctor {
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     virtual ~Asura_LightShaftFunctor(); // vtable +0x00
     virtual void Execute(Asura_LightShaft &) = 0; // vtable +0x04
 protected:
+
+
+
+
     Asura_LightShaftFunctor();
 private:
     Asura_LightShaftFunctor(const Asura_LightShaftFunctor &);
@@ -24,15 +53,75 @@ private:
 class Asura_LightShaft {
     friend class Asura_LightShaft_System; friend class Asura_ClientEntity_LightShaft;
 public:
-    Asura_LightShaft();
-    void ResetToDefaults();
-    void SetPosition(const Asura_Vector_3 &xInput);
-    void SetOrientation(const Asura_Matrix_3x3 &xInput);
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011E08C0
+    // Asura_LightShaft::Asura_LightShaft
+    Asura_LightShaft()
+    {
+        ResetToDefaults();
+    }
+    // match: 0x011DF040
+    void ResetToDefaults()
+    {
+        m_xPos = Asura_Vector_3(0.0f, 0.0f, 0.0f);
+        m_xOrient.Identity();
+
+        m_afDistances[0] = 0.0f;
+        m_afDistances[1] = 10.0f;
+
+        m_afRadii[0] = 0.0f;
+        m_afRadii[1] = 2.5f;
+
+        m_axColours[0] = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+        m_axColours[1] = Asura_RGBA(0.0f, 0.0f, 0.0f, 1.0f);
+
+        m_aiTextureIndices[0] = ASURA_TEXTURE_NONE;
+        m_aiTextureIndices[1] = ASURA_TEXTURE_NONE;
+
+        m_afTextureUScales[0] = 1.0f;
+        m_afTextureUScales[1] = 1.0f;
+
+        m_afTextureScrollRates[0] = 0.0f;
+        m_afTextureScrollRates[1] = 0.0f;
+
+        m_fDistFadeStart = 150.0f;
+        m_fDistFadeRange = 10.0f;
+        m_fCloseFadeStart = 0.0f;
+        m_fCloseFadeRange = 10.0f;
+
+        m_iCoronaTextureIndex = ASURA_TEXTURE_NONE;
+        m_fCoronaSize = 3.0f;
+        m_fCoronaAngleRange = 0.6f;
+        m_fCoronaDepth = 2.0f;
+        m_xCoronaColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+        m_xInheritedColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+
+        m_bEnabled = true;
+
+        m_pxPreRenderFunctor = NULL;
+    }
+    // match: 0x00DB47A0
+    void SetPosition(const Asura_Vector_3 &xInput) { m_xPos = xInput; }
+    // match: 0x00DB4800
+    void SetOrientation(const Asura_Matrix_3x3 &xInput) { m_xOrient = xInput; }
     void SetFade(float, float);
     int GetHandle();
+
+    // match: 0x011E1D00
+    const Asura_Bounding_Box &GetBoundingBox() const { return m_xBB; }
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Matrix_3x3 &GetOrient() const;
-    const Asura_Bounding_Box &GetBoundingBox() const;
     float GetNearRadius() const;
     float GetNearDistance() const;
     float GetFarRadius() const;
@@ -53,10 +142,14 @@ public:
     const Asura_RGBA &GetCoronaColour() const;
     bool GetEnable() const;
     const Asura_RGBA &GetInheritedColour() const;
-    void SetEnable(bool bEnable);
-    void SetInheritedColour(Asura_RGBA xCol);
+    // match: 0x00DB3B30
+    void SetEnable(bool bEnable) { m_bEnabled = bEnable; }
+    // match: 0x00DB5010
+    void SetInheritedColour(Asura_RGBA xCol) { m_xInheritedColour = xCol; }
     void UpdateBoundingBox();
     void Render();
+
+
     void SetPreRenderFunctor(Asura_LightShaftFunctor *pxFunctor);
 private:
     /* 0x0000 */ int m_iHandle;
@@ -82,59 +175,3 @@ private:
     /* 0x00C8 */ Asura_RGBA m_xInheritedColour;
     /* 0x00D8 */ Asura_LightShaftFunctor *m_pxPreRenderFunctor;
 };
-
-
-// match: 0x011E08C0
-// Asura_LightShaft::Asura_LightShaft
-inline Asura_LightShaft::Asura_LightShaft()
-{
-    ResetToDefaults();
-}
-
-// match: 0x011DF040
-// Asura_LightShaft::ResetToDefaults
-inline void Asura_LightShaft::ResetToDefaults()
-{
-    m_xPos = Asura_Vector_3(0.0f, 0.0f, 0.0f);
-    m_xOrient.Identity();
-    m_afDistances[0] = 0.0f;
-    m_afDistances[1] = 10.0f;
-
-    m_afRadii[0] = 0.0f;
-    m_afRadii[1] = 2.5f;
-
-    m_axColours[0] = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
-    m_axColours[1] = Asura_RGBA(0.0f, 0.0f, 0.0f, 1.0f);
-
-    m_aiTextureIndices[0] = ASURA_TEXTURE_NONE;
-    m_aiTextureIndices[1] = ASURA_TEXTURE_NONE;
-
-    m_afTextureUScales[0] = 1.0f;
-    m_afTextureUScales[1] = 1.0f;
-
-    m_afTextureScrollRates[0] = 0.0f;
-    m_afTextureScrollRates[1] = 0.0f;
-
-    m_fDistFadeStart = 150.0f;
-    m_fDistFadeRange = 10.0f;
-    m_fCloseFadeStart = 0.0f;
-    m_fCloseFadeRange = 10.0f;
-
-    m_iCoronaTextureIndex = ASURA_TEXTURE_NONE;
-    m_fCoronaSize = 3.0f;
-    m_fCoronaAngleRange = 0.6f;
-    m_fCoronaDepth = 2.0f;
-    m_xCoronaColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
-    m_xInheritedColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
-
-    m_bEnabled = true;
-
-    m_pxPreRenderFunctor = NULL;
-}
-
-// match: 0x011E1D00
-// Asura_LightShaft::GetBoundingBox
-inline const Asura_Bounding_Box &Asura_LightShaft::GetBoundingBox() const
-{
-    return m_xBB;
-}

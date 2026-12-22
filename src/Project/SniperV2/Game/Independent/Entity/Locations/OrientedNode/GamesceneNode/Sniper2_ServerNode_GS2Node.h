@@ -20,7 +20,36 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     static Asura_Entity *Create(const unsigned int uGuid);
     static Sniper2_ServerNode_GS2Node *FindEntity(const unsigned int);
-    static Asura_Hashed_List<Sniper2_ServerNode_GS2Node> *GetList();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0160F0A0
+    static Asura_Hashed_List<Sniper2_ServerNode_GS2Node> *GetList() { return &s_xList; }
 private:
     static Asura_Hashed_List<Sniper2_ServerNode_GS2Node> s_xList;
 };

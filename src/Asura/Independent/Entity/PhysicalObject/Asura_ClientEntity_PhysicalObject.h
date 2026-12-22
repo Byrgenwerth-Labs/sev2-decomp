@@ -27,6 +27,24 @@ protected:
     Asura_ClientEntity_PhysicalObject(unsigned short usClassification);
     virtual ~Asura_ClientEntity_PhysicalObject();
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00E10EA0
     // Asura_ClientEntity_PhysicalObject::IsDead
     bool IsDead() const { return m_fHealth <= 0.0f; }
@@ -45,12 +63,40 @@ public:
     void PlaySoundEvent(const unsigned int uSoundEventHash);
     bool IsPlayingSoundEvent(const unsigned int uSoundEventHash) const;
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00E10D00
     // Asura_ClientEntity_PhysicalObject::GetAnimation
     virtual Asura_Animation *GetAnimation() const { return m_xSkinInstance.GetAnimation(); } // vtable +0x48
     const Asura_Skin_Instance &GetSkinInstance() const;
     Asura_Skin_Instance &GetSkinInstance();
-    bool GetMarkerLocationFromHash(unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientMat, bool bUseWorldSpace, int iAttachmentID, const bool bUseCachedData) const;
+
+
+
+
+
+
+
+
+
+    // match: 0x00DB43E0
+    bool GetMarkerLocationFromHash(unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientMat, bool bUseWorldSpace, int iAttachmentID, const bool bUseCachedData) const
+    {
+        return m_xSkinInstance.GetMarkerLocationFromHash(uMarkerHash, pxPosition, pxOrientMat, bUseWorldSpace, iAttachmentID, bUseCachedData);
+    }
     virtual void HideForCutscene(bool bHide); // vtable +0x4C
     virtual void RenderShadow();
     virtual bool HasShadow();
@@ -62,11 +108,28 @@ public:
     virtual bool UnlinkFromParent(float fServerTime); // vtable +0x5C
     unsigned int GetParentGuid() const;
     Asura_AnimationAttachment *GetParentAttachment();
-    const Asura_AnimationAttachment *GetParentAttachment() const;
+    const Asura_AnimationAttachment *GetParentAttachment() const { return m_pxParentAttachment; } // match: 0x01589A00
     float GetParentLinkServerTime() const;
     bool IsAttachedWithPhysics() const;
     void SetParentLinkServerTime(float);
     virtual void Update();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00E10DA0
     // Asura_ClientEntity_PhysicalObject::CanCurrentlyUseMoves
     virtual bool CanCurrentlyUseMoves() const { return m_pxMovementSystem != NULL; } // vtable +0x60
@@ -76,20 +139,32 @@ public:
     virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
     virtual void GetCurrentVelocity(Asura_Vector_3 &xVelocity) const;
     Asura_PhysicalObject_AttachmentManager *CreateDefaultAttachmentManager();
+
+
     // match: 0x00E10DF0
     // Asura_ClientEntity_PhysicalObject::CreateAttachmentManager
     virtual Asura_PhysicalObject_AttachmentManager *CreateAttachmentManager() { return CreateDefaultAttachmentManager(); } // vtable +0x64
-    Asura_PhysicalObject_AttachmentManager *GetAttachmentManager();
-    const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const;
+    Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() { return m_pxAttachmentManager; }
+    // match: 0x016C7B50
+    const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const { return m_pxAttachmentManager; }
     // match: 0x00E4B490
     Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() { return m_pxGS2SequenceHandler; }
     const Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() const;
     virtual void OnVisibilityChanged();
     virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const;
+
+
     // match: 0x00E10E40
     // Asura_ClientEntity_PhysicalObject::GetCanPlayDialogue
     virtual bool GetCanPlayDialogue() const { return !IsDead(); }
     virtual void PreDestructionShutdown();
+
+
+
+
+
+
+
     // match: 0x00E10F10
     // Asura_ClientEntity_PhysicalObject::FetchCurrentMetaTagContext
     virtual void FetchCurrentMetaTagContext(Asura_MetaTag_Query &) const {} // vtable +0x68
@@ -114,6 +189,24 @@ protected:
     virtual void UpdateDialogue(); // vtable +0x88
     void ProcessClientUpdate(const Asura_Message_PhysicalObject_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri, ASURA_MSG_ID eMessageID);
     void UpdateHealth(float fHealth, float fServerTime);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00E10FE0
     // Asura_ClientEntity_PhysicalObject::HealthChanged
     virtual void HealthChanged(float) {} // vtable +0x8C
@@ -125,6 +218,14 @@ protected:
     void SetClientControlsSkinAndAnim(bool bSet);
     bool GetClientControlsSkinAndAnim() const;
     bool GetIgnoreForLOS() const;
+
+
+
+
+
+
+
+
     // match: 0x00E11020
     // Asura_ClientEntity_PhysicalObject::HandlesOwnLOSWhenAttached
     virtual bool HandlesOwnLOSWhenAttached() const { return false; } // vtable +0x90
@@ -168,6 +269,34 @@ private:
     /* 0x0104 */ int m_iDialogueHandle;
     /* 0x0108 */ int m_iSoundEventHandle;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     static Asura_ClientEntity_PhysicalObject *FindEntity(unsigned int uGuid);
     static Asura_ClientEntity_PhysicalObject *FindEntityIncludingDestroyed(unsigned int uGuid);
     static const Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> *GetList();

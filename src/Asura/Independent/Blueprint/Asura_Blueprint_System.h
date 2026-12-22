@@ -98,14 +98,14 @@ private:
     static Asura_Collection_HashTable<unsigned int, Asura_BlueprintType *, Asura_Default_Hash<unsigned int> > s_xBlueprintTypes;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
-
-
-
-
-
-
-
+// match: 0x00C80F50
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference() : m_uBPTypeHashID(0u), m_uBPHashID(0u), m_uBPParamHashID(0u) {
+}
+// match: 0x00C82040
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef) : m_uBPTypeHashID(xRef.m_uBPTypeHashID), m_uBPHashID(xRef.m_uBPHashID), m_uBPParamHashID(xRef.m_uBPParamHashID) {
+}
+// match: 0x00C81320
+inline bool Asura_Blueprint_Param_Reference::IsSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u && m_uBPParamHashID != 0u; }
 // match: 0x00D6ECA0
 inline void Asura_Blueprint_Param_Reference::Reset()
 {
@@ -113,13 +113,13 @@ inline void Asura_Blueprint_Param_Reference::Reset()
     m_uBPHashID = 0u;
     m_uBPParamHashID = 0u;
 }
+// match: 0x00C82320
+inline bool Asura_Blueprint_Param_Reference::operator==(const Asura_Blueprint_Param_Reference &xRHS) const {
 
 
 
-
-
-
-
+    return m_uBPTypeHashID == xRHS.m_uBPTypeHashID && m_uBPHashID == xRHS.m_uBPHashID && m_uBPParamHashID == xRHS.m_uBPParamHashID;
+}
 
 
 
