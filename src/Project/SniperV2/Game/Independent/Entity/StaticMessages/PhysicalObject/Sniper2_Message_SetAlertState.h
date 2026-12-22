@@ -16,10 +16,10 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-
-    SNIPER2_AI_ALERT_STATE GetAlertState() const;
-    bool IsPlayerKnowledge() const;
-
+    // match: 0x0144D110
+    SNIPER2_AI_ALERT_STATE GetAlertState() const { return m_eAlertState; }
+    // match: 0x0144D150
+    bool IsPlayerKnowledge() const { return m_bPlayerKnowledge; }
 
 
 
