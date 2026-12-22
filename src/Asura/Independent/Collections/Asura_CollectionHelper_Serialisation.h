@@ -70,7 +70,7 @@ public:
     Asura_Chunk_Stream &GetStream() { return m_xStream; }
 private:
     Asura_Chunk_Stream &m_xStream;
-    SerialisationPolicy &operator=(const SerialisationPolicy &);
+    SerialisationPolicy();
 };
 
 template <class BaseType>
@@ -96,7 +96,7 @@ public:
 private:
     const Asura_AbstractClassFactory<BaseType> &m_xClassFactory;
     Asura_Chunk_Stream &m_xStream;
-    SerialisationPolicy &operator=(const SerialisationPolicy &);
+    SerialisationPolicy();
 };
 
 

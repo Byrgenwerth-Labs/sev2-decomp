@@ -139,8 +139,8 @@ static Asura_SoA_Vector_3 xVec_000_111_000_000(xSoaFloat0100, xSoaFloat0100, xSo
 static Asura_SoA_Vector_3 xVec_000_000_111_000(xSoaFloat0010, xSoaFloat0010, xSoaFloat0010);
 // data: 0x01E5B650
 static Asura_SoA_Vector_3 xVec_000_000_000_111(xSoaFloat0001, xSoaFloat0001, xSoaFloat0001);
+
 // match: 0x01344590
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_Vector_3GetTest::PerformTest() {
     Asura_SoA_Float xSoaFloat1471(1.0f, 4.0f, 7.0f, 1.0f);
     Asura_SoA_Float xSoaFloat2582(2.0f, 5.0f, 8.0f, 2.0f);
@@ -152,8 +152,8 @@ void Asura_SoA_Vector_3GetTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat3693 == xVec_123_456_789_123.GetZZZZ());
 }
 
+
 // match: 0x01344990
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_Vector_3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == xVec_001_001_001_001 * xVec_100_100_100_100);
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == xVec_010_010_010_010 * xVec_100_100_100_100);
@@ -165,8 +165,8 @@ void Asura_SoA_Vector_3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(14.0f) == xVec_123_123_123_123 * xVec_123_123_123_123);
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(1.0f, 2.0f, 3.0f, 0.0f) == xVec_123_123_123_123 * xVec_100_010_001_000);
 }
+
 // match: 0x01345070
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_Vector_3ApplyMatrixTest::PerformTest() {
     Asura_AMatrix3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_SoA_Vector_3 xVec = xVec_111_111_111_111 * xMatrix;
