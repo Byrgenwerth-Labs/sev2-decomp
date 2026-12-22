@@ -630,8 +630,8 @@ void Sniper2_Tank_AnimationHandler::PlayExhaustStartupPFX()
     }
 }
 
+
 // match: 0x017CC440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Tank_AnimationHandler::UpdateHatchAnims()
 {
     Sniper2_ClientVehicle_Tank &xOurTank = static_cast<Sniper2_ClientVehicle_Tank &>(GetOwnerVehicle());

@@ -1170,8 +1170,8 @@ void SortArray(float *afArray, int *afIndexArray, int iLength)
         }
     }
 }
+
 // match: 0x0168AFB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 int Sniper2_Server::ChooseStartPointCoop(Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo, int iNumSP) {
     int iIndex = 0;
     unsigned int uActorGuid = pxPlayerInfo->GetPuppetGuid();

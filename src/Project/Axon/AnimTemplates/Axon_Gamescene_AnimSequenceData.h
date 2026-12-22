@@ -53,11 +53,11 @@ class Asura_NetMsg;
 
 
 
-// pdbx: 0x31DD, 40 bytes
 class Axon_Gamescene_AnimSequenceData {
 public:
     Axon_Gamescene_AnimSequenceData();
-    bool IsValid() const;
+    // match: 0x00E12F80
+    bool IsValid() const { return m_fStartTimer != -LargeFloat; }
     // match: 0x0155A2F0
     // stop: SHARED REFERENT module-local helper copy (tool gap)
     void SetInvalid() { m_fStartTimer = -LargeFloat; }
@@ -107,10 +107,12 @@ public:
     void UpdateAnimSequence(const Asura_MetaTag_Query &xMetaTagContext);
     bool IsPlayingAnimSequence() const;
     virtual bool CanBeDestroyed() const; // vtable +0x04
-    void SetParentAnimation(Asura_Animation *pxParentAnim);
+    // match: 0x00E13000
+    void SetParentAnimation(Asura_Animation *pxParentAnim) { m_pxParentAnim = pxParentAnim; }
     void SetGamesceneAnimGroupData(unsigned int uParentControllerGroup, unsigned int uPriority);
     Asura_AnimationController_Group *GetGamesceneAnimGroup(const bool bCreateIfNecessary);
-    void SetOwnerPhyObj(Asura_ClientEntity_PhysicalObject *pxPhyObj);
+    // match: 0x00E13050
+    void SetOwnerPhyObj(Asura_ClientEntity_PhysicalObject *pxPhyObj) { m_pxOwnerPhyObj = pxPhyObj; }
     // match: 0x016F06A0
     void SetUseDestructiveTweeningIn(const bool bValue) { m_bUseDestructiveTweeningIn = bValue; }
     bool ShouldUseDestructiveTweeningIn() const;

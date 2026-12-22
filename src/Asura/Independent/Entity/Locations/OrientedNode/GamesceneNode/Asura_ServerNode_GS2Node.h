@@ -32,8 +32,8 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
-    void IncPendingCount();
-    void DecPendingCount();
+
+
     // match: 0x00DE18B0
     bool HasPendingActors() const { return m_uPendingCount > 0; }
     void EnterNode(const unsigned int uActorGuid);
@@ -62,10 +62,10 @@ public:
 
 
 
-
-
-
-
+    // match: 0x017FE5C0
+    void IncPendingCount() { ++m_uPendingCount; }
+    // match: 0x017FE870
+    void DecPendingCount() { ASURA_ASSERT(m_uPendingCount > 0, "Asura_ServerNode_GS2Node::DecPendingCount - pending count going negative"); --m_uPendingCount; }
 
 
 
