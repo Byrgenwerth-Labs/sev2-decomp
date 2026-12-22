@@ -1372,7 +1372,7 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
             uModifierState = pxMod->GetStateBeingModified();
             if ((uModifierState & uStateToMatch) && pxMod->IsActivationConditionMet()) {
                 switch (pxMod->GetModifyType()) {
-                case ASURA_GUIMENU_MODIFY_POSITION:
+                    case ASURA_GUIMENU_MODIFY_POSITION:
                     {
                         Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
                         xRect.MinX += xDeltaPos.x;
@@ -1385,7 +1385,7 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                         xJustificationRect.MaxY += xDeltaPos.y;
                     }
                     break;
-                case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
+                    case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
                     {
                         Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
                         Asura_GUIMenu_Menu_Page *pxPage = FindOwnerMenu();
@@ -1399,43 +1399,43 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                         xRect.MaxY += xDeltaPos.y * xDims.y;
                     }
                     break;
-                case ASURA_GUIMENU_MODIFY_COLOUR: {
-                    uColour = pxMod->GetColourData().ToUIntARGB(false);
-                    break; }
-                case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE: {
-                    eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
-                    break; }
-                case ASURA_GUIMENU_MODIFY_WIDTH: {
-                    xRect.MaxX = pxMod->GetFloatData() + xRect.MinX;
-                    break; }
-                case ASURA_GUIMENU_MODIFY_HEIGHT: {
-                    xRect.MaxY = pxMod->GetFloatData() + xRect.MinY;
-                    break; }
-                case ASURA_GUIMENU_MODIFY_TEXT_STRING: {
-                    *ppwszText = pxMod->GetUnicodeCharStringData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X: {
-                    fOffsetX = pxMod->GetFloatData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y: {
-                    fOffsetY = pxMod->GetFloatData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_TEXT_RENDER_FLAGS: {
-                    uRenderFlags = pxMod->GetUIntData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_TEXT_ID:
+                    case ASURA_GUIMENU_MODIFY_COLOUR: {
+                        uColour = pxMod->GetColourData().ToUIntARGB(false);
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE: {
+                        eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_WIDTH: {
+                        xRect.MaxX = pxMod->GetFloatData() + xRect.MinX;
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_HEIGHT: {
+                        xRect.MaxY = pxMod->GetFloatData() + xRect.MinY;
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_TEXT_STRING: {
+                        *ppwszText = pxMod->GetUnicodeCharStringData();
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X: {
+                        fOffsetX = pxMod->GetFloatData();
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y: {
+                        fOffsetY = pxMod->GetFloatData();
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_TEXT_RENDER_FLAGS: {
+                        uRenderFlags = pxMod->GetUIntData();
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_TEXT_ID:
                     {
                         Asura_GUIMenu_TextPageAndID xTextPageAndID = pxMod->GetTextPageAndIDData();
                         *ppwszText = Asura_HashedLocalisedText::GetString(xTextPageAndID.m_uTextPageHash != 0 ? xTextPageAndID.m_uTextPageHash : m_uTextPageHash, xTextPageAndID.m_uTextID);
                     }
                     break;
-                case ASURA_GUIMENU_MODIFY_FONT_SCALE: {
-                    fFontScale = pxMod->GetFloatData();
-                    break; }
-                case ASURA_GUIMENU_MODIFY_FONT_NAME: {
-                    iFontID = Asura_Font_System::GetFontHandle(pxMod->GetCharStringData());
-                    break; }
-                case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
+                    case ASURA_GUIMENU_MODIFY_FONT_SCALE: {
+                        fFontScale = pxMod->GetFloatData();
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_FONT_NAME: {
+                        iFontID = Asura_Font_System::GetFontHandle(pxMod->GetCharStringData());
+                        break; }
+                    case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
                     {
                         int iAlpha = uColour >> 24;
                         float fAlphaScale = pxMod->GetFloatData();
@@ -1497,10 +1497,10 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                         uColour = (uColour & 0x00FFFFFF) | uAlpha;
                     }
                     break;
-                case ASURA_GUIMENU_MODIFY_TEXT_SCROLL_RATE: {
-                    fScrollRate = pxMod->GetFloatData();
-                    break; }
-                default: {
+                    case ASURA_GUIMENU_MODIFY_TEXT_SCROLL_RATE: {
+                        fScrollRate = pxMod->GetFloatData();
+                        break; }
+                    default: {
 
 
 
@@ -1508,8 +1508,8 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
 
 
 
-                    ASURA_ASSERT(false, "unhandled modify type");
-                    break; }
+                        ASURA_ASSERT(false, "unhandled modify type");
+                        break; }
                 }
             }
         }
@@ -1532,84 +1532,87 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
 
 
 // match: 0x00F96460
-void Asura_GUIMenu_Element_Text::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, float &fScrollRate, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &, unsigned int &, const wchar_t **, int &)
+void Asura_GUIMenu_Element_Text::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, float &fScrollRate, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, unsigned int &uRenderFlags, const wchar_t **ppwszText, int &iFontID)
 {
 
     ASURA_ASSERT(pxAnim, "null pointer");
     if (pxAnim->ShouldUseAnimator(uStateToMatch)) {
+
         switch (pxAnim->GetModifyType()) {
-        case ASURA_GUIMENU_MODIFY_POSITION:
+
+            case ASURA_GUIMENU_MODIFY_POSITION:
             {
                 Asura_Vector_2 xPos = pxAnim->GetVector2Data();
+
                 xRect.MinX += xPos.x;
                 xRect.MinY += xPos.y;
+
                 xRect.MaxX += xPos.x;
                 xRect.MaxY += xPos.y;
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
+
+            case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
             {
                 Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
                 Asura_GUIMenu_Menu_Page *pxPage = FindOwnerMenu();
+
                 Asura_Vector_2 xPos = pxAnim->GetVector2Data();
+
                 if (pxPage != NULL) {
+
                     xDims = pxPage->GetScaledWorldBounds().GetDimension();
                 }
+
                 xRect.MinX += xPos.x * xDims.x;
                 xRect.MinY += xPos.y * xDims.y;
+
                 xRect.MaxX += xPos.x * xDims.x;
                 xRect.MaxY += xPos.y * xDims.y;
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_COLOUR:
+
+
+            case ASURA_GUIMENU_MODIFY_COLOUR:
             {
                 unsigned int uAnimColour = pxAnim->GetRGBAData().ToUIntARGB(false);
+
+
+
                 uColour = (uColour & 0xFF000000) | (uAnimColour & 0x00FFFFFF);
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
+
+            case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
             {
                 int iAlpha = uColour >> 24;
                 float fAlphaScale = pxAnim->GetFloatData();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERT(fAlphaScale >= 0.0f && fAlphaScale <= 1.0f, "alpha scale out of range");
                 float fNewAlpha = static_cast<float>(iAlpha) * fAlphaScale;
                 iAlpha = Asura_Maths::FloatToInt(fNewAlpha);
                 ASURA_ASSERT(iAlpha >= 0 && iAlpha <= 255, "alpha out of range");
                 unsigned int uAlpha = iAlpha << 24;
                 uColour = (uColour & 0x00FFFFFF) | uAlpha;
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_WIDTH_SCALED:
+
+            case ASURA_GUIMENU_MODIFY_WIDTH_SCALED:
             {
                 float fWidth = xRect.MaxX - xRect.MinX;
                 fWidth = pxAnim->GetFloatData() * fWidth;
                 xRect.MaxX = xRect.MinX + fWidth;
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_HEIGHT_SCALED:
+
+            case ASURA_GUIMENU_MODIFY_HEIGHT_SCALED:
             {
                 float fHeight = xRect.MaxY - xRect.MinY;
                 fHeight = pxAnim->GetFloatData() * fHeight;
                 xRect.MaxY = xRect.MinY + fHeight;
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_SIZE_SCALE:
+
+            case ASURA_GUIMENU_MODIFY_SIZE_SCALE:
             {
                 Asura_Vector_2 xPos = pxAnim->GetVector2Data();
                 float fWidth = xRect.MaxX - xRect.MinX;
@@ -1618,148 +1621,145 @@ void Asura_GUIMenu_Element_Text::ApplyAnimatorChanges(Asura_GUIMenu_Animator *px
                 float fHeight = xRect.MaxY - xRect.MinY;
                 fHeight *= xPos.y;
                 xRect.MaxY = xRect.MinY + fHeight;
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X:
-            fOffsetX = pxAnim->GetFloatData();
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y:
-            fOffsetY = pxAnim->GetFloatData();
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_SCROLL_RATE:
-            fScrollRate = pxAnim->GetFloatData();
-            break;
-        case ASURA_GUIMENU_MODIFY_FONT_SCALE:
-            fFontScale = pxAnim->GetFloatData() * fFontScale;
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_RENDER_TOLERANCE:
-            if (m_pxDFSettings != NULL) {
-                m_pxDFSettings->m_fTolerance = pxAnim->GetFloatData();
+
+            case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X:
+            {
+                fOffsetX = pxAnim->GetFloatData();
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_DROPSHADOW_OFFSET:
-            if (m_pxDFSettings != NULL) {
-                Asura_Vector_2 xOffset = pxAnim->GetVector2Data();
-                m_pxDFSettings->m_fDropShadowOffsetX = xOffset.x;
-                m_pxDFSettings->m_fDropShadowOffsetY = xOffset.y;
+
+            case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y:
+            {
+                fOffsetY = pxAnim->GetFloatData();
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_DROPSHADOW_MINMAX:
-            if (m_pxDFSettings != NULL) {
-                Asura_Vector_2 xMinMax = pxAnim->GetVector2Data();
-                m_pxDFSettings->m_fDropShadowMin = xMinMax.x;
-                m_pxDFSettings->m_fDropShadowMax = xMinMax.y;
+
+            case ASURA_GUIMENU_MODIFY_TEXT_SCROLL_RATE:
+            {
+                fScrollRate = pxAnim->GetFloatData();
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_DROPSHADOW_COLOUR:
-            if (m_pxDFSettings != NULL) {
-                m_pxDFSettings->m_xDropShadowColour = pxAnim->GetRGBAData();
+
+            case ASURA_GUIMENU_MODIFY_FONT_SCALE:
+            {
+                fFontScale = pxAnim->GetFloatData() * fFontScale;
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTERGLOW_MINMAX:
-            if (m_pxDFSettings != NULL) {
-                Asura_Vector_2 xMinMax = pxAnim->GetVector2Data();
-                m_pxDFSettings->m_fOuterGlowMin = xMinMax.x;
-                m_pxDFSettings->m_fOuterGlowMax = xMinMax.y;
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_RENDER_TOLERANCE:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    m_pxDFSettings->m_fTolerance = pxAnim->GetFloatData();
+                }
+
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTERGLOW_COLOUR:
-            if (m_pxDFSettings != NULL) {
-                m_pxDFSettings->m_xOuterGlowColour = pxAnim->GetRGBAData();
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_DROPSHADOW_OFFSET:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    Asura_Vector_2 xOffset = pxAnim->GetVector2Data();
+                    m_pxDFSettings->m_fDropShadowOffsetX = xOffset.x;
+                    m_pxDFSettings->m_fDropShadowOffsetY = xOffset.y;
+                }
+
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTERGLOW_INNERALPHA:
-            if (m_pxDFSettings != NULL) {
-                m_pxDFSettings->m_fInnerAlpha = pxAnim->GetFloatData();
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_DROPSHADOW_MINMAX:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    Asura_Vector_2 xMinMax = pxAnim->GetVector2Data();
+                    m_pxDFSettings->m_fDropShadowMin = xMinMax.x;
+                    m_pxDFSettings->m_fDropShadowMax = xMinMax.y;
+                }
+
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTLINE_THICKNESS:
-            if (m_pxDFSettings != NULL) {
-                m_pxDFSettings->m_fOutlineHalfThickness = pxAnim->GetFloatData();
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_DROPSHADOW_COLOUR:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    m_pxDFSettings->m_xDropShadowColour = pxAnim->GetRGBAData();
+                }
+
+                break;
             }
-            break;
-        case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTLINE_COLOUR:
-            if (m_pxDFSettings != NULL) {
-                m_pxDFSettings->m_xOutlineColour = pxAnim->GetRGBAData();
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTERGLOW_MINMAX:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    Asura_Vector_2 xMinMax = pxAnim->GetVector2Data();
+                    m_pxDFSettings->m_fOuterGlowMin = xMinMax.x;
+                    m_pxDFSettings->m_fOuterGlowMax = xMinMax.y;
+                }
+
+                break;
             }
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTERGLOW_COLOUR:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    m_pxDFSettings->m_xOuterGlowColour = pxAnim->GetRGBAData();
+                }
+
+                break;
+            }
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTERGLOW_INNERALPHA:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    m_pxDFSettings->m_fInnerAlpha = pxAnim->GetFloatData();
+                }
+
+                break;
+            }
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTLINE_THICKNESS:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    m_pxDFSettings->m_fOutlineHalfThickness = pxAnim->GetFloatData();
+                }
+
+                break;
+            }
+
+            case ASURA_GUIMENU_MODIFY_TEXT_DF_OUTLINE_COLOUR:
+            {
+                if (m_pxDFSettings != NULL) {
+
+                    m_pxDFSettings->m_xOutlineColour = pxAnim->GetRGBAData();
+                }
+                break;
+            }
+
+
+
+
+
+
+
+
+
+            default:
             break;
-        default: break;
         }
     } else {
+
         pxAnim->Start();
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x00F96E10
