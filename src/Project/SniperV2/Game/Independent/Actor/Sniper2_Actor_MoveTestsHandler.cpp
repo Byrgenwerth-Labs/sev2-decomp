@@ -3167,7 +3167,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Qu
     case Sniper2_InventoryItem_Trap::SNIPER2_TNT:
     {
 
-
         Asura_Vector_3 xTargetPos = m_xPosForTests + m_xLookDir * fPlacingDistance;
         Asura_AVector3 xTestPos(xTargetPos);
         xTestPos.SetY(xTestPos.GetY() - dbg_fTrapPlacementMaxAllowedVerticalDisplacement);
@@ -3192,7 +3191,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Qu
 
 
 
-
         if (dbg_fTrapPlacementMaxAllowedVerticalDisplacement * 2.0f > fDist)
         {
             xPos = xTargetPos;
@@ -3207,19 +3205,15 @@ bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Qu
 
             return false;
         }
-
     }
     default:
-    {
         break;
     }
-    }
-
-
-
     return false;
 
+
 }
+
 // match: 0x0172B530
 // stop: incomplete: lifted draft (SIZE 1279 vs 1387 bytes)
 bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &xPos, Asura_Quat &xOri, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance)
@@ -3276,6 +3270,12 @@ bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &x
     }
     return false;
 }
+
+
+
+
+
+
 // data: 0x01A3999C
 static float dbg_fProneHeight = -0.5f;
 
@@ -3746,11 +3746,11 @@ static int dbg_iLengthIterations = 5;
 // data: 0x01A399AC
 static int dbg_iSideIterations = 2;
 // match: 0x0172D6C0
-// Sniper2_Actor_MoveTestsHandler::ProneFloorVerification
 bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3 &xStartPos, const Asura_Vector_3 &xStartDir, Asura_Vector_3 &xInOutFloorNormal, float fDistCheck, float *pfAdjustment)
 {
     return Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(xStartPos, xStartDir, m_xDirForTests, m_uExtraFlagsToIgnore, m_xOwnerPhysHandle, xInOutFloorNormal, fDistCheck, pfAdjustment);
 }
+
 
 
 
@@ -4046,7 +4046,6 @@ bool Sniper2_Actor_MoveTestsHandler::CheckResuscitation(const Sniper2_ClientEnti
     return false;
 }
 // match: 0x0172ECE0
-// Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse
 bool Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse(const Asura_Vector_3 &xMoveDir)
 {
     m_eMoveType = SNIPER2_SEARCH_CORPSE;
@@ -4054,7 +4053,6 @@ bool Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse(const Asura_Vector_3 &xMo
     return true;
 }
 // match: 0x0172ED50
-// Sniper2_Actor_MoveTestsHandler::CheckUseCrate
 bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDir)
 {
     m_eMoveType = SNIPER2_USE_CRATE;
@@ -4063,8 +4061,7 @@ bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDi
 }
 // match: 0x0172EDC0
 // stop: incomplete: lifted draft (SIZE 1607 vs 2207 bytes)
-void Sniper2_Actor_MoveTestsHandler::CheckTurret()
-{
+void Sniper2_Actor_MoveTestsHandler::CheckTurret() {
     Sniper2_ClientEntity_Turret *pxTurret;
     Asura_Vector_3 xOwnerPos;
     float fDistance;
@@ -4131,6 +4128,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret()
     m_eMoveType = SNIPER2_NONE;
     m_xOwner.SetTargetTurretGuid(999u);
 }
+
+
+
 
 
 
@@ -5706,7 +5706,6 @@ void Sniper2_Actor_MoveTestsHandler::CoverFloorVerification(Asura_Vector_3 &xTar
 
 
 
-
     Asura_OBB xOBB(s_xCoverPosture, Asura_AMatrix3x3(xCoverOri));
     Asura_AVector3 xStart(xTargetPosition);
     xStart.SetY(xStart.GetY() - s_fCoverMinimumHeight / 2.0f);
@@ -5733,13 +5732,11 @@ void Sniper2_Actor_MoveTestsHandler::CoverFloorVerification(Asura_Vector_3 &xTar
     }
 }
 // match: 0x017376D0
-// Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupLeftOffsetVec
 Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupLeftOffsetVec()
 {
     return Asura_Vector_3(Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetX, 0.0f, Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetZ);
 }
 // match: 0x01737740
-// Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupRightOffsetVec
 Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupRightOffsetVec()
 {
     return Asura_Vector_3(Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetX, 0.0f, Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetZ);
@@ -5752,6 +5749,9 @@ void Sniper2_Actor_MoveTestsHandler::ShowTestVolume(const Asura_Bounding_Box &xB
         Asura_DebugLineRender::AddBoundingBox(xBB, xPosition, xOrientation, Sniper2_Actor_MoveTestsHandler::s_uCurrentColour);
     }
 }
+
+
+
 // match: 0x01737820
 // Sniper2_Actor_MoveTestsHandler::ShowTestRay
 void Sniper2_Actor_MoveTestsHandler::ShowTestRay(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection)
@@ -5797,8 +5797,7 @@ bool Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint(Asura_Bounding_Box 
 }
 // match: 0x01737C10
 // stop: incomplete: lifted draft (SIZE 1326 vs 2474 bytes)
-bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, const Asura_Vector_3 &xCoverExit, unsigned int *puParamID)
-{
+bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, const Asura_Vector_3 &xCoverExit, unsigned int *puParamID) {
     const Asura_Blueprint *pxBlueprint;
     const Sniper2_Actor_AnimStateData *pxAnimData;
     bool bMovingForwards;
@@ -5956,6 +5955,7 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
     }
     return true;
 }
+
 
 // pdbx: globals the PDB places in Sniper2_Actor_MoveTestsHandler.obj (their lines are not recorded):
 //   0x01A08488  const float fSNIPER2_INPUT_DEADZONE;
