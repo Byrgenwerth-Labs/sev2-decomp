@@ -18,12 +18,6 @@
 
 
 
-
-
-
-
-
-
 // data: 0x01E6A618
 Sniper2_Asset_MetaData_Level *Asura_DLC_Asset<Sniper2_Asset_MetaData_Level>::s_pxDefaultAsset = NULL;
 // data: 0x01E6A6F4
@@ -48,6 +42,14 @@ void Sniper2_Asset_MetaData_Level::ReadFromBuffer(Asura_Chunk_Stream &xStream)
     xStream >> iVersion;
     PARENT::ReadFromBuffer(xStream);
 }
+
+
+
+
+
+
+
+
 
 
 
@@ -201,20 +203,6 @@ void Sniper2_Asset_MetaData_Level::ClassifyLevels()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017A5C90
 void Sniper2_Asset_MetaData_Level::Shutdown()
 {
@@ -223,6 +211,7 @@ void Sniper2_Asset_MetaData_Level::Shutdown()
     s_xCoopChallengesMissionList.Clear();
     s_xCoopOverWatchMissionList.Clear();
 }
+
 // match: 0x017A5D00
 const wchar_t *Sniper2_Asset_MetaData_Level::GetLocalisedName() const
 {
@@ -237,6 +226,8 @@ void Sniper2_Asset_MetaData_Level::GetMissionString(Asura_String &xMissionName) 
         xMissionName = xVal.GetStringValue();
     }
 }
+
+
 // match: 0x017A5E30
 void Sniper2_Asset_MetaData_Level::GetEnvironmentString(Asura_String &xMapName) const
 {
@@ -246,6 +237,8 @@ void Sniper2_Asset_MetaData_Level::GetEnvironmentString(Asura_String &xMapName) 
         xMapName = xVal.GetStringValue();
     }
 }
+
+
 // match: 0x017A5F10
 void Sniper2_Asset_MetaData_Level::GetMapTextureString(Asura_String &xTexName, bool bLoadingScreen) const
 {
@@ -259,6 +252,11 @@ void Sniper2_Asset_MetaData_Level::GetMapTextureString(Asura_String &xTexName, b
         }
     }
 }
+
+
+
+
+
 // match: 0x017A6050
 unsigned int Sniper2_Asset_MetaData_Level::GetMissionHash() const
 {
@@ -266,6 +264,7 @@ unsigned int Sniper2_Asset_MetaData_Level::GetMissionHash() const
     GetMissionString(xMission);
     return Asura_GetHashID(xMission.GetString());
 }
+
 // match: 0x017A6120
 unsigned int Sniper2_Asset_MetaData_Level::GetEnvironmentHash() const
 {
@@ -273,6 +272,7 @@ unsigned int Sniper2_Asset_MetaData_Level::GetEnvironmentHash() const
     GetEnvironmentString(xMap);
     return Asura_GetHashID(xMap.GetString());
 }
+
 // match: 0x017A61F0
 unsigned int Sniper2_Asset_MetaData_Level::GetGameModes() const
 {
@@ -283,6 +283,8 @@ unsigned int Sniper2_Asset_MetaData_Level::GetGameModes() const
     }
     return 0;
 }
+
+
 // match: 0x017A62D0
 unsigned int Sniper2_Asset_MetaData_Level::GetSuggestedMaxPlayers() const
 {
@@ -293,6 +295,7 @@ unsigned int Sniper2_Asset_MetaData_Level::GetSuggestedMaxPlayers() const
     }
     return 0;
 }
+
 // match: 0x017A63B0
 int Sniper2_Asset_MetaData_Level::GetPreviewTexture() const
 {
@@ -309,6 +312,12 @@ int Sniper2_Asset_MetaData_Level::GetPreviewTexture() const
     }
     return 0;
 }
+
+
+
+
+
+
 // match: 0x017A6540
 const Sniper2_Asset_MetaData_Level *Sniper2_Asset_MetaData_Level::GetEnvironmentHeader(const unsigned int uMissionHash, const unsigned char ucGameType)
 {
@@ -324,6 +333,12 @@ const Sniper2_Asset_MetaData_Level *Sniper2_Asset_MetaData_Level::GetEnvironment
     }
     return NULL;
 }
+
+
+
+
+
+
 // match: 0x017A6620
 void Sniper2_Asset_MetaData_Level::GetLoadingImageFilename(Asura_String &xFilename, unsigned int *pxLoadingImageHash) const
 {
@@ -342,6 +357,15 @@ void Sniper2_Asset_MetaData_Level::GetLoadingImageFilename(Asura_String &xFilena
         *pxLoadingImageHash = Asura_GetHashID_IgnoreExtension(xTexName.GetString());
     }
 }
+
+
+
+
+
+
+
+
+
 // match: 0x017A6810
 bool Sniper2_Asset_MetaData_Level::GetEnvironmentFilename(unsigned int uMap, unsigned char ucGameType, Asura_String &xFilename, unsigned int *pxBaseMapHash)
 {
@@ -364,6 +388,18 @@ bool Sniper2_Asset_MetaData_Level::GetEnvironmentFilename(unsigned int uMap, uns
     }
     return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017A6970
 unsigned int Sniper2_Asset_MetaData_Level::GetNumberOfCampaignMissions(bool bCheckCoopCampaign)
 {
@@ -373,6 +409,8 @@ unsigned int Sniper2_Asset_MetaData_Level::GetNumberOfCampaignMissions(bool bChe
     }
     return iNumberOfCampaignMissions;
 }
+
+
 // match: 0x017A69E0
 int Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(unsigned int uMissionHashID, bool bCheckCoopCampaign)
 {
@@ -391,6 +429,16 @@ int Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(unsigned int uMission
     }
     return iFoundIndex;
 }
+
+
+
+
+
+
+
+
+
+
 // match: 0x017A6B50
 unsigned int Sniper2_Asset_MetaData_Level::GetCampaignMissionByIndex(unsigned int uMissionIndex, bool bCheckCoopCampaign)
 {
@@ -408,54 +456,6 @@ unsigned int Sniper2_Asset_MetaData_Level::GetCampaignMissionByIndex(unsigned in
     }
     return uFoundHash;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -612,6 +612,12 @@ unsigned int Sniper2_Asset_MetaData_Level::GetCoopMissionByIndex(unsigned int uM
     }
     return uFoundHash;
 }
+
+
+
+
+
+
 // match: 0x017A7300
 void Sniper2_Asset_MetaData_Level::StripGraphicsPath(Asura_String &xFilename)
 {
