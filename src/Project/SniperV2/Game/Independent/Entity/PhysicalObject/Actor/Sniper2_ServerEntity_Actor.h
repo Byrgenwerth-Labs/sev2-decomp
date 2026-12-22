@@ -465,12 +465,12 @@ public:
 
     // match: 0x0148FC80
     void SetPlayerGS2Finished() { m_bPlayerGS2Finished = true; }
-    void SetVehicleGuid(unsigned int uGuid);
+    // match: 0x015DF320
+    void SetVehicleGuid(unsigned int uGuid) { m_uVehicleGuid = uGuid; }
     unsigned int GetVehicleGuid();
     void SetIsTrooperPassenger(bool);
     bool GetIsTrooperPassenger() const;
     bool GetIsInAnchor() const;
-
 
 
     // match: 0x0145A440
