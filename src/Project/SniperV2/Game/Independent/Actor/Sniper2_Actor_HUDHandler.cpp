@@ -3710,8 +3710,8 @@ void Sniper2_Actor_HUDHandler::UpdateNearMissIndicator()
     }
 
 }
-
 // match: 0x01700200
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_HUDHandler::ProcessAndDisplayWaveDescription(const Sniper2_Message_Incoming_Wave_Description &xMsgData) {
     unsigned int uDescriptionCount = xMsgData.GetDescriptionsCount();
     Enemy_Description *pxDescriptionList = new Enemy_Description[uDescriptionCount];

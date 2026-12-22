@@ -72,8 +72,8 @@ void Asura_Task_System::Initialise()
 void Asura_Task_System::Reset()
 {
 }
+
 // match: 0x00CFB120
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Task_System::Shutdown()
 {
     s_bTerminateThreads = true;

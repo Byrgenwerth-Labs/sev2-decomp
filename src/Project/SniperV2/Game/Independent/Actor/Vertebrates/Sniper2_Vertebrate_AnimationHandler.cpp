@@ -3803,8 +3803,8 @@ void Sniper2_Vertebrate_AnimationHandler::PredictMarkerLocationAtAnimFlag(const 
 
 
 
+
 // match: 0x01759EC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::PredictMarkerLocationAtParametricTime(const unsigned int uMainAnim, const unsigned int uMarkerHash, const float fTime, Asura_Vector_3 &xPosition, Asura_Matrix_3x3 &xOrientation, const bool bUseRealBlend) const
 {
     unsigned int uInitialFlags = 1u;
@@ -4094,8 +4094,8 @@ void Sniper2_Vertebrate_AnimationHandler::SetIKSolverDefault()
 
     m_xIKSolver.SetRootRootBoneMaxMovement(dvs_fRootBoneMaxMovement);
 }
+
 // match: 0x0175B380
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Vertebrate_AnimationHandler::SetIKSolverProned() {
 
     if (true) {

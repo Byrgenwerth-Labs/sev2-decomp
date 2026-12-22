@@ -63,8 +63,8 @@
 
 
 
-
 // match: 0x00C417E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Chunk_Navigation::Process(Asura_Chunk_Stream &xStream) const
 {
     ASURA_ASSERT(Asura_AI_Navigation_System::GetInstance(), "Navigation System Instance missing, this is bad.\n");

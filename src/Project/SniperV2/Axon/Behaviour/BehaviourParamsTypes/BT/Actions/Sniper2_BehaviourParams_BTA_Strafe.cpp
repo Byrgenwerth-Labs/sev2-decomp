@@ -39,8 +39,8 @@
 
 
 
+
 // match: 0x014B3B00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_BehaviourParams_BTA_Strafe::Sniper2_BehaviourParams_BTA_Strafe(const unsigned int uBehaviourType)
     : PARENT(SNIPER2_BP_TYPE_BTA_STRAFE, uBehaviourType)
     , m_xTargetPosition(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
