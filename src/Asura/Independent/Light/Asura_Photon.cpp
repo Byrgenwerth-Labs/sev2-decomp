@@ -218,8 +218,8 @@ private:
 
 
 
+
 // match: 0x01020890
-// Asura_Photon_System::Initialise
 void Asura_Photon_System::Initialise()
 {
     s_pxDynamicPhotonList = new Asura_TrackingHandlePool<Asura_Photon>(16u, 0);
@@ -227,50 +227,50 @@ void Asura_Photon_System::Initialise()
     g_pxDynamicPhotonBVH = new Asura_DynamicBVH<Asura_Photon>();
     g_bForceRecreateOnDynamicPhotonBVH = true;
     g_bPhotonBVHInUse = false;
+
     Platform_ProjectorShadersInitialise();
+
+
+
+
     Asura_CommandConsole_Restrictions xRestrict(2u);
+
     Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Cuboid", &dvs_bEnableCuboid);
     Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Sphere", &dvs_bEnableSphere);
     Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.SphereSegment", &dvs_bEnableSphereSegment);
     Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Sunlight", &dvs_bEnableSunLight);
     Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Spotlight", &dvs_bEnableSpotlight);
     Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Projector", &dvs_bEnableProjector);
+
+
+
 }
 
 
-
-
-
-
-
-
-
-
 // match: 0x01020A90
-// Asura_Photon_System::Reset
 void Asura_Photon_System::Reset()
 {
     ASURA_ASSERT(s_pxDynamicPhotonList, "Reset called when not Initialised - crash imminent.");
     s_pxDynamicPhotonList->Reset();
+
     g_pxDynamicPhotonBVH->Reset();
     g_bForceRecreateOnDynamicPhotonBVH = true;
     g_bPhotonBVHInUse = false;
+
     Platform_ProjectorShadersReset();
 }
-
 // match: 0x01020B70
-// Asura_Photon_System::Shutdown
 void Asura_Photon_System::Shutdown()
 {
     delete s_pxDynamicPhotonList;
     s_pxDynamicPhotonList = NULL;
+
     delete g_pxDynamicPhotonBVH;
     g_pxDynamicPhotonBVH = NULL;
+
     Platform_ProjectorShadersShutdown();
 }
-
 // match: 0x01020D50
-// Asura_Photon_System::CreatePhoton
 Asura_Photon *Asura_Photon_System::CreatePhoton()
 {
     if (g_bPhotonBVHInUse) {
@@ -278,35 +278,39 @@ Asura_Photon *Asura_Photon_System::CreatePhoton()
         ASURA_ASSERT(false, "Code bug: call to CreatePhoton during rendering (after UpdatePhotonBVH)");
         return NULL;
     }
+
     int iHandle = s_pxDynamicPhotonList->Allocate();
+
     if (iHandle == ASURA_INVALID_HANDLE) {
+
         return NULL;
     }
+
     Asura_Photon *pxPhoton = s_pxDynamicPhotonList->GetPointer(iHandle);
+
     pxPhoton->m_iHandle = iHandle;
     pxPhoton->ResetParameters();
+
     g_bForceRecreateOnDynamicPhotonBVH = true;
+
     return pxPhoton;
 }
-
-
-
-
-
-
 // match: 0x01020E60
-// Asura_Photon::ResetParameters
 void Asura_Photon::ResetParameters()
 {
     m_uFlags = 0u;
     m_bActive = 1;
 
+
+
     Asura_ShadowParameters xDefaultParams;
     m_xShadowParams = xDefaultParams;
+
     m_bIsDirectional = 0;
     m_bIsSunlight = 0;
     m_bIsProjector = 0;
     m_bIsSpotlight = 0;
+
     m_fFalloffScale = 1.0f;
     m_fFalloffPower = 1.0f;
     m_bUsingCustomLightVolume = 0;
@@ -316,6 +320,7 @@ void Asura_Photon::ResetParameters()
     m_iProjCubeTextureIndex = -1;
     m_iProjCubeBlurredTextureIndex = -1;
     m_fProjCubeLerpDist = 0.0f;
+
     m_fIntensity = 1.0f;
 
     m_afRGB[0] = 1.0f;
@@ -328,10 +333,12 @@ void Asura_Photon::ResetParameters()
     m_fMinRange = 1.0f;
     m_fMaxRange = 20.0f;
 
+
     m_xOrient.Identity();
     m_fAngularFalloffOffset = 0.0f;
     m_fAngularFalloffScale = 1.0f;
     m_fFoV = 0.7855f;
+
 
     m_fUVAspect = 1.0f;
     m_fScale = 1.0f;
@@ -350,18 +357,11 @@ void Asura_Photon::ResetParameters()
     m_fUScrollOfs = 0.0f;
     m_fVScrollOfs = 0.0f;
 
+
     UpdateVertices();
     m_bBBValid = false;
 }
-
-
-
-
-
-
-
 // match: 0x01021270
-// Asura_Photon_System::DestroyPhoton
 void Asura_Photon_System::DestroyPhoton(const Asura_Photon *pxPhoton)
 {
     if (g_bPhotonBVHInUse) {
@@ -369,13 +369,13 @@ void Asura_Photon_System::DestroyPhoton(const Asura_Photon *pxPhoton)
         ASURA_ASSERT(false, "Code bug: call to DestroyPhoton during rendering (after UpdatePhotonBVH)");
         return;
     }
+
+
+
     if (pxPhoton == NULL) {
         return;
     }
     int iHandle = pxPhoton->m_iHandle;
-
-
-
 
     ASURA_ASSERT(iHandle != ASURA_INVALID_HANDLE, "invalid handle");
 
@@ -383,45 +383,45 @@ void Asura_Photon_System::DestroyPhoton(const Asura_Photon *pxPhoton)
 
     ASURA_ASSERT(pxPhotonTest == pxPhoton, "pointer mismatch");
 
+
     s_pxDynamicPhotonList->Deallocate(pxPhoton->m_iHandle);
 
     g_bForceRecreateOnDynamicPhotonBVH = true;
 }
 // match: 0x01021430
-// Asura_Photon_System::GetPhotonPointer
 Asura_Photon *Asura_Photon_System::GetPhotonPointer(int iHandle)
 {
     ASURA_ASSERT(iHandle!=ASURA_INVALID_HANDLE, "Invalid handle!");
+
     return s_pxDynamicPhotonList->GetPointer(iHandle);
 }
 // match: 0x010214E0
-// Asura_Photon_System::UpdatePhotonBVH
 void Asura_Photon_System::UpdatePhotonBVH()
 {
-    if (g_bPhotonBVHInUse) {
 
+    if (g_bPhotonBVHInUse) {
 
         ASURA_ASSERT(false, "Code bug: UpdatePhotonBVH() called multiple times a frame");
         return;
     }
 
+
     g_bPhotonBVHInUse = true;
 
     if (g_pxDynamicPhotonBVH != NULL) {
+
+
         if (g_bForceRecreateOnDynamicPhotonBVH) {
+
             g_pxDynamicPhotonBVH->Reset();
             g_bForceRecreateOnDynamicPhotonBVH = false;
         }
+
 
         Asura_Photon_Iterator xIt(s_pxDynamicPhotonList, true);
         g_pxDynamicPhotonBVH->CreateOrRefit<DynamicPhotonBVH_BBRetrievalWrapper, Asura_Photon_Iterator>(xIt);
     }
 }
-
-
-
-
-
 // match: 0x010217F0
 void Asura_Photon_System::FinishedWithPhotonBVH()
 {
@@ -435,6 +435,7 @@ const Asura_DynamicBVH<Asura_Photon> *Asura_Photon_System::GetPhotonBVH()
         ASURA_ASSERT(false, "Code bug: Photon BVH being used when invalid!");
         return NULL;
     }
+
     return g_pxDynamicPhotonBVH;
 }
 
@@ -443,38 +444,42 @@ const Asura_DynamicBVH<Asura_Photon> *Asura_Photon_System::GetPhotonBVH()
 
 
 // match: 0x010218F0
-// Asura_Photon_System::TraverseAll
 void Asura_Photon_System::TraverseAll(void (__cdecl *pfnCallback)(Asura_Photon *), const bool /*bIncludeStaticPhotons*/, const bool bIncludeDynamicPhotons)
 {
     if (bIncludeDynamicPhotons) {
+
         s_pxDynamicPhotonList->Traverse(pfnCallback);
     }
-}
 
+}
 
 
 
 // match: 0x01021950
-// Asura_Photon_System::TraverseAll
 void Asura_Photon_System::TraverseAll(void (__cdecl *pfnCallback)(Asura_Photon *, void *), void *pData, const bool /*bIncludeStaticPhotons*/, const bool bIncludeDynamicPhotons)
 {
     if (bIncludeDynamicPhotons) {
+
         s_pxDynamicPhotonList->Traverse(pfnCallback, pData);
     }
-}
 
+}
 // match: 0x010219B0
-// Asura_Photon_System::GetLightsForAABB
 unsigned int Asura_Photon_System::GetLightsForAABB(const Asura_Bounding_Box &xAABB, const Asura_Photon **ppxPhotonArray, unsigned int uArraySize)
 {
     Asura_PhotonAABBFunctor xFunctor(xAABB, ppxPhotonArray, uArraySize);
     if (Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_PHOTONS)) {
+
         const Asura_Photon *pxSunlight = GetSunlightPhoton();
         if (pxSunlight != NULL) {
+
             xFunctor.AddPhoton(*pxSunlight);
         }
+
         const Asura_DynamicBVH<Asura_Photon> *pxBVH = GetPhotonBVH();
+
         if (pxBVH != NULL) {
+
             pxBVH->TestAABB<Asura_PhotonAABBFunctor>(xAABB, xFunctor);
         }
     }
@@ -582,13 +587,8 @@ unsigned int Asura_Photon_System::GetLightsForAABB(const Asura_Bounding_Box &xAA
 
 
 
-
-
-
-
-
 // match: 0x01021BC0
-// Asura_Photon::RenderLightVolume
+
 void Asura_Photon::RenderLightVolume(unsigned int uColour, bool bShowText) const
 {
     if (GetIsSunlight()) {
@@ -697,7 +697,7 @@ void Asura_Photon::RenderLightVolume(unsigned int uColour, bool bShowText) const
 
 
 // match: 0x01022BF0
-// Asura_Photon::RenderFrustum
+
 void Asura_Photon::RenderFrustum(unsigned int uColour, bool bShowText) const
 {
     bool bPrev = Asura_Render::GetEnableBatchedLineRendering();
@@ -759,7 +759,7 @@ void Asura_Photon::RenderFrustum(unsigned int uColour, bool bShowText) const
 
 
 // match: 0x01023300
-// Asura_Photon::IsVisible
+
 bool Asura_Photon::IsVisible() const
 {
     if (!dvs_bEnableCuboid && GetCustomLightVolumeEnable()) {
@@ -797,56 +797,103 @@ bool Asura_Photon::IsVisible() const
     }
     return true;
 }
-
 // match: 0x010236A0
 void Asura_Photon::RecalculateBoundingBox() const
 {
     if (m_bIsSunlight) {
+
+
+
+
         m_xBB.SetToPoint(*Asura_Camera::GetPosition());
         m_xBB.Grow(0.5f);
+
         m_bBBValid = false;
+
         return;
     }
 
     m_bBBValid = true;
+
     if (m_bIsProjector) {
+
+
+
         m_xBB.Reset();
         for (int i = 0; i < 8; i++) {
+
             m_xBB.Set(m_axVertices[i]);
+
+
         }
     } else {
         const float fRange = GetMaxRange();
         Asura_Vector_3 xPosition(GetPosition());
+
         m_xBB.SetToPoint(xPosition);
         m_xBB.Grow(fRange);
 
         if (GetLimitAnglesEnabled()) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             Asura_Bounding_Box xLimitedAABB;
             float fCosTheta = -GetAngularFalloffOffset();
+
             float fPerpRange = fRange;
+
+
             if (fCosTheta >= 0.0f) {
+
                 float fSineThetaSquared = Asura_Maths::Max<float>(0.0f, 1.0f - fCosTheta * fCosTheta);
                 fPerpRange *= Asura_Maths::Sqrt(fSineThetaSquared);
                 xLimitedAABB.MinZ = 0.0f;
+
             } else {
+
                 xLimitedAABB.MinZ = fCosTheta * fRange;
             }
+
             xLimitedAABB.MinX = -fPerpRange;
             xLimitedAABB.MaxX = fPerpRange;
             xLimitedAABB.MinY = -fPerpRange;
             xLimitedAABB.MaxY = fPerpRange;
             xLimitedAABB.MaxZ = fRange;
+
+
             xLimitedAABB.FromOBB(xLimitedAABB, GetOrientation(), false);
             xLimitedAABB.Displace(xPosition);
+
+
             m_xBB = m_xBB.Intersection(xLimitedAABB);
         }
     }
 
     if (GetCustomLightVolumeEnable()) {
+
+
+
+
         Asura_Bounding_Box xCustomAABB;
         Asura_Matrix_3x3 xOri;
         GetCustomLightVolumeOrient().ToMatrix(xOri);
         xCustomAABB.FromOBB(GetCustomLightVolume(), xOri, true);
+
+
+
         m_xBB = m_xBB.Intersection(xCustomAABB);
     }
 }
@@ -933,55 +980,8 @@ void Asura_Photon::RecalculateBoundingBox() const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01023E10
-// Asura_Photon::GetLightIntensityAtPoint
+
 bool Asura_Photon::GetLightIntensityAtPoint(const Asura_Vector_3 &xTestPoint, float &fR, float &fG, float &fB) const
 {
     if (GetIsSunlight() || !IsActive() || !IsVisible()) {
@@ -1094,37 +1094,54 @@ bool Asura_Photon::GetLightIntensityAtPoint(const Asura_Vector_3 &xTestPoint, fl
 
 
 
+
 // match: 0x01024680
-// Asura_Photon::UpdateUVs
 void Asura_Photon::UpdateUVs()
 {
+
     if (m_iDetailTextureIndex != -1) {
+
         float fTimer = Asura_Timers::GetLocalScaledTime();
         float fStep = Asura_Timers::GetFrameTime() * Asura_Timers::GetGameTimeScale();
-
         if (m_fUScrollSpeed > 0.0f) {
+
             if (m_fUScrollRange > 0.0f) {
+
                 m_fUScrollOfs = Asura_Maths::Sine(fTimer * m_fUScrollSpeed) * m_fUScrollRange;
+
             } else {
+
                 m_fUScrollOfs += fStep * m_fUScrollSpeed;
+
                 if (m_fUScrollOfs > 1.0f) {
+
                     m_fUScrollOfs -= 1.0f;
                 }
             }
+
         } else {
+
             m_fUScrollOfs = 0.0f;
         }
 
         if (m_fVScrollSpeed > 0.0f) {
+
             if (m_fVScrollRange > 0.0f) {
+
                 m_fVScrollOfs = Asura_Maths::Sine(fTimer * m_fVScrollSpeed) * m_fVScrollRange;
+
             } else {
+
                 m_fVScrollOfs += fStep * m_fVScrollSpeed;
+
                 if (m_fVScrollOfs > 1.0f) {
+
                     m_fVScrollOfs -= 1.0f;
                 }
             }
+
         } else {
+
             m_fVScrollOfs = 0.0f;
         }
     }
@@ -1135,59 +1152,52 @@ void Asura_Photon::UpdateUVs()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01024900
-// Asura_Photon::UpdateVertices
 void Asura_Photon::UpdateVertices()
 {
     if (!GetIsProjector()) {
         return;
     }
-
     m_fMinRange = Asura_Maths::Max<float>(m_fMinRange, 0.1f);
+
+
+
+
     float fOfsMin;
     float fOfsMax;
     if (!GetIsDirectional()) {
+
         fOfsMin = Asura_Maths::Tangent(m_fFoV * 0.5f) * m_fMinRange;
         fOfsMax = Asura_Maths::Tangent(m_fFoV * 0.5f) * m_fMaxRange;
+
     } else {
+
         fOfsMin = m_fScale;
         fOfsMax = m_fScale;
     }
 
     for (int i = 0; i < 4; i++) {
+
         const float afScaleX[4] = { -1.0f, 1.0f, 1.0f, -1.0f };
         const float afScaleY[4] = { -1.0f, -1.0f, 1.0f, 1.0f };
 
         m_axVertices[i].x = afScaleX[i] * fOfsMin * m_fUVAspect;
         m_axVertices[i].y = afScaleY[i] * fOfsMin;
         m_axVertices[i].z = m_fMinRange;
-
         m_axVertices[i + 4].x = afScaleX[i] * fOfsMax * m_fUVAspect;
         m_axVertices[i + 4].y = afScaleY[i] * fOfsMax;
         m_axVertices[i + 4].z = m_fMaxRange;
     }
 
     for (int i = 0; i < 8; i++) {
+
         m_axVertices[i] = m_xPosition + m_axVertices[i] * m_xOrient;
     }
 
+
+
     m_bBBValid = false;
+
 
     const unsigned int auIndices[18] = {
         0, 1, 3,
@@ -1199,40 +1209,31 @@ void Asura_Photon::UpdateVertices()
     };
 
     for (int i = 0; i < 6; i++) {
+
         Asura_Vector_3 xVert = m_axVertices[auIndices[i * 3]];
         Asura_Vector_3 xA = m_axVertices[auIndices[i * 3]] - m_axVertices[auIndices[i * 3 + 1]];
         Asura_Vector_3 xB = m_axVertices[auIndices[i * 3 + 2]] - m_axVertices[auIndices[i * 3 + 1]];
+
         Asura_Vector_3 xNormal = xA ^ xB;
         xNormal.Normalise();
+
         m_axPlaneNormals[i] = xNormal;
+
         m_afPlaneConstants[i] = -xNormal * xVert;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01025010
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-// Asura_Photon::GetCustomVolumeVertices
 void Asura_Photon::GetCustomVolumeVertices(Asura_Vector_3 *pxVertices) const
 {
     ASURA_ASSERT(GetCustomLightVolumeEnable(), "This light doesn't have a custom volume, shouldn't be accessing it");
     ASURA_ASSERT(pxVertices, "NULL vertex pointer");
 
+
     Asura_Vector_3 xPos = GetCustomLightVolume().CalculateCentre();
     Asura_Vector_3 xHalfExtents = GetCustomLightVolume().CalculateExtents() / 2.0f;
-
     for (int i = 0; i < 8; i++) {
+
         Asura_Vector_3 xSign(static_cast<float>(((i + 1) / 2) & 1), static_cast<float>((i / 2) & 1), static_cast<float>(i / 4));
         xSign = xSign * 2.0f - Asura_Vector_3(1.0f, 1.0f, 1.0f);
         pxVertices[i] = GetCustomLightVolumeOrient().RotateVector(xSign.Vector_Multiply(xHalfExtents)) + xPos;
@@ -1241,189 +1242,194 @@ void Asura_Photon::GetCustomVolumeVertices(Asura_Vector_3 *pxVertices) const
 
 
 // match: 0x010253D0
-// Asura_Photon::PointInFrustum
 bool Asura_Photon::PointInFrustum(Asura_Vector_3 xPoint, float fThresholdDist) const
 {
     for (unsigned int u = 0u; u < 6u; u++) {
+
         float fDist = m_axPlaneNormals[u] * xPoint + m_afPlaneConstants[u];
+
         if (fDist > fThresholdDist) {
+
             return false;
         }
     }
+
     return true;
 }
 
 
 
-
-
-
 // match: 0x01025480
-// Asura_Photon::FrustumFade
 float Asura_Photon::FrustumFade(Asura_Vector_3 xPoint) const
 {
     Asura_Vector_3 xRelPos = xPoint - m_xPosition;
+
     xRelPos = m_xOrient.ApplyTranspose(xRelPos);
+
     float fDist = xRelPos.Magnitude();
     float fTanU = Asura_Maths::Abs(xRelPos.x) / xRelPos.z;
     float fTanV = Asura_Maths::Abs(xRelPos.y) / xRelPos.z;
+
+
+
     float fTanFov = Asura_Maths::Tangent(m_fFoV * 0.5f);
     float fFarness = Asura_Maths::Max<float>(fTanU / m_fUVAspect, fTanV) / fTanFov;
     fFarness = Asura_Maths::Max<float>(fFarness, (fDist / m_fMaxRange) * 2.0f - 1.0f);
+
+
+
+
     return 1.0f - fFarness;
 }
-
-
-
-
-
-
-
-
 // match: 0x01025670
-// Asura_Photon::SetAngularFalloff
 void Asura_Photon::SetAngularFalloff(float fInnerAngle, float fOuterAngle)
 {
     if (fInnerAngle <= 0.0f) {
+
         fInnerAngle = 0.01f;
     }
+
     if (fOuterAngle <= 0.0f) {
+
         fOuterAngle = 0.01f;
     }
+
     float fInner = Asura_Maths::Cosine(fInnerAngle * 0.5f);
     float fOuter = Asura_Maths::Cosine(fOuterAngle * 0.5f);
+
     float fRange = fInner - fOuter;
+
     if (fRange <= 0.0f) {
+
         fRange = 0.01f;
     }
+
     m_fAngularFalloffScale = 1.0f / fRange;
     m_fAngularFalloffOffset = -fOuter;
+
     m_bBBValid = false;
 }
-
-
-
-
-
-
-
 // match: 0x010257C0
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
-// Asura_Photon::IsPointInCustomVolume
 bool Asura_Photon::IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const
 {
     if (!m_bUsingCustomLightVolume) {
+
         return false;
     }
     const Asura_Bounding_Box &xBB = GetCustomLightVolume();
     const Asura_Quat &xOrient = GetCustomLightVolumeOrient();
+
     Asura_Vector_3 xCentre = xBB.CalculateCentre();
+
+
     Asura_Vector_3 xRelative = xWorldSpacePoint - xCentre;
+
+
     Asura_Quat xOrientInverse = xOrient;
     xOrientInverse.Invert();
     xRelative = xOrientInverse.RotateVector(xRelative);
+
     Asura_Vector_3 xTestPos = xRelative + xCentre;
-    bool bInside =
-        (xTestPos.x >= xBB.MinX - fAdjust && xTestPos.x <= xBB.MaxX + fAdjust &&
-         xTestPos.y >= xBB.MinY - fAdjust && xTestPos.y <= xBB.MaxY + fAdjust &&
-         xTestPos.z >= xBB.MinZ - fAdjust && xTestPos.z <= xBB.MaxZ + fAdjust);
+
+    bool bInside = (xTestPos.x >= xBB.MinX - fAdjust && xTestPos.x <= xBB.MaxX + fAdjust)
+        && (xTestPos.y >= xBB.MinY - fAdjust && xTestPos.y <= xBB.MaxY + fAdjust)
+        && (xTestPos.z >= xBB.MinZ - fAdjust && xTestPos.z <= xBB.MaxZ + fAdjust);
     return bInside;
 }
-
-
-
-
-
-
 // match: 0x01025A20
-// Asura_Photon::IsPointInLightVolume
 bool Asura_Photon::IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const
 {
     float fMeshScale = m_fMaxRange * fScale;
     float fRadiusAdjusted = fMeshScale + fAdjust;
+
     Asura_Vector_3 xOfs = xWorldSpacePoint - m_xPosition;
     float fDistance = xOfs.Normalise();
     bool bInside = fDistance <= fRadiusAdjusted;
+
     if (bInside && m_bHasAngularLimits) {
+
+
         Asura_Vector_3 xLightDirection = GetLightDirection();
         const float fLimitAngleOuter = -m_fAngularFalloffOffset;
+
         if (fLimitAngleOuter >= 0.0f) {
+
             const float fCosDifference = -(xLightDirection * xOfs);
             bInside = fCosDifference > fLimitAngleOuter - 0.1f;
+
         } else {
+
             float fDist = -fLimitAngleOuter * fRadiusAdjusted;
+
             float fDistBack = xLightDirection * (xWorldSpacePoint - m_xPosition);
             bInside = fDistBack < fDist + 0.15f;
         }
     }
     return bInside;
 }
-
-
-
-
-
-
-
-
 // match: 0x01025C90
-// Asura_Photon::SetAsActive
 void Asura_Photon::SetAsActive(const bool bFlag)
 {
-    if (g_bPhotonBVHInUse) {
 
+    if (g_bPhotonBVHInUse) {
 
         ASURA_ASSERT(false, "Code bug: call to SetAsActive during rendering (after UpdatePhotonBVH)");
         return;
     }
+
     g_bForceRecreateOnDynamicPhotonBVH = true;
+
     m_bActive = bFlag;
 }
-
 // match: 0x01025D70
-// Asura_Photon::IsTooFaintToRender
 bool Asura_Photon::IsTooFaintToRender() const
 {
+
     float fStrength = GetRedComponent() + GetGreenComponent() + GetBlueComponent();
+
+
     if (GetIsProjector()) {
+
         fStrength *= GetIntensity();
     }
+
+
+
     return fStrength < 0.01f;
 }
-
-
-
-
-
 // match: 0x01025E50
-// Asura_Photon::GetArcCosLimitAngle
 float Asura_Photon::GetArcCosLimitAngle(unsigned int uNumSides) const
 {
+
     float fConeAngle = Asura_Maths::ArcCosine(-GetAngularFalloffOffset());
+
+
+
     if (fConeAngle < Pi / 2.0f - 0.01f) {
+
         return Asura_Maths::ArcTangent(Asura_Maths::Tangent(fConeAngle), Asura_Maths::Cosine(Pi / static_cast<float>(uNumSides)));
+
     } else {
+
+
+
         return fConeAngle;
     }
 }
-
-
-
-
-
-
-
-
 // match: 0x01026000
-// Asura_Photon::GetSphereLOD
 unsigned int Asura_Photon::GetSphereLOD(unsigned int uSphereLodCount) const
 {
     float fWidestRadius = GetMaxRange();
     float fOffset = GetAngularFalloffOffset();
     if (GetLimitAnglesEnabled() && fOffset > 0.0f) {
+
         fWidestRadius *= Asura_Maths::Sqrt(1.0f - fOffset * fOffset);
     }
+
     float fLODMetric = Asura_Camera::GetLODMetricForSphere(GetPosition(), fWidestRadius);
+
+
+
     fLODMetric = Asura_Maths::ClampToRange<float>(fLODMetric, 0.0f, 1.0f);
     return static_cast<unsigned int>(Asura_Maths::Lerp(static_cast<float>(uSphereLodCount) - 0.001f, 0.0f, fLODMetric));
 }
