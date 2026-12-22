@@ -1945,15 +1945,19 @@ unsigned int Asura_NetTransport_System::GetIdleTime()
 
 
 
+
 // match: 0x01070500
-// stop: CRC relocation CRC differs on $LN jump-table labels; bytes identical
 bool Asura_NetTransport_System::GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc)
 {
-    // pdbx: partial lift (2 of 87 instructions unrecognised)
     static char acBuffer[32];
+
+
+
     Asura_PrintfToBfr(acBuffer, "[misc (%d)]", 32u, true, uMsgID);
     *pszDesc = acBuffer;
+
     switch (uMsgID) {
+
     case 1: *pszDesc = "ASURA_MSG_INITIALISE"; return true;
     case 61440: *pszDesc = "ASURA_NETTRANSPORT_MSG_ENUMHOSTS"; return true;
     case 61441: *pszDesc = "ASURA_NETTRANSPORT_MSG_HOSTREPLY"; return true;
@@ -1969,17 +1973,13 @@ bool Asura_NetTransport_System::GetMsgIDDesc(unsigned int uMsgID, const char **p
     case 61451: *pszDesc = "ASURA_NETTRANSPORT_MSG_CHALLENGE_RESPONSE"; return true;
     case 61452: *pszDesc = "ASURA_NETTRANSPORT_MSG_NETSIM_SETTINGS"; return true;
     case 61455: *pszDesc = "ASURA_NETTRANSPORT_MSG_CLIENTLIST"; return true;
+
+    default:
+        return false;
     }
-    return false;
-} // pdbx: the closing brace's line entry is line 1982
 
 
-
-
-
-
-
-
+}
 
 
 

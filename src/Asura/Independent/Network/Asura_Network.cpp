@@ -91,11 +91,15 @@ const Asura_Guid_Wrapper xASURA_GUID_WRAPPER_UNSET(ASURA_GUID_UNREGISTERED);
 
 
 
+
 // match: 0x010711B0
-// stop: 0-byte-diff relocation CRC on VC9 internal switch/$LN/ucIgnore label
 const char *GetStringFromNDR_Internal(ASURA_NETWORK_DISCONNECT_REASON eReason)
 {
+
+
+
     switch (eReason) {
+
     case ASURA_NDR_NOTDISCONNECTED: return "ASURA_NDR_NOTDISCONNECTED";
     case ASURA_NDR_UNKNOWN: return "ASURA_NDR_UNKNOWN";
     case ASURA_NDR_SERVERQUIT: return "ASURA_NDR_SERVERQUIT";
@@ -124,23 +128,19 @@ const char *GetStringFromNDR_Internal(ASURA_NETWORK_DISCONNECT_REASON eReason)
     case ASURA_NDR_UNABLE_TO_FIND_SERVER: return "ASURA_NDR_UNABLE_TO_FIND_SERVER";
     case ASURA_NDR_USER_BLOCKED: return "ASURA_NDR_USER_BLOCKED";
     case ASURA_NDR_CLIENTQUIT: return "ASURA_NDR_CLIENTQUIT";
+
     case ASURA_NDR_NUM_REASONS: return "ASURA_NDR_NUM_REASONS";
     case ASURA_NDR_START_PROJECT_REASONS: return "ASURA_NDR_START_PROJECT_REASONS";
-    default: break;
     }
 
 
 
-
-
-
-
     ASURA_ASSERT(false, "Missing NDR Description");
+
     return NULL;
+
+
 }
-
-
-
 
 
 
@@ -2997,11 +2997,15 @@ void Asura_Network::GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc)
 
 
 
+
 // match: 0x01079460
-// stop: 0-byte-diff relocation CRC on VC9 internal switch $LN label
 void Asura_Network::GetGuidDesc(unsigned int uGuid, const char **pszDesc)
 {
+
+
+
     switch (uGuid) {
+
     case 0: *pszDesc = "ASURA_GUID_SERVER"; return;
     case 1: *pszDesc = "ASURA_GUID_CLIENT"; return;
     case 5: *pszDesc = "ASURA_GUID_ALL_PLAYERS"; return;
@@ -3013,14 +3017,10 @@ void Asura_Network::GetGuidDesc(unsigned int uGuid, const char **pszDesc)
     case 11: *pszDesc = "ASURA_GUID_PLAYERS_CLIENTMACHINE"; return;
     case 3: *pszDesc = "ASURA_GUID_PLAYER"; return;
     case 4: *pszDesc = "ASURA_GUID_PLAYER_ONTHISMACHINE"; return;
-    default: break;
     }
+
+
 }
-
-
-
-
-
 
 // match: 0x01079590
 void Asura_Network::GetEntityClassificationDesc(unsigned short usEntityClassification, const char **pszDesc)
@@ -3314,40 +3314,40 @@ const char *Asura_Network::GetMsgIDDesc(unsigned int uMsgID)
 
 
 
+
 // match: 0x0107ABB0
-// stop: 0-byte-diff relocation CRC on VC9 internal static local scope number
 const char *Asura_Network::GetGuidDesc(unsigned int uGuid)
 {
-    static char aacBuffer[2][11];
-    static unsigned int uBuffer = 0;
+
     const char *szDesc = NULL;
     GetGuidDesc(uGuid, &szDesc);
     if (szDesc != NULL) {
+
         return szDesc;
     }
+
+    static char aacBuffer[2][11];
+    static unsigned int uBuffer = 0;
+
     uBuffer ^= 1;
     Asura_PrintfToBfr(aacBuffer[uBuffer], "%u", 11u, true, uGuid);
     return aacBuffer[uBuffer];
 }
-
-
-
 // match: 0x0107ACA0
-// stop: 0-byte-diff relocation CRC on VC9 internal static local scope number
 const char *Asura_Network::GetEntityClassificationDesc(unsigned short usEntityClassification)
 {
-    static char acBuffer[6];
+
     const char *szDesc = NULL;
     GetEntityClassificationDesc(usEntityClassification, &szDesc);
     if (szDesc != NULL) {
+
         return szDesc;
     }
+
+    static char acBuffer[6];
     Asura_PrintfToBfr(acBuffer, "%u", 6u, true, usEntityClassification);
     return acBuffer;
 }
-
-
-
 // match: 0x0107AD70
 unsigned int Asura_Network::GetMSecsSinceLastMessageReceived()
 {
