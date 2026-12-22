@@ -1029,8 +1029,8 @@ void Sniper2_Truck_AnimationHandler::HandleMessage(const Asura_Message *pxMessag
     }
 }
 
-
 // match: 0x017D2C20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Truck_AnimationHandler::DestroyBoneDataModifiers()
 {
     delete m_pxFrontLeftWheelModifier;

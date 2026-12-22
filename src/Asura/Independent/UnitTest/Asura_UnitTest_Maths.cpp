@@ -679,8 +679,8 @@ void Asura_RandomFloatsTest::PerformTest()
 
 }
 
+
 // match: 0x013031F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void AngleToRangeRadiansToZeroCentredRangeTest::PerformTest()
 {
     const float fEpsilon = 0.001f;
@@ -1193,8 +1193,8 @@ void Asura_Vector_3SetXYZTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xVec == xVec456);
 }
 // match: 0x0130FF50
-void Asura_Vector_3GetElementTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3GetElementTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec123.GetElement(0u), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec123.GetElement(1u), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(3.0f, xVec123.GetElement(2u), 0.0f);
@@ -1289,8 +1289,8 @@ void Asura_Matrix_3x3AssignmentTest::PerformTest()
     Asura_Matrix_3x3 xMatrix = xMatrix1to9;
     ASURA_UNITTEST_CHECK(xMatrix1to9 == xMatrix);
 }
+
 // match: 0x01311CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Matrix_3x3ArrayOperatorsTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     ASURA_UNITTEST_CHECK(xVec123 == xMatrix[0]);
@@ -1795,8 +1795,8 @@ void Asura_QuatAddTest::PerformTest()
     ASURA_UNITTEST_CHECK(xTemp3 == xTemp1 + xTemp1);
     ASURA_UNITTEST_CHECK(xTemp4 == xTemp1 + xTemp2);
 }
-
 // match: 0x0131BE80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatApproxEqualsTest::PerformTest() {
     Asura_Quat xTemp1(1.0f, 2.0f, 3.0f, 0.5f);
     Asura_Quat xTemp2(-1.0f, -2.0f, -3.0f, -0.5f);

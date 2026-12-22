@@ -3348,8 +3348,8 @@ void Sniper2_Actor_HUDHandler::UpdateAIMReticule()
         }
     }
 }
-
 // match: 0x016FE800
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_HUDHandler::ConsoleCmd_RenderGrenadeIndicator(bool bHelp) {
     if (!bHelp && s_pxHUDHandler != NULL)
     {

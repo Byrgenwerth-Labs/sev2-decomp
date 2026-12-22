@@ -6431,8 +6431,8 @@ Asura_Lobby::Asura_Lobby(unsigned int uMaxPlayers, unsigned int uPrivateSlots, c
 
     Asura_Chat_System::SetLobby(this);
 }
+
 // match: 0x010ADB40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Lobby::~Asura_Lobby() {
     ASURA_ASSERT(m_uNumPlayers == 0, "Should have called PreDestruction()");
 

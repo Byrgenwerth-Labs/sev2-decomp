@@ -468,8 +468,8 @@ bool Sniper2_Move_Cover_CornerTurn::Start(const Asura_Msg_Move *pxStartMsg)
     return Sniper2_Move::Start(pxStartMsg);
 }
 // match: 0x015B9EA0
-void Sniper2_Move_Cover_CornerTurn::SpecialUpdatePos(const float fTimeStep)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Move_Cover_CornerTurn::SpecialUpdatePos(const float fTimeStep) {
     if (m_pxSniper2OrientationInterpolation != NULL) {
 
         Asura_MoveData::State eCurrentState = m_pxSniper2OrientationInterpolation->GetState();

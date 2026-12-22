@@ -1096,8 +1096,8 @@ void Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::SetAutoBalancing(const bool
 
 
 
-
 // match: 0x00BF23A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <class KeyT, class DataT, class CmpT>
 typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Node *Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::AllocateNode(typename Asura_Collection_Param<KeyType>::Type xKey, typename Asura_Collection_Param<DataType>::Type xData)
 {
