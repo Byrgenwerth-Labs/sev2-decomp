@@ -4,7 +4,7 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity_Classification.h"
-
+#include "Affectors/Asura_Affector_Global_Directional.h"
 
 
 

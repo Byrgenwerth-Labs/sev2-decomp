@@ -16,7 +16,7 @@
 #include "Entity/PlayerInfo/Sniper2_ClientEntity_PlayerInfo.h"
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
 #include "Network/Sniper2_Player.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 
 
 

@@ -5,17 +5,17 @@
 bool evilg_Asura_UnitTest_Memheap;
 
 static const unsigned int uASURA_MEMHEAP_TEST_MAX_SAMPLE_NUM = 32768;
+static const unsigned int uASURA_MEMHEAP_TEST_MAX_SAMPLE_SIZE = 4096;
+static const unsigned int uASURA_MEMHEAP_TEST_NUM_ALLOCS = 150;
+static const int iASURA_MEMHEAP_TEST_RAND_SEED = 0xDEADBEEF;
 
-
-
-
-
-
-
-
-
-
-
+enum ASURA_MEMHEAP_TEST_STAGES {
+    ASURA_MEMHEAP_TEST_STAGE1,
+    ASURA_MEMHEAP_TEST_STAGE2,
+    ASURA_MEMHEAP_TEST_STAGE3,
+    ASURA_MEMHEAP_TEST_STAGE5,
+    ASURA_MEMHEAP_TEST_NUM_STAGES
+};
 
 
 
@@ -27,9 +27,9 @@ static const unsigned int uASURA_MEMHEAP_TEST_MAX_SAMPLE_NUM = 32768;
 
 class Asura_Memory_Page {
 public:
+
     // match: 0x013938C0
-    Asura_Memory_Page(unsigned int uPageSize)
-    {
+    Asura_Memory_Page(unsigned int uPageSize) {
 
         m_pcBaseMem = NULL;
         m_uMemPointer = 0;
@@ -42,10 +42,10 @@ public:
         }
     }
     // match: 0x01393DA0
-    ~Asura_Memory_Page()
-    {
+    ~Asura_Memory_Page() {
         delete[] m_pcBaseMem;
     }
+
     // match: 0x013939F0
     void *GetMemory(unsigned int uSize) {
         void *pRet;
@@ -107,9 +107,8 @@ private:
 
 
 
-
-
-
+// vtable: 0x019B5D88
+class MemHeapGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: /* match: 0x01393FA0 */ MemHeapGeneralTestsTest() : PARENT("MemHeap: GeneralTests") {} protected: virtual void PerformTest(); }; /* data: 0x01E5C98C */ MemHeapGeneralTestsTest MemHeapGeneralTestsInstance;
 
 // data: 0x01E5C984
 static Asura_Memory_Page *g_pxMemPage = NULL;
@@ -131,19 +130,17 @@ static void *Asura_MemHeap_Test_Trim(unsigned int uSize)
     }
     return NULL;
 }
-// vtable: 0x019B5D88
-class MemHeapGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: /* match: 0x01393FA0 */ MemHeapGeneralTestsTest() : PARENT("MemHeap: GeneralTests") {} protected: virtual void PerformTest(); }; /* data: 0x01E5C98C */ MemHeapGeneralTestsTest MemHeapGeneralTestsInstance;
 // match: 0x01392170
-// stop: SIZE 4760/4772: 4094.0f/150.0f constant-folded by c1xx, temp slot order, and repeated ucIgnore statics
+// stop: CRC only, bytes and lines exact: the scope solver finds no ucIgnore scope and $LN label numbers that give the target's checksum
 void MemHeapGeneralTestsTest::PerformTest() {
+
     int iHigh;
     int iLow;
-
     Asura_Random::GetCurrentState(iLow, iHigh);
     Asura_Random::Initialise();
-    Asura_Random::SetSeed(0xDEADBEEF);
+    Asura_Random::SetSeed(iASURA_MEMHEAP_TEST_RAND_SEED);
 
-    for (unsigned int uTestNum = 0; uTestNum < 4; ++uTestNum)
+    for (unsigned int uTestNum = 0; uTestNum < ASURA_MEMHEAP_TEST_NUM_STAGES; ++uTestNum)
     {
         Asura_MemHeap *pxMemHeap = NULL;
 
@@ -165,7 +162,7 @@ void MemHeapGeneralTestsTest::PerformTest() {
 
         switch (uTestNum)
         {
-        case 0:
+        case ASURA_MEMHEAP_TEST_STAGE1:
 
 
             xDetails.m_pfnAllocator = Asura_MemHeap_Test_Alloc;
@@ -182,7 +179,7 @@ void MemHeapGeneralTestsTest::PerformTest() {
 
             break;
 
-        case 1:
+        case ASURA_MEMHEAP_TEST_STAGE2:
 
 
 
@@ -203,7 +200,7 @@ void MemHeapGeneralTestsTest::PerformTest() {
             pxMemHeap->EnableThreadSafety();
             break;
 
-        case 2:
+        case ASURA_MEMHEAP_TEST_STAGE3:
 
 
 
@@ -222,7 +219,8 @@ void MemHeapGeneralTestsTest::PerformTest() {
             }
             break;
 
-        case 3:
+        case ASURA_MEMHEAP_TEST_STAGE5:
+
 
 
 
@@ -258,7 +256,6 @@ void MemHeapGeneralTestsTest::PerformTest() {
                 return;
             }
 
-
             pxMemHeap = new Asura_MemHeap(pcFixedMem, 3 * 1024 * 1024);
             ASURA_UNITTEST_CHECK(pxMemHeap);
             if (pxMemHeap == NULL)
@@ -274,13 +271,13 @@ void MemHeapGeneralTestsTest::PerformTest() {
 
 
 
-        unsigned int *apuInt[150];
+        unsigned int *apuInt[uASURA_MEMHEAP_TEST_NUM_ALLOCS];
         char *pcChar;
-        int aiSizes[150];
+        int aiSizes[uASURA_MEMHEAP_TEST_NUM_ALLOCS];
         uTotal = 0;
-        for (int i = 0; i < 150; ++i)
+        for (int i = 0; i < static_cast<int>(uASURA_MEMHEAP_TEST_NUM_ALLOCS); ++i)
         {
-            aiSizes[i] = static_cast<int>((static_cast<float>(4094) / static_cast<float>(150)) * i + 2.0f);
+            aiSizes[i] = static_cast<int>((static_cast<float>(uASURA_MEMHEAP_TEST_MAX_SAMPLE_SIZE - 2) / static_cast<float>(uASURA_MEMHEAP_TEST_NUM_ALLOCS)) * i + 2.0f);
             apuInt[i] = static_cast<unsigned int *>(pxMemHeap->Alloc(aiSizes[i] * sizeof(unsigned int)));
             ASURA_UNITTEST_CHECK(apuInt[i]);
             for (int j = 0; j < aiSizes[i]; ++j)
@@ -297,18 +294,18 @@ void MemHeapGeneralTestsTest::PerformTest() {
 
 
 
+
         int iIndex = 0;
 
         bool bDone = false;
-        while (!bDone)
-        {
+        while (!bDone) {
 
 
-            iIndex = Asura_Random::GetSeededInt() % 150U;
+            iIndex = Asura_Random::GetSeededInt() % uASURA_MEMHEAP_TEST_NUM_ALLOCS;
             if (apuInt[iIndex] == NULL)
             {
                 bDone = true;
-                for (int i = 0; i < 150; ++i)
+                for (int i = 0; i < static_cast<int>(uASURA_MEMHEAP_TEST_NUM_ALLOCS); ++i)
                 {
                     if (apuInt[i] != NULL)
                     {
@@ -329,13 +326,11 @@ void MemHeapGeneralTestsTest::PerformTest() {
             }
 
 
-
             unsigned int uAlign = static_cast<unsigned int>(Asura_Maths::Power(2.0f, static_cast<float>(Asura_Random::GetSeededInt() % 5 + 4)));
-            unsigned int uBytes = Asura_Random::GetSeededInt() % 4096U + 2;
+            unsigned int uBytes = Asura_Random::GetSeededInt() % uASURA_MEMHEAP_TEST_MAX_SAMPLE_SIZE + 2;
 
             pcChar = static_cast<char *>(pxMemHeap->Alloc(uBytes, uAlign));
-            // RULE-EXCEPTION: R4, original ASURA_UNITTEST_CHECK condition string literally spells reinterpret_cast<ptr_uint>(pcChar) % uAlign == 0
-            ASURA_UNITTEST_CHECK(reinterpret_cast<ptr_uint>(pcChar) % uAlign == 0);
+            ASURA_UNITTEST_CHECK(reinterpret_cast<ptr_uint>(pcChar) % uAlign == 0); // RULE-EXCEPTION: R4, the condition string in the target spells reinterpret_cast<ptr_uint>(pcChar)
             pxMemHeap->Free(pcChar);
 
 
@@ -345,11 +340,11 @@ void MemHeapGeneralTestsTest::PerformTest() {
         }
 
 
-        for (int i = 0; i < 150; ++i)
+        for (int i = 0; i < static_cast<int>(uASURA_MEMHEAP_TEST_NUM_ALLOCS); ++i)
         {
 
-
             int iInitialSize = static_cast<int>(aiSizes[i] * Asura_Random::GetFloat(0.5f, 1.5f));
+            iInitialSize = iInitialSize; // RULE-EXCEPTION: R17, PDB line 347 has its own entry (+0xD0A) that loads iInitialSize and stores it back
 
             apuInt[i] = static_cast<unsigned int *>(pxMemHeap->Alloc(iInitialSize * sizeof(unsigned int)));
             ASURA_UNITTEST_CHECK(apuInt[i]);
@@ -388,15 +383,15 @@ void MemHeapGeneralTestsTest::PerformTest() {
 
         switch (uTestNum)
         {
-        case 0:
+        case ASURA_MEMHEAP_TEST_STAGE1:
             delete pxMemHeap;
             break;
 
-        case 1:
+        case ASURA_MEMHEAP_TEST_STAGE2:
             delete pxMemHeap;
             break;
 
-        case 2:
+        case ASURA_MEMHEAP_TEST_STAGE3:
             delete pxMemHeap;
             break;
 
@@ -406,8 +401,7 @@ void MemHeapGeneralTestsTest::PerformTest() {
 
 
 
-
-        case 3:
+        case ASURA_MEMHEAP_TEST_STAGE5:
             delete pxMemHeap;
             delete[] pcFixedMem;
             break;

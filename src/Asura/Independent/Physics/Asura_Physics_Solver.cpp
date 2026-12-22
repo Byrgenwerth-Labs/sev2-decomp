@@ -606,51 +606,85 @@ void Asura_Physics_Solver::AddEnvironmentContacts(Asura_Physics_Solver_Data *pxS
         }
     }
 }
+
+
+
+
+
+
+
 // match: 0x01133F20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Solver::AddContact(Asura_Physics_Solver_SingleBodyContact &xContact, Asura_Physics_Solver_Body *pxBody, const Asura_AVector3 &xRel, const Asura_AVector3 &xNormal, float fPenetration)
 {
     fPenetration = Asura_Maths::Max<float>(fPenetration, 0.0f);
+
     bool bInelastic = false;
     const float fElasticity = bInelastic ? 0.0f : pxBody->m_fElasticity;
+
     const Asura_AMatrix3x3 &xInvInertiaTensor = pxBody->m_xInvInertiaTensor;
 
     xContact.m_pxBody = pxBody;
+
     xContact.m_xRel = xRel;
     xContact.m_xNormal = xNormal;
 
     Asura_AVector3 xVelocity;
     xVelocity = pxBody->m_xLinearVelocity + (pxBody->m_xAngularVelocity ^ xRel);
+
     const float fNormalVelocity = xVelocity * xNormal;
 
+
     xContact.m_fInvJacobianDiagonal_Normal = Asura_Physics_Solver_SingleBodyContact::CalculateJacobian(xRel, xNormal, xInvInertiaTensor, pxBody->m_fInvMass);
+
     xContact.m_fPenetration = fPenetration * 0.4f;
     xContact.m_fRestitution = Asura_Maths::Max<float>(0.0f, -fNormalVelocity * fElasticity);
-    if (xContact.m_fRestitution > xContact.m_fPenetration)
-    {
+
+
+
+    if (xContact.m_fRestitution > xContact.m_fPenetration) {
+
         xContact.m_fPenetration = 0.0f;
     }
 
+
+
+
     Asura_AVector3 xTangent = xVelocity - (xNormal * fNormalVelocity);
+
     float fTangentialSpeed = xTangent.NormaliseReturningMagnitude();
-    if (!(fTangentialSpeed > 0.0f))
-    {
-        if (xNormal.GetZ() == 0.0f && xNormal.GetX() == 0.0f)
-        {
+
+
+    if (fTangentialSpeed > 0.0f) { // RULE-EXCEPTION: R17, the target jumps over the else from here (+0x1F1, line 660); lines 658 and 659 have no entry
+
+
+    } else {
+
+
+
+
+
+
+
+        if (xNormal.GetZ() == 0.0f && xNormal.GetX() == 0.0f) {
+
             xTangent = Asura_AVector3(-xNormal.GetY(), xNormal.GetX(), 0.0f);
-        }
-        else
-        {
+
+        } else {
+
             xTangent = Asura_AVector3(xNormal.GetZ(), 0.0f, -xNormal.GetX());
         }
         xTangent.Normalise();
     }
 
     Asura_AVector3 xBinormal = xTangent ^ xNormal;
+
+
     xContact.m_fInvJacobianDiagonal_Tangent = Asura_Physics_Solver_SingleBodyContact::CalculateJacobian(xRel, xTangent, xInvInertiaTensor, pxBody->m_fInvMass);
     xContact.m_xTangent = xTangent;
+
     xContact.m_fInvJacobianDiagonal_Binormal = Asura_Physics_Solver_SingleBodyContact::CalculateJacobian(xRel, xBinormal, xInvInertiaTensor, pxBody->m_fInvMass);
     xContact.m_xBinormal = xBinormal;
+
 
     xContact.m_xAngularComponent_Normal = (xRel ^ xNormal) * xInvInertiaTensor;
     xContact.m_xAngularComponent_Tangent = (xRel ^ xTangent) * xInvInertiaTensor;
@@ -659,45 +693,11 @@ void Asura_Physics_Solver::AddContact(Asura_Physics_Solver_SingleBodyContact &xC
     xContact.m_fAccumulatedImpulse_Normal = 0.0f;
     xContact.m_fAccumulatedImpulse_Tangent = 0.0f;
     xContact.m_fAccumulatedImpulse_Binormal = 0.0f;
+
     xContact.m_fAccumulatedSeparationImpulse_Normal = 0.0f;
+
     xContact.m_bSolveClamped = false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x011345D0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Solver_Data::AddPairingContact(Asura_Physics_Solver_Body *pxBodyA, const Asura_AVector3 &xRelA, Asura_Physics_Solver_Body *pxBodyB, const Asura_AVector3 &xRelB, const Asura_AVector3 &xNormal, float fPenetration)
@@ -707,15 +707,20 @@ void Asura_Physics_Solver_Data::AddPairingContact(Asura_Physics_Solver_Body *pxB
     ASURA_ASSERT(m_uNumberOfSingleBodyConstraints == 0, "Pairing contacts must be added before SingleBody constraints");
 
     fPenetration = Asura_Maths::Max<float>(fPenetration, 0.0f);
+
     bool bInelastic = false;
     const float fElasticity = bInelastic ? 0.0f : (pxBodyA->m_fElasticity * pxBodyB->m_fElasticity);
+
     const Asura_AMatrix3x3 &xInvInertiaTensorA = pxBodyA->m_xInvInertiaTensor;
     const Asura_AMatrix3x3 &xInvInertiaTensorB = pxBodyB->m_xInvInertiaTensor;
 
     Asura_Physics_Solver_PairingContact *pxPairingContacts = GetPairingContactsArray();
+
     Asura_Physics_Solver_PairingContact &xContact = pxPairingContacts[m_uNumberOfPairingContacts++];
+
     xContact.m_pxBodyA = pxBodyA;
     xContact.m_pxBodyB = pxBodyB;
+
     xContact.m_xRelA = xRelA;
     xContact.m_xRelB = xRelB;
     xContact.m_xNormal = xNormal;
@@ -723,50 +728,76 @@ void Asura_Physics_Solver_Data::AddPairingContact(Asura_Physics_Solver_Body *pxB
     Asura_AVector3 xVelocity;
     xVelocity = pxBodyA->m_xLinearVelocity + (pxBodyA->m_xAngularVelocity ^ xRelA);
     xVelocity -= pxBodyB->m_xLinearVelocity + (pxBodyB->m_xAngularVelocity ^ xRelB);
+
     const float fNormalVelocity = xVelocity * xNormal;
 
+
     xContact.m_fInvJacobianDiagonal_Normal = Asura_Physics_Solver_PairingContact::CalculateJacobian(xRelA, xRelB, xNormal, xInvInertiaTensorA, pxBodyA->m_fInvMass, xInvInertiaTensorB, pxBodyB->m_fInvMass);
+
     xContact.m_fPenetration = fPenetration * 0.4f;
     xContact.m_fRestitution = Asura_Maths::Max<float>(0.0f, -fNormalVelocity * fElasticity);
-    if (xContact.m_fRestitution > xContact.m_fPenetration)
-    {
+
+
+
+    if (xContact.m_fRestitution > xContact.m_fPenetration) {
+
         xContact.m_fPenetration = 0.0f;
     }
 
+
+
+
     Asura_AVector3 xTangent = xVelocity - (xNormal * fNormalVelocity);
+
     float fTangentialSpeed = xTangent.NormaliseReturningMagnitude();
-    if (!(fTangentialSpeed > 0.000001f))
-    {
-        if (xNormal.GetZ() == 0.0f && xNormal.GetX() == 0.0f)
-        {
+
+    if (fTangentialSpeed > 0.000001f) { // RULE-EXCEPTION: R17, the target jumps over the else from here (+0x385, line 757); lines 755 and 756 have no entry
+
+
+    } else {
+
+
+
+
+
+
+
+        if (xNormal.GetZ() == 0.0f && xNormal.GetX() == 0.0f) {
+
             xTangent = Asura_AVector3(-xNormal.GetY(), xNormal.GetX(), 0.0f);
-        }
-        else
-        {
+
+        } else {
+
             xTangent = Asura_AVector3(xNormal.GetZ(), 0.0f, -xNormal.GetX());
         }
         xTangent.Normalise();
     }
 
     Asura_AVector3 xBinormal = xTangent ^ xNormal;
+
+
     xContact.m_fInvJacobianDiagonal_Tangent = Asura_Physics_Solver_PairingContact::CalculateJacobian(xRelA, xRelB, xTangent, xInvInertiaTensorA, pxBodyA->m_fInvMass, xInvInertiaTensorB, pxBodyB->m_fInvMass);
     xContact.m_xTangent = xTangent;
+
     xContact.m_fInvJacobianDiagonal_Binormal = Asura_Physics_Solver_PairingContact::CalculateJacobian(xRelA, xRelB, xBinormal, xInvInertiaTensorA, pxBodyA->m_fInvMass, xInvInertiaTensorB, pxBodyB->m_fInvMass);
     xContact.m_xBinormal = xBinormal;
+
 
     xContact.m_xAngularComponentBodyA_Normal = (xRelA ^ xNormal) * xInvInertiaTensorA;
     xContact.m_xAngularComponentBodyA_Tangent = (xRelA ^ xTangent) * xInvInertiaTensorA;
     xContact.m_xAngularComponentBodyA_Binormal = (xRelA ^ xBinormal) * xInvInertiaTensorA;
+
     xContact.m_xAngularComponentBodyB_Normal = (xRelB ^ xNormal) * xInvInertiaTensorB;
     xContact.m_xAngularComponentBodyB_Tangent = (xRelB ^ xTangent) * xInvInertiaTensorB;
     xContact.m_xAngularComponentBodyB_Binormal = (xRelB ^ xBinormal) * xInvInertiaTensorB;
 
+
     xContact.m_fAccumulatedImpulse_Normal = 0.0f;
     xContact.m_fAccumulatedImpulse_Tangent = 0.0f;
     xContact.m_fAccumulatedImpulse_Binormal = 0.0f;
+
     xContact.m_fAccumulatedSeparationImpulse_Normal = 0.0f;
 }
-
 // match: 0x01135020
 void Asura_Physics_Solver::Reference_SolveAllContacts(Asura_Physics_Solver_Data *pxSolver)
 {

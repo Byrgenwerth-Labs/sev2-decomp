@@ -325,15 +325,15 @@ private:
 
 
 
+// match: 0x0108A470
+inline CSteamID::CSteamID()
+{
 
-
-
-
-
-
-
-
-
+    m_steamid.m_comp.m_unAccountID = 0;
+    m_steamid.m_comp.m_EAccountType = k_EAccountTypeInvalid;
+    m_steamid.m_comp.m_EUniverse = k_EUniverseInvalid;
+    m_steamid.m_comp.m_unAccountInstance = 0;
+}
 
 
 
@@ -619,8 +619,8 @@ inline unsigned __int64 CSteamID::ConvertToUint64() const
 
 
 
-
-
+// match: 0x01089130
+inline bool CSteamID::operator==(const CSteamID &val) const { return m_steamid.m_unAll64Bits == val.m_steamid.m_unAll64Bits; }
 
 // match: 0x01414CE0
 inline bool CSteamID::operator!=(const CSteamID &val) const { return !operator==(val); }
@@ -657,28 +657,28 @@ inline bool CSteamID::operator!=(const CSteamID &val) const { return !operator==
 
 
 
+// match: 0x010891D0
+inline bool CSteamID::IsValid() const
+{
+    if (m_steamid.m_comp.m_EAccountType <= k_EAccountTypeInvalid || m_steamid.m_comp.m_EAccountType >= k_EAccountTypeMax)
+        return false;
 
+    if (m_steamid.m_comp.m_EUniverse <= k_EUniverseInvalid || m_steamid.m_comp.m_EUniverse >= k_EUniverseMax)
+        return false;
 
+    if (m_steamid.m_comp.m_EAccountType == k_EAccountTypeIndividual) {
 
+        if (m_steamid.m_comp.m_unAccountID == 0 || m_steamid.m_comp.m_unAccountInstance > 2)
+            return false;
+    }
 
+    if (m_steamid.m_comp.m_EAccountType == k_EAccountTypeClan) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        if (m_steamid.m_comp.m_unAccountID == 0 || m_steamid.m_comp.m_unAccountInstance != 0)
+            return false;
+    }
+    return true;
+}
 
 
 

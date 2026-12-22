@@ -74,8 +74,8 @@ void Asura_Navigation::Shutdown()
 
 // pdbx: 0x018BB4B0 Asura_Navigation::`dynamic initializer for 's_xDefaultTestParams'' (compiler-generated, line 77)
 
+
 // match: 0x00B59E60
-// Asura_Navigation::TestParams::TestParams
 Asura_Navigation::TestParams::TestParams()
     : m_uPathfinderFlags(11u)
     , m_fActorRadius(0.25f)
@@ -91,7 +91,6 @@ Asura_Navigation::TestParams::TestParams()
     m_xNearestWaypointTestBB.Grow(10.0f);
 }
 // match: 0x00B5A0E0
-// Asura_Navigation::TestParams::TestParams
 Asura_Navigation::TestParams::TestParams(const Asura_Navigation::TestParams &xRHS)
     : m_uPathfinderFlags(xRHS.m_uPathfinderFlags)
     , m_fActorRadius(xRHS.m_fActorRadius)
@@ -105,7 +104,6 @@ Asura_Navigation::TestParams::TestParams(const Asura_Navigation::TestParams &xRH
 {
 }
 // match: 0x00B5A200
-// Asura_Navigation::TestParams::operator=
 Asura_Navigation::TestParams &Asura_Navigation::TestParams::operator=(const Asura_Navigation::TestParams &xRHS)
 {
     if (this != &xRHS) {
@@ -121,53 +119,55 @@ Asura_Navigation::TestParams &Asura_Navigation::TestParams::operator=(const Asur
     }
     return *this;
 } // pdbx: the closing brace's line entry is line 123
+
+
 // match: 0x00B5A320
-// Asura_Navigation::TestParams::IsValidWaypoint
 bool Asura_Navigation::TestParams::IsValidWaypoint(const Asura_AI_NavVertex &xWP) const
 {
-    // pdbx: partial lift (1 of 67 instructions unrecognised)
-    bool bIsIsolated;
-    unsigned int u;
-    if (m_usZone != 65535) {
-        if (xWP.GetZone() != m_usZone) {
-            return false;
-        }
-    }
-    if (xWP.GetFlags() & 0x20) {
+
+    if (m_usZone != 65535 && xWP.GetZone() != m_usZone) {
+
         return false;
     }
+
+
+    if (xWP.GetFlags() & 0x20) {
+
+        return false;
+    }
+
     if (m_bRejectIsolatedWPs) {
-        bIsIsolated = true;
-        u = 0u;
-        for (; u < xWP.GetNumLinks(); u = u + 1) {
+
+
+        bool bIsIsolated = true;
+        for (unsigned int u = 0; u < xWP.GetNumLinks(); u++) {
+
             if (!xWP.GetLink(u).IsBlocked()) {
+
                 bIsIsolated = false;
                 break;
             }
         }
+
         if (bIsIsolated) {
+
             return false;
         }
     }
+
     if (m_bRejectNonalignedWPs) {
+
+
+
         if (0.98480773f > xWP.GetNormal() * m_xNormal) {
+
             return false;
         }
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 169
-
-
-
-
-
-
-
-
-
-
+}
 // match: 0x00B5A500
-// Asura_Navigation::TestParams::IsValidLink
 bool Asura_Navigation::TestParams::IsValidLink(const Asura_AI_NavConnection &xLink) const
 {
     return (xLink.GetFlags() & m_uPathfinderFlags) == 0;
@@ -179,8 +179,8 @@ bool Asura_Navigation::TestParams::IsValidLink(const Asura_AI_NavConnection &xLi
 
 
 
+
 // match: 0x00B5A570
-// Asura_Navigation::APParams::APParams
 Asura_Navigation::APParams::APParams()
     : m_bSphericalTestOnly(false)
     , m_fMaxCoplanarOffset(0.25f)
@@ -190,7 +190,6 @@ Asura_Navigation::APParams::APParams()
 {
 }
 // match: 0x00B5A780
-// Asura_Navigation::APParams::APParams
 Asura_Navigation::APParams::APParams(const Asura_Navigation::APParams &xRHS)
     : m_bSphericalTestOnly(xRHS.m_bSphericalTestOnly)
     , m_fMaxCoplanarOffset(xRHS.m_fMaxCoplanarOffset)
@@ -200,7 +199,6 @@ Asura_Navigation::APParams::APParams(const Asura_Navigation::APParams &xRHS)
 {
 }
 // match: 0x00B5A830
-// Asura_Navigation::APParams::operator=
 Asura_Navigation::APParams &Asura_Navigation::APParams::operator=(const Asura_Navigation::APParams &xRHS)
 {
     if (this != &xRHS) {
@@ -217,8 +215,10 @@ Asura_Navigation::APParams &Asura_Navigation::APParams::operator=(const Asura_Na
 
 
 
+
+
+
 // match: 0x00B5A8E0
-// Asura_Navigation::PathPoint::Initialise
 void Asura_Navigation::PathPoint::Initialise()
 {
     m_usWPID = 65535;
@@ -245,7 +245,6 @@ void Asura_Navigation::PathPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     }
 }
 // match: 0x00B5AAC0
-// Asura_Navigation::PathPoint::WriteToChunkStream
 void Asura_Navigation::PathPoint::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << 0u;
@@ -261,60 +260,61 @@ Asura_LinkList<Asura_Navigation::AStarData> Asura_Navigation::AStarData::s_xASta
 
 
 
+
+
 // match: 0x00B5AB70
-// Asura_Navigation::AStarData::ShutdownAStarStorage
 void Asura_Navigation::AStarData::ShutdownAStarStorage()
 {
     Asura_Navigation::AStarData::s_xAStarDataList.Clear();
 } // pdbx: the closing brace's line entry is line 269
 // match: 0x00B5ABC0
-// stop: incomplete: lifted draft (SIZE 398 vs 374 bytes)
 Asura_Navigation::AStarData *Asura_Navigation::AStarData::AllocateAStarData(const unsigned int uNumWPs)
 {
-    unsigned int uBestCountDiff;
-    Asura_Navigation::AStarData *pxASD;
-    unsigned int uCountDiff;
-    pxASD = NULL;
-    uBestCountDiff = 0xFFFFFFFF;
-    Asura_LinkList_It<Asura_Navigation::AStarData> xASDIter(Asura_Navigation::AStarData::s_xAStarDataList, NULL);
-    for (; !xASDIter.Done(); xASDIter.Next()) {
-        xASDIter.GetCurrent();
-        if (!xASDIter.GetCurrent()->m_bInUse) {
-            xASDIter.GetCurrent();
-            if (xASDIter.GetCurrent()->m_uArraySize >= uNumWPs) {
-                xASDIter.GetCurrent();
-                uCountDiff = xASDIter.GetCurrent()->m_uArraySize - uNumWPs;
-                if (uCountDiff < uBestCountDiff) {
-                    uBestCountDiff = uCountDiff;
-                    pxASD = xASDIter.GetCurrent();
-                }
+    AStarData *pxASD = NULL;
+
+
+    unsigned int uBestCountDiff = 0xFFFFFFFF;
+    for (Asura_LinkList_It<AStarData> xASDIter(s_xAStarDataList); !xASDIter.Done(); xASDIter.Next()) {
+
+        if (!xASDIter.GetCurrent()->m_bInUse && xASDIter.GetCurrent()->m_uArraySize >= uNumWPs) {
+
+            const unsigned int uCountDiff = xASDIter.GetCurrent()->m_uArraySize - uNumWPs;
+            if (uCountDiff < uBestCountDiff) {
+
+                uBestCountDiff = uCountDiff;
+                pxASD = xASDIter.GetCurrent();
             }
         }
     }
+
     if (pxASD != NULL) {
+
         pxASD->BeginSearch(uNumWPs);
+
     } else {
-        Asura_Navigation::AStarData xASD;
-        Asura_Navigation::AStarData::s_xAStarDataList.PushBack(xASD);
-        pxASD = &Asura_Navigation::AStarData::s_xAStarDataList.Back()->Data();
+
+
+        {
+            AStarData xASD;
+            s_xAStarDataList.PushBack(xASD);
+        }
+
+        pxASD = &s_xAStarDataList.Back()->Data();
         pxASD->m_bInUse = false;
         if (pxASD->Initialise(uNumWPs)) {
+
             pxASD->BeginSearch(uNumWPs);
+
         } else {
 
-            Asura_Navigation::AStarData::s_xAStarDataList.PopBack();
+            s_xAStarDataList.PopBack();
             pxASD = NULL;
         }
     }
 
     return pxASD;
 }
-
-
-
-
 // match: 0x00B5ADA0
-// Asura_Navigation::AStarData::DeallocateAStarData
 void Asura_Navigation::AStarData::DeallocateAStarData(Asura_Navigation::AStarData *pxASD)
 {
     pxASD->EndSearch();
@@ -323,8 +323,8 @@ void Asura_Navigation::AStarData::DeallocateAStarData(Asura_Navigation::AStarDat
 
 
 
+
 // match: 0x00B5ADF0
-// Asura_Navigation::AStarData::AStarData
 Asura_Navigation::AStarData::AStarData()
     : m_pxNodeList(NULL), m_xTouchedBitSet(0u, NULL), m_pxOpenList(NULL), m_uNumOpenListEntries(0u), m_uArraySize(0u), m_bInUse(false)
 {
@@ -333,15 +333,14 @@ Asura_Navigation::AStarData::AStarData()
 
 
 
+
 // match: 0x00B5B2F0
-// Asura_Navigation::AStarData::AStarData
 Asura_Navigation::AStarData::AStarData(const Asura_Navigation::AStarData &xRHS)
     : m_pxNodeList(NULL), m_xTouchedBitSet(0u, NULL), m_pxOpenList(NULL), m_uNumOpenListEntries(0u), m_uArraySize(0u), m_bInUse(false)
 {
     operator=(xRHS);
 }
 // match: 0x00B5B3A0
-// Asura_Navigation::AStarData::~AStarData
 Asura_Navigation::AStarData::~AStarData()
 {
     delete[] m_pxNodeList;
@@ -351,7 +350,6 @@ Asura_Navigation::AStarData::~AStarData()
     m_pxOpenList = NULL;
 } // pdbx: the closing brace's line entry is line 351
 // match: 0x00B5B4B0
-// Asura_Navigation::AStarData::AddNodeToOpenList
 void Asura_Navigation::AStarData::AddNodeToOpenList(Asura_Navigation::AStarData::AStarNode *pxNode)
 {
     OpenListElement xNewElem;
@@ -372,8 +370,10 @@ void Asura_Navigation::AStarData::AddNodeToOpenList(Asura_Navigation::AStarData:
 
 
 
+
+
+
 // match: 0x00B5B6E0
-// Asura_Navigation::AStarData::ReSortNodeOnOpenList
 void Asura_Navigation::AStarData::ReSortNodeOnOpenList(Asura_Navigation::AStarData::AStarNode *pxNode)
 {
     OpenListElement xNewElem;
@@ -416,8 +416,8 @@ void Asura_Navigation::AStarData::ReSortNodeOnOpenList(Asura_Navigation::AStarDa
 
 
 
+
 // match: 0x00B5B920
-// Asura_Navigation::AStarData::GetOpenListNode
 Asura_Navigation::AStarData::AStarNode *Asura_Navigation::AStarData::GetOpenListNode()
 {
     if (m_uNumOpenListEntries == 0u) {
@@ -464,8 +464,8 @@ Asura_Navigation::AStarData::AStarNode *Asura_Navigation::AStarData::GetOpenList
 
 
 
+
 // match: 0x00B5BB30
-// Asura_Navigation::AStarData::operator=
 Asura_Navigation::AStarData &Asura_Navigation::AStarData::operator=(const Asura_Navigation::AStarData &xRHS)
 {
     if (this != &xRHS) {
@@ -497,53 +497,53 @@ Asura_Navigation::AStarData &Asura_Navigation::AStarData::operator=(const Asura_
 
 
 
+
 // match: 0x00B5BDC0
-// stop: incomplete: lifted draft (SIZE 340 vs 447 bytes)
 bool Asura_Navigation::AStarData::Initialise(const unsigned int uNumNodes)
 {
-    // pdbx: partial lift (1 of 116 instructions unrecognised)
-    bool bBitfieldOk;
-    unsigned int u;
     if (uNumNodes == m_uArraySize) {
+
         return true;
     }
+
     delete[] m_pxNodeList;
     m_xTouchedBitSet.Reset();
     delete[] m_pxOpenList;
     m_pxNodeList = NULL;
     m_pxOpenList = NULL;
+
     m_uArraySize = uNumNodes;
-    if (m_uArraySize != 0u) {
-        (void)(m_uArraySize > 0u);
-        m_pxNodeList = NULL;
-        bBitfieldOk = m_xTouchedBitSet.Reserve(m_uArraySize);
+
+    if (m_uArraySize != 0) {
+
+        m_pxNodeList = m_uArraySize > 0 ? new AStarNode[m_uArraySize] : NULL;
+        const bool bBitfieldOk = m_xTouchedBitSet.Reserve(m_uArraySize);
+
         m_pxOpenList = new OpenListElement[m_uArraySize + 1];
-        if (m_pxNodeList != NULL && bBitfieldOk) {
-            if (m_pxOpenList == NULL) {
-                return false;
-            }
-            u = 0u;
-            for (; u < m_uArraySize; u = u + 1) {
-                // unrec +0x01A1: mov dword ptr [edx + eax + 8], ecx
-            }
+
+        if (m_pxNodeList == NULL || !bBitfieldOk || m_pxOpenList == NULL) {
+
+            return false;
+        }
+
+
+        for (unsigned int u = 0; u < m_uArraySize; u++) {
+
+            m_pxNodeList[u].m_uWPIndex = u;
         }
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 537
-
-
-
-
+}
 // match: 0x00B5C050
-// Asura_Navigation::AStarData::BeginSearch
 void Asura_Navigation::AStarData::BeginSearch(const unsigned int uNumNodes)
 {
     m_bInUse = true;
     m_xTouchedBitSet.SetAllBits(false);
     m_uNumOpenListEntries = 0u;
 } // pdbx: the closing brace's line entry is line 545
+
 // match: 0x00B5C0C0
-// Asura_Navigation::AStarData::EndSearch
 void Asura_Navigation::AStarData::EndSearch()
 {
     m_bInUse = false;
@@ -558,8 +558,8 @@ void Asura_Navigation::AStarData::EndSearch()
 
 
 
+
 // match: 0x00B5C100
-// Asura_Navigation::NavigationFunctor::RunningSearchData::RunningSearchData
 Asura_Navigation::NavigationFunctor::RunningSearchData::RunningSearchData()
     : m_uCurrentWPID(65535u), m_pxCurrentWP(NULL), m_pxLink(NULL), m_uNextWPID(65535u), m_pxNextWP(NULL), m_pxCurrentAStarNode(NULL)
 {
@@ -569,14 +569,13 @@ Asura_Navigation::NavigationFunctor::RunningSearchData::RunningSearchData()
 
 
 
+
 // match: 0x00B5C190
-// Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_BASE) ? true : Asura_Navigation::NavigationFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 577
 // match: 0x00B5C210
-// Asura_Navigation::SearchFunctor::VerifyInputData
 bool Asura_Navigation::SearchFunctor::VerifyInputData()
 {
     if (!Asura_Navigation::NavigationFunctor::VerifyInputData()) {
@@ -623,14 +622,14 @@ bool Asura_Navigation::SearchFunctor::VerifyInputData()
 
 
 
+
+
 // match: 0x00B5C2E0
-// Asura_Navigation::AStarFunctor::AStarFunctor
 Asura_Navigation::AStarFunctor::AStarFunctor()
     : m_uStartWPID(65535u), m_pxPath(NULL), m_pxAStarData(NULL), m_uConnectionGeneration(0u)
 {
 }
 // match: 0x00B5C5C0
-// Asura_Navigation::AStarFunctor::~AStarFunctor
 Asura_Navigation::AStarFunctor::~AStarFunctor()
 {
     if (m_pxAStarData != NULL) {
@@ -638,8 +637,9 @@ Asura_Navigation::AStarFunctor::~AStarFunctor()
         m_pxAStarData = NULL;
     }
 }
+
+
 // match: 0x00B5C650
-// Asura_Navigation::AStarFunctor::Search
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::Search()
 {
     if (BeginIterativeSearch() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
@@ -647,24 +647,27 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::Sear
     }
     return GetStatus();
 } // pdbx: the closing brace's line entry is line 650
+
 // match: 0x00B5C720
-// stop: incomplete: lifted draft (DIFF 59 bytes)
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::BeginIterativeSearch()
 {
-    Asura_Navigation::AStarData::AStarNode *pxCurrentNode;
-    unsigned int uCurrentWPID;
-    const Asura_AI_NavVertex *pxWPs;
-    unsigned int uNumWPs;
-    SetStatus(Asura_Navigation::NavigationFunctor::STATUS_WORKING);
+    SetStatus(STATUS_WORKING);
+
     if (!VerifyInputData()) {
-        SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
+
+        SetStatus(STATUS_IN_ERROR);
         return GetStatus();
     }
+
     m_uConnectionGeneration = Asura_AI_Navigation_System::GetConnectionGeneration();
-    Asura_Navigation::NavigationFunctor::RunningSearchData xSearchData;
+
+    RunningSearchData xSearchData;
+    const Asura_AI_NavVertex *pxWPs;
+    unsigned int uNumWPs;
     GetInputBuffer(pxWPs, uNumWPs);
 
-    uCurrentWPID = GetStartWPID();
+
+    const unsigned int uCurrentWPID = GetStartWPID();
 
 
     xSearchData.m_uCurrentWPID = uCurrentWPID;
@@ -672,33 +675,33 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::Begi
 
     if (GoalAchieved(xSearchData)) {
 
-        Asura_Navigation::PathPoint xNewPoint;
+        PathPoint xNewPoint;
         xNewPoint.m_usWPID = static_cast<unsigned short>(uCurrentWPID);
         xNewPoint.m_ucLinkIndex = 255;
-        xNewPoint.m_ucFlags = 1;
+        xNewPoint.m_ucFlags = PathPoint::WAYPOINT_POINT;
         xNewPoint.m_xPosition = pxWPs[uCurrentWPID].GetPosition();
         m_pxPath->PushFront(xNewPoint);
 
         if (PostSearchProcessing()) {
 
-            SetStatus(Asura_Navigation::NavigationFunctor::STATUS_OK);
+            SetStatus(STATUS_OK);
 
         } else {
 
-            SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
+            SetStatus(STATUS_IN_ERROR);
         }
 
         return GetStatus();
     }
 
-    m_pxAStarData = Asura_Navigation::AStarData::AllocateAStarData(uNumWPs);
+    m_pxAStarData = AStarData::AllocateAStarData(uNumWPs);
     if (m_pxAStarData == NULL) {
 
-        SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
+        SetStatus(STATUS_IN_ERROR);
         return GetStatus();
     }
 
-    pxCurrentNode = &m_pxAStarData->m_pxNodeList[uCurrentWPID];
+    AStarData::AStarNode *pxCurrentNode = &m_pxAStarData->m_pxNodeList[uCurrentWPID];
 
 
     m_pxAStarData->m_xTouchedBitSet.SetBit(uCurrentWPID, true);
@@ -710,122 +713,122 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::Begi
 
     return GetStatus();
 }
-
-
 // match: 0x00B5CBC0
-// stop: incomplete: lifted draft (SIZE 1168 vs 1156 bytes)
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::IterateSearch(unsigned int uNumIterations)
 {
-    Asura_Navigation::AStarData::AStarNode *pxCurrentNode;
-    unsigned int uCurrentWPID;
     const Asura_AI_NavVertex *pxWPs;
     unsigned int uNumWPs;
-    bool bFinished;
-    unsigned int u;
-    Asura_Navigation::AStarData::AStarNode *pxNewNode;
-    float fTraversalCost;
-    float fNewCostToHere;
-    bool bNewNodeAlreadyTouched;
     GetInputBuffer(pxWPs, uNumWPs);
-    bFinished = false;
-    Asura_Navigation::NavigationFunctor::RunningSearchData xSearchData;
-    pxCurrentNode = NULL;
+
+    bool bFinished = false;
+    RunningSearchData xSearchData;
+    AStarData::AStarNode *pxCurrentNode = NULL;
+    unsigned int uCurrentWPID;
+
+
     uNumIterations = Asura_Maths::Max<unsigned int>(uNumIterations, 1);
-    uNumIterations = uNumIterations - 1;
-    while (uNumIterations != 0u) {
-        pxCurrentNode = m_pxAStarData->GetOpenListNode();
-        while (pxCurrentNode != NULL) {
-            uCurrentWPID = pxCurrentNode->m_uWPIndex;
-            const Asura_AI_NavVertex &xCurrentWP = pxWPs[uCurrentWPID];
-            xSearchData.m_uCurrentWPID = uCurrentWPID;
-            xSearchData.m_pxCurrentWP = &pxWPs[uCurrentWPID];
-            xSearchData.m_pxCurrentAStarNode = pxCurrentNode;
-            if (GoalAchieved(xSearchData)) {
-                bFinished = true;
-                break;
-            } else {
-                u = 0u;
-                for (; u < xCurrentWP.GetNumLinks(); u = u + 1) {
 
-                    xSearchData.m_uCurrentWPID = uCurrentWPID;
-                    xSearchData.m_pxCurrentWP = &pxWPs[uCurrentWPID];
-                    xSearchData.m_pxLink = xCurrentWP.GetLinkPtr(u);
-                    xSearchData.m_uNextWPID = xSearchData.m_pxLink->GetIndex();
-                    xSearchData.m_pxNextWP = &pxWPs[xSearchData.m_uNextWPID];
-                    xSearchData.m_pxCurrentAStarNode = pxCurrentNode;
+    while (uNumIterations-- && (pxCurrentNode = m_pxAStarData->GetOpenListNode()) != NULL) {
 
-                    if (ShouldIgnoreLink(xSearchData)) {
+        uCurrentWPID = pxCurrentNode->m_uWPIndex;
 
-                        continue;
-                    }
+        const Asura_AI_NavVertex &xCurrentWP = pxWPs[uCurrentWPID];
+
+        xSearchData.m_uCurrentWPID = uCurrentWPID;
+        xSearchData.m_pxCurrentWP = &pxWPs[uCurrentWPID];
+        xSearchData.m_pxCurrentAStarNode = pxCurrentNode;
+
+        if (GoalAchieved(xSearchData)) {
 
 
-                    pxNewNode = &m_pxAStarData->m_pxNodeList[xSearchData.m_uNextWPID];
-                    bNewNodeAlreadyTouched = m_pxAStarData->m_xTouchedBitSet.GetBit(xSearchData.m_uNextWPID);
+            bFinished = true;
+            break;
+
+        } else {
 
 
-                    if (bNewNodeAlreadyTouched && pxCurrentNode->m_fCostToHere >= pxNewNode->m_fCostToHere) {
-
-                        continue;
-                    }
-
-                    fTraversalCost = CalculateTraversalCost(xSearchData);
-
-                    if (0.0f > fTraversalCost) {
-
-                        continue;
-                    }
-                    fNewCostToHere = pxCurrentNode->m_fCostToHere + fTraversalCost;
+            for (unsigned int u = 0; u < xCurrentWP.GetNumLinks(); u++) {
 
 
-                    if (bNewNodeAlreadyTouched && fNewCostToHere >= pxNewNode->m_fCostToHere) {
+                xSearchData.m_uCurrentWPID = uCurrentWPID;
+                xSearchData.m_pxCurrentWP = &pxWPs[uCurrentWPID];
+                xSearchData.m_pxLink = xCurrentWP.GetLinkPtr(u);
+                xSearchData.m_uNextWPID = xSearchData.m_pxLink->GetIndex();
+                xSearchData.m_pxNextWP = &pxWPs[xSearchData.m_uNextWPID];
+                xSearchData.m_pxCurrentAStarNode = pxCurrentNode;
 
-                        continue;
-                    }
+                if (ShouldIgnoreLink(xSearchData)) {
 
-
-                    xSearchData.m_uCurrentWPID = xSearchData.m_uNextWPID;
-                    xSearchData.m_pxCurrentWP = xSearchData.m_pxNextWP;
-                    xSearchData.m_pxCurrentAStarNode = pxNewNode;
-
-                    pxNewNode->m_pxParent = pxCurrentNode;
-                    pxNewNode->m_fCostToHere = fNewCostToHere;
-                    pxNewNode->m_fCostToGoal = EstimateCostToGoal(xSearchData);
-
-                    if (bNewNodeAlreadyTouched) {
-
-                        if (pxNewNode->m_uHeapIndex == 0u) {
+                    continue;
+                }
 
 
-                            m_pxAStarData->AddNodeToOpenList(pxNewNode);
+                AStarData::AStarNode *pxNewNode = &m_pxAStarData->m_pxNodeList[xSearchData.m_uNextWPID];
+                const bool bNewNodeAlreadyTouched = m_pxAStarData->m_xTouchedBitSet.GetBit(xSearchData.m_uNextWPID);
 
-                        } else {
+
+                if (bNewNodeAlreadyTouched && pxCurrentNode->m_fCostToHere >= pxNewNode->m_fCostToHere) {
+
+                    continue;
+                }
+
+                const float fTraversalCost = CalculateTraversalCost(xSearchData);
+
+                if (fTraversalCost < 0.0f) {
+
+                    continue;
+                }
+                const float fNewCostToHere = pxCurrentNode->m_fCostToHere + fTraversalCost;
 
 
-                            m_pxAStarData->ReSortNodeOnOpenList(pxNewNode);
-                        }
+                if (bNewNodeAlreadyTouched && fNewCostToHere >= pxNewNode->m_fCostToHere) {
+
+                    continue;
+                }
+
+
+                xSearchData.m_uCurrentWPID = xSearchData.m_uNextWPID;
+                xSearchData.m_pxCurrentWP = xSearchData.m_pxNextWP;
+                xSearchData.m_pxCurrentAStarNode = pxNewNode;
+
+                pxNewNode->m_pxParent = pxCurrentNode;
+                pxNewNode->m_fCostToHere = fNewCostToHere;
+                pxNewNode->m_fCostToGoal = EstimateCostToGoal(xSearchData);
+
+                if (bNewNodeAlreadyTouched) {
+
+                    if (pxNewNode->m_uHeapIndex == AStarData::uINVALID_HEAP_INDEX) {
+
+
+                        m_pxAStarData->AddNodeToOpenList(pxNewNode);
 
                     } else {
 
 
-                        m_pxAStarData->m_xTouchedBitSet.SetBit(xSearchData.m_uNextWPID, true);
-
-
-                        m_pxAStarData->AddNodeToOpenList(pxNewNode);
+                        m_pxAStarData->ReSortNodeOnOpenList(pxNewNode);
                     }
+
+                } else {
+
+
+                    m_pxAStarData->m_xTouchedBitSet.SetBit(xSearchData.m_uNextWPID, true);
+
+
+                    m_pxAStarData->AddNodeToOpenList(pxNewNode);
                 }
             }
         }
     }
+
     if (bFinished && m_pxPath != NULL) {
 
 
         while (pxCurrentNode != NULL) {
 
-            Asura_Navigation::PathPoint xNewPoint;
+            PathPoint xNewPoint;
             xNewPoint.m_usWPID = static_cast<unsigned short>(pxCurrentNode->m_uWPIndex);
             xNewPoint.m_ucLinkIndex = 255;
-            xNewPoint.m_ucFlags = 1;
+            xNewPoint.m_ucFlags = PathPoint::WAYPOINT_POINT;
             xNewPoint.m_xPosition = pxWPs[pxCurrentNode->m_uWPIndex].GetPosition();
             m_pxPath->PushFront(xNewPoint);
 
@@ -834,30 +837,27 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::Iter
 
         if (PostSearchProcessing()) {
 
-            SetStatus(Asura_Navigation::NavigationFunctor::STATUS_OK);
+            SetStatus(STATUS_OK);
 
         } else {
 
-            SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
+            SetStatus(STATUS_IN_ERROR);
         }
 
-        Asura_Navigation::AStarData::DeallocateAStarData(m_pxAStarData);
+        AStarData::DeallocateAStarData(m_pxAStarData);
         m_pxAStarData = NULL;
-    } else {
-        if (pxCurrentNode == NULL) {
 
-            SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
+    } else if (pxCurrentNode == NULL) {
 
-            Asura_Navigation::AStarData::DeallocateAStarData(m_pxAStarData);
-            m_pxAStarData = NULL;
-        }
+        SetStatus(STATUS_IN_ERROR);
+
+        AStarData::DeallocateAStarData(m_pxAStarData);
+        m_pxAStarData = NULL;
     }
+
     return GetStatus();
 }
-
-
 // match: 0x00B5D1C0
-// Asura_Navigation::AStarFunctor::StopSearch
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::StopSearch()
 {
     if (m_pxAStarData != NULL) {
@@ -868,14 +868,16 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::Stop
     return GetStatus();
 }
 
+
 // match: 0x00B5D250
-// Asura_Navigation::AStarFunctor::IsSearchInvalidated
 bool Asura_Navigation::AStarFunctor::IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const
 {
     if (Asura_AI_Navigation_System::GetConnectionGeneration() == m_uConnectionGeneration) {
+
         return false;
     }
-    if (GetStatus() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
+
+    if (GetStatus() == STATUS_WORKING) {
 
         if (m_pxAStarData == NULL) {
 
@@ -883,32 +885,29 @@ bool Asura_Navigation::AStarFunctor::IsSearchInvalidated(const Asura_Collection_
         }
 
 
-        Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration();
-        for (; !xIt.IsDone(); xIt.Next()) {
+        for (Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration(); !xIt.IsDone(); xIt.Next()) {
+
             if (m_pxAStarData->m_xTouchedBitSet.GetBit(xIt.GetData())) {
+
                 return true;
             }
         }
+
         return false;
+
     } else {
+
+
+
         return false;
     }
 }
-
-
-
-
-
-
-
 // match: 0x00B5D370
-// Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_ASTAR_BASE) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 909
 // match: 0x00B5D3F0
-// Asura_Navigation::AStarFunctor::PostSearchProcessing
 bool Asura_Navigation::AStarFunctor::PostSearchProcessing()
 {
     bool bOk;
@@ -918,7 +917,6 @@ bool Asura_Navigation::AStarFunctor::PostSearchProcessing()
     return bOk;
 } // pdbx: the closing brace's line entry is line 918
 // match: 0x00B5D470
-// Asura_Navigation::AStarFunctor::VerifyInputData
 bool Asura_Navigation::AStarFunctor::VerifyInputData()
 {
     if (!Asura_Navigation::SearchFunctor::VerifyInputData()) {
@@ -936,6 +934,8 @@ bool Asura_Navigation::AStarFunctor::VerifyInputData()
 
 
 
+
+
 // match: 0x00B5D540
 bool Asura_Navigation::AStarFunctor::ShouldIgnoreLink(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
@@ -943,73 +943,74 @@ bool Asura_Navigation::AStarFunctor::ShouldIgnoreLink(const Asura_Navigation::Na
     return GetTestParams().IsValidLink(*xSearchData.m_pxLink) == 0;
 } // pdbx: the closing brace's line entry is line 944
 // match: 0x00B5D6F0
-// stop: incomplete: lifted draft (SIZE 406 vs 362 bytes)
 bool Asura_Navigation::AStarFunctor::SetLinkIndices()
 {
-    // pdbx: partial lift (1 of 75 instructions unrecognised)
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxCurrElt;
+    if (!m_pxPath->Size()) { return true; }
+
+    Asura_ListElt<PathPoint> *pxCurrElt = m_pxPath->Front();
+    Asura_ListElt<PathPoint> *pxNextElt = pxCurrElt->Next();
+
     const Asura_AI_NavVertex *pxWPs;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxNextElt;
     unsigned int uNumWPs;
-    const Asura_AI_NavVertex *pxCurrWP;
-    unsigned char ucLink;
-    if (!m_pxPath->Size()) {
-        return true;
-    }
-    pxCurrElt = m_pxPath->Front();
-    pxNextElt = pxCurrElt->Next();
     GetInputBuffer(pxWPs, uNumWPs);
+
     while (pxCurrElt != NULL && pxNextElt != NULL) {
-        pxCurrElt->Data();
-        pxCurrWP = &pxWPs[pxCurrElt->Data().m_usWPID];
-        if (!(pxCurrElt->Data().m_ucFlags & PathPoint::WAYPOINT_POINT)) {
-            return false;
-        }
-        ucLink = 0;
-        for (; ucLink < pxCurrWP->GetNumLinks(); ucLink = static_cast<unsigned char>(ucLink + 1)) {
+
+        const Asura_AI_NavVertex *pxCurrWP = &pxWPs[pxCurrElt->Data().m_usWPID];
+        if (pxCurrWP == NULL) { return false; }
+
+        for (unsigned char ucLink = 0; ucLink < pxCurrWP->GetNumLinks(); ucLink++) {
+
             if (pxCurrWP->GetLink(ucLink).GetIndex() == pxNextElt->Data().m_usWPID) {
+
                 pxCurrElt->Data().m_ucLinkIndex = ucLink;
-                pxCurrElt->Data();
                 break;
             }
         }
-        pxCurrElt->Data();
         if (pxCurrElt->Data().m_ucLinkIndex == 255) {
+
             return false;
         }
+
         pxCurrElt = pxNextElt;
         pxNextElt = pxNextElt->Next();
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 980
+}
 // match: 0x00B5D8C0
-// stop: incomplete: lifted draft (DIFF 141 bytes)
 bool Asura_Navigation::AStarFunctor::AddStartPosition()
 {
-    // pdbx: partial lift (1 of 67 instructions unrecognised)
+    if (!m_pxPath->Size()) { return true; }
+
     const Asura_AI_NavVertex *pxWPs;
     unsigned int uNumWPs;
-    const Asura_AI_NavVertex *pxStartWP;
-    if (!m_pxPath->Size()) {
-        return true;
-    }
     GetInputBuffer(pxWPs, uNumWPs);
-    pxStartWP = &pxWPs[m_pxPath->Front()->Data().m_usWPID];
-    if (!(m_pxPath->Front()->Data().m_ucFlags & PathPoint::WAYPOINT_POINT)) {
-        return false;
-    }
+
+    const Asura_AI_NavVertex *pxStartWP = &pxWPs[m_pxPath->Front()->Data().m_usWPID];
+    if (pxStartWP == NULL) { return false; }
+
     const Asura_Vector_3 &xStartPos = GetStartPosition();
-    Asura_Navigation::PathPoint xNewPoint;
-    if (pxStartWP->Contains(xStartPos, NULL)) {
-        m_pxPath->Front()->Data();
-    }
-    xNewPoint.m_usWPID = 65535;
+
+    PathPoint xNewPoint;
+    xNewPoint.m_usWPID = static_cast<unsigned short>(pxStartWP->Contains(xStartPos, NULL) ? m_pxPath->Front()->Data().m_usWPID : 65535);
     xNewPoint.m_ucLinkIndex = 255;
     xNewPoint.m_ucFlags = 0;
     xNewPoint.m_xPosition = xStartPos;
     m_pxPath->PushFront(xNewPoint);
+
     return true;
-} // pdbx: the closing brace's line entry is line 1003
+}
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1119,20 +1120,19 @@ bool Asura_Navigation::AStarFunctor::AddStartPosition()
 
 
 // match: 0x00B5DA90
-// Asura_Navigation::FromToPathFindFunctor::FromToPathFindFunctor
 Asura_Navigation::FromToPathFindFunctor::FromToPathFindFunctor()
     : m_xFromPos(Asura_Maths::ZeroVector3), m_xToPos(Asura_Maths::ZeroVector3), m_uToWPID(65535u)
 {
 }
 // match: 0x00B5DC20
-// Asura_Navigation::FromToPathFindFunctor::~FromToPathFindFunctor
 Asura_Navigation::FromToPathFindFunctor::~FromToPathFindFunctor()
 {
 
 
 }
+
+
 // match: 0x00B5DC80
-// Asura_Navigation::FromToPathFindFunctor::VerifyInputData
 bool Asura_Navigation::FromToPathFindFunctor::VerifyInputData()
 {
     const Asura_AI_NavVertex *pxFromWP;
@@ -1171,14 +1171,13 @@ float Asura_Navigation::FromToPathFindFunctor::CalculateTraversalCost(const Asur
     return xSearchData.m_pxLink->GetLength() + Asura_AI_Navigation_System::GetWaypointWeight(static_cast<unsigned short>(xSearchData.m_uNextWPID)) * Asura_AI_Navigation_System::GetWaypointWeightFactor();
 } // pdbx: the closing brace's line entry is line 1174
 
+
 // match: 0x00B5E0E0
-// Asura_Navigation::FromToPathFindFunctor::GoalAchieved
 bool Asura_Navigation::FromToPathFindFunctor::GoalAchieved(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
     return xSearchData.m_uCurrentWPID == m_uToWPID;
 } // pdbx: the closing brace's line entry is line 1179
 // match: 0x00B5E130
-// Asura_Navigation::FromToPathFindFunctor::PostSearchProcessing
 bool Asura_Navigation::FromToPathFindFunctor::PostSearchProcessing()
 {
     bool bOk;
@@ -1187,32 +1186,25 @@ bool Asura_Navigation::FromToPathFindFunctor::PostSearchProcessing()
     return bOk;
 } // pdbx: the closing brace's line entry is line 1186
 // match: 0x00B5E1A0
-// stop: incomplete: lifted draft (SIZE 326 vs 330 bytes)
 bool Asura_Navigation::FromToPathFindFunctor::AddDestinationPosition()
 {
-    const Asura_AI_NavVertex *pxDestWP;
-    if (!GetPath()->Size()) {
-        return true;
-    }
-    GetPath()->Back()->Data();
-    pxDestWP = Asura_AI_Navigation_System::GetWaypoint(GetPath()->Back()->Data().m_usWPID);
-    if (pxDestWP == NULL) {
-        return false;
-    }
+    if (!GetPath()->Size()) { return true; }
+
+    const Asura_AI_NavVertex *pxDestWP = Asura_AI_Navigation_System::GetWaypoint(GetPath()->Back()->Data().m_usWPID);
+    if (pxDestWP == NULL) { return false; }
+
     const Asura_Vector_3 &xDestPos = GetDestinationPosition();
-    Asura_Navigation::PathPoint xNewPoint;
-    if (pxDestWP->Contains(xDestPos, NULL)) {
-        GetPath()->Back()->Data();
-    }
-    xNewPoint.m_usWPID = 65535;
+
+    PathPoint xNewPoint;
+    xNewPoint.m_usWPID = static_cast<unsigned short>(pxDestWP->Contains(xDestPos, NULL) ? GetPath()->Back()->Data().m_usWPID : 65535);
     xNewPoint.m_ucLinkIndex = 255;
     xNewPoint.m_ucFlags = 0;
     xNewPoint.m_xPosition = xDestPos;
     GetPath()->PushBack(xNewPoint);
+
     return true;
-} // pdbx: the closing brace's line entry is line 1205
+}
 // match: 0x00B5E380
-// Asura_Navigation::FromToPathFindFunctor::SetFromToPos
 bool Asura_Navigation::FromToPathFindFunctor::SetFromToPos(const Asura_Vector_3 &xFrom, const Asura_Vector_3 &xTo)
 {
     bool bOK;
@@ -1224,7 +1216,6 @@ bool Asura_Navigation::FromToPathFindFunctor::SetFromToPos(const Asura_Vector_3 
     return GetStartWPID() != 65535u && m_uToWPID != 65535u && bOK;
 } // pdbx: the closing brace's line entry is line 1215
 // match: 0x00B5E500
-// Asura_Navigation::FromToPathFindFunctor::SetFromToWPIDs
 void Asura_Navigation::FromToPathFindFunctor::SetFromToWPIDs(const unsigned int uFromWPID, const unsigned int uToWPID)
 {
     const Asura_AI_NavVertex *pxFromWP;
@@ -1241,7 +1232,6 @@ void Asura_Navigation::FromToPathFindFunctor::SetFromToWPIDs(const unsigned int 
     }
 } // pdbx: the closing brace's line entry is line 1231
 // match: 0x00B5E5E0
-// Asura_Navigation::FromToPathFindFunctor::SetFromToPosAndWPID
 void Asura_Navigation::FromToPathFindFunctor::SetFromToPosAndWPID(const Asura_Vector_3 &xFrom, const unsigned int uFromWPID, const Asura_Vector_3 &xTo, const unsigned int uToWPID)
 {
     SetStartWPID(uFromWPID);
@@ -1250,7 +1240,6 @@ void Asura_Navigation::FromToPathFindFunctor::SetFromToPosAndWPID(const Asura_Ve
     m_xToPos = xTo;
 } // pdbx: the closing brace's line entry is line 1239
 // match: 0x00B5E670
-// Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_FROMTO) ? true : Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
@@ -1328,8 +1317,19 @@ bool Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(const int iSe
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00B5E6F0
-// Asura_Navigation::FromToCombinedPathFindFunctor::FromToCombinedPathFindFunctor
 Asura_Navigation::FromToCombinedPathFindFunctor::FromToCombinedPathFindFunctor()
     : m_bUseLOF(false)
     , m_fLOFWeight(0.0f)
@@ -1346,14 +1346,14 @@ Asura_Navigation::FromToCombinedPathFindFunctor::FromToCombinedPathFindFunctor()
 {
 }
 // match: 0x00B5E880
-// Asura_Navigation::FromToCombinedPathFindFunctor::~FromToCombinedPathFindFunctor
 Asura_Navigation::FromToCombinedPathFindFunctor::~FromToCombinedPathFindFunctor()
 {
 } // pdbx: the closing brace's line entry is line 1355
 
 
+
+
 // match: 0x00B5E8E0
-// Asura_Navigation::FromToCombinedPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::FromToCombinedPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_FROMTO_COMBINED) ? true : Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
@@ -1525,8 +1525,8 @@ void Asura_Navigation::FromToCombinedPathFindFunctor::SetNFParams(const Axon_Beh
 
 
 
+
 // match: 0x00B5EDD0
-// Asura_Navigation::FromToCombinedPathFindFunctor::VerifyInputData
 bool Asura_Navigation::FromToCombinedPathFindFunctor::VerifyInputData()
 {
     if (!Asura_Navigation::FromToPathFindFunctor::VerifyInputData()) {
@@ -1551,67 +1551,66 @@ bool Asura_Navigation::FromToCombinedPathFindFunctor::VerifyInputData()
 } // pdbx: the closing brace's line entry is line 1554
 
 
+
 // match: 0x00B5EF60
-// stop: incomplete: lifted draft (SIZE 862 vs 878 bytes)
 float Asura_Navigation::FromToCombinedPathFindFunctor::CalculateTraversalCost(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
-    float fCost;
-    const Asura_AI_LOFData *pxLOFData;
-    bool bHasLOF;
-    float fSmallestMinLOFFraction;
-    float fSmallestMinLOF;
-    unsigned int u;
-    float fMinLOFValue;
-    float fClosestDistanceSq;
     ASURA_ASSERT(xSearchData.m_pxLink, "Missing Link in search data\n");
-    fCost = xSearchData.m_pxLink->GetLength() + Asura_AI_Navigation_System::GetWaypointWeight(static_cast<unsigned short>(xSearchData.m_uNextWPID)) * Asura_AI_Navigation_System::GetWaypointWeightFactor();
+
+
+    float fCost = xSearchData.m_pxLink->GetLength() + Asura_AI_Navigation_System::GetWaypointWeight(static_cast<unsigned short>(xSearchData.m_uNextWPID)) * Asura_AI_Navigation_System::GetWaypointWeightFactor();
+
     if (m_bUseLOF) {
-        pxLOFData = Asura_AI_Navigation_System::GetLOFData();
+
+        const Asura_AI_LOFData *pxLOFData = Asura_AI_Navigation_System::GetLOFData();
         if (pxLOFData != NULL) {
-            bHasLOF = !pxLOFData->HasCoverFrom(xSearchData.m_uNextWPID, m_uLOFToWPID);
+
+            const bool bHasLOF = !pxLOFData->HasCoverFrom(xSearchData.m_uNextWPID, m_uLOFToWPID);
             if (m_bHasLOF != bHasLOF) {
-                fCost = xSearchData.m_pxLink->GetLength() * m_fLOFWeight + fCost;
+
+                fCost += xSearchData.m_pxLink->GetLength() * m_fLOFWeight;
             }
         }
     }
+
     if (m_bUseOpenClosed) {
-        pxLOFData = Asura_AI_Navigation_System::GetLOFData();
+
+        const Asura_AI_LOFData *pxLOFData = Asura_AI_Navigation_System::GetLOFData();
         if (pxLOFData != NULL) {
-            fSmallestMinLOF = LargeFloat;
-            u = 0u;
-            for (; u < 8u; u = u + 1) {
-                fMinLOFValue = pxLOFData->GetMinLOFValue(xSearchData.m_uNextWPID, u);
-                if (fSmallestMinLOF > fMinLOFValue) {
+
+            float fSmallestMinLOF = LargeFloat;
+            for (unsigned int u = 0; u < 8; u++) {
+
+                const float fMinLOFValue = pxLOFData->GetMinLOFValue(xSearchData.m_uNextWPID, u);
+                if (fMinLOFValue < fSmallestMinLOF) {
+
                     fSmallestMinLOF = fMinLOFValue;
                 }
             }
-            fSmallestMinLOFFraction = Asura_Maths::Min<float>(Asura_Maths::Abs(m_fOCIdealDistance - fSmallestMinLOF) / Asura_Navigation::FromToCombinedNFParams::s_fMaxOCDistance, 1.0f);
-            fCost = xSearchData.m_pxLink->GetLength() * (fSmallestMinLOFFraction * m_fOCWeight) + fCost;
+
+
+            const float fSmallestMinLOFFraction = Asura_Maths::Min<float>(Asura_Maths::Abs(m_fOCIdealDistance - fSmallestMinLOF) / FromToCombinedNFParams::s_fMaxOCDistance, 1.0f);
+            fCost += fSmallestMinLOFFraction * m_fOCWeight * xSearchData.m_pxLink->GetLength();
         }
     }
+
     if (m_bUseAvoid) {
 
         Asura_Vector_3 xNearestPoint;
         ASURA_ASSERT(xSearchData.m_pxCurrentWP && xSearchData.m_pxNextWP, "Missing waypoints in search data!\n");
         Asura_Maths::GetNearestPointOnLineSegment<Asura_Vector_3>(xSearchData.m_pxCurrentWP->GetPosition(), xSearchData.m_pxNextWP->GetPosition(), m_xAvoidPosition, xNearestPoint);
-        fClosestDistanceSq = (m_xAvoidPosition - xNearestPoint).MagnitudeSquared();
-        fCost = xSearchData.m_pxLink->GetLength() * (Asura_Maths::Max<float>(m_fAvoidRangeSq - fClosestDistanceSq, 0.0f) * m_fAvoidWeight) + fCost;
+        const float fClosestDistanceSq = (m_xAvoidPosition - xNearestPoint).MagnitudeSquared();
+        fCost += Asura_Maths::Max<float>(m_fAvoidRangeSq - fClosestDistanceSq, 0.0f) * m_fAvoidWeight * xSearchData.m_pxLink->GetLength();
     }
 
     return fCost;
 }
-
-
-
-
 // match: 0x00B5F450
-// Asura_Navigation::FromToCombinedPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::FromToCombinedPathFindFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_FROMTOCOMBINED);
 } // pdbx: the closing brace's line entry is line 1612
 // match: 0x00B5F4D0
-// Asura_Navigation::FromToCombinedPathFindFunctor::FillNFParams
 void Asura_Navigation::FromToCombinedPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
@@ -1686,8 +1685,9 @@ void Asura_Navigation::FromToCombinedPathFindFunctor::FillNFParams(Asura_Navigat
 
 
 
+
+
 // match: 0x00B5F660
-// Asura_Navigation::FromToWithRangePathFindFunctor::FromToWithRangePathFindFunctor
 Asura_Navigation::FromToWithRangePathFindFunctor::FromToWithRangePathFindFunctor()
     : m_xBasePos(Asura_Maths::ZeroVector3)
 {
@@ -1696,18 +1696,15 @@ Asura_Navigation::FromToWithRangePathFindFunctor::FromToWithRangePathFindFunctor
     m_fLargerThanRangeMultiplier = 1.0f;
 } // pdbx: the closing brace's line entry is line 1694
 // match: 0x00B5F780
-// Asura_Navigation::FromToWithRangePathFindFunctor::~FromToWithRangePathFindFunctor
 Asura_Navigation::FromToWithRangePathFindFunctor::~FromToWithRangePathFindFunctor()
 {
 } // pdbx: the closing brace's line entry is line 1701
 // match: 0x00B5F7E0
-// Asura_Navigation::FromToWithRangePathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::FromToWithRangePathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_FROMTO_WITHRANGE) ? true : Asura_Navigation::FromToPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 1706
 // match: 0x00B5F860
-// Asura_Navigation::FromToWithRangePathFindFunctor::SetNFParams
 void Asura_Navigation::FromToWithRangePathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
@@ -1723,8 +1720,11 @@ void Asura_Navigation::FromToWithRangePathFindFunctor::SetNFParams(const Axon_Be
         m_fLargerThanRangeMultiplier = xFTWRNFParams.m_fLargerThanRangeMultiplier;
     }
 } // pdbx: the closing brace's line entry is line 1726
+
+
+
+
 // match: 0x00B5F9D0
-// Asura_Navigation::FromToWithRangePathFindFunctor::VerifyInputData
 bool Asura_Navigation::FromToWithRangePathFindFunctor::VerifyInputData()
 {
     if (!Asura_Navigation::FromToPathFindFunctor::VerifyInputData()) {
@@ -1736,32 +1736,27 @@ bool Asura_Navigation::FromToWithRangePathFindFunctor::VerifyInputData()
 
 
 
+
 // match: 0x00B5FA70
-// stop: incomplete: lifted draft (SIZE 358 vs 418 bytes)
 float Asura_Navigation::FromToWithRangePathFindFunctor::CalculateTraversalCost(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
-    float fClosestDistanceSq;
-    float fRangeMultiplier;
-    float fRangeCost;
-    float fParentCost;
-    fParentCost = Asura_Navigation::FromToPathFindFunctor::CalculateTraversalCost(xSearchData);
+    const float fParentCost = FromToPathFindFunctor::CalculateTraversalCost(xSearchData);
+
+
     Asura_Vector_3 xNearestPoint;
     ASURA_ASSERT(xSearchData.m_pxCurrentWP && xSearchData.m_pxNextWP, "Missing waypoints in search data!\n");
     Asura_Maths::GetNearestPointOnLineSegment<Asura_Vector_3>(xSearchData.m_pxCurrentWP->GetPosition(), xSearchData.m_pxNextWP->GetPosition(), m_xBasePos, xNearestPoint);
-    fClosestDistanceSq = (m_xBasePos - xNearestPoint).MagnitudeSquared();
-    (void)(fClosestDistanceSq > m_fIdealRangeSq);
-    fRangeMultiplier = m_fSmallerThanRangeMultiplier;
-    fRangeCost = Asura_Maths::Abs((m_fIdealRangeSq - fClosestDistanceSq) / m_fIdealRangeSq) * (fRangeMultiplier * fParentCost);
+    const float fClosestDistanceSq = (m_xBasePos - xNearestPoint).MagnitudeSquared();
+    const float fRangeMultiplier = fClosestDistanceSq > m_fIdealRangeSq ? m_fLargerThanRangeMultiplier : m_fSmallerThanRangeMultiplier;
+    const float fRangeCost = fRangeMultiplier * fParentCost * Asura_Maths::Abs((m_fIdealRangeSq - fClosestDistanceSq) / m_fIdealRangeSq);
     return fParentCost + fRangeCost;
-} // pdbx: the closing brace's line entry is line 1753
+}
 // match: 0x00B5FC80
-// Asura_Navigation::FromToWithRangePathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::FromToWithRangePathFindFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_FROMTOWITHRANGE);
 } // pdbx: the closing brace's line entry is line 1758
 // match: 0x00B5FD00
-// Asura_Navigation::FromToWithRangePathFindFunctor::FillNFParams
 void Asura_Navigation::FromToWithRangePathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
@@ -1819,8 +1814,13 @@ void Asura_Navigation::FromToWithRangePathFindFunctor::FillNFParams(Asura_Naviga
 
 
 
+
+
+
+
+
+
 // match: 0x00B5FDE0
-// Asura_Navigation::AwayFromPathFindFunctor::AwayFromPathFindFunctor
 Asura_Navigation::AwayFromPathFindFunctor::AwayFromPathFindFunctor()
     : m_xFromPos(Asura_Maths::ZeroVector3), m_xAvoidPos(Asura_Maths::ZeroVector3)
 {
@@ -1828,12 +1828,12 @@ Asura_Navigation::AwayFromPathFindFunctor::AwayFromPathFindFunctor()
     m_fDistSq = 0.0f;
 } // pdbx: the closing brace's line entry is line 1827
 // match: 0x00B5FF40
-// Asura_Navigation::AwayFromPathFindFunctor::~AwayFromPathFindFunctor
 Asura_Navigation::AwayFromPathFindFunctor::~AwayFromPathFindFunctor()
 {
 }
+
+
 // match: 0x00B5FFA0
-// Asura_Navigation::AwayFromPathFindFunctor::VerifyInputData
 bool Asura_Navigation::AwayFromPathFindFunctor::VerifyInputData()
 {
     Asura_AI_NavVertex *pxWaypoint;
@@ -1846,8 +1846,8 @@ bool Asura_Navigation::AwayFromPathFindFunctor::VerifyInputData()
     return pxWaypoint != NULL;
 }
 
+
 // match: 0x00B60020
-// Asura_Navigation::AwayFromPathFindFunctor::EstimateCostToGoal
 float Asura_Navigation::AwayFromPathFindFunctor::EstimateCostToGoal(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
     ASURA_ASSERT(xSearchData.m_pxCurrentWP, "Missing waypoint in search data!\n");
@@ -1860,8 +1860,8 @@ float Asura_Navigation::AwayFromPathFindFunctor::EstimateCostToGoal(const Asura_
 }
 
 
+
 // match: 0x00B60130
-// Asura_Navigation::AwayFromPathFindFunctor::CalculateTraversalCost
 float Asura_Navigation::AwayFromPathFindFunctor::CalculateTraversalCost(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
     return Asura_AI_Navigation_System::GetWaypointWeight(static_cast<unsigned short>(xSearchData.m_uCurrentWPID)) * Asura_AI_Navigation_System::GetWaypointWeightFactor();
@@ -1874,13 +1874,11 @@ bool Asura_Navigation::AwayFromPathFindFunctor::GoalAchieved(const Asura_Navigat
     return fDistSq > m_fDistSq;
 } // pdbx: the closing brace's line entry is line 1875
 // match: 0x00B602D0
-// Asura_Navigation::AwayFromPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromPathFindFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROM);
 } // pdbx: the closing brace's line entry is line 1880
 // match: 0x00B60350
-// Asura_Navigation::AwayFromPathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
@@ -1890,8 +1888,9 @@ void Asura_Navigation::AwayFromPathFindFunctor::FillNFParams(Asura_Navigation::N
         xAFNFParams.m_fDist = m_fDist;
     }
 } // pdbx: the closing brace's line entry is line 1892
+
+
 // match: 0x00B60400
-// Asura_Navigation::AwayFromPathFindFunctor::SetAvoidPosAndDistance
 void Asura_Navigation::AwayFromPathFindFunctor::SetAvoidPosAndDistance(const Asura_Vector_3 &xOrigin, const float fDistance)
 {
     m_xAvoidPos = xOrigin;
@@ -1899,7 +1898,6 @@ void Asura_Navigation::AwayFromPathFindFunctor::SetAvoidPosAndDistance(const Asu
     m_fDistSq = fDistance * fDistance;
 } // pdbx: the closing brace's line entry is line 1899
 // match: 0x00B60480
-// Asura_Navigation::AwayFromPathFindFunctor::SetFromPos
 bool Asura_Navigation::AwayFromPathFindFunctor::SetFromPos(const Asura_Vector_3 &xFrom)
 {
     SetStartWPID(Asura_AI_Navigation_System::GetNearestWaypointID(xFrom, GetTestParams()));
@@ -1907,7 +1905,6 @@ bool Asura_Navigation::AwayFromPathFindFunctor::SetFromPos(const Asura_Vector_3 
     return GetStartWPID() != 65535u;
 } // pdbx: the closing brace's line entry is line 1906
 // match: 0x00B60520
-// Asura_Navigation::AwayFromPathFindFunctor::SetFromWPID
 void Asura_Navigation::AwayFromPathFindFunctor::SetFromWPID(const unsigned int uFromWPID)
 {
     const Asura_AI_NavVertex *pxFromWP;
@@ -1918,20 +1915,17 @@ void Asura_Navigation::AwayFromPathFindFunctor::SetFromWPID(const unsigned int u
     }
 } // pdbx: the closing brace's line entry is line 1916
 // match: 0x00B605B0
-// Asura_Navigation::AwayFromPathFindFunctor::SetFromPosAndWPID
 void Asura_Navigation::AwayFromPathFindFunctor::SetFromPosAndWPID(const Asura_Vector_3 &xFrom, const unsigned int uFromWPID)
 {
     SetStartWPID(uFromWPID);
     m_xFromPos = xFrom;
 } // pdbx: the closing brace's line entry is line 1922
 // match: 0x00B60620
-// Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM) ? true : Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 1927
 // match: 0x00B606A0
-// Asura_Navigation::AwayFromPathFindFunctor::SetNFParams
 void Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
@@ -2033,8 +2027,14 @@ void Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(const Axon_Behaviour
 
 
 
+
+
+
+
+
+
+
 // match: 0x00B607F0
-// Asura_Navigation::AwayFromCombinedPathFindFunctor::AwayFromCombinedPathFindFunctor
 Asura_Navigation::AwayFromCombinedPathFindFunctor::AwayFromCombinedPathFindFunctor()
     : m_bUseLOF(false)
     , m_fLOFWeight(0.0f)
@@ -2051,14 +2051,14 @@ Asura_Navigation::AwayFromCombinedPathFindFunctor::AwayFromCombinedPathFindFunct
 {
 }
 // match: 0x00B60980
-// Asura_Navigation::AwayFromCombinedPathFindFunctor::~AwayFromCombinedPathFindFunctor
 Asura_Navigation::AwayFromCombinedPathFindFunctor::~AwayFromCombinedPathFindFunctor()
 {
 } // pdbx: the closing brace's line entry is line 2060
 
 
+
+
 // match: 0x00B609E0
-// Asura_Navigation::AwayFromCombinedPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromCombinedPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_COMBINED) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
@@ -2230,8 +2230,8 @@ void Asura_Navigation::AwayFromCombinedPathFindFunctor::SetNFParams(const Axon_B
 
 
 
+
 // match: 0x00B60CE0
-// Asura_Navigation::AwayFromCombinedPathFindFunctor::VerifyInputData
 bool Asura_Navigation::AwayFromCombinedPathFindFunctor::VerifyInputData()
 {
     if (!Asura_Navigation::AwayFromPathFindFunctor::VerifyInputData()) {
@@ -2256,67 +2256,66 @@ bool Asura_Navigation::AwayFromCombinedPathFindFunctor::VerifyInputData()
 } // pdbx: the closing brace's line entry is line 2259
 
 
+
 // match: 0x00B60DC0
-// stop: incomplete: lifted draft (SIZE 862 vs 878 bytes)
 float Asura_Navigation::AwayFromCombinedPathFindFunctor::CalculateTraversalCost(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
-    float fCost;
-    const Asura_AI_LOFData *pxLOFData;
-    bool bHasLOF;
-    float fSmallestMinLOFFraction;
-    float fSmallestMinLOF;
-    unsigned int u;
-    float fMinLOFValue;
-    float fClosestDistanceSq;
     ASURA_ASSERT(xSearchData.m_pxLink, "Missing Link in search data\n");
-    fCost = xSearchData.m_pxLink->GetLength() + Asura_AI_Navigation_System::GetWaypointWeight(static_cast<unsigned short>(xSearchData.m_uNextWPID)) * Asura_AI_Navigation_System::GetWaypointWeightFactor();
+
+
+    float fCost = xSearchData.m_pxLink->GetLength() + Asura_AI_Navigation_System::GetWaypointWeight(static_cast<unsigned short>(xSearchData.m_uNextWPID)) * Asura_AI_Navigation_System::GetWaypointWeightFactor();
+
     if (m_bUseLOF) {
-        pxLOFData = Asura_AI_Navigation_System::GetLOFData();
+
+        const Asura_AI_LOFData *pxLOFData = Asura_AI_Navigation_System::GetLOFData();
         if (pxLOFData != NULL) {
-            bHasLOF = !pxLOFData->HasCoverFrom(xSearchData.m_uNextWPID, m_uLOFToWPID);
+
+            const bool bHasLOF = !pxLOFData->HasCoverFrom(xSearchData.m_uNextWPID, m_uLOFToWPID);
             if (m_bHasLOF != bHasLOF) {
-                fCost = xSearchData.m_pxLink->GetLength() * m_fLOFWeight + fCost;
+
+                fCost += xSearchData.m_pxLink->GetLength() * m_fLOFWeight;
             }
         }
     }
+
     if (m_bUseOpenClosed) {
-        pxLOFData = Asura_AI_Navigation_System::GetLOFData();
+
+        const Asura_AI_LOFData *pxLOFData = Asura_AI_Navigation_System::GetLOFData();
         if (pxLOFData != NULL) {
-            fSmallestMinLOF = LargeFloat;
-            u = 0u;
-            for (; u < 8u; u = u + 1) {
-                fMinLOFValue = pxLOFData->GetMinLOFValue(xSearchData.m_uNextWPID, u);
-                if (fSmallestMinLOF > fMinLOFValue) {
+
+            float fSmallestMinLOF = LargeFloat;
+            for (unsigned int u = 0; u < 8; u++) {
+
+                const float fMinLOFValue = pxLOFData->GetMinLOFValue(xSearchData.m_uNextWPID, u);
+                if (fMinLOFValue < fSmallestMinLOF) {
+
                     fSmallestMinLOF = fMinLOFValue;
                 }
             }
-            fSmallestMinLOFFraction = Asura_Maths::Min<float>(Asura_Maths::Abs(m_fOCIdealDistance - fSmallestMinLOF) / Asura_Navigation::AwayFromCombinedNFParams::s_fMaxOCDistance, 1.0f);
-            fCost = xSearchData.m_pxLink->GetLength() * (fSmallestMinLOFFraction * m_fOCWeight) + fCost;
+
+
+            const float fSmallestMinLOFFraction = Asura_Maths::Min<float>(Asura_Maths::Abs(m_fOCIdealDistance - fSmallestMinLOF) / AwayFromCombinedNFParams::s_fMaxOCDistance, 1.0f);
+            fCost += fSmallestMinLOFFraction * m_fOCWeight * xSearchData.m_pxLink->GetLength();
         }
     }
+
     if (m_bUseAvoid) {
 
         Asura_Vector_3 xNearestPoint;
         ASURA_ASSERT(xSearchData.m_pxCurrentWP && xSearchData.m_pxNextWP, "Missing waypoints in search data!\n");
         Asura_Maths::GetNearestPointOnLineSegment<Asura_Vector_3>(xSearchData.m_pxCurrentWP->GetPosition(), xSearchData.m_pxNextWP->GetPosition(), m_xAvoidPosition, xNearestPoint);
-        fClosestDistanceSq = (m_xAvoidPosition - xNearestPoint).MagnitudeSquared();
-        fCost = xSearchData.m_pxLink->GetLength() * (Asura_Maths::Max<float>(m_fAvoidRangeSq - fClosestDistanceSq, 0.0f) * m_fAvoidWeight) + fCost;
+        const float fClosestDistanceSq = (m_xAvoidPosition - xNearestPoint).MagnitudeSquared();
+        fCost += Asura_Maths::Max<float>(m_fAvoidRangeSq - fClosestDistanceSq, 0.0f) * m_fAvoidWeight * xSearchData.m_pxLink->GetLength();
     }
 
     return fCost;
 }
-
-
-
-
 // match: 0x00B61210
-// Asura_Navigation::AwayFromCombinedPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromCombinedPathFindFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROMCOMBINED);
 } // pdbx: the closing brace's line entry is line 2317
 // match: 0x00B61290
-// Asura_Navigation::AwayFromCombinedPathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromCombinedPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     if (xParams.IsBaseOrDerivativeOf(AXON_NAVFUNCTORPARAMS_AWAYFROMCOMBINED)) {
@@ -2383,20 +2382,19 @@ void Asura_Navigation::AwayFromCombinedPathFindFunctor::FillNFParams(Asura_Navig
 
 
 
+
+
 // match: 0x00B61410
-// Asura_Navigation::AwayFromInDirPathFindFunctor::AwayFromInDirPathFindFunctor
 Asura_Navigation::AwayFromInDirPathFindFunctor::AwayFromInDirPathFindFunctor()
     : m_xDirection(Asura_Maths::ZeroVector3)
 {
 }
 // match: 0x00B61590
-// Asura_Navigation::AwayFromInDirPathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromInDirPathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_INDIRECTION) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2396
 // match: 0x00B61610
-// Asura_Navigation::AwayFromInDirPathFindFunctor::SetNFParams
 void Asura_Navigation::AwayFromInDirPathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(xOwnerBehaviour, xParams);
@@ -2409,8 +2407,10 @@ void Asura_Navigation::AwayFromInDirPathFindFunctor::SetNFParams(const Axon_Beha
     }
 } // pdbx: the closing brace's line entry is line 2412
 
+
+
+
 // match: 0x00B61730
-// Asura_Navigation::AwayFromInDirPathFindFunctor::VerifyInputData
 bool Asura_Navigation::AwayFromInDirPathFindFunctor::VerifyInputData()
 {
     if (!Asura_Navigation::AwayFromPathFindFunctor::VerifyInputData()) {
@@ -2421,8 +2421,8 @@ bool Asura_Navigation::AwayFromInDirPathFindFunctor::VerifyInputData()
 } // pdbx: the closing brace's line entry is line 2424
 
 
+
 // match: 0x00B61870
-// Asura_Navigation::AwayFromInDirPathFindFunctor::CalculateTraversalCost
 float Asura_Navigation::AwayFromInDirPathFindFunctor::CalculateTraversalCost(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
     float fCost = Asura_Navigation::AwayFromPathFindFunctor::CalculateTraversalCost(xSearchData);
@@ -2442,14 +2442,13 @@ float Asura_Navigation::AwayFromInDirPathFindFunctor::CalculateTraversalCost(con
 
 
 
+
 // match: 0x00B61B50
-// Asura_Navigation::AwayFromInDirPathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromInDirPathFindFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROMINDIR);
 } // pdbx: the closing brace's line entry is line 2450
 // match: 0x00B61BD0
-// Asura_Navigation::AwayFromInDirPathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromInDirPathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::FillNFParams(xParams);
@@ -2481,27 +2480,27 @@ void Asura_Navigation::AwayFromInDirPathFindFunctor::FillNFParams(Asura_Navigati
 
 
 
+
+
 // match: 0x00B61C70
-// Asura_Navigation::AwayFromInRangePathFindFunctor::AwayFromInRangePathFindFunctor
 Asura_Navigation::AwayFromInRangePathFindFunctor::AwayFromInRangePathFindFunctor()
     : m_fMaxDistanceFromCenterSQ(0.0f)
     , m_xCentralPosition(Asura_Maths::ZeroVector3)
 {
 }
 // match: 0x00B61D70
-// Asura_Navigation::AwayFromInRangePathFindFunctor::~AwayFromInRangePathFindFunctor
 Asura_Navigation::AwayFromInRangePathFindFunctor::~AwayFromInRangePathFindFunctor()
 {
 }
 
+
+
 // match: 0x00B61DD0
-// Asura_Navigation::AwayFromInRangePathFindFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::AwayFromInRangePathFindFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_PATHFIND_AWAYFROM_INRANGE) ? true : Asura_Navigation::AwayFromPathFindFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2502
 // match: 0x00B61E50
-// Asura_Navigation::AwayFromInRangePathFindFunctor::SetNFParams
 void Asura_Navigation::AwayFromInRangePathFindFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::SetNFParams(xOwnerBehaviour, xParams);
@@ -2517,8 +2516,9 @@ void Asura_Navigation::AwayFromInRangePathFindFunctor::SetNFParams(const Axon_Be
 } // pdbx: the closing brace's line entry is line 2520
 
 
+
+
 // match: 0x00B61FA0
-// Asura_Navigation::AwayFromInRangePathFindFunctor::VerifyInputData
 bool Asura_Navigation::AwayFromInRangePathFindFunctor::VerifyInputData()
 {
     return Asura_Navigation::AwayFromPathFindFunctor::VerifyInputData() && m_fMaxDistanceFromCenterSQ > 0.0f;
@@ -2527,8 +2527,8 @@ bool Asura_Navigation::AwayFromInRangePathFindFunctor::VerifyInputData()
 
 
 
+
 // match: 0x00B62030
-// Asura_Navigation::AwayFromInRangePathFindFunctor::ShouldIgnoreLink
 bool Asura_Navigation::AwayFromInRangePathFindFunctor::ShouldIgnoreLink(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
 
@@ -2540,8 +2540,8 @@ bool Asura_Navigation::AwayFromInRangePathFindFunctor::ShouldIgnoreLink(const As
     }
     return Asura_Navigation::AStarFunctor::ShouldIgnoreLink(xSearchData);
 } // pdbx: the closing brace's line entry is line 2543
+
 // match: 0x00B62180
-// Asura_Navigation::AwayFromInRangePathFindFunctor::GoalAchieved
 bool Asura_Navigation::AwayFromInRangePathFindFunctor::GoalAchieved(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
     ASURA_ASSERT(xSearchData.m_pxCurrentWP, "Missing waypoint in search data!\n");
@@ -2552,14 +2552,13 @@ bool Asura_Navigation::AwayFromInRangePathFindFunctor::GoalAchieved(const Asura_
     }
     return Asura_Navigation::AwayFromPathFindFunctor::GoalAchieved(xSearchData);
 } // pdbx: the closing brace's line entry is line 2555
+
 // match: 0x00B622D0
-// Asura_Navigation::AwayFromInRangePathFindFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::AwayFromInRangePathFindFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_AWAYFROMINRANGE);
 } // pdbx: the closing brace's line entry is line 2560
 // match: 0x00B62350
-// Asura_Navigation::AwayFromInRangePathFindFunctor::FillNFParams
 void Asura_Navigation::AwayFromInRangePathFindFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::AwayFromPathFindFunctor::FillNFParams(xParams);
@@ -2621,8 +2620,9 @@ void Asura_Navigation::AwayFromInRangePathFindFunctor::FillNFParams(Asura_Naviga
 
 
 
+
+
 // match: 0x00B62410
-// Asura_Navigation::BreadthFirstFunctor::BreadthFirstFunctor
 Asura_Navigation::BreadthFirstFunctor::BreadthFirstFunctor()
     : m_uStartWPID(65535u)
 {
@@ -2634,7 +2634,6 @@ Asura_Navigation::BreadthFirstFunctor::BreadthFirstFunctor()
     m_uConnectionGeneration = 0u;
 } // pdbx: the closing brace's line entry is line 2629
 // match: 0x00B62610
-// Asura_Navigation::BreadthFirstFunctor::Search
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFunctor::Search()
 {
     if (BeginIterativeSearch() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
@@ -2643,7 +2642,6 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFuncto
     return GetStatus();
 } // pdbx: the closing brace's line entry is line 2638
 // match: 0x00B626A0
-// Asura_Navigation::BreadthFirstFunctor::BeginIterativeSearch
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFunctor::BeginIterativeSearch()
 {
     const Asura_AI_NavVertex *pxWPs;
@@ -2670,86 +2668,88 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFuncto
     return GetStatus();
 }
 
+
+
+
 // match: 0x00B62860
-// stop: incomplete: lifted draft (DIFF 455 bytes)
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFunctor::IterateSearch(unsigned int uNumIterations)
 {
-    Asura_Navigation::AStarData::AStarNode *pxCurrentNode;
     const Asura_AI_NavVertex *pxWPs;
     unsigned int uNumWPs;
-    bool bFinished;
-    unsigned int u;
-    Asura_Navigation::AStarData::AStarNode *pxNewNode;
-    float fNewDistance;
     GetInputBuffer(pxWPs, uNumWPs);
-    bFinished = false;
-    Asura_Navigation::NavigationFunctor::RunningSearchData xSearchData;
+
+    bool bFinished = false;
+    RunningSearchData xSearchData;
+    AStarData::AStarNode *pxCurrentNode;
+
+
     uNumIterations = Asura_Maths::Max<unsigned int>(uNumIterations, 1);
-    uNumIterations = uNumIterations - 1;
-    while (uNumIterations != 0u) {
-        m_uCurrentWPID = GetOpenListWPID();
-        while (m_uCurrentWPID != 65535u) {
-            pxCurrentNode = &m_pxAStarData->m_pxNodeList[m_uCurrentWPID];
-            const Asura_AI_NavVertex &xCurrentWP = pxWPs[m_uCurrentWPID];
-            xSearchData.m_uCurrentWPID = m_uCurrentWPID;
-            xSearchData.m_pxCurrentWP = &pxWPs[m_uCurrentWPID];
-            xSearchData.m_pxCurrentAStarNode = pxCurrentNode;
-            if (VisitNode(xSearchData)) {
-                bFinished = true;
-                break;
-            } else {
+
+    while (uNumIterations-- && (m_uCurrentWPID = GetOpenListWPID()) != 65535u) {
+
+        pxCurrentNode = &m_pxAStarData->m_pxNodeList[m_uCurrentWPID];
+
+        const Asura_AI_NavVertex &xCurrentWP = pxWPs[m_uCurrentWPID];
+        xSearchData.m_uCurrentWPID = m_uCurrentWPID;
+        xSearchData.m_pxCurrentWP = &pxWPs[m_uCurrentWPID];
+        xSearchData.m_pxCurrentAStarNode = pxCurrentNode;
+
+        if (VisitNode(xSearchData)) {
 
 
-                u = 0u;
-                for (; u < xCurrentWP.GetNumLinks(); u = u + 1) {
-                    xSearchData.m_pxLink = xCurrentWP.GetLinkPtr(u);
-                    xSearchData.m_uNextWPID = xSearchData.m_pxLink->GetIndex();
-                    xSearchData.m_pxNextWP = &pxWPs[xSearchData.m_uNextWPID];
+            bFinished = true;
+            break;
 
-                    if (ShouldIgnoreLink(xSearchData)) {
-
-                        continue;
-                    }
+        } else {
 
 
-                    pxNewNode = &m_pxAStarData->m_pxNodeList[xSearchData.m_uNextWPID];
+            for (unsigned int u = 0; u < xCurrentWP.GetNumLinks(); u++) {
 
+                xSearchData.m_pxLink = xCurrentWP.GetLinkPtr(u);
+                xSearchData.m_uNextWPID = xSearchData.m_pxLink->GetIndex();
+                xSearchData.m_pxNextWP = &pxWPs[xSearchData.m_uNextWPID];
 
-                    if (m_pxAStarData->m_xTouchedBitSet.GetBit(xSearchData.m_uNextWPID)) {
+                if (ShouldIgnoreLink(xSearchData)) {
 
-                        continue;
-                    }
-
-                    fNewDistance = xSearchData.m_pxLink->GetLength() + pxCurrentNode->m_fCostToHere;
-                    if (fNewDistance > m_fRange) {
-
-                        continue;
-                    }
-
-                    pxNewNode->m_fCostToHere = fNewDistance;
-                    m_pxAStarData->m_xTouchedBitSet.SetBit(xSearchData.m_uNextWPID, true);
-
-                    AddWIPDToOpenList(pxNewNode->m_uWPIndex);
+                    continue;
                 }
+
+
+                AStarData::AStarNode *pxNewNode = &m_pxAStarData->m_pxNodeList[xSearchData.m_uNextWPID];
+
+
+                if (m_pxAStarData->m_xTouchedBitSet.GetBit(xSearchData.m_uNextWPID)) {
+
+                    continue;
+                }
+
+                const float fNewDistance = pxCurrentNode->m_fCostToHere + xSearchData.m_pxLink->GetLength();
+                if (fNewDistance > m_fRange) {
+
+                    continue;
+                }
+
+                pxNewNode->m_fCostToHere = fNewDistance;
+                m_pxAStarData->m_xTouchedBitSet.SetBit(xSearchData.m_uNextWPID, true);
+
+                AddWIPDToOpenList(pxNewNode->m_uWPIndex);
             }
         }
     }
-    if (!bFinished) {
-        if (m_uCurrentWPID == 65535u) {
-            Asura_Navigation::AStarData::DeallocateAStarData(m_pxAStarData);
-            m_pxAStarData = NULL;
 
-            m_uConnectionGeneration = Asura_AI_Navigation_System::GetConnectionGeneration();
+    if (bFinished || m_uCurrentWPID == 65535u) {
 
-            SetStatus(Asura_Navigation::NavigationFunctor::STATUS_OK);
-        }
+        AStarData::DeallocateAStarData(m_pxAStarData);
+        m_pxAStarData = NULL;
 
-        GetStatus();
+        m_uConnectionGeneration = Asura_AI_Navigation_System::GetConnectionGeneration();
+
+        SetStatus(STATUS_OK);
     }
+
     return GetStatus();
-} // pdbx: the closing brace's line entry is line 2751
+}
 // match: 0x00B62BE0
-// Asura_Navigation::BreadthFirstFunctor::StopSearch
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFunctor::StopSearch()
 {
     if (m_pxAStarData != NULL) {
@@ -2760,22 +2760,27 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFuncto
     return GetStatus();
 } // pdbx: the closing brace's line entry is line 2763
 
+
 // match: 0x00B62C70
-// Asura_Navigation::BreadthFirstFunctor::IsSearchInvalidated
 bool Asura_Navigation::BreadthFirstFunctor::IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const
 {
     if (Asura_AI_Navigation_System::GetConnectionGeneration() == m_uConnectionGeneration) {
+
         return false;
     }
-    if (GetStatus() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
+
+    if (GetStatus() == STATUS_WORKING) {
+
         if (m_pxAStarData == NULL) {
+
             return true;
         }
 
 
-        Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration();
-        for (; !xIt.IsDone(); xIt.Next()) {
+        for (Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration(); !xIt.IsDone(); xIt.Next()) {
+
             if (m_pxAStarData->m_xTouchedBitSet.GetBit(xIt.GetData())) {
+
                 return true;
             }
         }
@@ -2783,18 +2788,12 @@ bool Asura_Navigation::BreadthFirstFunctor::IsSearchInvalidated(const Asura_Coll
 
     return false;
 }
-
-
-
-
 // match: 0x00B62D90
-// Asura_Navigation::BreadthFirstFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::BreadthFirstFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_BREADTHFIRST) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 2795
 // match: 0x00B62E10
-// Asura_Navigation::BreadthFirstFunctor::SetNFParams
 void Asura_Navigation::BreadthFirstFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
@@ -2804,15 +2803,15 @@ void Asura_Navigation::BreadthFirstFunctor::SetNFParams(const Axon_Behaviour &xO
     }
 } // pdbx: the closing brace's line entry is line 2807
 
+
+
 // match: 0x00B62EB0
-// Asura_Navigation::BreadthFirstFunctor::SetStartPosition
 bool Asura_Navigation::BreadthFirstFunctor::SetStartPosition(const Asura_Vector_3 &xPos)
 {
     m_uStartWPID = Asura_AI_Navigation_System::GetNearestWaypointID(xPos, GetTestParams());
     return m_uStartWPID != 65535u;
 } // pdbx: the closing brace's line entry is line 2813
 // match: 0x00B62F30
-// Asura_Navigation::BreadthFirstFunctor::VerifyInputData
 bool Asura_Navigation::BreadthFirstFunctor::VerifyInputData()
 {
     if (m_uStartWPID != 65535u) {
@@ -2823,14 +2822,14 @@ bool Asura_Navigation::BreadthFirstFunctor::VerifyInputData()
 
 
 
+
+
 // match: 0x00B63010
-// Asura_Navigation::BreadthFirstFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::BreadthFirstFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_BREADTHFIRST);
 } // pdbx: the closing brace's line entry is line 2831
 // match: 0x00B63090
-// Asura_Navigation::BreadthFirstFunctor::FillNFParams
 void Asura_Navigation::BreadthFirstFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
@@ -2840,14 +2839,15 @@ void Asura_Navigation::BreadthFirstFunctor::FillNFParams(Asura_Navigation::Navig
     }
 } // pdbx: the closing brace's line entry is line 2843
 
+
+
 // match: 0x00B63130
-// Asura_Navigation::BreadthFirstFunctor::AddWIPDToOpenList
 void Asura_Navigation::BreadthFirstFunctor::AddWIPDToOpenList(const unsigned int uWPID)
 {
     m_pxAStarData->m_pxOpenList[m_uOpenListBack++].m_uWPIndex = uWPID;
 }
+
 // match: 0x00B631A0
-// Asura_Navigation::BreadthFirstFunctor::GetOpenListWPID
 unsigned int Asura_Navigation::BreadthFirstFunctor::GetOpenListWPID()
 {
     if (m_uOpenListFront == m_uOpenListBack) {
@@ -2865,8 +2865,8 @@ unsigned int Asura_Navigation::BreadthFirstFunctor::GetOpenListWPID()
 
 
 
+
 // match: 0x00B63230
-// Asura_Navigation::InDirectionFunctor::InDirectionFunctor
 Asura_Navigation::InDirectionFunctor::InDirectionFunctor()
     : m_uStartWPID(65535u)
     , m_xStartPosition(Asura_Maths::ZeroVector3)
@@ -2880,7 +2880,6 @@ Asura_Navigation::InDirectionFunctor::InDirectionFunctor()
 {
 }
 // match: 0x00B63420
-// Asura_Navigation::InDirectionFunctor::Search
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor::Search()
 {
     if (BeginIterativeSearch() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
@@ -2888,8 +2887,8 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor
     }
     return GetStatus();
 } // pdbx: the closing brace's line entry is line 2890
+
 // match: 0x00B634B0
-// Asura_Navigation::InDirectionFunctor::BeginIterativeSearch
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor::BeginIterativeSearch()
 {
     const Asura_AI_NavVertex *pxWPs;
@@ -2922,87 +2921,88 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor
 
 
 
+
+
 // match: 0x00B63680
-// stop: incomplete: lifted draft (SIZE 754 vs 742 bytes)
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor::IterateSearch(unsigned int uNumIterations)
 {
-    Asura_Navigation::AStarData::AStarNode *pxCurrentNode;
     const Asura_AI_NavVertex *pxWPs;
     unsigned int uNumWPs;
-    bool bFinished;
-    unsigned int u;
-    Asura_Navigation::AStarData::AStarNode *pxNewNode;
-    float fTraversalCost;
-    float fNewCostToHere;
     GetInputBuffer(pxWPs, uNumWPs);
-    bFinished = false;
-    Asura_Navigation::NavigationFunctor::RunningSearchData xSearchData;
-    pxCurrentNode = NULL;
+
+    bool bFinished = false;
+    RunningSearchData xSearchData;
+    AStarData::AStarNode *pxCurrentNode = NULL;
+
+
     uNumIterations = Asura_Maths::Max<unsigned int>(uNumIterations, 1);
-    uNumIterations = uNumIterations - 1;
-    while (uNumIterations != 0u) {
-        pxCurrentNode = m_pxAStarData->GetOpenListNode();
-        while (pxCurrentNode != NULL) {
-            m_uCurrentWPID = pxCurrentNode->m_uWPIndex;
-            const Asura_AI_NavVertex &xCurrentWP = pxWPs[m_uCurrentWPID];
-            xSearchData.m_uCurrentWPID = m_uCurrentWPID;
-            xSearchData.m_pxCurrentWP = &pxWPs[m_uCurrentWPID];
-            if (VisitNode(xSearchData)) {
-                bFinished = true;
-                break;
-            } else {
-                u = 0u;
-                for (; u < xCurrentWP.GetNumLinks(); u = u + 1) {
-                    xSearchData.m_pxLink = xCurrentWP.GetLinkPtr(u);
-                    xSearchData.m_uNextWPID = xSearchData.m_pxLink->GetIndex();
-                    xSearchData.m_pxNextWP = &pxWPs[xSearchData.m_uNextWPID];
-                    if (ShouldIgnoreLink(xSearchData)) {
-                        continue;
-                    }
-                    pxNewNode = &m_pxAStarData->m_pxNodeList[xSearchData.m_uNextWPID];
 
-                    if (m_pxAStarData->m_xTouchedBitSet.GetBit(xSearchData.m_uNextWPID)) {
+    while (uNumIterations-- && (pxCurrentNode = m_pxAStarData->GetOpenListNode()) != NULL) {
 
-                        continue;
-                    }
+        m_uCurrentWPID = pxCurrentNode->m_uWPIndex;
 
-                    fTraversalCost = CalculateTraversalCost(xSearchData);
+        const Asura_AI_NavVertex &xCurrentWP = pxWPs[m_uCurrentWPID];
+        xSearchData.m_uCurrentWPID = m_uCurrentWPID;
+        xSearchData.m_pxCurrentWP = &pxWPs[m_uCurrentWPID];
+        if (VisitNode(xSearchData)) {
 
-                    if (0.0f > fTraversalCost) {
 
-                        continue;
-                    }
-                    fNewCostToHere = pxCurrentNode->m_fCostToHere + fTraversalCost;
+            bFinished = true;
+            break;
 
-                    pxNewNode->m_fCostToHere = fNewCostToHere;
-                    pxNewNode->m_fCostToGoal = 0.0f;
+        } else {
 
-                    m_pxAStarData->m_xTouchedBitSet.SetBit(xSearchData.m_uNextWPID, true);
 
-                    m_pxAStarData->AddNodeToOpenList(pxNewNode);
+            for (unsigned int u = 0; u < xCurrentWP.GetNumLinks(); u++) {
+
+                xSearchData.m_pxLink = xCurrentWP.GetLinkPtr(u);
+                xSearchData.m_uNextWPID = xSearchData.m_pxLink->GetIndex();
+                xSearchData.m_pxNextWP = &pxWPs[xSearchData.m_uNextWPID];
+                if (ShouldIgnoreLink(xSearchData)) {
+
+                    continue;
                 }
+
+
+                AStarData::AStarNode *pxNewNode = &m_pxAStarData->m_pxNodeList[xSearchData.m_uNextWPID];
+
+
+                if (m_pxAStarData->m_xTouchedBitSet.GetBit(xSearchData.m_uNextWPID)) {
+
+                    continue;
+                }
+
+                const float fTraversalCost = CalculateTraversalCost(xSearchData);
+
+                if (fTraversalCost < 0.0f) {
+
+                    continue;
+                }
+                const float fNewCostToHere = pxCurrentNode->m_fCostToHere + fTraversalCost;
+
+                pxNewNode->m_fCostToHere = fNewCostToHere;
+                pxNewNode->m_fCostToGoal = 0.0f;
+
+                m_pxAStarData->m_xTouchedBitSet.SetBit(xSearchData.m_uNextWPID, true);
+
+                m_pxAStarData->AddNodeToOpenList(pxNewNode);
             }
         }
     }
-    if (!bFinished) {
-        if (pxCurrentNode == NULL) {
-            Asura_Navigation::AStarData::DeallocateAStarData(m_pxAStarData);
-            m_pxAStarData = NULL;
 
-            m_uConnectionGeneration = Asura_AI_Navigation_System::GetConnectionGeneration();
+    if (bFinished || pxCurrentNode == NULL) {
 
-            SetStatus(Asura_Navigation::NavigationFunctor::STATUS_OK);
-        }
+        AStarData::DeallocateAStarData(m_pxAStarData);
+        m_pxAStarData = NULL;
 
-        GetStatus();
+        m_uConnectionGeneration = Asura_AI_Navigation_System::GetConnectionGeneration();
+
+        SetStatus(STATUS_OK);
     }
+
     return GetStatus();
-} // pdbx: the closing brace's line entry is line 3004
-
-
-
+}
 // match: 0x00B63A20
-// Asura_Navigation::InDirectionFunctor::StopSearch
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor::StopSearch()
 {
     if (m_pxAStarData != NULL) {
@@ -3013,22 +3013,27 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor
     return GetStatus();
 } // pdbx: the closing brace's line entry is line 3016
 
+
 // match: 0x00B63AB0
-// Asura_Navigation::InDirectionFunctor::IsSearchInvalidated
 bool Asura_Navigation::InDirectionFunctor::IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const
 {
     if (Asura_AI_Navigation_System::GetConnectionGeneration() == m_uConnectionGeneration) {
+
         return false;
     }
-    if (GetStatus() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
+
+    if (GetStatus() == STATUS_WORKING) {
+
         if (m_pxAStarData == NULL) {
+
             return true;
         }
 
 
-        Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration();
-        for (; !xIt.IsDone(); xIt.Next()) {
+        for (Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration(); !xIt.IsDone(); xIt.Next()) {
+
             if (m_pxAStarData->m_xTouchedBitSet.GetBit(xIt.GetData())) {
+
                 return true;
             }
         }
@@ -3036,12 +3041,7 @@ bool Asura_Navigation::InDirectionFunctor::IsSearchInvalidated(const Asura_Colle
 
     return false;
 }
-
-
-
-
 // match: 0x00B63BD0
-// Asura_Navigation::InDirectionFunctor::SetStartPosition
 bool Asura_Navigation::InDirectionFunctor::SetStartPosition(const Asura_Vector_3 &xPos)
 {
     m_xStartPosition = xPos;
@@ -3049,7 +3049,6 @@ bool Asura_Navigation::InDirectionFunctor::SetStartPosition(const Asura_Vector_3
     return m_uStartWPID != 65535u;
 } // pdbx: the closing brace's line entry is line 3050
 // match: 0x00B63C70
-// Asura_Navigation::InDirectionFunctor::SetStartWPID
 void Asura_Navigation::InDirectionFunctor::SetStartWPID(const unsigned int uWPID)
 {
     const Asura_AI_NavVertex *pxStartWP;
@@ -3060,13 +3059,11 @@ void Asura_Navigation::InDirectionFunctor::SetStartWPID(const unsigned int uWPID
     }
 } // pdbx: the closing brace's line entry is line 3060
 // match: 0x00B63D00
-// Asura_Navigation::InDirectionFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::InDirectionFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_INDIRECTION) ? true : Asura_Navigation::SearchFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3065
 // match: 0x00B63D80
-// Asura_Navigation::InDirectionFunctor::SetNFParams
 void Asura_Navigation::InDirectionFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::SetNFParams(xOwnerBehaviour, xParams);
@@ -3078,8 +3075,11 @@ void Asura_Navigation::InDirectionFunctor::SetNFParams(const Axon_Behaviour &xOw
         }
     }
 } // pdbx: the closing brace's line entry is line 3081
+
+
+
+
 // match: 0x00B63EA0
-// Asura_Navigation::InDirectionFunctor::VerifyInputData
 bool Asura_Navigation::InDirectionFunctor::VerifyInputData()
 {
     if (m_uStartWPID != 65535u) {
@@ -3088,8 +3088,8 @@ bool Asura_Navigation::InDirectionFunctor::VerifyInputData()
     return Asura_Navigation::SearchFunctor::VerifyInputData() && m_uStartWPID != 65535u && Asura_AI_Navigation_System::GetWaypoint(m_uStartWPID) != NULL;
 } // pdbx: the closing brace's line entry is line 3091
 
+
 // match: 0x00B63F70
-// Asura_Navigation::InDirectionFunctor::ShouldIgnoreLink
 bool Asura_Navigation::InDirectionFunctor::ShouldIgnoreLink(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
     ASURA_ASSERT(xSearchData.m_pxNextWP, "Missing waypoint in search data\n");
@@ -3098,8 +3098,8 @@ bool Asura_Navigation::InDirectionFunctor::ShouldIgnoreLink(const Asura_Navigati
     return fStartToTargetWPSq > m_fRangeSq;
 } // pdbx: the closing brace's line entry is line 3101
 
+
 // match: 0x00B640D0
-// Asura_Navigation::InDirectionFunctor::CalculateTraversalCost
 float Asura_Navigation::InDirectionFunctor::CalculateTraversalCost(const Asura_Navigation::NavigationFunctor::RunningSearchData &xSearchData)
 {
     ASURA_ASSERT(xSearchData.m_pxNextWP && xSearchData.m_pxCurrentWP, "Missing waypoint in search data\n");
@@ -3117,14 +3117,13 @@ float Asura_Navigation::InDirectionFunctor::CalculateTraversalCost(const Asura_N
 
 
 
+
 // match: 0x00B642C0
-// Asura_Navigation::InDirectionFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::InDirectionFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIR);
 } // pdbx: the closing brace's line entry is line 3125
 // match: 0x00B64340
-// Asura_Navigation::InDirectionFunctor::FillNFParams
 void Asura_Navigation::InDirectionFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::NavigationFunctor::FillNFParams(xParams);
@@ -3142,21 +3141,20 @@ void Asura_Navigation::InDirectionFunctor::FillNFParams(Asura_Navigation::Naviga
 
 
 
+
+
 // match: 0x00B643E0
-// Asura_Navigation::InDirectionToIdealFunctor::InDirectionToIdealFunctor
 Asura_Navigation::InDirectionToIdealFunctor::InDirectionToIdealFunctor()
 {
     m_fIdealDistanceSq = 0.0f;
     m_uBestWPID = 65535u;
 } // pdbx: the closing brace's line entry is line 3149
 // match: 0x00B64520
-// Asura_Navigation::InDirectionToIdealFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::InDirectionToIdealFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_SEARCHFUNCTOR_INDIRECTION_TOIDEAL) ? true : Asura_Navigation::InDirectionFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3154
 // match: 0x00B645A0
-// Asura_Navigation::InDirectionToIdealFunctor::SetNFParams
 void Asura_Navigation::InDirectionToIdealFunctor::SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::InDirectionFunctor::SetNFParams(xOwnerBehaviour, xParams);
@@ -3166,12 +3164,14 @@ void Asura_Navigation::InDirectionToIdealFunctor::SetNFParams(const Axon_Behavio
         m_fIdealDistanceSq = m_fIdealDistanceSq * m_fIdealDistanceSq;
     }
 } // pdbx: the closing brace's line entry is line 3167
+
 // match: 0x00B64660
-// Asura_Navigation::InDirectionToIdealFunctor::VerifyInputData
 bool Asura_Navigation::InDirectionToIdealFunctor::VerifyInputData()
 {
     return Asura_Navigation::InDirectionFunctor::VerifyInputData() && m_fIdealDistanceSq > 0.0f;
 } // pdbx: the closing brace's line entry is line 3177
+
+
 
 
 
@@ -3189,14 +3189,13 @@ bool Asura_Navigation::InDirectionToIdealFunctor::VisitNode(const Asura_Navigati
 } // pdbx: the closing brace's line entry is line 3192
 
 
+
 // match: 0x00B64870
-// Asura_Navigation::InDirectionToIdealFunctor::CreateNFParams
 Asura_Navigation::NavigationFunctorParams *Asura_Navigation::InDirectionToIdealFunctor::CreateNFParams()
 {
     return Asura_AI_Navigation_System::GetInstance()->CreateNavigationFunctorParams(AXON_NAVFUNCTORPARAMS_BREADTHFIRSTINDIRTOIDEAL);
 } // pdbx: the closing brace's line entry is line 3197
 // match: 0x00B648F0
-// Asura_Navigation::InDirectionToIdealFunctor::FillNFParams
 void Asura_Navigation::InDirectionToIdealFunctor::FillNFParams(Asura_Navigation::NavigationFunctorParams &xParams)
 {
     Asura_Navigation::InDirectionFunctor::FillNFParams(xParams);
@@ -3212,14 +3211,14 @@ void Asura_Navigation::InDirectionToIdealFunctor::FillNFParams(Asura_Navigation:
 
 
 
+
+
 // match: 0x00B649A0
-// Asura_Navigation::PathRefineFunctor::PathRefineFunctor
 Asura_Navigation::PathRefineFunctor::PathRefineFunctor()
     : m_pxPath(NULL)
 {
 } // pdbx: the closing brace's line entry is line 3220
 // match: 0x00B64A80
-// Asura_Navigation::PathRefineFunctor::VerifyInputData
 bool Asura_Navigation::PathRefineFunctor::VerifyInputData()
 {
     if (!Asura_Navigation::NavigationFunctor::VerifyInputData()) {
@@ -3236,8 +3235,9 @@ bool Asura_Navigation::PathRefineFunctor::VerifyInputData()
 
 
 
+
+
 // match: 0x00B64B40
-// Asura_Navigation::PathRefineFunctor::Refine
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathRefineFunctor::Refine()
 {
     if (BeginIterativeRefine() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
@@ -3245,8 +3245,8 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathRefineFunctor:
     }
     return GetStatus();
 } // pdbx: the closing brace's line entry is line 3248
+
 // match: 0x00B64BD0
-// Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_REFINEFUNCTOR_BASE) ? true : Asura_Navigation::NavigationFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
@@ -3256,15 +3256,14 @@ bool Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf(const int iSearch
 
 
 
+
 // match: 0x00B64C50
-// Asura_Navigation::PathSmoothFunctor::BeginIterativeRefine
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathSmoothFunctor::BeginIterativeRefine()
 {
     SetStatus(VerifyInputData() ? STATUS_WORKING : STATUS_IN_ERROR);
     return GetStatus();
 } // pdbx: the closing brace's line entry is line 3265
 // match: 0x00B64CE0
-// Asura_Navigation::PathSmoothFunctor::IterateRefine
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathSmoothFunctor::IterateRefine(unsigned int uNumIterations)
 {
     SetStatus(AnnotatePath() ? STATUS_OK : STATUS_IN_ERROR);
@@ -3281,20 +3280,19 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathSmoothFunctor:
 
 
 
+
+
 // match: 0x00B64DC0
-// Asura_Navigation::PathSmoothFunctor::StopRefine
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathSmoothFunctor::StopRefine()
 {
     return Asura_Navigation::NavigationFunctor::STATUS_OK;
 } // pdbx: the closing brace's line entry is line 3289
 // match: 0x00B64E00
-// Asura_Navigation::PathSmoothFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::PathSmoothFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_REFINEFUNCTOR_SMOOTH) ? true : Asura_Navigation::PathRefineFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3294
 // match: 0x00B64E80
-// Asura_Navigation::PathSmoothFunctor::WaypointIsValidForRemoval
 bool Asura_Navigation::PathSmoothFunctor::WaypointIsValidForRemoval(const Asura_Navigation::NavigationFunctor::RunningSearchData &xData)
 {
     if (xData.m_pxCurrentWP != NULL && (xData.m_pxCurrentWP->GetFlags() & 0x20)) {
@@ -3302,8 +3300,9 @@ bool Asura_Navigation::PathSmoothFunctor::WaypointIsValidForRemoval(const Asura_
     }
     return true;
 } // pdbx: the closing brace's line entry is line 3304
+
+
 // match: 0x00B64EF0
-// Asura_Navigation::PathSmoothFunctor::LinkIsValidForRemoval
 bool Asura_Navigation::PathSmoothFunctor::LinkIsValidForRemoval(const Asura_Navigation::NavigationFunctor::RunningSearchData &xData)
 {
     if (xData.m_pxLink != NULL && (xData.m_pxLink->GetFlags() & 8)) {
@@ -3311,184 +3310,185 @@ bool Asura_Navigation::PathSmoothFunctor::LinkIsValidForRemoval(const Asura_Navi
     }
     return true;
 } // pdbx: the closing brace's line entry is line 3314
+
+
 // match: 0x00B64F60
-// stop: incomplete: lifted draft (SIZE 1780 vs 1988 bytes)
 bool Asura_Navigation::PathSmoothFunctor::AnnotatePath()
 {
-    // pdbx: partial lift (16 of 425 instructions unrecognised)
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxCurrentElt;
-    float fActorRadius;
+
+    Asura_LinkList<PathPoint> *pxPathPoints = GetPath();
+    if (pxPathPoints == NULL) { return false; }
+    if (pxPathPoints->Size() < 3) { return true; }
+    float fActorRadius = GetTestParams().m_fActorRadius;
+
+    Asura_ListElt<PathPoint> *pxCurrentElt = pxPathPoints->Front()->Next();
+
     struct AnnotateData {
         bool m_bDontAddInto;
         bool m_bLinkIsImportant;
     };
+
     AnnotateData xCurrAnnotateData;
     AnnotateData xPreAnnotateData;
-    Asura_LinkList<Asura_Navigation::PathPoint> *pxPathPoints;
-    bool bAddedOutPoint;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxPrevElt;
-    bool bAllowRemoveBecauseOfInto;
-    bool bCurrWPImportant;
-    const Asura_AI_NavVertex *pxCurrWP;
-    bool bAllowRemoveBecauseOfOut;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxNextElt;
-    const Asura_AI_NavVertex *pxNextWP;
-    float fCurrWPRadius;
-    bool bCurrWPTooSmall;
-    float fDistancePrevToCurr;
-    float fDistanceCurrToNext;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxToRemove;
-    pxPathPoints = GetPath();
-    if (pxPathPoints == NULL) {
-        return false;
-    }
-    if (pxPathPoints->Size() < 3u) {
-        return true;
-    }
-    fActorRadius = GetTestParams().m_fActorRadius;
-    GetTestParams();
-    pxCurrentElt = pxPathPoints->Front()->Next();
+
     xPreAnnotateData.m_bDontAddInto = false;
+    xPreAnnotateData.m_bLinkIsImportant = false;
+
     while (pxCurrentElt != NULL) {
+
+
         xCurrAnnotateData.m_bDontAddInto = false;
-        pxPrevElt = pxCurrentElt->Prev();
-        pxNextElt = pxCurrentElt->Next();
-        pxCurrentElt->Data();
-        pxCurrWP = Asura_AI_Navigation_System::GetWaypoint(pxCurrentElt->Data().m_usWPID);
-        if (pxNextElt != NULL) {
-            pxNextElt->Data();
-            // unrec +0x00CF: je 0xb6504d
-            pxNextElt->Data();
-        }
-        pxNextWP = NULL;
+        xCurrAnnotateData.m_bLinkIsImportant = false;
+
+        Asura_ListElt<PathPoint> *pxPrevElt = pxCurrentElt->Prev();
+        Asura_ListElt<PathPoint> *pxNextElt = pxCurrentElt->Next();
+
+        const Asura_AI_NavVertex *pxCurrWP = Asura_AI_Navigation_System::GetWaypoint(pxCurrentElt->Data().m_usWPID);
+        const Asura_AI_NavVertex *pxNextWP = (pxNextElt != NULL && (pxNextElt->Data().m_ucFlags & PathPoint::WAYPOINT_POINT)) ? Asura_AI_Navigation_System::GetWaypoint(pxNextElt->Data().m_usWPID) : NULL;
+
         ASURA_ASSERT(pxCurrWP || pxCurrentElt->Next() == NULL, "AnnotatePath: Annotating a path that contain non-waypoint elements.");
-        Asura_Navigation::NavigationFunctor::RunningSearchData xSearchData;
-        pxCurrentElt->Data();
+
+        RunningSearchData xSearchData;
         xSearchData.m_uCurrentWPID = pxCurrentElt->Data().m_usWPID;
         xSearchData.m_pxCurrentWP = pxCurrWP;
-        if (pxCurrWP != NULL) {
-            pxCurrentElt->Data();
-            if (pxCurrentElt->Data().m_ucLinkIndex != 255) {
-                pxCurrentElt->Data();
-            }
-            xSearchData.m_pxLink = NULL;
-            if (pxCurrentElt->Next()) {
-                pxCurrentElt->Next()->Data();
-            }
-            xSearchData.m_uNextWPID = 65535u;
-            xSearchData.m_pxNextWP = pxNextWP;
-            (void)(pxCurrWP != NULL);
-            fCurrWPRadius = 0.0f;
-            bCurrWPTooSmall = fActorRadius >= fCurrWPRadius;
-            bCurrWPImportant = WaypointIsValidForRemoval(xSearchData) == 0;
-            bAllowRemoveBecauseOfInto = xPreAnnotateData.m_bDontAddInto;
-            if (!bCurrWPImportant && (0 & 0) == 0 && !xPreAnnotateData.m_bDontAddInto) {
-                Asura_Vector_3 xDirIn = pxCurrentElt->Data().m_xPosition - pxPrevElt->Data().m_xPosition;
-                // unrec +0x0301: fxch st(1)
-                // unrec +0x0303: fcompi st(1)
-                // unrec +0x0305: fstp st(0)
-                // unrec +0x0307: jbe 0xb65342
-                fDistancePrevToCurr = xDirIn.Normalise();
-                if (!bCurrWPTooSmall) {
-                    if (fCurrWPRadius - fActorRadius > fDistancePrevToCurr) {
-                        bAllowRemoveBecauseOfInto = true;
-                    } else {
-                        Asura_Navigation::PathPoint xNewPoint;
-                        pxCurrentElt->Data();
-                        xNewPoint.m_usWPID = pxCurrentElt->Data().m_usWPID;
-                        xNewPoint.m_ucLinkIndex = 255;
-                        xNewPoint.m_ucFlags = 0;
-                        xNewPoint.m_xPosition = pxCurrentElt->Data().m_xPosition - xDirIn * (fCurrWPRadius - fActorRadius);
-                        pxPathPoints->InsertBefore(pxCurrentElt, xNewPoint);
-                        bAllowRemoveBecauseOfInto = true;
-                    }
+        xSearchData.m_pxLink = (pxCurrWP != NULL && pxCurrentElt->Data().m_ucLinkIndex != 255) ? &pxCurrWP->GetLink(pxCurrentElt->Data().m_ucLinkIndex) : NULL;
+        xSearchData.m_uNextWPID = pxCurrentElt->Next() ? pxCurrentElt->Next()->Data().m_usWPID : 65535;
+        xSearchData.m_pxNextWP = pxNextWP;
+
+
+
+        float fCurrWPRadius = pxCurrWP != NULL ? pxCurrWP->GetRadius() : 0.0f;
+        bool bCurrWPTooSmall = fCurrWPRadius <= fActorRadius;
+        bool bCurrWPImportant = !WaypointIsValidForRemoval(xSearchData);
+
+
+
+
+        bool bAllowRemoveBecauseOfInto = xPreAnnotateData.m_bDontAddInto;
+        if (!bCurrWPImportant && !xPreAnnotateData.m_bLinkIsImportant && !xPreAnnotateData.m_bDontAddInto) {
+
+            Asura_Vector_3 xDirIn = pxCurrentElt->Data().m_xPosition - pxPrevElt->Data().m_xPosition;
+
+            if (xDirIn.MagnitudeSquared() > 0.0f) {
+
+                float fDistancePrevToCurr = xDirIn.Normalise();
+
+                if (bCurrWPTooSmall) { // RULE-EXCEPTION: R17, the target jumps from here past the rest of the chain (+0x329); lines 3377..3379 have no entry
+
+
+
+                } else if (fCurrWPRadius - fActorRadius > fDistancePrevToCurr) {
+
+                    bAllowRemoveBecauseOfInto = true;
+
+                } else {
+
+
+                    PathPoint xNewPoint;
+                    xNewPoint.m_usWPID = pxCurrentElt->Data().m_usWPID;
+                    xNewPoint.m_ucLinkIndex = 255;
+                    xNewPoint.m_ucFlags = 0;
+                    xNewPoint.m_xPosition = pxCurrentElt->Data().m_xPosition - xDirIn * (fCurrWPRadius - fActorRadius);
+                    pxPathPoints->InsertBefore(pxCurrentElt, xNewPoint);
+                    bAllowRemoveBecauseOfInto = true;
                 }
-                // unrec +0x03E0: jmp 0xb65349
+
+
+            } else {
+
                 bAllowRemoveBecauseOfInto = true;
             }
-            bAddedOutPoint = false;
-            bAllowRemoveBecauseOfOut = false;
-            if (pxNextElt != NULL && !bCurrWPImportant && !(LinkIsValidForRemoval(xSearchData) == 0)) {
-                Asura_Vector_3 xDirOut = pxNextElt->Data().m_xPosition - pxCurrentElt->Data().m_xPosition;
-                // unrec +0x0478: fxch st(1)
-                // unrec +0x047A: fcompi st(1)
-                // unrec +0x047C: fstp st(0)
-                // unrec +0x047E: jbe 0xb6559f
-                fDistanceCurrToNext = xDirOut.Normalise();
-                if (!bCurrWPTooSmall) {
-                    if (fCurrWPRadius - fActorRadius > fDistanceCurrToNext) {
-                        bAllowRemoveBecauseOfOut = true;
-                    } else {
-                        if (pxNextWP != NULL) {
-                            // unrec +0x04EB: fxch st(1)
-                            // unrec +0x04ED: fcompi st(1)
-                            // unrec +0x04EF: fstp st(0)
-                            // unrec +0x04F1: jb 0xb65506
-                            Asura_Navigation::PathPoint xNewPoint;
-                            pxNextElt->Data();
-                            xNewPoint.m_usWPID = pxNextElt->Data().m_usWPID;
-                            xNewPoint.m_ucLinkIndex = 255;
-                            xNewPoint.m_ucFlags = 0;
-                            xNewPoint.m_xPosition = pxCurrentElt->Data().m_xPosition + xDirOut * (fDistanceCurrToNext * 0.5f);
-                            pxPathPoints->InsertAfter(pxCurrentElt, xNewPoint);
-                            xCurrAnnotateData.m_bDontAddInto = true;
-                            bAddedOutPoint = true;
-                            bAllowRemoveBecauseOfOut = true;
-                        } else {
-                            Asura_Navigation::PathPoint xNewPoint;
-                            pxCurrentElt->Data();
-                            xNewPoint.m_usWPID = pxCurrentElt->Data().m_usWPID;
-                            xNewPoint.m_ucLinkIndex = 255;
-                            xNewPoint.m_ucFlags = 0;
-                            xNewPoint.m_xPosition = pxCurrentElt->Data().m_xPosition + xDirOut * (fCurrWPRadius - fActorRadius);
-                            pxPathPoints->InsertAfter(pxCurrentElt, xNewPoint);
-                            bAddedOutPoint = true;
-                            bAllowRemoveBecauseOfOut = true;
-                        }
-                    }
+        }
+
+
+        xCurrAnnotateData.m_bLinkIsImportant = !LinkIsValidForRemoval(xSearchData);
+
+
+
+        bool bAddedOutPoint = false;
+        bool bAllowRemoveBecauseOfOut = false;
+        if (pxNextElt != NULL && !bCurrWPImportant && !xCurrAnnotateData.m_bLinkIsImportant) {
+
+            Asura_Vector_3 xDirOut = pxNextElt->Data().m_xPosition - pxCurrentElt->Data().m_xPosition;
+            if (xDirOut.MagnitudeSquared() > 0.0f) {
+
+                float fDistanceCurrToNext = xDirOut.Normalise();
+
+
+                if (bCurrWPTooSmall) { // RULE-EXCEPTION: R17, the target jumps from here past the rest of the chain (+0x4A0); lines 3419..3422 have no entry
+
+
+
+
+                } else if (fCurrWPRadius - fActorRadius > fDistanceCurrToNext) {
+
+                    bAllowRemoveBecauseOfOut = true;
+
+
+                } else if (pxNextWP != NULL && pxNextWP->GetRadius() - fActorRadius + fCurrWPRadius - fActorRadius >= fDistanceCurrToNext) {
+
+                    PathPoint xNewPoint;
+                    xNewPoint.m_usWPID = pxNextElt->Data().m_usWPID;
+                    xNewPoint.m_ucLinkIndex = 255;
+                    xNewPoint.m_ucFlags = 0;
+                    xNewPoint.m_xPosition = pxCurrentElt->Data().m_xPosition + xDirOut * fDistanceCurrToNext * 0.5f;
+                    pxPathPoints->InsertAfter(pxCurrentElt, xNewPoint);
+                    xCurrAnnotateData.m_bDontAddInto = true;
+                    bAddedOutPoint = true;
+                    bAllowRemoveBecauseOfOut = true;
+
+
+                } else {
+
+                    PathPoint xNewPoint;
+                    xNewPoint.m_usWPID = pxCurrentElt->Data().m_usWPID;
+                    xNewPoint.m_ucLinkIndex = 255;
+                    xNewPoint.m_ucFlags = 0;
+                    xNewPoint.m_xPosition = pxCurrentElt->Data().m_xPosition + xDirOut * (fCurrWPRadius - fActorRadius);
+                    pxPathPoints->InsertAfter(pxCurrentElt, xNewPoint);
+                    bAddedOutPoint = true;
+                    bAllowRemoveBecauseOfOut = true;
                 }
-                // unrec +0x063D: jmp 0xb655a6
+
+
+            } else {
+
                 bAllowRemoveBecauseOfOut = true;
             }
-            if (bAllowRemoveBecauseOfInto && bAllowRemoveBecauseOfOut) {
-                pxToRemove = pxCurrentElt;
-                if (bAddedOutPoint) {
-                    pxCurrentElt = pxCurrentElt->Next()->Next();
-                } else {
-                    pxCurrentElt = pxCurrentElt->Next();
-                }
-                pxPathPoints->Remove(pxToRemove);
-            } else {
-                if (bAddedOutPoint) {
-                    pxCurrentElt = pxCurrentElt->Next()->Next();
-                } else {
-                    pxCurrentElt = pxCurrentElt->Next();
-                }
-            }
-            xPreAnnotateData = xCurrAnnotateData;
-            // unrec +0x06D2: jmp 0xb64fdb
         }
+
+
+        if (bAllowRemoveBecauseOfInto && bAllowRemoveBecauseOfOut) {
+
+            Asura_ListElt<PathPoint> *pxToRemove = pxCurrentElt;
+            if (bAddedOutPoint) {
+
+                pxCurrentElt = pxCurrentElt->Next()->Next();
+
+            } else {
+
+                pxCurrentElt = pxCurrentElt->Next();
+            }
+            pxPathPoints->Remove(pxToRemove);
+
+
+        } else if (bAddedOutPoint) {
+
+            pxCurrentElt = pxCurrentElt->Next()->Next();
+
+
+        } else {
+
+            pxCurrentElt = pxCurrentElt->Next();
+        }
+
+        xPreAnnotateData = xCurrAnnotateData;
     }
     return true;
-} // pdbx: the closing brace's line entry is line 3488
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 // match: 0x00B65960
-// Asura_Navigation::PathSmoothFunctor::PostRefineProcessing
 bool Asura_Navigation::PathSmoothFunctor::PostRefineProcessing()
 {
 
@@ -3499,8 +3499,8 @@ bool Asura_Navigation::PathSmoothFunctor::PostRefineProcessing()
 
     return UpdateLinkIndices();
 } // pdbx: the closing brace's line entry is line 3501
+
 // match: 0x00B659D0
-// Asura_Navigation::PathSmoothFunctor::UpdateLinkIndices
 bool Asura_Navigation::PathSmoothFunctor::UpdateLinkIndices()
 {
     Asura_LinkList_It<Asura_Navigation::PathPoint> xIter(GetPath(), NULL);
@@ -3541,402 +3541,402 @@ bool Asura_Navigation::PathSmoothFunctor::UpdateLinkIndices()
 
 
 
+
 // match: 0x00B65B70
-// Asura_Navigation::PathStripAndSmoothFunctor::BeginIterativeRefine
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathStripAndSmoothFunctor::BeginIterativeRefine()
 {
     m_uIterationStep = 0u;
     return Asura_Navigation::PathSmoothFunctor::BeginIterativeRefine();
 } // pdbx: the closing brace's line entry is line 3550
 // match: 0x00B65BD0
-// stop: incomplete: lifted draft (SIZE 411 vs 442 bytes)
 Asura_Navigation::NavigationFunctor::Status Asura_Navigation::PathStripAndSmoothFunctor::IterateRefine(unsigned int uNumIterations)
 {
-    // pdbx: partial lift (3 of 110 instructions unrecognised)
-    bool bDone;
+
     uNumIterations = Asura_Maths::Max<unsigned int>(uNumIterations, 1);
-    bDone = false;
-    uNumIterations = uNumIterations - 1;
-    while (uNumIterations != 0u && !bDone) {
-        m_uIterationStep = m_uIterationStep + 1;
-        if (m_uIterationStep != 0u) {
-            if (m_uIterationStep != 1u) {
-                // unrec +0x00AB: jmp 0xb65d0c
+
+    bool bDone = false;
+    while (uNumIterations-- && !bDone) {
+
+        switch (m_uIterationStep++) {
+
+            case 0: {
+
                 if (!RemoveRedundantWaypoints()) {
-                    SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
+
+                    SetStatus(STATUS_IN_ERROR);
                     bDone = true;
                 }
-            } else {
+                break;
+            }
+
+            case 1: {
+
                 if (AnnotatePath()) {
 
-                    SetStatus(Asura_Navigation::NavigationFunctor::STATUS_OK);
+                    SetStatus(STATUS_OK);
 
                 } else {
 
-                    SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
+                    SetStatus(STATUS_IN_ERROR);
                 }
 
-                if (GetStatus() == Asura_Navigation::NavigationFunctor::STATUS_OK) {
+                if (GetStatus() == STATUS_OK) {
 
                     PostRefineProcessing();
                 }
 
                 bDone = true;
-                // unrec +0x013A: jmp 0xb65d67
-
-
-
-
-                ASURA_ASSERT(false, "Unknown iteration step in path refiner\n");
-                SetStatus(Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR);
-                bDone = true;
+                break;
             }
 
+            default: {
 
-            // unrec +0x0197: jmp 0xb65c17
-
-            GetStatus();
+                ASURA_ASSERT(false, "Unknown iteration step in path refiner\n");
+                SetStatus(STATUS_IN_ERROR);
+                bDone = true;
+                break;
+            }
         }
     }
+
     return GetStatus();
-} // pdbx: the closing brace's line entry is line 3603
+}
 // match: 0x00B65E00
-// Asura_Navigation::PathStripAndSmoothFunctor::IsBaseOrDerivativeOf
 bool Asura_Navigation::PathStripAndSmoothFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
     return (iSearchFunctorType == AXON_REFINEFUNCTOR_STRIPANDSMOOTH) ? true : Asura_Navigation::PathSmoothFunctor::IsBaseOrDerivativeOf(iSearchFunctorType);
 } // pdbx: the closing brace's line entry is line 3608
 // match: 0x00B65E80
-// stop: incomplete: lifted draft (SIZE 300 vs 280 bytes)
 bool Asura_Navigation::PathStripAndSmoothFunctor::RemoveRedundantWaypoints()
 {
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxBaseElt;
-    Asura_LinkList<Asura_Navigation::PathPoint> *pxPathPoints;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxTargetElt;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxToRemoveElt;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxNextElt;
-    pxPathPoints = GetPath();
-    pxBaseElt = pxPathPoints->Front();
-    while (pxBaseElt != NULL) {
-        while (pxBaseElt->Next()) {
-            while (pxBaseElt->Next()->Next()) {
-                pxTargetElt = pxBaseElt;
-                FindTargetElt(pxBaseElt, pxTargetElt);
-                if (pxTargetElt != pxBaseElt) {
-                    pxBaseElt->Data().m_ucLinkIndex = 255;
-                    pxBaseElt->Data();
-                    pxToRemoveElt = pxBaseElt->Next();
-                    while (pxToRemoveElt != pxTargetElt) {
-                        pxNextElt = pxToRemoveElt->Next();
-                        pxPathPoints->Remove(pxToRemoveElt);
-                        pxToRemoveElt = pxNextElt;
-                    }
-                }
-                pxBaseElt = pxBaseElt->Next();
+
+
+
+
+
+    Asura_LinkList<PathPoint> *pxPathPoints = GetPath();
+
+    Asura_ListElt<PathPoint> *pxBaseElt = pxPathPoints->Front();
+    while (pxBaseElt != NULL && pxBaseElt->Next() && pxBaseElt->Next()->Next()) {
+
+
+        Asura_ListElt<PathPoint> *pxTargetElt = pxBaseElt;
+        FindTargetElt(pxBaseElt, pxTargetElt);
+
+
+        if (pxTargetElt != pxBaseElt) {
+
+
+            pxBaseElt->Data().m_ucLinkIndex = 255;
+
+            Asura_ListElt<PathPoint> *pxToRemoveElt = pxBaseElt->Next();
+            while (pxToRemoveElt != pxTargetElt) {
+
+                Asura_ListElt<PathPoint> *pxNextElt = pxToRemoveElt->Next();
+                pxPathPoints->Remove(pxToRemoveElt);
+                pxToRemoveElt = pxNextElt;
             }
         }
+
+
+        pxBaseElt = pxBaseElt->Next();
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 3646
-
-
-
-
-
+}
 // match: 0x00B65FE0
-// stop: incomplete: lifted draft (SIZE 1286 vs 1622 bytes)
 void Asura_Navigation::PathStripAndSmoothFunctor::FindTargetElt(Asura_ListElt<Asura_Navigation::PathPoint> *pxBaseElt, Asura_ListElt<Asura_Navigation::PathPoint> *&pxTargetElt)
 {
-    // pdbx: partial lift (48 of 353 instructions unrecognised)
-    float fTestDistance;
-    float fMaxDistance;
-    float fPrevTestDistance;
-    float fDistanceIncr;
-    float fRequiredDistance;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxEndElt;
-    const Asura_AI_NavVertex *pxEndWP;
-    Asura_Vector_3 xEndSidewaysOffset;
-    bool bIsFirstPoint;
-    Asura_Vector_3 xBaseSidewaysOffset;
-    const Asura_AI_NavVertex *pxBaseWP;
-    Asura_Vector_3 xBaseUpOffset;
-    Asura_Vector_3 xEndUpOffset;
-    fDistanceIncr = Asura_Maths::Max<float>(5.0f, Asura_AI_Navigation_System::GetMaxWaypointRadius());
-    fMaxDistance = 100.0f;
-    fPrevTestDistance = 0.0f;
-    fTestDistance = fDistanceIncr;
-    while (fMaxDistance > fTestDistance) {
-        fRequiredDistance = fTestDistance;
-        pxEndElt = FindEndElt(pxBaseElt, fTestDistance, fPrevTestDistance);
+
+    const float fDistanceIncr = Asura_Maths::Max<float>(5.0f, Asura_AI_Navigation_System::GetMaxWaypointRadius());
+    const float fMaxDistance = 100.0f;
+
+    float fPrevTestDistance = 0.0f;
+    float fTestDistance = fDistanceIncr;
+    while (fTestDistance < fMaxDistance) {
+
+        const float fRequiredDistance = fTestDistance;
+        Asura_ListElt<PathPoint> *pxEndElt = FindEndElt(pxBaseElt, fTestDistance, fPrevTestDistance);
         if (pxEndElt != NULL) {
-            bIsFirstPoint = pxBaseElt->Prev() == pxBaseElt->Prev();
-            if (!bIsFirstPoint) {
-                pxBaseElt->Data();
-            }
-            pxBaseWP = Asura_AI_Navigation_System::GetWaypoint(pxBaseElt->Data().m_usWPID);
-            (void)(pxBaseWP != NULL);
-            Asura_Vector_3 xBaseNormal(Asura_Vector_3(0.0f, -1.0f, 0.0f));
+
+
+            const bool bIsFirstPoint = pxBaseElt->Prev() == NULL;
+            const Asura_AI_NavVertex *pxBaseWP = bIsFirstPoint ? NULL : Asura_AI_Navigation_System::GetWaypoint(pxBaseElt->Data().m_usWPID);
+            Asura_Vector_3 xBaseNormal(pxBaseWP != NULL ? pxBaseWP->GetNormal() : Asura_Vector_3(0.0f, -1.0f, 0.0f));
+
             Asura_Vector_3 xLineVector = pxEndElt->Data().m_xPosition - pxBaseElt->Data().m_xPosition;
+
+
             Asura_Vector_3 xBaseSideways = xBaseNormal ^ xLineVector;
-            // unrec +0x01AD: push ecx
-            // unrec +0x01AE: fstp dword ptr [esp]
-            xBaseSidewaysOffset = xBaseSideways * GetActorRadius();
-            pxEndElt->Data();
-            pxEndWP = Asura_AI_Navigation_System::GetWaypoint(pxEndElt->Data().m_usWPID);
-            (void)(pxEndWP != NULL);
-            Asura_Vector_3 xEndNormal(Asura_Vector_3(0.0f, -1.0f, 0.0f));
+            xBaseSideways.Normalise();
+            Asura_Vector_3 xBaseSidewaysOffset = xBaseSideways * (GetActorRadius() * 0.5f);
+
+            const Asura_AI_NavVertex *pxEndWP = Asura_AI_Navigation_System::GetWaypoint(pxEndElt->Data().m_usWPID);
+            Asura_Vector_3 xEndNormal(pxEndWP != NULL ? pxEndWP->GetNormal() : Asura_Vector_3(0.0f, -1.0f, 0.0f));
             Asura_Vector_3 xEndSideways = xEndNormal ^ xLineVector;
-            // unrec +0x0272: push ecx
-            // unrec +0x0273: fstp dword ptr [esp]
-            xEndSidewaysOffset = xEndSideways * GetActorRadius();
-            if (!Asura_AI_Navigation_System::LineSegmentIsInWaypointSpace(pxBaseElt->Data().m_xPosition + xBaseSidewaysOffset, pxEndElt->Data().m_xPosition + xEndSidewaysOffset, GetTestParams())) {
-                return;
+            xEndSideways.Normalise();
+            Asura_Vector_3 xEndSidewaysOffset = xEndSideways * (GetActorRadius() * 0.5f);
+
+
+
+            if (!Asura_AI_Navigation_System::LineSegmentIsInWaypointSpace(pxBaseElt->Data().m_xPosition + xBaseSidewaysOffset + xBaseNormal * GetActorHeight() * 0.1f,
+                    pxEndElt->Data().m_xPosition + xEndSidewaysOffset + xEndNormal * GetActorHeight() * 0.1f,
+                    GetTestParams())) {
+
+                break;
             }
-            if (!Asura_AI_Navigation_System::LineSegmentIsInWaypointSpace(pxBaseElt->Data().m_xPosition - xBaseSidewaysOffset, pxEndElt->Data().m_xPosition - xEndSidewaysOffset, GetTestParams())) {
-                return;
+
+            if (!Asura_AI_Navigation_System::LineSegmentIsInWaypointSpace(pxBaseElt->Data().m_xPosition - xBaseSidewaysOffset + xBaseNormal * GetActorHeight() * 0.1f,
+                    pxEndElt->Data().m_xPosition - xEndSidewaysOffset + xEndNormal * GetActorHeight() * 0.1f,
+                    GetTestParams())) {
+
+                break;
             }
-            // unrec +0x045C: push ecx
-            // unrec +0x045D: fstp dword ptr [esp]
-            xBaseUpOffset = xBaseNormal * GetActorHeight();
-            // unrec +0x0477: push ecx
-            // unrec +0x0478: fstp dword ptr [esp]
-            xEndUpOffset = xEndNormal * GetActorHeight();
-            if (!Asura_AI_Navigation_System::LineSegmentIsInWaypointSpace(pxBaseElt->Data().m_xPosition + xBaseUpOffset, pxEndElt->Data().m_xPosition + xEndUpOffset, GetTestParams())) {
-                return;
+
+
+            Asura_Vector_3 xBaseUpOffset = xBaseNormal * GetActorHeight();
+            Asura_Vector_3 xEndUpOffset = xEndNormal * GetActorHeight();
+
+            if (!Asura_AI_Navigation_System::LineSegmentIsInWaypointSpace(pxBaseElt->Data().m_xPosition + xBaseUpOffset,
+                    pxEndElt->Data().m_xPosition + xEndUpOffset,
+                    GetTestParams())) {
+
+                break;
             }
+
             pxTargetElt = pxEndElt;
-            if (fRequiredDistance > fTestDistance) {
-                return;
+
+
+            if (fTestDistance < fRequiredDistance) {
+
+                break;
             }
+
             fPrevTestDistance = fTestDistance;
-            fTestDistance = fTestDistance + fDistanceIncr;
+            fTestDistance += fDistanceIncr;
+
         } else {
-            return;
+
+            break;
         }
     }
-} // pdbx: the closing brace's line entry is line 3723
-
-
-
-
-
+}
 
 
 // match: 0x00B668D0
-// stop: incomplete: lifted draft (SIZE 556 vs 548 bytes)
 Asura_ListElt<Asura_Navigation::PathPoint> *Asura_Navigation::PathStripAndSmoothFunctor::FindEndElt(Asura_ListElt<Asura_Navigation::PathPoint> *pxBeginElt, float &fDistance, const float fPrevDistance)
 {
-    float fRequiredDistance;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxResultElt;
-    const Asura_AI_NavVertex *pxBeginWP;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxEndElt;
-    const Asura_AI_NavVertex *pxEndWP;
-    const Asura_AI_NavConnection *pxLink;
-    Asura_Navigation::NavigationFunctor::RunningSearchData xSearchData;
-    fRequiredDistance = fDistance;
+
+
+
+    RunningSearchData xSearchData;
+
+    const float fRequiredDistance = fDistance;
     fDistance = 0.0f;
-    pxResultElt = NULL;
-    pxBeginElt->Data();
-    pxBeginWP = Asura_AI_Navigation_System::GetWaypoint(pxBeginElt->Data().m_usWPID);
-    pxEndElt = pxBeginElt->Next();
-    while (pxEndElt != NULL && fRequiredDistance > fDistance) {
-        if (pxBeginWP != NULL) {
-            pxEndElt->Data();
-        }
-        pxLink = NULL;
-        pxEndElt->Data();
-        pxEndWP = Asura_AI_Navigation_System::GetWaypoint(pxEndElt->Data().m_usWPID);
-        fDistance = (pxEndElt->Data().m_xPosition - pxBeginElt->Data().m_xPosition).Magnitude() + fDistance;
-        if (fDistance >= fPrevDistance && pxEndWP != NULL) {
-            pxEndElt->Data();
-            xSearchData.m_uCurrentWPID = pxEndElt->Data().m_usWPID;
-            xSearchData.m_pxCurrentWP = pxEndWP;
-            if (!WaypointIsValidForRemoval(xSearchData)) {
-                break;
-            }
-            if (pxLink != NULL) {
-                pxBeginElt->Data();
-                xSearchData.m_uCurrentWPID = pxBeginElt->Data().m_usWPID;
-                xSearchData.m_pxCurrentWP = pxBeginWP;
-                xSearchData.m_pxLink = pxLink;
-                pxEndElt->Data();
-                xSearchData.m_uNextWPID = pxEndElt->Data().m_usWPID;
-                xSearchData.m_pxNextWP = pxEndWP;
-                if (!LinkIsValidForRemoval(xSearchData)) {
+
+    Asura_ListElt<PathPoint> *pxResultElt = NULL;
+
+    const Asura_AI_NavVertex *pxBeginWP = Asura_AI_Navigation_System::GetWaypoint(pxBeginElt->Data().m_usWPID);
+    Asura_ListElt<PathPoint> *pxEndElt = pxBeginElt->Next();
+    while (pxEndElt != NULL && fDistance < fRequiredDistance) {
+
+        const Asura_AI_NavConnection *pxLink = pxBeginWP != NULL ? pxBeginWP->GetLinkTo(pxEndElt->Data().m_usWPID) : NULL;
+        const Asura_AI_NavVertex *pxEndWP = Asura_AI_Navigation_System::GetWaypoint(pxEndElt->Data().m_usWPID);
+
+
+        fDistance += (pxEndElt->Data().m_xPosition - pxBeginElt->Data().m_xPosition).Magnitude();
+        if (fDistance >= fPrevDistance) {
+
+            if (pxEndWP != NULL) {
+
+                xSearchData.m_uCurrentWPID = pxEndElt->Data().m_usWPID;
+                xSearchData.m_pxCurrentWP = pxEndWP;
+                if (!WaypointIsValidForRemoval(xSearchData)) {
+
                     break;
+                }
+
+                if (pxLink != NULL) {
+
+                    xSearchData.m_uCurrentWPID = pxBeginElt->Data().m_usWPID;
+                    xSearchData.m_pxCurrentWP = pxBeginWP;
+                    xSearchData.m_pxLink = pxLink;
+                    xSearchData.m_uNextWPID = pxEndElt->Data().m_usWPID;
+                    xSearchData.m_pxNextWP = pxEndWP;
+                    if (!LinkIsValidForRemoval(xSearchData)) {
+
+                        break;
+                    }
                 }
             }
         }
+
+
         pxResultElt = pxEndElt;
         pxBeginElt = pxEndElt;
         pxBeginWP = pxEndWP;
         pxEndElt = pxEndElt->Next();
     }
+
     return pxResultElt;
-} // pdbx: the closing brace's line entry is line 3782
-
-
-
-
-
-
+}
 // match: 0x00B66B80
 float Asura_Navigation::GetPathLength(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath)
 {
     return Asura_Navigation::GetPathLengthAfter(xPath.Front());
 } // pdbx: the closing brace's line entry is line 3787
 // match: 0x00B66BE0
-// stop: incomplete: lifted draft (SIZE 160 vs 194 bytes)
 float Asura_Navigation::GetPathLengthAfter(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint)
 {
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxElt;
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxNextElt;
-    float fLength;
-    fLength = 0.0f;
-    pxElt = pxPathPoint;
-    (void)(pxPathPoint != NULL);
-    pxNextElt = NULL;
+    float fLength = 0.0f;
+    const Asura_ListElt<PathPoint> *pxElt = pxPathPoint;
+    const Asura_ListElt<PathPoint> *pxNextElt = pxPathPoint != NULL ? pxPathPoint->Next() : NULL;
     while (pxElt != NULL && pxNextElt != NULL) {
-        fLength = (pxNextElt->Data().m_xPosition - pxElt->Data().m_xPosition).Magnitude() + fLength;
+
+        fLength += (pxNextElt->Data().m_xPosition - pxElt->Data().m_xPosition).Magnitude();
+
         pxElt = pxNextElt;
         pxNextElt = pxNextElt->Next();
     }
+
     return fLength;
-} // pdbx: the closing brace's line entry is line 3803
+}
 // match: 0x00B66CE0
-// stop: incomplete: lifted draft (SIZE 339 vs 371 bytes)
 float Asura_Navigation::GetPathLengthAfter(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint, const Asura_Vector_3 &xPosition)
 {
-    bool bIsDestination;
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxElt;
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxNextElt;
-    float fLength;
-    pxElt = pxPathPoint;
-    (void)(pxPathPoint != NULL);
-    pxNextElt = NULL;
+    const Asura_ListElt<PathPoint> *pxElt = pxPathPoint;
+    const Asura_ListElt<PathPoint> *pxNextElt = pxPathPoint != NULL ? pxPathPoint->Next() : NULL;
     if (pxNextElt == NULL) {
+
         return 0.0f;
     }
+
     Asura_Vector_3 xPositionOnPath;
-    Asura_Navigation::GetNearestPositionOnPath(pxPathPoint, xPosition, 0.0f, xPositionOnPath, bIsDestination, NULL);
-    fLength = (pxNextElt->Data().m_xPosition - xPositionOnPath).Magnitude();
+    bool bIsDestination;
+    GetNearestPositionOnPath(pxPathPoint, xPosition, 0.0f, xPositionOnPath, bIsDestination, NULL);
+
+    float fLength = (pxNextElt->Data().m_xPosition - xPositionOnPath).Magnitude();
     pxElt = pxNextElt;
     pxNextElt = pxNextElt->Next();
     while (pxElt != NULL && pxNextElt != NULL) {
-        fLength = (pxNextElt->Data().m_xPosition - pxElt->Data().m_xPosition).Magnitude() + fLength;
+
+        fLength += (pxNextElt->Data().m_xPosition - pxElt->Data().m_xPosition).Magnitude();
+
         pxElt = pxNextElt;
         pxNextElt = pxNextElt->Next();
     }
+
     return fLength;
-} // pdbx: the closing brace's line entry is line 3830
+}
+
+
 
 
 
 
 
 // match: 0x00B66EB0
-// stop: incomplete: lifted draft (SIZE 880 vs 962 bytes)
 void Asura_Navigation::UpdateNearestPositionOnPath(const Asura_ListElt<Asura_Navigation::PathPoint> *&pxCurrentPathPoint, const Asura_Vector_3 &xPosition, float fLookAheadDistance, Asura_Vector_3 &xPathPosition, bool &bIsDestination, const Asura_ListElt<Asura_Navigation::PathPoint> **pxPathPoint)
 {
-    // pdbx: partial lift (4 of 231 instructions unrecognised)
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxStartElt;
-    float fSearchClosestPointExtraDistance;
-    float fDistanceToCurrPathPointSq;
-    float fLeastDistanceSq;
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxEndElt;
-    float fDistanceSq;
-    float fToSegmentEnd;
     if (pxCurrentPathPoint == NULL) {
+
         xPathPosition = xPosition;
-        bIsDestination = true;
-        return;
-    } else {
+        bIsDestination = true; return;
+    } else
+
         if (!pxCurrentPathPoint->Next()) {
+
             xPathPosition = pxCurrentPathPoint->Data().m_xPosition;
             bIsDestination = true;
             return;
         }
-    }
-    fLeastDistanceSq = LargeFloat;
-    pxStartElt = pxCurrentPathPoint;
-    pxEndElt = pxStartElt->Next();
-    fSearchClosestPointExtraDistance = 0.0f;
-    fDistanceToCurrPathPointSq = (xPosition - pxStartElt->Data().m_xPosition).MagnitudeSquared();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    float fLeastDistanceSq = LargeFloat;
+    const Asura_ListElt<PathPoint> *pxStartElt = pxCurrentPathPoint;
+    const Asura_ListElt<PathPoint> *pxEndElt = pxStartElt->Next();
+    float fSearchClosestPointExtraDistance = 0.0f;
+
+    float fDistanceToCurrPathPointSq = (xPosition - pxStartElt->Data().m_xPosition).MagnitudeSquared();
+
     while (pxStartElt != NULL && pxEndElt != NULL) {
+
         Asura_Vector_3 xNearestPosition;
         Asura_Maths::GetNearestPointOnLineSegment<Asura_Vector_3>(pxStartElt->Data().m_xPosition, pxEndElt->Data().m_xPosition, xPosition, xNearestPosition);
-        fDistanceSq = (xNearestPosition - xPosition).MagnitudeSquared();
-        if (fLeastDistanceSq >= fDistanceSq) {
+        const float fDistanceSq = (xNearestPosition - xPosition).MagnitudeSquared();
+        if (fDistanceSq <= fLeastDistanceSq) {
+
             fLeastDistanceSq = fDistanceSq;
             xPathPosition = xNearestPosition;
             pxCurrentPathPoint = pxStartElt;
             fSearchClosestPointExtraDistance = 0.0f;
-        } else {
-            if (dbg_fExtraNearestPositionDistanceToLookAhead > fSearchClosestPointExtraDistance) {
-                fSearchClosestPointExtraDistance = (pxEndElt->Data().m_xPosition - pxStartElt->Data().m_xPosition).Magnitude() + fSearchClosestPointExtraDistance;
-            } else {
-                if (fDistanceSq > fDistanceToCurrPathPointSq) {
-                    break;
-                }
-            }
+
+        } else if (fSearchClosestPointExtraDistance < dbg_fExtraNearestPositionDistanceToLookAhead) {
+
+            fSearchClosestPointExtraDistance += (pxEndElt->Data().m_xPosition - pxStartElt->Data().m_xPosition).Magnitude();
+
+        } else if (fDistanceSq > fDistanceToCurrPathPointSq) {
+
+            break;
         }
+
         pxStartElt = pxEndElt;
         pxEndElt = pxEndElt->Next();
     }
+
     pxStartElt = pxCurrentPathPoint;
     pxEndElt = pxStartElt->Next();
     while (pxStartElt != NULL && pxEndElt != NULL && fLookAheadDistance > 0.0f) {
+
         Asura_Vector_3 xSegmentVector = pxEndElt->Data().m_xPosition - pxStartElt->Data().m_xPosition;
-        fToSegmentEnd = (pxEndElt->Data().m_xPosition - xPathPosition).Magnitude();
-        // unrec +0x025A: fstp dword ptr [esp]
-        // unrec +0x0267: call 0xaf94e1
-        // unrec +0x026C: push eax
-        // unrec +0x0270: call 0xb1919c
-        fLookAheadDistance = fLookAheadDistance - fToSegmentEnd;
+        xSegmentVector.Normalise();
+        const float fToSegmentEnd = (pxEndElt->Data().m_xPosition - xPathPosition).Magnitude();
+
+        xPathPosition += xSegmentVector * Asura_Maths::Min<float>(fLookAheadDistance, fToSegmentEnd);
+        fLookAheadDistance -= fToSegmentEnd;
+
         if (fLookAheadDistance > 0.0f) {
+
             pxStartElt = pxEndElt;
             pxEndElt = pxEndElt->Next();
         }
     }
+
+
     if (pxPathPoint != NULL) {
+
         *pxPathPoint = pxStartElt;
     }
+
+
     while (pxStartElt != NULL && pxEndElt != NULL) {
+
         pxStartElt = pxEndElt;
         pxEndElt = pxEndElt->Next();
     }
+
     ASURA_ASSERT(pxStartElt, "Asura_Navigation::UpdateNearestPositionOnPath - algorithm error");
-    bIsDestination = xPathPosition.ApproximatelyEquals(pxStartElt->Data().m_xPosition, 9.99999997e-07f);
-} // pdbx: the closing brace's line entry is line 3939
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    bIsDestination = xPathPosition.ApproximatelyEquals(pxStartElt->Data().m_xPosition, 0.000001f);
+}
 
 
 
@@ -3953,49 +3953,50 @@ void Asura_Navigation::GetNearestPositionOnPath(const Asura_ListElt<Asura_Naviga
 
 
 
+
 // match: 0x00B675A0
-// stop: incomplete: lifted draft (SIZE 1071 vs 1091 bytes)
 void Asura_Navigation::UpdateNearestPositionOnPath(const Asura_ListElt<Asura_Navigation::PathPoint> *&pxCurrentPathPoint, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, float fLookAheadDistance, Asura_Vector_3 &xPathPosition, bool &bIsDestination, const Asura_ListElt<Asura_Navigation::PathPoint> **pxPathPoint)
 {
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxStartElt;
-    float fSearchClosestPointExtraDistance;
-    float fLeastDistanceSq;
-    const Asura_ListElt<Asura_Navigation::PathPoint> *pxEndElt;
-    float fDistanceSq;
-    float fMin;
-    float fToSegmentEnd;
-    float fScalingValue;
     if (pxCurrentPathPoint == NULL) {
+
         xPathPosition = xPosition;
-        bIsDestination = true;
-        return;
-    } else {
+        bIsDestination = true; return;
+    } else
+
         if (!pxCurrentPathPoint->Next()) {
+
             xPathPosition = pxCurrentPathPoint->Data().m_xPosition;
             bIsDestination = true;
             return;
         }
-    }
-    fLeastDistanceSq = LargeFloat;
-    pxStartElt = pxCurrentPathPoint;
-    pxEndElt = pxStartElt->Next();
-    fSearchClosestPointExtraDistance = 0.0f;
+
+    float fLeastDistanceSq = LargeFloat;
+    const Asura_ListElt<PathPoint> *pxStartElt = pxCurrentPathPoint;
+    const Asura_ListElt<PathPoint> *pxEndElt = pxStartElt->Next();
+
+    float fSearchClosestPointExtraDistance = 0.0f;
+
     while (pxStartElt != NULL && pxEndElt != NULL) {
+
         Asura_Vector_3 xNearestPosition;
         Asura_Maths::GetNearestPointOnLineSegment<Asura_Vector_3>(pxStartElt->Data().m_xPosition, pxEndElt->Data().m_xPosition, xPosition, xNearestPosition);
-        fDistanceSq = (xNearestPosition - xPosition).MagnitudeSquared();
-        if (fLeastDistanceSq >= fDistanceSq) {
+        const float fDistanceSq = (xNearestPosition - xPosition).MagnitudeSquared();
+        if (fDistanceSq <= fLeastDistanceSq) {
+
             fLeastDistanceSq = fDistanceSq;
             xPathPosition = xNearestPosition;
             pxCurrentPathPoint = pxStartElt;
             fSearchClosestPointExtraDistance = 0.0f;
+
+        } else if (fSearchClosestPointExtraDistance < dbg_fExtraNearestPositionDistanceToLookAhead) {
+
+            fSearchClosestPointExtraDistance += (pxEndElt->Data().m_xPosition - pxStartElt->Data().m_xPosition).Magnitude();
+
         } else {
-            if (dbg_fExtraNearestPositionDistanceToLookAhead > fSearchClosestPointExtraDistance) {
-                fSearchClosestPointExtraDistance = (pxEndElt->Data().m_xPosition - pxStartElt->Data().m_xPosition).Magnitude() + fSearchClosestPointExtraDistance;
-            } else {
-                break;
-            }
+
+            break;
         }
+
         pxStartElt = pxEndElt;
         pxEndElt = pxEndElt->Next();
     }
@@ -4006,17 +4007,17 @@ void Asura_Navigation::UpdateNearestPositionOnPath(const Asura_ListElt<Asura_Nav
     while (pxStartElt != NULL && pxEndElt != NULL && fLookAheadDistance > 0.0f) {
 
         Asura_Vector_3 xSegmentVector = pxEndElt->Data().m_xPosition - pxStartElt->Data().m_xPosition;
-
-        fToSegmentEnd = (pxEndElt->Data().m_xPosition - xPathPosition).Magnitude();
+        xSegmentVector.Normalise();
+        const float fToSegmentEnd = (pxEndElt->Data().m_xPosition - xPathPosition).Magnitude();
 
         Asura_Vector_3 xToSegmentEndVector = pxEndElt->Data().m_xPosition - xPosition;
+        xToSegmentEndVector.Normalise();
 
+        const float fScalingValue = 2.0f - xForwardVector * xToSegmentEndVector;
+        float fMin = Asura_Maths::Min<float>(fLookAheadDistance, fToSegmentEnd * fScalingValue);
 
-        fScalingValue = 2.0f - xForwardVector * xToSegmentEndVector;
-        fMin = Asura_Maths::Min<float>(fLookAheadDistance, fToSegmentEnd * fScalingValue);
-
-        xPathPosition += xSegmentVector * fMin / fScalingValue;
-        fLookAheadDistance = fLookAheadDistance - fToSegmentEnd * fScalingValue;
+        xPathPosition += xSegmentVector * (fMin / fScalingValue);
+        fLookAheadDistance -= fToSegmentEnd * fScalingValue;
 
         if (fLookAheadDistance > 0.0f) {
 
@@ -4039,9 +4040,8 @@ void Asura_Navigation::UpdateNearestPositionOnPath(const Asura_ListElt<Asura_Nav
     }
 
     ASURA_ASSERT(pxStartElt, "Asura_Navigation::UpdateNearestPositionOnPath - algorithm error");
-    bIsDestination = xPathPosition.ApproximatelyEquals(pxStartElt->Data().m_xPosition, 9.99999997e-07f);
+    bIsDestination = xPathPosition.ApproximatelyEquals(pxStartElt->Data().m_xPosition, 0.000001f);
 }
-
 
 
 
@@ -4056,96 +4056,100 @@ void Asura_Navigation::GetNearestPositionOnPath(const Asura_ListElt<Asura_Naviga
     Asura_Navigation::UpdateNearestPositionOnPath(pxPathPointCopy, xPosition, xOrientation, fLookAheadDistance, xPathPosition, bIsDestination, pxPathPoint);
 } // pdbx: the closing brace's line entry is line 4056
 
+
 // match: 0x00B67C40
-// stop: incomplete: lifted draft (SIZE 248 vs 313 bytes)
 void Asura_Navigation::RenderPath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath, unsigned int uOverridePPColourValue)
 {
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxCurrElt;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxNextElt;
-    pxCurrElt = xPath.Front();
+    Asura_ListElt<PathPoint> *pxCurrElt = xPath.Front();
     if (pxCurrElt != NULL) {
-        (void)(uOverridePPColourValue != 0u);
-        Asura_DebugLineRender::AddCross(pxCurrElt->Data().m_xPosition, Asura_AI_Navigation_System::GetPathPointColour(pxCurrElt->Data()), 1.0f);
+
+        Asura_DebugLineRender::AddCross(pxCurrElt->Data().m_xPosition,
+            uOverridePPColourValue ? uOverridePPColourValue : Asura_AI_Navigation_System::GetPathPointColour(pxCurrElt->Data()), 1.0f);
+
     } else {
+
         return;
     }
-    pxNextElt = pxCurrElt->Next();
+
+    Asura_ListElt<PathPoint> *pxNextElt = pxCurrElt->Next();
     while (pxNextElt != NULL) {
 
-        Asura_DebugLineRender::AddArrow(pxCurrElt->Data().m_xPosition, pxNextElt->Data().m_xPosition, 0xFFFFFFFFu, 0.125f, 0.0f);
+        Asura_DebugLineRender::AddArrow(pxCurrElt->Data().m_xPosition, pxNextElt->Data().m_xPosition, 0xFFFFFFFF, 0.125f, 0.0f);
+        Asura_DebugLineRender::AddCross(pxNextElt->Data().m_xPosition,
+            uOverridePPColourValue ? uOverridePPColourValue : Asura_AI_Navigation_System::GetPathPointColour(pxCurrElt->Data()), 1.0f);
 
-        (void)(uOverridePPColourValue != 0u);
-        Asura_DebugLineRender::AddCross(pxNextElt->Data().m_xPosition, Asura_AI_Navigation_System::GetPathPointColour(pxCurrElt->Data()), 1.0f);
         pxCurrElt = pxNextElt;
         pxNextElt = pxNextElt->Next();
     }
-} // pdbx: the closing brace's line entry is line 4084
-
+}
 // match: 0x00B67E00
-// stop: incomplete: lifted draft (SIZE 254 vs 302 bytes)
 void Asura_Navigation::RenderPathWPs(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath, unsigned int uARGB)
 {
-    // pdbx: partial lift (5 of 55 instructions unrecognised)
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxCurrElt;
-    const Asura_AI_NavVertex *pxWP;
-    pxCurrElt = xPath.Front();
+    Asura_ListElt<PathPoint> *pxCurrElt = xPath.Front();
     while (pxCurrElt != NULL) {
-        pxCurrElt->Data();
-        pxWP = Asura_AI_Navigation_System::GetWaypoint(pxCurrElt->Data().m_usWPID);
+
+        const Asura_AI_NavVertex *pxWP = Asura_AI_Navigation_System::GetWaypoint(pxCurrElt->Data().m_usWPID);
         if (pxWP != NULL) {
+
             Asura_Matrix_3x3 xWPOrientM;
-            Asura_Maths::OrientationFromNormal(xWPOrientM, pxWP->GetNormal().operator-());
+            Asura_Maths::OrientationFromNormal(xWPOrientM, -pxWP->GetNormal());
             Asura_Quat xWPOrientQ;
             xWPOrientQ.FromMatrix(xWPOrientM);
-            // unrec +0x009D: push ecx
-            // unrec +0x009E: fstp dword ptr [esp]
-            // unrec +0x00A9: push ecx
-            // unrec +0x00AA: fstp dword ptr [esp]
-            // unrec +0x00BA: call 0xaef6d5
+            Asura_DebugLineRender::AddCylinder(pxWP->GetPosition(), xWPOrientQ, pxWP->GetRadius(), pxWP->GetRadius(), uARGB, 8);
         }
         pxCurrElt = pxCurrElt->Next();
     }
-} // pdbx: the closing brace's line entry is line 4102
+}
+
+
 // match: 0x00B68060
 void *Asura_Navigation::AllocatePathPointNode()
 {
     return Asura_Navigation::s_pxPathPointsMempool->Allocate();
 } // pdbx: the closing brace's line entry is line 4109
 // match: 0x00B680B0
-// stop: incomplete: lifted draft (SIZE 1295 vs 1334 bytes)
 bool Asura_Navigation::ValidatePath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPathToTest)
 {
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint;
-    Asura_ListElt<Asura_Navigation::PathPoint> *pxFastTraverser;
-    if (!xPathToTest.Front()) {
-        return true;
-    }
+    if (!xPathToTest.Front()) { return true; }
     if (!xPathToTest.Back()) {
+
         ASURA_ASSERT(false, "Path Validation Error: Path has valid first point, but last point is missing.\n");
         return false;
     }
+
     if (xPathToTest.Front()->Prev()) {
+
         ASURA_ASSERT(false, "Path Validation Error: First path point has a valid previous pointer!\n");
         return false;
     }
+
     if (xPathToTest.Back()->Next()) {
+
         ASURA_ASSERT(false, "Path Validation Error: Last path point has a valid next pointer.\n");
         return false;
     }
-    pxPathPoint = xPathToTest.Front();
-    pxFastTraverser = pxPathPoint->Next();
+
+    Asura_ListElt<PathPoint> *pxPathPoint = xPathToTest.Front();
+    Asura_ListElt<PathPoint> *pxFastTraverser = pxPathPoint->Next();
     while (pxPathPoint != NULL) {
-        if (!Asura_Navigation::s_pxPathPointsMempool->AllocatedThisMemory(pxPathPoint)) {
+
+        if (!s_pxPathPointsMempool->AllocatedThisMemory(pxPathPoint)) {
+
             ASURA_ASSERT(false, "Path Validation Error: Path point not allocated from mempool.\n");
             return false;
         }
+
         if (!pxPathPoint->Prev()) {
+
             if (pxPathPoint != xPathToTest.Front()) {
+
                 ASURA_ASSERT(false, "Path Validation Error: NULL previous pointer in mid-path pathpoint.\n");
                 return false;
             }
+
         } else {
-            if (!Asura_Navigation::s_pxPathPointsMempool->AllocatedThisMemory(pxPathPoint->Prev())) {
+
+            if (!s_pxPathPointsMempool->AllocatedThisMemory(pxPathPoint->Prev())) {
 
                 ASURA_ASSERT(false, "Path Validation Error: Previous node not allocated from mempool.\n");
                 return false;
@@ -4168,7 +4172,7 @@ bool Asura_Navigation::ValidatePath(const Asura_LinkList<Asura_Navigation::PathP
 
         } else {
 
-            if (!Asura_Navigation::s_pxPathPointsMempool->AllocatedThisMemory(pxPathPoint->Next())) {
+            if (!s_pxPathPointsMempool->AllocatedThisMemory(pxPathPoint->Next())) {
 
                 ASURA_ASSERT(false, "Path Validation Error: Next node not allocated from mempool.\n ");
                 return false;
@@ -4189,17 +4193,13 @@ bool Asura_Navigation::ValidatePath(const Asura_LinkList<Asura_Navigation::PathP
 
         pxPathPoint = pxPathPoint->Next();
         if (pxFastTraverser != NULL) {
-            (void)(pxFastTraverser->Next());
-            pxFastTraverser = NULL;
+
+            pxFastTraverser = pxFastTraverser->Next() ? pxFastTraverser->Next()->Next() : NULL;
         }
     }
+
     return true;
 }
-
-
-
-
-
 // match: 0x00B68800
 bool Asura_Navigation::IsPointInPath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPathToTest, const Asura_ListElt<Asura_Navigation::PathPoint> *pxPointToTest)
 {

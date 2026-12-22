@@ -702,15 +702,15 @@ void Asura_Container_System::UpdateCulling()
 }
 
 
+
 // match: 0x00EEDD90
-// stop: Asura_Collection_BinaryTree takes the Asura_Container_Handle key (and data) by value; the target passes them by const reference
 Asura_Container_Handle Asura_Container_System::RegisterClientInstanceInterface(Asura_ContainerInterface_ClientInstance &xInterface)
 {
 
     s_xCurrentClientInstanceInterfaceHandle++;
 
 
-    while (!s_xClientInstanceInterfaces.Insert(s_xCurrentClientInstanceInterfaceHandle, Asura_ReferenceWrapper<Asura_ContainerInterface_ClientInstance>(xInterface))) {
+    while (!s_xClientInstanceInterfaces.Insert(s_xCurrentClientInstanceInterfaceHandle, xInterface)) {
 
         s_xCurrentClientInstanceInterfaceHandle++;
     }
