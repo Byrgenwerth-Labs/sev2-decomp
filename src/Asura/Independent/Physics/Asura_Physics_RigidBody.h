@@ -473,8 +473,8 @@ inline void Asura_Physics_RigidBodyInstance::ApplyVelocityChangeAtRelativePositi
         m_xBodyState.m_xAngularVelocity += ((xRel ^ xDelta) * GetInvInertiaTensorDiagonal()) / GetInvMass(true);
     }
 }
+
 // match: 0x010FBB40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Physics_RigidBodyInstance::ApplyImpulseAtRelativePosition(const Asura_AVector3 &xRel, const Asura_AVector3 &xImpulse)
 {
     m_xBodyState.m_xLinearVelocity += xImpulse * GetInvMass(true);

@@ -278,8 +278,8 @@ const Asura_Bounding_Box &Asura_Physics_Object::GetBoundingBox() const
     ASURA_ASSERT(m_pxRigidBodyInstance, "Fatal error: Rigid body instance not allocated!");
     return m_pxRigidBodyInstance->m_xBoundingBox;
 }
-
 // match: 0x010F9EA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Object::SetPosition(const Asura_Vector_3 &xPosition)
 {
     ASURA_ASSERT(m_pxRigidBodyInstance, "Fatal error: Rigid body instance not allocated!");
