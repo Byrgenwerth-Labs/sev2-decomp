@@ -390,8 +390,8 @@ void Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE eState)
         ASURA_ASSERT(false, "can't change to same state");
         return;
     }
-    ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-    ASURA_OUTPUT_TO_DEBUGGER("state = %s\n", MatchmakingStateToString(eState));
+    ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("state = %s\n", MatchmakingStateToString(eState));
+
     Asura_Matchmaking_System::s_ePreviousMatchmakingState = Asura_Matchmaking_System::s_eMatchmakingState;
     Asura_Matchmaking_System::s_eMatchmakingState = eState;
     switch (Asura_Matchmaking_System::s_eMatchmakingState) {
@@ -483,21 +483,21 @@ void Asura_Matchmaking_System::ExecuteState_Searching()
 {
     if (Asura_Lobby_System::GetSearchState() == ASURA_LOBBY_SEARCHSTATE_SEARCH_COMPLETE) {
         Asura_Matchmaking_System::s_uSearchResultsTimestamp = Asura_Timers::GetMSecsSinceStart();
-        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-        ASURA_OUTPUT_TO_DEBUGGER("Got %u search results\n", Asura_Lobby_System::GetNumSearchResults());
-        if (Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1 < 1u && Asura_Lobby_System::GetNumSearchResults() < Asura_Matchmaking_System::s_uMinSearchResults) {
-            if (Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex] < Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1]) {
-                Asura_Matchmaking_System::s_uSkillThreshold = Asura_Matchmaking_System::s_auSkillThresholds[++Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex];
-                Asura_Matchmaking_System::PerformSearch();
-                return;
-            }
+        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Got %u search results\n", Asura_Lobby_System::GetNumSearchResults());
+
+        if (Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1 < 1u && Asura_Lobby_System::GetNumSearchResults() < Asura_Matchmaking_System::s_uMinSearchResults
+        && Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex] < Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1]) {
+            Asura_Matchmaking_System::s_uSkillThreshold = Asura_Matchmaking_System::s_auSkillThresholds[++Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex];
+            Asura_Matchmaking_System::PerformSearch();
+        } else {
+
+
+            const unsigned int uNumResults = Asura_Lobby_System::GetNumSearchResults();
+            Asura_Matchmaking_System::NotifyEvents_Internal(ASURA_MATCHMAKING_EVENT_SEARCH_COMPLETE, &uNumResults, true);
+            Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_CHOOSING);
         }
-        const unsigned int uNumResults = Asura_Lobby_System::GetNumSearchResults();
-        Asura_Matchmaking_System::NotifyEvents_Internal(ASURA_MATCHMAKING_EVENT_SEARCH_COMPLETE, &uNumResults, true);
-        Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_CHOOSING);
     }
 }
-
 
 
 
@@ -573,8 +573,8 @@ void Asura_Matchmaking_System::ExecuteState_PromptingToCreate()
         const int iHostScore = Asura_Matchmaking_System::s_pxHostCalculator->GetScore();
         if (iHostScore < Asura_Matchmaking_System::s_iHostScoreThreshold) {
             if (!Asura_Matchmaking_System::GetForceHost()) {
-                __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-                __Asura_OutputToDebugger("Host Score too low (%d < %d)\n", iHostScore, Asura_Matchmaking_System::s_iHostScoreThreshold);
+                ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Host Score too low (%d < %d)\n", iHostScore, Asura_Matchmaking_System::s_iHostScoreThreshold);
+
                 Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_WAITING_TO_SEARCH);
                 return;
             }
@@ -760,8 +760,8 @@ void Asura_Matchmaking_System::ExecuteState_Waiting()
         }
     }
     if (Asura_Lobby_System::IsHost()) {
-        __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-        __Asura_OutputToDebugger("taking over matchmaking due to host migration\n");
+        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("taking over matchmaking due to host migration\n");
+
         Asura_Matchmaking_System::s_fHostingAttemptTime = 0.0f;
         Asura_Matchmaking_System::s_uPrevNumPlayers = 0u;
         Asura_Matchmaking_System::s_fTimeSinceAnyoneJoined = 0.0f;
@@ -808,8 +808,8 @@ void Asura_Matchmaking_System::EnterState_Finished()
 // match: 0x010BA8E0
 void Asura_Matchmaking_System::PerformSearch()
 {
-    ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-    ASURA_OUTPUT_TO_DEBUGGER("Perform Search with Skill threshold = %u\n", Asura_Matchmaking_System::s_uSkillThreshold);
+    ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Perform Search with Skill threshold = %u\n", Asura_Matchmaking_System::s_uSkillThreshold);
+
     Asura_Lobby_SearchCriterion axSearchFilters[ASURA_LOBBY_MAX_SEARCH_CRITERIA];
     unsigned int uNumSearchFilters = 0u;
     Asura_Matchmaking_System::Project_SetSearchFilters(Asura_Matchmaking_System::s_uSkillThreshold, axSearchFilters, uNumSearchFilters);
@@ -825,8 +825,8 @@ unsigned int Asura_Matchmaking_System::PickBestLobby()
     const unsigned int uCurrentNumberOfPlayers = Asura_Lobby_System::GetNumPlayers();
     const unsigned int uNumSearchResults = Asura_Lobby_System::GetNumSearchResults();
     const int iMySkill = Asura_Lobby_System::GetPlayerSkillForMatchmaking();
-    ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-    ASURA_OUTPUT_TO_DEBUGGER("PickBestLobby() from %u (my skill = %d)...\n", uNumSearchResults, iMySkill);
+    ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("PickBestLobby() from %u (my skill = %d)...\n", uNumSearchResults, iMySkill);
+
     unsigned int uIndexToJoin = 100u;
     float fBestMatchQuality = -1.0f;
     if (uNumSearchResults != 0u) {
@@ -877,20 +877,20 @@ unsigned int Asura_Matchmaking_System::PickBestLobby()
                 fBestMatchQuality = fMatchQuality;
             }
             const int iLobbySkill = Asura_Matchmaking_System::Project_GetLobbySkill(Asura_Lobby_System::GetSearchResultByIndex(u, false).m_xAttributes);
-            __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-            __Asura_OutputToDebugger(" Lobby %u: Skill: %d, MQ: %f, MinMQ: %f, NumPlayers: %u, MaxPlayers: %u, Ping = %u, Name = %S\n", u, iLobbySkill, fMatchQuality, Asura_Matchmaking_System::s_fMatchQualityThreshold, uNumPlayers, uMaxPlayers, xResult.GetPing(), xResult.GetDescription());
+            ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER(" Lobby %u: Skill: %d, MQ: %f, MinMQ: %f, NumPlayers: %u, MaxPlayers: %u, Ping = %u, Name = %S\n", u, iLobbySkill, fMatchQuality, Asura_Matchmaking_System::s_fMatchQualityThreshold, uNumPlayers, uMaxPlayers, xResult.GetPing(), xResult.GetDescription());
+
         }
     }
     if (Asura_Matchmaking_System::s_bForceHost) {
-        __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-        __Asura_OutputToDebugger("Forced host only\n");
+        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Forced host only\n");
+
         uIndexToJoin = 100u;
     } else if (uIndexToJoin == 100u) {
-        __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-        __Asura_OutputToDebugger("No suitable lobby found (cur MQT = %.02f)\n", Asura_Matchmaking_System::s_fMatchQualityThreshold);
+        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("No suitable lobby found (cur MQT = %.02f)\n", Asura_Matchmaking_System::s_fMatchQualityThreshold);
+
     } else {
-        __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-        __Asura_OutputToDebugger("Lobby [%u] found with MQ = %.02f (cur MQT = %.02f)\n", uIndexToJoin, fBestMatchQuality, Asura_Matchmaking_System::s_fMatchQualityThreshold);
+        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Lobby [%u] found with MQ = %.02f (cur MQT = %.02f)\n", uIndexToJoin, fBestMatchQuality, Asura_Matchmaking_System::s_fMatchQualityThreshold);
+
     }
     return uIndexToJoin;
 }
@@ -1001,14 +1001,14 @@ void Asura_Matchmaking_System::ReduceMatchQualityThreshold()
     if (Asura_Matchmaking_System::s_fMatchQualityThreshold > 0.0f) {
         Asura_Matchmaking_System::s_fMatchQualityThreshold = Asura_Matchmaking_System::s_fMatchQualityThreshold - Asura_Matchmaking_System::s_fMatchQualityThresholdIncrement;
         Asura_Matchmaking_System::s_fMatchQualityThreshold = Asura_Maths::ClampToRange<float>(Asura_Matchmaking_System::s_fMatchQualityThreshold, Asura_Matchmaking_System::s_fMinMQ, 1.0f);
-        __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-        __Asura_OutputToDebugger("New MQT = %.02f\n", Asura_Matchmaking_System::s_fMatchQualityThreshold);
+        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("New MQT = %.02f\n", Asura_Matchmaking_System::s_fMatchQualityThreshold);
+
     }
     if (Asura_Matchmaking_System::s_iHostScoreThreshold > 0) {
         Asura_Matchmaking_System::s_iHostScoreThreshold = Asura_Matchmaking_System::s_iHostScoreThreshold - Asura_Matchmaking_System::s_iHostScoreThresholdIncrement;
         Asura_Matchmaking_System::s_iHostScoreThreshold = Asura_Maths::ClampToRange<int>(Asura_Matchmaking_System::s_iHostScoreThreshold, 0, Asura_Matchmaking_System::s_iHostScoreInitialThreshold);
-        __Asura_OutputToDebugger("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
-        __Asura_OutputToDebugger("New host score threshold = %d\n", Asura_Matchmaking_System::s_iHostScoreThreshold);
+        ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("New host score threshold = %d\n", Asura_Matchmaking_System::s_iHostScoreThreshold);
+
     }
     Asura_Matchmaking_System::NotifyEvents_Internal(ASURA_MATCHMAKING_EVENT_REDUCE_QUALITY, &Asura_Matchmaking_System::s_fMatchQualityThreshold, true);
 }
