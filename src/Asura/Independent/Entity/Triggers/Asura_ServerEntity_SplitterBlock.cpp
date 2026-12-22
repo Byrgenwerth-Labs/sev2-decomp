@@ -417,39 +417,39 @@ void Asura_ServerEntity_SplitterBlock::OnDeactivation()
 
 
 
+
 // match: 0x00E8C3A0
-// stop: relocation CRC (bytes exact, ucIgnore/$LN label numbering differs)
 void Asura_ServerEntity_SplitterBlock::TriggerOutput(int iIndex, bool bDelayOutput)
 {
     float fDelay = 0.0f;
     if (bDelayOutput)
+    {
         fDelay = Asura_Random::GetFloat(m_fOutputMinDelayTime, m_fOutputMaxDelayTime);
+    }
 
     if (fDelay != 0.0f && !(m_uSplitterFlags & 0x100)) {
 
-
-
         ASURA_ASSERT(m_pfOutputTimers, "");
+
         if (m_pfOutputTimers[iIndex] > 0.0f) {
+
             m_pfOutputTimers[iIndex] = Asura_Maths::Min(fDelay, m_pfOutputTimers[iIndex]);
+
         } else {
+
             m_pfOutputTimers[iIndex] = fDelay;
         }
-        return;
-    }
-    m_pxOutputs[iIndex].m_xMessageBlock.SendMessages(GetGuid(), fDelay);
-    if (m_uSplitterFlags & 2) {
-        m_pxOutputs[iIndex].m_bActive = 0;
+
+    } else {
+
+
+        m_pxOutputs[iIndex].m_xMessageBlock.SendMessages(GetGuid(), fDelay);
+        if (m_uSplitterFlags & 2) {
+
+            m_pxOutputs[iIndex].m_bActive = 0;
+        }
     }
 }
-
-
-
-
-
-
-
-
 
 
 
