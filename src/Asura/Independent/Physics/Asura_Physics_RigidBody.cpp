@@ -635,8 +635,8 @@ void Asura_Physics_RigidBodyInstance::SetInvMass(float fInvMass)
     m_fInvMass = fInvMass;
     CalculateInvInertiaTensorDiagonal();
 }
-
 // match: 0x0111DD00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::CalculateInvInertiaTensorDiagonal() {
     if (!GetDefinition()) {
 
@@ -3654,8 +3654,8 @@ void Asura_Physics_RigidBodyInstance::TestForNewContacts_EnvironmentVertices() {
 
 
 
-
 // match: 0x011285F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::CalculateCollisionResponses(const Asura_Physics_ContactCluster *pxCluster, bool bInelastic) {
     if (IsActor() && !GetActorMoveAsVehicle()) return;
 
@@ -4121,8 +4121,8 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
         m_bIsInContactWithFloor = false;
     }
 }
-
 // match: 0x0112A400
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::HandleOrientationConstraints() {
     if (m_bAxiallyAligned) {
 
@@ -4703,8 +4703,8 @@ static void RenderBoundingBox(const Asura_Bounding_Box &xBB, const unsigned int 
 
 
 
-
 // match: 0x0112CCD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::DebuggingRender() {
 
 
