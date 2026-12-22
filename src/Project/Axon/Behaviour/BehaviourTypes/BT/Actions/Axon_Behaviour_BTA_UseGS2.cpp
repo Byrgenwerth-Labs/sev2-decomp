@@ -309,8 +309,8 @@ void Axon_Behaviour_BTA_UseGS2::PerFrameUpdate(const float fTimeslice)
     SetFinished(true);
 
 }
+
 // match: 0x018257C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Behaviour_BTA_UseGS2::InitFromParams() {
     const Axon_BehaviourParams &xParams = GetParams();
 

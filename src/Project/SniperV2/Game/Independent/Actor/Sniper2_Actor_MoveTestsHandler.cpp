@@ -2421,8 +2421,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckConvexCorner(Asura_Vector_3 &xInput)
         }
     }
 }
-
 // match: 0x01726B30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, bool bTopCheck, bool bBottomCheck, bool bAtRightEnd) {
     m_bAtEndOfCover = true;
     float fWorst = fINVALID_MEASUREMENT;
