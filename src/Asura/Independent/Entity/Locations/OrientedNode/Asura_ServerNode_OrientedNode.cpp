@@ -40,15 +40,16 @@ Asura_ServerNode_OrientedNode::Asura_ServerNode_OrientedNode(unsigned short usCl
     , m_xOrientCQF(Asura_Maths::IdentityQuat)
 {
 }
-
 // match: 0x00DDA170
 bool Asura_ServerNode_OrientedNode::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
     if (usClassification == AsuraEntityClass_OrientedNode) {
+
         return true;
     }
     return Asura_ServerEntity_Node::IsBaseOrDerivativeOf(usClassification);
 }
+
 
 // match: 0x00DDA1E0
 bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
@@ -91,7 +92,6 @@ bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, As
 
 
 
-
 // match: 0x00DDA540
 Asura_Entity *Asura_ServerNode_OrientedNode::Create(unsigned int uGuid)
 {
@@ -102,13 +102,31 @@ Asura_Entity *Asura_ServerNode_OrientedNode::Create(unsigned int uGuid)
 void Asura_ServerNode_OrientedNode::RenderDebugInfo()
 {
     Asura_ServerEntity_Node::RenderDebugInfo();
+
     if (!DebugTextPosOnScreen()) {
+
         return;
     }
     Asura_Quat xOrientQ;
     GetOrientation(xOrientQ);
     Asura_DebugLineRender::AddAxis(GetPosition(), xOrientQ, 1.0f, 1.0f);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DDA750
 void Asura_ServerNode_OrientedNode::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
@@ -134,37 +152,18 @@ void Asura_ServerNode_OrientedNode::EnumerateProperties(Asura_Ent_Prop_Enumerato
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DDAAF0
 void Asura_ServerNode_OrientedNode::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
 {
     Asura_ServerNode_OrientedNode *pxObject = new Asura_ServerNode_OrientedNode(AsuraEntityClass_OrientedNode, uGuid);
     if (pxObject != NULL) {
+
         pxObject->ReadFromChunkStream(xStream);
     }
 }
-
 // match: 0x00DDABC0
 // stop: relocation CRC (bytes exact, ucIgnore/$LN label numbering differs)
-void Asura_ServerNode_OrientedNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Asura_ServerNode_OrientedNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     int iVersion;
     xStream >> iVersion;
     Asura_ServerEntity_Node::ReadFromChunkStream(xStream);

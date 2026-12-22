@@ -62,8 +62,7 @@ bool Axon_Behaviour_BTC_Condition::IsBaseOrDerivativeOf(const unsigned int uBeha
 }
 // match: 0x018352A0
 // stop: CRC: ucIgnore scope 5 vs 6 (extra scope in ASURA_ASSERTF); bytes and referents identical
-void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
     if (uVersion > uCURRENT_CHUNK_VERSION) {
@@ -131,6 +130,7 @@ void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStre
 }
 
 
+
 // match: 0x01835880
 void Axon_Behaviour_BTC_Condition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -143,12 +143,12 @@ void Axon_Behaviour_BTC_Condition::WriteToChunkStream(Asura_Chunk_Stream &xStrea
 void Axon_Behaviour_BTC_Condition::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
+
+
+
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "C(%s): %s", GetConditionString(), GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
-
-
-
 
 // match: 0x018359F0
 bool Axon_Behaviour_BTC_Condition::IsBinaryCompareType(const int iCompareType)
@@ -160,13 +160,13 @@ bool Axon_Behaviour_BTC_Condition::IsBinaryCompareType(const int iCompareType)
     case GREATER_OR_EQUAL:
     case GREATER_THAN:
     case NOT_EQUAL_TO:
+
         return true;
     default:
+
         return false;
     }
 }
-
-
 // match: 0x01835A50
 bool Axon_Behaviour_BTC_Condition::CheckCondition(Axon_Behaviour_BTC_Base::ConditionCheckContext)
 {
@@ -664,8 +664,7 @@ bool Axon_Behaviour_BTC_ExprCondition::IsBaseOrDerivativeOf(const unsigned int u
 }
 // match: 0x018379F0
 // stop: CRC: ucIgnore scope 5 vs 6 (extra scope in ASURA_ASSERTF); bytes and referents identical
-void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
     if (uVersion > uCURRENT_CHUNK_VERSION) {
@@ -683,6 +682,7 @@ void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &x
     Asura_Any_Expression xExpression;
     xExpression.ReadFromChunkStream(xStream);
 }
+
 
 
 // match: 0x01837B70

@@ -35,9 +35,9 @@
 Axon_BehaviourParams_BTM_Serial::Axon_BehaviourParams_BTM_Serial(const unsigned int uBehaviourType)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTM_SERIAL, uBehaviourType)
 {
+
     m_iExecutionPolicy = Axon_Behaviour_BTM_Base::EXECUTE_UNTIL_FAILURE;
 }
-
 // match: 0x01871CE0
 bool Axon_BehaviourParams_BTM_Serial::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
@@ -45,8 +45,7 @@ bool Axon_BehaviourParams_BTM_Serial::IsBaseOrDerivativeOf(const unsigned int uP
 }
 // match: 0x01871D60
 // stop: CRC relocation CRC 0x3077E8D7 vs 0xA53A1C05 (data CRC and all bytes/referents match; 1st ucIgnore scope 5 vs 6)
-void Axon_BehaviourParams_BTM_Serial::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_BehaviourParams_BTM_Serial::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -73,7 +72,6 @@ void Axon_BehaviourParams_BTM_Serial::ReadFromChunkStream(Asura_Chunk_Stream &xS
         ASURA_ASSERTF(false, "Changed Serial manager '%s' to use EXECUTE_UNTIL_FAILURE execution scheme.", GetName());
     }
 }
-
 
 
 

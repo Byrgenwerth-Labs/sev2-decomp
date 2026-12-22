@@ -31,6 +31,7 @@
 
 // data: 0x01BA2DB4
 Asura_Hashed_List<Asura_ServerNode_LiftNode> Asura_ServerNode_LiftNode::s_xNodeList(7);
+
 // match: 0x00DE9640
 Asura_ServerNode_LiftNode::Asura_ServerNode_LiftNode(unsigned short usClassification, unsigned int uGuid)
     : Asura_ServerNode_OrientedNode(usClassification, uGuid)
@@ -43,7 +44,6 @@ Asura_ServerNode_LiftNode::~Asura_ServerNode_LiftNode()
 {
     s_xNodeList.RemoveFromList(this);
 }
-
 // match: 0x00DE97B0
 Asura_Entity *Asura_ServerNode_LiftNode::Create(unsigned int uGuid)
 {
@@ -51,8 +51,7 @@ Asura_Entity *Asura_ServerNode_LiftNode::Create(unsigned int uGuid)
 }
 // match: 0x00DE9860
 // stop: byte-exact (272/272 bytes); relocation CRC differs (ours 0x84D4B433 vs 0xACABCDAF)
-bool Asura_ServerNode_LiftNode::HandleMessage(const Asura_Message *pxMessage)
-{
+bool Asura_ServerNode_LiftNode::HandleMessage(const Asura_Message *pxMessage) {
     if (pxMessage == NULL) {
         return false;
     }
@@ -78,30 +77,31 @@ bool Asura_ServerNode_LiftNode::HandleMessage(const Asura_Message *pxMessage)
 
 
 
+
 // match: 0x00DE9AB0
 void Asura_ServerNode_LiftNode::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
 {
     Asura_ServerNode_LiftNode *pxLiftNode = new Asura_ServerNode_LiftNode(63, uGuid);
+
     if (pxLiftNode != NULL) {
+
         pxLiftNode->ReadFromChunkStream(xStream);
     }
 }
-
 // match: 0x00DE9B80
 void Asura_ServerNode_LiftNode::SendOnArrivalMessages(const bool bStoppingHere)
 {
     SendMessagesForEvent(11);
     if (bStoppingHere) {
+
         SendMessagesForEvent(353);
     }
 }
-
 // match: 0x00DE9BF0
 void Asura_ServerNode_LiftNode::SendOnDepartureMessages()
 {
     SendMessagesForEvent(115);
 }
-
 // match: 0x00DE9C50
 void Asura_ServerNode_LiftNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -122,7 +122,6 @@ void Asura_ServerNode_LiftNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         ASURA_ASSERTF(false, "Asura_ServerNode_LiftNode::ReadFromChunkStream - unhandled chunk version (%d)", iVersion);
     }
 }
-
 // match: 0x00DE9DC0
 void Asura_ServerNode_LiftNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -134,6 +133,14 @@ void Asura_ServerNode_LiftNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) 
     xFlagsBitfield.Add(m_bBlockWhenUnoccupied, 1u);
     xStream << xFlagsBitfield;
 }
+
+
+
+
+
+
+
+
 
 // match: 0x00DE9EE0
 bool Asura_ServerNode_LiftNode::IsBaseOrDerivativeOf(unsigned short usClassification) const

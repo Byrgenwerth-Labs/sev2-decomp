@@ -51,8 +51,7 @@ bool Axon_Behaviour_BTC_CanSee::IsBaseOrDerivativeOf(const unsigned int uBehavio
 }
 // match: 0x01834B00
 // stop: relocation CRC 0x055F43B4 vs 0xCCB3E95E (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
-void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Behaviour_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -83,7 +82,6 @@ void Axon_Behaviour_BTC_CanSee::WriteToChunkStream(Asura_Chunk_Stream &xStream) 
 
     PARENT::WriteToChunkStream(xStream);
 }
-
 // match: 0x01834D10
 void Axon_Behaviour_BTC_CanSee::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {

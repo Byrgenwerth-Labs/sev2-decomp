@@ -52,7 +52,6 @@ const int Asura_Chunk_MaterialResponse::iCURRENT_VERSION = 29;
 
 
 
-
 // match: 0x00C3D250
 // stop: relocation CRC only (4322/4322 bytes and all referents identical; scope/label numbering)
 bool Asura_Chunk_MaterialResponse::Process(const int iFileHandle)

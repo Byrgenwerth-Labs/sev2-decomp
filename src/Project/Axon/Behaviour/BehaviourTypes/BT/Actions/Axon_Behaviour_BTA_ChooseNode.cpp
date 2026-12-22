@@ -46,15 +46,15 @@ Axon_Behaviour_BTA_ChooseNode::Axon_Behaviour_BTA_ChooseNode(Axon_Brain &xBrain)
 bool Axon_Behaviour_BTA_ChooseNode::Activate()
 {
     if (!Axon_Behaviour::Activate()) {
+
         return false;
     }
+
     const bool bChosenNode = ChooseNode();
     SetFinished(true);
     SetInError(!bChosenNode);
     return bChosenNode;
 }
-
-
 // match: 0x01813D40
 bool Axon_Behaviour_BTA_ChooseNode::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
@@ -62,8 +62,7 @@ bool Axon_Behaviour_BTA_ChooseNode::IsBaseOrDerivativeOf(const unsigned int uBeh
 }
 // match: 0x01813DC0
 // stop: relocation CRC 0x96E9A400 vs 0x9F9ADDC6 (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
-void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -106,6 +105,7 @@ void Axon_Behaviour_BTA_ChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 
 
 
+
 // match: 0x01814070
 void Axon_Behaviour_BTA_ChooseNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -118,12 +118,12 @@ void Axon_Behaviour_BTA_ChooseNode::WriteToChunkStream(Asura_Chunk_Stream &xStre
 void Axon_Behaviour_BTA_ChooseNode::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
+
+
+
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s", GetParams().GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
-
-
-
 
 // match: 0x018141D0
 bool Axon_Behaviour_BTA_ChooseNode::ChooseNode()

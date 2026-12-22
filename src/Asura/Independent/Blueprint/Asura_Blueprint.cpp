@@ -73,41 +73,41 @@ void Asura_Value::SetValue(const int iValue, const char *szString)
 {
     SetValueType(VT_INT);
     m_xValue.m_iValue = iValue;
+
+
+
+
 }
-
-
-
-
 // match: 0x00BFEA70
 void Asura_Value::SetValue(const float fValue, const char *szString)
 {
     SetValueType(VT_FLOAT);
     m_xValue.m_fValue = fValue;
+
+
+
+
 }
-
-
-
-
 // match: 0x00BFEAE0
 void Asura_Value::SetValue(const bool bValue, const char *szString)
 {
     SetValueType(VT_BOOL);
     m_xValue.m_bValue = bValue;
+
+
+
+
 }
-
-
-
-
 // match: 0x00BFEB40
 void Asura_Value::SetValue(const unsigned int uHashID, const char *szString)
 {
     SetValueType(VT_HASH);
     m_xValue.m_uValue = uHashID;
+
+
+
+
 }
-
-
-
-
 // match: 0x00BFEBA0
 void Asura_Value::SetValue(const Asura_String &xString)
 {
@@ -141,32 +141,32 @@ bool Asura_Value::ConvertToAnyType(Asura_Any_Type &xAnyType) const
 {
     switch (GetValueType()) {
     case VT_INT:
+
+
         xAnyType = GetIntValue();
         return true;
 
     case VT_FLOAT:
+
         xAnyType = GetFloatValue();
         return true;
 
     case VT_BOOL:
+
         xAnyType = GetBoolValue();
         return true;
 
     case VT_HASH:
+
         xAnyType = Asura_Hash_ID_Wrapper(GetHashIDValue());
         return true;
 
     default:
+
         return false;
     }
+
 }
-
-
-
-
-
-
-
 
 
 
@@ -736,22 +736,22 @@ Asura_Blueprint::Asura_Blueprint(const Asura_Blueprint &xRhs)
 const char *Asura_Blueprint::GetIdentifierString() const
 {
     static char ls_pszBuffer[11];
+
+
+
+
+
+
+
+
+
+
     Asura_PrintfToBfr(ls_pszBuffer, "0x%08x", 11, true, m_uHashID);
+
     return ls_pszBuffer;
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00BFF820
 bool Asura_Blueprint::GetParameterValueByHashID(const unsigned int uParameterHashID, Asura_Value &xValue) const
 {
@@ -817,16 +817,16 @@ bool Asura_Blueprint::GetParameterValueByIndex(const int iParameterIndex, Asura_
 }
 // match: 0x00BFFC30
 // stop: CRC ucIgnore scope 6 vs 8; bytes identical, target has 2 scopes before assert
-void Asura_Blueprint::EstablishLinkage(const unsigned int uTypeHashID)
-{
+void Asura_Blueprint::EstablishLinkage(const unsigned int uTypeHashID) {
     if (m_uParentHashID == 0) {
+
         m_pxParent = NULL;
+
         return;
     }
-
     m_pxParent = Asura_Blueprint_System::GetBlueprintByHashID(uTypeHashID, m_uParentHashID);
-
     ASURA_ASSERT(m_pxParent, "Asura_Blueprint::EstablishLinkage - could not find parent");
+
 }
 // match: 0x00BFFD20
 bool Asura_Blueprint::IsChildOf(const unsigned int uBlueprintTypeHashID, const unsigned int uParentBlueprintHashID, const bool bOnlyDirectChild) const
@@ -903,21 +903,21 @@ Asura_Parameter *Asura_Blueprint::GetParameterByIndex(const int iParameterIndex,
 // match: 0x00C00000
 Asura_Parameter *Asura_Blueprint::GetParameterByHashID(const unsigned int uParameterHashID, const bool bLookUpHierarchy) const
 {
+
     Asura_Parameter *pxParam = m_xParameters.GetByHash(uParameterHashID);
+
+
     if (pxParam == NULL && bLookUpHierarchy) {
+
         const Asura_Blueprint *pxParent = GetParent();
         if (pxParent != NULL) {
+
             pxParam = pxParent->GetParameterByHashID(uParameterHashID, true);
         }
     }
+
     return pxParam;
 }
-
-
-
-
-
-
 // match: 0x00C000E0
 float Asura_Blueprint::GetParameterAsFloat(unsigned int uParameterID, float fDefaultValue) const
 {

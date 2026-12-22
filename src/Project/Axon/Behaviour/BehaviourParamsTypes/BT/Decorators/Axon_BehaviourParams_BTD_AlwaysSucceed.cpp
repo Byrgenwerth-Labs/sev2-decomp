@@ -36,8 +36,7 @@ bool Axon_BehaviourParams_BTD_AlwaysSucceed::IsBaseOrDerivativeOf(const unsigned
 }
 // match: 0x0186B8E0
 // stop: CRC relocation CRC 0x72CF63BE vs 0x1F43F363 (data CRC and all bytes/referents match; ucIgnore scope 5 vs 6)
-void Axon_BehaviourParams_BTD_AlwaysSucceed::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_BehaviourParams_BTD_AlwaysSucceed::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 

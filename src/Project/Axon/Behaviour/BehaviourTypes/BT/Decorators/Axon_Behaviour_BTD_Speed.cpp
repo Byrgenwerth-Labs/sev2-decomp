@@ -70,7 +70,6 @@ bool Axon_Behaviour_BTD_Speed::Activate()
 
 
 
-
 // match: 0x0184A320
 // stop: CRC relocation CRC 0x220294E0 vs 0xE49B5E14 (data CRC and all bytes/referents match; ucIgnore scope)
 void Axon_Behaviour_BTD_Speed::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -122,13 +121,13 @@ void Axon_Behaviour_BTD_Speed::Update(const float fTimeslice)
 void Axon_Behaviour_BTD_Speed::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
+
+
+
+
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "D: %s: %0.2f", GetParams().GetName(), GetSpeed());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
-
-
-
-
 
 
 
