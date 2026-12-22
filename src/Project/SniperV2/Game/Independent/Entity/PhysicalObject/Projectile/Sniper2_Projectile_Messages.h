@@ -56,21 +56,27 @@ protected:
 class Sniper2_Message_CreateGenericProjectile {
 public:
     void SetPosition(const Asura_Vector_3 &xPos);
-    const Asura_Vector_3 &GetPosition() const;
+    // match: 0x015C5A20
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     void SetOrientation(const Asura_Quat &xOri);
-    const Asura_Quat &GetOrientation() const;
+    // match: 0x015C5A60
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; }
     void SetDamageScale(const float fScale);
-    float GetDamageScale() const;
+    // match: 0x015C5AA0
+    float GetDamageScale() const { return m_fDamageScale; }
     void SetProjectileHash(const unsigned int uHash);
-    unsigned int GetProjectileHash() const;
+    // match: 0x015C5AE0
+    unsigned int GetProjectileHash() const { return m_uHash; }
     void SetLaunch(const bool bLaunch);
-    bool GetLaunch() const;
+    // match: 0x015C5B20
+    bool GetLaunch() const { return m_bLaunch; }
     void SetActorVelocity(const Asura_Vector_3 &ActorVel);
     const Asura_Vector_3 &GetActorVelocity() const;
     void SetTargetGuid(const unsigned int uGuid);
     unsigned int GetTargetGuid() const;
     void SetExplodeImmediately(const bool bExplodeImmediately);
-    bool GetExplodeImmediately() const;
+    // match: 0x015C5B60
+    bool GetExplodeImmediately() const { return m_bExplodeImmediately; }
 protected:
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
     /* 0x000C */ Asura_Vector_3 m_xActorVel;
