@@ -23,6 +23,7 @@
 #include "Entity/Asura_Entity_System.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
+#include "Entity/PhysicalObject/Moves/Sniper2_Actor_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves_AI.h"
 #include "Entity/Ragdoll/Asura_Ragdoll_Wrapper.h"
@@ -85,7 +86,6 @@ static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
 static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
 static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
 static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
-
 
 
 
@@ -1533,95 +1533,356 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics()
 
 
 
+// match: 0x0174FE10
+void Sniper2_Vertebrate_AnimationHandler::UpdateAnimStateData(const Sniper2_Actor_AnimStateData *pxAnimDataSlow, const Sniper2_Actor_AnimStateData *pxAnimDataFast, const bool bLoop, float fBlendSpeed, const float fOSMoveDirAngle, float fTweenTime, const bool bSynch) {
+    if (m_pxAnimation == NULL) {
 
+        return;
+    }
 
+    if (fBlendSpeed < 0.0001) {
 
 
+        fBlendSpeed = 0.0f;
+        pxAnimDataFast = NULL;
+    }
+    else if (Asura_Maths::Abs(fBlendSpeed - 1.0f) < 0.0001) {
 
+        fBlendSpeed = 1.0f;
+        pxAnimDataSlow = NULL;
+    }
 
+    m_fCurrentBlendSpeed = fBlendSpeed;
+    unsigned int uGroupFlags = 7u;
+    unsigned int uAnimFlags = 0xDu;
 
+    if (bLoop) {
 
+        uAnimFlags |= 0x10000u;
+    }
+    unsigned int uAnimFlagsWithVel = uAnimFlags | 0x400000u | 0x800000u | 0x1000000u;
 
+    bool bAlwaysResetParametric = false;
 
+    const Sniper2_Actor_Movement_System *pxMovementSystem = static_cast<const Sniper2_Actor_Movement_System *>(m_xOwnerActor.GetMovementSystem());
+    if (pxMovementSystem != NULL && pxMovementSystem->ShouldResetBlendedMovementTimer()) {
 
 
+        const Sniper2_Move *pxCurrentMove = static_cast<const Sniper2_Move *>(pxMovementSystem->GetCurrentMove());
+        if (pxCurrentMove != NULL) {
 
+            const Asura_MoveData_Animation *pxAnimData = pxCurrentMove->GetAnimationData();
+            if (pxAnimData != NULL) {
 
+                const Asura_AnimationController *pxAnimController = pxAnimData->GetAnimationController();
+                if (pxAnimController != NULL) {
 
+                    const Asura_AnimationBlend *pxBlend = pxAnimController->GetBlendToPreviousController();
+                    if (pxBlend != NULL) {
 
+                        bAlwaysResetParametric = pxBlend->GetWeight() == 1.0f;
 
+                    } else {
 
 
 
+                        pxAnimController = m_pxAnimation->GetControllerGroupFromHash(pxAnimController->GetParentControllerHash());
+                        if (pxAnimController != NULL) {
 
+                            pxBlend = pxAnimController->GetBlendToPreviousController();
+                            if (pxBlend != NULL) {
 
+                                bAlwaysResetParametric = pxBlend->GetWeight() == 1.0f;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
+    if (pxAnimDataSlow != m_pxCurrentSlowAnimData || pxAnimDataFast != m_pxCurrentFastAnimData) {
 
+        float fParametric = 0.0f;
+        if (bSynch && !bAlwaysResetParametric) {
 
+            Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_uFootstepsAACAHash);
+            if (pxAACA != NULL) {
 
+                fParametric = pxAACA->GetParametricTimer();
+            }
+        }
 
+        Asura_AnimationController_Group *pxTweenGroup = m_pxAnimation->GetControllerGroupFromHash(m_uTweenAACGHash);
 
 
 
+        if (fTweenTime > 0.001f || pxTweenGroup == NULL || (pxAnimDataSlow == NULL && pxAnimDataFast == NULL) || ((pxAnimDataSlow == NULL || (pxAnimDataSlow != m_pxCurrentSlowAnimData && pxAnimDataSlow != m_pxCurrentFastAnimData)) && (pxAnimDataFast == NULL || (pxAnimDataFast != m_pxCurrentSlowAnimData && pxAnimDataFast != m_pxCurrentFastAnimData)))) {
 
+            m_pxCurrentSlowAnimData = pxAnimDataSlow;
+            m_pxCurrentFastAnimData = pxAnimDataFast;
+            m_afCurrentBlendDir[0] = 0.0f;
+            m_afCurrentBlendDir[1] = 0.0f;
+            m_auCurrentAnimBlendRegion[0] = 0xFFFFFFFFu;
+            m_auCurrentAnimBlendRegion[1] = 0xFFFFFFFFu;
+            m_auCurrentACWAnimIndex[0] = 0xFFFFFFFFu;
+            m_auCurrentACWAnimIndex[1] = 0xFFFFFFFFu;
+            m_auLastAnimBlendRegion[0] = 0xFFFFFFFFu;
+            m_auLastAnimBlendRegion[1] = 0xFFFFFFFFu;
+            m_auSpeedAACGHash[0] = 0u;
+            m_auWeaponAACAHash[0] = 0u;
+            m_aauAACAHash[0][0] = 0u;
+            m_aauAACAHash[0][1] = 0u;
+            m_aauAnimDurationModifier[0][0] = 1.0f;
+            m_aauAnimDurationModifier[0][1] = 1.0f;
+            m_auBankLeftAACAHash[0] = 0u;
+            m_auBankRightAACAHash[0] = 0u;
+            m_auSpeedAACGHash[1] = 0u;
+            m_auWeaponAACAHash[1] = 0u;
+            m_aauAACAHash[1][0] = 0u;
+            m_aauAACAHash[1][1] = 0u;
+            m_aauAnimDurationModifier[1][0] = 1.0f;
+            m_aauAnimDurationModifier[1][1] = 1.0f;
+            m_auBankLeftAACAHash[1] = 0u;
+            m_auBankRightAACAHash[1] = 0u;
 
+
+
 
+            if ((pxAnimDataSlow != NULL && (pxAnimDataSlow->GetAnimHash() != 0u || pxAnimDataSlow->GetNumBlendRegions() > 0u)) || (pxAnimDataFast != NULL && (pxAnimDataFast->GetAnimHash() != 0u || pxAnimDataFast->GetNumBlendRegions() > 0u))) {
 
 
+                Asura_AnimationController_Group *pxStatesGroup = m_pxAnimation->GetControllerGroupFromHash(m_uStatesGroupHash);
+                ASURA_ASSERT(pxStatesGroup, "Unable to get states animation group");
+                if (pxStatesGroup != NULL) {
 
 
+                    Asura_AnimationBlend *pxTweenGroupBlend = new Asura_AnimationBlend_AnimatedTween(fTweenTime, false);
+                    pxTweenGroupBlend->SetDeltasUseBlends(true);
 
 
+                    pxTweenGroup = m_pxAnimation->CreateControllerGroup(0x5F2CCE0u, uGroupFlags, 0x30000u, pxTweenGroupBlend, pxStatesGroup);
+                    m_uTweenAACGHash = pxTweenGroup != NULL ? pxTweenGroup->GetControllerHash() : 0u;
+                }
+            }
 
+        } else {
+
+
+
+            Asura_AnimationController_Group *pxSlowGroup = m_pxAnimation->GetControllerGroupFromHash(m_auSpeedAACGHash[0]);
+
+            Asura_AnimationController_Group *pxFastGroup = m_pxAnimation->GetControllerGroupFromHash(m_auSpeedAACGHash[1]);
+
+            if (pxAnimDataSlow != NULL && pxAnimDataSlow == m_pxCurrentFastAnimData && pxFastGroup != NULL) {
+
+
+                if (pxSlowGroup != NULL) {
+
+                    pxSlowGroup->DestroyAllChildControllers();
+
+                    pxSlowGroup->SetControllerFlags(pxSlowGroup->GetControllerFlags() | 2u);
+                }
+
+                pxFastGroup->SetPriority(0x30001u);
+
+                m_afCurrentBlendDir[0] = m_afCurrentBlendDir[1];
+                m_auCurrentAnimBlendRegion[0] = m_auCurrentAnimBlendRegion[1];
+                m_auCurrentACWAnimIndex[0] = m_auCurrentACWAnimIndex[1];
+                m_auLastAnimBlendRegion[0] = m_auLastAnimBlendRegion[1];
+                m_auSpeedAACGHash[0] = m_auSpeedAACGHash[1];
+                m_auWeaponAACAHash[0] = m_auWeaponAACAHash[1];
+                m_aauAACAHash[0][0] = m_aauAACAHash[1][0];
+                m_aauAACAHash[0][1] = m_aauAACAHash[1][1];
+                m_aauAnimDurationModifier[0][0] = m_aauAnimDurationModifier[1][0];
+                m_aauAnimDurationModifier[0][1] = m_aauAnimDurationModifier[1][1];
+                m_auBankLeftAACAHash[0] = m_auBankLeftAACAHash[1];
+                m_auBankRightAACAHash[0] = m_auBankRightAACAHash[1];
+                m_afCurrentBlendDir[1] = 0.0f;
+                m_auCurrentAnimBlendRegion[1] = 0xFFFFFFFFu;
+                m_auCurrentACWAnimIndex[1] = 0xFFFFFFFFu;
+                m_auLastAnimBlendRegion[1] = 0xFFFFFFFFu;
+                m_auSpeedAACGHash[1] = 0u;
+                m_auWeaponAACAHash[1] = 0u;
+                m_aauAACAHash[1][0] = 0u;
+                m_aauAACAHash[1][1] = 0u;
+                m_aauAnimDurationModifier[1][0] = 1.0f;
+                m_aauAnimDurationModifier[1][1] = 1.0f;
+                m_auBankLeftAACAHash[1] = 0u;
+                m_auBankRightAACAHash[1] = 0u;
+            }
+            else if (pxAnimDataFast != NULL && pxAnimDataFast == m_pxCurrentSlowAnimData && pxSlowGroup != NULL) {
+
+
+                if (pxFastGroup != NULL) {
 
+                    pxFastGroup->DestroyAllChildControllers();
 
+                    pxFastGroup->SetControllerFlags(pxSlowGroup->GetControllerFlags() | 2u);
+                }
 
+                pxSlowGroup->SetPriority(0x30000u);
 
+                m_afCurrentBlendDir[1] = m_afCurrentBlendDir[0];
+                m_auCurrentAnimBlendRegion[1] = m_auCurrentAnimBlendRegion[0];
+                m_auCurrentACWAnimIndex[1] = m_auCurrentACWAnimIndex[0];
+                m_auLastAnimBlendRegion[1] = m_auLastAnimBlendRegion[0];
+                m_auSpeedAACGHash[1] = m_auSpeedAACGHash[0];
+                m_auWeaponAACAHash[1] = m_auWeaponAACAHash[0];
+                m_aauAACAHash[1][0] = m_aauAACAHash[0][0];
+                m_aauAACAHash[1][1] = m_aauAACAHash[0][1];
+                m_aauAnimDurationModifier[1][0] = m_aauAnimDurationModifier[0][0];
+                m_aauAnimDurationModifier[1][1] = m_aauAnimDurationModifier[0][1];
+                m_auBankLeftAACAHash[1] = m_auBankLeftAACAHash[0];
+                m_auBankRightAACAHash[1] = m_auBankRightAACAHash[0];
+                m_afCurrentBlendDir[0] = 0.0f;
+                m_auCurrentAnimBlendRegion[0] = 0xFFFFFFFFu;
+                m_auCurrentACWAnimIndex[0] = 0xFFFFFFFFu;
+                m_auLastAnimBlendRegion[0] = 0xFFFFFFFFu;
+                m_auSpeedAACGHash[0] = 0u;
+                m_auWeaponAACAHash[0] = 0u;
+                m_aauAACAHash[0][0] = 0u;
+                m_aauAACAHash[0][1] = 0u;
+                m_aauAnimDurationModifier[0][0] = 1.0f;
+                m_aauAnimDurationModifier[0][1] = 1.0f;
+                m_auBankLeftAACAHash[0] = 0u;
+                m_auBankRightAACAHash[0] = 0u;
 
+            } else {
 
+                if (pxAnimDataSlow == NULL) {
 
+                    if (pxSlowGroup != NULL) {
 
+                        pxSlowGroup->DestroyAllChildControllers();
 
+                        pxSlowGroup->SetControllerFlags(pxSlowGroup->GetControllerFlags() | 2u);
+                    }
+                    m_afCurrentBlendDir[0] = 0.0f;
+                    m_auCurrentAnimBlendRegion[0] = 0xFFFFFFFFu;
+                    m_auCurrentACWAnimIndex[0] = 0xFFFFFFFFu;
+                    m_auLastAnimBlendRegion[0] = 0xFFFFFFFFu;
+                    m_auSpeedAACGHash[0] = 0u;
+                    m_auWeaponAACAHash[0] = 0u;
+                    m_aauAACAHash[0][0] = 0u;
+                    m_aauAACAHash[0][1] = 0u;
+                    m_aauAnimDurationModifier[0][0] = 1.0f;
+                    m_aauAnimDurationModifier[0][1] = 1.0f;
+                    m_auBankLeftAACAHash[0] = 0u;
+                    m_auBankRightAACAHash[0] = 0u;
+                }
+                if (pxAnimDataFast == NULL) {
 
+                    if (pxFastGroup != NULL) {
 
+                        pxFastGroup->DestroyAllChildControllers();
 
+                        pxFastGroup->SetControllerFlags(pxSlowGroup->GetControllerFlags() | 2u);
+                    }
+                    m_afCurrentBlendDir[1] = 0.0f;
+                    m_auCurrentAnimBlendRegion[1] = 0xFFFFFFFFu;
+                    m_auCurrentACWAnimIndex[1] = 0xFFFFFFFFu;
+                    m_auLastAnimBlendRegion[1] = 0xFFFFFFFFu;
+                    m_auSpeedAACGHash[1] = 0u;
+                    m_auWeaponAACAHash[1] = 0u;
+                    m_aauAACAHash[1][0] = 0u;
+                    m_aauAACAHash[1][1] = 0u;
+                    m_aauAnimDurationModifier[1][0] = 1.0f;
+                    m_aauAnimDurationModifier[1][1] = 1.0f;
+                    m_auBankLeftAACAHash[1] = 0u;
+                    m_auBankRightAACAHash[1] = 0u;
+                }
+            }
 
+            m_pxCurrentSlowAnimData = pxAnimDataSlow;
+            m_pxCurrentFastAnimData = pxAnimDataFast;
+        }
 
+        if (pxTweenGroup != NULL) {
 
 
+            pxTweenGroup->SetName("Tween Group");
 
 
+            for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
 
+                const Sniper2_Actor_AnimStateData *pxSpeedData = uSpeedItr == 0u ? pxAnimDataSlow : pxAnimDataFast;
+                if (pxSpeedData != NULL && m_auSpeedAACGHash[uSpeedItr] == 0u) {
 
+                    Asura_AnimationBlend *pxSpeedGroupBlend = new Asura_AnimationBlend(1.0f);
+                    const unsigned int uPriority = uSpeedItr != 0u ? 0x30000u : 0x30001u;
+                    Asura_AnimationController_Group *pxSpeedGroup = m_pxAnimation->CreateControllerGroup(0xB20DB1BCu, uGroupFlags, uPriority, pxSpeedGroupBlend, pxTweenGroup);
+                    if (pxSpeedGroup != NULL) {
 
 
+                        pxSpeedGroup->SetName("Speed Group");
 
+                        m_auSpeedAACGHash[uSpeedItr] = pxSpeedGroup->GetControllerHash();
 
+                        if (pxSpeedData->GetAnimHash() != 0u) {
 
+                            Asura_AnimationBlend *pxLowerBlend = new Asura_AnimationBlend(1.0f);
+                            unsigned int uAACAHash = PlayAnimation(uAnimFlagsWithVel, 0x30000u, pxSpeedData->GetAnimHash(), pxLowerBlend, pxSpeedGroup, 0.0f);
 
+                            if (bSynch) {
 
+                                Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(uAACAHash);
+                                if (pxAACA != NULL) {
 
+                                    pxAACA->SetParametricTimer(fParametric, false);
+                                }
+                            }
+                            m_aauAACAHash[uSpeedItr][0] = uAACAHash;
+                            m_aauAnimDurationModifier[uSpeedItr][0] = pxSpeedData->GetAnimDurationModifier(); UpdateWeaponHoldAndLoweredAnims(pxSpeedData, pxSpeedGroup, false);
 
 
 
 
 
+                            const unsigned int uBankFlags = uAnimFlags | 0x80000u;
 
+                            const unsigned int uBankLeftHash = pxSpeedData->GetBankLeftAnimHash();
+                            if (uBankLeftHash != 0u) {
 
 
+                                Asura_AnimationBlend *pxBankBlend = new Asura_AnimationBlend(m_fBankLeftTimer <= 0.0f ? 0.0f : 1.0f);
 
 
+                                unsigned int uControllerHash = PlayAnimation(uBankFlags, 0x2C000u, uBankLeftHash, pxBankBlend, pxSpeedGroup, m_fBankLeftTimer);
+                                if (uControllerHash != 0u) {
 
 
+                                    Asura_AnimationController_Animation *pxController = m_pxAnimation->GetControllerAnimationFromHash(uControllerHash);
+                                    if (pxController != NULL) {
 
+                                        pxController->SetParametricTargetTime(m_fBankLeftTimer);
+                                        m_auBankLeftAACAHash[0] = uControllerHash;
+                                    }
+                                }
+                            }
 
+                            const unsigned int uBankRightHash = pxSpeedData->GetBankRightAnimHash();
+                            if (uBankRightHash != 0u) {
 
 
+                                Asura_AnimationBlend *pxBankBlend = new Asura_AnimationBlend(m_fBankRightTimer <= 0.0f ? 0.0f : 1.0f);
 
 
+                                unsigned int uControllerHash = PlayAnimation(uBankFlags, 0x2C000u, uBankRightHash, pxBankBlend, pxSpeedGroup, m_fBankRightTimer);
+                                if (uControllerHash != 0u) {
 
 
+                                    Asura_AnimationController_Animation *pxController = m_pxAnimation->GetControllerAnimationFromHash(uControllerHash);
+                                    if (pxController != NULL) {
 
+                                        pxController->SetParametricTargetTime(m_fBankRightTimer);
+                                        m_auBankRightAACAHash[0] = uControllerHash;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
 
 
 
@@ -1634,293 +1895,32 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateMovementParametrics()
 
 
 
+            }
+        }
+    }
+    else if (bAlwaysResetParametric) {
 
+        for (int i = 0; i < 2; ++i) {
 
+            for (int j = 0; j < 2; ++j) {
 
 
+                Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[i][j]);
+                if (pxAACA != NULL) {
 
+                    pxAACA->SetParametricTimer(0.0f, true);
+                }
+            }
+        }
+    }
 
+    UpdateAnimBlends(bLoop, fOSMoveDirAngle, bSynch);
 
+    UpdateBankAnims();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    m_xMoveNextAnimOverrideData.m_uFlags = 0u;
+}
 
 
 
