@@ -69,13 +69,13 @@
 #include "Rewards/Sniper2_Rewards_System.h"
 // data: 0x01A38DAC
 static float dbg_fSpreadLerpRate = 0.2f;
-// data: 0x01A38D7C
-static unsigned int g_auFixedStats[4][3] = {
-    { 1011, 1012, 1014 },
-    { 1004, 1024, 1026 },
-    { 1011, 1031, 0 },
-    { 1011, 1020, 0 },
-};
+
+
+
+
+
+
+
 // data: 0x01A38DB0
 static float dbg_fReleaseFireTime = 0.3f;
 // data: 0x01A38DB4
