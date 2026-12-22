@@ -2457,31 +2457,49 @@ float Asura_NetDebug_TrafficStats::GetMaxMaxSizePerEntityClass()
 
 
 
+
 // match: 0x01047540
-// stop: 0 bytes differ, relocation CRC ($LN/ucIgnore)
 void Asura_NetDebug_TrafficStats::LogStats()
 {
+
     const unsigned int uBufferIndex = s_uActiveBufferIndex ^ 1;
+
+
     Asura_StringBuffer<2048> xOutput;
 
     for (int iMode = 0; iMode < DISPLAY_MODE_MAX; ++iMode)
     {
         xOutput.MakeBlank();
+
         const Asura_NetDebug_Mode_Info &xMode = axASURA_NETDEBUG_MODE_INFO[iMode];
 
+
         if (iMode == DISPLAY_TOTAL_BANDWIDTH_PLUS_PER_MACHINE)
+
+
         {
             if (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_UDP && !Asura_NetTransport_System::IsGameNetworkingInitialised())
             {
                 return;
             }
+
+
+
+
+
+
             float fSyncTime = (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_UDP) ? Asura_NetTransport_System::GetTimeOfLastBandwidthCalculation() : Asura_Timers::GetLocalUnscaledTime();
+
+
+
             float fSyncOffset = (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_UDP) ? 0.1f : GetExternalMonitorPeriod();
+
             if (fSyncTime >= s_fTimeOfLastExternalLog)
             {
                 s_fTimeOfLastExternalLog = fSyncTime + fSyncOffset;
             }
             else
+
             {
                 return;
             }
@@ -2491,6 +2509,7 @@ void Asura_NetDebug_TrafficStats::LogStats()
         {
             xOutput += Asura_Timers::GetServerAbsoluteTime();
             xOutput += ",";
+
             xOutput += Asura_Timers::GetFrameNumber();
             xOutput += ",";
 
@@ -2504,24 +2523,34 @@ void Asura_NetDebug_TrafficStats::LogStats()
                     const Collection_Map_PacketStat &xPacketStore = GetPacketStore(static_cast<DISPLAY_MODE>(iMode));
                     const Collection_Vector_Identifier &xFixedList = GetFixedList(static_cast<DISPLAY_MODE>(iMode));
                     Asura_NetDebug_PeakPacketStat::VALUE eScale = axASURA_NETDEBUG_MODE_INFO[iMode].m_eScale;
-                    for (Collection_Vector_Identifier::ConstIterator xListIt = xFixedList.BeginIteration(); !xListIt.IsDone(); xListIt.Next())
+
+                    Collection_Vector_Identifier::ConstIterator xListIt = xFixedList.BeginIteration();
+                    for (; !xListIt.IsDone(); xListIt.Next())
                     {
                         Collection_Map_PacketStat::ConstIterator xIterator = xPacketStore.FindIterator(xListIt.GetData());
                         if (xIterator.IsValid())
                         {
                             const Asura_NetDebug_PacketStatContainer &xData = xIterator.GetData();
+
+
                             const float fValue = GetDataValue(eScale, xData.GetBuffer(uBufferIndex), s_axCaptureMetrics[uBufferIndex]);
                             xOutput += fValue;
                         }
+
                         xOutput += ",";
                     }
+
+                    break;
                 }
-                break;
+
+
             case DISPLAY_TOTAL_BANDWIDTH_PLUS_PER_MACHINE:
                 {
                     bool bUDP = (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_UDP);
+
                     unsigned int uBandwidthSent = 0;
                     unsigned int uBandwidthRecv = 0;
+
                     if (bUDP)
                     {
                         Asura_NetTransport_System::GetNetworkBandwidthUsage(uBandwidthSent, uBandwidthRecv);
@@ -2532,11 +2561,18 @@ void Asura_NetDebug_TrafficStats::LogStats()
                         uBandwidthSent = pxData[0].GetDataRate();
                         uBandwidthRecv = pxData[1].GetDataRate();
                     }
+
                     float fBandwidth = ConvertBytesToKilobits(uBandwidthSent, uBandwidthRecv);
+
+
+
+
+
                     xOutput += fBandwidth;
                     xOutput += ",";
 
                     if (bUDP)
+
                     {
                         for (unsigned int uMachine = 0; uMachine < Asura_NetTransport_System::GetMaxNumberOfMachines(); ++uMachine)
                         {
@@ -2545,35 +2581,49 @@ void Asura_NetDebug_TrafficStats::LogStats()
                             {
                                 pxMachine->GetNetworkBandwidthUsage(uBandwidthSent, uBandwidthRecv);
                                 float fMachineBandwidth = ConvertBytesToKilobits(uBandwidthSent, uBandwidthRecv);
+
                                 xOutput += fMachineBandwidth;
                             }
+
                             xOutput += ",";
                         }
                     }
                     else
+
                     {
-                        for (Asura_ReliableSocket_Info::Collection_Map_Machine::ConstIterator xIt = Asura_ReliableSocket_Info::GetMachineIterator(); !xIt.IsDone(); xIt.Next())
+                        for (Asura_ReliableSocket_Info::Collection_Map_Machine::ConstIterator xIt = Asura_ReliableSocket_Info::GetMachineIterator();
+                                !xIt.IsDone(); xIt.Next())
                         {
                             const Asura_ReliableSocket_Info::Machine &xMachine = xIt.GetData();
                             const Asura_ReliableSocket_Info::Data *pxData = xMachine.GetData();
+
+
                             float fMachineBandwidth = ConvertBytesToKilobits(pxData[0].GetDataRate(), pxData[1].GetDataRate());
+
                             xOutput += fMachineBandwidth;
                             xOutput += ",";
                         }
                     }
+
+
+
+                    break;
                 }
-                break;
+
             case DISPLAY_LATENCY_PER_MACHINE:
             case DISPLAY_PACKETLOSS_PER_MACHINE:
             case DISPLAY_OUTGOING_BUFFER_USAGE_PER_MACHINE:
-                if (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_TCP)
                 {
-                    xOutput.MakeBlank();
-                }
-                else
-                {
+                    if (Asura_NetDebug::GetTransportMode() == ASURA_NETDEBUG_MESSAGE_TCP)
+                    {
+                        xOutput.MakeBlank();
+                        break;
+                    }
+
                     const float fMin = 0.0f;
+
                     for (unsigned int uMachine = 0; uMachine < Asura_NetTransport_System::GetMaxNumberOfMachines(); ++uMachine)
+
                     {
                         Asura_Network_MachineInfo *pxMachine = Asura_NetTransport_System::GetMachineInfoFromIndex(uMachine);
                         if (pxMachine && pxMachine->IsValid())
@@ -2583,105 +2633,59 @@ void Asura_NetDebug_TrafficStats::LogStats()
                             case DISPLAY_LATENCY_PER_MACHINE:
                                 {
                                     const float fMax = 1000.0f;
+
                                     float fLatency = static_cast<float>(pxMachine->GetPing());
-                                    if (fLatency < fMin)
-                                    {
-                                        fLatency = fMax;
-                                    }
-                                    if (fLatency > fMax)
-                                    {
-                                        fLatency = fMax;
-                                    }
+                                    if (fLatency < fMin) fLatency = fMax;
+                                    if (fLatency > fMax) fLatency = fMax;
+
                                     xOutput += fLatency;
+
+                                    break;
                                 }
-                                break;
+
                             case DISPLAY_PACKETLOSS_PER_MACHINE:
                                 {
                                     const float fMax = 100.0f;
+
                                     float fPacketLoss = pxMachine->GetPacketLossPercent();
                                     fPacketLoss = Asura_Maths::ClampToRange<float>(fPacketLoss, fMin, fMax);
+
                                     xOutput += fPacketLoss;
+
+                                    break;
                                 }
-                                break;
+
                             case DISPLAY_OUTGOING_BUFFER_USAGE_PER_MACHINE:
                                 {
                                     Asura_NetConnection *pxConnection = pxMachine->GetConnectionHandle();
                                     if (pxConnection)
                                     {
                                         const Asura_Network_Buffer &xOutgoing = pxConnection->GetOutgoingBuffer();
+
+
+
+
                                         const float fUsage = xOutgoing.GetPeakBufferUsage(true) * 100.0f;
+
                                         xOutput += fUsage;
                                     }
+                                    break;
                                 }
-                                break;
-                            default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                            default: {
                                 ASURA_ASSERT(false, "unknown case");
-                                break;
+
+                                break; }
                             }
                         }
                         xOutput += ",";
                     }
-                }
-                break;
-            }
 
+
+
+
+                    break;
+                }
+            default: break; }
             if (xOutput.GetLength() != 0)
             {
                 __Asura_LogfileOutput(xMode.m_szLogFileName, "%s\n", xOutput.GetString());
