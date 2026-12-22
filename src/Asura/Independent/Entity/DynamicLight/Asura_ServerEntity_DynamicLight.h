@@ -194,8 +194,8 @@ public:
 
 
 
+
 // match: 0x00DB0BA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline Asura_DynamicLight_Parameters::Asura_DynamicLight_Parameters()
 {
 
