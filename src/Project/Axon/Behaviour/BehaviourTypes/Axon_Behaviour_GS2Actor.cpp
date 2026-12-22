@@ -20,8 +20,8 @@
 #include "Entity/StaticMessages/GS2/Axon_Msg_GS2_Pathfind_To_Node.h"
 #include "Entity/StaticMessages/GS2/Axon_Msg_GS2_Take_Link.h"
 #include "Entity/StaticMessages/GS2/Axon_Msg_GS2_Use_Node.h"
+#include "Physics/Asura_Physics_Object.h"
 #include "Rendering/Asura_Font_System.h"
-
 
 
 // data: 0x01A3AEFC
@@ -216,28 +216,28 @@ static bool ExtractRouteLinks(const Asura_Collection_LinkedList<Asura_ConstRefer
     return true;
 }
 // match: 0x017FB0F0
-// stop: relocation CRC only (bytes, referents and lines exact): $LN case labels number 5 lower than the target; the line gaps after 232, 251 and 361 are where compiled-out code would number them
-bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
+bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage)
+{
     switch (pxMessage->GetMsgID())
     {
 
 
 
-
     case ASURA_MSG_AXON_GS2_ATTRACTOR_CANCEL:
+    {
         if (m_iState == MOVING_TO_ATTRACTOR)
         {
 
 
             SwitchToState(FINISHED, ASURA_GUID_UNREGISTERED);
         }
+        else
+        { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels and scope numbers count this block
 
-
-
-
+        }
 
         return true;
-
+    }
 
     case ASURA_MSG_AXON_GS2_ATTRACTOR_PULSE:
     {
@@ -250,10 +250,10 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
 
             SwitchToState(MOVING_TO_ATTRACTOR, pxPulseMessage->m_uAttractorGuid);
         }
+        else
+        { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels and scope numbers count this block
 
-
-
-
+        }
 
         return true;
     }
@@ -317,8 +317,8 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
 
 
 
-
     case ASURA_MSG_AXON_GS2_EXIT_GAMESCENE:
+    {
         if (GetChild() && (GetChild()->IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_GS2_NODE) || GetChild()->IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_GS2_SPLINE)))
         {
             GetChild()->DoHandleMessage(pxMessage);
@@ -326,16 +326,16 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
 
         SwitchToState(FINISHED, ASURA_GUID_UNREGISTERED);
         return true;
-
+    }
 
 
 
     case ASURA_MSG_AXON_GS2_LEAVE_NODE:
-
+    {
         m_bLeaveNode = m_iState == AT_NODE;
 
         return true;
-
+    }
 
     case ASURA_MSG_AXON_GS2_PATHFIND_TO_NODE:
     {
@@ -358,7 +358,14 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
             Asura_Collection_LinkedList<Asura_ConstReferenceWrapper<Asura_ServerEntity_Node> > xRoute;
             if (xAStarSearch.Search(*pxCurrentNode, xRoute))
             {
-                ExtractRouteLinks(xRoute, m_xRoute);
+                if (!ExtractRouteLinks(xRoute, m_xRoute))
+                { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels and scope numbers count this block
+
+                }
+            }
+            else
+            { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels and scope numbers count this block
+
             }
 
 
@@ -368,18 +375,11 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
 
 
 
-
-
-
-
-
-
+        }
+        else
+        { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels and scope numbers count this block
 
         }
-
-
-
-
 
 
 
@@ -404,7 +404,7 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
     {
         const Axon_Msg_GS2_Use_Node *pxUNMessage = static_cast<const Axon_Msg_GS2_Use_Node *>(pxMessage->GetData());
         if (pxUNMessage->GetNodeGuid() == m_uCurrentEntityGuid)
-        { // RULE-EXCEPTION: R17, the target jumps over the else block from an empty then-branch
+        { // RULE-EXCEPTION: R17, compiled-out body: the target jumps over the else block from an empty then-branch
 
 
 
@@ -518,12 +518,12 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
 
         return true;
     }
+
     default:
-        break;
+    {
+        return PARENT::HandleMessage(pxMessage);
     }
-    return Axon_Behaviour::HandleMessage(pxMessage);
-
-
+    }
 }
 // match: 0x017FC060
 void Axon_Behaviour_GS2Actor::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -624,7 +624,7 @@ bool Axon_Behaviour_GS2Actor::Activate()
 {
     const bool bParentOk = PARENT::Activate();
 
-    GetBrain().PushOwnerPhysicsObjectType(3);
+    GetBrain().PushOwnerPhysicsObjectType(ASURA_PHYSICS_OBJECT_EXTERNALCONTROL);
 
 
     if (m_uInitialNodeGuid != ASURA_GUID_UNREGISTERED)
@@ -819,8 +819,8 @@ Axon_Behaviour_GS2Actor::LinkChoiceResult Axon_Behaviour_GS2Actor::ChooseLinkToT
     return LCR_ERROR;
 }
 // match: 0x017FD290
-// stop: relocation CRC only (bytes, referents and lines exact): the target's $LN labels number 1 higher; the line gap after 905 is where compiled-out code would number one
-void Axon_Behaviour_GS2Actor::UpdateStateMovingToAttractor() {
+void Axon_Behaviour_GS2Actor::UpdateStateMovingToAttractor()
+{
     Axon_Behaviour *pxChild = GetChild();
     if (pxChild == NULL)
     {
@@ -905,11 +905,11 @@ void Axon_Behaviour_GS2Actor::UpdateStateMovingToAttractor() {
                     SwitchToState(FINISHED, ASURA_GUID_UNREGISTERED);
                 }
             }
+            else
+            { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels count this block
+
+            }
         }
-
-
-
-
         else
         {
             pxChild->DoRequestTerminate();
@@ -917,8 +917,8 @@ void Axon_Behaviour_GS2Actor::UpdateStateMovingToAttractor() {
     }
 }
 // match: 0x017FD600
-// stop: relocation CRC only (bytes, referents and lines exact): the target's $LN labels number 2 higher, as from compiled-out code in the line gaps
-void Axon_Behaviour_GS2Actor::UpdateStateAtNode() {
+void Axon_Behaviour_GS2Actor::UpdateStateAtNode()
+{
     bool bLeaveNode = false;
 
     Axon_Behaviour *pxChild = GetChild();
@@ -979,11 +979,11 @@ void Axon_Behaviour_GS2Actor::UpdateStateAtNode() {
                 {
                     SwitchToState(ON_LINK, uNextLink);
                 }
+                else
+                { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels count this block
+
+                }
             }
-
-
-
-
             else
             {
                 bUseDefaultLinkProcessing = true;
@@ -1062,11 +1062,11 @@ void Axon_Behaviour_GS2Actor::UpdateStateAtNode() {
                     SwitchToState(FINISHED, ASURA_GUID_UNREGISTERED);
                 }
             }
+            else
+            { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels count this block
+
+            }
         }
-
-
-
-
         else
         {
             pxChild->DoRequestTerminate();
@@ -1074,8 +1074,8 @@ void Axon_Behaviour_GS2Actor::UpdateStateAtNode() {
     }
 }
 // match: 0x017FDAE0
-// stop: relocation CRC only (bytes, referents and lines exact): the target's $LN labels number 1 higher, as from compiled-out code in the line gaps
-void Axon_Behaviour_GS2Actor::UpdateStateOnLink() {
+void Axon_Behaviour_GS2Actor::UpdateStateOnLink()
+{
     const Asura_ServerNode_GS2Spline *pxLink = Asura_ServerNode_GS2Spline::FindEntity(GetCurrentEntityGuid());
 
     Axon_Behaviour *pxChild = GetChild();
@@ -1162,11 +1162,11 @@ void Axon_Behaviour_GS2Actor::UpdateStateOnLink() {
                     SwitchToState(FINISHED, ASURA_GUID_UNREGISTERED);
                 }
             }
+            else
+            { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels count this block
+
+            }
         }
-
-
-
-
         else
         {
             pxChild->DoRequestTerminate();
@@ -1181,8 +1181,8 @@ void Axon_Behaviour_GS2Actor::SwitchToState(const int iNextState, const unsigned
     EnterState(m_iState, uNextEntityGuid);
 }
 // match: 0x017FDF10
-// stop: relocation CRC only (bytes, referents and lines exact): $LN case labels number 2 lower than the target (1 in MOVING_TO_ATTRACTOR, 1 in ON_LINK), as from compiled-out code
-void Axon_Behaviour_GS2Actor::EnterState(const int iState, const unsigned int uNextEntityGuid) {
+void Axon_Behaviour_GS2Actor::EnterState(const int iState, const unsigned int uNextEntityGuid)
+{
     switch (iState)
     {
 
@@ -1227,10 +1227,10 @@ void Axon_Behaviour_GS2Actor::EnterState(const int iState, const unsigned int uN
                 }
             }
         }
+        else
+        { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels count this block
 
-
-
-
+        }
 
         if (!bOk)
         {
@@ -1340,10 +1340,10 @@ void Axon_Behaviour_GS2Actor::EnterState(const int iState, const unsigned int uN
                 }
             }
         }
+        else
+        { // RULE-EXCEPTION: R17, compiled-out body: the target's $LN labels count this block
 
-
-
-
+        }
 
         if (!bOk)
         {
@@ -1358,14 +1358,14 @@ void Axon_Behaviour_GS2Actor::EnterState(const int iState, const unsigned int uN
 
 
     case FINISHED:
-
+    {
         m_uCurrentEntityGuid = ASURA_GUID_UNREGISTERED;
         SetFinished(true);
         break;
+    }
     default:
         break;
     }
-
 
 
 
@@ -1433,13 +1433,13 @@ void Axon_Behaviour_GS2Actor::ExitState(const int iState)
 
 
     case FINISHED:
-
+    {
         SetFinished(false);
         break;
+    }
     default:
         break;
     }
-
 
 
 
