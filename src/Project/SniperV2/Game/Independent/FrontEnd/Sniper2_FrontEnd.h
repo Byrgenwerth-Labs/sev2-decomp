@@ -47,11 +47,14 @@ public:
     // match: 0x014E7A20
     static bool IsLoading() { return s_eState == SNIPER2_FRONTEND_LOADING_FRONTEND; }
     static void SetRequestedIIS(bool);
-    static bool GetCheatUnlockLevels();
+
     // match: 0x014E7B20
     static bool GetHasPassedThroughMainMenu() { return s_bPassedThroughMainMenu; }
     // match: 0x014F5A50
     static bool GetHasRequestedIIS() { return s_bRequestedIIS; }
+    // match: 0x01663D00
+    static bool GetCheatUnlockLevels() { return s_bCheatUnlockLevels; }
+
 private:
     // match: 0x016552F0
     static void RequestState(Sniper2_FrontEnd::SNIPER2_FRONTEND_STATE eState) { s_ePendingState = eState; }

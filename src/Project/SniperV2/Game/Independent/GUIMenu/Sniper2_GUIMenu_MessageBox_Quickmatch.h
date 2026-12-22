@@ -6,7 +6,7 @@
 class Sniper2_GUIMenu_MessageBox_Quickmatch : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Quickmatch();
-    static Sniper2_GUIMenu_MessageBox_Quickmatch &GetInstance();
+    static Sniper2_GUIMenu_MessageBox_Quickmatch &GetInstance() { return s_xQuickmatchMsgBox; } // match: 0x016684E0
 protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate();
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnClickCancel();

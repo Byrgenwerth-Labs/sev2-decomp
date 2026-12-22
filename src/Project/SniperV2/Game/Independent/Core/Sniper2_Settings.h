@@ -78,8 +78,8 @@ public:
     static void SetGameType(GameType eGameType) { s_uGameType = eGameType; }
     // match: 0x014FFAE0
     static GameType GetGameType() { return static_cast<GameType>(s_uGameType); }
-    static unsigned int GetGameTypeMinimumPlayers(GameType eGameType);
-    static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType);
+    static unsigned int GetGameTypeMinimumPlayers(GameType eGameType) { return (eGameType < 4) ? s_auGameTypeMinimumPlayers[eGameType] : 0; } // match: 0x01663290
+    static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType) { return (eGameType < 4) ? s_auGameTypeMaxScoreLimit[eGameType] : 0; } // match: 0x016615B0
     static void SetRequestedMultiplayerTeam(Sniper2_Settings::Team eTeam) { s_iRequestedMultiplayerTeam = eTeam; }
     static Sniper2_Settings::Team GetRequestedMultiplayerTeam() { return static_cast<Sniper2_Settings::Team>(s_iRequestedMultiplayerTeam); }
 
