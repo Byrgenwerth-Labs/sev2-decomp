@@ -91,8 +91,8 @@ const Asura_Guid_Wrapper xASURA_GUID_WRAPPER_UNSET(ASURA_GUID_UNREGISTERED);
 
 
 
+
 // match: 0x010711B0
-// stop: 0-byte-diff relocation CRC on VC9 internal switch/$LN/ucIgnore label
 const char *GetStringFromNDR_Internal(ASURA_NETWORK_DISCONNECT_REASON eReason)
 {
     switch (eReason) {
@@ -126,7 +126,7 @@ const char *GetStringFromNDR_Internal(ASURA_NETWORK_DISCONNECT_REASON eReason)
     case ASURA_NDR_CLIENTQUIT: return "ASURA_NDR_CLIENTQUIT";
     case ASURA_NDR_NUM_REASONS: return "ASURA_NDR_NUM_REASONS";
     case ASURA_NDR_START_PROJECT_REASONS: return "ASURA_NDR_START_PROJECT_REASONS";
-    default: break;
+
     }
 
 
@@ -186,8 +186,8 @@ public:
 
 
 
+
     // match: 0x01073190
-    // stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
     void Add(unsigned int uGuid)
     {
         if (uGuid > 1031u) {
@@ -202,14 +202,14 @@ public:
             unsigned int uEntry = m_uNumEntries++;
             m_axEntries[uEntry].m_uGuid = uGuid;
             m_axEntries[uEntry].m_uTime = Asura_Timers::GetMSecsSinceStart();
-            return;
+        } else {
+
+
+
+
+            ASURA_ASSERT(false, "not enough storage to recycle guid");
         }
-
-
-
-        ASURA_ASSERT(false, "not enough storage to recycle guid");
     }
-
 
     // match: 0x010761A0
     unsigned int Get()
@@ -519,8 +519,8 @@ static void FreeMessageData(void *pData)
 
 
 
+
 // match: 0x01071500
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 void Asura_Network::Initialise(bool bExternalNetworkRequired, bool bIsServer, void (__cdecl *pfnServerMessageHandler)(const Asura_Message *), void (__cdecl *pfnClientMessageHandler)(const Asura_Message *), unsigned int uNumberOfLocalPlayers, unsigned int uMaxNumberOfPlayers, unsigned int uMaxNumberOfMachines, const char *szIPAddressToConnectTo)
 {
 
@@ -597,7 +597,7 @@ void Asura_Network::Initialise(bool bExternalNetworkRequired, bool bIsServer, vo
         if (s_bDedicatedServer) {
             ++s_uMaxNumberOfMachines;
         }
-        s_bIsPlayingOnInternet = Asura_Lobby_System::IsPlayingOnline();
+        { s_bIsPlayingOnInternet = Asura_Lobby_System::IsPlayingOnline(); } // guess: the extra braces (ucIgnore scope numbers)
     }
     s_uPeakNumberOfPlayers = 0u;
     s_uMaxNumberOfPlayers = uMaxNumberOfPlayers;
@@ -717,8 +717,8 @@ void Asura_Network::ResetPlayerStatus()
 }
 
 
+
 // match: 0x01072210
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 void Asura_Network::Shutdown()
 {
     s_bReadyForMessages = false;
@@ -734,7 +734,7 @@ void Asura_Network::Shutdown()
         }
         PlatformShutdown();
     } else {
-        Asura_NetMsg::UnregisterAll();
+        { Asura_NetMsg::UnregisterAll(); } // guess: the extra braces (ucIgnore scope numbers)
     }
     while (g_pxMessageQueue != NULL) {
         Asura_Message_Node *next = g_pxMessageQueue->Next;
@@ -1298,25 +1298,25 @@ void Asura_Network::BufferMessageToAllRemoteClients(const Asura_Message *pxMessa
 
 
 
+
 // match: 0x01073E30
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 void Asura_Network::BufferMessageToSingleClient(const Asura_Message *pxMessage, int iMachine)
 {
     if (iMachine == 0) {
         BufferMessageToServer(pxMessage);
-        return;
+    } else {
+
+
+
+
+        ASURA_ASSERT(IsServer(), "only server should send messages to clients");
+        s_pxMsgBuffManager->AddMessage(pxMessage, iMachine);
     }
-
-
-
-    ASURA_ASSERT(IsServer(), "only server should send messages to clients");
-    s_pxMsgBuffManager->AddMessage(pxMessage, iMachine);
 }
 
 
 
 // match: 0x01073F10
-// stop: 0-byte-diff relocation CRC on VC9 internal switch/ucIgnore label
 void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTime)
 {
     ASURA_ASSERT(Asura_Network::IsNetworkInitialised(), "network not initialised");
@@ -1330,17 +1330,19 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
         pxMsg->SentTime = Asura_Timers::GetServerAbsoluteTime();
     }
     switch (pxMsg->To) {
-    case 0:
+    case 0: {
         if (s_bServer) {
             ServerMessageHandler(pxMsg);
         } else if (s_bExternalNetworkActive) {
             BufferMessageToServer(pxMsg);
         }
         break;
-    case 1:
+    }
+    case 1: {
         ClientMessageHandler(pxMsg);
         break;
-    case 5:
+    }
+    case 5: {
         Asura_Entity_System::DeliverMessageToAllPlayers(pxMsg);
         if (s_bServer) {
             if (s_bExternalNetworkActive) {
@@ -1353,7 +1355,8 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
             }
         }
         break;
-    case 6:
+    }
+    case 6: {
         Asura_Entity_System::DeliverMessageToOtherPlayers(pxMsg);
         if (s_bServer) {
             if (s_bExternalNetworkActive) {
@@ -1366,7 +1369,8 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
             }
         }
         break;
-    case 2:
+    }
+    case 2: {
         if (IsClient()) {
             Asura_Entity_System::DeliverMessageToClientEntity(pxMsg);
         }
@@ -1381,12 +1385,8 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
             }
         }
         break;
-    case 7:
-
-
-
-
-
+    }
+    case 7: {
 
 
 
@@ -1505,9 +1505,9 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
         pxMsg->To = 0u;
         ServerMessageHandler(pxMsg);
         // fallthrough
+    }
     case 8:
     {
-
         ASURA_ASSERT(IsServer(), "this isn't a server!");
         pxMsg->To = 1u;
         Asura_Tracking_Handle_List_Iterator xIterator = s_pxClientMachineHandleList->GetIterator();
@@ -1525,7 +1525,7 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
         }
         break;
     }
-    case 9:
+    case 9: {
 
 
 
@@ -1548,9 +1548,9 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
             BufferMessageToAllRemoteClients(pxMsg);
         }
         break;
+    }
     case 10:
     {
-
 
 
 
@@ -1689,11 +1689,12 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
         }
         break;
     }
-    case 4:
+    case 4: {
         pxMsg->To = pxMsg->From;
         Asura_Entity_System::DeliverMessageToPlayerEntity(pxMsg);
         break;
-    default:
+    }
+    default: {
         if (s_bServer) {
             if (dbg_bTestNetMsgSystemFromClient) {
                 if (!Asura_NetMsg_System::AddAsuraMessage(pxMsg)) {
@@ -1707,12 +1708,11 @@ void Asura_Network::Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTi
         }
         break;
     }
+    }
     if (bDestroyMsg) {
         DestroyMessage(pxMsg);
     }
 }
-
-
 
 
 
@@ -2011,13 +2011,13 @@ void Asura_Network::DestroyMessage(Asura_Message *message)
 
 
 
+
 // match: 0x01075610
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 void Asura_Network::AddMessageToQueue(Asura_Message *pxMessage)
 {
     ASURA_ASSERT(Asura_Network::IsNetworkInitialised(), "network not initialised");
     if (dbg_bPrintMessagesAddedToQueue) {
-        __Asura_OutputToDebugger("AddMessage ID = %d, From Guid %d, To Guid %d, Data Size = %d. Data = 0x%08x. %d allocated\n", pxMessage->m_usMsgID, pxMessage->From, pxMessage->To, pxMessage->m_uDataSize, pxMessage->m_uDataSize != 0u ? pxMessage->GetData() : NULL, s_pxMessagePool->GetNumAllocated());
+        { __Asura_OutputToDebugger("AddMessage ID = %d, From Guid %d, To Guid %d, Data Size = %d. Data = 0x%08x. %d allocated\n", pxMessage->m_usMsgID, pxMessage->From, pxMessage->To, pxMessage->m_uDataSize, pxMessage->m_uDataSize != 0u ? pxMessage->GetData() : NULL, s_pxMessagePool->GetNumAllocated()); } // guess: the extra braces (ucIgnore scope numbers)
     }
     if (pxMessage->GetMsgID() == 154) {
 
@@ -2054,45 +2054,45 @@ void Asura_Network::AddMessageToQueue(Asura_Message *pxMessage)
             pcDataPtr += (uSizeOfPackedData != 0u) ? uSizeOfPackedData : xMsgHeader.GetDataSize();
         }
         DestroyMessage(pxMessage);
-        return;
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Message_Node *node = new Asura_Message_Node;
-    if (g_pxMessageQueueLast != NULL) {
-
-
-
-
-
-
-
-        ASURA_ASSERT(g_pxMessageQueue, "last should be 0 iff head is 0");
-        g_pxMessageQueueLast->Next = node;
     } else {
 
 
-        ASURA_ASSERT(!g_pxMessageQueue, "last should be 0 iff head is 0");
-        g_pxMessageQueue = node;
-    }
-    g_pxMessageQueueLast = node;
-    node->Next = NULL;
-    node->Message = pxMessage;
-}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+        Asura_Message_Node *node = new Asura_Message_Node;
+        if (g_pxMessageQueueLast != NULL) {
+
+
+
+
+
+
+
+            ASURA_ASSERT(g_pxMessageQueue, "last should be 0 iff head is 0");
+            g_pxMessageQueueLast->Next = node;
+        } else {
+
+
+            ASURA_ASSERT(!g_pxMessageQueue, "last should be 0 iff head is 0");
+            g_pxMessageQueue = node;
+        }
+        g_pxMessageQueueLast = node;
+        node->Next = NULL;
+        node->Message = pxMessage;
+    }
+}
 
 
 
@@ -2231,15 +2231,15 @@ int Asura_Network::AddMachineToGame(const unsigned int uMaxNumberOfPlayers)
 
 
 
+
 // match: 0x01076540
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore scope number
 bool Asura_Network::RemoveMachineFromGame(const int iHandle)
 {
     ASURA_ASSERT(Asura_Network::IsNetworkInitialised(), "network not initialised");
     ASURA_ASSERT(IsServer(), "Shouldn't be called on a client machine");
-    if (!IsServer()) {
-        return false;
-    }
+    if (!IsServer()) return false;
+
+
     for (unsigned int uPlayerToRemove = 0u; uPlayerToRemove < s_pxClientMachineStatus[iHandle].GetNumberOfPlayers(); ++uPlayerToRemove) {
         unsigned int uGuid = s_pxClientMachineStatus[iHandle].GetPlayerGuid(uPlayerToRemove);
         unsigned int uPlayer = 0u;
@@ -2997,8 +2997,8 @@ void Asura_Network::GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc)
 
 
 
+
 // match: 0x01079460
-// stop: 0-byte-diff relocation CRC on VC9 internal switch $LN label
 void Asura_Network::GetGuidDesc(unsigned int uGuid, const char **pszDesc)
 {
     switch (uGuid) {
@@ -3013,7 +3013,7 @@ void Asura_Network::GetGuidDesc(unsigned int uGuid, const char **pszDesc)
     case 11: *pszDesc = "ASURA_GUID_PLAYERS_CLIENTMACHINE"; return;
     case 3: *pszDesc = "ASURA_GUID_PLAYER"; return;
     case 4: *pszDesc = "ASURA_GUID_PLAYER_ONTHISMACHINE"; return;
-    default: break;
+
     }
 }
 
@@ -3314,17 +3314,17 @@ const char *Asura_Network::GetMsgIDDesc(unsigned int uMsgID)
 
 
 
+
 // match: 0x0107ABB0
-// stop: 0-byte-diff relocation CRC on VC9 internal static local scope number
 const char *Asura_Network::GetGuidDesc(unsigned int uGuid)
 {
-    static char aacBuffer[2][11];
-    static unsigned int uBuffer = 0;
     const char *szDesc = NULL;
     GetGuidDesc(uGuid, &szDesc);
     if (szDesc != NULL) {
         return szDesc;
     }
+    static char aacBuffer[2][11];
+    static unsigned int uBuffer = 0;
     uBuffer ^= 1;
     Asura_PrintfToBfr(aacBuffer[uBuffer], "%u", 11u, true, uGuid);
     return aacBuffer[uBuffer];
@@ -3332,16 +3332,16 @@ const char *Asura_Network::GetGuidDesc(unsigned int uGuid)
 
 
 
+
 // match: 0x0107ACA0
-// stop: 0-byte-diff relocation CRC on VC9 internal static local scope number
 const char *Asura_Network::GetEntityClassificationDesc(unsigned short usEntityClassification)
 {
-    static char acBuffer[6];
     const char *szDesc = NULL;
     GetEntityClassificationDesc(usEntityClassification, &szDesc);
     if (szDesc != NULL) {
         return szDesc;
     }
+    static char acBuffer[6];
     Asura_PrintfToBfr(acBuffer, "%u", 6u, true, usEntityClassification);
     return acBuffer;
 }
@@ -3654,8 +3654,8 @@ Asura_Network_MessageBuffer::~Asura_Network_MessageBuffer()
 {
     delete[] m_pcBuffer;
 }
+
 // match: 0x0107BF50
-// stop: 0-byte-diff relocation CRC on VC9 internal ucIgnore/$LN label
 void Asura_Network_MessageBuffer::AddMessage(const Asura_Message *pxMsg)
 {
     if (m_iDestination >= 1) {
@@ -3692,7 +3692,7 @@ void Asura_Network_MessageBuffer::AddMessage(const Asura_Message *pxMsg)
     unsigned int uBytesUsed = Asura_MessagePacking::PackMessageToBuffer(static_cast<unsigned char *>(static_cast<void *>(m_pcBuffer + m_uPosition)), ASURA_NETWORK_MESSAGE_BUFFER_SIZE - m_uPosition, *pxMsg);
     if (uBytesUsed == 0u) {
         Flush();
-        uBytesUsed = Asura_MessagePacking::PackMessageToBuffer(static_cast<unsigned char *>(static_cast<void *>(m_pcBuffer)), ASURA_NETWORK_MESSAGE_BUFFER_SIZE, *pxMsg);
+        { uBytesUsed = Asura_MessagePacking::PackMessageToBuffer(static_cast<unsigned char *>(static_cast<void *>(m_pcBuffer)), ASURA_NETWORK_MESSAGE_BUFFER_SIZE, *pxMsg); } // guess: the extra braces (ucIgnore scope numbers)
     }
 
 
@@ -3807,8 +3807,8 @@ void Asura_Network_MessageBuffer::Flush()
 
 
 
+
 // match: 0x0107C8B0
-// stop: 0-byte-diff relocation CRC on VC9 internal RTC $LN label
 void Asura_Network_MessageBuffer::SendMessageToMyDestination(const Asura_Message *pxMessage)
 {
     if (g_eForceNetworkMsgLogLevel != Asura_Network::MSG_LOG_LEVEL_NUM_LEVELS) {
@@ -3825,9 +3825,9 @@ void Asura_Network_MessageBuffer::SendMessageToMyDestination(const Asura_Message
     }
     if (m_iDestination == 0) {
         Asura_Network::Platform_SendMessageToServer(pxMessage);
-        return;
+    } else {
+        Asura_Network::Platform_SendMessageToClientMachine(pxMessage, m_iDestination);
     }
-    Asura_Network::Platform_SendMessageToClientMachine(pxMessage, m_iDestination);
 }
 
 

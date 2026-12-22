@@ -71,10 +71,6 @@ public:
 
 
 
-
-
-
-
     // match: 0x00BDB020
     // Asura_Timers::GetGameTimeScale
     static float GetGameTimeScale()
@@ -88,8 +84,6 @@ public:
     }
 
 
-
-
     // match: 0x00D52FF0
     // Asura_Timers::GetServerAbsoluteTime
     static float GetServerAbsoluteTime()
@@ -97,11 +91,17 @@ public:
         return s_fServerAbsoluteTime;
     }
 
-
+    // match: 0x0107AA80
     static float GetGlobalGameTime()
     {
-        return s_fLocalScaledTime;
+        return GetServerAbsoluteTime();
     }
+
+
+
+
+
+
     static void UpdateServerAbsoluteTime(float, float, bool);
     static void NeedToResyncServerAbsoluteTime();
     static bool HasServerAbsoluteTimeBeenSynchronised();
