@@ -124,49 +124,49 @@ Asura_Navigation::TestParams &Asura_Navigation::TestParams::operator=(const Asur
 // match: 0x00B5A320
 bool Asura_Navigation::TestParams::IsValidWaypoint(const Asura_AI_NavVertex &xWP) const
 {
-    // pdbx: partial lift (1 of 67 instructions unrecognised)
-    bool bIsIsolated;
-    unsigned int u;
-    if (m_usZone != 65535) {
-        if (xWP.GetZone() != m_usZone) {
-            return false;
-        }
-    }
-    if (xWP.GetFlags() & 0x20) {
+
+    if (m_usZone != 65535 && xWP.GetZone() != m_usZone) {
+
         return false;
     }
+
+
+    if (xWP.GetFlags() & 0x20) {
+
+        return false;
+    }
+
     if (m_bRejectIsolatedWPs) {
-        bIsIsolated = true;
-        u = 0u;
-        for (; u < xWP.GetNumLinks(); u = u + 1) {
+
+
+        bool bIsIsolated = true;
+        for (unsigned int u = 0; u < xWP.GetNumLinks(); u++) {
+
             if (!xWP.GetLink(u).IsBlocked()) {
+
                 bIsIsolated = false;
                 break;
             }
         }
+
         if (bIsIsolated) {
+
             return false;
         }
     }
+
     if (m_bRejectNonalignedWPs) {
+
+
+
         if (0.98480773f > xWP.GetNormal() * m_xNormal) {
+
             return false;
         }
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 169
-
-
-
-
-
-
-
-
-
-
-
-
+}
 // match: 0x00B5A500
 bool Asura_Navigation::TestParams::IsValidLink(const Asura_AI_NavConnection &xLink) const
 {
@@ -873,9 +873,11 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::AStarFunctor::Stop
 bool Asura_Navigation::AStarFunctor::IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const
 {
     if (Asura_AI_Navigation_System::GetConnectionGeneration() == m_uConnectionGeneration) {
+
         return false;
     }
-    if (GetStatus() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
+
+    if (GetStatus() == STATUS_WORKING) {
 
         if (m_pxAStarData == NULL) {
 
@@ -883,25 +885,23 @@ bool Asura_Navigation::AStarFunctor::IsSearchInvalidated(const Asura_Collection_
         }
 
 
-        Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration();
-        for (; !xIt.IsDone(); xIt.Next()) {
+        for (Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration(); !xIt.IsDone(); xIt.Next()) {
+
             if (m_pxAStarData->m_xTouchedBitSet.GetBit(xIt.GetData())) {
+
                 return true;
             }
         }
+
         return false;
+
     } else {
+
+
+
         return false;
     }
 }
-
-
-
-
-
-
-
-
 // match: 0x00B5D370
 bool Asura_Navigation::AStarFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
@@ -2765,17 +2765,22 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::BreadthFirstFuncto
 bool Asura_Navigation::BreadthFirstFunctor::IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const
 {
     if (Asura_AI_Navigation_System::GetConnectionGeneration() == m_uConnectionGeneration) {
+
         return false;
     }
-    if (GetStatus() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
+
+    if (GetStatus() == STATUS_WORKING) {
+
         if (m_pxAStarData == NULL) {
+
             return true;
         }
 
 
-        Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration();
-        for (; !xIt.IsDone(); xIt.Next()) {
+        for (Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration(); !xIt.IsDone(); xIt.Next()) {
+
             if (m_pxAStarData->m_xTouchedBitSet.GetBit(xIt.GetData())) {
+
                 return true;
             }
         }
@@ -2783,11 +2788,6 @@ bool Asura_Navigation::BreadthFirstFunctor::IsSearchInvalidated(const Asura_Coll
 
     return false;
 }
-
-
-
-
-
 // match: 0x00B62D90
 bool Asura_Navigation::BreadthFirstFunctor::IsBaseOrDerivativeOf(const int iSearchFunctorType) const
 {
@@ -3018,17 +3018,22 @@ Asura_Navigation::NavigationFunctor::Status Asura_Navigation::InDirectionFunctor
 bool Asura_Navigation::InDirectionFunctor::IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const
 {
     if (Asura_AI_Navigation_System::GetConnectionGeneration() == m_uConnectionGeneration) {
+
         return false;
     }
-    if (GetStatus() == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
+
+    if (GetStatus() == STATUS_WORKING) {
+
         if (m_pxAStarData == NULL) {
+
             return true;
         }
 
 
-        Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration();
-        for (; !xIt.IsDone(); xIt.Next()) {
+        for (Asura_ConstIterator_List<Asura_Collection_LinkedList<unsigned int>,unsigned int,Asura_CollectionNode_DoublyLinkedList_Base<unsigned int> > xIt = xChangedWPIDs.BeginIteration(); !xIt.IsDone(); xIt.Next()) {
+
             if (m_pxAStarData->m_xTouchedBitSet.GetBit(xIt.GetData())) {
+
                 return true;
             }
         }
@@ -3036,11 +3041,6 @@ bool Asura_Navigation::InDirectionFunctor::IsSearchInvalidated(const Asura_Colle
 
     return false;
 }
-
-
-
-
-
 // match: 0x00B63BD0
 bool Asura_Navigation::InDirectionFunctor::SetStartPosition(const Asura_Vector_3 &xPos)
 {
