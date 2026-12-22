@@ -23,8 +23,8 @@ enum Sniper2_Sound_Types {
     SNIPER2_NUM_SOUND_TYPES = 6
 };
 
-
-
+// guess: its header (that of the enum it names)
+const unsigned int s_uSNIPER2_AI_SOUND_TYPE_ENUM_HASH = 0xE30ED2C5;
 
 
 
@@ -56,7 +56,8 @@ public:
     virtual void TargetingPrioritiesChanged() {} // vtable +0x20
     virtual Sniper2_Knowledge *FindExistingKnowledge(unsigned int uSourceGuid, unsigned int uSoundType, unsigned int uUniqueID); // vtable +0x24
     const Asura_List<Sniper2_Knowledge> *GetList() const;
-    Asura_List<Sniper2_Knowledge> *GetList();
+    // match: 0x01453380
+    Asura_List<Sniper2_Knowledge> *GetList() { return &m_xSoundList; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     Asura_Vector_3 GetPositionOffsetForSoundType(const Asura_Vector_3 &xSourcePosition, unsigned int uSoundType);
     void DestroyAllKnowledge();

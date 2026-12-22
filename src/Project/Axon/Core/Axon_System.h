@@ -55,11 +55,11 @@ public:
     static void RegisterBrain(Axon_Brain *pxBrain);
     static void UnregisterBrain(Axon_Brain *pxBrain);
     typedef Asura_Collection_LinkedList<Axon_Brain *> BrainCollection;
-    static const Asura_Collection_LinkedList<Axon_Brain *> &GetBrains();
+
     static const Axon_Brain *GetBrain(const unsigned int uOwnerGuid);
 
-
-
+    // match: 0x01877CC0
+    static const Asura_Collection_LinkedList<Axon_Brain *> &GetBrains() { return s_xBrains; }
 
     // match: 0x0143ACD0
     static Asura_Scheduler &GetBehaviourUpdateScheduler() { return s_xBehaviourUpdateScheduler; }
@@ -146,8 +146,8 @@ public:
 
 
 
-
-
+    // match: 0x0145E950
+    static unsigned int GetOutputLevel() { return s_uOutputLevel; }
     // match: 0x01889220
     static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
     // match: 0x01889260
@@ -162,7 +162,7 @@ public:
     static bool GetRenderScheduler() { return s_bRenderScheduler; }
     // match: 0x013D00D0
     static Asura_Vector_2 &GetTextRenderPos() { return s_xTextPosition; }
-    static unsigned int GetOutputLevel();
+
 protected:
     // match: 0x0143A860
     Axon_System() { }

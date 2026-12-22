@@ -158,6 +158,7 @@ protected:
 private:
     /* 0x0010 */ Asura_ServerNode_GS2Node *m_pxStartGS2Node;
 };
+// vtable: 0x01A23B58
 // vtable: 0x019CAC50
 // pdbx: class template (2 instances in PDB)
 template <typename T1, typename T2>
@@ -173,7 +174,6 @@ private:
     /* 0x0080 */ T1 m_xStandardLinkTraverser;
     /* 0x00BC */ T2 m_xGS2LinkTraverser;
 };
-
 
 
 

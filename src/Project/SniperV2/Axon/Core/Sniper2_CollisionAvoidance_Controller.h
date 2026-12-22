@@ -61,11 +61,11 @@ public:
     virtual void UpdateBoundingBox();
     virtual unsigned int GetCollisionGroupsToCollideWith();
     virtual bool ShouldIgnoreHandle(int iHandleToIgnore);
-    void SetBrain(Axon_Project_Brain *pxBrain);
+    // match: 0x01449FB0
+    void SetBrain(Axon_Project_Brain *pxBrain) { m_pxBrain = pxBrain; }
 protected:
     /* 0x005C */ Axon_Project_Brain *m_pxBrain;
 };
-
 // vtable: 0x019C71A8
 class Sniper2_CollisionAvoider_Vehicle : public Sniper2_CollisionAvoider {
 public:
