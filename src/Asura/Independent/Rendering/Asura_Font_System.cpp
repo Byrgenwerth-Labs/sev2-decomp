@@ -1652,10 +1652,10 @@ bool Asura_Font_System::PrintLongString(const wchar_t *pcString, const Asura_Bou
                         if (iCurrentPos == *piCursorPos) {
 
                             pxThisGlyph = pxFont->GetGlyphData(L'_', uFormat, &pxGlyphPage, true, true);
-                            if (pxThisGlyph != NULL)
+                            if (pxThisGlyph != NULL) {
 
                                 Asura_Font_System::PrintChar(&xClipPixelRect, fStartX, y, fScale, uColour, pxThisGlyph, pxGlyphPage);
-
+                            }
                             bDrawnCursor = true;
                         }
                     }
@@ -1693,7 +1693,7 @@ bool Asura_Font_System::PrintLongString(const wchar_t *pcString, const Asura_Bou
             }
 
             Asura_Font_System::s_fLastPrintedXCoord = fStartX;
-            if (fStartX > Asura_Font_System::s_fMaxPrintedXCoord) { Asura_Font_System::s_fMaxPrintedXCoord = fStartX; }
+            if (fStartX > Asura_Font_System::s_fMaxPrintedXCoord) Asura_Font_System::s_fMaxPrintedXCoord = fStartX;
 
             if (uFormat & 0x800) {
 
