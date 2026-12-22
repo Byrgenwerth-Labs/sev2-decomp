@@ -372,7 +372,6 @@ public:
     static bool IsCameraActive(unsigned int);
     // match: 0x00E5FF30
     static bool IsCameraActive() { return s_pxCurrentCamera->m_bIsActive; }
-    static unsigned char GetCameraIndexBitFlag() { return s_ucCameraIndexBitFlag; }
 
 
 
@@ -383,10 +382,11 @@ public:
 
 
 
-
-
-
-
+    // match: 0x00E16350
+    static unsigned char GetCameraIndexBitFlag()
+    {
+        return s_ucCameraIndexBitFlag;
+    }
 
 
     // match: 0x00BBBBC0

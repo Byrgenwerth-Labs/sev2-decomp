@@ -3,11 +3,10 @@
 #include "Entity/Asura_Entity_Renderable.h"
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Skin_Instance.h"
-
+#include "Core/Asura_HashedList.h"
 class Asura_Animation;
 class Asura_AnimationAttachment;
 class Asura_Bounding_Box;
-template <typename T> class Asura_Hashed_List;
 class Asura_LOS_InputData;
 class Asura_LOS_OutputData;
 class Asura_Matrix_3x3;
@@ -20,7 +19,8 @@ class Asura_Quat;
 class Asura_Vector_3;
 class Axon_GS2_AnimSequenceData_Handler;
 class Axon_Gamescene_AnimSequenceData;
-
+// vtable: 0x01950CA0
+// vtable: 0x01950D10
 // pdbx: 0x246DC, 296 bytes
 class Asura_ClientEntity_PhysicalObject : public Asura_Entity_Renderable {
 protected:
@@ -82,8 +82,8 @@ public:
     // Asura_ClientEntity_PhysicalObject::GetAnimation
     virtual Asura_Animation *GetAnimation() const { return m_xSkinInstance.GetAnimation(); } // vtable +0x48
     const Asura_Skin_Instance &GetSkinInstance() const;
-    Asura_Skin_Instance &GetSkinInstance();
-
+    // match: 0x00E14FA0
+    Asura_Skin_Instance &GetSkinInstance() { return m_xSkinInstance; }
 
 
 
@@ -106,10 +106,10 @@ public:
     virtual bool LinkToParent(const unsigned int uParentGuid, const Asura_Vector_3 &xBoneRelativePos, const Asura_Quat &xBoneRelativeOri, const unsigned int uBoneID, float fServerTime, unsigned int uUniqueID); // vtable +0x54
     virtual bool LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, const unsigned int uBoneID, const Asura_Vector_3 &xPosition, float fServerTime); // vtable +0x50
     virtual bool UnlinkFromParent(float fServerTime); // vtable +0x5C
-    unsigned int GetParentGuid() const;
-    Asura_AnimationAttachment *GetParentAttachment();
+
+    Asura_AnimationAttachment *GetParentAttachment() { return m_pxParentAttachment; }
     const Asura_AnimationAttachment *GetParentAttachment() const { return m_pxParentAttachment; } // match: 0x01589A00
-    float GetParentLinkServerTime() const;
+
     bool IsAttachedWithPhysics() const;
     void SetParentLinkServerTime(float);
     virtual void Update();
@@ -119,11 +119,11 @@ public:
 
 
 
+    // match: 0x00E13EF0
+    unsigned int GetParentGuid() const { return m_uParentGuid; }
 
-
-
-
-
+    // match: 0x00E14FE0
+    float GetParentLinkServerTime() const { return m_fParentLinkServerTime; }
 
 
 
@@ -167,13 +167,13 @@ public:
 
     // match: 0x00E10F10
     // Asura_ClientEntity_PhysicalObject::FetchCurrentMetaTagContext
-    virtual void FetchCurrentMetaTagContext(Asura_MetaTag_Query &) const {} // vtable +0x68
+    virtual void FetchCurrentMetaTagContext(Asura_MetaTag_Query &xQuery) const {} // vtable +0x68
     // match: 0x00E10F50
     // Asura_ClientEntity_PhysicalObject::FetchGamesceneAnimMappingData
     virtual void FetchGamesceneAnimMappingData(void *&pMappingData) { pMappingData = NULL; } // vtable +0x6C
     // match: 0x00E10FA0
     // Asura_ClientEntity_PhysicalObject::ReturnGamesceneAnimMappingData
-    virtual void ReturnGamesceneAnimMappingData(void *) {} // vtable +0x70
+    virtual void ReturnGamesceneAnimMappingData(void *pMappingData) {} // vtable +0x70
     void PlayPFXOnEntity(const unsigned int uPFXHash, const unsigned int uMarkerHash, const bool bAttach);
     void AttachBoneRelativePFX(const unsigned int uPFXHash, const unsigned int uBoneIndex, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection);
 protected:
@@ -209,22 +209,22 @@ protected:
 
     // match: 0x00E10FE0
     // Asura_ClientEntity_PhysicalObject::HealthChanged
-    virtual void HealthChanged(float) {} // vtable +0x8C
+    virtual void HealthChanged(float fHealth) {} // vtable +0x8C
     void InitialiseHealth(float fHealth);
     virtual void SetEntityCurrentlyMoving(bool bMoving);
     void ForceUpdate();
     float GetHealthTimestamp() const;
     float GetSkinAnimTimestamp() const;
-    void SetClientControlsSkinAndAnim(bool bSet);
-    bool GetClientControlsSkinAndAnim() const;
-    bool GetIgnoreForLOS() const;
+    void SetClientControlsSkinAndAnim(bool bSet) { m_bClientControlsSkinAndAnim = bSet; }
 
 
 
 
 
-
-
+    // match: 0x00E15020
+    bool GetClientControlsSkinAndAnim() const { return m_bClientControlsSkinAndAnim ? true : false; }
+    // match: 0x00E16760
+    bool GetIgnoreForLOS() const { return !m_bIsInLOSList; }
 
     // match: 0x00E11020
     // Asura_ClientEntity_PhysicalObject::HandlesOwnLOSWhenAttached
@@ -233,24 +233,32 @@ protected:
     void UpdateVisibilityWhileAttached();
     void ProcessPlayPFXOnEntity(const Asura_Message_PlayPFXOnEntity *pxData);
     void SetSkyboxObject(bool bSet);
-    bool GetSkyboxObject() const;
     void SetIgnoreForLOS(bool bSet);
-    void SetStaticDoneUpdate(bool bSet);
-    bool GetStaticDoneUpdate() const;
-    void SetAnimChanged(bool bSet);
-    bool GetAnimChanged() const;
     void FinishUnlinkingFromParent(float fServerTime);
     int &GetSoundEventHandle();
 private:
     void UpdateSoundEvent();
 protected:
+
+    // match: 0x00E15070
+    bool GetSkyboxObject() const { return m_bSkyboxObject ? true : false; }
+
+
+    // match: 0x00E150C0
+    void SetStaticDoneUpdate(bool bSet) { m_bStaticDoneUpdate = bSet; }
+    // match: 0x00E15120
+    bool GetStaticDoneUpdate() const { return m_bStaticDoneUpdate ? true : false; }
+    // match: 0x00E15170
+    void SetAnimChanged(bool bSet) { m_bAnimChanged = bSet; }
+    // match: 0x00E151D0
+    bool GetAnimChanged() const { return m_bAnimChanged ? true : false; }
     /* 0x0058 */ Asura_Movement_System *m_pxMovementSystem;
     /* 0x005C */ Asura_PhysicalObject_AttachmentManager *m_pxAttachmentManager;
     /* 0x0060 */ Axon_GS2_AnimSequenceData_Handler *m_pxGS2SequenceHandler;
 private:
     /* 0x0064 */ float m_fHealth;
     /* 0x0068 */ float m_fLastHealthServerTimestamp;
-    /* 0x006C */ Asura_Skin_Instance m_xSkinInstance;
+    /* 0x006C */ mutable Asura_Skin_Instance m_xSkinInstance;
     /* 0x00F0 */ float m_fLastSkinIDServerTimestamp;
     union {
         /* 0x00F4 */ unsigned int m_uFlags;
@@ -288,17 +296,9 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
     static Asura_ClientEntity_PhysicalObject *FindEntity(unsigned int uGuid);
-    static Asura_ClientEntity_PhysicalObject *FindEntityIncludingDestroyed(unsigned int uGuid);
+    // match: 0x00E18480
+    static Asura_ClientEntity_PhysicalObject *FindEntityIncludingDestroyed(unsigned int uGuid) { return s_xList.FindObject(uGuid, false); }
     static const Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> *GetList();
 private:
     static Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> s_xList;
