@@ -34,7 +34,7 @@ public:
     typedef Asura_Collection_Vector<T> THIS_CLASS;
     typedef Asura_Collection PARENT;
     typedef T DataType;
-    typedef T SerialisationDataType;
+    typedef T SerialisationDataType; typedef Asura_CollectionTag_UnsortedData CategoryType;
     typedef Asura_Iterator_RandomAccess<THIS_CLASS> Iterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> SaveIterator;

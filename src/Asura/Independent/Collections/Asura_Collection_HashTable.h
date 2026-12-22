@@ -71,7 +71,7 @@ public:
     void GetData(T2 *&pxData) { pxData = m_xKeyDataPair.GetPointer2(); }
     void GetData(const T2 *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
     void GetData(Asura_Pair<T1, T2> *&pxData) { pxData = &m_xKeyDataPair; }
-    void GetData(const Asura_Pair<T1, T2> *&pxData) const { pxData = &m_xKeyDataPair; }
+    void GetData(const Asura_Pair<T1, T2> *&pxPair) const { pxPair = &m_xKeyDataPair; }
     // match: 0x00B85620
     Asura_CollectionNode_HashTable<T1, T2> *&GetNext() { return m_pxNext; }
     Asura_CollectionNode_HashTable<T1, T2> *GetNext() const { return m_pxNext; }

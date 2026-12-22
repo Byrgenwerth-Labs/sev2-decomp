@@ -65,27 +65,30 @@ public:
 
     // match: 0x00CF3200
     template<class Collection>
-    static Iterator CreateInvalid(Collection &xCollection)
-    {
+    static Iterator CreateInvalid(Collection &xCollection) {
         return Iterator(false, xCollection);
     }
 
     // match: 0x00D25510
     template<class Collection>
-    static Iterator Create(Collection &xCollection)
-    {
+    static Iterator Create(Collection &xCollection) {
         const bool bEmpty = xCollection.IsEmpty();
 
         return Iterator(!bEmpty, xCollection);
     }
 
+
     // match: 0x00D258F0
     template<class Collection, class Node>
-    static Iterator Create(Collection &xCollection, Node *pxInitial)
-    {
+    static Iterator Create(Collection &xCollection, Node *pxInitial) {
         if (!pxInitial) {
+
+
             return Iterator(false, xCollection);
+
         } else {
+
+
             return Iterator(xCollection, *pxInitial);
         }
     }
@@ -102,20 +105,38 @@ public:
     typedef TData DataType;
 
     Asura_IteratorAdapter_KeyDataPair();
-    // match: 0x00D01CC0
-    Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &xOther) : PARENT(xOther) {}
+protected:
+    Asura_IteratorAdapter_KeyDataPair(CollectionType &xCollection, const KeyDataPairType &xData);
+    Asura_IteratorAdapter_KeyDataPair(const bool bValid, const CollectionType &xCollection);
+public:
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00D01C60
     explicit Asura_IteratorAdapter_KeyDataPair(const TBaseIter &xIterator) : PARENT(xIterator) {}
+    // match: 0x00D01CC0
+    Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &xOther) : PARENT(xOther) {}
     Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
+
+
+    // match: 0x01049B60
+    template <typename TOtherBaseIter>
+    operator Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>() const {
+
+        return Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>(*this);
+    }
+
     // match: 0x00D01740
     KeyType GetKey() { return PARENT::GetData().GetValue1(); }
     TData *GetDataPointer();
     // match: 0x00D017A0
     TData &GetData() { return PARENT::GetData().GetValue2(); }
-    // match: 0x01049B60
-    template <typename TOtherBaseIter>
-    operator Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>() const
-    {
-        return Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>(*this);
-    }
 };
