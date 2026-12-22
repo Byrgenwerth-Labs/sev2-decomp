@@ -70,8 +70,8 @@ bool Axon_Behaviour_BTD_Speed::Activate()
 
 
 
+
 // match: 0x0184A320
-// stop: CRC relocation CRC 0x220294E0 vs 0xE49B5E14 (data CRC and all bytes/referents match; ucIgnore scope)
 void Axon_Behaviour_BTD_Speed::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -80,20 +80,20 @@ void Axon_Behaviour_BTD_Speed::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTD_Speed::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
+    } else {
+
+
+        PARENT::ReadFromChunkStream(xStream);
+
+        if (uVersion == 1) {
+
+
+            return;
+        }
+        float fDummy;
+        xStream >> fDummy;
     }
-
-    PARENT::ReadFromChunkStream(xStream);
-
-    if (uVersion == 1) {
-        return;
-    }
-
-    float fDummy;
-    xStream >> fDummy;
 }
-
-
 // match: 0x0184A480
 void Axon_Behaviour_BTD_Speed::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

@@ -44,8 +44,8 @@ bool Sniper2_BehaviourParams_BTD_LockRescue::IsBaseOrDerivativeOf(const unsigned
 {
     return (uParamsType == SNIPER2_BP_TYPE_BTD_LOCK_RESCUE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
+
 // match: 0x014B7A20
-// stop: relocation CRC 0x152720B1 vs 0x78ABB06C (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
 void Sniper2_BehaviourParams_BTD_LockRescue::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
@@ -53,15 +53,15 @@ void Sniper2_BehaviourParams_BTD_LockRescue::ReadFromChunkStream(Asura_Chunk_Str
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Sniper2_BehaviourParams_BTD_LockRescue::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
+    } else {
+
+
+        PARENT::ReadFromChunkStream(xStream);
     }
 
-    PARENT::ReadFromChunkStream(xStream);
+
+
 }
-
-
-
-
 // match: 0x014B7B50
 void Sniper2_BehaviourParams_BTD_LockRescue::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

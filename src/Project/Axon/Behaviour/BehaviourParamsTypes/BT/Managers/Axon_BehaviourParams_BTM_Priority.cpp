@@ -44,7 +44,7 @@ bool Axon_BehaviourParams_BTM_Serial::IsBaseOrDerivativeOf(const unsigned int uP
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTM_SERIAL) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
 // match: 0x01871D60
-// stop: CRC relocation CRC 0x3077E8D7 vs 0xA53A1C05 (data CRC and all bytes/referents match; 1st ucIgnore scope 5 vs 6)
+// stop: CRC: the target has one $LN label more (scopes and bytes exact); its closing brace is 13 lines below the last statement, so compiled-out code is likely
 void Axon_BehaviourParams_BTM_Serial::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;

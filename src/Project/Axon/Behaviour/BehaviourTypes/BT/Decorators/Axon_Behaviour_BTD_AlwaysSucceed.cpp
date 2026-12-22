@@ -39,8 +39,8 @@ bool Axon_Behaviour_BTD_AlwaysSucceed::IsBaseOrDerivativeOf(const unsigned int u
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTD_ALWAYS_SUCCEED) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
+
 // match: 0x01842650
-// stop: CRC relocation CRC 0x4CD8E050 vs 0xC878B131 (data CRC and all bytes/referents match; ucIgnore scope)
 void Axon_Behaviour_BTD_AlwaysSucceed::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
@@ -48,15 +48,15 @@ void Axon_Behaviour_BTD_AlwaysSucceed::ReadFromChunkStream(Asura_Chunk_Stream &x
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTD_AlwaysSucceed::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
+    } else {
+
+
+        PARENT::ReadFromChunkStream(xStream);
     }
 
-    PARENT::ReadFromChunkStream(xStream);
+
+
 }
-
-
-
-
 // match: 0x01842780
 void Axon_Behaviour_BTD_AlwaysSucceed::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
