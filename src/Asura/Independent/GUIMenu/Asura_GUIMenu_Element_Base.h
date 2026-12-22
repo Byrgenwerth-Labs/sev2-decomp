@@ -50,8 +50,8 @@ struct Asura_GUIMenu_UV {
         u = 0.0f;
         v = 0.0f;
     }
-    bool operator==(const Asura_GUIMenu_UV &xOther) const;
-    bool operator!=(const Asura_GUIMenu_UV &xOther) const;
+    bool operator==(const Asura_GUIMenu_UV &xOther) const { return u == xOther.u && v == xOther.v; } // match: 0x00FD0CC0
+    bool operator!=(const Asura_GUIMenu_UV &xOther) const { return !operator==(xOther); } // match: 0x00FD0C50
     /* 0x0000 */ float u;
     /* 0x0004 */ float v;
 };
@@ -99,9 +99,9 @@ public:
     virtual bool HandleMessage(const Asura_Message_GUIMenu_Notify *pxMessage);
     bool *GetClipToParentFlagPtr();
     bool GetClipToParentFlag();
-    void SetClipToParentFlag(bool bShouldClip);
-    void SetStateOverride(unsigned int uState);
-    unsigned int GetStateOverride() const;
+    void SetClipToParentFlag(bool bShouldClip) { m_bClipToParent = bShouldClip; } // match: 0x00FD2D00
+    void SetStateOverride(unsigned int uState) { m_uStateOverride = uState; } // match: 0x00FD40C0
+    unsigned int GetStateOverride() const { return m_uStateOverride; } // match: 0x00FD4110
 
 
 

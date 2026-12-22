@@ -59,27 +59,27 @@ public:
 
 
 
-    // match: 0x00D7ADC0
-    void SetTimeLagType(Asura_Entity_Renderable::TimeLagType eType) { m_eTimeLagType = eType; }
-    void SetCollisionObject(const Asura_Collision_Object *pxCollObj, int iDynamicsHandleToIgnore);
+    void SetTimeLagType(Asura_Entity_Renderable::TimeLagType eType) { m_eTimeLagType = eType; } // match: 0x00D7ADC0
+    // match: 0x00EC9320
+    void SetCollisionObject(const Asura_Collision_Object *pxCollObj, int iDynamicsHandleToIgnore)
+    {
+        m_pxCollisionObject = pxCollObj;
+        m_iDynamicsHandleToIgnore = iDynamicsHandleToIgnore;
+    }
     void SetUseCubicSplineInterpolation(bool bEnable);
     bool IsUsingCubicSplineInterpolation();
     // match: 0x01559370
     void SetProcessNewDataIncrement(const float fIncrement) { m_fProcessNewDataIncrement = fIncrement; }
-    float GetProcessNewDataIncrement() const;
+
+    float GetProcessNewDataIncrement() const { return m_fProcessNewDataIncrement; } // match: 0x00ECCB40
     void SetTotalEntries(const unsigned int uNumEntries);
     unsigned int GetTotalEntries() const;
-    void SetUseCentreOfMassOffset(bool bUseCentreOfMassOffset);
 
 
 
 
-
-
-
-
-    // match: 0x00DA39E0
-    bool IsUsingCentreOfMassOffset() const { return m_bUseCentreOfMassOffset; }
+    void SetUseCentreOfMassOffset(bool bUseCentreOfMassOffset) { m_bUseCentreOfMassOffset = bUseCentreOfMassOffset; } // match: 0x00EC9370
+    bool IsUsingCentreOfMassOffset() const { return m_bUseCentreOfMassOffset; } // match: 0x00DA39E0
 private:
     /* 0x0000 */ Asura_PosAndOriArrayEntry *m_pxEntries;
     /* 0x0004 */ Asura_Vector_3 *m_pxVelocities;
