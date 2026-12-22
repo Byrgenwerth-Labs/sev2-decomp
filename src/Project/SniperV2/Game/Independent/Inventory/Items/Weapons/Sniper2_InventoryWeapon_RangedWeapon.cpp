@@ -41,7 +41,7 @@
 #include "Entity/PhysicalObject/Turret/Sniper2_ServerEntity_Turret.h"
 #include "Actor/Sniper2_Actor_InputHandler.h"
 #include "Entity/Container/Sniper2_ClientEntity_Container.h"
-
+#include "Actor/Sniper2_Actor_HUDPromptHandler.h"
 // data: 0x01A38DAC
 float dbg_fSpreadLerpRate = 0.2f;
 // data: 0x01A38DB0
@@ -274,13 +274,46 @@ int Sniper2_InventoryWeapon_RangedWeapon::s_iShowFinalBulletPath = 0;
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::CreateClientEffectsHandler is line 274, but line 274 is the first free one
 
+// match: 0x016C59A0
+// Sniper2_InventoryWeapon_RangedWeapon::GetClientRangedWeapon
+const Sniper2_InventoryWeapon_RangedWeapon *Sniper2_InventoryWeapon_RangedWeapon::GetClientRangedWeapon() const
+{
+    ASURA_ASSERT(GetParentSystem().IsServerSide(), "trying to get the corresponding client weapon from a non-server weapon");
+    const unsigned int uOwnerGuid = GetParentSystem().GetOwnerGuid();
+    const Sniper2_ClientEntity_PhysicalObject *pxClient = Sniper2_ClientEntity_PhysicalObject::FindEntity(uOwnerGuid, true);
+    if (pxClient != NULL) {
 
+        const Sniper2_Inventory_System *pxInventorySystem = pxClient->GetInventorySystem();
+        if (pxInventorySystem != NULL) {
 
+            const unsigned int uGroupHash = m_xParentGroup.GetHash();
+            const Sniper2_Inventory_Group *pxWeaponGroup = pxInventorySystem->GetGroup(uGroupHash);
+            if (pxWeaponGroup != NULL) {
 
+                const unsigned int uItemHash = GetItemBlueprintHash();
+                return static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(pxWeaponGroup->GetItem(uItemHash));
+            }
+        }
+    }
+    return NULL;
+}
 
+// match: 0x016C5B00
+// Sniper2_InventoryWeapon_RangedWeapon::CreateClientEffectsHandler
+Sniper2_RangedWeapon_ClientEffectsHandler *Sniper2_InventoryWeapon_RangedWeapon::CreateClientEffectsHandler()
+{
+    Asura_AnimationAttachment *pxAnimAttachment = NULL;
+    if (GetParentSystem().GetParentClient() != NULL) {
 
+        const Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = GetParentSystem().GetParentClient()->GetAttachmentManager();
+        if (pxAttachmentManager != NULL) {
 
+            pxAnimAttachment = pxAttachmentManager->GetAnimationAttachment(GetAttachmentID());
+        }
+    }
 
+    return new Sniper2_RangedWeapon_ClientEffectsHandler(*this, m_uBlueprintHash, pxAnimAttachment);
+}
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::RestartEffectActorAnim is line 289, but line 295 is the first free one
 // match: 0x016C5C40
@@ -1560,24 +1593,34 @@ void Sniper2_InventoryWeapon_RangedWeapon::HandleReload()
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire is line 1610, but line 1613 is the first free one
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x016CA850
+// Sniper2_InventoryWeapon_RangedWeapon::DoReload
+void Sniper2_InventoryWeapon_RangedWeapon::DoReload()
+{
+    Asura_Message *pxMessage;
+    Sniper2_Message_InventoryItem_Reload *pxData;
+    Sniper2_AmmoType *pxAmmo;
+    if (GetParentSystem().IsMaster()) {
+        HandleReload();
+        pxMessage = Asura_Network::CreateMessage(32839, 12u, 0, NULL);
+        if (pxMessage != NULL) {
+            pxData = static_cast<Sniper2_Message_InventoryItem_Reload *>(pxMessage->GetData());
+            if (pxData != NULL) {
+                pxData->SetGroupHash(m_xParentGroup.GetHash());
+                pxData->SetItemHash(m_uBlueprintHash);
+                pxData->SetRoundsInGun(static_cast<unsigned short>(GetCurrentAmmoQuantity()));
+                pxAmmo = GetAmmoTypePtr();
+                if (pxAmmo != NULL) {
+                    pxData->SetRoundsInReserve(static_cast<unsigned short>(pxAmmo->GetAmmoQuantity()));
+                }
+            }
+            pxMessage->SetToGuid(GetParentSystem().GetOwnerGuid());
+            pxMessage->SetFromGuid(GetParentSystem().GetOwnerGuid());
+            pxMessage->UseGuaranteedDelivery();
+            Asura_Network::Send(pxMessage, true, true);
+        }
+    }
+} // pdbx: the closing brace's line entry is line 1597
 
 // match: 0x016CAA90
 // Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire
@@ -1992,6 +2035,30 @@ bool Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire(Asura_LinkList<Asura_Vec
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::StopUsing is line 2020, but line 2025 is the first free one
 
+// match: 0x016CBB40
+// Sniper2_InventoryWeapon_RangedWeapon::IsOwnerLocalPlayer
+bool Sniper2_InventoryWeapon_RangedWeapon::IsOwnerLocalPlayer() const
+{
+    const Sniper2_ClientEntity_PhysicalObject *pxClient = GetParentSystem().GetParentClient();
+    Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
+
+    if (pxClient != NULL) {
+
+        Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(pxClient->GetGuid());
+        if (pxTurret != NULL && pxTurret->IsOccupied()) {
+
+            pxActor = Sniper2_ClientEntity_Actor::FindEntity(pxTurret->GetOccupierGuid());
+        }
+    }
+
+    if (pxActor != NULL && pxActor->IsLocalPlayer()) {
+
+        return true;
+    }
+
+    return false;
+}
+
 // match: 0x016CBF90
 // Sniper2_InventoryWeapon_RangedWeapon::StopUsing
 void Sniper2_InventoryWeapon_RangedWeapon::StopUsing(const unsigned int uUsageType, bool bInstant)
@@ -2301,6 +2368,27 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdateFireEffects(const unsigned int 
 
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::IsAttachIDCritical is line 2314, but line 2338 is the first free one
+
+// match: 0x016CCD60
+// Sniper2_InventoryWeapon_RangedWeapon::HandleStopFiringEffects
+void Sniper2_InventoryWeapon_RangedWeapon::HandleStopFiringEffects(const unsigned int uUsageType)
+{
+    if (m_pxClientEffectsHandler != NULL) {
+
+        bool bIsMovingWithRifle = false;
+        Sniper2_ClientEntity_Actor *pxClientActor = GetParentSystem().GetParentClientActor();
+        if (pxClientActor != NULL) {
+
+            bIsMovingWithRifle = GetWeaponSlot() == 0 && pxClientActor->IsProned() && pxClientActor->GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE;
+        }
+
+
+        if (m_pxClientEffectsHandler->IsEffectPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_LOOP) || m_pxClientEffectsHandler->IsEffectPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_BEGIN) || bIsMovingWithRifle) {
+
+            m_pxClientEffectsHandler->StopEffect(bIsMovingWithRifle);
+        }
+    }
+}
 
 // match: 0x016CCEC0
 // Sniper2_InventoryWeapon_RangedWeapon::ChangeItemLocation
@@ -5174,7 +5262,52 @@ bool Sniper2_InventoryWeapon_RangedWeapon::GetIgnoreNearbyObstructions() const
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::WriteToChunkStream is line 5163, but line 5246 is the first free one
 
+// match: 0x016D7F10
+// Sniper2_InventoryWeapon_RangedWeapon::CheckForAutomaticReload
+void Sniper2_InventoryWeapon_RangedWeapon::CheckForAutomaticReload()
+{
+    const Sniper2_Inventory_System &xParentSystem = GetParentSystem();
 
+    if (xParentSystem.IsMaster()) {
+
+
+        if (xParentSystem.IsAIActor()) {
+
+            return;
+        }
+
+        const float fTimeInState = GetTimeInState();
+        if (fTimeInState >= 0.1f && ReadyToAutoReloadNow()) {
+
+            Sniper2_AmmoType *pxAmmo = GetAmmoTypePtr();
+            if (pxAmmo != NULL) {
+
+                bool bPrimaryAmmoAvailable = pxAmmo->GetAmmoQuantity() >= 1.0f;
+                if (bPrimaryAmmoAvailable || GetParentSystem().InfiniteAmmo()) {
+
+                    RequestUsing(1u, 0u);
+                    m_bIsReloading = true;
+                    Sniper2_Actor_HUDPromptHandler::AddCodeControlledTutorialPrompt(HP_ID_RELOAD, 999u);
+                }
+            }
+        }
+    }
+
+}
+
+// match: 0x016D80B0
+// Sniper2_InventoryWeapon_RangedWeapon::ReadFromChunkStream
+void Sniper2_InventoryWeapon_RangedWeapon::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    Asura_Chunk_Stream_ReadHelper<4> xHelper(xStream);
+    if (!xHelper.ReadAndCheckVersion(6u)) {
+        return;
+    }
+    Sniper2_Inventory_Item::ReadFromChunkStream(xStream);
+    xHelper.Read<unsigned int>(4u, m_uMaxBurstBulletsToFire);
+    xHelper.Read<unsigned int>(5u, m_uAmmoType, 0u);
+    xHelper.Read<unsigned int>(6u, m_uCurrentAmmoQuantity);
+} // pdbx: the closing brace's line entry is line 5160
 
 // match: 0x016D81C0
 // Sniper2_InventoryWeapon_RangedWeapon::WriteToChunkStream
@@ -5272,25 +5405,25 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadVsDistanceModifier(const 
 } // pdbx: the closing brace's line entry is line 5255
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadDistanceToTargetMultiplier is line 5262, but line 5338 is the first free one
 
+// match: 0x016D8780
+// Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadDistanceToTargetMultiplier
+float Sniper2_InventoryWeapon_RangedWeapon::GetAISpreadDistanceToTargetMultiplier(const unsigned int uTargetGuid, const Asura_Vector_3 &xFirerPos) const
+{
+    const Asura_Entity_Server *pxAIServerTarget;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    pxAIServerTarget = Asura_Entity_Server::FindEntity(uTargetGuid, true);
+    if (pxAIServerTarget != NULL) {
+        Asura_Any_Type xAnyType;
+        Asura_Vector_3 xAITargetPos;
+        if (pxAIServerTarget->GetProperty(0x2A6AF24, xAnyType, Asura_Any_Type::s_xEmpty)) {
+            if (xAnyType.CopyTo<Asura_Vector_3>(xAITargetPos)) {
+                const float fDistanceToTarget = (xAITargetPos - xFirerPos).Magnitude();
+                return GetAISpreadVsDistanceModifier(fDistanceToTarget);
+            }
+        }
+    }
+    return 1.0f;
+} // pdbx: the closing brace's line entry is line 5279
 
 
 
