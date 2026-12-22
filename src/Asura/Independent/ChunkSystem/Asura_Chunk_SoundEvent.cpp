@@ -60,36 +60,42 @@
 // match: 0x00C57A70
 bool Asura_Chunk_SoundEvent_Sample::Process(Asura_Chunk_Stream &xStream) const
 {
+
+
     if (Version > 6) {
-
-
 
         ASURA_ASSERTF(false, "Unknown chunk version %d for sound sample", Version);
         return false;
     }
 
+
+
+
+
+
+
+
     char acName[128];
     xStream.ReadString(acName, sizeof(acName));
 
+
+
+
     bool bSampleAlreadyExists;
     Asura_Sound_Sample *pxSample = Asura_Sound_Event_Storage::CreateSample(acName, bSampleAlreadyExists);
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(pxSample, "");
 
 
-
     if (bSampleAlreadyExists) {
+
+
+
+
+
         return false;
     }
+
+
 
     unsigned int uWavHash;
     xStream >> uWavHash;
@@ -97,93 +103,87 @@ bool Asura_Chunk_SoundEvent_Sample::Process(Asura_Chunk_Stream &xStream) const
     char szWavName[256];
     xStream.ReadString(szWavName, sizeof(szWavName));
 
+
+
+
     xStream >> pxSample->m_fVolume;
     xStream >> pxSample->m_fPitch;
     xStream >> pxSample->m_fVolume;
     xStream >> pxSample->m_bLooping;
 
     if (uWavHash != 0) {
+
         pxSample->m_uWave = uWavHash;
     }
+
+
+
+
+
+
 
     xStream >> pxSample->m_xSoundType;
     xStream >> pxSample->m_xFilename;
 
+
+
+
+
+
     if (Version >= 1) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         int iNumPlatforms;
         xStream >> iNumPlatforms;
+
         const int iPlatformDataSize = 8;
+
         const int iSizeInBytes = iNumPlatforms * iPlatformDataSize;
         if (iSizeInBytes > 0) {
+
             xStream.Skip(iSizeInBytes);
         }
     }
 
+
     if (Version >= 2) {
+
+
         xStream >> pxSample->m_xSoundSubType;
     }
 
+
+
+
     if (Version >= 3 && Version < 5) {
+
         bool bJunk;
         xStream >> bJunk;
     }
-
     if (Version >= 4) {
+
         xStream >> pxSample->m_fDuration;
     }
 
     if (Version >= 6) {
+
         xStream >> pxSample->m_bStreaming;
     }
 
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -822,16 +822,28 @@ bool Asura_Chunk_SoundEvent_Event::Process(Asura_Chunk_Stream &xStream) const
 // match: 0x00C59560
 bool Asura_Chunk_SoundEvent_Mapping::Process(Asura_Chunk_Stream &xStream) const
 {
+
+
     if (Version > 0) {
-
-
 
         ASURA_ASSERTF(false, "Unknown chunk version %d for sound event mapping", Version);
         return false;
     }
 
+
+
     char acName[128];
     xStream.ReadString(acName, sizeof(acName));
+
+
+
+
+
+
+
+
+
+
 
     unsigned int uNewHash;
     xStream >> uNewHash;
@@ -842,20 +854,8 @@ bool Asura_Chunk_SoundEvent_Mapping::Process(Asura_Chunk_Stream &xStream) const
     Asura_Sound_Event_Storage::AddEventMapping(uNewHash, uExistingHash);
 
     return true;
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -919,83 +919,85 @@ bool Asura_Chunk_SoundEvent_Mapping::Process(Asura_Chunk_Stream &xStream) const
 // match: 0x00C59720
 bool Asura_Chunk_SoundEvent_Mixer::Process(Asura_Chunk_Stream &xStream) const
 {
+
+
     if (Version > 13) {
-
-
 
         ASURA_ASSERTF(false, "Unknown chunk version %d for sound mixers", Version);
         return false;
     }
 
+
     Asura_Sound_Mixer *pxMixerInstance = Asura_Sound_Mixer_System::s_pxInstance;
     if (pxMixerInstance->m_xChannelsArray.Size()) {
-
 
         ASURA_ASSERT(!pxMixerInstance->m_xChannelsArray.Size(), "Mixer channels already loaded?");
         return false;
     }
 
-    xStream >> Asura_Sound_Mixer_System::s_pxInstance->m_fMasterVolume;
 
+
+
+
+
+
+
+
+    xStream >> Asura_Sound_Mixer_System::s_pxInstance->m_fMasterVolume;
     if (Version >= 9) {
+
+
+
+
+
+
         Asura_DSP_Params_Limiter xLimiterParams;
         xLimiterParams.ReadFromChunkStream(xStream);
         Asura_Audio_System::SetMasterLimiter(xLimiterParams.m_xParams, 1.0f);
+
     }
 
     if (Version >= 10) {
+
+
         Asura_DSP_Params_Compressor &xCompressorParams = Asura_Sound_Mixer_System::GetCompressorParams();
         xCompressorParams.ReadFromChunkStream(xStream);
         Asura_Audio_System::SetMasterCompressor(xCompressorParams.m_xParams, 1.0f);
     }
 
+
     unsigned int uNumChannels;
     xStream >> uNumChannels;
+
 
     pxMixerInstance->m_xChannelsArray.Clear();
     pxMixerInstance->m_xChannelsArray.SetSize(uNumChannels);
 
+
+
+
+
+
+
     for (unsigned int i = 0; i < uNumChannels; ++i) {
+
         char acName[128];
         xStream.ReadString(acName, sizeof(acName));
 
         bool bIsCodeMixer = (strnicmp(acName, "code_", 5) == 0);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         Asura_Sound_Mixer_Channel *pxChannel = new Asura_Sound_Mixer_Channel(acName);
         pxChannel->m_bCodeMixer = bIsCodeMixer;
         pxMixerInstance->m_xChannelsArray[i] = pxChannel;
+
 
         char szOutputMixer[128];
         xStream.ReadString(szOutputMixer, sizeof(szOutputMixer));
         pxChannel->SetOutputMixerName(szOutputMixer);
 
         Asura_Sound_Mixer_Channel_Settings xSettings;
+
         xStream >> xSettings.m_fVolume;
         xStream >> xSettings.m_xSurroundPan.m_fPan;
         xStream >> xSettings.m_xSurroundPan.m_fFade;
@@ -1003,40 +1005,53 @@ bool Asura_Chunk_SoundEvent_Mixer::Process(Asura_Chunk_Stream &xStream) const
         xStream >> xSettings.m_bMute;
         xStream >> xSettings.m_bSolo;
 
+
         xSettings.m_bIgnoreGameSpeedPitch = false;
         xSettings.m_bUseDistanceFilter = true;
         xSettings.m_fReverbSendLevel = 1.0f;
 
         if (Version >= 1) {
+
             xStream >> xSettings.m_bIgnoreGameSpeedPitch;
         }
 
         if (Version >= 3) {
+
             if (Version < 13) {
+
                 bool bTemp;
                 xStream >> bTemp;
                 xSettings.m_fReverbSendLevel = bTemp ? 1.0f : 0.0f;
+
             } else {
+
                 xStream >> xSettings.m_fReverbSendLevel;
             }
             xStream >> xSettings.m_bUseDistanceFilter;
         }
 
         if (Version >= 4) {
+
             xStream >> xSettings.m_bUseDoppler;
             xStream >> xSettings.m_bUseOcclusion;
         }
 
         if (Version == 5) {
+
+
             xStream.Skip(4);
         }
 
         if (Version >= 7) {
+
             if (Version < 13) {
+
                 bool bTemp;
                 xStream >> bTemp;
                 xSettings.m_fMasterDSPWetDryMix = bTemp ? 1.0f : 0.0f;
+
             } else {
+
                 xStream >> xSettings.m_fMasterDSPWetDryMix;
             }
         }
@@ -1044,32 +1059,17 @@ bool Asura_Chunk_SoundEvent_Mixer::Process(Asura_Chunk_Stream &xStream) const
         pxChannel->Set(xSettings, 0.0f);
     }
 
+
+
+
+
+
     unsigned int uNumberOfPresets;
     xStream >> uNumberOfPresets;
     for (unsigned int u = 0; u < uNumberOfPresets; ++u) {
+
         char acName[128];
         xStream.ReadString(acName, sizeof(acName));
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         Asura_Sound_Mixer_Preset *pxPreset = new Asura_Sound_Mixer_Preset(acName);
 
@@ -1082,7 +1082,11 @@ bool Asura_Chunk_SoundEvent_Mixer::Process(Asura_Chunk_Stream &xStream) const
         for (unsigned int uChannel = 0; uChannel < uNumPresetChannels; ++uChannel) {
 
             pxPreset->m_xChannelsArray[uChannel] = new Asura_Sound_Mixer_ChannelPreset;
+
             xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xChannelName;
+
+
+
             xStream >> pxPreset->m_xChannelsArray[uChannel]->m_uChannelHashID;
             xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_fVolume;
             xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_xSurroundPan.m_fPan;
@@ -1090,6 +1094,7 @@ bool Asura_Chunk_SoundEvent_Mixer::Process(Asura_Chunk_Stream &xStream) const
             xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bPanOverride;
             xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bMute;
             xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bSolo;
+
 
             pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bIgnoreGameSpeedPitch = false;
             pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_fReverbSendLevel = 1.0f;
@@ -1099,94 +1104,89 @@ bool Asura_Chunk_SoundEvent_Mixer::Process(Asura_Chunk_Stream &xStream) const
             pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_fMasterDSPWetDryMix = 1.0f;
 
             if (Version >= 1) {
+
                 xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bIgnoreGameSpeedPitch;
             }
+
             if (Version >= 3) {
+
                 if (Version < 13) {
+
                     bool bTemp;
                     xStream >> bTemp;
                     pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_fReverbSendLevel = bTemp ? 1.0f : 0.0f;
+
                 } else {
+
                     xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_fReverbSendLevel;
                 }
                 xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bUseDistanceFilter;
             }
+
             if (Version >= 4) {
+
                 xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bUseDoppler;
                 xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_bUseOcclusion;
             }
+
             if (Version == 5) {
+
+
                 xStream.Skip(4);
             }
+
             if (Version >= 7) {
+
                 if (Version < 13) {
+
                     bool bTemp;
                     xStream >> bTemp;
                     pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_fMasterDSPWetDryMix = bTemp ? 1.0f : 0.0f;
+
                 } else {
+
                     xStream >> pxPreset->m_xChannelsArray[uChannel]->m_xSettings.m_fMasterDSPWetDryMix;
                 }
             }
         }
 
         if (Version >= 2) {
+
             xStream >> pxPreset->m_ucPriority;
             xStream >> pxPreset->m_fFadeInTime;
             xStream >> pxPreset->m_fFadeOutTime;
             xStream >> pxPreset->m_fLifeTime;
         }
+
         if (Version >= 6) {
+
+
             xStream >> pxPreset->m_uDSPChain;
         }
+
         if (Version == 8) {
+
             xStream.Skip(4);
         }
+
         if (Version >= 11) {
+
             xStream >> pxPreset->m_bUseSidechain;
         }
     }
 
     if (Version >= 12) {
+
         xStream >> Asura_Sound_Mixer_System::s_uDefaultCutsceneChannel;
         xStream >> Asura_Sound_Mixer_System::s_uDefaultMusicChannel;
         xStream >> Asura_Sound_Mixer_System::s_uDefaultStreamingSoundChannel;
     }
 
+
     Asura_Sound_Mixer_System::SetPresetInternal(0x5C13D641, 0.0f);
 
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1350,16 +1350,16 @@ bool Asura_Chunk_Sound_Mixer_InGame::Process(Asura_Chunk_Stream &xStream) const
 
     return true;
 }
-
 // match: 0x00C5A860
 void Asura_Chunk_Sound_Mixer_InGame::Create(Asura_Chunk_Stream &xStream)
 {
     unsigned int uChunkFlags = 0;
     xStream.WriteChunk_Start(0x47584D53, 0, uChunkFlags);
+
     Asura_Sound_Mixer_System::WriteToStream(xStream);
+
     xStream.WriteChunk_End();
 }
-
 // match: 0x00C5A8E0
 void Asura_Chunk_Sound_Mixer_InGame::Create(Asura_SaveBlock_Base *pxSaveBlock)
 {
@@ -1383,25 +1383,43 @@ void Asura_Chunk_Sound_Mixer_InGame::Create(Asura_SaveBlock_Base *pxSaveBlock)
 // match: 0x00C5A980
 bool Asura_Chunk_SoundEvent_Phonon::Process(Asura_Chunk_Stream &xStream) const
 {
+
+
     if (Version > 7) {
-
-
 
         ASURA_ASSERTF(false, "Unknown chunk version %d for sound event phonon", Version);
         return false;
     }
 
+
+
+
+
+
+
+
+
+
+
     int iNumberOfPhonons;
     xStream >> iNumberOfPhonons;
 
     for (int i = 0; i < iNumberOfPhonons; ++i) {
+
         unsigned int uGuid;
         xStream >> uGuid;
 
         Asura_Phonon *pxPhonon = Asura_Phonon_System::AllocatePhonon(uGuid);
         if (pxPhonon != NULL) {
+
             ProcessSinglePhonon(pxPhonon, xStream);
+
+
+
+
         } else {
+
+
             Asura_Phonon xJunkPhonon;
             xJunkPhonon.Initialise();
             ProcessSinglePhonon(&xJunkPhonon, xStream);
@@ -1458,148 +1476,149 @@ bool Asura_Chunk_SoundEvent_Phonon::Process(Asura_Chunk_Stream &xStream) const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C5AD60
 void Asura_Chunk_SoundEvent_Phonon::ProcessSinglePhonon(Asura_Phonon *pxPhonon, Asura_Chunk_Stream &xStream) const
 {
     bool bHasToolsData = (Flags & ChunkFlag_HasToolsData) ? true : false;
-    bool bTemp;
 
+
+    bool bTemp;
     unsigned int uEventHashID;
     xStream >> uEventHashID;
 
+
+
     if (uEventHashID != 0) {
+
         pxPhonon->m_pxEvent = Asura_Sound_Event_Storage::FindEvent(uEventHashID);
     }
 
     if (Version >= 4) {
+
         xStream >> pxPhonon->m_uFlags;
+
     } else {
+
         pxPhonon->m_uFlags = 0;
     }
 
     xStream >> pxPhonon->m_xPosition;
 
+
+
+
     if (Version < 4) {
+
+
         xStream >> bTemp;
         pxPhonon->m_bUseOrient = (bTemp != 0);
     }
-
     xStream >> pxPhonon->m_xOrient;
+
     xStream >> pxPhonon->m_fInnerRadius;
     xStream >> pxPhonon->m_fOuterRadius;
     xStream >> pxPhonon->m_xInnerCuboidRadius;
     xStream >> pxPhonon->m_xOuterCuboidRadius;
 
     if (Version < 4) {
+
+
         xStream >> bTemp;
         pxPhonon->m_bUseCuboidFalloff = (bTemp != 0);
+
         xStream >> bTemp;
         pxPhonon->m_bStartsActive = (bTemp != 0);
         xStream >> bTemp;
         pxPhonon->m_bRetriggerable = (bTemp != 0);
+
         xStream >> bTemp;
         pxPhonon->m_bUseClipVolume = (bTemp != 0);
         xStream >> bTemp;
         pxPhonon->m_bInvertClipVolume = (bTemp != 0);
     }
-
     if (Version >= 2) {
+
         pxPhonon->m_pxClipVolume->ReadFromChunkStream(xStream);
+
     } else {
+
+
         Asura_OrientedVolume xTempOrientedVolume;
         xStream >> xTempOrientedVolume.m_xBox;
         if (Version >= 1) {
+
             xStream >> xTempOrientedVolume.m_xOrient;
+
         } else {
+
             xTempOrientedVolume.m_xOrient = Asura_Maths::IdentityQuat;
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         if (pxPhonon->m_bUseClipVolume) {
+
             Asura_Volume_Cuboid *pxVolume = new Asura_Volume_Cuboid(xTempOrientedVolume.m_xBox, xTempOrientedVolume.m_xOrient);
             pxPhonon->m_pxClipVolume->AddVolume(pxVolume);
         }
-
     }
 
     if (Version < 4) {
+
+
         xStream >> bTemp;
         pxPhonon->m_bUseRetriggerRadius = (bTemp != 0);
     }
-
     xStream >> pxPhonon->m_fRetriggerRadius;
 
     if (Version < 4) {
+
+
         xStream >> bTemp;
         pxPhonon->m_bUseRetriggerBoundingBox = (bTemp != 0);
     }
-
     xStream >> pxPhonon->m_xRetriggerBoundingBox;
 
     if (Version < 4) {
+
         pxPhonon->m_fPlayRadius = 0.0f;
+
     } else {
+
         xStream >> pxPhonon->m_fPlayRadius;
     }
 
     if (bHasToolsData) {
+
+
+
+
+
+
+
         xStream.Skip(8);
         xStream.SkipString();
         if (Version >= 3) {
             xStream.Skip(4);
         }
     }
-
     if (Version >= 5) {
+
+
+
+
         Asura_ModificationInfo::SkipInChunkStream(xStream);
     }
 
+
     if (Version >= 6) {
+
         xStream >> pxPhonon->m_fClipFadeRange;
     }
 
     if (Version >= 7) {
+
         xStream >> pxPhonon->m_fReplayDelay;
+
     } else {
+
         pxPhonon->m_fReplayDelay = 0.0f;
     }
 
@@ -1747,31 +1766,12 @@ void Asura_Chunk_SoundEvent_Phonon::ProcessSinglePhonon(Asura_Phonon *pxPhonon, 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C5B370
 bool Asura_Chunk_SoundEvent_GlobalSettings::Process(Asura_Chunk_Stream &xStream) const
 {
+
+
     if (Version > 0) {
-
-
 
         ASURA_ASSERTF(false, "Unknown chunk version %d for global sound settings", Version);
         return false;
