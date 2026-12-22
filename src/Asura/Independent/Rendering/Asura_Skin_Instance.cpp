@@ -128,8 +128,8 @@ void Asura_Skin_Instance::SetAnimationPointer(Asura_Animation *pxAnimation)
 
 
 
+
 // match: 0x0116D470
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Skin_Instance::SetSkinAndAnimID(const unsigned int uSkinID, const unsigned int uAnimID, const int iAnimFlags, float fInitialAnimTime)
 {
     const int iActualFlags = iAnimFlags | 1 | 8;

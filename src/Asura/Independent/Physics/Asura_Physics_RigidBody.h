@@ -187,7 +187,8 @@ public:
     void SetHandleToIgnore(int);
     int GetHandleToIgnore() const;
     void SetAssociatedEntityGuid(unsigned int uGuid);
-    unsigned int GetAssociatedEntityGuid() const;
+    // match: 0x00D89C90
+    unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
     // match: 0x010E4F30
     Asura_Physics_RigidBodyInstance::COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     void SetCollisionProxy(Asura_Physics_RigidBodyInstance::COLLISION_PROXY eProxyType);
@@ -356,7 +357,6 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxExternallyControlledList;
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
     friend class Asura_TrackingHandlePool_Node<Asura_Physics_RigidBodyInstance>;
-
 
 
 

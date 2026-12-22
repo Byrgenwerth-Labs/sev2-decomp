@@ -17,7 +17,7 @@ class Asura_Vector_3;
 // vtable: 0x01945110
 class Asura_Entity {
     friend class Asura_EntityClass_Registry;
-    friend class Asura_Entity_Server;
+    friend class Asura_Entity_Server; friend class Asura_Entity_System; // guess
 public:
     class Status {
     public:
@@ -82,7 +82,8 @@ protected:
     virtual ~Asura_Entity(); // vtable +0x00
 public:
     virtual void SetAsDestroyed(); // vtable +0x04
-    bool HasBeenShutdown() const;
+    // match: 0x00D862D0
+    bool HasBeenShutdown() const { return m_bHasBeenShutdown; }
     virtual void PreDestructionShutdown(); // vtable +0x08
     // match: 0x00B4B2E0
     bool IsDestroyed() const { return m_bReadyToBeDestroyed || Asura_Entity_System::IsDestroyingAllEntities(); }
@@ -181,7 +182,6 @@ private:
     void AddToDebugRenderList();
     void RemoveFromDebugRenderList();
 };
-
 // vtable: 0x01945550
 class Asura_Entity_Server : public Asura_Entity {
 public:
@@ -213,7 +213,7 @@ public:
         /* 0x0010 */ Asura_EventAndMessage *m_pxEvents;
         /* 0x0014 */ bool m_bReadEvents;
     };
-    typedef Asura_Entity PARENT;
+    typedef Asura_Entity PARENT; friend class Asura_Entity_System; // guess
     virtual ~Asura_Entity_Server();
     virtual bool HasClientEntities() const; // vtable +0x5C
     void SetAlwaysUpdateClient(bool bEnable);
@@ -247,7 +247,8 @@ public:
     static Asura_Entity_Server *FindObject(unsigned int, bool);
     // match: 0x00D45420
     static const Asura_Classified_List<Asura_Entity_Server> *GetList() { return &s_xList; }
-    static const Asura_Classified_List<Asura_Entity_Server> *GetUpdateableList();
+    // match: 0x00D865C0
+    static const Asura_Classified_List<Asura_Entity_Server> *GetUpdateableList() { return &s_xUpdateableList; }
     static void DestroyAllEntities();
     static unsigned int GetNumUpdating();
     void AddProxyTriggerGuid(unsigned int uGuid);
@@ -285,7 +286,7 @@ public:
 // pdbx: 0x2BA6, 40 bytes
 class Asura_Entity_Client : virtual public Asura_Entity {
 public:
-    typedef Asura_Entity PARENT;
+    typedef Asura_Entity PARENT; friend class Asura_Entity_System; // guess
     virtual ~Asura_Entity_Client();
     virtual void SetAsDestroyed();
     bool IsUpdateable() const;
@@ -294,9 +295,11 @@ public:
     virtual bool GetCanPlayDialogue() const; // vtable +0x00
     static bool HasRecentlyBeenDestroyed(unsigned int uGuid);
     static Asura_Entity_Client *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities);
-    static Asura_Entity_Client *FindObject(unsigned int uGuid, bool bIgnoreDestroyedEntities);
+    // match: 0x00D81C80
+    static Asura_Entity_Client *FindObject(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGuid, bIgnoreDestroyedEntities); }
     static const Asura_Classified_List<Asura_Entity_Client> *GetList();
-    static const Asura_Classified_List<Asura_Entity_Client> *GetUpdateableList();
+    // match: 0x00D866D0
+    static const Asura_Classified_List<Asura_Entity_Client> *GetUpdateableList() { return &s_xUpdateableList; }
     static void DestroyAllEntities();
     static void AddToUpdateableClientList(Asura_Entity_Client *pxEntity);
     static void RemoveFromUpdateableClientList(Asura_Entity_Client *pxEntity);
@@ -345,9 +348,6 @@ public:
         };
     };
 };
-
-
-
 
 
 
@@ -550,19 +550,19 @@ inline Asura_Entity_Server::SkippedServerData::SkippedServerData()
 {
 }
 
+// match: 0x00D6FFB0
+inline bool Asura_Entity_Server::IsDestroyedOnQuickload() const { return true; }
 
 
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x00E37820
+inline int Asura_Entity_Server::GetNumEvents() const { return m_iNumberOfEvents; }
+// match: 0x00E90000
+inline const Asura_EventAndMessage *Asura_Entity_Server::GetEvents() const { return m_pxEvents; }
+// match: 0x00E37860
+inline Asura_EventAndMessage *Asura_Entity_Server::GetEvents() { return m_pxEvents; }
 
 
 
@@ -584,18 +584,18 @@ inline bool Asura_Entity_Server::GetCanBeQuicksaved() const { return true; }
 
 
 
-// match: 0x00D6FFB0
-inline bool Asura_Entity_Server::IsDestroyedOnQuickload() const { return true; }
+// match: 0x00D86600
+// stop: assert line is a literal in the target (body inside the class), __LINE__Var here
+inline void Asura_Entity_Server::DestroyAllEntities()
+{
+    s_xList.DestroyAllObjects();
 
+    if (s_xUpdateableList.GetNumEntries() > 0) {
 
-// match: 0x00E90000
-inline const Asura_EventAndMessage *Asura_Entity_Server::GetEvents() const { return m_pxEvents; }
-
-// match: 0x00E37820
-inline int Asura_Entity_Server::GetNumEvents() const { return m_iNumberOfEvents; }
-// match: 0x00E37860
-inline Asura_EventAndMessage *Asura_Entity_Server::GetEvents() { return m_pxEvents; }
-
+        ASURA_ASSERT(false, "Asura_Entity_Server::DestroyAllEntities(): Still have updatable classified-list entities following destruction of the main list - may be due to mis-classification of entities during construction.");
+        s_xUpdateableList.Reset();
+    }
+}
 
 
 
@@ -726,18 +726,18 @@ inline bool Asura_Entity_Server::SentBaseEventMessage() const { return m_bSentBa
 
 
 
+// match: 0x00D86710
+// stop: assert line is a literal in the target (body inside the class), __LINE__Var here
+inline void Asura_Entity_Client::DestroyAllEntities()
+{
+    s_xList.DestroyAllObjects();
 
+    if (s_xUpdateableList.GetNumEntries() > 0) {
 
-
-
-
-
-
-
-
-
-
-
+        ASURA_ASSERT(false, "Asura_Entity_Client::DestroyAllEntities(): Still have updatable classified-list entities following destruction of the main list - may be due to mis-classification of entities during construction.");
+        s_xUpdateableList.Reset();
+    }
+}
 
 
 

@@ -130,7 +130,7 @@ public:
 
 
 
-
+    // match: 0x00D8A050
     unsigned int GetSize() const { return m_iNumberOfNodes; }
     // match: 0x00CBEAC0
     bool IsEmpty() const { return m_iNumberOfNodes == 0; }

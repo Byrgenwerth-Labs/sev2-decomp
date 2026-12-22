@@ -342,7 +342,7 @@ public:
         xIterator = Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
         return pxNewNode != NULL;
     }
-    Iterator InsertReturningIterator(const DataType &);
+
 
 
     // match: 0x00C98CC0
@@ -535,15 +535,15 @@ private:
 
 
 
+public:
+    // match: 0x00D97630
+    Iterator InsertReturningIterator(typename Asura_ListArgument<T>::Type xData)
+    {
+        NodeBaseType *pxNewNode = InsertBetweenNodes(m_xBackSentinel.GetPrevious(), GetBackSentinel(), xData);
+        return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
+    }
 
-
-
-
-
-
-
-
-
+private:
 
 
 
