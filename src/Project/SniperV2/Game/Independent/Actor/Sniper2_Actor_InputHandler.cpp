@@ -2455,10 +2455,10 @@ void Sniper2_Actor_InputHandler::ResetScopeDrift()
     m_xScopeKickVelocity.Zero();
     m_fScopeKickLastHealth = 0.0f;
 }
+
 // match: 0x01715120
 // Sniper2_Actor_InputHandler::UpdateScopeDrift
-void Sniper2_Actor_InputHandler::UpdateScopeDrift(Asura_Euler_3 &xAim, Sniper2_ClientEntity_Actor &xClient)
-{
+void Sniper2_Actor_InputHandler::UpdateScopeDrift(Asura_Euler_3 &xAim, Sniper2_ClientEntity_Actor &xClient) {
     if (!IsScoped()) {
         ResetScopeDrift();
         return;

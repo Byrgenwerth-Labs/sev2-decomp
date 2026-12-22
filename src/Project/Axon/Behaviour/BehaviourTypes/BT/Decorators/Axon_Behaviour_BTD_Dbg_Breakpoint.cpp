@@ -74,9 +74,9 @@ void Axon_Behaviour_BTD_Dbg_Breakpoint::WriteToChunkStream(Asura_Chunk_Stream &x
     xStream << m_bBreakOnExitDueToSuccess;
     xStream << m_bBreakOnExitDueToFailure;
 }
+
 // match: 0x01843CF0
-bool Axon_Behaviour_BTD_Dbg_Breakpoint::Activate()
-{
+bool Axon_Behaviour_BTD_Dbg_Breakpoint::Activate() {
     if (!Axon_Behaviour::Activate())
     {
         return false;

@@ -1134,9 +1134,9 @@ Asura_Physics_Ragdoll *Asura_AnimationAttachment_Ragdoll::GetRagdoll()
 {
     return Asura_Physics_Ragdoll_System::GetRagdollPointer(m_iRagdollHandle);
 }
+
 // match: 0x00B99760
-void Asura_AnimationAttachment_Ragdoll::CreateConstraint()
-{
+void Asura_AnimationAttachment_Ragdoll::CreateConstraint() {
     DestroyConstraint();
 
     ASURA_ASSERT(!m_pxConstraint, "Failed to destroy existing constraint");
