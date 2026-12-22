@@ -46,19 +46,19 @@ public:
 
 
 
-
-
 class Asura_StaticBVH {
     friend class Asura_StaticBVH_Creator;
 public:
-    Asura_StaticBVH();
-    ~Asura_StaticBVH();
+    // match: 0x00B596F0
+    Asura_StaticBVH() : m_pxNodes(NULL), m_uNumberOfNodes(0), m_uFirstNodeWithLeaves(0) {}
+    // match: 0x00B598A0
+    ~Asura_StaticBVH() { Reset(); }
     void Reset();
     unsigned int GetFirstNodeWithLeaves() const;
-    unsigned int GetNumberOfNodes() const;
+    // match: 0x00B41580
+    unsigned int GetNumberOfNodes() const { return m_uNumberOfNodes; }
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     const Asura_StaticBVH_Node &GetNode(unsigned int uNode) const;
-
     template<typename T> void TestAABB(const Asura_Bounding_Box &xAABB, T &tFunctor) const;
     template<typename T> void TestRay(T &tFunctor) const;
     template<typename T> void TestVisibility(T &tFunctor) const;
@@ -413,8 +413,8 @@ void Asura_StaticBVH::TestVisibility(T &tFunctor) const
 class Asura_StaticBVH_Creator {
 public:
     template<typename T> Asura_StaticBVH_Creator(Asura_StaticBVH &xBVH, T &tHelper, bool bUseLeafThresholdAndReorder);
-    ~Asura_StaticBVH_Creator();
-
+    // match: 0x00B45CB0
+    ~Asura_StaticBVH_Creator() {}
 private:
     void SplitNode(const unsigned int uNode, const unsigned int uStartLeaf, const unsigned int uEndLeaf);
     void CollapseTree(const unsigned int uConstructionNode, const unsigned int uNewNode);

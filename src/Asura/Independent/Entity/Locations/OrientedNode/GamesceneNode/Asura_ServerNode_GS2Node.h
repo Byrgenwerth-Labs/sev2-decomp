@@ -79,7 +79,7 @@ public:
 
 
 
-
+    unsigned short GetWaypointID() const;
     // match: 0x014784D0
     bool ShouldUseLinkWeights() const { return m_bUseLinkWeights; }
     // match: 0x01478520
@@ -87,8 +87,8 @@ public:
         ASURA_ASSERT(uLink < GetNumberLinks(), "Asura_ServerNode_GS2Node::GetLinkWeight - bad link index");
         return m_pfLinkWeights[uLink];
     }
-    unsigned short GetWaypointID() const;
-    void SetWaypointID(const unsigned short usID);
+    // match: 0x00B402B0
+    void SetWaypointID(const unsigned short usID) { m_usWaypointID = usID; }
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
     static Asura_Entity *Create(const unsigned int uGuid);

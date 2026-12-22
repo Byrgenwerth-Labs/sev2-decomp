@@ -160,10 +160,10 @@ public:
 
 
 
+
+
     // match: 0x0102D050
-    // stop: annotation line 166 blocks 1-line operator[] from sitting on PDB line 166 (1-byte __LINE__ diff; const operator[] owns line 167)
-    T &operator[](const unsigned int uIndex) { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
-    // match: 0x00D22D70
+    T &operator[](const unsigned int uIndex) { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; } // match: 0x00D22D70
     const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
 
 
