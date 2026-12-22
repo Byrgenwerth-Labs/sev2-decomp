@@ -1592,7 +1592,6 @@ inline bool Asura_Bounding_Box::IntersectsSphere(const Asura_Vector_3 &centre, c
 
 
 
-
 // match: 0x00B42E20
 inline void Asura_Bounding_Box::Displace(const Asura_Vector_3 &displacement)
 {
