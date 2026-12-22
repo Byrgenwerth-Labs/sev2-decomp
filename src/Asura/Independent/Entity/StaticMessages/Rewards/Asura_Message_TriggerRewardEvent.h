@@ -17,7 +17,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetEventHash(unsigned int uHash);
     unsigned int GetEventHash() const;
-    void SetEventData(int iEventData) { m_iEventData = iEventData; } // match: 0x0157E4E0
+    // match: 0x0157E4E0
+    void SetEventData(int iEventData) { m_iEventData = iEventData; }
     int GetEventData() const;
 private:
     /* 0x0000 */ unsigned int m_uEventHash;
@@ -27,7 +28,6 @@ private:
     static void UpdateDialogName(Asura_Dialog *const, const wchar_t *const);
 public:
 };
-
 
 
 

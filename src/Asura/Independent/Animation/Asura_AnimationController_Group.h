@@ -66,7 +66,8 @@ public:
     const Asura_Hierarchy_Tween &GetTweenStore() const { return *m_pxTweenStore; }
     virtual Asura_AnimationController *Duplicate(Asura_Animation *pxDestAnimation) const;
     virtual void PrintDebugInfo(unsigned int &uRow, unsigned int &uCol, float &fAlpha, const Asura_AnimationController_Group *pxParentGroup, const char *szFilename) const;
-    unsigned int GetFrameNumberStamp() const { return m_uFrameNumberStamp; } // match: 0x0155BD00
+    // match: 0x0155BD00
+    unsigned int GetFrameNumberStamp() const { return m_uFrameNumberStamp; }
 protected:
     union {
         /* 0x0024 */ unsigned int m_uGroupFlags;

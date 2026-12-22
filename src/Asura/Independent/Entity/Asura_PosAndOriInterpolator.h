@@ -64,12 +64,12 @@ public:
     void SetCollisionObject(const Asura_Collision_Object *pxCollObj, int iDynamicsHandleToIgnore);
     void SetUseCubicSplineInterpolation(bool bEnable);
     bool IsUsingCubicSplineInterpolation();
-    void SetProcessNewDataIncrement(const float fIncrement) { m_fProcessNewDataIncrement = fIncrement; } // match: 0x01559370
+    // match: 0x01559370
+    void SetProcessNewDataIncrement(const float fIncrement) { m_fProcessNewDataIncrement = fIncrement; }
     float GetProcessNewDataIncrement() const;
     void SetTotalEntries(const unsigned int uNumEntries);
     unsigned int GetTotalEntries() const;
     void SetUseCentreOfMassOffset(bool bUseCentreOfMassOffset);
-
 
 
 

@@ -96,7 +96,7 @@ public:
     virtual bool HasShadow() { return false; } // vtable +0x24
     // match: 0x00D7A230
     virtual void SetTexturePriority() {} // vtable +0x28
-
+    // match: 0x01547E00
     void SetEntityAlwaysMoves(const bool bAlwaysMoves) { m_bEntityAlwaysMoves = bAlwaysMoves; }
     virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const; // vtable +0x2C
 

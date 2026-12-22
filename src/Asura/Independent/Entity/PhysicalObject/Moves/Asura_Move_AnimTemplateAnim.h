@@ -6,23 +6,26 @@
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_Animation.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
-
 class Asura_MoveData_Animation;
 class Asura_Movement_System;
 class Asura_Msg_Move;
-
+// vtable: 0x019DE3F0
+// vtable: 0x019E0728
 // pdbx: class template (2 instances in PDB)
 template <typename T>
 class Asura_Move_AnimTemplateAnim : public T {
 public:
     Asura_Move_AnimTemplateAnim(Asura_Movement_System &xParentSystem);
     virtual ~Asura_Move_AnimTemplateAnim();
+    // match: 0x01538FD0
     static unsigned int GetStaticHash() { return 0x591CE83D; } // match: 0x01577420
 protected:
+    // match: 0x01538010
     virtual bool ShouldStart() const { return false; } // match: 0x015744E0
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Abort();
     virtual void Finish();
+    // match: 0x01538050
     virtual const char *GetName() const { return "Asura_Move_AnimTemplateAnim"; } // match: 0x01576710
 private:
     /* 0x0080 */ Asura_MoveData_Animation *m_pxAnimTemplateAnimationData;
@@ -31,9 +34,6 @@ private:
 public:
     typedef T PARENT;
 };
-
-
-
 
 
 

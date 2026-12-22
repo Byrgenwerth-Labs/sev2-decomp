@@ -26,7 +26,7 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
 
 
-
+    // match: 0x01518890
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
     // match: 0x014640C0
     unsigned int GetShootAtGuid() const { return m_uShootAtGuid; }

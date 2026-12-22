@@ -164,7 +164,7 @@ public:
         return *this;
     }
 };
-// pdbx: 0x24782, 560 bytes, vtable 0x01A033E0
+// vtable: 0x01A033E0
 class Sniper2_InventoryWeapon_RangedWeapon : public Sniper2_InventoryItem_Weapon {
 public:
     enum RangedWeaponTransitionType {
@@ -252,10 +252,12 @@ public:
     // match: 0x016D4410
     bool IsSilenced() const { return m_bIsSilenced; }
     float GetMaxRange() const;
+    // match: 0x01587DD0
     unsigned int GetPickupWeaponBlueprintHash() const { return m_uPickupWeaponBlueprintHash; }
     unsigned int GetPickupAmmoBlueprintHash() const;
     virtual void ProcessPlayerInput(const Sniper2_ClientEntity_Actor &xActor);
     unsigned int GetBurstSize() const;
+    // match: 0x01570E60
     const Asura_Vector_3 &GetTargetPosition() const { return m_xTargetPosition; }
     const Asura_Vector_3 &GetPreviousTargetPosition() const;
     // match: 0x016C90A0
@@ -266,11 +268,17 @@ public:
     virtual bool GetIgnoreNearbyObstructions() const;
     unsigned int GetBulletStartMarker() const;
     void UpdatePlayerAimData();
+    // match: 0x0176A570
     Asura_Vector_3 GetADSProneOffset() const { return m_xWeaponADSOffsetProne; }
+    // match: 0x01769A70
     Asura_Vector_3 GetADSCrouchOffset() const { return m_xWeaponADSOffsetCrouch; }
+    // match: 0x01769AD0
     Asura_Vector_3 GetADSEmergedLeftOffset() const { return m_xWeaponADSOffsetEmergedLeft; }
+    // match: 0x0176A5D0
     Asura_Vector_3 GetADSCrouchMovingOffset() const { return m_xWeaponADSOffsetCrouchMoving; }
+    // match: 0x0176A630
     Asura_Vector_3 GetADSStandOffset() const { return m_xWeaponADSOffsetStand; }
+    // match: 0x016F8640
     const Asura_Vector_3 &GetFirstImpact() const { return m_xFirstImpact; }
     void RestartEffectActorAnim(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect, float fTimer);
     void RenderEmitters();
@@ -287,17 +295,29 @@ public:
     static float GetScoreMultiplierForMultiKill(unsigned int uKills);
     static float GetScoreMultiplierForKillStreak(unsigned int uStreak);
     static float GetScoreMultiplierForDifficulty();
+    // match: 0x01684720
     static float GetBulletCamScoreThresholdInitialMultiplier() { return s_fBulletCamScoreThresholdInitialMultiplier; }
+    // match: 0x01682C20
     static float GetBulletCamScoreThresholdReductionMultiplier() { return s_fBulletCamScoreThresholdReductionMultiplier; }
+    // match: 0x01684760
     static float GetBulletCamScoreThresholdHoldTime() { return s_fBulletCamScoreThresholdHoldTime; }
+    // match: 0x01682C60
     static float GetBulletCamScoreThresholdReductionTime() { return s_fBulletCamScoreThresholdReductionTime; }
+    // match: 0x01682CA0
     static float GetBulletCamScoreThresholdZeroValue() { return s_fBulletCamScoreThresholdZeroValue; }
+    // match: 0x016847A0
     static bool GetBulletCamScoreThresholdAddNewScore() { return s_bBulletCamScoreThresholdAddNewScore; }
+    // match: 0x016847E0
     static float GetBulletCamRecentSequenceLowScoreMultiplier() { return s_fBulletCamRecentSequenceLowScoreMultiplier; }
+    // match: 0x01684820
     static float GetBulletCamRecentSequenceLowScoreThreshold() { return s_fBulletCamRecentSequenceLowScoreThreshold; }
+    // match: 0x01684860
     static float GetBulletCamRecentSequenceLowScoreDecayTime() { return s_fBulletCamRecentSequenceLowScoreDecayTime; }
+    // match: 0x016848A0
     static float GetBulletCamRecentSequenceHighScoreMultiplier() { return s_fBulletCamRecentSequenceHighScoreMultiplier; }
+    // match: 0x016848E0
     static float GetBulletCamRecentSequenceHighScoreThreshold() { return s_fBulletCamRecentSequenceHighScoreThreshold; }
+    // match: 0x01684920
     static float GetBulletCamRecentSequenceHighScoreDecayTime() { return s_fBulletCamRecentSequenceHighScoreDecayTime; }
     static void SetupScoreBreakdown(unsigned int uFinalScoreForStats, unsigned int uShotTicket);
     static void RenderScoreBreakdown();

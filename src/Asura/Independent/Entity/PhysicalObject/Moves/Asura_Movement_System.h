@@ -49,14 +49,14 @@ public:
     unsigned int GetInitialMoveID() const;
     // match: 0x00E539B0
     void SetInitialMoveID(const unsigned int uID) { m_uInitialMoveID = uID; }
-    unsigned int GetFinalMoveID() const { return m_uFinalMoveID; } // match: 0x0157E4A0
+    // match: 0x0157E4A0
+    unsigned int GetFinalMoveID() const { return m_uFinalMoveID; }
     // match: 0x00E53A00
     void SetFinalMoveID(const unsigned int uID) { m_uFinalMoveID = uID; }
 private:
     /* 0x0000 */ unsigned int m_uInitialMoveID;
     /* 0x0004 */ unsigned int m_uFinalMoveID;
 };
-
 // pdbx: 0x7C93, 56 bytes
 class Asura_Msg_Move_Start_AnimTemplateAnim : public Asura_Msg_Move {
 public:

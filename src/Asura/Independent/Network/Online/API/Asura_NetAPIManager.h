@@ -50,16 +50,16 @@ public:
     static T *GetAPI();
     static const char *GetAPIName(unsigned int);
     static const char *GetAPIName(int);
-
     class InstanceHelper {
     public:
+        // match: 0x0104FCA0
         template <class T>
         static void Set(T *&pxInstance, T *pxAPI)
         {
             ASURA_ASSERT(!pxInstance, "Instance already assigned");
             pxInstance = pxAPI;
         }
-
+        // match: 0x0104FD40
         template <class T>
         static void Clear(T *&pxInstance)
         {
