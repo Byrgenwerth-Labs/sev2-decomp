@@ -67,10 +67,6 @@ public:
             pxInstance = NULL;
         }
     };
-
-
-
-
     static void AddConsoleCmdsAndVars();
     static bool ConsoleCmd_CurrentAPI(bool);
 
