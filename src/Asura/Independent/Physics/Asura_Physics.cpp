@@ -94,8 +94,8 @@ static Asura_AVector3 g_xForceEffectDueToGravity;
 Asura_AVector3 Asura_Physics_System::s_xGravityDirection;
 
 
+
 // match: 0x010CEE70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_System::Initialise()
 {
     s_xGravityDirection = Asura_AVector3(0.0f, 1.0f, 0.0f);
@@ -1138,8 +1138,8 @@ void Asura_Physics_System::DebugRenderCanPlaceAtTest(const Asura_Vector_3 &xPosi
 
 
 
-
 // match: 0x010D25B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, const Asura_Collision_Object &xObject, const unsigned short usFlagsOfPolysToIgnore, const int iHandleOfObjectToIgnore, const unsigned short usFlagsOfPolysToTestFor, bool bConsiderStaticObjects, bool bConsiderDynamicObjects)
 {
     if (bConsiderDynamicObjects || bConsiderStaticObjects)
@@ -1213,8 +1213,8 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
 
 
 
-
 // match: 0x010D2AD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Collision_Object &xObject, const unsigned short usFlagsOfPolysToIgnore, const int iHandleOfObjectToIgnore, const unsigned short usFlagsOfPolysToTestFor, bool bConsiderStaticObjects, bool bConsiderDynamicObjects)
 {
     if (bConsiderDynamicObjects || bConsiderStaticObjects)
@@ -1293,8 +1293,8 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
 
 
 
-
 // match: 0x010D2FB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::CanPlaceSphereStackAt(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, unsigned short usFlagsOfPolysToIgnore, float fAllowedPenetration)
 {
 

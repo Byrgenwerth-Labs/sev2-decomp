@@ -512,8 +512,8 @@ void Asura_Animation_IK_Chain::MoveEverything(const Asura_AVector3 &xPosDelta, c
 
 
 
-
 // match: 0x00BD0450
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Animation_IK_Chain::SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestPose)
 {
     ASURA_ASSERT(pxRestPose != NULL, "No rest pose");
@@ -561,8 +561,8 @@ void Asura_Animation_IK_Chain::SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFram
 
 
 
-
 // match: 0x00BD0B00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation_IK_Chain::GetTarget(Asura_AVector3 *pxPos, Asura_Quat *pxQuatDelta, const bool bForceUpdate)
 {
     const float fAdjustedStartDist = m_fDistanceFadeStart * m_fDistanceFadeBaseFOV / Asura_Camera::GetVerticalFieldOfView();
@@ -1142,8 +1142,8 @@ bool Asura_Animation_IK_Chain::SatisfyAngularConstraints()
 }
 
 
-
 // match: 0x00BD2EC0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation_IK_Chain::CollideNodes()
 {
     bool bDoneSomething = false;
@@ -1244,8 +1244,8 @@ bool Asura_Animation_IK_Chain::SolveInitFunction()
     }
     return true;
 }
-
 // match: 0x00BD3DE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation_IK_Chain::SolveEndFunction()
 {
     for (Asura_Animation_IK_Link *pxLink = (m_pxFirstLink != NULL) ? m_pxFirstLink->GetNextLink() : NULL; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
