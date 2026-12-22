@@ -9,7 +9,6 @@ class Asura_Ent_Prop_Enumerator;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Vector_3;
-
 // guess: SNIPER_FOV_SECTOR: read by 7 modules; narrowest common header (7 readers)
 // pdbx: 0x154A3, 4 bytes
 enum SNIPER_FOV_SECTOR {
@@ -55,7 +54,8 @@ public:
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
     static Sniper2_ServerNode_SniperPoint *FindEntity(unsigned int uGuid);
     static const Asura_Hashed_List<Sniper2_ServerNode_SniperPoint> *GetList();
-    float GetExposure() const;
+    // match: 0x0149ADA0
+    float GetExposure() const { return m_fExposure; }
     bool GetRandomDirectionInSector(SNIPER_FOV_SECTOR_POSTURE ePosture, const int iSectorNo, Asura_Vector_3 &xDirection);
     bool HasActiveSectorsForPosture(const SNIPER_FOV_SECTOR_POSTURE ePosture) const;
     bool HasPostureForSectorWithThisDirection(const SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xDirection, SNIPER_FOV_SECTOR &eSector) const;
