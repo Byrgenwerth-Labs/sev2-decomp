@@ -78,8 +78,8 @@ void Sniper2_ClientEntity_VolumeTrigger::Update()
 {
     PARENT::Update();
 }
+
 // match: 0x01522E00
-// stop: temp layout: $T wrap shifts 2 temporary slots (tool BLOCKED: no room above)
 bool Sniper2_ClientEntity_VolumeTrigger::IsVolumeOccupied()
 {
     if (m_uTriggerTypeFlags & 0x400)

@@ -44,8 +44,8 @@ public:
     // match: 0x013A8B40
     // Asura_Volume_Cuboid::SetBoundingBox
     virtual void SetBoundingBox(const Asura_Bounding_Box &xBox) { m_xBox = xBox; }
+
     // match: 0x011890B0
-    // stop: temp layout: $T wrap (2 slots)
     virtual void SetPosition(const Asura_Vector_3 &xPos) { m_xBox.Displace(xPos - m_xBox.CalculateCentre()); }
     // match: 0x013A8BB0
     // Asura_Volume_Cuboid::Displace

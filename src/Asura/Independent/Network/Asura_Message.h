@@ -483,7 +483,7 @@ public:
     {
         return m_uDataSize;
     }
-
+    // match: 0x00E3B550
     void SetMsgID(unsigned short usMsgID)
     {
         m_usMsgID = usMsgID;

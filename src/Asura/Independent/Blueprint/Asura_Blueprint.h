@@ -421,8 +421,8 @@ public:
     virtual ~Asura_Blueprint_ParameterEnumerator_FillCollectionVector() {} // match: 0x00E1C6E0
     // match: 0x00E1C740
     virtual void BeginEnumeration() {}
-    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue)
-    {
+    // match: 0x00E1C780
+    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue) {
         T tValue = Asura_Blueprint_ReadValue<T>(xValue);
         if (m_xCollection.IsIndexValid(uIndex))
         {

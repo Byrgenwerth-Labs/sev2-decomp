@@ -223,8 +223,8 @@ public:
 private:
     unsigned char m_axData[(uNumber + 7) / 8];
 };
-template <unsigned int uNumber>
-Asura_FixedArrayBoolHelper<uNumber> Asura_FixedArrayOfBools<uNumber>::operator[](unsigned int uIndex) {
+// match: 0x012E3850
+template <unsigned int uNumber> Asura_FixedArrayBoolHelper<uNumber> Asura_FixedArrayOfBools<uNumber>::operator[](unsigned int uIndex) {
     ASURA_ASSERT(( uIndex < GetNumberOfBools() ), "Asura_FixedArrayOfBools::operator [] const illegal index");
     return Asura_FixedArrayBoolHelper<uNumber>(*this, uIndex);
 }

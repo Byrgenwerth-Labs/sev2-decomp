@@ -119,8 +119,8 @@ private:
         // match: 0x01760450
         TLOSFunctorWrapper(T *const pxFunctor) : m_pxFunctor(pxFunctor) { }
         virtual ~TLOSFunctorWrapper() { delete m_pxFunctor; } // match: 0x01760600
-        virtual void TestEntitiesWithLOSFunctor(Asura_LOS_InputData &xLOSInputData, Asura_LOS_OutputData &xLOSOutputData)
-        {
+        // match: 0x017604C0
+        virtual void TestEntitiesWithLOSFunctor(Asura_LOS_InputData &xLOSInputData, Asura_LOS_OutputData &xLOSOutputData) {
             m_pxFunctor->SetOutputData(xLOSOutputData);
             Asura_Entity_System::TestEntitiesWithLOSFunctor(&xLOSInputData, *m_pxFunctor);
         }

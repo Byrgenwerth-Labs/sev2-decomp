@@ -58,8 +58,8 @@ public:
     Axon_Gamescene_AnimSequenceData();
     // match: 0x00E12F80
     bool IsValid() const { return m_fStartTimer != -LargeFloat; }
+
     // match: 0x0155A2F0
-    // stop: SHARED REFERENT module-local helper copy (tool gap)
     void SetInvalid() { m_fStartTimer = -LargeFloat; }
     /* 0x0000 */ float m_fStartTimer;
     /* 0x0004 */ unsigned int m_uAnimTemplateSequenceID;
