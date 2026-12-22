@@ -103,7 +103,8 @@ public:
     Asura_ClientEntity_Container *GetEntity();
     const Asura_ClientEntity_Container *GetEntity() const;
     Asura_ClientContainerInstance *FindInstanceFromUniqueID(const unsigned int uUniqueID);
-    const Asura_ClientContainerInstance *FindInstanceFromUniqueID(const unsigned int uUniqueID) const;
+    // match: 0x00EFD590
+    const Asura_ClientContainerInstance *FindInstanceFromUniqueID(const unsigned int uUniqueID) const { return const_cast<Asura_EventContext_ClientEntityContainer *>(this)->FindInstanceFromUniqueID(uUniqueID); }
 protected:
     /* 0x0004 */ unsigned int m_uGuid;
 public:
@@ -111,7 +112,6 @@ public:
 private:
     Asura_EventContext_ClientEntityContainer &operator=(const Asura_EventContext_ClientEntityContainer &);
 };
-
 
 
 
@@ -188,7 +188,8 @@ public:
     // match: 0x00F0DBD0
     Asura_EventContext_ClientContainerInstance(const Asura_EventContext_ClientContainerInstance &xOther) : Asura_EventContext(xOther), m_pxInstance(xOther.m_pxInstance) {}
     void SetInstance(Asura_ClientContainerInstance *pxInstance);
-    Asura_ClientContainerInstance *GetInstance();
+    // match: 0x00EFDD30
+    Asura_ClientContainerInstance *GetInstance() { return m_pxInstance; }
     const Asura_ClientContainerInstance *GetInstance() const;
 protected:
     /* 0x0004 */ Asura_ClientContainerInstance *m_pxInstance;
@@ -197,7 +198,6 @@ public:
 private:
     Asura_EventContext_ClientContainerInstance &operator=(const Asura_EventContext_ClientContainerInstance &);
 };
-
 
 
 
@@ -264,7 +264,8 @@ public:
     // match: 0x00F0E140
     Asura_EventContext_ServerContainerInstance(const Asura_EventContext_ServerContainerInstance &xOther) : Asura_EventContext(xOther), m_pxInstance(xOther.m_pxInstance) {}
     void SetInstance(Asura_ServerContainerInstance *pxInstance);
-    Asura_ServerContainerInstance *GetInstance();
+    // match: 0x00EFE060
+    Asura_ServerContainerInstance *GetInstance() { return m_pxInstance; }
     const Asura_ServerContainerInstance *GetInstance() const;
 protected:
     /* 0x0004 */ Asura_ServerContainerInstance *m_pxInstance;
@@ -273,7 +274,6 @@ public:
 private:
     Asura_EventContext_ServerContainerInstance &operator=(const Asura_EventContext_ServerContainerInstance &);
 };
-
 
 
 
@@ -337,7 +337,8 @@ public:
 
     // match: 0x00F0F090
     Asura_EventContext_ContainerInstance_UniqueID(const Asura_EventContext_ContainerInstance_UniqueID &xOther) : Asura_EventContext(xOther), m_uUniqueID(xOther.m_uUniqueID) {}
-    unsigned int GetUniqueID() const;
+    // match: 0x00EFDD70
+    unsigned int GetUniqueID() const { return m_uUniqueID; }
     void SetUniqueID(const unsigned int uUniqueID);
 protected:
     /* 0x0004 */ unsigned int m_uUniqueID;
@@ -346,7 +347,6 @@ public:
 private:
     Asura_EventContext_ContainerInstance_UniqueID &operator=(const Asura_EventContext_ContainerInstance_UniqueID &);
 };
-
 
 
 
@@ -373,7 +373,8 @@ public:
 
     // match: 0x00F0F5C0
     Asura_EventContext_Container_MeshAnimFinished(const Asura_EventContext_Container_MeshAnimFinished &xOther) : Asura_EventContext(xOther), m_uMeshContainerHash(xOther.m_uMeshContainerHash) {}
-    unsigned int GetMeshContainerHash() const;
+    // match: 0x00F00E60
+    unsigned int GetMeshContainerHash() const { return m_uMeshContainerHash; }
     void SetMeshContainerHash(const unsigned int uMeshContainerHash);
 protected:
     /* 0x0004 */ unsigned int m_uMeshContainerHash;
@@ -382,7 +383,6 @@ public:
 private:
     Asura_EventContext_Container_MeshAnimFinished &operator=(const Asura_EventContext_Container_MeshAnimFinished &);
 };
-
 // guess: Asura_Message_Container_ChangeHealth: read by 2 modules; narrowest common header (6 readers)
 // pdbx: 0x1E849, 8 bytes
 class Asura_Message_Container_ChangeHealth {
