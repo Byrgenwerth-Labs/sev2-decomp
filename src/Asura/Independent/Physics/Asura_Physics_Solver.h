@@ -393,8 +393,8 @@ public:
     static float s_fLinearVelocityCoefficient;
 
     static float CalculateAngularJacobian(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const Asura_AMatrix3x3 &);
-
     // match: 0x01136720
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     static float CalculateJacobian(const Asura_AVector3 &xRelA, const Asura_AVector3 &xRelB, const Asura_AVector3 &xAxis, const Asura_AMatrix3x3 &xInvInertiaTensorA, float fInvMassA, const Asura_AMatrix3x3 &xInvInertiaTensorB, float fInvMassB)
     {
         Asura_AVector3 xDenomA = xRelA ^ xAxis;

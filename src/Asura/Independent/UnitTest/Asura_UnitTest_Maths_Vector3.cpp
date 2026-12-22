@@ -640,8 +640,8 @@ void Asura_AVector3SelectTest::PerformTest() {
     xTemp.SelectGE(xVec111, xVec200, xVec456, xVec789);
     ASURA_UNITTEST_CHECK(Asura_AVector3(7.0f, 5.0f, 6.0f) == xTemp);
 }
+
 // match: 0x0135F760
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix3x3ConstructorsTest::PerformTest()
 {
 
