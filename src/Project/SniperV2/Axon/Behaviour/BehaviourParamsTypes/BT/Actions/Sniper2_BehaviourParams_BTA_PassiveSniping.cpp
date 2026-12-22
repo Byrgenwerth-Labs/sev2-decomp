@@ -1,7 +1,7 @@
 #include "Sniper2_BehaviourParams_BTA_PassiveSniping.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
 
 
 
