@@ -21,6 +21,9 @@
 Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> Sniper2_ClientEntity_AmmoMarker::s_xList(4);
 
 
+
+
+
 // match: 0x0164B050
 Sniper2_ClientEntity_AmmoMarker::Sniper2_ClientEntity_AmmoMarker(unsigned short usClassification)
     : Asura_Entity(usClassification, 999)
@@ -29,75 +32,72 @@ Sniper2_ClientEntity_AmmoMarker::Sniper2_ClientEntity_AmmoMarker(unsigned short 
 {
     s_xList.AddToList(this, true);
 }
-
-
 // match: 0x0164B210
 Sniper2_ClientEntity_AmmoMarker::~Sniper2_ClientEntity_AmmoMarker()
 {
     s_xList.RemoveFromList(this);
 }
-
 // match: 0x0164B2C0
 Asura_Entity *Sniper2_ClientEntity_AmmoMarker::CreateFromCreateMessage(const Asura_Message *pxMessage)
 {
     ASURA_ASSERT(pxMessage, "No message to create from!");
     if (pxMessage == NULL) {
+
         return NULL;
     }
-
     ASURA_ASSERT(pxMessage->GetMsgID() == ASURA_MSG_CLIENTCREATE, "can only create from create message");
     if (pxMessage->GetMsgID() != ASURA_MSG_CLIENTCREATE) {
+
         return NULL;
     }
-
     Sniper2_ClientEntity_AmmoMarker *pxAmmoMarker = new Sniper2_ClientEntity_AmmoMarker(SNIPER2_ENTITYCLASS_AMMOMARKER);
+
     if (pxAmmoMarker != NULL) {
+
+
+
+
         pxAmmoMarker->SetInvisibleFlag(true);
+
         pxAmmoMarker->HandleMessage(pxMessage);
+
         pxAmmoMarker->OnCreate();
     }
 
     return pxAmmoMarker;
 }
-
-
-
-
-
 // match: 0x0164B510
 void Sniper2_ClientEntity_AmmoMarker::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float /*fServerTime*/)
 {
     xStream >> m_xPosition;
 }
-
 // match: 0x0164B570
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ and relocation CRC (bytes exact, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
 bool Sniper2_ClientEntity_AmmoMarker::HandleMessage(const Asura_Message *pxMessage)
 {
-    if (pxMessage != NULL)
+    if (pxMessage != NULL) {
+
         switch (pxMessage->GetMsgID()) {
+
         case ASURA_MSG_CLIENTCREATE:
         {
             Asura_Chunk_Memory_Stream xStream(pxMessage->GetDataSize(), pxMessage->GetData());
             ReadFromClientCreateStream(xStream, pxMessage->GetSentTime());
 
 
-
-
-
-
             const int iBytesRemaining = xStream.GetMemorySize() - xStream.GetPosition();
+
+
             ASURA_ASSERTF(!iBytesRemaining, "Failed to read all data in client creation chunk for entity %d, %d bytes unread, this is bad, call a coder", GetGuid(), iBytesRemaining);
+
             return true;
         }
-        default:
-            break;
         }
+    }
+
     return Asura_Entity::HandleMessage(pxMessage);
 }
-
-
 // match: 0x0164B770
 void Sniper2_ClientEntity_AmmoMarker::OnCreate()
 {
+
 }
