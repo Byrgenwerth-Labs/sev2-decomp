@@ -113,8 +113,8 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 
     return uNewVertexCount;
 }
-
 // match: 0x010DEE30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
     float fDot0 = (pxInVertices[0] * xPlaneNormal) + fPlaneConstant;
@@ -340,8 +340,8 @@ static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, cons
 
     return uNumberOfClippedVertices;
 }
+
 // match: 0x010DE1B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void ProjectVertexOntoEdge(const Asura_AVector3 &xVertex, const Asura_AVector3 *pxEdge, Asura_AVector3 &xProjectedVertex)
 {
     Asura_AVector3 xAlongEdge = pxEdge[1] - pxEdge[0];
@@ -363,8 +363,8 @@ static void ProjectVertexOntoEdge(const Asura_AVector3 &xVertex, const Asura_AVe
         xProjectedVertex = pxEdge[0];
     }
 }
+
 // match: 0x010DE470
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void ProjectEdgeOntoEdge(const Asura_AVector3 *pxEdgeA, const Asura_AVector3 *pxEdgeB, Asura_AVector3 &xProjectedVertexA, Asura_AVector3 &xProjectedVertexB) {
     Asura_AVector3 xAlongEdgeA = pxEdgeA[1] - pxEdgeA[0];
     Asura_AVector3 xAlongEdgeB = pxEdgeB[1] - pxEdgeB[0];
@@ -539,8 +539,8 @@ unsigned int Asura_Physics_CCD::FindContactPointsFromSupportFeatures(Asura_AVect
 
 
 }
-
 // match: 0x010DFD70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, float &fPenetration, Asura_AVector3 &xAxis) {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
     const Asura_AMatrix3x3 &xObjectBOrient = xObjectB.GetOrientation();
@@ -2560,8 +2560,8 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetLargestHalfExtent() const
 
 
 
-
 // match: 0x010E8440
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, const bool bSwept)
 {
 
@@ -2609,8 +2609,8 @@ Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body 
     return xV0;
 }
 
+
 // match: 0x010E8880
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fSeparation, bool bWarmStart)
 {
 

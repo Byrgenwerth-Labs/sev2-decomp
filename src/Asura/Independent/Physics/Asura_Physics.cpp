@@ -94,8 +94,8 @@ static Asura_AVector3 g_xForceEffectDueToGravity;
 Asura_AVector3 Asura_Physics_System::s_xGravityDirection;
 
 
-
 // match: 0x010CEE70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_System::Initialise()
 {
     s_xGravityDirection = Asura_AVector3(0.0f, 1.0f, 0.0f);
