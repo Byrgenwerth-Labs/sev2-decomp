@@ -128,11 +128,11 @@ public:
 
 
 
-
-
+    // match: 0x0145E9E0
+    static bool GetRenderAnimation() { return s_bRenderAnimationVar; }
     // match: 0x0146EE40
     static bool GetRenderCollisionAvoidance() { return s_bRenderCollisionAvoidance; }
-    static bool GetRenderAnimation();
+
     static void SetRenderAnimation(bool bEnabled);
     static void UpdateCoverHeightValues();
 
@@ -174,6 +174,3 @@ private:
     static unsigned int s_uNextUniqueSoundID;
     static Asura_Scheduler s_xCollisionUpdateScheduler;
 };
-
-// match: 0x0145E9E0
-inline bool Axon_Project_System::GetRenderAnimation() { return s_bRenderAnimationVar; }

@@ -17,20 +17,25 @@ public:
     virtual void SetLookDirection(const Asura_Vector_3 &xDirection);
     virtual void SetLookPosition(const Asura_Vector_3 &xPosition);
     virtual void SetPhysicsObjectType(const int iType);
-    Sniper2_ServerEntity_Actor &GetActor();
-    const Sniper2_ServerEntity_Actor &GetActor() const;
-    Sniper2_ClientEntity_Actor *GetClientActor() const;
     Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
     bool IsFlinching() const;
+
+
+
+
+
+
+
+
+
+    // match: 0x0144EFC0
+    Sniper2_ServerEntity_Actor &GetActor() { return m_xActor; }
+    // match: 0x01453D80
+    const Sniper2_ServerEntity_Actor &GetActor() const { return m_xActor; }
+    // match: 0x01453C10
+    Sniper2_ClientEntity_Actor *GetClientActor() const { UpdateClient(); return m_pxClientActor; }
 protected:
     virtual void UpdateClient() const;
     /* 0x0014 */ Sniper2_ServerEntity_Actor &m_xActor;
     /* 0x0018 */ mutable Sniper2_ClientEntity_Actor *m_pxClientActor;
 };
-
-// match: 0x0144EFC0
-inline Sniper2_ServerEntity_Actor &Sniper2_Actor_BrainInterface::GetActor() { return m_xActor; }
-// match: 0x01453D80
-inline const Sniper2_ServerEntity_Actor &Sniper2_Actor_BrainInterface::GetActor() const { return m_xActor; }
-// match: 0x01453C10
-inline Sniper2_ClientEntity_Actor *Sniper2_Actor_BrainInterface::GetClientActor() const { UpdateClient(); return m_pxClientActor; }

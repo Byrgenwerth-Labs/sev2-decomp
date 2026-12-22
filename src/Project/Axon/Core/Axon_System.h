@@ -146,8 +146,8 @@ public:
 
 
 
-
-
+    // match: 0x0145E950
+    static unsigned int GetOutputLevel() { return s_uOutputLevel; }
     // match: 0x01889220
     static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
     // match: 0x01889260
@@ -162,7 +162,7 @@ public:
     static bool GetRenderScheduler() { return s_bRenderScheduler; }
     // match: 0x013D00D0
     static Asura_Vector_2 &GetTextRenderPos() { return s_xTextPosition; }
-    static unsigned int GetOutputLevel();
+
 protected:
     // match: 0x0143A860
     Axon_System() { }
@@ -311,6 +311,3 @@ protected:
     /* 0x0004 */ Asura_TemplateHashTree<Axon_Move_DescNode *> m_xMoveDescTree;
     static unsigned int s_uBuildNameListIndex;
 };
-
-// match: 0x0145E950
-inline unsigned int Axon_System::GetOutputLevel() { return s_uOutputLevel; }

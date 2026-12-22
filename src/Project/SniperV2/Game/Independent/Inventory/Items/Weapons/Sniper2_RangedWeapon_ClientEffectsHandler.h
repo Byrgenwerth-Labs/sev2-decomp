@@ -182,8 +182,8 @@ public:
 
 
 
-
-
+// match: 0x01458710
+inline float Sniper2_RangedWeapon_ClientEffectsHandler::GetGlintConeOuterRadius() { return s_fGlintConeOuterRadius; }
 // match: 0x016E1950
 inline unsigned int Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData::GetHashID() const { return m_uBlueprintHash; }
 
@@ -243,6 +243,3 @@ private:
     /* 0x0028 */ float m_fFOVScaledVisibleDistanceFromCam;
     /* 0x002C */ float m_fYOffset;
 };
-
-// match: 0x01458710
-inline float Sniper2_RangedWeapon_ClientEffectsHandler::GetGlintConeOuterRadius() { return s_fGlintConeOuterRadius; }
