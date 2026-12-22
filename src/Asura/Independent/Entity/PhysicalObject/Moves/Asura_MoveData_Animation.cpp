@@ -875,8 +875,8 @@ float Asura_MoveData_GS2AnimationTemplate::GetParametricTimer() const
     }
 }
 
-
 // match: 0x00E4B9E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_MoveData_GS2AnimationTemplate::PlayAnimForEntry(const Axon_Gamescene_AnimTemplate_Entry &xEntry, const float fTimeRemainder, Asura_Animation &xAnimation)
 {
 

@@ -491,12 +491,12 @@ public:
     int Compare(const char *, bool = true) const;
     // match: 0x00C943C0
     int Compare(const Asura_String &string, bool ignoreCase = true) const { return Compare(string.Buffer, ignoreCase); }
-    bool operator<(const Asura_String &) const;
+
     bool operator<(const char *) const;
-    bool operator>(const Asura_String &) const;
+
     bool operator>(const char *) const;
 
-    bool operator==(const char *) const;
+
     bool operator!=(const Asura_String &) const;
 
 
@@ -538,14 +538,14 @@ public:
 
 
 
-
-
-
-
+    // match: 0x012B7C30
+    bool operator>(const Asura_String &xOther) const { return Compare(xOther.Buffer) >= 1; }
+    // match: 0x01267660
+    bool operator==(const char *szBfr) const { return Compare(szBfr) == 0; }
     // match: 0x01656FE0
     bool operator!=(const char *szBfr) const { return Compare(szBfr) != 0; }
-
-
+    // match: 0x012B7BC0
+    bool operator<(const Asura_String &xOther) const { return Compare(xOther.Buffer) <= -1; }
     // match: 0x00C1B7B0
     bool operator==(const Asura_String &xOther) const { return Compare(xOther.Buffer) == 0; }
 

@@ -9,11 +9,11 @@ struct Asura_IteratorTag_Bidirectional : public Asura_IteratorTag_Forward {};
 struct Asura_IteratorTag_RandomAccess : public Asura_IteratorTag_Bidirectional {};
 
 template<class Iterator> class Asura_CollectionIterator_Factory {
+    Asura_CollectionIterator_Factory();
+    Asura_CollectionIterator_Factory(const Asura_CollectionIterator_Factory<Iterator> &);
+    ~Asura_CollectionIterator_Factory();
+    Asura_CollectionIterator_Factory<Iterator> &operator=(const Asura_CollectionIterator_Factory<Iterator> &);
 public:
-
-
-
-
 
 
 
@@ -103,7 +103,7 @@ public:
     typedef typename TBaseIter::DataType KeyDataPairType;
     typedef typename KeyDataPairType::Type1 KeyType;
     typedef typename KeyDataPairType::Type2 DataType;
-
+private:
     Asura_IteratorAdapter_KeyDataPair();
 protected:
     Asura_IteratorAdapter_KeyDataPair(CollectionType &xCollection, const KeyDataPairType &xData);

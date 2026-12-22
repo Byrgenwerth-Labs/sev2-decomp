@@ -132,9 +132,9 @@ bool Sniper2_Move::ShouldStart() const
     return true;
 
 }
-
 // match: 0x0159CB50
-bool Sniper2_Move::Start(const Asura_Msg_Move *pxStartMsg) {
+bool Sniper2_Move::Start(const Asura_Msg_Move *pxStartMsg)
+{
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
     if (!Asura_Move::Start(pxStartMsg)) {
         return false;
@@ -339,8 +339,8 @@ void Sniper2_Move::DeactivateExternalControlPhysics()
 
 
 
+
 // match: 0x0159DA60
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Move::IsThereUnexpectedCollisions(int &xHandle)
 {
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
@@ -3077,8 +3077,8 @@ Sniper2_Move_MovementStateTransition::Sniper2_Move_MovementStateTransition(Asura
 }
 
 
-
 // match: 0x015ABD90
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Move_MovementStateTransition::Start(const Asura_Msg_Move *pxStartMsg)
 {
 

@@ -979,8 +979,8 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetHalfExtents() const
 
     return Asura_AVector3(GetDefinition()->GetOBBHalfExtentsX(), GetDefinition()->GetOBBHalfExtentsY(), GetDefinition()->GetOBBHalfExtentsZ());
 }
+
 // match: 0x0111EEB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Asura_Physics_RigidBodyInstance::GetSupportFeature(Asura_AVector3 *pxSupportPoints, const Asura_AVector3 &xAxis) const {
     switch (GetCollisionProxy()) {
 
@@ -3654,8 +3654,8 @@ void Asura_Physics_RigidBodyInstance::TestForNewContacts_EnvironmentVertices() {
 
 
 
-
 // match: 0x011285F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::CalculateCollisionResponses(const Asura_Physics_ContactCluster *pxCluster, bool bInelastic) {
     if (IsActor() && !GetActorMoveAsVehicle()) return;
 
