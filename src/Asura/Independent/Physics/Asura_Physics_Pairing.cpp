@@ -1107,7 +1107,7 @@ bool Asura_Physics_Pairing::FindContactPoints_MPR_Concave(Asura_Physics_RigidBod
 
 
                 if ((xAxis * xTriNormal) > 0.0f)
-                {
+                { // RULE-EXCEPTION: R17, target emits the compare with no code depending on it
                 }
             }
 
