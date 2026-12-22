@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Volume/Asura_VolumeGroup.h"
-
+#include "Entity/Triggers/EffectVolume/Asura_EffectVolume_Effect.h"
 class Asura_Chunk_Stream;
 class Asura_EffectVolume_Effect;
 class Asura_Vector_3;
