@@ -1104,115 +1104,132 @@ bool Sniper2_Actor_HUDHandler::ShouldHudBeDisplayed()
 // Sniper2_Actor_HUDHandler::HandleObjectiveChanged
 void Sniper2_Actor_HUDHandler::HandleObjectiveChanged(const Asura_ClientEntity_Objective *pxObjective, bool bCreated, unsigned int uCurrentState, unsigned int uPreviousState, unsigned int uCurrentValue, unsigned int uPreviousValue)
 {
-    const Asura_Blueprint *pxHUDBP;
-    unsigned int uMaxObjectivesDisplayed;
-    const Asura_Sound_Event *pxEvent;
-    bool bUpdate;
-    bool bNewObjective;
-    if (!Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.GetMaximumRenderedObjectives()) {
-        pxHUDBP = Asura_Blueprint_System::GetBlueprintByHashID(0x194F7, 0x94FD5E8F);
+    if (s_xRenderedObjectivesCollection.GetMaximumRenderedObjectives() == 0)
+    {
+        const Asura_Blueprint *pxHUDBP = Asura_Blueprint_System::GetBlueprintByHashID(0x194F7, 0x94FD5E8F);
         ASURA_ASSERT(pxHUDBP, "Cannot access HUD BP when HUDHandler is contructed.");
-        if (pxHUDBP != NULL) {
-            uMaxObjectivesDisplayed = pxHUDBP->GetParameterAsUInt(0xA6D89815, 8u);
-            Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.Reserve(uMaxObjectivesDisplayed);
-            Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveNew = pxHUDBP->GetParameterAsHash(0x4E6C076B, 0u);
-            Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveComplete = pxHUDBP->GetParameterAsHash(0xD34BA4E, 0u);
-            Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveFailed = pxHUDBP->GetParameterAsHash(0xFF8F5E92, 0u);
+        if (pxHUDBP != NULL)
+        {
+            unsigned int uMaxObjectivesDisplayed = pxHUDBP->GetParameterAsUInt(0xA6D89815, 8u);
+            s_xRenderedObjectivesCollection.Reserve(uMaxObjectivesDisplayed);
+
+            s_uSoundType_ObjectiveNew = pxHUDBP->GetParameterAsHash(0x4E6C076B, 0u);
+            s_uSoundType_ObjectiveComplete = pxHUDBP->GetParameterAsHash(0xD34BA4E, 0u);
+            s_uSoundType_ObjectiveFailed = pxHUDBP->GetParameterAsHash(0xFF8F5E92, 0u);
         }
     }
-    if (pxObjective->CanDisplay()) {
-        if (uCurrentState != 1u) {
-            if (uCurrentState == 2u) {
-                if (!pxObjective->IsUpdatingTimer()) {
-                    if (bCreated) {
-                        if (pxObjective->GetObjectiveText()) {
-                            if (!pxObjective->IsComplete()) {
-                                Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.AddRenderedObjective(pxObjective, Sniper2_Actor_HUDHandler::SortObjective, pxObjective->IsComplete() == pxObjective->IsComplete(), false);
-                            }
-                        }
-                        pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveNew);
-                        if (pxEvent != NULL) {
-                            Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
-                        }
-                        return;
-                    }
-                    if (pxObjective->GetObjectiveText()) {
-                        bNewObjective = false;
-                        bUpdate = false;
-                        if (uPreviousState == 0u && uCurrentState == 1u) {
-                            bNewObjective = true;
-                        } else {
-                            if (uCurrentValue != uPreviousValue && uCurrentState != 2u) {
-                            } else {
-                            }
-                            bUpdate = false;
-                        }
-                        Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.AddRenderedObjective(pxObjective, Sniper2_Actor_HUDHandler::SortObjective, bNewObjective, bUpdate);
-                    }
-                    pxEvent = NULL;
-                    if (uCurrentState == 2u) {
-                        pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveComplete);
-                    } else {
-                        if (uCurrentState == 3u) {
-                            pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveFailed);
 
 
-                        } else {
-
-                            pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveNew);
-                        }
-                    }
-                    if (pxEvent != NULL) {
-
-                        Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
 
 
-                    }
+
+
+    if (pxObjective->CanDisplay() && (uCurrentState == 1u || uCurrentState == 2u) && !pxObjective->IsUpdatingTimer())
+    {
+        if (bCreated)
+        {
+            if (pxObjective->GetObjectiveText() && !pxObjective->IsComplete())
+            {
+
+                s_xRenderedObjectivesCollection.AddRenderedObjective(pxObjective, SortObjective, !pxObjective->IsComplete(), false);
+            }
+
+            const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(s_uSoundType_ObjectiveNew);
+            if (pxEvent != NULL)
+            {
+                Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
+            }
+        }
+        else
+        {
+            if (pxObjective->GetObjectiveText())
+            {
+                bool bNewObjective = false;
+                bool bUpdate = false;
+
+
+                if (uPreviousState == 0u && uCurrentState == 1u)
+                {
+                    bNewObjective = true;
                 }
+                else
+                {
+
+                    bUpdate = (uCurrentValue != uPreviousValue && uCurrentState != 2u);
+                }
+
+
+                s_xRenderedObjectivesCollection.AddRenderedObjective(pxObjective, SortObjective, bNewObjective, bUpdate);
+            }
+
+            const Asura_Sound_Event *pxEvent = NULL;
+            if (uCurrentState == 2u)
+            {
+                pxEvent = Asura_Sound_Event_Storage::FindEvent(s_uSoundType_ObjectiveComplete);
+            }
+            else if (uCurrentState == 3u)
+            {
+
+                pxEvent = Asura_Sound_Event_Storage::FindEvent(s_uSoundType_ObjectiveFailed);
+            }
+            else
+            {
+                pxEvent = Asura_Sound_Event_Storage::FindEvent(s_uSoundType_ObjectiveNew);
+            }
+
+            if (pxEvent != NULL)
+            {
+                Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1173
+}
 // match: 0x016F6300
 // Sniper2_Actor_HUDHandler::HandleObjectiveTimerChanges
 void Sniper2_Actor_HUDHandler::HandleObjectiveTimerChanges(const Asura_ClientEntity_Objective *pxObjective, bool bStarted)
 {
-    // pdbx: partial lift (6 of 119 instructions unrecognised)
-    const Asura_Blueprint *pxHUDBP;
-    unsigned int uMaxObjectivesDisplayed;
-    const Asura_Sound_Event *pxEvent;
-    if (!Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.GetMaximumRenderedObjectives()) {
-        pxHUDBP = Asura_Blueprint_System::GetBlueprintByHashID(0x194F7, 0x94FD5E8F);
+    if (s_xRenderedObjectivesCollection.GetMaximumRenderedObjectives() == 0)
+    {
+        const Asura_Blueprint *pxHUDBP = Asura_Blueprint_System::GetBlueprintByHashID(0x194F7, 0x94FD5E8F);
         ASURA_ASSERT(pxHUDBP, "Cannot access HUD BP when HUDHandler is contructed.");
-        if (pxHUDBP != NULL) {
-            uMaxObjectivesDisplayed = pxHUDBP->GetParameterAsUInt(0xA6D89815, 8u);
-            Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.Reserve(uMaxObjectivesDisplayed);
-            Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveNew = pxHUDBP->GetParameterAsHash(0x4E6C076B, 0u);
-            Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveComplete = pxHUDBP->GetParameterAsHash(0xD34BA4E, 0u);
-            Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveFailed = pxHUDBP->GetParameterAsHash(0xFF8F5E92, 0u);
+        if (pxHUDBP != NULL)
+        {
+            unsigned int uMaxObjectivesDisplayed = pxHUDBP->GetParameterAsUInt(0xA6D89815, 8u);
+            s_xRenderedObjectivesCollection.Reserve(uMaxObjectivesDisplayed);
+
+            s_uSoundType_ObjectiveNew = pxHUDBP->GetParameterAsHash(0x4E6C076B, 0u);
+            s_uSoundType_ObjectiveComplete = pxHUDBP->GetParameterAsHash(0xD34BA4E, 0u);
+            s_uSoundType_ObjectiveFailed = pxHUDBP->GetParameterAsHash(0xFF8F5E92, 0u);
         }
     }
-    if (bStarted) {
-        if (pxObjective->GetObjectiveText()) {
-            Sniper2_Actor_HUDHandler::s_xRenderedObjectivesCollection.AddRenderedObjective(pxObjective, Sniper2_Actor_HUDHandler::SortObjective, false, false);
+
+
+    if (bStarted)
+    {
+        if (pxObjective->GetObjectiveText())
+        {
+
+            s_xRenderedObjectivesCollection.AddRenderedObjective(pxObjective, SortObjective, false, false);
         }
-        pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveNew);
-        if (pxEvent != NULL) {
+
+        const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(s_uSoundType_ObjectiveNew);
+        if (pxEvent != NULL)
+        {
             Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
         }
-        return;
     }
-    // unrec +0x0159: mov ecx, dword ptr [eax + 4]
-    // unrec +0x015C: mov edx, dword ptr [ecx + 4]
-    // unrec +0x0162: lea ecx, [eax + edx + 4]
-    // unrec +0x0166: call 0xb249d4
-    // unrec +0x016B: push eax
-    // unrec +0x0171: call 0xb16816
-    pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_HUDHandler::s_uSoundType_ObjectiveFailed);
-    if (pxEvent != NULL) {
-        Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
+    else
+    {
+
+        s_xRenderedObjectivesCollection.FindAndEraseRenderedObjective(pxObjective->GetGuid());
+
+        const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(s_uSoundType_ObjectiveFailed);
+        if (pxEvent != NULL)
+        {
+            Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
+        }
     }
-} // pdbx: the closing brace's line entry is line 1217
+}
 // match: 0x016F6540
 // Sniper2_Actor_HUDHandler::UpdateMarkerPositions
 void Sniper2_Actor_HUDHandler::UpdateMarkerPositions(Sniper2_ClientEntity_ObjectiveMarker &xMarker)
@@ -1237,18 +1254,19 @@ int Sniper2_Actor_HUDHandler::SortObjective(const Sniper2_Collection_RenderedObj
 // Sniper2_Actor_HUDHandler::Render
 void Sniper2_Actor_HUDHandler::Render()
 {
+
     Asura_Font_System::SetTranslucencyMode(ASURA_TRANSLUCENCY_NORMAL);
-    Asura_Camera::GetViewingArea();
-    m_fWidth = (float)Asura_Viewport::GetWidth() * Asura_Camera::GetViewingArea()->m_fWidth;
-    Asura_Camera::GetViewingArea();
-    m_fHeight = (float)Asura_Viewport::GetHeight() * Asura_Camera::GetViewingArea()->m_fHeight;
-    Asura_Camera::GetViewingArea();
-    m_fLeft = (float)Asura_Viewport::GetWidth() * Asura_Camera::GetViewingArea()->m_fXOffset;
-    Asura_Camera::GetViewingArea();
-    m_fTop = (float)Asura_Viewport::GetHeight() * Asura_Camera::GetViewingArea()->m_fYOffset;
+
+
+
+
+    m_fWidth = static_cast<float>(Asura_Viewport::GetWidth()) * Asura_Camera::GetViewingArea()->m_fWidth;
+    m_fHeight = static_cast<float>(Asura_Viewport::GetHeight()) * Asura_Camera::GetViewingArea()->m_fHeight;
+    m_fLeft = static_cast<float>(Asura_Viewport::GetWidth()) * Asura_Camera::GetViewingArea()->m_fXOffset;
+    m_fTop = static_cast<float>(Asura_Viewport::GetHeight()) * Asura_Camera::GetViewingArea()->m_fYOffset;
     m_fRight = m_fLeft + m_fWidth;
     m_fBottom = m_fTop + m_fHeight;
-} // pdbx: the closing brace's line entry is line 1253
+}
 // match: 0x016F6840
 // Sniper2_Actor_HUDHandler::Reset
 void Sniper2_Actor_HUDHandler::Reset()
@@ -3488,35 +3506,42 @@ void Sniper2_Actor_HUDHandler::UpdateGrenadeIndicator()
 // Sniper2_Actor_HUDHandler::RegisterHit
 void Sniper2_Actor_HUDHandler::RegisterHit(const unsigned int xAttacker)
 {
-    Sniper2_ClientEntity_Actor *pxPlayer;
-    Sniper2_ClientEntity_Actor *pxShooterActor;
-    unsigned int u;
-    Sniper2_Actor_HUDHandler::Sniper2_Hit_Indicator xNewIndicator;
-    pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
-    if (pxPlayer != NULL) {
-        if (xAttacker != m_uOwnerGuid) {
-            u = 0u;
-            for (; u < m_xHitIndicators.GetSize(); u = u + 1) {
-                if (xAttacker == m_xHitIndicators[u].m_xAttacker) {
+    Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+    if (pxPlayer != NULL)
+    {
+
+        if (xAttacker != m_uOwnerGuid)
+        {
+            for (unsigned int u = 0; u < m_xHitIndicators.GetSize(); u++)
+            {
+                if (xAttacker == m_xHitIndicators[u].m_xAttacker)
+                {
+
                     m_xHitIndicators[u].m_fHitIndicatorLifeTimer = m_fHitScopeIndicatorLifeSpan;
-                    m_xHitIndicators[u];
                     return;
                 }
             }
-            pxShooterActor = Sniper2_ClientEntity_Actor::FindEntity(xAttacker);
-            if (pxShooterActor != NULL) {
-                if (!m_xHitIndicators.IsFull()) {
+
+
+            Sniper2_ClientEntity_Actor *pxShooterActor = Sniper2_ClientEntity_Actor::FindEntity(xAttacker);
+            if (pxShooterActor != NULL)
+            {
+                if (!m_xHitIndicators.IsFull())
+                {
+
+                    Sniper2_Hit_Indicator xNewIndicator;
                     xNewIndicator.m_xAttacker = xAttacker;
                     xNewIndicator.m_fHitIndicatorLifeTimer = m_fHitScopeIndicatorLifeSpan;
                     xNewIndicator.m_fDamageAngle = CalculateHitAngle(xAttacker, m_uOwnerGuid);
                     m_xHitIndicators.PushBack(xNewIndicator);
-                    Sniper2_Actor_HUDHandler::s_bHitScopeIndicatorActive = true;
+                    s_bHitScopeIndicatorActive = true;
                 }
             }
         }
-        Sniper2_Actor_HUDHandler::s_bHitIndicatorActive = true;
+
+        s_bHitIndicatorActive = true;
     }
-} // pdbx: the closing brace's line entry is line 3507
+}
 // match: 0x016FF630
 // Sniper2_Actor_HUDHandler::RegisterNearMiss
 void Sniper2_Actor_HUDHandler::RegisterNearMiss(const Asura_Vector_3 &xPos)
