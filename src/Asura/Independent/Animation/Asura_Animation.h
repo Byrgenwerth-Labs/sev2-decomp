@@ -220,7 +220,7 @@ public:
     unsigned int GetRenderSkinCount() const { return GetSkinCount() > 1 ? 3 : GetSkinCount(); }
     // match: 0x01535110
     const Asura_Animation *GetParent() const { return m_pxParent; }
-    Asura_Animation *GetParent();
+    Asura_Animation *GetParent() { return m_pxParent; } // match: 0x00ED2430
     // match: 0x00B728C0
     unsigned int GetParentEntityGUID() const { return m_uParentEntityGuid; }
     unsigned int GetRootParentEntityGUID() const;
