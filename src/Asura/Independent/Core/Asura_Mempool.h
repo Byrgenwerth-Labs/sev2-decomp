@@ -4,8 +4,8 @@
 
 class Asura_Mempool {
 public:
-    Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool = NULL);
-    ~Asura_Mempool();
+
+
     bool DidAllocationSucceed() const;
 
 
@@ -26,42 +26,42 @@ public:
 
 
 
+    // match: 0x00CB4610
+    Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool = NULL) {
+
+        ASURA_ASSERT(uElementSize > 0, "Invalid element size.");
+        ASURA_ASSERT(uNumElements > 0, "Invalid element count.");
 
 
 
 
 
+        ASURA_ASSERT(uElementSize >= sizeof(u_char*), "Elements are too small.");
+
+        m_bAllocatedOwnPool = pucPool == NULL;
+        m_pucPool = pucPool ? pucPool : new unsigned char[uElementSize * uNumElements];
 
 
+        m_pbAllocatedElement = m_bAllocatedOwnPool ? new bool[uNumElements] : NULL;
 
 
+        m_uElementSize = uElementSize;
+        m_uNumElements = uNumElements;
+
+        Reset();
+    }
+    // match: 0x00CB4B80
+    ~Asura_Mempool()
+    {
+
+        delete[] m_pbAllocatedElement;
 
 
+        if (m_bAllocatedOwnPool) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            delete[] m_pucPool;
+        }
+    }
 
 
     // match: 0x00D62660
@@ -109,34 +109,34 @@ public:
         Asura_Mem::Copy(pMem, &m_pucNextFreeElement, sizeof(m_pucNextFreeElement));
         m_pucNextFreeElement = static_cast<unsigned char *>(pMem);
     }
+    // match: 0x00CB4840
+    void Reset() {
+        m_pucNextFreeElement = m_pucPool;
+        if (!m_pucNextFreeElement) { return; }
 
-    void Reset();
+        for (unsigned int u = 0; u < m_uNumElements - 1; u++) {
 
+            unsigned char *pucNode = m_pucPool + u * m_uElementSize;
+            unsigned char *pucNextNode = m_pucPool + (u + 1) * m_uElementSize;
 
+            Asura_Mem::Copy(pucNode, &pucNextNode, sizeof(pucNextNode));
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
+        unsigned char *pucNULL = NULL;
+        Asura_Mem::Copy(m_pucPool + (m_uNumElements - 1) * m_uElementSize, &pucNULL, sizeof(pucNULL));
 
 
+        if (m_pbAllocatedElement != NULL) {
+
+            for (unsigned int u = 0; u < m_uNumElements; u++) {
+
+                m_pbAllocatedElement[u] = false;
+            }
+        }
 
 
-
-
-
-
-
-
-
+        m_uNumAllocated = 0;
+    }
 
     // match: 0x00D62E00
     unsigned int GetNumAllocated() const { return m_uNumAllocated; }
