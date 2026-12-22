@@ -2438,8 +2438,8 @@ void Sniper2_ServerEntity_Squad::KickMembersOutOfInitiallyAlertState() const
 
 
 
-
 // match: 0x01636EC0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerEntity_Squad::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     Asura_Entity::EnumerateProperties(xEnumerator);
