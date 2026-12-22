@@ -212,14 +212,14 @@ void Asura_RenderAnalysis::RenderLegend()
 
 
 
+
 // match: 0x00D66A10
-// stop: CRC relocation CRC differs (data CRC exact)
 // Asura_RenderAnalysis::RenderHeatKey
 void Asura_RenderAnalysis::RenderHeatKey()
 {
-    if (!g_szHeatKeyHeading) {
-        return;
-    }
+    if (!g_szHeatKeyHeading) return;
+
+
 
     const float fSW = static_cast<float>(Asura_Viewport::GetWidth());
     const float fSH = static_cast<float>(Asura_Viewport::GetHeight());
@@ -259,8 +259,8 @@ void Asura_RenderAnalysis::RenderHeatKey()
 
 
     ASURA_ASSERT(g_fHeatDisplayRange/fSlice <= fNumSlices, "Ben Maths fail!");
-    iDecPlaces = Asura_Maths::ClampToRange(iDecPlaces, 0, 5);
     char szFormat[6];
+    iDecPlaces = Asura_Maths::ClampToRange(iDecPlaces, 0, 5);
     Asura_PrintfToBfr(szFormat, "%%1.%df", 6, true, iDecPlaces);
 
     Asura_Font_System::SetFont(0);
