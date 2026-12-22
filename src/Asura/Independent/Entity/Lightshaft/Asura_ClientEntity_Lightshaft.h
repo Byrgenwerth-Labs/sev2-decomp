@@ -37,3 +37,70 @@ public:
 private:
     static Asura_Hashed_List<Asura_ClientEntity_LightShaft> s_xList;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DB4700
+inline Asura_LightShaft *Asura_ClientEntity_LightShaft::GetLightShaft() { return m_pxLightShaft; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DB4740
+inline Asura_ClientEntity_LightShaft *Asura_ClientEntity_LightShaft::FindEntity(unsigned int uGuid)
+{
+    return s_xList.FindEntity(uGuid, true);
+}

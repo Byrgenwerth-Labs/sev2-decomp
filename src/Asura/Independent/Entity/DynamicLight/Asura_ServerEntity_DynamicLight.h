@@ -277,6 +277,12 @@ inline Asura_DynamicLight_Parameters::~Asura_DynamicLight_Parameters()
 
 
 
+// match: 0x00DB1AF0
+inline Asura_DynamicLight_Parameters &Asura_DynamicLight_Parameters::operator=(const Asura_DynamicLight_Parameters &xParams)
+{
+    CopyToThis(xParams, true, true, true, true, true, true, true);
+    return *this;
+}
 
 
 
@@ -285,181 +291,175 @@ inline Asura_DynamicLight_Parameters::~Asura_DynamicLight_Parameters()
 
 
 
+// match: 0x00DB1B60
+inline void Asura_DynamicLight_Parameters::CopyToThis(const Asura_DynamicLight_Parameters &xParams, bool bLightType, bool bPosOrient, bool bFadeAndFalloff, bool bMovement, bool bColourAndFlicker, bool bShadows, bool bSpecialFX)
+{
 
+    bool bFlagMoving = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_MOVING) ? true : false;
+    bool bFlagParallel = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_PARALLELPROJECTION) ? true : false;
+    bool bFlagLooped = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_GRAPHISLOOPED) ? true : false;
+    bool bFlagGraphColour = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEGRAPHCOLOUR) ? true : false;
+    bool bFlagGraphRange = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEGRAPHRANGE) ? true : false;
+    bool bFlagGraphFlicker = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEGRAPHFLICKER) ? true : false;
+    bool bFlagStrobe = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_USESTROBE) ? true : false;
+    bool bFlagMasterOrient = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEMASTERORIENT) ? true : false;
+    bool bFlagCorona = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_HASCORONA) ? true : false;
+    bool bFlagDontFadeCorona = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_DONTFADECORONAWITHDIST) ? true : false;
+    bool bFlagCustomVolume = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_USECUSTOMLIGHTVOLUME) ? true : false;
+    bool bFlagActive = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_ACTIVEATSTART) ? true : false;
+    bool bFlagLimitingAngles = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEPHOTONLIMITINGANGLES) ? true : false;
+    bool bFlagCoronaUsesModLinking = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_CORONAUSESMODLINKING) ? true : false;
+    bool bFlagWorldSpaceCLV = (m_uFlags & ASURA_DYNAMICLIGHTFLAG_WORLDSPACECLV) ? true : false;
 
+    if (bLightType) {
 
+        m_eType = xParams.m_eType;
+        bFlagActive = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_ACTIVEATSTART) ? true : false;
+    }
 
+    if (bPosOrient) {
 
+        m_xPosition = xParams.m_xPosition;
+        m_xOrientation = xParams.m_xOrientation;
+        m_xOffsetFromMaster = xParams.m_xOffsetFromMaster;
+        m_uMasterMarker = xParams.m_uMasterMarker;
+        bFlagMasterOrient = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEMASTERORIENT) ? true : false;
+    }
 
+    if (bMovement) {
 
+        for (int i = 0; i < 3; i++) {
 
+            m_abSwing[i] = xParams.m_abSwing[i];
+        }
+        m_xRotSpeed = xParams.m_xRotSpeed;
+        m_xSwingDist = xParams.m_xSwingDist;
 
+        bFlagMoving = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_MOVING) ? true : false;
+    }
 
+    m_fRotationOffset = xParams.m_fRotationOffset;
 
+    if (bLightType) {
 
+        m_fPhotonRange = xParams.m_fPhotonRange;
+        m_xLightVolume = xParams.m_xLightVolume;
+        m_xLightVolumeOrient = xParams.m_xLightVolumeOrient;
 
+        m_fLimitingAngleInner = xParams.m_fLimitingAngleInner;
+        m_fLimitingAngleOuter = xParams.m_fLimitingAngleOuter;
+        bFlagLimitingAngles = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEPHOTONLIMITINGANGLES) ? true : false;
 
+        m_xProjCubeTextureID = xParams.m_xProjCubeTextureID;
 
 
 
 
+        m_xProjCubeBlurredTextureID = xParams.m_xProjCubeBlurredTextureID;
 
 
 
+        m_fProjCubeLerpDist = xParams.m_fProjCubeLerpDist;
 
+        m_uTextureHash = xParams.m_uTextureHash;
 
 
 
+        m_uDetailTextureHash = xParams.m_uDetailTextureHash;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_fDetailTextureScaleX = xParams.m_fDetailTextureScaleX;
+        m_fDetailTextureScaleY = xParams.m_fDetailTextureScaleY;
+        m_fMinRange = xParams.m_fMinRange;
+        m_fMaxRange = xParams.m_fMaxRange;
+        m_fFoV = xParams.m_fFoV;
+        m_fInnerFoV = xParams.m_fInnerFoV;
+        m_fScale = xParams.m_fScale;
+        m_fAspect = xParams.m_fAspect;
+        m_uMasterEntity = xParams.m_uMasterEntity;
+        m_uAttachedLightShaft = xParams.m_uAttachedLightShaft;
+
+        bFlagParallel = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_PARALLELPROJECTION) ? true : false;
+        bFlagCustomVolume = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_USECUSTOMLIGHTVOLUME) ? true : false;
+        bFlagWorldSpaceCLV = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_WORLDSPACECLV) ? true : false;
+
+        m_fUScrollSpeed = xParams.m_fUScrollSpeed;
+        m_fVScrollSpeed = xParams.m_fVScrollSpeed;
+        m_fUScrollRange = xParams.m_fUScrollRange;
+        m_fVScrollRange = xParams.m_fVScrollRange;
+    }
+
+
+    if (bShadows) {
+
+        m_xShadowParams = xParams.m_xShadowParams;
+    }
+
+
+    if (bSpecialFX) {
+
+        m_fCoronaRadius = xParams.m_fCoronaRadius;
+        m_uCoronaTextureHash = xParams.m_uCoronaTextureHash;
+
+
+
+        m_fCoronaVolumetricDepthScale = xParams.m_fCoronaVolumetricDepthScale;
+
+        bFlagCorona = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_HASCORONA) ? true : false;
+        bFlagDontFadeCorona = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_DONTFADECORONAWITHDIST) ? true : false;
+        bFlagCoronaUsesModLinking = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_CORONAUSESMODLINKING) ? true : false;
+    }
+
+    if (bFadeAndFalloff) {
+
+        m_fFalloffInnerRatio = xParams.m_fFalloffInnerRatio;
+        m_fFalloffPower = xParams.m_fFalloffPower;
+        m_fBaseIntensity = xParams.m_fBaseIntensity;
+        m_fFadeoutStart = xParams.m_fFadeoutStart;
+        m_fFadeoutDist = xParams.m_fFadeoutDist;
+    }
+
+
+    if (bColourAndFlicker) {
+
+        m_fBaseR = xParams.m_fBaseR;
+        m_fBaseG = xParams.m_fBaseG;
+        m_fBaseB = xParams.m_fBaseB;
+        m_fGraphDuration = xParams.m_fGraphDuration;
+        m_fGraphTimerOffset = xParams.m_fGraphTimerOffset;
+        m_xColourRangeGraph = xParams.m_xColourRangeGraph;
+        m_xFlickerGraph = xParams.m_xFlickerGraph;
+        m_fStrobeMinTimeOff = xParams.m_fStrobeMinTimeOff;
+        m_fStrobeMaxTimeOff = xParams.m_fStrobeMaxTimeOff;
+        m_fStrobeMinTimeOn = xParams.m_fStrobeMinTimeOn;
+        m_fStrobeMaxTimeOn = xParams.m_fStrobeMaxTimeOn;
+
+        bFlagLooped = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_GRAPHISLOOPED) ? true : false;
+        bFlagGraphColour = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEGRAPHCOLOUR) ? true : false;
+        bFlagGraphRange = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEGRAPHRANGE) ? true : false;
+        bFlagGraphFlicker = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_USEGRAPHFLICKER) ? true : false;
+        bFlagStrobe = (xParams.m_uFlags & ASURA_DYNAMICLIGHTFLAG_USESTROBE) ? true : false;
+    }
+
+
+    m_uFlags = 0;
+    if (bFlagMoving) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_MOVING; }
+    if (bFlagParallel) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_PARALLELPROJECTION; }
+    if (bFlagLooped) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_GRAPHISLOOPED; }
+    if (bFlagGraphColour) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_USEGRAPHCOLOUR; }
+    if (bFlagGraphRange) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_USEGRAPHRANGE; }
+    if (bFlagGraphFlicker) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_USEGRAPHFLICKER; }
+    if (bFlagStrobe) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_USESTROBE; }
+    if (bFlagMasterOrient) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_USEMASTERORIENT; }
+    if (bFlagCorona) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_HASCORONA; }
+    if (bFlagDontFadeCorona) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_DONTFADECORONAWITHDIST; }
+    if (bFlagCustomVolume) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_USECUSTOMLIGHTVOLUME; }
+    if (bFlagActive) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_ACTIVEATSTART; }
+    if (bFlagLimitingAngles) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_USEPHOTONLIMITINGANGLES; }
+    if (bFlagCoronaUsesModLinking) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_CORONAUSESMODLINKING; }
+    if (bFlagWorldSpaceCLV) { m_uFlags |= ASURA_DYNAMICLIGHTFLAG_WORLDSPACECLV; }
+}
 
 
 

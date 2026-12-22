@@ -138,3 +138,13 @@ inline const Asura_Bounding_Box &Asura_LightShaft::GetBoundingBox() const
 {
     return m_xBB;
 }
+
+// match: 0x00DB47A0
+inline void Asura_LightShaft::SetPosition(const Asura_Vector_3 &xInput) { m_xPos = xInput; }
+// match: 0x00DB4800
+inline void Asura_LightShaft::SetOrientation(const Asura_Matrix_3x3 &xInput) { m_xOrient = xInput; }
+
+// match: 0x00DB3B30
+inline void Asura_LightShaft::SetEnable(bool bEnable) { m_bEnabled = bEnable; }
+// match: 0x00DB5010
+inline void Asura_LightShaft::SetInheritedColour(Asura_RGBA xCol) { m_xInheritedColour = xCol; }

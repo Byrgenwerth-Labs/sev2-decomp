@@ -176,3 +176,9 @@ private:
 public:
     typedef Asura_Entity_Renderable PARENT;
 };
+
+// match: 0x00DB43E0
+inline bool Asura_ClientEntity_PhysicalObject::GetMarkerLocationFromHash(unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientMat, bool bUseWorldSpace, int iAttachmentID, const bool bUseCachedData) const
+{
+    return m_xSkinInstance.GetMarkerLocationFromHash(uMarkerHash, pxPosition, pxOrientMat, bUseWorldSpace, iAttachmentID, bUseCachedData);
+}

@@ -111,8 +111,8 @@ private:
 
 
 
-
-
+// match: 0x00DB8350
+inline bool Asura_ClientEntity_DynamicLight::AllowOverwriteOnLoad() const { return true; }
 
 
 
