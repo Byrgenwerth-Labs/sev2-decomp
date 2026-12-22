@@ -542,8 +542,8 @@ public:
     static void WriteParamsToChunkStream(const Asura_DynamicLight_Parameters &xParams, Asura_Chunk_Stream &xStream);
 
 
-
-    const Asura_DynamicLight_Parameters &GetParams() const;
+    // match: 0x0160EAE0
+    const Asura_DynamicLight_Parameters &GetParams() const { return m_xParams; }
 
 
     float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;

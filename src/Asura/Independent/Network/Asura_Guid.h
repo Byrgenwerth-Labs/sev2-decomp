@@ -2,10 +2,10 @@
 
 #define ASURA_GUID_UNREGISTERED 999
 
-
-
-
-
+const unsigned int ASURA_GUID_SERVER = 0u;
+const unsigned int ASURA_GUID_PLAYER = 3u;
+const unsigned int ASURA_GUID_CLIENT_START = 1000u;
+const unsigned int ASURA_GUID_CLIENT_END = 99999u;
 
 
 
