@@ -95,13 +95,13 @@ public:
     virtual void FrontPassengerIsDismounting(bool bIsFastMethod) {} // vtable +0x74
     // match: 0x015D9660
     virtual void PassengerIsDismounting(bool bIsFastMethod, bool bIsLeft, bool bIsBack) {} // vtable +0x78
-    bool IsVehicleDestroyed() const { return m_bIsDestroyed; } // match: 0x01584540
+    // match: 0x01584540
+    bool IsVehicleDestroyed() const { return m_bIsDestroyed; }
     void DismountAllPassengers();
     unsigned int GetPassengerGuid(unsigned int uIndex) const;
     void SetPassengerGuid(unsigned int, unsigned int);
     virtual bool IsAPassenger(const unsigned int uGuid) const; // vtable +0x7C
     virtual unsigned int CountPassengers() const; // vtable +0x80
-
 
 
 
@@ -173,9 +173,9 @@ public:
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;
     typedef Asura_ServerEntity_PhysicalObject PARENT_ASURA;
 private:
-    /* 0x0084 */ unsigned int m_auPassengers[8];
-    /* 0x00A4 */ bool m_abPassengersToDismount[8];
-    /* 0x00AC */ bool m_abPassengersToldToDismount[8];
+    /* 0x0084 */ unsigned int m_auPassengers[MAX_PASSENGERS];
+    /* 0x00A4 */ bool m_abPassengersToDismount[MAX_PASSENGERS];
+    /* 0x00AC */ bool m_abPassengersToldToDismount[MAX_PASSENGERS];
     /* 0x00B4 */ bool m_bWaypointLinksBlocked;
     /* 0x00B5 */ bool m_bReAddActors;
     /* 0x00B6 */ bool m_bDismountThreatStatusChecked;
@@ -189,8 +189,6 @@ private:
     /* 0x00D0 */ Asura_OBB m_xCollisionAvoidanceOBB;
     /* 0x0120 */ float m_fBehaviourVelocity;
     /* 0x0124 */ unsigned int m_uDestroyedVehicleContainerGuid;
-public:
-private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Vehicle> s_xList;
     static Sniper2_ServerEntity_Vehicle::DismountScheme s_xSchemeBack[6];
     static Sniper2_ServerEntity_Vehicle::DismountScheme s_xSchemeLeft1[6];

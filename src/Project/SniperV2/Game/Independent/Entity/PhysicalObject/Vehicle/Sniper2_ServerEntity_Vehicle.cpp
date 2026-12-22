@@ -188,7 +188,7 @@ Sniper2_ServerEntity_Vehicle::Sniper2_ServerEntity_Vehicle(unsigned short usClas
 {
     SetupPhysics();
 
-    for (unsigned int u = 0; u < 8; ++u)
+    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
     {
         m_auPassengers[u] = ASURA_GUID_UNREGISTERED;
         m_abPassengersToDismount[u] = false;
@@ -264,7 +264,7 @@ void Sniper2_ServerEntity_Vehicle::PreDestructionShutdown()
         m_pxDynamicObject = NULL;
     }
 
-    for (unsigned int u = 0; u < 8; ++u)
+    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
     {
         if (m_auPassengers[u] != ASURA_GUID_UNREGISTERED)
         {
@@ -287,7 +287,7 @@ void Sniper2_ServerEntity_Vehicle::OnEntityActivate()
 {
     Sniper2_ServerEntity_PhysicalObject::OnEntityActivate();
 
-    for (unsigned int uPassengerIndex = 0; uPassengerIndex < 8; ++uPassengerIndex)
+    for (unsigned int uPassengerIndex = 0; uPassengerIndex < MAX_PASSENGERS; ++uPassengerIndex)
     {
         if (m_auPassengers[uPassengerIndex] != ASURA_GUID_UNREGISTERED)
         {
@@ -310,7 +310,7 @@ void Sniper2_ServerEntity_Vehicle::OnEntityActivate()
 // match: 0x015DA0B0
 void Sniper2_ServerEntity_Vehicle::OnEntityDeactivate()
 {
-    for (unsigned int u = 0; u < 8; ++u)
+    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
     {
         if (m_auPassengers[u] != ASURA_GUID_UNREGISTERED)
         {
@@ -483,7 +483,7 @@ void Sniper2_ServerEntity_Vehicle::Update()
 
         if (pxClient)
         {
-            for (unsigned int uPassengerIndex = 0; uPassengerIndex < 8; ++uPassengerIndex)
+            for (unsigned int uPassengerIndex = 0; uPassengerIndex < MAX_PASSENGERS; ++uPassengerIndex)
             {
                 if (m_auPassengers[uPassengerIndex] != ASURA_GUID_UNREGISTERED)
                 {
@@ -668,7 +668,7 @@ void Sniper2_ServerEntity_Vehicle::ProcessCollisions()
 // match: 0x015DB940
 bool Sniper2_ServerEntity_Vehicle::IsAPassenger(const unsigned int uGuid) const
 {
-    for (unsigned int uPassengerIndex = 0; uPassengerIndex < 8; ++uPassengerIndex)
+    for (unsigned int uPassengerIndex = 0; uPassengerIndex < MAX_PASSENGERS; ++uPassengerIndex)
     {
         if (m_auPassengers[uPassengerIndex] == uGuid)
         {
@@ -682,7 +682,7 @@ bool Sniper2_ServerEntity_Vehicle::IsAPassenger(const unsigned int uGuid) const
 unsigned int Sniper2_ServerEntity_Vehicle::CountPassengers() const
 {
     unsigned int uPassengerCount = 0u;
-    for (unsigned int uPassengerIndex = 0; uPassengerIndex < 8; ++uPassengerIndex)
+    for (unsigned int uPassengerIndex = 0; uPassengerIndex < MAX_PASSENGERS; ++uPassengerIndex)
     {
         if (m_auPassengers[uPassengerIndex] != ASURA_GUID_UNREGISTERED)
         {
@@ -783,19 +783,19 @@ void Sniper2_ServerEntity_Vehicle::DismountCarPassengers()
                                     Asura_Network::Send(pxMessage, true, true);
                                 }
 
-                                if (u == 0)
+                                if (u == PASSENGER_DRIVER)
                                 {
                                     PassengerIsDismounting(bHasKnowledge, true, false);
                                 }
-                                else if (u == 1)
+                                else if (u == FRONT_PASSENGER)
                                 {
                                     PassengerIsDismounting(bHasKnowledge, false, false);
                                 }
-                                else if (u == 2)
+                                else if (u == BACK_PASSENGER_01)
                                 {
                                     PassengerIsDismounting(bHasKnowledge, true, true);
                                 }
-                                else if (u == 3)
+                                else if (u == BACK_PASSENGER_02)
                                 {
                                     PassengerIsDismounting(bHasKnowledge, false, true);
                                 }
@@ -817,7 +817,7 @@ void Sniper2_ServerEntity_Vehicle::DismountOtherPassengers()
 
     bool bPassengerWantsToGetOff = false;
 
-    for (unsigned int u = 2; u < 8; ++u)
+    for (unsigned int u = BACK_PASSENGER_01; u < MAX_PASSENGERS; ++u)
     {
         if (m_abPassengersToDismount[u] == true)
         {
@@ -1129,7 +1129,7 @@ void Sniper2_ServerEntity_Vehicle::DismountOtherPassenger()
 // match: 0x015DCE40
 void Sniper2_ServerEntity_Vehicle::DismountDriverAndFrontPassenger()
 {
-    for (unsigned int u = 0; u < 2; ++u)
+    for (unsigned int u = 0; u < BACK_PASSENGER_01; ++u)
     {
         if (m_abPassengersToDismount[u] == true)
         {
@@ -1204,7 +1204,7 @@ void Sniper2_ServerEntity_Vehicle::DismountDriverAndFrontPassenger()
                                     Asura_Network::Send(pxMessage, true, true);
                                 }
 
-                                if (u == 0)
+                                if (u == PASSENGER_DRIVER)
                                 {
                                     DriverIsDismounting(bHasKnowledge);
                                 }
@@ -1307,20 +1307,20 @@ bool Sniper2_ServerEntity_Vehicle::HandleMessage(const Asura_Message *pxMessage)
 
             if (pxMsgData)
             {
-                bool bPassengersToDismount[8];
+                bool bPassengersToDismount[MAX_PASSENGERS];
 
                 bool bShouldDismount = pxMsgData->GetDismountAllPassengers();
 
 
 
-                for (unsigned int u = 0; u < 8; ++u)
+                for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
                 {
                     bPassengersToDismount[u] = bShouldDismount;
                 }
 
                 if (!bShouldDismount)
                 {
-                    for (unsigned int u = 0; u < 8; ++u)
+                    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
                     {
                         if (pxMsgData->GetDismountPassengerX(u + 1))
                         {
@@ -1369,7 +1369,7 @@ void Sniper2_ServerEntity_Vehicle::SetPassengersToDismount(bool *bPassengersTodi
         return;
     }
 
-    for (unsigned int u = 0; u < 8; ++u)
+    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
     {
         if (bPassengersTodismount[u] && m_auPassengers[u] != ASURA_GUID_UNREGISTERED)
         {
@@ -1397,7 +1397,7 @@ void Sniper2_ServerEntity_Vehicle::SetPassengersToDismount(bool *bPassengersTodi
 
                                 if (GetClassification() == SNIPER2_ENTITYCLASS_TRUCK)
                                 {
-                                    if (u == 0 || u == 1)
+                                    if (u == PASSENGER_DRIVER || u == FRONT_PASSENGER)
                                     {
                                         RemovePassenger(uGuidToDismount);
                                         pxActor->ClearVehiclePassengerFlag();
@@ -1559,7 +1559,7 @@ void Sniper2_ServerEntity_Vehicle::FillCollisionAvoidanceData()
 // match: 0x015DE9A0
 void Sniper2_ServerEntity_Vehicle::PassengerHasDismounted(unsigned int uPassengerGuid)
 {
-    for (unsigned int u = 0; u < 8; ++u)
+    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
     {
         if (m_auPassengers[u] == uPassengerGuid)
         {
@@ -1697,7 +1697,7 @@ void Sniper2_ServerEntity_Vehicle::CreateAndAddPassenger(unsigned int uPassenger
                     pxData->ClearFlags();
                     pxData->SetAnimHash(uIdleAnimHashID);
 
-                    if (GetClassification() == SNIPER2_ENTITYCLASS_TRUCK && uPassengerIndex > 1)
+                    if (GetClassification() == SNIPER2_ENTITYCLASS_TRUCK && uPassengerIndex > FRONT_PASSENGER)
                     {
                         pxData->SetIsTrooperPassenger(true);
                     }
@@ -1777,7 +1777,7 @@ void Sniper2_ServerEntity_Vehicle::ReAddPassenger(Sniper2_ServerEntity_Actor *px
                 pxData->ClearFlags();
                 pxData->SetAnimHash(uIdleAnimHashID);
 
-                if (GetClassification() == SNIPER2_ENTITYCLASS_TRUCK && uPassengerIndex > 0)
+                if (GetClassification() == SNIPER2_ENTITYCLASS_TRUCK && uPassengerIndex > PASSENGER_DRIVER)
                 {
                     pxData->SetIsTrooperPassenger(true);
                 }
@@ -1800,8 +1800,8 @@ void Sniper2_ServerEntity_Vehicle::ReAddPassenger(Sniper2_ServerEntity_Actor *px
 void Sniper2_ServerEntity_Vehicle::DismountAllPassengers()
 {
 
-    bool bPassengersToDismount[8];
-    for (unsigned int u = 0; u < 8; ++u)
+    bool bPassengersToDismount[MAX_PASSENGERS];
+    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
     {
         bPassengersToDismount[u] = true;
     }
@@ -2097,7 +2097,7 @@ unsigned int Sniper2_ServerEntity_Vehicle::GetWheelAttachHash(unsigned int uInde
 // match: 0x015E0540
 void Sniper2_ServerEntity_Vehicle::KillPassengers(const Sniper2_EntityDamage_RequestVictim &xDamage)
 {
-    for (unsigned int u = 0; u < 8; ++u)
+    for (unsigned int u = 0; u < MAX_PASSENGERS; ++u)
     {
         if (m_auPassengers[u] != ASURA_GUID_UNREGISTERED)
         {
