@@ -153,8 +153,8 @@ void Asura_NetSocket::FatalError()
     API_Close();
 }
 
-
 // match: 0x01066640
+// stop: relocation CRC: fifth ucIgnore scope 147, ours 146; one more scope since the fourth, no PDB block or line entry shows whose
 bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort)
 {
     ASURA_ASSERT(pcMessage, "No message");
@@ -354,7 +354,7 @@ bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_Ne
 
 
 
-        { ASURA_ASSERT(false, "failed to create connection"); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
+        ASURA_ASSERT(false, "failed to create connection");
         return true;
     }
 

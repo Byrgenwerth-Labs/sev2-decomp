@@ -457,8 +457,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::OnStateChange(const unsigned int uOld
     }
 
 }
-
 // match: 0x016C6200
+// stop: relocation CRC: ucIgnore scope 237, ours 236; one more scope before the assert, no PDB block or line entry shows whose
 void Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState() {
     const Sniper2_Inventory_Item::State eCurrentState = GetCurrentState();
     const unsigned int uUsageType = GetCurrentUsageType();
@@ -614,31 +614,31 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState() {
 
                             UpdateFiring();
                         }
-                        else if (m_bRateOfFireFromAnim) {
-
-
-
-                            if (m_pxClientEffectsHandler != NULL) {
-
-
-                                if (!m_pxClientEffectsHandler->IsWeaponAnimPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_SHOT) && !m_pxClientEffectsHandler->IsWeaponAnimPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_SHOT_LAST)) {
-
-                                    RequestIdling(false, 0u);
-                                }
-                            }
-                        }
                         else {
 
-                            m_fNextShotDelay = m_fNextShotDelay - Asura_Timers::GetGameTimeSlice();
-                            if (m_pxClientEffectsHandler != NULL) {
+                            if (m_bRateOfFireFromAnim) {
+
+                                if (m_pxClientEffectsHandler != NULL) {
+
+
+                                    if (!m_pxClientEffectsHandler->IsWeaponAnimPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_SHOT) && !m_pxClientEffectsHandler->IsWeaponAnimPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_SHOT_LAST)) {
+
+                                        RequestIdling(false, 0u);
+                                    }
+                                }
+                            }
+                            else {
+
+                                m_fNextShotDelay = m_fNextShotDelay - Asura_Timers::GetGameTimeSlice();
+                                if (m_pxClientEffectsHandler != NULL) {
 
 
 
-                                float fChamberTime = m_pxClientEffectsHandler->GetWeaponAnimDuration(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_CHAMBER) + Asura_Timers::GetGameTimeSlice();
+                                    float fChamberTime = m_pxClientEffectsHandler->GetWeaponAnimDuration(Sniper2_RangedWeapon_ClientEffectsHandler::EFFECT_FIRE_CHAMBER) + Asura_Timers::GetGameTimeSlice();
 
-                                if (GetTimeInState() > 0.0f && fChamberTime >= m_fNextShotDelay) {
+                                    if (GetTimeInState() > 0.0f && fChamberTime >= m_fNextShotDelay) {
 
-                                    if (RequestIdling(false, 0u)) { // RULE-EXCEPTION: R17, the relocation CRC needs this empty branch (one label, three scopes)
+                                        RequestIdling(false, 0u);
                                     }
                                 }
                             }
@@ -650,17 +650,17 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState() {
 
                             UpdateFiring();
                         }
-                        else if (m_pxClientEffectsHandler != NULL) {
+                        else {
 
+                            if (m_pxClientEffectsHandler != NULL) {
 
+                                if (GetTimeInState() > 0.0f) {
 
-                            if (GetTimeInState() > 0.0f) {
-
-                                m_uBurstBulletsToFire = 0u;
+                                    m_uBurstBulletsToFire = 0u;
+                                }
                             }
                         }
                     }
-
 
 
                     break;

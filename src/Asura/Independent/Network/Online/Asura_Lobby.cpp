@@ -1184,8 +1184,8 @@ void Asura_Lobby_System::UpdateDebugOutput()
 
 }
 // match: 0x0109C740
-void Asura_Lobby_System::Update()
-{
+// stop: relocation CRC: third ucIgnore scope 40, ours 39 (the later ones +1 too); one more scope since the second, no PDB block or line entry shows whose
+void Asura_Lobby_System::Update() {
 
 
 
@@ -1235,12 +1235,12 @@ void Asura_Lobby_System::Update()
 
     if (s_bInitialised && s_bInvitationPending && s_iNetworkDisconnectReason == 0 && Asura_NetLinkManager::CanConsumeInvites()) {
 
-        { // guess: a block of its own (one more scope before the next assert; its place is not known)
-            s_uGameCompletionHostedDVS = GetGameCompletionHistory().GetNumGamesHosted();
-            s_uGameCompletionStartedDVS = GetGameCompletionHistory().GetNumGamesStarted();
-            s_uGameCompletionCompletedDVS = GetGameCompletionHistory().GetNumGamesCompleted();
-            s_fGameCompletionRatioDVS = GetGameCompletionHistory().GetAdjustedCompletionRatio();
-        }
+
+        s_uGameCompletionHostedDVS = GetGameCompletionHistory().GetNumGamesHosted();
+        s_uGameCompletionStartedDVS = GetGameCompletionHistory().GetNumGamesStarted();
+        s_uGameCompletionCompletedDVS = GetGameCompletionHistory().GetNumGamesCompleted();
+        s_fGameCompletionRatioDVS = GetGameCompletionHistory().GetAdjustedCompletionRatio();
+
 
 
 
@@ -2113,16 +2113,16 @@ void Asura_Lobby_System::JoinLobby(unsigned int uIndexOfSearchResult, bool bInde
 
             delete s_pxClientSocket;
             s_pxClientSocket = NULL;
+            { // PDB block +0x29E..+0x2DD, bConnectingToServer
+                bool bConnectingToServer = false;
 
-            bool bConnectingToServer = false;
 
-            { // guess: a block of its own (one more scope before the last assert; its place is not known)
 
                 bConnectingToServer = xLobbyInfo.m_xSteamData.m_bIsDedicatedServer;
-            }
-            s_pxClientSocket = Asura_ReliableSocket_Client::Create(bConnectingToServer);
-            s_pxClientSocket->SetCallback_Message(ClientMessageHandler);
-            s_pxClientSocket->SetCallback_Disconnection(ClientDisconnected);
+
+                s_pxClientSocket = Asura_ReliableSocket_Client::Create(bConnectingToServer);
+                s_pxClientSocket->SetCallback_Message(ClientMessageHandler);
+                s_pxClientSocket->SetCallback_Disconnection(ClientDisconnected); }
         }
 
 
@@ -3708,11 +3708,11 @@ void Asura_Lobby_System::ExecuteState_StartingGame()
     ChangeState(ASURA_LOBBY_STATE_PLAYING_GAME);
 }
 // match: 0x010A4C60
-void Asura_Lobby_System::EnterState_PlayingGame()
-{
+// stop: relocation CRC: ucIgnore scope 8, ours 6; two more scopes before the assert, no PDB block or line entry shows whose
+void Asura_Lobby_System::EnterState_PlayingGame() {
     s_fUpdateMessageTimer = 0.0f;
 
-    if (IsHost()) if (s_pxLobby != NULL) { // guess: two ifs, from the scope count of the next assert
+    if (IsHost() && s_pxLobby != NULL) {
 
         s_pxLobby->SetGameState(ASURA_LOBBY_GAMESTATE_PLAYING);
     }

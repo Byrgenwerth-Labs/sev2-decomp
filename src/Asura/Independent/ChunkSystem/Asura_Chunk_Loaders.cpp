@@ -303,8 +303,8 @@ bool Asura_ChunkLoading_System::ProcessAsuraFileHeader(Asura_Chunk_File_Stream &
 
 
 
-
 // match: 0x00C37B40
+// stop: relocation CRC: the CRC is exact with three of the case bodies braced; no PDB block or line entry shows which
 bool Asura_ChunkLoading_System::ProcessChunk(Asura_Chunk_File_Stream &xStream)
 {
 
@@ -357,7 +357,7 @@ bool Asura_ChunkLoading_System::ProcessChunk(Asura_Chunk_File_Stream &xStream)
         case ASURA_CHUNK_LIGHTVISIBILITIES: bReadInChunkHeader = false; break;
         case ASURA_CHUNK_MODULELINKING: bReadInChunkHeader = false; break;
         case ASURA_CHUNK_ENVIRONMENT_LBAABBTREES: bReadInChunkHeader = false; break;
-        case ASURA_CHUNK_VISIBILITY: { bReadInChunkHeader = false; break; }
+        case ASURA_CHUNK_VISIBILITY: bReadInChunkHeader = false; break;
 
 
 
@@ -382,8 +382,8 @@ bool Asura_ChunkLoading_System::ProcessChunk(Asura_Chunk_File_Stream &xStream)
 
 
 
-        // guess: the relocation CRC needs two scopes before the first PROCESS_CHUNK and one before the ASURA_CHUNK_VOID assert; which bodies had braces is not known
-        case ASURA_CHUNK_ENTITY_NEXTGUID: { bReadInChunkHeader = false; break; }
+
+        case ASURA_CHUNK_ENTITY_NEXTGUID: bReadInChunkHeader = false; break;
 
 
 
@@ -691,7 +691,7 @@ bool Asura_ChunkLoading_System::ProcessChunk(Asura_Chunk_File_Stream &xStream)
 
 
 
-        case ASURA_CHUNK_VOID: { ASURA_ASSERT(false, ""); }
+        case ASURA_CHUNK_VOID: ASURA_ASSERT(false, "");
 
 
 
