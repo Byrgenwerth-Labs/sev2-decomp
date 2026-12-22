@@ -111,52 +111,52 @@ void Asura_Windows::InitialiseSymbols(HANDLE xProcessHandle)
 
         char szExePath[MAX_PATH] = "";
         char szExeDir[MAX_PATH] = "";
-        const char *szFullCmdLine = Asura_StringUtil::StripWhitespace(GetCommandLineA(), true, false);
-        const char *szPathEnd;
-        if (*szFullCmdLine == '"') {
-            szFullCmdLine++;
-            szPathEnd = strchr(szFullCmdLine, '"');
-        } else {
-            szPathEnd = szFullCmdLine;
-            for (; *szPathEnd; szPathEnd++) {
-                if (isspace(*szPathEnd)) {
-                    break;
+        {
+            const char *szFullCmdLine = Asura_StringUtil::StripWhitespace(GetCommandLineA(), true, false);
+            const char *szPathEnd;
+            if (*szFullCmdLine == '"') {
+                szFullCmdLine++;
+                szPathEnd = strchr(szFullCmdLine, '"');
+            } else {
+                szPathEnd = szFullCmdLine;
+                for (; *szPathEnd; szPathEnd++) {
+                    if (isspace(*szPathEnd)) {
+                        break;
+                    }
+                }
+            }
+            if (szPathEnd != NULL) {
+                Asura_StringUtil::Copy(szExePath, szFullCmdLine, MAX_PATH);
+                szExePath[szPathEnd - szFullCmdLine] = '\0';
+                {
+                    Asura_StringUtil::Copy(szExeDir, szExePath, MAX_PATH);
+                    char *szLastSlash = strrchr(szExeDir, '\\');
+                    if (szLastSlash == NULL) {
+                        szLastSlash = strrchr(szExeDir, '/');
+                    }
+                    if (szLastSlash != NULL && szLastSlash > szExeDir) {
+                        *szLastSlash = '\0';
+                    }
                 }
             }
         }
-
-        if (szPathEnd != NULL) {
-            Asura_StringUtil::Copy(szExePath, szFullCmdLine, MAX_PATH);
-            szExePath[szPathEnd - szFullCmdLine] = '\0';
-
-            Asura_StringUtil::Copy(szExeDir, szExePath, MAX_PATH);
-            char *szLastSlash = strrchr(szExeDir, '\\');
-            if (szLastSlash == NULL) {
-                szLastSlash = strrchr(szExeDir, '/');
-            }
-            if (szLastSlash != NULL && szLastSlash > szExeDir) {
-                *szLastSlash = '\0';
-            }
-        }
-
         if (szExeDir[0]) {
             const unsigned int uSearchPathMaxLength = 1024;
             char szDefaultSearchPaths[uSearchPathMaxLength];
             SymGetSearchPath(xProcessHandle, szDefaultSearchPaths, uSearchPathMaxLength);
-
             char szUserSearchPaths[uSearchPathMaxLength];
             Asura_PrintfToBfr(szUserSearchPaths, "%s;%s", uSearchPathMaxLength, true, szExeDir, szDefaultSearchPaths);
 
             SymSetSearchPath(xProcessHandle, szUserSearchPaths);
         }
-
-        LoadModuleSymbolsCallbackData xCBData;
-        xCBData.xProcessHandle = xProcessHandle;
-        xCBData.szExePath = szExePath;
-        EnumerateLoadedModules64(xProcessHandle, LoadModuleSymbolsCallback, &xCBData);
+        {
+            LoadModuleSymbolsCallbackData xCBData;
+            xCBData.xProcessHandle = xProcessHandle;
+            xCBData.szExePath = szExePath;
+            EnumerateLoadedModules64(xProcessHandle, LoadModuleSymbolsCallback, &xCBData);
+        }
     }
 }
-
 
 
 

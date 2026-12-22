@@ -5,7 +5,7 @@
 // pdbx: 0x9B1F, 40 bytes
 class Asura_Lobby_GameConnectData {
 public:
-    void Fill();
+    void Fill() { m_xPlayerID.FillWithLocalPlayer(); } // match: 0x0106E7D0
     void ChangeByteOrder();
     union {
         /* 0x0000 */ Asura_NetPlayerID m_xPlayerID;

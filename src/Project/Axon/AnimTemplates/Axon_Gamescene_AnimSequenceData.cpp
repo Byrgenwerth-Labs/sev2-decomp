@@ -150,105 +150,105 @@ void Axon_GS2_AnimSequenceData_Handler::SetGamesceneAnimGroupData(unsigned int u
 Asura_AnimationController_Group *Axon_GS2_AnimSequenceData_Handler::GetGamesceneAnimGroup(const bool bCreateIfNecessary)
 {
     static const unsigned int uGAMESCENE_GROUP = 0xEB66B2B9;
+
     if (m_pxParentAnim == NULL) {
+
         return NULL;
     }
+
     if (ShouldPlayInParentGroup()) {
+
         Asura_AnimationController_Group *pxGamesceneGroup = m_pxParentAnim->GetControllerGroupFromHash(m_uParentGroupHashID);
         if (pxGamesceneGroup != NULL) {
+
             return pxGamesceneGroup;
         } else {
             if (m_uParentGroupHashID == 0u) {
+
                 return &m_pxParentAnim->GetRootControllerGroup();
+
             } else {
+
                 return NULL;
             }
         }
     }
+
     if (m_uGroupHashID != 0u) {
+
         Asura_AnimationController_Group *pxGamesceneGroup = m_pxParentAnim->GetControllerGroupFromHash(m_uGroupHashID);
         if (pxGamesceneGroup != NULL) {
+
             return pxGamesceneGroup;
+
         } else {
+
             m_uGroupHashID = 0u;
         }
     }
-    Asura_AnimationController_Group *pxGamesceneGroup = m_pxParentAnim->GetControllerGroupFromHash(uGAMESCENE_GROUP);
-    if (pxGamesceneGroup != NULL) {
-        m_uGroupHashID = uGAMESCENE_GROUP;
-        return pxGamesceneGroup;
+    {
+
+
+        Asura_AnimationController_Group *pxGamesceneGroup = m_pxParentAnim->GetControllerGroupFromHash(uGAMESCENE_GROUP);
+        if (pxGamesceneGroup != NULL) {
+
+            m_uGroupHashID = uGAMESCENE_GROUP;
+            return pxGamesceneGroup;
+        }
     }
+
     if (m_uGroupHashID == 0u && bCreateIfNecessary) {
+
         Asura_AnimationController_Group *pxGamesceneGroup = NULL;
         Asura_AnimationController_Group *pxParentGroup = m_pxParentAnim->GetControllerGroupFromHash(m_uParentGroupHashID);
         Asura_AnimationBlend *pxGamesceneGroupBlend = NULL;
+
+
         unsigned int uGroupFlags = 0x40005;
         if (m_bDestroyGroupWhenEmpty) {
+
             uGroupFlags |= 2;
         }
         if (!m_bAllowAnimDestructionFromTweenOverGroup) {
+
             uGroupFlags |= 0x10000;
         }
+
         const float fBlendTime = GetAnimTweenInTime();
         if (m_bUseDestructiveTweeningIn) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             pxGamesceneGroupBlend = new Asura_AnimationBlend_AnimatedTween(fBlendTime, fBlendTime, false);
-        } else {
 
+        } else {
 
             pxGamesceneGroupBlend = new Asura_AnimationBlend_Secondary(1.0f, fBlendTime, fBlendTime);
         }
         pxGamesceneGroupBlend->SetDeltasUseBlends(true);
+
         pxGamesceneGroup = m_pxParentAnim->CreateControllerGroup(uGAMESCENE_GROUP, uGroupFlags, m_uGroupPriority, pxGamesceneGroupBlend, pxParentGroup);
+
         pxGamesceneGroup->SetName("Gamescene Group");
+
+
         m_uGroupHashID = pxGamesceneGroup->GetControllerHash();
+
+
 
         if (!ShouldDestroyGroupWhenEmpty()) {
 
-
-
-
-
-
-
             Asura_AnimationBlend *pxAnimBlend = new Asura_AnimationBlend_Tween(0.0f, false);
+
             const unsigned int uAnimFlags = 1u;
+
             Asura_AnimationController_Animation *pxAACA = m_pxParentAnim->CreateControllerAnimation(uAnimFlags, 0xFFFFFFFFu, 0u, pxAnimBlend, pxGamesceneGroup);
             pxAACA->SetEmptyAnimationAsDelta();
         }
+
         return pxGamesceneGroup;
     }
+
     return NULL;
 }
-
-
-
-
 
 
 
@@ -351,9 +351,11 @@ void Axon_GS2_AnimSequenceData_Handler::UpdateAnimSequence(const Asura_MetaTag_Q
                 m_uAnimFlags |= 0x40000;
             }
         }
-        const Asura_Hierarchy_Anim *pxHierAnim = Asura_Animation_System::GetAnimByHash(m_uAnimHashID);
-        if (pxHierAnim != NULL && pxHierAnim->GetDuration() > 0.0f) {
-            m_fAnimPST = fAnimTimeRemainder / pxHierAnim->GetDuration();
+        {
+            const Asura_Hierarchy_Anim *pxHierAnim = Asura_Animation_System::GetAnimByHash(m_uAnimHashID);
+            if (pxHierAnim != NULL && pxHierAnim->GetDuration() > 0.0f) {
+                m_fAnimPST = fAnimTimeRemainder / pxHierAnim->GetDuration();
+            }
         }
         const unsigned int uNumFidgets = m_pxAnimTemplate->GetNumFidgetTemplates();
         for (unsigned int u = 0u; u < uNumFidgets; ++u) {
@@ -363,8 +365,6 @@ void Axon_GS2_AnimSequenceData_Handler::UpdateAnimSequence(const Asura_MetaTag_Q
     UpdateAnimations();
     UpdateFromAnimFlags();
 }
-
-
 
 
 
@@ -839,85 +839,85 @@ void Axon_GS2_AnimSequenceData_Handler::UpdateFidgetAnim(const unsigned int uInd
             xFCV.m_fFidgetAnimTimer = 0.0f;
             return;
         }
-        {
-            unsigned int uAnimFlags = xFCV.m_uFidgetAnimFlags | 1 | 4 | 8 | 0x80000;
-            const float fTweenInTime = GetFidgetTweenInTime(uIndex);
-            const float fTweenOutTime = GetFidgetTweenOutTime(uIndex);
-            const float fBlendWeight = GetFidgetBlendWeight(uIndex);
-            Axon_Gamescene_AnimTemplate_Entry::TweenType eType = GetFidgetTweenType(uIndex);
-            if (fTweenOutTime == 0.0f) {
-                uAnimFlags |= 2;
-            }
-            Asura_AnimationBlend_Tween *pxFidgetBlend;
-            if (eType == Axon_Gamescene_AnimTemplate_Entry::TT_ANIMATED) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                pxFidgetBlend = new Asura_AnimationBlend_AnimatedTween(fTweenInTime, fTweenOutTime, false);
-            } else if (eType == Axon_Gamescene_AnimTemplate_Entry::TT_STANDARD) {
-
-
-
-
-
-                pxFidgetBlend = new Asura_AnimationBlend_Tween(fTweenInTime, fTweenOutTime, false);
-                if (pxFidgetBlend != NULL) {
-                    pxFidgetBlend->SetPlayOnStateIn(true);
-                }
-            } else if (eType == Axon_Gamescene_AnimTemplate_Entry::TT_SECONDARY) {
-
-
-
-
-
-
-                pxFidgetBlend = new Asura_AnimationBlend_Secondary(fBlendWeight, fTweenInTime, fTweenOutTime);
-            } else {
-
-
-
-
-
-
-
-                pxFidgetBlend = new Asura_AnimationBlend_Secondary(fBlendWeight, 0.0f, 0.0f);
-            }
-            if (pxFidgetBlend != NULL && (fTweenInTime == 0.0f || eType == Axon_Gamescene_AnimTemplate_Entry::TT_NONE)) {
-                pxFidgetBlend->SetWeight(fBlendWeight);
-            }
-            if (pxFidgetBlend != NULL) {
-                pxFidgetBlend->SetTweenInCurveType(GetFidgetTweenInCurve(uIndex));
-                pxFidgetBlend->SetTweenOutCurveType(GetFidgetTweenOutCurve(uIndex));
-            }
-            if (pxFidgetBlend != NULL && xFCV.m_pxFidgetAnimTemplate != NULL) {
-                pxFidgetBlend->SetLODRange(xFCV.m_pxFidgetAnimTemplate->GetNearLODFOVScaledDistance(), xFCV.m_pxFidgetAnimTemplate->GetFarLODFOVScaledDistance());
-            }
-            unsigned int uAnimPriority = m_uFidgetAnimPriority;
-            if (!m_bFidgetsHaveSamePriority) {
-                uAnimPriority += uIndex;
-            }
-            m_xFidgetAnimControllerHashIDs[uIndex] = PlayAnimation(uAnimFlags, uAnimPriority, xFCV.m_uFidgetAnimHashID, pxFidgetBlend, pxGamesceneGroup, 0.0f);
+        unsigned int uAnimFlags = xFCV.m_uFidgetAnimFlags | 1 | 4 | 8 | 0x80000;
+        const float fTweenInTime = GetFidgetTweenInTime(uIndex);
+        const float fTweenOutTime = GetFidgetTweenOutTime(uIndex);
+        const float fBlendWeight = GetFidgetBlendWeight(uIndex);
+        Axon_Gamescene_AnimTemplate_Entry::TweenType eType = GetFidgetTweenType(uIndex);
+        if (fTweenOutTime == 0.0f) {
+            uAnimFlags |= 2;
         }
+        Asura_AnimationBlend_Tween *pxFidgetBlend;
+        if (eType == Axon_Gamescene_AnimTemplate_Entry::TT_ANIMATED) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            pxFidgetBlend = new Asura_AnimationBlend_AnimatedTween(fTweenInTime, fTweenOutTime, false);
+        } else if (eType == Axon_Gamescene_AnimTemplate_Entry::TT_STANDARD) {
+
+
+
+
+
+            pxFidgetBlend = new Asura_AnimationBlend_Tween(fTweenInTime, fTweenOutTime, false);
+            if (pxFidgetBlend != NULL) {
+                pxFidgetBlend->SetPlayOnStateIn(true);
+            }
+        } else if (eType == Axon_Gamescene_AnimTemplate_Entry::TT_SECONDARY) {
+
+
+
+
+
+
+            pxFidgetBlend = new Asura_AnimationBlend_Secondary(fBlendWeight, fTweenInTime, fTweenOutTime);
+        } else {
+
+
+
+
+
+
+
+            pxFidgetBlend = new Asura_AnimationBlend_Secondary(fBlendWeight, 0.0f, 0.0f);
+        }
+        if (pxFidgetBlend != NULL && (fTweenInTime == 0.0f || eType == Axon_Gamescene_AnimTemplate_Entry::TT_NONE)) {
+            pxFidgetBlend->SetWeight(fBlendWeight);
+        }
+        if (pxFidgetBlend != NULL) {
+            pxFidgetBlend->SetTweenInCurveType(GetFidgetTweenInCurve(uIndex));
+            pxFidgetBlend->SetTweenOutCurveType(GetFidgetTweenOutCurve(uIndex));
+        }
+        if (pxFidgetBlend != NULL && xFCV.m_pxFidgetAnimTemplate != NULL) {
+            pxFidgetBlend->SetLODRange(xFCV.m_pxFidgetAnimTemplate->GetNearLODFOVScaledDistance(), xFCV.m_pxFidgetAnimTemplate->GetFarLODFOVScaledDistance());
+        }
+        unsigned int uAnimPriority = m_uFidgetAnimPriority;
+        if (!m_bFidgetsHaveSamePriority) {
+            uAnimPriority += uIndex;
+        }
+        m_xFidgetAnimControllerHashIDs[uIndex] = PlayAnimation(uAnimFlags, uAnimPriority, xFCV.m_uFidgetAnimHashID, pxFidgetBlend, pxGamesceneGroup, 0.0f);
+
     }
 }
 

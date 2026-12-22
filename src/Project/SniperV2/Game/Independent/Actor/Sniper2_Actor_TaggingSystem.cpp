@@ -183,8 +183,8 @@ Sniper2_Tag::Sniper2_Tag(unsigned int uActorGuid, float fLifeSpan)
 
     Sniper2_Tag::s_xList.AddToList(this, true);
 }
+
 // match: 0x0173E130
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Tag::~Sniper2_Tag() {
     if (m_pxIndicator != NULL) {
 
