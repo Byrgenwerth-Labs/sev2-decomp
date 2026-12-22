@@ -333,7 +333,7 @@ public:
         return xCollection.InsertReturningIterator(uHash, Asura_String(szString));
     }
 };
-
+// vtable: 0x019A8F70
 template <typename CollectionType, typename KeyType>
 class Asura_UnitTest_Collection : public Asura_UnitTest_Test {
 protected:
