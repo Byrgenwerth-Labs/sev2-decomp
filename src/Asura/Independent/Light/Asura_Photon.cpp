@@ -60,80 +60,80 @@ public:
         delete m_pxIterator;
     }
 
+
     // match: 0x01028A70
-    // stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
     void Next()
     {
+
         bool bSun;
         do {
             bSun = false;
+
             bool bSkip = false;
+
             do {
                 m_pxIterator->Next();
+
+
                 bSkip = !GetCurrentPointer()->IsActive() || (!GetCurrentPointer()->HasPreRenderFunctor() && GetCurrentPointer()->IsTooFaintToRender());
+
             } while (!End() && bSkip);
 
-            if (!End()) {
-                if (GetCurrentPointer()->GetIsSunlight()) {
-                    bSun = true;
-                    if (m_bCacheSun) {
-                        Asura_Photon_System::SetSunlightPhoton(GetCurrentPointer());
-                        m_bCacheSun = false;
-                    }
+            if (!End() && GetCurrentPointer()->GetIsSunlight()) {
 
+                bSun = true;
+                if (m_bCacheSun) {
 
-
-
-
-
-
-                    ASURA_ASSERT(Asura_Photon_System::GetSunlightPhoton() == GetCurrentPointer(), "Multiple suns active simultaneously, only one will be drawn.");
+                    Asura_Photon_System::SetSunlightPhoton(GetCurrentPointer());
+                    m_bCacheSun = false;
                 }
+                ASURA_ASSERT(Asura_Photon_System::GetSunlightPhoton() == GetCurrentPointer(), "Multiple suns active simultaneously, only one will be drawn.");
             }
+
         } while (bSun);
 
-        if (End()) {
-            m_bEnded = true;
-        }
+
+        if (End()) { m_bEnded = true; }
+
     }
     // match: 0x01028D40
-    // stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
     void Begin()
     {
         if (m_bCacheSun) {
+
             Asura_Photon_System::SetSunlightPhoton(NULL);
         }
         m_pxIterator->Begin();
+
+
         while (!End()) {
+
+
             bool bSkip = !GetCurrentPointer()->IsActive() || (!GetCurrentPointer()->HasPreRenderFunctor() && GetCurrentPointer()->IsTooFaintToRender());
-            if (!bSkip) {
-                if (GetCurrentPointer()->GetIsSunlight()) {
-                    if (m_bCacheSun) {
-                        Asura_Photon_System::SetSunlightPhoton(GetCurrentPointer());
-                        m_bCacheSun = false;
-                    }
 
+            if (!bSkip && GetCurrentPointer()->GetIsSunlight()) {
 
+                if (m_bCacheSun) {
 
-
-
-
-                    ASURA_ASSERT(Asura_Photon_System::GetSunlightPhoton() == GetCurrentPointer(), "Multiple suns active simultaneously, only one will be drawn.");
-                    bSkip = true;
+                    Asura_Photon_System::SetSunlightPhoton(GetCurrentPointer());
+                    m_bCacheSun = false;
                 }
+                ASURA_ASSERT(Asura_Photon_System::GetSunlightPhoton() == GetCurrentPointer(), "Multiple suns active simultaneously, only one will be drawn.");
+
+                bSkip = true;
             }
-            if (!bSkip) {
-                break;
-            }
+
+            if (!bSkip) { break; }
+
             m_pxIterator->Next();
         }
-        if (!End()) {
-            m_bBegan = true;
-        }
+
+
+        if (!End()) { m_bBegan = true; }
+
     }
     // match: 0x01028CF0
     void Restart() { Begin(); }
-
     // match: 0x01028F40
     bool End() const { return m_pxIterator->End(); }
     // match: 0x01028FA0
@@ -695,29 +695,27 @@ void Asura_Photon::RenderLightVolume(unsigned int uColour, bool bShowText) const
 
 
 
+
 // match: 0x01022BF0
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_Photon::RenderFrustum
 void Asura_Photon::RenderFrustum(unsigned int uColour, bool bShowText) const
 {
     bool bPrev = Asura_Render::GetEnableBatchedLineRendering();
     Asura_Render::SetEnableBatchedLineRendering(false);
     Asura_Vector_3 xOutputPos(GetPosition());
-    if (bShowText) {
-        if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) && xOutputPos.z > 0.0f) {
-            Asura_Font_System::Print(
-                xOutputPos.x,
-                xOutputPos.y,
-                2.5f / xOutputPos.z,
-                0x80FFFFFF,
-                0x1044,
-                "R:%4.2f, I:%4.2f, S:%3.3f\n%s%s",
-                GetMaxRange(),
-                GetIntensity(),
-                GetShadowParameters().m_fShadowStrength,
-                (GetShadowParameters().m_uFlags & 2) ? "Casts Own Shadows\n" : "",
-                (GetShadowParameters().m_uFlags & 0x10) ? "Environment Shadow\n" : "");
-        }
+    if (bShowText && Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) && xOutputPos.z > 0.0f) {
+        Asura_Font_System::Print(
+            xOutputPos.x,
+            xOutputPos.y,
+            2.5f / xOutputPos.z,
+            0x80FFFFFF,
+            0x1044,
+            "R:%4.2f, I:%4.2f, S:%3.3f\n%s%s",
+            GetMaxRange(),
+            GetIntensity(),
+            GetShadowParameters().m_fShadowStrength,
+            (GetShadowParameters().m_uFlags & 2) ? "Casts Own Shadows\n" : "",
+            (GetShadowParameters().m_uFlags & 0x10) ? "Environment Shadow\n" : "");
     }
 
     Asura_Render::CurrentStates.RequestZBufferWriteEnabled(false);
@@ -753,6 +751,8 @@ void Asura_Photon::RenderFrustum(unsigned int uColour, bool bShowText) const
     Asura_Render::CurrentStates.RequestZBufferCompareMode(ASURA_ZBUFFERCMP_LESSEQUAL);
     Asura_Render::SetEnableBatchedLineRendering(bPrev);
 }
+
+
 
 
 
@@ -1221,8 +1221,8 @@ void Asura_Photon::UpdateVertices()
 
 
 
-
 // match: 0x01025010
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Photon::GetCustomVolumeVertices
 void Asura_Photon::GetCustomVolumeVertices(Asura_Vector_3 *pxVertices) const
 {

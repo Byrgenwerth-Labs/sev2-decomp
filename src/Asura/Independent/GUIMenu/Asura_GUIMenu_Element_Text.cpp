@@ -178,8 +178,8 @@ void Asura_GUIMenu_Element_Text::Render(unsigned int uState)
 
 
 
+
 // match: 0x00F92A70
-// stop: byte-exact, relocation CRC differs on internal $LN/ucIgnore labels
 void Asura_GUIMenu_Element_Text::Render(unsigned int uState, const Asura_Bounding_Rectangle &xBounds)
 {
     bool bIsUnclampedFromParent = false;
@@ -215,21 +215,23 @@ void Asura_GUIMenu_Element_Text::Render(unsigned int uState, const Asura_Boundin
     ASURA_TRANSLUCENCY_MODE eTransMode = GetTranslucencyMode();
     int iFontID = m_iFontID;
     bool bUsedDFfont = UsesDFFont();
-    if (GetTextRenderFlag(32768u) && m_xUnscaledLocalBounds.GetWidth() != 0.0f && m_xUnscaledLocalBounds.GetHeight() != 0.0f) {
-        float fParentScale = m_xScaledWorldBounds.GetWidth() / m_xUnscaledLocalBounds.GetWidth();
-        fParentScale = Asura_Maths::Min<float>(fParentScale, m_xScaledWorldBounds.GetHeight() / m_xUnscaledLocalBounds.GetHeight());
-        fFontScale *= fParentScale;
+    if (GetTextRenderFlag(32768u)) {
+        if (m_xUnscaledLocalBounds.GetWidth() != 0.0f && m_xUnscaledLocalBounds.GetHeight() != 0.0f) {
+            float fParentScale = m_xScaledWorldBounds.GetWidth() / m_xUnscaledLocalBounds.GetWidth();
+            fParentScale = Asura_Maths::Min<float>(fParentScale, m_xScaledWorldBounds.GetHeight() / m_xUnscaledLocalBounds.GetHeight());
+            fFontScale *= fParentScale;
+        }
     }
     bool bUseClippingRect = false;
     Asura_Bounding_Rectangle xCropRect;
-    if (GetParentObject() != NULL) {
-        if (GetParentObject()->GetCropRectForChildren(xCropRect) && m_bClipToParent && !bIsUnclampedFromParent) {
-            bUseClippingRect = true;
-        }
+    if (GetParentObject() != NULL && GetParentObject()->GetCropRectForChildren(xCropRect) && m_bClipToParent && !bIsUnclampedFromParent) {
+        bUseClippingRect = true;
     }
     ApplyModifierChanges(uState, xRect, xCropRect, fScrollRate, fOffsetX, fOffsetY, fFontScale, uCol, eTransMode, uRenderFlags, &wszText, iFontID);
-    if ((eTransMode == ASURA_TRANSLUCENCY_NORMAL || eTransMode == ASURA_TRANSLUCENCY_GLOWING) && (uCol & 0xFF000000) == 0) {
-        return;
+    if (eTransMode == ASURA_TRANSLUCENCY_NORMAL || eTransMode == ASURA_TRANSLUCENCY_GLOWING) {
+        if ((uCol & 0xFF000000) == 0) {
+            return;
+        }
     }
     ASURA_TRANSLUCENCY_MODE eOldMode = Asura_Font_System::SetTranslucencyMode(eTransMode);
     if (bUsedDFfont == true && m_pxDFSettings != NULL) {
@@ -391,252 +393,250 @@ void Asura_GUIMenu_Element_Text::CopySpecial(const Asura_GUIMenu_Root *pxSource,
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00F94360
-// stop: byte-exact, relocation CRC differs on internal $LN labels
 bool Asura_GUIMenu_Element_Text::ContainsPos(const Asura_Vector_2 &xPos) const
 {
-    if (IsRenderingDisabled()) {
-        return false;
-    }
+
+
+
+
+
+    if (IsRenderingDisabled()) { return false; }
+
     Asura_Bounding_Rectangle xBounds = GetScaledWorldBounds();
+
     Asura_Font_System::SetFont(GetFontID());
     float fFontScale = GetFontScale();
-    if (GetTextRenderFlag(32768u) && m_xUnscaledLocalBounds.GetWidth() != 0.0f && m_xUnscaledLocalBounds.GetHeight() != 0.0f) {
-        float fParentScale = m_xScaledWorldBounds.GetWidth() / m_xUnscaledLocalBounds.GetWidth();
-        fParentScale = Asura_Maths::Min<float>(fParentScale, m_xScaledWorldBounds.GetHeight() / m_xUnscaledLocalBounds.GetHeight());
-        fFontScale *= fParentScale;
+    if (GetTextRenderFlag(32768u)) {
+
+        if (m_xUnscaledLocalBounds.GetWidth() != 0.0f && m_xUnscaledLocalBounds.GetHeight() != 0.0f) {
+
+
+            float fParentScale = m_xScaledWorldBounds.GetWidth() / m_xUnscaledLocalBounds.GetWidth();
+            fParentScale = Asura_Maths::Min<float>(fParentScale, m_xScaledWorldBounds.GetHeight() / m_xUnscaledLocalBounds.GetHeight());
+            fFontScale *= fParentScale;
+        }
     }
     float fTextWidth = Asura_Font_System::GetWidthOfString(GetResolvedText(), fFontScale, 0xFFFFFFFFu);
     if (fTextWidth < xBounds.GetWidth()) {
+
         if (GetTextRenderFlags() & 8) {
+
             xBounds.MinX = xBounds.MaxX - fTextWidth;
+
         } else if (GetTextRenderFlags() & 4) {
+
             xBounds.MinX += (xBounds.GetWidth() - fTextWidth) / 2.0f;
             xBounds.MaxX = xBounds.MinX + fTextWidth;
+
         } else {
+
             xBounds.MaxX = xBounds.MinX + fTextWidth;
         }
     }
+
     return xBounds.Contains(xPos);
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -849,24 +849,26 @@ float *Asura_GUIMenu_Element_Text::GetFontScalePointer()
 
 
 
+
 // match: 0x00F950B0
-// stop: byte-exact, relocation CRC differs on ucIgnore scope number (6 vs 9)
 int Asura_GUIMenu_Element_Text::GetFontID() const
 {
-    if (m_iFontID == -1 && m_uFontNameHash != 0) {
-        const_cast<Asura_GUIMenu_Element_Text *>(this)->m_iFontID = Asura_Font_System::GetFontHandle(m_uFontNameHash);
+
+    if (m_iFontID == -1) {
+
+        if (m_uFontNameHash != 0) {
+
+            const_cast<Asura_GUIMenu_Element_Text *>(this)->m_iFontID = Asura_Font_System::GetFontHandle(m_uFontNameHash);
 
 
 
-
-
-
-
-        ASURA_ASSERTF(m_iFontID != ASURA_INVALID_HANDLE, "Failed to find font for GUIMenu text element '%s' on page '%s'.", GetNameAsChar(), FindOwnerMenu() ? FindOwnerMenu()->GetNameAsChar() : "unknown");
+            ASURA_ASSERTF(m_iFontID != ASURA_INVALID_HANDLE, "Failed to find font for GUIMenu text element '%s' on page '%s'.", GetNameAsChar(), FindOwnerMenu() ? FindOwnerMenu()->GetNameAsChar() : "unknown");
+        }
     }
+
+
     return m_iFontID;
 }
-
 // match: 0x00F95220
 bool Asura_GUIMenu_Element_Text::GetTextRenderFlag(unsigned int uFlag) const
 {
@@ -903,8 +905,6 @@ void Asura_GUIMenu_Element_Text::SetTextRenderFlag(unsigned int uFlagsToSet, boo
     }
     SetShouldUpdateDisplayArea();
 }
-
-
 
 
 
@@ -1531,7 +1531,7 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
 }
 
 // match: 0x00F96460
-// stop: VC9 -ZI temporary slot ordering on 5 switch-case value-return temporaries
+// stop: CRC: bytes, line table and the three statics' scopes match; no $LN offset solves the relocation CRC
 void Asura_GUIMenu_Element_Text::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, float &fScrollRate, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &, unsigned int &, const wchar_t **, int &)
 {
 

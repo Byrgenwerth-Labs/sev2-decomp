@@ -46,8 +46,8 @@ bool Axon_Behaviour_BTC_CanChooseNode::IsBaseOrDerivativeOf(const unsigned int u
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_CAN_CHOOSE_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
+
 // match: 0x01832110
-// stop: relocation CRC 0x46454370 vs 0x2216C077 (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
 // Axon_Behaviour_BTC_CanChooseNode::ReadFromChunkStream
 void Axon_Behaviour_BTC_CanChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -57,39 +57,39 @@ void Axon_Behaviour_BTC_CanChooseNode::ReadFromChunkStream(Asura_Chunk_Stream &x
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_CanChooseNode::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
-    }
+    } else {
+        PARENT::ReadFromChunkStream(xStream);
 
-    PARENT::ReadFromChunkStream(xStream);
-
-    if (uVersion == 2u) {
-        return;
-    }
-
-    if (uVersion == 1u) {
-        unsigned int uNumScoreItems;
-        xStream >> uNumScoreItems;
-
-        for (unsigned int u = 0u; u < uNumScoreItems; ++u) {
-            unsigned int uScoreItemType;
-            xStream >> uScoreItemType;
-
-            Axon_ChooseNode_ScoreItem *pxScoreItem = Axon_ChooseNode_ScoreItem::Create(uScoreItemType);
-            if (pxScoreItem != NULL) {
-                pxScoreItem->ReadFromChunkStream(xStream);
-            }
+        if (uVersion == 2u) {
+            return;
         }
 
-        Asura_Blackboard_Var_Ref xBlackboardVarNode;
-        xStream >> xBlackboardVarNode.m_uBlackboardTemplateHashID;
-        xStream >> xBlackboardVarNode.m_uBlackboardVarHashID;
-    } else {
-        unsigned int uNodeType;
-        unsigned int uNodeGuid;
-        xStream >> uNodeType;
-        xStream >> uNodeGuid;
+        if (uVersion == 1u) {
+            unsigned int uNumScoreItems;
+            xStream >> uNumScoreItems;
+
+            for (unsigned int u = 0u; u < uNumScoreItems; ++u) {
+                unsigned int uScoreItemType;
+                xStream >> uScoreItemType;
+
+                Axon_ChooseNode_ScoreItem *pxScoreItem = Axon_ChooseNode_ScoreItem::Create(uScoreItemType);
+                if (pxScoreItem != NULL) {
+                    pxScoreItem->ReadFromChunkStream(xStream);
+                }
+            }
+
+            Asura_Blackboard_Var_Ref xBlackboardVarNode;
+            xStream >> xBlackboardVarNode.m_uBlackboardTemplateHashID;
+            xStream >> xBlackboardVarNode.m_uBlackboardVarHashID;
+        } else {
+            unsigned int uNodeType;
+            unsigned int uNodeGuid;
+            xStream >> uNodeType;
+            xStream >> uNodeGuid;
+        }
     }
 }
+
 
 // match: 0x018323C0
 // Axon_Behaviour_BTC_CanChooseNode::WriteToChunkStream

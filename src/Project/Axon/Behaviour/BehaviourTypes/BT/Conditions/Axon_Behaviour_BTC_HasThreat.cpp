@@ -51,8 +51,8 @@ bool Axon_Behaviour_BTC_HasThreat::IsBaseOrDerivativeOf(const unsigned int uBeha
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_HAS_THREAT) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
+
 // match: 0x01838610
-// stop: relocation CRC 0x0E7F9909 vs 0x8ADFC868 (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
 void Axon_Behaviour_BTC_HasThreat::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -61,15 +61,15 @@ void Axon_Behaviour_BTC_HasThreat::ReadFromChunkStream(Asura_Chunk_Stream &xStre
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_HasThreat::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
+    } else {
+
+
+        PARENT::ReadFromChunkStream(xStream);
     }
 
-    PARENT::ReadFromChunkStream(xStream);
+
+
 }
-
-
-
-
 // match: 0x01838740
 void Axon_Behaviour_BTC_HasThreat::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

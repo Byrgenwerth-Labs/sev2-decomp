@@ -651,9 +651,9 @@ bool Sniper2_Tag_Actor::IsDead()
     }
     return false;
 } // pdbx: the closing brace's line entry is line 654
+
 // pdbx: overlap: the first line entry of Sniper2_Tag_Actor::RenderInfo is line 657, but line 664 is the first free one
 // match: 0x01740060
-// stop: exact bytes and referents; relocation CRC mismatch (switch table local label numbering)
 void Sniper2_Tag_Actor::RenderInfo(int iRowID)
 {
     const Sniper2_ClientEntity_Actor *pxActor;
@@ -674,10 +674,8 @@ void Sniper2_Tag_Actor::RenderInfo(int iRowID)
             }
             case 1: {
                 const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = pxActor->GetCurrentWeapon();
-                if (pxWeapon != NULL) {
-                    if (pxWeapon->GetItemName()) {
-                        Asura_CommandConsole::Printf(pxWeapon->GetItemName());
-                    }
+                if (pxWeapon != NULL && pxWeapon->GetItemName()) {
+                    Asura_CommandConsole::Printf(pxWeapon->GetItemName());
                 }
                 break;
             }
@@ -775,8 +773,10 @@ void Sniper2_Tag_Actor::RenderInfo(int iRowID)
 
 
 
+
+
+
 // match: 0x017403F0
-// stop: exact bytes and referents; relocation CRC mismatch (switch table / assert local label numbering)
 Sniper2_Tag_Vehicle::Sniper2_Tag_Vehicle(unsigned int uActorGuid, float fLifeSpan)
     : Sniper2_Tag(uActorGuid, fLifeSpan)
     , m_xInfoDisplayList(static_cast<Asura_CollectionHelper_Allocation *>(NULL))
@@ -791,10 +791,8 @@ Sniper2_Tag_Vehicle::Sniper2_Tag_Vehicle(unsigned int uActorGuid, float fLifeSpa
         }
         STORED_WIDGETS uWidget = IsFriendly() ? TAG_POSITION_INDICATOR_FRIENDLY : TAG_POSITION_INDICATOR_VEHICLE;
         Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(uWidget, 7u, false, true);
-        if (pxRoot != NULL) {
-            if (pxRoot->GetType() == 1001) {
-                m_pxIndicator->Copy(pxRoot);
-            }
+        if (pxRoot != NULL && pxRoot->GetType() == 1001) {
+            m_pxIndicator->Copy(pxRoot);
         }
         switch (pxVehicle->GetClassification()) {
             case SNIPER2_ENTITYCLASS_TANK:
@@ -836,6 +834,8 @@ Sniper2_Tag_Vehicle::Sniper2_Tag_Vehicle(unsigned int uActorGuid, float fLifeSpa
 
     Sniper2_Tag_Vehicle::s_xList.AddToList(this, true);
 }
+
+
 
 
 
@@ -1078,50 +1078,50 @@ void Sniper2_Tag_Environment::Update_Internal()
 
     m_bIsInFrustrum = xViewport.Contains(Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y)) && xMarkerPosition.z > 0.0f;
 } // pdbx: the closing brace's line entry is line 1080
+
 // pdbx: overlap: the first line entry of Sniper2_Tag_Environment::RenderLocation_Internal is line 1083, but line 1083 is the first free one
 // match: 0x01741760
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Tag_Environment::RenderLocation_Internal()
 {
     Asura_Vector_3 xMarkerPosition(m_xRenderPosition);
     Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(xMarkerPosition);
-    if (!m_bIsInFrustrum && m_pxIndicator != NULL) {
-        Asura_Bounding_Rectangle xRenderBounds;
-        const Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(TAG_INDICATOR_CUSTOM, 7u, false, true);
-        if (pxRoot != NULL) {
-            xRenderBounds = pxRoot->GetScaledWorldBounds();
+    if (!m_bIsInFrustrum) {
+        if (m_pxIndicator != NULL) {
+            Asura_Bounding_Rectangle xRenderBounds;
+            const Asura_GUIMenu_Root *pxRoot = Sniper2_FrontEnd_InGame::GetGUIMenuElement(TAG_INDICATOR_CUSTOM, 7u, false, true);
+            if (pxRoot != NULL) {
+                xRenderBounds = pxRoot->GetScaledWorldBounds();
+            }
+            float fHalfViewportWidth = xRenderBounds.GetWidth() * 0.5f;
+            float fHalfViewportHeight = xRenderBounds.GetHeight() * 0.5f;
+            Asura_Vector_2 xScreenCentre = xRenderBounds.GetTopLeft() + xRenderBounds.GetDimension() * 0.5f;
+            xMarkerPosition.x = xMarkerPosition.x - xScreenCentre.x;
+            xMarkerPosition.y = xMarkerPosition.y - xScreenCentre.y;
+            float fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+
+            Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
+
+
+            xMarkerPosition.x = Asura_Maths::ClampToRange<float>(xMarkerPosition.x, -fHalfViewportWidth + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportWidth - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
+            xMarkerPosition.y = Asura_Maths::ClampToRange<float>(xMarkerPosition.y, -fHalfViewportHeight + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportHeight - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
+
+            fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
+            m_pxIndicator->SetRotation(-fRotation);
+
+
+            xMarkerPosition.x = xMarkerPosition.x + xScreenCentre.x;
+            xMarkerPosition.y = xMarkerPosition.y + xScreenCentre.y;
+
+
+            xMarkerPosition.x = xMarkerPosition.x - m_pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
+            xMarkerPosition.y = xMarkerPosition.y - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
+
+            m_pxIndicator->Reposition(xMarkerPosition.x, xMarkerPosition.y);
+            m_pxIndicator->Render(0u, m_pxIndicator->GetScaledWorldBounds());
+
         }
-        float fHalfViewportWidth = xRenderBounds.GetWidth() * 0.5f;
-        float fHalfViewportHeight = xRenderBounds.GetHeight() * 0.5f;
-        Asura_Vector_2 xScreenCentre = xRenderBounds.GetTopLeft() + xRenderBounds.GetDimension() * 0.5f;
-        xMarkerPosition.x = xMarkerPosition.x - xScreenCentre.x;
-        xMarkerPosition.y = xMarkerPosition.y - xScreenCentre.y;
-        float fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(0.0f, -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-
-        Sniper2_Maths::ProjectToScreenEdge(xMarkerPosition, fRotation);
-
-
-        xMarkerPosition.x = Asura_Maths::ClampToRange<float>(xMarkerPosition.x, -fHalfViewportWidth + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportWidth - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
-        xMarkerPosition.y = Asura_Maths::ClampToRange<float>(xMarkerPosition.y, -fHalfViewportHeight + m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f, fHalfViewportHeight - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f);
-
-        fRotation = Sniper2_Maths::FindAngleBetweenTwoPoints(Asura_Vector_2(-(xScreenCentre.x * 0.5f), -1.0f), Asura_Vector_2(xMarkerPosition.x, xMarkerPosition.y));
-        m_pxIndicator->SetRotation(-fRotation);
-
-
-        xMarkerPosition.x = xMarkerPosition.x + xScreenCentre.x;
-        xMarkerPosition.y = xMarkerPosition.y + xScreenCentre.y;
-
-
-        xMarkerPosition.x = xMarkerPosition.x - m_pxIndicator->GetScaledWorldBounds().GetWidth() * 0.5f;
-        xMarkerPosition.y = xMarkerPosition.y - m_pxIndicator->GetScaledWorldBounds().GetHeight() * 0.5f;
-
-        m_pxIndicator->Reposition(xMarkerPosition.x, xMarkerPosition.y);
-        m_pxIndicator->Render(0u, m_pxIndicator->GetScaledWorldBounds());
-
     }
 }
-
-
 
 
 
@@ -1684,9 +1684,9 @@ void Sniper2_Actor_Tagging_System::UpdatePotentialTag()
 
 
 
+
 // pdbx: overlap: the first line entry of Sniper2_Actor_Tagging_System::UpdateCurrentTags is line 1691, but line 1690 is the first free one
 // match: 0x01743900
-// stop: exact bytes and referents; relocation CRC mismatch (RTC table local label numbering)
 void Sniper2_Actor_Tagging_System::UpdateCurrentTags()
 {
     const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid);
@@ -1695,11 +1695,9 @@ void Sniper2_Actor_Tagging_System::UpdateCurrentTags()
     for (; !xListItr.Done(); xListItr.Next()) {
         Sniper2_Tag *pxTag = xListItr.GetCurrent();
         pxTag->Update();
-        if (m_uPotentialTag != 0u && pxPlayer != NULL) {
-            if (pxPlayer->IsLookingThroughBins()) {
-                if (m_uPotentialTag == pxTag->GetGuid()) {
-                    m_uCurrentTag = pxTag->GetGuid();
-                }
+        if (m_uPotentialTag != 0u && pxPlayer != NULL && pxPlayer->IsLookingThroughBins()) {
+            if (m_uPotentialTag == pxTag->GetGuid()) {
+                m_uCurrentTag = pxTag->GetGuid();
             }
         }
         if (pxTag->GetCurrentState() == Sniper2_Tag::TS_INVALID) {
@@ -1719,6 +1717,8 @@ void Sniper2_Actor_Tagging_System::UpdateCurrentTags()
     }
     xTagsToRemove.Clear();
 } // pdbx: the closing brace's line entry is line 1742
+
+
 
 
 

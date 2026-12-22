@@ -240,8 +240,8 @@ const char *Asura_NetAPIManager::GetAPIName(int iNetlinkType)
 
     return acName;
 }
+
 // match: 0x010BF920
-// stop: relocation CRC only (196/196 bytes and all referents identical; $LN switch table label numbering)
 unsigned int Asura_NetAPIManager::ChooseAPI(int &iRequestedNetLinkType)
 {
     unsigned int uAPI = 0;
@@ -262,14 +262,14 @@ unsigned int Asura_NetAPIManager::ChooseAPI(int &iRequestedNetLinkType)
         break;
     }
 
-    if (!Asura_NetLinkManager::IsDisconnected()) {
-        if (Asura_NetLinkManager::GetType() == ASURA_NETLINK_INTERNET_BASIC && iRequestedNetLinkType != 0) {
-            uAPI = 0;
-        }
+    if (!Asura_NetLinkManager::IsDisconnected() && Asura_NetLinkManager::GetType() == ASURA_NETLINK_INTERNET_BASIC && iRequestedNetLinkType != 0) {
+        uAPI = 0;
     }
 
     return uAPI;
 }
+
+
 
 // match: 0x010BFA20
 void Asura_NetAPIManager::AddConsoleCmdsAndVars()

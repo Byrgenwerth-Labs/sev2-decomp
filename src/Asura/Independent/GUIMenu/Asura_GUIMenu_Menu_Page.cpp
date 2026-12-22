@@ -2414,8 +2414,8 @@ bool Asura_GUIMenu_Menu_Page::IsSuppressingInputWhileMenuCloses()
 
 
 
+
 // match: 0x00F9DAE0
-// stop: byte-exact; relocation CRC differs on internal label numbering
 void Asura_GUIMenu_Menu_Page::GetBackMenuAndWidgetHash(unsigned int &uOutMenuHash, unsigned int &uOutWidgetHash, bool bGetLocalOnly)
 {
     Asura_GUIMenu_Menu_Page *pxMenuPage;
@@ -2423,37 +2423,37 @@ void Asura_GUIMenu_Menu_Page::GetBackMenuAndWidgetHash(unsigned int &uOutMenuHas
     unsigned int uHashWidgetTemp;
     uOutMenuHash = m_uHashBackMenuID;
     uOutWidgetHash = m_uHashBackWidgetID;
-    if (!bGetLocalOnly && m_uHashBackMenuID != 0u) {
-        pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(m_uHashBackMenuID);
-        while (pxMenuPage != NULL) {
-            if (pxMenuPage->CanBackIntoThisMenu()) {
-                uOutMenuHash = pxMenuPage->GetID();
-                return;
+    if (!bGetLocalOnly) {
+        if (m_uHashBackMenuID != 0u) {
+            pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(m_uHashBackMenuID);
+            while (pxMenuPage != NULL) {
+                if (pxMenuPage->CanBackIntoThisMenu()) {
+                    uOutMenuHash = pxMenuPage->GetID();
+                    return;
 
-            } else {
-
-
-
-
-                pxMenuPage->GetBackMenuAndWidgetHash(uHashMenuTemp, uHashWidgetTemp, false);
+                } else {
 
 
-                pxMenuPage->ClearBackMenuHash();
 
-                pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(uHashMenuTemp);
 
-                uOutMenuHash = uHashMenuTemp;
-                uOutWidgetHash = uHashWidgetTemp;
+                    pxMenuPage->GetBackMenuAndWidgetHash(uHashMenuTemp, uHashWidgetTemp, false);
+
+
+                    pxMenuPage->ClearBackMenuHash();
+
+                    pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(uHashMenuTemp);
+
+                    uOutMenuHash = uHashMenuTemp;
+                    uOutWidgetHash = uHashWidgetTemp;
+                }
+
+
+
+
             }
-
-
-
-
         }
     }
 }
-
-
 
 
 // match: 0x00F9DC60
@@ -2853,44 +2853,44 @@ bool Asura_GUIMenu_Menu_Page::IsLayer(unsigned int uLayerHashID)
 
 
 
+
 // match: 0x00F9EA00
-// stop: byte-exact; relocation CRC differs on internal label numbering
 bool Asura_GUIMenu_Menu_Page::IsLayerRecursive(unsigned int uLayerHashID, int iDepth)
 {
     if (uLayerHashID == GetID()) {
+
+
         return false;
     }
+
     if (m_pxLayerPages != NULL && uLayerHashID != 0u) {
+
         Asura_LinkList_It<unsigned int> xLayerIter(m_pxLayerPages, NULL);
+
         while (!xLayerIter.Done()) {
+
             unsigned int uHash = *xLayerIter.GetCurrent();
+
             if (uLayerHashID == uHash) {
+
                 return true;
             }
+
+
             Asura_GUIMenu_Menu_Page *pxLayerPage = Asura_GUIMenu_System::GetMenuPageByID(uHash);
-            if (pxLayerPage != NULL) {
-                if (pxLayerPage->IsLayerRecursive(uLayerHashID, iDepth + 1) == true) {
-                    return true;
-                }
+
+
+            if (pxLayerPage != NULL && pxLayerPage->IsLayerRecursive(uLayerHashID, iDepth + 1) == true) {
+
+                return true;
             }
+
             xLayerIter.Next();
         }
     }
+
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00F9EB60
 void Asura_GUIMenu_Menu_Page::AddLayer(Asura_GUIMenu_Menu_Page *pxPage)
 {

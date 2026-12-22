@@ -629,43 +629,57 @@ const wchar_t *Asura_NetTransport_System::GetNetAdapterIPWStr(int iAdapter)
     return s_wszAddress;
 } // pdbx: the closing brace's line entry is line 632
 
+
 // match: 0x0106C070
-// stop: CRC relocation CRC differs on $LN labels; bytes identical
 void Asura_NetTransport_System::Update()
 {
-    if (Asura_Network::IsExternalNetworkActive()) {
-        if (Asura_Network::IsServer()) {
-            unsigned int uCurrentTime = Asura_Timers::GetMSecsSinceStart();
-            if (Asura_NetTransport_System::s_uServerChallengeTime < uCurrentTime) {
-                Asura_NetTransport_System::s_auServerChallenge[1] = Asura_NetTransport_System::s_auServerChallenge[0];
-                Asura_NetTransport_System::s_auServerChallenge[0] = Asura_Random::GetIntU();
-                Asura_NetTransport_System::s_uServerChallengeTime = uCurrentTime + 5000;
-                for (unsigned int u = 0; u < Asura_NetTransport_System::s_uMaxNumberOfMachines; ++u) {
-                    Asura_Network_MachineInfo &xMachineInfo = Asura_NetTransport_System::s_pxMachineInfo[u];
-                    if (xMachineInfo.IsValid()) {
-                        Asura_NetSim_Settings xSettings;
-                        if (Asura_InternetSimulation::IsEnabled()) {
-                            xSettings = Asura_InternetSimulation::GetSettings();
-                        } else {
-                            xSettings.m_uLatencyStddev = 0u;
-                            xSettings.m_uLatencyMean = 0u;
-                            xSettings.m_fDropPercent = 0.0f;
-                        }
+    if (Asura_Network::IsExternalNetworkActive() && Asura_Network::IsServer()) {
 
 
-                        xMachineInfo.GetConnectionHandle()->SendSimple(61452, false, reinterpret_cast<const char *>(&xSettings), 12); // RULE-EXCEPTION: R4, wire packet buffer cast
+        unsigned int uCurrentTime = Asura_Timers::GetMSecsSinceStart();
+        if (Asura_NetTransport_System::s_uServerChallengeTime < uCurrentTime) {
+
+
+            Asura_NetTransport_System::s_auServerChallenge[1] = Asura_NetTransport_System::s_auServerChallenge[0];
+            Asura_NetTransport_System::s_auServerChallenge[0] = Asura_Random::GetIntU();
+            Asura_NetTransport_System::s_uServerChallengeTime = uCurrentTime + 5000;
+
+
+
+            for (unsigned int u = 0; u < Asura_NetTransport_System::s_uMaxNumberOfMachines; ++u) {
+
+                Asura_Network_MachineInfo &xMachineInfo = Asura_NetTransport_System::s_pxMachineInfo[u];
+                if (xMachineInfo.IsValid()) {
+
+                    Asura_NetSim_Settings xSettings;
+                    if (Asura_InternetSimulation::IsEnabled()) {
+
+                        xSettings = Asura_InternetSimulation::GetSettings();
+
+                    } else {
+
+                        xSettings.m_uLatencyStddev = 0u;
+                        xSettings.m_uLatencyMean = 0u;
+                        xSettings.m_fDropPercent = 0.0f;
                     }
+
+
+
+
+                    xMachineInfo.GetConnectionHandle()->SendSimple(61452, false, reinterpret_cast<const char *>(&xSettings), 12); // RULE-EXCEPTION: R4, wire packet buffer cast
                 }
             }
-
-
-            Asura_NetTransport_System::SendLatenciesToClients();
         }
+
+
+        Asura_NetTransport_System::SendLatenciesToClients();
     }
+
     if (Asura_NetTransport_System::s_pxMachineInfo != NULL) {
 
         unsigned int uCurrentTime = Asura_Timers::GetMSecsSinceStart();
         for (unsigned int u = 0; u < Asura_NetTransport_System::s_uMaxNumberOfMachines; ++u) {
+
             Asura_Network_MachineInfo &xMachineInfo = Asura_NetTransport_System::s_pxMachineInfo[u];
             if (xMachineInfo.IsValid()) {
 
@@ -682,11 +696,20 @@ void Asura_NetTransport_System::Update()
 
 
     switch (Asura_NetTransport_System::s_eClientConnectionState) {
+
+
     case CCS_NotConnected:
         break;
+
+
     case CCS_ReadyToConnect:
         Asura_NetTransport_System::ConnectToHost(Asura_NetTransport_System::s_xAddressToConnectTo, Asura_NetTransport_System::s_usServerPort);
         Asura_NetTransport_System::s_eClientConnectionState = CCS_WaitingForConnection;
+
+
+
+
+
         break;
     default:
         break;
@@ -701,29 +724,6 @@ void Asura_NetTransport_System::Update()
         Asura_NetTransport_System::UpdateBandwidthStats();
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0106C430
 void Asura_NetTransport_System::UpdateSocket()
 {
@@ -1907,8 +1907,8 @@ void Asura_NetTransport_System::SetConnectionsTimeOutEnabled(bool bOnOff)
     __Asura_OutputToDebugger("Asura_NetTransport_System : Connection Timeout enabled : (%s).\n", bOnOff ? "true" : "false");
     Asura_NetTransport_System::s_bDoConnectionTimeouts = bOnOff;
 } // pdbx: the closing brace's line entry is line 1910
+
 // match: 0x01070390
-// stop: CRC relocation CRC differs on $LN labels; bytes identical
 unsigned int Asura_NetTransport_System::GetIdleTime()
 {
     // pdbx: partial lift (1 of 49 instructions unrecognised)
@@ -1918,10 +1918,8 @@ unsigned int Asura_NetTransport_System::GetIdleTime()
     Asura_Network_MachineInfo *pxMachineInfo;
     uIdleTime = 0u;
     if (Asura_NetTransport_System::s_uMaxNumberOfMachines <= 1u) {
-        if (Asura_NetTransport_System::s_pxMachineInfo != NULL) {
-            if (Asura_NetTransport_System::s_pxMachineInfo->IsValid()) {
-                uIdleTime = Asura_NetTransport_System::s_pxMachineInfo->GetIdleTime();
-            }
+        if (Asura_NetTransport_System::s_pxMachineInfo != NULL && Asura_NetTransport_System::s_pxMachineInfo->IsValid()) {
+            uIdleTime = Asura_NetTransport_System::s_pxMachineInfo->GetIdleTime();
         }
     } else {
         uLowestIdleTime = 0xFFFFFFFF;
@@ -1938,6 +1936,8 @@ unsigned int Asura_NetTransport_System::GetIdleTime()
     }
     return uIdleTime;
 } // pdbx: the closing brace's line entry is line 1946
+
+
 
 
 

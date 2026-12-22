@@ -342,18 +342,16 @@ bool Asura_ClientEntity_CameraVolume::CheckVolume(const Asura_Vector_3 &xPositio
     return false;
 }
 
+
 // match: 0x00E6E540
-// stop: byte-exact (350/350 bytes); relocation CRC differs (ours 0xED309162 vs 0xA5F3A042)
 const Asura_ClientEntity_CameraVolume *Asura_ClientEntity_CameraVolume::FindVolume(const Asura_Vector_3 &xPosition, const unsigned int uPreviousVolume, const unsigned int uGuidRequesting)
 {
     int iBestPriority = -1;
     const Asura_ClientEntity_CameraVolume *pxBestVolume = NULL;
     if (uPreviousVolume != 999u) {
         const Asura_ClientEntity_CameraVolume *pxVolume = FindEntity(uPreviousVolume);
-        if (pxVolume != NULL) {
-            if (pxVolume->CheckVolume(xPosition, iBestPriority, uGuidRequesting)) {
-                pxBestVolume = pxVolume;
-            }
+        if (pxVolume != NULL && pxVolume->CheckVolume(xPosition, iBestPriority, uGuidRequesting)) {
+            pxBestVolume = pxVolume;
         }
     }
     for (Asura_Hashed_List_ConstIt<Asura_ClientEntity_CameraVolume> xIt(GetList(), true); !xIt.Done(); xIt.Next()) {
@@ -367,3 +365,5 @@ const Asura_ClientEntity_CameraVolume *Asura_ClientEntity_CameraVolume::FindVolu
     }
     return pxBestVolume;
 }
+
+

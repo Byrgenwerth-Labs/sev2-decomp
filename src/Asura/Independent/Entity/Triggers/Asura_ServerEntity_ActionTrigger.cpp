@@ -68,17 +68,15 @@ void Asura_ServerEntity_ActionTrigger::CreateFromChunkStream(unsigned int uGuid,
     }
 }
 
+
 // match: 0x00E76720
-// stop: byte-exact (300/300 bytes); VC9 -ZI $LN relocation CRC differs (ours 0xD9F47802 vs 0x08BAAD67)
 void Asura_ServerEntity_ActionTrigger::TriggerAction(unsigned int uActionHash)
 {
     if (Asura_Network::IsServer()) {
         for (Asura_Hashed_List_It<Asura_ServerEntity_ActionTrigger> xIt(GetList(), true); !xIt.Done(); xIt.Next()) {
             Asura_ServerEntity_ActionTrigger *pxCurrent = xIt.GetCurrent();
-            if (pxCurrent != NULL) {
-                if (pxCurrent->IsActive() && pxCurrent->m_uActionHash == uActionHash) {
-                    pxCurrent->m_bShouldTrigger = true;
-                }
+            if (pxCurrent != NULL && pxCurrent->IsActive() && pxCurrent->m_uActionHash == uActionHash) {
+                pxCurrent->m_bShouldTrigger = true;
             }
         }
     } else {
@@ -93,6 +91,8 @@ void Asura_ServerEntity_ActionTrigger::TriggerAction(unsigned int uActionHash)
         }
     }
 }
+
+
 
 // match: 0x00E768E0
 bool Asura_ServerEntity_ActionTrigger::ShouldTrigger()

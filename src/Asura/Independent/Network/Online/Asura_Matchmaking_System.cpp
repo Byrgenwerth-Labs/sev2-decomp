@@ -477,21 +477,19 @@ void Asura_Matchmaking_System::EnterState_Searching()
 
 
 
+
 // match: 0x010B9D20
-// stop: byte-exact; relocation CRC differs on internal $LN label numbering
 void Asura_Matchmaking_System::ExecuteState_Searching()
 {
     if (Asura_Lobby_System::GetSearchState() == ASURA_LOBBY_SEARCHSTATE_SEARCH_COMPLETE) {
         Asura_Matchmaking_System::s_uSearchResultsTimestamp = Asura_Timers::GetMSecsSinceStart();
         ASURA_OUTPUT_TO_DEBUGGER("%S MATCHMAKING: ", Asura_Time_System::GetCurrentTimeString(true));
         ASURA_OUTPUT_TO_DEBUGGER("Got %u search results\n", Asura_Lobby_System::GetNumSearchResults());
-        if (Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1 < 1u) {
-            if (Asura_Lobby_System::GetNumSearchResults() < Asura_Matchmaking_System::s_uMinSearchResults) {
-                if (Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex] < Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1]) {
-                    Asura_Matchmaking_System::s_uSkillThreshold = Asura_Matchmaking_System::s_auSkillThresholds[++Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex];
-                    Asura_Matchmaking_System::PerformSearch();
-                    return;
-                }
+        if (Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1 < 1u && Asura_Lobby_System::GetNumSearchResults() < Asura_Matchmaking_System::s_uMinSearchResults) {
+            if (Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex] < Asura_Matchmaking_System::s_auSkillThresholds[Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex + 1]) {
+                Asura_Matchmaking_System::s_uSkillThreshold = Asura_Matchmaking_System::s_auSkillThresholds[++Asura_Matchmaking_System::s_uCurrentSkillthresholdIndex];
+                Asura_Matchmaking_System::PerformSearch();
+                return;
             }
         }
         const unsigned int uNumResults = Asura_Lobby_System::GetNumSearchResults();
@@ -499,6 +497,8 @@ void Asura_Matchmaking_System::ExecuteState_Searching()
         Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_CHOOSING);
     }
 }
+
+
 
 
 

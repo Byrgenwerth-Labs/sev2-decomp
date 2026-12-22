@@ -460,6 +460,7 @@ Asura_PFX_Effect::~Asura_PFX_Effect()
 
 
 
+
 // match: 0x011ECC00
 // stop: bytes and referents identical (data CRC 0xCD0420F9); reloc CRC 0x88229DC5 vs 0x6D483569 (internal label numbering)
 void Asura_PFX_Effect::Update()
@@ -544,7 +545,6 @@ void Asura_PFX_Effect::Update()
         }
     }
 }
-
 
 
 
@@ -997,18 +997,18 @@ void Asura_PFX_Effect::OnStart()
 
 
 
+
 // match: 0x011EE7A0
-// stop: bytes and referents identical (data CRC 0x6D7F74CB); reloc CRC 0x1144BC19 vs 0x53404DEC (ucIgnore scope numbering)
 void Asura_PFX_Effect::Pregenerate()
 {
     if (m_xSources.IsEmpty()) {
 
         ASURA_ASSERTF(false, "Asura_PFX_Effect::Pregenerate. No sources. Creator Guid %u", m_uCreatorGuid);
-        return;
-    }
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_PFX_Source *> > xIterator = m_xSources.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
-        Asura_PFX_Source *pxSource = xIterator.GetData();
-        pxSource->Pregenerate(m_pxTemplate->m_fLifeTime);
+    } else {
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_PFX_Source *> > xIterator = m_xSources.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
+            Asura_PFX_Source *pxSource = xIterator.GetData();
+            pxSource->Pregenerate(m_pxTemplate->m_fLifeTime);
+        }
     }
 }
 

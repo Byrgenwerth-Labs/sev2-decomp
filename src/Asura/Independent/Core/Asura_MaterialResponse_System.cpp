@@ -828,16 +828,18 @@ bool Asura_MaterialResponse::GetNoCollisions() const
     return GetAnimatedFlagState(0x200000u);
 }
 
+
 // match: 0x00CB9030
-// stop: byte-identical; relocation CRC differs on internal label/symbol numbering
 void Asura_MaterialResponse::GetSelfIllumination(const Asura_TextureAnimationController *const pxTextureAnimationController, float &fContribution, float &fColourise, Asura_RGBA &xColour) const
 {
     const Asura_TextureAnimationController_SelfIllumination *pxSelf = pxTextureAnimationController != NULL ? pxTextureAnimationController->GetSelfIllumination() : NULL;
-    if (pxSelf != NULL && pxSelf->IsEnabled()) {
-        fContribution = pxSelf->GetContribution();
-        fColourise = pxSelf->GetColourise();
-        xColour = pxSelf->GetColour();
-        return;
+    if (pxSelf != NULL) {
+        if (pxSelf->IsEnabled()) {
+            fContribution = pxSelf->GetContribution();
+            fColourise = pxSelf->GetColourise();
+            xColour = pxSelf->GetColour();
+            return;
+        }
     }
     fContribution = m_fSelfIlluminationContribution;
     fColourise = m_fSelfIlluminationColourise;
@@ -850,8 +852,6 @@ void Asura_MaterialResponse::GetSelfIllumination(const Asura_TextureAnimationCon
         }
     }
 }
-
-
 
 
 

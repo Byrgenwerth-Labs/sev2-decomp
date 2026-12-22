@@ -426,89 +426,122 @@ int Asura_ScreenShot_System::TGATakeScreenShot(const char *szFilename, const Asu
 
 
 
+
 // match: 0x00D689D0
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_ScreenShot_System::DrawBufferIsReady
 void Asura_ScreenShot_System::DrawBufferIsReady()
 {
+
     if (s_bWaitingForHiResShotInput) {
+
         Platform_RenderPrompt();
         return;
     }
 
     if (s_bTakeScreenShot) {
+
+
         unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
+
+
+
+
 
         s_bTakeScreenShot = false;
 
+
+
+
         if (s_bTakingHiResScreenshot) {
+
+
+
             if (g_pfBuffer == NULL) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERT(false, "screen shot buffer not initialised");
+
+
             } else {
+
                 Asura_IntVector_2 xScreenPosition;
                 Asura_IntVector_2 xScreenSize;
-                unsigned int uScreenFormat;
 
+
+                unsigned int uScreenFormat;
                 Platform_GetScreenDimensions(&xScreenPosition, &xScreenSize, &uScreenFormat);
                 if (g_pfnAddScreenToFPBfrCB != NULL) {
+
                     g_pfnAddScreenToFPBfrCB(xScreenPosition, xScreenSize, uScreenFormat, g_pfBuffer);
+
                 } else {
+
                     Platform_AddScreenToFPBuffer(xScreenPosition, xScreenSize, uScreenFormat, g_pfBuffer);
                 }
 
+
                 UpdateProgressBar(++g_uNumTaken, g_uNumSubPixelOffsets * g_uMagnify * g_uMagnify);
             }
+
         } else {
+
+
+
+
             char szFilename[256];
             char szFilenameTGA[256];
-
             if (strlen(s_szOverriddenFileName) != 0) {
+
                 if (!s_bTakeTGAShot) {
+
                     Asura_PrintfToBfr(szFilename, "%s", sizeof(szFilename), true, s_szOverriddenFileName);
+
                 } else {
+
                     Asura_String xFileName(s_szOverriddenFileName);
                     xFileName.StripExtension();
                     Asura_PrintfToBfr(szFilenameTGA, "%s.tga", sizeof(szFilenameTGA), true, xFileName.GetString());
                 }
-            } else {
-                static unsigned int uScreenshotIndex = 0;
 
+            } else {
+
+
+                static unsigned int uScreenshotIndex = 0;
                 if (!s_bTakeTGAShot) {
+
+
                     while (true) {
+
                         Asura_PrintfToBfr(szFilename, "sshots\\%08u.bmp", 32u, true, uScreenshotIndex);
                         uScreenshotIndex++;
 
+
+
+
+
+
+
+
                         Asura_DebugFileStream xTemp;
                         if (!xTemp.OpenForReading(szFilename, true)) {
+
                             xTemp.Close();
                             break;
                         }
                         xTemp.Close();
                     }
+
                 } else {
+
+
                     while (true) {
+
                         Asura_PrintfToBfr(szFilenameTGA, "sshots\\%08u.tga", 32u, true, uScreenshotIndex);
                         uScreenshotIndex++;
-
                         Asura_DebugFileStream xTemp;
                         if (!xTemp.OpenForReading(szFilenameTGA, true)) {
+
                             xTemp.Close();
                             break;
                         }
@@ -518,7 +551,11 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
             }
 
             const char *const szFinalFilename = s_bTakeTGAShot ? szFilenameTGA : szFilename;
+
             __Asura_OutputToDebugger("Saving screenshot to \"%s\"... \n", szFinalFilename);
+
+
+
 
             int iOK;
             Asura_IntVector_2 xScreenPosition;
@@ -526,80 +563,43 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
             unsigned int uScreenFormat;
 
             Platform_GetScreenDimensions(&xScreenPosition, &xScreenSize, &uScreenFormat);
-
             {
                 Asura_String xFilename(szFinalFilename);
                 Asura_String xExtension;
                 xFilename.SplitFilename(NULL, NULL, &xExtension);
                 if (!xExtension.Compare("tga", true)) {
+
                     iOK = TGATakeScreenShot(szFinalFilename, xScreenPosition, xScreenSize, uScreenFormat);
+
                 } else {
+
                     iOK = BMPTakeScreenShot(szFinalFilename, xScreenPosition, xScreenSize, uScreenFormat);
                 }
             }
 
             if (iOK != 0) {
+
+
+
                 unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
+
                 __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+
             } else {
+
                 __Asura_OutputToDebugger("FAILED.\n");
             }
         }
-
         s_bTakeTGAShot = false;
-        return;
+
+
+    } else {
+
+
+
+        Platform_NotTakingScreenShot();
     }
-
-    Platform_NotTakingScreenShot();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

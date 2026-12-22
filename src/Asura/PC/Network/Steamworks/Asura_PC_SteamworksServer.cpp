@@ -606,20 +606,20 @@ void Asura_PC_SteamworksServer::HandleUserConnection(CSteamID xSteamID, const un
 
 
 
+
 // match: 0x0141C780
-// stop: relocation CRC 0x903527A4 vs 0x963510CF ($LN8..$LN10 label numbers; data CRC and all instructions/referents identical)
 void Asura_PC_SteamworksServer::HandleUserDisconnection(CSteamID xSteamID)
 {
     Asura_List_It<Asura_PC_Steamworks_ClientInfo> xIter(s_xClientList);
     for (; !xIter.Done(); xIter.Next()) {
+
         Asura_PC_Steamworks_ClientInfo *pxClient = xIter.GetCurrent();
-        if (pxClient != NULL) {
-            if (pxClient->m_xAddress.GetAsCSteamID() == xSteamID) {
-                SteamGameServer()->SendUserDisconnect(xSteamID);
-                s_xClientList.RemoveFromList(pxClient);
-                delete pxClient;
-                return;
-            }
+        if (pxClient != NULL && pxClient->m_xAddress.GetAsCSteamID() == xSteamID) {
+
+            SteamGameServer()->SendUserDisconnect(xSteamID);
+            s_xClientList.RemoveFromList(pxClient);
+            delete pxClient;
+            return;
         }
     }
 }

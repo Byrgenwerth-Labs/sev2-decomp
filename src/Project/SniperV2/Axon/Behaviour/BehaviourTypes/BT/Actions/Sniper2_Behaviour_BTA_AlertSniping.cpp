@@ -410,6 +410,7 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateTargetKnowledge()
 
 
 
+
 // match: 0x014834A0
 // stop: CRC: relocation CRC mismatch on RTC $LN labels (0x16465C87 vs 0x4D84ED7A); bytes and all referents identical
 void Sniper2_Behaviour_BTA_AlertSniping::AdjustPostureForAngleToTarget(const unsigned int uTargetGuid, SNIPER_FOV_SECTOR_POSTURE eCurrentPosture)
@@ -484,7 +485,6 @@ void Sniper2_Behaviour_BTA_AlertSniping::AdjustPostureForAngleToTarget(const uns
         }
     }
 }
-
 
 
 
@@ -616,6 +616,7 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateAimAtTarget(const float fTimeslic
 
 
 
+
 // match: 0x01483EF0
 // stop: CRC: relocation CRC mismatch on RTC $LN labels (0xE7B867C9 vs 0x1483DE05); bytes and all referents identical
 void Sniper2_Behaviour_BTA_AlertSniping::UpdateShouldRelocateCheck()
@@ -724,7 +725,6 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateShouldRelocateCheck()
 
 
 // match: 0x014844D0
-// stop: CRC: relocation CRC mismatch on RTC $LN labels (0x13C1046D vs 0xDA156FB7); bytes and all referents identical
 void Sniper2_Behaviour_BTA_AlertSniping::UpdateShootAtTarget(const float)
 {
     Sniper2_Behaviour_BTA_FireWeapon *pxFireWeaponAction = static_cast<Sniper2_Behaviour_BTA_FireWeapon *>(Axon_Behaviour::GetChildWithType(this, 1002u, false));
@@ -753,13 +753,13 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateShootAtTarget(const float)
                 pxFireWeaponAction = static_cast<Sniper2_Behaviour_BTA_FireWeapon *>(CreateChildWithType(1002u, NULL, true));
             }
         }
-        return;
-    }
-
-    if (pxFireWeaponAction != NULL) {
-        DestroyChildWithType(1002u, true, false);
+    } else {
+        if (pxFireWeaponAction != NULL) {
+            DestroyChildWithType(1002u, true, false);
+        }
     }
 }
+
 
 
 
