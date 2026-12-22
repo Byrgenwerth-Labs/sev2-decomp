@@ -874,7 +874,6 @@ unsigned int Asura_MaterialResponse::GetLoadedTextureCount() const
 {
     unsigned int uCount = 0u;
     for (unsigned int u = 0u; u < NUMBER_OF_TEXTURE_SLOTS; ++u) {
-
         uCount += Asura_Texture_Streaming_System::IsTextureLoaded(m_aiTextures[u]);
     }
     return uCount;
@@ -885,6 +884,7 @@ float Asura_MaterialResponse::GetLoadedTexturesRatio() const
     unsigned int uStreamedTextureCount = GetStreamedTextureCount();
     return uStreamedTextureCount == 0u ? 1.0f : static_cast<float>(GetLoadedTextureCount()) / static_cast<float>(uStreamedTextureCount);
 }
+
 
 
 

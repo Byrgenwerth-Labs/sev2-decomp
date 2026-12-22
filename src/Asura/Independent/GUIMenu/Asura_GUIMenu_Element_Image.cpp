@@ -1300,7 +1300,7 @@ void Asura_GUIMenu_Element_Image::ApplyModifierChanges(unsigned int uStateToMatc
     unsigned int uModifierCount;
     unsigned int uModifierState;
     Asura_GUIMenu_Modifier *pxMod;
-    uModifierCount = GetModifierCount();
+    uModifierCount = GetModifierCount();
 
     for (u = 0u; u < uModifierCount; ++u) {
 

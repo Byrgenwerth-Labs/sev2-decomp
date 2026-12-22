@@ -585,39 +585,20 @@ void Asura_Texture_Management::DumpSingleTexture(unsigned int /*uHash*/, Asura_T
 {
     const char *szTextureStatus = NULL;
     switch (Asura_Texture_Management::Loaded[pxData->m_iTextureID]) {
-    case ASURA_TEXTURE_UNUSED:
-        szTextureStatus = "ASURA_TEXTURE_UNUSED";
-        break;
-    case ASURA_TEXTURE_NOT_LOADED:
-        szTextureStatus = "ASURA_TEXTURE_NOT_LOADED";
-        break;
-    case ASURA_TEXTURE_LOADED_PERMANENT:
-        szTextureStatus = "ASURA_TEXTURE_LOADED_PERMANENT";
-        break;
-    case ASURA_TEXTURE_RESETTABLE_GROUP_COMMON:
-        szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP_COMMON";
-        break;
-    case ASURA_TEXTURE_RESETTABLE_GROUP_DEFAULT:
-        szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP_DEFAULT";
-        break;
-    case ASURA_TEXTURE_RESETTABLE_GROUP_CUTSCENE_DATA:
-        szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP_CUTSCENE_DATA";
-        break;
-    case ASURA_TEXTURE_RESETTABLE_GROUP01:
-        szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP01";
-        break;
-    case ASURA_TEXTURE_RESETTABLE_GROUP02:
-        szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP02";
-        break;
-    case ASURA_TEXTURE_RESETTABLE_GROUP03:
-        szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP03";
-        break;
-    default:
-        szTextureStatus = "<<Unknown>>";
-        break;
+    case ASURA_TEXTURE_UNUSED: szTextureStatus = "ASURA_TEXTURE_UNUSED"; break;
+    case ASURA_TEXTURE_NOT_LOADED: szTextureStatus = "ASURA_TEXTURE_NOT_LOADED"; break;
+    case ASURA_TEXTURE_LOADED_PERMANENT: szTextureStatus = "ASURA_TEXTURE_LOADED_PERMANENT"; break;
+    case ASURA_TEXTURE_RESETTABLE_GROUP_COMMON: szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP_COMMON"; break;
+    case ASURA_TEXTURE_RESETTABLE_GROUP_DEFAULT: szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP_DEFAULT"; break;
+    case ASURA_TEXTURE_RESETTABLE_GROUP_CUTSCENE_DATA: szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP_CUTSCENE_DATA"; break;
+    case ASURA_TEXTURE_RESETTABLE_GROUP01: szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP01"; break;
+    case ASURA_TEXTURE_RESETTABLE_GROUP02: szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP02"; break;
+    case ASURA_TEXTURE_RESETTABLE_GROUP03: szTextureStatus = "ASURA_TEXTURE_RESETTABLE_GROUP03"; break;
+    default: szTextureStatus = "<<Unknown>>"; break;
     }
     ASURA_LOGFILE_OUTPUT(g_szDumpLogfileName, "%i: [%s] %s\n", pxData->m_iTextureID, szTextureStatus, pxData->m_xFilename.GetString());
 }
+
 // match: 0x00CED320
 void Asura_Texture_Management::DumpRegisteredTextures(const char *szFilenameNoPath, const char *szPath)
 {
@@ -630,6 +611,25 @@ void Asura_Texture_Management::DumpRegisteredTextures(const char *szFilenameNoPa
     __Asura_Logfile_Retail_PreFormatted(szFileName, "\n\n", 2u);
     Asura_Texture_Management::s_pxTextureTree->Traverse(Asura_Texture_Management::DumpSingleTexture);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

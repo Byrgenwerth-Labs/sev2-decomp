@@ -657,7 +657,6 @@ void Asura_PFX_Effect::Update()
             }
         }
         if (bFinish) {
-
             OnFinish();
         }
     }
@@ -706,6 +705,7 @@ void Asura_PFX_Effect::Start()
         OnStart();
     }
 } // pdbx: the closing brace's line entry is line 708
+
 // pdbx: overlap: the first line entry of Asura_PFX_Effect::Stop is line 711, but line 710 is the first free one
 // match: 0x011ED4B0
 void Asura_PFX_Effect::Stop(bool bImmediate)
@@ -722,7 +722,6 @@ void Asura_PFX_Effect::Stop(bool bImmediate)
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_PFX_Source *> > xIterator = m_xSources.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
 
         Asura_PFX_Source *pxSource = xIterator.GetData();
-
         pxSource->Stop(bImmediate);
     }
 }
@@ -732,6 +731,7 @@ void Asura_PFX_Effect::Destroy()
 {
     m_eState = ASURA_PFX_EFFECT_DESTROYED;
 } // pdbx: the closing brace's line entry is line 733
+
 // pdbx: overlap: the first line entry of Asura_PFX_Effect::SetPosition is line 736, but line 736 is the first free one
 // match: 0x011ED620
 void Asura_PFX_Effect::SetPosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, bool bTeleport)

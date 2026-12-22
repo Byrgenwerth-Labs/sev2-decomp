@@ -1394,7 +1394,6 @@ bool Asura_Photon::IsTooFaintToRender() const
     }
 
 
-
     return fStrength < 0.01f;
 }
 // match: 0x01025E50
@@ -1433,3 +1432,4 @@ unsigned int Asura_Photon::GetSphereLOD(unsigned int uSphereLodCount) const
     fLODMetric = Asura_Maths::ClampToRange<float>(fLODMetric, 0.0f, 1.0f);
     return static_cast<unsigned int>(Asura_Maths::Lerp(static_cast<float>(uSphereLodCount) - 0.001f, 0.0f, fLODMetric));
 }
+
