@@ -109,9 +109,9 @@
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
 #include "Knowledge/Sniper2_Knowledge_Settings.h"
-#include "Entity/AnchorPoint/Sniper2_ServerNode_AnchorPoint.h"
 #include "BehaviourTrees/Sniper2_BehaviourTree_Types.h"
 #include "Core/Asura_Enum_Wrapper.h"
+
 
 
 
@@ -4363,4 +4363,258 @@ bool Axon_Project_Brain::GetProperty(const unsigned int uProperty, Asura_Any_Typ
 
         return PARENT::GetProperty(uProperty, xValue, xAdditionalData);
     }
+}
+// match: 0x0145A4D0
+bool Axon_Project_Brain::SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData)
+{
+    switch (uProperty) {
+    case SNIPER2_ENT_PROP_AI_ALERT_STATE:
+    {
+
+        Asura_Enum_Wrapper xEnumWrapper;
+        if (xValueToSet.CopyTo(xEnumWrapper)) {
+
+            SetAlertState(static_cast<SNIPER2_AI_ALERT_STATE>(xEnumWrapper.m_iValue));
+            return true;
+
+        } else {
+
+            return false;
+        }
+    }
+
+    case SNIPER2_ENT_PROP_AI_KNOWLEDGE_STATE:
+    {
+        Asura_Enum_Wrapper xStateToSet(0, s_uSNIPER2_AI_KNOWLEDGE_STATE_ENUM_HASH);
+        int iKnowledgeID = 0;
+        if (xValueToSet.CopyTo(xStateToSet) && xAdditionalData.CopyTo(iKnowledgeID)) {
+
+            Sniper2_Knowledge *pxKnowledge = GetActorKnowledgeSystem()->GetKnowledgeByID(iKnowledgeID);
+            if (pxKnowledge) {
+
+                pxKnowledge->m_uStateInformation = xStateToSet.m_iValue;
+                if (pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_DONT_CARE) {
+
+                    Sniper2_ServerEntity_Squad *pxSquad = Sniper2_ServerEntity_Squad::FindEntity(GetActor().GetSquadGuid());
+                    if (pxSquad) {
+
+                        pxSquad->SetTargetToIgnore(pxKnowledge);
+                    }
+                }
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_ROLE:
+    {
+        Asura_Enum_Wrapper xRoleToSet(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH);
+        if (xValueToSet.CopyTo(xRoleToSet) && xRoleToSet.GetTypeHashID() == s_uSNIPER2_SQUAD_ROLE_ENUM_HASH) {
+
+
+
+            if (m_xCurrentTargetingInfo.m_xRole != xRoleToSet) { m_bContentWithRole = true; }
+            m_xCurrentTargetingInfo.m_xRole = xRoleToSet;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET:
+    {
+        Asura_Guid_Wrapper xGuidToSet(ASURA_GUID_UNREGISTERED);
+        if (xValueToSet.CopyTo(xGuidToSet)) {
+
+            m_xCurrentTargetingInfo.m_uTargetGuid = xGuidToSet.m_uGuid;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_SQUAD_TARGET_POS:
+    {
+        Asura_Vector_3 xPosition(Asura_Maths::ZeroVector3);
+        if (xValueToSet.CopyTo(xPosition)) {
+
+            m_xCurrentTargetingInfo.m_xTargetPosition = xPosition;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_ROLE:
+    {
+        Asura_Enum_Wrapper xRoleToSet(SNIPER2_SQUADROLE_OTHER, s_uSNIPER2_SQUAD_ROLE_ENUM_HASH);
+        if (xValueToSet.CopyTo(xRoleToSet) && xRoleToSet.GetTypeHashID() == s_uSNIPER2_SQUAD_ROLE_ENUM_HASH) {
+
+
+
+
+
+
+
+
+
+            m_xDesiredTargetingInfo.m_xRole = xRoleToSet;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET:
+    {
+        Asura_Guid_Wrapper xGuidToSet(ASURA_GUID_UNREGISTERED);
+        if (xValueToSet.CopyTo(xGuidToSet)) {
+
+            m_xDesiredTargetingInfo.m_uTargetGuid = xGuidToSet.m_uGuid;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_SQUAD_TARGET_POS:
+    {
+        Asura_Vector_3 xPosition(Asura_Maths::ZeroVector3);
+        if (xValueToSet.CopyTo(xPosition)) {
+
+            m_xDesiredTargetingInfo.m_xTargetPosition = xPosition;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_COVERPOINT:
+    {
+        Asura_GuidAndUserData xCoverpoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT);
+        if (xValueToSet.CopyTo(xCoverpoint)) {
+
+            m_xDesiredCoverpoint = xCoverpoint;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_COVERPOINT:
+    {
+        Asura_GuidAndUserData xCoverpoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_COVERPOINT);
+        if (xValueToSet.CopyTo(xCoverpoint)) {
+
+            m_xCurrentCoverpoint = xCoverpoint;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_RETURN_TO_COVER_ANIM:
+    {
+        Asura_Hash_ID_Wrapper xAnim(0u);
+        if (xValueToSet.CopyTo(xAnim)) {
+
+            m_xReturnToCoverAnim = xAnim;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_DESIRED_SNIPERPOINT:
+    {
+        Asura_GuidAndUserData xSniperPoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT);
+        if (xValueToSet.CopyTo(xSniperPoint)) {
+
+            m_xDesiredSniperPoint = xSniperPoint;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CURRENT_SNIPERPOINT:
+    {
+        Asura_GuidAndUserData xSniperPoint(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_SNIPERPOINT);
+        if (xValueToSet.CopyTo(xSniperPoint)) {
+
+            m_xCurrentSniperPoint = xSniperPoint;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_IS_INITIALLY_ALERTED:
+    {
+
+        bool bAlreadyPropagated = false;
+        xAdditionalData.CopyTo(bAlreadyPropagated);
+
+        bool bInitiallyAlerted = m_bInitiallyAlerted;
+        if (xValueToSet.CopyTo(bInitiallyAlerted)) {
+
+            bool bPreviousSetting = m_bInitiallyAlerted;
+
+            m_bInitiallyAlerted = bInitiallyAlerted;
+
+
+
+            if (!bInitiallyAlerted && bPreviousSetting == true && !bAlreadyPropagated && GetSquad()) {
+
+                GetSquad()->KickMembersOutOfInitiallyAlertState();
+            }
+
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_CONTENT_WITH_ROLE:
+    {
+        bool bContentWithRole = m_bContentWithRole;
+        if (xValueToSet.CopyTo(bContentWithRole)) {
+
+            m_bContentWithRole = bContentWithRole;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_TURRET_TO_USE:
+    {
+        Asura_GuidAndUserData uTurretToUse(ASURA_GUID_UNREGISTERED, SNIPER2_ENTITYCLASS_TURRET);
+        if (xValueToSet.CopyTo(uTurretToUse)) {
+
+            SetTurretToMountGuid(uTurretToUse.m_uGuid, false);
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_AI_FORCED_TARGET:
+    {
+        Asura_GuidAndUserData xForcedTarget(ASURA_GUID_UNREGISTERED, 0);
+        if (xValueToSet.CopyTo(xForcedTarget)) {
+
+            m_xForcedTarget = xForcedTarget;
+            return true;
+        }
+        return false;
+    }
+
+    case SNIPER2_ENT_PROP_SQUAD_SEARCHED_NODE:
+    {
+        Asura_GuidAndUserData uSearchedNode(ASURA_GUID_UNREGISTERED, AsuraEntityClass_Node);
+        if (xValueToSet.CopyTo(uSearchedNode)) {
+
+            if (GetSquad()) {
+
+                GetSquad()->AddNodeToSearchedList(uSearchedNode.m_uGuid);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    default:
+
+        return PARENT::SetProperty(uProperty, xValueToSet, xAdditionalData);
+    }
+
 }
