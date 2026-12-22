@@ -866,7 +866,7 @@ bool Axon_ChooseNode_ScoreItem_Range::PreScoreInitialise(const Axon_Behaviour &x
     if (bInitialisedOk) {
 
         m_fMinRange = Asura_Maths::Min(m_fMinRange, m_fMaxRange);
-        m_fMaxRange = Asura_Maths::Max(m_fMinRange, m_fMaxRange);
+        m_fMaxRange = Asura_Maths::Max(m_fMinRange, m_fMaxRange); // BUG: takes the already updated minimum
     }
 
     if (!m_xBasePosition.ResolveToValue(xOwnerBehaviour, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo<Asura_Vector_3>(m_xBasePositionVec)) {
@@ -1502,7 +1502,7 @@ Axon_ChooseNode_ScoreItem_CoverFrom::Axon_ChooseNode_ScoreItem_CoverFrom()
 
 // match: 0x0182D840
 Axon_ChooseNode_ScoreItem_CoverFrom::Axon_ChooseNode_ScoreItem_CoverFrom(const Axon_ChooseNode_ScoreItem_CoverFrom &xRHS)
-    : Axon_ChooseNode_ScoreItem(xRHS), m_xTargetPosition(xRHS.m_xTargetPosition), m_bMustSeePositionFromEmerge(false), m_xTargetPositionVec(xRHS.m_xTargetPositionVec)
+    : Axon_ChooseNode_ScoreItem(xRHS), m_xTargetPosition(xRHS.m_xTargetPosition), m_bMustSeePositionFromEmerge(false), m_xTargetPositionVec(xRHS.m_xTargetPositionVec) // BUG: the copy drops m_bMustSeePositionFromEmerge
 {
 }
 // match: 0x0182D8E0
