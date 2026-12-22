@@ -681,7 +681,7 @@ bool Asura_Entity_System::DeliverMessageToClientEntity(const Asura_Message *pxMe
     if (Asura_Entity_Client::HasRecentlyBeenDestroyed(pxMessage->From))
     {
 
-        { __Asura_OutputToDebugger("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From); }
+        { __Asura_OutputToDebugger("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From); } // guess: the block
         return false;
     }
     if (g_uMessageRecursionCount > 20)
@@ -1377,7 +1377,7 @@ bool Asura_Entity_ProfileData::HandleEntity(TEntity &xEntity, THandlePolicy &xHa
     }
 
 
-    { ASURA_ASSERTF(false, "Failed to find classification %d when handling entity %d", usClassification, xEntity.GetGuid()); }
+    { ASURA_ASSERTF(false, "Failed to find classification %d when handling entity %d", usClassification, xEntity.GetGuid()); } // guess: the block
     return false;
 }
 
@@ -1941,7 +1941,7 @@ void Asura_Entity_System::FindEntityInLOS(const Asura_LOS_InputData *pxInputData
 
         if (!pxPO->IsEntityActive()) continue;
 
-        if (uIgnore != 0) { if (pxPO->GetGuid() == uIgnore || pxPO->GetParentGuid() == uIgnore) continue; }
+        if (uIgnore != 0) { if (pxPO->GetGuid() == uIgnore || pxPO->GetParentGuid() == uIgnore) continue; } // guess: the nesting
 
         pxPO->LOSTest(pxInputData, pxOutputData);
     }

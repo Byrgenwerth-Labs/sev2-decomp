@@ -2976,8 +2976,8 @@ bool Sniper2_Vertebrate_AnimationHandler::OnWeaponRetracting(const unsigned int 
 
 
 
-
 // match: 0x01756760
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Sniper2_Vertebrate_AnimationHandler::PlayThrowAnimation(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const float fTweenInTime, const float fTweenOutTime, unsigned int &uDeltaAnimControllerHash, unsigned int uFlags)
 {
     if (m_pxAnimation != NULL) {
@@ -3071,8 +3071,8 @@ void Sniper2_Vertebrate_AnimationHandler::FinishCurrentWeaponAction() {
 
 
 
+
 // match: 0x01756CA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Sniper2_Vertebrate_AnimationHandler::PlayWeaponAnimation(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const float fTweenInTime, const float fTweenOutTime, bool bUseFiringGroup, bool bUseNewGroup, bool bAnimatedTweenIn, bool bAnimatedTweenOut, unsigned int &uDeltaAnimControllerHash, unsigned int uFlags, float fStartTimer)
 {
     if (m_pxAnimation != NULL) {
