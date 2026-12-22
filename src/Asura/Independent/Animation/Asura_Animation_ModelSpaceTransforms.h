@@ -17,7 +17,7 @@ public:
     const Asura_AMatrix4x4 &GetBaseTransform() const;
     const Asura_AMatrix4x4 &GetInverseBaseTransform() const;
     void CalculateRestPoseSpaceTransforms(const Asura_Hierarchy_Skin &xSkin, Asura_AMatrix4x4 *pxOutputTransforms) const;
-protected:
+protected: friend class Asura_Animation;
     /* 0x0000 */ Asura_AMatrix4x4 m_xBaseTransform;
     /* 0x0040 */ Asura_AMatrix4x4 m_xInverseBaseTransform;
     /* 0x0080 */ unsigned int m_uMaxBones;

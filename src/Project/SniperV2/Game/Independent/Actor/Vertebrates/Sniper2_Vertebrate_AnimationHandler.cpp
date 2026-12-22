@@ -427,8 +427,8 @@ Sniper2_Vertebrate_AnimationHandler::~Sniper2_Vertebrate_AnimationHandler()
 }
 
 
+
 // match: 0x0174B800
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Vertebrate_AnimationHandler::Initialise
 void Sniper2_Vertebrate_AnimationHandler::Initialise()
 {
