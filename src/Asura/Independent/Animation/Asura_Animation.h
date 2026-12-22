@@ -76,8 +76,8 @@ public:
 
 
 
-
-    Asura_Cached_KeyFrame();
+    // match: 0x00BA8530
+    Asura_Cached_KeyFrame() : m_fTime1(-1.0f), m_fTime2(-1.0f), m_fTime3(-1.0f), m_iIndex1(-1) {}
     /* 0x0000 */ Asura_Quat m_xQuat1;
     /* 0x0010 */ Asura_Quat m_xQuat2;
     /* 0x0020 */ Asura_Vector_3 m_xPos1;
@@ -235,12 +235,12 @@ public:
     Asura_AnimationController_Group &GetRootControllerGroup() { return m_xControllerData.GetRootControllerGroup(); }
     // match: 0x00BA3180
     Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) { return m_xControllerData.GetControllerGroupFromHash(uHash); }
-    Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
+    // match: 0x00BAF030
+    Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) { return m_xControllerData.GetControllerAnimationFromHash(uHash); }
     // match: 0x00B78190
     Asura_Hierarchy_Tween *GetTweenStore() { return m_xControllerData.GetTweenStore(); }
     Asura_Animation_ControllerData &GetControllerData();
     void SetSkin(unsigned int uHashSkin, unsigned int uSkinIndex);
-
 
 
 
@@ -291,11 +291,11 @@ public:
 
 
 
-
-    Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup);
-
-
-
+    // match: 0x00BB2AE0
+    Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup)
+    {
+        return m_xControllerData.CreateControllerAnimation(uControllerHash, uInitialFlags, uPriority, uAnimationHash, pxBlend, pxParentGroup, this);
+    }
 
 
 

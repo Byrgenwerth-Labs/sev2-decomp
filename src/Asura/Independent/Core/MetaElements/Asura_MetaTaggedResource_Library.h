@@ -149,297 +149,546 @@ private:
     mutable Asura_Collection_Vector<unsigned int> m_xCurrentQuery;
     Asura_Collection_HashTable<unsigned int, Asura_Collection_Vector<unsigned int>, Asura_Default_Hash<unsigned int> > m_xMetaTagsListToHashVerify;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00BF7D80
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::Register(const unsigned int uResourceHash, const T &xResource)
 {
     Asura_Collection_Vector<unsigned int> xMetaTagList(xResource.GetMetaTagReferenceList());
+
+
+
+
+
+
     if (!xMetaTagList.IsEmpty() && Asura_CollectionHelper_Algorithms::Find(xMetaTagList.GetBegin(), xMetaTagList.GetEnd(), 0u, MissingTagFinder(m_xMetaTagLibrary)) == xMetaTagList.GetEnd())
     {
 
-
         Sort(xMetaTagList);
-            unsigned int uMetaTagsListHash = MetaTagsListToHash(xMetaTagList);
-            VerifyMetaTagsListToHash("Register", uMetaTagsListHash, xMetaTagList);
 
-            Results *pxResults = m_xResourceTable.Find(uMetaTagsListHash);
-            if (pxResults != NULL)
+        unsigned int uMetaTagsListHash = MetaTagsListToHash(xMetaTagList);
+
+        VerifyMetaTagsListToHash("Register", uMetaTagsListHash, xMetaTagList);
+
+        Results *pxResults = m_xResourceTable.Find(uMetaTagsListHash);
+        if (pxResults != NULL)
+        {
+            bool bFound = false;
+
+            for (Asura_Iterator_RandomAccess<Results> xResultsIter = pxResults->GetBegin(); !bFound && xResultsIter.IsIterating();)
             {
-                bool bFound = false;
-                Asura_Iterator_RandomAccess<Results> xResultsIter = pxResults->GetBegin();
-                while (!bFound && xResultsIter.IsIterating())
+                const T &xCurrResource = xResultsIter.GetData();
+                if (xCurrResource.GetHashID() == xResource.GetHashID())
                 {
-                    const T &xCurrResource = xResultsIter.GetData();
-                    if (xCurrResource.GetHashID() == xResource.GetHashID())
-                    {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                        ASURA_ASSERTF(false, "Asura_MetaTaggedResource_Library::Register - registering Resource that twice 0x%x", uResourceHash);
-                        bFound = true;
-                    }
-                    else
-                    {
-                        xResultsIter.Next();
-                    }
+                    ASURA_ASSERTF(false, "Asura_MetaTaggedResource_Library::Register - registering Resource that twice 0x%x", uResourceHash);
+                    bFound = true;
                 }
-                if (!bFound)
+                else
                 {
-                    if (pxResults->IsFull())
-                    {
-                        pxResults->Reserve(pxResults->GetSize() << 1);
-                    }
-                    pxResults->PushBack(xResource);
-                    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xTagIter(xMetaTagList.GetBegin()); xTagIter.IsIterating(); xTagIter.Next())
-                    {
-                        UpdateAnimationRegisterForTag(xTagIter.GetData(), true);
-                    }
+                    xResultsIter.Next();
                 }
             }
-            else
+
+            if (!bFound)
             {
-                Results xResults(1u);
-                xResults.PushBack(xResource);
-                m_xResourceTable.Insert(uMetaTagsListHash, xResults);
-                AddMetaTagsListToHash("Register", uMetaTagsListHash, xMetaTagList);
+                if (pxResults->IsFull())
+                {
+                    pxResults->Reserve(pxResults->GetSize() << 1);
+                }
+                pxResults->PushBack(xResource);
                 for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xTagIter(xMetaTagList.GetBegin()); xTagIter.IsIterating(); xTagIter.Next())
                 {
                     UpdateAnimationRegisterForTag(xTagIter.GetData(), true);
                 }
             }
         }
+        else
+        {
+            Results xResults(1u);
+            xResults.PushBack(xResource);
+            m_xResourceTable.Insert(uMetaTagsListHash, xResults);
+            AddMetaTagsListToHash("Register", uMetaTagsListHash, xMetaTagList);
+
+            for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xTagIter(xMetaTagList.GetBegin()); xTagIter.IsIterating(); xTagIter.Next())
+            {
+                UpdateAnimationRegisterForTag(xTagIter.GetData(), true);
+            }
+        }
+    }
+
+
+
+
 }
+// match: 0x00BE2390
+template <typename T>
+inline void Asura_MetaTaggedResource_Library<T>::Unregister(const unsigned int uResourceHash)
+{
+
+
+
+
+    for (Asura_Iterator_HashTable<MetaTagListToResourceTable, Results, Asura_CollectionNode_HashTable<unsigned int, Results> > xTableIter = m_xResourceTable.GetBegin(); xTableIter.IsIterating(); xTableIter.Next())
+    {
+
+        for (Asura_Iterator_RandomAccess<Results> xResIter = xTableIter.GetData().GetBegin(); xResIter.IsIterating(); xResIter.Next())
+        {
+            const T &xResource = xResIter.GetData();
+            if (xResource.GetHashID() == uResourceHash)
+            {
+                const Asura_Collection_Vector<unsigned int> &xMetaTagList = xResource.GetMetaTagReferenceList();
+
+                for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xTagIter = xMetaTagList.GetBegin(); xTagIter.IsIterating(); xTagIter.Next())
+                {
+
+                    UpdateAnimationRegisterForTag(xTagIter.GetData(), false);
+                }
+
+                if (xTableIter.GetData().GetSize() == 1)
+                {
+                    Asura_Collection_Vector<unsigned int> xSortedMetaTagList(xMetaTagList);
+                    Sort(xSortedMetaTagList);
+                    RemoveMetaTagsListToHash("Unregister", xTableIter.GetKey(), xSortedMetaTagList);
+                    m_xResourceTable.Erase(xTableIter);
+                    return;
+                }
+                else
+                {
+                    xTableIter.GetData().Erase(xResIter);
+                    return;
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // match: 0x00BF7B20
@@ -453,285 +702,37 @@ inline bool Asura_MetaTaggedResource_Library<T>::FindResourcesForwarded(unsigned
         xResults = *pxResults;
         return true;
     }
+
     return false;
 }
+
+
 // match: 0x017E4160
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::Sort(OrderVector &xOrderVector) const
 {
     Asura_CollectionHelper_Algorithms::Sort(xOrderVector.GetBegin(), xOrderVector.GetEnd());
 }
-
+// match: 0x00BE3C70
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::Sort(Asura_Collection_Vector<unsigned int> &xTagsVector) const
 {
     Asura_Collection_Vector<unsigned int> xOrigTagsVector(xTagsVector);
+
     m_xOrdering.Clear();
     m_xOrdering.Reserve(xTagsVector.GetSize());
+
     int iPos = 0;
     for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xTagsIter(xTagsVector.GetBegin()); xTagsIter.IsIterating(); xTagsIter.Next())
     {
+
         MetaTagData *pxMetaTagData = Asura_MetaTag_RunTime_Library::GetTable().Find(xTagsIter.GetData());
         if (pxMetaTagData == NULL)
         {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERTF(false, "Register with unkown tag 0x%x", xTagsIter.GetData());
             return;
         }
+
         Ordering xOrdering;
         xOrdering.m_uOrder = pxMetaTagData->m_uOrderIndex;
         xOrdering.m_iIndex = iPos;
@@ -739,7 +740,9 @@ inline void Asura_MetaTaggedResource_Library<T>::Sort(Asura_Collection_Vector<un
         m_xOrdering.PushBack(xOrdering);
     }
     Sort(m_xOrdering);
+
     int iSize = xTagsVector.GetSize();
+
     for (int i = 0; i < iSize; ++i)
     {
         int iOrder = m_xOrdering[i].m_iIndex;
@@ -756,17 +759,20 @@ inline unsigned int Asura_MetaTaggedResource_Library<T>::MetaTagsListToHash(Asur
     {
         return 0u;
     }
+
     unsigned int uTagsHash = Asura_GetHashID_Binary(&xTagsVector[0u], sizeof(unsigned int));
     if (uSize > 1u)
     {
         uTagsHash = Asura_ConcatenateHashID_Binary(uTagsHash, &xTagsVector[1u], (uSize - 1u) * sizeof(unsigned int));
     }
+
     return uTagsHash;
 }
 // match: 0x017E4290
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::UpdateAnimationRegisterForTag(unsigned int uTag, bool bRegister)
 {
+
     MetaTagNode xMetaTagNode;
     xMetaTagNode.m_uTag = uTag;
     for (Asura_Iterator_HashTable<MetaTagsRTTable, MetaTagData, Asura_CollectionNode_HashTable<unsigned int, MetaTagData> > xTableIter = Asura_MetaTag_RunTime_Library::GetTable().GetBegin(); xTableIter.IsIterating(); xTableIter.Next())
@@ -782,14 +788,6 @@ inline void Asura_MetaTaggedResource_Library<T>::UpdateAnimationRegisterForTag(u
             }
             else
             {
-
-
-
-
-
-
-
-
                 ASURA_ASSERTF(xTagNode.m_uNumberOfRegistersAnimations > 0, "UpdateAnimationRegisterForTag mismatch for 0x%x", uTag);
                 if (xTagNode.m_uNumberOfRegistersAnimations > 0u)
                 {
@@ -800,60 +798,175 @@ inline void Asura_MetaTaggedResource_Library<T>::UpdateAnimationRegisterForTag(u
     }
 }
 
-template <typename T>
-inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const char *pcaText, unsigned int uTagListHash, const Asura_Collection_Vector<unsigned int> &xTagList) const
-{
-    const Asura_Collection_Vector<unsigned int> *pxFoundTagsList = m_xMetaTagsListToHashVerify.Find(uTagListHash);
-    if (pxFoundTagsList == NULL)
-    {
-        return true;
-    }
-    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xFoundIter = pxFoundTagsList->GetBegin();
-    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xOtherIter = xTagList.GetBegin();
-    bool bMatched = true;
-    while (bMatched && xFoundIter.IsIterating() && xOtherIter.IsIterating())
-    {
-        while (xOtherIter.IsIterating() && xOtherIter.GetData() == 0u)
-        {
-            xOtherIter.Next();
-        }
-        if (!xOtherIter.IsIterating())
-        {
-            bMatched = false;
-            break;
-        }
-        if (xFoundIter.GetData() != xOtherIter.GetData())
-        {
-            bMatched = false;
-            break;
-        }
-        xFoundIter.Next();
-        xOtherIter.Next();
-    }
-    if (bMatched)
-    {
-        return true;
-    }
 
-    Asura_StringBuffer<2048> xErrorString;
-    if (pcaText != NULL)
-    {
-        xErrorString += pcaText;
-    }
-    xErrorString += " : The Two meta tag lists <<";
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIter = xTagList.GetBegin(); xIter.IsIterating(); xIter.Next())
-    {
-        xErrorString.CatPrint("< 0x%08X >", xIter.GetData());
-    }
-    xErrorString += ">> and <<";
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIter = pxFoundTagsList->GetBegin(); xIter.IsIterating(); xIter.Next())
-    {
-        xErrorString.CatPrint("0x%08X >", xIter.GetData());
-    }
-    xErrorString += "Have the same hash value. Change one of the tags names.";
-    ASURA_ASSERT(false, xErrorString.GetString());
-    return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00BF95F0
 template <typename T>
@@ -863,4 +976,117 @@ inline void Asura_MetaTaggedResource_Library<T>::AddMetaTagsListToHash(const cha
     {
         m_xMetaTagsListToHashVerify.Insert(uTagListHash, xTagList);
     }
+}
+// match: 0x00BE4170
+template <typename T>
+inline void Asura_MetaTaggedResource_Library<T>::RemoveMetaTagsListToHash(const char *pcaText, unsigned int uTagListHash, const Asura_Collection_Vector<unsigned int> &xTagList)
+{
+    if (VerifyMetaTagsListToHash(pcaText, uTagListHash, xTagList))
+    {
+        m_xMetaTagsListToHashVerify.Erase(uTagListHash);
+    }
+}
+// match: 0x00BE53C0
+template <typename T>
+inline bool Asura_MetaTaggedResource_Library<T>::VerifyMetaTagsListToHash(const char *pcaText, unsigned int uTagListHash, const Asura_Collection_Vector<unsigned int> &xTagList) const
+{
+    const Asura_Collection_Vector<unsigned int> *pxFoundTagsList = m_xMetaTagsListToHashVerify.Find(uTagListHash);
+    if (pxFoundTagsList == NULL)
+    {
+        return true;
+    }
+
+    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xFoundIter = pxFoundTagsList->GetBegin();
+    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xOtherIter = xTagList.GetBegin();
+
+    bool bMatched = true;
+
+    while (bMatched && xFoundIter.IsIterating() && xOtherIter.IsIterating())
+    {
+
+        while (xOtherIter.IsIterating() && xOtherIter.GetData() == 0u)
+        {
+            xOtherIter.Next();
+        }
+
+        if (!xOtherIter.IsIterating())
+        {
+            bMatched = false;
+            break;
+        }
+
+
+
+
+
+        if (xFoundIter.GetData() != xOtherIter.GetData())
+        {
+            bMatched = false;
+            break;
+        }
+
+        xFoundIter.Next();
+        xOtherIter.Next();
+    }
+
+    if (bMatched)
+    {
+        return true;
+    }
+
+    Asura_StringBuffer<2048> xErrorString;
+
+    if (pcaText != NULL)
+    {
+        xErrorString += pcaText;
+    }
+
+    xErrorString += " : The Two meta tag lists <<";
+
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIter = xTagList.GetBegin(); xIter.IsIterating(); xIter.Next())
+    {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        xErrorString.CatPrint("< 0x%08X >", xIter.GetData());
+    }
+
+
+    xErrorString += ">> and <<";
+
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIter = pxFoundTagsList->GetBegin(); xIter.IsIterating(); xIter.Next())
+    {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        xErrorString.CatPrint("0x%08X >", xIter.GetData());
+    }
+
+    xErrorString += "Have the same hash value. Change one of the tags names.";
+
+    ASURA_ASSERT(false, xErrorString.GetString());
+
+    return false;
 }

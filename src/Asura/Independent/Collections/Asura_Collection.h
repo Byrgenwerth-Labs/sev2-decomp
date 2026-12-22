@@ -158,36 +158,6 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 template <typename T>
 class Asura_ConstReferenceWrapper {
 public:
@@ -195,12 +165,42 @@ public:
     Asura_ConstReferenceWrapper(const T &xData) : m_xData(xData) {}
     // match: 0x00CBB4E0
     Asura_ConstReferenceWrapper(const Asura_ConstReferenceWrapper<T> &xOther) : m_xData(xOther.m_xData) {}
+
+    // match: 0x00BE2730
     operator T const &() const { return m_xData; }
     bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return &m_xData == &xOther.m_xData; }
 private:
     Asura_ConstReferenceWrapper &operator=(const Asura_ConstReferenceWrapper &);
     const T &m_xData;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
