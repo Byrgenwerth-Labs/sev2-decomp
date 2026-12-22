@@ -32,8 +32,8 @@ int Sniper2_FSFX_Component_DisplacementMap::s_iReferences = 0;
 
 
 
-
 // match: 0x016747B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_FSFX_Component *Asura_FSFX_Component::Project_CreateOfType(const Type eType) {
     switch (static_cast<int>(eType)) {
 

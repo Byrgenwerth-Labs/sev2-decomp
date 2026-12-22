@@ -45,7 +45,8 @@ public:
     // match: 0x00BC9550
     void SetSpeed(float fSpeed) { m_fSpeed = fSpeed; }
     float GetSpeed() const;
-    void UpdateTimer(const float fFrameTime);
+    // match: 0x00B74740
+    void UpdateTimer(const float fFrameTime) { m_fTimer += m_fSpeed * fFrameTime; }
     void Reset();
     void SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour);
     void SetSelfIlluminationEnable(bool bEnable);
@@ -59,7 +60,6 @@ private:
     /* 0x000C */ float m_fSpeed;
     /* 0x0010 */ Asura_TextureAnimationController_SelfIllumination *m_pxSelfIllumination;
 };
-
 // pdbx: 0x6D28, 40 bytes
 class Asura_TextureAnimation {
 public:

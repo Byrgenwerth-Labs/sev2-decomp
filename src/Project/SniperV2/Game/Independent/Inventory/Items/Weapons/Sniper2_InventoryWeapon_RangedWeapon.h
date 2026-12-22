@@ -55,7 +55,8 @@ public:
         /* 0x001C */ unsigned int m_uEnvMaterialHash;
     };
     /* 0x0020 */ Sniper2_BulletPathNode_DetailedEntityHit *m_pxDetailedEntityHit;
-    Sniper2_BulletPathNode();
+    // match: 0x016D4260
+    Sniper2_BulletPathNode() : m_xPos(Asura_Maths::ZeroVector3), m_xNormal(Asura_Maths::ZeroVector3), m_uFlags(0), m_uMetaData(0), m_pxDetailedEntityHit(NULL) {}
     ~Sniper2_BulletPathNode();
     Sniper2_BulletPathNode &operator=(const Sniper2_BulletPathNode &xRHS);
 };
@@ -89,43 +90,63 @@ public:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     float GetCurrentBaseSpread() const;
     float GetCurrentSpreadMultiplier() const;
+    // match: 0x016CBA00
     float GetCurrentSpread() const { return m_fCurrentSpread; }
     float GetAISpreadVsDistanceModifier(const float fDistance) const;
+    // match: 0x016D89B0
     float GetAISpreadInCoverModifier() const { return m_fAISpreadInCoverModifier; }
     float GetAISpreadDistanceToTargetMultiplier(const unsigned int uTargetGuid, const Asura_Vector_3 &xFirerPos) const;
     float GetAISpreadTargetInCoverMultiplier(const unsigned int uTargetGuid) const;
+    // match: 0x016D7D10
     bool CanReload() const { return m_bCanReload; }
     virtual bool ReadyToFire() const;
     virtual Asura_Animation *GetSkin();
     virtual const Asura_Blueprint *GetBlueprint() const;
     void CalculateAimPoint(Asura_Vector_3 &xAimPoint, const Asura_Vector_3 &xTargetVelocity) const;
+    // match: 0x016CD0A0
     unsigned int GetPrimaryProjectile() const { return m_uBPHashProjectile; }
+    // match: 0x016C8270
     float GetRateOfFire() const { return m_fRateOfFire; }
+    // match: 0x016CA5C0
     unsigned int GetBurstFireMinShots() const { return m_uBurstFireMinShots; }
+    // match: 0x016CA600
     unsigned int GetBurstFireMaxShots() const { return m_uBurstFireMaxShots; }
+    // match: 0x016D90E0
     float GetForceReloadWhenAmmoFallTo() const { return m_fForceReloadWhenAmmoFallTo; }
+    // match: 0x016CBA40
     unsigned int GetNumProjectilesPerShot() const { return m_uNumProjectilesPerShot; }
     // match: 0x01489DF0
     bool IsFullAuto() const { return m_bIsFullAuto; }
-    bool GetEnableForceReloadFlag() const { return (m_uFlags >> 1 & 1) != 0; }
+    // match: 0x016D9120
+    bool GetEnableForceReloadFlag() const { return m_bEnableForceReload; }
+    // match: 0x016CBA80
     unsigned int GetClickHash() const { return m_uClickHash; }
+    // match: 0x016CBAC0
     unsigned int GetClickHashDirect() const { return m_uClickHashDirect; }
     Asura_Graph<float> *GetWeaponRecoil() const;
-    virtual unsigned int GetAmmoType() const;
+    // match: 0x016C8F30
+    virtual unsigned int GetAmmoType() const { return m_uAmmoType; }
     Sniper2_AmmoType *GetAmmoTypePtr() const;
-    virtual unsigned int GetCurrentAmmoQuantity() const;
+    // match: 0x016C8F70
+    virtual unsigned int GetCurrentAmmoQuantity() const { return m_uCurrentAmmoQuantity; }
     virtual void SetCurrentAmmoQuantity(const unsigned int uQuantity);
     virtual unsigned int IncreaseAmmoQuantity(const unsigned int uQuantity);
     virtual unsigned int DecreaseAmmoQuantity(const unsigned int uQuantity);
-    virtual unsigned int GetMagazineSize() const; // vtable +0x108
-    virtual bool IsEmpty() const;
-    virtual bool IsFull() const;
+    // match: 0x016C8FB0
+    virtual unsigned int GetMagazineSize() const { return m_uMagazineSize; } // vtable +0x108
+    // match: 0x016C8FF0
+    virtual bool IsEmpty() const { return m_uCurrentAmmoQuantity == 0; }
+    // match: 0x016C9040
+    virtual bool IsFull() const { return m_uCurrentAmmoQuantity >= m_uMagazineSize; }
     virtual unsigned int IncreaseQuantityFromPickup(const unsigned int uQuantity, const bool bFillGun);
     virtual bool CanIncreaseFromPickup(const bool bFillGun);
     bool ReadyToAutoReloadNow() const;
+    // match: 0x01573E20
     bool IsReloading() const { return m_bIsReloading; }
+    // match: 0x016CA810
     bool IsSingleBulletReload() const { return m_bSingleBulletReload; }
-    bool IsSilenced() const { return (m_uFlags >> 2 & 1) != 0; }
+    // match: 0x016D4410
+    bool IsSilenced() const { return m_bIsSilenced; }
     float GetMaxRange() const;
     unsigned int GetPickupWeaponBlueprintHash() const { return m_uPickupWeaponBlueprintHash; }
     unsigned int GetPickupAmmoBlueprintHash() const;
@@ -133,7 +154,8 @@ public:
     unsigned int GetBurstSize() const;
     const Asura_Vector_3 &GetTargetPosition() const { return m_xTargetPosition; }
     const Asura_Vector_3 &GetPreviousTargetPosition() const;
-    virtual const Sniper2_RangedWeapon_ClientEffectsHandler *GetClientEffectsHandler() const; // vtable +0x10C
+    // match: 0x016C90A0
+    virtual const Sniper2_RangedWeapon_ClientEffectsHandler *GetClientEffectsHandler() const { return m_pxClientEffectsHandler; } // vtable +0x10C
     void PlayZoomSound(bool bZoomInSound);
     void PlayWeaponSound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect);
     void PlayGlintEffect() const;
@@ -251,9 +273,11 @@ protected:
     /* 0x0200 */ float m_fGutIncapacitateRadius;
     union {
         /* 0x0204 */ unsigned int m_uFlags;
-        /* 0x0204:0 */ unsigned int m_bIsFullAuto : 1;
-        /* 0x0204:1 */ unsigned int m_bEnableForceReload : 1;
-        /* 0x0204:2 */ unsigned int m_bIsSilenced : 1;
+        struct {
+            /* 0x0204:0 */ unsigned int m_bIsFullAuto : 1;
+            /* 0x0204:1 */ unsigned int m_bEnableForceReload : 1;
+            /* 0x0204:2 */ unsigned int m_bIsSilenced : 1;
+        };
     };
     const Sniper2_InventoryWeapon_RangedWeapon *GetClientRangedWeapon() const;
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState);
@@ -360,3 +384,9 @@ public:
 private:
     /* 0x0024 */ Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *> m_xBoneIntersections;
 };
+
+// match: 0x016D4300
+inline Sniper2_BulletPathNode::~Sniper2_BulletPathNode()
+{
+    delete m_pxDetailedEntityHit;
+}

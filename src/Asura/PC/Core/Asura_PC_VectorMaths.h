@@ -1935,19 +1935,19 @@ inline float Asura_AVector4::operator*(const Asura_AVector4 &xOther) const
 
 
 
+// match: 0x00B79B20
+inline float Asura_AVector4::GetX() const
+{
+    return m_afElements[0];
+}
+// match: 0x00B79B60
+inline float Asura_AVector4::GetY() const
+{
+    return m_afElements[1];
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B79BA0
+inline float Asura_AVector4::GetZ() const { return m_afElements[2]; }
 
 // match: 0x00C62670
 inline float Asura_AVector4::GetW() const
@@ -2111,10 +2111,10 @@ private:
 
 
 
-
-
-
-
+// match: 0x00B79A90
+inline Asura_Vector_3 Asura_AMatrix4x4::GetTranslation() const {
+    return Asura_Vector_3(m_axColumns[3].GetX(), m_axColumns[3].GetY(), m_axColumns[3].GetZ());
+}
 
 
 
