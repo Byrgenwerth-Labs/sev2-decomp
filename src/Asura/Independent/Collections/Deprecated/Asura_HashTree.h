@@ -50,7 +50,8 @@ public:
     // match: 0x00BDB560
     Asura_TemplateHashTree() : PARENT() { }
     DATA *GetDataByName(const char *szName) const { return PARENT::GetData(Asura_GetHashID(szName), true); }
-    DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }
+    // match: 0x00E4C500
+    DATA *GetDataByHash(const unsigned int uSearchHash, const bool bSearchParentTree = true) const { return PARENT::GetData(uSearchHash, bSearchParentTree); }
     // match: 0x00BDFDF0
     bool DeleteNodeByHash(const unsigned int uSearchHash) { return PARENT::DeleteNode(uSearchHash); }
     bool ReplaceHash(const unsigned int, const unsigned int);

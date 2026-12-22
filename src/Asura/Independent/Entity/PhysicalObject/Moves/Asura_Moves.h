@@ -41,7 +41,8 @@ public:
     virtual bool CanBeStarted(const Asura_Msg_Move *pxStartMsg) const; // vtable +0x0C
     virtual const char *GetName() const; // vtable +0x10
     Asura_Movement_System &GetParentSystem();
-    const Asura_Movement_System &GetParentSystem() const;
+    // match: 0x00E49680
+    const Asura_Movement_System &GetParentSystem() const { return m_xParentSystem; }
     void SetGravityIgnored(const bool bSet);
     void SetAlwaysCheckNextMoves(const bool bSet) { m_bAlwaysCheckNextMoves = bSet; }
     void SetLoopAtEnd(const bool bSet) { m_bLoopAtEnd = bSet; }
@@ -59,7 +60,8 @@ public:
     Asura_Move::PositionUsage GetPositionUsage() const;
     Asura_MoveData_Animation *GetAnimationData();
     const Asura_MoveData_Animation *GetAnimationData() const;
-    unsigned int GetHash() const;
+    // match: 0x00E496C0
+    unsigned int GetHash() const { return m_uHash; }
     unsigned int GetAnimFlagsForLastFrame() const;
     bool GetSuppressStartMessage() const;
     // match: 0x00E522F0
