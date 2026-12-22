@@ -36,7 +36,7 @@ public:
 };
 
 // guess: SniperV2_TacticalAStarSearch: out-of-line functions in Sniper2_TacticalNavigation.cpp (11)
-// pdbx: 0x17626, 72 bytes, vtable 0x019C722C
+// vtable: 0x019C722C
 class SniperV2_TacticalAStarSearch : public Asura_AStarSearch<Sniper2_ServerEntity_TacticalNode,Sniper2_TacticalAStar_GenerateNodeHash> {
 public:
     SniperV2_TacticalAStarSearch(TacticalNavData &xNavData, RouteType eRouteType, unsigned int uLastSearchLength);

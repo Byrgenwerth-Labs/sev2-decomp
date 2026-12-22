@@ -36,10 +36,10 @@ public:
 
 
 
+
     // match: 0x0185CA40
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+
     // match: 0x0185CA90
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static const char *GetTypeNameStatic() { return "GS2 Leave Node"; }
 };

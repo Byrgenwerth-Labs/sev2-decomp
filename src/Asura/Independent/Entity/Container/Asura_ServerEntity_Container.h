@@ -87,7 +87,7 @@ public:
     /* 0x0000 */ unsigned int m_uUniqueID;
     /* 0x0004 */ Asura_AI_NavConnection_Index m_xLink;
 };
-// pdbx: 0x2487A, 276 bytes, vtable 0x019627B8
+// vtable: 0x019627B8
 class Asura_ServerEntity_Container : public Asura_Entity_Server {
 public:
     typedef Asura_Entity_Server PARENT;

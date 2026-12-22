@@ -44,8 +44,8 @@
 
 
 
+
 // match: 0x00F5DF40
-// stop: CRC: 100% byte-identical, internal ucIgnore/jump-table label numbering differs (reloc CRC 0x0C1CF54B vs 0x362414BA)
 Asura_FSFX_Component *Asura_FSFX_Component::CreateOfType(const Asura_FSFX_Component::Type eType)
 {
     switch (eType) {
@@ -110,16 +110,16 @@ Asura_FSFX_Component *Asura_FSFX_Component::CreateOfType(const Asura_FSFX_Compon
         {
             return new Asura_FSFX_Component_ColourCorrection();
         }
+
         default:
-            break;
+        {
+            Asura_FSFX_Component *const pxNewComponent = Project_CreateOfType(eType);
+            ASURA_ASSERTF(pxNewComponent, "Create rule not set for type %d in Asura_FSFX_Component::CreateOfType", eType);
+
+            return pxNewComponent;
+        }
     }
-    Asura_FSFX_Component *const pxNewComponent = Project_CreateOfType(eType);
-    ASURA_ASSERTF(pxNewComponent, "Create rule not set for type %d in Asura_FSFX_Component::CreateOfType", eType);
-    return pxNewComponent;
 }
-
-
-
 
 
 

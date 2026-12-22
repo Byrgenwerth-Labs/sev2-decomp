@@ -77,7 +77,7 @@ struct Asura_GUIMenu_Defered_Menu_Link {
     /* 0x0000 */ Asura_GUIMenu_Menu_Page *pxMenuPage;
     /* 0x0004 */ Asura_GUIMenu_Menu_Page *pxWaitForMenuPageToClose;
 };
-// pdbx: 0xEFB7, 8 bytes, vtable 0x0196D668
+// vtable: 0x0196D668
 class Asura_GUIMenu_RenderTargetData {
 public:
     Asura_GUIMenu_RenderTargetData();
