@@ -3077,8 +3077,8 @@ Sniper2_Move_MovementStateTransition::Sniper2_Move_MovementStateTransition(Asura
 }
 
 
-
 // match: 0x015ABD90
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Move_MovementStateTransition::Start(const Asura_Msg_Move *pxStartMsg)
 {
 
