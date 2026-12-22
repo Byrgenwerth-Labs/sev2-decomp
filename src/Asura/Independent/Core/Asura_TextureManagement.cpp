@@ -235,23 +235,23 @@ int Asura_Texture_Management::GetLastAddedTexID()
 {
     return Asura_Texture_Management::s_iLastAddedTextureID;
 }
+
 // match: 0x00CEC490
-// stop: CRC ucIgnore scope id differs by 1 (0 bytes differ; likely disabled debug-timer macro before assert)
-// Asura_Texture_Management::AddTexture
-int Asura_Texture_Management::AddTexture(const char *szName, int originalIndex, unsigned int uResetGroup) {
+int Asura_Texture_Management::AddTexture(const char *szName, int originalIndex, unsigned int uResetGroup)
+{
     int iNewIndex;
     Asura_Texture_Management::s_xMutex.Lock();
-    iNewIndex = Asura_Texture_Management::AddTextureWithResetGroup(szName, uResetGroup, NULL);
+    {
+        iNewIndex = Asura_Texture_Management::AddTextureWithResetGroup(szName, uResetGroup, NULL);
 
-
-    ASURA_ASSERT(0 <= originalIndex && originalIndex < ConversionListSize, "Invalid original index.");
-    Asura_Texture_Management::ConversionList[originalIndex] = iNewIndex;
+        ASURA_ASSERT(0 <= originalIndex && originalIndex < ConversionListSize, "Invalid original index.");
+        Asura_Texture_Management::ConversionList[originalIndex] = iNewIndex;
+    }
     Asura_Texture_Management::s_xMutex.Unlock();
     return iNewIndex;
 }
 // match: 0x00CEC590
 // stop: CRC: $LN base +1 (one label short); statics and the PDB blocks match
-// Asura_Texture_Management::AddTextureWithResetGroup
 int Asura_Texture_Management::AddTextureWithResetGroup(const char *szName, unsigned int uGroup, bool *pbWasNew) {
 
     int iID;
