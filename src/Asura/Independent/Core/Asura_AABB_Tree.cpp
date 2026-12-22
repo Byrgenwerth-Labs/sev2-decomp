@@ -606,7 +606,6 @@ Asura_AABB_Tree *Asura_AABB_Tree::LoadTree(int schemaVersion, int hFileHandle, i
 
 
 
-
 // match: 0x00C6FC00
 // Asura_AABB_Tree_Creator::Create
 Asura_AABB_Tree *Asura_AABB_Tree_Creator::Create(int iNumObjs, bool (__cdecl *pfnPopulateArraysCallback)(unsigned int, Asura_Bounding_Box *, Asura_Vector_3 *))

@@ -396,7 +396,7 @@ public:
         xO.m_afQ = _mm_mul_ps(m_afQ, _mm_set1_ps(fN));
         return xO;
     }
-    // match: 0x010D5230
+    // addr: 0x010D5230
     Asura_AVector3 operator/(const float fN) const
     {
         Asura_AVector3 xO;
@@ -1556,7 +1556,7 @@ inline Asura_AVector4 operator*(const Asura_AVector4 &xVec, const Asura_AMatrix4
 
 
 
-// match: 0x01379B20
+// addr: 0x01379B20
 inline Asura_AVector4 operator*(const float fScale, const Asura_AVector4 &xOther)
 {
     return xOther * fScale;
@@ -1567,7 +1567,7 @@ inline Asura_AVector4 operator*(const Asura_AVector4 &xVec, const Asura_AMatrix4
     return xMat.Apply(xVec);
 }
 
-// match: 0x01382AF0
+// addr: 0x01382AF0
 inline Asura_AMatrix4x4 operator*(const Asura_AMatrix4x4 &xM1, const Asura_AMatrix4x4 &xM2)
 {
     Asura_AMatrix4x4 xResult;
@@ -1611,7 +1611,7 @@ inline Asura_AVector4::Asura_AVector4(const Asura_AVector4 &xOther)
 }
 
 
-// match: 0x0137C960
+// addr: 0x0137C960
 inline Asura_AVector4::Asura_AVector4(const Asura_AVector3 &xOther, const float fW)
     : m_fX(xOther.GetX()), m_fY(xOther.GetY()), m_fZ(xOther.GetZ()), m_fW(fW)
 {
@@ -1628,7 +1628,7 @@ inline Asura_AVector4::Asura_AVector4(const Asura_Vector_3 &xOther, const float 
     m_afElements[2] = xOther.z;
     m_afElements[3] = fW;
 }
-// match: 0x01379B80
+// addr: 0x01379B80
 inline void Asura_AVector4::ZeroW0()
 {
     m_afElements[0] = m_afElements[1] = m_afElements[2] = m_afElements[3] = 0.0f;
@@ -1639,7 +1639,7 @@ inline void Asura_AVector4::ZeroW1()
     m_afElements[0] = m_afElements[1] = m_afElements[2] = 0.0f;
     m_afElements[3] = 1.0f;
 }
-// match: 0x01379C10
+// addr: 0x01379C10
 inline void Asura_AVector4::SelectGE(const Asura_AVector4 &xLHS, const Asura_AVector4 &xRHS, const Asura_AVector4 &xTrue, const Asura_AVector4 &xFalse)
 {
     m_afElements[0] = xLHS.m_afElements[0] >= xRHS.m_afElements[0] ? xTrue.m_afElements[0] : xFalse.m_afElements[0];
@@ -1647,7 +1647,7 @@ inline void Asura_AVector4::SelectGE(const Asura_AVector4 &xLHS, const Asura_AVe
     m_afElements[2] = xLHS.m_afElements[2] >= xRHS.m_afElements[2] ? xTrue.m_afElements[2] : xFalse.m_afElements[2];
     m_afElements[3] = xLHS.m_afElements[3] >= xRHS.m_afElements[3] ? xTrue.m_afElements[3] : xFalse.m_afElements[3];
 }
-// match: 0x01379D90
+// addr: 0x01379D90
 inline void Asura_AVector4::SelectGT(const Asura_AVector4 &xLHS, const Asura_AVector4 &xRHS, const Asura_AVector4 &xTrue, const Asura_AVector4 &xFalse)
 {
     m_afElements[0] = xLHS.m_afElements[0] > xRHS.m_afElements[0] ? xTrue.m_afElements[0] : xFalse.m_afElements[0];
@@ -1655,7 +1655,7 @@ inline void Asura_AVector4::SelectGT(const Asura_AVector4 &xLHS, const Asura_AVe
     m_afElements[2] = xLHS.m_afElements[2] > xRHS.m_afElements[2] ? xTrue.m_afElements[2] : xFalse.m_afElements[2];
     m_afElements[3] = xLHS.m_afElements[3] > xRHS.m_afElements[3] ? xTrue.m_afElements[3] : xFalse.m_afElements[3];
 }
-// match: 0x0137A380
+// addr: 0x0137A380
 inline void Asura_AVector4::SelectLE(const Asura_AVector4 &xLHS, const Asura_AVector4 &xRHS, const Asura_AVector4 &xTrue, const Asura_AVector4 &xFalse)
 {
     m_afElements[0] = xLHS.m_afElements[0] <= xRHS.m_afElements[0] ? xTrue.m_afElements[0] : xFalse.m_afElements[0];
@@ -1663,7 +1663,7 @@ inline void Asura_AVector4::SelectLE(const Asura_AVector4 &xLHS, const Asura_AVe
     m_afElements[2] = xLHS.m_afElements[2] <= xRHS.m_afElements[2] ? xTrue.m_afElements[2] : xFalse.m_afElements[2];
     m_afElements[3] = xLHS.m_afElements[3] <= xRHS.m_afElements[3] ? xTrue.m_afElements[3] : xFalse.m_afElements[3];
 }
-// match: 0x0137A500
+// addr: 0x0137A500
 inline void Asura_AVector4::SelectLT(const Asura_AVector4 &xLHS, const Asura_AVector4 &xRHS, const Asura_AVector4 &xTrue, const Asura_AVector4 &xFalse)
 {
     m_afElements[0] = xLHS.m_afElements[0] < xRHS.m_afElements[0] ? xTrue.m_afElements[0] : xFalse.m_afElements[0];
@@ -1672,7 +1672,7 @@ inline void Asura_AVector4::SelectLT(const Asura_AVector4 &xLHS, const Asura_AVe
     m_afElements[3] = xLHS.m_afElements[3] < xRHS.m_afElements[3] ? xTrue.m_afElements[3] : xFalse.m_afElements[3];
 }
 
-// match: 0x0137A680
+// addr: 0x0137A680
 inline void Asura_AVector4::SelectEQ(const Asura_AVector4 &xLHS, const Asura_AVector4 &xRHS, const Asura_AVector4 &xTrue, const Asura_AVector4 &xFalse)
 {
     m_afElements[0] = xLHS.m_afElements[0] == xRHS.m_afElements[0] ? xTrue.m_afElements[0] : xFalse.m_afElements[0];
@@ -1681,7 +1681,7 @@ inline void Asura_AVector4::SelectEQ(const Asura_AVector4 &xLHS, const Asura_AVe
     m_afElements[3] = xLHS.m_afElements[3] == xRHS.m_afElements[3] ? xTrue.m_afElements[3] : xFalse.m_afElements[3];
 }
 
-// match: 0x0137A820
+// addr: 0x0137A820
 inline void Asura_AVector4::SelectNE(const Asura_AVector4 &xLHS, const Asura_AVector4 &xRHS, const Asura_AVector4 &xTrue, const Asura_AVector4 &xFalse)
 {
     m_afElements[0] = xLHS.m_afElements[0] != xRHS.m_afElements[0] ? xTrue.m_afElements[0] : xFalse.m_afElements[0];
@@ -1697,7 +1697,7 @@ inline void Asura_AVector4::operator=(const Asura_AVector4 &xOther)
     m_afElements[2] = xOther.m_afElements[2];
     m_afElements[3] = xOther.m_afElements[3];
 }
-// match: 0x0137A9C0
+// addr: 0x0137A9C0
 inline void Asura_AVector4::LoadAligned(const float *pfFloats)
 {
     m_afElements[0] = pfFloats[0];
@@ -1705,7 +1705,7 @@ inline void Asura_AVector4::LoadAligned(const float *pfFloats)
     m_afElements[2] = pfFloats[2];
     m_afElements[3] = pfFloats[3];
 }
-// match: 0x0137AA30
+// addr: 0x0137AA30
 inline void Asura_AVector4::LoadUnaligned(const float *pfFloats)
 {
     m_afElements[0] = pfFloats[0];
@@ -1713,7 +1713,7 @@ inline void Asura_AVector4::LoadUnaligned(const float *pfFloats)
     m_afElements[2] = pfFloats[2];
     m_afElements[3] = pfFloats[3];
 }
-// match: 0x0137AAA0
+// addr: 0x0137AAA0
 inline void Asura_AVector4::StoreAligned(float *pfFloats) const
 {
     pfFloats[0] = m_afElements[0];
@@ -1721,7 +1721,7 @@ inline void Asura_AVector4::StoreAligned(float *pfFloats) const
     pfFloats[2] = m_afElements[2];
     pfFloats[3] = m_afElements[3];
 }
-// match: 0x0137AB10
+// addr: 0x0137AB10
 inline void Asura_AVector4::StoreUnaligned(float *pfFloats) const
 {
     pfFloats[0] = m_afElements[0];
@@ -1729,7 +1729,7 @@ inline void Asura_AVector4::StoreUnaligned(float *pfFloats) const
     pfFloats[2] = m_afElements[2];
     pfFloats[3] = m_afElements[3];
 }
-// match: 0x0137AB80
+// addr: 0x0137AB80
 inline void Asura_AVector4::StoreAlignedHalf(Asura_HalfFloat *pxHalves) const
 {
     pxHalves[0] = m_afElements[0];
@@ -1737,12 +1737,12 @@ inline void Asura_AVector4::StoreAlignedHalf(Asura_HalfFloat *pxHalves) const
     pxHalves[2] = m_afElements[2];
     pxHalves[3] = m_afElements[3];
 }
-// match: 0x0137B0A0
+// addr: 0x0137B0A0
 inline Asura_AVector4 Asura_AVector4::ComponentwiseProduct(const Asura_AVector4 &xOther) const
 {
     return Asura_AVector4(m_afElements[0] * xOther.m_afElements[0], m_afElements[1] * xOther.m_afElements[1], m_afElements[2] * xOther.m_afElements[2], m_afElements[3] * xOther.m_afElements[3]);
 }
-// match: 0x0137B160
+// addr: 0x0137B160
 inline float Asura_AVector4::DotProduct3(const Asura_AVector4 &xOther) const
 {
     return (m_afElements[0] * xOther.m_afElements[0]) + (m_afElements[1] * xOther.m_afElements[1]) + (m_afElements[2] * xOther.m_afElements[2]);
@@ -1752,24 +1752,24 @@ inline float Asura_AVector4::DotProduct4(const Asura_AVector4 &xOther) const
 {
     return (m_afElements[0] * xOther.m_afElements[0]) + (m_afElements[1] * xOther.m_afElements[1]) + (m_afElements[2] * xOther.m_afElements[2]) + (m_afElements[3] * xOther.m_afElements[3]);
 }
-// match: 0x0137B1D0
+// addr: 0x0137B1D0
 inline float Asura_AVector4::MagnitudeSquared() const
 {
     return (m_afElements[0] * m_afElements[0]) + (m_afElements[1] * m_afElements[1]) + (m_afElements[2] * m_afElements[2]) + (m_afElements[3] * m_afElements[3]);
 }
-// match: 0x0137B250
+// addr: 0x0137B250
 inline float Asura_AVector4::Magnitude() const
 {
     return Asura_Maths::Sqrt(MagnitudeSquared());
 }
-// match: 0x0137B2B0
+// addr: 0x0137B2B0
 inline void Asura_AVector4::Normalise()
 {
     const float fMagnitude = Magnitude();
 
     *this /= fMagnitude;
 }
-// match: 0x0137B320
+// addr: 0x0137B320
 inline float Asura_AVector4::NormaliseReturningMagnitude()
 {
     const float fMagnitude = Magnitude();
@@ -1794,7 +1794,7 @@ inline float Asura_AVector4::NormaliseReturningMagnitude()
 
 
 
-// match: 0x0137B3B0
+// addr: 0x0137B3B0
 inline void Asura_AVector4::Floor()
 {
     m_afElements[0] = floorf(m_afElements[0]);
@@ -1802,7 +1802,7 @@ inline void Asura_AVector4::Floor()
     m_afElements[2] = floorf(m_afElements[2]);
     m_afElements[3] = floorf(m_afElements[3]);
 }
-// match: 0x0137B470
+// addr: 0x0137B470
 inline void Asura_AVector4::Ceiling()
 {
     m_afElements[0] = ceilf(m_afElements[0]);
@@ -1826,7 +1826,7 @@ inline void Asura_AVector4::Ceiling()
 
 
 
-// match: 0x0137B530
+// addr: 0x0137B530
 inline void Asura_AVector4::operator+=(const Asura_AVector4 &xOther)
 {
     m_afElements[0] += xOther.m_afElements[0];
@@ -1842,7 +1842,7 @@ inline void Asura_AVector4::operator-=(const Asura_AVector4 &xOther)
     m_afElements[2] -= xOther.m_afElements[2];
     m_afElements[3] -= xOther.m_afElements[3];
 }
-// match: 0x0137B830
+// addr: 0x0137B830
 inline void Asura_AVector4::operator*=(const float fScale)
 {
     m_afElements[0] *= fScale;
@@ -1850,7 +1850,7 @@ inline void Asura_AVector4::operator*=(const float fScale)
     m_afElements[2] *= fScale;
     m_afElements[3] *= fScale;
 }
-// match: 0x0137B8D0
+// addr: 0x0137B8D0
 inline void Asura_AVector4::operator/=(const float fScale)
 {
     m_afElements[0] /= fScale;
@@ -1858,22 +1858,22 @@ inline void Asura_AVector4::operator/=(const float fScale)
     m_afElements[2] /= fScale;
     m_afElements[3] /= fScale;
 }
-// match: 0x0137B970
+// addr: 0x0137B970
 inline Asura_AVector4 Asura_AVector4::operator-() const
 {
     return Asura_AVector4(-m_afElements[0], -m_afElements[1], -m_afElements[2], -m_afElements[3]);
 }
-// match: 0x0137BA30
+// addr: 0x0137BA30
 inline Asura_AVector4 Asura_AVector4::operator+(const Asura_AVector4 &xOther) const
 {
     return Asura_AVector4(m_afElements[0] + xOther.m_afElements[0], m_afElements[1] + xOther.m_afElements[1], m_afElements[2] + xOther.m_afElements[2], m_afElements[3] + xOther.m_afElements[3]);
 }
-// match: 0x0137BAF0
+// addr: 0x0137BAF0
 inline Asura_AVector4 Asura_AVector4::operator-(const Asura_AVector4 &xOther) const
 {
     return Asura_AVector4(m_afElements[0] - xOther.m_afElements[0], m_afElements[1] - xOther.m_afElements[1], m_afElements[2] - xOther.m_afElements[2], m_afElements[3] - xOther.m_afElements[3]);
 }
-// match: 0x0137BBB0
+// addr: 0x0137BBB0
 inline Asura_AVector4 Asura_AVector4::operator^(const Asura_AVector4 &xOther) const
 {
     return Asura_AVector4(m_afElements[1] * xOther.m_afElements[2] - m_afElements[2] * xOther.m_afElements[1], m_afElements[2] * xOther.m_afElements[0] - m_afElements[0] * xOther.m_afElements[2], m_afElements[0] * xOther.m_afElements[1] - m_afElements[1] * xOther.m_afElements[0], 0.0f);
@@ -1883,29 +1883,29 @@ inline float Asura_AVector4::operator*(const Asura_AVector4 &xOther) const
 {
     return DotProduct4(xOther);
 }
-// match: 0x0137BCB0
+// addr: 0x0137BCB0
 inline Asura_AVector4 Asura_AVector4::operator*(const float fScale) const
 {
     return Asura_AVector4(m_afElements[0] * fScale, m_afElements[1] * fScale, m_afElements[2] * fScale, m_afElements[3] * fScale);
 }
-// match: 0x0137BFD0
+// addr: 0x0137BFD0
 inline Asura_AVector4 Asura_AVector4::operator/(const float fScale) const
 {
     return Asura_AVector4(m_afElements[0] / fScale, m_afElements[1] / fScale, m_afElements[2] / fScale, m_afElements[3] / fScale);
 }
-// match: 0x0137C090
+// addr: 0x0137C090
 inline bool Asura_AVector4::operator==(const Asura_AVector4 &xOther) const
 {
     return (m_afElements[0] == xOther.m_afElements[0]) && (m_afElements[1] == xOther.m_afElements[1]) && (m_afElements[2] == xOther.m_afElements[2]) && (m_afElements[3] == xOther.m_afElements[3]);
 }
-// match: 0x0137C150
+// addr: 0x0137C150
 inline bool Asura_AVector4::ApproximatelyEquals(const Asura_AVector4 &xOther, const float fEpsilon) const
 {
     const Asura_AVector4 xDifference = *this - xOther;
 
     return xDifference.MagnitudeSquared() < fEpsilon;
 }
-// match: 0x0137C230
+// addr: 0x0137C230
 inline bool Asura_AVector4::operator!=(const Asura_AVector4 &xOther) const
 {
     return (m_afElements[0] != xOther.m_afElements[0]) || (m_afElements[1] != xOther.m_afElements[1]) || (m_afElements[2] != xOther.m_afElements[2]) || (m_afElements[3] != xOther.m_afElements[3]);
@@ -1920,7 +1920,7 @@ inline bool Asura_AVector4::operator!=(const Asura_AVector4 &xOther) const
 
 
 
-// match: 0x0137C2F0
+// addr: 0x0137C2F0
 inline void Asura_AVector4::Max(const Asura_AVector4 &xV1, const Asura_AVector4 &xV2)
 {
     m_afElements[0] = Asura_Maths::Max(xV1.m_afElements[0], xV2.m_afElements[0]);
@@ -1928,7 +1928,7 @@ inline void Asura_AVector4::Max(const Asura_AVector4 &xV1, const Asura_AVector4 
     m_afElements[2] = Asura_Maths::Max(xV1.m_afElements[2], xV2.m_afElements[2]);
     m_afElements[3] = Asura_Maths::Max(xV1.m_afElements[3], xV2.m_afElements[3]);
 }
-// match: 0x0137C3C0
+// addr: 0x0137C3C0
 inline void Asura_AVector4::Min(const Asura_AVector4 &xV1, const Asura_AVector4 &xV2)
 {
     m_afElements[0] = Asura_Maths::Min(xV1.m_afElements[0], xV2.m_afElements[0]);
@@ -1955,17 +1955,17 @@ inline float Asura_AVector4::GetW() const
 {
     return m_afElements[3];
 }
-// match: 0x0137C9F0
+// addr: 0x0137C9F0
 inline void Asura_AVector4::SetX(const float fX)
 {
     m_afElements[0] = fX;
 }
-// match: 0x0137CA40
+// addr: 0x0137CA40
 inline void Asura_AVector4::SetY(const float fY)
 {
     m_afElements[1] = fY;
 }
-// match: 0x0137CA90
+// addr: 0x0137CA90
 inline void Asura_AVector4::SetZ(const float fZ)
 {
     m_afElements[2] = fZ;
@@ -2055,7 +2055,7 @@ inline Asura_AMatrix4x4::Asura_AMatrix4x4(const Asura_Quat &xRotation, const Asu
     m_axColumns[2].SetElements(fXZ + fWY, fYZ - fWX, 1.0f - (fXX + fYY), 0.0f);
     m_axColumns[3].SetElements(xPosition.GetX(), xPosition.GetY(), xPosition.GetZ(), 1.0f);
 }
-// match: 0x0137F280
+// addr: 0x0137F280
 inline void Asura_AMatrix4x4::SetColumns(const Asura_AVector4 &xCol0, const Asura_AVector4 &xCol1, const Asura_AVector4 &xCol2, const Asura_AVector4 &xCol3)
 {
     m_axColumns[0] = xCol0;
@@ -2063,7 +2063,7 @@ inline void Asura_AMatrix4x4::SetColumns(const Asura_AVector4 &xCol0, const Asur
     m_axColumns[2] = xCol2;
     m_axColumns[3] = xCol3;
 }
-// match: 0x0137F310
+// addr: 0x0137F310
 inline void Asura_AMatrix4x4::SetRows(const Asura_AVector4 &xRow0, const Asura_AVector4 &xRow1, const Asura_AVector4 &xRow2, const Asura_AVector4 &xRow3)
 {
     SetRow0(xRow0);
@@ -2079,7 +2079,7 @@ inline void Asura_AMatrix4x4::Identity()
     m_axColumns[2].SetElements(0.0f, 0.0f, 1.0f, 0.0f);
     m_axColumns[3].ZeroW1();
 }
-// match: 0x01384600
+// addr: 0x01384600
 inline void Asura_AMatrix4x4::Zero()
 {
     m_axColumns[0].ZeroW0();
@@ -2102,7 +2102,7 @@ inline void Asura_AMatrix4x4::ToMatrix(Asura_Matrix_3x3 &xOrientation) const
     xOrientation.e23 = m_axColumns[2].GetY();
     xOrientation.e33 = m_axColumns[2].GetZ();
 }
-// match: 0x0138A320
+// addr: 0x0138A320
 inline void Asura_AMatrix4x4::FromMatrix(const Asura_Matrix_3x3 &xOrientation)
 {
     m_axColumns[0].SetElements(xOrientation.e11, xOrientation.e21, xOrientation.e31, 0.0f);
@@ -2120,27 +2120,27 @@ inline Asura_Vector_3 Asura_AMatrix4x4::GetTranslation() const {
 
 
 
-// match: 0x01389F20
+// addr: 0x01389F20
 inline Asura_AVector3 Asura_AMatrix4x4::GetATranslation() const
 {
     return Asura_AVector3(m_axColumns[3].GetX(), m_axColumns[3].GetY(), m_axColumns[3].GetZ());
 }
-// match: 0x01389FB0
+// addr: 0x01389FB0
 inline void Asura_AMatrix4x4::SetTranslation(const Asura_AVector3 &xTranslation)
 {
     m_axColumns[3].SetElements(xTranslation.GetX(), xTranslation.GetY(), xTranslation.GetZ(), 1.0f);
 }
-// match: 0x0138A040
+// addr: 0x0138A040
 inline Asura_AVector4 Asura_AMatrix4x4::GetA4Translation() const
 {
     return m_axColumns[3];
 }
-// match: 0x0138A0A0
+// addr: 0x0138A0A0
 inline void Asura_AMatrix4x4::SetTranslation(const Asura_AVector4 &xTranslation)
 {
     m_axColumns[3] = xTranslation;
 }
-// match: 0x0137FBB0
+// addr: 0x0137FBB0
 inline Asura_AMatrix4x4 Asura_AMatrix4x4::operator-() const
 {
     Asura_AMatrix4x4 xTemp;
@@ -2162,7 +2162,7 @@ inline Asura_AVector4 Asura_AMatrix4x4::Apply(const Asura_AVector4 &xInput) cons
 
 
 
-// match: 0x01381E00
+// addr: 0x01381E00
 inline void Asura_AMatrix4x4::ApplyToArray(const Asura_AVector4 *pxInput, const unsigned int uNumElements, Asura_AVector4 *pxOutput) const
 {
     Asura_AVector4 axRows[4];
@@ -2201,7 +2201,7 @@ inline void Asura_AMatrix4x4::Apply(const Asura_AMatrix4x4 &xInput, Asura_AMatri
     xOutput.SetColumn2(Asura_AVector4(axColumns[2] * axRows[0], axColumns[2] * axRows[1], axColumns[2] * axRows[2], axColumns[2] * axRows[3]));
     xOutput.SetColumn3(Asura_AVector4(axColumns[3] * axRows[0], axColumns[3] * axRows[1], axColumns[3] * axRows[2], axColumns[3] * axRows[3]));
 }
-// match: 0x013832B0
+// addr: 0x013832B0
 inline void Asura_AMatrix4x4::ApplyToArray(const Asura_AMatrix4x4 *pxInput, const unsigned int uNumElements, Asura_AMatrix4x4 *pxOutput) const
 {
     Asura_AVector4 axRows[4];
@@ -2314,19 +2314,19 @@ inline void Asura_AMatrix4x4::InvertOrthogonal()
 
     xTemp.InvertOrthogonal(*this);
 }
-// match: 0x013816E0
+// addr: 0x013816E0
 inline void Asura_AMatrix4x4::Transpose(Asura_AMatrix4x4 &xOther) const
 {
     xOther.SetRows(m_axColumns[0], m_axColumns[1], m_axColumns[2], m_axColumns[3]);
 }
-// match: 0x01381750
+// addr: 0x01381750
 inline void Asura_AMatrix4x4::Transpose()
 {
     Asura_AMatrix4x4 xTemp(*this);
 
     xTemp.Transpose(*this);
 }
-// match: 0x013841D0
+// addr: 0x013841D0
 inline Asura_AMatrix4x4 Asura_AMatrix4x4::operator*(const float fScale) const
 {
     Asura_AMatrix4x4 xTemp(*this);
@@ -2357,7 +2357,7 @@ inline void Asura_AMatrix4x4::operator=(const Asura_AMatrix4x4 &xM)
     m_axColumns[2] = xM.m_axColumns[2];
     m_axColumns[3] = xM.m_axColumns[3];
 }
-// match: 0x013842C0
+// addr: 0x013842C0
 inline void Asura_AMatrix4x4::operator*=(const float fScale)
 {
     m_axColumns[0] *= fScale;
@@ -2375,7 +2375,7 @@ inline void Asura_AMatrix4x4::operator*=(const float fScale)
 
 
 
-// match: 0x0137F3A0
+// addr: 0x0137F3A0
 inline bool Asura_AMatrix4x4::operator==(const Asura_AMatrix4x4 &xOther) const
 {
     return (m_axColumns[0] == xOther.m_axColumns[0]) &&
@@ -2383,7 +2383,7 @@ inline bool Asura_AMatrix4x4::operator==(const Asura_AMatrix4x4 &xOther) const
            (m_axColumns[2] == xOther.m_axColumns[2]) &&
            (m_axColumns[3] == xOther.m_axColumns[3]);
 }
-// match: 0x0137F480
+// addr: 0x0137F480
 inline bool Asura_AMatrix4x4::ApproximatelyEquals(const Asura_AMatrix4x4 &xOther, const float fEpsilon) const
 {
     return (m_axColumns[0].ApproximatelyEquals(xOther.m_axColumns[0], fEpsilon)) &&
@@ -2391,7 +2391,7 @@ inline bool Asura_AMatrix4x4::ApproximatelyEquals(const Asura_AMatrix4x4 &xOther
            (m_axColumns[2].ApproximatelyEquals(xOther.m_axColumns[2], fEpsilon)) &&
            (m_axColumns[3].ApproximatelyEquals(xOther.m_axColumns[3], fEpsilon));
 }
-// match: 0x013880C0
+// addr: 0x013880C0
 inline bool Asura_AMatrix4x4::operator!=(const Asura_AMatrix4x4 &xOther) const
 {
     return (m_axColumns[0] != xOther.m_axColumns[0]) ||
@@ -2413,7 +2413,7 @@ inline void Asura_AMatrix4x4::SetElement(const unsigned int uRow, const unsigned
     ASURA_ASSERT(uCol <= 3, "Invalid matrix column index passed to Asura_AMatrix4x4::SetElement");
     m_axColumns[uCol].SetElement(uRow, fValue);
 }
-// match: 0x0137F590
+// addr: 0x0137F590
 inline Asura_AVector4 Asura_AMatrix4x4::GetColumn(const unsigned int uColumnIndex) const
 {
     ASURA_ASSERT(uColumnIndex <= 3, "Invalid matrix column index passed to Asura_AMatrix4x4::GetColumn");
@@ -2462,7 +2462,7 @@ inline void Asura_AMatrix4x4::SetColumn3(const Asura_AVector4 &xCol3)
 {
     m_axColumns[3] = xCol3;
 }
-// match: 0x0137F650
+// addr: 0x0137F650
 inline Asura_AVector4 Asura_AMatrix4x4::GetRow(const unsigned int uRowIndex) const
 {
     ASURA_ASSERT(uRowIndex <= 3, "Invalid matrix row index passed to Asura_AMatrix4x4::GetRow");
@@ -2499,7 +2499,7 @@ inline Asura_AVector4 Asura_AMatrix4x4::GetRow3() const
 
 
 
-// match: 0x0137F760
+// addr: 0x0137F760
 inline void Asura_AMatrix4x4::SetRow0(const Asura_AVector4 &xRow0)
 {
     m_axColumns[0].SetElement(0, xRow0.GetElement(0));
@@ -2507,7 +2507,7 @@ inline void Asura_AMatrix4x4::SetRow0(const Asura_AVector4 &xRow0)
     m_axColumns[2].SetElement(0, xRow0.GetElement(2));
     m_axColumns[3].SetElement(0, xRow0.GetElement(3));
 }
-// match: 0x0137F830
+// addr: 0x0137F830
 inline void Asura_AMatrix4x4::SetRow1(const Asura_AVector4 &xRow1)
 {
     m_axColumns[0].SetElement(1, xRow1.GetElement(0));
@@ -2515,7 +2515,7 @@ inline void Asura_AMatrix4x4::SetRow1(const Asura_AVector4 &xRow1)
     m_axColumns[2].SetElement(1, xRow1.GetElement(2));
     m_axColumns[3].SetElement(1, xRow1.GetElement(3));
 }
-// match: 0x0137F900
+// addr: 0x0137F900
 inline void Asura_AMatrix4x4::SetRow2(const Asura_AVector4 &xRow2)
 {
     m_axColumns[0].SetElement(2, xRow2.GetElement(0));
@@ -2523,7 +2523,7 @@ inline void Asura_AMatrix4x4::SetRow2(const Asura_AVector4 &xRow2)
     m_axColumns[2].SetElement(2, xRow2.GetElement(2));
     m_axColumns[3].SetElement(2, xRow2.GetElement(3));
 }
-// match: 0x0137F9D0
+// addr: 0x0137F9D0
 inline void Asura_AMatrix4x4::SetRow3(const Asura_AVector4 &xRow3)
 {
     m_axColumns[0].SetElement(3, xRow3.GetElement(0));
@@ -2531,7 +2531,7 @@ inline void Asura_AMatrix4x4::SetRow3(const Asura_AVector4 &xRow3)
     m_axColumns[2].SetElement(3, xRow3.GetElement(2));
     m_axColumns[3].SetElement(3, xRow3.GetElement(3));
 }
-// match: 0x0138CAA0
+// addr: 0x0138CAA0
 inline void Asura_AMatrix4x4::LoadColsAligned(const float *pfFloats)
 {
     m_axColumns[0].LoadAligned(pfFloats);
@@ -2539,13 +2539,13 @@ inline void Asura_AMatrix4x4::LoadColsAligned(const float *pfFloats)
     m_axColumns[2].LoadAligned(pfFloats + 8);
     m_axColumns[3].LoadAligned(pfFloats + 12);
 }
-// match: 0x0138CB40
+// addr: 0x0138CB40
 inline void Asura_AMatrix4x4::LoadRowsAligned(const float *pfFloats)
 {
     LoadColsAligned(pfFloats);
     Transpose();
 }
-// match: 0x0138CBA0
+// addr: 0x0138CBA0
 inline void Asura_AMatrix4x4::LoadColsUnaligned(const float *pfFloats)
 {
     m_axColumns[0].LoadUnaligned(pfFloats);
@@ -2553,13 +2553,13 @@ inline void Asura_AMatrix4x4::LoadColsUnaligned(const float *pfFloats)
     m_axColumns[2].LoadUnaligned(pfFloats + 8);
     m_axColumns[3].LoadUnaligned(pfFloats + 12);
 }
-// match: 0x0138CC40
+// addr: 0x0138CC40
 inline void Asura_AMatrix4x4::LoadRowsUnaligned(const float *pfFloats)
 {
     LoadColsUnaligned(pfFloats);
     Transpose();
 }
-// match: 0x0138CCA0
+// addr: 0x0138CCA0
 inline void Asura_AMatrix4x4::StoreColsAligned(float *pfFloats) const
 {
     m_axColumns[0].StoreAligned(pfFloats);
@@ -2567,7 +2567,7 @@ inline void Asura_AMatrix4x4::StoreColsAligned(float *pfFloats) const
     m_axColumns[2].StoreAligned(pfFloats + 8);
     m_axColumns[3].StoreAligned(pfFloats + 12);
 }
-// match: 0x0138CD40
+// addr: 0x0138CD40
 inline void Asura_AMatrix4x4::StoreRowsAligned(float *pfFloats) const
 {
     Asura_AMatrix4x4 xTemp;
@@ -2575,7 +2575,7 @@ inline void Asura_AMatrix4x4::StoreRowsAligned(float *pfFloats) const
     xTemp.StoreColsAligned(pfFloats);
 }
 
-// match: 0x0138CDF0
+// addr: 0x0138CDF0
 inline void Asura_AMatrix4x4::StoreColsUnaligned(float *pfFloats) const
 {
     m_axColumns[0].StoreUnaligned(pfFloats);
@@ -2583,7 +2583,7 @@ inline void Asura_AMatrix4x4::StoreColsUnaligned(float *pfFloats) const
     m_axColumns[2].StoreUnaligned(pfFloats + 8);
     m_axColumns[3].StoreUnaligned(pfFloats + 12);
 }
-// match: 0x0138CE90
+// addr: 0x0138CE90
 inline void Asura_AMatrix4x4::StoreRowsUnaligned(float *pfFloats) const
 {
     Asura_AMatrix4x4 xTemp;
