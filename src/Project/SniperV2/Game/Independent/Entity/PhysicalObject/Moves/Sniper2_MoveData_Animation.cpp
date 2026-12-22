@@ -9,6 +9,7 @@
 #include "Animation/Asura_AnimationController_Group.h"
 #include "Animation/Asura_Hierarchy.h"
 #include "Animation/Sniper2_AnimationBlend.h"
+#include "Animation/Sniper2_AnimFlags.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_String.h"
@@ -31,8 +32,7 @@ static bool dbg_bSupportRelaxedAnim = true;
 // data: 0x01E6461C
 static float dbg_fRelaxedAnimMinTimer = 0.0f;
 
-
-
+const unsigned int uMOVE_WITH_RELAXED_ANIM_GROUP_HASH = 0xAC1BFD49;
 
 
 
@@ -100,7 +100,7 @@ bool Sniper2_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &x
         if (pxHierarchyAnim != NULL) {
 
 
-            if (pxHierarchyAnim->GetPositionOfFlagStart(0x80000, fRelaxedFlagStartParametric) && pxHierarchyAnim->GetPositionOfFlagEnd(0x80000, fRelaxedFlagEndParametric)) {
+            if (pxHierarchyAnim->GetPositionOfFlagStart(SNIPER2_ANIMFLAG_RELAXED, fRelaxedFlagStartParametric) && pxHierarchyAnim->GetPositionOfFlagEnd(SNIPER2_ANIMFLAG_RELAXED, fRelaxedFlagEndParametric)) {
 
                 const Sniper2_Actor_AnimStateData *pxStateData = GetCurrentAnimStateOverride();
 
@@ -134,7 +134,7 @@ bool Sniper2_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &x
 
             fTweenInDuration = 0.0f;
             fTweenOutDuration = 0.0f;
-            uPriority = 0x30000;
+            uPriority = SNIPER2_AAPC_STATES_GROUP;
             bLeaveAnimAtEnd = true;
 
             if (pxParentGroup != NULL) {
@@ -157,53 +157,53 @@ bool Sniper2_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &x
 
 
 
-            Sniper2_AnimationBlend_TweenInUseGroup *pxGroupBlend = new Sniper2_AnimationBlend_TweenInUseGroup(fTweenInDuration,
-                fTweenOutDuration, false, m_bAnimatedTween, m_bAnimatedTween, false);
-            if (pxGroupBlend != NULL && !m_bAnimatedTween) {
+        Sniper2_AnimationBlend_TweenInUseGroup *pxGroupBlend = new Sniper2_AnimationBlend_TweenInUseGroup(fTweenInDuration,
+            fTweenOutDuration, false, m_bAnimatedTween, m_bAnimatedTween, false);
+        if (pxGroupBlend != NULL && !m_bAnimatedTween) {
 
-                pxGroupBlend->SetPlayOnStateIn(true);
-            }
-
-
-            unsigned int uFlags = 15u;
+            pxGroupBlend->SetPlayOnStateIn(true);
+        }
 
 
-
-            Asura_AnimationController_Group *pxGroup = xAnimation.CreateControllerGroup(0xAC1BFD49, uFlags, uPriority, pxGroupBlend, pxParentGroup);
-
-            if (pxGroup != NULL) {
+        unsigned int uFlags = 15u;
 
 
-                pxGroup->SetName("Move With Relaxed Anim Group");
+
+        Asura_AnimationController_Group *pxGroup = xAnimation.CreateControllerGroup(uMOVE_WITH_RELAXED_ANIM_GROUP_HASH, uFlags, uPriority, pxGroupBlend, pxParentGroup);
+
+        if (pxGroup != NULL) {
 
 
-                pxParentGroup = pxGroup;
+            pxGroup->SetName("Move With Relaxed Anim Group");
 
 
-                if (pxAnimHandler != NULL) {
+            pxParentGroup = pxGroup;
 
-                    const Sniper2_Actor_AnimStateData *pxStateData = GetCurrentAnimStateOverride();
 
-                    if (pxStateData == NULL)
-                    {
-                        pxStateData = pxAnimHandler->GetCurrentAnimStateData();
-                    }
+            if (pxAnimHandler != NULL) {
 
-                    pxAnimHandler->UpdateWeaponHoldAndLoweredAnims(pxStateData, pxGroup, true);
+                const Sniper2_Actor_AnimStateData *pxStateData = GetCurrentAnimStateOverride();
+
+                if (pxStateData == NULL)
+                {
+                    pxStateData = pxAnimHandler->GetCurrentAnimStateData();
                 }
 
-
-                fTweenInDuration = 0.0f;
-                fTweenOutDuration = 0.0f;
-                uPriority = 0x30000;
-                bLeaveAnimAtEnd = true;
-
-            } else {
-
-
-                uRelaxedAnimHash = 0u;
-                delete pxGroupBlend;
+                pxAnimHandler->UpdateWeaponHoldAndLoweredAnims(pxStateData, pxGroup, true);
             }
+
+
+            fTweenInDuration = 0.0f;
+            fTweenOutDuration = 0.0f;
+            uPriority = SNIPER2_AAPC_STATES_GROUP;
+            bLeaveAnimAtEnd = true;
+
+        } else {
+
+
+            uRelaxedAnimHash = 0u;
+            delete pxGroupBlend;
+        }
     }
 
 
@@ -226,11 +226,11 @@ bool Sniper2_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &x
 
     if (bLoopAtEnd)
     {
-        uModifiedFlags |= 0x10000;
+        uModifiedFlags |= AACA_FLAG_LOOPED;
     }
 
 
-    if (0.0f >= m_fTweenOutDuration && !bLoopAtEnd && !bLeaveAnimAtEnd) {
+    if (m_fTweenOutDuration <= 0.0f && !bLoopAtEnd && !bLeaveAnimAtEnd) {
 
         uModifiedFlags |= 2;
 
@@ -282,7 +282,7 @@ bool Sniper2_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &x
             Asura_AnimationBlend *pxRelaxedBlend = new Asura_AnimationBlend(0.0f);
 
 
-            Asura_AnimationController_Animation *pxRelaxedController = xAnimation.CreateControllerAnimation(uRelaxedFlags, 0x28000, uRelaxedAnimHash, pxRelaxedBlend, pxParentGroup);
+            Asura_AnimationController_Animation *pxRelaxedController = xAnimation.CreateControllerAnimation(uRelaxedFlags, SNIPER2_AAPC_WEAPON_HOLD_ANIM, uRelaxedAnimHash, pxRelaxedBlend, pxParentGroup);
             if (pxRelaxedController != NULL) {
 
                 pxRelaxedController->SetParametricTimer(fTimer, true);
@@ -320,12 +320,12 @@ bool Sniper2_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &x
 
 
 
-    m_pxAnimation = &xAnimation;
-    m_uControllerAnimationHash = pxAnimationController->GetControllerHash();
+        m_pxAnimation = &xAnimation;
+        m_uControllerAnimationHash = pxAnimationController->GetControllerHash();
 
-    ChangeState(Asura_MoveData::STARTING);
-    return true;
-}
+        ChangeState(Asura_MoveData::STARTING);
+        return true;
+    }
 }
 
 // match: 0x01598080
@@ -361,7 +361,7 @@ bool Sniper2_MoveData_Animation::Update(const float fTimeStep)
 
                     const float fParametricTimer = pxAnimController->GetParametricTimer();
                     float fWeight = 1.0f;
-                    if (m_fRelaxedFlagStartParametric > fParametricTimer) {
+                    if (fParametricTimer < m_fRelaxedFlagStartParametric) {
 
                         fWeight = fParametricTimer / m_fRelaxedFlagStartParametric;
 
@@ -384,7 +384,7 @@ void Sniper2_MoveData_Animation::StopLoopedAnims()
     Asura_AnimationController_Animation *pxAnimationController = GetAnimationController();
 
 
-    if (pxAnimationController != NULL && (pxAnimationController->GetControllerFlags() & 0x10000) != 0) {
+    if (pxAnimationController != NULL && (pxAnimationController->GetControllerFlags() & AACA_FLAG_LOOPED) != 0) {
 
         Asura_AnimationBlend *pxBlend = pxAnimationController->GetBlendToPreviousController();
         if (pxBlend == NULL) { return; }
@@ -393,7 +393,7 @@ void Sniper2_MoveData_Animation::StopLoopedAnims()
         Asura_AnimationBlend_Tween *pxTween = static_cast<Asura_AnimationBlend_Tween *>(pxBlend);
 
         const float fTweenOutDuration = pxTween->GetTweenOutDuration();
-        if (0.0f >= fTweenOutDuration) {
+        if (fTweenOutDuration <= 0.0f) {
 
             pxAnimationController->Stop();
 
@@ -410,8 +410,8 @@ void Sniper2_MoveData_Animation::StopLoopedAnims()
     }
 }
 
-// match: 0x01598470
 
+// match: 0x01598470
 void Sniper2_MoveData_Animation::SetHoldStateOverride(Sniper2_MovementSpeed eSpeed, Sniper2_AimingState eAimingState, Sniper2_MovementState eMovementState, unsigned int uRegion, unsigned int uAnimIndex)
 {
     m_xHoldStateOverrideData.m_eMovementSpeed = eSpeed;
@@ -596,7 +596,7 @@ void Sniper2_MoveData_BlendedAnimation::StopLoopedAnims()
             Asura_AnimationController_Animation *pxAnimationController = m_pxAnimation->GetControllerAnimationFromHash(m_auMoveAnimAACAHash[uItr]);
 
 
-            if (pxAnimationController != NULL && (pxAnimationController->GetControllerFlags() & 0x10000) != 0) {
+            if (pxAnimationController != NULL && (pxAnimationController->GetControllerFlags() & AACA_FLAG_LOOPED) != 0) {
 
                 Asura_AnimationBlend *pxBlend = pxAnimationController->GetBlendToPreviousController();
                 if (pxBlend == NULL) { return; }
@@ -605,7 +605,7 @@ void Sniper2_MoveData_BlendedAnimation::StopLoopedAnims()
                 Asura_AnimationBlend_Tween *pxTween = static_cast<Asura_AnimationBlend_Tween *>(pxBlend);
 
                 const float fTweenOutDuration = pxTween->GetTweenOutDuration();
-                if (0.0f >= fTweenOutDuration) {
+                if (fTweenOutDuration <= 0.0f) {
 
                     pxAnimationController->Stop();
 
@@ -624,12 +624,12 @@ void Sniper2_MoveData_BlendedAnimation::StopLoopedAnims()
     }
 }
 
+
+
+
+
+
 // match: 0x01599140
-
-
-
-
-
 bool Sniper2_MoveData_BlendedAnimation::CalculateMovementOffset(const float fParametricTimer, Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const
 {
     const Asura_Hierarchy_Skin *pxHierachySkin = GetHierarchySkin();
@@ -722,8 +722,8 @@ bool Sniper2_MoveData_BlendedAnimation::CalculateVelocity(const float fParametri
     return true;
 }
 
-// match: 0x01599FE0
 
+// match: 0x01599FE0
 bool Sniper2_MoveData_BlendedAnimation::CalculateAngularVelocity(const float fParametricTimer, Asura_AVector3 &xAxis, float &fAngle) const
 {
     const Asura_Hierarchy_Skin *pxHierachySkin = GetHierarchySkin();
@@ -953,7 +953,7 @@ void Sniper2_MoveData_BlendedAnimation::TweenToNewDirectionalAnimGroup(const uns
 
     if (m_bLoopAtEnd) {
 
-        uModifiedFlags |= 0x10000;
+        uModifiedFlags |= AACA_FLAG_LOOPED;
 
     } else {
 
@@ -962,7 +962,7 @@ void Sniper2_MoveData_BlendedAnimation::TweenToNewDirectionalAnimGroup(const uns
     }
 
 
-    if (0.0f >= m_fTweenOutDuration && !m_bLoopAtEnd && !m_bLeaveAnimAtEnd) {
+    if (m_fTweenOutDuration <= 0.0f && !m_bLoopAtEnd && !m_bLeaveAnimAtEnd) {
 
         uModifiedFlags |= 2;
 
@@ -1028,8 +1028,8 @@ bool Sniper2_Blueprint_ParameterEnumerator_MoveData_BlendedAnimation_Region::Enu
     ASURA_ASSERT(uIndex < SNIPER2_MOVEDATA_MAX_BLEND_REGIONS, "Too many blend regions in state blueprint");
     if (bOK) {
 
-
-        char szRegionNumBuffer[3]; Asura_PrintfToBfr(szRegionNumBuffer, "%02d", 3u, true, uIndex + 1);
+        char szRegionNumBuffer[3];
+        Asura_PrintfToBfr(szRegionNumBuffer, "%02d", 3u, true, uIndex + 1);
         Asura_String xRegionString = Asura_String("Region.") + szRegionNumBuffer;
         Asura_Value xNewValue;
         if (m_xBP.GetParameterValueByHashID((xRegionString + ".TweenAngle.ACW").GetHash(), xNewValue)) {
@@ -1050,10 +1050,10 @@ bool Sniper2_Blueprint_ParameterEnumerator_MoveData_BlendedAnimation_Anim::Enume
     ASURA_ASSERT(uIndex < SNIPER2_MOVEDATA_MAX_ANIMS_PER_REGION, "Too many angles in blend region");
     if (bOK) {
 
-
-        char szRegionNumBuffer[3]; Asura_PrintfToBfr(szRegionNumBuffer, "%02d", 3u, true, m_uRegionIndex + 1);
-
-        char szAnimNumBuffer[3]; Asura_PrintfToBfr(szAnimNumBuffer, "%02d", 3u, true, uIndex + 1);
+        char szRegionNumBuffer[3];
+        Asura_PrintfToBfr(szRegionNumBuffer, "%02d", 3u, true, m_uRegionIndex + 1);
+        char szAnimNumBuffer[3];
+        Asura_PrintfToBfr(szAnimNumBuffer, "%02d", 3u, true, uIndex + 1);
         Asura_String xRegionString = Asura_String("Region.") + szRegionNumBuffer;
         Asura_Value xNewValue;
         if (m_xBP.GetParameterValueByHashID((xRegionString + ".Anim." + szAnimNumBuffer).GetHash(), xNewValue)) {

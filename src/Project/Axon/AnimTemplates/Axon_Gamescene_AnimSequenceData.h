@@ -141,7 +141,8 @@ public:
     unsigned int GetMainAnimControllerHashID() const;
     // match: 0x01466C20
     const Axon_Gamescene_AnimTemplate *GetAnimTemplate() const { return m_pxAnimTemplate; }
-    bool IsNewAnimRequired() const;
+    // match: 0x00E4B590
+    bool IsNewAnimRequired() const { return m_bNewAnimRequired; }
 protected:
     // match: 0x01466C60
     virtual void UpdateFromAnimFlags() { } // vtable +0x08
@@ -205,6 +206,3 @@ private:
     /* 0x00C4 */ Asura_ClientEntity_PhysicalObject *m_pxOwnerPhyObj;
     /* 0x00C8 */ bool m_bNewAnimRequired;
 };
-
-// match: 0x00E4B590
-inline bool Axon_GS2_AnimSequenceData_Handler::IsNewAnimRequired() const { return m_bNewAnimRequired; }

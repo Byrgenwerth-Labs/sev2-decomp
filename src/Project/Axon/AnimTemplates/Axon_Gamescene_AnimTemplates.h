@@ -40,11 +40,16 @@ public:
     TweenType GetTweenType() const { return static_cast<TweenType>(m_uTweenType); }
     // match: 0x00E4C2E0
     float GetTweenInTime() const { return (m_uTweenType == TT_NONE) ? 0.0f : m_fTweenInTime; }
-    Asura_Interpolate::CURVE_TYPE GetTweenInCurve() const;
-    float GetTweenOutTime() const;
-    Asura_Interpolate::CURVE_TYPE GetTweenOutCurve() const;
-    float GetMinBlendWeight() const;
-    float GetMaxBlendWeight() const;
+    // match: 0x00E4C360
+    Asura_Interpolate::CURVE_TYPE GetTweenInCurve() const { return static_cast<Asura_Interpolate::CURVE_TYPE>(m_uTweenInCurve); }
+    // match: 0x00E4B4D0
+    float GetTweenOutTime() const { return (m_uTweenType == TT_NONE) ? 0.0f : m_fTweenOutTime; }
+    // match: 0x00E4C3A0
+    Asura_Interpolate::CURVE_TYPE GetTweenOutCurve() const { return static_cast<Asura_Interpolate::CURVE_TYPE>(m_uTweenOutCurve); }
+    // match: 0x00E4C3E0
+    float GetMinBlendWeight() const { return m_fMinBlendWeight; }
+    // match: 0x00E4C420
+    float GetMaxBlendWeight() const { return m_fMaxBlendWeight; }
     // match: 0x00E4C460
     bool ShouldPlayBackwards() const { return m_bBackwards; }
     // match: 0x00E4C4B0
@@ -216,14 +221,3 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
     typedef Axon_Gamescene_AnimTemplate PARENT;
 };
-
-// match: 0x00E4C360
-inline Asura_Interpolate::CURVE_TYPE Axon_Gamescene_AnimTemplate_Entry::GetTweenInCurve() const { return static_cast<Asura_Interpolate::CURVE_TYPE>(m_uTweenInCurve); }
-// match: 0x00E4B4D0
-inline float Axon_Gamescene_AnimTemplate_Entry::GetTweenOutTime() const { return (m_uTweenType == TT_NONE) ? 0.0f : m_fTweenOutTime; }
-// match: 0x00E4C3A0
-inline Asura_Interpolate::CURVE_TYPE Axon_Gamescene_AnimTemplate_Entry::GetTweenOutCurve() const { return static_cast<Asura_Interpolate::CURVE_TYPE>(m_uTweenOutCurve); }
-// match: 0x00E4C3E0
-inline float Axon_Gamescene_AnimTemplate_Entry::GetMinBlendWeight() const { return m_fMinBlendWeight; }
-// match: 0x00E4C420
-inline float Axon_Gamescene_AnimTemplate_Entry::GetMaxBlendWeight() const { return m_fMaxBlendWeight; }

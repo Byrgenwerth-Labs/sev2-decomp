@@ -160,11 +160,11 @@ bool Asura_MoveData_Animation::Start(const bool bLoopAtEnd, Asura_Animation &xAn
 
     if (bLoopAtEnd) {
 
-        uModifiedFlags |= 0x10000;
+        uModifiedFlags |= AACA_FLAG_LOOPED;
     }
 
 
-    if (0.0f >= m_fTweenOutDuration && !bLoopAtEnd && !m_bLeaveAnimAtEnd) {
+    if (m_fTweenOutDuration <= 0.0f && !bLoopAtEnd && !m_bLeaveAnimAtEnd) {
 
         uModifiedFlags |= 2;
 
@@ -297,7 +297,7 @@ void Asura_MoveData_Animation::StopLoopedAnims()
     Asura_AnimationController_Animation *pxAnimationController = GetAnimationController();
 
 
-    if (pxAnimationController != NULL && (pxAnimationController->GetControllerFlags() & 0x10000) != 0) {
+    if (pxAnimationController != NULL && (pxAnimationController->GetControllerFlags() & AACA_FLAG_LOOPED) != 0) {
 
         pxAnimationController->Stop();
     }
@@ -599,7 +599,7 @@ const Asura_Hierarchy_Skin *Asura_MoveData_Animation::GetHierarchySkin() const
 // match: 0x00E4A860
 bool Asura_MoveData_Animation::IsLooped() const
 {
-    return (m_uAnimFlags & 0x10000) != 0;
+    return (m_uAnimFlags & AACA_FLAG_LOOPED) != 0;
 }
 
 
@@ -785,7 +785,7 @@ void Asura_MoveData_GS2AnimationTemplate::StopLoopedAnims()
                 pxTweenOut->SetWeight(pxPreviousBlend->GetWeight());
                 pxTweenOut->SetTweenOutImmediately();
                 pxAnimationController->ReplaceBlendToPreviousController(pxTweenOut);
-                pxAnimationController->SetControllerFlags((pxAnimationController->GetControllerFlags() | 8) & 0xFFFEFFFD);
+                pxAnimationController->SetControllerFlags((pxAnimationController->GetControllerFlags() | 8) & ~(AACA_FLAG_LOOPED | 2));
 
             } else {
 
@@ -927,7 +927,7 @@ bool Asura_MoveData_GS2AnimationTemplate::PlayAnimForEntry(const Axon_Gamescene_
     unsigned int uAnimFlags = 13u;
     if (xEntry.ShouldLoop()) {
 
-        uAnimFlags |= 0x10000;
+        uAnimFlags |= AACA_FLAG_LOOPED;
     }
     if (xEntry.ShouldPlayBackwards()) {
 

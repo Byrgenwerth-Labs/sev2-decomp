@@ -131,7 +131,8 @@ public:
     void GetCurrentMoveVelocity(Asura_AVector3 &xVelocity) const { xVelocity = m_xCurrentMoveVelocity; }
     void GetInitialMoveVelocity(Asura_Vector_3 &) const;
     void GetInitialMoveVelocity(Asura_AVector3 &) const;
-    unsigned int GetOwnerGuid() const;
+    // match: 0x00E49700
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     const Asura_ClientEntity_PhysicalObject &GetOwner() const;
     Asura_ClientEntity_PhysicalObject &GetOwner();
     // match: 0x00E18C20
@@ -300,6 +301,3 @@ private:
 
 // match: 0x015969A0
 inline void Asura_Movement_System::SetSendChainCompleteMessages(bool bSendMessages) { m_bSendChainCompleteMessages = bSendMessages; }
-
-// match: 0x00E49700
-inline unsigned int Asura_Movement_System::GetOwnerGuid() const { return m_uOwnerGuid; }

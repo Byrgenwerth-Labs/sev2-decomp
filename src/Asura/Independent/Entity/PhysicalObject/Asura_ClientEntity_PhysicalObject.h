@@ -81,7 +81,8 @@ public:
     virtual Asura_PhysicalObject_AttachmentManager *CreateAttachmentManager() { return CreateDefaultAttachmentManager(); } // vtable +0x64
     Asura_PhysicalObject_AttachmentManager *GetAttachmentManager();
     const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const;
-    Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler();
+    // match: 0x00E4B490
+    Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() { return m_pxGS2SequenceHandler; }
     const Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() const;
     virtual void OnVisibilityChanged();
     virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const;
@@ -175,6 +176,3 @@ private:
 public:
     typedef Asura_Entity_Renderable PARENT;
 };
-
-// match: 0x00E4B490
-inline Axon_GS2_AnimSequenceData_Handler *Asura_ClientEntity_PhysicalObject::GetAnimSequenceHandler() { return m_pxGS2SequenceHandler; }
