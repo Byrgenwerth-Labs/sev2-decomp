@@ -1,5 +1,5 @@
 #include "Actor/Sniper2_Actor_TaggingSystem.h"
-
+#include "Knowledge/Sniper2_Knowledge.h"
 #include "Actor/Sniper2_Actor_HUDHandler.h"
 #include "Actor/Sniper2_Actor_HUDPromptHandler.h"
 #include "Actor/Sniper2_Actor_InputHandler.h"
@@ -51,7 +51,7 @@
 #include "Sound/Asura_Sound_Event_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "SpecialFX/PFX/Asura_PFX_System.h"
-
+#include "Core/Sniper2_TacticalNavigation.h"
 // data: 0x01E68040
 static bool dvs_RenderDebugInfo = false;
 

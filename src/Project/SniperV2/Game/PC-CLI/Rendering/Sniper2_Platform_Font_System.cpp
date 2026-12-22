@@ -1,6 +1,6 @@
 #include "Rendering/Sniper2_Font_System.h"
-
-
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 
