@@ -10,9 +10,9 @@
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Callback.h"
 #include "Core/Resources/Asura_Resource_System.h"
-
+#include "Collections/Deprecated/Asura_List.h"
+#include "Core/Asura_TextureManagement.h"
 static const unsigned int uSNIPER2_PLAYER_PROFILE_PADDED_SAVE_DATA_SIZE = 2048;
-
 
 
 

@@ -149,13 +149,13 @@ Asura_Network_Buffer::Asura_Network_Buffer() : m_pxIndexTree(new Asura_HashTree)
     m_fCurrentBufferUsage = 0.0f;
     m_fPeakBufferUsage = 0.0f;
 } // pdbx: the closing brace's line entry is line 153
+
 // match: 0x010694C0
 Asura_Network_Buffer::~Asura_Network_Buffer()
 {
     Reset();
     delete m_pxIndexTree;
 } // pdbx: the closing brace's line entry is line 159
-
 
 // match: 0x01069890
 void Asura_Network_Buffer::Reset()

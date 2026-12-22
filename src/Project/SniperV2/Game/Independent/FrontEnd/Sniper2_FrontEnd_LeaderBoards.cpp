@@ -9,7 +9,7 @@
 #include "Network/Online/Asura_Leaderboards.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "GUIMenu/Asura_GUIMenu_Menu_Page.h"
-
+#include "Camera/Asura_Camera.h"
 
 // data: 0x01E66844
 unsigned int Sniper2_FrontEnd_Leaderboards::s_uCurrentRow;

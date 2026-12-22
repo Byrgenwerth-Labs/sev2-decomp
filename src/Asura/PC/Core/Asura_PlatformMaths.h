@@ -982,11 +982,11 @@ inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) 
 
 
 
-
-
-
-
-
+// match: 0x00BBD3E0
+inline float Asura_Quat::MagnitudeSquared() const
+{
+    return (x * x) + (y * y) + (z * z) + (w * w);
+}
 // match: 0x00B3FDF0
 inline void Asura_Quat::ToMatrix(Asura_Matrix_3x3 &m) const
 {

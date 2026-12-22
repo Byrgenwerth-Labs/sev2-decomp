@@ -730,8 +730,8 @@ void Asura_AMatrix3x3MatrixMultiplyTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_AVector3(114.0f, 69.0f, 24.0f).ApproximatelyEquals(xMatrix.GetColumn1()));
     ASURA_UNITTEST_CHECK(Asura_AVector3(138.0f, 84.0f, 30.0f).ApproximatelyEquals(xMatrix.GetColumn2()));
 }
-
 // match: 0x013614A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix3x3ScalingTest::PerformTest() {
 
 

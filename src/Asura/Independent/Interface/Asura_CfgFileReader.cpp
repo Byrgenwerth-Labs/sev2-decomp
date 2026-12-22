@@ -336,10 +336,10 @@ Asura_CfgFileReader::ListNode::ListNode(wchar_t *wszRawLine, wchar_t *wszName, w
     m_bIsUsed = false;
     m_pxNext = NULL;
 }
+
 // match: 0x01001EC0
 // Asura_CfgFileReader::ListNode::~ListNode
-Asura_CfgFileReader::ListNode::~ListNode()
-{
+Asura_CfgFileReader::ListNode::~ListNode() {
     if (m_pxNext)
         delete m_pxNext;
     delete[] m_wszValue;
