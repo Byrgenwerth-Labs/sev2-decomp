@@ -11,7 +11,8 @@ public:
     void Update();
     // match: 0x016F52B0
     float GetHeartRate() const { return m_fHeartRate; }
-    void BoostHeartRate(float fBoost);
+    // match: 0x016D46C0
+    void BoostHeartRate(float fBoost) { m_fHeartRate += fBoost; }
     // match: 0x01715A00
     // Sniper2_Actor_HeartRateHandler::GetRestingHeartRate
     float GetRestingHeartRate() const { return m_fRestingHeartRate; }
