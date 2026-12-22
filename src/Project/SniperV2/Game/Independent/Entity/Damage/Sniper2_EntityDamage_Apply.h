@@ -205,20 +205,20 @@ public:
     typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019E7788
-
-
-
-
-
-
-
-
-
-
-
-
-
 class Sniper2_EntityDamage_ApplyToEnvironment : public Sniper2_EntityDamage_ApplyDirectional {
     friend class Sniper2_Message_EntityDamage_ApplyToEnvironment;
 public:

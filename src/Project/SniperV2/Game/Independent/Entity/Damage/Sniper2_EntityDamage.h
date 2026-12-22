@@ -28,7 +28,7 @@ public:
 
 
     // match: 0x01527890
-    Sniper2_EntityDamage(unsigned int uTypeHash, unsigned int uWeaponBPHash, float fInitialDamage, unsigned int uAttackerGuid, float fTimeStamp, unsigned int uParentID, unsigned int uDamageTicket) : m_uTypeHash(uTypeHash), m_uWeaponBPHash(uWeaponBPHash), m_uAttackerGuid(uAttackerGuid), m_uParentGuid(uParentID), m_uDamageTicket(uDamageTicket) { m_fInitialDamage = fInitialDamage; m_fTimeStamp = fTimeStamp; }
+    Sniper2_EntityDamage(unsigned int uTypeHash, unsigned int uWeaponBPHash, float fInitialDamage, unsigned int uAttackerGuid, float fTimeStamp, unsigned int uParentID, unsigned int uDamageTicket) : m_uTypeHash(uTypeHash), m_uWeaponBPHash(uWeaponBPHash), m_uAttackerGuid(uAttackerGuid), m_uParentGuid(uParentID), m_uDamageTicket(uDamageTicket), m_fInitialDamage(fInitialDamage), m_fTimeStamp(fTimeStamp) {}
 
     // match: 0x015279A0
     virtual ~Sniper2_EntityDamage() {} // vtable +0x00
@@ -44,7 +44,6 @@ public:
     float GetInitialDamage() const { return m_fInitialDamage; }
     // match: 0x015400D0
     float GetTimeStamp() const { return m_fTimeStamp; }
-
     // match: 0x016059A0
     Sniper2_EntityDamage &operator=(const Sniper2_EntityDamage &xOther)
     {
@@ -56,6 +55,7 @@ public:
         m_fInitialDamage = xOther.m_fInitialDamage;
         return *this;
     }
+
     /* 0x0004 */ unsigned int m_uTypeHash;
     /* 0x0008 */ unsigned int m_uWeaponBPHash;
     /* 0x000C */ unsigned int m_uAttackerGuid;
