@@ -1300,8 +1300,8 @@ void Asura_ServerNode_Coverpoint::CleanupCoverData()
     m_uPreviousNumSegments = m_uNumSegments;
 
 }
+
 // match: 0x00DDECA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerNode_Coverpoint::InitialiseCoverData() {
 
     m_pxCoverPointDistanceData = new DistanceData *[m_uNumSlices];

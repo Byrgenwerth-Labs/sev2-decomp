@@ -1555,8 +1555,8 @@ bool Asura_Animation::GetCachedMarkerLocationFromHash(unsigned int uMarkerHash, 
 
     return false;
 }
+
 // match: 0x00B755D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Animation::GetMarkerVelocityFromHash(unsigned int uMarkerHash, Asura_Vector_3 &xOutputVelocity, bool bWorldSpace, int iAttachID) const {
     Asura_Vector_3 xCurrentMarkerPos = Asura_Maths::ZeroVector3;
     if (!GetMarkerLocationFromHash(uMarkerHash, &xCurrentMarkerPos, NULL, bWorldSpace, iAttachID))
