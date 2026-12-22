@@ -39,45 +39,45 @@ Sniper2_Vehicle_AnimationHandler::~Sniper2_Vehicle_AnimationHandler()
 }
 
 
+
 // match: 0x017D3220
-// stop: relocation CRC 0xD3CA4D07 vs 0x75587F2E (exact bytes; ucIgnore/label numbering)
 void Sniper2_Vehicle_AnimationHandler::Initialise()
 {
     Asura_Blueprint *pxBlueprint = m_xOwnerVehicle.GetBlueprint();
+
     if (pxBlueprint == NULL) {
 
-
         ASURA_ASSERTF(false, "Cannot find the blueprint for vehicle %d - initialisation failed.", m_uOwnerGuid);
-        return;
-    }
-    Asura_Value xValue;
-    if (pxBlueprint->GetParameterValueByHashID(0x35E57Du, xValue)) {
-        m_uSkinHash = xValue.GetHashIDValue();
+
     } else {
 
 
+        Asura_Value xValue;
 
+        if (pxBlueprint->GetParameterValueByHashID(0x35E57Du, xValue)) {
 
+            m_uSkinHash = xValue.GetHashIDValue();
 
+        } else {
 
-        ASURA_ASSERTF(false, "Cannot find the skin parameter in blueprint for vehicle %d - initialisation failed.", m_uOwnerGuid);
-    }
-    Asura_Skin_Instance &xShapeInstance = m_xOwnerVehicle.GetSkinInstance();
+            ASURA_ASSERTF(false, "Cannot find the skin parameter in blueprint for vehicle %d - initialisation failed.", m_uOwnerGuid);
+        }
 
+        Asura_Skin_Instance &xShapeInstance = m_xOwnerVehicle.GetSkinInstance();
 
-    m_pxAnimation = new Asura_Animation(m_uSkinHash);
-    m_pxAnimation->SetParentEntity(m_xOwnerVehicle.GetGuid());
-    const Asura_Hierarchy_Skin *pxNewSkin = Asura_Animation_System::GetSkinByHash(m_uSkinHash);
-    if (pxNewSkin != NULL) {
-        m_pxAnimation->SetSkin(m_uSkinHash, 0u);
-        xShapeInstance.SetAnimationPointer(m_pxAnimation);
-        m_xOwnerVehicle.GetAnimProjectData().SetAnimation(m_pxAnimation);
+        m_pxAnimation = new Asura_Animation(m_uSkinHash);
+        m_pxAnimation->SetParentEntity(m_xOwnerVehicle.GetGuid());
+
+        const Asura_Hierarchy_Skin *pxNewSkin = Asura_Animation_System::GetSkinByHash(m_uSkinHash);
+
+        if (pxNewSkin != NULL) {
+
+            m_pxAnimation->SetSkin(m_uSkinHash, 0u);
+            xShapeInstance.SetAnimationPointer(m_pxAnimation);
+            m_xOwnerVehicle.GetAnimProjectData().SetAnimation(m_pxAnimation);
+        }
     }
 }
-
-
-
-
 
 
 // match: 0x017D3580
