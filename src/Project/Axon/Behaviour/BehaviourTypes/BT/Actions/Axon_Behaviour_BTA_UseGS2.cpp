@@ -310,8 +310,8 @@ void Axon_Behaviour_BTA_UseGS2::PerFrameUpdate(const float fTimeslice)
 
 }
 // match: 0x018257C0
-bool Axon_Behaviour_BTA_UseGS2::InitFromParams()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Axon_Behaviour_BTA_UseGS2::InitFromParams() {
     const Axon_BehaviourParams &xParams = GetParams();
 
     if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_USE_GS2)) {

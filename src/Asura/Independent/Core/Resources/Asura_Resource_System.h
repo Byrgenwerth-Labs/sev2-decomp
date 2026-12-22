@@ -21,7 +21,6 @@ public:
     static void CreateCommandConsoleCommands();
     static void Shutdown();
     static unsigned int GetCurrentResourceBank();
-    static int GetCurrentResourceBankIndex();
 
 
 
@@ -67,11 +66,12 @@ public:
 
 
 
-
-
-
-
-
+    // match: 0x00B8C510
+    static int GetCurrentResourceBankIndex()
+    {
+        ASURA_ASSERT(s_iCurrentResourceBankIndex >= 0, "Tried to GetCurrentResourceBank() when there is none currently set");
+        return s_iCurrentResourceBankIndex;
+    }
     // match: 0x00F59960
     static void SetCurrentResourceBank(unsigned int xBankHash)
     {
@@ -91,8 +91,8 @@ public:
 private:
     static void AddResourceSet(Asura_ResourceSet_Base &xSet);
     static void RemoveResourceSet(Asura_ResourceSet_Base &xResourceSet);
-public:
-private:
+    friend class Asura_ResourceSet_Base; // guess: its constructor and destructor call the two private functions above
+
     static Asura_Resource_System::ResourceBankNode s_axResourceBanks[32];
     static int s_iCurrentResourceBankIndex;
     static Asura_ResourceSet_Base *s_axResourceSets[32];
@@ -106,26 +106,26 @@ private:
     static bool ConsoleCmd_ResourceSetOutputEfficencyReport(bool bHelp, unsigned int uResourceSetIndex);
 };
 
-// pdbx: 0x67A8, 20 bytes, vtable 0x0191EDC4
-class Asura_ResourceSet_Base {
-public:
-    const Asura_String &GetName() const;
-    unsigned int GetNumResources() const;
-    virtual void CreateEfficiencyReport(Asura_ResourceSet_EfficencyReport &) const = 0; // vtable +0x00
-    virtual void Verify() const = 0; // vtable +0x04
-    virtual void DestroyResourceBank(const unsigned int) = 0; // vtable +0x08
-    virtual void DestroyAllResourceBanks() = 0; // vtable +0x0C
-    /* 0x0004 */ unsigned int m_uNumResources;
-protected:
-    Asura_ResourceSet_Base(const char *szName);
-private:
-    Asura_ResourceSet_Base(const Asura_ResourceSet_Base &);
-protected:
-    virtual ~Asura_ResourceSet_Base(); // vtable +0x10
-private:
-    /* 0x0008 */ Asura_String m_xName;
-    Asura_ResourceSet_Base &operator=(const Asura_ResourceSet_Base &);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00CFC7F0
 inline int Asura_Resource_System::FindResourceBankIndex(const unsigned int uBankHash)
@@ -158,3 +158,62 @@ inline Asura_ResourceSet_Base *Asura_Resource_System::GetResourceSetByIndex(unsi
 {
     return s_axResourceSets[uIndex];
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x0191EDC4
+// pdbx: 0x67A8, 20 bytes
+class Asura_ResourceSet_Base {
+public:
+    // match: 0x00B8D1E0
+    const Asura_String &GetName() const { return m_xName; }
+    unsigned int GetNumResources() const;
+    virtual void CreateEfficiencyReport(Asura_ResourceSet_EfficencyReport &) const = 0; // vtable +0x00
+    virtual void Verify() const = 0; // vtable +0x04
+    virtual void DestroyResourceBank(const unsigned int) = 0; // vtable +0x08
+    virtual void DestroyAllResourceBanks() = 0; // vtable +0x0C
+    /* 0x0004 */ unsigned int m_uNumResources;
+private:
+    Asura_ResourceSet_Base(const Asura_ResourceSet_Base &);
+    Asura_ResourceSet_Base &operator=(const Asura_ResourceSet_Base &);
+
+
+
+
+
+
+
+
+
+
+
+
+
+protected:
+    // match: 0x00B8EF40
+    Asura_ResourceSet_Base(const char *szName) : m_uNumResources(0), m_xName(szName) {
+        Asura_Resource_System::AddResourceSet(*this);
+    }
+    // match: 0x00B8F040
+    virtual ~Asura_ResourceSet_Base() { Asura_Resource_System::RemoveResourceSet(*this); } // vtable +0x10
+private:
+    /* 0x0008 */ Asura_String m_xName;
+};

@@ -364,8 +364,8 @@ void Asura_AI_Navigation_System::ThisRenderWaypoints(const unsigned int uColour,
     }
 }
 // match: 0x00B40760
-void Asura_AI_Navigation_System::ThisRenderLinks(const unsigned int uColour)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AI_Navigation_System::ThisRenderLinks(const unsigned int uColour) {
     for (unsigned short us = 0; us < s_usNumWaypoints; us++)
     {
         const Asura_AI_NavVertex &xSourceWP = s_pxWaypointStorage[us];

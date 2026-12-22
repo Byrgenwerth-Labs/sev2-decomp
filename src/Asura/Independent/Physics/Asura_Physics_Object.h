@@ -95,7 +95,8 @@ public:
     Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const;
     void SetCollisionProxy(Asura_Physics_Object::COLLISION_PROXY eProxyType);
     const Asura_Bounding_Box &GetBoundingBox() const;
-    const Asura_Collision_Object *GetCollisionObject() const;
+    // match: 0x00E29E90
+    const Asura_Collision_Object *GetCollisionObject() const { return m_pxCollisionObject; }
     void SetCollisionObject(const Asura_Collision_Object *pxCollision);
     void SetLinVelocity(const Asura_Vector_3 &xLinVelocity);
     void SetAngVelocity(const Asura_Vector_3 &xAngVelocity);
@@ -168,7 +169,12 @@ public:
     bool IsSupported() const;
     bool HasHitAnObject() const;
     bool IsOnlyCollideWithEnvironmentAndStaticObjects() const;
-    void SetOnlyCollideWithEnvironmentAndStaticObjects(bool bNewSetting);
+    // match: 0x00E2ADC0
+    void SetOnlyCollideWithEnvironmentAndStaticObjects(bool bNewSetting)
+    {
+        SetIgnoreDynamicObjects(bNewSetting);
+        SetIgnoreExternalControlObjects(bNewSetting);
+    }
     void SetIgnoreDynamicObjects(bool bNewSetting);
     bool IsIgnoreDynamicObjects() const;
     void SetIgnoreExternalControlObjects(bool bNewSetting);
@@ -188,9 +194,11 @@ public:
     void SetCollisionGroupsToCollideWith(unsigned int uGroupsBitfield);
     void SetHandleToIgnore(int iHandle);
     bool IsInContactWithNearlyFloor() const;
-    void SetLinImpulse(const Asura_Vector_3 &xImpulse);
+    // match: 0x00E2B6F0
+    void SetLinImpulse(const Asura_Vector_3 &xImpulse) { ApplyImpulse(xImpulse, true); }
     const Asura_Vector_3 &GetLinImpulse() const;
-    const Asura_Vector_3 &GetLinVelocity() const;
+    // match: 0x00E2B7E0
+    const Asura_Vector_3 &GetLinVelocity() const { return GetLinImpulse(); }
     int GetHandleToIgnore() const;
     void SetOnlyCollideWithEnvironment(bool);
     void SetAllSurfacesWalkable(bool bSet);

@@ -199,17 +199,18 @@ public:
 
 
 
-
     // match: 0x00F22EF0
     virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const;
     unsigned int GetContainerHash() const;
-    const Asura_ServerContainerInstance *GetServerInstanceRoot() const;
+    // match: 0x00E879B0
+    const Asura_ServerContainerInstance *GetServerInstanceRoot() const { return m_pxServerInstance; }
     // match: 0x00EA93A0
     Asura_ServerContainerInstance *GetServerInstanceRootNonConst() { return m_pxServerInstance; }
     const Asura_ContainerStateMachine *GetContainerStateMachine() const;
-    const Asura_Vector_3 &GetPosition() const;
+    // match: 0x00E87ED0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     const Asura_Vector_3 &GetPosition(unsigned int uUniqueID) const;
     bool GetPosition(unsigned int uUniqueID, Asura_Vector_3 &xPosition) const;
     Asura_Quat GetOrientationQuat(unsigned int uUniqueID) const;
@@ -221,7 +222,6 @@ public:
     // match: 0x00F19270
     void IncrementNumPhysicsParam() { m_uNumPhysicsParam++; }
     unsigned int GetNumFloatParamTotal() const;
-
 
 
 

@@ -150,9 +150,6 @@ public:
 
 
 
-
-
-
     // match: 0x016057D0
     Sniper2_EntityDamage_ApplyToEntity &operator=(const Sniper2_EntityDamage_ApplyToEntity &xOther)
     {
@@ -169,21 +166,26 @@ public:
         m_bSilent = xOther.m_bSilent;
         m_bScoped = xOther.m_bScoped;
         m_bHeadshot = xOther.m_bHeadshot;
-
         Sniper2_EntityDamage_ApplyDirectional::operator=(xOther);
         return *this;
     }
     unsigned int GetHitGuid() const;
-    float GetHealth() const { return m_fHealth; } // match: 0x01530DC0
+    // match: 0x01530DC0
+    float GetHealth() const { return m_fHealth; }
     float GetAmount() const;
-    unsigned int GetSurfaceHash() const { return m_uSurfaceHash; } // match: 0x01534C00
-    float GetImpulseStrength() const { return m_fImpulseStrength; } // match: 0x01562710
-    int GetBoneID() const { return m_iBoneID; } // match: 0x01562750
+    // match: 0x01534C00
+    unsigned int GetSurfaceHash() const { return m_uSurfaceHash; }
+    // match: 0x01562710
+    float GetImpulseStrength() const { return m_fImpulseStrength; }
+    // match: 0x01562750
+    int GetBoneID() const { return m_iBoneID; }
     int GetPFXAttachBoneID() const;
     unsigned int GetNewDestroyedSkinElementFlags() const;
     unsigned int GetGibbedSkinElementFlags() const;
-    int GetAttachmentID() const { return m_iAttachmentID; } // match: 0x01534C40
-    bool GetIsSilent() const { return m_bSilent; } // match: 0x01562FC0
+    // match: 0x01534C40
+    int GetAttachmentID() const { return m_iAttachmentID; }
+    // match: 0x01562FC0
+    bool GetIsSilent() const { return m_bSilent; }
     // match: 0x01563000
     bool GetScoped() const { return m_bScoped; }
     // match: 0x015629B0
@@ -206,8 +208,6 @@ protected:
 public:
     typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
 };
-
-
 
 
 
