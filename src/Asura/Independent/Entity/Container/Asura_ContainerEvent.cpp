@@ -2417,8 +2417,8 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::CanCreateCache(const
 }
 
 
+
 // match: 0x00F05B90
-// stop: relocation CRC: ucIgnore scope 7, ours 6; one of case 1 and default is braced, no PDB block or line entry shows which
 bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
 
@@ -2426,14 +2426,14 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(
     unsigned int uVersion;
     xStream >> uVersion;
 
-    switch (uVersion) {
-
-
+    switch (uVersion)
+    {
     case 1:
+    {
 
         m_xInputState.ReadFromChunkStream(xStream);
         return true;
-
+    }
 
     case 2:
     {
@@ -2448,12 +2448,12 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(
         return true;
     }
 
-
     default:
+        break;
+    }
 
-
-        ASURA_ASSERTF(false, "Unexpected chunk version found when reading \"Asura_EventAction_ContainerCollectionChangeInputState\" (found %d, current %d).", uVersion, s_uChunkVersion);
-        return false; }
+    ASURA_ASSERTF(false, "Unexpected chunk version found when reading \"Asura_EventAction_ContainerCollectionChangeInputState\" (found %d, current %d).", uVersion, s_uChunkVersion);
+    return false;
 }
 
 
