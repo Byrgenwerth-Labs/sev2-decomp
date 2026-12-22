@@ -856,8 +856,8 @@ Asura_Cutscene_Attachment_Corona::Asura_Cutscene_Attachment_Corona(Asura_Cutscen
 
 
 
+
 // match: 0x00D374D0
-// stop: incomplete: needs Animation/Asura_AnimationAttachment.h (class Asura_AnimationAttachment_Corona, off limits)
 void Asura_Cutscene_Attachment_Corona::HandleActiveStatusChange()
 {
     if (m_bActive)
@@ -877,23 +877,23 @@ void Asura_Cutscene_Attachment_Corona::HandleActiveStatusChange()
         Asura_Corona_System::SetFlag_DontFadeWithDistance(iHandle, true);
 
 
+        m_pxAnimationAttachment = new Asura_AnimationAttachment_Corona(iHandle, true);
+        if (m_uFlags & 2)
+        {
+            m_pxAnimationAttachment->SetMarkerPointOffset(m_xOffsetPos, m_xOffsetOrient);
+        }
 
 
 
+        m_pxAnimationAttachment->LinkAttachment(pxParentAnimation, m_xMarkerName.GetString(), false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
+    else if (m_pxAnimationAttachment)
+    {
+        m_pxAnimationAttachment->UnlinkAttachment();
+        Asura_Corona_System::DestroyCorona(m_pxAnimationAttachment->GetCoronaHandle());
+        delete m_pxAnimationAttachment;
+        m_pxAnimationAttachment = NULL;
     }
 }
 
