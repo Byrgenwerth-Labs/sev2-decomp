@@ -116,6 +116,7 @@ private:
 
 // pdbx: 0x23563, 1 bytes
 class Sniper2_HUD_ShotScoreTracker {
+    friend class Sniper2_Actor_HUDHandler; // guess: HUDHandler reads s_xQualifiedShotResult without the getter
 public:
     enum ShotLocation {
         SL_INVALID = 0,
