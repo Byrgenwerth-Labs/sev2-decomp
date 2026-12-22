@@ -680,7 +680,6 @@ public:
 
 
 
-
     // match: 0x014E9140
     static void SetIsHostingDedicatedServer(bool bIsDedicated) { s_bIsHostingDedicatedServer = bIsDedicated; }
 protected:
@@ -1857,6 +1856,7 @@ inline Asura_Lobby_ListEntry::Asura_Lobby_ListEntry()
 inline short Asura_Lobby_ListEntry::GetPing() const { return m_sPing; }
 // match: 0x01668710
 inline const Asura_Lobby_Attributes &Asura_Lobby_ListEntry::GetAttributes() const { return m_xAttributes; }
+
 
 
 
