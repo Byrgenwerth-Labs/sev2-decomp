@@ -108,41 +108,41 @@ const unsigned int g_uInvalidHash = Asura_GetHashID("Invalid");
 
 
 
+// vtable: 0x019A925C
+class CollectionsRingBufferTest : public Asura_UnitTest_Test {
+    typedef Asura_UnitTest_Test PARENT;
+public:
+    CollectionsRingBufferTest();
+protected:
+    virtual void PerformTest();
+};
 
+// vtable: 0x019A91D4
+class CollectionsFlagArrayTest : public Asura_UnitTest_Test {
+    typedef Asura_UnitTest_Test PARENT;
+public:
+    CollectionsFlagArrayTest();
+protected:
+    virtual void PerformTest();
+};
 
+// vtable: 0x019A91FC
+class CollectionsDynamicFlagArrayTest : public Asura_UnitTest_Test {
+    typedef Asura_UnitTest_Test PARENT;
+public:
+    CollectionsDynamicFlagArrayTest();
+protected:
+    virtual void PerformTest();
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// vtable: 0x019A922C
+class CollectionsWrapperFlagArrayTest : public Asura_UnitTest_Test {
+    typedef Asura_UnitTest_Test PARENT;
+public:
+    CollectionsWrapperFlagArrayTest();
+protected:
+    virtual void PerformTest();
+};
 
 
 
@@ -2070,1179 +2070,1179 @@ void CollectionsArrayWrapperTest::PerformTest() {
 
 
 
+// match: 0x01248930
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void CollectionsFlagArrayTest::PerformTest() {
 
+    {
+        Asura_Collection_BitSet<4> xBitSet;
+        xBitSet[0] = true;
+        xBitSet[1] = false;
+        xBitSet[2] = true;
+        xBitSet[3] = false;
 
 
+        ASURA_UNITTEST_CHECK_EQUAL(4, xBitSet.GetSize());
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[0]);
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[0]);
 
 
+        const bool bTestBitSet = xBitSet[2];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet);
 
 
+        Asura_Collection_BitSet<4> xBitSet2(xBitSet);
+        Asura_Collection_BitSet<4> xBitSet3;
+        xBitSet3 = xBitSet2;
 
+        ASURA_UNITTEST_CHECK_EQUAL(4, xBitSet3.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet3[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet3[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet3[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet3[0]);
+    }
 
 
 
+    {
+        Asura_Collection_BitSet<128> xBitSet;
+        xBitSet[31] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[32]);
 
+        const bool bTestBitSet = xBitSet[31];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet);
 
 
+        Asura_Collection_BitSet<128> xBitSet2;
+        xBitSet2[32] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet2.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet2[32]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[33]);
 
+        const bool bTestBitSet2 = xBitSet2[32];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet2);
 
 
+        Asura_Collection_BitSet<128> xBitSet3(xBitSet);
+        Asura_Collection_BitSet<128> xBitSet4;
+        xBitSet4 = xBitSet3;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet4.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[32]);
 
 
+        xBitSet4.SetAllBits(true);
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet4.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[32]);
 
+        xBitSet4.SetAllBits(false);
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet4.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[32]);
+    }
 
 
 
+    {
+        Asura_Collection_BitSet<128> xBitSetMOper_TRUE;
+        xBitSetMOper_TRUE.SetAllBits(true);
 
 
+        Asura_Collection_BitSet<128> xBitSetMOper_TEST;
 
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST ^= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetMOper_TEST[65]);
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST &= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST |= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST |= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
 
 
 
 
+        {
+            Asura_Collection_BitSet<40> xBitSetLS_1;
+            xBitSetLS_1.SetAllBits(false);
 
+            xBitSetLS_1[30] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[30]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[31]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[32]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[33]);
 
+            Asura_Collection_BitSet<41> xBitSetLS_2;
+            xBitSetLS_2.SetAllBits(false);
 
+            xBitSetLS_2[29] = true;
+            xBitSetLS_2[31] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[31]);
 
+            xBitSetLS_2 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[32]);
 
+            xBitSetLS_2 <<= 3;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[35]);
 
+            xBitSetLS_2 <<= 5;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[40]);
+        }
 
 
 
 
+        {
+            Asura_Collection_BitSet<40> xBitSetRS_1;
+            xBitSetRS_1.SetAllBits(false);
 
+            xBitSetRS_1[33] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[33]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[32]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[31]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[30]);
 
+            Asura_Collection_BitSet<41> xBitSetRS_2;
+            xBitSetRS_2.SetAllBits(false);
 
+            xBitSetRS_2[40] = true;
+            xBitSetRS_2[38] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[38]);
 
+            xBitSetRS_2 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[37]);
 
+            xBitSetRS_2 >>= 3;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[37]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[36]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[34]);
 
+            xBitSetRS_2 >>= 5;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[36]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[29]);
+        }
+    }
 
 
 
+    {
+        Asura_Collection_BitSet<128> xBitSetGOper_TRUE;
+        xBitSetGOper_TRUE.SetAllBits(true);
 
 
+        Asura_Collection_BitSet<128> xBitSetGOper_TEST;
 
 
+        Asura_Collection_BitSet<128> xBitSetGOper_RESULT;
 
 
 
+        xBitSetGOper_TEST.SetAllBits(false);
+        xBitSetGOper_TEST[65] = true;
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST ^ xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOper_RESULT[65]);
 
 
 
 
+        xBitSetGOper_TEST.SetAllBits(false);
+        xBitSetGOper_TEST[65] = true;
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST & xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper_RESULT[65]);
 
 
 
 
+        xBitSetGOper_TEST.SetAllBits(false);
+        xBitSetGOper_TEST[65] = true;
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST | xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper_RESULT[65]);
 
+        xBitSetGOper_TEST.SetAllBits(false);
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST | xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper_RESULT[65]);
 
 
 
+        {
+            Asura_Collection_BitSet<24> xBitSetGOper;
+            xBitSetGOper[2] = true;
+            xBitSetGOper[6] = true;
+            xBitSetGOper[13] = true;
+            xBitSetGOper[21] = true;
+            Asura_Collection_BitSet<24> xBitSetGOper2(xBitSetGOper);
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper == xBitSetGOper2);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOper != xBitSetGOper2);
 
+            xBitSetGOper[10] = true;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper != xBitSetGOper2);
 
+            Asura_Collection_BitSet<128> xBitSetGOperLarge;
+            xBitSetGOperLarge[5] = true;
+            xBitSetGOperLarge[50] = true;
+            xBitSetGOperLarge[78] = true;
+            xBitSetGOperLarge[113] = true;
+            Asura_Collection_BitSet<128> xBitSetGOperLarge2(xBitSetGOperLarge);
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOperLarge == xBitSetGOperLarge2);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOperLarge != xBitSetGOperLarge2);
 
+            xBitSetGOperLarge[60] = true;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOperLarge != xBitSetGOperLarge2);
+        }
 
 
+        {
+            Asura_Collection_BitSet<8> xBitSetGOper1;
+            Asura_Collection_BitSet<8> xBitSetGOper2;
+            Asura_Collection_BitSet<8> xBitSetGOper3;
 
+            xBitSetGOper1[0] = true;
+            xBitSetGOper1[1] = true;
+            xBitSetGOper1[2] = true;
+            xBitSetGOper1[3] = true;
 
+            xBitSetGOper2[4] = true;
+            xBitSetGOper2[5] = true;
+            xBitSetGOper2[6] = true;
+            xBitSetGOper2[7] = true;
 
+            xBitSetGOper3 = ~xBitSetGOper1;
 
+            bool bOppositesEqual = xBitSetGOper3 == xBitSetGOper2;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, bOppositesEqual);
 
+            Asura_Collection_BitSet<40> xBitSetGOper4;
+            Asura_Collection_BitSet<40> xBitSetGOper5;
+            Asura_Collection_BitSet<40> xBitSetGOper6;
 
+            for (int i = 0; i < 20; ++i) {
 
+                xBitSetGOper4[i] = true;
+            }
 
+            for (int i = 20; i < 40; ++i) {
 
+                xBitSetGOper5[i] = true;
+            }
 
+            xBitSetGOper6 = ~xBitSetGOper4;
 
+            bool bOppositesEqual2 = xBitSetGOper6 == xBitSetGOper5;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, bOppositesEqual2);
+        }
 
 
 
+        {
+            Asura_Collection_BitSet<50> xBitSetLS_Original;
+            xBitSetLS_Original[29] = true;
+            xBitSetLS_Original[31] = true;
 
+            Asura_Collection_BitSet<50> xBitSetLS_1(xBitSetLS_Original);
+            Asura_Collection_BitSet<50> xBitSetLS_2;
 
+            xBitSetLS_2.SetAllBits(false);
 
+            xBitSetLS_2 = xBitSetLS_1 << 1;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1 == xBitSetLS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[32]);
 
+            xBitSetLS_2 = xBitSetLS_1 << 5;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1 == xBitSetLS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[36]);
 
+            xBitSetLS_2 = xBitSetLS_1 << 15;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1 == xBitSetLS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[44]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[45]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[46]);
+        }
 
 
+        {
+            Asura_Collection_BitSet<50> xBitSetRS_Original;
+            xBitSetRS_Original[45] = true;
+            xBitSetRS_Original[43] = true;
 
+            Asura_Collection_BitSet<50> xBitSetRS_1(xBitSetRS_Original);
+            Asura_Collection_BitSet<50> xBitSetRS_2;
 
+            xBitSetRS_2.SetAllBits(false);
 
+            xBitSetRS_2 = xBitSetRS_1 >> 1;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1 == xBitSetRS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[44]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[43]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[42]);
 
+            xBitSetRS_2 = xBitSetRS_1 >> 5;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1 == xBitSetRS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[38]);
 
+            xBitSetRS_2 = xBitSetRS_1 >> 15;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1 == xBitSetRS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[28]);
+        }
+    }
+}
+// match: 0x012526F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void CollectionsDynamicFlagArrayTest::PerformTest() {
 
+    {
+        Asura_Collection_Dynamic_BitSet xBitSet(4);
+        xBitSet[0] = true;
+        xBitSet[1] = false;
+        xBitSet[2] = true;
+        xBitSet[3] = false;
 
 
+        ASURA_UNITTEST_CHECK_EQUAL(4, xBitSet.GetSize());
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[0]);
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[0]);
 
 
+        const bool bTestBitSet = xBitSet[2];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet);
 
 
+        Asura_Collection_Dynamic_BitSet xBitSet2(xBitSet);
+        Asura_Collection_Dynamic_BitSet xBitSet3;
+        xBitSet3 = xBitSet2;
 
+        ASURA_UNITTEST_CHECK_EQUAL(4, xBitSet3.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet3[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet3[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet3[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet3[0]);
 
+        xBitSet3.Reserve(100);
 
+        ASURA_UNITTEST_CHECK_EQUAL(100, xBitSet3.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet3[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet3[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet3[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet3[0]);
 
 
+        xBitSet3.Reset();
+        ASURA_UNITTEST_CHECK_EQUAL(0, xBitSet3.GetCapacity());
 
+    }
 
 
 
+    {
+        Asura_Collection_Dynamic_BitSet xBitSet(128);
 
+        xBitSet[31] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[32]);
 
+        const bool bTestBitSet = xBitSet[31];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet);
 
 
+        Asura_Collection_Dynamic_BitSet xBitSet2;
+        xBitSet2.Reserve(128);
 
+        xBitSet2[32] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet2.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet2[32]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[33]);
 
+        const bool bTestBitSet2 = xBitSet2[32];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet2);
 
 
+        Asura_Collection_Dynamic_BitSet xBitSet3(xBitSet);
+        Asura_Collection_Dynamic_BitSet xBitSet4;
+        xBitSet4 = xBitSet3;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet4.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[32]);
 
 
+        xBitSet4.SetAllBits(true);
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet4.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet4[32]);
 
+        xBitSet4.SetAllBits(false);
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet4.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet4[32]);
+    }
 
 
 
+    {
+        Asura_Collection_Dynamic_BitSet xBitSetMOper_TRUE(128);
+        xBitSetMOper_TRUE.SetAllBits(true);
 
 
+        Asura_Collection_Dynamic_BitSet xBitSetMOper_TEST(128);
 
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST ^= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetMOper_TEST[65]);
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST &= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST |= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST |= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
 
 
 
+        {
+            Asura_Collection_Dynamic_BitSet xBitSetLS_1(40);
 
+            xBitSetLS_1[30] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[30]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[31]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[32]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[33]);
 
+            Asura_Collection_BitSet<41> xBitSetLS_2;
+            xBitSetLS_2.SetAllBits(false);
 
+            xBitSetLS_2[29] = true;
+            xBitSetLS_2[31] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[31]);
 
+            xBitSetLS_2 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[32]);
 
+            xBitSetLS_2 <<= 3;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[35]);
 
+            xBitSetLS_2 <<= 5;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[40]);
+        }
 
 
 
+        {
+            Asura_Collection_Dynamic_BitSet xBitSetRS_1(40);
+            xBitSetRS_1.SetAllBits(false);
 
+            xBitSetRS_1[33] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[33]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[32]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[31]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[30]);
 
+            Asura_Collection_BitSet<41> xBitSetRS_2;
+            xBitSetRS_2.SetAllBits(false);
 
+            xBitSetRS_2[40] = true;
+            xBitSetRS_2[38] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[38]);
 
+            xBitSetRS_2 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[37]);
 
+            xBitSetRS_2 >>= 3;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[37]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[36]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[34]);
 
+            xBitSetRS_2 >>= 5;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[36]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[29]);
+        }
+    }
 
 
 
+    {
+        Asura_Collection_Dynamic_BitSet xBitSetGOper_TRUE(128);
+        xBitSetGOper_TRUE.SetAllBits(true);
 
 
+        Asura_Collection_Dynamic_BitSet xBitSetGOper_TEST(128);
 
 
+        Asura_Collection_Dynamic_BitSet xBitSetGOper_RESULT(128);
 
 
 
+        xBitSetGOper_TEST.SetAllBits(false);
+        xBitSetGOper_TEST[65] = true;
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST ^ xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOper_RESULT[65]);
 
 
 
 
+        xBitSetGOper_TEST.SetAllBits(false);
+        xBitSetGOper_TEST[65] = true;
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST & xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper_RESULT[65]);
 
 
 
 
+        xBitSetGOper_TEST.SetAllBits(false);
+        xBitSetGOper_TEST[65] = true;
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST | xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper_RESULT[65]);
 
+        xBitSetGOper_TEST.SetAllBits(false);
 
+        xBitSetGOper_RESULT.SetAllBits(false);
+        xBitSetGOper_RESULT = xBitSetGOper_TEST | xBitSetGOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper_RESULT[65]);
 
 
 
+        {
+            Asura_Collection_Dynamic_BitSet xBitSetGOper(24);
+            xBitSetGOper[2] = true;
+            xBitSetGOper[6] = true;
+            xBitSetGOper[13] = true;
+            xBitSetGOper[21] = true;
+            Asura_Collection_Dynamic_BitSet xBitSetGOper2(xBitSetGOper);
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper == xBitSetGOper2);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOper != xBitSetGOper2);
 
+            xBitSetGOper[10] = true;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper != xBitSetGOper2);
 
+            Asura_Collection_Dynamic_BitSet xBitSetGOperLarge(128);
+            xBitSetGOperLarge[5] = true;
+            xBitSetGOperLarge[50] = true;
+            xBitSetGOperLarge[78] = true;
+            xBitSetGOperLarge[113] = true;
+            Asura_Collection_Dynamic_BitSet xBitSetGOperLarge2(32);
+            xBitSetGOperLarge2 = xBitSetGOperLarge;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOperLarge == xBitSetGOperLarge2);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOperLarge != xBitSetGOperLarge2);
 
+            xBitSetGOperLarge[60] = true;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOperLarge != xBitSetGOperLarge2);
+        }
 
 
+        {
+            Asura_Collection_Dynamic_BitSet xBitSetGOper1(8);
+            Asura_Collection_Dynamic_BitSet xBitSetGOper2(8);
+            Asura_Collection_Dynamic_BitSet xBitSetGOper3(8);
 
+            xBitSetGOper1[0] = true;
+            xBitSetGOper1[1] = true;
+            xBitSetGOper1[2] = true;
+            xBitSetGOper1[3] = true;
 
+            xBitSetGOper2[4] = true;
+            xBitSetGOper2[5] = true;
+            xBitSetGOper2[6] = true;
+            xBitSetGOper2[7] = true;
 
+            xBitSetGOper3 = ~xBitSetGOper1;
 
+            bool bOppositesEqual = xBitSetGOper3 == xBitSetGOper2;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, bOppositesEqual);
 
+            Asura_Collection_Dynamic_BitSet xBitSetGOper4(40);
+            Asura_Collection_Dynamic_BitSet xBitSetGOper5(40);
+            Asura_Collection_Dynamic_BitSet xBitSetGOper6(40);
 
+            for (int i = 0; i < 20; ++i) {
 
+                xBitSetGOper4[i] = true;
+            }
 
+            for (int i = 20; i < 40; ++i) {
 
+                xBitSetGOper5[i] = true;
+            }
 
+            xBitSetGOper6 = ~xBitSetGOper4;
 
+            bool bOppositesEqual2 = xBitSetGOper6 == xBitSetGOper5;
 
+            ASURA_UNITTEST_CHECK_EQUAL(true, bOppositesEqual2);
+        }
 
 
 
+        {
+            Asura_Collection_Dynamic_BitSet xBitSetLS_Original(50);
+            xBitSetLS_Original[29] = true;
+            xBitSetLS_Original[31] = true;
 
+            Asura_Collection_Dynamic_BitSet xBitSetLS_1(xBitSetLS_Original);
+            Asura_Collection_Dynamic_BitSet xBitSetLS_2(50);
 
+            xBitSetLS_2.SetAllBits(false);
 
+            xBitSetLS_2 = xBitSetLS_1 << 1;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1 == xBitSetLS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[32]);
 
+            xBitSetLS_2 = xBitSetLS_1 << 5;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1 == xBitSetLS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[36]);
 
+            xBitSetLS_2 = xBitSetLS_1 << 15;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1 == xBitSetLS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[44]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[45]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[46]);
+        }
 
 
+        {
+            Asura_Collection_Dynamic_BitSet xBitSetRS_Original(50);
+            xBitSetRS_Original[45] = true;
+            xBitSetRS_Original[43] = true;
 
+            Asura_Collection_Dynamic_BitSet xBitSetRS_1(xBitSetRS_Original);
+            Asura_Collection_Dynamic_BitSet xBitSetRS_2(50);
 
+            xBitSetRS_2.SetAllBits(false);
 
+            xBitSetRS_2 = xBitSetRS_1 >> 1;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1 == xBitSetRS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[44]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[43]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[42]);
 
+            xBitSetRS_2 = xBitSetRS_1 >> 5;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1 == xBitSetRS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[38]);
 
+            xBitSetRS_2 = xBitSetRS_1 >> 15;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1 == xBitSetRS_Original);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[28]);
+        }
+    }
+}
 
+// match: 0x0125C600
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void CollectionsWrapperFlagArrayTest::PerformTest() {
 
 
+    {
+        unsigned char uFlags = 0xff;
 
+        Asura_Collection_Wrapper_BitSet<unsigned char> xBitSet(&uFlags, 4);
 
+        xBitSet.SetAllBits(false);
 
+        ASURA_UNITTEST_CHECK_EQUAL(0xf0, uFlags);
 
+        unsigned char uFlags2 = 0xee;
+        Asura_Collection_Wrapper_BitSet<unsigned char> xBitSet2(&uFlags2, 4);
+        xBitSet2 = xBitSet;
+        ASURA_UNITTEST_CHECK_EQUAL(0xe0, uFlags2);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet == xBitSet2);
 
+        uFlags = 0;
 
+        xBitSet[0] = true;
+        xBitSet[1] = false;
+        xBitSet[2] = true;
+        xBitSet[3] = false;
 
 
+        ASURA_UNITTEST_CHECK_EQUAL(4, xBitSet.GetSize());
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[0]);
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[3]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[2]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[1]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[0]);
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, uFlags == 5);
 
 
+        const bool bTestBitSet = xBitSet[2];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet);
+    }
 
 
 
+    {
+        unsigned int uFlags[32];
+        Asura_Collection_Wrapper_BitSet<unsigned int> xBitSet(uFlags, 128);
+        xBitSet.SetAllBits(false);
 
+        xBitSet[31] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet[32]);
 
+        const bool bTestBitSet = xBitSet[31];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet);
 
 
+        unsigned int uFlags2[32];
+        Asura_Collection_Wrapper_BitSet<unsigned int> xBitSet2(uFlags2, 128);
+        xBitSet2.SetAllBits(false);
 
+        xBitSet2[32] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet2.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet2[32]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[33]);
 
+        const bool bTestBitSet2 = xBitSet2[32];
+        ASURA_UNITTEST_CHECK_EQUAL(true, bTestBitSet2);
 
 
+        xBitSet2.SetAllBits(true);
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet2.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet2[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet2[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSet2[32]);
 
+        xBitSet2.SetAllBits(false);
+        ASURA_UNITTEST_CHECK_EQUAL(128, xBitSet2.GetSize());
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[31]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[30]);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSet2[32]);
+    }
 
 
 
+    {
+        unsigned int uFlags[32];
+        Asura_Collection_Wrapper_BitSet<unsigned int> xBitSetMOper_TRUE(uFlags, 128);
+        xBitSetMOper_TRUE.SetAllBits(true);
 
 
+        unsigned int uFlags2[32];
+        Asura_Collection_Wrapper_BitSet<unsigned int> xBitSetMOper_TEST(uFlags2, 128);
 
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST ^= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetMOper_TEST[65]);
 
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST &= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
 
 
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST[65] = true;
+        xBitSetMOper_TEST |= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
+        xBitSetMOper_TEST.SetAllBits(false);
+        xBitSetMOper_TEST |= xBitSetMOper_TRUE;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetMOper_TEST[65]);
 
 
 
 
+        {
+            Asura_Collection_Wrapper_BitSet<unsigned int> xBitSetLS_1(uFlags, 40);
+            xBitSetMOper_TRUE.SetAllBits(false);
 
+            xBitSetLS_1[30] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[30]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[31]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[32]);
 
+            xBitSetLS_1 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_1[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_1[33]);
 
+            Asura_Collection_BitSet<41> xBitSetLS_2;
+            xBitSetLS_2.SetAllBits(false);
 
+            xBitSetLS_2[29] = true;
+            xBitSetLS_2[31] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[31]);
 
+            xBitSetLS_2 <<= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[29]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[32]);
 
+            xBitSetLS_2 <<= 3;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[35]);
 
+            xBitSetLS_2 <<= 5;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetLS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetLS_2[40]);
 
+        }
 
 
 
+        {
+            Asura_Collection_Wrapper_BitSet<unsigned int> xBitSetRS_1(uFlags, 40);
+            xBitSetRS_1.SetAllBits(false);
 
+            xBitSetRS_1[33] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[33]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[33]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[32]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[32]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[31]);
 
+            xBitSetRS_1 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_1[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_1[30]);
 
+            Asura_Collection_BitSet<41> xBitSetRS_2;
+            xBitSetRS_2.SetAllBits(false);
 
+            xBitSetRS_2[40] = true;
+            xBitSetRS_2[38] = true;
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[38]);
 
+            xBitSetRS_2 >>= 1;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[40]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[37]);
 
+            xBitSetRS_2 >>= 3;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[39]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[38]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[37]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[36]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[34]);
 
+            xBitSetRS_2 >>= 5;
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[36]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[35]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[34]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[31]);
+            ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[30]);
+            ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[29]);
+        }
+    }
 
 
 
 
 
+    {
+        unsigned char uFlags2[32];
+        Asura_Collection_Wrapper_BitSet<unsigned char> xBitSetGOper(uFlags2, 21);
+        xBitSetGOper.SetAllBits(false);
 
+        xBitSetGOper[2] = true;
+        xBitSetGOper[6] = true;
+        xBitSetGOper[13] = true;
+        xBitSetGOper[18] = true;
 
+        unsigned char uFlags3[32];
+        Asura_Collection_Wrapper_BitSet<unsigned char> xBitSetGOper2(uFlags3, 21);
+        xBitSetGOper2 = xBitSetGOper;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper == xBitSetGOper2);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOper != xBitSetGOper2);
 
+        xBitSetGOper[10] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOper != xBitSetGOper2);
 
+        unsigned int uFlags4[32];
+        Asura_Collection_Wrapper_BitSet<unsigned int> xBitSetGOperLarge(uFlags4, 128);
+        xBitSetGOperLarge.SetAllBits(false);
+        xBitSetGOperLarge[5] = true;
+        xBitSetGOperLarge[50] = true;
+        xBitSetGOperLarge[78] = true;
+        xBitSetGOperLarge[113] = true;
+        unsigned int uFlags5[32];
+        Asura_Collection_Wrapper_BitSet<unsigned int> xBitSetGOperLarge2(uFlags5, 128);
 
+        xBitSetGOperLarge2 = xBitSetGOperLarge;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOperLarge == xBitSetGOperLarge2);
+        ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetGOperLarge != xBitSetGOperLarge2);
 
+        xBitSetGOperLarge[60] = true;
 
+        ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetGOperLarge != xBitSetGOperLarge2);
+    }
 
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// vtable: 0x019A925C
-class CollectionsRingBufferTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    CollectionsRingBufferTest();
-protected:
-    virtual void PerformTest();
-};
 
 
 // match: 0x01264980
@@ -3414,6 +3414,21 @@ CollectionsHashTable_DeferredOpTest::CollectionsHashTable_DeferredOpTest() : PAR
 CollectionsArrayWrapperTest CollectionsArrayWrapperInstance;
 // match: 0x012E0990
 CollectionsArrayWrapperTest::CollectionsArrayWrapperTest() : PARENT("Collections: ArrayWrapper") {}
+
+// data: 0x01E5983C
+CollectionsFlagArrayTest CollectionsFlagArrayInstance;
+// match: 0x012E0AE0
+CollectionsFlagArrayTest::CollectionsFlagArrayTest() : PARENT("Collections: FlagArray") {}
+
+// data: 0x01E59854
+CollectionsDynamicFlagArrayTest CollectionsDynamicFlagArrayInstance;
+// match: 0x012E0C30
+CollectionsDynamicFlagArrayTest::CollectionsDynamicFlagArrayTest() : PARENT("Collections: DynamicFlagArray") {}
+
+// data: 0x01E5986C
+CollectionsWrapperFlagArrayTest CollectionsWrapperFlagArrayInstance;
+// match: 0x012E0D80
+CollectionsWrapperFlagArrayTest::CollectionsWrapperFlagArrayTest() : PARENT("Collections: WrapperFlagArray") {}
 
 // data: 0x01E59884
 CollectionsRingBufferTest CollectionsRingBufferInstance;
