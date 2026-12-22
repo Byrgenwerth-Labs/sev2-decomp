@@ -42,7 +42,7 @@ class Asura_Vector_2;
 
 
 // pdbx: 0x13C78, 48 bytes, vtable 0x0195ECDC
-
+// vtable: 0x0195ECDC
 class Asura_ContainerHeuristic_Base {
 public:
 
@@ -137,7 +137,7 @@ public:
     Asura_ContainerInstance_HeuristicScore(const unsigned int uGuid, const unsigned int uUniqueID, const unsigned int uScore, const bool bAlwaysCull) : m_uGuid(uGuid), m_uUniqueID(uUniqueID), m_uScore(uScore), m_bAlwaysCull(bAlwaysCull) { }
 
 
-
+    // match: 0x00EF37E0
     Asura_ContainerInstance_HeuristicScore(const Asura_ContainerInstance_HeuristicScore &xOther) : m_uGuid(xOther.m_uGuid), m_uUniqueID(xOther.m_uUniqueID), m_uScore(xOther.m_uScore), m_bAlwaysCull(xOther.m_bAlwaysCull) { }
 private:
     Asura_ContainerInstance_HeuristicScore();
@@ -256,19 +256,19 @@ public:
     static bool IsBaseClassification(const unsigned int uClassification, const Asura_ContainerInterface_ClientInstance &xInterface);
     static void DestroyClientInstance(Asura_ClientContainerInstance *pxInstance);
     static void DestroyServerInstance(Asura_ServerContainerInstance *pxInstance);
+    // match: 0x00F2AAC0
     static Asura_ResourceSet<Asura_Container,unsigned int,10> &GetSet() { return Asura_Container_System::s_xContainerSet; }
     // match: 0x00E9F900
     static bool IsDoingStateChange() { return Asura_Container_System::s_bDoingStateChange; }
     // match: 0x00B9F3F0
     static void SetDoingStateChange(bool bChanging) { Asura_Container_System::s_bDoingStateChange = bChanging; }
     static bool IsDoingActivate();
+    // match: 0x00ECDCF0
     static void SetDoingActivate(bool bActivating) { Asura_Container_System::s_bDoingActivate = bActivating; }
     static bool IsDoingDeactivate();
+    // match: 0x00ECDDF0
     static void SetDoingDeactivate(bool bDeactivating) { Asura_Container_System::s_bDoingDeactivate = bDeactivating; }
     static bool IsDoingCreate();
-
-
-
 
 
 
@@ -369,7 +369,7 @@ public:
 };
 
 // guess: Asura_ContainerHeuristic_CurrentCameraVisibility: out-of-line functions in Asura_Container_System.cpp (7)
-// pdbx: 0x1EE97, 72 bytes, vtable 0x0195ECF0
+// vtable: 0x0195ECF0
 class Asura_ContainerHeuristic_CurrentCameraVisibility : public Asura_ContainerHeuristic_Base {
 public:
     Asura_ContainerHeuristic_CurrentCameraVisibility();

@@ -17,7 +17,8 @@ public:
         delete m_pxCollisionBox;
     }
     void InitialiseFromBlueprint(const unsigned int uBlueprintHash);
-    const Asura_Collision_Box *GetCollisionBox() const { return m_pxCollisionBox; } // match: 0x01559460
+    // match: 0x01559460
+    const Asura_Collision_Box *GetCollisionBox() const { return m_pxCollisionBox; }
     Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const;
     static const Sniper2_Collision_Descriptor *GetDataByHash(const unsigned int uHash);
     static void Shutdown();

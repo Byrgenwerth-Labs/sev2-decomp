@@ -20,7 +20,8 @@ public:
     virtual void OnDeath(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
     void MakeExplosion();
     void SetOwnerGuid(unsigned int uGuid);
-    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; } // match: 0x01563AC0
+    // match: 0x01563AC0
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     unsigned int GetPlayerWhoDestroyedThisTrap();
     bool WasTrapShot();
     // match: 0x015CEA80
@@ -30,7 +31,8 @@ public:
     virtual void PostCreateInitialise() { CreatePlacementEffect(); }
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     static const Asura_Hashed_List<Sniper2_ClientEntity_Trap> *GetList();
-    static Sniper2_ClientEntity_Trap *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); } // match: 0x01563B00
+    // match: 0x01563B00
+    static Sniper2_ClientEntity_Trap *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
 protected:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
     virtual void CreatePlacementEffect() const; // vtable +0xB0
