@@ -195,8 +195,8 @@ static const unsigned int g_axLB6StatIDs[13] = {
 
 
 
+
 // match: 0x01679270
-// stop: CRC relocation CRC differs (0x0FFB6881 vs 0x50EF6AB3)
 unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard, unsigned int uColumn)
 {
 
@@ -207,10 +207,10 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
     }
 
     switch (uLeaderboard) {
-    case 0:
+    case 0: {
 
 
-        return g_axLB1StatIDs[uColumn];
+        return g_axLB1StatIDs[uColumn]; }
 
     case 1:
     case 2:
@@ -222,9 +222,9 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
     case 8:
     case 9:
     case 10:
-    case 11:
+    case 11: {
 
-        return g_axLB2StatIDs[uColumn];
+        return g_axLB2StatIDs[uColumn]; }
 
     case 12:
     case 13:
@@ -235,39 +235,39 @@ unsigned int Sniper2_Leaderboards::GetAssociatedStatID(unsigned int uLeaderboard
     case 18:
     case 19:
     case 20:
-    case 21:
+    case 21: {
 
-        return g_axLB3StatIDs[uColumn];
+        return g_axLB3StatIDs[uColumn]; }
 
     case 22:
     case 23:
-    case 24:
+    case 24: {
 
-        return g_axLB4StatIDs[uColumn];
+        return g_axLB4StatIDs[uColumn]; }
 
     case 25:
     case 26:
-    case 27:
+    case 27: {
 
-        return g_axLB5StatIDs[uColumn];
+        return g_axLB5StatIDs[uColumn]; }
 
     case 28:
     case 29:
-    case 30:
+    case 30: {
 
-        return g_axLB6StatIDs[uColumn];
-    }
+        return g_axLB6StatIDs[uColumn]; }
+    default: {
 
 
     ASURA_ASSERT(false, "unexpected leaderboard");
     return 0;
-
-
+    }
+    }
 }
 
 
+
 // match: 0x01679470
-// stop: CRC relocation CRC differs (0x1B3FAC2B vs 0x0DB26B41)
 unsigned int Sniper2_Leaderboards::GetStatResultById(unsigned int uStatID, unsigned int uPlayerID)
 {
     switch (uStatID) {
@@ -414,17 +414,17 @@ unsigned int Sniper2_Leaderboards::GetStatResultById(unsigned int uStatID, unsig
         return Sniper2_PlayerStats_System::GetLocalStats().GetStat(SNIPER2_SD_BESTPOINTS);
     case SNIPER2_STATID_CAREER_PARTSCOLLECTED:
         return Sniper2_PlayerStats_System::GetLocalStats().GetStat(SNIPER2_SD_PARTSCOLLECTED);
-    }
+    default: {
 
 
 
 
 
     ASURA_ASSERT(false, "stat ID not found");
-    return 0;
+    return 0; } }
 }
+
 // match: 0x01679E40
-// stop: CRC relocation CRC differs (0x8A643A48 vs 0x36DAC4C2)
 bool Sniper2_Leaderboards::IsAdditiveStat(unsigned int uStatID) {
     switch (uStatID) {
     case SNIPER2_STATID_KILLS:
@@ -442,17 +442,17 @@ bool Sniper2_Leaderboards::IsAdditiveStat(unsigned int uStatID) {
     case SNIPER2_STATID_PLAYER_REVIVALS:
     case SNIPER2_STATID_TIME_BONUS:
     case SNIPER2_STATID_EXPLOSIVES_PLACED:
-    case SNIPER2_STATID_EXPLOSIVES_SHOT:
-        return true;
+    case SNIPER2_STATID_EXPLOSIVES_SHOT: {
+        return true; }
 
     case SNIPER2_STATID_HIGHEST_MISSION_SCORE:
     case SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT:
     case SNIPER2_STATID_LONGEST_DISTANCE_SNIPER_SHOT:
     case SNIPER2_STATID_KILL_TO_DEATH_RATIO:
-    case SNIPER2_STATID_BOTTLES_SHOT:
-        return false;
-    default:
-        break;
+    case SNIPER2_STATID_BOTTLES_SHOT: {
+        return false; }
+
+
     }
 
 
