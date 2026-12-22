@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Sniper2_PhysicalObject_Messages.h"
-
+#include "Entity/PhysicalObject/Vehicle/PassengerCar/Sniper2_ServerVehicle_PassengerCar.h"
 class Asura_NetMsg;
 class Asura_Vector_3;
 class Sniper2_ServerEntity_Vehicle;
