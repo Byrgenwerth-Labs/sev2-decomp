@@ -448,8 +448,8 @@ void Asura_PFX_Particle_Source::Restart()
 
 
 
+
 // match: 0x011FCC30
-// stop: temp layout: only temporary slots shift (frame -0x10); the relocations are equal
 void Asura_PFX_Particle_Source::CreateParticle(float fReleaseTimer, bool bPlaySounds)
 {
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();

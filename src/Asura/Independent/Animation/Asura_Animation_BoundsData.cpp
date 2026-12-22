@@ -49,8 +49,8 @@ Asura_Animation_BoundsData::Asura_Animation_BoundsData()
     m_uTightBoundingSphereUpdateStamp = 0u;
     m_xObjectSpaceBB.Zero();
 }
+
 // match: 0x00B80570
-// stop: temp layout: $T wrap shifts 3 temporary slots (tool BLOCKED: no room above)
 void Asura_Animation_BoundsData::UpdateCoarseBoundingSphere(const Asura_Animation *pxAnim)
 {
     if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {

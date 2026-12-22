@@ -56,9 +56,9 @@ void SixtyFourBitOverflowTestsTest::PerformTest() {
 }
 // vtable: 0x019A5E48
 class SixtyFourBitSortTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
+// match: 0x01239B30
     SixtyFourBitSortTest() : PARENT("SixtyFourBit: Sort") {} protected: virtual void PerformTest(); };
-// data: 0x01E592E8
-SixtyFourBitClampToRangeTest SixtyFourBitClampToRangeInstance;
+
 
 // match: 0x01235730
 void SixtyFourBitMin_Max_TestsTest::PerformTest() {
@@ -107,8 +107,8 @@ void SixtyFourBitMin_Max_TestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK((0ULL - 1) == Asura_Maths::Max( 0ULL, (0ULL - 1) ));
 }
 
-
-
+// data: 0x01E592E8
+SixtyFourBitClampToRangeTest SixtyFourBitClampToRangeInstance;
 // match: 0x01238100
 void SixtyFourBitClampToRangeTest::PerformTest() {
     ASURA_UNITTEST_CHECK(3 == Asura_Maths::ClampToRange<int64>( 1LL ,3LL ,5LL));

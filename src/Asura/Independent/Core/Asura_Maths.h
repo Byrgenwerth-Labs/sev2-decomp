@@ -1870,8 +1870,8 @@ namespace Asura_Maths {
 extern const Asura_IntVector_2 ZeroIntVector2;
 }
 
+
 // match: 0x00FCE420
-// stop: SHARED REFERENT module-local LargeFloat copy (tool gap)
 inline void Asura_Bounding_Rectangle::Reset()
 {
     MinX = LargeFloat;

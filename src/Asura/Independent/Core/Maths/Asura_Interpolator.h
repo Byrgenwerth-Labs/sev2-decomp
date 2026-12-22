@@ -198,8 +198,8 @@ public:
         return Interpolate(xValue0, xValue1, Asura_Interpolate::GetCurveValue(fParametric, eCurveType));
     }
 protected:
-    virtual T InterpolateInternal() const
-    {
+    // match: 0x017C5070
+    virtual T InterpolateInternal() const {
         return Interpolate(this->m_xStartValue, this->m_xTargetValue, this->GetLambda());
     }
 };

@@ -367,9 +367,9 @@ Asura_DLC_Asset<T>::Asura_DLC_Asset()
 
 {
 }
+// match: 0x014E3690
 template <typename T>
-bool Asura_DLC_Asset<T>::AddAssetToList(T *pxAsset)
-{
+bool Asura_DLC_Asset<T>::AddAssetToList(T *pxAsset) {
     if (pxAsset) {
 
         const unsigned int uHash = pxAsset->GetHashID();

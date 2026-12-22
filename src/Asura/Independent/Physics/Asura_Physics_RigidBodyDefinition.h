@@ -173,8 +173,8 @@ public:
         fMaxRadius = Asura_Maths::Max(fMaxRadius, GetOBBHalfExtentsZ());
         return fMaxRadius;
     }
+
     // match: 0x010E5210
-    // stop: temp layout: $T wrap (12 slots)
     void GetSphereStackInfo(Asura_AVector3 &xAxis, float &fRadius) const
     {
         if (GetOBBHalfExtentsX() > GetOBBHalfExtentsY()) {
