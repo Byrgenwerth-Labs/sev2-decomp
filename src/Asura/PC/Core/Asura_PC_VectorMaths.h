@@ -1364,7 +1364,7 @@ public:
     float operator*(const Asura_AVector4 &) const;
     Asura_AVector4 operator/(const float) const;
     bool operator==(const Asura_AVector4 &) const;
-    bool ApproximatelyEquals(const Asura_AVector4 &, const float) const;
+    bool ApproximatelyEquals(const Asura_AVector4 &, const float = 0.000001f) const;
     bool operator!=(const Asura_AVector4 &) const;
     bool operator>=(const Asura_AVector4 &) const;
     bool operator<=(const Asura_AVector4 &) const;
@@ -1431,7 +1431,7 @@ public:
     void operator*=(const float);
     void operator/=(const float);
     bool operator==(const Asura_AMatrix4x4 &) const;
-    bool ApproximatelyEquals(const Asura_AMatrix4x4 &, float) const;
+    bool ApproximatelyEquals(const Asura_AMatrix4x4 &, float = 0.000001f) const;
     bool operator!=(const Asura_AMatrix4x4 &) const;
     float GetElement(const unsigned int, const unsigned int) const;
     void SetElement(const unsigned int, const unsigned int, const float);

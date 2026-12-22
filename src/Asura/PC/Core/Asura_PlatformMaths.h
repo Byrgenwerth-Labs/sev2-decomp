@@ -956,21 +956,21 @@ inline void Asura_Quat::Invert()
     y = -y;
     z = -z;
 }
-
-
-
-
-
+// match: 0x00BAAFF0
+inline Asura_Quat Asura_Quat::operator*(float f) const
+{
+    return Asura_Quat(x * f, y * f, z * f, w * f);
+}
 // match: 0x0131BAA0
 inline Asura_Quat Asura_Quat::operator-() const
 {
     return Asura_Quat(-x, -y, -z, -w);
 }
-
-
-
-
-
+// match: 0x00BAB0B0
+inline Asura_Quat Asura_Quat::operator+(const Asura_Quat &q) const
+{
+    return Asura_Quat(x + q.x, y + q.y, z + q.z, w + q.w);
+}
 // match: 0x00BD0300
 inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) const
 {
@@ -1193,11 +1193,11 @@ inline void Asura_Quat::Normalise()
         w *= rm;
     }
 }
-
-
-
-
-
+// match: 0x00BAB2C0
+inline float Asura_Quat::Dot(const Asura_Quat &q2) const
+{
+    return x * q2.x + y * q2.y + z * q2.z + w * q2.w;
+}
 
 // match: 0x00BAAC70
 inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2, float l)
@@ -1242,16 +1242,16 @@ inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2
     Normalise();
 
 }
+// match: 0x00BAD630
+inline void Asura_Quat::NLerp(const Asura_Quat &xInput1, const Asura_Quat &xInput2, float fDist)
+{
 
 
-
-
-
-
-
-
-
-
+    float fCosOmega = xInput1.Dot(xInput2);
+    float fSign = fCosOmega >= 0.0f ? 1.0f : -1.0f;
+    *this = xInput1 * (1.0f - fDist) + xInput2 * (fDist * fSign);
+    Normalise();
+}
 
 
 
