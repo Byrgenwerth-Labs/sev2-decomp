@@ -345,8 +345,8 @@ void Asura_Animation::Initialise()
     InvalidateBonesUpdateFrameStamp();
 }
 // match: 0x00B70AE0
-Asura_Animation::~Asura_Animation()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_Animation::~Asura_Animation() {
     if (s_pfnProjectShutdownCallback)
     {
         s_pfnProjectShutdownCallback(this);
