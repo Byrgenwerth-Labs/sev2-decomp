@@ -2136,6 +2136,7 @@ void CalcCatmullRomTangent(const T &xP0, const T &xP1, const T &xP2, const T &xP
                 xP1 * (7.5f * fLerpSquared - 8.0f * fLerpValue + 0.5f) +
                 xP2 * (-7.5f * fLerpSquared + 7.0f * fLerpValue) +
                 xP3 * (1.5f * fLerpSquared - fLerpValue);
+
         } else {
 
             xOutput =
@@ -2144,26 +2145,25 @@ void CalcCatmullRomTangent(const T &xP0, const T &xP1, const T &xP2, const T &xP
                 xP2 * (-6.0f * fLerpSquared + 6.0f * fLerpValue) +
                 xP3 * (1.5f * fLerpSquared - fLerpValue);
         }
+
+    } else if (bStraightAfter) {
+
+        xOutput =
+            xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+            xP1 * (6.0f * fLerpSquared - 6.0f * fLerpValue) +
+            xP2 * (-6.0f * fLerpSquared + 5.0f * fLerpValue + 0.5f) +
+            xP3 * (1.5f * fLerpSquared - fLerpValue);
+
     } else {
-        if (bStraightAfter) {
 
-            xOutput =
-                xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
-                xP1 * (6.0f * fLerpSquared - 6.0f * fLerpValue) +
-                xP2 * (-6.0f * fLerpSquared + 5.0f * fLerpValue + 0.5f) +
-                xP3 * (1.5f * fLerpSquared - fLerpValue);
-        } else {
-
-            xOutput =
-                xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
-                xP1 * (4.5f * fLerpSquared - 5.0f * fLerpValue) +
-                xP2 * (-4.5f * fLerpSquared + 4.0f * fLerpValue + 0.5f) +
-                xP3 * (1.5f * fLerpSquared - fLerpValue);
-        }
+        xOutput =
+            xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+            xP1 * (4.5f * fLerpSquared - 5.0f * fLerpValue) +
+            xP2 * (-4.5f * fLerpSquared + 4.0f * fLerpValue + 0.5f) +
+            xP3 * (1.5f * fLerpSquared - fLerpValue);
     }
 }
 }
-
 
 
 

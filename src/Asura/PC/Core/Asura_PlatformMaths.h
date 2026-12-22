@@ -1564,13 +1564,14 @@ inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const As
 inline bool Asura_Bounding_Box::IntersectsSphere(const Asura_Vector_3 &centre, const float radius) const {
     if (MaxX >= centre.x - radius && centre.x + radius >= MinX &&
         MaxY >= centre.y - radius && centre.y + radius >= MinY &&
-        MaxZ >= centre.z - radius && centre.z + radius >= MinZ) {
+        MaxZ >= centre.z - radius && centre.z + radius >= MinZ)
 
         return true;
-    } else {
+    else
         return false;
-    }
 }
+
+
 
 
 
