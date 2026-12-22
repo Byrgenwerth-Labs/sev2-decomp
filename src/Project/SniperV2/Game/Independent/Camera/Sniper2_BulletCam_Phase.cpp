@@ -189,8 +189,8 @@ void Sniper2_BulletCam_Phase::InitialiseFromMainBlueprint(const Asura_Blueprint 
 
 
 
-
 // match: 0x0177C6D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_BulletCam_Phase::ValidateCameraPath(const Asura_Vector_3 &xInitialCamPos, const Asura_Vector_3 &xFinalCamPos, const Asura_Vector_3 &xLookAtTarget, const Sniper2_ClientEntity_PhysicalObject &xIgnoreEntity, Asura_Vector_3 &xAdjustedInitialPos, Asura_Vector_3 &xAdjustedFinalPos) const
 {
     xAdjustedInitialPos = xInitialCamPos;
@@ -717,9 +717,9 @@ void Sniper2_BulletCam_HitPhase::InitialiseFromMainBlueprint(const Asura_Bluepri
     ASURA_ASSERT(m_fImpactTime <= m_fExitTime, "Exit time must be no earlier than impact time, setting to the same.");
     m_fExitTime = Asura_Maths::Max<float>(m_fImpactTime, m_fExitTime);
 }
+
 // match: 0x0177F450
-void Sniper2_BulletCam_HitPhase::GenerateBulletPathThroughDamage()
-{
+void Sniper2_BulletCam_HitPhase::GenerateBulletPathThroughDamage() {
     const Asura_Vector_3 &xImpactPos = m_xOwner.GetCurrentSplineEndPos();
     Asura_Vector_3 xExitPos;
     bool bHasExit = m_xOwner.GetVictimExitWoundPosition(m_xOwner.GetCurrentVictimPathIndex(), xExitPos);
@@ -1142,8 +1142,8 @@ static float SetupTemporaryTrackingPath(const Sniper2_BulletPathNode *pxNodes, u
 }
 
 
+
 // match: 0x01781730
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_BulletCam_TravelPhase_Chase::Validate(const Sniper2_BulletPathNode *pxNodes, unsigned int uFirstRelevantNode, unsigned int uLastRelevantNode, bool bMPSync)
 {
     if (!PARENT::Validate(pxNodes, uFirstRelevantNode, uLastRelevantNode, bMPSync))

@@ -4573,8 +4573,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::CheckAndHandleWhizzBy(const Sniper2_C
 
 
 
+
 // match: 0x016D5AC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_InventoryWeapon_RangedWeapon::FindBulletImpact
 float Sniper2_InventoryWeapon_RangedWeapon::FindBulletImpact(Asura_Vector_3 &xPos, Asura_Vector_3 &xDirection, float fMaxRange, float *pfVelocity, Asura_LOS_OutputData *pxLastImpact, bool bPerformLOS) const
 {
