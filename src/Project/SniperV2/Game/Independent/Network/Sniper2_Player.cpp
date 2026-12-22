@@ -1259,9 +1259,9 @@ void Sniper2_Dynamic_Audio::Update()
 
 
 
-                Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Actor> xActorIter(Sniper2_ClientEntity_Actor::GetList(), true);
-                for (;
-                     !xActorIter.Done(); xActorIter.Next()) {
+                for (Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_Actor> xActorIter(Sniper2_ClientEntity_Actor::GetList(), true);
+                     !xActorIter.Done();
+                     xActorIter.Next()) {
 
                     const Sniper2_ClientEntity_Actor *pxActor = xActorIter.GetCurrent();
                     if (pxActor != NULL && !pxActor->IsDead() && !pxActor->IsIncapacitated() && !pxActor->IsAISniper()) {

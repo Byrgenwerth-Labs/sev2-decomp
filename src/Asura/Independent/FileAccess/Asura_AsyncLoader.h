@@ -85,10 +85,10 @@ inline void Asura_AsyncLoader::SetLoadingScreenEnabled(bool bEnabled) { Asura_As
 inline bool Asura_AsyncLoader::IsLoadingScreenEnabled() { return Asura_AsyncLoader::s_bLoadingScreenEnabled; }
 // match: 0x014E8740
 inline void Asura_AsyncLoader::SetLoadProgressWillBeRequired(bool bWillBeRequired) { Asura_AsyncLoader::s_bLoadProgressWillBeRequired = bWillBeRequired; }
-
-
-
-
+static const char *szASURA_RESOURCE_BANK_NAME_COMMON = "Common";
+static const char *szASURA_RESOURCE_BANK_NAME_FRONTEND = "Frontend";
+static const char *szASURA_RESOURCE_BANK_NAME_INGAME = "InGame";
+static const char *szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN = "LoadingScreen";
 
 // match: 0x014E8A70
 inline bool Asura_AsyncLoader::IsInactive() { return Asura_AsyncLoader::s_eState == ASURA_ASYNC_LOADING_INACTIVE; }
@@ -99,13 +99,13 @@ inline bool Asura_AsyncLoader::IsLoading() { return Asura_AsyncLoader::s_eState 
 inline bool Asura_AsyncLoader::IsAborting() { return Asura_AsyncLoader::s_bAbort; }
 // match: 0x014F13F0
 inline void Asura_AsyncLoader::ClearAbortFlag() { Asura_AsyncLoader::s_bAbort = false; }
-
-
-
-
-
-
-
-
+const unsigned int uASURA_RESOURCE_BANK_HASH_COMMON = 0xAF3F29EB; // guess: placement: this header is the only one all users of the four hashes read
+const unsigned int uASURA_RESOURCE_BANK_HASH_FRONTEND = 0xB5EC8E12;
+const unsigned int uASURA_RESOURCE_BANK_HASH_INGAME = 0xB96B3E97;
+const unsigned int uASURA_RESOURCE_BANK_HASH_LOADINGSCREEN = 0x51FFC4A8;
+const unsigned int uASURA_TEXTURE_RESETTABLE_GROUP_COMMON = 1;
+const unsigned int uASURA_TEXTURE_RESETTABLE_GROUP_FRONTEND = 3;
+const unsigned int uASURA_TEXTURE_RESETTABLE_GROUP_INGAME = 3;
+const unsigned int uASURA_TEXTURE_RESETTABLE_GROUP_LOADINGSCREEN = 5;
 // match: 0x014E8780
 inline void Asura_AsyncLoader::SetAutoFinish(bool bSet) { Asura_AsyncLoader::s_bAutoFinish = bSet; }

@@ -9,7 +9,7 @@
 #include "Actor/Sniper2_Actor_TaggingSystem.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_HashedList.h"
 #include "Core/Asura_Maths.h"
@@ -295,11 +295,11 @@ void Sniper2_Server::MessageHandler(const Asura_Message *pxMessage)
 
                     Sniper2_GUIMenu_MessageBox_Restart::GetInstance().Open(SNIPER2_RESTART_STATUS_RESPONSE, eAction);
                 }
-            default:;
+                break;
+            default:
+                break;
             }
         }
-
-
 
 
 

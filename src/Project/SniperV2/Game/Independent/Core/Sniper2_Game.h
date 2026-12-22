@@ -67,18 +67,18 @@ public:
     static void ContinueFromCheckPoint();
     static void ContinueToNextLevel();
     static void UpdateDisconnectionReason();
-
-
+    // match: 0x014F1770
+    static bool IsContinueToNextLevel() { return s_bContinueToNextLevel; }
     // match: 0x017BE730
     static int GetReasonForDisconnection() { return s_iNetworkDisconnectReason; }
     static void ClearReasonForDisconnection();
     static bool ShouldShowConnectionMenu();
     static bool IsInGame();
+
     // match: 0x017BF700
     static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
-    // match: 0x014F1770
-    static bool IsContinueToNextLevel() { return s_bContinueToNextLevel; }
-    static bool IsRestartFromCheckpoint() { return s_bCheckpointRestart; } // match: 0x01585620
+    // match: 0x01585620
+    static bool IsRestartFromCheckpoint() { return s_bCheckpointRestart; }
     // match: 0x0165D870
     static bool IsContinuingFromCheckpoint() { return s_bContinueFromCheckPoint; }
     // match: 0x0165B9C0

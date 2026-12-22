@@ -191,7 +191,7 @@ private:
 
 
 
-// pdbx: 0x235E7, 8 bytes
+
 class Sniper2_MsgData_PlayerConnected : public Asura_MsgData_PlayerConnected {
 public:
     bool GetPlayerReady() const;
@@ -206,7 +206,7 @@ private:
 };
 
 
-// pdbx: 0xB2D6, 8 bytes
+
 class Sniper2_PlayerLoadout_Confirm {
 public:
 
@@ -251,7 +251,7 @@ private:
 };
 
 // guess: Sniper2_Dynamic_Audio: out-of-line functions in Sniper2_Player.cpp (6)
-// pdbx: 0xB2BA, 8 bytes
+
 class Sniper2_Dynamic_Audio {
 public:
     void Initialise();

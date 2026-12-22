@@ -2,7 +2,7 @@
 
 #include "Collections/Deprecated/Asura_LinkList.h"
 #include "Core/Sniper2_Settings.h"
-#include "Network/Asura_Guid.h"
+
 class Asura_Chunk_Memory_Stream;
 class Asura_Message;
 class Sniper2_ServerEntity_PlayerInfo;
@@ -14,14 +14,14 @@ class Sniper2_ServerEntity_PlayerInfo;
 
 
 
-// guess: PDB constants of the start point blueprint and its parameters, kept here: adding them to Sniper2_Blueprint_HashIDs.h changes a VC9 $T temporary layout (Sniper2_Vertebrate_AnimationHandler.cpp)
-const unsigned int uSNIPER2_BP_TYPE_STARTPOINT = 0xA328FE6E;
-const unsigned int uSNIPER2_BP_BASE = 0x002E06D1;
-const unsigned int uSNIPER2_BP_TYPE_ACTOR_BLUEPRINT_HASH = 0x0585A9F5;
-const unsigned int uSNIPER2_BLUEPRINT_PARAM_STARTPOINT_STANCE = 0xCACDB730;
-const unsigned int uSNIPER2_BLUEPRINT_PARAM_STARTPOINT_PLAYER = 0xC53E9AE1;
 
-// 0x24CD7: 1 bytes, unique name VSniper2_Server@@, property 0x0236
+
+
+
+
+
+
+
 class Sniper2_Server {
 public:
     static void OnGameCoreInitialise();
@@ -73,10 +73,10 @@ private:
 
 
 
-    // 0x24CDA: 8 bytes, unique name UAwaitingInitialisationData@Sniper2_Server@@, property 0x0218
+
     struct AwaitingInitialisationData {
+
         // match: 0x0168CDC0
-        // Sniper2_Server::AwaitingInitialisationData::GetGuid
         unsigned int GetGuid() { return m_uClientGuid; }
         /* 0x0000 */ unsigned int m_uClientGuid;
         enum ClientAwaitingInitialisationState {
@@ -98,7 +98,7 @@ private:
     static bool s_bClientsInitialised;
 };
 
-// guess: sent by Sniper2_Player.cpp, handled by Sniper2_Server.cpp
+// guess: placement: of the headers its three users read (Sniper2_Player, Sniper2_Server, Sniper2_ServerEntity_Actor), the narrowest
 class Sniper2_Message_CreatePlayerActor {
 public:
     /* 0x0000 */ bool m_bRespawn;

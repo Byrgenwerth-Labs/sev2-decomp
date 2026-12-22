@@ -4,7 +4,7 @@
 #include "Camera/Sniper2_Actor_Camera.h"
 #include "Core/Asura_BitPacker.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
-const unsigned int uSNIPER2_BP_TYPE_BULLETCAM = 0x4B4DE38D; // guess: beside the class that reads blueprints of this type
+
 class Asura_AVector3;
 class Asura_Animation;
 class Asura_AnimationAttachment_ClientContainerInstance;

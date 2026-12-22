@@ -1,11 +1,11 @@
 #pragma once
 
+const unsigned int uSNIPER2_EVENT_LEVELCOMPLETE = 0x13E508BD; // guess: placement: the PDB lists the uSNIPER2_EVENT_ constants in the first object that reads this header
+
 class Sniper2_Rewards_System {
 public:
     static void Initialise();
     static void Update();
-
-
 
 
 

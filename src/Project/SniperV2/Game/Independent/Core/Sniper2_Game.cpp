@@ -32,16 +32,16 @@
 #include "Rewards/Sniper2_Rewards_System.h"
 #include "SpecialFX/Asura_FullScreenSFX_System.h"
 
-// guess: PDB constants (names and values) no header here declares yet, used only by this unit
-const unsigned int uASURA_RESOURCE_BANK_HASH_INGAME = 0xB96B3E97;
-const unsigned int uSNIPER2_BLUEPRINT_NAME_DIFFICULTY_MEDIUM = 0xBFBE8F75;
-const unsigned int uSNIPER2_BLUEPRINT_NAME_DIFFICULTY_HARD = 0x0030C0EB;
-const unsigned int uSNIPER2_MISSION_HASH_TUTORIAL = 0x047DF14F;
-const unsigned int uSNIPER2_BP_TYPE_DLC_LEVELS = 0x85253153;
-const unsigned int uSNIPER2_BP_PARAM_LOADOUT_UNLOCK = 0xF88556BB;
-const unsigned int uSNIPER2_EVENT_LEVELCOMPLETE = 0x13E508BD;
-const unsigned int uSNIPER2_CONFIRM_EXT = 0x4ADB4B8A;
+// guess: placement: the PDB lists these five together, right before this object's first constants, and no header it reads first can hold them
+const unsigned int uSNIPER2_LOADING_SCREEN_ID = 0x9BC258A5;
+const unsigned int uSNIPER2_LOADING_SCREEN_BACKGROUND_ID = 0xDD4A65EF;
 const unsigned int uSNIPER2_MSGBOX_RETURN_TO_LOBBY = 0x49AEEBAC;
+const unsigned int uSNIPER2_CONFIRM_EXT = 0x4ADB4B8A;
+const unsigned int uSNIPER2_MISSION_HASH_TUTORIAL = 0x047DF14F;
+
+
+
+
 
 
 
@@ -138,14 +138,14 @@ static const char *GetTextFromNDR(int iNetworkDisconnectReason)
 
 
 
-// data: 0x01A33C54
-static const char *szASURA_RESOURCE_BANK_NAME_COMMON = "Common";
-// data: 0x01A33C58
-static const char *szASURA_RESOURCE_BANK_NAME_FRONTEND = "Frontend";
-// data: 0x01A33C5C
-static const char *szASURA_RESOURCE_BANK_NAME_INGAME = "InGame";
-// data: 0x01A33C60
-static const char *szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN = "LoadingScreen";
+
+
+
+
+
+
+
+
 
 // match: 0x014EE740
 void Sniper2_Game::AddConsoleCmdsAndVars()
@@ -179,8 +179,8 @@ void Sniper2_Game::Initialise()
         s_xPlayerCheckpointData.Release();
     }
 }
+
 // match: 0x014EE930
-// stop: relocation CRC 0x5740BB06 vs 0x875F0B0A (bytes and referents exact; the target's case labels and jump table are one $LN later: an empty else or constant-false block after the switch, contents unknown)
 void Sniper2_Game::Update() {
     CheckForStateChange();
 
@@ -254,9 +254,9 @@ void Sniper2_Game::Update() {
 
 
 
-    ShouldShowConnectionMenu();
-
-
+    if (ShouldShowConnectionMenu())
+    { // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the labels count it
+    }
 
 
 
@@ -299,7 +299,7 @@ void Sniper2_Game::OnGameInviteAccepted()
 // match: 0x014EEB80
 void Sniper2_Game::OnGameInviteDeclined()
 {
-    Asura_NetLinkManager::SetInvitationPending(5);
+    Asura_NetLinkManager::SetInvitationPending(ASURA_NETLINK_NUM_TYPES);
 }
 // match: 0x014EEBD0
 void Sniper2_Game::UpdateObjectiveAndPlayerInfoForCheckpointSave()
@@ -482,7 +482,7 @@ void Sniper2_Game::EnterStateLoading()
 
 
 
-    Asura_AsyncLoader::BeginLoad(uASURA_RESOURCE_BANK_HASH_INGAME, szASURA_RESOURCE_BANK_NAME_INGAME, 3);
+    Asura_AsyncLoader::BeginLoad(uASURA_RESOURCE_BANK_HASH_INGAME, szASURA_RESOURCE_BANK_NAME_INGAME, uASURA_TEXTURE_RESETTABLE_GROUP_INGAME);
 
 
     if (!Sniper2_Settings::GetDifficultyBPAI())
@@ -1228,7 +1228,7 @@ void Sniper2_Game::ExitStateRestarting()
 void Sniper2_Game::EnterStateFinishingPlaying()
 {
     unsigned int uEndGameState = s_xMessageEndLevel.GetEndGameState();
-    bool bCompletedGame = uEndGameState != 3;
+    bool bCompletedGame = uEndGameState != SNIPER2_ENDGAME_LACKOFPLAYERS;
     bool bIsSuccess = s_xMessageEndLevel.GetIsSuccess();
     unsigned int uMessageHashID = s_xMessageEndLevel.GetTextHashID();
 
@@ -1685,9 +1685,9 @@ bool Sniper2_Game::ValidateNetworkConnection()
 
     if (Asura_Lobby_System::IsInitialised())
     {
-        bool bIsError = Asura_Lobby_System::GetErrorCode() != 0;
+        bool bIsError = Asura_Lobby_System::GetErrorCode() != ASURA_NDR_NOTDISCONNECTED;
 
-        if (bIsError && Asura_Lobby_System::GetErrorCode() == 2 && Sniper2_Settings::GetIsGameEnding())
+        if (bIsError && Asura_Lobby_System::GetErrorCode() == ASURA_NDR_SERVERQUIT && Sniper2_Settings::GetIsGameEnding())
         {
             bIsError = false;
         }
@@ -1839,15 +1839,15 @@ void Sniper2_Game::ReadPlayerCheckpointInfoFromStream(Asura_Chunk_Stream &xStrea
 }
 
 
+
 // match: 0x014F2570
-// stop: relocation CRC 0xA36285CE vs 0x5BF8EFFF (bytes and referents exact; the target's ucIgnore scope is 3 later and its jump tables one $LN later: an empty constant-condition block before the switch, contents unknown)
 void Sniper2_Game::Render()
 {
     Asura_Render::BeginFrame();
 
-    ShouldShowConnectionMenu();
-
-
+    if (ShouldShowConnectionMenu())
+    { // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the labels count it
+    }
 
 
 
