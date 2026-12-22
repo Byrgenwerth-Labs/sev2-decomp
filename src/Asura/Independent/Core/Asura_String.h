@@ -264,7 +264,7 @@ public:
     {
         AssignFrom(string);
     }
-    // addr: 0x00B8F9B0
+    // match: 0x00B8F9B0
     Asura_String(const char *string)
     {
         AssignFrom(string);

@@ -89,7 +89,8 @@ public:
     void SetRenderType(ASURA_PFX_RENDER_TYPE eRenderType);
     void SetForceRenderOnMainThread(bool bSet);
     void SetInvisibleByAttachment(bool bInvisible);
-    ASURA_PFX_RENDER_TYPE GetRenderType() const;
+    // match: 0x01214970
+    ASURA_PFX_RENDER_TYPE GetRenderType() const { return m_eRenderType; }
     // match: 0x011EB5E0
     unsigned int GetID() const { return m_uEffectID; }
     // match: 0x011EB620

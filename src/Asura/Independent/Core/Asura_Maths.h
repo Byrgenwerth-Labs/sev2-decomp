@@ -1343,23 +1343,23 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
         MaxZ = MinZ;
     }
 }
+// match: 0x011FF3D0
+// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; the target has the constant 1350 (Asura_Bounding_Box is at line 315 in shared PCH)
+inline void Asura_Bounding_Box::Scale(const float fScale)
+{
+    ASURA_ASSERT((fScale >= 0.0f), "Must scale by a +ve amount");
 
+    MinX *= fScale;
+    MinY *= fScale;
+    MinZ *= fScale;
 
-
-
-
-
-
-
-
-
-
-
-
+    MaxX *= fScale;
+    MaxY *= fScale;
+    MaxZ *= fScale;
+}
 // match: 0x00B78C70
 // stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Scale in-class at line 1361 (Asura_Bounding_Box is at line 315 in shared PCH)
-inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale)
-{
+inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale) {
     ASURA_ASSERT(((xScale[0] > 0.0f) && (xScale[1] > 0.0f) && (xScale[2] > 0.0f)), "Must scale by a +ve amount");
 
     MinX *= xScale[0];

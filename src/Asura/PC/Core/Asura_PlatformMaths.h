@@ -798,15 +798,15 @@ inline Asura_Euler_3::Asura_Euler_3(float x0, float y0, float z0)
     z = z0;
 }
 
-
-
-
-
-
-
-// match: 0x01319B30
-inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler)
+// match: 0x00F7FE10
+inline void Asura_Euler_3::operator+=(const Asura_Euler_3 &xEuler)
 {
+    x += xEuler.x;
+    y += xEuler.y;
+    z += xEuler.z;
+}
+// match: 0x01319B30
+inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler) {
     x -= xEuler.x;
     y -= xEuler.y;
     z -= xEuler.z;

@@ -52,7 +52,8 @@ public:
     float GetRange() const;
     bool IsBreadcrumb() const;
     bool CanActivateFromVolume(const Asura_Vector_3 &xPosition);
-    static Asura_ClientEntity_ObjectiveMarker *FindEntity(const unsigned int uGuid);
+    // match: 0x00E04290
+    static Asura_ClientEntity_ObjectiveMarker *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     static Asura_Hashed_List<Asura_ClientEntity_ObjectiveMarker> *GetList();
     typedef void __cdecl MarkerPositionUpdateCallback(Asura_ClientEntity_ObjectiveMarker &);
     static void SetPositionUpdateCallback(void (__cdecl *)(Asura_ClientEntity_ObjectiveMarker &));

@@ -30,7 +30,8 @@ public:
     static float GetDebugFontHeight();
     static void SetRenderParams(float fTime, unsigned int uCategory, bool bUseZbuffer);
     static unsigned int GetCurrentCategoryHash();
-    static void UseDefaultRenderParams();
+    // match: 0x00E87A50
+    static void UseDefaultRenderParams() { SetRenderParams(0.0f, 0, true); }
     static void DrawSphereWorld(const Asura_Vector_3 &xCentre, const float fRadius, const unsigned int uARGB, const unsigned int uNumSegments, const unsigned int uNumSlices);
     static void DrawCapsuleWorld(const Asura_Vector_3 &, const Asura_Vector_3 &, const float, const unsigned int);
     static void DrawCapsuleWorld(const Asura_AVector3 &, const Asura_Quat &, const Asura_AVector3 &, const unsigned int);
@@ -45,7 +46,6 @@ public:
     static void DrawCrossWorld(const Asura_Vector_3 &xPosition, const unsigned int uARGB, const float fSize);
     static void DrawCrossScreen(const Asura_Vector_2 &, const float, const unsigned int);
     static void DrawOBBWorld(const Asura_OBB &xOBB, const unsigned int uARGB);
-
     // match: 0x0115DC10
     static bool GetUseVectorFont() { return s_bUseVectorFont; }
     // match: 0x0115DC50

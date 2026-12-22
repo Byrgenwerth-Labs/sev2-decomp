@@ -383,7 +383,8 @@ public:
     unsigned int GetOwnerGuid() const { return s_uOwnerGuid; }
     // match: 0x016835C0
     unsigned int GetTagGuid() const { return m_uTagGuid; }
-    bool IsNewTag() const { return m_bIsNewTag; } // match: 0x01530FE0
+    // match: 0x01530FE0
+    bool IsNewTag() const { return m_bIsNewTag; }
     // match: 0x01683600
     bool WasTaggedByPlayer() const { return m_bTaggedByPlayer; }
     // match: 0x01683650
@@ -392,7 +393,6 @@ public:
     const Asura_Vector_3 &GetEnvironmentPosition() const { return m_xEnvironmentLookAtPosition; }
     // match: 0x01743460
     void SetEnvironmentPosition(Asura_Vector_3 xPosition) { m_xEnvironmentLookAtPosition = xPosition; }
-
     // match: 0x017434C0
     void SetEnvironmentDirection(Asura_Vector_3 xDirection) { m_xEnvironmentLookAtDirection = xDirection; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);

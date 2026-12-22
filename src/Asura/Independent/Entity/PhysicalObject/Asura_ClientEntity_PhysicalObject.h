@@ -81,10 +81,10 @@ public:
 
     // match: 0x00E10D00
     virtual Asura_Animation *GetAnimation() const { return m_xSkinInstance.GetAnimation(); } // vtable +0x48
-    const Asura_Skin_Instance &GetSkinInstance() const;
+    // match: 0x00E2A870
+    const Asura_Skin_Instance &GetSkinInstance() const { return m_xSkinInstance; }
     // match: 0x00E14FA0
     Asura_Skin_Instance &GetSkinInstance() { return m_xSkinInstance; }
-
 
 
 

@@ -55,13 +55,15 @@ public:
     bool HasContacts() const;
     bool HasConstraints() const;
     const Asura_AVector3 &GetForceEffect() const;
-    const Asura_AMatrix3x3 &GetOrientation() const;
+ // match: 0x00E310E0
+    const Asura_AMatrix3x3 &GetOrientation() const { return m_xBodyState.m_xOrientation; }
     const Asura_AVector3 &GetRenderingPosition() const;
  // match: 0x00EB9AE0
     const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; }
  // match: 0x010E6830
     const Asura_AVector3 &GetPreviousCentreOfMass() const { return m_xBodyState.m_xPreviousCentreOfMass; }
-    const Asura_AVector3 &GetCollisionMeshCentre() const;
+ // match: 0x00E31120
+    const Asura_AVector3 &GetCollisionMeshCentre() const { return m_xBodyState.m_xCentreOfMass; }
     Asura_AVector3 GetHalfExtents() const;
     unsigned int GetSupportFeature(Asura_AVector3 *pxSupportPoints, const Asura_AVector3 &xAxis) const;
  // match: 0x010E4E50
@@ -115,8 +117,6 @@ public:
     void SetUseOwnGravityDirection(bool bUseOwnGravityDirection);
     float GetElasticity() const;
     void SetElasticity(float fElasticity);
-    float GetFriction() const;
-    void SetFriction(float fFriction);
  // match: 0x010CFB20
     bool IsMeshDefinitionInvalid()
     {
@@ -127,6 +127,8 @@ public:
         }
         return m_pxDefinition == NULL;
     }
+    float GetFriction() const;
+    void SetFriction(float fFriction);
     float GetDrag() const;
     void SetDrag(float fDrag);
     float GetAngularDrag() const;
@@ -188,9 +190,11 @@ public:
     Asura_Physics_Island *GetIsland() { return m_pxIsland; }
  // match: 0x010CFC90
     void SetIsland(Asura_Physics_Island *pxIsland) { m_pxIsland = pxIsland; }
-    int GetHandle() const;
+    // match: 0x00E31160
+    int GetHandle() const { return m_iHandle; }
     void SetHandleToIgnore(int);
-    int GetHandleToIgnore() const;
+    // match: 0x00E311A0
+    int GetHandleToIgnore() const { return m_iHandleToIgnore; }
     void SetAssociatedEntityGuid(unsigned int uGuid);
  // match: 0x00D89C90
     unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
@@ -362,15 +366,11 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxExternallyControlledList;
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
     friend class Asura_TrackingHandlePool_Node<Asura_Physics_RigidBodyInstance>;
-
-
-
 public:
  // match: 0x010F9810
     void RemoveFromCurrentList()
     {
         if (m_pxNextInstance != NULL) {
-
             m_pxNextInstance->m_ppxPrevInstanceNextPointer = m_ppxPrevInstanceNextPointer;
         }
         ASURA_ASSERT(m_ppxPrevInstanceNextPointer, "Code bug: list error");

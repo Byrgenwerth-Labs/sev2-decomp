@@ -629,9 +629,9 @@ public:
     const void *GetAddress() const;
 
 
-
     void *GetEndAddress();
-    unsigned int GetMemorySize() const;
+    // match: 0x00E031E0
+    unsigned int GetMemorySize() const { return m_uSizeOfBlock; }
     unsigned char *TakeOwnershipOfMemory();
     // match: 0x00C72B30
     Asura_Chunk_Memory_Stream(const unsigned int uInitialSizeOfBlock, const bool bAllowResize) {
