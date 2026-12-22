@@ -516,7 +516,7 @@ public:
         // match: 0x00B577A0
         float GetCurrentMaxDistance() const { return m_fCurrentMaxDistance; }
     private:
-        OldFunctorWrapper &operator=(const OldFunctorWrapper &);
+
         T &m_xOldFunctor; Asura_Vector_3 m_xRayOrigin; Asura_Vector_3 m_xRayDirection; float m_fCurrentMaxDistance;
     };
     // match: 0x00B4E880
