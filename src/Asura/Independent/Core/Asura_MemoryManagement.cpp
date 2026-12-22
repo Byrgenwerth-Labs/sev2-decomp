@@ -406,42 +406,42 @@ public:
 
 
 
+
     // match: 0x00CCD9C0
-    // stop: relocation CRC only (0 bytes diff; ucIgnore scope)
     void Deallocate(void *pMem)
     {
         Asura_MemoryNodeMempool_Node *pxNode = m_pxHeadOfPoolList;
         Asura_MemoryNodeMempool_Node **ppxPrevious = &m_pxHeadOfPoolList;
+
         unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+
         while (pxNode != NULL) {
+
             if (pMem >= pxNode->m_pucMemoryPool && pMem < pxNode->m_pucMemoryPool + uPoolSize) {
-                unsigned int uOffset = static_cast<unsigned char *>(pMem) - pxNode->m_pucMemoryPool;
 
 
+                {
+                    unsigned int uOffset = static_cast<unsigned char *>(pMem) - pxNode->m_pucMemoryPool;
+                    ASURA_ASSERT((uOffset / m_uElementSize) * m_uElementSize == uOffset, "Pointer not on element boundary!");
+                }
 
 
-
-
-                ASURA_ASSERT((uOffset / m_uElementSize) * m_uElementSize == uOffset, "Pointer not on element boundary!");
                 pxNode->Deallocate(pMem);
+
                 if (pxNode->m_uNumberOfAllocatedBlocks == 0u) {
+
                     *ppxPrevious = pxNode->m_pxNextNode;
+
                     pxNode->m_pxNextNode = NULL;
+
                     Asura_MemoryNodeMempool_Node::Destroy(pxNode);
                 }
                 return;
             }
+
             ppxPrevious = &pxNode->m_pxNextNode;
             pxNode = pxNode->m_pxNextNode;
         }
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(false, "Element not found in memory pool!");
     }
