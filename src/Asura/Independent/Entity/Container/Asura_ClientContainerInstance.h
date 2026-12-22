@@ -56,10 +56,10 @@ class Asura_ShadowParameters;
 class Asura_Vector_2;
 class Asura_Vector_3;
 class Asura_WaypointBlockerLink;
-
-// pdbx: 0x127B7, 8 bytes, vtable 0x0191FC0C
+// vtable: 0x0191FC0C
 class Asura_Container_ClientFunctor : public Asura_Container_Functor {
 public:
+    // match: 0x00B9FFA0
     Asura_Container_ClientFunctor() { }
     virtual void Process(const Asura_ClientContainerInstance *) = 0; // vtable +0x08
 };

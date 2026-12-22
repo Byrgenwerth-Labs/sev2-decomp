@@ -25,7 +25,8 @@ public:
     bool IsUsed() const { return m_uReferenceCount != 0; }
     void TransformPosition(Asura_AVector3 &xPosition) const;
     void TransformOrientation(Asura_AMatrix3x3 &xOrient) const;
-    bool IsMoving() const;
+    // match: 0x01110120
+    bool IsMoving() const { return !m_xLastPosition.ApproximatelyEquals(m_xPosition); }
     void GetDisplacement(Asura_Vector_3 &xDisplacement) const;
 private:
     static Asura_Physics_RestFrame *s_pxHeadOfList;
@@ -44,7 +45,6 @@ private:
     /* 0x0084 */ unsigned int m_uReferenceCount;
     /* 0x0088 */ Asura_Physics_RestFrame *m_pxNext;
 };
-
 // guess: VelocityContact: read by 1 modules; narrowest common header (4 readers)
 // pdbx: 0x1CF30, 48 bytes
 class VelocityContact {

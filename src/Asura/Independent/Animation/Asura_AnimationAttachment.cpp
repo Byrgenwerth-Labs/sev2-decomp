@@ -171,7 +171,7 @@ bool Asura_AnimationAttachment::LinkAttachment(Asura_Animation *pxParentAnimatio
     }
     return false;
 }
-
+// match: 0x00B94E40
 void Asura_AnimationAttachment::UnlinkAttachment()
 {
     if (m_pxParentAnimation == NULL) {

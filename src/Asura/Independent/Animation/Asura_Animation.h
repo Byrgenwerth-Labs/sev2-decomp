@@ -185,17 +185,17 @@ public:
 
 
 
-
-    float GetTightBoundingSphereRadius() const;
-    float GetCoarseBoundingSphereRadius() const;
-    const Asura_Vector_3 &GetBoundingSphereCentre() const;
+    // match: 0x00B974E0
+    float GetTightBoundingSphereRadius() const { m_xBoundsData.UpdateTightBoundingSphere(this); return m_xBoundsData.GetTightBoundingSphereRadius(); }
+    float GetCoarseBoundingSphereRadius() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetCoarseBoundingSphereRadius(); } // match: 0x00B97670
     const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); } // match: 0x0154A320
+    const Asura_Vector_3 &GetBoundingSphereCentre() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetBoundingSphereCentre(); } // match: 0x00B97550
     void GetCoarseBoundingBox(Asura_Bounding_Box &xAABB);
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
     // match: 0x00B75A50
     bool GetVelocity(Asura_Vector_3 *pxOutput) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetVelocity(pxOutput); }
     bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
-    bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
+    bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const { m_xControllerData.UpdateVelocities(this); return m_xControllerData.GetMovementOffset(pxOutputPos, pxOutputQuat); } // match: 0x00B96830
     // match: 0x00BCEE00
     int GetFlagsForAllAnimsLastFrame() const { m_xControllerData.UpdateAnimFlags(this); return m_xControllerData.GetAnimFlagsForLastFrame(); }
 
@@ -586,9 +586,9 @@ protected:
 
 
 
-
-    void IncrementNumTimerUpdates();
-    unsigned int GetNumTimerUpdatesAtLastBoneUpdate() const;
+    // match: 0x011100D0
+    void IncrementNumTimerUpdates() { ++m_xControllerData.m_uTimerUpdateStamp; }
+    unsigned int GetNumTimerUpdatesAtLastBoneUpdate() const { return m_xControllerData.GetBonesUpdateStamp(); } // match: 0x00B96500
     // match: 0x00B72900
     void SetLastRenderedFrameStamp(unsigned int uFrame) { m_uLastRenderedFrameStamp = uFrame; }
     void DestroyAllControllers();

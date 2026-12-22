@@ -203,11 +203,11 @@ inline void Asura_Primitive_Render::DrawSphereWorld(const Asura_Vector_3 &xCentr
     {
         return;
     }
+
     const bool bWorldSpace = true;
     const bool bIgnoreZBuffer = !s_bUseZBuffer;
     Internal_AddSphere(bWorldSpace, bIgnoreZBuffer, xCentre, fRadius, uARGB, uNumSegments, uNumSlices);
 }
-
 
 
 
@@ -603,23 +603,23 @@ inline void Asura_Primitive_Render::DrawBoundingBoxWorld(const Asura_Bounding_Bo
 
 
 
+// match: 0x01110750
+inline void Asura_Primitive_Render::DrawCapsuleWorld(const Asura_AVector3 &xPosition, const Asura_AMatrix3x3 &xOrientation, const Asura_AVector3 &xExtents, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
 
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled)) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return;
+    }
+    Asura_Vector_3 xPos3(xPosition);
+    Asura_Vector_3 xExtents3(xExtents);
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Asura_Quat xQuat;
+    xQuat.FromMatrix(xOrientation);
+    Internal_AddCapsule(bWorldSpace, bIgnoreZBuffer, xPos3, xQuat, xExtents3, uARGB);
+}
 // match: 0x011730E0
 inline void Asura_Primitive_Render::DrawRectangleScreen(const Asura_Vector_2 &xStart, const Asura_Vector_2 &xEnd, const unsigned int uARGB)
 {
