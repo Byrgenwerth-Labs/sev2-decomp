@@ -471,9 +471,9 @@ public:
     float GetTurnAnimAngVelScale() const { return m_fTurnAnimAngVelScale; } // match: 0x01588390
     static void CreateConsoleVars();
     Asura_Vector_3 GetLastDamageImpulse() const;
-    void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const;
-    float GetCameraFOV() const;
-    static Sniper2_ClientEntity_Actor *FindEntity(unsigned int uGUID);
+    void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const; float GetCameraFOV() const;
+    // match: 0x0144AC50
+    static Sniper2_ClientEntity_Actor *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList();
     static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetRagdolledList();
     unsigned int GetDogTagThiefId() const;
@@ -899,6 +899,3 @@ public:
     /* 0x0010 */ Asura_OBB m_xTestBB;
     /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
 };
-
-// match: 0x0144AC50
-inline Sniper2_ClientEntity_Actor *Sniper2_ClientEntity_Actor::FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
