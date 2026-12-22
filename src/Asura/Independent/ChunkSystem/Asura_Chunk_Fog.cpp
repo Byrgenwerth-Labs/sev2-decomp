@@ -122,8 +122,8 @@ bool Asura_Chunk_Fog::Process(int iFileHandle) const
             Asura_Fog::SetInitialFogValueAtFarPlane(xData.fValueAtFarPlane);
             Asura_Fog::SetInitialSkyboxFogBlendFactor(xData.fSkyboxValue);
             Asura_Fog::SetInitialGraphFogPoint(xData.xGraphFogExtraPoint);
+            break;
         }
-        break;
 
     default:
         {

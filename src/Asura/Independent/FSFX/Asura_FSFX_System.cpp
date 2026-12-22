@@ -128,8 +128,8 @@ void Asura_FSFX_HandlerItem::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
                 const float fTime = Asura_Maths::Abs((fTarget - fVelocity) / fVelocity);
                 SetTarget(fTarget, fTime);
             }
+            break;
         }
-        break;
     case 2:
         {
             xStream >> m_fCurrentTime;
@@ -410,34 +410,34 @@ void Asura_FSFX_Handler::SetValue(const unsigned int uNameHash, const float fVal
     {
 
         ASURA_ASSERT(false, "Cant find FSFX template to SetValue()");
-        return;
-    }
-    Asura_FSFX_HandlerItem *pxItem = m_xTemplateContainer.GetData(uNameHash, true);
-    if (pxItem == NULL)
-    {
-        pxItem = m_xTemplateContainer.AddNode(uNameHash);
-        pxItem->SetViewport(pxTemplate->GetX(), pxTemplate->GetY(), pxTemplate->GetWidth(), pxTemplate->GetHeight());
-    }
-    if (fValue > 0.0f)
-    {
-        if (pxTemplate->IsEnvironmentalEffect())
-        {
-            ResetEnvironmentalTemplates(pxItem);
-        }
-    }
-    if (fTime == 0.0f)
-    {
-        pxItem->SetValue(fValue);
     }
     else
     {
-        pxItem->SetTarget(fValue, fTime);
+        Asura_FSFX_HandlerItem *pxItem = m_xTemplateContainer.GetData(uNameHash, true);
+
+        if (pxItem == NULL)
+        {
+            pxItem = m_xTemplateContainer.AddNode(uNameHash);
+            pxItem->SetViewport(pxTemplate->GetX(), pxTemplate->GetY(), pxTemplate->GetWidth(), pxTemplate->GetHeight());
+        }
+
+
+        if (fValue > 0.0f && pxTemplate->IsEnvironmentalEffect())
+        {
+
+            ResetEnvironmentalTemplates(pxItem);
+        }
+
+        if (fTime == 0.0f)
+        {
+            pxItem->SetValue(fValue);
+        }
+        else
+        {
+            pxItem->SetTarget(fValue, fTime);
+        }
     }
 }
-
-
-
-
 // match: 0x00F67670
 void Asura_FSFX_Handler::SetViewport(const unsigned int uNameHash, const float fX, const float fY, const float fWidth, const float fHeight)
 {
@@ -446,19 +446,19 @@ void Asura_FSFX_Handler::SetViewport(const unsigned int uNameHash, const float f
     {
 
         ASURA_ASSERT(false, "Cant find FSFX template to SetValue()");
-        return;
     }
-    Asura_FSFX_HandlerItem *pxItem = m_xTemplateContainer.GetData(uNameHash, true);
-    if (pxItem == NULL)
+    else
     {
-        pxItem = m_xTemplateContainer.AddNode(uNameHash);
-        pxItem->SetValue(0.0f);
+        Asura_FSFX_HandlerItem *pxItem = m_xTemplateContainer.GetData(uNameHash, true);
+
+        if (pxItem == NULL)
+        {
+            pxItem = m_xTemplateContainer.AddNode(uNameHash);
+            pxItem->SetValue(0.0f);
+        }
+        pxItem->SetViewport(fX, fY, fWidth, fHeight);
     }
-    pxItem->SetViewport(fX, fY, fWidth, fHeight);
 }
-
-
-
 
 // match: 0x00F677B0
 bool Asura_FSFX_Handler::GetValue(const unsigned int uNameHash, float &fReturnValue)
@@ -502,26 +502,26 @@ void Asura_FSFX_Handler::SetAttackSustainDecayValues(const unsigned int uNameHas
     {
 
         ASURA_ASSERT(false, "Cant find FSFX template to SetAttackSustainDecayValues()");
-        return;
     }
-    Asura_FSFX_HandlerItem *pxItem = m_xTemplateContainer.GetData(uNameHash, true);
-    if (pxItem == NULL)
+    else
     {
-        pxItem = m_xTemplateContainer.AddNode(uNameHash);
+        Asura_FSFX_HandlerItem *pxItem = m_xTemplateContainer.GetData(uNameHash, true);
+
+        if (pxItem == NULL)
+        {
+            pxItem = m_xTemplateContainer.AddNode(uNameHash);
+        }
+
+
+        if (pxTemplate->IsEnvironmentalEffect())
+        {
+
+            ResetEnvironmentalTemplates(pxItem);
+        }
+
+        pxItem->SetTargetAttackSustainDecay(fSustainValue, fReleaseValue, fAttackDuration, fSustainDuration, fDecayDuration);
     }
-    if (pxTemplate->IsEnvironmentalEffect())
-    {
-        ResetEnvironmentalTemplates(pxItem);
-    }
-    pxItem->SetTargetAttackSustainDecay(fSustainValue, fReleaseValue, fAttackDuration, fSustainDuration, fDecayDuration);
 }
-
-
-
-
-
-
-
 // match: 0x00F67C10
 void Asura_FSFX_Handler::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -541,8 +541,8 @@ void Asura_FSFX_Handler::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
                 (void)pxTemplate; // RULE-EXCEPTION: R17, PDB local pxTemplate is unused and triggers C4189 under -W4 -WX
                 m_xTemplateContainer.AddNode(uHash, xStream);
             }
+            break;
         }
-        break;
     default:
         {
 
@@ -858,21 +858,21 @@ void Asura_FSFX_System::Render()
     m_fY = 0.0f;
     m_fWidth = 1.0f;
     m_fHeight = 1.0f;
-
-    for (HandlerIterator xIterator(s_xHandlerContainer); !xIterator.Done(); xIterator.Next())
     {
-        Asura_FSFX_Handler **ppxHandler = xIterator.GetCurrent();
-        Asura_FSFX_Handler *pxHandler = (ppxHandler == NULL) ? NULL : *ppxHandler;
-        if (pxHandler != NULL)
+        for (HandlerIterator xIterator(s_xHandlerContainer); !xIterator.Done(); xIterator.Next())
         {
-            pxHandler->Render();
-            if (m_bPrintRenderedFSFX)
+            Asura_FSFX_Handler **ppxHandler = xIterator.GetCurrent();
+            Asura_FSFX_Handler *pxHandler = (ppxHandler == NULL) ? NULL : *ppxHandler;
+            if (pxHandler != NULL)
             {
-                pxHandler->PrintDebugInfo();
+                pxHandler->Render();
+                if (m_bPrintRenderedFSFX)
+                {
+                    pxHandler->PrintDebugInfo();
+                }
             }
         }
     }
-
     SetViewport(0.0f, 0.0f, 1.0f, 1.0f);
     Platform_EndRender();
 

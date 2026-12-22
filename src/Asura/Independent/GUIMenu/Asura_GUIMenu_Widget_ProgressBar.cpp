@@ -415,7 +415,6 @@ bool Asura_GUIMenu_Widget_ProgressBar::OnInit(const Asura_Message_GUIMenu_Notify
     return true;
 } // pdbx: the closing brace's line entry is line 417
 
-
 // match: 0x00FE5AC0
 // Asura_GUIMenu_Widget_ProgressBar::OnDeInit
 bool Asura_GUIMenu_Widget_ProgressBar::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -433,6 +432,7 @@ bool Asura_GUIMenu_Widget_ProgressBar::OnDeInit(const Asura_Message_GUIMenu_Noti
 bool Asura_GUIMenu_Widget_ProgressBar::OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
     bool bHandled = false;
+    float fFinalValue;
     if (pxMessage->uFromID != GetID()) {
         if (pxMessage->WidgetType == ASURA_GUIMENU_TYPEID_WIDGET_PROGRESSBAR) {
             switch ((pxMessage->uActionType >> 16) & 0xFFFF) {
@@ -440,7 +440,7 @@ bool Asura_GUIMenu_Widget_ProgressBar::OnDataChange(const Asura_Message_GUIMenu_
                 UpdateBarPos(pxMessage->uData / 100.0f);
                 break;
             case 2: {
-                float fFinalValue = ConvertToRange(m_fPosition);
+                fFinalValue = ConvertToRange(m_fPosition);
                 Asura_GUIMenu_System::DispatchMessageA(pxMessage->uFromID, GetID(), 1u, ASURA_GUIMENU_TYPEID_WIDGET_PROGRESSBAR, Asura_Maths::FloatToInt(fFinalValue * 100.0f));
                 break;
             }

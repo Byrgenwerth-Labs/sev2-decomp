@@ -294,9 +294,9 @@ float Asura_Frustum::GetBoundingSphere(Asura_Vector_3 &xCentre) const
         }
 
         xDifference = xCentre - Asura_Vector_3(fFarX, fFarY, m_fFarPlane);
+        return xDifference.Magnitude();
     }
 
-    return xDifference.Magnitude();
 }
 
 

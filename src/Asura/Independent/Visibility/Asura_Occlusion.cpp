@@ -711,15 +711,15 @@ bool Asura_OcclusionMap::TestAABB(const Asura_Bounding_Box &xAABB, bool bDoAccur
     Asura_Vector_3 xPoint;
     Asura_Bounding_Box xLocalAABB = xAABB;
     xLocalAABB.Grow(0.1f);
+    {
+        const float fAxisX = xAxis.x;
+        const float fAxisY = xAxis.y;
+        const float fAxisZ = xAxis.z;
 
-    const float fAxisX = xAxis.x;
-    const float fAxisY = xAxis.y;
-    const float fAxisZ = xAxis.z;
-
-    xPoint.x = (fAxisX >= 0.0f) ? xLocalAABB.MinX : xLocalAABB.MaxX;
-    xPoint.y = (fAxisY >= 0.0f) ? xLocalAABB.MinY : xLocalAABB.MaxY;
-    xPoint.z = (fAxisZ >= 0.0f) ? xLocalAABB.MinZ : xLocalAABB.MaxZ;
-
+        xPoint.x = (fAxisX >= 0.0f) ? xLocalAABB.MinX : xLocalAABB.MaxX;
+        xPoint.y = (fAxisY >= 0.0f) ? xLocalAABB.MinY : xLocalAABB.MaxY;
+        xPoint.z = (fAxisZ >= 0.0f) ? xLocalAABB.MinZ : xLocalAABB.MaxZ;
+    }
     float fZDistanceToAABB = (xPoint * xAxis) - m_fCameraPosDotDirection;
     if (fZDistanceToAABB <= fASURA_OCCLUSION_NEAR_Z_PLANE) {
         return true;
