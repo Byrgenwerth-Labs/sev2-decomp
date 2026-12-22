@@ -125,7 +125,8 @@ public:
     static void SetApproxUploadBandwidth(unsigned int uUploadBitsPerSec);
     static void SetApproxDownloadBandwidth(unsigned int uDownloadBitsPerSec);
     static void SetCurrentlyMeasuringBandwidth(bool);
-    static void RequestNewBandwidthTest();
+    // match: 0x010A2010
+    static void RequestNewBandwidthTest() { s_bNewBandwidthTestRequested = true; }
     static void ClearNewBandwidthTestRequest();
     static bool IsNewBandwidthTestRequested();
     static const char *GetStatusDebugText(const ASURA_NETLINK_STATUS *peState);
