@@ -25,7 +25,6 @@ enum ASURA_OBJECTIVE_STATE {
     ASURA_OBJECTIVE_SKIPPED = 4,
     ASURA_OBJECTIVE_NUM_STATES = 5,
 };
-
 static const unsigned int uASURA_OBJECTIVE_NUM_MARKERS = 8;
 // vtable: 0x0194FD90
 // pdbx: 0x11B20, 116 bytes, vtable 0x0194FD90
@@ -37,7 +36,8 @@ public:
     virtual ~Asura_ServerEntity_Objective();
     static Asura_Entity *Create(unsigned int uGuid);
     static void Create(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    static const Asura_Hashed_List<Asura_ServerEntity_Objective> *GetList();
+    // match: 0x014EEF40
+    static const Asura_Hashed_List<Asura_ServerEntity_Objective> *GetList() { return &s_xList; }
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     // match: 0x00E072B0
     virtual bool CanBeSavedToChunk() const { return true; }

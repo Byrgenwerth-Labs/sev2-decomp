@@ -86,7 +86,8 @@ public:
 
     // match: 0x01676250
     static void SetRecievedCheckpointData(bool bRecievedData) { s_bRecievedChecpointData = bRecievedData; }
-    static bool GetRecievedCheckpointData();
+    // match: 0x014EF550
+    static bool GetRecievedCheckpointData() { return s_bRecievedChecpointData; }
 private:
     static const unsigned int uCURRENT_OBJECTIVEINFO_CHUNK_VERSION;
     static const unsigned int uCURRENT_DIALOGUEEVENT_CHUNK_VERSION;
