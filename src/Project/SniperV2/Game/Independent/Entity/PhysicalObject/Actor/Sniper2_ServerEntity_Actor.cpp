@@ -251,7 +251,7 @@ public:
     Sniper2_ServerEntity_Actor *GetCurrent() { return m_xCurrent.GetCurrent(); } // match: 0x01590050
     void Restart() { m_xCurrent.Restart(); } // match: 0x015900A0
     bool Done() { return m_xCurrent.Done(); } // match: 0x015900F0
-private:
+
     /* 0x0000 */ Asura_Hashed_List_It<Sniper2_ServerEntity_Actor> m_xCurrent;
 };
 class ServerActorBVH_BBRetrievalWrapper {
