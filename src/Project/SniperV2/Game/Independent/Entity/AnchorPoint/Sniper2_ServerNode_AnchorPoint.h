@@ -3,6 +3,7 @@
 #include "Collections/Deprecated/Asura_List.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
 #include "Volume/Asura_Volume.h"
+#include "Volume/Asura_VolumeGroup.h"
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
@@ -12,7 +13,6 @@ class Asura_Quat;
 class Asura_Vector_3;
 class Asura_Volume;
 class Asura_VolumeGroup;
-
 // vtable: 0x019EE898
 class Sniper2_ServerEntity_AnchorPoint : public Asura_ServerEntity_Node {
 public:
