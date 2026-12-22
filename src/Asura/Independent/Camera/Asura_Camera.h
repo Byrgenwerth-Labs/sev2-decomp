@@ -391,13 +391,13 @@ public:
 
     // match: 0x00BBBBC0
     static unsigned int GetCameraIndex() { return s_uCameraIndex; }
+    // match: 0x00D8F550
     static const Asura_Frustum_Planes *GetFrustumPlanes() { return &s_pxCurrentCamera->m_xFrustum; }
     static bool IsSphereInFrustum(const Asura_Vector_3 &, const float);
     static bool IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &, const float, unsigned int);
     static bool IsAABBInFrustum(const Asura_Bounding_Box &, unsigned int &, unsigned int);
     static bool IsAABBInFrustum(const Asura_Bounding_Box &);
     static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
-
 
     static void GetUpVector(Asura_Vector_3 &);
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
@@ -583,4 +583,73 @@ inline bool Asura_Camera::IsSphereInFrustum(const Asura_Vector_3 &xCentre, const
     }
 
     return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D8F270
+inline bool Asura_Camera::IsAABBInFrustum(const Asura_Bounding_Box &xAABB, unsigned int &uOutClipMask, unsigned int uInClipMask)
+{
+    const Asura_Frustum_Planes *pxPlanes = GetFrustumPlanes();
+    Asura_Vector_3 xCentre = xAABB.CalculateCentre();
+    Asura_Vector_3 xHalfDiagonal = xAABB.GetMax() - xCentre;
+
+    uOutClipMask = 0;
+
+
+    uInClipMask &= 31;
+
+    unsigned int uPlaneBit = 1;
+    unsigned int uPlaneIndex = 0;
+
+    while (uPlaneBit <= uInClipMask)
+    {
+        if (uPlaneBit & uInClipMask)
+        {
+            const Asura_Frustum_Planes::Plane ePlane = static_cast<Asura_Frustum_Planes::Plane>(uPlaneIndex);
+            const float fCentreProjection = pxPlanes->GetPlaneConstant(ePlane) - xCentre * pxPlanes->GetPlaneNormal(ePlane);
+
+            const float fDiagonalProjection = xHalfDiagonal * pxPlanes->GetAbsPlaneNormal(ePlane);
+
+            if (fCentreProjection + fDiagonalProjection < 0.0f)
+            {
+
+                return false;
+            }
+
+
+            if (fCentreProjection - fDiagonalProjection < 0.0f) { uOutClipMask |= uPlaneBit; }
+        }
+
+        uPlaneBit += uPlaneBit;
+        ++uPlaneIndex;
+    }
+
+    return true;
 }

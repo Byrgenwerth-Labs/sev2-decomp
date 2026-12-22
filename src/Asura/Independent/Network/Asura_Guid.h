@@ -10,7 +10,7 @@ const unsigned int ASURA_GUID_CLIENT = 1u;
 const unsigned int ASURA_GUID_ALL_PLAYERS = 5u;
 const unsigned int ASURA_GUID_ALL_CLIENTMACHINES = 8u;
 const unsigned int ASURA_GUID_OTHER_PLAYERS_CLIENTMACHINES = 10u;
-
+#define ASURA_GUID_GAMECREATEDENTITY_START 10000000u // guess: a macro
 
 
 
