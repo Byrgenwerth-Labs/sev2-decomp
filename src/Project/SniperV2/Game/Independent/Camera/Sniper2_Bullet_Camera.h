@@ -4,7 +4,7 @@
 #include "Camera/Sniper2_Actor_Camera.h"
 #include "Core/Asura_BitPacker.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
-
+#include "Entity/Locations/Sniper2_ClientEntity_ViewPoint.h"
 class Asura_AVector3;
 class Asura_Animation;
 class Asura_AnimationAttachment_ClientContainerInstance;
