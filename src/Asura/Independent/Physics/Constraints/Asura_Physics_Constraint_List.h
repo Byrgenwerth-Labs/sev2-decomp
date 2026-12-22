@@ -29,12 +29,12 @@ public:
     typedef T DataType;
 
 
-
     // match: 0x0112FD50
     Asura_Physics_Constraint_ListNode(const T &xData) : m_xData(xData), m_pxNext(NULL), m_pxPrev(NULL) {}
     // match: 0x0112EE80
     T &GetData() { return m_xData; } // match: 0x0112EEC0
-    Asura_Physics_Constraint_ListNode<T> *GetNext() { return m_pxNext; } // match: 0x0112FDB0
+    // match: 0x0112FDB0
+    Asura_Physics_Constraint_ListNode<T> *GetNext() { return m_pxNext; }
     Asura_Physics_Constraint_ListNode<T> *GetPrev() { return m_pxPrev; }
     // match: 0x0112FDF0
     void SetNext(Asura_Physics_Constraint_ListNode<T> *const pxNext) { m_pxNext = pxNext; } // match: 0x0112FE40

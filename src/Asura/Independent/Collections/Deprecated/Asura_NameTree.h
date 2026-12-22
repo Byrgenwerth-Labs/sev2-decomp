@@ -34,7 +34,7 @@ public:
 
         Name = szName;
         Index = iIndex;
-    } // match: 0x00BB9DB0
+    }
     // match: 0x00BB9DB0
     ~Asura_NameTree_Node() {
     }

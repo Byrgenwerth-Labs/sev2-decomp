@@ -1,5 +1,4 @@
 #pragma once
-
 #include "Entity/Container/Asura_ContainerWrapper.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PickupObject.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
@@ -17,23 +16,34 @@ class Sniper2_Message_Pickup_ClientUpdate;
 class Sniper2_ClientEntity_Pickup : public Sniper2_ClientEntity_PhysicalObject, public Asura_ClientEntity_PickupObject {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
-    static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); } // match: 0x0154D860
+    // match: 0x0154D860
+    static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList() { return &s_xList; }
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    unsigned int GetAmmoBPHash() const { return m_uAmmoBlueprintHash; } // match: 0x0154C040
-    unsigned int GetItemBPHash() const { return m_uItemBlueprintHash; } // match: 0x0154C080
-    unsigned int GetWeaponBPHash() const { return m_uWeaponBlueprintHash; } // match: 0x0154C0C0
-    SNIPER2_PICKUP_TYPE GetPickupType() const { return m_ePickupType; } // match: 0x0154A470
-    SNIPER2_WEAPON_TYPE GetWeaponType() const { return m_eWeaponType; } // match: 0x0154A390
+    // match: 0x0154C040
+    unsigned int GetAmmoBPHash() const { return m_uAmmoBlueprintHash; }
+    // match: 0x0154C080
+    unsigned int GetItemBPHash() const { return m_uItemBlueprintHash; }
+    // match: 0x0154C0C0
+    unsigned int GetWeaponBPHash() const { return m_uWeaponBlueprintHash; }
+    // match: 0x0154A470
+    SNIPER2_PICKUP_TYPE GetPickupType() const { return m_ePickupType; }
+    // match: 0x0154A390
+    SNIPER2_WEAPON_TYPE GetWeaponType() const { return m_eWeaponType; }
     SNIPER2_PICKUP_ITEM_TYPE GetItemType() const;
-    unsigned int GetQuantity() const { return m_uQuantity; } // match: 0x01553D60
+    // match: 0x01553D60
+    unsigned int GetQuantity() const { return m_uQuantity; }
     int GetGoldIndex() const;
-    bool GetCollected() const { return m_bCollected; } // match: 0x0154A3D0
-    void SetCollected(bool bCollected) { m_bCollected = bCollected; } // match: 0x0154C100
-    bool IsCrate() const { return GetPickupType() == PICKUP_TYPE_CRATE; } // match: 0x0154A410
+    // match: 0x0154A3D0
+    bool GetCollected() const { return m_bCollected; }
+    // match: 0x0154C100
+    void SetCollected(bool bCollected) { m_bCollected = bCollected; }
+    // match: 0x0154A410
+    bool IsCrate() const { return GetPickupType() == PICKUP_TYPE_CRATE; }
     bool WasDropped() const { return m_bDropped; }
-    bool IsCosmetic() const { return m_bCosmetic; } // match: 0x0154A4B0
+    // match: 0x0154A4B0
+    bool IsCosmetic() const { return m_bCosmetic; }
     // match: 0x01553DA0
     unsigned int GetSoundEvent() const { return m_uPickUpSound; }
     // match: 0x0154D8C0

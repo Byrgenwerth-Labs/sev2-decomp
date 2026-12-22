@@ -1118,7 +1118,6 @@ void Asura_Hierarchy_Anim::Initialise()
 
 
 
-
 // match: 0x00BBC350
 Asura_Hierarchy_Anim::~Asura_Hierarchy_Anim()
 {
@@ -1128,7 +1127,8 @@ Asura_Hierarchy_Anim::~Asura_Hierarchy_Anim()
         }
     }
     Shutdown();
-} // match: 0x00BBC470
+}
+// match: 0x00BBC470
 void Asura_Hierarchy_Anim::Shutdown()
 {
     delete[] BoneAnims;
