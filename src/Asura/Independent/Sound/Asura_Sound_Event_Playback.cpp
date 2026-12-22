@@ -156,16 +156,16 @@ static void DumpControllers()
 {
     const char *szLogfile = "logfiles\\SoundEvents.txt";
     Asura_Mempool_ConstIterator xIterator(g_xSoundEventControllerMempool);
-    __Asura_LogfileOutput(szLogfile, " >> Start dump of sound event controllers \n\n ");
-    __Asura_LogfileOutput(szLogfile, "%d sound-event controllers present:\n", g_xSoundEventControllerMempool.GetNumAllocated());
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> Start dump of sound event controllers \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, "%d sound-event controllers present:\n", g_xSoundEventControllerMempool.GetNumAllocated());
     while (!xIterator.Done()) {
         const unsigned char *pucElement = xIterator.GetCurrent();
         const Asura_Sound_Event_Controller *pxController = reinterpret_cast<const Asura_Sound_Event_Controller *>(pucElement); // RULE-EXCEPTION: R4, Asura_Mempool_ConstIterator::GetCurrent returns raw const unsigned char * slot pointer
         const Asura_Sound_Event *pxEvent = pxController->GetEvent();
-        __Asura_LogfileOutput(szLogfile, "- %s\n", pxEvent->GetName());
+        ASURA_LOGFILE_OUTPUT(szLogfile, "- %s\n", pxEvent->GetName());
         xIterator.Next();
     }
-    __Asura_LogfileOutput(szLogfile, " >> End dump of sound event controllers \n\n ");
+    ASURA_LOGFILE_OUTPUT(szLogfile, " >> End dump of sound event controllers \n\n ");
 }
 
 
@@ -930,26 +930,41 @@ void Asura_Sound_Event_Controller::Shutdown()
 }
 
 
+
 // match: 0x011B7A70
-// stop: 100% byte-identical (0 bytes differ); internal ucIgnore scope and $LN label numbering differs (relocation CRC 0xAD91B40D vs 0x7E4C1C3A)
 void Asura_Sound_Event_Controller::Play(const Asura_Sound_Playable *pxPlayable, bool bGeneratePlayParams, const Asura_Sound_Event *pxEvent, Asura_Sound_Event_Instance *pxOwner)
 {
     if (pxPlayable == NULL) {
+
         return;
     }
+
     m_pxEvent = pxEvent;
     m_pxOwner = pxOwner;
+
     if (!m_bUseEventDuration && m_pxEvent->HasDuration()) {
+
+
         m_bUseEventDuration = true;
         m_fEventDurationLeft = m_pxEvent->GetRandomDuration();
     }
     m_bUseSampleDuration = false;
+
     if (bGeneratePlayParams) {
+
+
         m_xInitialPlayParams = m_xPlayParams;
         pxEvent->FillInPlayParams(m_xPlayParams);
+
+
         if (pxEvent->GetUsePostitionDelay() && pxOwner != NULL && pxOwner->GetUsePosition()) {
+
+
             for (unsigned int uListenerIdx = 0; uListenerIdx < Asura_Audio_System::GetNumberOfListeners(); ++uListenerIdx) {
+
+
                 if (Asura_Audio_System::IsListenerActive(uListenerIdx)) {
+
                     Asura_Vector_3 xDisplacement;
                     Asura_Audio_System::GetListenerPosition(&xDisplacement, NULL, uListenerIdx);
                     xDisplacement -= pxOwner->GetPosition();
@@ -960,93 +975,78 @@ void Asura_Sound_Event_Controller::Play(const Asura_Sound_Playable *pxPlayable, 
             }
         }
     }
+
     if (pxPlayable->IsEvent()) {
+
         pxEvent = static_cast<const Asura_Sound_Event *>(pxPlayable);
+
+
+
+
+
+
         if (pxEvent->GetPlaybackType() != ASURA_PT_SIMULTANEOUS && pxEvent->GetPlaybackType() != ASURA_PT_VARIABLE) {
+
             if (AllocateController(m_apxNextController[0])) {
+
+
                 m_apxNextController[0]->m_xPlayParams = m_xPlayParams;
                 m_apxNextController[0]->Play(pxEvent->GetPlayableSound(), true, pxEvent, pxOwner);
             }
+
         } else {
+
+
             for (unsigned int u = 0; u < pxEvent->GetNumPlayables(); ++u) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                 ASURA_ASSERT(u < uASURA_SOUND_EVENT_MAX_FOR_SIMULTANEOUS_PLAY, "too many events for simultaneous play");
                 if (u >= uASURA_SOUND_EVENT_MAX_FOR_SIMULTANEOUS_PLAY) {
+
                     break;
                 }
+
                 if (AllocateController(m_apxNextController[u])) {
+
                     m_apxNextController[u]->m_uCurrentItem = u;
                     m_apxNextController[u]->Play(pxEvent->GetPlayableSound(u), true, pxEvent, pxOwner);
                 }
             }
         }
+
         m_eState = ASEC_PLAYING;
         m_bActive = true;
-        return;
+
+    } else {
+
+        ASURA_ASSERT(pxPlayable->IsSample(), "must be a sample if not an event");
+        const Asura_Sound_Sample *pxSample = static_cast<const Asura_Sound_Sample *>(pxPlayable);
+
+
+        Asura_Sound_PlayParams xParams = m_xPlayParams;
+        pxPlayable->FillInPlayParams(xParams);
+
+        if (pxSample->m_fDuration != 0.0f) {
+
+            m_bUseSampleDuration = true;
+            m_fSampleDurationLeft = pxSample->m_fDuration;
+        }
+
+        if (m_pxEvent->GetPlaybackType() == ASURA_PT_VARIABLE) {
+
+            InitialiseVariablePlayback(&xParams, pxSample);
+        }
+
+        CreateSound(pxSample, pxSample->GetLooping(), xParams);
+
+
+        m_bActive = (m_iSoundSystemHandle != ASURA_INVALID_HANDLE);
+        if (m_bActive) {
+
+            pxOwner->AddPlayController(this);
+        }
     }
 
-
-
-
-
-    ASURA_ASSERT(pxPlayable->IsSample(), "must be a sample if not an event");
-    const Asura_Sound_Sample *pxSample = static_cast<const Asura_Sound_Sample *>(pxPlayable);
-    Asura_Sound_PlayParams xParams = m_xPlayParams;
-    pxPlayable->FillInPlayParams(xParams);
-    if (pxSample->m_fDuration != 0.0f) {
-        m_bUseSampleDuration = true;
-        m_fSampleDurationLeft = pxSample->m_fDuration;
-    }
-    if (m_pxEvent->GetPlaybackType() == ASURA_PT_VARIABLE) {
-        InitialiseVariablePlayback(&xParams, pxSample);
-    }
-    CreateSound(pxSample, pxSample->GetLooping(), xParams);
-    m_bActive = (m_iSoundSystemHandle != ASURA_INVALID_HANDLE);
-    if (m_bActive) {
-        pxOwner->AddPlayController(this);
-    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x011B82F0
 bool Asura_Sound_Event_Controller::Update(bool bMixerChanged)

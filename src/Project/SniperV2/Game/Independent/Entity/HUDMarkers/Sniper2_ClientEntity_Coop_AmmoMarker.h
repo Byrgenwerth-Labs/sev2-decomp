@@ -9,7 +9,7 @@ class Asura_Message;
 class Asura_Vector_3;
 // vtable: 0x019F0208
 // vtable: 0x019F0278
-// pdbx: 0x1225A, 128 bytes
+
 class Sniper2_ClientEntity_AmmoMarker : public Asura_Entity_Renderable {
 public:
     virtual ~Sniper2_ClientEntity_AmmoMarker();
@@ -31,8 +31,8 @@ private:
     static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> s_xList;
 public:
 
+
     // match: 0x0164B170
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
     virtual void Render() {
         ASURA_ASSERT(0, "Sniper2_ClientEntity_AmmoMarker::Render must be overriden if added to render list");
     }

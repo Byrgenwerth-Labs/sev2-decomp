@@ -550,8 +550,8 @@ void Asura_Sound_Mixer_System::UnmuteMaster()
         s_pxInstance->SetChanged();
     }
 }
+
 // match: 0x011C4FA0
-// stop: CRC: 100% byte-identical, internal ucIgnore scope numbering across 6 asserts differs (reloc CRC 0x303DA40A vs 0x1843754E)
 // Asura_Sound_Mixer_System::QueuePreset
 bool Asura_Sound_Mixer_System::QueuePreset(unsigned int uPreset, float fFadeInTimeOverride)
 {
@@ -560,115 +560,115 @@ bool Asura_Sound_Mixer_System::QueuePreset(unsigned int uPreset, float fFadeInTi
         ASURA_ASSERTF(s_pxInstance, "Preset 0x%x activate requested while SS2_Mixer inactive", uPreset);
         return false;
     }
+
+
     if (uPreset == uMIXER_HASHID_DEFAULT) {
-
-
 
         ASURA_ASSERT(uPreset != uMIXER_HASHID_DEFAULT, "Trying to queue default preset in mixer - illegal");
         return false;
     }
+
+
     const Asura_Sound_Mixer_Preset *pxNewPreset = FindPresetInternal(uPreset);
     if (!pxNewPreset) {
-
-
 
         ASURA_ASSERTF(pxNewPreset, "Couldn't find preset 0x%x in mixer system to queue", uPreset);
         return false;
     }
+
+
     unsigned int uOldTopPresetHash = s_pxTopPreset->m_uHashID;
+
+
     bool bSpaceInList = (&s_axPresetList[ASURA_SOUND_MIXER_LIST_SIZE - 1] != s_pxTopPreset);
+
+
     bool bReplace = false;
     unsigned int uInsertSpace = 0;
     while (uInsertSpace < ASURA_SOUND_MIXER_LIST_SIZE) {
-        if (s_axPresetList[uInsertSpace].m_uHashID == 0) {
-            break;
-        }
+
+
+        if (s_axPresetList[uInsertSpace].m_uHashID == 0) break;
         const Asura_Sound_Mixer_Preset *pxPreset = FindPresetInternal(s_axPresetList[uInsertSpace].m_uHashID);
         if (pxPreset) {
-            if (pxPreset->GetPriority() > pxNewPreset->GetPriority() && bSpaceInList) {
-                break;
-            }
+
+
+
+            if (pxPreset->GetPriority() > pxNewPreset->GetPriority() && bSpaceInList) break;
+
+
             if (pxPreset->GetLifeTime() != 0.0f && pxNewPreset->GetLifeTime() != 0.0f) {
+
                 bReplace = true;
                 break;
             }
+
         } else {
-
-
-
-
-
-
-
-
-
-
-
 
             ASURA_ASSERTF(false, "Couldn't find queued preset 0x%x in sound mixer, deleting reference from queue", s_axPresetList[uInsertSpace].m_uHashID);
             UnqueuePreset(s_axPresetList[uInsertSpace].m_uHashID, 0.0f);
         }
+
         ++uInsertSpace;
+
+
         if (uInsertSpace >= ASURA_SOUND_MIXER_LIST_SIZE) {
-
-
-
 
             ASURA_ASSERTF(false, "Out of mixer stack space! Preset 0x%x will not be applied. Consider increasing ASURA_SOUND_MIXER_LIST_SIZE.", uPreset);
             return false;
         }
     }
+
+
     unsigned int uTopPresetPosition = ASURA_SOUND_MIXER_LIST_SIZE - 1;
-    while (s_axPresetList[uTopPresetPosition].m_uHashID == 0) {
-        --uTopPresetPosition;
-    }
+    while (s_axPresetList[uTopPresetPosition].m_uHashID == 0) { --uTopPresetPosition; }
+
+
     if (!bReplace) {
+
         for (int i = uTopPresetPosition; i >= static_cast<int>(uInsertSpace); --i) {
+
             if (i < ASURA_SOUND_MIXER_LIST_SIZE - 1) {
+
                 s_axPresetList[i + 1] = s_axPresetList[i];
             }
         }
+
+
         ++uTopPresetPosition;
     }
+
+
     s_axPresetList[uInsertSpace].m_uHashID = uPreset;
     s_axPresetList[uInsertSpace].m_fExpiryTime = pxNewPreset->GetLifeTime();
     if (s_axPresetList[uInsertSpace].m_fExpiryTime > 0.0f) {
+
+
         if (pxNewPreset->GetFadeInTime() > 0.0f) {
+
             s_axPresetList[uInsertSpace].m_fExpiryTime += pxNewPreset->GetFadeInTime();
         }
         s_axPresetList[uInsertSpace].m_fExpiryTime += Asura_Timers::GetLocalScaledTime();
     }
+
+
     s_pxTopPreset = &s_axPresetList[uTopPresetPosition];
+
+
     if (uOldTopPresetHash != s_pxTopPreset->m_uHashID) {
+
         float fFadeInTime = (fFadeInTimeOverride >= 0.0f) ? fFadeInTimeOverride : pxNewPreset->GetFadeInTime();
         bool bResult = SetPresetInternal(uPreset, fFadeInTime);
         if (!bResult) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             ASURA_ASSERT(false, "Couldn't apply preset or preset doesn't exist");
             return false;
         }
     }
+
     return true;
 }
 // match: 0x011C5690
-// stop: CRC: 100% byte-identical, internal ucIgnore scope numbering across 6 asserts differs (reloc CRC 0xB44417FF vs 0x3D0C846B)
 bool Asura_Sound_Mixer_System::UnqueuePreset(unsigned int uPreset, float fFadeOutTimeOverride)
 {
     if (!s_pxInstance) {
@@ -676,44 +676,44 @@ bool Asura_Sound_Mixer_System::UnqueuePreset(unsigned int uPreset, float fFadeOu
         ASURA_ASSERTF(s_pxInstance, "Attempt to unqueue preset 0x%x while Asura_Sound_Mixer_System inactive", uPreset);
         return false;
     }
+
+
     if (uPreset == uMIXER_HASHID_DEFAULT) {
-
-
 
         ASURA_ASSERT(uPreset == uMIXER_HASHID_DEFAULT, "Trying to unqueue default preset in mixer - illegal");
         return false;
     }
+
+
     Asura_Sound_Mixer_Preset *pxPreset = FindPresetInternal(uPreset);
-
-
     ASURA_ASSERTF(pxPreset, "Can't find preset 0x%x in mixer system to unqueue", uPreset);
-    if (!pxPreset) {
-        return false;
-    }
+    if (!pxPreset) return false;
+
+
     unsigned int uOldTopPresetHash = s_pxTopPreset->m_uHashID;
+
+
     bool bFoundUnexpiredPreset = false;
     unsigned int uRemovalLoop = 0;
     while (uRemovalLoop < ASURA_SOUND_MIXER_LIST_SIZE) {
+
         if (s_axPresetList[uRemovalLoop].m_uHashID == uPreset) {
+
+
             if (s_axPresetList[uRemovalLoop].m_fExpiryTime > Asura_Timers::GetLocalScaledTime()) {
+
                 bFoundUnexpiredPreset = true;
+
             } else {
+
+
                 s_axPresetList[uRemovalLoop].Reset();
                 break;
             }
         }
+
         ++uRemovalLoop;
         if (uRemovalLoop >= ASURA_SOUND_MIXER_LIST_SIZE) {
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -721,46 +721,46 @@ bool Asura_Sound_Mixer_System::UnqueuePreset(unsigned int uPreset, float fFadeOu
             return false;
         }
     }
+
+
     while (uRemovalLoop + 1 < ASURA_SOUND_MIXER_LIST_SIZE && s_axPresetList[uRemovalLoop + 1].m_uHashID != 0) {
+
         s_axPresetList[uRemovalLoop] = s_axPresetList[uRemovalLoop + 1];
         s_axPresetList[uRemovalLoop + 1].Reset();
         ++uRemovalLoop;
     }
+
+
     s_pxTopPreset = &s_axPresetList[uRemovalLoop - 1];
+
+
     if (s_pxTopPreset->m_uHashID != uOldTopPresetHash) {
+
         float fFadeOutTime = (fFadeOutTimeOverride >= 0.0f) ? fFadeOutTimeOverride : 1.0f;
+
         if (fFadeOutTimeOverride < 0.0f) {
+
+
             Asura_Sound_Mixer_Preset *pxOldPreset = FindPresetInternal(uOldTopPresetHash);
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(pxOldPreset, "Couldn't find old top preset");
-            if (pxOldPreset) {
-                fFadeOutTime = pxOldPreset->GetFadeOutTime();
-            }
+            if (pxOldPreset) fFadeOutTime = pxOldPreset->GetFadeOutTime();
+
+
         }
         unsigned int uPresetToApply = 0;
         while (uPresetToApply < ASURA_SOUND_MIXER_LIST_SIZE && s_axPresetList[uPresetToApply].m_uHashID != 0) {
+
+
+
+
             bool bResult = SetPresetInternal(s_axPresetList[uPresetToApply].m_uHashID, fFadeOutTime);
-
-
-
-
             ASURA_ASSERT(bResult, "Preset applied in DeactivatePreset not found, this should be impossible");
             ++uPresetToApply;
         }
     }
+
     return true;
 }
-
 
 // match: 0x011C5BF0
 // Asura_Sound_Mixer_System::IsPresetQueued
@@ -866,172 +866,172 @@ bool Asura_Sound_Mixer_System::ChannelTreeCallback(unsigned int, Asura_Sound_Mix
     ++(*uUserData);
     return true;
 }
+
 // match: 0x011C6030
-// stop: CRC: 100% byte-identical, internal static/label numbering differs (reloc CRC 0xCAD8E378 vs 0x1E91DAF6)
 void Asura_Sound_Mixer_System::Debug_RenderInfo(const Asura_Vector_2 xTopLeft, const Asura_Vector_2 xBottomRight)
 {
-    if (!s_pxInstance) {
-        return;
-    }
+    if (!s_pxInstance) return;
+
     const int iStackNameMaxCharacters = 24;
+
     const unsigned int uMajorCol = Asura_Audio_Debug::GetColour1(1.0f);
     const unsigned int uMinorCol = Asura_Audio_Debug::GetColour2(1.0f);
+
     const float fDivStartX = xTopLeft.x;
     const float fDivEndX = xBottomRight.x - (Asura_Primitive_Render::GetDebugFontWidth() * 2.0f);
+
     Asura_Vector_2 xPos(xTopLeft);
+
+
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Preset Queue");
     float fDivY = xPos.y + Asura_Primitive_Render::GetDebugFontHeight() * 1.2f;
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
+
     xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
     xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+
     const int iFull = ASURA_SOUND_MIXER_LIST_SIZE - static_cast<int>((s_pxTopPreset - &s_axPresetList[0]) / (&s_axPresetList[1] - &s_axPresetList[0])) - 1;
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "%d of %d slots free", iFull, ASURA_SOUND_MIXER_LIST_SIZE);
+
     xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
     xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+
+
+
     unsigned int uDupCount = 0;
+
     for (int i = ASURA_SOUND_MIXER_LIST_SIZE - 1; i >= 0; --i) {
-        static char acPresetName[30];
+
+
         static char acPresetPriority[16];
         char acPresetTime[5];
         char acPresetDupCount[5];
         Asura_Mem::Set(acPresetTime, 0, sizeof(acPresetTime));
         Asura_Mem::Set(acPresetDupCount, 0, sizeof(acPresetDupCount));
+
         if (s_axPresetList[i].m_uHashID != 0) {
+
             const Asura_Sound_Mixer_Preset *pxPreset = FindPresetInternal(s_axPresetList[i].m_uHashID);
             if (pxPreset) {
+
                 if (pxPreset->GetLifeTime() > 0.0f) {
+
                     Asura_PrintfToBfr(acPresetTime, "%.1fs", sizeof(acPresetTime), true, Asura_Maths::FtoD(s_axPresetList[i].m_fExpiryTime - Asura_Timers::GetLocalScaledTime()));
-                } else {
-                    if (i > 0 && s_axPresetList[i].m_uHashID == s_axPresetList[i - 1].m_uHashID) {
-                        ++uDupCount;
-                        continue;
-                    } else if (uDupCount > 1) {
-                        Asura_PrintfToBfr(acPresetDupCount, "x%d", sizeof(acPresetDupCount), true, uDupCount);
-                        uDupCount = 1;
-                    }
+
+                } else if (i > 0 && s_axPresetList[i].m_uHashID == s_axPresetList[i - 1].m_uHashID) {
+
+                    ++uDupCount;
+                    continue;
+
+                } else if (uDupCount > 1) {
+
+
+                    Asura_PrintfToBfr(acPresetDupCount, "x%d", sizeof(acPresetDupCount), true, uDupCount);
+                    uDupCount = 1;
                 }
+
                 Asura_PrintfToBfr(acPresetPriority, "(Priority %d)", sizeof(acPresetPriority), true, pxPreset->GetPriority());
+
+                static char acPresetName[30];
                 Asura_PrintfToBfr(acPresetName, "%s", Asura_Maths::Min<int>(sizeof(acPresetName), iStackNameMaxCharacters), true, pxPreset->GetName());
                 int iNameLength = static_cast<int>(strlen(pxPreset->GetName()));
                 if (iNameLength >= iStackNameMaxCharacters) {
+
                     Asura_PrintfToBfr(acPresetName, "%s..", sizeof(acPresetName), true, acPresetName);
                 }
+
                 Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "%s %s %s %s", acPresetName, acPresetDupCount, acPresetPriority, acPresetTime);
             }
             xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
         }
     }
+
     xPos.y = xTopLeft.y + Asura_Primitive_Render::GetDebugFontHeight() * 11.0f;
+
+
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Mixer Channels");
     fDivY = xPos.y + Asura_Primitive_Render::GetDebugFontHeight() * 1.2f;
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
+
     xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
     xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+
+
     char szBuffer[32];
     const unsigned int uMaxNameChars = 12;
     const unsigned int uVolChars = 8;
+
     const float fStartY = xPos.y;
     unsigned int uRow = 0;
     const unsigned int uMaxRow = static_cast<unsigned int>((xBottomRight.y - fStartY) / Asura_Primitive_Render::GetDebugFontHeight());
+
     const Asura_Sound_Mixer_Preset *pxPreset = FindPresetInternal(s_pxTopPreset->m_uHashID);
+
     if (s_uChannelListSize != static_cast<unsigned int>(g_xMixerChannelTree.GetNumberOfNodes())) {
+
         if (s_ppxChannelList) {
+
             delete[] s_ppxChannelList;
             s_ppxChannelList = NULL;
         }
+
         s_uChannelListSize = g_xMixerChannelTree.GetNumberOfNodes();
-        if (s_uChannelListSize > 0) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            s_ppxChannelList = new Asura_Sound_Mixer_Channel *[s_uChannelListSize];
-        }
+        if (s_uChannelListSize > 0) { s_ppxChannelList = new Asura_Sound_Mixer_Channel *[s_uChannelListSize]; }
     }
+
     unsigned int uChannelCount = 0;
     g_xMixerChannelTree.Traverse(ChannelTreeCallback, &uChannelCount);
+
     for (unsigned int u = 0; u < uChannelCount; ++u) {
+
         const Asura_Sound_Mixer_Channel *pxChannel = s_ppxChannelList[u];
         if (pxChannel) {
+
             unsigned int uCol = uMinorCol;
             for (unsigned int m = 0; m < pxPreset->GetNumChannels(); ++m) {
-                if (pxPreset->GetChannel(m)) {
-                    if (pxPreset->GetChannel(m)->GetChannelHashID() == pxChannel->GetHashID()) {
-                        uCol = uMajorCol;
-                        break;
-                    }
+
+                if (pxPreset->GetChannel(m) && pxPreset->GetChannel(m)->GetChannelHashID() == pxChannel->GetHashID()) {
+
+                    uCol = uMajorCol;
+                    break;
                 }
             }
+
             Asura_PrintfToBfr(szBuffer, "%s", uMaxNameChars, true, pxChannel->GetName());
             Asura_Primitive_Render::DrawTextScreenAbs(xPos, uCol, szBuffer);
+
             const float fVolMaxWidth = Asura_Primitive_Render::GetDebugFontWidth() * static_cast<float>(uVolChars);
             const float fVolMarkWidth = Asura_Primitive_Render::GetDebugFontWidth() * static_cast<float>(uVolChars) * 0.75f;
             const float fVolWidth = pxChannel->GetCurrentVolume() * fVolMaxWidth * 0.75f;
+
             const float fVolOffset = Asura_Primitive_Render::GetDebugFontWidth() * static_cast<float>(uMaxNameChars + 1);
+
             Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x + fVolOffset, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fVolOffset + fVolMarkWidth, xPos.y + (Asura_Primitive_Render::GetDebugFontHeight() - 2.0f)), uMinorCol);
             Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x + fVolOffset + fVolMarkWidth + 1.0f, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fVolOffset + fVolMaxWidth, xPos.y + (Asura_Primitive_Render::GetDebugFontHeight() - 2.0f)), uMinorCol);
             Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x + fVolOffset, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fVolOffset + fVolWidth, xPos.y + (Asura_Primitive_Render::GetDebugFontHeight() - 2.0f)), uMajorCol);
+
             ++uRow;
             if (uRow == uMaxRow) {
+
                 if (xPos.x > xBottomRight.x + 1.0f) {
+
+
                     return;
                 }
                 uRow = 0;
                 xPos.y = fStartY;
                 xPos.x = xBottomRight.x - Asura_Primitive_Render::GetDebugFontWidth() * 23.0f;
+
             } else {
+
                 xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
             }
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1523,54 +1523,55 @@ Asura_Sound_Mixer_ChannelPreset::Asura_Sound_Mixer_ChannelPreset(const Asura_Sou
 
 
 
+
+
 // match: 0x011C8620
-// stop: CRC: 100% byte-identical, internal ucIgnore scope numbering differs (scope 3 vs 4; reloc CRC 0x106C5772 vs 0x267F0EA6)
-// Asura_Sound_Mixer_Preset::Asura_Sound_Mixer_Preset
 Asura_Sound_Mixer_Preset::Asura_Sound_Mixer_Preset(const char *szName)
-    : m_fMasterVolume(0.0f), m_xName(szName)
-
-
-
-
-
-
+    : m_fMasterVolume(0.0f),
+      m_xName(szName),
+      m_fFadeInTime(1.0f),
+      m_fFadeOutTime(1.0f),
+      m_fLifeTime(0.0f),
+      m_uDSPChain(0),
+      m_bUseSidechain(true)
 
 
 
 
 
 {
-    m_fFadeInTime = 1.0f; m_fFadeOutTime = 1.0f;
-    m_fLifeTime = 0.0f;
-    m_uDSPChain = 0;
-    m_bUseSidechain = true;
     m_uHashID = Asura_GetHashID(szName);
-    ASURA_ASSERT(!g_xMixerPresetTree.GetDataByHash(m_uHashID), "duplicate mixer preset entry");
-    g_xMixerPresetTree.AddNode(m_uHashID, this);
+
+
+
+    {
+        ASURA_ASSERT(!g_xMixerPresetTree.GetDataByHash(m_uHashID), "duplicate mixer preset entry");
+        g_xMixerPresetTree.AddNode(m_uHashID, this);
+    }
     m_ucPriority = (m_uHashID == uMIXER_HASHID_DEFAULT) ? 0 : 1;
 }
 // match: 0x011C87C0
-// stop: CRC: 100% byte-identical, internal ucIgnore scope numbering differs (reloc CRC 0x5C0F458F vs 0x333272F8)
 Asura_Sound_Mixer_Preset::~Asura_Sound_Mixer_Preset()
 {
+
     Reset();
 
 
 
 
 
-
-
-    ASURA_ASSERT(g_xMixerPresetTree.GetDataByHash(m_uHashID), "mixer preset not in tree");
-    if (g_bShuttingDown)
-        return;
-
-    bool bOK = g_xMixerPresetTree.DeleteNodeByHash(m_uHashID);
+    {
+        ASURA_ASSERT(g_xMixerPresetTree.GetDataByHash(m_uHashID), "mixer preset not in tree");
 
 
 
+        if (g_bShuttingDown) return;
 
-    ASURA_ASSERT(bOK, "failed to delete node from hash tree");
+
+
+        bool bOK = g_xMixerPresetTree.DeleteNodeByHash(m_uHashID);
+        ASURA_ASSERT(bOK, "failed to delete node from hash tree");
+    }
 }
 // match: 0x011C8920
 // Asura_Sound_Mixer_Preset::Reset

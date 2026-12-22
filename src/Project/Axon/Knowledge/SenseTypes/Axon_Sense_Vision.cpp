@@ -27,6 +27,9 @@
 
 
 
+
+
+
 // match: 0x01891030
 Axon_Sense_Vision::Axon_Sense_Vision(Axon_Knowledge_System<Axon_Knowledge> *pxKnowledgeSystem)
     : Axon_Sense<Axon_Knowledge>(pxKnowledgeSystem)
@@ -38,29 +41,27 @@ Axon_Sense_Vision::Axon_Sense_Vision(Axon_Knowledge_System<Axon_Knowledge> *pxKn
     , m_xVisionList(4, false)
 {
 }
-
 // match: 0x01891240
 Axon_Sense_Vision::~Axon_Sense_Vision()
 {
     DestroyAllKnowledge();
 }
-
 // match: 0x018912C0
-// stop: relocation CRC 0xD8629629 vs 0x0251851A (data CRC and all instructions/referents identical; ucIgnore scope 5 vs 6)
 void Axon_Sense_Vision::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uChunkVersion;
     xStream >> uChunkVersion;
 
+
+
     if (uChunkVersion > uCURRENT_CHUNK_VERSION) {
-
-
 
         ASURA_ASSERTF(false, "Axon_Sense_Vision::ReadFromChunkStream - unhandled chunk version (%u)", uChunkVersion);
         return;
     }
 
     if (uChunkVersion == 1) {
+
         xStream >> m_fRange;
         xStream >> m_fTanFovX;
         xStream >> m_fTanFovYUp;
@@ -69,46 +70,56 @@ void Axon_Sense_Vision::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
         int iNumKnowledgeEntries;
         xStream >> iNumKnowledgeEntries;
-
         for (int i = 0; i < iNumKnowledgeEntries; ++i) {
+
             Axon_Knowledge *pxKnowledge = m_pxKnowledgeSystem->CreateKnowledge();
             if (pxKnowledge != NULL) {
+
                 pxKnowledge->ReadFromChunkStream(xStream);
                 m_xVisionList.AddToList(pxKnowledge, true);
+
             } else {
+
                 return;
             }
         }
-        return;
     }
+    else if (uChunkVersion == 0) {
 
-    if (uChunkVersion == 0) {
         xStream >> m_fRangeModifier;
     }
 }
-
 // match: 0x01891510
 void Axon_Sense_Vision::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
+
+
+
+
     xStream << m_fRange;
     xStream << m_fTanFovX;
     xStream << m_fTanFovYUp;
     xStream << m_fTanFovYDown;
     xStream << m_fRangeModifier;
-    xStream << m_xVisionList.GetNumEntries();
 
+    xStream << m_xVisionList.GetNumEntries();
     for (Asura_Hashed_List_ConstIt<Axon_Knowledge> xKnowledgeIter(&m_xVisionList, true); !xKnowledgeIter.Done(); xKnowledgeIter.Next()) {
+
         xKnowledgeIter.GetCurrent()->WriteToChunkStream(xStream);
     }
 }
+
+
+
+
+
 
 // match: 0x01891690
 bool Axon_Sense_Vision::ShouldCullOnRange(const float fRange, const Asura_Vector_3 &xToEntity)
 {
     return (fRange > m_fRange * m_fRangeModifier);
 }
-
 // match: 0x01891710
 bool Axon_Sense_Vision::ShouldCullOnFOV(const float fRange, const Asura_Vector_3 &xToEntity)
 {
@@ -117,41 +128,57 @@ bool Axon_Sense_Vision::ShouldCullOnFOV(const float fRange, const Asura_Vector_3
     Asura_Vector_3 xLocalSpacePoint = xOrientMatrix.ApplyTranspose(xToEntity);
     return !IsPointInFrustum(xLocalSpacePoint);
 }
-
 // match: 0x01891830
 bool Axon_Sense_Vision::IsPointInFrustum(const Asura_Vector_3 &xPoint)
 {
+
+
+
+
+
     if (xPoint.z < 0.0f) {
+
         return false;
     }
+
 
     const float fZX = xPoint.z * m_fTanFovX;
     if ((xPoint.x - fZX > 0.0f) || (-xPoint.x - fZX > 0.0f)) {
+
         return false;
     }
 
+
     if (xPoint.y < 0.0f) {
+
+
         const float fZY = xPoint.z * m_fTanFovYUp;
         if (-xPoint.y - fZY > 0.0f) {
+
             return false;
         }
+
     } else {
+
+
         const float fZY = xPoint.z * m_fTanFovYDown;
         if (xPoint.y - fZY > 0.0f) {
+
             return false;
         }
     }
 
     return true;
 }
-
 // match: 0x01891980
 void Axon_Sense_Vision::DestroyAllKnowledge()
 {
     Asura_Hashed_List_Deleter_It<Axon_Knowledge> xVisionListIter(&m_xVisionList);
     while (!xVisionListIter.Done()) {
+
         Axon_Knowledge *pxToDelete = xVisionListIter.GetCurrent();
         if (pxToDelete != NULL) {
+
             xVisionListIter.DeleteCurrent();
             m_pxKnowledgeSystem->DestroyKnowledge(pxToDelete);
         }
