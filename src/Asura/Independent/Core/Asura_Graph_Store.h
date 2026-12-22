@@ -2,7 +2,7 @@
 
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_Graph.h"
-
+#include "Rendering/asura_colour.h"
 enum Asura_Graph_Type {
     ASURA_GRAPHTYPE_NULL = 0,
     ASURA_GRAPHTYPE_FLOAT = 1,
