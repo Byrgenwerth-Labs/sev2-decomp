@@ -7,7 +7,8 @@ public:
     float GetFarRange() const { return m_fFarRange; }
     // match: 0x0160AF30
     float GetNearRange() const { return m_fNearRange; }
-    float GetDamageAtNearRange() const;
+    // match: 0x00F25860
+    float GetDamageAtNearRange() const { return m_fDamageAtNearRange; }
     float GetDamageAtFarRange() const;
     // match: 0x0160AF70
     float GetImpulseAtNearRange() const { return m_fImpulseAtNearRange; }

@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetStateHash(unsigned int);
-    unsigned int GetStateHash() const;
+    // match: 0x00F24C10
+    unsigned int GetStateHash() const { return m_uStateHash; }
     unsigned int *GetStateHash();
 private:
     /* 0x0000 */ unsigned int m_uStateHash;

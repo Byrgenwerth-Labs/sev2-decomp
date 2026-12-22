@@ -940,19 +940,1368 @@ private:
     /* 0x0031 */ bool m_bIsToolsEntity;
     Asura_ContainerInterface_ClientInstance &operator=(const Asura_ContainerInterface_ClientInstance &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x0196381C
 class Asura_Container_ClientFunctor_GetBlockedLinks : public Asura_Container_ClientFunctor_NonConst {
 public:
     // match: 0x00F2C6F0
     Asura_Container_ClientFunctor_GetBlockedLinks(Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > &xLinks) : m_xLinks(xLinks), m_uEntityGuid(999u), m_uContainerUID(0xFFFFFFFF), m_pxPhysicsObject(NULL), m_pxVolumeGroup(NULL) { }
-    virtual void Process(Asura_ClientContainerInstance *pxEntry);
-    void VisitNode(unsigned int uWaypointIndex);
+    // match: 0x00F2C790
+    virtual void Process(Asura_ClientContainerInstance *pxEntry)
+    {
+        m_uEntityGuid = pxEntry->GetOwnerGuid();
+        m_uContainerUID = pxEntry->GetUniqueID();
+        m_pxPhysicsObject = NULL;
+        m_pxVolumeGroup = NULL;
+
+        if (pxEntry->GetClassification() == AsuraContainerClass_Mesh)
+        {
+            ProcessMesh(static_cast<const Asura_ClientContainerInstance_Mesh *>(pxEntry));
+        }
+        else if (pxEntry->GetClassification() == AsuraContainerClass_WaypointBlocker)
+        {
+            ProcessWaypointBlocker(static_cast<Asura_ClientContainerInstance_WaypointBlocker *>(pxEntry));
+        }
+    }
+
+    // match: 0x00F32D10
+    void VisitNode(unsigned int uWaypointIndex)
+    {
+        ASURA_ASSERT(m_pxPhysicsObject || m_pxVolumeGroup, "Expected Mesh or WaypointBlocker container element.");
+        if (m_pxPhysicsObject)
+        {
+            VisitNode_Mesh(uWaypointIndex);
+        }
+        else if (m_pxVolumeGroup)
+        {
+            VisitNode_WaypointBlocker(uWaypointIndex);
+        }
+    }
 protected:
-    void ProcessWaypointBlocker(Asura_ClientContainerInstance_WaypointBlocker *pxBlocker);
-    void ProcessMesh(const Asura_ClientContainerInstance_Mesh *pxMesh);
-    void AddLinkToBlock(unsigned int uUniqueID, unsigned int uWPID, unsigned int uLinkIndex);
-    void VisitNode_Mesh(unsigned int uWaypointIndex);
-    void VisitNode_WaypointBlocker(unsigned int uWaypointIndex);
+    // match: 0x00F2C860
+    void ProcessWaypointBlocker(Asura_ClientContainerInstance_WaypointBlocker *pxBlocker)
+    {
+        const Asura_Container_WaypointBlocker &xContainer = pxBlocker->GetContainer();
+        if (!xContainer.ShouldBlockWaypointLinks())
+        {
+            return;
+        }
+
+        const Asura_VolumeGroup &xVolumeGroup = pxBlocker->GetWorldSpaceVolumeGroup();
+
+
+        xVolumeGroup.GetEncompassingAABB(m_xEnclosingAABB);
+
+        Asura_Bounding_Box xEnlargedBB = m_xEnclosingAABB;
+        xEnlargedBB.Grow(Asura_AI_Navigation_System::GetMaxWaypointRadius() * 1.5f);
+
+
+        m_pxVolumeGroup = &xVolumeGroup;
+        Asura_AI_Navigation_System::SearchWaypoints(xEnlargedBB, *this);
+    }
+    // match: 0x00F2C9B0
+    void ProcessMesh(const Asura_ClientContainerInstance_Mesh *const pxMesh)
+    {
+        const Asura_Container_Mesh &xContainerMesh = pxMesh->GetContainer();
+        if (!xContainerMesh.ShouldBlockWaypointLinks() && !xContainerMesh.ShouldBlockWaypointLinksAtRuntime())
+        {
+            return;
+        }
+        if (xContainerMesh.HasNoCollisions())
+        {
+            return;
+        }
+
+        const Asura_Animation *const pxAnimation = pxMesh->GetAnimation();
+        if (!pxAnimation) return;
+
+        const Asura_Physics_Object *const pxPhysicsObject = pxMesh->GetPhysicsObject();
+        if (!pxPhysicsObject) return;
+
+        const Asura_Collision_Object *const pxCollObj = pxPhysicsObject->GetCollisionObject();
+        if (!pxCollObj) return;
+
+
+        Asura_Bounding_Box xEnlargedBB = pxPhysicsObject->GetBoundingBox();
+        xEnlargedBB.Grow(Asura_AI_Navigation_System::GetMaxWaypointRadius() * 1.5f);
+
+
+        m_pxPhysicsObject = pxPhysicsObject;
+        Asura_AI_Navigation_System::SearchWaypoints(xEnlargedBB, *this);
+    }
+    // match: 0x00F33240
+    void AddLinkToBlock(const unsigned int uUniqueID, const unsigned int uWPID, const unsigned int uLinkIndex)
+    {
+        Asura_WaypointBlockerLink xData;
+        xData.m_uUniqueID = uUniqueID;
+        xData.m_xLink.m_usWaypointIndex = static_cast<unsigned short>(uWPID);
+        xData.m_xLink.m_usConnectionIndex = static_cast<unsigned short>(uLinkIndex);
+
+        if (m_xLinks.IsFull())
+        {
+            unsigned int uNewSize = m_xLinks.GetSize() + 1;
+            m_xLinks.Reserve(uNewSize);
+        }
+
+        m_xLinks.Insert(xData);
+    }
+
+    // match: 0x00F32E00
+    void VisitNode_Mesh(unsigned int uWaypointIndex)
+    {
+        ASURA_ASSERT(m_pxPhysicsObject, "Null physics object!");
+        if (!m_pxPhysicsObject) return;
+
+        const Asura_AI_NavVertex *pxWP = Asura_AI_Navigation_System::GetWaypoint(uWaypointIndex);
+        ASURA_ASSERT(pxWP, "Null waypoint pointer!");
+        if (!pxWP) return;
+
+        for (unsigned int uLink = 0; uLink < pxWP->GetNumLinks(); uLink++)
+        {
+            const Asura_AI_NavConnection &xLink = pxWP->GetLink(uLink);
+            const unsigned int uTargetWPIndex = xLink.GetIndex();
+            const Asura_AI_NavVertex *pxTargetWP = Asura_AI_Navigation_System::GetWaypoint(uTargetWPIndex);
+            ASURA_ASSERT(pxTargetWP, "Null target waypoint");
+            if (!pxTargetWP) continue;
+
+            for (float fOffset = 0.0f; fOffset < 0.51f; fOffset += 0.5f)
+            {
+                Asura_Vector_3 xAlpha = pxWP->m_xPosition + pxWP->GetNormal() * fOffset;
+                xAlpha -= m_pxPhysicsObject->GetPosition();
+                xAlpha = m_pxPhysicsObject->GetOrientation().ApplyTranspose(xAlpha);
+
+                Asura_Vector_3 xBeta = pxTargetWP->m_xPosition - pxWP->m_xPosition;
+                const float fMaxDist = xBeta.Magnitude();
+                if (fMaxDist == 0.0f) continue;
+
+                xBeta *= 1.0f / fMaxDist;
+                xBeta = m_pxPhysicsObject->GetOrientation().ApplyTranspose(xBeta);
+
+                float fCollisionDist;
+                if (Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, m_pxPhysicsObject->GetCollisionObject()->GetBoundingBox(), &fCollisionDist, NULL, NULL, NULL))
+                {
+                    if (fCollisionDist <= fMaxDist)
+                    {
+                        AddLinkToBlock(m_uContainerUID, uWaypointIndex, uLink);
+
+
+
+
+
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // match: 0x00F33340
+    void VisitNode_WaypointBlocker(unsigned int uWaypointIndex)
+    {
+        ASURA_ASSERT(m_pxVolumeGroup, "Null volume group!");
+        if (!m_pxVolumeGroup) return;
+
+        const Asura_AI_NavVertex *pxWP = Asura_AI_Navigation_System::GetWaypoint(uWaypointIndex);
+        ASURA_ASSERT(pxWP, "Null waypoint pointer!");
+        if (!pxWP) return;
+
+
+        for (unsigned int uLink = 0; uLink < pxWP->GetNumLinks(); uLink++)
+        {
+            const Asura_AI_NavConnection &xLink = pxWP->GetLink(uLink);
+            const unsigned int uTargetWPIndex = xLink.GetIndex();
+            const Asura_AI_NavVertex *pxTargetWP = Asura_AI_Navigation_System::GetWaypoint(uTargetWPIndex);
+            ASURA_ASSERT(pxTargetWP, "Null target waypoint");
+            if (!pxTargetWP) continue;
+
+            Asura_Vector_3 xBeta = pxTargetWP->GetPosition() - pxWP->GetPosition();
+            const float fMaxDist = xBeta.Normalise();
+            if (fMaxDist == 0.0f) continue;
+
+
+            for (float fOffset = 0.0f; fOffset < 1.51f; fOffset += 0.5f)
+            {
+                Asura_Vector_3 xAlpha = pxWP->GetPosition() + pxWP->GetNormal() * fOffset;
+
+
+                float fCollisionDist = 0.0f;
+                const bool bIntersectsAABB = Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, m_xEnclosingAABB, &fCollisionDist, NULL, NULL, NULL);
+                if (!bIntersectsAABB || fCollisionDist > fMaxDist)
+                {
+                    continue;
+                }
+
+
+                const bool bIntersects = m_pxVolumeGroup->RayIntersects(xAlpha, xBeta, &fCollisionDist, NULL, NULL, NULL);
+                if (!bIntersects || fCollisionDist > fMaxDist)
+                {
+                    continue;
+                }
+
+
+
+
+                AddLinkToBlock(m_uContainerUID, uWaypointIndex, uLink);
+
+
+                break;
+            }
+        }
+    }
 private:
     /* 0x0008 */ Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > &m_xLinks;
     /* 0x000C */ unsigned int m_uEntityGuid;
