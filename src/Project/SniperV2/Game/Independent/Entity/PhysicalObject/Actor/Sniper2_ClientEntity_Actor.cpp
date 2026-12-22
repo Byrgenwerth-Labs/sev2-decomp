@@ -1326,8 +1326,8 @@ void Sniper2_ClientEntity_Actor::UpdatePickups() {
     }
 }
 // match: 0x0154BBB0
-bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly)
-{
+// stop: relocation CRC: ucIgnore scope 63, ours 61; two more scopes before the assert, no PDB block or line entry shows whose
+bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly) {
     bool bHandled = false;
     if (pxPickup != NULL) {
 
@@ -1425,15 +1425,15 @@ bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, b
                 break;
             }
             case PICKUP_TYPE_CRATE:
-            {
+
 
                 break;
-            }
+
             case PICKUP_TYPE_GOLD:
-            {
+
                 bPickedup = true;
                 break;
-            }
+
             default:
 
                 ASURA_ASSERT(false, "Pick up type unhandled");

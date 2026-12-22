@@ -176,17 +176,17 @@ Asura_ServerEntity_PhysicalObject::~Asura_ServerEntity_PhysicalObject()
 // match: 0x00E329D0
 bool Asura_ServerEntity_PhysicalObject::HandleMessage(const Asura_Message *pxMessage)
 {
-    if (!pxMessage) { return false; }
+    if (!pxMessage) return false;
 
     switch (pxMessage->GetMsgID()) {
 
 
     case ASURA_MSG_DESTRUCT:
-
+    {
         SendOnDestructionMessages();
         SetThisAndClientsAsDestroyed();
         return true;
-
+    }
 
 
     case ASURA_MSG_CHANGE_ANIMATION:
