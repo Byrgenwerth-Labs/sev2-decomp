@@ -11,7 +11,7 @@ class Asura_Quat;
 class Asura_Vector_3;
 class Sniper2_ServerEntity_Actor;
 
-// pdbx: 0x24810, 272 bytes, vtable 0x01A084C4
+// vtable: 0x01A084C4
 class Sniper2_Actor_MoveTestsHandler {
 public:
     enum SNIPER2_ACTOR_MOVE {
