@@ -256,8 +256,8 @@ bool Asura_Event::CanCreateCache(const Asura_EventContextCollection &xContexts) 
 
 
 
+
 // match: 0x00D00040
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Event::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
 
