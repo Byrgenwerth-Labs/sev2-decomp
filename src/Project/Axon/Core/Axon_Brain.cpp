@@ -102,6 +102,35 @@
 #include "Rendering/Asura_Font_System.h"
 #include "Visibility/Asura_Visibility_System.h"
 
+
+// guess: declared in this file: Axon_Brain.obj is the first object that has them, after every header constant
+const unsigned int uAXON_BRAIN_PHY_OBJ_TYPE_STACK_INIT_SIZE = 4;
+const unsigned int uAXON_BP_PARAM_BEHAVIOURTREE_DEFAULT = 0x08B9412E;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct BehaviourData {
     /* 0x0000 */ unsigned int m_uType;
     /* 0x0004 */ unsigned int m_uSize;
@@ -109,47 +138,18 @@ struct BehaviourData {
     /* 0x000C */ Asura_String m_xName;
 };
 
+
+
+
+
 class CmpBDSizeLargeToSmall {
 public:
-    bool operator()(const BehaviourData &xLHS, const BehaviourData &xRHS) const;
+    // match: 0x01885220
+    bool operator()(const BehaviourData &xLHS, const BehaviourData &xRHS) const
+    {
+        return xLHS.m_uSize > xRHS.m_uSize;
+    }
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x01885220
-bool CmpBDSizeLargeToSmall::operator()(const BehaviourData &xLHS, const BehaviourData &xRHS) const
-{
-    return xLHS.m_uSize > xRHS.m_uSize;
-}
-
 
 
 
@@ -229,7 +229,7 @@ Asura_Collection_HashTable<unsigned int,Asura_String,Asura_Default_Hash<unsigned
 
 // match: 0x01875E90
 Axon_Brain::Axon_Brain(Axon_Brain_OwnerInterface &xOwnerInterface)
-    : m_xOwnerInterface(xOwnerInterface), m_iBehaviourUpdateHandle(ASURA_INVALID_HANDLE), m_pxFirstBehaviour(NULL), m_uBrainFlags(0u), m_uInitialGS2NodeGuid(ASURA_GUID_UNREGISTERED), m_uInitialBTHashID(0u), m_xOwnerPhyObjTypeStack(4u, NULL),
+    : m_xOwnerInterface(xOwnerInterface), m_iBehaviourUpdateHandle(ASURA_INVALID_HANDLE), m_pxFirstBehaviour(NULL), m_uBrainFlags(0u), m_uInitialGS2NodeGuid(ASURA_GUID_UNREGISTERED), m_uInitialBTHashID(0u), m_xOwnerPhyObjTypeStack(uAXON_BRAIN_PHY_OBJ_TYPE_STACK_INIT_SIZE, NULL),
       m_uCurrentLookContext(0u), m_uCurrentVelocityContext(0u), m_uCurrentOrientationContext(0u), m_iPendingAnimTmplCmd(NO_TMPL_CMD_PENDING), m_xDebugTextPos(Asura_Maths::ZeroVector2), m_bDebugTextPosOnScreen(false), m_bBreakpointsDisabled(false), m_uNumHeadDebugTextEntries(0u), m_uMessageBufferCount(0u)
 {
     m_bTeleportToInitialGS2Node = true;
@@ -1060,16 +1060,16 @@ void Axon_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 
 
+    }
+    else {
 
-   }
-   else {
-       ASURA_ASSERTF(false, "Axon_Brain::ReadFromChunkStream - old chunk version (%u), may only be handled in tools", uVersion);
-   }
+        ASURA_ASSERTF(false, "Axon_Brain::ReadFromChunkStream - old chunk version (%u), may only be handled in tools", uVersion);
+    }
 
-   if (m_bCallbacksRegistered) {
+    if (m_bCallbacksRegistered) {
 
-       RegisterCallbacks();
-   }
+        RegisterCallbacks();
+    }
 }
 // match: 0x01878FF0
 void Axon_Brain::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
@@ -1172,16 +1172,16 @@ Axon_Behaviour *Axon_Brain::CreateBehaviour(const unsigned int uBehaviourType)
         pMemory = s_pxSmallBehaviourMempool->Allocate();
 
         s_uSmallAllocationCount++;
-    } else if (uBehaviourSize <= 128) {
+    }
 
-
+    else if (uBehaviourSize <= 128) {
 
         pMemory = s_pxMediumBehaviourMempool->Allocate();
 
         s_uMediumAllocationCount++;
 
-    } else if (uBehaviourSize <= 1024) {
-
+    }
+    else if (uBehaviourSize <= 1024) {
 
         pMemory = s_pxLargeBehaviourMempool->Allocate();
 
@@ -1671,20 +1671,20 @@ bool Axon_Brain::AnimTemplateIsFinished(const unsigned int uTemplateUniqueID)
 
             return true;
         }
-    } else {
-        if (m_iPendingAnimTmplCmd == PLAY_ANIM_TMPL && m_xPendingAnimTmplData.m_uAnimTemplateSequenceID == uTemplateUniqueID) {
+    }
+    else if (m_iPendingAnimTmplCmd == PLAY_ANIM_TMPL && m_xPendingAnimTmplData.m_uAnimTemplateSequenceID == uTemplateUniqueID) {
 
-            return false;
-        }
-        else {
-
-
+        return false;
+    }
+    else {
 
 
 
 
-            return true;
-        } }
+
+
+        return true;
+    }
 }
 // match: 0x0187B380
 float Axon_Brain::GetCurrentAnimTemplateRemainingTime() const
@@ -1808,7 +1808,7 @@ unsigned int Axon_Brain::GetInitialBTHashID() const
         const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(xOwnerBPRef.m_uBPTypeHashID, xOwnerBPRef.m_uBPHashID);
         if (pxBlueprint) {
 
-            uInitialBTHashID = pxBlueprint->GetParameterAsHash(0x8B9412E, uInitialBTHashID);
+            uInitialBTHashID = pxBlueprint->GetParameterAsHash(uAXON_BP_PARAM_BEHAVIOURTREE_DEFAULT, uInitialBTHashID);
         }
     }
 

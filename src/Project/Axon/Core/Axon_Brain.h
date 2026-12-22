@@ -107,7 +107,7 @@ public:
 
 
 // vtable: 0x01A22390
-// pdbx: 0x24525, 312 bytes
+
 class Axon_Brain {
 public:
     Axon_Brain(Axon_Brain_OwnerInterface &xOwnerInterface);
