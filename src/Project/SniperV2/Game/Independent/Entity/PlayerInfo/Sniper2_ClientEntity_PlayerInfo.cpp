@@ -109,9 +109,9 @@ bool Sniper2_ClientEntity_PlayerInfo::HandleMessage(const Asura_Message *pxMessa
         {
             ProcessClientCreate(pxData, pxMessage->GetSentTime());
         }
-
-        return true;
     }
+        return true;
+
     case ASURA_MSG_CLIENTUPDATE:
     {
         const Sniper2_Message_PlayerInfo_ClientUpdate *pxData = static_cast<const Sniper2_Message_PlayerInfo_ClientUpdate *>(pxMessage->GetData());
@@ -119,9 +119,9 @@ bool Sniper2_ClientEntity_PlayerInfo::HandleMessage(const Asura_Message *pxMessa
         {
             ProcessClientUpdate(pxData, pxMessage->GetSentTime());
         }
-
-        return true;
     }
+        return true;
+
     case ASURA_MSG_DESTRUCT:
     {
 

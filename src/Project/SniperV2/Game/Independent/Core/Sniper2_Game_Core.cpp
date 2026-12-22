@@ -1308,9 +1308,9 @@ void Sniper2_Game_Core::SendActionQueryMessage(Sniper2_GameState_Action eAction)
 
 
 
-
     Sniper2_Message_ActionQuery xActionQueryData;
     xActionQueryData.m_ucAction = static_cast<unsigned char>(eAction);
+
 
     Asura_Message *pxMessage = Asura_Network::CreateMessage(0x8061, 1, 0, &xActionQueryData);
     if (pxMessage) {
@@ -1359,18 +1359,21 @@ void Sniper2_Game_Core::SendActionResponseMessage(bool bOK, Sniper2_GameState_Ac
 
 
 
+
         s_bProcessingPlayerResquest = true;
     }
 }
-
 // match: 0x014F87A0
 void Sniper2_Game_Core::AddConsoleCommands()
 {
     Asura_CommandConsole::AddCmd(L"Sniper2.Checkpoint.Load", Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint);
     Asura_CommandConsole::AddCmd(L"Sniper2.Checkpoint.Save", Sniper2_Game_Core::ConsoleCmd_SaveCheckpoint);
+
     Asura_CommandConsole::AddCmd(L"Sniper2.HUD.SubtitlesPopFn", Sniper2_Game_Core::ConsoleCmd_SubtitlesPopFn);
     Asura_CommandConsole::AddVar(L"Sniper2.HUD.ShowSubtitles", &Sniper2_Game_Core::s_bShowSubtitles);
+
     Asura_CommandConsole::AddCmd(L"Sniper2.Checkpoint.OnCheckpointRestartPressed", Sniper2_Game_Core::ConsoleCmd_OnCheckpointRestartPressed);
+
     Asura_CommandConsole::AddCmd(L"Sniper2.Cheat.SkipLevel", Sniper2_Game_Core::ConsoleCmd_SkipLevel);
 
     Asura_CommandConsole::AddCmd(L"Sniper2.Game.ContinuingFromCheckpoint", Sniper2_Game::Cmd_IsContinuingFromCheckpoint);
@@ -1384,9 +1387,6 @@ void Sniper2_Game_Core::AddConsoleCommands()
 
     Asura_CommandConsole::AddVar(L"FrontEnd.InGame.Pause.DoesCheckpointSaveExist", &Sniper2_Game_Core::s_bCheckpointSaveExists);
 }
-
-
-
 // match: 0x014F88C0
 void Sniper2_Game_Core::SetObjectiveVolumeTestPosition(Asura_Vector_3 &xPosition)
 {
@@ -1405,74 +1405,74 @@ void Sniper2_Game_Core::SetObjectiveVolumeTestPosition(Asura_Vector_3 &xPosition
 // match: 0x014F8980
 bool Sniper2_Game_Core::Project_TeleportServerEntity(const unsigned int uGuidToTeleport, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation)
 {
-    Sniper2_ServerEntity_PhysicalObject *pxTarget;
-    const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo;
-    pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(uGuidToTeleport);
+    Sniper2_ServerEntity_PhysicalObject *pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(uGuidToTeleport);
     if (pxTarget == NULL) {
-        pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(uGuidToTeleport);
+
+
+        const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(uGuidToTeleport);
         if (pxPlayerInfo != NULL) {
+
             pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(pxPlayerInfo->GetPuppetGuid());
         }
     }
+
     if (pxTarget != NULL) {
+
         pxTarget->TeleportByStaticMessage(xPosition, xOrientation);
     }
+
+
+
     return true;
 }
-
-
-
-
-
-
 // match: 0x014F8A40
 bool Sniper2_Game_Core::ConsoleCmd_SaveCheckpoint(bool bHelp)
 {
     if (bHelp) {
+
         return false;
     }
+
     Sniper2_Game_Core::RequestCheckPointSave();
     return true;
 }
-
-
 // match: 0x014F8AA0
 bool Sniper2_Game_Core::ConsoleCmd_OnCheckpointRestartPressed(bool bHelp)
 {
     if (bHelp) {
+
         return false;
     }
+
     Sniper2_GUIMenu_MessageBox_Confirm::GetInstance().OpenConfirmExecute(Sniper2_Game_Core::LoadCheckpoint, NULL, Asura_GUIMenu_MessageBox::BUTTON_YESNO, false);
     Sniper2_GUIMenu_MessageBox_Confirm::GetInstance().SetConfirmationText(0x902DC4CB);
     return true;
 }
-
-
 // match: 0x014F8B30
 bool Sniper2_Game_Core::ConsoleCmd_SkipLevel(bool bHelp)
 {
-    Asura_Message *pxEndLevelMsg;
-    Sniper2_Message_EndLevel *pxEndLevelMsgData;
     if (bHelp) {
+
         return false;
     }
-    pxEndLevelMsg = Asura_Network::CreateMessage(32774, 16u, 0, NULL);
+
+
+    Asura_Message *pxEndLevelMsg = Asura_Network::CreateMessage(32774, 16u, 0, NULL);
     if (pxEndLevelMsg != NULL) {
-        pxEndLevelMsgData = static_cast<Sniper2_Message_EndLevel *>(pxEndLevelMsg->GetData());
+
+        Sniper2_Message_EndLevel *pxEndLevelMsgData = static_cast<Sniper2_Message_EndLevel *>(pxEndLevelMsg->GetData());
+
         pxEndLevelMsgData->Initialise(NULL);
         pxEndLevelMsgData->SetIsSuccess(true);
         pxEndLevelMsgData->SetEndGameState(0u);
+
         pxEndLevelMsg->SetToGuid(0u);
         pxEndLevelMsg->UseGuaranteedDelivery();
         Asura_Network::Send(pxEndLevelMsg, true, true);
     }
+
     return true;
 }
-
-
-
-
-
 // match: 0x014F8CA0
 void Sniper2_Game_Core::LoadCheckpoint()
 {
@@ -1482,35 +1482,35 @@ void Sniper2_Game_Core::LoadCheckpoint()
 bool Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint(bool bHelp)
 {
     if (bHelp) {
+
         return false;
     }
+
     Sniper2_Game_Core::LoadCheckpoint();
     return true;
 }
-
-
 // match: 0x014F8D50
 bool Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages()
 {
-    if (Sniper2_Settings::IsMultiPlayer()) {
-        if (!Asura_Network::IsServer()) {
-            return true;
-        }
+
+    if (Sniper2_Settings::IsMultiPlayer() && !Asura_Network::IsServer()) {
+
+        return true;
     }
+
     return false;
 }
-
 // match: 0x014F8DC0
 bool Sniper2_Game_Core::ShouldCompressDamageMessages()
 {
+
     if (Sniper2_Settings::IsMultiPlayer()) {
+
         return true;
     }
+
     return false;
 }
-
-
-
 // match: 0x014F8E20
 float Sniper2_Game_Core::GetMatchTimeElapsed()
 {
@@ -1518,9 +1518,9 @@ float Sniper2_Game_Core::GetMatchTimeElapsed()
 
         return Asura_Timers::GetServerAbsoluteTime() - GetGameStartTime();
     }
+
     return 0.0f;
 }
-
 // match: 0x014F8EE0
 bool Sniper2_Game_Core::IsBulletCamActive()
 {
@@ -1535,56 +1535,56 @@ bool Sniper2_Game_Core::IsSharedBulletCamActive()
 void Sniper2_Game_Core::RenderDialogueSubtitles(const wchar_t *wszText)
 {
     if (Asura_Render::GetCutsceneHasCameraControl()) {
+
         Asura_FMVSubtitles::RenderSubtitle(wszText, 1.0f);
+
         return;
     }
     Asura_StringUtil::Copy(s_aswzSubtitles, wszText, 512u);
     Sniper2_Game_Core::s_bShowSubtitles = true;
+
 }
-
-
-
 // match: 0x014F9190
 bool Sniper2_Game_Core::ConsoleCmd_SubtitlesPopFn(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp) {
+
         return true;
     }
+
     Asura_CommandConsole::PrintRaw(s_aswzSubtitles);
     return true;
 }
-
-
 // match: 0x014F91F0
 void Sniper2_Game_Core::HandleObjectiveChanged(const Asura_ClientEntity_Objective *pxObjective, bool bCreated, unsigned int uCurrentState, unsigned int uPreviousState, unsigned int uCurrentValue, unsigned int uPreviousValue)
 {
+
     Sniper2_Actor_HUDHandler::HandleObjectiveChanged(pxObjective, bCreated, uCurrentState, uPreviousState, uCurrentValue, uPreviousValue);
+
+
+
 }
-
-
-
-
 // match: 0x014F9260
 void Sniper2_Game_Core::HandleObjectiveTimerChanges(const Asura_ClientEntity_Objective *pxObjective, bool bStarted)
 {
+
     Sniper2_Actor_HUDHandler::HandleObjectiveTimerChanges(pxObjective, bStarted);
+
+
+
 }
-
-
-
-
 // match: 0x014F92C0
 void Sniper2_Game_Core::UpdateCheckpointSaveExistence()
 {
-    const Sniper2_ClientEntity_PlayerInfo *pxClientPlayerInfo;
     if (!Asura_Network::IsServer()) {
-        pxClientPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(Sniper2_Game_Core::GetPlayerGuid());
+
+        const Sniper2_ClientEntity_PlayerInfo *pxClientPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(Sniper2_Game_Core::GetPlayerGuid());
         if (pxClientPlayerInfo != NULL) {
             Sniper2_Game_Core::s_bCheckpointSaveExists = pxClientPlayerInfo->GetHasCheckpoint();
         }
-        return;
+    } else {
+        Sniper2_Game_Core::s_bCheckpointSaveExists = Sniper2_PlayerProfileLoadAndSave::GetCheckpointBlock().GetSpaceUsed() != 0;
     }
-    Sniper2_Game_Core::s_bCheckpointSaveExists = Sniper2_PlayerProfileLoadAndSave::GetCheckpointBlock().GetSpaceUsed() != 0;
 }
 // data: 0x01A33E08
 static unsigned int dbg_uEntityModulo = 6;
@@ -1657,15 +1657,11 @@ void Sniper2_Game_Core::UpdateActorAnimations()
 // match: 0x014F9990
 void Sniper2_Game_Core::UpdateAnimationMT(unsigned int uStartIndex, unsigned int uNumberToProcess, unsigned int uTotalArraySize, void *pUserData)
 {
-    Asura_Animation **pxAnims;
-    Asura_Animation *pxAnim;
-    pxAnims = static_cast<Asura_Animation **>(pUserData);
-    if (pxAnims == NULL) {
-        return;
-    }
-    pxAnim = pxAnims[uStartIndex];
-    if (pxAnim == NULL) {
-        return;
-    }
+    Asura_Animation **pxAnims = static_cast<Asura_Animation **>(pUserData);
+
+
+    if (pxAnims == NULL) { return; }
+    Asura_Animation *pxAnim = pxAnims[uStartIndex];
+    if (pxAnim == NULL) { return; }
     pxAnim->GetControllerData().UpdateBones(pxAnim, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_LOWEST_LOD);
 }
