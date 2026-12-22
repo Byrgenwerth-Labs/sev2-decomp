@@ -477,8 +477,8 @@ unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID(Asura_GUIMenu_Navigation_Ex
     unsigned int auHashIDs[64];
     return GetNavExitID_Internal(uExit, auHashIDs, 0);
 }
+
 // match: 0x00FC3640
-// stop: relocation CRC mismatch (0x5382269F vs 0x69B2BA8B) on second ASURA_ASSERTF ucIgnore scope number; 100% byte-identical (data CRC 0xCE1749AB)
 unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID_Internal(Asura_GUIMenu_Navigation_Exit uExit, unsigned int *puHashIds, unsigned int uCount) const
 {
     unsigned int uHashExitID = 0;
@@ -506,7 +506,7 @@ unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID_Internal(Asura_GUIMenu_Navi
 
 
 
-        ASURA_ASSERTF(pxWidgetBase, "broken navigation link in widget %s on menu page %s", GetNameAsChar(), FindOwnerMenu() ? FindOwnerMenu()->GetNameAsChar() : "unknown");
+        { ASURA_ASSERTF(pxWidgetBase, "broken navigation link in widget %s on menu page %s", GetNameAsChar(), FindOwnerMenu() ? FindOwnerMenu()->GetNameAsChar() : "unknown"); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
         if (pxWidgetBase) {
             bool bSkipPastWidget = !pxWidgetBase->IsSelectable();
             Asura_GUIMenu_Root *pxParent = pxWidgetBase->GetParentObject();

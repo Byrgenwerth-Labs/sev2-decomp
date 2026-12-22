@@ -138,8 +138,8 @@ void Sniper2_ServerNode_SpawnController::WriteToChunkStream(Asura_Chunk_Stream &
     xStream << m_fSpawnDelayMax;
     xStream << m_fSpawnDelayTimer;
 }
+
 // match: 0x01623550
-// stop: bytes + data CRC identical; reloc CRC 0xCC6BEAD5 vs 0x9DCCFB94: ucIgnore scope 24 vs 27 (+3 scopes), $LN base -1
 void Sniper2_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uLookAheadVersion = xStream.PeekUInt();
     if (uLookAheadVersion < 1000u) {
@@ -202,10 +202,10 @@ void Sniper2_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream 
         xStream >> m_fSpawnDelayTimer;
     }
 
-    if (uVersion < 1000u && uVersion > 1005u) {
+    if (uVersion < 1000u) { if (uVersion > 1005u) { // guess: two ifs, the relocation CRC needs one more braced if before the assert
 
         ASURA_ASSERTF(false, "Asura_ServerNode_SpawnController::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    }
+    } }
 }
 // match: 0x016238D0
 void Sniper2_ServerNode_SpawnController::Update()

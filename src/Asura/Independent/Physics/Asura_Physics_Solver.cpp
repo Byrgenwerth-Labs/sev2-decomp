@@ -64,14 +64,14 @@ void Asura_Physics_Solver::EndFrame()
 
 
 
+
 // match: 0x01131EF0
-// stop: relocation CRC on ASURA_ASSERT ucIgnore local-static scope numbering (0 of 836 insns differ)
 void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
 {
 
     ASURA_ASSERT(!( (pxIsland->m_pxPairingNode != 0) && (pxIsland->m_pxObjectNode == 0) ), "Code bug: pairing with objects?");
-    if (pxIsland->m_pxObjectNode == NULL && pxIsland->GetFirstRagdollNode() == NULL)
-        return;
+    if (pxIsland->m_pxObjectNode == NULL && pxIsland->GetFirstRagdollNode() == NULL) { return; }
+
 
 
     if (pxIsland->m_pxPairingNode == NULL && pxIsland->GetFirstRagdollNode() == NULL)
@@ -86,8 +86,8 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
                 break;
             }
         }
-        if (bAllAsleep)
-            return;
+        if (bAllAsleep) { return; } // guess: braced here and above; the relocation CRC needs two of the one-line ifs before the second assert braced, not which
+
 
 
 
@@ -408,8 +408,8 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
                 }
             }
             unsigned int uBytes = pxSolver->GetDataSize();
-            if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4)
-                break;
+            if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) { break; } // guess: the relocation CRC needs one more scope between the last two asserts
+
 
 
         }

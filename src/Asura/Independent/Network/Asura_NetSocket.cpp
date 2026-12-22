@@ -153,14 +153,14 @@ void Asura_NetSocket::FatalError()
     API_Close();
 }
 
+
 // match: 0x01066640
-// stop: relocation CRC mismatch (0x8DF43F98 vs 0x197EBB83) on ASURA_ASSERT ucIgnore scopes; 100% byte-identical (data CRC 0x7A6240A8)
 bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort)
 {
     ASURA_ASSERT(pcMessage, "No message");
-    if (!pcMessage) {
-        return false;
-    }
+    if (!pcMessage) return false;
+
+
 
     if (dbg_bDropPackets) {
         if (Asura_Random::GetFloat() < dbg_fDropRate) {
@@ -354,7 +354,7 @@ bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_Ne
 
 
 
-        ASURA_ASSERT(false, "failed to create connection");
+        { ASURA_ASSERT(false, "failed to create connection"); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
         return true;
     }
 
