@@ -1740,8 +1740,8 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
 
 
             const bool bCollideWithExternals = !m_bIgnoreExternalControlObjects;
-            const bool bCollideWithActors = !m_bIgnoreDynamicObjects && !GetActorDontPushActors();
-            const bool bCollideWithDynamics = !m_bIgnoreDynamicObjects;
+            const bool bCollideWithActors = !m_bIgnoreDynamicObjects && GetActorDontPushActors();
+            const bool bCollideWithDynamics = bCollideWithActors;
 
             xBroadphaseQuery.MakeQuery_StandardActorMovement(m_xBoundingBox, bCollideWithExternals, bCollideWithActors, bCollideWithDynamics);
 
@@ -2003,7 +2003,7 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
                             } else {
 
 
-                                if (fHitTime < fTimeToImpact || (fHitTime == fTimeToImpact && axCollision[0].m_xNormal * xDisp > xAxisUsed * xDisp)) {
+                                if (fHitTime < fTimeToImpact || (fHitTime == fTimeToImpact && xAxisUsed * xDisp < axCollision[0].m_xNormal * xDisp)) {
 
 
                                     fTimeToImpact = fHitTime;
@@ -2093,7 +2093,7 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
                 uBestCollision = u;
 
 
-            } else if (axCollision[u].m_xNormal * xDisp < axCollision[uBestCollision].m_xNormal * xDisp && axCollision[u].m_bIsEdge == axCollision[uBestCollision].m_bIsEdge) {
+            } else if (axCollision[uBestCollision].m_xNormal * xDisp > axCollision[u].m_xNormal * xDisp && axCollision[u].m_bIsEdge == axCollision[uBestCollision].m_bIsEdge) {
 
                 uBestCollision = u;
             }
@@ -3240,7 +3240,7 @@ void Asura_Physics_RigidBodyInstance::TestForNewContacts_EnvironmentVertices() {
 
         const Asura_AVector3 &xVertexPosition = Asura_Physics_Environment::GetVertex(pxVertex->m_uVertexID);
 
-        if (!m_xBoundingBox.Contains(xVertexPosition)) {
+        if (!m_xBoundingBox.Contains(reinterpret_cast<const Asura_Vector_3 &>(xVertexPosition))) { // RULE-EXCEPTION: R4, the target passes the Asura_AVector3 itself, without a converting temporary
 
             pxVertex = pxVertex->m_pxNext;
             continue;
@@ -4178,9 +4178,9 @@ void Asura_Physics_RigidBodyInstance::HandleOrientationConstraints() {
         xToUpright.Transpose();
 
 
-        xQuat.x = Asura_Maths::ClampToRange<float>(xQuat.x, -fSELF_RIGHTING_CONSTRAINT, fSELF_RIGHTING_CONSTRAINT);
-        xQuat.y = Asura_Maths::ClampToRange<float>(xQuat.y, -fSELF_RIGHTING_CONSTRAINT, fSELF_RIGHTING_CONSTRAINT);
-        xQuat.z = Asura_Maths::ClampToRange<float>(xQuat.z, -fSELF_RIGHTING_CONSTRAINT, fSELF_RIGHTING_CONSTRAINT);
+        xQuat.x = Asura_Maths::ClampToRange<float>(xQuat.x, -fSELF_RIGHTING_CONSTRAINT, +fSELF_RIGHTING_CONSTRAINT);
+        xQuat.y = Asura_Maths::ClampToRange<float>(xQuat.y, -fSELF_RIGHTING_CONSTRAINT, +fSELF_RIGHTING_CONSTRAINT);
+        xQuat.z = Asura_Maths::ClampToRange<float>(xQuat.z, -fSELF_RIGHTING_CONSTRAINT, +fSELF_RIGHTING_CONSTRAINT);
         xQuat.w = Asura_Maths::Sqrt(1.0f - (xQuat.x * xQuat.x + xQuat.y * xQuat.y + xQuat.z * xQuat.z));
 
         Asura_AMatrix3x3 xToConstraint;
