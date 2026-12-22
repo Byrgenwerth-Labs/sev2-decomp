@@ -398,7 +398,7 @@ void Axon_Behaviour_GS2Spline::SwitchToState(const int iState)
     EnterState(m_iState);
 }
 // match: 0x018088D0
-// stop: relocation CRC 0x3851F1AB vs 0x7D737B9E (exact bytes; $LN label numbering from compiled-out debug switch)
+// stop: CRC: $LN split at $LN16 (+6); blocks per the PDB; the line gap 403-414 is a compiled-out debug block
 void Axon_Behaviour_GS2Spline::ExitState(const int iCurrentState, const int iNextState)
 {
     switch (iCurrentState) { case UNSET: break; } // RULE-EXCEPTION: R17, empty switch from compiled-out debug block
@@ -421,8 +421,8 @@ void Axon_Behaviour_GS2Spline::ExitState(const int iCurrentState, const int iNex
                 }
             }
             GetBrain().StopCurrentAnimTemplate();
+            return;
         }
-        return;
     case FINISHED:
         SetFinished(false);
         break;

@@ -1354,7 +1354,7 @@ void Asura_NetDebug_TrafficStats::EnableTrafficStats(bool bEnable)
 }
 
 // match: 0x01041740
-// stop: 0 bytes differ, relocation CRC ($LN/ucIgnore)
+// stop: CRC: no $LN solution (9 labels, 1 static); blocks per the PDB
 void Asura_NetDebug_TrafficStats::StartWritingLogs()
 {
     s_fTimeOfLastExternalLog = 0.0f;
@@ -1421,11 +1421,11 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
                         case ASURA_NETDEBUG_MESSAGE_TCP:
                             {
                                 char acMachine[2];
-                                acMachine[0] = static_cast<char>('A' + uMachine);
-                                acMachine[1] = '\0';
+                                acMachine[0] = static_cast<char>('A' + uMachine); acMachine[1] = '\0';
+
                                 xOutput += acMachine;
+                                break;
                             }
-                            break;
                         default:
 
 

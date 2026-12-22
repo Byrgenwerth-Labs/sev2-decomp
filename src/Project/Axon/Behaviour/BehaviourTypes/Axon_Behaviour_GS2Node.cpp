@@ -413,7 +413,7 @@ void Axon_Behaviour_GS2Node::ShutdownExitConditions()
 }
 
 // match: 0x01806CF0
-// stop: relocation CRC 0x835DA0B3 vs 0x633ACB43 (data CRC and all instructions/referents identical; $LN label numbering)
+// stop: CRC: $LN base +4; blocks per the PDB; line gaps (527-545, 603-619) are compiled-out code
 // Axon_Behaviour_GS2Node::SwitchToState
 void Axon_Behaviour_GS2Node::SwitchToState(Axon_Behaviour_GS2Node::State iState)
 {
@@ -460,8 +460,8 @@ void Axon_Behaviour_GS2Node::SwitchToState(Axon_Behaviour_GS2Node::State iState)
                 SetInError(true);
                 SwitchToState(FINISHED);
             }
+            break;
         }
-        break;
     case FINISHED:
         SetFinished(true);
         break;
