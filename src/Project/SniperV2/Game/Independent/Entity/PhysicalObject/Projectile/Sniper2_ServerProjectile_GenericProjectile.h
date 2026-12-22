@@ -11,8 +11,9 @@ class Asura_Vector_3;
 class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_GenericProjectileData;
 class Sniper2_Message_CreateGenericProjectile;
-
-
+// vtable: 0x019E73B0
+// vtable: 0x019E7448
+// vtable: 0x019E74E0
 class Sniper2_ServerProjectile_GenericProjectile : public Sniper2_ServerEntity_Projectile {
 public:
     static Sniper2_ServerProjectile_GenericProjectile *Create(const Asura_Message *pxMsg);
@@ -24,46 +25,45 @@ public:
     virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual bool CanBeSavedToChunk() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015C8E00
+    virtual bool CanBeSavedToChunk() const { return false; }
     void SetTargetGuid(unsigned int);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x015C34D0
     unsigned int GetTargetGuid() const { return m_uTargetGuid; }
     virtual void Explode(); // vtable +0x60
-    bool IsDisarmed() const;
+    // match: 0x015C7040
+    bool IsDisarmed() const { return m_bIsDisarmed; }
     void SetDisarmed(bool bDisarmed);
     float GetSelfDamageScale();
     void SetBlueprintHashes(unsigned int uBPType, unsigned int uBP);
-
 
     // match: 0x0153B3E0
     const Sniper2_GenericProjectileData *GetProjectileData() const { return m_pxProjectileData; }
@@ -83,7 +83,11 @@ protected:
     virtual void MakeClientUpdateMessage();
     virtual unsigned int GetImpactDamageType() const; // vtable +0x64
     virtual unsigned int GetRadialDamageType() const; // vtable +0x68
-    virtual bool ShouldHitEntity(const unsigned int uGuid) const; // vtable +0x6C
+
+
+
+    // match: 0x015C5290
+    virtual bool ShouldHitEntity(const unsigned int uGuid) const { return true; } // vtable +0x6C
     /* 0x0090 */ const Sniper2_GenericProjectileData *m_pxProjectileData;
     /* 0x0094 */ unsigned int m_uTargetGuid;
     /* 0x0098 */ float m_fTargetSeekingAngle;
