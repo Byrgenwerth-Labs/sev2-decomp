@@ -95,6 +95,9 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_NetMsg.h"
 #include "Network/Asura_Network.h"
+#include "Network/Asura_ReliableSocket.h"
+#include "Network/Online/Asura_Lobby.h"
+#include "Network/Online/Asura_Lobby_Types.h"
 #include "Network/Sniper2_Player.h"
 #include "Network/Sniper2_Server.h"
 #include "Physics/Asura_Physics.h"
@@ -108,9 +111,6 @@
 #include "Rewards/Sniper2_Rewards_System.h"
 #include "sound/Sniper2_Sound_HashID_Constants.h"
 #include "Volume/Asura_Volume.h"
-
-
-
 
 
 // data: 0x019E0808
@@ -777,8 +777,8 @@ void Sniper2_ServerEntity_Actor::WriteToClientCreateStream(Asura_Chunk_Memory_St
     xStream << m_uBeingCarriedByGuid;
 }
 // match: 0x0157A9F0
-Axon_Brain *Sniper2_ServerEntity_Actor::CreateBrain()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Axon_Brain *Sniper2_ServerEntity_Actor::CreateBrain() {
     Sniper2_Actor_BrainInterface *pxInterface = new Sniper2_Actor_BrainInterface(*this);
     SetBrainInterface(pxInterface);
     if (GetBrainInterface() != NULL) {
@@ -1114,8 +1114,8 @@ void Sniper2_ServerEntity_Actor::ProcessDismountFinished()
     SendMessagesForEvent(SNIPER2_ENTITY_EVENT_PASSENGER_HAS_DISMOUNTED);
 }
 // match: 0x0157C3C0
-bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage)
-{
+// stop: relocation CRC 0xA7BBED37 vs 0x8BF0DFBF (data CRC and all instructions/referents identical; ucIgnore scope numbering)
+bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
         case SNIPER2_MSGID_ADD_ANCHOR:
@@ -3232,7 +3232,7 @@ void Sniper2_ServerEntity_Actor::InitialiseInventoryFromBlueprint(const Asura_Bl
 // Sniper2_ServerEntity_Actor::SetupInventory
 void Sniper2_ServerEntity_Actor::SetupInventory()
 {
-    if (Sniper2_Game::IsRestartFromCheckpoint()) { return; }
+    if (Sniper2_Game::IsRestartFromCheckpoint()) return; // RULE-EXCEPTION: R17, the original opens no scope here (the ucIgnore scope number)
 
     if (m_pxInventorySystem == NULL) {
 
@@ -4170,8 +4170,8 @@ void Sniper2_ServerEntity_Actor::ForceMovementDirection(const Asura_Vector_3 &xM
     m_bForceMovementDirection = true;
 }
 // match: 0x01588930
-void Sniper2_ServerEntity_Actor::UpdateMovement()
-{
+// stop: relocation CRC 0x7F536973 vs 0xAA2214B4 (data CRC and all instructions/referents identical; ucIgnore scope numbering)
+void Sniper2_ServerEntity_Actor::UpdateMovement() {
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
 
 
@@ -5120,8 +5120,8 @@ static ValueAndName s_xActorStanceTypes[4] = {
     { SNIPER2_INCAPACITATED, "Incapacitated" }
 };
 // match: 0x0158CA30
-const Asura_String &Sniper2_ServerEntity_Actor::GetStanceTypeString(unsigned int uType)
-{
+// stop: CRC: static-local guard $S1 vs $S4 (3 earlier header statics; bytes identical)
+const Asura_String &Sniper2_ServerEntity_Actor::GetStanceTypeString(unsigned int uType) {
     static Asura_String ls_xUnknown("Unknown");
 
     for (unsigned int u = 0; u <= 9; ++u) {
