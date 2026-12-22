@@ -3194,8 +3194,8 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
     }
 }
 // match: 0x01455E60
-float Axon_Project_Brain::GetAISniperHitTargetProbabilityAtDistance(const float fDistanceToTarget) const
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+float Axon_Project_Brain::GetAISniperHitTargetProbabilityAtDistance(const float fDistanceToTarget) const {
     if (m_pxAISniperHitProbabilityDistanceGraph) {
 
         return m_pxAISniperHitProbabilityDistanceGraph->GetValueAtTime(Asura_Maths::ClampToRange(fDistanceToTarget / m_fHitProbabilityRange, 0.0f, 1.0f));

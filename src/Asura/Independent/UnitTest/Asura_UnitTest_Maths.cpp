@@ -199,8 +199,8 @@ void IntVector2ScalingTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(6, -33), Asura_IntVector_2(2, -11) * 3);
 }
 // match: 0x012F2700
-void IntVector2AdditionTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void IntVector2AdditionTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(2, 4), Asura_IntVector_2(1, 2) + Asura_IntVector_2(1, 2));
     ASURA_UNITTEST_CHECK_EQUAL(Asura_IntVector_2(5, 16), Asura_IntVector_2(3, 5) + Asura_IntVector_2(2, 11));
     ASURA_UNITTEST_CHECK_EQUAL(Asura_Maths::ZeroIntVector2, Asura_IntVector_2(-2, -4) + Asura_IntVector_2(2, 4));
@@ -328,8 +328,8 @@ void Asura_MathsSignTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-999));
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-INT_MAX));
 }
+
 // match: 0x012F6BC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsMinAndMaxTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::Min(0.0f, 0.0f));
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Min(1.0f, 1.0f));
@@ -679,8 +679,8 @@ void Asura_RandomFloatsTest::PerformTest()
 
 }
 
+
 // match: 0x013031F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void AngleToRangeRadiansToZeroCentredRangeTest::PerformTest()
 {
     const float fEpsilon = 0.001f;
@@ -931,8 +931,8 @@ void Asura_Vector_3MinusEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroVector3);
 }
 // match: 0x01309C40
-void Asura_Vector_3TimesEqualsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3TimesEqualsTest::PerformTest() {
     Asura_Vector_3 xVector(xVec123);
     xVector *= 2.0f;
     ASURA_UNITTEST_CHECK(xVector == xVec246);
@@ -1289,8 +1289,8 @@ void Asura_Matrix_3x3AssignmentTest::PerformTest()
     Asura_Matrix_3x3 xMatrix = xMatrix1to9;
     ASURA_UNITTEST_CHECK(xMatrix1to9 == xMatrix);
 }
+
 // match: 0x01311CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Matrix_3x3ArrayOperatorsTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     ASURA_UNITTEST_CHECK(xVec123 == xMatrix[0]);
@@ -2229,8 +2229,8 @@ void Asura_ComplexMultiplyEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xC2.GetR() == -10.0f && xC2.GetI() == 10.0f);
 }
 // match: 0x013223E0
-void Asura_ComplexConjugateTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_ComplexConjugateTest::PerformTest() {
     Asura_Complex xC1(1.0f, 3.0f);
     xC1.Conjugate();
     ASURA_UNITTEST_CHECK(xC1.GetR() == 1.0f && xC1.GetI() == -3.0f);
@@ -3027,8 +3027,8 @@ void OBBConstructorsTest::PerformTest()
     xRes1.MaxX = 4.0f; xRes1.MaxY = 2.0f; xRes1.MaxZ = 2.0f;
     ASURA_UNITTEST_CHECK(xRes1==xRes2);
 }
-
 // match: 0x0132F0A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void OBBBasicAccessorsTest::PerformTest() {
     Asura_Vector_3 xOrigin(0.0f, 0.0f, 0.0f);
     Asura_OBB xObb(1.0f);

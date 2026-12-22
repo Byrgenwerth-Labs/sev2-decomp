@@ -73,8 +73,8 @@ void TrigRadToDegTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(180.0f, Asura_Maths::RadToDeg(Pi), 2.0f * fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(360.0f, Asura_Maths::RadToDeg(Pi * 2.0f), 4.0f * fEPSILON);
 }
-
 // match: 0x01348410
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigSineTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(fSinZero, Asura_Maths::Sine(0.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fSin45, Asura_Maths::Sine(Asura_Maths::DegToRad(45.0f)), fEPSILON);

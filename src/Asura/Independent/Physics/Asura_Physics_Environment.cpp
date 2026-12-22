@@ -656,8 +656,8 @@ void Asura_PenetrationRayTestFunctor::RegisterHit(unsigned int uPolyIndex, unsig
 // match: 0x010F2C30
 const Asura_LOS_InputData *Asura_PenetrationRayTestFunctor::GetInputData() const { return m_pxInputData; }
 
+
 // match: 0x010F1CE0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 void Asura_Physics_Environment::TestPoly(const unsigned int uPolyIndex, T &tFunctor)
 {

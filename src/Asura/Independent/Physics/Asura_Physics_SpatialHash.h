@@ -317,8 +317,8 @@ ASURA_ASSERTF(false, "Very large object (max edge length %.02f metres) being add
         }
         return false;
     }
+
     // match: 0x010DA2C0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     bool DoesOBBIntersectAnyObjects(const Asura_OBB &xOBB, int iHandleToIgnore)
     {
         Asura_Bounding_Box xAABB;
