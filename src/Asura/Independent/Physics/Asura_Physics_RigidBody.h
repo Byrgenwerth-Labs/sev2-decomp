@@ -37,12 +37,12 @@ public:
     void FlushCachedData();
     static void FlushCachedDataForAllInstances();
     static Asura_Physics_RigidBodyInstance *GetInstancePointer(int iHandle);
-    bool IsIgnore() const;
-    bool IsDynamic() const;
-    bool IsActor() const;
-    bool IsExternallyControlled() const;
-    bool IsStatic() const;
-    bool IsAsleep() const;
+    bool IsIgnore() const { return m_bIgnore; } // match: 0x010CFA30
+    bool IsDynamic() const { return !IsStatic() && !IsExternallyControlled(); } // match: 0x010D0AD0
+    bool IsActor() const { return m_bActor; } // match: 0x010CFA80
+    bool IsExternallyControlled() const { return m_bExternallyControlled; } // match: 0x010D0B60
+    bool IsStatic() const { return m_bStatic; } // match: 0x010D0BB0
+    bool IsAsleep() const { return m_bAsleep; } // match: 0x010CFAD0
     bool IsWideAwake() const;
     // match: 0x0110A920
     bool ShouldWakePartner() const { return (!m_bMotionless && !m_bAsleep); }
@@ -74,7 +74,7 @@ public:
     void SetActorShouldTreatSteepSlopesAsVertical(bool bVertical);
     bool GetActorShouldTreatSteepSlopesAsVertical() const;
     void SetActorMoveAsVehicle(bool bMoveAsVehicle);
-    bool GetActorMoveAsVehicle() const;
+    bool GetActorMoveAsVehicle() const { return m_bActor_MoveAsVehicle; } // match: 0x010D0C00
     void SetActorDontPushActors(bool bDontPushActors);
     bool GetActorDontPushActors() const;
     void SetLockYAxisToBeVertical(bool);
@@ -155,7 +155,7 @@ public:
     void CheckSleepStatus();
     // match: 0x010F93E0
     static Asura_TrackingHandlePool<Asura_Physics_RigidBodyInstance> *GetPool() { return &s_xInstancePool; }
-    Asura_Physics_RigidBodyInstance *GetNextInstance() const;
+    Asura_Physics_RigidBodyInstance *GetNextInstance() const { return m_pxNextInstance; } // match: 0x010D0C50
     // match: 0x010D7380
     Asura_Physics_RigidBodyInstance *GetNext() const { return m_pxNextInstance; }
     // match: 0x010F9910
@@ -168,9 +168,9 @@ public:
         m_ppxPrevInstanceNextPointer = ppxListHead;
         *ppxListHead = this;
     }
-    static Asura_Physics_RigidBodyInstance *&GetDynamicList();
-    static Asura_Physics_RigidBodyInstance *&GetExternallyControlledList();
-    static Asura_Physics_RigidBodyInstance *&GetStaticList();
+    static Asura_Physics_RigidBodyInstance *&GetDynamicList() { return s_pxDynamicList; } // match: 0x010D0C90
+    static Asura_Physics_RigidBodyInstance *&GetExternallyControlledList() { return s_pxExternallyControlledList; } // match: 0x010D0CD0
+    static Asura_Physics_RigidBodyInstance *&GetStaticList() { return s_pxStaticList; } // match: 0x010D0D10
     const Asura_AVector3 GetPositionOnInstanceFace(unsigned int uFace, unsigned int uVertex);
     void GetInstanceFaceNormal(Asura_AVector3 &xNormal, const unsigned int uFace);
     unsigned short GetFlagsOfPolysToIgnore() const;
@@ -180,7 +180,7 @@ public:
     bool HasHitSomething() const;
     bool HasHitAnObject() const;
     bool IsSupported() const;
-    Asura_Physics_Island *GetIsland();
+    Asura_Physics_Island *GetIsland() { return m_pxIsland; } // match: 0x010D0D50
     // match: 0x010CFC90
     void SetIsland(Asura_Physics_Island *pxIsland) { m_pxIsland = pxIsland; }
     int GetHandle() const;

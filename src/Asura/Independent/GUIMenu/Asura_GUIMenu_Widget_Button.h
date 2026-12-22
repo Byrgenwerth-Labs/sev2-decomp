@@ -33,7 +33,7 @@ public:
     unsigned int GetButtonFlags() const;
     void SetButtonFlags(unsigned int uButtonFlags);
     unsigned int *GetButtonFlagsAsPtr();
-    bool DoesButtonHaveActionCommands();
+    bool DoesButtonHaveActionCommands() { return m_xCommandManager.GetButtonSettingsCount() > 0; } // match: 0x00F9A530
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     virtual void RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol);

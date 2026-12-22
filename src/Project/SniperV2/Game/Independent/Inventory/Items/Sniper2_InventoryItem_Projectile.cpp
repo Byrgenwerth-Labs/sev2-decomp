@@ -11,6 +11,7 @@
 #include "Core/Asura_Spline.h"
 #include "Core/Asura_Timers.h"
 #include "Core/Sniper2_PlayerStats.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 #include "Entity/Container/Asura_ContainerState.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_AttachmentManager.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_Actor_Messages.h"
@@ -19,6 +20,7 @@
 #include "Entity/PhysicalObject/Projectile/Sniper2_Projectile_Messages.h"
 #include "Inventory/Sniper2_Inventory_Group.h"
 #include "Inventory/Sniper2_Inventory_System.h"
+#include "Knowledge/Sniper2_Knowledge.h"
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
@@ -36,8 +38,6 @@ static float dbg_fMaxTimerForQuickThrow = 0.1f;
 
 // data: 0x01E67210
 float Sniper2_InventoryItem_Projectile::s_fThrowFlagTimer = 0.0f;
-
-
 
 
 

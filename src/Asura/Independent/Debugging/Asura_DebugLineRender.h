@@ -226,7 +226,7 @@ public:
     static bool DestroyLineSet(Asura_DebugLineRender_LineSet *);
     static void Update();
     static void Render();
-    static unsigned int AddLine(const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int);
+
 
     static unsigned int AddArrow(const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int, const float, const float);
 
@@ -407,10 +407,10 @@ public:
         return 0;
     }
 
-
-
-
-
+    // match: 0x00BCF1F0
+    static unsigned int AddLine(const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int) {
+        return 0;
+    }
 
 
     // match: 0x00B40DE0

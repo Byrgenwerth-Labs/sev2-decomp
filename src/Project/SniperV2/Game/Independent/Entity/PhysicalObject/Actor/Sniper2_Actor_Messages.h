@@ -71,26 +71,77 @@ private:
 // pdbx: 0x11D37, 56 bytes
 class Sniper2_Message_ActorLaunchProjectile {
 public:
-    void SetClassification(unsigned short uClassification);
+
+
     unsigned short GetClassification() const;
-    void SetGuid(unsigned int uGuid);
-    // match: 0x0157E570
-    unsigned int GetGuid() const { return m_uGuid; }
-    void SetPosition(const Asura_Vector_3 &xPosition);
-    // match: 0x0157E5B0
-    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
-    void SetOrientation(const Asura_Quat &xOrientation);
-    // match: 0x0157E5F0
-    const Asura_Quat &GetOrientation() const { return m_xOrientation; }
-    void SetVelocity(const Asura_Vector_3 &xVelocity);
-    // match: 0x0157E630
-    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; }
-    void SetDamageMultiplier(float fMultiplier);
-    // match: 0x0157E670
-    float GetDamageMultiplier() const { return m_fDamageMultiplier; }
-    void SetTimer(float fTimer);
-    // match: 0x0157E6B0
-    float GetTimer() const { return m_fTimer; }
+
+    unsigned int GetGuid() const { return m_uGuid; } // match: 0x0157E570
+
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; } // match: 0x0157E5B0
+
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; } // match: 0x0157E5F0
+
+    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; } // match: 0x0157E630
+
+    float GetDamageMultiplier() const { return m_fDamageMultiplier; } // match: 0x0157E670
+
+    float GetTimer() const { return m_fTimer; } // match: 0x0157E6B0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x016BA830
+    void SetClassification(unsigned short uClassification) { m_uClassification = uClassification; }
+
+    // match: 0x016BA880
+    void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; }
+
+    // match: 0x016BA8D0
+    void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; }
+
+    // match: 0x016BA930
+    void SetOrientation(const Asura_Quat &xOrientation) { m_xOrientation = xOrientation; }
+
+    // match: 0x016BA990
+    void SetVelocity(const Asura_Vector_3 &xVelocity) { m_xVelocity = xVelocity; }
+
+    // match: 0x016BA9F0
+    void SetDamageMultiplier(float fMultiplier) { m_fDamageMultiplier = fMultiplier; }
+
+    // match: 0x016BAA40
+    void SetTimer(float fTimer) { m_fTimer = fTimer; }
 private:
     /* 0x0000 */ unsigned short m_uClassification;
     /* 0x0004 */ unsigned int m_uGuid;
@@ -104,57 +155,6 @@ private:
     ~Sniper2_Message_ActorLaunchProjectile();
     Sniper2_Message_ActorLaunchProjectile &operator=(const Sniper2_Message_ActorLaunchProjectile &);
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

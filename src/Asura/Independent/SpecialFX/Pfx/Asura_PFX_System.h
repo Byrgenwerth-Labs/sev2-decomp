@@ -107,7 +107,7 @@ public:
     static void SetParticleColourOverrideHook(void (__cdecl *const)(const Asura_PFX_Effect *, const Asura_PFX_Particle_Template *, unsigned int, Asura_RGBA &));
     static void (__cdecl *GetRenderStateOverride())();
     static void (__cdecl *GetParticleColourOverride())(const Asura_PFX_Effect *, const Asura_PFX_Particle_Template *, unsigned int, Asura_RGBA &);
-    static void SetClearTemplatesOnReset(bool bClear);
+
     static bool QueueOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
     static bool PlayOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
     // match: 0x011FC650
@@ -118,6 +118,73 @@ private:
     static void RenderHeatHaze();
     static Asura_PFX_Effect *GetEffect(unsigned int uEffectID);
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014E5910
+    static void SetClearTemplatesOnReset(bool bClear) { s_bClearTemplatesOnReset = bClear; }
 private:
     static void ClearAllTemplates();
     static void AddEffectToTree(Asura_PFX_Effect *pxEffect, Asura_TemplateTree<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> &xTree, bool bWarnIfAlreadyInTree);
@@ -146,73 +213,6 @@ private:
     static Asura_Vector_3 s_xAffectorVelocity;
     static float s_fMaxLightingLuminance;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01202000
 inline Asura_PFX_System::Asura_PFX_Deferred_Command::Asura_PFX_Deferred_Command()
     : m_eCommandID(ASURA_PFX_DEFERRED_INVALID), m_uEffectID(0u)
