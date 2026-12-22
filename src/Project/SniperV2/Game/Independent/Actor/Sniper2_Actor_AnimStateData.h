@@ -54,6 +54,14 @@ enum Sniper2_MovementSpeed {
     SNIPER2_MOVESPEED_END = 4,
 };
 
+// guess: header-defined (Sniper2_Actor_AnimStateData.obj and Axon_Project_Brain.obj each hold a copy)
+static const char *const g_aszSpeed[4] = {
+    "Idle",
+    "Slow",
+    "Medium",
+    "Fast",
+};
+
 // guess: Sniper2_MovementState: read by 256 modules; narrowest common header (256 readers)
 // pdbx: 0x96FA, 4 bytes
 enum Sniper2_MovementState {
