@@ -102,7 +102,7 @@ bool Asura_Move_AnimTemplateAnim<T>::Start(const Asura_Msg_Move *pxStartMsg)
     pxGS2MoveData->SetTemplateTime(pxATAStartMsg->GetTemplateStartTime());
     this->InitialiseAnimation(*m_pxAnimTemplateAnimationData, NULL);
 
-    if (pxATAStartMsg->GetOwnerIsExternalControl()) {
+    if (!pxATAStartMsg->GetOwnerIsExternalControl()) {
 
 
         this->SetPositionUsage(Asura_Move::POSITION_SET_FROM_VELOCITY);

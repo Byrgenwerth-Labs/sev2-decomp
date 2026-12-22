@@ -48,7 +48,7 @@ public:
     void CalculateMovementUsingAngAndLinVelocity(const float fTimeStep, const Asura_AVector3 &xCurrentAngVelocityAxis, const float fCurrentAngVelocityAngle, const Asura_AVector3 &xCurrentLinVelocity, bool bFeelsGravity, bool bIsAI);
     void CalculateMovementUsingOrientationAndLinVelocity(const float fTimeStep, const Asura_Quat &xCurrentOrientation, const Asura_AVector3 &xCurrentLinVelocity, bool bFeelsGravity);
     void CalculateMovementUsingOrientationAndPosition(const float fTimeStep, const Asura_Quat &xCurrentOrientation, const Asura_AVector3 &xCurrentPosition, bool bFeelsGravity);
-    Asura_Physics_Object *GetPhysicsObject();
+    Asura_Physics_Object *GetPhysicsObject() { return m_pxPhysicsObject; } // match: 0x01547DC0
     // match: 0x016FC4F0
     const Asura_Physics_Object *GetPhysicsObject() const { return m_pxPhysicsObject; }
     // match: 0x014DA8B0

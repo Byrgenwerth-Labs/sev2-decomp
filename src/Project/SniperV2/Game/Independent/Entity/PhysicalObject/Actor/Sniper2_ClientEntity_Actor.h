@@ -462,9 +462,9 @@ public:
     // match: 0x0176D5A0
     const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const { return m_pxPhysicsObjectHandler; }
     virtual Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() { return m_pxAnimationHandler; } // match: 0x01548380
-    virtual const Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() const;
+    virtual const Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() const { return m_pxAnimationHandler; } // match: 0x015483C0
     virtual Sniper2_Actor_Camera *GetActorCamera() { return m_pxActorCamera; } // vtable +0x108 // match: 0x01548400
-    virtual const Sniper2_Actor_Camera *GetActorCamera() const; // vtable +0x104
+    virtual const Sniper2_Actor_Camera *GetActorCamera() const { return m_pxActorCamera; } // vtable +0x104 // match: 0x01548440
     Sniper2_Actor_HUDHandler *GetHUDHandler() { return m_pxHUDHandler; } // match: 0x01553610
     const Sniper2_Actor_HUDHandler *GetHUDHandler() const;
     Sniper2_Actor_InputHandler *GetInputHandler();
