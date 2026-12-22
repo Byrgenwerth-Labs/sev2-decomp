@@ -35,6 +35,7 @@ class Asura_Container_InputStateWithOverride;
 class Asura_Container_OverrideFlags;
 class Asura_Container_SharedMeshCachedData;
 class Asura_Container_UID_Relative;
+template <typename T> class Asura_ContainerRegisterClientInstance;
 class Asura_Entity_PFX_Effect_Data;
 class Asura_Euler_3;
 class Asura_EventContextCollection;
@@ -302,6 +303,7 @@ protected:
 
 // pdbx: 0x1290E, 100 bytes, vtable 0x0195AFC8
 class Asura_ClientContainerInstance_SoundEvent : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_SoundEvent>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_SoundEvent ContainerType;
@@ -324,6 +326,7 @@ protected:
 
 // pdbx: 0x128B7, 256 bytes, vtable 0x0195B138
 class Asura_ClientContainerInstance_Collection : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Collection>; // guess: its CreateInstance calls the protected constructor
 public:
     struct CachedChildData;
     class MeshGroupAnimData;
@@ -462,6 +465,7 @@ protected:
 
 // pdbx: 0x2375E, 112 bytes, vtable 0x0195B8E8
 class Asura_ClientContainerInstance_Attachment : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Attachment>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Attachment ContainerType;
@@ -519,6 +523,7 @@ protected:
 
 // pdbx: 0x129CB, 104 bytes, vtable 0x0195BC00
 class Asura_ClientContainerInstance_PFX : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_PFX>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_PFX ContainerType;
@@ -543,6 +548,7 @@ protected:
 
 // pdbx: 0x129E5, 104 bytes, vtable 0x0195BD20
 class Asura_ClientContainerInstance_Corona : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Corona>; // guess: its CreateInstance calls the protected constructor
 public:
     class PreRenderFunctor : public Asura_CoronaFunctor {
     public:
@@ -577,6 +583,7 @@ protected:
 
 // pdbx: 0x12A10, 104 bytes, vtable 0x0195BF18
 class Asura_ClientContainerInstance_LightShaft : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_LightShaft>; // guess: its CreateInstance calls the protected constructor
 public:
     class PreRenderFunctor : public Asura_LightShaftFunctor {
     public:
@@ -612,6 +619,7 @@ protected:
 
 // pdbx: 0x12A3B, 104 bytes, vtable 0x0195C100
 class Asura_ClientContainerInstance_Projector : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Projector>; // guess: its CreateInstance calls the protected constructor
 public:
     class PreRenderFunctor : public Asura_PhotonFunctor {
     public:
@@ -648,6 +656,7 @@ protected:
 
 // pdbx: 0x12A66, 104 bytes, vtable 0x0195C2E8
 class Asura_ClientContainerInstance_Photon : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Photon>; // guess: its CreateInstance calls the protected constructor
 public:
     class PreRenderFunctor : public Asura_PhotonFunctor {
     public:
@@ -684,6 +693,7 @@ protected:
 
 // pdbx: 0x12A8A, 96 bytes, vtable 0x0195C4A0
 class Asura_ClientContainerInstance_Strobe : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Strobe>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Strobe ContainerType;
@@ -699,6 +709,7 @@ protected:
 
 // pdbx: 0x12AA0, 128 bytes, vtable 0x0195C568
 class Asura_ClientContainerInstance_GraphColour : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_GraphColour>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_GraphColour ContainerType;
@@ -718,6 +729,7 @@ protected:
 
 // pdbx: 0x128F7, 100 bytes, vtable 0x0195C638
 class Asura_ClientContainerInstance_Health : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Health>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Health ContainerType;
@@ -740,6 +752,7 @@ protected:
 
 // pdbx: 0x12958, 96 bytes, vtable 0x0195C700
 class Asura_ClientContainerInstance_Physics : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Physics>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Physics ContainerType;
@@ -752,6 +765,7 @@ protected:
 
 // pdbx: 0x12AB3, 96 bytes, vtable 0x0195C7D0
 class Asura_ClientContainerInstance_Blueprint : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_Blueprint>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_Blueprint ContainerType;
@@ -766,6 +780,7 @@ protected:
 
 // pdbx: 0x12AC7, 96 bytes, vtable 0x0195C890
 class Asura_ClientContainerInstance_RadialForce : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_RadialForce>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_RadialForce ContainerType;
@@ -780,6 +795,7 @@ protected:
 
 // pdbx: 0x12AE2, 116 bytes, vtable 0x0195C960
 class Asura_ClientContainerInstance_LinearForce : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_LinearForce>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_LinearForce ContainerType;
@@ -824,6 +840,7 @@ protected:
 
 // pdbx: 0x12B11, 104 bytes, vtable 0x0195CB60
 class Asura_ClientContainerInstance_TwoBodyConstraint : public Asura_ClientContainerInstance_BaseConstraint {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_TwoBodyConstraint>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance_BaseConstraint PARENT;
     typedef Asura_Container_TwoBodyConstraint ContainerType;
@@ -840,6 +857,7 @@ protected:
 
 // pdbx: 0x12B25, 104 bytes, vtable 0x0195CCD0
 class Asura_ClientContainerInstance_OneBodyConstraint : public Asura_ClientContainerInstance_BaseConstraint {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_OneBodyConstraint>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance_BaseConstraint PARENT;
     typedef Asura_Container_OneBodyConstraint ContainerType;
@@ -855,6 +873,7 @@ protected:
 
 // pdbx: 0x12B3B, 116 bytes, vtable 0x0195CDA0
 class Asura_ClientContainerInstance_WaypointBlocker : public Asura_ClientContainerInstance {
+    friend class Asura_ContainerRegisterClientInstance<Asura_ClientContainerInstance_WaypointBlocker>; // guess: its CreateInstance calls the protected constructor
 public:
     typedef Asura_ClientContainerInstance PARENT;
     typedef Asura_Container_WaypointBlocker ContainerType;
