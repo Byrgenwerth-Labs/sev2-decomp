@@ -156,51 +156,46 @@ private:
     bool *m_pbAllocatedElement;
 };
 
-class Asura_ResizingMempool_Node {
-    friend class Asura_ResizingMempool;
-    static Asura_ResizingMempool_Node *Create(unsigned int, unsigned int, const char *, int);
-    Asura_ResizingMempool_Node();
-    ~Asura_ResizingMempool_Node();
-    void *Allocate();
-    void Deallocate(void *);
-    void Reset(unsigned int, unsigned int);
-    unsigned char *m_pucMemoryPool;
-    unsigned char *m_pucNextFreeElement;
-    unsigned int m_uNumAllocatedBlocks;
-    Asura_ResizingMempool_Node *m_pxNextNode;
-};
 
-class Asura_ResizingMempool {
-public:
-    Asura_ResizingMempool(unsigned int uNumElementsPerPool, unsigned int uElementSize, const char *szFile, const int iLine);
-    ~Asura_ResizingMempool();
-    void *Allocate();
-    void Deallocate(void *pMem);
-    void Reset();
-    // match: 0x010EC450
-    void ForceReset()
-    {
-        if (m_pxHeadOfPoolList != NULL)
-        {
-            delete m_pxHeadOfPoolList;
-            m_pxHeadOfPoolList = NULL;
-        }
-    }
-    bool IsEmpty() const;
-    bool AllocatedThisMemory(const void *pMem) const;
-    // match: 0x00CD5700
-    // Asura_ResizingMempool::GetSizeOfElement
-    unsigned int GetSizeOfElement() const { return m_uElementSize; }
-private:
-    Asura_ResizingMempool &operator=(const Asura_ResizingMempool &);
-    bool AddANewPool();
-    Asura_ResizingMempool_Node *m_pxHeadOfPoolList;
-    unsigned int m_uNumElementsPerPool;
-    unsigned int m_uElementSize;
-    const char *m_szFile;
-    const int m_iLine;
-    Asura_Mutex m_xAccess;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #include "Core/Asura_Handle.h"
 
@@ -247,289 +242,153 @@ template<class T> class Asura_TrackingHandlePool;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00B59E10
-inline bool Asura_ResizingMempool::IsEmpty() const
-{
-    return m_pxHeadOfPoolList == NULL;
-}
-
-// match: 0x00B68740
-inline bool Asura_ResizingMempool::AllocatedThisMemory(const void *pMem) const
-{
-    const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
-    Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
-    unsigned int uElementIndex;
-    while (pxNode != NULL) {
-        if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize) {
-            uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
-            return uElementIndex < m_uNumElementsPerPool;
+class Asura_ResizingMempool_Node {
+    friend class Asura_ResizingMempool;
+    static Asura_ResizingMempool_Node *Create(unsigned int, unsigned int, const char *, int);
+
+
+
+
+
+
+
+    // match: 0x00B47800
+    Asura_ResizingMempool_Node()
+    {
+        m_uNumAllocatedBlocks = 0;
+        m_pucMemoryPool = NULL;
+        m_pxNextNode = NULL;
+        m_pucNextFreeElement = NULL;
+    }
+    // match: 0x00B41DB0
+    ~Asura_ResizingMempool_Node()
+    {
+        delete[] m_pucMemoryPool;
+        delete m_pxNextNode;
+    }
+    // match: 0x00B47500
+    void *Allocate()
+    {
+        if (!m_pucNextFreeElement)
+        {
+            return NULL;
         }
 
-        pxNode = pxNode->m_pxNextNode;
+        void *pMem = m_pucNextFreeElement;
+        Asura_Mem::Copy(&m_pucNextFreeElement, pMem, sizeof(m_pucNextFreeElement));
+
+        m_uNumAllocatedBlocks++;
+
+        return pMem;
+    }
+    // match: 0x00B47D20
+    void Deallocate(void *pMem)
+    {
+        Asura_Mem::Copy(pMem, &m_pucNextFreeElement, sizeof(m_pucNextFreeElement));
+        m_pucNextFreeElement = static_cast<unsigned char *>(pMem);
+
+        m_uNumAllocatedBlocks--;
+    }
+    // match: 0x00B47870
+    void Reset(unsigned int uNumElementsPerPool, unsigned int uElementSize)
+    {
+        m_pucNextFreeElement = m_pucMemoryPool;
+
+        for (unsigned int u = 0; u < uNumElementsPerPool - 1; u++)
+        {
+            void *pNode = m_pucMemoryPool + u * uElementSize;
+            unsigned char *pucNextNode = m_pucMemoryPool + (u + 1) * uElementSize;
+
+            Asura_Mem::Copy(pNode, &pucNextNode, sizeof(pucNextNode));
+        }
+
+        unsigned char *pucNULL = NULL;
+        Asura_Mem::Copy(m_pucMemoryPool + (uNumElementsPerPool - 1) * uElementSize, &pucNULL, sizeof(pucNULL));
+    }
+    unsigned char *m_pucMemoryPool;
+    unsigned char *m_pucNextFreeElement;
+    unsigned int m_uNumAllocatedBlocks;
+    Asura_ResizingMempool_Node *m_pxNextNode;
+};
+#include "Core/Asura_MemoryManagement_DebugOff.h"
+
+
+
+
+
+
+
+// match: 0x00B476A0
+inline Asura_ResizingMempool_Node *Asura_ResizingMempool_Node::Create(unsigned int uNumElementsPerPool, unsigned int uElementSize, const char *szFile, int iLine)
+{
+
+
+    Asura_ResizingMempool_Node *pxNode = new (szFile, iLine, 0) Asura_ResizingMempool_Node;
+
+
+
+
+    if (!pxNode)
+    {
+        return NULL;
     }
 
-    return false;
+
+
+    pxNode->m_pucMemoryPool = new (szFile, iLine, 0) unsigned char[uNumElementsPerPool * uElementSize];
+
+
+
+
+    if (!pxNode->m_pucMemoryPool)
+    {
+        delete pxNode;
+
+        return NULL;
+    }
+
+    pxNode->Reset(uNumElementsPerPool, uElementSize);
+
+    return pxNode;
 }
+#include "Core/Asura_MemoryManagement_DebugOn.h"
+
+
+
+class Asura_ResizingMempool {
+public:
+
+
+
+
+
+    // match: 0x00B418F0
+    Asura_ResizingMempool(unsigned int uNumElementsPerPool, unsigned int uElementSize, const char *szFile, const int iLine)
+        :
+        m_szFile(szFile ? szFile : __FILE__),
+        m_iLine(iLine ? iLine : __LINE__)
+
+    {
+
+        ASURA_ASSERT(uElementSize >= sizeof(u_char*), "Elements are too small.");
+
+
+        ASURA_ASSERT(szFile, "debug info for mempool missing - add __FILE__ and __LINE__ to constructor params");
+
+        m_pxHeadOfPoolList = NULL;
+
+        m_uNumElementsPerPool = uNumElementsPerPool;
+        m_uElementSize = uElementSize;
+    }
+    // match: 0x00B42100
+    ~Asura_ResizingMempool()
+    {
+        delete m_pxHeadOfPoolList;
+    }
+    // match: 0x00B471D0
+    void *Allocate()
+    {
+        m_xAccess.Lock();
 
 
 
@@ -545,28 +404,170 @@ inline bool Asura_ResizingMempool::AllocatedThisMemory(const void *pMem) const
 
 
 
+        Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
+
+
+        while (pxNode)
+        {
+            void *pMem = pxNode->Allocate();
+
+
+            if (pMem)
+            {
+                m_xAccess.Unlock();
+                return pMem;
+            }
+
+
+            pxNode = pxNode->m_pxNextNode;
+        }
+
+
+        if (AddANewPool())
+        {
+            void *pMem = m_pxHeadOfPoolList->Allocate();
+            m_xAccess.Unlock();
+            return pMem;
+        }
+        else
+        {
+            m_xAccess.Unlock();
+            return NULL;
+        }
+    }
+    // match: 0x00B47AE0
+    void Deallocate(void *pMem)
+    {
+        m_xAccess.Lock();
+
+        Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
+        Asura_ResizingMempool_Node **ppxPrevious = &m_pxHeadOfPoolList;
+
+        const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+
+        while (pxNode)
+        {
+            if (pMem >= pxNode->m_pucMemoryPool && pMem < pxNode->m_pucMemoryPool + uPoolSize)
+            {
+
+                {
+                    const unsigned int uOffset = static_cast<unsigned char *>(pMem) - pxNode->m_pucMemoryPool;
+                    ASURA_ASSERT((uOffset / m_uElementSize) * m_uElementSize == uOffset, "Pointer not on element boundary!");
+                }
+
+
+                pxNode->Deallocate(pMem);
+
+                if (pxNode->m_uNumAllocatedBlocks == 0)
+                {
+                    *ppxPrevious = pxNode->m_pxNextNode;
+
+                    pxNode->m_pxNextNode = NULL;
+
+                    delete pxNode;
+                }
+                m_xAccess.Unlock();
+                return;
+            }
+
+            ppxPrevious = &pxNode->m_pxNextNode;
+            pxNode = pxNode->m_pxNextNode;
+        }
+        m_xAccess.Unlock();
+
+        ASURA_ASSERT(false, "Element not found in memory pool!");
+
+    }
+    // match: 0x00B41C00
+    void Reset()
+    {
+        if (!m_pxHeadOfPoolList) return;
+
+
+
+        ASURA_ASSERTF(!m_pxHeadOfPoolList->m_uNumAllocatedBlocks, "Resetting a non-empty pool! Must clear up allocations before reset! NumberOfAllocatedBlocks: %u", m_pxHeadOfPoolList->m_uNumAllocatedBlocks);
+        if (m_pxHeadOfPoolList->m_uNumAllocatedBlocks) return;
+
+        delete m_pxHeadOfPoolList;
+        m_pxHeadOfPoolList = NULL;
+    }
 
 
 
 
 
 
+    // match: 0x010EC450
+    void ForceReset()
+    {
+        if (m_pxHeadOfPoolList != NULL)
+        {
+            delete m_pxHeadOfPoolList;
+            m_pxHeadOfPoolList = NULL;
+        }
+    }
+
+    // match: 0x00B59E10
+    bool IsEmpty() const
+    {
+        return m_pxHeadOfPoolList == NULL;
+    }
+
+    // match: 0x00B68740
+    bool AllocatedThisMemory(const void *pMem) const
+    {
+        const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+        Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
+        unsigned int uElementIndex;
+        while (pxNode != NULL) {
+            if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize) {
+                uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
+                return uElementIndex < m_uNumElementsPerPool;
+            }
+
+            pxNode = pxNode->m_pxNextNode;
+        }
+
+        return false;
+    }
+
+
+    // match: 0x00CD5700
+    unsigned int GetSizeOfElement() const { return m_uElementSize; }
+private:
+    Asura_ResizingMempool &operator=(const Asura_ResizingMempool &);
+
+
+    // match: 0x00B475A0
+    bool AddANewPool()
+    {
+        Asura_ResizingMempool_Node *pxNode = Asura_ResizingMempool_Node::Create(m_uNumElementsPerPool, m_uElementSize, m_szFile, m_iLine);
 
 
 
 
+        if (!pxNode)
+        {
 
 
+            ASURA_ASSERT(false, "Out of memory!");
+
+            return false;
+        }
 
 
+        pxNode->m_pxNextNode = m_pxHeadOfPoolList;
+        m_pxHeadOfPoolList = pxNode;
 
-
-
-
-
-
-
-
+        return true;
+    }
+    Asura_ResizingMempool_Node *m_pxHeadOfPoolList;
+    unsigned int m_uNumElementsPerPool;
+    unsigned int m_uElementSize;
+    const char *m_szFile;
+    const int m_iLine;
+    Asura_Mutex m_xAccess;
+};
 
 
 
@@ -702,7 +703,6 @@ inline bool Asura_ResizingMempool::AllocatedThisMemory(const void *pMem) const
 template<class T>
 class Asura_TrackingHandlePool_Node {
 public:
-
     // match: 0x011DC1A0
     static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle) {
         Asura_TrackingHandlePool_Node *pxNode = new Asura_TrackingHandlePool_Node;
@@ -808,6 +808,7 @@ public:
 
 
 
+
     // match: 0x011DBEC0
     Asura_TrackingHandlePool_Iterator(Asura_TrackingHandlePool<T> *pxObjectToIterate)
     {
@@ -818,7 +819,6 @@ public:
     }
 
     Asura_TrackingHandlePool_Iterator();
-
 
 
 
@@ -903,13 +903,13 @@ private:
 template<class T> class Asura_TrackingHandlePool {
 public:
     typedef Asura_TrackingHandlePool_Iterator<T> Iterator;
+
     // match: 0x011DB920
     Asura_TrackingHandlePool(unsigned int uNumberOfElementsPerPool, int iStartHandle)
     {
 
         m_pxHeadOfPoolList = NULL;
         m_uNumberOfElementsPerPool = uNumberOfElementsPerPool;
-
         m_iStartHandle = iStartHandle;
     }
     // match: 0x011DB980

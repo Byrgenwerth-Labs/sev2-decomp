@@ -84,8 +84,8 @@ Asura_ServerNode_GS2Spline::~Asura_ServerNode_GS2Spline()
 
     Asura_ServerNode_GS2Spline::s_xList.RemoveFromList(this);
 }
-
 // match: 0x00DF2A40
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerNode_GS2Spline::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
