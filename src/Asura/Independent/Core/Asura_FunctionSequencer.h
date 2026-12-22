@@ -267,30 +267,30 @@ template <typename T> inline void Asura_FunctionSequencerT<T>::AddBefore(unsigne
     RegisterDVSVariables();
 }
 
+// match: 0x014FC1D0
+template <typename T> inline void Asura_FunctionSequencerT<T>::AddAfter(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, unsigned int uPrev, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
+{
+    UnregisterDVSVariables();
+    FunctionNode<T> xNodeToAdd(uHash, xCallback);
 
+    ASURA_ASSERTF(!m_xFunctionSequence.Contains( xNodeToAdd ), "Function '%s' already in function sequencer.\n", szReadableString ? szReadableString : "NULL");
+    if (m_xFunctionSequence.Contains(xNodeToAdd)) { return; }
 
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xNextNode = FindListNodeByHash(uPrev);
+    ASURA_ASSERT(xNextNode.IsValid(), "Unable to find existing function to add after.\n");
+    if (!xNextNode.IsValid()) { return; }
 
+    xNextNode.Next();
+    if (m_xFunctionSequence.Insert(xNextNode, xNodeToAdd)) {
 
+        xNextNode.GetData().SetDebugInfo(szFunctionString, szReadableString, uProfileID);
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        ASURA_ASSERT(false, "Add failed?");
+    }
+    RegisterDVSVariables();
+}
 // match: 0x00CB1590
 
 template <typename T> inline void Asura_FunctionSequencerT<T>::AddHead(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)

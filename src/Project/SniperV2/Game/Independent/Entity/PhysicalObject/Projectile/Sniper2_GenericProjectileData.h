@@ -1,9 +1,9 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_HashTree.h"
 #include "Physics/Asura_Physics_Object.h"
-
 class Asura_Collision_Box;
-template <typename T> class Asura_TemplateHashTree;
+
 
 // pdbx: 0x24C60, 172 bytes
 class Sniper2_GenericProjectileData {
@@ -96,7 +96,12 @@ public:
     // match: 0x015C7080
     unsigned int GetPickupHash() const { return m_uPickupHash; }
     static const Sniper2_GenericProjectileData *GetDataByHash(const unsigned int uHash, const unsigned int uTypeHash, const unsigned int uMyBPHash);
-    static void ResetStorage();
+
+
+
+
+    // match: 0x014F4990
+    static void ResetStorage() { s_xHashTree.Reset(); }
 private:
     /* 0x0000 */ unsigned int m_uSkinHash;
     /* 0x0004 */ unsigned int m_uContainerTrailHash;

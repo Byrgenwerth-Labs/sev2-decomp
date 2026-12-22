@@ -22,6 +22,7 @@
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
 #include "Entity/Objective/Asura_ClientEntity_Objective.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
+#include "FileAccess/Asura_AsyncLoader.h"
 #include "GUIMenu/Asura_GUIMenu_MessageBoxes.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Interface/Asura_CommandConsole.h"
@@ -38,6 +39,7 @@
 #include "Sound/Asura_Dynamic_Music_System.h"
 #include "SpecialFX/Asura_FullScreenSFX_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Group.h"
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 #include "Teleport/Asura_Teleport_System.h"
 #include "Core/Axon_System.h"
 #include "Core/Sniper2_TacticalNavigation.h"
@@ -87,8 +89,6 @@
 #include "Physics/Sniper2_Collision_Descriptor.h"
 #include "Rewards/Sniper2_Rewards_System.h"
 #include "SpecialFX/Sniper2_MeshRenderEffect.h"
-
-
 
 
 
