@@ -3120,8 +3120,8 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
         }
     }
 }
-
 // match: 0x0177A7B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Bullet_Camera::FillDamagedBodyPartOBB(Asura_OBB &xOBB, const Asura_Blueprint &xBP, const Sniper2_ClientEntity_PhysicalObject &xVictim) const
 {
     Asura_AVector3 xOBBExtents = Asura_Maths::ZeroAVector3;

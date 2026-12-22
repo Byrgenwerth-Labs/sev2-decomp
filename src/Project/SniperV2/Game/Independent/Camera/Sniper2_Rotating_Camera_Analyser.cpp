@@ -67,8 +67,8 @@ static Asura_Vector_3 xDOWN(0.0f, 1.0f, 0.0f);
 
 
 
-
 // match: 0x01790250
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Rotating_Camera_Analyser::Analyse_Internal
 void Sniper2_Rotating_Camera_Analyser::Analyse_Internal(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xInitialDirection, const float fRotation, const float fInitialOffsetDistance, const float fFinalOffsetDistance, const unsigned int uEntityToIgnore)
 {
