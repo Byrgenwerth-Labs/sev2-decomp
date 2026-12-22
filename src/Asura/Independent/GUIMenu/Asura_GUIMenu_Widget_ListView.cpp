@@ -75,8 +75,8 @@ Asura_GUIMenu_Widget_ListView::~Asura_GUIMenu_Widget_ListView()
 }
 
 
-
 // match: 0x00FDD5D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_GUIMenu_Widget_ListView_Type_Interface *Asura_GUIMenu_Widget_ListView::CreateViewInstance(Asura_GUIMenu_Widget_ListView &xListView, Asura_GUIMenu_Widget_ListView::ListViewTypeEnum eType)
 {
     switch (eType) {
