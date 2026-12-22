@@ -70,5 +70,5 @@ private:
     /* 0x0064 */ Asura_Vector_3 m_xTargetPosition;
     /* 0x0070 */ Asura_Vector_3 m_xPrevVelocity;
     static const char *s_pszStateStrings[6];
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 10u;
 };
