@@ -635,8 +635,8 @@ void Asura_Physics_RigidBodyInstance::SetInvMass(float fInvMass)
     m_fInvMass = fInvMass;
     CalculateInvInertiaTensorDiagonal();
 }
+
 // match: 0x0111DD00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::CalculateInvInertiaTensorDiagonal() {
     if (!GetDefinition()) {
 
@@ -4237,8 +4237,8 @@ void Asura_Physics_RigidBodyInstance::HandleOrientationConstraints() {
     }
 }
 
-
 // match: 0x0112AE00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::SetCollisionTestAABB(bool bUpdateEnvCache) {
 
     m_xBoundingBox.Reset();
