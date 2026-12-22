@@ -2,6 +2,7 @@
 
 #include "Entity/Container/ASURA_CONTAINER_CLASSIFICATION.h"
 #define uASURA_CONTAINER_UNIQUE_ID_INVALID 0xFFFFFFFFu // guess: named by the uUniqueID assert in Sniper2_ServerEntity_Container::TakeDamageExtended; not a PDB global
+#define uASURA_CONTAINER_UNIQUE_ID_ROOT 0u // guess: named by the root collection asserts in Asura_ClientContainerInstance_Collection; not a PDB global
 class Asura_Container;
 class Asura_Vector_2;
 

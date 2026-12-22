@@ -226,7 +226,7 @@ protected:
     /* 0x001C */ unsigned int m_uOwnerGuid;
     /* 0x0020 */ Asura_ContainerInterface_ClientInstance &m_xInterface;
     /* 0x0024 */ Asura_ClientContainerInstance_Collection *m_pxParentCollection;
-    /* 0x0028 */ unsigned int m_uLastFrameRendered;
+    /* 0x0028 */ mutable unsigned int m_uLastFrameRendered;
     /* 0x002C */ unsigned int m_uLastFramePositionChanged;
     /* 0x0030 */ Asura_Vector_3 m_xCachedPosition;
     /* 0x003C */ Asura_Matrix_3x3 m_xCachedOrientation;
@@ -334,7 +334,7 @@ public:
     struct CachedChildData {
         CachedChildData() { Reset(); }
         void Reset() { ResetColourGraphs(); m_ucPhysics = 255; m_ucSharedPhysics = 255; m_ucMeshAttach = 255; }
-        void ResetColourGraphs() { m_aucGraph[3] = 255; m_aucGraph[2] = 255; m_aucGraph[1] = 255; m_aucGraph[0] = 255; m_ucNumGraphColours = 255; }
+        void ResetColourGraphs() { m_aucGraph[0] = m_aucGraph[1] = m_aucGraph[2] = m_aucGraph[3] = 255; m_ucNumGraphColours = 255; }
         /* 0x0000 */ unsigned char m_aucGraph[4];
         /* 0x0004 */ unsigned char m_ucNumGraphColours;
         /* 0x0005 */ unsigned char m_ucPhysics;
