@@ -1213,8 +1213,8 @@ void Asura_Any_Expression_Add::GetRenderText(char *szRenderText, unsigned int uB
 
 
 
+
 // match: 0x00C7D4F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Any_Expression_Subtract::Evaluate(Asura_Any_Type &xResult, const Asura_Any_Expression::Context &xContext) const
 {
     Asura_Any_Type axOperands[2];

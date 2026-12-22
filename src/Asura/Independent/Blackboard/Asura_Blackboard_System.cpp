@@ -140,8 +140,8 @@ void Asura_Blackboard_System::ShutdownThis()
 {
     Reset();
 }
+
 // match: 0x013D2050
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Blackboard *Asura_Blackboard_System::AddBBTemplateFromStream(Asura_Chunk_Stream &xStream) {
     Asura_Blackboard *pxBB = new Asura_Blackboard;
     if (pxBB == NULL) {

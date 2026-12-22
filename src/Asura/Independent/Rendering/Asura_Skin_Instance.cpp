@@ -380,8 +380,8 @@ void Asura_Skin_Instance::SetNewPosAndOri(const Asura_Vector_3 &xPos, const Asur
 
 
 
+
 // match: 0x0116E060
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Skin_Instance::Render(unsigned int uCamVisFlags)
 {
     if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS)) {
