@@ -224,7 +224,7 @@ public:
 
 
     // match: 0x00F15560
-    bool IsOff() const { return GetFlag(1u); }
+    bool IsOff() const { return (m_uInstanceFlags & 1) != 0; }
     static void ReadAllData(Asura_Chunk_Stream &xStream, Asura_ServerContainerInstance *pxInstance, Asura_ServerEntity_Container &xServerEntity);
     static void WriteAllData(Asura_Chunk_Stream &xStream, Asura_ServerContainerInstance *pxInstance);
 
