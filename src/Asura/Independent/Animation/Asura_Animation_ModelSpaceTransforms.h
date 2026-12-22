@@ -14,7 +14,8 @@ public:
     void Update(const Asura_Animation *pxAnim);
     const Asura_AMatrix4x4 *GetBoneTransformArray() const;
     const Asura_AMatrix4x4 &GetBoneTransform(const unsigned int uBone) const;
-    const Asura_AMatrix4x4 &GetBaseTransform() const;
+    // match: 0x01533FB0
+    const Asura_AMatrix4x4 &GetBaseTransform() const { return m_xBaseTransform; }
     const Asura_AMatrix4x4 &GetInverseBaseTransform() const;
     void CalculateRestPoseSpaceTransforms(const Asura_Hierarchy_Skin &xSkin, Asura_AMatrix4x4 *pxOutputTransforms) const;
 protected: friend class Asura_Animation;
@@ -24,7 +25,6 @@ protected: friend class Asura_Animation;
     /* 0x0084 */ Asura_AMatrix4x4 *m_pxBoneTransforms;
     /* 0x0088 */ unsigned int m_uModelSpaceUpdateStamp;
 };
-
 
 
 

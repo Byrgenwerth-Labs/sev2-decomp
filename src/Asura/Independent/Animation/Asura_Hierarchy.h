@@ -331,7 +331,7 @@ public:
     unsigned int GetHashID() const { return m_uNameHashID; } // match: 0x00B6FD70
     unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; } // match: 0x00B8BA60
     unsigned int GetBoneHashID(int iBoneID) const { return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u; } // match: 0x00B8BAA0
-    int GetNumberOfBones() const;
+    int GetNumberOfBones() const { return NumberOfBones; } // match: 0x01533F70
     void Reset();
     void Initialise(int numberOfVertices, int numberOfBones);
 private:

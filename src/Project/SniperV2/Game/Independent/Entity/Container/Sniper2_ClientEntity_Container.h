@@ -15,7 +15,8 @@ public:
     virtual ~Sniper2_ClientEntity_Container();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     void SetIgnoredForSurfaceReorientation(bool bIgnore);
-    bool IsIgnoredForSurfaceReorientation() const;
+    // match: 0x01536020
+    bool IsIgnoredForSurfaceReorientation() const { return m_bIgnoreForSurfaceReorientation; }
     bool IsIgnoredForMoves() const;
     // match: 0x01721930
     bool IsIgnoredForCover() const { return m_bIgnoreForCover; }
@@ -37,7 +38,6 @@ public:
         return static_cast<Sniper2_ClientEntity_Container *>(Asura_ClientEntity_Container::FindEntity(uGuid));
     }
 };
-
 
 // match: 0x017218F0
 inline bool Sniper2_ClientEntity_Container::IsIgnoredForMoves() const { return m_bIgnoreForMoves; }
