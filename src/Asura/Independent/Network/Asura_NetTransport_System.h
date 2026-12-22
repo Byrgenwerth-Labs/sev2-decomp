@@ -35,8 +35,8 @@ class Asura_Network_Buffer_Entry {
 public:
     Asura_Network_Buffer_Entry();
     ~Asura_Network_Buffer_Entry();
-    void DeleteBuffer() { if (m_pcBuffer != NULL) { operator delete[](m_pcBuffer); } }
-    void RemoveEntry() { m_uBufferSize = 0u; m_uSendTime = 0u; m_pcBuffer = NULL; }
+    void DeleteBuffer() { if (m_pcBuffer != NULL) { delete[] m_pcBuffer; } } // match: 0x010695D0
+    void RemoveEntry() { m_uSendTime = m_uBufferSize = 0u; m_pcBuffer = NULL; } // match: 0x01069A10
     bool IsValid() const;
     unsigned int GetSendTime() const;
     unsigned int GetBufferSize() const;

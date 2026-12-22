@@ -248,7 +248,7 @@ protected:
     void RemoveTargetFromCollection(Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > &xIterator);
     void RemoveMemberFromCollection(const unsigned int uGuid);
     void RemoveMemberFromCollection(Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > &xIterator);
-    bool IsDefaultSquad() const { return m_bIsDefaultSquad; }
+    bool IsDefaultSquad() const { return m_bIsDefaultSquad ? true : false; } // match: 0x0163C440
     // match: 0x01632610
     void SetHasHadMembers(bool bVal) { m_bHasHadMembers = bVal; }
     bool GetHasHadMembers() const { return m_bHasHadMembers; }

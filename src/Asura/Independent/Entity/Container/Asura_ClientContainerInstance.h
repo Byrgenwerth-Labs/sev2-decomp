@@ -70,6 +70,17 @@ public:
     Asura_Container_ClientFunctor_NonConst() { }
     virtual void Process(Asura_ClientContainerInstance *) = 0; // vtable +0x08
 };
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x0195CED4
 class Asura_Container_ClientFunctor_SetExternallyControlled : public Asura_Container_ClientFunctor_NonConst {
 public:
@@ -95,8 +106,58 @@ public:
 private:
     Asura_ContainerIdentifier_ClientInstance();
 public:
-    bool operator<(const Asura_ContainerIdentifier_ClientInstance &xOther) const { if (m_xHandle < xOther.m_xHandle) { return true; } if (m_xHandle == xOther.m_xHandle) { if (m_uUniqueID < xOther.m_uUniqueID) { return true; } else { if (m_uUniqueID == xOther.m_uUniqueID) { return m_uContextHash < xOther.m_uContextHash; } else { return false; } } } return false; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00EF72C0
+    bool operator<(const Asura_ContainerIdentifier_ClientInstance &xOther) const
+    {
+        if (m_xHandle < xOther.m_xHandle) {
+
+            return true;
+
+        } else if (m_xHandle == xOther.m_xHandle) {
+
+            if (m_uUniqueID < xOther.m_uUniqueID) {
+
+                return true;
+
+            } else if (m_uUniqueID == xOther.m_uUniqueID) {
+
+                return m_uContextHash < xOther.m_uContextHash;
+
+            } else {
+
+                return false;
+            }
+
+        } else {
+
+            return false;
+        }
+    }
     Asura_ClientContainerInstance *GetInstance() const;
+
+
+
     Asura_Container_Handle GetHandle() const { return m_xHandle; } // match: 0x00EEE240
     unsigned int GetUniqueID() const { return m_uUniqueID; } // match: 0x00EEE2A0
     unsigned int GetContextHash() const { return m_uContextHash; } // match: 0x00EEE450
@@ -106,6 +167,39 @@ private:
     /* 0x0008 */ unsigned int m_uContextHash;
     Asura_ContainerIdentifier_ClientInstance &operator=(const Asura_ContainerIdentifier_ClientInstance &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x127F4, 28 bytes
 class Asura_ContainerInstance_Properties {
 public:
@@ -122,6 +216,65 @@ private:
     /* 0x0014 */ Asura_ClientEntity_Container *const m_pxOwner;
     /* 0x0018 */ const unsigned int m_uEntityGuid;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x0195A8E0
 class Asura_ClientContainerInstance : public Asura_ContainerInstance {
 public:
@@ -940,159 +1093,6 @@ private:
     /* 0x0031 */ bool m_bIsToolsEntity;
     Asura_ContainerInterface_ClientInstance &operator=(const Asura_ContainerInterface_ClientInstance &);
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
