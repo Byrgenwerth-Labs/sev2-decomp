@@ -189,11 +189,14 @@ Asura_Decal_Properties_Base &Asura_Decal_Properties_Base::operator=(const Asura_
 // match: 0x013C7F40
 void Asura_Decal_Properties_Base::Pack(Asura_BitPacker &xPacker) const
 {
+
     if (m_fScale >= 0.99f && m_fScale <= 1.01f)
+
     {
         xPacker.PackBool(false);
     }
     else
+
     {
         xPacker.PackBool(true);
         Asura_CompressedFloat xFloat(0.0f, 10.0f, 8);
@@ -201,12 +204,15 @@ void Asura_Decal_Properties_Base::Pack(Asura_BitPacker &xPacker) const
         xFloat.Pack(xPacker);
     }
 
+
     const float fRotation = Asura_Maths::RadiansToZeroMinimumRange(m_fRotation);
     if (fRotation == 0.0f)
+
     {
         xPacker.PackBool(false);
     }
     else
+
     {
         xPacker.PackBool(true);
         Asura_CompressedFloat xFloat(0.0f, Asura_Maths::Deg360, 8);
@@ -223,15 +229,10 @@ void Asura_Decal_Properties_Base::Pack(Asura_BitPacker &xPacker) const
 
 
 
-
-
-
-
-
-
 // match: 0x013C82B0
 void Asura_Decal_Properties_Base::Unpack(Asura_BitUnpacker &xUnpacker)
 {
+
     const bool bSentScale = xUnpacker.UnpackBool();
     if (!bSentScale)
     {
@@ -243,6 +244,7 @@ void Asura_Decal_Properties_Base::Unpack(Asura_BitUnpacker &xUnpacker)
         xFloat.Unpack(xUnpacker);
         xFloat.ToFloat(m_fScale);
     }
+
 
     const bool bSentRotation = xUnpacker.UnpackBool();
     if (!bSentRotation)
@@ -281,20 +283,18 @@ void Asura_Decal_Properties_Base::Unpack(Asura_BitUnpacker &xUnpacker)
 
 
 
-
-
 // match: 0x013C8430
 Asura_DecalSet_Properties::Asura_DecalSet_Properties(const unsigned int uDecalSetHash, const int iDecalIndex, const float fScale, const float fRotation, const unsigned int uMatchingMaterialID)
     : PARENT(fScale, fRotation, uMatchingMaterialID), m_uDecalSetHash(uDecalSetHash), m_iDecalIndex(iDecalIndex)
 {
     const Asura_DecalManager_DecalSet *pxDecalSet = Asura_Decal_Manager::GetDecalSet(uDecalSetHash);
+
     if (pxDecalSet)
+
     {
         m_fRotation = pxDecalSet->CalculateRotation(fRotation);
     }
 }
-
-
 
 
 
@@ -345,15 +345,15 @@ Asura_DecalSet_Properties &Asura_DecalSet_Properties::operator=(const Asura_Deca
 // match: 0x013C85F0
 void Asura_DecalSet_Properties::Pack(Asura_BitPacker &xPacker) const
 {
+
     xPacker.Pack(m_uDecalSetHash, 32);
+
+
     xPacker.Pack(m_iDecalIndex, 7);
+
+
     PARENT::Pack(xPacker);
 }
-
-
-
-
-
 
 
 
@@ -366,15 +366,15 @@ void Asura_DecalSet_Properties::Pack(Asura_BitPacker &xPacker) const
 // match: 0x013C8670
 void Asura_DecalSet_Properties::Unpack(Asura_BitUnpacker &xUnpacker)
 {
+
     m_uDecalSetHash = xUnpacker.Unpack(32);
+
+
     m_iDecalIndex = xUnpacker.Unpack(7);
+
+
     PARENT::Unpack(xUnpacker);
 }
-
-
-
-
-
 
 
 
@@ -448,12 +448,12 @@ Asura_DecalTemplateID_Properties &Asura_DecalTemplateID_Properties::operator=(co
 // match: 0x013C8850
 void Asura_DecalTemplateID_Properties::Pack(Asura_BitPacker &xPacker) const
 {
+
     xPacker.Pack(m_uDecalTemplateID, 32);
+
+
     PARENT::Pack(xPacker);
 }
-
-
-
 
 
 
@@ -466,12 +466,12 @@ void Asura_DecalTemplateID_Properties::Pack(Asura_BitPacker &xPacker) const
 // match: 0x013C88C0
 void Asura_DecalTemplateID_Properties::Unpack(Asura_BitUnpacker &xUnpacker)
 {
+
     m_uDecalTemplateID = xUnpacker.Unpack(32);
+
+
     PARENT::Unpack(xUnpacker);
 }
-
-
-
 
 
 
@@ -533,8 +533,8 @@ Asura_DecalTemplate_Properties::Asura_DecalTemplate_Properties(const Asura_Decal
 const Asura_Decal_Template *Asura_Decal_CreationParams::InitialiseDecalTemplate(const Asura_DecalTemplateID_Properties &xProperties)
 {
     const unsigned int uDecalTemplateID = xProperties.GetDecalTemplateID();
-    m_pxDecalTemplate = Asura_Decal_System::GetDecalTemplate(uDecalTemplateID);
 
+    m_pxDecalTemplate = Asura_Decal_System::GetDecalTemplate(uDecalTemplateID);
 
     ASURA_ASSERT((m_pxDecalTemplate != NULL), "null decal template");
     return m_pxDecalTemplate;
@@ -552,10 +552,10 @@ const Asura_Decal_Template *Asura_Decal_CreationParams::InitialiseDecalTemplate(
 const Asura_Decal_Template *Asura_Decal_CreationParams::InitialiseDecalTemplate(const Asura_DecalTemplate_Properties &xProperties)
 {
     const Asura_Decal_Template &xTemplate = xProperties.GetDecalTemplate();
+
     m_pxDecalTemplate = &xTemplate;
     return m_pxDecalTemplate;
 }
-
 
 
 
@@ -572,9 +572,9 @@ const Asura_Decal_Template *Asura_Decal_CreationParams::InitialiseDecalTemplate(
 {
     const unsigned int uDecalSetHash = xProperties.GetDecalSetHash();
     const Asura_DecalManager_DecalSet *pxDecalSet = Asura_Decal_Manager::GetDecalSet(uDecalSetHash);
+
     if (!pxDecalSet)
     {
-
         ASURA_ASSERT(false, "Failed to find decal-set");
         return NULL;
     }
@@ -582,8 +582,8 @@ const Asura_Decal_Template *Asura_Decal_CreationParams::InitialiseDecalTemplate(
     {
         const int iDecalIndex = xProperties.GetDecalIndex();
         const unsigned int uDecalTemplateID = pxDecalSet->GetDecalTemplateID(iDecalIndex);
-        m_pxDecalTemplate = Asura_Decal_System::GetDecalTemplate(uDecalTemplateID);
 
+        m_pxDecalTemplate = Asura_Decal_System::GetDecalTemplate(uDecalTemplateID);
 
         ASURA_ASSERT((m_pxDecalTemplate != NULL), "null decal template");
 
@@ -607,23 +607,23 @@ const Asura_Decal_Template *Asura_Decal_CreationParams::InitialiseDecalTemplate(
 void Asura_Decal_CreationParams::UpdateOrientation(const Asura_Decal_Template &xDecalTemplate, const Asura_Decal_Properties_Base &xProperties, const Asura_Vector_3 &xZDirection)
 {
     const float fRotation = xProperties.GetRotation();
+
+
     const float fNewRotation = !(xDecalTemplate.m_uFlags & 2) ? (fRotation / 2.0f) : (Asura_Random::GetFloat() * Pi);
+
+
+
     if (fNewRotation != 0.0f)
     {
         const float fSine = Asura_Maths::Sine(fNewRotation);
         const float fCosine = Asura_Maths::Cosine(fNewRotation);
         Asura_Quat xQuat(xZDirection.x * fSine, xZDirection.y * fSine, xZDirection.z * fSine, fCosine);
         Asura_Matrix_3x3 xRotation;
+
         xQuat.ToMatrix(xRotation);
         m_xOrientation = xRotation * m_xOrientation;
     }
 }
-
-
-
-
-
-
 
 
 
@@ -657,10 +657,10 @@ bool Asura_Decal_CreationParams::InitialiseOrientation(const Asura_Decal_Templat
 // match: 0x013C9150
 bool Asura_Decal_CreationParams::InitialiseOrientation(const Asura_Decal_Template &xDecalTemplate, const Asura_Vector_3 &xSurfaceNormal, const Asura_Vector_3 &xDecalTopDirection, const Asura_Decal_Properties_Base &xProperties)
 {
+
     Asura_Vector_3 xZDir(xSurfaceNormal);
     if (xZDir.Normalise() == 0.0f)
     {
-
         ASURA_ASSERT(0, "Null surface normal vector");
         return false;
     }
@@ -668,25 +668,25 @@ bool Asura_Decal_CreationParams::InitialiseOrientation(const Asura_Decal_Templat
     {
         Asura_Vector_3 xXDir = xDecalTopDirection ^ xZDir;
         if (xXDir.Normalise() == 0.0f)
+
+
+
         {
-
-
-
             ASURA_ASSERT(0, "Surface normal parallel to top direction");
             return false;
         }
         else
         {
             Asura_Vector_3 xYDir = xZDir ^ xXDir;
+
+
+
             m_xOrientation = Asura_Matrix_3x3(xXDir.x, xYDir.x, xZDir.x, xXDir.y, xYDir.y, xZDir.y, xXDir.z, xYDir.z, xZDir.z);
             UpdateOrientation(xDecalTemplate, xProperties, xZDir);
             return true;
         }
     }
 }
-
-
-
 
 
 
@@ -956,17 +956,18 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Decal_Creatio
 // match: 0x013C9D60
 void Asura_Decal_System::Initialise()
 {
+
     Project_SetupTemplates();
     Platform_Initialise();
 
+
+
+
     if (!s_pxHandler)
     {
-
-
-
-
         s_pxHandler = new Asura_Decal_Handler;
     }
+
 
     Asura_CommandConsole::AddVar(L"Render.Decals.RenderDebugInfo", &dvs_bRenderDebugInfo);
     Asura_CommandConsole::AddVar(L"Render.Decals.ReAddLastDecal", &dvs_bReAddLastDecal);
@@ -977,13 +978,13 @@ void Asura_Decal_System::Initialise()
     Asura_CommandConsole::AddVar(L"Render.Decals.DebugInfo.RenderAcceptedEnvPolys", &dvs_bRenderNonClippedPolys);
     Asura_CommandConsole::AddVar(L"Render.Decals.DebugInfo.RenderClippedPolys", &dvs_bRenderClippedPolys);
     Asura_CommandConsole::AddVar(L"Render.Decals.DebugInfo.RenderAxis", &dvs_bRenderAxis);
+
 }
-
-
 
 // match: 0x013CA0E0
 void Asura_Decal_System::Reset()
 {
+
     while (g_pxDebugDecals)
     {
         DecalDebugInstance *pxDebugDecal = g_pxDebugDecals;
@@ -991,50 +992,49 @@ void Asura_Decal_System::Reset()
         delete pxDebugDecal;
     }
 
+
+
+
+
+
+
     GetCurrentHandler().Reset();
+
     Platform_Reset();
 }
-
-
-
-
-
-
-
-
 
 // match: 0x013CA2D0
 void Asura_Decal_System::ResetBeforeLoad()
 {
+
+
+
+
+
     GetCurrentHandler().Reset();
+
 }
-
-
-
-
-
-
 // match: 0x013CA320
 void Asura_Decal_System::Shutdown()
 {
+
+
+
+
+
+
+
     if (s_pxHandler)
     {
         s_pxHandler->Reset();
         delete s_pxHandler;
     }
+
     s_pxHandler = NULL;
+
+
     Platform_Shutdown();
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x013CA3F0
 void Asura_Decal_System::ResetHandlerCallback(unsigned int uHash, Asura_Decal_Handler *pxHandler)
 {
@@ -1043,65 +1043,94 @@ void Asura_Decal_System::ResetHandlerCallback(unsigned int uHash, Asura_Decal_Ha
 
 // match: 0x013CC130
 static unsigned int ClipPolyToU(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Vertex *pxVerticesB, unsigned int uNumberOfVertices) {
+
+
+
+
     bool bBehindPlane[13];
     {
         bool bAllBehindPlane = true;
         for (unsigned int u = 0; u < uNumberOfVertices; ++u)
         {
             bool bBehind = (pxVerticesA[u].m_fU < 0.0f);
+
             bAllBehindPlane &= bBehind;
             bBehindPlane[u] = bBehind;
         }
+
+
         if (bAllBehindPlane) return 0;
     }
 
+
     {
         unsigned int v = uNumberOfVertices - 1;
+
         unsigned int uNewVertexCount = 0;
         for (unsigned int u = 0; u < uNumberOfVertices; v = u, ++u)
+
+
         {
             if (bBehindPlane[u] != bBehindPlane[v])
             {
                 float fLambda = -pxVerticesA[v].m_fU / (pxVerticesA[u].m_fU - pxVerticesA[v].m_fU);
+
                 Asura_Vector_3 xEdge = pxVerticesA[u].m_xPosition - pxVerticesA[v].m_xPosition;
                 pxVerticesB[uNewVertexCount].m_xPosition = pxVerticesA[v].m_xPosition + xEdge * fLambda;
+
                 pxVerticesB[uNewVertexCount].m_fU = 0.0f;
                 pxVerticesB[uNewVertexCount].m_fV = pxVerticesA[v].m_fV + (pxVerticesA[u].m_fV - pxVerticesA[v].m_fV) * fLambda;
                 ++uNewVertexCount;
             }
+
+
             if (!bBehindPlane[u])
             {
                 pxVerticesB[uNewVertexCount++] = pxVerticesA[u];
             }
         }
+
         uNumberOfVertices = uNewVertexCount;
     }
+
+
 
     {
         bool bAllBehindPlane = true;
         for (unsigned int u = 0; u < uNumberOfVertices; ++u)
         {
             bool bBehind = (pxVerticesB[u].m_fU > 1.0f);
+
             bAllBehindPlane &= bBehind;
             bBehindPlane[u] = bBehind;
         }
+
+
         if (bAllBehindPlane) return 0;
     }
 
+
     {
         unsigned int v = uNumberOfVertices - 1;
+
         unsigned int uNewVertexCount = 0;
         for (unsigned int u = 0; u < uNumberOfVertices; v = u, ++u)
+
+
         {
             if (bBehindPlane[u] != bBehindPlane[v])
             {
                 float fLambda = (1.0f - pxVerticesB[v].m_fU) / (pxVerticesB[u].m_fU - pxVerticesB[v].m_fU);
+
                 Asura_Vector_3 xEdge = pxVerticesB[u].m_xPosition - pxVerticesB[v].m_xPosition;
                 pxVerticesA[uNewVertexCount].m_xPosition = pxVerticesB[v].m_xPosition + xEdge * fLambda;
+
                 pxVerticesA[uNewVertexCount].m_fU = 1.0f;
                 pxVerticesA[uNewVertexCount].m_fV = pxVerticesB[v].m_fV + (pxVerticesB[u].m_fV - pxVerticesB[v].m_fV) * fLambda;
                 ++uNewVertexCount;
             }
+
+
             if (!bBehindPlane[u])
             {
                 pxVerticesA[uNewVertexCount++] = pxVerticesB[u];
@@ -1112,97 +1141,97 @@ static unsigned int ClipPolyToU(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Ver
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x013CC830
 static unsigned int ClipPolyToV(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Vertex *pxVerticesB, unsigned int uNumberOfVertices)
 {
+
+
+
+
     bool bBehindPlane[13];
     {
         bool bAllBehindPlane = true;
         for (unsigned int u = 0; u < uNumberOfVertices; ++u)
         {
             bool bBehind = (pxVerticesA[u].m_fV < 0.0f);
+
             bAllBehindPlane &= bBehind;
             bBehindPlane[u] = bBehind;
         }
+
+
         if (bAllBehindPlane) return 0;
     }
 
+
     {
         unsigned int v = uNumberOfVertices - 1;
+
         unsigned int uNewVertexCount = 0;
         for (unsigned int u = 0; u < uNumberOfVertices; v = u, ++u)
+
+
         {
             if (bBehindPlane[u] != bBehindPlane[v])
             {
                 float fLambda = -pxVerticesA[v].m_fV / (pxVerticesA[u].m_fV - pxVerticesA[v].m_fV);
+
                 Asura_Vector_3 xEdge = pxVerticesA[u].m_xPosition - pxVerticesA[v].m_xPosition;
                 pxVerticesB[uNewVertexCount].m_xPosition = pxVerticesA[v].m_xPosition + xEdge * fLambda;
+
                 pxVerticesB[uNewVertexCount].m_fV = 0.0f;
                 pxVerticesB[uNewVertexCount].m_fU = pxVerticesA[v].m_fU + (pxVerticesA[u].m_fU - pxVerticesA[v].m_fU) * fLambda;
                 ++uNewVertexCount;
             }
+
+
             if (!bBehindPlane[u])
             {
                 pxVerticesB[uNewVertexCount++] = pxVerticesA[u];
             }
         }
+
         uNumberOfVertices = uNewVertexCount;
     }
+
+
 
     {
         bool bAllBehindPlane = true;
         for (unsigned int u = 0; u < uNumberOfVertices; ++u)
         {
             bool bBehind = (pxVerticesB[u].m_fV > 1.0f);
+
             bAllBehindPlane &= bBehind;
             bBehindPlane[u] = bBehind;
         }
+
+
         if (bAllBehindPlane) return 0;
     }
 
+
     {
         unsigned int v = uNumberOfVertices - 1;
+
         unsigned int uNewVertexCount = 0;
         for (unsigned int u = 0; u < uNumberOfVertices; v = u, ++u)
+
+
         {
             if (bBehindPlane[u] != bBehindPlane[v])
             {
                 float fLambda = (1.0f - pxVerticesB[v].m_fV) / (pxVerticesB[u].m_fV - pxVerticesB[v].m_fV);
+
                 Asura_Vector_3 xEdge = pxVerticesB[u].m_xPosition - pxVerticesB[v].m_xPosition;
                 pxVerticesA[uNewVertexCount].m_xPosition = pxVerticesB[v].m_xPosition + xEdge * fLambda;
+
                 pxVerticesA[uNewVertexCount].m_fV = 1.0f;
                 pxVerticesA[uNewVertexCount].m_fU = pxVerticesB[v].m_fU + (pxVerticesB[u].m_fU - pxVerticesB[v].m_fU) * fLambda;
                 ++uNewVertexCount;
             }
+
+
             if (!bBehindPlane[u])
             {
                 pxVerticesA[uNewVertexCount++] = pxVerticesB[u];
@@ -1214,36 +1243,7 @@ static unsigned int ClipPolyToV(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Ver
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x013CA440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, bool bUseWrappedProjection)
 {
     if (!xParams.IsDataValid())
@@ -1351,7 +1351,7 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
     const Asura_Physics_EnvironmentCache_Face *pxFace = xCache.GetFaceList();
 
     if (dvs_bRenderDebugInfo)
-
+    {
         if (g_pxDebugDecals)
         {
             unsigned int uNumFaces = 0;
@@ -1361,13 +1361,13 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
             }
             g_pxDebugDecals->m_pxFaces = new DecalDebugInstance::Face[uNumFaces];
         }
-    for (;
+    }
 
 
 
 
 
-         pxFace; pxFace = pxFace->m_pxNext)
+    for (; pxFace; pxFace = pxFace->m_pxNext)
     {
         const Asura_AVector3 &xV0 = Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 0);
         const Asura_AVector3 &xV1 = Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 1);
@@ -1410,7 +1410,7 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
         }
         else
         {
-            if (fSurfaceAngle <= dvs_fNormalDotThreshold) { continue; }
+            if (fSurfaceAngle <= dvs_fNormalDotThreshold) continue;
         }
 
 
@@ -1572,41 +1572,45 @@ void Asura_Decal_System::AddDecal(const Asura_Decal_CreationParams &xParams, boo
 unsigned int Asura_Decal_System::ClipPolyToPlane(Asura_Decal_Vertex *pxInVertices, unsigned int uNumberOfVertices, Asura_Decal_Vertex *pxOutVertices, Asura_Vector_3 &xPlaneNormal, float fPlaneConstant)
 {
     unsigned int uNewVertexCount = 0;
+
+
+
     float fDot[9];
     bool bAllNegative = true;
     for (unsigned int u = 0; u < uNumberOfVertices; ++u)
     {
         fDot[u] = (pxInVertices[u].m_xPosition * xPlaneNormal) + fPlaneConstant;
         if (fDot[u] >= 0.0f) { bAllNegative = false; }
+
+
+
     }
+
+
     if (bAllNegative) { return 0; }
+
 
     for (unsigned int u = 0; u < uNumberOfVertices; ++u)
     {
         unsigned int v = (u != 0) ? (u - 1) : (uNumberOfVertices - 1);
+
         if (fDot[u] < 0.0f)
         {
             if (fDot[v] >= 0.0f)
+
+
             {
                 Asura_Vector_3 xEdge = pxInVertices[v].m_xPosition - pxInVertices[u].m_xPosition;
                 float f = xEdge * xPlaneNormal;
 
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERT(f!=0.0f, "edge parallel to plane");
+
                 float fLambda = fDot[v] / f;
+
+
                 if (fLambda < 0.0f) fLambda = 0.0f;
                 if (fLambda > 1.0f) fLambda = 1.0f;
+
                 pxOutVertices[uNewVertexCount].m_xPosition = pxInVertices[v].m_xPosition - xEdge * fLambda;
                 ++uNewVertexCount;
             }
@@ -1614,37 +1618,33 @@ unsigned int Asura_Decal_System::ClipPolyToPlane(Asura_Decal_Vertex *pxInVertice
         else
         {
             if (fDot[v] < 0.0f)
+
+
             {
                 Asura_Vector_3 xEdge = pxInVertices[u].m_xPosition - pxInVertices[v].m_xPosition;
                 float f = xEdge * xPlaneNormal;
 
-
-
-
-
-
-
                 ASURA_ASSERT(f!=0.0f, "edge parallel to plane");
+
                 float fLambda = fDot[u] / f;
+
+
                 if (fLambda < 0.0f) fLambda = 0.0f;
                 if (fLambda > 1.0f) fLambda = 1.0f;
+
                 pxOutVertices[uNewVertexCount].m_xPosition = pxInVertices[u].m_xPosition - xEdge * fLambda;
                 ++uNewVertexCount;
             }
+
+
             pxOutVertices[uNewVertexCount].m_xPosition = pxInVertices[u].m_xPosition;
             ++uNewVertexCount;
         }
     }
 
+
     return uNewVertexCount;
 }
-
-
-
-
-
-
-
 
 
 
@@ -1887,6 +1887,9 @@ void Asura_Decal_System::Render()
 {
     if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_DECALS)) { return; }
 
+
+
+
     if (dvs_bReAddLastDecal)
     {
         dvs_bReAddLastDecal = false;
@@ -1894,32 +1897,29 @@ void Asura_Decal_System::Render()
         {
             DecalDebugInstance *pxDebugDecals = g_pxDebugDecals;
             g_pxDebugDecals = g_pxDebugDecals->m_pxNext;
+
             AddDecal(pxDebugDecals->m_xCreationParams, true);
             delete pxDebugDecals;
         }
     }
-
     if (!g_bRenderDebugInfoCalled && dvs_bRenderDebugInfo)
+
     {
-
-
-
-
         ASURA_ASSERT(0, "To use the decal debug render, you should call to Asura_Decal_System::RenderDebugInfo in your project render core after tonemapping, calling it by default in the Render makes it more difficult to see");
+
         RenderDebugInfo();
         g_bRenderDebugInfoCalled = false;
     }
 
+
+
+
+
+
+
     GetCurrentHandler().Platform_Render();
+
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -1990,15 +1990,43 @@ void Asura_Decal_System::Render()
 // match: 0x013CEF20
 void Asura_Decal_System::CalculateNormalTangentAndBinormal(const Asura_Vector_3 *pxPositions, const Asura_Vector_2 *pxTextureCoords, Asura_Vector_3 &rxNormal, Asura_Vector_3 &rxTangent, Asura_Vector_3 &rxBinormal)
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     float afDU[2];
     float afDV[2];
     Asura_Vector_3 axDP[2];
+
     for (int i = 0; i < 2; ++i)
     {
         axDP[i] = pxPositions[i + 1] - pxPositions[0];
         afDU[i] = pxTextureCoords[i + 1].x - pxTextureCoords[0].x;
         afDV[i] = pxTextureCoords[i + 1].y - pxTextureCoords[0].y;
     }
+
 
     float fDiv = afDU[0] * afDV[1] - afDU[1] * afDV[0];
     if (Asura_Maths::Abs(fDiv) > 0.0001f)
@@ -2024,6 +2052,9 @@ void Asura_Decal_System::CalculateNormalTangentAndBinormal(const Asura_Vector_3 
     }
 
     rxBinormal = -rxBinormal;
+
+
+
     rxTangent.Normalise();
     rxBinormal.Normalise();
     rxNormal = GetCurrentDecalNormal();
