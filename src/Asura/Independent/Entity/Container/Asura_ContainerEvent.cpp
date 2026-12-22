@@ -2417,8 +2417,8 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::CanCreateCache(const
 }
 
 
-
 // match: 0x00F05B90
+// stop: relocation CRC: $LN base one label short with the assert after the switch (no lines left for closing braces after 2455); an empty default gives the exact CRC, but no line entry shows one
 bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
 
@@ -2447,10 +2447,10 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(
 
         return true;
     }
-
-    default:
-        break;
     }
+
+
+
 
     ASURA_ASSERTF(false, "Unexpected chunk version found when reading \"Asura_EventAction_ContainerCollectionChangeInputState\" (found %d, current %d).", uVersion, s_uChunkVersion);
     return false;
