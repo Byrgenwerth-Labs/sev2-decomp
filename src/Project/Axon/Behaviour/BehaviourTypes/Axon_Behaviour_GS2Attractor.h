@@ -41,12 +41,3 @@ private:
     static const char *s_pszStateStrings[4];
     static const unsigned int uCURRENT_CHUNK_VERSION = 5;
 };
-
-// guess: BehaviourData: read by 1 modules; narrowest common header (2 readers)
-// pdbx: 0x4ECB, 24 bytes
-struct BehaviourData {
-    /* 0x0000 */ unsigned int m_uType;
-    /* 0x0004 */ unsigned int m_uSize;
-    /* 0x0008 */ unsigned int m_uCount;
-    /* 0x000C */ Asura_String m_xName;
-};

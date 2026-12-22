@@ -97,3 +97,5 @@ enum STORED_WIDGETS {
     GRENADE_INDICATOR_GROUP = 74,
     NUM_STORED_WIDGETS = 75,
 };
+// guess: its header; the first object that has it also reads Sniper2_ServerEntity_Squad.h
+const unsigned int s_uSNIPER2_SQUAD_ROLE_ENUM_HASH = 0x443025F7;

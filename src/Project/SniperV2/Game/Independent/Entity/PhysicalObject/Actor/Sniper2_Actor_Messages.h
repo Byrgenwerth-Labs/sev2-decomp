@@ -11,11 +11,11 @@ class Asura_NetMsg;
 class Asura_Quat;
 class Asura_Vector_3;
 class Sniper2_ServerEntity_Actor;
-
 // pdbx: 0x11D09, 4 bytes
 class Sniper2_Message_Actor_RequestTurn {
 public:
-    void SetTurnAngle(float fTurnAngle);
+    // match: 0x01457970
+    void SetTurnAngle(const float fTurnAngle) { m_fTurnAngle = fTurnAngle; }
     float GetTurnAngle() const { return m_fTurnAngle; } // match: 0x01553D20
 private:
     /* 0x0000 */ float m_fTurnAngle;
