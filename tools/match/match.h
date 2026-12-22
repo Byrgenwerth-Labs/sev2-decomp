@@ -304,8 +304,9 @@ typedef struct {
     size_t nrelocs;
     bool claimed;       /* an annotation claims it (match without stop/pending) */
     bool claim_failed;
-    bool instance;      /* another MATCH instance of a claimed template definition: it counts */
-    u32 instance_of;    /* VA named by that template's // match: annotation */
+    bool instance;      /* another MATCH instance of a claimed template definition, or copy of a claimed header static:
+                         * it counts */
+    u32 instance_of;    /* VA named by that definition's // match: annotation */
     u32 hash_ours, hash_theirs;         /* source path hashes of our compile and of the kept copy's module */
     u32 pch_hash_ours, pch_hash_theirs; /* PCH source path hashes when compiled with -Yu (0: none) */
     bool temp_layout;   /* DIFF solely in unnamed temporary [ebp/esp±disp] slots (VC9 -ZI $T mod-1024 wrap) */

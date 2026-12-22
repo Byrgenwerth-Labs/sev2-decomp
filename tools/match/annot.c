@@ -843,6 +843,8 @@ static bool same_template_def(const PdbFunc *f_annot, const PdbFunc *f) {
     return yes;
 }
 
+typedef VEC(const PdbFunc *) PdbFuncPtrVec;
+
 /* True when `f` is another module's copy of the same header `static` (`lproc`) definition as `f_annot`. */
 static bool same_header_static_def(const PdbFunc *f_annot, const PdbFunc *f) {
     if (!f_annot || !f || f_annot->va == f->va) return false;
@@ -864,7 +866,8 @@ static const char *shown_path(const Ctx *c, const char *path) {
 u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors, StrList *warnings) {
     U32Map seen = {0};
     u32 failed = 0;
-    VEC(const PdbFunc *) tpl_annots = {0};
+    PdbFuncPtrVec tpl_annots = {0};    /* claimed template definitions */
+    PdbFuncPtrVec static_annots = {0}; /* claimed statics (lproc) */
     for (size_t i = 0; i < annots->len; i++) {
         Annot *a = &annots->data[i];
         const char *where = shown_path(c, a->file);
@@ -988,7 +991,10 @@ u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrL
             vec_push(errors, xprintf("%s:%u: the PDB places %s (0x%08X) in %s, not in %s", where, a->line, f->name,
                                      a->va, owner ? owner->object : "another module", u->mod->object));
         }
-        if (claimed && is_template_instance_name(f->name)) vec_push(&tpl_annots, f);
+        if (claimed) {
+            if (is_template_instance_name(f->name)) vec_push(&tpl_annots, f);
+            else if (f->kind == PDB_LPROC) vec_push(&static_annots, f);
+        }
         bool attached = false;
         for (size_t k = 0; k < r->nfuncs; k++) {
             FuncResult *fr = &r->funcs[k];
@@ -1008,19 +1014,24 @@ u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrL
                                        a->line, a->va, f->name, u->mod->object));
         }
     }
-    /* Other MATCH instances of a claimed template definition are reported as INSTANCE; they count (owner's ruling). */
-    for (size_t k = 0; k < r->nfuncs && tpl_annots.len; k++) {
+    /* Other MATCH instances of a claimed template definition, and other modules' MATCH copies of a claimed header
+     * static, are reported as INSTANCE; they count (owner's rulings). */
+    for (size_t k = 0; k < r->nfuncs && (tpl_annots.len || static_annots.len); k++) {
         FuncResult *fr = &r->funcs[k];
-        if (!fr->pdb || fr->status != ST_MATCH || fr->claimed || !is_template_instance_name(fr->pdb->name)) continue;
-        for (size_t ti = 0; ti < tpl_annots.len; ti++) {
-            if (same_template_def(tpl_annots.data[ti], fr->pdb)) {
+        if (!fr->pdb || fr->status != ST_MATCH || fr->claimed) continue;
+        bool tpl = is_template_instance_name(fr->pdb->name);
+        if (!tpl && fr->pdb->kind != PDB_LPROC) continue;
+        const PdbFuncPtrVec *defs = tpl ? &tpl_annots : &static_annots;
+        for (size_t di = 0; di < defs->len; di++) {
+            if (annot_same_definition(defs->data[di], fr->pdb)) {
                 fr->instance = true;
-                fr->instance_of = tpl_annots.data[ti]->va;
+                fr->instance_of = defs->data[di]->va;
                 break;
             }
         }
     }
     vec_free(&tpl_annots);
+    vec_free(&static_annots);
     umap_free(&seen);
     return failed;
 }

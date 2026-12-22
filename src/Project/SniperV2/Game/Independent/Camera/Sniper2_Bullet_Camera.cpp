@@ -336,8 +336,8 @@ void Sniper2_Bullet_Camera::Setup(const Sniper2_Actor_Camera &xExistingCam)
     m_fFSFXFadeTime = 0.0f;
 }
 // match: 0x0176F5F0
-bool Sniper2_Bullet_Camera::RequestNextSpline()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_Bullet_Camera::RequestNextSpline() {
     m_uCurrentSpline++;
 
     bool bSuccess = SetupSpline();

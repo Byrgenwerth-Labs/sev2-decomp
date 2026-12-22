@@ -188,7 +188,7 @@ public:
     const Asura_Vector_3 &GetUnmodifiedInput() const;
     const Asura_Euler_3 &GetLookInput() const;
     float GetControlMapValue(const unsigned int uMapping) const;
-    bool GetInteractControlConsumed() const;
+    bool GetInteractControlConsumed() const { return m_bInteractControlConsumed; } // match: 0x0154B9D0
     // match: 0x016D7D50
     bool GetFireControlConsumed() const { return m_bFireControlConsumed; }
     void SetFireControlConsumed();
@@ -211,17 +211,17 @@ public:
 
     bool IsRunningAgainstWall() const;
     Sniper2_MovementSpeed GetInputSpeed() const;
-    bool IsAimingDownSights() const;
-    bool LookingThroughBins() const;
-    bool IsScoped() const;
-    void SetIsUsingSpectatorOrKillCam(bool bUse);
+    bool IsAimingDownSights() const { return m_eCurrentAim == AT_ADS; } // match: 0x0154BA20
+    bool LookingThroughBins() const { return m_eCurrentAim == AT_BINOCULARS; } // match: 0x0154BA70
+    bool IsScoped() const { return m_eCurrentAim == AT_SCOPE; } // match: 0x0154BAC0
+    void SetIsUsingSpectatorOrKillCam(bool bUse) { m_bUsingSpectatorOrKillCam = bUse; } // match: 0x01554980
     // match: 0x01681550
     bool IsUsingSpectatorOrKillCam() { return m_bUsingSpectatorOrKillCam; }
 
     static void AddConsoleVars();
 
 
-    void RequestAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType);
+    void RequestAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType) { m_eRequestedAim = eType; } // match: 0x015537D0
 
 
     // match: 0x01684B50
