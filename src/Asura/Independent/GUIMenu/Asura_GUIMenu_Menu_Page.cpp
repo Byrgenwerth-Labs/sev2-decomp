@@ -2265,31 +2265,31 @@ bool Asura_GUIMenu_Menu_Page::OnDataRequest(const Asura_Message_GUIMenu_Notify *
 // match: 0x00F9D2D0
 float Asura_GUIMenu_Menu_Page::GetLongestAnimatorDuration(unsigned int uStateFlags) const
 {
-    float fLongestDuration;
-    unsigned int uContainerCount;
-    unsigned int u;
-    fLongestDuration = Asura_GUIMenu_Root::GetLongestAnimatorDuration(uStateFlags);
-    uContainerCount = GetContainerCount();
-    u = 0u;
-    for (; u < uContainerCount; u = u + 1) {
+    float fLongestDuration = Asura_GUIMenu_Root::GetLongestAnimatorDuration(uStateFlags);
+
+    const unsigned int uContainerCount = GetContainerCount();
+    for (unsigned int u = 0u; u < uContainerCount; u++)
+    {
         fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxContainerParts[u]->GetLongestAnimatorDuration(uStateFlags));
     }
+
     return fLongestDuration;
 }
 // match: 0x00F9D410
 float Asura_GUIMenu_Menu_Page::GetTransitionDuration(unsigned int uStateFlag) const
 {
-    float fLongestDuration;
-    unsigned int uContainerCount;
-    unsigned int u;
-    fLongestDuration = Asura_GUIMenu_Root::GetTransitionDuration(uStateFlag);
-    uContainerCount = GetContainerCount();
-    u = 0u;
-    for (; u < uContainerCount; u = u + 1) {
+    float fLongestDuration = Asura_GUIMenu_Root::GetTransitionDuration(uStateFlag);
+
+    const unsigned int uContainerCount = GetContainerCount();
+    for (unsigned int u = 0u; u < uContainerCount; u++)
+    {
         fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxContainerParts[u]->GetTransitionDuration(uStateFlag));
     }
+
     return fLongestDuration;
 }
+
+
 // match: 0x00F9D550
 bool Asura_GUIMenu_Menu_Page::DoesMenuRenderWidescreenBars() const
 {
