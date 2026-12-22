@@ -2,9 +2,9 @@
 
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Actor/Sniper2_Actor_MoveTestsHandler.h"
+#include "Knowledge/KnowledgeSystemTypes/Axon_Knowledge_System_Standard.h"
 class Axon_Project_Brain;
 class Sniper2_Brain_Vehicle;
-
 // guess: SNIPER2_AI_ALERT_STATE: read by 169 modules; narrowest common header (169 readers)
 // pdbx: 0xD0A0, 4 bytes
 enum SNIPER2_AI_ALERT_STATE {
