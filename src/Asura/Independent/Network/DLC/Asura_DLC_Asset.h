@@ -414,3 +414,4 @@ const Asura_Collection_LinkedList<T *> &Asura_DLC_Asset<T>::GetList()
 {
     return s_xAssetList;
 }
+#include "Core/Asura_MemoryManagement_DebugOn.h"
