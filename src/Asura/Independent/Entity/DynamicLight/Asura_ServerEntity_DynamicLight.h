@@ -195,7 +195,7 @@ public:
 
 
 
-
+// match: 0x00DB0BA0
 inline Asura_DynamicLight_Parameters::Asura_DynamicLight_Parameters()
 {
 

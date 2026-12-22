@@ -252,7 +252,7 @@ public:
     // match: 0x01023630
     const Asura_Bounding_Box &GetAABB() const { if (!m_bBBValid) RecalculateBoundingBox(); return m_xBB; }
 private:
-    friend class Asura_Photon_System;
+    friend class Asura_Photon_System; friend class Asura_ClientEntity_DynamicLight;
     void ResetParameters();
     void RecalculateBoundingBox() const;
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
