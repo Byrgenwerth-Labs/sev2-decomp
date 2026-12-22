@@ -114,76 +114,76 @@ void Asura_FlyCam::Update()
                 pxPreviewObject->TogglePauseAnim();
             }
             s_xControlMap.Update();
-            return;
         }
+        else
+        {
+            const float fFrameTime = Asura_Timers::GetFrameTime();
+            float fMovementSpeed = s_fCameraMoveSpeedNormal;
+            if (s_xControlMap.GetValue(EXTRA_FAST) > 0.0f) {
+                fMovementSpeed = Asura_Maths::Lerp(s_fCameraMoveSpeedFast, 2.0f * s_fCameraMoveSpeedFast, s_xControlMap.GetValue(EXTRA_FAST));
+            } else if (s_xControlMap.GetValue(FAST) > 0.0f) {
+                fMovementSpeed = Asura_Maths::Lerp(s_fCameraMoveSpeedNormal, s_fCameraMoveSpeedFast, s_xControlMap.GetValue(FAST));
+            } else if (s_xControlMap.GetValue(SLOW) != 0.0f) {
+                fMovementSpeed = Asura_Maths::Lerp(s_fCameraMoveSpeedNormal, s_fCameraMoveSpeedSlow, s_xControlMap.GetValue(SLOW));
+            }
 
-        const float fFrameTime = Asura_Timers::GetFrameTime();
-        float fMovementSpeed = s_fCameraMoveSpeedNormal;
-        if (s_xControlMap.GetValue(EXTRA_FAST) > 0.0f) {
-            fMovementSpeed = Asura_Maths::Lerp(s_fCameraMoveSpeedFast, 2.0f * s_fCameraMoveSpeedFast, s_xControlMap.GetValue(EXTRA_FAST));
-        } else if (s_xControlMap.GetValue(FAST) > 0.0f) {
-            fMovementSpeed = Asura_Maths::Lerp(s_fCameraMoveSpeedNormal, s_fCameraMoveSpeedFast, s_xControlMap.GetValue(FAST));
-        } else if (s_xControlMap.GetValue(SLOW) != 0.0f) {
-            fMovementSpeed = Asura_Maths::Lerp(s_fCameraMoveSpeedNormal, s_fCameraMoveSpeedSlow, s_xControlMap.GetValue(SLOW));
+            const float fTurnSpeed = Asura_Maths::Lerp(s_fCameraTurnSpeed, s_fCameraTurnSpeedSlow, s_xControlMap.GetValue(SLOW));
+
+            float fRoll = s_xControlMap.GetValue(ROLL);
+            float fPitch = s_xControlMap.GetValue(PITCH);
+            float fYaw = s_xControlMap.GetValue(YAW);
+
+            Asura_Vector_3 xMovement(s_xControlMap.GetValue(MOVE_LEFT_RIGHT), s_xControlMap.GetValue(MOVE_UP_DOWN), s_xControlMap.GetValue(MOVE_FORWARDS_BACKWARDS));
+
+            Asura_Euler_3 xEuler(*Asura_Camera::GetOriEuler());
+            Asura_Vector_3 xPosition(*Asura_Camera::GetPosition());
+            Asura_Quat xOrientation(*Asura_Camera::GetOrientation());
+
+            s_xControlMap.Update();
+
+            xMovement *= fMovementSpeed;
+            fRoll *= fTurnSpeed;
+            fPitch *= fTurnSpeed;
+            fYaw *= fTurnSpeed;
+
+            if (s_bUseAccel) {
+                ApplyAcceleration(xMovement, fRoll, fPitch, fYaw);
+            }
+
+            xMovement *= fFrameTime;
+            fRoll *= fFrameTime;
+            fPitch *= fFrameTime;
+            fYaw *= fFrameTime;
+
+            xMovement = xOrientation.RotateVector(xMovement);
+            xPosition += xMovement;
+
+            if (s_bInvertY) {
+                xEuler.x -= fPitch;
+            } else {
+                xEuler.x += fPitch;
+            }
+
+            xEuler.x = Asura_Maths::ClampToRange(xEuler.x, -dbg_fGimbalLimit, dbg_fGimbalLimit);
+            xEuler.y += fYaw;
+
+            if (s_xControlMap.GetValue(RESET_ROLL) > 0.0f) {
+                xEuler.z = 0.0f;
+            } else {
+                xEuler.z += fRoll;
+            }
+
+            xOrientation.FromEuler(xEuler);
+
+            if (s_xControlMap.GetValue(INVERT_Y) > 0.0f) {
+                s_bInvertY = !s_bInvertY;
+            }
+
+            Asura_Camera::SetPosition(xPosition, false);
+            Asura_Camera::SetOrientation(xOrientation);
         }
-
-        const float fTurnSpeed = Asura_Maths::Lerp(s_fCameraTurnSpeed, s_fCameraTurnSpeedSlow, s_xControlMap.GetValue(SLOW));
-
-        float fRoll = s_xControlMap.GetValue(ROLL);
-        float fPitch = s_xControlMap.GetValue(PITCH);
-        float fYaw = s_xControlMap.GetValue(YAW);
-
-        Asura_Vector_3 xMovement(s_xControlMap.GetValue(MOVE_LEFT_RIGHT), s_xControlMap.GetValue(MOVE_UP_DOWN), s_xControlMap.GetValue(MOVE_FORWARDS_BACKWARDS));
-
-        Asura_Euler_3 xEuler(*Asura_Camera::GetOriEuler());
-        Asura_Vector_3 xPosition(*Asura_Camera::GetPosition());
-        Asura_Quat xOrientation(*Asura_Camera::GetOrientation());
-
-        s_xControlMap.Update();
-
-        xMovement *= fMovementSpeed;
-        fRoll *= fTurnSpeed;
-        fPitch *= fTurnSpeed;
-        fYaw *= fTurnSpeed;
-
-        if (s_bUseAccel) {
-            ApplyAcceleration(xMovement, fRoll, fPitch, fYaw);
-        }
-
-        xMovement *= fFrameTime;
-        fRoll *= fFrameTime;
-        fPitch *= fFrameTime;
-        fYaw *= fFrameTime;
-
-        xMovement = xOrientation.RotateVector(xMovement);
-        xPosition += xMovement;
-
-        if (s_bInvertY) {
-            xEuler.x -= fPitch;
-        } else {
-            xEuler.x += fPitch;
-        }
-
-        xEuler.x = Asura_Maths::ClampToRange(xEuler.x, -dbg_fGimbalLimit, dbg_fGimbalLimit);
-        xEuler.y += fYaw;
-
-        if (s_xControlMap.GetValue(RESET_ROLL) > 0.0f) {
-            xEuler.z = 0.0f;
-        } else {
-            xEuler.z += fRoll;
-        }
-
-        xOrientation.FromEuler(xEuler);
-
-        if (s_xControlMap.GetValue(INVERT_Y) > 0.0f) {
-            s_bInvertY = !s_bInvertY;
-        }
-
-        Asura_Camera::SetPosition(xPosition, false);
-        Asura_Camera::SetOrientation(xOrientation);
     }
 }
-
 // match: 0x00C13640
 void Asura_FlyCam::ApplyAcceleration(Asura_Vector_3 &xMovement, float &fRoll, float &fPitch, float &fYaw)
 {
