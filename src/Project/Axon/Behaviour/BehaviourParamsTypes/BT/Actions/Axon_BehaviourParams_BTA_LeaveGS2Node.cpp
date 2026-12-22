@@ -29,21 +29,21 @@
 
 
 
+
 // match: 0x0185C980
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 Axon_BehaviourParams_BTA_LeaveGS2Node::Axon_BehaviourParams_BTA_LeaveGS2Node(const unsigned int uBehaviourType)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTA_LEAVE_GS2_NODE, uBehaviourType), m_xLinkGuid(Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_GS2Spline), Axon_MetaValue::METATYPE_CONSTANT)
 {
 
+
+
 }
 // match: 0x0185CBA0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 bool Axon_BehaviourParams_BTA_LeaveGS2Node::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTA_LEAVE_GS2_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
 // match: 0x0185CC20
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Axon_BehaviourParams_BTA_LeaveGS2Node::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -63,7 +63,6 @@ void Axon_BehaviourParams_BTA_LeaveGS2Node::ReadFromChunkStream(Asura_Chunk_Stre
     }
 }
 // match: 0x0185CD70
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 void Axon_BehaviourParams_BTA_LeaveGS2Node::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;

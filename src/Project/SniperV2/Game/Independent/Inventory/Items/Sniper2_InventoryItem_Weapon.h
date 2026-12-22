@@ -114,7 +114,7 @@ public:
     bool HandleZoomChange(bool bIn, bool bOut);
     void ForceCurrentWeaponZoom(float fValue);
 
-
+    // match: 0x01767940
     float GetWeaponZoomMax() const { return m_fWeaponZoomMax; }
     float GetWeaponZoomMin() const { return m_fWeaponZoomMin; }
     float GetWeaponZoomSpeedScale() const;
@@ -183,7 +183,7 @@ public:
 
 
 
-
+    // match: 0x0156B220
     float GetFlinchWeightModifier() { return m_fFlinchWeightModifier; }
 protected:
     /* 0x005C */ bool m_bIsAlwaysAttached;

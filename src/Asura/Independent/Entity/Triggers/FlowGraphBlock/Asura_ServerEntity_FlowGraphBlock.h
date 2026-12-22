@@ -18,8 +18,8 @@ public:
     virtual ~Asura_ServerEntity_FlowGraphBlock();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
+
     // match: 0x00E9ABC0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target Asura_ServerEntity_FlowGraphBlock.obj has no .rtc contributions)
     virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);

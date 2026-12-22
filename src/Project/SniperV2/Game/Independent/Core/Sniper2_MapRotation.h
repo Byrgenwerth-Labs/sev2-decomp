@@ -2,11 +2,11 @@
 
 #include "Core/Sniper2_Settings.h"
 
-// pdbx: 0xA465, 20 bytes
+
 class Sniper2_MapRotationEntry {
 public:
+
     // match: 0x015017A0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     Sniper2_MapRotationEntry() : m_uMapHash(0u), m_ucGametype(0), m_uTimeLimit(0u), m_uScoreLimit(0u), m_uNumOfTeams(0) {}
     /* 0x0000 */ unsigned int m_uMapHash;
     /* 0x0004 */ unsigned char m_ucGametype;
@@ -15,7 +15,7 @@ public:
     /* 0x0010 */ unsigned char m_uNumOfTeams;
 };
 
-// pdbx: 0x2354F, 1 bytes
+
 class Sniper2_MapRotation {
 public:
     static void AddConsoleCmdsAndVars();
@@ -24,11 +24,11 @@ public:
     static void ResetMapRotations();
     static void RotateMap();
     static void RotateMapIndex(unsigned int uIndex);
+
     // match: 0x014FF5F0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static unsigned int GetNumMapsInRotation() { return s_uNumMapsInRotation; }
+
     // match: 0x015009F0
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static unsigned int GetCurrentMapRotationSlot() { return s_uCurrentMapInRotation; }
     static unsigned int GetMapRotationMapHashID(unsigned int uMapRotationSlot);
     static GameType GetMapRotationGametype(unsigned int uMapRotationSlot);

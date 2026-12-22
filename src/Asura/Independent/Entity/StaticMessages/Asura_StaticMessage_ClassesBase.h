@@ -60,7 +60,7 @@ class Asura_Chunk_Stream;
 class Asura_StaticMessage_Base {
 public:
     void Initialise(Asura_StaticMessage *);
-
+    // match: 0x00F43A60
     static bool UseStructSizeForDataSize() { return true; }
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return 0; }
 };
@@ -94,7 +94,7 @@ public:
 
 
 
-
+// vtable: 0x01964E00
 class Asura_StaticMessageNode {
 public:
 
@@ -113,22 +113,22 @@ public:
 protected:
     int m_iMessageID;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// vtable: 0x01964E18
+// vtable: 0x01964E30
+// vtable: 0x01964E48
+// vtable: 0x01964E60
+// vtable: 0x01964E78
+// vtable: 0x01964E90
+// vtable: 0x01964EA8
+// vtable: 0x01964EC0
+// vtable: 0x01964ED8
+// vtable: 0x01964EF0
+// vtable: 0x01964F08
+// vtable: 0x01964F20
+// vtable: 0x01964F38
+// vtable: 0x01964F50
+// vtable: 0x01964F68
+// vtable: 0x01964F80
 template<class T>
 class Asura_StaticMessageDesc : public Asura_StaticMessageNode {
     typedef Asura_StaticMessageNode PARENT;
@@ -258,7 +258,7 @@ private:
 
 
 
-
+// vtable: 0x01964DE8
 class Asura_StaticMessageDesc_NoData : public Asura_StaticMessageNode {
     typedef Asura_StaticMessageNode PARENT;
 public:

@@ -34,10 +34,10 @@ public:
     bool IsCrate() const { return GetPickupType() == PICKUP_TYPE_CRATE; } // match: 0x0154A410
     bool WasDropped() const { return m_bDropped; }
     bool IsCosmetic() const { return m_bCosmetic; } // match: 0x0154A4B0
-    unsigned int GetSoundEvent() const { return m_uPickUpSound; } // match: 0x01553DA0
-    unsigned int GetSoundEventDirect() const { return m_uPickUpSoundDirect; } // match: 0x0154D8C0
-
-
+    // match: 0x01553DA0
+    unsigned int GetSoundEvent() const { return m_uPickUpSound; }
+    // match: 0x0154D8C0
+    unsigned int GetSoundEventDirect() const { return m_uPickUpSoundDirect; }
     // match: 0x015CAA10
     virtual void Update() { Asura_ClientEntity_PickupObject::Update(); Sniper2_ClientEntity_PhysicalObject::Update(); }
     // match: 0x0170A0A0

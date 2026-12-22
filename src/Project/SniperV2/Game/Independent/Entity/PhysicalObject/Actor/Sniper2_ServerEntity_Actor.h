@@ -226,9 +226,9 @@ private:
 
 
 
-
-
-
+// vtable: 0x019E0B30
+// vtable: 0x019E0BC8
+// vtable: 0x019E0C60
 class Sniper2_ServerEntity_Actor : public Sniper2_ServerEntity_PhysicalObject {
 public:
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;
@@ -259,8 +259,8 @@ public:
     virtual void SendOnDeathMessages();
     // match: 0x01582900
     void SetOccupiedTurretGuid(unsigned int uGuid) { m_uOccupiedTurret = uGuid; }
-
     Axon_Project_Brain *GetProjectBrain() const;
+    // match: 0x01544BE0
     Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const { return static_cast<Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE>(m_eGroundType); }
     // match: 0x01579190
     virtual bool IsPlayer() const { return m_bIsPlayer; }
@@ -288,8 +288,8 @@ public:
     // match: 0x014690C0
     bool IsIncapacitated() const { return m_eActorStance == SNIPER2_INCAPACITATED; }
     void SetStance(Sniper2_ActorStance eStance, Asura_Vector_3 *pxPos, bool bDontPlayAnim);
-
-    void SetFalling(bool bSet) { m_bFalling = bSet; } // match: 0x01586510
+    // match: 0x01586510
+    void SetFalling(bool bSet) { m_bFalling = bSet; }
     bool IsFalling() const { return m_bFalling; }
     void SetAiming(bool bSet);
     // match: 0x01488870
@@ -335,6 +335,7 @@ public:
     // match: 0x01579270
     virtual const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; }
     void SetAimDirection(const Asura_Vector_3 &xAimDir);
+    // match: 0x01544E40
     const Asura_Vector_3 &GetMovementDirection() const { return m_xMovementDirection; }
     void SetMovementDirection(const Asura_Vector_3 &xMovementDirection);
     void ForceMovementDirection(const Asura_Vector_3 &xMovementDirection);
@@ -342,12 +343,11 @@ public:
     void RegenHealth();
     bool IsImmuneToRegularDamage() const;
     void ActivateBulletCamInvulnerability();
+    // match: 0x01544E80
     float GetIncapacitatedTimer() const { return m_fIncapacitatedTimer; }
     void SetIncapacitatedTimer();
-
     void SetToIncapacitatedCollisionGroup();
     void RestoreFromIncapacitatedCollisionGroup();
-
     const Sniper2_Collision_Descriptor *GetDefaultCollisionDescriptor();
     // match: 0x015792B0
     virtual bool IsADeadBody() const { return m_bDeadBody; }
@@ -376,13 +376,13 @@ public:
     // match: 0x014987D0
     unsigned short GetFlagsToIgnore() const { return m_usFlagsToIgnore; }
     void SetReady(bool);
+    // match: 0x01544F50
     bool GetReady() const { return m_bReady; }
     bool IsInventoryFullAmmoInfo() const;
     bool IsInventoryFullHealthInfo() const;
     void SetInventoryFullAmmoInfo(bool);
     void SetInventoryFullHealthInfo(bool);
     void DropWeaponPickup(unsigned int uWeaponHash, bool bDropAmmo, Sniper2_InventoryItem_Weapon::WeaponLocationType eDropFrom);
-
     // match: 0x01579300
     virtual void SetSquadGuid(unsigned int uGuid) { m_uSquadGuid = uGuid; } // vtable +0x6C
     // match: 0x015782B0
@@ -393,12 +393,12 @@ public:
 
     // match: 0x0157B040
     void SetShouldForceMovementDirection(bool bVal) { m_bForceMovementDirection = bVal; }
+    // match: 0x01544FA0
     bool GetShouldForceMovementDirection() const { return m_bForceMovementDirection; }
     virtual unsigned int GetSurfaceTypeHash() const;
     void ClearAllAnchorPoints();
     void AddAnchorPoint(unsigned int uGuid);
     void RemoveAnchorPoint(unsigned int uGuid);
-
     unsigned int GetCurrentSound() const;
     float GetAllowedSoundRange() const;
     // match: 0x0144A4B0
@@ -424,12 +424,13 @@ public:
     static const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *GetList() { return &s_xList; }
     // match: 0x0143FB60
     static Sniper2_ServerEntity_Actor *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
-
     static const Asura_DynamicBVH<Sniper2_ServerEntity_Actor> &GetBVH();
     static void *AllocateBVHResultsNode();
     static void DeallocateBVHResultsNode(void *pxPtr);
     static void ResetBVH();
+    // match: 0x0163EDE0
     void SetShouldBeRescued(bool bShouldBeRescued) { m_bShouldBeRescued = bShouldBeRescued; }
+    // match: 0x0163F1C0
     bool CanBeRescued() const { return m_bShouldBeRescued && (m_bCanBeRescuedFromLeft || m_bCanBeRescuedFromRight); }
     // match: 0x01456660
     bool CanBeRescuedFromRight() const { return m_bCanBeRescuedFromRight; }
@@ -437,7 +438,6 @@ public:
     const Asura_Vector_3 GetRescuePositionFromRight() const;
     const Asura_Vector_3 GetRescueApproachPositionFromLeft() const;
     const Asura_Vector_3 GetRescueApproachPositionFromRight() const;
-
     // match: 0x01456610
     bool CanBeRescuedFromLeft() const { return m_bCanBeRescuedFromLeft; }
     // match: 0x01456B50
@@ -447,17 +447,17 @@ public:
     void InitialiseResuscitation(unsigned int uRescuer, bool bAIRescuer, float fRequestTimestamp);
     void CancelResuscitation();
     float GetResuscitationTimer() const { return m_fResuscitationTimer; }
+    // match: 0x01545030
     bool IsBeingResuscitated() const { return m_uResuscitationSource != ASURA_GUID_UNREGISTERED || m_fPostResuscitationDelay > 0.0f; }
     void SetResuscitationTarget(unsigned int uTarget);
     bool IsResuscitating() const;
     static const Asura_String &GetStanceTypeString(unsigned int uType);
     static void AddConsoleCmdsAndVars();
     static void AllowAllSounds(bool bAllow);
+    // match: 0x015450C0
     bool ShouldAllowSounds() const { return m_bAllowAllSounds; }
+    // match: 0x01545100
     bool IsPlayerOnGS2() const { return m_bPlayerOnGS2; }
-
-
-
 
 
 
@@ -475,6 +475,7 @@ public:
 
     // match: 0x0145A440
     bool GetIsIndoors() const { return m_bIsIndoors; }
+    // match: 0x01545150
     bool GetCorpseSearched() const { return m_bCorpseSearched; }
     // match: 0x0158D1E0
     bool GetHighPriorityRagdoll() const { return m_bHighPriorityRagdoll; }
@@ -483,7 +484,6 @@ public:
     virtual void PostSpawnInitialise(const unsigned int uSpawnController, const unsigned int uSpawnPoint);
     bool AIActorHadNearMiss() const;
     void UpdatePlayerLightValue();
-
 
 
     void SetDeadAnimHashID(unsigned int);

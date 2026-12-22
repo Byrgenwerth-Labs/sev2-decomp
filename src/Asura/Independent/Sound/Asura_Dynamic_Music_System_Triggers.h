@@ -16,8 +16,8 @@ public:
         TRACK_NEXT = 1,
     };
     Asura_Dynamic_Music_Layer_Transition_Trigger_Data();
+
     // match: 0x011AD070
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
     ~Asura_Dynamic_Music_Layer_Transition_Trigger_Data() {}
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;

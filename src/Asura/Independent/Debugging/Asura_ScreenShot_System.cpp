@@ -268,7 +268,7 @@ void Asura_ScreenShot_System::WriteBatchFile(int iFirstIndex, int iMag)
 
         xFileStream << ":exit\r\npause\r\n";
     } else {
-        __Asura_OutputToDebugger("Couldn't create output file. Check output dir exists.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Couldn't create output file. Check output dir exists.\n");
     }
 }
 
@@ -344,7 +344,7 @@ int Asura_ScreenShot_System::BMPTakeScreenShot(const char *szFilename, const Asu
         xFileStream.Close();
         return 1;
     } else {
-        __Asura_OutputToDebugger("Couldn't create output file. Check output dir exists.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Couldn't create output file. Check output dir exists.\n");
         return 0;
     }
 }
@@ -390,7 +390,7 @@ int Asura_ScreenShot_System::TGATakeScreenShot(const char *szFilename, const Asu
         xFileStream.Close();
         return 1;
     } else {
-        __Asura_OutputToDebugger("Couldn't create output file. Check output dir exists.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Couldn't create output file. Check output dir exists.\n");
         return 0;
     }
 }
@@ -426,89 +426,122 @@ int Asura_ScreenShot_System::TGATakeScreenShot(const char *szFilename, const Asu
 
 
 
+
 // match: 0x00D689D0
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_ScreenShot_System::DrawBufferIsReady
 void Asura_ScreenShot_System::DrawBufferIsReady()
 {
+
     if (s_bWaitingForHiResShotInput) {
+
         Platform_RenderPrompt();
         return;
     }
 
     if (s_bTakeScreenShot) {
+
+
         unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
+
+
+
+
 
         s_bTakeScreenShot = false;
 
+
+
+
         if (s_bTakingHiResScreenshot) {
+
+
+
             if (g_pfBuffer == NULL) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERT(false, "screen shot buffer not initialised");
+
+
             } else {
+
                 Asura_IntVector_2 xScreenPosition;
                 Asura_IntVector_2 xScreenSize;
-                unsigned int uScreenFormat;
 
+
+                unsigned int uScreenFormat;
                 Platform_GetScreenDimensions(&xScreenPosition, &xScreenSize, &uScreenFormat);
                 if (g_pfnAddScreenToFPBfrCB != NULL) {
+
                     g_pfnAddScreenToFPBfrCB(xScreenPosition, xScreenSize, uScreenFormat, g_pfBuffer);
+
                 } else {
+
                     Platform_AddScreenToFPBuffer(xScreenPosition, xScreenSize, uScreenFormat, g_pfBuffer);
                 }
 
+
                 UpdateProgressBar(++g_uNumTaken, g_uNumSubPixelOffsets * g_uMagnify * g_uMagnify);
             }
+
         } else {
+
+
+
+
             char szFilename[256];
             char szFilenameTGA[256];
-
             if (strlen(s_szOverriddenFileName) != 0) {
+
                 if (!s_bTakeTGAShot) {
+
                     Asura_PrintfToBfr(szFilename, "%s", sizeof(szFilename), true, s_szOverriddenFileName);
+
                 } else {
+
                     Asura_String xFileName(s_szOverriddenFileName);
                     xFileName.StripExtension();
                     Asura_PrintfToBfr(szFilenameTGA, "%s.tga", sizeof(szFilenameTGA), true, xFileName.GetString());
                 }
-            } else {
-                static unsigned int uScreenshotIndex = 0;
 
+            } else {
+
+
+                static unsigned int uScreenshotIndex = 0;
                 if (!s_bTakeTGAShot) {
+
+
                     while (true) {
+
                         Asura_PrintfToBfr(szFilename, "sshots\\%08u.bmp", 32u, true, uScreenshotIndex);
                         uScreenshotIndex++;
 
+
+
+
+
+
+
+
                         Asura_DebugFileStream xTemp;
                         if (!xTemp.OpenForReading(szFilename, true)) {
+
                             xTemp.Close();
                             break;
                         }
                         xTemp.Close();
                     }
+
                 } else {
+
+
                     while (true) {
+
                         Asura_PrintfToBfr(szFilenameTGA, "sshots\\%08u.tga", 32u, true, uScreenshotIndex);
                         uScreenshotIndex++;
-
                         Asura_DebugFileStream xTemp;
                         if (!xTemp.OpenForReading(szFilenameTGA, true)) {
+
                             xTemp.Close();
                             break;
                         }
@@ -518,39 +551,54 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
             }
 
             const char *const szFinalFilename = s_bTakeTGAShot ? szFilenameTGA : szFilename;
-            __Asura_OutputToDebugger("Saving screenshot to \"%s\"... \n", szFinalFilename);
+
+            ASURA_OUTPUT_TO_DEBUGGER("Saving screenshot to \"%s\"... \n", szFinalFilename);
+
+
 
             int iOK;
-            Asura_IntVector_2 xScreenPosition;
-            Asura_IntVector_2 xScreenSize;
-            unsigned int uScreenFormat;
-
-            Platform_GetScreenDimensions(&xScreenPosition, &xScreenSize, &uScreenFormat);
-
             {
+                Asura_IntVector_2 xScreenPosition;
+                Asura_IntVector_2 xScreenSize;
+                unsigned int uScreenFormat;
+
+                Platform_GetScreenDimensions(&xScreenPosition, &xScreenSize, &uScreenFormat);
+
                 Asura_String xFilename(szFinalFilename);
                 Asura_String xExtension;
                 xFilename.SplitFilename(NULL, NULL, &xExtension);
                 if (!xExtension.Compare("tga", true)) {
+
                     iOK = TGATakeScreenShot(szFinalFilename, xScreenPosition, xScreenSize, uScreenFormat);
+
                 } else {
+
                     iOK = BMPTakeScreenShot(szFinalFilename, xScreenPosition, xScreenSize, uScreenFormat);
                 }
             }
 
             if (iOK != 0) {
+
+
+
                 unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
-                __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+
+                ASURA_OUTPUT_TO_DEBUGGER("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+
             } else {
-                __Asura_OutputToDebugger("FAILED.\n");
+
+                ASURA_OUTPUT_TO_DEBUGGER("FAILED.\n");
             }
         }
-
         s_bTakeTGAShot = false;
-        return;
-    }
 
-    Platform_NotTakingScreenShot();
+
+    } else {
+
+
+
+        Platform_NotTakingScreenShot();
+    }
 }
 
 
@@ -566,135 +614,92 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00D69580
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_ScreenShot_System::SaveFloatBufferAsBMP
 bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
 {
-    unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
-    Asura_DebugFileStream xFileStream;
-    char szFilename[32];
 
+    unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
+
+
+    Asura_DebugFileStream xFileStream;
+
+
+    char szFilename[32];
     Asura_PrintfToBfr(szFilename, "sshots\\scr%05d.bmp", sizeof(szFilename), true, iIndex);
-    __Asura_OutputToDebugger("Taking Screen Shot: %s...", szFilename);
+    ASURA_OUTPUT_TO_DEBUGGER("Taking Screen Shot: %s...", szFilename);
+
+
+
+
+
+
+
+
 
     if (xFileStream.OpenForWriting(szFilename, true)) {
+
+
         const float *pfInput = g_pfBuffer;
         unsigned char *pucOutput = static_cast<unsigned char *>(static_cast<void *>(g_pfBuffer));
         unsigned int uTotalBytesWritten = 0u;
 
         Asura_IntVector_2 xScreenSize;
+
+
         Platform_GetScreenDimensions(NULL, &xScreenSize, NULL);
+
 
         WriteBMPHeader(xFileStream, xScreenSize);
 
-        const unsigned int uExpectedBytesToWrite = xScreenSize.iX * xScreenSize.iY * 3;
+        {
+            const unsigned int uExpectedBytesToWrite = xScreenSize.iX * xScreenSize.iY * 3;
 
-        for (unsigned int i = 0u; i < uExpectedBytesToWrite; i += 3) {
-            int iBlue = Asura_Maths::FloatToInt(*pfInput++);
-            int iGreen = Asura_Maths::FloatToInt(*pfInput++);
-            int iRed = Asura_Maths::FloatToInt(*pfInput++);
-            *pucOutput++ = static_cast<unsigned char>(iBlue);
-            *pucOutput++ = static_cast<unsigned char>(iGreen);
-            *pucOutput++ = static_cast<unsigned char>(iRed);
+
+            for (unsigned int i = 0u; i < uExpectedBytesToWrite; i += 3) {
+
+                int iBlue = Asura_Maths::FloatToInt(*pfInput++);
+                int iGreen = Asura_Maths::FloatToInt(*pfInput++);
+                int iRed = Asura_Maths::FloatToInt(*pfInput++);
+
+
+                *pucOutput++ = static_cast<unsigned char>(iBlue);
+                *pucOutput++ = static_cast<unsigned char>(iGreen);
+                *pucOutput++ = static_cast<unsigned char>(iRed);
+            }
+
+
+            uTotalBytesWritten = xFileStream.WriteData(uExpectedBytesToWrite, g_pfBuffer);
+
+
+            {
+                unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
+
+
+                ASURA_OUTPUT_TO_DEBUGGER("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+            }
+
+
+
+            if (uTotalBytesWritten == uExpectedBytesToWrite) {
+
+
+                return true;
+
+
+            } else {
+
+
+                ASURA_ASSERT((uTotalBytesWritten == uExpectedBytesToWrite), "failed to write BMP file");
+                return false;
+            }
         }
 
-        uTotalBytesWritten = xFileStream.WriteData(uExpectedBytesToWrite, g_pfBuffer);
 
-        unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
-        __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
-
-        if (uTotalBytesWritten == uExpectedBytesToWrite) {
-            return true;
-        } else {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT((uTotalBytesWritten == uExpectedBytesToWrite), "failed to write BMP file");
-            return false;
-        }
     } else {
-        __Asura_OutputToDebugger("\nCouldn't create output file. Check output dir exists.\n");
+
+
+        ASURA_OUTPUT_TO_DEBUGGER("\nCouldn't create output file. Check output dir exists.\n");
         return false;
     }
 }
@@ -717,12 +722,7 @@ bool Asura_ScreenShot_System::SaveFloatBufferAsBMP(int iIndex)
 
 
 
-
-
-
-
 // match: 0x00D69A40
-// stop: relocation CRC only (bytes and referents exact; compiler-internal label/scope symbol numbering)
 // Asura_ScreenShot_System::RenderHiResScreenshot
 void Asura_ScreenShot_System::RenderHiResScreenshot(void (__cdecl *pfnRender)(), bool bPrompt)
 {
@@ -824,7 +824,7 @@ void Asura_ScreenShot_System::RenderHiResScreenshot(void (__cdecl *pfnRender)(),
                 for (unsigned int u = 0u; u < uNumMagnifySamples; u++) {
                     memset(g_pfBuffer, 0, uNumFloatsInBuffer * sizeof(float));
 
-                    __Asura_OutputToDebugger("Generating antialiased screenshot (%uX)...", g_uNumSubPixelOffsets);
+                    ASURA_OUTPUT_TO_DEBUGGER("Generating antialiased screenshot (%uX)...", g_uNumSubPixelOffsets);
 
                     unsigned int uStartTime = Asura_Timers::GetMSecsSinceStart_Continuous();
 
@@ -844,7 +844,7 @@ void Asura_ScreenShot_System::RenderHiResScreenshot(void (__cdecl *pfnRender)(),
                     }
 
                     unsigned int uTimeTaken = Asura_Timers::GetMSecsSinceStart_Continuous() - uStartTime;
-                    __Asura_OutputToDebugger("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
+                    ASURA_OUTPUT_TO_DEBUGGER("Done (took %u.%u secs).\n", uTimeTaken / 1000, uTimeTaken % 1000);
 
                     float fNumAASamples = static_cast<float>(static_cast<int>(g_uNumSubPixelOffsets));
                     for (unsigned int uPixelCol = 0u; uPixelCol < uNumFloatsInBuffer; uPixelCol++) {
@@ -1046,7 +1046,7 @@ void Asura_ScreenShot_System::GeneratePoissonDiscSamples()
     g_uNumSubPixelOffsets = uNumSamples;
     if (dbg_bPrintSamples) {
         for (unsigned int u = 0u; u < uNumSamples; u++) {
-            __Asura_OutputToDebugger("%f\t%f\n", Asura_Maths::FtoD(g_axSubPixelOffsets[u].x), Asura_Maths::FtoD(g_axSubPixelOffsets[u].y));
+            ASURA_OUTPUT_TO_DEBUGGER("%f\t%f\n", Asura_Maths::FtoD(g_axSubPixelOffsets[u].x), Asura_Maths::FtoD(g_axSubPixelOffsets[u].y));
         }
     }
 }

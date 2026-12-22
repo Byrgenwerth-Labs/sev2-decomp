@@ -31,16 +31,16 @@ public:
     /* 0x0017 */ bool m_bDragReleased;
     /* 0x0018 */ Asura_Vector_2 m_xDragOrigin;
 };
-
 // pdbx: 0xEE3C, 1 bytes
 class Asura_GUIMenu_ToolComment {
 public:
+    // match: 0x00FAC480
     Asura_GUIMenu_ToolComment() {}
+    // match: 0x00FAC4C0
     ~Asura_GUIMenu_ToolComment() {}
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 };
-
-// pdbx: 0x247BF, 168 bytes, vtable 0x0196C8F0
+// vtable: 0x0196C8F0
 class Asura_GUIMenu_Root {
 public:
     enum Copy_Special {
@@ -228,6 +228,7 @@ public:
     virtual void Update(float fElapsedTime); // vtable +0x0C
     virtual void Copy(const Asura_GUIMenu_Root *pxSource); // vtable +0x10
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput); // vtable +0x14
+    // match: 0x00FA6900
     virtual bool HandleMessage(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0x18
     virtual void CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType); // vtable +0x1C
     void ApplyDisplayConditionSettings();
@@ -242,6 +243,7 @@ public:
     const Asura_Bounding_Rectangle &GetUnscaledLocalBounds() const;
     virtual const Asura_Bounding_Rectangle &CalculateDisplayArea(); // vtable +0x2C
     virtual bool ShouldUpdateDisplayArea() const; // vtable +0x30
+    // match: 0x00FD1C30
     bool IsExcludedFromDisplayArea() const { return GetFlag(0x10000); }
     virtual void Resize(const Asura_Bounding_Rectangle &xBounds); // vtable +0x34
     virtual void Reposition(const Asura_Vector_2 &xPosition); // vtable +0x38
@@ -284,6 +286,7 @@ public:
     // match: 0x00F83C60
     bool IsHiddenByConditionVar() const { return (m_uFlags & 512) != 0; }
     virtual void SetHiddenByConditionVar(bool bTF); // vtable +0x58
+    // match: 0x00FA7A90
     unsigned int GetDisplayConditionCount() { return m_xDisplayConditions.m_uNumConditionVars; }
     unsigned int GetDisplayConditionCountIncludingChildren();
     // match: 0x00FBB1D0
@@ -314,6 +317,7 @@ public:
     const Asura_String *GetNamePointer() const { return &m_xName; }
     bool HasName();
     const Asura_String GenerateFullyQualifiedName() const;
+    // match: 0x00FA6940
     virtual bool Whisper(const Asura_Message_GUIMenu_Notify *pxNotify) { return false; } // vtable +0x70
     virtual void TextInputEnded(bool Cancelled); // vtable +0x74
     Asura_GUIMenu_Root *FindContainerObject(const unsigned int uHashID) const;
@@ -359,6 +363,7 @@ public:
     void SetPosMode(const unsigned int uAxis, Asura_GUIMenu_Root::Asura_GUIMenu_Anchoring_Flag eFlag) { m_aePosMode[uAxis] = eFlag; }
     // match: 0x00FAADC0
     Asura_GUIMenu_Root::Asura_GUIMenu_Anchoring_Flag GetPosMode(const unsigned int uAxis) const { return m_aePosMode[uAxis]; }
+    // match: 0x00FAAE10
     const Asura_Vector_2 &GetPosOrigin() const { return m_xPosOrigin; }
     virtual Asura_Vector_2 GetRelativeDimensionScale(const Asura_Vector_2 &xParentScale) const; // vtable +0x9C
     virtual void ApplyScalingFlagsToChildren(); // vtable +0xA0
@@ -375,6 +380,7 @@ public:
     virtual void ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent, bool bPassToChildren); // vtable +0xA8
     Asura_GUIMenu_Trigger_Collection *GetEditiableTriggerCollection();
     virtual void RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol); // vtable +0xAC
+    // match: 0x00FD25F0
     float GetHideTimer() { return m_fHideTimer; }
     Asura_GUIMenu_ConsoleCmd *GetPopulationFunction();
     Asura_GUIMenu_ConsoleCmd *GetVisibilityFunction();
@@ -383,6 +389,7 @@ public:
     void SetPopulationIndex(unsigned int uIndex);
     void SetVisibilityIndex(unsigned int uIndex);
     bool GetPopulationResult();
+    // match: 0x00FAAE50
     bool ShouldApplyPageTurnOffset() const { return m_bPageTurning; }
     // match: 0x00F89B40
     static Asura_GUIMenu_Root *GetPopulationObject() { return s_pxPopulationObject; }

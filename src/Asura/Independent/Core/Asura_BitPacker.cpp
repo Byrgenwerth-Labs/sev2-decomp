@@ -68,8 +68,8 @@ void Asura_BitPacker::Reset()
     m_uBytesSkipped = 0;
 }
 
+
 // match: 0x00C8AF90
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_BitPacker::Pack(unsigned int uValue, unsigned int num_bits_to_pack)
 {
     ASURA_ASSERT(num_bits_to_pack <= 32, "too many bits");
@@ -177,8 +177,8 @@ void Asura_BitPacker::PackUnitVector3(const Asura_Vector_3 &xValue, unsigned int
 }
 
 
+
 // match: 0x00C8B5A0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_BitPacker::GetResult(const unsigned char **ppucDataReturn, unsigned int *puLenReturn) const
 {
     unsigned int uLenInBytes = (m_uNextBitToWrite + 7) >> 3;
@@ -193,8 +193,8 @@ void Asura_BitPacker::GetResult(const unsigned char **ppucDataReturn, unsigned i
     *ppucDataReturn = m_pucBuffer;
 }
 
+
 // match: 0x00C8B710
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 const void *Asura_BitPacker::GetResult(unsigned int &uLenReturn) const
 {
     unsigned int uLenInBytes = (m_uNextBitToWrite + 7) >> 3;
@@ -219,17 +219,17 @@ void Asura_BitPacker::SetByte(unsigned int uByte, unsigned char ucValue)
 {
     ASURA_ASSERT(uByte < m_uBytesSkipped, "out of range - did you call SkipBytes?");
     m_pucBuffer[uByte] = ucValue; }
+
 // match: 0x00C8B940
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_BitPacker::SkipBytes(unsigned int uNumBytes)
 {
     ASURA_ASSERT(uNumBytes < m_uBufferSize, "can't skip more than buffersize bytes");
     ASURA_ASSERT(m_uNextBitToWrite == 0, "can only skip bytes at the beginning");
     ASURA_ASSERT(m_uBytesSkipped == 0, "can only skip bytes once");
     m_uNextBitToWrite = uNumBytes << 3;
-    m_uBytesSkipped = uNumBytes; }
+    m_uBytesSkipped = uNumBytes;
+}
 // match: 0x00C8BAD0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_BitPacker::HasOverflowed() const
 {
 
@@ -270,8 +270,8 @@ Asura_BitUnpacker::Asura_BitUnpacker(const void *pData, unsigned int uLen)
 {
     m_uNumBitsRemaining = uLen * 8;
     m_uNextBitToRead = 0; }
+
 // match: 0x00C8BC70
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_BitUnpacker::Unpack(unsigned int uNumBitsToUnpack)
 {
     unsigned int uResult = 0;
@@ -290,15 +290,15 @@ unsigned int Asura_BitUnpacker::Unpack(unsigned int uNumBitsToUnpack)
         unsigned int bit_index = m_uNextBitToRead % 8;
         unsigned int src_mask = 1 << (7 - bit_index);
         unsigned int dest_mask = 1 << (uNumBitsToUnpack - 1);
-        if (m_pucBuffer[byte_index] & src_mask) {
-            uResult |= dest_mask;
-        }
+        if (m_pucBuffer[byte_index] & src_mask) { uResult |= dest_mask; }
+
         uNumBitsToUnpack--;
         m_uNextBitToRead++;
     }
 
     return uResult;
 }
+
 
 // match: 0x00C8BE50
 float Asura_BitUnpacker::UnpackFloat(const float fMin, const float fMax, const unsigned int uNumBitsToPack)
