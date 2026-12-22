@@ -91,8 +91,8 @@ public:
     const Asura_Hierarchy_Tween *GetTweenStore() const;
     // match: 0x00B75AD0
     bool GetVelocity(Asura_Vector_3 *pxOutput) const { return GetRootControllerGroup().GetVelocity(*pxOutput); }
-    bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
-
+    // match: 0x00E2A4C0
+    bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const { return GetRootControllerGroup().GetAngularVelocity(*pxOutputAxis, *pfOutputAngle); }
     // match: 0x00B968B0
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const { return GetRootControllerGroup().GetMovementOffset(pxOutputPos, pxOutputQuat); }
 

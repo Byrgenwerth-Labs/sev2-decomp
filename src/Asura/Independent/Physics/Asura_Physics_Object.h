@@ -62,14 +62,9 @@ public:
 
 
 
-
     // match: 0x00BA0460
     ASURA_PHYSICS_OBJECT_TYPE GetType() const { return m_eType; }
     void ChangeType(ASURA_PHYSICS_OBJECT_TYPE eType);
-
-
-
-
     // match: 0x00DCBCC0
     int GetHandle() const
     {
@@ -85,7 +80,6 @@ public:
     void SetOrientationFromDir(const Asura_Vector_3 &xDir)
     {
         Asura_Matrix_3x3 xOrient;
-
         Asura_Maths::OrientationFromDirection(xOrient, xDir);
         SetOrientation(xOrient, false);
     }
@@ -95,7 +89,8 @@ public:
     Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const;
     void SetCollisionProxy(Asura_Physics_Object::COLLISION_PROXY eProxyType);
     const Asura_Bounding_Box &GetBoundingBox() const;
-    const Asura_Collision_Object *GetCollisionObject() const;
+    // match: 0x00E29E90
+    const Asura_Collision_Object *GetCollisionObject() const { return m_pxCollisionObject; }
     void SetCollisionObject(const Asura_Collision_Object *pxCollision);
     void SetLinVelocity(const Asura_Vector_3 &xLinVelocity);
     void SetAngVelocity(const Asura_Vector_3 &xAngVelocity);
@@ -168,7 +163,12 @@ public:
     bool IsSupported() const;
     bool HasHitAnObject() const;
     bool IsOnlyCollideWithEnvironmentAndStaticObjects() const;
-    void SetOnlyCollideWithEnvironmentAndStaticObjects(bool bNewSetting);
+    // match: 0x00E2ADC0
+    void SetOnlyCollideWithEnvironmentAndStaticObjects(bool bNewSetting)
+    {
+        SetIgnoreDynamicObjects(bNewSetting);
+        SetIgnoreExternalControlObjects(bNewSetting);
+    }
     void SetIgnoreDynamicObjects(bool bNewSetting);
     bool IsIgnoreDynamicObjects() const;
     void SetIgnoreExternalControlObjects(bool bNewSetting);
