@@ -2787,3 +2787,114 @@ bool Axon_Project_Brain::UpdateClientActorPointer()
     m_pxClientOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(GetOwnerGuid());
     return m_pxClientOwnerActor != NULL;
 }
+// match: 0x014543F0
+void Axon_Project_Brain::SetWeaponModeScoped()
+{
+    m_eWeaponMode = WEAPON_MODE_SCOPED;
+
+
+
+
+
+
+
+
+
+
+
+
+}
+// match: 0x01454440
+void Axon_Project_Brain::SetWeaponModeNormal()
+{
+    m_eWeaponMode = WEAPON_MODE_NORMAL;
+
+
+
+
+
+
+
+
+
+
+
+
+}
+// match: 0x01454490
+void Axon_Project_Brain::SetWeaponState(Axon_Project_Brain::WEAPON_STATES eWeaponState)
+{
+    m_eWeaponState = eWeaponState;
+}
+// match: 0x014544E0
+void Axon_Project_Brain::GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xShotAimDir)
+{
+    const unsigned int uTargetGuid = GetBestTargetGuid();
+    const Sniper2_ServerEntity_Actor *pxActorTarget = Sniper2_ServerEntity_Actor::FindEntity(uTargetGuid);
+
+    bool bTargetPosFoundOk = false;
+    Asura_Vector_3 xTargetPosition;
+
+
+    if (!pxActorTarget) {
+
+        const Asura_Entity_Server *pxServerTarget = Asura_Entity_Server::FindEntity(uTargetGuid, true);
+
+
+        if (pxServerTarget) {
+
+            Asura_Any_Type xAnyType;
+            if (pxServerTarget->GetProperty(ASURA_ENT_PROP_POSITION, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo(xTargetPosition)) {
+
+                bTargetPosFoundOk = true;
+            }
+        }
+
+    } else {
+
+        Asura_Vector_3 xMuzzleToTargetVec = pxActorTarget->GetPosition() - xMuzzlePosition;
+        const float fDistToTarget = xMuzzleToTargetVec.Magnitude();
+        bool bHitTarget = true;
+
+
+        if ((fDistToTarget > m_fInitialMissesMinRange && m_uNumInitialMisses > 0u) || GetAISniperShouldMiss()) {
+
+            bHitTarget = false;
+
+        } else {
+
+            m_uNumInitialMisses = 0u;
+
+            const float fHitProbability = Asura_Maths::ClampToRange(GetAISniperHitTargetProbabilityAtDistance(fDistToTarget) * m_fHitProbability, 0.0f, 100.0f);
+
+            bHitTarget = Asura_Random::GetFloat(0.0f, 100.0f) < fHitProbability;
+        }
+
+
+
+        pxActorTarget->GetEyesPosition(xTargetPosition, false);
+
+        if (!bHitTarget) {
+
+
+
+            GetAISniperNearMissPosition(*pxActorTarget, xMuzzlePosition, xTargetPosition);
+        }
+
+        bTargetPosFoundOk = true;
+
+    }
+
+    if (bTargetPosFoundOk) {
+
+        Asura_Vector_3 xOurEyePosition;
+        GetPosition(xOurEyePosition, uASURA_HASHID_MARKER_EYES);
+
+        xShotAimDir = xTargetPosition - xOurEyePosition;
+        xShotAimDir.Normalise();
+
+    } else {
+
+        xShotAimDir = GetActor().GetAimDirection();
+    }
+}
