@@ -264,26 +264,26 @@ static const char *LobbyStateToString(ASURA_LOBBY_STATE eState)
 {
     switch (eState) {
 
-        case ASURA_LOBBY_STATE_INVALID: return "Invalid";
-        case ASURA_LOBBY_STATE_CREATING: return "Creating";
-        case ASURA_LOBBY_STATE_PRE_GAME: return "Pre Game";
-        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_PASSWORD: return "Wait For Password";
-        case ASURA_LOBBY_STATE_JOINING_PLATFORM_EARLY_INIT: return "Platform Early Init";
-        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_CONNECTION: return "Wait For Connection";
-        case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT: return "Platform Late Init";
-        case ASURA_LOBBY_STATE_MIGRATING_DEADHOST: return "Migrating Deadhost";
-        case ASURA_LOBBY_STATE_MIGRATING_PREGAME: return "Migrating Pregame";
-        case ASURA_LOBBY_STATE_MIGRATING_TEST: return "Migration Test";
-        case ASURA_LOBBY_STATE_MIGRATING_GAME: return "Migrating Game";
-        case ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS: return "Waiting For Players";
-        case ASURA_LOBBY_STATE_REGISTERING: return "Registering";
-        case ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION: return "Initialising Game";
-        case ASURA_LOBBY_STATE_STARTING_GAME: return "Starting Game";
-        case ASURA_LOBBY_STATE_PLAYING_GAME: return "Playing Game";
-        case ASURA_LOBBY_STATE_ENDING_GAME: return "Ending Game";
-        case ASURA_LOBBY_STATE_POST_GAME: return "Post Game";
-        case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY: return "Returning To Lobby";
-        case ASURA_LOBBY_STATE_TERMINATING: return "Terminating";
+        case ASURA_LOBBY_STATE_INVALID: { return "Invalid"; }
+        case ASURA_LOBBY_STATE_CREATING: { return "Creating"; }
+        case ASURA_LOBBY_STATE_PRE_GAME: { return "Pre Game"; }
+        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_PASSWORD: { return "Wait For Password"; }
+        case ASURA_LOBBY_STATE_JOINING_PLATFORM_EARLY_INIT: { return "Platform Early Init"; }
+        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_CONNECTION: { return "Wait For Connection"; }
+        case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT: { return "Platform Late Init"; }
+        case ASURA_LOBBY_STATE_MIGRATING_DEADHOST: { return "Migrating Deadhost"; }
+        case ASURA_LOBBY_STATE_MIGRATING_PREGAME: { return "Migrating Pregame"; }
+        case ASURA_LOBBY_STATE_MIGRATING_TEST: { return "Migration Test"; }
+        case ASURA_LOBBY_STATE_MIGRATING_GAME: { return "Migrating Game"; }
+        case ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS: { return "Waiting For Players"; }
+        case ASURA_LOBBY_STATE_REGISTERING: { return "Registering"; }
+        case ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION: { return "Initialising Game"; }
+        case ASURA_LOBBY_STATE_STARTING_GAME: { return "Starting Game"; }
+        case ASURA_LOBBY_STATE_PLAYING_GAME: { return "Playing Game"; }
+        case ASURA_LOBBY_STATE_ENDING_GAME: { return "Ending Game"; }
+        case ASURA_LOBBY_STATE_POST_GAME: { return "Post Game"; }
+        case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY: { return "Returning To Lobby"; }
+        case ASURA_LOBBY_STATE_TERMINATING: { return "Terminating"; }
     }
 
 
@@ -293,15 +293,15 @@ static const char *LobbyStateToString(ASURA_LOBBY_STATE eState)
 static const char *LobbyGameStateToString(ASURA_LOBBY_GAMESTATE eGameState) {
     switch (eGameState) {
 
-        case ASURA_LOBBY_GAMESTATE_INVALID: return "Invalid";
-        case ASURA_LOBBY_GAMESTATE_MIGRATION: return "Migration";
-        case ASURA_LOBBY_GAMESTATE_MIGRATION_TEST: return "MigrationTest";
-        case ASURA_LOBBY_GAMESTATE_REGISTERING: return "Registering";
-        case ASURA_LOBBY_GAMESTATE_INITIALISING: return "Initialising";
-        case ASURA_LOBBY_GAMESTATE_STARTING: return "Starting";
-        case ASURA_LOBBY_GAMESTATE_PLAYING: return "Playing";
-        case ASURA_LOBBY_GAMESTATE_ENDING: return "Ending";
-        case ASURA_LOBBY_GAMESTATE_MIGRATING_GAME: return "MigratingGame";
+        case ASURA_LOBBY_GAMESTATE_INVALID: { return "Invalid"; }
+        case ASURA_LOBBY_GAMESTATE_MIGRATION: { return "Migration"; }
+        case ASURA_LOBBY_GAMESTATE_MIGRATION_TEST: { return "MigrationTest"; }
+        case ASURA_LOBBY_GAMESTATE_REGISTERING: { return "Registering"; }
+        case ASURA_LOBBY_GAMESTATE_INITIALISING: { return "Initialising"; }
+        case ASURA_LOBBY_GAMESTATE_STARTING: { return "Starting"; }
+        case ASURA_LOBBY_GAMESTATE_PLAYING: { return "Playing"; }
+        case ASURA_LOBBY_GAMESTATE_ENDING: { return "Ending"; }
+        case ASURA_LOBBY_GAMESTATE_MIGRATING_GAME: { return "MigratingGame"; }
     }
 
 
@@ -311,9 +311,9 @@ static const char *LobbyGameStateToString(ASURA_LOBBY_GAMESTATE eGameState) {
 static const char *HostMigratingStateToString(ASURA_LOBBY_HOST_MIGRATIONSTATE eState) {
     switch (eState) {
 
-        case ASURA_LOBBY_HOST_MIGRATIONSTATE_NONE: return "None";
-        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STARTING: return "Starting";
-        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING: return "Stopping";
+        case ASURA_LOBBY_HOST_MIGRATIONSTATE_NONE: { return "None"; }
+        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STARTING: { return "Starting"; }
+        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING: { return "Stopping"; }
     }
 
 
@@ -323,10 +323,10 @@ static const char *HostMigratingStateToString(ASURA_LOBBY_HOST_MIGRATIONSTATE eS
 static const char *ClientMigratingStateToString(ASURA_LOBBY_CLIENT_MIGRATIONSTATE eState) {
     switch (eState) {
 
-        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_NONE: return "None";
-        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_DISCONNECTING: return "Disconnecting";
-        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_FINDHOST: return "FindHost";
-        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_CONNECTING: return "Connecting";
+        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_NONE: { return "None"; }
+        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_DISCONNECTING: { return "Disconnecting"; }
+        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_FINDHOST: { return "FindHost"; }
+        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_CONNECTING: { return "Connecting"; }
     }
 
 
@@ -342,16 +342,16 @@ static ASURA_RELIABLE_SOCKET_DISCONNECT_REASON ConvertDisconnectReason(int iNDR)
     ASURA_RELIABLE_SOCKET_DISCONNECT_REASON eReason;
     switch (iNDR) {
 
-        case ASURA_NDR_NOTDISCONNECTED: eReason = ASURA_RS_DISCONNECT_SHUTDOWN; break;
-        case ASURA_NDR_SERVERQUIT: eReason = ASURA_RS_DISCONNECT_SHUTDOWN; break;
-        case ASURA_NDR_SERVERKICK: eReason = ASURA_RS_DISCONNECT_REJECTED; break;
-        case ASURA_NDR_TIMEOUT: eReason = ASURA_RS_DISCONNECT_TIMEOUT; break;
-        case ASURA_NDR_SERVERFULL: eReason = ASURA_RS_DISCONNECT_SERVER_FULL; break;
-        case ASURA_NDR_VERSION: eReason = ASURA_RS_DISCONNECT_WRONG_VERSION; break;
-        case ASURA_NDR_RELIABLESOCKET_ERROR: eReason = ASURA_RS_DISCONNECT_SOCKET_ERROR; break;
-        case ASURA_NDR_MATCHMAKING_SERVERQUIT: eReason = ASURA_RS_DISCONNECT_MATCHMAKING_SERVERQUIT; break;
-        case ASURA_NDR_MISSING_CONTENT: eReason = ASURA_RS_DISCONNECT_MISSING_CONTENT; break;
-        default: eReason = ASURA_RS_DISCONNECT_UNKNOWN; break;
+        case ASURA_NDR_NOTDISCONNECTED: { eReason = ASURA_RS_DISCONNECT_SHUTDOWN; break; }
+        case ASURA_NDR_SERVERQUIT: { eReason = ASURA_RS_DISCONNECT_SHUTDOWN; break; }
+        case ASURA_NDR_SERVERKICK: { eReason = ASURA_RS_DISCONNECT_REJECTED; break; }
+        case ASURA_NDR_TIMEOUT: { eReason = ASURA_RS_DISCONNECT_TIMEOUT; break; }
+        case ASURA_NDR_SERVERFULL: { eReason = ASURA_RS_DISCONNECT_SERVER_FULL; break; }
+        case ASURA_NDR_VERSION: { eReason = ASURA_RS_DISCONNECT_WRONG_VERSION; break; }
+        case ASURA_NDR_RELIABLESOCKET_ERROR: { eReason = ASURA_RS_DISCONNECT_SOCKET_ERROR; break; }
+        case ASURA_NDR_MATCHMAKING_SERVERQUIT: { eReason = ASURA_RS_DISCONNECT_MATCHMAKING_SERVERQUIT; break; }
+        case ASURA_NDR_MISSING_CONTENT: { eReason = ASURA_RS_DISCONNECT_MISSING_CONTENT; break; }
+        default: { eReason = ASURA_RS_DISCONNECT_UNKNOWN; break; }
     }
     return eReason;
 }
@@ -759,14 +759,14 @@ void Asura_Lobby_ServerBlacklist::AddEntry(const Asura_Lobby_ListEntry &xEntry)
 
     if (m_uNumEntries >= m_uMaxEntries) {
 
-        __Asura_OutputToDebugger("Overwriting server 0x%016llx on blacklist\n", m_puEntries[m_uCurrentEntry]);
+        ASURA_OUTPUT_TO_DEBUGGER("Overwriting server 0x%016llx on blacklist\n", m_puEntries[m_uCurrentEntry]);
 
     } else {
 
         m_uNumEntries++;
     }
 
-    __Asura_OutputToDebugger("Adding server 0x%016llx to blacklist\n", xEntry.GetLobbyId());
+    ASURA_OUTPUT_TO_DEBUGGER("Adding server 0x%016llx to blacklist\n", xEntry.GetLobbyId());
 
     m_puEntries[m_uCurrentEntry] = xEntry.GetLobbyId();
 }
@@ -800,13 +800,13 @@ bool Asura_Lobby_ServerBlacklist::FindEntry(const unsigned __int64 &uEntry) cons
 // match: 0x0109A520
 void Asura_Lobby_ServerBlacklist::DebugListEntries()
 {
-    __Asura_OutputToDebugger("Blacklist contains %d server(s)\n", m_uNumEntries);
+    ASURA_OUTPUT_TO_DEBUGGER("Blacklist contains %d server(s)\n", m_uNumEntries);
 
     unsigned int uNumEntries = m_uNumEntries;
     unsigned int uCurrentEntry = m_uCurrentEntry;
     while (uNumEntries--) {
 
-        __Asura_OutputToDebugger("Server %d: 0x%016llx\n", uNumEntries, m_puEntries[uCurrentEntry]);
+        ASURA_OUTPUT_TO_DEBUGGER("Server %d: 0x%016llx\n", uNumEntries, m_puEntries[uCurrentEntry]);
 
         if (uCurrentEntry == 0) {
 
@@ -1235,12 +1235,12 @@ void Asura_Lobby_System::Update()
 
     if (s_bInitialised && s_bInvitationPending && s_iNetworkDisconnectReason == 0 && Asura_NetLinkManager::CanConsumeInvites()) {
 
-
+        {
         s_uGameCompletionHostedDVS = GetGameCompletionHistory().GetNumGamesHosted();
         s_uGameCompletionStartedDVS = GetGameCompletionHistory().GetNumGamesStarted();
         s_uGameCompletionCompletedDVS = GetGameCompletionHistory().GetNumGamesCompleted();
         s_fGameCompletionRatioDVS = GetGameCompletionHistory().GetAdjustedCompletionRatio();
-
+        }
 
 
 
@@ -1285,26 +1285,26 @@ void Asura_Lobby_System::Update()
 
     switch (s_eLobbyState) {
 
-        case ASURA_LOBBY_STATE_INVALID: break;
-        case ASURA_LOBBY_STATE_CREATING: ExecuteState_Creating(); break;
-        case ASURA_LOBBY_STATE_PRE_GAME: ExecuteState_PreGame(); break;
-        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_PASSWORD: ExecuteState_Joining_WaitForPassword(); break;
-        case ASURA_LOBBY_STATE_JOINING_PLATFORM_EARLY_INIT: ExecuteState_Joining_PlatformEarlyInit(); break;
-        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_CONNECTION: ExecuteState_Joining_WaitForConnection(); break;
-        case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT: ExecuteState_Joining_PlatformLateInit(); break;
+        case ASURA_LOBBY_STATE_INVALID: { break; }
+        case ASURA_LOBBY_STATE_CREATING: { ExecuteState_Creating(); break; }
+        case ASURA_LOBBY_STATE_PRE_GAME: { ExecuteState_PreGame(); break; }
+        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_PASSWORD: { ExecuteState_Joining_WaitForPassword(); break; }
+        case ASURA_LOBBY_STATE_JOINING_PLATFORM_EARLY_INIT: { ExecuteState_Joining_PlatformEarlyInit(); break; }
+        case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_CONNECTION: { ExecuteState_Joining_WaitForConnection(); break; }
+        case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT: { ExecuteState_Joining_PlatformLateInit(); break; }
         case ASURA_LOBBY_STATE_MIGRATING_DEADHOST:
         case ASURA_LOBBY_STATE_MIGRATING_PREGAME:
-        case ASURA_LOBBY_STATE_MIGRATING_TEST: ExecuteState_Migrating(); break;
-        case ASURA_LOBBY_STATE_MIGRATING_GAME: ExecuteState_MigratingGame(); break;
-        case ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS: ExecuteState_WaitingForPlayers(); break;
-        case ASURA_LOBBY_STATE_REGISTERING: ExecuteState_Registering(); break;
-        case ASURA_LOBBY_STATE_STARTING_GAME: ExecuteState_StartingGame(); break;
-        case ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION: ExecuteState_InitialisingGameConnection(); break;
-        case ASURA_LOBBY_STATE_PLAYING_GAME: ExecuteState_PlayingGame(); break;
-        case ASURA_LOBBY_STATE_ENDING_GAME: ExecuteState_EndingGame(); break;
-        case ASURA_LOBBY_STATE_POST_GAME: ExecuteState_PostGame(); break;
-        case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY: ExecuteState_ReturningToLobby(); break;
-        case ASURA_LOBBY_STATE_TERMINATING: ExecuteState_Terminating(); break;
+        case ASURA_LOBBY_STATE_MIGRATING_TEST: { ExecuteState_Migrating(); break; }
+        case ASURA_LOBBY_STATE_MIGRATING_GAME: { ExecuteState_MigratingGame(); break; }
+        case ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS: { ExecuteState_WaitingForPlayers(); break; }
+        case ASURA_LOBBY_STATE_REGISTERING: { ExecuteState_Registering(); break; }
+        case ASURA_LOBBY_STATE_STARTING_GAME: { ExecuteState_StartingGame(); break; }
+        case ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION: { ExecuteState_InitialisingGameConnection(); break; }
+        case ASURA_LOBBY_STATE_PLAYING_GAME: { ExecuteState_PlayingGame(); break; }
+        case ASURA_LOBBY_STATE_ENDING_GAME: { ExecuteState_EndingGame(); break; }
+        case ASURA_LOBBY_STATE_POST_GAME: { ExecuteState_PostGame(); break; }
+        case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY: { ExecuteState_ReturningToLobby(); break; }
+        case ASURA_LOBBY_STATE_TERMINATING: { ExecuteState_Terminating(); break; }
 
         default: {
 
@@ -1315,10 +1315,10 @@ void Asura_Lobby_System::Update()
 
     switch (s_eSearchState) {
 
-        case ASURA_LOBBY_SEARCHSTATE_NOT_SEARCHING: break;
-        case ASURA_LOBBY_SEARCHSTATE_SEARCHING: ExecuteSearchState_Searching(); break;
-        case ASURA_LOBBY_SEARCHSTATE_GETTING_PINGS: ExecuteSearchState_GettingPings(); break;
-        case ASURA_LOBBY_SEARCHSTATE_SEARCH_COMPLETE: break;
+        case ASURA_LOBBY_SEARCHSTATE_NOT_SEARCHING: { break; }
+        case ASURA_LOBBY_SEARCHSTATE_SEARCHING: { ExecuteSearchState_Searching(); break; }
+        case ASURA_LOBBY_SEARCHSTATE_GETTING_PINGS: { ExecuteSearchState_GettingPings(); break; }
+        case ASURA_LOBBY_SEARCHSTATE_SEARCH_COMPLETE: { break; }
 
         default: {
             ASURA_ASSERT(false, "invalid lobby state"); }
@@ -1961,7 +1961,7 @@ void Asura_Lobby_System::CreateLobby(unsigned int uMaxPlayers, unsigned int uPri
 
             return; }
 
-
+        else {
         Asura_Chat_System::ClearHistory();
 
         ASURA_ASSERT(!s_pxLobby, "lobby data wasn't freed - memory leak");
@@ -1991,7 +1991,7 @@ void Asura_Lobby_System::CreateLobby(unsigned int uMaxPlayers, unsigned int uPri
             ChangeState(ASURA_LOBBY_STATE_INVALID);
         }
     }
-
+    }
 }
 
 // match: 0x0109F290
@@ -2116,10 +2116,10 @@ void Asura_Lobby_System::JoinLobby(unsigned int uIndexOfSearchResult, bool bInde
 
             bool bConnectingToServer = false;
 
-
+            {
 
             bConnectingToServer = xLobbyInfo.m_xSteamData.m_bIsDedicatedServer;
-
+            }
             s_pxClientSocket = Asura_ReliableSocket_Client::Create(bConnectingToServer);
             s_pxClientSocket->SetCallback_Message(ClientMessageHandler);
             s_pxClientSocket->SetCallback_Disconnection(ClientDisconnected);
@@ -2197,7 +2197,7 @@ bool Asura_Lobby_System::LeaveLobby(int iNetworkDisconnectionReason)
 
     ASURA_ASSERT(iNetworkDisconnectionReason != ASURA_NDR_NOTDISCONNECTED, "Don't use ASURA_NDR_NOTDISCONNECTED, use ASURA_NDR_CLIENTQUIT");
 
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("LeaveLobby Called (NDR %d)\n", iNetworkDisconnectionReason);
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("LeaveLobby Called (NDR %d)\n", iNetworkDisconnectionReason);
 
 
     if (IsInitialised() && GetState() != ASURA_LOBBY_STATE_TERMINATING && GetState() != ASURA_LOBBY_STATE_INVALID) {
@@ -2240,7 +2240,7 @@ void Asura_Lobby_System::ServerMessageHandler(const Asura_ReliableConnectionID &
         ASURA_ASSERT(false, "Server message handler receiving message in inappropriate state");
 
         return; }
-
+    else {
     switch (usMsgID) {
         case 1: {
 
@@ -2271,7 +2271,7 @@ void Asura_Lobby_System::ServerMessageHandler(const Asura_ReliableConnectionID &
             ASURA_ASSERT(bHandled, "unexpected message recived by lobby host");
         }
     }
-
+    }
 
 }
 // match: 0x010A0050
@@ -2482,7 +2482,7 @@ int Asura_Lobby_System::PlayerJoined(const Asura_ReliableConnectionID &xID, unsi
         return ASURA_RS_DISCONNECT_REJECTED; }
 
 
-    if (!s_bLocalClientReceivedFirstUpdate) { s_bLocalClientReceivedFirstUpdate = true; }
+    if (!s_bLocalClientReceivedFirstUpdate) s_bLocalClientReceivedFirstUpdate = true;
 
     Asura_Lobby_Player *pxPlayer = NULL;
     switch (usMsgSize) {
@@ -2492,7 +2492,7 @@ int Asura_Lobby_System::PlayerJoined(const Asura_ReliableConnectionID &xID, unsi
             ASURA_ASSERT(IsMigrating(), "Somone attempting to migrate outside of host's migration state (took too long?) - refusing connection");
             if (!IsMigrating()) {
 
-                __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("%S LOBBYSYSTEM: Player attempting to reconnect to a migrated game after migration has ended, lobby is in %s state\n", Asura_Time_System::GetCurrentTimeString(true), LobbyStateToString(s_eLobbyState)); }
+                ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: Player attempting to reconnect to a migrated game after migration has ended, lobby is in %s state\n", Asura_Time_System::GetCurrentTimeString(true), LobbyStateToString(s_eLobbyState)); }
 
             if (s_eHostMigrationState == ASURA_LOBBY_HOST_MIGRATIONSTATE_STARTING) {
 
@@ -2603,7 +2603,7 @@ int Asura_Lobby_System::PlayerJoined(const Asura_ReliableConnectionID &xID, unsi
 // match: 0x010A1380
 void Asura_Lobby_System::ChangeState(ASURA_LOBBY_STATE eNewState)
 {
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Changed state to '%s'\n", LobbyStateToString(eNewState));
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Changed state to '%s'\n", LobbyStateToString(eNewState));
 
     if (eNewState != s_eLobbyState) {
 
@@ -2612,8 +2612,8 @@ void Asura_Lobby_System::ChangeState(ASURA_LOBBY_STATE eNewState)
 
         switch (s_eLobbyState) {
 
-            case ASURA_LOBBY_STATE_TERMINATING: ExitState_Terminating(); break;
-            case ASURA_LOBBY_STATE_PRE_GAME: ExitState_PreGame(); break;
+            case ASURA_LOBBY_STATE_TERMINATING: { ExitState_Terminating(); break; }
+            case ASURA_LOBBY_STATE_PRE_GAME: { ExitState_PreGame(); break; }
             case ASURA_LOBBY_STATE_MIGRATING_DEADHOST: case ASURA_LOBBY_STATE_MIGRATING_PREGAME:
             case ASURA_LOBBY_STATE_MIGRATING_TEST:
                 ExitState_Migrating(); break;
@@ -2623,26 +2623,26 @@ void Asura_Lobby_System::ChangeState(ASURA_LOBBY_STATE eNewState)
 
         switch (eNewState) {
 
-            case ASURA_LOBBY_STATE_INVALID: break;
-            case ASURA_LOBBY_STATE_CREATING: EnterState_Creating(); break;
-            case ASURA_LOBBY_STATE_PRE_GAME: EnterState_PreGame(); break;
-            case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_PASSWORD: EnterState_Joining_WaitForPassword(); break;
-            case ASURA_LOBBY_STATE_JOINING_PLATFORM_EARLY_INIT: EnterState_Joining_PlatformEarlyInit(); break;
-            case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_CONNECTION: EnterState_Joining_WaitForConnection(); break;
-            case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT: EnterState_Joining_PlatformLateInit(); break;
+            case ASURA_LOBBY_STATE_INVALID: { break; }
+            case ASURA_LOBBY_STATE_CREATING: { EnterState_Creating(); break; }
+            case ASURA_LOBBY_STATE_PRE_GAME: { EnterState_PreGame(); break; }
+            case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_PASSWORD: { EnterState_Joining_WaitForPassword(); break; }
+            case ASURA_LOBBY_STATE_JOINING_PLATFORM_EARLY_INIT: { EnterState_Joining_PlatformEarlyInit(); break; }
+            case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_CONNECTION: { EnterState_Joining_WaitForConnection(); break; }
+            case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT: { EnterState_Joining_PlatformLateInit(); break; }
             case ASURA_LOBBY_STATE_MIGRATING_DEADHOST:
             case ASURA_LOBBY_STATE_MIGRATING_PREGAME:
-            case ASURA_LOBBY_STATE_MIGRATING_TEST: EnterState_Migrating(); break;
-            case ASURA_LOBBY_STATE_MIGRATING_GAME: EnterState_MigratingGame(); break;
-            case ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS: EnterState_WaitingForPlayers(); break;
-            case ASURA_LOBBY_STATE_REGISTERING: EnterState_Registering(); break;
-            case ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION: EnterState_InitialisingGameConnection(); break;
-            case ASURA_LOBBY_STATE_STARTING_GAME: EnterState_StartingGame(); break;
-            case ASURA_LOBBY_STATE_PLAYING_GAME: EnterState_PlayingGame(); break;
-            case ASURA_LOBBY_STATE_ENDING_GAME: EnterState_EndingGame(); break;
-            case ASURA_LOBBY_STATE_POST_GAME: EnterState_PostGame(); break;
-            case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY: EnterState_ReturningToLobby(); break;
-            case ASURA_LOBBY_STATE_TERMINATING: EnterState_Terminating(); break;
+            case ASURA_LOBBY_STATE_MIGRATING_TEST: { EnterState_Migrating(); break; }
+            case ASURA_LOBBY_STATE_MIGRATING_GAME: { EnterState_MigratingGame(); break; }
+            case ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS: { EnterState_WaitingForPlayers(); break; }
+            case ASURA_LOBBY_STATE_REGISTERING: { EnterState_Registering(); break; }
+            case ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION: { EnterState_InitialisingGameConnection(); break; }
+            case ASURA_LOBBY_STATE_STARTING_GAME: { EnterState_StartingGame(); break; }
+            case ASURA_LOBBY_STATE_PLAYING_GAME: { EnterState_PlayingGame(); break; }
+            case ASURA_LOBBY_STATE_ENDING_GAME: { EnterState_EndingGame(); break; }
+            case ASURA_LOBBY_STATE_POST_GAME: { EnterState_PostGame(); break; }
+            case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY: { EnterState_ReturningToLobby(); break; }
+            case ASURA_LOBBY_STATE_TERMINATING: { EnterState_Terminating(); break; }
 
             default: {
                 ASURA_ASSERT(false, "invalid lobby state"); }
@@ -2682,7 +2682,7 @@ void Asura_Lobby_System::BlacklistServerIfRequired(int iNetworkDisconnectionReas
                     s_pxServerBlacklist->AddEntry(s_pxSearchResults[s_uIndexOfLobbyToJoin]);
                 }
             }
-        }
+        default: { } }
     }
 
 
@@ -2697,11 +2697,11 @@ void Asura_Lobby_System::Terminate(int iNetworkDisconnectionReason)
     if (s_eLobbyState == ASURA_LOBBY_STATE_TERMINATING && iNetworkDisconnectionReason == s_iNetworkDisconnectReason) {
 
 
-        __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Ignoring duplicate call to Terminate()\n");
+        ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Ignoring duplicate call to Terminate()\n");
         return; }
 
 
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Terminating, reason: %s\n", Asura_Network::GetStringFromNDR(static_cast<ASURA_NETWORK_DISCONNECT_REASON>(iNetworkDisconnectionReason)));
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Terminating, reason: %s\n", Asura_Network::GetStringFromNDR(static_cast<ASURA_NETWORK_DISCONNECT_REASON>(iNetworkDisconnectionReason)));
 
 
 
@@ -2875,7 +2875,7 @@ void Asura_Lobby_System::ExecuteState_PreGame()
     ASURA_ASSERT(s_pxLobby, "");
     if (s_pxLobby != NULL && s_pxLobby->GetHostScoreCalc().Update()) {
 
-        __Asura_OutputToDebugger("Local host score has changed (now %d)\n", s_pxLobby->GetHostScoreCalc().GetScore());
+        ASURA_OUTPUT_TO_DEBUGGER("Local host score has changed (now %d)\n", s_pxLobby->GetHostScoreCalc().GetScore());
         SetLocalPlayerDataChanged(); }
 
 
@@ -3188,10 +3188,10 @@ void Asura_Lobby_System::ExecuteState_Migrating()
 
         ASURA_LOBBY_GAMESTATE eGamestate = GetGameState();
 
-        __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true));
+        ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true));
 
 
-        __Asura_OutputToDebugger("End-of-migration: Gamestate is %s, Pre-Migration-State is %s\n", LobbyGameStateToString(eGamestate), LobbyStateToString(s_ePreMigrationState));
+        ASURA_OUTPUT_TO_DEBUGGER("End-of-migration: Gamestate is %s, Pre-Migration-State is %s\n", LobbyGameStateToString(eGamestate), LobbyStateToString(s_ePreMigrationState));
 
         if (IsHost()) {
 
@@ -3612,7 +3612,7 @@ void Asura_Lobby_System::ExecuteState_InitialisingGameConnection()
 
 
                                 s_pxHostSocket->Disconnect(xID, ASURA_RS_DISCONNECT_TIMEOUT);
-                                __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Disconnecting player with ID %i due to not connecting during the initialization state\n", xID.AsInt()); }
+                                ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Disconnecting player with ID %i due to not connecting during the initialization state\n", xID.AsInt()); }
                         }
 
                     }
@@ -3712,7 +3712,7 @@ void Asura_Lobby_System::EnterState_PlayingGame()
 {
     s_fUpdateMessageTimer = 0.0f;
 
-    if (IsHost() && s_pxLobby != NULL) {
+    if (IsHost()) if (s_pxLobby != NULL) {
 
         s_pxLobby->SetGameState(ASURA_LOBBY_GAMESTATE_PLAYING);
     }
@@ -3969,7 +3969,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
             if (bTimeout) {
 
-                __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Post Game: Host timed out waiting for Client(s)\n");
+                ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Post Game: Host timed out waiting for Client(s)\n");
                 ASURA_ASSERT(false, "Post Game: Host timed out waiting for Client(s)"); }
 
 
@@ -3979,7 +3979,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
                 if (g_bShouldWriteMarshalingWaitDebug) {
 
-                    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Post Game: Host Waiting for Clients...\n");
+                    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Post Game: Host Waiting for Clients...\n");
                     g_bShouldWriteMarshalingWaitDebug = false; }
 
 
@@ -3995,7 +3995,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
             if (bTimeout) {
 
-                __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Post Game: Client timed out waiting for Host\n");
+                ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Post Game: Client timed out waiting for Host\n");
                 ASURA_ASSERT(false, "Post Game: Client timed out waiting for Host"); }
 
 
@@ -4006,7 +4006,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
                 if (g_bShouldWriteMarshalingWaitDebug) {
 
-                    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Post Game: Client Waiting for Host...\n");
+                    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Post Game: Client Waiting for Host...\n");
                     g_bShouldWriteMarshalingWaitDebug = false; }
 
 
@@ -4021,7 +4021,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
     if (g_bShouldWritePostGameWaitDebug) {
 
-        __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Post Game: waiting for project flag\n");
+        ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Post Game: waiting for project flag\n");
         g_bShouldWritePostGameWaitDebug = false; }
 
 
@@ -4042,7 +4042,7 @@ void Asura_Lobby_System::ExecuteState_PostGame()
 
 
 
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Postgame finished (As %s)\n", IsHost() ? "Host" : "Client");
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Postgame finished (As %s)\n", IsHost() ? "Host" : "Client");
 
 
 
@@ -4131,10 +4131,10 @@ void Asura_Lobby_System::ChangeSearchState(ASURA_LOBBY_SEARCHSTATE eNewState)
 
     switch (eNewState) {
 
-        case ASURA_LOBBY_SEARCHSTATE_NOT_SEARCHING: break;
-        case ASURA_LOBBY_SEARCHSTATE_SEARCHING: EnterSearchState_Searching(); break;
-        case ASURA_LOBBY_SEARCHSTATE_GETTING_PINGS: EnterSearchState_GettingPings(); break;
-        case ASURA_LOBBY_SEARCHSTATE_SEARCH_COMPLETE: break;
+        case ASURA_LOBBY_SEARCHSTATE_NOT_SEARCHING: { break; }
+        case ASURA_LOBBY_SEARCHSTATE_SEARCHING: { EnterSearchState_Searching(); break; }
+        case ASURA_LOBBY_SEARCHSTATE_GETTING_PINGS: { EnterSearchState_GettingPings(); break; }
+        case ASURA_LOBBY_SEARCHSTATE_SEARCH_COMPLETE: { break; }
         default: {
 
             ASURA_ASSERT(false, "invalid lobby state"); }
@@ -4208,15 +4208,15 @@ void Asura_Lobby_System::ExecuteSearchState_GettingPings()
 // match: 0x010A61E0
 void Asura_Lobby_System::ChangeHostMigrationState(ASURA_LOBBY_HOST_MIGRATIONSTATE eNewState)
 {
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Changing to host migration state %s\n", HostMigratingStateToString(eNewState));
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Changing to host migration state %s\n", HostMigratingStateToString(eNewState));
 
-    if (eNewState == s_eHostMigrationState) { return; }
+    if (eNewState == s_eHostMigrationState) return;
 
     switch (eNewState) {
 
-        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STARTING: EnterHostMigrationState_Starting(); break;
-        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING: EnterHostMigrationState_Stopping(); break;
-        case ASURA_LOBBY_HOST_MIGRATIONSTATE_NONE: break;
+        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STARTING: { EnterHostMigrationState_Starting(); break; }
+        case ASURA_LOBBY_HOST_MIGRATIONSTATE_STOPPING: { EnterHostMigrationState_Stopping(); break; }
+        case ASURA_LOBBY_HOST_MIGRATIONSTATE_NONE: { break; }
 
         default: {
             ASURA_ASSERT(false, "invalid lobby host migration state");
@@ -4314,16 +4314,16 @@ void Asura_Lobby_System::ExecuteHostMigrationState_Starting()
 // match: 0x010A6740
 void Asura_Lobby_System::ChangeClientMigrationState(ASURA_LOBBY_CLIENT_MIGRATIONSTATE eNewState)
 {
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Changing to client migration state %s\n", ClientMigratingStateToString(eNewState));
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Changing to client migration state %s\n", ClientMigratingStateToString(eNewState));
 
-    if (eNewState == s_eClientMigrationState) { return; }
+    if (eNewState == s_eClientMigrationState) return;
 
     switch (eNewState) {
 
-        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_CONNECTING: EnterClientMigrationState_Connecting(); break;
-        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_DISCONNECTING: EnterClientMigrationState_Disconnecting(); break;
+        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_CONNECTING: { EnterClientMigrationState_Connecting(); break; }
+        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_DISCONNECTING: { EnterClientMigrationState_Disconnecting(); break; }
         case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_FINDHOST:
-        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_NONE: break;
+        case ASURA_LOBBY_CLIENT_MIGRATIONSTATE_NONE: { break; }
 
         default: {
             ASURA_ASSERT(false, "invalid lobby host migration state");
@@ -5356,31 +5356,31 @@ void Asura_Lobby_System::StartGame()
 
         return;
     }
-
+    else {
     ASURA_ASSERT(false, "starting team game with an empty team. This should be prevented by project code. Non-debug builds will fail to start.");
 
 
 
 
     ChangeState(ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS);
-
+    }
 
 }
 // match: 0x010A9890
 void Asura_Lobby_System::EndGame()
 {
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("EndGame Called\n");
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("EndGame Called\n");
 
     if (s_pxLobby != NULL) {
 
-        __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("EndGame Called\n");
+        ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("EndGame Called\n");
 
         if (s_eLobbyState == ASURA_LOBBY_STATE_MIGRATING_DEADHOST) {
 
-            __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Already migrating so ignoring EndGame call (OK).\n");
+            ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Already migrating so ignoring EndGame call (OK).\n");
 
 
-            __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Already Migrating - Ignoring EndGame call (EndGame state should occur after migration)\n");
+            ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Already Migrating - Ignoring EndGame call (EndGame state should occur after migration)\n");
             return;
         }
 
@@ -5471,14 +5471,14 @@ const char *Asura_Lobby_System::GetMessageDebugText(unsigned int uMsgID)
 
     switch (uMsgID) {
 
-        case 0: pszDesc = "ASURA_MSG_LOBBY_UPDATE"; break;
-        case 1: pszDesc = "ASURA_MSG_LOBBY_CLIENTSTATUS"; break;
-        case 2: pszDesc = "ASURA_MSG_LOBBY_PLAYER_DATA"; break;
-        case 3: pszDesc = "ASURA_MSG_LOBBY_PLAYER_STATUS"; break;
-        case 4: pszDesc = "ASURA_MSG_LOBBY_REMOVE_PLAYER"; break;
-        case 5: pszDesc = "ASURA_MSG_LOBBY_TEAMS_CHANGED"; break;
-        case 6: pszDesc = "ASURA_MSG_LOBBY_TIMER_UPDATE"; break;
-        case 7: pszDesc = "ASURA_MSG_LOBBY_PASSWORD"; break;
+        case 0: { pszDesc = "ASURA_MSG_LOBBY_UPDATE"; break; }
+        case 1: { pszDesc = "ASURA_MSG_LOBBY_CLIENTSTATUS"; break; }
+        case 2: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_DATA"; break; }
+        case 3: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_STATUS"; break; }
+        case 4: { pszDesc = "ASURA_MSG_LOBBY_REMOVE_PLAYER"; break; }
+        case 5: { pszDesc = "ASURA_MSG_LOBBY_TEAMS_CHANGED"; break; }
+        case 6: { pszDesc = "ASURA_MSG_LOBBY_TIMER_UPDATE"; break; }
+        case 7: { pszDesc = "ASURA_MSG_LOBBY_PASSWORD"; break; }
 
 
 
@@ -5486,7 +5486,7 @@ const char *Asura_Lobby_System::GetMessageDebugText(unsigned int uMsgID)
 
 
 
-        case 8: pszDesc = "ASURA_MSG_LOBBY_CHAT_TEXT"; break;
+        case 8: { pszDesc = "ASURA_MSG_LOBBY_CHAT_TEXT"; break; }
 
 
         default: {
@@ -5943,10 +5943,10 @@ void Asura_Lobby_System::SetLocalPlayersProjectData(const void *pData)
 // match: 0x010AB730
 void Asura_Lobby_System::SetPlayersProjectServerData(const void *pData, unsigned int uPlayerIndex)
 {
-    if (s_pxLobby == NULL) { return; }
+    if (s_pxLobby == NULL) return;
 
     ASURA_ASSERT(IsHost(), "Only the host can set project server-authoritative player data");
-    if (!IsHost()) { return; }
+    if (!IsHost()) return;
 
     if (uPlayerIndex >= s_pxLobby->GetNumPlayers()) {
 
@@ -6335,7 +6335,7 @@ int Asura_Lobby_System::LocalSortComparator(const void *pData1, const void *pDat
 // match: 0x010AD290
 void Asura_Lobby_System::DeadMigrationFailed()
 {
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Pre-Migration-State at DeadMigrationFail - %s", LobbyStateToString(s_ePreMigrationState));
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Pre-Migration-State at DeadMigrationFail - %s", LobbyStateToString(s_ePreMigrationState));
 
     switch (s_ePreMigrationState) {
 
@@ -6640,7 +6640,7 @@ ASURA_LOBBY_GAMESTATE Asura_Lobby_System::GetGameState()
 // match: 0x010AE9C0
 void Asura_Lobby_System::ClientDisconnected(ASURA_RELIABLE_SOCKET_DISCONNECT_REASON eReason)
 {
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Client Disconnected, reason: %i\n", eReason);
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Client Disconnected, reason: %i\n", eReason);
 
 
     if (s_bInitialised && s_eLobbyState != ASURA_LOBBY_STATE_TERMINATING && (!IsMigrating() || s_eClientMigrationState != ASURA_LOBBY_CLIENT_MIGRATIONSTATE_DISCONNECTING)) {
@@ -6649,17 +6649,17 @@ void Asura_Lobby_System::ClientDisconnected(ASURA_RELIABLE_SOCKET_DISCONNECT_REA
         bool bMigrateAllowed = false;
         switch (eReason) {
 
-            case ASURA_RS_DISCONNECT_SHUTDOWN: eNDR = ASURA_NDR_SERVERQUIT; bMigrateAllowed = true; break;
-            case ASURA_RS_DISCONNECT_REJECTED: eNDR = ASURA_NDR_SERVERKICK; break;
-            case ASURA_RS_DISCONNECT_TIMEOUT: eNDR = ASURA_NDR_TIMEOUT; bMigrateAllowed = true; break;
-            case ASURA_RS_DISCONNECT_SERVER_FULL: eNDR = ASURA_NDR_SERVERFULL; break;
-            case ASURA_RS_DISCONNECT_WRONG_VERSION: eNDR = ASURA_NDR_VERSION; break;
-            case ASURA_RS_DISCONNECT_MATCHMAKING_SERVERQUIT: eNDR = ASURA_NDR_MATCHMAKING_SERVERQUIT; break;
-            case ASURA_RS_DISCONNECT_GAME_IN_PROGRESS: eNDR = ASURA_NDR_GAME_IN_PROGRESS; break;
-            case ASURA_RS_DISCONNECT_MISSING_CONTENT: eNDR = ASURA_NDR_MISSING_CONTENT; break;
-            case ASURA_RS_DISCONNECT_PASSWORD: eNDR = ASURA_NDR_PASSWORD; break;
-            case ASURA_RS_DISCONNECT_USER_BLOCKED: eNDR = ASURA_NDR_USER_BLOCKED; break;
-            default: eNDR = ASURA_NDR_RELIABLESOCKET_ERROR; bMigrateAllowed = true; break;
+            case ASURA_RS_DISCONNECT_SHUTDOWN: { eNDR = ASURA_NDR_SERVERQUIT; bMigrateAllowed = true; break; }
+            case ASURA_RS_DISCONNECT_REJECTED: { eNDR = ASURA_NDR_SERVERKICK; break; }
+            case ASURA_RS_DISCONNECT_TIMEOUT: { eNDR = ASURA_NDR_TIMEOUT; bMigrateAllowed = true; break; }
+            case ASURA_RS_DISCONNECT_SERVER_FULL: { eNDR = ASURA_NDR_SERVERFULL; break; }
+            case ASURA_RS_DISCONNECT_WRONG_VERSION: { eNDR = ASURA_NDR_VERSION; break; }
+            case ASURA_RS_DISCONNECT_MATCHMAKING_SERVERQUIT: { eNDR = ASURA_NDR_MATCHMAKING_SERVERQUIT; break; }
+            case ASURA_RS_DISCONNECT_GAME_IN_PROGRESS: { eNDR = ASURA_NDR_GAME_IN_PROGRESS; break; }
+            case ASURA_RS_DISCONNECT_MISSING_CONTENT: { eNDR = ASURA_NDR_MISSING_CONTENT; break; }
+            case ASURA_RS_DISCONNECT_PASSWORD: { eNDR = ASURA_NDR_PASSWORD; break; }
+            case ASURA_RS_DISCONNECT_USER_BLOCKED: { eNDR = ASURA_NDR_USER_BLOCKED; break; }
+            default: { eNDR = ASURA_NDR_RELIABLESOCKET_ERROR; bMigrateAllowed = true; break; }
         }
 
         if (!IsHost() && bMigrateAllowed && CanMigrateOnDeadHost() && !s_bJoiningGameInProgress) {
@@ -6844,7 +6844,7 @@ bool Asura_Lobby::ChangeMaxPlayers(unsigned int uMaxPlayers)
 
     if (m_xData.m_ucMaxPlayers != uMaxPlayers) {
 
-        __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Changing Max Players from %u to %u\n", m_xData.m_ucMaxPlayers, uMaxPlayers);
+        ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Changing Max Players from %u to %u\n", m_xData.m_ucMaxPlayers, uMaxPlayers);
         m_xData.m_ucMaxPlayers = static_cast<unsigned char>(uMaxPlayers);
         m_bDataChanged = true;
     }
@@ -6921,7 +6921,7 @@ void Asura_Lobby::SetNumTeams(unsigned char ucNumTeams)
 // match: 0x010AFAD0
 void Asura_Lobby::SetGameState(ASURA_LOBBY_GAMESTATE eState)
 {
-    __Asura_OutputToDebugger("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); __Asura_OutputToDebugger("Changed Gamestate to %s\n", LobbyGameStateToString(eState));
+    ASURA_OUTPUT_TO_DEBUGGER("%S LOBBYSYSTEM: ", Asura_Time_System::GetCurrentTimeString(true)); ASURA_OUTPUT_TO_DEBUGGER("Changed Gamestate to %s\n", LobbyGameStateToString(eState));
 
     if (m_xData.m_ucGameState != static_cast<unsigned char>(eState)) {
 
@@ -7517,9 +7517,9 @@ void Asura_Lobby_Player::UpdateDebugOutput(unsigned int &uX, unsigned int &uY) c
     Asura_StringBuffer<4> xSlotString;
     switch (GetAllowedSlotType()) {
 
-        case ASURA_LOBBY_SLOT_PUBLIC: xSlotString = "PUB"; break;
-        case ASURA_LOBBY_SLOT_PRIVATE: xSlotString = "PRI"; break;
-        default: xSlotString = "INV"; break;
+        case ASURA_LOBBY_SLOT_PUBLIC: { xSlotString = "PUB"; break; }
+        case ASURA_LOBBY_SLOT_PRIVATE: { xSlotString = "PRI"; break; }
+        default: { xSlotString = "INV"; break; }
     }
 
     Asura_StringBuffer<256> xBuffer("%d-%s: %S, Team %d, GUID %s%d, %dms, HostScore %d%s%s%s%s%s", ASURA_FORMATSTRING,
