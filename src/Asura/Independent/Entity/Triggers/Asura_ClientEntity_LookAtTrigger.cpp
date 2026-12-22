@@ -72,8 +72,8 @@ Asura_ClientEntity_LookAtTrigger::~Asura_ClientEntity_LookAtTrigger()
 {
 }
 
+
 // match: 0x00E72020
-// stop: relocation CRC (bytes exact, $LN label numbering differs)
 void Asura_ClientEntity_LookAtTrigger::Update()
 {
     if (!m_bReceivedCreateMessage) {
@@ -83,8 +83,8 @@ void Asura_ClientEntity_LookAtTrigger::Update()
             Asura_Message *pxRequest = Asura_Network::CreateMessage(ASURA_MSG_CLIENT_REQUESTCREATEMSG, 0, 0, NULL);
             Send(pxRequest, GetGuid());
         }
-    } else if (IsEntityActive()) {
-        if ((m_uTriggeringTypes & 1) || m_uTriggeringTypes == 4) {
+    } else if (IsEntityActive() && ((m_uTriggeringTypes & 1) || m_uTriggeringTypes == 4)) {
+
             m_fUpdateTimer -= Asura_Timers::GetGameTimeSlice();
             if (m_fUpdateTimer <= 0.0f) {
                 m_fUpdateTimer += fLOOKAT_TRIGGER_UPDATE_TIME;
@@ -97,9 +97,9 @@ void Asura_ClientEntity_LookAtTrigger::Update()
                 while (!xIt.Done()) {
                     const Asura_Entity *pxEntity = xIt.GetCurrent();
                     xIt.Next();
-                    if (iCameraCount < Asura_Camera::GetNumberOfCameras() && pxEntity != NULL) {
-                        if ((m_uTriggeringTypes & 1) || pxEntity->GetGuid() == static_cast<unsigned int>(m_iSpecifiedPlayer + 1000)) {
-                            if (s_pfnGetCanTriggerCallback == NULL || s_pfnGetCanTriggerCallback(iCameraCount)) {
+                    if (iCameraCount < Asura_Camera::GetNumberOfCameras() && pxEntity != NULL && ((m_uTriggeringTypes & 1) || pxEntity->GetGuid() == static_cast<unsigned int>(m_iSpecifiedPlayer + 1000)) && (s_pfnGetCanTriggerCallback == NULL || s_pfnGetCanTriggerCallback(iCameraCount))) {
+
+
                                 Asura_Camera::SetCameraIndex(iCameraCount);
                                 Asura_Vector_3 xCameraPosition(*Asura_Camera::GetPosition());
                                 Asura_Vector_3 xCameraDirection;
@@ -176,8 +176,8 @@ void Asura_ClientEntity_LookAtTrigger::Update()
                                     m_iNumberCurrentlyTriggering++;
                                 }
                             }
-                        }
-                    }
+
+
                     iCameraCount++;
                 }
 
@@ -195,7 +195,7 @@ void Asura_ClientEntity_LookAtTrigger::Update()
                     }
                 }
             }
-        }
+
     }
     Asura_Entity::Update();
 }

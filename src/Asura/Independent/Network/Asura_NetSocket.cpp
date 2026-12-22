@@ -158,9 +158,9 @@ void Asura_NetSocket::FatalError()
 bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort)
 {
     ASURA_ASSERT(pcMessage, "No message");
-    if (!pcMessage) {
-        return false;
-    }
+    if (!pcMessage) return false;
+
+
 
     if (dbg_bDropPackets) {
         if (Asura_Random::GetFloat() < dbg_fDropRate) {

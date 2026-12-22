@@ -355,8 +355,8 @@ static void TestConnect(Asura_ReliableSocket_Client &xConnection, unsigned int u
 }
 
 
+
 // match: 0x010811B0
-// stop: CRC relocation symbol numbering in switch ($LN/ucIgnore scopes; bytes and referents identical)
 static void DoUnitTest(Asura_ReliableSocket_Client &xClientConnection, Asura_ReliableSocket_Listener &xListener)
 {
     xListener.SetCallback_Connection(UnitTestConnectCallback);
@@ -411,17 +411,17 @@ static void DoUnitTest(Asura_ReliableSocket_Client &xClientConnection, Asura_Rel
             xClientConnection.Update();
         }
         switch (g_eTestState) {
-        case TEST_STATE_VOID:
+        case TEST_STATE_VOID: {
             TestConnect(xClientConnection, dbg_uVersionNumber, usPort);
             NextTestState();
-            break;
-        case TEST_STATE_CONNECTING_1:
+            break; }
+        case TEST_STATE_CONNECTING_1: {
             if (xClientConnection.IsConnected() && xListener.GetNumConnections()) {
                 xClientConnection.SendMessageA(dbg_usUnittestMessageID, 1024, g_acRandomBuffer);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_SENDING_FROM_CLIENT_TO_SERVER:
+            break; }
+        case TEST_STATE_SENDING_FROM_CLIENT_TO_SERVER: {
             if (g_uNumMessagesReceived == 1) {
                 g_uNumMessagesReceived = 0;
 
@@ -440,8 +440,8 @@ static void DoUnitTest(Asura_ReliableSocket_Client &xClientConnection, Asura_Rel
                 xListener.SendMessageA(g_xConnectionID, dbg_usUnittestMessageID, 1024, g_acRandomBuffer);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_SENDING_FROM_SERVER_TO_CLIENT:
+            break; }
+        case TEST_STATE_SENDING_FROM_SERVER_TO_CLIENT: {
             if (g_uNumMessagesReceived == 1) {
                 g_uNumMessagesReceived = 0;
                 for (unsigned int u = 0; u < uRS_UNITTEST_NUM_MESSAGES; ++u) {
@@ -450,58 +450,58 @@ static void DoUnitTest(Asura_ReliableSocket_Client &xClientConnection, Asura_Rel
                 }
                 NextTestState();
             }
-            break;
-        case TEST_STATE_SENDING_FROM_SERVER_TO_CLIENT_MULTIPLE:
+            break; }
+        case TEST_STATE_SENDING_FROM_SERVER_TO_CLIENT_MULTIPLE: {
             if (g_uNumMessagesReceived == uRS_UNITTEST_NUM_MESSAGES) {
                 g_uNumMessagesReceived = 0;
                 xListener.SendMessageToAll(dbg_usUnittestMessageID, 1024, g_acRandomBuffer);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_BROADCASTING:
+            break; }
+        case TEST_STATE_BROADCASTING: {
             if (g_uNumMessagesReceived == 1) {
                 g_uNumMessagesReceived = 0;
                 xListener.Disconnect(g_xConnectionID, ASURA_RS_DISCONNECT_UNKNOWN);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_CLOSING_FROM_SERVER:
+            break; }
+        case TEST_STATE_CLOSING_FROM_SERVER: {
             if (!xClientConnection.IsActive() && !xListener.GetNumConnections()) {
                 TestConnect(xClientConnection, dbg_uVersionNumber, usPort);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_CONNECTING_2:
+            break; }
+        case TEST_STATE_CONNECTING_2: {
             if (xClientConnection.IsConnected() && xListener.GetNumConnections()) {
                 xClientConnection.Disconnect(false, ASURA_RS_DISCONNECT_UNKNOWN);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_CLOSING_FROM_CLIENT:
+            break; }
+        case TEST_STATE_CLOSING_FROM_CLIENT: {
             if (!xClientConnection.IsActive() && !xListener.GetNumConnections()) {
                 TestConnect(xClientConnection, dbg_uVersionNumber, usPort);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_CLOSING_FROM_CLIENT_FINISH:
+            break; }
+        case TEST_STATE_CLOSING_FROM_CLIENT_FINISH: {
             if (xClientConnection.IsConnected() && xListener.GetNumConnections()) {
                 xClientConnection.Disconnect(false, ASURA_RS_DISCONNECT_UNKNOWN);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_CONNECTING_3:
+            break; }
+        case TEST_STATE_CONNECTING_3: {
             if (!xClientConnection.IsConnected() && !xListener.GetNumConnections()) {
                 TestConnect(xClientConnection, dbg_uVersionNumber + 1, usPort);
                 NextTestState();
             }
-            break;
-        case TEST_STATE_CONNECTING_INVALID:
+            break; }
+        case TEST_STATE_CONNECTING_INVALID: {
             if (g_bConnectionRejected && !xListener.GetNumConnections() && !xClientConnection.IsConnected()) {
                 NextTestState();
             }
-            break;
-        default:
-            break;
+            break; }
+        default: {
+            break; }
         }
     }
 

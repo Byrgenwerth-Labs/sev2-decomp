@@ -145,18 +145,18 @@ bool Asura_Animation_MarkerPointData::GetMarkerLocation(unsigned int uMarkerHash
 
 
 
+
 // match: 0x00B87EC0
-// stop: relocation CRC 0x098C9CDE vs 0xD8E21B0F (data CRC 0x7C7856EE and all instructions/referents identical; ucIgnore scope / $LN numbering)
 bool Asura_Animation_MarkerPointData::Get(const Asura_Animation *pxAnim, unsigned int uMarkerHash, MarkerPointData &xData) const
 {
-    if (pxAnim->m_apxSkins[0] == NULL)
-        return false;
+    if (pxAnim->m_apxSkins[0] == NULL) { return false; }
+
 
 
     int iMarkerIndex = -1;
     for (int iSkinIndex = 0; iSkinIndex < 3; ++iSkinIndex) {
-        if (pxAnim->m_apxSkins[iSkinIndex] != NULL)
-            if (pxAnim->m_apxSkins[iSkinIndex]->GetMarkerPointIndex(uMarkerHash, iMarkerIndex)) {
+        if (pxAnim->m_apxSkins[iSkinIndex] != NULL && pxAnim->m_apxSkins[iSkinIndex]->GetMarkerPointIndex(uMarkerHash, iMarkerIndex)) {
+
                 ASURA_ASSERT(iMarkerIndex >= 0 && iMarkerIndex < pxAnim->m_apxSkins[iSkinIndex]->NumberOfMarkerPoints, "");
                 Asura_Hierarchy_Marker_Point *pxMarker = &pxAnim->m_apxSkins[iSkinIndex]->MarkerPoint[iMarkerIndex];
                 const Asura_Hierarchy_Tween *pxTweenStorage = pxAnim->GetTweenStore();
@@ -171,8 +171,7 @@ bool Asura_Animation_MarkerPointData::Get(const Asura_Animation *pxAnim, unsigne
 
                 ASURA_ASSERTF(iBoneIndex < static_cast<int>(pxTweenStorage->GetNumberOfBones()), "Bad bone index for marker point '%s' on skin '%s'.", pxMarker->GetName().GetString(), pxAnim->m_apxSkins[iSkinIndex]->GetName());
 
-                if (iBoneIndex != -1) {
-                    if (iBoneIndex < static_cast<int>(pxTweenStorage->GetNumberOfBones())) {
+                if (iBoneIndex != -1 && iBoneIndex < static_cast<int>(pxTweenStorage->GetNumberOfBones())) {
                     if (pxTweenStorage->IsPositionDataInWorldspace()) {
                         const Asura_Hierarchy_TweenStore_BoneData &xBoneData = pxTweenStorage->GetBoneData(iBoneIndex);
                         Asura_Vector_3 xBonePos;
@@ -200,7 +199,7 @@ bool Asura_Animation_MarkerPointData::Get(const Asura_Animation *pxAnim, unsigne
                         }
                     }
                 }
-                }
+
 
                 if (pxTweenStorage->IsPositionDataInWorldspace() && iBoneIndex != -1) {
                     xData.m_bWorldspace = true;
