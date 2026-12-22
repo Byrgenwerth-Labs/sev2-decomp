@@ -251,7 +251,7 @@ int Asura_Texture_Management::AddTexture(const char *szName, int originalIndex, 
     return iNewIndex;
 }
 // match: 0x00CEC590
-// stop: CRC: $LN base +1 (one label short); statics and the PDB blocks match
+// stop: CRC: $LN base +1 (one label short), exact with an empty else after the iID test (322..355); lines, statics and blocks per the PDB
 int Asura_Texture_Management::AddTextureWithResetGroup(const char *szName, unsigned int uGroup, bool *pbWasNew) {
 
     int iID;

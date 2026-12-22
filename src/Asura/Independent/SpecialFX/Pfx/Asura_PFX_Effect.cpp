@@ -1806,7 +1806,7 @@ const Asura_Bounding_Box *Asura_PFX_Effect::GetThreadSafeBB() const
 }
 
 // match: 0x011F1800
-// stop: bytes and referents identical (data CRC 0x86F0944F); reloc CRC 0xAA154C7A vs 0xB8841A41 ($S1 vs $S4 local static guard)
+// stop: CRC: the guard of xWhite is $S1 here, $S4 in the target: every module that reads Asura_Camera.h starts at $S4
 const Asura_RGBA &Asura_PFX_Effect::GetLightingColour() const
 {
     if (m_pxLighting != NULL) {

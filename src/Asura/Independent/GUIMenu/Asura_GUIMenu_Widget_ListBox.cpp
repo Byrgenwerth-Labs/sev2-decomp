@@ -558,7 +558,7 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 }
 
 // match: 0x00FD1DB0
-// stop: CRC: ucIgnore scope one short before the default assert; lines, blocks and break positions per the PDB
+// stop: CRC: the default case's ucIgnore scope is one short (59 in the target, 58 here, no label); lines and blocks per the PDB do not show its place
 bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate) {
     char acBuffer[12];
 
