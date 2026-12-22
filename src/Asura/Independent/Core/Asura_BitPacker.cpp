@@ -227,8 +227,8 @@ void Asura_BitPacker::SkipBytes(unsigned int uNumBytes)
     ASURA_ASSERT(m_uNextBitToWrite == 0, "can only skip bytes at the beginning");
     ASURA_ASSERT(m_uBytesSkipped == 0, "can only skip bytes once");
     m_uNextBitToWrite = uNumBytes << 3;
-    m_uBytesSkipped = uNumBytes; }
-
+    m_uBytesSkipped = uNumBytes;
+}
 // match: 0x00C8BAD0
 bool Asura_BitPacker::HasOverflowed() const
 {
@@ -290,15 +290,15 @@ unsigned int Asura_BitUnpacker::Unpack(unsigned int uNumBitsToUnpack)
         unsigned int bit_index = m_uNextBitToRead % 8;
         unsigned int src_mask = 1 << (7 - bit_index);
         unsigned int dest_mask = 1 << (uNumBitsToUnpack - 1);
-        if (m_pucBuffer[byte_index] & src_mask) {
-            uResult |= dest_mask;
-        }
+        if (m_pucBuffer[byte_index] & src_mask) { uResult |= dest_mask; }
+
         uNumBitsToUnpack--;
         m_uNextBitToRead++;
     }
 
     return uResult;
 }
+
 
 // match: 0x00C8BE50
 float Asura_BitUnpacker::UnpackFloat(const float fMin, const float fMax, const unsigned int uNumBitsToPack)
