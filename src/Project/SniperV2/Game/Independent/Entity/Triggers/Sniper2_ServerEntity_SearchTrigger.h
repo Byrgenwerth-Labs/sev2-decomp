@@ -20,7 +20,6 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-
     // match: 0x01528AB0
     virtual unsigned int GetTriggeringEntity() const { return m_uSearchingEntity; }
     bool UsedForPlacingParts() const;
@@ -40,7 +39,8 @@ private:
     /* 0x0089 */ bool m_bIsSearched;
     /* 0x008A */ bool m_bIsPlaced;
 public:
-    static Asura_Entity *Create(unsigned int uGuid) { // match: 0x0150F090
+    // match: 0x0150F090
+    static Asura_Entity *Create(unsigned int uGuid) {
         Sniper2_ServerEntity_SearchTrigger *pxEntity = new Sniper2_ServerEntity_SearchTrigger(SNIPER2_ENTITYCLASS_SEARCH_TRIGGER, uGuid);
         pxEntity->m_bTriggersOnClient = true;
 

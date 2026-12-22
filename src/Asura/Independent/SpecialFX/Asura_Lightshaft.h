@@ -36,7 +36,7 @@ public:
 
 
     // match: 0x00EB2C40
-    virtual ~Asura_LightShaftFunctor() { } // match: 0x00EB2C40 // vtable +0x00
+    virtual ~Asura_LightShaftFunctor() { } // vtable +0x00
     virtual void Execute(Asura_LightShaft &) = 0; // vtable +0x04
 protected:
 

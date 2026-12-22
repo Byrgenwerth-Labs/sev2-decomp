@@ -61,11 +61,11 @@ public:
     static void TakeNormalScreenShot() { s_bTakeScreenShot = true; s_bFullScreen = true; }
 
 
-
     // match: 0x0101D310
     static bool IsScreenShotPending() { return s_bTakeScreenShot; }
     static bool IsTakingHiResScreenshot();
-    static bool ShouldFreezeFrame() { return s_bTakeScreenShot || s_bTakingHiResScreenshot || s_bWaitingForHiResShotInput; } // match: 0x00E9F9A0
+    // match: 0x00E9F9A0
+    static bool ShouldFreezeFrame() { return s_bTakeScreenShot || s_bTakingHiResScreenshot || s_bWaitingForHiResShotInput; }
     static void DrawBufferIsReady();
     static void AddConsoleCommands();
     static bool SetMagnification(unsigned int);

@@ -1,7 +1,5 @@
 #pragma once
-
 #include "Collections/Asura_Collection_HashTable.h"
-
 class Asura_AMatrix3x3;
 class Asura_AVector3;
 class Asura_Chunk_Stream;
@@ -15,7 +13,6 @@ class Asura_Physics_Solver_ConeTwistConstraint;
 class Asura_Physics_Solver_Data;
 class Asura_Physics_Solver_SingleBodyConstraint;
 class Asura_Quat;
-
 // pdbx: 0x5B37, 80 bytes
 class Asura_Physics_Constraint_RigidBodyData {
 public:
@@ -36,8 +33,10 @@ public:
     const Asura_AMatrix3x3 &GetRelativeJointSpace() const { return m_xRelativeJointSpace; }
     // match: 0x0113FF80
     void SetHandle(const int iPhysicsHandle) { m_iHandle = iPhysicsHandle; }
-    void SetRelativePosition(const Asura_AVector3 &xRelativePosition) { m_xRelativePosition = xRelativePosition; } // match: 0x00EBAFB0
-    void SetRelativeJointSpace(const Asura_AMatrix3x3 &xRelativeJointSpace) { m_xRelativeJointSpace = xRelativeJointSpace; } // match: 0x01115670
+    // match: 0x00EBAFB0
+    void SetRelativePosition(const Asura_AVector3 &xRelativePosition) { m_xRelativePosition = xRelativePosition; }
+    // match: 0x01115670
+    void SetRelativeJointSpace(const Asura_AMatrix3x3 &xRelativeJointSpace) { m_xRelativeJointSpace = xRelativeJointSpace; }
     // match: 0x00EBB010
     void SetRelativeJointSpace(const Asura_Quat &xQuatRelativeJointSpace) { xQuatRelativeJointSpace.ToMatrix(m_xRelativeJointSpace); }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -68,14 +67,17 @@ public:
     };
     // match: 0x0113C2A0
     bool IsAsleep() const { return m_bAsleep; }
-    bool IsDestroyed() const { return m_bDestroyed; } // match: 0x00EBA090
+    // match: 0x00EBA090
+    bool IsDestroyed() const { return m_bDestroyed; }
     bool IsDestructible() const;
     // match: 0x01140EF0
     bool IsIgnore() const { return IsDestroyed(); }
     // match: 0x00DCC160
     bool IsValid() const { return m_bIsValid; }
-    void WakeUp() { m_bAsleep = false; } // match: 0x00EBAC90
-    float GetHealth() const { return m_fHealth; } // match: 0x00EBA0D0
+    // match: 0x00EBAC90
+    void WakeUp() { m_bAsleep = false; }
+    // match: 0x00EBA0D0
+    float GetHealth() const { return m_fHealth; }
     // match: 0x0113C2F0
     float GetImpulseThreshold() const { return m_fImpulseThreshold; }
     // match: 0x0113C330
@@ -93,12 +95,18 @@ public:
     bool GetUseTwistLimitZ() const;
     bool GetUseCombinedSwing() const;
     void SetSeparationLimit(const float);
-    void SetSwingLimitX(const float fValue) { m_fSwingLimitX = fValue; } // match: 0x01564B50
-    void SetSwingLimitY(const float fValue) { m_fSwingLimitY = fValue; } // match: 0x01564BA0
-    void SetTwistLimitZ(const float fValue) { m_fTwistLimitZ = fValue; } // match: 0x01564BF0
-    void SetUseSwingLimitX(const bool bValue) { m_bUseSwingLimitX = bValue; } // match: 0x01564C40
-    void SetUseSwingLimitY(const bool bValue) { m_bUseSwingLimitY = bValue; } // match: 0x01564CA0
-    void SetUseTwistLimitZ(const bool bValue) { m_bUseTwistLimitZ = bValue; } // match: 0x01564D00
+    // match: 0x01564B50
+    void SetSwingLimitX(const float fValue) { m_fSwingLimitX = fValue; }
+    // match: 0x01564BA0
+    void SetSwingLimitY(const float fValue) { m_fSwingLimitY = fValue; }
+    // match: 0x01564BF0
+    void SetTwistLimitZ(const float fValue) { m_fTwistLimitZ = fValue; }
+    // match: 0x01564C40
+    void SetUseSwingLimitX(const bool bValue) { m_bUseSwingLimitX = bValue; }
+    // match: 0x01564CA0
+    void SetUseSwingLimitY(const bool bValue) { m_bUseSwingLimitY = bValue; }
+    // match: 0x01564D00
+    void SetUseTwistLimitZ(const bool bValue) { m_bUseTwistLimitZ = bValue; }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 protected:
@@ -165,7 +173,8 @@ public:
     void SetupConeTwist(Asura_Physics_Solver_SingleBodyConstraint &xConstraint, Asura_Physics_Solver_Body *pxBody);
     static Asura_Physics_Constraint_OneBody Create(Asura_Chunk_Stream &xStream);
 protected:
-    void SetRelativePosition(const Asura_AVector3 &xRelativePosition) { m_xBody.SetRelativePosition(xRelativePosition); } // match: 0x011155B0
+    // match: 0x011155B0
+    void SetRelativePosition(const Asura_AVector3 &xRelativePosition) { m_xBody.SetRelativePosition(xRelativePosition); }
     // match: 0x01115610
     void SetRelativeJointSpace(const Asura_AMatrix3x3 &xRelativeJointSpace) { m_xBody.SetRelativeJointSpace(xRelativeJointSpace); }
 private:
@@ -222,7 +231,6 @@ private: friend class Asura_ClientContainerInstance_TwoBodyConstraint; // guess:
     /* 0x0080 */ Asura_Physics_Constraint_RigidBodyData m_xBodyB;
 public:
 };
-
 // pdbx: 0x5BA1, 1 bytes
 class Asura_Physics_Constraint_System {
 public:
@@ -249,7 +257,6 @@ private:
     static Asura_Physics_Constraint_Collection<Asura_Physics_Constraint_TwoBody> s_xTwoBodyCollection;
     static int m_uNextFreeHandle;
 };
-
 // pdbx: class template (2 instances in PDB)
 template <typename T>
 class Asura_Physics_Constraint_Collection {
@@ -306,13 +313,6 @@ public:
 private:
     /* 0x0000 */ Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> > m_xCollection;
 };
-
-
-
-
-
-
-
 
 
 
