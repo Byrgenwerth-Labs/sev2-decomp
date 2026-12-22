@@ -222,33 +222,344 @@ enum ASURA_MSG_ID {
     ASURA_MSG_TRANSPORT_LAYER = 61440,
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x385B, 32 bytes
 class Asura_Message {
     friend class Asura_MessageHeader;
     friend class Asura_Network;
     friend class Asura_Network_MessageBuffer; friend class Asura_NetMsg_UpdateData; friend class Asura_NetMsg_SlaveInstance;
-public:
-    Asura_Message();
-private:
     Asura_Message(const Asura_Message &);
 public:
-    const void *GetData() const;
-    void *GetData();
-    unsigned int GetDataSize() const; template <class T> void GetData(T **pptData);
-    void SetMsgID(unsigned short usMsgID);
-    unsigned short GetMsgID() const;
-    void SetEntityClassification(unsigned short usEntityClassification);
-    unsigned short GetEntityClassification() const;
-    void UseGuaranteedDelivery();
-    bool IsUsingGuaranteedDelivery() const;
-    void SetAsForwarded();
+    // match: 0x00E3B510
+    Asura_Message() { }
+    // match: 0x00EC0EC0
+    template <class T>
+    void GetData(T **pptData)
+    {
+        ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
+        ASURA_ASSERT(GetDataSize() == sizeof(T), "incorrect data size");
+        *pptData = static_cast<T *>(m_pData);
+    }
+
+
+
+
+
+
+
+    // match: 0x00BCA680
+    const void *GetData() const
+    {
+        return m_pData;
+    }
+    // match: 0x00DA7500
+    void *GetData()
+    {
+        ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
+        return m_pData;
+    }
+
+    // match: 0x00D70630
+    unsigned int GetDataSize() const
+    {
+        return m_uDataSize;
+    }
+
+    void SetMsgID(unsigned short usMsgID)
+    {
+        m_usMsgID = usMsgID;
+    }
+    // match: 0x00BCA6C0
+    unsigned short GetMsgID() const {
+        return m_usMsgID;
+    }
+    // match: 0x00D37080
+    void SetEntityClassification(unsigned short usEntityClassification)
+    {
+        m_usEntityClassification = usEntityClassification;
+    }
+    // match: 0x00D6DCB0
+    unsigned short GetEntityClassification() const {
+        return m_usEntityClassification;
+    }
+    // match: 0x00D70EA0
+    void UseGuaranteedDelivery()
+    {
+        m_bGuaranteed = 1;
+    }
+    // match: 0x010520F0
+    bool IsUsingGuaranteedDelivery() const
+    {
+        return m_bGuaranteed;
+    }
+
+
+
+
+
+
+    // match: 0x01075000
+    void SetAsForwarded()
+    {
+        m_bIsForwarded = 1;
+    }
+
     bool IsForwarded() const;
-    float GetSentTime() const;
+
+
+    // match: 0x00E03220
+    float GetSentTime() const
+    {
+        return SentTime;
+    }
+
+
     void ForceSentTime(float);
-    void SetFromGuid(unsigned int uGuid);
-    unsigned int GetFromGuid() const;
-    void SetToGuid(unsigned int uGuid);
-    unsigned int GetToGuid() const;
+
+
+
+
+
+    // match: 0x00D370D0
+    void SetFromGuid(unsigned int uGuid)
+    {
+        From = uGuid;
+    }
+    // match: 0x00D6FA00
+    unsigned int GetFromGuid() const
+    {
+        return From;
+    }
+    // match: 0x00D37120
+    void SetToGuid(unsigned int uGuid)
+    {
+        To = uGuid;
+    }
+    // match: 0x00D6FA40
+    unsigned int GetToGuid() const
+    {
+        return To;
+    }
+
     /* 0x0000 */ unsigned int To;
     /* 0x0004 */ unsigned int From;
     /* 0x0008 */ float DeliveryTime;
@@ -274,292 +585,3 @@ class Asura_MsgData_PlaySoundEvent {
 public:
     /* 0x0000 */ unsigned int m_uSoundEventHash;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00E3B510
-inline Asura_Message::Asura_Message() { }
-// match: 0x00EC0EC0
-template <class T>
-inline void Asura_Message::GetData(T **pptData)
-{
-    ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
-    ASURA_ASSERT(GetDataSize() == sizeof(T), "incorrect data size");
-    *pptData = static_cast<T *>(m_pData);
-}
-
-
-
-
-
-
-
-
-
-
-// match: 0x00BCA680
-inline const void *Asura_Message::GetData() const
-{
-    return m_pData;
-}
-// match: 0x00DA7500
-// stop: the target pushes the literal __LINE__ 477, which VC9 -ZI emits for a body defined in its class (the original's class body held lines 476..479); this out-of-class definition emits a __LINE__Var static
-inline void *Asura_Message::GetData() {
-    ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
-    return m_pData;
-}
-// match: 0x00D70630
-inline unsigned int Asura_Message::GetDataSize() const
-{
-    return m_uDataSize;
-}
-inline void Asura_Message::SetMsgID(unsigned short usMsgID)
-{
-    m_usMsgID = usMsgID;
-}
-// match: 0x00BCA6C0
-inline unsigned short Asura_Message::GetMsgID() const
-{
-    return m_usMsgID;
-}
-// match: 0x00D37080
-inline void Asura_Message::SetEntityClassification(unsigned short usEntityClassification)
-{
-    m_usEntityClassification = usEntityClassification;
-}
-// match: 0x00D6DCB0
-inline unsigned short Asura_Message::GetEntityClassification() const
-{
-    return m_usEntityClassification;
-}
-// match: 0x00D70EA0
-inline void Asura_Message::UseGuaranteedDelivery()
-{
-    m_bGuaranteed = 1;
-}
-// match: 0x010520F0
-inline bool Asura_Message::IsUsingGuaranteedDelivery() const
-{
-    return m_bGuaranteed;
-}
-
-
-
-
-
-
-// match: 0x01075000
-inline void Asura_Message::SetAsForwarded()
-{
-    m_bIsForwarded = 1;
-}
-
-
-
-
-
-// match: 0x00E03220
-inline float Asura_Message::GetSentTime() const
-{
-    return SentTime;
-}
-
-
-
-
-
-
-
-
-// match: 0x00D370D0
-inline void Asura_Message::SetFromGuid(unsigned int uGuid)
-{
-    From = uGuid;
-}
-// match: 0x00D6FA00
-inline unsigned int Asura_Message::GetFromGuid() const
-{
-    return From;
-}
-// match: 0x00D37120
-inline void Asura_Message::SetToGuid(unsigned int uGuid)
-{
-    To = uGuid;
-}
-// match: 0x00D6FA40
-inline unsigned int Asura_Message::GetToGuid() const
-{
-    return To;
-}
