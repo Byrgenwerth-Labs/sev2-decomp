@@ -242,9 +242,11 @@ static bool dvs_bRenderPosAndOri = false;
 
 class ServerActorBVH_Iterator {
 public:
+
     // match: 0x0158C070
     // ServerActorBVH_Iterator::ServerActorBVH_Iterator
     ServerActorBVH_Iterator(const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *pxStart) : m_xCurrent(pxStart, true) { }
+
     void Next() { m_xCurrent.Next(); } // match: 0x01590000
     Sniper2_ServerEntity_Actor *GetCurrent() { return m_xCurrent.GetCurrent(); } // match: 0x01590050
     void Restart() { m_xCurrent.Restart(); } // match: 0x015900A0
@@ -252,12 +254,10 @@ public:
 private:
     /* 0x0000 */ Asura_Hashed_List_It<Sniper2_ServerEntity_Actor> m_xCurrent;
 };
-
 class ServerActorBVH_BBRetrievalWrapper {
 public:
     // match: 0x01590140
     // ServerActorBVH_BBRetrievalWrapper::GetAABB
-
 
 
     static void GetAABB(Sniper2_ServerEntity_Actor &xEntity, Asura_Bounding_Box &xAABB)
@@ -313,11 +313,11 @@ Asura_Entity *Sniper2_ServerEntity_Actor::Create(unsigned int uGUID, unsigned in
 
 
 
-
 // match: 0x01578300
 // Sniper2_ServerEntity_Actor::Sniper2_ServerEntity_Actor
 Sniper2_ServerEntity_Actor::Sniper2_ServerEntity_Actor(unsigned short usClassification, unsigned int uGUID)
     : Asura_Entity_Server(usClassification, uGUID)
+
     , Asura_ServerEntity_PhysicalObject(usClassification, ASURA_GUID_UNREGISTERED)
     , PARENT(usClassification, uGUID)
     , m_pxPhysicsObjectHandler(NULL)
@@ -2695,7 +2695,7 @@ void Sniper2_ServerEntity_Actor::Update()
 
                 const Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = pxClient->GetAnimationHandler();
 
-                m_bUpdatingDeadPosition = pxAnimHandler != NULL && (pxAnimHandler->AreAnyFlinchPlaying() || pxClient->GetAnimationHandler()->IsDeathAnimPlaying());
+                m_bUpdatingDeadPosition = pxAnimHandler != NULL && (pxAnimHandler->AreAnyFlinchPlaying() || static_cast<const Sniper2_Actor_AnimationHandler *>(pxAnimHandler)->IsDeathAnimPlaying());
             }
 
         } else {
@@ -4150,7 +4150,7 @@ void Sniper2_ServerEntity_Actor::SetMovementDirection(const Asura_Vector_3 &xMov
     }
 
 
-    if (Asura_Maths::Abs(xMovementDirection.MagnitudeSquared() - 1.0f) > 0.00001f) {
+    if (Asura_Maths::Abs(1.0f - xMovementDirection.MagnitudeSquared()) > 0.00001f) {
 
         Asura_Vector_3 xNormalisedDirection(xMovementDirection);
         xNormalisedDirection.Normalise();
