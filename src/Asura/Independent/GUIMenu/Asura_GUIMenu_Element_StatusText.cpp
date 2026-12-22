@@ -1172,166 +1172,166 @@ void Asura_GUIMenu_Element_StatusText::SetConsoleVar() const
 
 
 
+
 // match: 0x00F91310
-// stop: byte-identical, referent-identical; relocation CRC differs (internal scope/temp symbol numbering)
 void Asura_GUIMenu_Element_StatusText::ApplyModifierChanges(unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, unsigned int &uRenderFlags, const wchar_t **ppwszText, int &iFontID)
 {
     unsigned int u;
+
+
+
+
+
     unsigned int uModifierCount = GetModifierCount();
-    unsigned int uModifierState;
-    Asura_GUIMenu_Modifier *pxMod;
-    for (u = 0u; u < uModifierCount; ++u) {
+    unsigned int uModifierState; Asura_GUIMenu_Modifier *pxMod;
+    for (u = 0u; u < uModifierCount; ++u)
+    {
         pxMod = GetModifier(u);
-        if (pxMod != NULL) {
+        if (pxMod != NULL)
+        {
             uModifierState = pxMod->GetStateBeingModified();
-            if ((uModifierState & uStateToMatch) != 0) {
-                if (pxMod->IsActivationConditionMet()) {
-                    switch (pxMod->GetModifyType()) {
-                    case ASURA_GUIMENU_MODIFY_POSITION: {
-                        Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
-                        xRect.MinX += xDeltaPos.x;
-                        xRect.MinY += xDeltaPos.y;
-                        xRect.MaxX += xDeltaPos.x;
-                        xRect.MaxY += xDeltaPos.y;
-                        break;
+
+            if ((uModifierState & uStateToMatch) != 0 && pxMod->IsActivationConditionMet())
+            {
+                switch (pxMod->GetModifyType())
+                {
+                case ASURA_GUIMENU_MODIFY_POSITION:
+                {
+                    Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
+
+                    xRect.MinX += xDeltaPos.x;
+                    xRect.MinY += xDeltaPos.y;
+                    xRect.MaxX += xDeltaPos.x;
+                    xRect.MaxY += xDeltaPos.y;
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
+                {
+                    Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
+                    Asura_GUIMenu_Menu_Page *pxPage = FindOwnerMenu();
+
+                    Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
+
+                    if (pxPage != NULL)
+                    {
+                        xDims = pxPage->GetScaledWorldBounds().GetDimension();
                     }
-                    case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE: {
-                        Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
-                        Asura_GUIMenu_Menu_Page *pxPage = FindOwnerMenu();
-                        Asura_Vector_2 xDeltaPos = pxMod->GetVector2Data();
-                        if (pxPage != NULL) {
-                            xDims = pxPage->GetScaledWorldBounds().GetDimension();
-                        }
-                        xRect.MinX += xDeltaPos.x * xDims.x;
-                        xRect.MinY += xDeltaPos.y * xDims.y;
-                        xRect.MaxX += xDeltaPos.x * xDims.x;
-                        xRect.MaxY += xDeltaPos.y * xDims.y;
-                        break;
-                    }
-                    case ASURA_GUIMENU_MODIFY_COLOUR:
-                        uColour = pxMod->GetColourData().ToUIntARGB(false);
-                        break;
-                    case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE:
-                        eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
-                        break;
-                    case ASURA_GUIMENU_MODIFY_WIDTH:
-                        xRect.MaxX = xRect.MinX + pxMod->GetFloatData();
-                        break;
-                    case ASURA_GUIMENU_MODIFY_HEIGHT:
-                        xRect.MaxY = xRect.MinY + pxMod->GetFloatData();
-                        break;
-                    case ASURA_GUIMENU_MODIFY_TEXT_STRING:
-                        *ppwszText = pxMod->GetUnicodeCharStringData();
-                        break;
-                    case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X:
-                        fOffsetX = pxMod->GetFloatData();
-                        break;
-                    case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y:
-                        fOffsetY = pxMod->GetFloatData();
-                        break;
-                    case ASURA_GUIMENU_MODIFY_TEXT_RENDER_FLAGS:
-                        uRenderFlags = pxMod->GetUIntData();
-                        break;
-                    case ASURA_GUIMENU_MODIFY_TEXT_ID: {
-                        Asura_GUIMenu_TextPageAndID xTextPageAndID = pxMod->GetTextPageAndIDData();
-                        *ppwszText = Asura_HashedLocalisedText::GetString(xTextPageAndID.m_uTextPageHash != 0u ? xTextPageAndID.m_uTextPageHash : m_uActiveTextPage, xTextPageAndID.m_uTextID);
-                        break;
-                    }
-                    case ASURA_GUIMENU_MODIFY_FONT_SCALE:
-                        fFontScale = pxMod->GetFloatData();
-                        break;
-                    case ASURA_GUIMENU_MODIFY_FONT_NAME:
-                        iFontID = Asura_Font_System::GetFontHandle(pxMod->GetCharStringData());
-                        break;
-                    case ASURA_GUIMENU_MODIFY_ALPHA_SCALED: {
-                        int iAlpha = uColour >> 24;
-                        float fAlphaScale = pxMod->GetFloatData();
+
+                    xRect.MinX += xDeltaPos.x * xDims.x;
+                    xRect.MinY += xDeltaPos.y * xDims.y;
+                    xRect.MaxX += xDeltaPos.x * xDims.x;
+                    xRect.MaxY += xDeltaPos.y * xDims.y;
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_COLOUR:
+                {
+                    uColour = pxMod->GetColourData().ToUIntARGB(false);
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE:
+                {
+                    eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_WIDTH:
+                {
+                    xRect.MaxX = xRect.MinX + pxMod->GetFloatData();
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_HEIGHT:
+                {
+                    xRect.MaxY = xRect.MinY + pxMod->GetFloatData();
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_TEXT_STRING:
+                {
+                    *ppwszText = pxMod->GetUnicodeCharStringData();
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X:
+                {
+                    fOffsetX = pxMod->GetFloatData();
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y:
+                {
+                    fOffsetY = pxMod->GetFloatData();
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_TEXT_RENDER_FLAGS:
+                {
+                    uRenderFlags = pxMod->GetUIntData();
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_TEXT_ID:
+                {
+                    Asura_GUIMenu_TextPageAndID xTextPageAndID = pxMod->GetTextPageAndIDData();
+                    *ppwszText = Asura_HashedLocalisedText::GetString(xTextPageAndID.m_uTextPageHash != 0u ? xTextPageAndID.m_uTextPageHash : m_uActiveTextPage, xTextPageAndID.m_uTextID);
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_FONT_SCALE:
+                {
+                    fFontScale = pxMod->GetFloatData();
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_FONT_NAME:
+                {
+                    iFontID = Asura_Font_System::GetFontHandle(pxMod->GetCharStringData());
+                    break;
+                }
+
+                case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
+                {
+                    int iAlpha = uColour >> 24;
+                    float fAlphaScale = pxMod->GetFloatData();
+                    ASURA_ASSERT(fAlphaScale >= 0.0f && fAlphaScale <= 1.0f, "alpha scale out of range");
+                    float fNewAlpha = (float)iAlpha * fAlphaScale;
+                    iAlpha = Asura_Maths::FloatToInt(fNewAlpha);
+                    ASURA_ASSERT(iAlpha >= 0 && iAlpha <= 255, "alpha out of range");
+                    unsigned int uAlpha = iAlpha << 24;
+                    uColour = (uColour & 0xFFFFFF) | uAlpha;
+                    break;
+                }
+
+                default:
+                {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                        ASURA_ASSERT(fAlphaScale >= 0.0f && fAlphaScale <= 1.0f, "alpha scale out of range");
-                        float fNewAlpha = (float)iAlpha * fAlphaScale;
-                        iAlpha = Asura_Maths::FloatToInt(fNewAlpha);
-                        ASURA_ASSERT(iAlpha >= 0 && iAlpha <= 255, "alpha out of range");
-                        unsigned int uAlpha = iAlpha << 24;
-                        uColour = (uColour & 0xFFFFFF) | uAlpha;
-                        break;
-                    }
-                    default:
-
-
-
-
-                        ASURA_ASSERT(false, "unhandled modify type");
-                        break;
-                    }
+                    ASURA_ASSERT(false, "unhandled modify type");
+                    break;
+                }
                 }
             }
         }
     }
 
+
     const Asura_GUIMenu_Root *pxElementItr = this;
-    while (pxElementItr != NULL) {
-        for (u = 0u; u < pxElementItr->GetAnimatorCount(); ++u) {
+    while (pxElementItr != NULL)
+    {
+        for (u = 0u; u < pxElementItr->GetAnimatorCount(); ++u)
+        {
             Asura_GUIMenu_Animator *pxAnim = pxElementItr->GetAnimator(u);
-
-
-
             ASURA_ASSERT(pxAnim, "shouldn't fail");
             ApplyAnimatorChanges(pxAnim, uStateToMatch, xRect, fOffsetX, fOffsetY, fFontScale, uColour, eTranslucencyMode, uRenderFlags, ppwszText, iFontID);
         }
+
         pxElementItr = pxElementItr->GetParentObject();
     }
+
 }
-
-
 // match: 0x00F91B30
 void Asura_GUIMenu_Element_StatusText::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, unsigned int &uRenderFlags, const wchar_t **ppwszText, int &iFontID)
 {
