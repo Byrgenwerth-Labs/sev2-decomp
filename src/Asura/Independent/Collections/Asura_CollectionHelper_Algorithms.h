@@ -1611,8 +1611,9 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
         xPivotStart.Previous();
     }
 
-    while (
-        xPivotEnd != xEnd && !(xPivotEnd.GetData() < xPivotStart.GetData()) && !(xPivotStart.GetData() < xPivotEnd.GetData()))
+    while (xPivotEnd != xEnd &&
+        !(xPivotEnd.GetData() < xPivotStart.GetData()) &&
+        !(xPivotStart.GetData() < xPivotEnd.GetData()))
     {
         xPivotEnd.Next();
     }
@@ -1623,12 +1624,13 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
     while (true)
     {
 
+
         for (; xScanForward != xEnd; xScanForward.Next())
         {
             if (xPivotStart.GetData() < xScanForward.GetData())
-            {
-            }
+            { // RULE-EXCEPTION: R17, target +0x01B5 is a jmp to the end of the loop body
 
+            }
             else if (xScanForward.GetData() < xPivotStart.GetData())
             {
                 break;
@@ -1643,9 +1645,9 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
         for (; xStart != xScanBackward; xScanBackward.Previous())
         {
             if ((xScanBackward - 1).GetData() < xPivotStart.GetData())
-            {
-            }
+            { // RULE-EXCEPTION: R17, target +0x025B is a jmp to the end of the loop body
 
+            }
             else if (xPivotStart.GetData() < (xScanBackward - 1).GetData())
             {
                 break;
@@ -1661,6 +1663,7 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
         {
             return Asura_Pair<TIterator, TIterator>(xPivotStart, xPivotEnd);
         }
+
 
         if (xScanBackward == xStart)
         {
@@ -1692,9 +1695,6 @@ Asura_Pair<TIterator, TIterator> Impl_QuickSortPartition(TIterator xStart, TIter
         }
     }
 }
-
-
-
 
 
 
