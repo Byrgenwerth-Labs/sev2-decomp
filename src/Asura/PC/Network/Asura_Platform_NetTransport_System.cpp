@@ -187,8 +187,30 @@ bool Asura_NetTransport_System::Platform_HandleMessage(Asura_NetAddress xAddress
 {
     return Asura_Chat_System::HandleData(pcMessage, iLength);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013F8CB0
-// stop: PCH winsock.h emits direct calls, target uses WSOCK32 imports with _RTC_CheckEsp
 unsigned int Asura_NetTransport_System::Platform_GetNetAdaptorIP(int iAdapter)
 {
     char ac[80];
@@ -197,29 +219,32 @@ unsigned int Asura_NetTransport_System::Platform_GetNetAdaptorIP(int iAdapter)
         ASURA_ASSERTF(false, "WINSOCK : Error (%d) retriving the Local Host Name", WSAGetLastError());
         return 0u;
     }
-
-    __Asura_OutputToDebugger("WINSOCK : Local Host Name : \"%s\"\n", ac);
+    ASURA_OUTPUT_TO_DEBUGGER("WINSOCK : Local Host Name : \"%s\"\n", ac);
 
     hostent *phe = gethostbyname(ac);
+
     if (phe == NULL)
     {
         ASURA_ASSERTF(false, "WINSOCK : Error (%d) in Host Name Lookup", WSAGetLastError());
         return 0u;
     }
 
-    __Asura_OutputToDebugger("WINSOCK : Known IP Addresses :\n");
+    ASURA_OUTPUT_TO_DEBUGGER("WINSOCK : Known IP Addresses :\n");
 
     in_addr addr;
-    for (int i = 0; phe->h_addr_list[i] != 0; ++i) {
-        in_addr temp;
-        memcpy(&temp, phe->h_addr_list[i], sizeof(in_addr));
-        __Asura_OutputToDebugger("- Adapter [%d] : IP %s\n", i, inet_ntoa(temp));
-        if (i == iAdapter) {
-            addr = temp;
-        }
-    }
 
-    __Asura_OutputToDebugger("WINSOCK : Using Adapter [%d] : IP %s\n", iAdapter, inet_ntoa(addr));
+    for (int i = 0; phe->h_addr_list[i] != 0; ++i) {
+
+        in_addr temp;
+
+        memcpy(&temp, phe->h_addr_list[i], sizeof(in_addr));
+
+        ASURA_OUTPUT_TO_DEBUGGER("- Adapter [%d] : IP %s\n", i, inet_ntoa(temp));
+
+        if (i == iAdapter)
+            addr = temp;
+    }
+    ASURA_OUTPUT_TO_DEBUGGER("WINSOCK : Using Adapter [%d] : IP %s\n", iAdapter, inet_ntoa(addr));
 
     return addr.S_un.S_addr;
 }
@@ -228,3 +253,4 @@ bool Asura_Network_SessionInfo::Platform_IsSameHost(Asura_Network_SessionInfo *p
 {
     return m_xHostAddr == pxSession->m_xHostAddr && m_usHostPort == pxSession->m_usHostPort;
 }
+
