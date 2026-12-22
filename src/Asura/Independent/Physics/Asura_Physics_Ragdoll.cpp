@@ -79,8 +79,8 @@ Asura_Physics_RagdollList::Asura_Physics_RagdollList(Asura_Physics_Ragdoll *pxRa
     m_pxNext = pxList;
 }
 // match: 0x0110C230
-Asura_Physics_RagdollList::~Asura_Physics_RagdollList()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_Physics_RagdollList::~Asura_Physics_RagdollList() {
     delete m_pxNext;
 }
 
