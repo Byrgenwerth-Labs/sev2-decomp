@@ -40,7 +40,7 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/PhysicalObject/Turret/Sniper2_ServerEntity_Turret.h"
 #include "Actor/Sniper2_Actor_InputHandler.h"
-
+#include "Entity/Container/Sniper2_ClientEntity_Container.h"
 
 // data: 0x01A38DAC
 float dbg_fSpreadLerpRate = 0.2f;
@@ -999,27 +999,27 @@ void Sniper2_InventoryWeapon_RangedWeapon::SkipClientState()
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::AttachItem is line 1011, but line 1017 is the first free one
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x016C7A70
+// Sniper2_InventoryWeapon_RangedWeapon::GetSkin
+Asura_Animation *Sniper2_InventoryWeapon_RangedWeapon::GetSkin()
+{
+    // pdbx: partial lift (5 of 35 instructions unrecognised)
+    Asura_AnimationAttachment *pxWeaponAnimAttachment;
+    const Sniper2_ClientEntity_PhysicalObject *pxActor;
+    const Asura_PhysicalObject_AttachmentManager *pxAttachmentManager;
+    pxWeaponAnimAttachment = NULL;
+    pxActor = GetParentSystem().GetParentClient();
+    if (pxActor != NULL) {
+        pxAttachmentManager = pxActor->GetAttachmentManager();
+        if (pxAttachmentManager != NULL) {
+            pxWeaponAnimAttachment = pxAttachmentManager->GetAnimationAttachment(GetAttachmentID());
+            if (pxWeaponAnimAttachment != NULL) {
+                return pxWeaponAnimAttachment->GetAttachedAnimation();
+            }
+        }
+    }
+    return NULL;
+} // pdbx: the closing brace's line entry is line 1009
 
 
 
@@ -1992,24 +1992,32 @@ bool Sniper2_InventoryWeapon_RangedWeapon::IsRoomToFire(Asura_LinkList<Asura_Vec
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::StopUsing is line 2020, but line 2025 is the first free one
 
+// match: 0x016CBF90
+// Sniper2_InventoryWeapon_RangedWeapon::StopUsing
+void Sniper2_InventoryWeapon_RangedWeapon::StopUsing(const unsigned int uUsageType, bool bInstant)
+{
+
+    switch (uUsageType) {
+    case UT_FULL_AUTO_PRIMARY:
+    case UT_N_BULLET_BURST_PRIMARY: {
+
+
+        HandleStopFiringEffects(uUsageType);
+
+        break;
+    }
+    case UT_RELOAD_ALL: {
+
+        HandleStopReloadEffects(bInstant);
+        break;
+    }
+    }
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -2122,11 +2130,26 @@ float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOV() const
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::HandleStartFiringEffects is line 2159, but line 2169 is the first free one
 
+// match: 0x016CC650
+// Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOVScaledForGraph
+float Sniper2_InventoryWeapon_RangedWeapon::GetCurrentCameraFOVScaledForGraph() const
+{
+    float fScaledZoom = (Asura_Maths::RadToDeg(GetCurrentCameraFOV()) - m_fWeaponZoomMax) / (m_fWeaponZoomMin - m_fWeaponZoomMax);
 
 
 
 
 
+
+    if (fScaledZoom > 1.0f) {
+        return 1.0f;
+    } else {
+        if (0.0f > fScaledZoom) {
+            return 0.0f;
+        }
+    }
+    return fScaledZoom;
+} // pdbx: the closing brace's line entry is line 2156
 
 // match: 0x016CC740
 // Sniper2_InventoryWeapon_RangedWeapon::HandleStartFiringEffects
@@ -2279,9 +2302,30 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdateFireEffects(const unsigned int 
 
 // pdbx: overlap: the first line entry of Sniper2_InventoryWeapon_RangedWeapon::IsAttachIDCritical is line 2314, but line 2338 is the first free one
 
+// match: 0x016CCEC0
+// Sniper2_InventoryWeapon_RangedWeapon::ChangeItemLocation
+void Sniper2_InventoryWeapon_RangedWeapon::ChangeItemLocation(const unsigned int uNewMarkerPointID)
+{
+    Asura_AnimationAttachment *pxWeaponAnimAttachment;
+    const Sniper2_ClientEntity_PhysicalObject *pxActor;
+    const Asura_PhysicalObject_AttachmentManager *pxAttachmentManager;
+    Sniper2_Inventory_Item::ChangeItemLocation(uNewMarkerPointID);
+    if (m_pxClientEffectsHandler != NULL) {
+        pxWeaponAnimAttachment = NULL;
+        pxActor = GetParentSystem().GetParentClient();
+        if (pxActor != NULL) {
+            pxAttachmentManager = pxActor->GetAttachmentManager();
 
 
 
+
+            if (pxAttachmentManager != NULL) {
+                pxWeaponAnimAttachment = pxAttachmentManager->GetAnimationAttachment(GetAttachmentID());
+            }
+        }
+        m_pxClientEffectsHandler->SetWeaponAnimAttachment(pxWeaponAnimAttachment);
+    }
+} // pdbx: the closing brace's line entry is line 2311
 
 // match: 0x016CCFB0
 // Sniper2_InventoryWeapon_RangedWeapon::IsAttachIDCritical
@@ -5548,14 +5592,29 @@ Sniper2_BulletPathNode_DetailedEntityHit::~Sniper2_BulletPathNode_DetailedEntity
 
 // pdbx: overlap: the first line entry of Sniper2_BulletPathNode_DetailedEntityHit::GetLastBoneExit is line 5577, but line 5635 is the first free one
 
+// match: 0x016D9B80
+// Sniper2_BulletPathNode_DetailedEntityHit::GetFirstBoneImpact
+const Sniper2_DetailedLOS_BoneSurfaceIntersection *Sniper2_BulletPathNode_DetailedEntityHit::GetFirstBoneImpact() const
+{
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *const *ppxFirst;
+    ppxFirst = m_xBoneIntersections.GetFront();
+    if (ppxFirst != NULL && *ppxFirst != NULL && !(*ppxFirst)->m_bIsExit) {
+        return *ppxFirst;
+    }
+    return NULL;
+} // pdbx: the closing brace's line entry is line 5574
 
-
-
-
-
-
-
-
+// match: 0x016D9C10
+// Sniper2_BulletPathNode_DetailedEntityHit::GetLastBoneExit
+const Sniper2_DetailedLOS_BoneSurfaceIntersection *Sniper2_BulletPathNode_DetailedEntityHit::GetLastBoneExit() const
+{
+    const Sniper2_DetailedLOS_BoneSurfaceIntersection *const *ppxLast;
+    ppxLast = m_xBoneIntersections.GetBack();
+    if (ppxLast != NULL && *ppxLast != NULL && (*ppxLast)->m_bIsExit) {
+        return *ppxLast;
+    }
+    return NULL;
+} // pdbx: the closing brace's line entry is line 5585
 
 // pdbx: overlap: the first line entry of Sniper2_BulletPathNode_DetailedEntityHit::BeginBoneIntersectionIteration is line 5589, but line 5647 is the first free one
 // match: 0x016D9CA0
