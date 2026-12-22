@@ -260,12 +260,18 @@ public:
 
 
 
+
+
+
+    // match: 0x013C4850
     template <typename T> Asura_Graph<T> *GetGraph(Asura_GraphStoreNode_Graph<T> *pxNode)
     {
         ASURA_ASSERT(pxNode, "Asking for a graph from a graph store node and passing in NULL is probably a bad idea!\n");
         if (pxNode != NULL) {
+
             return pxNode->GetGraph();
         }
+
         return NULL;
     }
 
@@ -279,20 +285,19 @@ public:
 
 
 
-
-
-
-
-
+    // match: 0x013C36E0
     template <typename T> Asura_Graph<T> *GetGraph(unsigned int uGraphID)
     {
         Asura_GraphStoreNode *pxNode = GetGraphStoreNode(uGraphID);
+
+
         Asura_GraphStoreNode_Graph<T> xTemporary;
         if (pxNode != NULL && xTemporary.GetNodeDataType() != pxNode->GetNodeDataType()) {
 
             ASURA_ASSERT(0, "Attempting to get a graph of one type from a graph node of a different type; returning NULL, to be safe, but this is REALLY bad and will probably lead to memory overwrites in a release build.\n");
             return NULL;
         }
+
         Asura_GraphStoreNode_Graph<T> *pxGraph = static_cast<Asura_GraphStoreNode_Graph<T> *>(pxNode);
         return GetGraph<T>(pxGraph);
     }
