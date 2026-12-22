@@ -556,14 +556,14 @@ void Asura_ScreenShot_System::DrawBufferIsReady()
 
 
 
-
             int iOK;
-            Asura_IntVector_2 xScreenPosition;
-            Asura_IntVector_2 xScreenSize;
-            unsigned int uScreenFormat;
-
-            Platform_GetScreenDimensions(&xScreenPosition, &xScreenSize, &uScreenFormat);
             {
+                Asura_IntVector_2 xScreenPosition;
+                Asura_IntVector_2 xScreenSize;
+                unsigned int uScreenFormat;
+
+                Platform_GetScreenDimensions(&xScreenPosition, &xScreenSize, &uScreenFormat);
+
                 Asura_String xFilename(szFinalFilename);
                 Asura_String xExtension;
                 xFilename.SplitFilename(NULL, NULL, &xExtension);
