@@ -59,12 +59,12 @@ public:
     virtual bool Start(const bool bLoopAtEnd, Asura_Animation &xAnimation);
     virtual bool Update(const float fTimeStep);
     virtual void StopLoopedAnims();
-
     float GetParametricStartTime();
-    float GetParametricEndTime();
-
-    bool AlwaysReCalculateFinalMovementOffset() const;
-    void SetPlayInMovementGroup(bool bSet);
+    // match: 0x0159D350
+    float GetParametricEndTime() { return m_fParametricEndTime; }
+    // match: 0x0159D670
+    bool AlwaysReCalculateFinalMovementOffset() const { return m_bAlwaysReCalculateFinalMovementOffset; }
+    void SetPlayInMovementGroup(bool bSet) { m_bPlayInMovementGroup = bSet; }
     // match: 0x0159F160
     bool GetPlayInMovementGroup() const { return m_bPlayInMovementGroup; }
     void SetHoldStateOverride(Sniper2_MovementSpeed eSpeed, Sniper2_AimingState eAimingState, Sniper2_MovementState eMovementState, unsigned int uRegion, unsigned int uAnimIndex);

@@ -50,8 +50,8 @@ class TrigSquareRootTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_T
 // vtable: 0x019B0F90
 class TrigInvSquareRootTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigInvSquareRootTest(); protected: virtual void PerformTest(); };
 
-
 // match: 0x01347930
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigDegToRadTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Pi, 3.14159274f, fSMALLEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::DegToRad(0.0f), 0.0f);
@@ -59,9 +59,9 @@ void TrigDegToRadTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Pi, Asura_Maths::DegToRad(180.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Pi * 2.0f, Asura_Maths::DegToRad(360.0f), fEPSILON);
 }
+
 // match: 0x01347F20
-void TrigRadToDegTest::PerformTest()
-{
+void TrigRadToDegTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::RadToDeg(0.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(90.0f, Asura_Maths::RadToDeg(Pi / 2.0f), fEPSILON);
 
@@ -73,8 +73,8 @@ void TrigRadToDegTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(180.0f, Asura_Maths::RadToDeg(Pi), 2.0f * fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(360.0f, Asura_Maths::RadToDeg(Pi * 2.0f), 4.0f * fEPSILON);
 }
+
 // match: 0x01348410
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigSineTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(fSinZero, Asura_Maths::Sine(0.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fSin45, Asura_Maths::Sine(Asura_Maths::DegToRad(45.0f)), fEPSILON);

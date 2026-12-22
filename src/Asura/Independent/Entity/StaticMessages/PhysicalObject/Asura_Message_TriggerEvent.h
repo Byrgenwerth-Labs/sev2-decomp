@@ -5,6 +5,41 @@
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x234CC, 4 bytes
 class Asura_Message_TriggerEvent : public Asura_StaticMessage_Base {
 public:
@@ -16,7 +51,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     // match: 0x018487E0
     void SetNameHash(unsigned int uHash) { m_uNameHash = uHash; }
-    unsigned int GetNameHash() const;
+    unsigned int GetNameHash() const { return m_uNameHash; }
 protected:
     void EditTriggerEventMessage(Asura_StaticMessage *);
 private:

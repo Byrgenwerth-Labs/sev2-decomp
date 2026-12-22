@@ -15,9 +15,59 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetInputIndex(unsigned int);
-    unsigned int GetInputIndex() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F24C50
+    unsigned int GetInputIndex() const { return m_uInputIndex; }
     void SetStateHashID(unsigned int);
-    unsigned int GetStateHashID() const;
+    // match: 0x00F24C90
+    unsigned int GetStateHashID() const { return m_uStateHash; }
     unsigned int *GetStateHashID();
 private:
     /* 0x0000 */ unsigned int m_uInputIndex;

@@ -396,8 +396,8 @@ void Sniper2_Actor_PhysicsObjectHandler::CalculateMovementUsingOrientationAndLin
 
 
 
-
 // match: 0x0173A390
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_PhysicsObjectHandler::CalculateMovementUsingAngAndLinVelocity(const float fTimeStep, const Asura_AVector3 &xCurrentAngVelocityAxis, const float fCurrentAngVelocityAngle, const Asura_AVector3 &xCurrentLinVelocity, bool bFeelsGravity, bool bIsAI)
 {
     const float fClampedTimeStep = Asura_Maths::Min(fTimeStep, dbg_fMaxClampedTimeStep);

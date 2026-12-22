@@ -95,7 +95,6 @@ Sniper2_Behaviour_Movement &Sniper2_LinkTraverser_Standard::GetSniper2Movement()
     return static_cast<Sniper2_Behaviour_Movement &>(GetMovement());
 }
 // match: 0x01468110
-// stop: CRC relocation CRC only (data CRC exact, 0 of 656 lines differ; RTC $LN label numbering)
 void Sniper2_LinkTraverser_Standard::ApplyVelocity()
 {
     Sniper2_Behaviour_Movement &xMovement = static_cast<Sniper2_Behaviour_Movement &>(GetMovement());
@@ -194,11 +193,11 @@ void Sniper2_LinkTraverser_Standard::ApplyVelocity()
         }
     }
     if (bValidToSlowDown) {
-        if (eDesiredMovementSpeed >= SNIPER2_MOVESPEED_MEDIUM) {
-            if (GetSniper2Movement().GetActorBrain().GetActor().GetIsIndoors()) {
-                eDesiredMovementSpeed = SNIPER2_MOVESPEED_SLOW;
-            }
+        if (eDesiredMovementSpeed >= SNIPER2_MOVESPEED_MEDIUM && GetSniper2Movement().GetActorBrain().GetActor().GetIsIndoors()) {
+            eDesiredMovementSpeed = SNIPER2_MOVESPEED_SLOW;
         }
+
+
         if (eDesiredMovementSpeed == SNIPER2_MOVESPEED_FAST && fPathRemainingLength < dbg_fDistanceFromTargetForRun) {
             eDesiredMovementSpeed = SNIPER2_MOVESPEED_MEDIUM;
         }
@@ -221,13 +220,14 @@ void Sniper2_LinkTraverser_Standard::ApplyVelocity()
         }
     }
 
-    if (eDesiredMovementSpeed > SNIPER2_MOVESPEED_BEGIN) {
-        if (GetSniper2Movement().GetActorBrain().GetActor().IsIncapacitated()) {
-            eDesiredMovementSpeed = SNIPER2_MOVESPEED_BEGIN;
-        }
+    if (eDesiredMovementSpeed > SNIPER2_MOVESPEED_BEGIN && GetSniper2Movement().GetActorBrain().GetActor().IsIncapacitated()) {
+        eDesiredMovementSpeed = SNIPER2_MOVESPEED_BEGIN;
     }
+
+
     GetSniper2Movement().GetActorBrain().GetActor().SetMovementSpeed(eDesiredMovementSpeed);
 }
+
 
 
 

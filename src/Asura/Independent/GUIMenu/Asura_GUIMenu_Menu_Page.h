@@ -13,7 +13,6 @@ class Asura_GUIMenu_Widget_Group;
 template <typename T> class Asura_LinkList;
 struct Asura_Message_GUIMenu_Notify;
 class Asura_Vector_2;
-
 // vtable: 0x0196AE88
 class Asura_GUIMenu_Menu_Page : public Asura_GUIMenu_Root {
 public:
@@ -42,7 +41,8 @@ public:
     virtual void Render(unsigned int uState);
     virtual void Copy(const Asura_GUIMenu_Root *pxSource);
     virtual void CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType);
-    virtual void Resize(const Asura_Bounding_Rectangle &xBounds);
+    // match: 0x00F97AF0
+    virtual void Resize(const Asura_Bounding_Rectangle &xBounds) { Asura_GUIMenu_Root::Resize(xBounds); }
     virtual void Resize(const float fNewWidth, const float fNewHeight); // vtable +0xB4
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual bool IsWidgetOnMenu(unsigned int uHashId); // vtable +0xB8
@@ -60,15 +60,18 @@ public:
     // match: 0x0165B930
     const Asura_GUIMenu_Root *GetActiveWidget() const { return m_pxActiveWidget; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
-    const Asura_Vector_2 &GetVirtualSize() const;
+    // match: 0x00F98BA0
+    const Asura_Vector_2 &GetVirtualSize() const { return m_xVirtualSize; }
     void GetUnscaledVirtualBounds(Asura_Bounding_Rectangle &xBounds) const;
     bool HasVirtualSize() const;
     void GetBackMenuAndWidgetHash(unsigned int &uOutMenuHash, unsigned int &uOutWidgetHash, bool bGetLocalOnly);
     unsigned int GetBackMenuHash(bool bGetLocalOnly) const;
-    void ClearBackMenuHash();
+    // match: 0x00F9A7B0
+    void ClearBackMenuHash() { m_uHashBackWidgetID = 0u; m_uHashBackMenuID = 0u; }
     void SetBackMenuHash(unsigned int uBackMenuHash, unsigned int uBackWidgetHash);
     unsigned int *GetMenuPageFlagsPtr();
-    void SetMenuPageFlags(unsigned int uFlags);
+    // match: 0x00F98BE0
+    void SetMenuPageFlags(unsigned int uFlags) { m_uMenuPageFlags = uFlags; }
     unsigned int GetMenuPageFlags() const;
     bool DoesMenuRenderWidescreenBars() const;
     bool CanBackIntoThisMenu() const;
@@ -95,10 +98,13 @@ public:
     bool SelectBestWidget();
     bool SelectWidget(unsigned int uWidgetHash);
     void DeselectActiveWidget();
-    void EnableBackTransitionMode();
-    bool IsBackTransitionModeEnabled();
+    // match: 0x00F9A810
+    void EnableBackTransitionMode() { m_bTransBack = true; }
+    // match: 0x00F9C6F0
+    bool IsBackTransitionModeEnabled() { return m_bTransBack; }
     void EnableCloseImediateMode();
-    bool IsCloseImediateModeEnabled();
+    // match: 0x00F9C940
+    bool IsCloseImediateModeEnabled() { return m_bCloseImediate; }
     Asura_GUIMenu_Menu_Page::DisplayPriority GetDisplayPriority() const;
     void SetDisplayPriority(Asura_GUIMenu_Menu_Page::DisplayPriority);
     static int ComparePriorities(Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityA, Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityB);
@@ -131,7 +137,8 @@ public:
     Asura_RGBA GetClearColour();
     void SetClearColour(Asura_RGBA);
     Asura_Collection_Vector<unsigned int> *GetInitialWidgetList();
-    const Asura_Collection_Vector<unsigned int> *GetInitialWidgetListConst() const;
+    // match: 0x00F98C30
+    const Asura_Collection_Vector<unsigned int> *GetInitialWidgetListConst() const { return &m_xInitialWidgetList; }
     Asura_GUIMenu_Widget_Button *GetTrapBackKeyPressButton();
 protected:
     Asura_GUIMenu_Widget_Button *GetTrapBackKeyPressButton(Asura_GUIMenu_Widget_Group *pxGroup);
@@ -143,15 +150,21 @@ public:
 protected:
     void UpdateAllowPageTurn();
     bool ActiveWidgetPreventsBackKey();
-    void SetState(unsigned int uState);
+    // match: 0x00F98760
+    void SetState(unsigned int uState) { ProcessStateChangeTrigger(uState); m_uMenuState = uState; }
     virtual bool OnInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xBC
     virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC0
-    virtual bool OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC4
+    // match: 0x00F97B50
+    virtual bool OnDataChange(const Asura_Message_GUIMenu_Notify *) { return false; }
     virtual bool OnDataRequest(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC8
-    virtual bool OnClicked(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xCC
-    virtual bool OnRollIn(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xD0
-    virtual bool OnRollOut(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xD4
-    virtual bool OnEnable(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xD8
+    // match: 0x00F97B90
+    virtual bool OnClicked(const Asura_Message_GUIMenu_Notify *) { return false; }
+    // match: 0x00F97BD0
+    virtual bool OnRollIn(const Asura_Message_GUIMenu_Notify *) { return false; }
+    // match: 0x00F97C10
+    virtual bool OnRollOut(const Asura_Message_GUIMenu_Notify *) { return false; }
+    // match: 0x00F97C50
+    virtual bool OnEnable(const Asura_Message_GUIMenu_Notify *) { return false; }
     virtual float GetLongestAnimatorDuration(unsigned int uStateFlags) const;
     virtual float GetTransitionDuration(unsigned int uStateFlag) const;
     void ProcessStateChangeTrigger(unsigned int uNewState);
@@ -191,19 +204,6 @@ private:
     /* 0x0189 */ bool m_bAllowPageTurnLeft;
     /* 0x018A */ bool m_bAllowPageTurnRight;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

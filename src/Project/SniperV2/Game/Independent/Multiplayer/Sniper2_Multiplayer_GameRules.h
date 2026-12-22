@@ -9,19 +9,19 @@ public:
     static void Shutdown();
     static void AddCommandConsoleVars();
     static void SetAutoRespawn(bool);
-
-    static void SetTimeLimitSecs(unsigned int uTimeLimitSecs);
+    // match: 0x016666D0
+    static void SetTimeLimitSecs(unsigned int uTimeLimitSecs) { s_uTimeLimitSecs = uTimeLimitSecs; }
 
     // match: 0x01500EE0
     static unsigned int GetTimeLimitSecs() { return s_uTimeLimitSecs; }
-    static void SetScoreLimit(unsigned int uScoreLimit);
-
+    // match: 0x01666710
+    static void SetScoreLimit(unsigned int uScoreLimit) { s_uScoreLimit = uScoreLimit; }
     // match: 0x01500F20
     static unsigned int GetScoreLimit() { return s_uScoreLimit; }
-    static void SetRespawnTimeSecs(unsigned int uRespawnTimeSecs);
+    // match: 0x01666750
+    static void SetRespawnTimeSecs(unsigned int uRespawnTimeSecs) { s_uRespawnTimeSecs = uRespawnTimeSecs; }
     // match: 0x015793D0
     static unsigned int GetRespawnTimeSecs() { return s_uRespawnTimeSecs; }
-
 
 
 

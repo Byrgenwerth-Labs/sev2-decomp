@@ -309,9 +309,9 @@ void Axon_Behaviour_BTA_UseGS2::PerFrameUpdate(const float fTimeslice)
     SetFinished(true);
 
 }
+
 // match: 0x018257C0
-bool Axon_Behaviour_BTA_UseGS2::InitFromParams()
-{
+bool Axon_Behaviour_BTA_UseGS2::InitFromParams() {
     const Axon_BehaviourParams &xParams = GetParams();
 
     if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_USE_GS2)) {

@@ -1,12 +1,12 @@
 #pragma once
 
 #include "GUIMenu/Asura_GUIMenu_MessageBoxes.h"
-
 // vtable: 0x01A10390
 class Sniper2_GUIMenu_MessageBox_Quickmatch : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Quickmatch();
-    static Sniper2_GUIMenu_MessageBox_Quickmatch &GetInstance();
+    // match: 0x016684E0
+    static Sniper2_GUIMenu_MessageBox_Quickmatch &GetInstance() { return s_xQuickmatchMsgBox; }
 protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate();
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnClickCancel();

@@ -35,12 +35,12 @@
 #include "Core/Asura_Timers.h"
 #include "FileAccess/Asura_FileAccess.h"
 #include "ChunkSystem/Asura_Chunk_Loaders.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 static const unsigned int uSNIPER2_LOBBY_MATCHMAKING_OUTPUT_ENTRIES = 10u;
 #define SNIPER2_LOBBY_NUM_ATTRIBUTES 5
 #define SNIPER2_LOBBY_MIN_PLAYERS 1
 #define SNIPER2_LOBBY_MAX_PLAYERS 2
-
 // data: 0x019F2D94
 static const float fMIN_TIME_FOR_STARTING_GAME_SCREEN = 1.0f;
 // data: 0x019F2D98
@@ -53,7 +53,7 @@ static const unsigned int s_auSNIPER2_LOBBY_PLAYERLIST_TEAM_MENUS[4] = {
 };
 // data: 0x019F2DB0
 static const float s_fMATCHMAKING_STATE_OUTPUT_DELAY = 2.0f;
-
+static float dbg_fOverLoadTimeout = 3.0f;
 // data: 0x01A3737C
 short Sniper2_FrontEnd_Lobby::s_asPingThresholds[4] = { 40, 80, 150, 400 };
 // data: 0x01A37384
@@ -175,12 +175,12 @@ void Asura_Lobby_Attributes::Project_ChangeByteOrder()
 
 }
 // match: 0x0165FAD0
-// Asura_Lobby_System::Project_GetInviteText
 void Asura_Lobby_System::Project_GetInviteText(const wchar_t *&wszSubject, const wchar_t *&wszBody)
 {
     wszSubject = L"Subject";
     wszBody = L"Body";
 }
+
 // match: 0x0165FB20
 // Asura_Lobby_System::Project_IsTeamChangeAllowed
 bool Asura_Lobby_System::Project_IsTeamChangeAllowed(unsigned char ucNewTeam)
@@ -195,11 +195,11 @@ const char *Asura_Lobby_System::Project_GetMessageDebugText(unsigned int uMsgID)
     return NULL;
 } // pdbx: the closing brace's line entry is line 196
 // match: 0x0165FC00
-// Asura_Matchmaking_System::Project_PrintAutomatchStatusToConsole
 bool Asura_Matchmaking_System::Project_PrintAutomatchStatusToConsole(unsigned int uIndex)
 {
     return Sniper2_FrontEnd_Lobby::PopulateMatchmakingOutput(uIndex);
 } // pdbx: the closing brace's line entry is line 201
+
 
 
 
@@ -833,8 +833,8 @@ void Sniper2_FrontEnd_Lobby::LobbyEventCallback(ASURA_LOBBY_EVENT eCallback, con
 
         ASURA_ASSERTF(false, "Unhandled lobby event %d", eCallback);
         break; } } }
+
 // match: 0x01661AB0
-// stop: CRC: ucIgnore scope number differs (bytes identical)
 void Sniper2_FrontEnd_Lobby::MatchmakingEventCallback(ASURA_MATCHMAKING_EVENT eCallback, const void *pParam)
 {
     static unsigned int ls_uNumGames = 0u;
@@ -843,7 +843,9 @@ void Sniper2_FrontEnd_Lobby::MatchmakingEventCallback(ASURA_MATCHMAKING_EVENT eC
 
 
     ASURA_ASSERT(Asura_Matchmaking_System::IsInitialised(), "Should not happen");
+
     switch (eCallback) {
+
     case ASURA_MATCHMAKING_EVENT_CHANGE_STATE:
     {
         const Asura_Matchmaking_States *peStates = static_cast<const Asura_Matchmaking_States *>(pParam);
@@ -851,100 +853,98 @@ void Sniper2_FrontEnd_Lobby::MatchmakingEventCallback(ASURA_MATCHMAKING_EVENT eC
         Sniper2_FrontEnd_Lobby::s_ePreviousMatchmakingState = peStates->m_ePreviousState;
         Sniper2_FrontEnd_Lobby::s_fMatchmakingStateOutputDelay = 0.0f;
         switch (peStates->m_eState) {
+
         case ASURA_MATCHMAKING_STATE_SEARCHING:
         case ASURA_MATCHMAKING_STATE_HOSTING:
         case ASURA_MATCHMAKING_STATE_WAITING_TO_SEARCH:
+        {
             Sniper2_FrontEnd_Lobby::s_fMatchmakingStateOutputDelay = s_fMATCHMAKING_STATE_OUTPUT_DELAY;
             break;
+        }
+
         case ASURA_MATCHMAKING_STATE_CREATING:
+        {
             Sniper2_FrontEnd_Lobby::AddMatchmakingOutput(0x5686D48F);
             break;
+        }
         case ASURA_MATCHMAKING_STATE_CONNECTING:
+        {
             ls_uGame = ls_uGame + 1;
             Sniper2_FrontEnd_Lobby::AddMatchmakingOutput(0x22B84F43, ls_uGame, ls_uNumGames);
             break;
+        }
         case ASURA_MATCHMAKING_STATE_CHOOSING:
+        {
             if (peStates->m_ePreviousState != ASURA_MATCHMAKING_STATE_CONNECTING) {
+
                 ls_uGame = 0u;
                 Sniper2_FrontEnd_Lobby::AddMatchmakingOutput((ls_uNumGames == 1) ? 0x06DD563Eu : 0x81FA5C17u, ls_uNumGames);
             }
             break;
+        }
+
         case ASURA_MATCHMAKING_STATE_NONE:
+        {
             Sniper2_FrontEnd_Lobby::s_uNumMatchmakingOutput = 0u;
             ls_uGame = 0u;
             ls_uNumGames = 0u;
             Sniper2_FrontEnd_Lobby::s_iWidenSearch = 0;
             break;
+        }
         case ASURA_MATCHMAKING_STATE_FINISHED:
+        {
             ls_uGame = 0u;
             ls_uNumGames = 0u;
+
+
+
             if (!Asura_Lobby_System::IsHost()) {
+
                 Sniper2_FrontEnd_Lobby::s_uNumMatchmakingOutput = 0u;
                 Sniper2_FrontEnd_Lobby::s_iWidenSearch = 0;
                 Sniper2_FrontEnd_Lobby::s_bConfirmMatch = Sniper2_FrontEnd_Lobby::IsMismatchedGame();
             }
             break;
-        case ASURA_MATCHMAKING_STATE_PROMPTING_TO_CREATE:
-        case ASURA_MATCHMAKING_STATE_WAITING:
+        }
+
+        default:
+        {
             break;
         }
+
+
+
+
+        }
+
         break;
     }
+
     case ASURA_MATCHMAKING_EVENT_REDUCE_QUALITY:
+    {
         Sniper2_FrontEnd_Lobby::s_iWidenSearch = Sniper2_FrontEnd_Lobby::s_iWidenSearch + 1;
         break;
+    }
+
     case ASURA_MATCHMAKING_EVENT_SEARCH_COMPLETE:
     {
         const unsigned int *puResults = static_cast<const unsigned int *>(pParam);
         ls_uNumGames = *puResults;
         break;
     }
+
     case ASURA_MATCHMAKING_EVENT_START:
+    {
         Sniper2_FrontEnd_Lobby::s_uNumMatchmakingOutput = 0u;
-        break;
-    default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        ASURA_ASSERTF(false, "Unhandled matchmaking event %d", eCallback);
         break;
     }
 
+    default:
+    {
+        ASURA_ASSERTF(false, "Unhandled matchmaking event %d", eCallback);
+        break;
+    }
+    }
 }
 
 // match: 0x01661E90
@@ -1094,39 +1094,34 @@ void Sniper2_FrontEnd_Lobby::UpdateLobbyAttributes()
 
 
 
+
 // match: 0x016624C0
-// Sniper2_FrontEnd_Lobby::StartLobbyMenus
 bool Sniper2_FrontEnd_Lobby::StartLobbyMenus(bool bHelp)
 {
-    if (!bHelp) {
-        if (!Sniper2_FrontEnd_Lobby::IsInitialised()) {
-            Sniper2_FrontEnd_Lobby::Initialise();
-        }
+    if (!bHelp && !Sniper2_FrontEnd_Lobby::IsInitialised()) {
+
+        Sniper2_FrontEnd_Lobby::Initialise();
     }
     return true;
-} // pdbx: the closing brace's line entry is line 1106
+}
 // match: 0x01662520
-// Sniper2_FrontEnd_Lobby::ShutdownLobbyMenus
 bool Sniper2_FrontEnd_Lobby::ShutdownLobbyMenus(bool bHelp)
 {
-    if (!bHelp) {
-        if (Sniper2_FrontEnd_Lobby::IsInitialised()) {
-            Sniper2_FrontEnd_Lobby::s_bQuitRequested = true;
-            Sniper2_FrontEnd_Lobby::Shutdown(false);
-            Asura_NetLinkManager::Disconnect(false);
-        }
+    if (!bHelp && Sniper2_FrontEnd_Lobby::IsInitialised()) {
+
+        Sniper2_FrontEnd_Lobby::s_bQuitRequested = true;
+        Sniper2_FrontEnd_Lobby::Shutdown(false);
+        Asura_NetLinkManager::Disconnect(false);
     }
     return true;
-} // pdbx: the closing brace's line entry is line 1117
+}
 // match: 0x016625A0
-// Sniper2_FrontEnd_Lobby::ShutdownLobbyMenusAndOnBackCutscene
 bool Sniper2_FrontEnd_Lobby::ShutdownLobbyMenusAndOnBackCutscene(const char *szArg, bool bInterrogate, bool bHelp)
 {
     Sniper2_FrontEnd_Lobby::ShutdownLobbyMenus(bHelp);
     return Sniper2_FrontEnd_3DMenuHandler::Cmd_ActivateCutscene(szArg, bInterrogate, bHelp);
-} // pdbx: the closing brace's line entry is line 1123
+}
 // match: 0x01662610
-// Sniper2_FrontEnd_Lobby::Lobby_EnterLobby
 bool Sniper2_FrontEnd_Lobby::Lobby_EnterLobby(bool bHelp)
 {
     const Sniper2_Lobby_Player_Data *pxPlayerData;
@@ -1147,6 +1142,11 @@ bool Sniper2_FrontEnd_Lobby::Lobby_EnterLobby(bool bHelp)
     }
     return true;
 } // pdbx: the closing brace's line entry is line 1151
+
+
+
+
+
 
 // match: 0x01662760
 // Sniper2_FrontEnd_Lobby::Lobby_UpdateLobby
@@ -1208,8 +1208,8 @@ bool Sniper2_FrontEnd_Lobby::CreateLobby(bool bHelp)
 
 
 
+
 // match: 0x01662960
-// stop: CRC: ucIgnore scope 0x19 vs 0x1A (1 extra scope before assert; bytes identical)
 void Sniper2_FrontEnd_Lobby::CreateLobby()
 {
     int iGameType;
@@ -1252,7 +1252,7 @@ void Sniper2_FrontEnd_Lobby::CreateLobby()
             if (iGameType == 4) {
 
 
-                iGameType = 0;
+                { iGameType = 0; } // guess: the extra braces (ucIgnore scope number)
             }
 
         } else {
@@ -1991,31 +1991,29 @@ bool Sniper2_FrontEnd_Lobby::Lobby_GetLocalPlayerIndex(bool bHelp)
 } // pdbx: the closing brace's line entry is line 1994
 
 
+
 // match: 0x01664990
-// Sniper2_FrontEnd_Lobby::GetLatestLevelIndex
 int Sniper2_FrontEnd_Lobby::GetLatestLevelIndex()
 {
-    int iLatestLevel;
-    unsigned int uPlayerIndex;
-    const Asura_Lobby_Player *pxPlayer;
-    const Sniper2_Lobby_Player_Data *pxPlayerData;
-    iLatestLevel = 1;
+    int iLatestLevel = 1;
     if (Asura_Lobby_System::IsInitialised()) {
-        uPlayerIndex = 0u;
-        for (; uPlayerIndex < Asura_Lobby_System::GetNumPlayers(); uPlayerIndex = uPlayerIndex + 1) {
-            pxPlayer = Asura_Lobby_System::GetPlayerByIndex(uPlayerIndex);
+
+        for (unsigned int uPlayerIndex = 0u; uPlayerIndex < Asura_Lobby_System::GetNumPlayers(); uPlayerIndex = uPlayerIndex + 1) {
+
+            const Asura_Lobby_Player *pxPlayer = Asura_Lobby_System::GetPlayerByIndex(uPlayerIndex);
             if (pxPlayer != NULL) {
-                pxPlayerData = reinterpret_cast<const Sniper2_Lobby_Player_Data *>(pxPlayer->GetProjectClientData()); // RULE-EXCEPTION: R4, Asura lobby API returns const unsigned char* project client data buffer
+
+                const Sniper2_Lobby_Player_Data *pxPlayerData = reinterpret_cast<const Sniper2_Lobby_Player_Data *>(pxPlayer->GetProjectClientData()); // RULE-EXCEPTION: R4, Asura lobby API returns const unsigned char* project client data buffer
                 if (pxPlayerData != NULL) {
+
                     iLatestLevel = Asura_Maths::Max<int>(iLatestLevel, pxPlayerData->m_cLatestLevelIndex);
                 }
             }
         }
     }
     return iLatestLevel;
-} // pdbx: the closing brace's line entry is line 2015
+}
 // match: 0x01664AB0
-// Sniper2_FrontEnd_Lobby::Lobby_Team1GetPlayerLatency
 bool Sniper2_FrontEnd_Lobby::Lobby_Team1GetPlayerLatency(unsigned int uIndex, bool bInterrogate, bool bHelp)
 {
     short sPlayerLatency;
@@ -2035,6 +2033,8 @@ bool Sniper2_FrontEnd_Lobby::Lobby_Team1GetPlayerLatency(unsigned int uIndex, bo
         }
     return false;
 } // pdbx: the closing brace's line entry is line 2041
+
+
 
 
 
@@ -2711,7 +2711,6 @@ float Sniper2_FrontEnd_Lobby::GetMatchStartCountdownTime()
     return fSNIPER2_READYUP_MATCH_START_COUNTDOWN_TIME;
 } // pdbx: the closing brace's line entry is line 2712
 // match: 0x01666990
-// Sniper2_FrontEnd_Lobby::GetTeamPlayerNameByIndex
 const wchar_t *Sniper2_FrontEnd_Lobby::GetTeamPlayerNameByIndex(unsigned char ucTeam, unsigned int uIndexInTeam)
 {
     const Asura_Lobby *pxLobby;
@@ -2723,6 +2722,7 @@ const wchar_t *Sniper2_FrontEnd_Lobby::GetTeamPlayerNameByIndex(unsigned char uc
     }
     return NULL;
 } // pdbx: the closing brace's line entry is line 2726
+
 // match: 0x01666A20
 // Sniper2_FrontEnd_Lobby::GetTeamPlayerLatencyByIndex
 short Sniper2_FrontEnd_Lobby::GetTeamPlayerLatencyByIndex(unsigned char ucTeam, unsigned int uIndexInTeam)
@@ -3875,10 +3875,10 @@ void Sniper2_FrontEnd_Lobby::LoadPreviewImage_Callback(const char *szFilename)
     }
 } // pdbx: the closing brace's line entry is line 3876
 // match: 0x01669870
-// Sniper2_FrontEnd_Lobby::LoadPreviewImages
 void Sniper2_FrontEnd_Lobby::LoadPreviewImages()
 {
 } // pdbx: the closing brace's line entry is line 3891
+
 
 
 

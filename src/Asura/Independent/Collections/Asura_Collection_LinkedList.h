@@ -381,8 +381,8 @@ public:
 
         return xIterator;
     }
-    ConstIterator FindIterator(typename Asura_Collection_Param<T>::Type) const;
-    bool Contains(typename Asura_Collection_Param<T>::Type) const;
+
+
     // match: 0x00B4A630
     unsigned int GetSize() const { return m_uSize; }
     // match: 0x010353F0
@@ -484,14 +484,14 @@ private:
 
         return NULL;
     }
+public:
+    // match: 0x00CB2C30
+    bool Contains(typename Asura_Collection_Param<T>::Type xTarget) const {
+        ConstIterator xIterator = FindIterator(xTarget);
 
-
-
-
-
-
-
-
+        return xIterator.IsIterating();
+    }
+private:
 
 
 
@@ -520,20 +520,20 @@ private:
 
         return pxNewNode;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+public:
+    // match: 0x00CB32F0
+    ConstIterator FindIterator(typename Asura_Collection_Param<T>::Type xTarget) const
+    {
+        ConstIterator xIterator = GetBegin();
+        while (xIterator.IsIterating()) {
+            if (xIterator.GetData() == xTarget) {
+                return xIterator;
+            } else {
+                xIterator.Next();
+            }
+        }
+        return xIterator;
+    }
 
 public:
     // match: 0x00D97630

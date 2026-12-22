@@ -1,9 +1,9 @@
 #include "Sniper2_BehaviourParams_BTA_AlertSniping.h"
 #include "Animation/Asura_Hierarchy.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Knowledge/Sniper2_Knowledge.h"
-
 
 
 

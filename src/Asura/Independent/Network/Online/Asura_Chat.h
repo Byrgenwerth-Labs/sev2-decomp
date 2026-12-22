@@ -286,7 +286,6 @@ public:
     static void ClearNewTextAvailable();
     static bool HandleData(const void *pData, int iSize);
     static void HandleTextData(const Asura_Chat_Text_Data *pxData);
-    static void SetProjectTextMessageCallback(void (__cdecl *pfnCallback)(const Asura_Chat_Text_Data &));
     static void SetProjectTextFormatCallback(const wchar_t *(__cdecl *)(const Asura_Chat_Text_Data &));
     static unsigned int GetNumMessages();
     static const Asura_Chat_Text_Data *GetMessageA(unsigned int uMessageNumber);
@@ -317,6 +316,10 @@ protected:
     virtual bool API_IsMicrophoneAttached() = 0; // vtable +0x24
     static bool s_bInitialised;
     static bool s_bShowDebugOutput;
+public:
+    // match: 0x017B01E0
+    static void SetProjectTextMessageCallback(void (__cdecl *pfnCallback)(const Asura_Chat_Text_Data &)) { s_pfnProjectTextMessageCallback = pfnCallback; }
+protected:
     static Asura_Lobby *s_pxLobby;
     static Asura_Chat_Data s_xLocalPlayerData;
     static unsigned char s_aucLocalPlayerActiveChannel[2];
@@ -331,9 +334,6 @@ protected:
     static unsigned int s_uLastHistoryEntry;
     static unsigned int s_uNumMessages;
     static Asura_Chat_System *s_pxInstance;
-
-
-
 
 
 

@@ -10,7 +10,8 @@ public:
     static bool Cmd_ActivateCutscene(const char *szArg, bool bInterrogate, bool bHelp);
     static void Update();
     static void Reset();
-    static bool GetIsTransitionCutscene();
+    // match: 0x01656510
+    static bool GetIsTransitionCutscene() { return s_bIsTransitionCutscene; }
 private:
     static void ActivateCutscene(const Asura_String &xCutscene);
     static const Asura_ServerEntity_CutsceneController *GetCutsceneController(const Asura_String &xCutsceneName);

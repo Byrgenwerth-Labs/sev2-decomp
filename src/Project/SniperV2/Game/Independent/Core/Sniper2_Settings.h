@@ -14,7 +14,6 @@ class Asura_ControlMapping;
 struct Asura_NetAddress;
 class Sniper2_PlayerInfo_Stats;
 class Sniper2_PlayerProfile;
-
 // guess: GameType: read by 154 modules; narrowest common header (154 readers)
 // pdbx: 0x23518, 4 bytes
 enum GameType {
@@ -25,7 +24,6 @@ enum GameType {
     SNIPER2_NUM_GAMETYPES = 4,
     SNIPER2_GAMETYPE_SOLO = 4,
 };
-
 // guess: PlayerSlot: read by 93 modules; narrowest common header (154 readers)
 // pdbx: 0xBAB9, 4 bytes
 enum PlayerSlot {
@@ -33,7 +31,6 @@ enum PlayerSlot {
     SNIPER2_PLAYER_SPOTTER = 1,
     SNIPER2_NUM_PLAYERSLOTS = 2,
 };
-
 // pdbx: 0x24741, 1 bytes
 class Sniper2_Settings {
 public:
@@ -58,11 +55,13 @@ public:
     static void SetLevelBriefingImageName(const char *szLevelName);
     static void SetLevelMapName(const char *szLevelName);
     static void SetLevelName(const char *szLevelName);
-    // match: 0x014EF3E0
+ // match: 0x014EF3E0
     static const char *GetLevelName() { return s_acLevelName; }
     static void SetGametypeName(const char *szGametypeName);
-    // match: 0x01506CB0
+ // match: 0x01506CB0
     static const char *GetGametypeName() { return s_acGametypeName; }
+ // match: 0x014E7600
+    static char *GetAddressToConnectTo() { return s_acAddressToConnectTo; }
     static unsigned int GetLevelBriefingImageHashID() { return s_xLevelBriefingImageHashID; }
     static unsigned int GetBaseLevelMapHashID() { return s_xBaseLevelMapHashID; }
     static unsigned int GetBaseMissionHashID() { return s_xBaseMissionHashID; }
@@ -71,46 +70,48 @@ public:
     static void SetAddressToConnectTo(const Asura_NetAddress &xAddress, unsigned int uPort);
     static void SetIsServer(bool bIsServer) { s_bIsServer = bIsServer; }
     static void SetExternalNetworkActive(bool bExternalNetwork) { s_bExternalNetwork = bExternalNetwork; }
-    // match: 0x017DA2E0
+ // match: 0x017DA2E0
     static void SetNumberOfLocalPlayers(unsigned int uNum) { s_uNumberOfLocalPlayers = uNum; }
     static void SetMaxNetPlayers(unsigned int uNum) { s_uMaxNetPlayers = uNum; }
-    // match: 0x015069E0
+ // match: 0x015069E0
     static void SetGameType(GameType eGameType) { s_uGameType = eGameType; }
-    // match: 0x014FFAE0
+ // match: 0x014FFAE0
     static GameType GetGameType() { return static_cast<GameType>(s_uGameType); }
-    static unsigned int GetGameTypeMinimumPlayers(GameType eGameType);
-    static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType);
+    // match: 0x01663290
+    static unsigned int GetGameTypeMinimumPlayers(GameType eGameType) { return (eGameType < 4) ? s_auGameTypeMinimumPlayers[eGameType] : 0; }
+    // match: 0x016615B0
+    static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType) { return (eGameType < 4) ? s_auGameTypeMaxScoreLimit[eGameType] : 0; }
     static void SetRequestedMultiplayerTeam(Sniper2_Settings::Team eTeam) { s_iRequestedMultiplayerTeam = eTeam; }
     static Sniper2_Settings::Team GetRequestedMultiplayerTeam() { return static_cast<Sniper2_Settings::Team>(s_iRequestedMultiplayerTeam); }
-    static char *GetAddressToConnectTo();
     static bool GetIsServer() { return s_bIsServer; }
     static bool GetExternalNetworkActive() { return s_bExternalNetwork; }
     static unsigned int GetNumberOfLocalPlayers() { return s_uNumberOfLocalPlayers; }
     static unsigned int GetMaxNetPlayers() { return s_uMaxNetPlayers; }
+ // match: 0x01669550
     static bool IsDedicatedServer() { return s_uNumberOfLocalPlayers == 0u; }
     static bool GetIsUsingGameFrontEnd() { return s_bIsUsingGameFrontEnd; }
-    // match: 0x014E8950
+ // match: 0x014E8950
     static void SetIsUsingGameFrontEnd(bool bUsing) { s_bIsUsingGameFrontEnd = bUsing; }
     static bool GetIsDevelopment() { return GetIsUsingGameFrontEnd() == 0; }
-    // match: 0x014E6D40
+ // match: 0x014E6D40
     static bool IsSinglePlayer() { return s_bIsSinglePlayer; }
     static bool IsMultiPlayer() { return s_bIsSinglePlayer == 0; }
-    // match: 0x0152A730
+ // match: 0x0152A730
     static bool IsCoop() { return IsMultiPlayer() && !s_bAdversarialMP; }
-    // match: 0x0152A7B0
+ // match: 0x0152A7B0
     static bool IsCompetitiveCoop() { return IsCoop() && s_bCompetitiveCoop; }
-    // match: 0x0152A830
+ // match: 0x0152A830
     static bool IsAsymmetricalCoop() { return IsCoop() && !s_bCompetitiveCoop; }
-    // match: 0x014F7140
+ // match: 0x014F7140
     static bool IsAdversarialMP() { return IsMultiPlayer() && s_bAdversarialMP; }
-    // match: 0x01506A20
+ // match: 0x01506A20
     static void SetIsCompetitiveCoop(bool bCompetitiveCoop) { s_bCompetitiveCoop = bCompetitiveCoop; }
-    // match: 0x01506A60
+ // match: 0x01506A60
     static void SetIsAdversarialMP(bool bAdversarialMP) { s_bAdversarialMP = bAdversarialMP; }
-    // match: 0x01651FE0
+ // match: 0x01651FE0
     static void SetIsSinglePlayer(bool bIsSinglePlayer) { s_bIsSinglePlayer = bIsSinglePlayer; }
     static bool IsTeamGameType(unsigned char ucGameType); static void LoadPlayerProfile(const Sniper2_PlayerProfile &xPlayerProfile);
-    // match: 0x014E88B0
+ // match: 0x014E88B0
     static Sniper2_PlayerProfile &GetPlayerProfile() { return s_xPlayerProfile; }
     static void UpdatePlayerProfileAtMatchEnd(const Sniper2_PlayerInfo_Stats &xMatchEndStats, float fMatchTime);
     static void AddConsoleCommands();
@@ -120,23 +121,23 @@ public:
     static bool ConsoleCmd_GetNumOfTeams(const bool bHelp);
     static bool ConsoleCmd_DisplayLevelName(const bool bHelp);
     static bool ConsoleCmd_IsCampaign(const bool bHelp);
-    // match: 0x015D2110
+ // match: 0x015D2110
     static bool ShouldMoveTestsVolumesBeRendered() { return s_bShowMoveTestsVolumes; }
     static void SetRenderTestVolumes(bool);
     static bool UseSpectatorCamera() { return s_bSpectatorCamera; }
     static bool UseKillCamera() { return s_bKillCamera; }
-    // match: 0x0166BCA0
+ // match: 0x0166BCA0
     static bool UseBulletCamera() { return s_bBulletCamera; }
     static bool GetFriendlyFire() { return s_bFriendlyFire; }
     static void SetFriendlyFire(bool bFire) { s_bFriendlyFire = bFire; }
     static bool GetIsGameEnding() { return s_bGameEnding; }
     static void SetIsGameEnding(bool bGameEnding) { s_bGameEnding = bGameEnding; }
     static bool GetIsChallengeMode() { return s_bChallengeMode; }
-    // match: 0x015071F0
+ // match: 0x015071F0
     static void SetIsChallengeMode(bool bChallengeMode) { s_bChallengeMode = bChallengeMode; }
     static bool IsWindEnabled() { return s_bUseWind; }
     static void SetWindEnabled(bool bUseWind) { s_bUseWind = bUseWind; }
-    // match: 0x01458750
+ // match: 0x01458750
     static bool IsGlintEnabled() { return s_bGlintEnabled; }
     static unsigned int GetWindStrength() { return s_uWindStrength; }
     static void SetWindStrength(unsigned int uWindStrength);
@@ -148,11 +149,11 @@ public:
     static void SetDifficultyBPWeapon(unsigned int uBPHash);
     static void SetDifficultyBPTactical(unsigned int uBPHash);
     static void SetDifficultyBPAI(unsigned int uBPHash);
-    // match: 0x01506CF0
+ // match: 0x01506CF0
     static unsigned int GetDifficultyBPHash() { return s_uDiffBPHash; }
     static const Asura_Blueprint *GetDifficultyBPWeapon() { return s_pxDiffBPWeapon; }
     static const Asura_Blueprint *GetDifficultyBPTactical() { return s_pxDiffBPTactical; }
-    // match: 0x0144BCC0
+ // match: 0x0144BCC0
     static const Asura_Blueprint *GetDifficultyBPAI() { return s_pxDiffBPAI; }
     static float GetDifficultyGlintDelay();
     static const Asura_ControlMapping *GetMenuControlMapping(unsigned int &uControlID, unsigned int &uCurrentControllerIndex);

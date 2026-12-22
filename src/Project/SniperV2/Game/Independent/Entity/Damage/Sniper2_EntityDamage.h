@@ -3,10 +3,10 @@
 // vtable: 0x019DD828
 class Sniper2_EntityDamage {
 public:
-    Sniper2_EntityDamage();
-    unsigned int GetAttackerGuid() const;
-
-
+    // match: 0x01530CB0
+    Sniper2_EntityDamage() {}
+    // match: 0x01534A60
+    unsigned int GetAttackerGuid() const { return m_uAttackerGuid; }
 
 
 

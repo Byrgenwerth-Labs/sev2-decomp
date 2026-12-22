@@ -299,12 +299,12 @@ public:
     static float GetNearClip() { return s_pxCurrentCamera->m_fNearClip; }
     static bool HasNearClipChanged(const float);
     static bool HasFarClipChanged(const float);
-    static float GetHorizontalFieldOfView();
+    // match: 0x00F80BE0
+    static float GetHorizontalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewX * 2.0f; }
     // match: 0x00B82960
     static float GetVerticalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewY * 2.0f; }
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
-
     // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
     // match: 0x01145570
@@ -396,7 +396,7 @@ public:
     static bool IsSphereInFrustum(const Asura_Vector_3 &, const float);
     static bool IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &, const float, unsigned int);
     static bool IsAABBInFrustum(const Asura_Bounding_Box &, unsigned int &, unsigned int);
-    static bool IsAABBInFrustum(const Asura_Bounding_Box &);
+    static bool IsAABBInFrustum(const Asura_Bounding_Box &xAABB);
     static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
 
     static void GetUpVector(Asura_Vector_3 &);
@@ -503,8 +503,6 @@ public:
 
 
 
-
-
     // match: 0x00C11A50
     static float GetPhysicalScreenAspectRatio() { return s_fPhysicalScreenXOverYAspectRatio; }
     // match: 0x00F80D70
@@ -517,8 +515,10 @@ public:
     static void GetInvViewMatrix(Asura_AMatrix4x4 &);
     static void GetProjectionMatrix(Asura_AMatrix4x4 &);
     static void GetInvProjectionMatrix(Asura_AMatrix4x4 &);
-    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings.m_xRegion.MinX = s_pxCurrentCamera->m_xHDRSettings.m_xRegion.MinX; }
-    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings.m_xRegion.MinX = xSettings.m_xRegion.MinX; }
+    // match: 0x00D41960
+    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings = s_pxCurrentCamera->m_xHDRSettings; }
+    // match: 0x00D417C0
+    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings = xSettings; }
     static void AddConsoleVars();
     static void DebugRender();
 private:
@@ -649,6 +649,27 @@ inline bool Asura_Camera::IsAABBInFrustum(const Asura_Bounding_Box &xAABB, unsig
 
         uPlaneBit += uPlaneBit;
         ++uPlaneIndex;
+    }
+
+    return true;
+}
+
+// match: 0x00E5FF70
+inline bool Asura_Camera::IsAABBInFrustum(const Asura_Bounding_Box &xAABB)
+{
+    const Asura_Frustum_Planes *pxPlanes = GetFrustumPlanes();
+    Asura_Vector_3 xCentre = xAABB.CalculateCentre();
+    Asura_Vector_3 xHalfDiagonal = xAABB.GetMax() - xCentre;
+
+    const unsigned int uNumberOfPlanes = 5;
+    for (unsigned int uPlaneIndex = 0; uPlaneIndex < uNumberOfPlanes; ++uPlaneIndex)
+    {
+        const Asura_Frustum_Planes::Plane ePlane = static_cast<Asura_Frustum_Planes::Plane>(uPlaneIndex);
+        const float fCentreProjection = pxPlanes->GetPlaneConstant(ePlane) - xCentre * pxPlanes->GetPlaneNormal(ePlane);
+
+        const float fDiagonalProjection = xHalfDiagonal * pxPlanes->GetAbsPlaneNormal(ePlane);
+
+        if (fCentreProjection + fDiagonalProjection < 0.0f) { return false; }
     }
 
     return true;

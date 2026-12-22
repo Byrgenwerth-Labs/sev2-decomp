@@ -1340,8 +1340,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestUnion() {
         xCharExpRes.GetBegin(), xCharExpRes.GetEnd(), xCharRes.GetBegin(), xCmp
         ));
 }
-
 // match: 0x012726E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename CollectionType, typename KeyType>
 void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIncludes() {
     int aiInt1[] = { 1, 3, 5, 7, 9, 11 };

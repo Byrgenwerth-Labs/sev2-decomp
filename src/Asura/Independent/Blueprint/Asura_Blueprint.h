@@ -283,15 +283,15 @@ private:
 
 
 
+template <typename T> T Asura_Blueprint_ReadValue(const Asura_Value &xValue);
 
 
-
-
-
-
-
-
-
+// match: 0x00E26670
+template <>
+inline int Asura_Blueprint_ReadValue<int>(const Asura_Value &xValue) { return xValue.GetIntValue(); }
+// match: 0x00E1C830
+template <>
+inline unsigned int Asura_Blueprint_ReadValue<unsigned int>(const Asura_Value &xValue) { return xValue.GetHashIDValue(); }
 
 
 
@@ -411,6 +411,36 @@ public:
     // match: 0x00C038E0
     virtual void EndEnumeration(const bool bSuccess) {}
 };
+template <typename T>
+class Asura_Blueprint_ParameterEnumerator_FillCollectionVector : public Asura_Blueprint_ParameterEnumerator_ByHash {
+public:
+    // match: 0x00E1C670
+    Asura_Blueprint_ParameterEnumerator_FillCollectionVector(Asura_Collection_Vector<T> &xCollection) : m_xCollection(xCollection)
+    {
+    }
+    virtual ~Asura_Blueprint_ParameterEnumerator_FillCollectionVector() {}
+    // match: 0x00E1C740
+    virtual void BeginEnumeration() {}
+    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue)
+    {
+        T tValue = Asura_Blueprint_ReadValue<T>(xValue);
+        if (m_xCollection.IsIndexValid(uIndex))
+        {
+            T &tData = m_xCollection[uIndex];
+            tData = tValue;
+            return true;
+        }
+        else
+        {
+
+            return m_xCollection.PushBack(tValue);
+        }
+    }
+    virtual void EndEnumeration(const bool bSuccess) {}
+private:
+    Asura_Collection_Vector<T> &m_xCollection;
+};
+
 
 // pdbx: 0x1A07, 4 bytes
 class Asura_BPP_Enumerator {
@@ -420,36 +450,6 @@ public:
     virtual void Enumerate(const Asura_Parameter &xParam) = 0;
     virtual void EndEnumeration() = 0;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -691,20 +691,20 @@ private:
 
 
 
+// match: 0x00E1C4D0
+template <typename T>
+unsigned int Asura_Blueprint::EnumerateParamsIntoCollection(const unsigned int uBaseHash, const unsigned int uNumDigits, Asura_Collection_Vector<T> &xCollection) const
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    unsigned int uNumValues = CountEnumeratedParameters(uBaseHash, uNumDigits);
+    if (uNumValues > 0)
+    {
+        xCollection.Reserve(uNumValues);
+        Asura_Blueprint_ParameterEnumerator_FillCollectionVector<T> xEnumerator(xCollection);
+        uNumValues = EnumerateParameters(uBaseHash, uNumDigits, xEnumerator);
+    }
+    return uNumValues;
+}
 
 
 

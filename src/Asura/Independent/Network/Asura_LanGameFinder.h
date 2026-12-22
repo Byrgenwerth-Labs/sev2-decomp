@@ -4,6 +4,32 @@
 
 struct Asura_NetAddress;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x1828A, 1 bytes
 class Asura_LanGameFinder {
 public:
@@ -11,7 +37,8 @@ public:
     static void ProcessEnumHostsRequest(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, unsigned int uDataLength);
     static void SendEnumHostsResponse(Asura_NetAddress xAddress, unsigned short usPort);
     static void ProcessEnumHostsResponse(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, int iDataSize);
-    static void SetRequestedServerSessionID(unsigned int uServerSessionID);
+    // match: 0x010C5F90
+    static void SetRequestedServerSessionID(unsigned int uServerSessionID) { s_uServerSessionID = uServerSessionID; }
 private:
     static unsigned int s_uServerSessionID;
 };

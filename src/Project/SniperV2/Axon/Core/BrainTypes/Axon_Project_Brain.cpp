@@ -434,9 +434,9 @@ Axon_Project_Brain::Axon_Project_Brain(Sniper2_Actor_BrainInterface &xOwnerInter
 
     m_xCollisionAvoider.SetBrain(this);
 }
+
 // match: 0x0144A110
-Axon_Project_Brain::~Axon_Project_Brain()
-{
+Axon_Project_Brain::~Axon_Project_Brain() {
     if (m_pxKnowledgeSystem) {
 
         delete m_pxKnowledgeSystem;
@@ -2101,9 +2101,9 @@ Asura_String Axon_Project_Brain::GetBehaviourName(const unsigned int uBehaviourT
 }
 
 #include "Core/Asura_MemoryManagement_DebugOff.h"
+
 // match: 0x01450450
-Axon_Behaviour *Axon_Project_Brain::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory)
-{
+Axon_Behaviour *Axon_Project_Brain::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory) {
     switch (uBehaviourType) {
 
 
@@ -3193,8 +3193,8 @@ void Axon_Project_Brain::GetAISniperNearMissPosition(const Sniper2_ServerEntity_
         }
     }
 }
+
 // match: 0x01455E60
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Axon_Project_Brain::GetAISniperHitTargetProbabilityAtDistance(const float fDistanceToTarget) const {
     if (m_pxAISniperHitProbabilityDistanceGraph) {
 
@@ -4618,8 +4618,8 @@ bool Axon_Project_Brain::SetProperty(const unsigned int uProperty, const Asura_A
     }
 
 }
-
 // match: 0x0145B2C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Project_Brain::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);

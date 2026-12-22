@@ -119,8 +119,8 @@ private:
 
 
 
-
 // match: 0x00DD7E50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T, typename TPosition, int DIM>
 template <typename AF>
 void Asura_KDTree<T, TPosition, DIM>::Create(AF &xAccessFunctor)

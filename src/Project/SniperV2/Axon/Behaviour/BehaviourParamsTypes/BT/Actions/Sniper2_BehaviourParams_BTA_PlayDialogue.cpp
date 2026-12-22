@@ -1,8 +1,8 @@
 #include "Sniper2_BehaviourParams_BTA_PlayDialogue.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Enum_Wrapper.h"
-
 
 
 
@@ -69,6 +69,9 @@ void Sniper2_BehaviourParams_BTA_PlayDialogue::ReadFromChunkStream(Asura_Chunk_S
         m_xDialogueTypeValue.ReadFromChunkStream(xStream);
     }
 }
+
+
+
 // match: 0x014B0750
 void Sniper2_BehaviourParams_BTA_PlayDialogue::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

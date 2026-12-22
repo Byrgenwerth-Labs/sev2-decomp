@@ -1260,9 +1260,9 @@ void Sniper2_Animation_BodyRig::StopTurnAnim()
         }
     }
 }
+
 // match: 0x014DCB00
-void Sniper2_Animation_BodyRig::UpdateBlinking()
-{
+void Sniper2_Animation_BodyRig::UpdateBlinking() {
     m_fBlinkTimer -= Asura_Timers::GetGameTimeSlice();
     switch (m_eBlinkState) {
 

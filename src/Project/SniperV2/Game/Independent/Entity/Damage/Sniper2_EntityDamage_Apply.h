@@ -3,26 +3,26 @@
 #include "Entity/Damage/Sniper2_EntityDamage.h"
 
 class Asura_Vector_3;
-
-// pdbx: 0xB0DC, 72 bytes, vtable 0x019DE254
+// vtable: 0x019DE254
 class Sniper2_EntityDamage_ApplyDirectional : public Sniper2_EntityDamage {
     friend class Sniper2_EntityDamage_Messages;
 public:
-    void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const;
-    void GetDirection(Asura_Vector_3 &xDirection) const;
-    void GetNormal(Asura_Vector_3 &xNormal) const;
-    unsigned int GetCollisionTypeHash() const;
+    // match: 0x01534AA0
+    void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const { xPointOfImpact = m_xPointOfImpact; }
+    // match: 0x01534B00
+    void GetDirection(Asura_Vector_3 &xDirection) const { xDirection = m_xDirection; }
+    // match: 0x01534B60
+    void GetNormal(Asura_Vector_3 &xNormal) const { xNormal = m_xNormal; }
+    // match: 0x01534BC0
+    unsigned int GetCollisionTypeHash() const { return m_uCollisionTypeHash; }
 protected:
     /* 0x0020 */ Asura_Vector_3 m_xPointOfImpact;
     /* 0x002C */ Asura_Vector_3 m_xDirection;
     /* 0x0038 */ Asura_Vector_3 m_xNormal;
     /* 0x0044 */ unsigned int m_uCollisionTypeHash;
-    Sniper2_EntityDamage_ApplyDirectional();
+    // match: 0x01530C20
+    Sniper2_EntityDamage_ApplyDirectional() {}
     Sniper2_EntityDamage_ApplyDirectional(const Sniper2_EntityDamage_ApplyDirectional &);
-
-
-
-
 
 
 
@@ -80,12 +80,12 @@ public:
     typedef Sniper2_EntityDamage PARENT;
 };
 
-// pdbx: 0xB0F2, 116 bytes, vtable 0x019DE250
+// vtable: 0x019DE250
 class Sniper2_EntityDamage_ApplyToEntity : public Sniper2_EntityDamage_ApplyDirectional {
     friend class Sniper2_Message_EntityDamage_ApplyToEntity;
 public:
-    Sniper2_EntityDamage_ApplyToEntity();
-
+    // match: 0x01530BC0
+    Sniper2_EntityDamage_ApplyToEntity() {}
 
 
 
@@ -150,9 +150,6 @@ public:
 
 
 
-
-
-
     // match: 0x016057D0
     Sniper2_EntityDamage_ApplyToEntity &operator=(const Sniper2_EntityDamage_ApplyToEntity &xOther)
     {
@@ -169,21 +166,26 @@ public:
         m_bSilent = xOther.m_bSilent;
         m_bScoped = xOther.m_bScoped;
         m_bHeadshot = xOther.m_bHeadshot;
-
         Sniper2_EntityDamage_ApplyDirectional::operator=(xOther);
         return *this;
     }
     unsigned int GetHitGuid() const;
-    float GetHealth() const;
+    // match: 0x01530DC0
+    float GetHealth() const { return m_fHealth; }
     float GetAmount() const;
-    unsigned int GetSurfaceHash() const;
-    float GetImpulseStrength() const { return m_fImpulseStrength; } // match: 0x01562710
-    int GetBoneID() const { return m_iBoneID; } // match: 0x01562750
+    // match: 0x01534C00
+    unsigned int GetSurfaceHash() const { return m_uSurfaceHash; }
+    // match: 0x01562710
+    float GetImpulseStrength() const { return m_fImpulseStrength; }
+    // match: 0x01562750
+    int GetBoneID() const { return m_iBoneID; }
     int GetPFXAttachBoneID() const;
     unsigned int GetNewDestroyedSkinElementFlags() const;
     unsigned int GetGibbedSkinElementFlags() const;
-    int GetAttachmentID() const;
-    bool GetIsSilent() const { return m_bSilent; } // match: 0x01562FC0
+    // match: 0x01534C40
+    int GetAttachmentID() const { return m_iAttachmentID; }
+    // match: 0x01562FC0
+    bool GetIsSilent() const { return m_bSilent; }
     // match: 0x01563000
     bool GetScoped() const { return m_bScoped; }
     // match: 0x015629B0
@@ -206,8 +208,6 @@ protected:
 public:
     typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
 };
-
-
 
 
 
@@ -269,19 +269,18 @@ protected:
 public:
     typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
 };
-
-// pdbx: 0xB117, 80 bytes, vtable 0x019DE258
+// vtable: 0x019DE258
 class Sniper2_EntityDamage_ApplyExit_ToEntity : public Sniper2_EntityDamage_ApplyDirectional {
     friend class Sniper2_Message_EntityDamage_ApplyExit_ToEntity;
 public:
-    Sniper2_EntityDamage_ApplyExit_ToEntity();
+    // match: 0x01530EC0
+    Sniper2_EntityDamage_ApplyExit_ToEntity() {}
     // match: 0x016D4840
     Sniper2_EntityDamage_ApplyExit_ToEntity(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uHitGuid, const unsigned int uSurfaceHash, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uCollisionType, const unsigned int uParentGuid, unsigned int uDamageTicket)
         : Sniper2_EntityDamage_ApplyDirectional(uTypeHash, uWeaponBPHash, 0.0f, uFromGuid, fTimeStamp, xPointOfImpact, xDirection, xNormal, uCollisionType, uParentGuid, uDamageTicket), m_uHitGuid(uHitGuid), m_uSurfaceHash(uSurfaceHash)
     {
     }
     Sniper2_EntityDamage_ApplyExit_ToEntity(const Sniper2_EntityDamage_ApplyExit_ToEntity &);
-
 
 
 
@@ -331,7 +330,8 @@ public:
         return *this;
     }
     unsigned int GetHitGuid() const;
-    unsigned int GetSurfaceHash() const;
+    // match: 0x01534E30
+    unsigned int GetSurfaceHash() const { return m_uSurfaceHash; }
 protected:
     /* 0x0048 */ unsigned int m_uHitGuid;
     /* 0x004C */ unsigned int m_uSurfaceHash;

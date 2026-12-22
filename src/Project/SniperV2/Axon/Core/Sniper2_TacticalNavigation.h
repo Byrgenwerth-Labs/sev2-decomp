@@ -1,10 +1,9 @@
 #pragma once
 
 #include "Core/Asura_SortAndSearch.h"
+#include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
 
 class Asura_Vector_3;
-class Sniper2_ServerEntity_TacticalNode;
-struct TacticalNavData;
 
 // guess: RouteType: read by 170 modules; narrowest common header (170 readers)
 // pdbx: 0xD09E, 4 bytes
@@ -13,6 +12,38 @@ enum RouteType {
     FLANKING_ROUTE = 1,
     MAX_ROUTE_TYPES = 2,
 };
+
+// guess: TacticalNavData: read by 170 modules; narrowest common header (170 readers)
+// pdbx: 0xD7DE, 20 bytes
+struct TacticalNavData {
+    /* 0x0000 */ unsigned int m_uNearestTacticalNode;
+    /* 0x0004 */ unsigned int m_uDestinationTacticalNode;
+    /* 0x0008 */ unsigned int m_uCurrentRouteSegmentIndex;
+    /* 0x000C */ unsigned int m_uRouteLength;
+    /* 0x0010 */ unsigned int *m_puRoute;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0xD56B, 1 bytes
 class Sniper2_TacticalNavigation {
@@ -23,16 +54,22 @@ public:
     static bool GetRouteTo(TacticalNavData &xNavData, Asura_Vector_3 &xStartPosition, Asura_Vector_3 &xDestinationPosition, RouteType eRouteType);
     static bool GetDirectRouteTo(TacticalNavData &xNavData, Asura_Vector_3 &xStartPosition, Asura_Vector_3 &xDestinationPosition);
     static bool GetFlankingRouteTo(TacticalNavData &xNavData, Asura_Vector_3 &xStartPosition, Asura_Vector_3 &xDestinationPosition);
-    static Asura_Vector_3 &GetStartPosition();
+    // match: 0x01444000
+    static Asura_Vector_3 &GetStartPosition() { return s_xStartPosition; }
     static Asura_Vector_3 &GetDestinationPosition();
     static Asura_Vector_3 s_xStartPosition;
     static Asura_Vector_3 s_xDestPosition;
 };
 
+
 // pdbx: 0xD571, 1 bytes
 class Sniper2_TacticalAStar_GenerateNodeHash {
 public:
-    unsigned int operator()(const Sniper2_ServerEntity_TacticalNode &xTacNode) const;
+    // match: 0x01448050
+    unsigned int operator()(const Sniper2_ServerEntity_TacticalNode &xTacNode) const
+    {
+        return xTacNode.GetGuid();
+    }
 };
 
 // guess: SniperV2_TacticalAStarSearch: out-of-line functions in Sniper2_TacticalNavigation.cpp (11)
@@ -57,14 +94,4 @@ private:
     /* 0x003C */ unsigned int m_uDestTacNodeGuid;
     /* 0x0040 */ unsigned int m_uLastSearchLength;
     /* 0x0044 */ RouteType m_eRouteType;
-};
-
-// guess: TacticalNavData: read by 170 modules; narrowest common header (170 readers)
-// pdbx: 0xD7DE, 20 bytes
-struct TacticalNavData {
-    /* 0x0000 */ unsigned int m_uNearestTacticalNode;
-    /* 0x0004 */ unsigned int m_uDestinationTacticalNode;
-    /* 0x0008 */ unsigned int m_uCurrentRouteSegmentIndex;
-    /* 0x000C */ unsigned int m_uRouteLength;
-    /* 0x0010 */ unsigned int *m_puRoute;
 };

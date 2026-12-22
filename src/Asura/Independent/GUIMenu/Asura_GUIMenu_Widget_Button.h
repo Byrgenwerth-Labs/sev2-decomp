@@ -33,7 +33,8 @@ public:
     unsigned int GetButtonFlags() const;
     void SetButtonFlags(unsigned int uButtonFlags);
     unsigned int *GetButtonFlagsAsPtr();
-    bool DoesButtonHaveActionCommands();
+    // match: 0x00F9A530
+    bool DoesButtonHaveActionCommands() { return m_xCommandManager.GetButtonSettingsCount() > 0; }
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     virtual void RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol);
@@ -50,7 +51,6 @@ protected:
 public:
     typedef Asura_GUIMenu_Widget_Base PARENT;
 };
-
 // guess: Asura_GUIMenu_Menu_Widget_Match: read by 2 modules; narrowest common header (8 readers)
 // pdbx: 0xEFBB, 8 bytes
 struct Asura_GUIMenu_Menu_Widget_Match {

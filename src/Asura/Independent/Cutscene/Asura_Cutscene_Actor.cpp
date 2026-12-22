@@ -1498,8 +1498,8 @@ void Asura_ClientCutscene_Actor_Hierarchy::PlayAnimationToPos(int iAnimationID, 
     }
 }
 // match: 0x00D31780
-unsigned int Asura_ClientCutscene_Actor_Hierarchy::PlaySecondaryAnimation(int iAnimationID, float fTime, int iFlags, float fWeight, float fTweenIn, float fTweenOut, bool bAutoRemove, float fAnimDelay)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+unsigned int Asura_ClientCutscene_Actor_Hierarchy::PlaySecondaryAnimation(int iAnimationID, float fTime, int iFlags, float fWeight, float fTweenIn, float fTweenOut, bool bAutoRemove, float fAnimDelay) {
     if (m_pxAnimation == NULL) return 0;
 
     Asura_String xAnimationName = Cutscene->AnimationNames.GetName(iAnimationID);

@@ -165,19 +165,19 @@ public:
     }
 
     Asura_Callback_Wrapper(const Asura_Callback_Base<R> *);
-    Asura_Callback_Wrapper(const Asura_Callback_Base<R> &);
-    Asura_Callback_Wrapper(const Asura_Callback_Wrapper &);
     const Asura_Callback_Wrapper &operator=(const Asura_Callback_Wrapper &);
 
+    // match: 0x00CB3040
+    Asura_Callback_Wrapper(const Asura_Callback_Base<R> &xCallback) {
 
-
-
-
-
-
-
-
-
+        m_pxCallback = NULL;
+        SetCallback(&xCallback);
+    }
+    // match: 0x00CB4350
+    Asura_Callback_Wrapper(const Asura_Callback_Wrapper &xWrapper) {
+        m_pxCallback = NULL;
+        SetCallback(xWrapper.GetCallback());
+    }
 
 
 
@@ -197,8 +197,6 @@ public:
     }
 
     bool operator==(const Asura_Callback_Wrapper &) const;
-    void SetCallback(const Asura_Callback_Base<R> *);
-    const Asura_Callback_Base<R> *GetCallback() const;
 
 
 
@@ -211,11 +209,13 @@ public:
 
 
 
-
-
-
-
-
+    // match: 0x00CB3170
+    void SetCallback(const Asura_Callback_Base<R> *pxCallback) {
+        MakeNull();
+        m_pxCallback = pxCallback && !pxCallback->IsNull() ? pxCallback->Clone() : NULL;
+    }
+    // match: 0x00CB43C0
+    const Asura_Callback_Base<R> *GetCallback() const { return m_pxCallback; }
     // match: 0x013C1D10
     bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
     // match: 0x00F5A820
@@ -682,32 +682,32 @@ private:
 
 
 
+// match: 0x00CB1160
+template<class R>
+inline Asura_Callback_Void<R>::Asura_Callback_Void(CallbackFnPtr pFnPtr) : Asura_Callback_Base<R>(ASURA_CT_V), m_pCallbackFnPtr(pFnPtr) {
+}
+
+// match: 0x00CB11D0
+template<class R>
+inline Asura_Callback_Base<R> *Asura_Callback_Void<R>::Clone() const {
+    return new(__FILE__, __LINE__, 0) Asura_Callback_Void<R>(m_pCallbackFnPtr);
+}
+// match: 0x00CB1280
+template<class R>
+inline Asura_Callback_Base<R> *Asura_Callback_Void<R>::Clone(void *pMemory) const {
+    return new(pMemory) Asura_Callback_Void<R>(m_pCallbackFnPtr);
+
+}
+// match: 0x00CB1320
+template<class R> inline R Asura_Callback_Void<R>::Execute() const { return m_pCallbackFnPtr(); }
+// match: 0x00CB1380
+template<class R> inline bool Asura_Callback_Void<R>::IsNull() const { return m_pCallbackFnPtr == NULL; }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CB13D0
+template<class R> inline unsigned int Asura_Callback_Void<R>::GetSize() const { return sizeof(*this); }
 
 
 

@@ -39,11 +39,16 @@ public:
         m_xCurrent = m_xInitial;
         m_xActual = m_xInitial;
     }
-    void SetInitial(const Asura_Matrix_3x3 &xInitial);
-    void SetFinal(const Asura_Quat &xFinal);
-    void SetFinal(const Asura_Matrix_3x3 &xFinal);
-    void SetSingularityHintAxis(const Asura_AVector3 &xAxisLS);
-    void SetDuration(const float fDuration);
+    // match: 0x0159CE00
+    void SetInitial(const Asura_Matrix_3x3 &xInitial) { m_bInitialSet = 1; m_xInitial.FromMatrix(xInitial); m_xCurrent = m_xInitial; m_xActual = m_xInitial; }
+    // match: 0x01538740
+    void SetFinal(const Asura_Quat &xFinal) { m_bFinalSet = true; m_xFinal = xFinal; }
+    // match: 0x0159E610
+    void SetFinal(const Asura_Matrix_3x3 &xFinal) { m_bFinalSet = 1; m_xFinal.FromMatrix(xFinal); }
+    // match: 0x015387C0
+    void SetSingularityHintAxis(const Asura_AVector3 &xAxisLS) { m_bHasSingularityHintAxis = true; m_xSingularityHintAxis = xAxisLS; }
+    // match: 0x01538840
+    void SetDuration(const float fDuration) { m_bDurationBased = true; m_fDuration = fDuration; }
     void SetSpeed(const float);
     void SetHermiteBlend(const bool);
     void SetSnapToFinal(const bool);
@@ -52,7 +57,8 @@ public:
     bool IsSpeedBased() const;
     // match: 0x00E4C930
     bool IsHermiteBlend() const { return static_cast<bool>(m_bHermiteBlend); }
-    void SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::MovementOffsetOperation eOperation);
+    // match: 0x015388B0
+    void SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::MovementOffsetOperation eOperation) { m_eMovementOffsetOperation = eOperation; }
     // match: 0x00E4E470
     // Asura_MoveData_OrientationInterpolation::GetMovementOffsetOperation
     Asura_MoveData_OrientationInterpolation::MovementOffsetOperation GetMovementOffsetOperation() const { return static_cast<MovementOffsetOperation>(m_eMovementOffsetOperation); }

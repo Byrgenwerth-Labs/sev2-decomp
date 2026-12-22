@@ -5,7 +5,6 @@
 
 class Asura_Chat_Text_Data;
 class Sniper2_ClientEntity_PlayerInfo;
-template <typename T1, typename T2> class Sniper2_Message_Queue;
 
 // guess: SNIPER2_DEATH_TYPE: read by 26 modules; narrowest common header (26 readers)
 // pdbx: 0xF9F7, 4 bytes
@@ -21,6 +20,88 @@ enum SNIPER2_DEATH_TYPE {
     SNIPER2_NUM_DEATH_TYPES = 8,
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: class template (3 instances in PDB)
+template <typename T1, typename T2>
+class Sniper2_Message_Queue {
+public:
+
+    // match: 0x017B3030
+    Sniper2_Message_Queue() : m_uFront(0), m_uBack(0), m_uSize(0) {}
+
+    void PushBackForce(const T2 &);
+    bool PopBack();
+    void PushFrontForce(const T2 &);
+    bool PopFront();
+    void Clear();
+    T2 *GetBack();
+    const T2 *GetBack() const;
+    T2 *GetFront();
+    const T2 *GetFront() const;
+    T2 *GetOrderedData(unsigned int);
+
+
+
+
+
+
+
+    // match: 0x017B30B0
+    unsigned int GetSize() const { return m_uSize; }
+    // match: 0x017B30F0
+    unsigned int GetCapacity() const { return m_xMessageBuffer.GetCapacity(); }
+    // match: 0x017B42F0
+    bool IsEmpty() const { return m_uSize == 0; }
+    // match: 0x017B4340
+    bool IsFull() const { return m_uSize == GetCapacity(); }
+private:
+    void Increment(unsigned int &) const;
+    void Decrement(unsigned int &) const;
+    /* 0x0000 */ unsigned int m_uFront;
+    /* 0x0004 */ unsigned int m_uBack;
+    /* 0x0008 */ unsigned int m_uSize;
+    /* 0x000C */ T1 m_xMessageBuffer;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0xFA15, 1 bytes
 class Sniper2_Multiplayer_GameMessageSystem {
 public:
@@ -30,10 +111,16 @@ public:
     class KilledMessageEntry;
     class MessageEntryIcon {
     public:
-        MessageEntryIcon();
-        MessageEntryIcon(unsigned int uTextureNameHash);
+
+        // match: 0x017B2870
+        MessageEntryIcon() : m_uTextureNameHash(0) { m_xTopLeftUV.Zero(); m_xBottomRightUV.Zero(); }
+        // match: 0x017B4FF0
+        MessageEntryIcon(unsigned int uTextureNameHash) : m_uTextureNameHash(uTextureNameHash) { m_xTopLeftUV.Zero(); m_xBottomRightUV.Zero(); }
+
         MessageEntryIcon(unsigned int, Asura_GUIMenu_UV, Asura_GUIMenu_UV);
-        MessageEntryIcon(unsigned int uTextureNameHash, float fTLu, float fTLv, float fBRu, float fBRv);
+        // match: 0x017B5060
+        MessageEntryIcon(unsigned int uTextureNameHash, float fTLu, float fTLv, float fBRu, float fBRv) : m_uTextureNameHash(uTextureNameHash) { m_xTopLeftUV.u = fTLu; m_xTopLeftUV.v = fTLv; m_xBottomRightUV.u = fBRu; m_xBottomRightUV.v = fBRv; }
+
         void Reset();
         /* 0x0000 */ unsigned int m_uTextureNameHash;
         /* 0x0004 */ Asura_GUIMenu_UV m_xTopLeftUV;
@@ -109,32 +196,4 @@ protected:
     static Asura_Collection_ArrayWrapper<wchar_t,71> s_aswzSpamMessageTempBuffer;
     static Asura_Collection_ArrayWrapper<wchar_t,12> s_aswzExtraInfoTempBuffer;
     static bool s_bInitialised;
-};
-
-// pdbx: class template (3 instances in PDB)
-template <typename T1, typename T2>
-class Sniper2_Message_Queue {
-public:
-    Sniper2_Message_Queue();
-    void PushBackForce(const T2 &);
-    bool PopBack();
-    void PushFrontForce(const T2 &);
-    bool PopFront();
-    void Clear();
-    T2 *GetBack();
-    const T2 *GetBack() const;
-    T2 *GetFront();
-    const T2 *GetFront() const;
-    T2 *GetOrderedData(unsigned int);
-    unsigned int GetSize() const;
-    unsigned int GetCapacity() const;
-    bool IsEmpty() const;
-    bool IsFull() const;
-private:
-    void Increment(unsigned int &) const;
-    void Decrement(unsigned int &) const;
-    /* 0x0000 */ unsigned int m_uFront;
-    /* 0x0004 */ unsigned int m_uBack;
-    /* 0x0008 */ unsigned int m_uSize;
-    /* 0x000C */ T1 m_xMessageBuffer;
 };

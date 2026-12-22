@@ -1,12 +1,12 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Actions/Sniper2_BehaviourParams_BTA_SelectEmergePoint.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Blackboard/Asura_Blackboard_System.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Any_Type.h"
 #include "Core/Asura_Hash.h"
 #include "Core/Asura_Maths.h"
 #include "Network/Asura_GUID.h"
-
 
 
 

@@ -1054,43 +1054,43 @@ bool Asura_Chunk_Hierarchy_Skin::Process(int iFileHandle) const
     Asura_Hierarchy_Skin *pxSkin = Process(xStream, NULL, true);
     return pxSkin != NULL;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00C2ED60
 // stop: VC9 -ZI temp layout ($T id mod 1024) cyclic shift on 6 new/delete temps (-0x380..-0x344)
 Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xStream, Asura_Hierarchy_Skin *pxPreAllocatedSkin, bool bConvertMaterialIDs) const
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {
 
 
@@ -1100,20 +1100,32 @@ Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xS
 
 
     ASURA_ASSERT(Version >= 4, "");
-
     Asura_Hierarchy_Skin *pxSkin;
     char szSkinName[100];
+
     xStream.ReadString(szSkinName, 100u);
+
+
+
+
+
+
+
+
 
     if (pxPreAllocatedSkin != NULL)
     {
+
         pxSkin = pxPreAllocatedSkin;
         pxSkin->Name = szSkinName;
         pxSkin->m_uNameHashID = Asura_GetHashID(pxSkin->Name.GetString());
     }
+
     else
     {
+
         bool bSuccess = Asura_Animation_System::NewSkin(szSkinName, pxSkin);
+
         if (!bSuccess)
         {
             return NULL;
@@ -1122,85 +1134,116 @@ Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xS
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERTF(NumberOfBones <= ASURA_MAX_NO_OF_BONES_PER_MODEL, "Skin %s has %d bones. Fix this model or increase ASURA_MAX_NO_OF_BONES_PER_MODEL for your project. MEMORY WILL NOW BE GETTING TRASHED.", szSkinName, NumberOfBones);
 
     pxSkin->Initialise(NumberOfVertices, NumberOfBones);
 
+
     if (NumberOfVertices != 0)
     {
+
+
+
+
+
+
+
+
+
         if (Flags & ChunkFlag_NoIndependentSkinData)
         {
 
 
 
 
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERTF(!Asura_PlatformHierarchy_NeedIndependentSkinData() || pxPreAllocatedSkin, "Skin '%s' doesn't contain the tools vertex data", szSkinName);
-        }
-        else if (Asura_PlatformHierarchy_NeedIndependentSkinData())
-        {
-            xStream.Read(NumberOfVertices * sizeof(Asura_Hierarchy_Skin_Vertex), pxSkin->VertexData);
-
-            Asura_Hierarchy_Skin_Vertex *destPtr = pxSkin->VertexData;
-            for (int i = 0; i < NumberOfVertices; ++i)
-            {
-                int mostImportant = 0;
-                for (int b = 1; b < 4; ++b)
-                {
-                    if (destPtr->Weight[b] == -1.0f)
-                    {
-                        break;
-                    }
-                    if (destPtr->Weight[b] > destPtr->Weight[mostImportant])
-                    {
-                        mostImportant = b;
-                    }
-                }
-                if (mostImportant != 0)
-                {
-                    int tempBoneID = destPtr->BoneID[0];
-                    float tempWeight = destPtr->Weight[0];
-                    Asura_Vector_3 tempOffset(destPtr->Offset[0]);
-
-                    destPtr->BoneID[0] = destPtr->BoneID[mostImportant];
-                    destPtr->Weight[0] = destPtr->Weight[mostImportant];
-                    destPtr->Offset[0] = destPtr->Offset[mostImportant];
-
-                    destPtr->BoneID[mostImportant] = static_cast<short>(tempBoneID);
-                    destPtr->Weight[mostImportant] = tempWeight;
-                    destPtr->Offset[mostImportant] = tempOffset;
-                }
-                ++destPtr;
-            }
         }
         else
         {
-            xStream.Skip(NumberOfVertices * sizeof(Asura_Hierarchy_Skin_Vertex));
+            if (Asura_PlatformHierarchy_NeedIndependentSkinData())
+            {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                xStream.Read(NumberOfVertices * sizeof(Asura_Hierarchy_Skin_Vertex), pxSkin->VertexData);
+
+
+                Asura_Hierarchy_Skin_Vertex *destPtr = pxSkin->VertexData;
+                for (int i = 0; i < NumberOfVertices; ++i)
+                {
+
+                    int mostImportant = 0;
+                    for (int b = 1; b < 4; ++b)
+                    {
+                        if (destPtr->Weight[b] == -1.0f) break;
+                        if (destPtr->Weight[b] > destPtr->Weight[mostImportant])
+                        {
+                            mostImportant = b;
+                        }
+                    }
+                    if (mostImportant != 0)
+                    {
+                        int tempBoneID = destPtr->BoneID[0];
+                        float tempWeight = destPtr->Weight[0];
+                        Asura_Vector_3 tempOffset(destPtr->Offset[0]);
+
+                        destPtr->BoneID[0] = destPtr->BoneID[mostImportant];
+                        destPtr->Weight[0] = destPtr->Weight[mostImportant];
+                        destPtr->Offset[0] = destPtr->Offset[mostImportant];
+
+                        destPtr->BoneID[mostImportant] = static_cast<short>(tempBoneID);
+                        destPtr->Weight[mostImportant] = tempWeight;
+                        destPtr->Offset[mostImportant] = tempOffset;
+                    }
+
+                    ++destPtr;
+                }
+            }
+            else
+            {
+
+
+
+
+
+
+
+
+
+
+                xStream.Skip(NumberOfVertices * sizeof(Asura_Hierarchy_Skin_Vertex));
+            }
         }
     }
 
+
+
+
     xStream.Read(NumberOfBones * sizeof(int), pxSkin->ParentBone);
+
+
     xStream.Read(NumberOfBones * 28, pxSkin->BoneRestPose);
 
     if (Version >= 10)
@@ -1209,192 +1252,165 @@ Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xS
         xStream >> bAutoGenerateLOSCollisionMesh;
     }
 
+
+
+
+
     if (Flags & ChunkFlag_HasSectionArray)
     {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         pxSkin->SectionData = (pxSkin->NumberOfBones > 0) ? new Asura_Hierarchy_Section[pxSkin->NumberOfBones] : NULL;
+
         for (int i = 0; i < pxSkin->NumberOfBones; ++i)
         {
             char szSectionName[200];
             xStream.ReadString(szSectionName, 200u);
+
+
+
+
+
+
+
             if (Version >= 10)
             {
                 bool bManualCollisionMesh;
                 xStream >> bManualCollisionMesh;
             }
             int iSize;
+
+
+
+
+
+
+
+
+
+
+
+
+
             xStream >> iSize;
+
             if (iSize != 0)
             {
                 int iCollisionMeshVersion;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 pxSkin->SectionData[i].m_pxLOSMesh = new Asura_CollisionMesh;
                 pxSkin->SectionData[i].m_pxLOSMesh->ReadFromChunkStream(xStream, bConvertMaterialIDs, &iCollisionMeshVersion);
             }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         }
     }
 
     pxSkin->CalculateRestPose();
 
-    if (Version >= 5 && (Flags & ChunkFlag_HasCollisionBB))
+    if (Version >= 5)
     {
-        Asura_Bounding_Box xBB;
-        xStream >> xBB;
-        pxSkin->SetCollisionBB(xBB);
+        if (Flags & ChunkFlag_HasCollisionBB)
+        {
+            Asura_Bounding_Box xBB;
+            xStream >> xBB;
+            pxSkin->SetCollisionBB(xBB);
+        }
     }
 
-    if (Version >= 6 && (Flags & ChunkFlag_HasCollisionMesh))
+    if (Version >= 6)
     {
-        int iCollisionChunkSize = 0;
-        xStream >> iCollisionChunkSize;
+        if (Flags & ChunkFlag_HasCollisionMesh)
+        {
+
+            int iCollisionChunkSize = 0;
+            xStream >> iCollisionChunkSize;
 
 
+            Asura_CollisionMesh *pxCollMesh = new Asura_CollisionMesh;
+            pxCollMesh->ReadFromChunkStream(xStream, bConvertMaterialIDs, NULL);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        Asura_CollisionMesh *pxCollMesh = new Asura_CollisionMesh;
-        pxCollMesh->ReadFromChunkStream(xStream, bConvertMaterialIDs, NULL);
-        pxSkin->SetCollisionMesh(pxCollMesh);
+            pxSkin->SetCollisionMesh(pxCollMesh);
+        }
     }
 
     if (Version >= 7)
     {
-
-
         pxSkin->m_piMirroredBone = (pxSkin->NumberOfBones > 0) ? new int[pxSkin->NumberOfBones] : NULL;
         xStream.Read(NumberOfBones * sizeof(int), pxSkin->m_piMirroredBone);
     }
 
+
+
+
+
+
+
     if ((Flags & ChunkFlag_HasInitialRestPose) && Version >= 8)
     {
+
+
+
+
         xStream.Skip(NumberOfBones * 28);
     }
 
+
     if ((Flags & ChunkFlag_HasBoneSortKey) && Version >= 9)
     {
+
+
+
+
         xStream.Skip(NumberOfBones * sizeof(int));
     }
+
 
     if (Version >= 11)
     {
@@ -1404,25 +1420,24 @@ Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xS
     if ((Flags & ChunkFlag_HasBoneHashIDs) && Version >= 12)
     {
         xStream >> pxSkin->m_uBoneHierarchyHash;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         pxSkin->m_puBoneIDs = (pxSkin->NumberOfBones > 0) ? new unsigned int[pxSkin->NumberOfBones] : NULL;
         xStream.Read(pxSkin->NumberOfBones * sizeof(unsigned int), pxSkin->m_puBoneIDs);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     if (Version >= 13)
     {
@@ -1449,21 +1464,6 @@ Asura_Hierarchy_Skin *Asura_Chunk_Hierarchy_Skin::Process(Asura_Chunk_Stream &xS
 
     return pxSkin;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

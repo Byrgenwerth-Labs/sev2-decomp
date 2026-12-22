@@ -84,17 +84,17 @@ public:
     virtual const Asura_Hierarchy_Anim *GetHierarchyAnim() const; // vtable +0x34
     const Asura_Hierarchy_Skin *GetHierarchySkin() const;
 
-
     // match: 0x00E48DD0
     virtual void SetAnimHash(const unsigned int uHash) { m_uAnimHash = uHash; } // vtable +0x38
-    void SetAnimFlags(const unsigned int uFlagsToSet);
-    void ClearAnimFlags(const unsigned int uFlagsToClear);
-    void SetAnimPriority(const unsigned int uPriority);
-    void SetControllerGroupHash(const unsigned int uHash);
-    void SetLeaveAnimAtEnd(const bool bValue);
-    void SetWaitForCompletion(const bool bValue);
-    void SetDontCalculateVelocity(const bool bValue);
-    void SetDontCalculateAngularVelocity(const bool bValue);
+    void SetAnimFlags(const unsigned int uFlagsToSet) { m_uAnimFlags |= uFlagsToSet; }
+    void ClearAnimFlags(const unsigned int uFlagsToClear) { m_uAnimFlags &= ~uFlagsToClear; }
+    void SetAnimPriority(const unsigned int uPriority) { m_uAnimPriority = uPriority; }
+    void SetControllerGroupHash(const unsigned int uHash) { m_uControllerGroupHash = uHash; }
+    // match: 0x01538690
+    void SetLeaveAnimAtEnd(const bool bValue) { m_bLeaveAnimAtEnd = bValue; }
+    void SetWaitForCompletion(const bool bValue) { m_bWaitForCompletion = bValue; }
+    void SetDontCalculateVelocity(const bool bValue) { m_bDontCalculateVelocity = bValue; }
+    void SetDontCalculateAngularVelocity(const bool bValue) { m_bDontCalculateAngularVelocity = bValue; }
     void SetTweenData(const float fTweenInDuration, const float fTweenOutDuration, const bool bAnimatedTween);
     // match: 0x015BBBF0
     void RequestAnimationDuration(const float fAnimDuration) { m_fRequestAnimDuration = fAnimDuration; }
@@ -103,13 +103,13 @@ public:
     void SetParametricTimes(const float fStartTime, const float fEndTime);
     bool IsLooped() const;
     bool IsWaitingForCompletion() const;
-    bool GetLeaveAnimAtEnd() const;
-    bool GetUseAnimatedTween() const;
+    bool GetLeaveAnimAtEnd() const { return m_bLeaveAnimAtEnd; }
+    bool GetUseAnimatedTween() const { return m_bAnimatedTween; }
     unsigned int GetAnimPriority() const;
     virtual float GetParametricTimer() const; // vtable +0x40
-    float GetTweenInDuration() const;
-    float GetTweenOutDuration() const;
-    unsigned int GetAnimHash() const;
+    float GetTweenInDuration() const { return m_fTweenInDuration; }
+    float GetTweenOutDuration() const { return m_fTweenOutDuration; }
+    unsigned int GetAnimHash() const { return m_uAnimHash; }
     unsigned int GetControllerGroupHash() const;
     float GetRequestAnimationDuration() const;
     virtual void UpdateTweenData(); // vtable +0x44
@@ -141,6 +141,58 @@ private:
     Asura_MoveData_Animation &operator=(const Asura_MoveData_Animation &);
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0159F660
+inline void Asura_MoveData_Animation::SetTweenData(const float fTweenInDuration, const float fTweenOutDuration, const bool bAnimatedTween)
+{
+    m_fTweenInDuration = fTweenInDuration;
+    m_fTweenOutDuration = fTweenOutDuration;
+    m_bAnimatedTween = bAnimatedTween;
+}
+// match: 0x015A02D0
+inline void Asura_MoveData_Animation::SetParametricTimes(const float fStartTime, const float fEndTime)
+{
+    m_fParametricStartTime = fStartTime;
+    m_fParametricEndTime = fEndTime;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x01953FC8
 class Asura_MoveData_GS2AnimationTemplate : public Asura_MoveData_Animation {
 public:
@@ -157,63 +209,13 @@ public:
     virtual bool CalculateVelocity(const float fParametricTimer, Asura_AVector3 &xVelocity) const;
     virtual bool CalculateAngularVelocity(const float fParametricTimer, Asura_AVector3 &xAxis, float &fAngle) const;
     virtual float GetAnimationDuration() const;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00E4ABE0
     virtual void SetAnimHash(const unsigned int uHash) { ASURA_ASSERT(false, "SetAnimHash - not applicable to Asura_MoveData_GS2AnimationTemplate"); }
     virtual float GetParametricTimer() const;
-    void SetTemplateTime(const float fTime);
-    const Axon_Gamescene_AnimTemplate_Entry *GetCurrentEntry() const;
+    // match: 0x015386F0
+    void SetTemplateTime(const float fTime) { m_fTemplateTime = fTime; }
+    // match: 0x01538C60
+    const Axon_Gamescene_AnimTemplate_Entry *GetCurrentEntry() const { return m_pxCurrentEntry; }
 private:
     bool PlayAnimForEntry(const Axon_Gamescene_AnimTemplate_Entry &xEntry, const float fTimeRemainder, Asura_Animation &xAnimation);
     /* 0x003C */ Asura_ClientEntity_PhysicalObject &m_xOwner;

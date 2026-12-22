@@ -45,7 +45,8 @@ public:
     void Shutdown();
     void Execute(unsigned int uButtonAcceptType, bool bPlaySoundEffect, Asura_GUIMenu_Widget_Button *pxOwnerButton) const;
     void Execute(unsigned int uButtonAcceptType, int iArgument, bool bPlaySoundEffect) const;
-    unsigned int GetButtonSettingsCount() const;
+    // match: 0x00F9A590
+    unsigned int GetButtonSettingsCount() const { return m_uNumButtonSettings; }
     void SetButtonSettingsCount(unsigned int uAvailableButtonsSettings);
     Asura_GUIMenu_ButtonSettings *GetButtonSettingsData(unsigned int uIndex);
     Asura_GUIMenu_ButtonSettings *GetButtonSettingsDataFromKeyPress(unsigned int uButtonAcceptType);
@@ -55,7 +56,6 @@ public:
     /* 0x0000 */ Asura_GUIMenu_ButtonSettings *m_pxButtonSettings;
     /* 0x0004 */ unsigned int m_uNumButtonSettings;
 };
-
 // guess: Asura_GUIMenu_ButtonSettings: out-of-line functions in Asura_GUIMenu_CommandManager.cpp (7)
 // pdbx: 0xFA61, 16 bytes
 class Asura_GUIMenu_ButtonSettings {

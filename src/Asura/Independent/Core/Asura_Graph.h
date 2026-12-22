@@ -827,46 +827,46 @@ template <typename T> Asura_Graph_Point<T> *Asura_Graph<T>::GetControlPoints() c
     }
     return NULL;
 }
+// match: 0x00D42F20
+template <typename T> T Asura_Graph<T>::GetAverageValue() const
+{
+    ASURA_ASSERT(m_uNumberOfDiscreteSamples, "No samples");
+
+    if (m_uNumberOfDiscreteSamples == 1) {
+
+        return GetDiscreteSample(0);
+    }
 
 
+    T xAverage = (GetDiscreteSample(0) + GetDiscreteSample(m_uNumberOfDiscreteSamples - 1)) * 0.5f;
+    for (unsigned int i = 1; i < m_uNumberOfDiscreteSamples - 1; i++) {
 
+        xAverage += GetDiscreteSample(i);
+    }
+    xAverage /= m_uNumberOfDiscreteSamples - 1;
+    return xAverage;
+}
+// match: 0x01200CD0
+template <typename T> T Asura_Graph<T>::GetMinDiscreteValue(const float fGraphProportion) const
+{
+    ASURA_ASSERT(m_uNumberOfDiscreteSamples > 0, "No samples");
 
+    T tMin = GetDiscreteSample(0);
 
+    const unsigned int uLastSample = Asura_Maths::FloatToInt_Chop((m_uNumberOfDiscreteSamples - 1) * fGraphProportion);
+    for (unsigned int u = 1; u <= uLastSample; u++)
+    {
+        tMin = Asura_Maths::Min<T>(tMin, GetDiscreteSample(u));
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (fGraphProportion < 1.0f)
+    {
+        tMin = Asura_Maths::Min<T>(tMin, GetValueAtTime_Discrete(fGraphProportion));
+    }
+    return tMin;
+}
 // match: 0x00EBD250
-template <typename T>
-T Asura_Graph<T>::GetMaxDiscreteValue(const float fGraphProportion) const
+template <typename T> T Asura_Graph<T>::GetMaxDiscreteValue(const float fGraphProportion) const
 {
     ASURA_ASSERT(m_uNumberOfDiscreteSamples > 0, "No samples");
     T tMax = GetDiscreteSample(0);

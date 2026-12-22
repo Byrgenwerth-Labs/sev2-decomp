@@ -500,10 +500,10 @@ inline void Asura_Vector_2::operator/=(float f)
     x *= fInv;
     y *= fInv;
 }
-
-
-
-
+// match: 0x00FAFA40
+inline bool Asura_Vector_2::operator!=(const Asura_Vector_2 &v) const {
+    return x != v.x || y != v.y;
+}
 
 // match: 0x00F8B050
 inline float Asura_Vector_2::operator*(const Asura_Vector_2 &xOther) const
@@ -798,15 +798,15 @@ inline Asura_Euler_3::Asura_Euler_3(float x0, float y0, float z0)
     z = z0;
 }
 
-
-
-
-
-
-
-// match: 0x01319B30
-inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler)
+// match: 0x00F7FE10
+inline void Asura_Euler_3::operator+=(const Asura_Euler_3 &xEuler)
 {
+    x += xEuler.x;
+    y += xEuler.y;
+    z += xEuler.z;
+}
+// match: 0x01319B30
+inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler) {
     x -= xEuler.x;
     y -= xEuler.y;
     z -= xEuler.z;
@@ -956,21 +956,21 @@ inline void Asura_Quat::Invert()
     y = -y;
     z = -z;
 }
-
-
-
-
-
+// match: 0x00BAAFF0
+inline Asura_Quat Asura_Quat::operator*(float f) const
+{
+    return Asura_Quat(x * f, y * f, z * f, w * f);
+}
 // match: 0x0131BAA0
 inline Asura_Quat Asura_Quat::operator-() const
 {
     return Asura_Quat(-x, -y, -z, -w);
 }
-
-
-
-
-
+// match: 0x00BAB0B0
+inline Asura_Quat Asura_Quat::operator+(const Asura_Quat &q) const
+{
+    return Asura_Quat(x + q.x, y + q.y, z + q.z, w + q.w);
+}
 // match: 0x00BD0300
 inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) const
 {
@@ -982,11 +982,11 @@ inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) 
 
 
 
-
-
-
-
-
+// match: 0x00BBD3E0
+inline float Asura_Quat::MagnitudeSquared() const
+{
+    return (x * x) + (y * y) + (z * z) + (w * w);
+}
 // match: 0x00B3FDF0
 inline void Asura_Quat::ToMatrix(Asura_Matrix_3x3 &m) const
 {
@@ -1147,8 +1147,8 @@ inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
     z = axis.z * s;
     w = Asura_Maths::Cosine(angle);
 }
-
 // match: 0x00B750F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline Asura_Vector_3 Asura_Quat::RotateVector(const Asura_Vector_3 &xPoint) const {
 
 
@@ -1193,11 +1193,11 @@ inline void Asura_Quat::Normalise()
         w *= rm;
     }
 }
-
-
-
-
-
+// match: 0x00BAB2C0
+inline float Asura_Quat::Dot(const Asura_Quat &q2) const
+{
+    return x * q2.x + y * q2.y + z * q2.z + w * q2.w;
+}
 
 // match: 0x00BAAC70
 inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2, float l)
@@ -1242,16 +1242,16 @@ inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2
     Normalise();
 
 }
+// match: 0x00BAD630
+inline void Asura_Quat::NLerp(const Asura_Quat &xInput1, const Asura_Quat &xInput2, float fDist)
+{
 
 
-
-
-
-
-
-
-
-
+    float fCosOmega = xInput1.Dot(xInput2);
+    float fSign = fCosOmega >= 0.0f ? 1.0f : -1.0f;
+    *this = xInput1 * (1.0f - fDist) + xInput2 * (fDist * fSign);
+    Normalise();
+}
 
 
 

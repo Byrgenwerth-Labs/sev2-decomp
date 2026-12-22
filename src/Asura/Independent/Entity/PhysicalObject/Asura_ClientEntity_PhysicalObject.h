@@ -81,10 +81,10 @@ public:
 
     // match: 0x00E10D00
     virtual Asura_Animation *GetAnimation() const { return m_xSkinInstance.GetAnimation(); } // vtable +0x48
-    const Asura_Skin_Instance &GetSkinInstance() const;
+    // match: 0x00E2A870
+    const Asura_Skin_Instance &GetSkinInstance() const { return m_xSkinInstance; }
     // match: 0x00E14FA0
     Asura_Skin_Instance &GetSkinInstance() { return m_xSkinInstance; }
-
 
 
 
@@ -129,12 +129,12 @@ public:
 
 
 
-
-
+    // match: 0x01467FD0
+    const Asura_Movement_System *GetMovementSystem() const { return m_pxMovementSystem; }
     // match: 0x00E10DA0
     virtual bool CanCurrentlyUseMoves() const { return m_pxMovementSystem != NULL; } // vtable +0x60
-    Asura_Movement_System *GetMovementSystem();
-    const Asura_Movement_System *GetMovementSystem() const;
+    // match: 0x00E3DCB0
+    Asura_Movement_System *GetMovementSystem() { return m_pxMovementSystem; }
     virtual const Asura_Vector_3 &GetCurrentPosition() const;
     virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
     virtual void GetCurrentVelocity(Asura_Vector_3 &xVelocity) const;

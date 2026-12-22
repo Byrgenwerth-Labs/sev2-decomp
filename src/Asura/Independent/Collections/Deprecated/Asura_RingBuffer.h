@@ -156,8 +156,6 @@ public:
         m_uRead = 0u;
         m_uFillCount = 0u;
     }
-    T *Alloc();
-    T *Alloc_Overwrite();
 
 
 
@@ -169,30 +167,32 @@ public:
 
 
 
+    // match: 0x01216F00
+    T *Alloc()
+    {
+        ASURA_ASSERT(m_pucBuffer != NULL, "[Asura_RingBuffer::Alloc] - Buffer not created\n");
+
+        if (!IsFull())
+        {
+            T *pNext = reinterpret_cast<T *>(m_pucBuffer) + GetWritePos(); // RULE-EXCEPTION: R4, aligned byte buffer
+            ++m_uFillCount;
+            return pNext;
+        }
+
+        return NULL;
+    }
 
 
+    // match: 0x01216910
+    T *Alloc_Overwrite()
+    {
+        if (IsFull())
+        {
+            Drop(1);
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return Alloc();
+    }
 
 
 

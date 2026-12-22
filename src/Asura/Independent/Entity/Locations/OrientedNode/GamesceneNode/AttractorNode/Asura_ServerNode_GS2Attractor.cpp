@@ -509,8 +509,8 @@ void Asura_ServerNode_GS2Attractor::StopAttractingMe(const unsigned int uAttract
     SetEntityActive(false);
 }
 // match: 0x00DE66B0
-Asura_Entity *Asura_ServerNode_GS2Attractor::Create(const unsigned int uGuid)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_Entity *Asura_ServerNode_GS2Attractor::Create(const unsigned int uGuid) {
     return new Asura_ServerNode_GS2Attractor(AsuraEntityClass_GS2Attractor, uGuid);
 }
 
