@@ -1793,25 +1793,25 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
             m_xCoverMoveDirection = -m_xFacingDir;
             RequestMoveStart(true);
             return;
-
         }
-
-        else if (m_eCoverMoveType != SNIPER2_NONE && bEmergeRequest && !bReloading)
+        else
         {
+            if (m_eCoverMoveType != SNIPER2_NONE && bEmergeRequest && !bReloading)
+            {
 
-            RequestMoveStart(true); return;
-        }
+                RequestMoveStart(true);
+                return;
+            }
+            else if (m_eCoverMoveType == SNIPER2_NONE && eRequestedAim == Sniper2_Actor_InputHandler::AT_BINOCULARS && !bReloading)
+            {
 
-        else if (m_eCoverMoveType == SNIPER2_NONE && eRequestedAim == Sniper2_Actor_InputHandler::AT_BINOCULARS && !bReloading)
-        {
-
-            m_eCoverMoveType = SNIPER2_EXIT_COVER;
-            m_xCoverMoveDirection = Asura_Vector_3(1.0f, 0.0f, 0.0f);
-            m_xCoverMovePosition.Zero();
-            RequestMoveStart(true);
-            xInput.Zero();
-            return;
-
+                m_eCoverMoveType = SNIPER2_EXIT_COVER;
+                m_xCoverMoveDirection = Asura_Vector_3(1.0f, 0.0f, 0.0f);
+                m_xCoverMovePosition.Zero();
+                RequestMoveStart(true);
+                xInput.Zero();
+                return;
+            }
         }
     }
     else if (m_bEmergedFromCover && (!bEmergeRequest || bReloading))
@@ -3627,18 +3627,18 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
                     fAdjustment -= fMoreAdjustment;
                 }
             }
-            else if (m_xOwner.IsPlayer() && eStanceRequested == SNIPER2_INCAPACITATED)
-            {
-
-
-                m_bForceNormalCollisionObject = true;
-            }
             else
             {
-                return false;
+                if (m_xOwner.IsPlayer() && eStanceRequested == SNIPER2_INCAPACITATED)
+                {
+                    m_bForceNormalCollisionObject = true;
+                }
+                else
+                {
+                    return false;
+                }
             }
         }
-
 
         if (!m_bForceNormalCollisionObject)
         {
@@ -5863,18 +5863,18 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
                     {
                         uParamID = 0x209AEBDD;
                     }
-                    else if (eMovementSpeed >= SNIPER2_MOVESPEED_MEDIUM)
-                    {
-
-
-                        uParamID = 0x23F47B12;
-                    }
                     else
                     {
-                        uParamID = 0x4ADB6550;
+                        if (eMovementSpeed >= SNIPER2_MOVESPEED_MEDIUM)
+                        {
+                            uParamID = 0x23F47B12;
+                        }
+                        else
+                        {
+                            uParamID = 0x4ADB6550;
+                        }
                     }
                 }
-
                 else
                 {
                     uParamID = 0x209AEBDD;
