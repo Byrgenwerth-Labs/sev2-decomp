@@ -82,7 +82,7 @@ public:
 
 
 
-
+    // match: 0x0160F320
     static Asura_Hashed_List<Asura_ServerNode_Coverpoint> *GetList() { return &s_xValidCoverpointList; }
     // match: 0x01494C90
     static Asura_ServerNode_Coverpoint *FindEntity(unsigned int uGuid) { return s_xValidCoverpointList.FindEntity(uGuid); }
