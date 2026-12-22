@@ -87,8 +87,8 @@ void Asura_ServerEntity_VolumeTrigger::MakeCreateMessage(unsigned int uRequestin
 
 
 
+
 // match: 0x00E90F30
-// stop: 1-byte codegen diff (neg/sbb/add vs sete/movzx on unsigned bitfield bool compare)
 bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
 {
     if (m_bHasAlreadyTriggered)
@@ -98,7 +98,7 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
 
     const unsigned int uOccupierGuid = GetOccupierGuid();
     const bool bVolumeOccupied = (uOccupierGuid != 999u);
-    if (bVolumeOccupied == !m_bTriggerOnNotOccupied)
+    if (bVolumeOccupied == bool(!m_bTriggerOnNotOccupied))
     {
         m_bHasAlreadyTriggered = 1;
         m_uTriggeringGuid = uOccupierGuid;
@@ -114,8 +114,8 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
     }
     return false;
 }
+
 // match: 0x00E91050
-// stop: 6-byte codegen diff (neg/sbb/neg vs setne/movzx on unsigned bitfield bool compare)
 bool Asura_ServerEntity_VolumeTrigger::ShouldUnTrigger()
 {
     if (!m_bHasAlreadyTriggered)
@@ -125,7 +125,7 @@ bool Asura_ServerEntity_VolumeTrigger::ShouldUnTrigger()
 
     const unsigned int uOccupierGuid = GetOccupierGuid();
     const bool bVolumeOccupied = (uOccupierGuid != 999u);
-    if (bVolumeOccupied == (m_bTriggerOnNotOccupied != 0))
+    if (bVolumeOccupied == bool(m_bTriggerOnNotOccupied != 0))
     {
         return true;
     }

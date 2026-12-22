@@ -346,174 +346,174 @@ void Asura_TextureAnimation::Initialise(const char *pszName)
 
 
 // match: 0x00BC9B10
-// stop: 2-byte xor eax, eax before cmp/sete al at +0x23; remaining 1563 bytes exact
 bool Asura_TextureAnimation::GetAnimationState(const Asura_TextureAnimationController *pxController, Asura_TextureAnimationOutputComplete *pxOutput) const
 {
-    bool bInternalController = (pxController == NULL);
+
+    bool bInternalController = bool(pxController == NULL);
     if (pxController == NULL) {
+
         pxController = &m_xAnimController;
     }
+
+
     unsigned int uSeq = pxController->GetSequence();
+
     if (uSeq >= m_uNumberOfSequences) {
-
-
-
-
 
         ASURA_ASSERTF(0, "Invalid sequence index %d being used for texture animation '%s'", uSeq, m_xName.GetString());
         return false;
     }
+
     const Asura_TextureAnimationSequence *pxSeq = &m_pxSequences[uSeq];
     float fDuration = pxSeq->GetDuration();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     float fTimer = pxController->m_fTimer;
+
+
+
     float fModifiedDuration = pxSeq->m_bLoopBackAndForth ? (fDuration * 2.0f) : fDuration;
+
+
     if (pxController->m_fTimer > fModifiedDuration) {
+
+
         if (pxSeq->m_bLoop || pxSeq->m_bLoopBackAndForth) {
+
             if (fModifiedDuration != 0.0f) {
+
                 fTimer -= static_cast<float>(Asura_Maths::FloatToInt_Chop(fTimer / fModifiedDuration)) * fModifiedDuration;
                 fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fModifiedDuration);
+
             } else {
+
                 fTimer = 0.0f;
             }
+
         } else {
+
             fTimer = fModifiedDuration;
         }
+
     } else if (0.0f > fTimer) {
+
         if (pxSeq->m_bLoop || pxSeq->m_bLoopBackAndForth) {
+
             if (fModifiedDuration != 0.0f) {
+
                 fTimer -= static_cast<float>(Asura_Maths::FloatToInt_Chop(fTimer / fModifiedDuration) - 1) * fModifiedDuration;
                 fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fModifiedDuration);
+
             } else {
+
                 fTimer = 0.0f;
             }
+
         } else {
+
             fTimer = 0.0f;
         }
     }
+
     if (bInternalController) {
+
+
+
+
+
         pxController->m_fTimer = fTimer;
     }
-    if (pxSeq->m_bLoopBackAndForth && fTimer > fDuration) {
-        fTimer = fModifiedDuration - fTimer;
-        fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fDuration);
+
+    if (pxSeq->m_bLoopBackAndForth) {
+
+
+
+        if (fTimer > fDuration) {
+
+            fTimer = fModifiedDuration - fTimer;
+            fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fDuration);
+        }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     ASURA_ASSERT(fDuration, "");
     float fProportionalTime = fTimer / fDuration;
-    unsigned int uFrame = pxSeq->m_uNumberOfFrames - 1;
-    for (; uFrame != 0; uFrame--) {
-        if (fProportionalTime >= pxSeq->m_pxFrames[uFrame].m_fTime) {
-            break;
-        }
+
+
+    unsigned int uFrame;
+    for (uFrame = pxSeq->m_uNumberOfFrames - 1; uFrame != 0; uFrame--) {
+
+        if (fProportionalTime >= pxSeq->m_pxFrames[uFrame].m_fTime) break;
     }
+
     const Asura_TextureAnimationFrame *pxFrame = &pxSeq->m_pxFrames[uFrame];
+
     if (pxSeq->m_bRandom) {
+
+
+
+
         pxOutput->m_fUOffset = Asura_Random::GetFloat(0.0f, pxFrame->m_fU);
         pxOutput->m_fVOffset = Asura_Random::GetFloat(0.0f, pxFrame->m_fV);
+
+
     } else if (pxSeq->m_bInterpolate) {
+
+
         if (uFrame != pxSeq->m_uNumberOfFrames - 1) {
+
             const Asura_TextureAnimationFrame *pxNextFrame = pxFrame + 1;
             float fFrameDuration = pxNextFrame->m_fTime - pxFrame->m_fTime;
 
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(fFrameDuration>=0, "");
+
+
             float fLerp = (fProportionalTime - pxFrame->m_fTime) / fFrameDuration;
             fLerp = Asura_Maths::ClampToRange<float>(fLerp, 0.0f, 1.0f);
+
+
             pxOutput->m_fUOffset = (pxNextFrame->m_fU - pxFrame->m_fU) * fLerp + pxFrame->m_fU;
             pxOutput->m_fVOffset = (pxNextFrame->m_fV - pxFrame->m_fV) * fLerp + pxFrame->m_fV;
+
+
         } else {
+
+
+
+
             pxOutput->m_fUOffset = pxFrame->m_fU;
             pxOutput->m_fVOffset = pxFrame->m_fV;
         }
+
     } else {
+
+
         pxOutput->m_fUOffset = pxFrame->m_fU;
         pxOutput->m_fVOffset = pxFrame->m_fV;
     }
+
     pxOutput->m_uAddedMaterialFlags = pxFrame->m_uAddedMaterialFlags;
     pxOutput->m_uRemovedMaterialFlags = pxFrame->m_uRemovedMaterialFlags;
+
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00BCA3A0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-Asura_TextureAnimationSequence &Asura_TextureAnimationSequence::operator=(const Asura_TextureAnimationSequence &xSeq)
-{
+Asura_TextureAnimationSequence &Asura_TextureAnimationSequence::operator=(const Asura_TextureAnimationSequence &xSeq) {
     if (this != &xSeq) {
         delete[] m_pxFrames;
         m_uNumberOfFrames = xSeq.m_uNumberOfFrames;
