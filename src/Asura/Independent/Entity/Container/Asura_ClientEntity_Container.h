@@ -702,82 +702,82 @@ public:
     {
         xFlags.Reset(AsuraContainerClass_Mesh);
     }
-
 protected:
-    void ProcessMesh(const Asura_ClientContainerInstance_Mesh *pxEntry);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00F25370
+    void ProcessMesh(const Asura_ClientContainerInstance_Mesh *pxEntry)
+    {
+        const Asura_Physics_Object *pxPhysics = pxEntry->GetPhysicsObject();
+        if (!pxPhysics) return;
+
+
+        if (m_iRigidBodyHandle != -1 && pxPhysics->GetHandle() != m_iRigidBodyHandle)
+        {
+            return;
+        }
+
+        if (pxEntry->IsIgnoreForDamage())
+        {
+
+            return;
+        }
+
+
+        const Asura_Collision_Object *const pxCollObj = pxPhysics->GetCollisionObject();
+        Asura_Vector_3 xDirection = pxPhysics->GetPosition() - m_xSourcePos;
+        const float fRadius = !pxCollObj ? 0.0f : pxCollObj->GetBoundingRadius();
+        const float fDistance = xDirection.Magnitude();
+
+        if (fDistance - fRadius > m_fFarDistance)
+        {
+            return;
+        }
+
+
+        const unsigned int uUniqueID = pxEntry->GetUniqueID();
+
+        for (unsigned int u = 0; u < m_uNumOutput; u++)
+        {
+            if (Asura_Container_UID_Helper::GetParentUniqueID(m_auMeshID[u]) == Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID))
+            {
+                if (m_afDistance[u] > fDistance)
+                {
+
+                    m_afDistance[u] = fDistance;
+                    m_auMeshID[u] = uUniqueID;
+                    return;
+                }
+            }
+        }
+
+
+        const Asura_ClientContainerInstance_Collection *pxCollection = pxEntry->GetParentCollection();
+        if (!pxCollection) return;
+
+        const Asura_ClientContainerInstance_Health *pxHealth = pxCollection->FindHealth(false);
+        if (!pxHealth)
+        {
+            return;
+        }
+
+        if (pxHealth->GetFlag(32))
+        {
+            return;
+        }
+
+        if (pxHealth->GetHealth() == 0.0f)
+        {
+            return;
+        }
+
+
+        ASURA_ASSERT(m_uNumOutput < uMAX_NUM_HEALTH_PER_CONTAINER, "Too many health containers in entity. Increase uMAX_NUM_HEALTH_PER_CONTAINER!");
+        if (m_uNumOutput < uMAX_NUM_HEALTH_PER_CONTAINER)
+        {
+            m_afDistance[m_uNumOutput] = fDistance;
+            m_auMeshID[m_uNumOutput] = uUniqueID;
+            m_uNumOutput++;
+        }
+    }
     /* 0x0008 */ const Asura_Vector_3 &m_xSourcePos;
     /* 0x000C */ const int m_iRigidBodyHandle;
     /* 0x0010 */ const float m_fFarDistance;

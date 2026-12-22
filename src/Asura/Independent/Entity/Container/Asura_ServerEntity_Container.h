@@ -39,9 +39,25 @@ class Axon_Brain_OwnerInterface;
 // pdbx: 0xE928, 20 bytes
 class Asura_Container_ApplyDamageOutput {
 public:
+
+
+
+
     // match: 0x00F01900
     Asura_Container_ApplyDamageOutput() { }
-    void Reset();
+    // match: 0x00F272B0
+    void Reset()
+    {
+        m_fOldHealth = 0.0f;
+        m_fNewHealth = 0.0f;
+
+        m_fOldHealthPercent = 0.0f;
+        m_fNewHealthPercent = 0.0f;
+
+        m_bFound = false;
+        m_bChangedHealth = false;
+        m_bDamageOverrideChanged = false;
+    }
     /* 0x0000 */ float m_fOldHealth;
     /* 0x0004 */ float m_fNewHealth;
     /* 0x0008 */ float m_fOldHealthPercent;
@@ -54,14 +70,27 @@ public:
 // pdbx: 0xE935, 16 bytes
 class Asura_Container_ApplyDamageInput {
 public:
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00F01940
     Asura_Container_ApplyDamageInput(const float fDamage, const Asura_Vector_3 &xPosition) : m_fDamage(fDamage), m_xPosition(xPosition) { }
 private:
     Asura_Container_ApplyDamageInput();
     Asura_Container_ApplyDamageInput(const Asura_Container_ApplyDamageInput &);
 public:
-    float GetDamage() const;
-    void GetPosition(Asura_Vector_3 &xPosition) const;
+    // match: 0x00F27350
+    float GetDamage() const { return m_fDamage; }
+    // match: 0x00F27390
+    void GetPosition(Asura_Vector_3 &xPosition) const { xPosition = m_xPosition; }
 private:
     /* 0x0000 */ float m_fDamage;
     /* 0x0004 */ Asura_Vector_3 m_xPosition;
@@ -71,7 +100,20 @@ private:
 // pdbx: 0xE942, 20 bytes
 class Asura_Container_ConstraintList {
 public:
-    Asura_Container_ConstraintList();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F2ACF0
+    Asura_Container_ConstraintList() : m_xConstraintCollection(8, NULL) { }
     typedef Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> > ConstraintList;
     typedef Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> >,unsigned int,Asura_CollectionNode_HashTable<unsigned int,unsigned int> > Iterator;
     /* 0x0000 */ Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> > m_xConstraintCollection;
@@ -80,10 +122,34 @@ public:
 // pdbx: 0x2487C, 8 bytes
 class Asura_WaypointBlockerLink {
 public:
-    Asura_WaypointBlockerLink();
-    bool operator<(const Asura_WaypointBlockerLink &xRHS) const;
+
+
+
+
+
+
+    // match: 0x00F2C560
+    Asura_WaypointBlockerLink() : m_uUniqueID(uASURA_CONTAINER_UNIQUE_ID_INVALID)
+    {
+        m_xLink.m_usWaypointIndex = 0;
+        m_xLink.m_usConnectionIndex = 0;
+    }
+    // match: 0x00F344B0
+    bool operator<(const Asura_WaypointBlockerLink &xRHS) const
+    {
+        return (m_uUniqueID < xRHS.m_uUniqueID) || ((m_uUniqueID == xRHS.m_uUniqueID) && (m_xLink < xRHS.m_xLink));
+    }
     bool operator!=(const Asura_WaypointBlockerLink &) const;
-    bool operator==(const Asura_WaypointBlockerLink &xRHS) const;
+
+
+
+
+
+    // match: 0x00F2C5C0
+    bool operator==(const Asura_WaypointBlockerLink &xRHS) const
+    {
+        return (m_uUniqueID == xRHS.m_uUniqueID) && (m_xLink == xRHS.m_xLink);
+    }
     /* 0x0000 */ unsigned int m_uUniqueID;
     /* 0x0004 */ Asura_AI_NavConnection_Index m_xLink;
 };
@@ -106,10 +172,36 @@ public:
     virtual void PostLoadInitialise();
     virtual void PreDestructionShutdown();
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
-    virtual bool CanBeSavedToChunk() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F22EB0
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual bool GetHasCreateMessage() const;
+
+
+
+
+
+    // match: 0x00F22EF0
+    virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const;
     unsigned int GetContainerHash() const;
@@ -129,6 +221,22 @@ public:
     // match: 0x00F19270
     void IncrementNumPhysicsParam() { m_uNumPhysicsParam++; }
     unsigned int GetNumFloatParamTotal() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00F192C0
     void IncrementNumOverrideStatesToSend() { m_uNumOverrideStatesToSend++; }
     unsigned int FillOverrideStates(Asura_Container_Create_Stream &xStream) const;
@@ -173,17 +281,121 @@ public:
     void AddConstraint(unsigned int uConstraintEntityGuid);
     void InitialiseConstraints();
     int GetDynamicPhysicsObjectHandleForMeshGroup(unsigned int uMeshGroupHash, unsigned int uIndex) const;
-    Axon_Brain *GetBrain() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F24340
+    Axon_Brain *GetBrain() const { return m_pxBrain; }
     virtual void CreateAndInitialiseBrain(); // vtable +0x7C
     virtual void ShutdownAndDestroyBrain(); // vtable +0x80
     typedef Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > LinkCollection;
     const Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > &GetWaypointLinks() const;
     bool BlockLinkForInstance(unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock);
     bool CalculateLinkToBlock(unsigned int uUniqueID, const Asura_Container &xContainer);
-    virtual void BlockLinkForInstanceProjectFlags(const Asura_AI_NavConnection_Index &xNavConnection, unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock); // vtable +0x84
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F22F30
+    virtual void BlockLinkForInstanceProjectFlags(const Asura_AI_NavConnection_Index &xNavConnection, const unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock) { } // vtable +0x84
     void UpdateWaypointLinkBlocksOnActiveChange(bool bActive);
-    virtual unsigned int GetNumBytesForProjectCreateMessageData() const; // vtable +0x88
-    virtual void FillProjectCreateMessageData(void *pData) const; // vtable +0x8C
+
+
+
+    // match: 0x00F22F70
+    virtual unsigned int GetNumBytesForProjectCreateMessageData() const { return 0; } // vtable +0x88
+
+
+    // match: 0x00F22FB0
+    virtual void FillProjectCreateMessageData(void *pData) const { } // vtable +0x8C
     const Asura_Container_Blueprint *FindBlueprint(unsigned int uBlueprintTypeHash, bool bIncludeDisabled) const;
     // match: 0x00D8FC10
     float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const { Asura_Vector_3 xDistance = m_xPosition - xPosition; return xDistance.MagnitudeSquared(); }
@@ -206,20 +418,79 @@ public:
 protected:
     virtual Axon_Brain *CreateBrain(); // vtable +0x94
     virtual void DestroyBrain(Axon_Brain *pxBrain); // vtable +0x98
-    void SetBrainInterface(Axon_Brain_OwnerInterface *pxInterface);
-    Axon_Brain_OwnerInterface *GetBrainInterface();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F2BB70
+    void SetBrainInterface(Axon_Brain_OwnerInterface *pxInterface) { m_pxBrainInterface = pxInterface; }
+    // match: 0x00F2BBC0
+    Axon_Brain_OwnerInterface *GetBrainInterface() { return m_pxBrainInterface; }
     void SetBrainActive(bool bActive);
     void SetBrainPaused(bool bPaused);
-    bool HasBlockedLinks() const;
+    // match: 0x00F2D170
+    bool HasBlockedLinks() const { return m_iNumAppliedLinkBlocks > 0; }
     virtual void MakeClientUpdateMessage();
     virtual void ProcessMessage_ApplyLinearImpulse(const Asura_Message *pxMessage); // vtable +0x9C
-    virtual bool ApplyDamageFromMsg(unsigned int uUniqueID, float fDamage, const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, unsigned int uFromGuid, bool bSendMessageToClient); // vtable +0xA0
+
+
+
+
+
+
+
+
+
+    // match: 0x00F22FF0
+    virtual bool ApplyDamageFromMsg(unsigned int uUniqueID, float fDamage, const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, unsigned int uFromGuid, bool bSendMessageToClient) // vtable +0xA0
+    {
+        if (fDamage > 0.0f)
+        {
+            Asura_Container_ApplyDamageInput xInput(fDamage, xSourcePos);
+            Asura_Container_ApplyDamageOutput xOutput;
+            ApplyDamage(xOutput, xInput, uUniqueID, bSendMessageToClient, NULL, NULL, NULL);
+        }
+        return true;
+    }
     virtual void OnEntityActivateMessage();
     virtual void OnEntityDeactivateMessage();
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    virtual void PreStateChange(); // vtable +0xA4
+
+
+
+
+
+    // match: 0x00F230F0
+    virtual void PreStateChange() { } // vtable +0xA4
     virtual void PostStateChange(); // vtable +0xA8
 public:
     // match: 0x00EE82B0
@@ -279,6 +550,62 @@ public:
     static Asura_ServerEntity_Container *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities) { return s_xList.FindEntity(uGuid, bIgnoreDestroyedEntities); }
     // match: 0x00F160D0
     static Asura_ServerEntity_Container *FindEntityIncludingDestroyed(unsigned int uGuid) { return s_xList.FindObject(uGuid, false); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00D86BB0
     static const Asura_Hashed_List<Asura_ServerEntity_Container> *GetList() { return &s_xList; }
 protected:
