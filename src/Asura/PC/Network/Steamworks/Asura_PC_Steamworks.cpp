@@ -797,30 +797,30 @@ void Asura_PC_Steamworks::Callback_LobbyList(const LobbyMatchList_t *const pxPar
 
 
 
+
 // match: 0x013FD6B0
-// stop: 0 bytes differ, relocation CRC 0x1EB76752 vs 0xC846D5E2 ($LN/ucIgnore scope labels)
 void Asura_PC_Steamworks::Callback_LobbyData(const LobbyDataUpdate_t *const pxParam)
 {
-    if (s_bSearching)
-    {
+    if (s_bSearching) {
+
         bool bFound = false;
-        for (unsigned int uLobby = 0; uLobby < s_uNumSearchResults; ++uLobby)
-        {
-            if (s_pxLobbyList[uLobby].m_xSteamID == pxParam->m_ulSteamIDLobby)
-            {
+
+
+        for (unsigned int uLobby = 0; uLobby < s_uNumSearchResults; ++uLobby) {
+
+            if (s_pxLobbyList[uLobby].m_xSteamID == pxParam->m_ulSteamIDLobby) {
+
                 s_pxLobbyList[uLobby].m_bMetaDataReceived = true;
 
-                for (Asura_List_It<Asura_String> xIter(s_xLobbyMetaData); !xIter.Done(); xIter.Next())
-                {
+                for (Asura_List_It<Asura_String> xIter(s_xLobbyMetaData);
+
+                     !xIter.Done(); xIter.Next()) {
+
                     Asura_String *pxKey = xIter.GetCurrent();
 
-
-
-
-
                     Asura_PC_Steamworks_KeyValuePair *pxMetaDataEntry = new Asura_PC_Steamworks_KeyValuePair();
-                    if (pxMetaDataEntry)
-                    {
+                    if (pxMetaDataEntry) {
+
                         const char *pcValue = SteamMatchmaking()->GetLobbyData(s_pxLobbyList[uLobby].m_xSteamID, pxKey->GetString());
                         pxMetaDataEntry->SetKey(pxKey->GetString());
                         pxMetaDataEntry->SetValue(pcValue);
@@ -828,70 +828,71 @@ void Asura_PC_Steamworks::Callback_LobbyData(const LobbyDataUpdate_t *const pxPa
                     }
                 }
 
+
                 const char *pcValue = SteamMatchmaking()->GetLobbyData(s_pxLobbyList[uLobby].m_xSteamID, szASURA_PC_STEAM_HOSTNAME);
-                if (pcValue)
-                {
+                if (pcValue) {
+
                     Asura_StringUtil::UTF8ToUTF16(pcValue, s_pxLobbyList[uLobby].m_wszHostName, 64);
-                }
-                else
-                {
+
+                } else {
+
                     s_pxLobbyList[uLobby].m_wszHostName[0] = 0;
                 }
 
+
                 pcValue = SteamMatchmaking()->GetLobbyData(s_pxLobbyList[uLobby].m_xSteamID, szASURA_PC_STEAM_HOSTID);
-                if (pcValue)
-                {
+                if (pcValue) {
+
                     unsigned __int64 uID;
                     Asura_StringUtil::GetIntegralValue<unsigned __int64>(pcValue, &uID, true);
                     s_pxLobbyList[uLobby].m_xOwnerSteamID.SetFromUint64(uID);
                 }
+                if (!pcValue || !s_pxLobbyList[uLobby].m_xOwnerSteamID.IsValid()) {
 
-                if (!pcValue || !s_pxLobbyList[uLobby].m_xOwnerSteamID.IsValid())
-                {
                     s_pxLobbyList[uLobby].m_xOwnerSteamID.SetFromUint64(0);
                 }
 
                 bFound = true;
+
                 break;
             }
         }
 
-        if (bFound)
-        {
-            for (unsigned int uLobby = 0; uLobby < s_uNumSearchResults; ++uLobby)
-            {
-                if (!s_pxLobbyList[uLobby].m_bMetaDataReceived)
-                {
+
+
+        if (bFound) {
+
+            for (unsigned int uLobby = 0; uLobby < s_uNumSearchResults; ++uLobby) {
+
+                if (!s_pxLobbyList[uLobby].m_bMetaDataReceived) {
+
                     return;
                 }
             }
         }
+
+
+
         s_bSearching = false;
-        return;
     }
+    else {
 
-    if (pxParam->m_ulSteamIDLobby == pxParam->m_ulSteamIDMember)
-    {
-        Asura_PC_SteamworksLobby *pxLobby = Asura_PC_SteamworksLobby_System::GetLobby(pxParam->m_ulSteamIDLobby);
-        if (pxLobby)
-        {
-            pxLobby->RefreshMetaData();
+        if (pxParam->m_ulSteamIDLobby == pxParam->m_ulSteamIDMember) {
+
+
+            Asura_PC_SteamworksLobby *pxLobby = Asura_PC_SteamworksLobby_System::GetLobby(pxParam->m_ulSteamIDLobby);
+            if (pxLobby) {
+
+                pxLobby->RefreshMetaData();
+            }
+
+        } else {
+
+
+            ASURA_ASSERT(false, "unhandled lobby member update");
         }
-        return;
     }
-
-
-
-
-
-
-
-
-
-
-    ASURA_ASSERT(false, "unhandled lobby member update");
 }
-
 
 
 // match: 0x013FDDD0
@@ -899,7 +900,6 @@ void Asura_PC_Steamworks::Callback_LobbyInvite(const LobbyInvite_t *const pxPara
 {
     s_xInviteList.AddEntry(pxParam->m_ulSteamIDLobby);
 }
-
 
 
 
