@@ -1222,8 +1222,8 @@ void Asura_Photon::UpdateVertices()
         m_afPlaneConstants[i] = -xNormal * xVert;
     }
 }
+
 // match: 0x01025010
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Photon::GetCustomVolumeVertices(Asura_Vector_3 *pxVertices) const
 {
     ASURA_ASSERT(GetCustomLightVolumeEnable(), "This light doesn't have a custom volume, shouldn't be accessing it");

@@ -639,8 +639,8 @@ bool Asura_GUIMenu_Element_Text::ContainsPos(const Asura_Vector_2 &xPos) const
 }
 
 
+
 // match: 0x00F946C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Element_Text::SetText(const Asura_String &xText)
 {
     wchar_t *pwszUnicodeString = new wchar_t[xText.GetLength() + 1];
