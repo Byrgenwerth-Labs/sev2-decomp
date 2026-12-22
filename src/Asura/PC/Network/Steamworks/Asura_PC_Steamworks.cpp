@@ -894,12 +894,12 @@ void Asura_PC_Steamworks::Callback_LobbyData(const LobbyDataUpdate_t *const pxPa
     }
 }
 
-
 // match: 0x013FDDD0
 void Asura_PC_Steamworks::Callback_LobbyInvite(const LobbyInvite_t *const pxParam)
 {
     s_xInviteList.AddEntry(pxParam->m_ulSteamIDLobby);
 }
+
 
 
 

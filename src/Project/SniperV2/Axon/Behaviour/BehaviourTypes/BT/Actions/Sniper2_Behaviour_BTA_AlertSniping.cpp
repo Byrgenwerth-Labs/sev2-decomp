@@ -617,7 +617,6 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateAimAtTarget(const float fTimeslic
 
 
 
-
 // match: 0x01483EF0
 void Sniper2_Behaviour_BTA_AlertSniping::UpdateShouldRelocateCheck()
 {
@@ -723,6 +722,8 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateShouldRelocateCheck()
 
 
 
+
+
 // match: 0x014844D0
 void Sniper2_Behaviour_BTA_AlertSniping::UpdateShootAtTarget(const float)
 {
@@ -758,7 +759,6 @@ void Sniper2_Behaviour_BTA_AlertSniping::UpdateShootAtTarget(const float)
         }
     }
 }
-
 
 
 

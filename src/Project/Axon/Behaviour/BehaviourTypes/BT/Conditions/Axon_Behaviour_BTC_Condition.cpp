@@ -685,13 +685,13 @@ void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &x
         xExpression.ReadFromChunkStream(xStream);
     }
 }
-
 // match: 0x01837B70
 void Axon_Behaviour_BTC_ExprCondition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
     Axon_Behaviour_BTC_Base::WriteToChunkStream(xStream);
 }
+
 
 
 

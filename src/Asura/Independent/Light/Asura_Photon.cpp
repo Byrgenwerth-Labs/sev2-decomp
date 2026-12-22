@@ -130,10 +130,10 @@ public:
 
 
         if (!End()) { m_bBegan = true; }
-
     }
     // match: 0x01028CF0
     void Restart() { Begin(); }
+
     // match: 0x01028F40
     bool End() const { return m_pxIterator->End(); }
     // match: 0x01028FA0

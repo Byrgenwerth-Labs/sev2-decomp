@@ -461,7 +461,6 @@ Asura_PFX_Effect::~Asura_PFX_Effect()
 
 
 
-
 // match: 0x011ECC00
 void Asura_PFX_Effect::Update()
 {
@@ -547,6 +546,7 @@ void Asura_PFX_Effect::Update()
         }
     }
 }
+
 
 
 

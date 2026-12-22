@@ -1135,6 +1135,8 @@ inline void Asura_Quat::FromMatrix(const Asura_Matrix_3x3 &m)
         w = q[W];
     }
 }
+
+
 // match: 0x00C11260
 inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
 {
@@ -1168,8 +1170,6 @@ inline Asura_Vector_3 Asura_Quat::RotateVector(const Asura_Vector_3 &xPoint) con
 
     return Asura_Vector_3(((xQuatVector ^ xPoint) * w + xQuatVector * (xQuatVector * xPoint) + xPoint * (w * w - 0.5f)) * 2.0f);
 }
-
-
 // match: 0x00B763C0
 inline Asura_Quat Asura_Quat::operator*(const Asura_Quat &q) const
 {

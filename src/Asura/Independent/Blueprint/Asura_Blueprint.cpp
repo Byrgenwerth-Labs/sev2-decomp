@@ -828,7 +828,6 @@ void Asura_Blueprint::EstablishLinkage(const unsigned int uTypeHashID) {
         ASURA_ASSERT(m_pxParent, "Asura_Blueprint::EstablishLinkage - could not find parent");
     }
 }
-
 // match: 0x00BFFD20
 bool Asura_Blueprint::IsChildOf(const unsigned int uBlueprintTypeHashID, const unsigned int uParentBlueprintHashID, const bool bOnlyDirectChild) const
 {
@@ -842,6 +841,7 @@ bool Asura_Blueprint::IsChildOf(const unsigned int uBlueprintTypeHashID, const u
         return m_pxParent->IsChildOf(uBlueprintTypeHashID, uParentBlueprintHashID, false);
     }
 }
+
 
 
 

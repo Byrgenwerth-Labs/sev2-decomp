@@ -549,13 +549,11 @@ Asura_TextureTreeData *Asura_Texture_Management::GetTextureTreeDataFromID(int iT
     Asura_Texture_Management::s_xMutex.Unlock();
     return g_pxTextureTreeData;
 }
-
 // match: 0x00CED170
 // Asura_Texture_Management::GetTextureTreeDataCallback
 bool Asura_Texture_Management::GetTextureTreeDataCallback(unsigned int /*uHash*/, Asura_TextureTreeData *pxData, void *pIndex)
 {
     if (pxData->m_iTextureID == *static_cast<int *>(pIndex)) {
-
         g_pxTextureTreeData = pxData;
         return false;
     }
@@ -616,6 +614,8 @@ void Asura_Texture_Management::DumpRegisteredTextures(const char *szFilenameNoPa
 
     Asura_Texture_Management::s_pxTextureTree->Traverse(Asura_Texture_Management::DumpSingleTexture);
 }
+
+
 
 
 
