@@ -106,8 +106,8 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Decorators/Sniper2_BehaviourParams_BTD_ModifyTraversal.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_Actor_Messages.h"
 #include "Network/Asura_Network.h"
-
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
 
 
 
@@ -3711,4 +3711,75 @@ const Sniper2_BehaviourParams_BTD_ModifyTraversal *Axon_Project_Brain::GetModify
     }
 
     return NULL;
+}
+// match: 0x01458220
+bool Axon_Project_Brain::ShouldSniperDoGlint() const
+{
+    if (m_fSniperTimeSinceLastGlint > 0.0f || !Sniper2_Settings::IsGlintEnabled()) {
+
+        return false;
+    }
+
+
+    for (Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true); !xIt.Done(); xIt.Next()) {
+
+        const Sniper2_ServerEntity_PlayerInfo *pxCurrentPlayer = xIt.GetCurrent();
+
+        if (pxCurrentPlayer) {
+
+            const Sniper2_ServerEntity_Actor *pxCPActor = pxCurrentPlayer->GetPuppet();
+
+            if (pxCPActor) {
+
+
+                Asura_Vector_3 xPlayerToSniperVec = GetActor().GetPosition() - pxCPActor->GetPosition();
+                xPlayerToSniperVec.Normalise();
+
+                Asura_Vector_3 xPlayerFwd = pxCPActor->GetOrientation().GetColumn2();
+                xPlayerFwd.Normalise();
+
+                const float fDot = xPlayerToSniperVec * xPlayerFwd;
+
+                if (fDot < m_fCosinePlayerLookAngleToSeeGlint) {
+
+
+                    return false;
+                }
+
+
+                Asura_Vector_3 xSniperToPlayerVec = pxCPActor->GetPosition() - GetActor().GetPosition();
+                Asura_Vector_3 xSniperAimDir(GetActor().GetAimDirection());
+                xSniperToPlayerVec.Normalise();
+                xSniperAimDir.Normalise();
+
+                const float fAngleToPlayer = Asura_Maths::Abs(Asura_Maths::ArcCosine(xSniperToPlayerVec * xSniperAimDir));
+                const float fGlintOuterRadiusRad = Asura_Maths::DegToRad(Sniper2_RangedWeapon_ClientEffectsHandler::GetGlintConeOuterRadius());
+
+
+                if (fAngleToPlayer > fGlintOuterRadiusRad) {
+
+                    return false;
+                }
+            }
+        }
+    }
+
+
+    return true;
+}
+// match: 0x01458880
+void Axon_Project_Brain::SniperDoGlint()
+{
+    Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetActor().GetCurrentWeapon();
+
+
+    if (Sniper2_Settings::IsGlintEnabled() && GetActor().IsAISniper()) {
+
+        if (pxCurrentWeapon && pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_RIFLE) {
+
+            pxCurrentWeapon->PlayGlintEffect();
+
+            m_fSniperTimeSinceLastGlint = m_fSniperTimeDelayBetweenGlints;
+        }
+    }
 }
