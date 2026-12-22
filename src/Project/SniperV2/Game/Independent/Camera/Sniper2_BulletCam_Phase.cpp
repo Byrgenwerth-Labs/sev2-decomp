@@ -717,9 +717,9 @@ void Sniper2_BulletCam_HitPhase::InitialiseFromMainBlueprint(const Asura_Bluepri
     ASURA_ASSERT(m_fImpactTime <= m_fExitTime, "Exit time must be no earlier than impact time, setting to the same.");
     m_fExitTime = Asura_Maths::Max<float>(m_fImpactTime, m_fExitTime);
 }
+
 // match: 0x0177F450
-void Sniper2_BulletCam_HitPhase::GenerateBulletPathThroughDamage()
-{
+void Sniper2_BulletCam_HitPhase::GenerateBulletPathThroughDamage() {
     const Asura_Vector_3 &xImpactPos = m_xOwner.GetCurrentSplineEndPos();
     Asura_Vector_3 xExitPos;
     bool bHasExit = m_xOwner.GetVictimExitWoundPosition(m_xOwner.GetCurrentVictimPathIndex(), xExitPos);

@@ -373,7 +373,8 @@ public:
     static bool IsInProtectedRenderCode();
     static void SetSafeArea(const Asura_Bounding_Rectangle &);
     static const Asura_Bounding_Rectangle &GetSafeArea();
-    static bool GetWireframe();
+    // match: 0x0112DA00
+    static bool GetWireframe() { return s_bWireframe; }
     static void SetWireframe(const bool);
 
 private:
