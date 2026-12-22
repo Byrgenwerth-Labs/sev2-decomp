@@ -24,9 +24,9 @@
 #include "Animation/Asura_AnimationController.h"
 #include "Animation/Asura_AnimationController_Animation.h"
 #include "Animation/Asura_AnimationController_Group.h"
+#include "Network/Sniper2_Player.h"
 // data: 0x01E649BC
 Asura_Hashed_List<Sniper2_ServerEntity_Trap> Sniper2_ServerEntity_Trap::s_xList(4, false);
-
 
 
 

@@ -9,7 +9,7 @@
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 #include "Physics/Asura_Physics_Broadphase.h"
 #include "Physics/Asura_Physics_RigidBody.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

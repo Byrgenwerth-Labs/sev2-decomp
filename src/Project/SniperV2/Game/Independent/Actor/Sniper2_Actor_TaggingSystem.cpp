@@ -61,6 +61,8 @@ unsigned int Sniper2_Actor_Tagging_System::s_uOwnerGuid = 999u;
 unsigned int Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid = 999u;
 // data: 0x01A39BF0
 bool Sniper2_Actor_Tagging_System::s_bTaggedAllowHostileEnemies = true;
+// data: 0x01A39BF1
+static bool s_bFirstTime = true;
 // data: 0x01E68041
 bool Sniper2_Actor_Tagging_System::s_bIsTagging = false;
 // data: 0x01E68042
@@ -104,8 +106,6 @@ Asura_Hashed_List<Sniper2_Tag_Actor> Sniper2_Tag_Actor::s_xList(5, false); // dy
 Asura_Hashed_List<Sniper2_Tag_Vehicle> Sniper2_Tag_Vehicle::s_xList(5, false); // dynamic initializer 0x018F3A80
 // data: 0x01E680C4
 Asura_Hashed_List<Sniper2_Tag_Environment> Sniper2_Tag_Environment::s_xList(5, false); // dynamic initializer 0x018F3AE0
-
-
 
 
 

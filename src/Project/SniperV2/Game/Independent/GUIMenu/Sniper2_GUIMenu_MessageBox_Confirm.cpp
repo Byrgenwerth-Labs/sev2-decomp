@@ -7,7 +7,7 @@
 #include "GUIMenu/Asura_GUIMenu_Menu_Page.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Interface/Asura_CommandConsole.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 
