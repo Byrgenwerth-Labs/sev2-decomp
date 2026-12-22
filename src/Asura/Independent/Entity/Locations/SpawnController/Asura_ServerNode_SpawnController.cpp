@@ -786,8 +786,8 @@ Asura_Entity *Asura_ServerNode_SpawnController::Create(const unsigned int uGuid)
     return new Asura_ServerNode_SpawnController(AsuraEntityClass_SpawnController, uGuid);
 }
 // match: 0x00DFBE40
-bool Asura_ServerNode_SpawnController::HandleMessage(const Asura_Message *pxMessage)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_ServerNode_SpawnController::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID())
     {
     case ASURA_MSG_SPAWNER_DESTROY_SPAWNED:
