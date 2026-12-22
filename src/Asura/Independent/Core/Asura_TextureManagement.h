@@ -4,8 +4,8 @@
 #include "Core/Asura_String.h"
 #include "Core/Asura_TextureFlags.h"
 
-#define ASURA_TEXTURE_NONE -1
-#define ASURA_TEXTURE_INVALID -2
+
+
 #define ASURA_TEXTURE_UNUSED -1
 #define ASURA_TEXTURE_NOT_LOADED 0
 #define ASURA_TEXTURE_LOADED_PERMANENT 1

@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Maths/Asura_Interpolator.h"
 class Asura_Animation;
 class Asura_AnimationBlend;
 class Asura_AnimationController_Group;

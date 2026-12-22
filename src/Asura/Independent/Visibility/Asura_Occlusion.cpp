@@ -81,8 +81,8 @@ static const unsigned int g_auCuboidQuadIndices[24] = {
 
 
 
+
 // match: 0x013A3510
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_OcclusionMesh::Reset()
 {
     delete[] m_pxVertices;

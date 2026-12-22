@@ -44,12 +44,12 @@ public:
 // pdbx: 0x148DD, 112 bytes
 class Asura_Dynamic_Music_TrackData {
 public:
+    enum { CURRENT_DATA_VERSION = 11 };
     enum QUANTISATION {
-        QUANT_NONE = 0,
-        QUANT_BAR = 1,
-        QUANT_BEAT = 2,
+        QUANTISATION_BARS = 0,
+        QUANTISATION_BEATS = 1,
+        QUANTISATION_TIME = 2,
     };
-
 
     /* 0x0000 */ Asura_String m_xName;
     /* 0x000C */ Asura_String m_axLayerFiles[3];
@@ -287,10 +287,10 @@ public:
         m_fBPM = 60.0f;
         m_iBeatsPerBar = 4;
 
-        m_eQuantiseTrackStart = QUANT_NONE;
-        m_eQuantiseTrackEnd = QUANT_NONE;
-        m_eQuantiseBodyOffset = QUANT_NONE;
-        m_eQuantiseOutroOffset = QUANT_NONE;
+        m_eQuantiseTrackStart = QUANTISATION_BARS;
+        m_eQuantiseTrackEnd = QUANTISATION_BARS;
+        m_eQuantiseBodyOffset = QUANTISATION_BARS;
+        m_eQuantiseOutroOffset = QUANTISATION_BARS;
 
         m_bMicroCrossFade = true;
 
@@ -335,8 +335,8 @@ public:
     // match: 0x00C24220
     void ValidateQuantisation(int &iQuantisation)
     {
-        if (iQuantisation != QUANT_NONE && iQuantisation != QUANT_BAR && iQuantisation != QUANT_BEAT) {
-            iQuantisation = QUANT_NONE;
+        if (iQuantisation != QUANTISATION_BARS && iQuantisation != QUANTISATION_BEATS && iQuantisation != QUANTISATION_TIME) {
+            iQuantisation = QUANTISATION_BARS;
         }
     }
 
@@ -366,11 +366,11 @@ public:
 
         bool bLoopRegionSnapToBars;
         if (xHelper.ReadOld(3u, 6u, bLoopRegionSnapToBars)) {
-            m_eQuantiseBodyOffset = QUANT_NONE;
-            m_eQuantiseOutroOffset = QUANT_NONE;
+            m_eQuantiseBodyOffset = QUANTISATION_BARS;
+            m_eQuantiseOutroOffset = QUANTISATION_BARS;
         } else {
-            m_eQuantiseBodyOffset = QUANT_BEAT;
-            m_eQuantiseOutroOffset = QUANT_BEAT;
+            m_eQuantiseBodyOffset = QUANTISATION_TIME;
+            m_eQuantiseOutroOffset = QUANTISATION_TIME;
         }
 
         if (xHelper.GetVersion() >= 4u) {
@@ -382,11 +382,11 @@ public:
 
         bool bTrackRegionSnapToBars;
         if (xHelper.ReadOld(5u, 6u, bTrackRegionSnapToBars)) {
-            m_eQuantiseTrackStart = QUANT_NONE;
-            m_eQuantiseTrackEnd = QUANT_NONE;
+            m_eQuantiseTrackStart = QUANTISATION_BARS;
+            m_eQuantiseTrackEnd = QUANTISATION_BARS;
         } else {
-            m_eQuantiseTrackStart = QUANT_BEAT;
-            m_eQuantiseTrackEnd = QUANT_BEAT;
+            m_eQuantiseTrackStart = QUANTISATION_TIME;
+            m_eQuantiseTrackEnd = QUANTISATION_TIME;
         }
 
         int iTemp;

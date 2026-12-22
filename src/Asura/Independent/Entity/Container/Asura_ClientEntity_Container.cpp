@@ -2978,7 +2978,7 @@ public:
     }
     // match: 0x00ED3AE0
     bool GetResult() const { return m_bResult; }
-private: /* 0x0008 */ bool m_bResult;
+    /* 0x0008 */ bool m_bResult;
 };
 // match: 0x00ED38A0
 bool Asura_ClientEntity_Container::WasRenderedThisFrame() const

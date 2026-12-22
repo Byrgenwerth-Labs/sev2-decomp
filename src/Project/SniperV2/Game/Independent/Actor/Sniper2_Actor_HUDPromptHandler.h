@@ -17,37 +17,6 @@ enum SNIPER2_HUD_PROMPT_TYPE {
 // pdbx: 0x24B4E, 48 bytes
 class Sniper2_Actor_HUDPromptHandler {
 public:
-    struct HUD_Prompt;
-    struct HUD_Weapon_Prompt;
-    struct HUD_Timed_Prompt;
-    struct HUD_Ammo_Prompt;
-    struct HUD_Tutorial_Prompt;
-    struct HUD_SkipCutscene_Prompt;
-    struct HUD_Prompt {
-        /* 0x0000 */ SNIPER2_HUD_PROMPT_TYPE m_eType;
-        /* 0x0004 */ SNIPER2_HUD_PROMPT_ID m_eID;
-        /* 0x0008 */ const wchar_t *m_szString;
-        /* 0x000C */ unsigned int m_uAssociatedEntity;
-        /* 0x0010 */ unsigned int m_uTextureHash;
-        /* 0x0014 */ Sniper2_Actor_HUDPromptHandler::HUD_Prompt *m_pxNextPrompt;
-    };
-    struct HUD_Weapon_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Prompt {
-        /* 0x0018 */ unsigned int m_uWeaponsHash;
-    };
-    struct HUD_Timed_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Weapon_Prompt {
-        /* 0x001C */ float m_fDisplayTimer;
-    };
-    struct HUD_Ammo_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Weapon_Prompt {
-        /* 0x001C */ float m_fDisplayTimer;
-        /* 0x0020 */ unsigned int m_uAmmoQuantity;
-        /* 0x0024 */ bool m_bIncompatibleAmmo;
-    };
-    struct HUD_Tutorial_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Timed_Prompt {
-        /* 0x0020 */ bool m_bHighPriorityPrompt;
-    };
-    struct HUD_SkipCutscene_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Prompt {
-        /* 0x0018 */ float m_fDisplayTimer;
-    };
     static Sniper2_Actor_HUDPromptHandler &Create();
     static void AddVars();
     static void AddCmds();
@@ -87,8 +56,28 @@ protected:
     void ClearActionPromptList();
     void CleanInfoPromptList();
     void ClearInfoPromptList();
-public:
-protected:
+    struct HUD_Prompt {
+        /* 0x0000 */ SNIPER2_HUD_PROMPT_TYPE m_eType;
+        /* 0x0004 */ SNIPER2_HUD_PROMPT_ID m_eID;
+        /* 0x0008 */ const wchar_t *m_szString;
+        /* 0x000C */ unsigned int m_uAssociatedEntity;
+        /* 0x0010 */ unsigned int m_uTextureHash;
+        /* 0x0014 */ Sniper2_Actor_HUDPromptHandler::HUD_Prompt *m_pxNextPrompt;
+    };
+    struct HUD_Weapon_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Prompt {
+        /* 0x0018 */ unsigned int m_uWeaponsHash;
+    };
+    struct HUD_Timed_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Weapon_Prompt {
+        /* 0x001C */ float m_fDisplayTimer;
+    };
+    struct HUD_Ammo_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Timed_Prompt {
+        /* 0x0020 */ unsigned int m_uAmmoQuantity;
+        /* 0x0024 */ bool m_bIncompatibleAmmo;
+    };
+
+    struct HUD_Tutorial_Prompt : public Sniper2_Actor_HUDPromptHandler::HUD_Timed_Prompt {
+        /* 0x0020 */ bool m_bHighPriorityPrompt;
+    };
     static void AddTutorialPrompt(SNIPER2_HUD_PROMPT_ID eID, const bool bIsHighPriorityPrompt, const bool bUseTimer, const wchar_t *szString, unsigned int uAssociatedEntity);
     static bool CanAddTutorialPrompt(const bool bIsHighPriorityPrompt);
     static bool IsControlEnabled(const unsigned int uControl);
