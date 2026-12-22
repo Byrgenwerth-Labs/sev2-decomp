@@ -130,15 +130,15 @@ template <typename T>
 inline Asura_Spline<T>::~Asura_Spline()
 {
 }
-
-
-
-
-
-
-
-
-
+// match: 0x016BCBC0
+template <typename T>
+inline Asura_Spline<T>::Asura_Spline(unsigned int uMaxPoints)
+    : m_uNumberOfPoints(0), m_xPositions(), m_xSectionFlags(), m_xCumulativeLengths(), m_fInverseTotalLength(0.0f)
+{
+    m_xPositions.Reserve(uMaxPoints + 2);
+    m_xCumulativeLengths.Reserve(uMaxPoints);
+    m_xSectionFlags.Reserve(uMaxPoints);
+}
 // match: 0x00B49620
 template <typename T>
 inline void Asura_Spline<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)

@@ -326,8 +326,8 @@ public:
     bool DestroyController(const unsigned int uControllerHash) { return m_xControllerData.DestroyController(uControllerHash); }
     bool SetControllerAnimationID(const unsigned int, const unsigned int);
 
-
-    void TraverseControllerAnimations(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Animation *, void *), void *pUserData);
+    // match: 0x016BA7C0
+    void TraverseControllerAnimations(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Animation *, void *), void *pUserData) { m_xControllerData.TraverseControllerAnimations(pfnTraverse, pUserData); }
     void TraverseControllerGroups(bool (__cdecl *)(unsigned int, Asura_AnimationController_Group *, void *), void *);
     void PrintDebugInfo(unsigned int &uCol, unsigned int &uRow, const bool bRenderControllerInfo, const char *szLogfile) const;
     void DebugRenderMarkerPoints(unsigned int uMarkerHash);

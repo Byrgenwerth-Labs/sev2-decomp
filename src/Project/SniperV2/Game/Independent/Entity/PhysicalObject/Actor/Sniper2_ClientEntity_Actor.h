@@ -213,7 +213,6 @@ private:
     /* 0x0010 */ float m_fLastUpdateTime;
     /* 0x0014 */ bool m_bGetRangeFromReticle;
 };
-
 // guess: Sniper2_CarryState: read by 212 modules; narrowest common header (212 readers)
 // pdbx: 0xD0AC, 4 bytes
 enum Sniper2_CarryState {
@@ -223,7 +222,6 @@ enum Sniper2_CarryState {
     SNIPER2_CARRY_DROPPED = 3,
     SNIPER2_NUM_CARRY_STATES = 4,
 };
-
 // guess: Sniper2_CoverState: read by 212 modules; narrowest common header (212 readers)
 // pdbx: 0xD0A6, 4 bytes
 enum Sniper2_CoverState {
@@ -318,6 +316,8 @@ public:
     };
     // match: 0x014F9910
     static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList() { return &s_xList; }
+    // match: 0x016B66D0
+    Sniper2_Actor_MoveTestsHandler *GetMoveTestsHandler() const { return m_pxMoveTestsHandler; }
     static ASURA_STATIC_ASSERTION_FAILURE<1> ASURA_STATIC_ASSERT_FAILED_14;
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     static SNIPER2_BODY_PART GetBodyPartFromBoneID(int iBoneID);
@@ -473,7 +473,7 @@ public:
     // match: 0x016D4530
     Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() { return m_pxHeartRateHandler; }
     const Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() const { return m_pxHeartRateHandler; }
-    Sniper2_Actor_MoveTestsHandler *GetMoveTestsHandler() const;
+
     virtual bool CanCurrentlyUseMoves() const { return m_pxMovementSystem != NULL; } // match: 0x015779C0
     virtual bool IsMoveInProgress() const; // vtable +0x10C
     virtual bool DoesMoveAllowWeaponUsage() const; // vtable +0x110
@@ -661,8 +661,8 @@ public:
     void ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject); void SetEmergencyIgnorePhysicsHandle(int xHandle);
     // match: 0x014F6CF0
     bool IsPlayerOnGS2() const { return m_uActorFlags >> 18 & 1; }
-    bool IsPlayerThrowingGrenadeFromCover() const;
-    void SetPlayerThrowingGrenadeFromCover(bool bThrow);
+    bool IsPlayerThrowingGrenadeFromCover() const { return m_uActorFlags >> 19 & 1; }
+    void SetPlayerThrowingGrenadeFromCover(bool bThrow) { m_bPlayerCoverGrenadeThrow = bThrow; }
     void SetVehicleDismountAnim(unsigned int uAnimHash) { m_uVehicleDismountAnim = uAnimHash; } // match: 0x01553690
     unsigned int GetVehicleDismountAnim() const { return m_uVehicleDismountAnim; }
     unsigned int GetTrooperDismountStandAnim() const { return m_uTrooperDismountStandAnim; }
