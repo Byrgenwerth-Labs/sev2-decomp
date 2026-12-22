@@ -51,7 +51,7 @@ public:
     const Asura_AVector3 &GetForceEffect() const;
     const Asura_AMatrix3x3 &GetOrientation() const;
     const Asura_AVector3 &GetRenderingPosition() const;
-    const Asura_AVector3 &GetCentreOfMass() const;
+    const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; } // match: 0x00EB9AE0
     // match: 0x010E6830
     const Asura_AVector3 &GetPreviousCentreOfMass() const { return m_xBodyState.m_xPreviousCentreOfMass; }
     const Asura_AVector3 &GetCollisionMeshCentre() const;
@@ -148,7 +148,7 @@ public:
     void RelaxPositionConstraints();
     void CalculateAllCollisionResponses(bool bInelastic);
     void AddContactPosition(const Asura_AVector3 &xPosition, const Asura_AVector3 &xNormal, float fPenetration);
-    void PositionProjection(const Asura_AVector3 &xDisplacement, const Asura_AVector3 *axContacts, unsigned int uNumberOfContacts);
+    void PositionProjection(const Asura_AVector3 &xDisplacement, const Asura_AVector3 axContacts[], unsigned int uNumberOfContacts);
     void RegisterCollision(const Asura_AVector3 &xNormal);
     void ClearObstructionFlags();
     void CalculateRenderingPosition() const;
@@ -187,7 +187,8 @@ public:
     void SetHandleToIgnore(int);
     int GetHandleToIgnore() const;
     void SetAssociatedEntityGuid(unsigned int uGuid);
-    unsigned int GetAssociatedEntityGuid() const;
+    // match: 0x00D89C90
+    unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
     // match: 0x010E4F30
     Asura_Physics_RigidBodyInstance::COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     void SetCollisionProxy(Asura_Physics_RigidBodyInstance::COLLISION_PROXY eProxyType);
@@ -356,7 +357,6 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxExternallyControlledList;
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
     friend class Asura_TrackingHandlePool_Node<Asura_Physics_RigidBodyInstance>;
-
 
 
 
@@ -593,3 +593,18 @@ inline void Asura_Physics_RigidBodyInstance::SetCollisionGroups(unsigned int uGr
 
 // match: 0x01100FC0
 inline void Asura_Physics_RigidBodyInstance::SetCollisionGroupsToCollideWith(unsigned int uGroups) { m_uCollisionGroupsToCollideWith = uGroups; }
+
+// match: 0x011211E0
+inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetForceEffect() const { return m_xForceEffect; }
+
+// match: 0x01121220
+inline float Asura_Physics_RigidBodyInstance::GetGameTimeScaledDrag() const { return m_fGameTimeScaledDrag; }
+
+// match: 0x01121260
+inline float Asura_Physics_RigidBodyInstance::GetGameTimeScaledAngularDrag() const { return m_fGameTimeScaledAngularDrag; }
+
+// match: 0x0112F760
+inline Asura_Physics_RigidBodyInstance::Asura_Physics_RigidBodyInstance() {}
+
+// match: 0x0112F480
+inline Asura_Physics_RigidBodyInstance::~Asura_Physics_RigidBodyInstance() {}

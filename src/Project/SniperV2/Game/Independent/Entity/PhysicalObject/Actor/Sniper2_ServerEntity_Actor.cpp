@@ -1052,8 +1052,8 @@ void Sniper2_ServerEntity_Actor::SetupDialogueBlueprintHashID()
         }
     }
 }
+
 // match: 0x0157BF20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_Actor::PreDestructionShutdown
 void Sniper2_ServerEntity_Actor::PreDestructionShutdown() {
     if (m_pxPhysicsObjectHandler != NULL) {
@@ -2145,10 +2145,10 @@ bool Sniper2_ServerEntity_Actor::IsBaseOrDerivativeOf(unsigned short usClassific
 {
     return usClassification == SNIPER2_ENTITYCLASS_ACTOR ? true : PARENT::IsBaseOrDerivativeOf(usClassification);
 }
+
 // match: 0x0157FC10
 // Sniper2_ServerEntity_Actor::GetProperty
-bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
-{
+bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const {
     switch (uProperty) {
 
         case 0x811D042A:
@@ -4027,8 +4027,8 @@ bool Sniper2_ServerEntity_Actor::GetClientAnimVelocityOS(const Sniper2_ClientEnt
 
     return true;
 }
+
 // match: 0x01588170
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ServerEntity_Actor::GetClientAnimAngularVelocityOS(const Sniper2_ClientEntity_Actor &xClient, float &fAngleOut, Asura_AVector3 &xAngVelyAxisOut) const {
     const Sniper2_Actor_AnimationHandler *pxAnimHandler = static_cast<const Sniper2_Actor_AnimationHandler *>(xClient.GetAnimationHandler());
     if (pxAnimHandler == NULL) {

@@ -497,9 +497,9 @@ Sniper2_Sense_Touch *Sniper2_Knowledge_System::CreateTouchSense()
 {
     return new Sniper2_Sense_Touch(this);
 }
+
 // match: 0x014BF4B0
-void Sniper2_Knowledge_System::DestroyTouchSense(Sniper2_Sense_Touch *&pxSense)
-{
+void Sniper2_Knowledge_System::DestroyTouchSense(Sniper2_Sense_Touch *&pxSense) {
     delete pxSense;
     pxSense = NULL;
 }

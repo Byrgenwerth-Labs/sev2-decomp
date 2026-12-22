@@ -9,7 +9,7 @@
 #define ASURA_HASHTABLE_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOff.h"
 #endif
-struct Asura_CollectionTag_UnsortedKeyData;
+
 
 // guess: parameter-passing trait matching PDB's by-value for scalars/pointers and const-ref for aggregates.
 template <class T> struct Asura_Collection_HashTable_Param { typedef const T &Type; };
@@ -26,62 +26,62 @@ template <> struct Asura_Collection_HashTable_Param<unsigned long> { typedef con
 template <> struct Asura_Collection_HashTable_Param<float> { typedef const float Type; };
 template <> struct Asura_Collection_HashTable_Param<double> { typedef const double Type; };
 template <class T> struct Asura_Collection_HashTable_Param<Asura_ConstReferenceWrapper<T> > { typedef const Asura_ConstReferenceWrapper<T> Type; };
-template <typename T>
-struct Asura_Default_Hash {
-    // match: 0x00C192A0
-    unsigned int operator()(const T &xKey, unsigned int uLN2BucketsSize) { return xKey.GetHashID(); }
-};
-template <typename T>
-struct Asura_Default_Hash<T *> {
-    unsigned int operator()(T *xKey, unsigned int uLN2BucketsSize) { return reinterpret_cast<unsigned int>(xKey); } // RULE-EXCEPTION: R4, pointer hash converts pointer to unsigned int
-};
 
-template <>
-struct Asura_Default_Hash<int> {
-    // match: 0x00D24810
-    unsigned int operator()(int iKey, unsigned int uLN2BucketsSize) { return Asura_Maths::Abs(iKey); }
-};
 
-template <>
-struct Asura_Default_Hash<unsigned int> {
-    // match: 0x00B859E0
-    unsigned int operator()(unsigned int uKey, unsigned int uLN2BucketsSize) { return uKey; }
-};
 
-template <typename T1, typename T2>
-class Asura_CollectionNode_HashTable {
-public:
-    typedef T1 KeyType;
-    typedef T2 DataType;
-    typedef Asura_Pair<T1, T2> KeyDataPair;
-    typedef Asura_CollectionNode_HashTable<T1, T2> Node;
-    typedef typename Asura_Collection_HashTable_Param<T1>::Type KeyParamType;
-    typedef typename Asura_Collection_HashTable_Param<T2>::Type DataParamType;
 
-    Asura_CollectionNode_HashTable(KeyParamType xKey, DataParamType xData);
-private:
-    Asura_CollectionNode_HashTable();
-    Asura_CollectionNode_HashTable(const Asura_CollectionNode_HashTable<T1, T2> &);
-public:
-    // match: 0x00D242E0
-    const T1 &GetKey() const { return m_xKeyDataPair.GetValue1(); }
-    void GetKey(T1 &xKey) const { xKey = m_xKeyDataPair.GetValue1(); }
-    T2 &GetData() { return m_xKeyDataPair.GetValue2(); }
-    const T2 &GetData() const { return m_xKeyDataPair.GetValue2(); }
-    void GetData(T2 *&pxData) { pxData = m_xKeyDataPair.GetPointer2(); }
-    void GetData(const T2 *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
-    void GetData(Asura_Pair<T1, T2> *&pxData) { pxData = &m_xKeyDataPair; }
-    void GetData(const Asura_Pair<T1, T2> *&pxData) const { pxData = &m_xKeyDataPair; }
-    // match: 0x00B85620
-    Asura_CollectionNode_HashTable<T1, T2> *&GetNext() { return m_pxNext; }
-    Asura_CollectionNode_HashTable<T1, T2> *GetNext() const { return m_pxNext; }
-    // match: 0x00D25A40
-    void SetNext(Asura_CollectionNode_HashTable<T1, T2> *pxNewNext) { m_pxNext = pxNewNext; }
-private:
-    /* 0x0000 */ Asura_CollectionNode_HashTable<T1, T2> *m_pxNext;
-    /* 0x0004 */ Asura_Pair<T1, T2> m_xKeyDataPair;
-    Asura_CollectionNode_HashTable<T1, T2> &operator=(const Asura_CollectionNode_HashTable<T1, T2> &);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T1, typename T2> class Asura_CollectionNode_HashTable;
+
 template <typename T1, typename T2, typename T3>
 class Asura_Collection_HashTable : public Asura_Collection {
     friend class Asura_ConstIterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> >;
@@ -101,34 +101,53 @@ public:
     typedef typename Asura_Collection_HashTable_Param<T1>::Type KeyParamType;
     typedef typename Asura_Collection_HashTable_Param<T2>::Type DataParamType;
 
-    Asura_Collection_HashTable(const Asura_Collection_HashTable<T1, T2, T3> &);
+    Asura_Collection_HashTable(const Asura_Collection_HashTable<T1, T2, T3> &xOther);
     Asura_Collection_HashTable(const unsigned int uNumBuckets, Asura_CollectionHelper_Allocation *pxAllocator = 0);
-    // match: 0x00C0B930
-    Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(pxAllocator), m_ppBucketArray(NULL), m_uBucketsSize(0u), m_iNumberOfNodes(0) {}
+
+    Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator = 0);
     ~Asura_Collection_HashTable();
-    Asura_Collection_HashTable<T1, T2, T3> &operator=(const Asura_Collection_HashTable<T1, T2, T3> &);
+    Asura_Collection_HashTable<T1, T2, T3> &operator=(const Asura_Collection_HashTable<T1, T2, T3> &xOther);
     void SetNumBuckets(const unsigned int uNumBuckets);
     bool Insert(KeyParamType xKey, DataParamType xData);
-    bool Insert(const Asura_Pair<T1, T2> &);
+    bool Insert(const Asura_Pair<T1, T2> &xData);
     Iterator InsertReturningIterator(KeyParamType xKey, DataParamType xData);
-    Iterator InsertReturningIterator(const Asura_Pair<T1, T2> &);
+    Iterator InsertReturningIterator(const Asura_Pair<T1, T2> &xData);
     void Clear();
     void Release();
-    bool Erase(Iterator &);
+    bool Erase(Iterator &xIter);
     bool Erase(KeyParamType xKey);
     T2 *Find(KeyParamType xKey) const;
     ConstIterator FindIterator(KeyParamType xKey) const;
     Iterator FindIterator(KeyParamType xKey);
-    // match: 0x00B84C10
-    bool Contains(KeyParamType xKey) const { return Find(xKey) != NULL; }
+    bool Contains(KeyParamType xKey) const;
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00D22330
     unsigned int GetSize() const { return m_iNumberOfNodes; }
     // match: 0x00B842F0
     bool IsEmpty() const { return m_iNumberOfNodes == 0; }
+
     Iterator GetBegin();
     ConstIterator GetBegin() const;
     Iterator GetEnd();
     ConstIterator GetEnd() const;
+
+
+
+
+
+
+
     // match: 0x00D224B0
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22510
@@ -235,10 +254,29 @@ private:
 
 
 
+template <typename T>
+struct Asura_Default_Hash {
 
+    // match: 0x00C192A0
+    unsigned int operator()(const T &xKey, unsigned int uLN2BucketsSize) { return xKey.GetHashID(); }
+};
+template <>
+struct Asura_Default_Hash<int> {
 
+    // match: 0x00D24810
+    unsigned int operator()(int iKey, unsigned int uLN2BucketsSize) { return Asura_Maths::Abs(iKey); }
+};
+template <>
+struct Asura_Default_Hash<unsigned int> {
 
+    // match: 0x00B859E0
+    unsigned int operator()(unsigned int uKey, unsigned int uLN2BucketsSize) { return uKey; }
+};
 
+template <typename T>
+struct Asura_Default_Hash<T *> {
+    unsigned int operator()(T *xKey, unsigned int uLN2BucketsSize) { return reinterpret_cast<unsigned int>(xKey); } // RULE-EXCEPTION: R4, pointer hash converts pointer to unsigned int
+};
 
 
 
@@ -258,6 +296,46 @@ private:
 
 
 
+template <typename T1, typename T2>
+class Asura_CollectionNode_HashTable {
+public:
+    typedef T1 KeyType;
+    typedef T2 DataType;
+    typedef Asura_Pair<T1, T2> KeyDataPair;
+    typedef Asura_CollectionNode_HashTable<T1, T2> Node;
+    typedef typename Asura_Collection_HashTable_Param<T1>::Type KeyParamType;
+    typedef typename Asura_Collection_HashTable_Param<T2>::Type DataParamType;
+private:
+    Asura_CollectionNode_HashTable();
+    Asura_CollectionNode_HashTable(const Asura_CollectionNode_HashTable<T1, T2> &);
+public:
+    Asura_CollectionNode_HashTable(KeyParamType xKey, DataParamType xData);
+    Asura_CollectionNode_HashTable(KeyParamType xKey);
+    // match: 0x00D242E0
+    const T1 &GetKey() const { return m_xKeyDataPair.GetValue1(); }
+    void GetKey(T1 &xKey) const { xKey = m_xKeyDataPair.GetValue1(); }
+    T2 &GetData() { return m_xKeyDataPair.GetValue2(); }
+    // match: 0x012B3B10
+    const T2 &GetData() const { return m_xKeyDataPair.GetValue2(); }
+    void GetData(Asura_Pair<T1, T2> *&pxPair) { pxPair = &m_xKeyDataPair; }
+    // match: 0x01295720
+    void GetData(T2 *&pxData) { pxData = m_xKeyDataPair.GetPointer2(); }
+    // match: 0x01295780
+    void GetData(const T2 *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
+    // match: 0x012B7250
+    void GetData(const Asura_Pair<T1, T2> *&pxPair) const { pxPair = &m_xKeyDataPair; }
+    void SetData(DataParamType xData);
+    // match: 0x00B85620
+    Asura_CollectionNode_HashTable<T1, T2> *&GetNext() { return m_pxNext; }
+    // match: 0x012B3BB0
+    Asura_CollectionNode_HashTable<T1, T2> *GetNext() const { return m_pxNext; }
+    // match: 0x00D25A40
+    void SetNext(Asura_CollectionNode_HashTable<T1, T2> *pxNewNext) { m_pxNext = pxNewNext; }
+private:
+    /* 0x0000 */ Asura_CollectionNode_HashTable<T1, T2> *m_pxNext;
+    /* 0x0004 */ Asura_Pair<T1, T2> m_xKeyDataPair;
+    Asura_CollectionNode_HashTable<T1, T2> &operator=(const Asura_CollectionNode_HashTable<T1, T2> &);
+};
 
 
 
@@ -275,90 +353,12 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00C0B930
+template <typename T1, typename T2, typename T3>
+inline Asura_Collection_HashTable<T1, T2, T3>::Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator)
+    : Asura_Collection(pxAllocator), m_ppBucketArray(NULL), m_uBucketsSize(0u), m_iNumberOfNodes(0)
+{
+}
 
 
 
@@ -373,12 +373,13 @@ inline Asura_Collection_HashTable<T1, T2, T3>::Asura_Collection_HashTable(const 
 
 
 
-
-
-
-
-
-
+// match: 0x012ADB00
+template <typename T1, typename T2, typename T3>
+inline Asura_Collection_HashTable<T1, T2, T3>::Asura_Collection_HashTable(const Asura_Collection_HashTable<T1, T2, T3> &xOther)
+    : Asura_Collection(xOther), m_ppBucketArray(NULL), m_uBucketsSize(0u), m_iNumberOfNodes(0)
+{
+    operator=(xOther);
+}
 // match: 0x00D23170
 template <typename T1, typename T2, typename T3>
 inline Asura_Collection_HashTable<T1, T2, T3>::~Asura_Collection_HashTable()
@@ -386,46 +387,45 @@ inline Asura_Collection_HashTable<T1, T2, T3>::~Asura_Collection_HashTable()
     Release();
 }
 
+// match: 0x012ADC10
+template <typename T1, typename T2, typename T3>
+inline Asura_Collection_HashTable<T1, T2, T3> &Asura_Collection_HashTable<T1, T2, T3>::operator=(const Asura_Collection_HashTable<T1, T2, T3> &xOther)
+{
+    if (&xOther == this) {
 
+        return *this;
+    }
 
+    if (m_uBucketsSize != xOther.m_uBucketsSize) {
 
+        m_uBucketsSize = xOther.m_uBucketsSize; // BUG: m_uLN2BucketsSize keeps its old value, and the nodes leak: only the buckets are deallocated
+        DeallocateBuckets();
+        AllocateBuckets();
 
+    } else {
 
+        Clear();
+    }
 
+    for (unsigned int u = 0u; u < m_uBucketsSize; ++u) {
 
+        Node **pxInsertNode = &m_ppBucketArray[u];
+        for (const Node *pxNode = xOther.m_ppBucketArray[u]; pxNode != NULL; pxNode = pxNode->GetNext()) {
 
+            Node *pxNewNode = AllocateNode(pxNode->GetKey(), pxNode->GetData());
+            if (pxNewNode != NULL) {
 
+                *pxInsertNode = pxNewNode;
+                pxInsertNode = &(*pxInsertNode)->GetNext();
 
+            } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                return *this;
+            }
+        }
+    }
+    return *this;
+}
 
 
 
@@ -447,32 +447,32 @@ inline void Asura_Collection_HashTable<T1, T2, T3>::SetNumBuckets(const unsigned
 
 
 
-
-
 // match: 0x00D23B30
 template <typename T1, typename T2, typename T3>
 inline typename Asura_Collection_HashTable<T1, T2, T3>::Iterator Asura_Collection_HashTable<T1, T2, T3>::GetBegin()
 {
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this);
 }
-
 // match: 0x00D23AD0
 template <typename T1, typename T2, typename T3>
 inline typename Asura_Collection_HashTable<T1, T2, T3>::ConstIterator Asura_Collection_HashTable<T1, T2, T3>::GetBegin() const
 {
     return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this);
 }
+// match: 0x012C5E60
+template <typename T1, typename T2, typename T3>
+inline typename Asura_Collection_HashTable<T1, T2, T3>::SaveIterator Asura_Collection_HashTable<T1, T2, T3>::BeginSaveIteration() const
+{
+    return Asura_CollectionIterator_Factory<SaveIterator>::Create(*this);
+}
+// match: 0x012C5DA0
+template <typename T1, typename T2, typename T3>
+inline typename Asura_Collection_HashTable<T1, T2, T3>::Iterator Asura_Collection_HashTable<T1, T2, T3>::GetEnd()
+{
+    Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<Node> xInitial(m_uBucketsSize, NULL);
 
-
-
-
-
-
-
-
-
-
-
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, &xInitial);
+}
 
 
 
@@ -590,8 +590,9 @@ template <typename T1, typename T2, typename T3>
 inline void Asura_Collection_HashTable<T1, T2, T3>::Clear()
 {
     for (unsigned int u = 0u; u < m_uBucketsSize; ++u) {
-        Node *pxNode = m_ppBucketArray[u];
-        while (pxNode != NULL) {
+
+        for (Node *pxNode = m_ppBucketArray[u]; pxNode != NULL;) {
+
             Node *pxNextNode = pxNode->GetNext();
             DeallocateNode(pxNode);
             pxNode = pxNextNode;
@@ -599,7 +600,6 @@ inline void Asura_Collection_HashTable<T1, T2, T3>::Clear()
         m_ppBucketArray[u] = NULL;
     }
 }
-
 
 
 
@@ -671,12 +671,12 @@ inline typename Asura_Collection_HashTable<T1, T2, T3>::ConstIterator Asura_Coll
 
     return Asura_CollectionIterator_Factory<ConstIterator>::CreateInvalid(*this);
 }
-
-
-
-
-
-
+// match: 0x00B84C10
+template <typename T1, typename T2, typename T3>
+inline bool Asura_Collection_HashTable<T1, T2, T3>::Contains(KeyParamType xKey) const
+{
+    return Find(xKey) != NULL;
+}
 
 
 

@@ -260,9 +260,9 @@ void Axon_Behaviour_BTD_SetVariable::Update(const float fTimeslice)
         SetFinished(true);
     }
 }
+
 // match: 0x01849220
-bool Axon_Behaviour_BTD_SetVariable::SetBBVarForEvent(const unsigned int uEvent)
-{
+bool Axon_Behaviour_BTD_SetVariable::SetBBVarForEvent(const unsigned int uEvent) {
     const Axon_BehaviourParams &xParams = GetParams();
     if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTD_SET_VARIABLE)) {
 

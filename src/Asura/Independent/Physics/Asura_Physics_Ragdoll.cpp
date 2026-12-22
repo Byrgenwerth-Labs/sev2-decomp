@@ -659,9 +659,9 @@ void Asura_Physics_Ragdoll::Initialise(Asura_Animation *pxAnim, const Asura_Phys
 
     UpdateAnimation();
 }
+
 // match: 0x0110E2F0
-void Asura_Physics_Ragdoll::Shutdown()
-{
+void Asura_Physics_Ragdoll::Shutdown() {
     UnlinkFromRestFrame();
 
     m_xConstraintList.Clear();
@@ -1859,8 +1859,8 @@ void Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle(Asura_Physics_T
 
 
 
+
 // match: 0x01113930
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asura_Bounding_Box &xBox, const Asura_AVector3 &xPos, const Asura_AMatrix3x3 &xOri) const
 {
     const Asura_AVector3 &xExtents = m_pxDesc->GetCollisionExtents();

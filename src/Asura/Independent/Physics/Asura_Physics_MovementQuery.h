@@ -5,7 +5,6 @@ class Asura_AVector3;
 class Asura_Euler_3;
 class Asura_OBB;
 class Asura_Physics_EnvironmentCache;
-
 // pdbx: 0x246E0, 144 bytes
 class Asura_Physics_MovementQuery {
 public:
@@ -21,7 +20,8 @@ public:
     const Asura_AVector3 &GetDisplacement() const;
     void SetOBB(const Asura_OBB &xOBB);
     const Asura_OBB &GetOBB() const;
-    void SetCollisionProxy(Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY eProxy);
+    // match: 0x0172F890
+    void SetCollisionProxy(Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY eProxy) { m_eCollisionProxy = eProxy; }
     // match: 0x010E7FF0
     // stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
     Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
@@ -31,7 +31,8 @@ public:
     unsigned short GetFlagsToIgnore() const;
     void SetAllowCollisionsWithRenderMesh(bool bAllow);
     bool GetAllowCollisionsWithRenderMesh() const;
-    void SetIgnoreInitialOverlapIfMovingAway(bool bIgnore);
+    // match: 0x0172E6A0
+    void SetIgnoreInitialOverlapIfMovingAway(bool bIgnore) { m_bIgnoreInitialOverlapIfMovingAway = bIgnore; }
     // match: 0x010F6FC0
     bool GetIgnoreInitialOverlapIfMovingAway() const { return m_bIgnoreInitialOverlapIfMovingAway; }
     void SetHandleToIgnore(int iHandle);
@@ -72,7 +73,6 @@ protected:
     /* 0x0080 */ unsigned int m_uCollisionGroups;
     /* 0x0084 */ unsigned int m_uCollisionGroupsToCollideWith;
 };
-
 // pdbx: 0x814F, 64 bytes
 class Asura_Physics_MovementQuery_Results {
 public:
@@ -182,3 +182,48 @@ inline int Asura_Physics_MovementQuery_Results::GetLastCollidedObjectHandle() co
 inline unsigned int Asura_Physics_MovementQuery_Results::GetLastCollisonFaceFlags() const { return m_uLastCollisionFaceFlags; }
 // match: 0x00DA3AA0
 inline Asura_Physics_MovementQuery_Results::~Asura_Physics_MovementQuery_Results() { }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01125630
+inline float Asura_Physics_VehicleQuery_Results::GetDistanceAllowed() const { return m_fDistanceAllowed; }
+// match: 0x01125670
+inline const Asura_AVector3 &Asura_Physics_VehicleQuery_Results::GetLastCollisionNormal() const { return m_xLastCollisionNormal; }

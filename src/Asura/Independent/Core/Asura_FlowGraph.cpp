@@ -55,7 +55,6 @@ Asura_FlowGraph_DefaultNodeFactory Asura_FlowGraph::s_xDefaultNodeFactory; // dy
 
 
 // match: 0x00C94420
-// Asura_FlowGraph::Asura_FlowGraph
 Asura_FlowGraph::Asura_FlowGraph()
     : m_xNodes(NULL), m_xComments(NULL), m_bIsPaused(false), m_uOwnerGuid(999u), m_pxBlackboard(NULL), m_pxParentFlowGraph(NULL), m_pxNodeFactory(&Asura_FlowGraph::s_xDefaultNodeFactory)
 {
@@ -65,11 +64,10 @@ Asura_FlowGraph::Asura_FlowGraph()
 
 
 }
-// pdbx: overlap: the first line entry of Asura_FlowGraph::~Asura_FlowGraph is line 69, but line 66 is the first free one
+
 // match: 0x00C94550
-// Asura_FlowGraph::~Asura_FlowGraph
-Asura_FlowGraph::~Asura_FlowGraph()
-{
+Asura_FlowGraph::~Asura_FlowGraph() {
+
     while (!m_xNodes.IsEmpty()) {
         delete *m_xNodes.GetFront();
         m_xNodes.PopFront();
@@ -80,6 +78,8 @@ Asura_FlowGraph::~Asura_FlowGraph()
     }
     delete m_pxBlackboard;
 }
+
+
 
 
 

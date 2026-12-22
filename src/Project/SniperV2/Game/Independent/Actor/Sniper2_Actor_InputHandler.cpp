@@ -1121,7 +1121,7 @@ void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xCl
 
 
 // match: 0x0170FF20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (only unnamed temporary slots differ; same size and relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Actor_InputHandler::UpdateMovementInput
 void Sniper2_Actor_InputHandler::UpdateMovementInput(Sniper2_ClientEntity_Actor &xClient)
 {
@@ -2455,10 +2455,10 @@ void Sniper2_Actor_InputHandler::ResetScopeDrift()
     m_xScopeKickVelocity.Zero();
     m_fScopeKickLastHealth = 0.0f;
 }
+
 // match: 0x01715120
 // Sniper2_Actor_InputHandler::UpdateScopeDrift
-void Sniper2_Actor_InputHandler::UpdateScopeDrift(Asura_Euler_3 &xAim, Sniper2_ClientEntity_Actor &xClient)
-{
+void Sniper2_Actor_InputHandler::UpdateScopeDrift(Asura_Euler_3 &xAim, Sniper2_ClientEntity_Actor &xClient) {
     if (!IsScoped()) {
         ResetScopeDrift();
         return;

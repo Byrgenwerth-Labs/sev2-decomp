@@ -10,6 +10,19 @@ class Asura_LOS_OutputData;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
+// guess: the PDB's skin instance flag constants (int), placed with the class whose flag words they set
+const int ASURA_SKIN_INSTANCE_AMBIENT_ONLY = 1;
+const int ASURA_SKIN_INSTANCE_NO_SHADOW = 2;
+const int ASURA_SKIN_INSTANCE_NO_CSM_SHADOW = 4;
+const int ASURA_SKIN_INSTANCE_FLAT_LIGHTING = 16;
+const int ASURA_SKIN_INSTANCE_USES_DEFAULT_AMBIENT = 32;
+const int ASURA_SKIN_INSTANCE_FULLBRIGHT = 128;
+const int ASURA_SKIN_INSTANCE_JUST_LIGHT_ONCE = 256;
+const int ASURA_SKIN_INSTANCE_USE_ANIM_MOVEMENT = 512;
+const int ASURA_SKIN_INSTANCE_BONES_IN_WORLDSPACE = 1024;
+const int ASURA_SKIN_INSTANCE_NO_FRUSTUM_TEST = 2048;
+const int ASURA_SKIN_INSTANCE_LIGHT_FROM_COMPASS = 4096;
+
 // vtable: 0x01999C7C
 class Asura_Skin_Instance {
 public:
@@ -23,13 +36,13 @@ public:
     void SetSkinID(unsigned int uSkinID, unsigned int uSkinIndex);
     void ChangeAnimation(const unsigned int uAnimID, const int iAnimFlags, float fTweenDuration);
     void ChangeAnimation(const unsigned int uAnimID, const int iAnimFlags, float fTweenDuration, float fStartPos, float fEndPos);
-    void SetAmbientRGB(unsigned char ucR, unsigned char ucG, unsigned char ucB, unsigned char ucA);
-    void SetAmbientARGB(unsigned int uARGB);
+
+
     // match: 0x0116D190
-    void SetDefaultAmbientRGB() { m_uFlags |= 0x20; }
+    void SetDefaultAmbientRGB() { m_uFlags |= ASURA_SKIN_INSTANCE_USES_DEFAULT_AMBIENT; }
     void SetFlags(const unsigned int);
-    void AddFlags(const unsigned int uFlags);
-    void RemoveFlags(const unsigned int uFlags);
+
+
     void SetNewPosAndOri(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri);
     void SetIgnoreForPlayer(unsigned int);
     void SetRenderOnlyForPlayer(unsigned int);
@@ -39,8 +52,8 @@ public:
     Asura_Animation *GetAnimation() const { return m_pxAnimation; }
     unsigned int GetCurrentHierarchyAnimID() const;
     const Asura_Bounding_Box &GetBB() const;
-    Asura_Bounding_Box &GetBB();
-    unsigned int GetFlags() const;
+
+
     // match: 0x0116F010
     unsigned int GetAmbientARGB() const { return m_uAmbientARGB; }
     void Render(unsigned int uCamVisFlags);
@@ -51,7 +64,7 @@ public:
     float GetAlpha() const;
     // match: 0x014D8580
     void SetAnimTimestep(const float fAnimTimestep) { m_fAnimTimestep = fAnimTimestep; }
-    float GetAnimTimestep() const;
+    float GetAnimTimestep() const { return m_fAnimTimestep; } // match: 0x01554550
     void SetAnimEndTime(const float fAnimEndTime);
     float GetAnimEndTime() const;
     int GetAnimFlags() const;
@@ -63,6 +76,40 @@ public:
     Asura_Animation *GetParentAnimation() const;
     void SetTextureAnimSequence(unsigned int uSequence);
     void SetTextureAnimSpeed(float fSpeed);
+
+
+
+
+
+
+
+    // match: 0x00E16390
+    void SetAmbientRGB(unsigned char ucR, unsigned char ucG, unsigned char ucB, unsigned char ucA) { m_uAmbientARGB = (ucA << 24) | (ucR << 16) | (ucG << 8) | ucB; m_uFlags &= ~ASURA_SKIN_INSTANCE_USES_DEFAULT_AMBIENT; }
+    // match: 0x00E168E0
+    void SetAmbientARGB(unsigned int uARGB) { m_uAmbientARGB = uARGB; m_uFlags &= ~ASURA_SKIN_INSTANCE_USES_DEFAULT_AMBIENT; }
+
+    // match: 0x00E14F00
+    void AddFlags(const unsigned int uFlags) { m_uFlags |= uFlags; }
+    // match: 0x00E14F50
+    void RemoveFlags(const unsigned int uFlags) { m_uFlags &= ~uFlags; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E18880
+    Asura_Bounding_Box &GetBB() { return m_xRotatedDisplacedBB; }
+    // match: 0x00E16520
+    unsigned int GetFlags() const { return m_uFlags; }
 private:
     /* 0x0004 */ Asura_Animation *m_pxAnimation;
     /* 0x0008 */ Asura_Animation *m_pxParentAnimation;

@@ -1300,9 +1300,9 @@ void Asura_ServerNode_Coverpoint::CleanupCoverData()
     m_uPreviousNumSegments = m_uNumSegments;
 
 }
+
 // match: 0x00DDECA0
-void Asura_ServerNode_Coverpoint::InitialiseCoverData()
-{
+void Asura_ServerNode_Coverpoint::InitialiseCoverData() {
 
     m_pxCoverPointDistanceData = new DistanceData *[m_uNumSlices];
 

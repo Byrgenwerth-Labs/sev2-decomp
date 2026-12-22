@@ -43,8 +43,8 @@ public:
     // match: 0x01714F60
     // Sniper2_InventoryItem_Projectile::HasArc
     bool HasArc() const { return m_pxProjectileArc != NULL; }
-    bool SentThrowMessage();
-    void DropProjectile();
+    bool SentThrowMessage() { return m_bSentThrowMessage; } // match: 0x01562790
+    void DropProjectile() { m_bDropProjectile = true; } // match: 0x015627D0
     Asura_Vector_3 GetPredictedProjectileImpactPos() const;
     Asura_Vector_3 GetArcPosAtTime(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xStartVel, const float fTime, const float fGravity) const;
     virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const;

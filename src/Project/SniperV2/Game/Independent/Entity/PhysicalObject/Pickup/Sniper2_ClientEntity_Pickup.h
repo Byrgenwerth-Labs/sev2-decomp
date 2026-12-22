@@ -17,25 +17,25 @@ class Sniper2_Message_Pickup_ClientUpdate;
 class Sniper2_ClientEntity_Pickup : public Sniper2_ClientEntity_PhysicalObject, public Asura_ClientEntity_PickupObject {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
-    static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID);
+    static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); } // match: 0x0154D860
     static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList() { return &s_xList; }
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    unsigned int GetAmmoBPHash() const;
-    unsigned int GetItemBPHash() const;
-    unsigned int GetWeaponBPHash() const;
-    SNIPER2_PICKUP_TYPE GetPickupType() const;
-    SNIPER2_WEAPON_TYPE GetWeaponType() const;
+    unsigned int GetAmmoBPHash() const { return m_uAmmoBlueprintHash; } // match: 0x0154C040
+    unsigned int GetItemBPHash() const { return m_uItemBlueprintHash; } // match: 0x0154C080
+    unsigned int GetWeaponBPHash() const { return m_uWeaponBlueprintHash; } // match: 0x0154C0C0
+    SNIPER2_PICKUP_TYPE GetPickupType() const { return m_ePickupType; } // match: 0x0154A470
+    SNIPER2_WEAPON_TYPE GetWeaponType() const { return m_eWeaponType; } // match: 0x0154A390
     SNIPER2_PICKUP_ITEM_TYPE GetItemType() const;
-    unsigned int GetQuantity() const;
+    unsigned int GetQuantity() const { return m_uQuantity; } // match: 0x01553D60
     int GetGoldIndex() const;
-    bool GetCollected() const;
-    void SetCollected(bool bCollected);
-    bool IsCrate() const;
+    bool GetCollected() const { return m_bCollected; } // match: 0x0154A3D0
+    void SetCollected(bool bCollected) { m_bCollected = bCollected; } // match: 0x0154C100
+    bool IsCrate() const { return GetPickupType() == PICKUP_TYPE_CRATE; } // match: 0x0154A410
     bool WasDropped() const { return m_bDropped; }
-    bool IsCosmetic() const;
-    unsigned int GetSoundEvent() const;
-    unsigned int GetSoundEventDirect() const;
+    bool IsCosmetic() const { return m_bCosmetic; } // match: 0x0154A4B0
+    unsigned int GetSoundEvent() const { return m_uPickUpSound; } // match: 0x01553DA0
+    unsigned int GetSoundEventDirect() const { return m_uPickUpSoundDirect; } // match: 0x0154D8C0
 
 
     // match: 0x015CAA10

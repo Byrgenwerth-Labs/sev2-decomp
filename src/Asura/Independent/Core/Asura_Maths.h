@@ -1487,8 +1487,8 @@ public:
         m_xD = xPos0;
     }
 
-
     // match: 0x00DA35E0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPosition(float fTime, Asura_Vector_3 &xOutput) const
     {
         ASURA_ASSERT(fTime >= 0.0f && fTime <= 1.0f, "cubic spline parameter out of range");
@@ -1496,9 +1496,9 @@ public:
         float fTime3 = fTime2 * fTime;
         xOutput = m_xA * fTime3 + m_xB * fTime2 + m_xC * fTime + m_xD;
     }
+
     // match: 0x00DA3770
-    void GetVelocity(float fTime, Asura_Vector_3 &xVelOutput) const
-    {
+    void GetVelocity(float fTime, Asura_Vector_3 &xVelOutput) const {
         ASURA_ASSERT(fTime >= 0.0f && fTime <= 1.0f, "cubic spline parameter out of range");
 
 
@@ -2930,8 +2930,8 @@ public:
 
         return true;
     }
-
     // match: 0x013AEEB0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
@@ -3169,3 +3169,40 @@ inline T Square(const T xValue)
     return xValue * xValue;
 }
 }
+
+// pdbx: 0xCE73, 16 bytes
+class Asura_Plane {
+public:
+    // match: 0x0177B830
+    Asura_Plane() {}
+    // match: 0x01778650
+    Asura_Plane &operator=(const Asura_Plane &xPlane) { m_xXYZD = xPlane.m_xXYZD; return *this; }
+    // match: 0x017783F0
+    float CalculateClosestDistance(const Asura_Vector_3 &xPoint) const
+    {
+        return CalculateClosestDistance(Asura_AVector4(xPoint, 0.0f));
+    }
+    // match: 0x017786B0
+    Asura_Plane(const Asura_Vector_3 &xPoint, const Asura_Vector_3 &xNormal) : m_xXYZD(xNormal, -(xPoint * xNormal))
+    {
+    }
+    // match: 0x01778460
+    float CalculateClosestDistance(const Asura_AVector4 &xPoint) const
+    {
+        float fDistance = m_xXYZD.DotProduct3(xPoint) + m_xXYZD.GetW();
+        return fDistance;
+    }
+    Asura_Plane(const Asura_AVector3 &, const Asura_AVector3 &);
+    Asura_Plane(const float, const float, const float, const float);
+    Asura_Plane(const Asura_Plane &);
+    float CalculateClosestDistance(const Asura_AVector3 &) const;
+    bool CalculateIntersectionT(const Asura_AVector4 &, const Asura_AVector4 &, float &) const;
+    bool CalculateIntersectionT(const Asura_AVector3 &, const Asura_AVector3 &, float &) const;
+    bool CalculateIntersectionT(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    void CalculateClosestPoint(const Asura_AVector3 &, Asura_AVector3 &) const;
+    void CalculateClosestPoint(const Asura_Vector_3 &, Asura_Vector_3 &) const;
+    bool CalculateIntersectionPoint(const Asura_AVector3 &, const Asura_AVector3 &, Asura_AVector3 &) const;
+    bool CalculateIntersectionPoint(const Asura_Vector_3 &, const Asura_Vector_3 &, Asura_Vector_3 &) const;
+private:
+    /* 0x0000 */ Asura_AVector4 m_xXYZD;
+};

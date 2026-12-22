@@ -245,9 +245,9 @@ Asura_Cutscene_Attachment_Hierarchy::~Asura_Cutscene_Attachment_Hierarchy()
     ASURA_ASSERT(m_pxAnimAttachment == 0, "Expecting animation attachment to be deleted by now");
 
 }
+
 // match: 0x00D357C0
-void Asura_Cutscene_Attachment_Hierarchy::Initialise()
-{
+void Asura_Cutscene_Attachment_Hierarchy::Initialise() {
 
     if (!IsPlayingOnServer())
     {

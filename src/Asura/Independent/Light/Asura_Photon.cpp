@@ -797,8 +797,8 @@ bool Asura_Photon::IsVisible() const
     }
     return true;
 }
+
 // match: 0x010236A0
-// Asura_Photon::RecalculateBoundingBox
 void Asura_Photon::RecalculateBoundingBox() const
 {
     if (m_bIsSunlight) {

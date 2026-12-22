@@ -2996,9 +2996,9 @@ void Sniper2_Actor_HUDHandler::RenderObjectiveIndicator()
         }
     }
 }
+
 // match: 0x016FD480
-void Sniper2_Actor_HUDHandler::UpdateAimingAid()
-{
+void Sniper2_Actor_HUDHandler::UpdateAimingAid() {
     bool bActive = false;
 
     const Asura_Blueprint *pxWeaponDiff = Sniper2_Settings::GetDifficultyBPWeapon();
@@ -3515,9 +3515,9 @@ void Sniper2_Actor_HUDHandler::RegisterNearMiss(const Asura_Vector_3 &xPos)
         m_fNearMissIndicatorLifeTimer = m_fNearMissIndicatorLifeSpan;
     }
 }
+
 // match: 0x016FF6C0
-void Sniper2_Actor_HUDHandler::UpdateIncapacitationAndResuscitation()
-{
+void Sniper2_Actor_HUDHandler::UpdateIncapacitationAndResuscitation() {
     const bool bBeingResuscitated = m_xOwner.IsBeingResuscitated();
     const bool bDead = m_xOwner.IsDead();
     const bool bIncap = m_xOwner.IsIncapacitated();

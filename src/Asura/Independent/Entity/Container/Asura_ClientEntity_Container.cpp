@@ -2040,9 +2040,9 @@ void Asura_Container_ClientFunctor_ApplyImpulse::GetTraversalFlags(Asura_Contain
 {
     xFlags.Reset(AsuraContainerClass_Mesh);
 }
+
 // match: 0x00ED03C0
-void Asura_Container_ClientFunctor_ApplyImpulse::ProcessMesh(Asura_ClientContainerInstance_Mesh *pxEntry)
-{
+void Asura_Container_ClientFunctor_ApplyImpulse::ProcessMesh(Asura_ClientContainerInstance_Mesh *pxEntry) {
     Asura_Physics_Object *pxPhysics = pxEntry->GetPhysicsObject();
     if (pxPhysics && pxPhysics->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
 

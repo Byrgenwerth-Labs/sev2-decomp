@@ -162,7 +162,7 @@ public:
     Sniper2_AmmoType *GetAmmoType(unsigned int uType);
     const Sniper2_AmmoType *FindAmmoType(unsigned int uType) const;
     typedef Asura_Collection_HashTable<unsigned int,Sniper2_AmmoType *,Asura_Default_Hash<unsigned int> > AmmoTree;
-    Asura_Collection_HashTable<unsigned int,Sniper2_AmmoType *,Asura_Default_Hash<unsigned int> > *GetTree();
+    Asura_Collection_HashTable<unsigned int,Sniper2_AmmoType *,Asura_Default_Hash<unsigned int> > *GetTree() { return &m_xAmmoTree; } // match: 0x0154FEB0
 private:
     /* 0x0000 */ Asura_Collection_HashTable<unsigned int,Sniper2_AmmoType *,Asura_Default_Hash<unsigned int> > m_xAmmoTree;
 };

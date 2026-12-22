@@ -575,9 +575,9 @@ public:
     {
         return (m_pxBPIter != NULL) ? m_pxBPIter->IsDone() : true;
     }
+
     // match: 0x00C07080
-    void Next()
-    {
+    void Next() {
         if (m_pxBPIter == NULL) {
             return;
         }
