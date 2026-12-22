@@ -236,9 +236,9 @@ void Asura_ClientEntity_FMVController::PostCreateInitialise()
 // stop: byte-exact (604/604 bytes); relocation CRC differs (ours 0x8D34AB21 vs 0x9F503E5F)
 bool Asura_ClientEntity_FMVController::HandleMessage(const Asura_Message *pxMessage)
 {
-    if (IsDestroyed()) {
-        return true;
-    }
+    if (IsDestroyed()) { return true; }
+
+
     if (pxMessage != NULL) {
         switch (pxMessage->GetMsgID()) {
         case 153:
@@ -323,47 +323,60 @@ void Asura_ClientEntity_FMVController::SendFMVCompleteMessage()
 
 
 
+
+
 // match: 0x00F36290
-// stop: 456/457 bytes exact; 1-byte jump-chain target at +0x127 (switch break target)
 void Asura_ClientEntity_FMVController::Update()
 {
-    if (IsDestroyed()) {
-        return;
-    }
+    if (IsDestroyed()) { return; }
+
     if (m_pxVideoRenderer != NULL && m_bTriggered) {
+
+
+
+
+
+
+
+
         switch (m_pxVideoRenderer->GetPlayerState()) {
+
+
         case Asura_VideoToTexture::PLAYER_STATE_INITIALISED:
             {
                 int iTex = Asura_Texture_Management::GetTextureIndex("/FMV_Output.bmp");
                 if (iTex == -1) {
 
-
-
-
-
-
-
-
-
-
                     ASURA_ASSERTF(false, "/FMV_Output.bmp doesn't exist in texture library. Aborting \"%s\" playback.", m_xFMVName.GetString());
                     Destroy();
-                } else {
+                    break;
+                }
+
                     bool bRet = m_pxVideoRenderer->Open(m_xFMVName.GetString(), iTex, 0);
                     if (bRet) {
+
                         if (m_fPlayedTime > 0.0f) {
+
+
                             m_pxVideoRenderer->SetPlayPosition(m_fPlayedTime);
                         }
                         m_pxVideoRenderer->Play();
                     }
-                }
-            }
             break;
+            }
+
+
         case Asura_VideoToTexture::PLAYER_STATE_COMPLETE:
         case Asura_VideoToTexture::PLAYER_STATE_ERROR:
             SendFMVCompleteMessage();
+
             DestroyFMVPlayer();
             m_bTriggered = false;
+
+
+
+
+
             break;
         }
     }
