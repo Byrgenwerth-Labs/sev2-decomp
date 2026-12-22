@@ -102,7 +102,7 @@
 #include "Entity/Container/Sniper2_ClientEntity_Container.h"
 #include "Inventory/Sniper2_Inventory_System.h"
 #include "Inventory/Items/Sniper2_InventoryItem_Projectile.h"
-
+#include "Entity/PhysicalObject/Turret/Sniper2_ServerEntity_Turret.h"
 
 
 
@@ -3326,4 +3326,124 @@ void Axon_Project_Brain::TestAndSetRescuePositionAsLeftOrRight()
 
 
     m_bRescuingFromLeft = fDistToRescueLeftPos < fDistToRescueRightPos;
+}
+// match: 0x014566B0
+void Axon_Project_Brain::SetResuscitateOnTheSpotUsingProbability()
+{
+    m_bResuscitateOnTheSpot = Asura_Random::GetFloat(0.0f, 100.0f) < GetActor().GetAIIncapacitatedResusOnTheSpotProbability();
+}
+// match: 0x014567B0
+Asura_Vector_3 Axon_Project_Brain::GetRescueApproachPosition() const
+{
+    if (GetActorToRescueGuid() == ASURA_GUID_UNREGISTERED) {
+
+        return Asura_Maths::ZeroVector3;
+    }
+
+    Sniper2_ServerEntity_Actor *pxActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(GetActorToRescueGuid());
+
+    if (!pxActorToRescue) {
+
+        return Asura_Maths::ZeroVector3;
+    }
+
+    return IsRescuingFromLeft() ? pxActorToRescue->GetRescueApproachPositionFromLeft() : pxActorToRescue->GetRescueApproachPositionFromRight();
+}
+// match: 0x01456910
+Asura_Vector_3 Axon_Project_Brain::GetRescuePosition() const
+{
+    if (GetActorToRescueGuid() == ASURA_GUID_UNREGISTERED) {
+
+        return Asura_Maths::ZeroVector3;
+    }
+
+    Sniper2_ServerEntity_Actor *pxActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(GetActorToRescueGuid());
+
+    if (!pxActorToRescue) {
+
+        return Asura_Maths::ZeroVector3;
+    }
+
+    return IsRescuingFromLeft() ? pxActorToRescue->GetRescuePositionFromLeft() : pxActorToRescue->GetRescuePositionFromRight();
+}
+// match: 0x01456A30
+bool Axon_Project_Brain::UseRescueBehaviour() const
+{
+    return GetActorToRescueGuid() != ASURA_GUID_UNREGISTERED;
+}
+// match: 0x01456A90
+void Axon_Project_Brain::ClearMemberVariablesInRescuedActor()
+{
+
+
+    const unsigned int uActorToRescueGuid = GetActorToRescueGuid();
+
+    if (uActorToRescueGuid != ASURA_GUID_UNREGISTERED) {
+
+        Sniper2_ServerEntity_Actor *pxServerActorToRescue = Sniper2_ServerEntity_Actor::FindEntity(uActorToRescueGuid);
+        if (pxServerActorToRescue) {
+
+            pxServerActorToRescue->SetIsBeingRescued(false);
+        }
+
+        Sniper2_ClientEntity_Actor *pxClientActorToRescue = Sniper2_ClientEntity_Actor::FindEntity(uActorToRescueGuid);
+        if (pxClientActorToRescue) {
+
+            pxClientActorToRescue->SetBeingCarriedByGuid(ASURA_GUID_UNREGISTERED);
+            pxClientActorToRescue->SetCarryState(SNIPER2_NUM_CARRY_STATES);
+        }
+    }
+}
+// match: 0x01456BC0
+void Axon_Project_Brain::UpdateShouldUseTurretBehaviour()
+{
+    if (GetTurretToMountGuid() == ASURA_GUID_UNREGISTERED) {
+
+        m_bUseTurretBehaviour = false;
+        return;
+    }
+
+    Sniper2_ServerEntity_Turret *pxTurret = Sniper2_ServerEntity_Turret::FindEntity(GetTurretToMountGuid());
+    if (pxTurret) {
+
+        bool bMounting = false;
+        bool bTurretOccupied = pxTurret->GetOccupierGuid() != ASURA_GUID_UNREGISTERED;
+        bool bMounted = bTurretOccupied && GetActor().GetOccupiedTurretGuid() == GetTurretToMountGuid();
+
+
+        if (GetActor().GetOccupiedTurretGuid() != GetTurretToMountGuid()) {
+
+            if (bTurretOccupied) {
+
+                if (pxTurret->GetOccupierGuid() != GetOwnerGuid()) {
+
+                    SetTurretToMountGuid(ASURA_GUID_UNREGISTERED, false);
+                    m_bUseTurretBehaviour = false;
+                    return;
+                }
+                else {
+
+
+                    bMounting = true;
+                }
+            }
+        }
+
+
+        m_bUseTurretBehaviour = !bTurretOccupied || bMounting || bMounted || ShouldDismountTurret();
+
+    } else {
+
+        SetTurretToMountGuid(ASURA_GUID_UNREGISTERED, false);
+        m_bUseTurretBehaviour = false;
+    }
+}
+// match: 0x01456E40
+void Axon_Project_Brain::SetTurretToMountGuid(const unsigned int uTurretToMountGuid, const bool bDesignerForced)
+{
+    m_uTurretToMountGuid = uTurretToMountGuid;
+    m_bForcedToMountTurret = bDesignerForced;
+
+    m_bRequestDismountTurret = false;
+    m_bIsDismountingTurret = false;
 }
