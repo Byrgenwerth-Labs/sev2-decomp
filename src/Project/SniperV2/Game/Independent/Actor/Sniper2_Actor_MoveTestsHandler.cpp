@@ -1437,8 +1437,8 @@ const Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::AdjustmentForWidthRestricti
 
     return xAdjustedPos;
 }
-
 // match: 0x01722490
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMinHeight, const Asura_Vector_3 &xStartPos, bool bEnvOnly)
 {
     float fRet = fINVALID_MEASUREMENT;
@@ -1512,8 +1512,8 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
 
     return fRet;
 }
+
 // match: 0x01722A40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDist, bool bEnvOnly)
 {
 

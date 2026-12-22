@@ -56,8 +56,8 @@ bool Asura_Enum_Wrapper::ValueEnumerator::CmpStringValuePairs::operator()(const 
 {
     return xLHS.GetValue2().Compare(xRHS.GetValue2(), true) < 0;
 }
+
 // match: 0x00C91E40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Enum_Wrapper::ValueEnumerator::Enumerate(const int iValue, const Asura_String &xString)
 {
     Asura_Pair<int, Asura_String> xNewPair(iValue, xString);

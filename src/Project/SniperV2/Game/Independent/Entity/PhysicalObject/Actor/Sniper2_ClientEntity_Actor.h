@@ -91,8 +91,8 @@ public:
     ~Sniper2_Focus_History() {
         delete[] m_pfFocusValues;
     }
+
     // match: 0x01554590
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void Initialise(unsigned int uNumVals, float fInitialValue, float fSamplesPerFrame) {
 
         delete[] m_pfFocusValues;

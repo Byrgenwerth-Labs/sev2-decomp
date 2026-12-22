@@ -1496,8 +1496,8 @@ void Sniper2_ServerEntity_Vehicle::GetSurfaceNormalOurPosition(Asura_Vector_3 &x
     xSurfaceNormal = pxOutputData->m_xNormal;
 }
 
+
 // match: 0x015DE250
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerEntity_Vehicle::FillCollisionAvoidanceData()
 {
 
