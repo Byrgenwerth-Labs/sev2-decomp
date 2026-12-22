@@ -1589,8 +1589,8 @@ void Asura_Physics_Ragdoll_CollisionObject::ZeroMomentum()
     m_xBodyState.m_xAngularVelocity.Zero();
 }
 // match: 0x01112900
-void Asura_Physics_Ragdoll_CollisionObject::CalculateWorldInvInertiaTensor()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Physics_Ragdoll_CollisionObject::CalculateWorldInvInertiaTensor() {
     const Asura_AVector3 &xInvInertiaTensorDiagonal = m_pxDesc->GetInvInertiaTensor();
     Asura_AMatrix3x3 xM(xInvInertiaTensorDiagonal.GetX(), 0.0f, 0.0f, 0.0f, xInvInertiaTensorDiagonal.GetY(), 0.0f, 0.0f, 0.0f, xInvInertiaTensorDiagonal.GetZ());
     Asura_AMatrix3x3 xTranspose = GetOrientation();
@@ -1859,8 +1859,8 @@ void Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle(Asura_Physics_T
 
 
 
-
 // match: 0x01113930
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asura_Bounding_Box &xBox, const Asura_AVector3 &xPos, const Asura_AMatrix3x3 &xOri) const
 {
     const Asura_AVector3 &xExtents = m_pxDesc->GetCollisionExtents();

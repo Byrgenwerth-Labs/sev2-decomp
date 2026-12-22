@@ -420,8 +420,8 @@ bool Asura_ServerEntity_PhysicalObject::HandleMessage(const Asura_Message *pxMes
 
     return PARENT::HandleMessage(pxMessage);
 }
+
 // match: 0x00E33580
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerEntity_PhysicalObject::OnApplyLinearImpulseFromMsg(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, unsigned int uFromGuid)
 {
     if (HasPhysicsObject()) {
@@ -3134,8 +3134,8 @@ bool Asura_ServerEntity_PhysicalObject::SetProperty(const unsigned int uProperty
 
     return PARENT::SetProperty(uProperty, xValueToSet, xAdditionalData);
 }
-
 // match: 0x00E3DDD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ServerEntity_PhysicalObject::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);

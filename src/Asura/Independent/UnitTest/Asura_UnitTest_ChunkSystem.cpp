@@ -350,8 +350,8 @@ void Asura_UnitTest_ChunkSystem::DoStreamTestAsuraTypesWrite(Asura_Chunk_Stream 
     xStream << g_xAbb;
 }
 // match: 0x0123F410
-void Asura_UnitTest_ChunkSystem::DoStreamTestAsuraTypesRead(Asura_Chunk_Stream &xStreamReader)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_UnitTest_ChunkSystem::DoStreamTestAsuraTypesRead(Asura_Chunk_Stream &xStreamReader) {
     Asura_HalfFloat xAhfZeroTest;
     Asura_HalfFloat xAhfMinusOneTest;
     Asura_HalfFloat xAhfTest;

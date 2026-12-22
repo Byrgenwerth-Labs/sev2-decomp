@@ -2834,8 +2834,8 @@ public:
 
 
 
-
     // match: 0x010E6440
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
     {
         if (GetHalfExtentX() > GetHalfExtentY()) {
@@ -2930,8 +2930,8 @@ public:
 
         return true;
     }
+
     // match: 0x013AEEB0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
