@@ -159,40 +159,40 @@ void *Asura_GUIMenu_Animator_Sequence::GetFrameData(unsigned int u) const
     ASURA_ASSERT(u < m_uNumberOfFrames, "invalid frame");
     return static_cast<unsigned char *>(m_pFrameData) + GetFrameDataSize(m_eDataType) * u;
 }
+
 // match: 0x00F6FD60
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering in switch default assert
 unsigned int Asura_GUIMenu_Animator_Sequence::GetFrameDataSize(ASURA_GUIMENU_ANIMATOR_DATA_TYPE eDataType)
 {
     switch (eDataType) {
+
         case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_FLOAT:
-
-
+        {
             return sizeof(float);
+        }
         case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_INT:
-
-
+        {
             return sizeof(int);
+        }
         case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_VECTOR2:
-
-
+        {
             return sizeof(Asura_Vector_2);
+        }
         case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_UVSET:
-
-
+        {
             return sizeof(Asura_GUIMenu_UV_Set);
+        }
         case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_RGBA:
-
-
+        {
             return sizeof(Asura_RGBA);
+        }
         default:
-
-
+        {
             ASURA_ASSERT(false, "invalid data type");
-
-
-            return 0;
+        }
     }
+    return 0;
 }
+
 
 // match: 0x00F6FE90
 void *Asura_GUIMenu_Animator_Sequence::AllocateFrameData(unsigned int uNumFrames, ASURA_GUIMENU_ANIMATOR_DATA_TYPE eDataType)
@@ -209,11 +209,12 @@ void *Asura_GUIMenu_Animator_Sequence::AllocateFrameData(unsigned int uNumFrames
     return pFrameData;
 }
 
+
 // match: 0x00F6FF40
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering in switch default assert
 void Asura_GUIMenu_Animator_Sequence::CopyFrameData(void *pDestArray, unsigned int uDestFrame, const void *pSrcArray, unsigned int uSrcFrame, ASURA_GUIMENU_ANIMATOR_DATA_TYPE eDataType)
 {
     switch (eDataType) {
+
         case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_FLOAT:
         {
             float *pxDest = static_cast<float *>(pDestArray) + uDestFrame;
@@ -250,13 +251,12 @@ void Asura_GUIMenu_Animator_Sequence::CopyFrameData(void *pDestArray, unsigned i
             return;
         }
         default:
-
-
+        {
             ASURA_ASSERT(false, "invalid data type");
             break;
+        }
     }
 }
-
 // data: 0x01A2E3E8
 static const char *s_apcTriggerActionType[Asura_GUIMenu_Trigger::MAX_ACTION_TYPES + 1] = {
     "Play Animation",
@@ -659,8 +659,8 @@ static const char *s_apcTriggerEventType[Asura_GUIMenu_Trigger::MAX_EVENT_TYPES 
 
 
 
+
 // match: 0x00F70150
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering in nested asserts
 bool Asura_GUIMenu_Animator_Sequence::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -673,20 +673,23 @@ bool Asura_GUIMenu_Animator_Sequence::ReadFromChunkStream(Asura_Chunk_Stream &xS
     }
 
     ASURA_ASSERT(!m_uNumberOfFrames, "already set up");
+
     xStream >> m_uStateFlags;
     xStream >> m_uModifyType;
+
     Asura_ReadFromStream_Enum_Wrapper<ASURA_GUIMENU_ANIMATOR_DATA_TYPE> xDataTypeEnumWrapper(m_eDataType);
     xStream >> xDataTypeEnumWrapper;
+
     xStream >> m_uNumberOfFrames;
-
-
-
     ASURA_ASSERT(m_uNumberOfFrames < 1024, "suspiciously-large number of frames");
     m_pfFrameTimes = new float[m_uNumberOfFrames];
     m_pFrameData = AllocateFrameData(m_uNumberOfFrames, m_eDataType);
+
     Asura_ReadFromStream_Array_Wrapper<float> xArrayTimesWrapper(m_uNumberOfFrames, m_pfFrameTimes);
     xStream >> xArrayTimesWrapper;
+
     switch (m_eDataType) {
+
         case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_FLOAT:
         {
             Asura_ReadFromStream_Array_Wrapper<float> xArrayWrapper(m_uNumberOfFrames, static_cast<float *>(m_pFrameData));
@@ -718,57 +721,54 @@ bool Asura_GUIMenu_Animator_Sequence::ReadFromChunkStream(Asura_Chunk_Stream &xS
             break;
         }
         default:
-
-
-
-
+        {
             ASURA_ASSERT(false, "invalid data type");
             break;
+        }
     }
     xStream >> m_fDuration;
+
     xStream >> m_uFlags;
     if (uVersion < 1) { m_bPlayToEnd = false; }
 
 
     if (uVersion >= 2) {
+
         m_xConsoleVar.ReadFromChunkStream(xStream);
+
         xStream >> m_bUseGlobalTime;
     }
+
+
     if (uVersion >= 3) {
+
         xStream >> m_bSmoothConsoleVar;
+
         xStream >> m_fSmoothFrameTime;
     }
+
     if (uVersion >= 4) {
+
+
         unsigned int uEaseType;
         xStream >> uEaseType;
         m_eEaseType = static_cast<ASURA_GUIMENU_ANIMATOR_EASE_TYPE>(uEaseType);
     }
+
     if (uVersion >= 5) {
+
         m_xTriggers.ReadFromChunkStream(xStream);
+
         xStream >> s_bUseOldAnimStateFlags;
+
     } else {
+
         Asura_GUIMenu_Trigger_System::ConvertOldSystem(this);
         s_bUseOldAnimStateFlags = true;
     }
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00F70800
 bool Asura_GUIMenu_Animator_Sequence::SkipChunkData(Asura_Chunk_Stream &xStream)
@@ -1375,297 +1375,297 @@ void Asura_GUIMenu_Animator::Start()
 
 
 
+
 // match: 0x00F72DE0
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering
 bool Asura_GUIMenu_Animator::Update(unsigned int &uFrameOut, unsigned int &uNextFrameOut, float &fLerpOut)
 {
+
     const Asura_GUIMenu_Animator_Sequence *pxSeq = m_pxSequence;
 
-
     ASURA_ASSERT(pxSeq, "no sequence for menu animator");
-    if (!pxSeq) {
-        return false;
-    }
+    if (!pxSeq) return false;
+
     float fDuration = pxSeq->GetDuration();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     float fTimer = m_fTimer;
+
+
+
+
     bool bUpdateTimer = false;
+
     if (m_uFrameStamp != Asura_Timers::GetFrameNumber()) {
+
         bUpdateTimer = true;
+
         if (Asura_GUIMenu_Animator_Sequence::UseOldAnimStateFlags() == true) {
+
+
             if (m_uFrameStamp + 1 != Asura_Timers::GetFrameNumber()) {
+
                 Initialise(false);
                 fTimer = m_fTimer;
             }
         }
+
         float fFrameTime = Asura_GUIMenu_System::GetFrameTime();
+
+
         if (m_fDelayTimer > 0.0f) {
+
             if (m_fDelayTimer > fFrameTime) {
+
                 m_fDelayTimer -= fFrameTime;
                 fFrameTime = 0.0f;
+
             } else {
+
                 fFrameTime -= m_fDelayTimer;
                 m_fDelayTimer = 0.0f;
             }
         }
+
+
         if (GetSpeed() != 0.0f) {
+
             if (!m_bReverse) {
+
                 fTimer += fFrameTime * GetSpeed();
+
             } else {
+
                 fTimer -= fFrameTime * GetSpeed();
             }
         }
         m_uFrameStamp = Asura_Timers::GetFrameNumber();
     }
+
+
+
+
+
+
+
+
+
     if (pxSeq->GetUseGlobalTime() == true) {
+
+
         fTimer = Asura_GUIMenu_Animator_Sequence::GetGlobalTimer();
     }
+
+
     float fModifiedDuration = pxSeq->GetLoopBackAndForth() ? (fDuration * 2.0f) : fDuration;
+
+
     if (fTimer > fModifiedDuration) {
+
+
         if (pxSeq->GetLoop() || pxSeq->GetLoopBackAndForth()) {
+
             if (fModifiedDuration != 0.0f) {
+
                 fTimer -= static_cast<float>(Asura_Maths::FloatToInt_Chop(fTimer / fModifiedDuration)) * fModifiedDuration;
                 fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fModifiedDuration);
+
             } else {
+
                 fTimer = 0.0f;
             }
+
         } else {
+
             fTimer = fModifiedDuration;
         }
+
     } else if (fTimer < 0.0f) {
+
         if (fModifiedDuration != 0.0f && (pxSeq->GetLoop() || pxSeq->GetLoopBackAndForth())) {
+
             fTimer -= (static_cast<float>(Asura_Maths::FloatToInt_Chop(fTimer / fModifiedDuration)) - 1.0f) * fModifiedDuration;
             fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fModifiedDuration);
+
         } else {
+
             fTimer = 0.0f;
         }
     }
+
+
     m_fTimer = fTimer;
-    if (pxSeq->GetLoopBackAndForth() && fTimer > fDuration) {
-        fTimer = fModifiedDuration - fTimer;
-        fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fDuration);
+
+    if (pxSeq->GetLoopBackAndForth()) {
+
+
+
+        if (fTimer > fDuration) {
+
+            fTimer = fModifiedDuration - fTimer;
+            fTimer = Asura_Maths::ClampToRange<float>(fTimer, 0.0f, fDuration);
+        }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     ASURA_ASSERT(fDuration, "dividing by zero");
     float fProportionalTime = fTimer / fDuration;
+
+
+
+
+
+
+
+
     if (pxSeq->GetConsoleVar().GetHash()) {
+
+
+
+
+
+
         Asura_GUIMenu_Animator_Sequence *pxNonConstSeq = const_cast<Asura_GUIMenu_Animator_Sequence *>(pxSeq);
         pxNonConstSeq->UpdateConsoleVar();
+
         Asura_CommandConsole_VarRepository::Var *pxVar = pxNonConstSeq->GetConsoleVar().GetConsoleVar();
+
+
+
         if (pxVar) {
             float fConsoleValue;
             pxSeq->GetConsoleVar().GetFloatValue(fConsoleValue);
             fProportionalTime = (fConsoleValue - pxVar->m_xData.fLowerLimit) / (pxVar->m_xData.fUpperLimit - pxVar->m_xData.fLowerLimit);
+
+
             if (pxSeq->GetSmoothConsoleVar() == true && pxSeq->GetSmoothFrameTime() > 0.0f) {
+
+
+
+
                 if (bUpdateTimer == true) {
+
                     float deltaMove = Asura_GUIMenu_System::GetFrameTime() * (1.0f / pxSeq->GetSmoothFrameTime());
+
                     if (fProportionalTime > m_fCurrentConsoleVar) {
+
                         m_fCurrentConsoleVar += deltaMove;
+
                         if (m_fCurrentConsoleVar > fProportionalTime) {
+
                             m_fCurrentConsoleVar = fProportionalTime;
+
                         }
                     } else if (m_fCurrentConsoleVar > fProportionalTime) {
+
                         m_fCurrentConsoleVar -= deltaMove;
+
                         if (m_fCurrentConsoleVar < fProportionalTime) {
+
                             m_fCurrentConsoleVar = fProportionalTime;
                         }
                     }
                 }
+
                 fProportionalTime = m_fCurrentConsoleVar;
             }
         }
     }
+
+
+
+
+
     if (pxSeq->GetEaseType() == ASURA_GUIMENU_ANIMATOR_EASE_IN_OUT) {
+
+
+
         fProportionalTime = fProportionalTime * fProportionalTime * (3.0f - 2.0f * fProportionalTime);
     }
     if (pxSeq->GetEaseType() == ASURA_GUIMENU_ANIMATOR_EASE_OUT_IN) {
+
+
+
         float fEaseCurve = fProportionalTime * fProportionalTime * (3.0f - 2.0f * fProportionalTime);
         fProportionalTime = fEaseCurve + (fProportionalTime - fEaseCurve) * 2.0f;
+
     } else if (pxSeq->GetEaseType() == ASURA_GUIMENU_ANIMATOR_EASE_IN) {
+
+
+
         fProportionalTime = fProportionalTime * fProportionalTime;
+
     } else if (pxSeq->GetEaseType() == ASURA_GUIMENU_ANIMATOR_EASE_OUT) {
+
+
         float fPropTimeSq = fProportionalTime * fProportionalTime;
         fProportionalTime = fPropTimeSq + (fProportionalTime - fPropTimeSq) * 2.0f;
     }
-    unsigned int uFrame = pxSeq->GetNumberOfFrames() - 1;
-    for (; uFrame != 0; --uFrame) {
+
+
+    unsigned int uFrame;
+    for (uFrame = pxSeq->GetNumberOfFrames() - 1; uFrame != 0; --uFrame) {
+
         if (fProportionalTime >= pxSeq->GetFrameTime(uFrame)) {
+
             break;
         }
     }
+
     if (pxSeq->GetInterpolate() || pxSeq->GetCrossFade()) {
+
+
         if (uFrame != pxSeq->GetNumberOfFrames() - 1) {
+
             float fFrameTime = pxSeq->GetFrameTime(uFrame);
             float fNextFrameTime = pxSeq->GetFrameTime(uFrame + 1);
             float fFrameDuration = fNextFrameTime - fFrameTime;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(fFrameDuration >= 0, "invalid frame duration");
+
+
             float fLerp = (fProportionalTime - fFrameTime) / fFrameDuration;
+
+
             fLerpOut = Asura_Maths::ClampToRange<float>(fLerp, 0.0f, 1.0f);
             uFrameOut = uFrame;
             uNextFrameOut = uFrame + 1;
+
         } else {
+
+
+
+
             fLerpOut = 0.0f;
             uFrameOut = uFrame;
             uNextFrameOut = uFrame;
         }
+
     } else {
+
+
         fLerpOut = 0.0f;
         uFrameOut = uFrame;
         uNextFrameOut = uFrame;
     }
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00F73C40
 bool Asura_GUIMenu_Animator::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
