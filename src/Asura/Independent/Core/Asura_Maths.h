@@ -1373,6 +1373,8 @@ inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale)
 
 
 
+
+
 // match: 0x00CA7F70
 inline float Asura_Bounding_Box::GetSurfaceArea() const
 {

@@ -4,7 +4,6 @@
 
 class Axon_GS2_AnimSequenceData_Handler;
 class Sniper2_ClientEntity_Actor;
-
 // vtable: 0x01A04FF8
 class Sniper2_Actor_FidgetAnimHandler {
 public:
@@ -14,8 +13,10 @@ public:
     void PlayBespokeFidget(unsigned int uAnim);
     bool IsPlayingFidget() const;
     static void AddConsoleVariables();
-    static float GetRestMinTimerOverride();
-    static float GetRestMaxTimerOverride();
+    // match: 0x0174CCD0
+    static float GetRestMinTimerOverride() { return s_fRestMinOverride; }
+    // match: 0x0174CD10
+    static float GetRestMaxTimerOverride() { return s_fRestMaxOverride; }
 protected:
     /* 0x0004 */ Sniper2_ClientEntity_Actor &m_xOwner;
 private:

@@ -17,9 +17,11 @@ public:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void OnCreate(); // vtable +0x44
-    Asura_Vector_3 GetPosition() const;
+    // match: 0x016FAA80
+    Asura_Vector_3 GetPosition() const { return m_xPosition; }
     static Sniper2_ClientEntity_AmmoMarker *FindEntity(const unsigned int);
-    static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> *GetList();
+    // match: 0x016FAAE0
+    static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> *GetList() { return &s_xList; }
 protected:
     Sniper2_ClientEntity_AmmoMarker(unsigned short usClassification);
     /* 0x0058 */ Asura_Vector_3 m_xPosition;
@@ -28,8 +30,6 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> s_xList;
 public:
-
-
 
     // match: 0x0164B170
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)

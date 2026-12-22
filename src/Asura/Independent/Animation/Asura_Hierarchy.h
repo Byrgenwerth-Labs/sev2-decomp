@@ -720,9 +720,6 @@ public:
 
 
 
-
-
-
     // match: 0x00BA99F0
     void GetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const
     {

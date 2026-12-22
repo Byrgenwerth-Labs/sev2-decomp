@@ -49,7 +49,8 @@ public:
     void SetBlendToPreviousController(Asura_AnimationBlend *pxController);
     void SetControllerHash(const unsigned int uHash);
     void SetParentControllerHash(const unsigned int uHash);
-    void SetPriority(const unsigned int uPriority);
+    // match: 0x01751580
+    void SetPriority(const unsigned int uPriority) { m_uPriority = uPriority; }
     void SetControllerFlags(unsigned int uFlags);
     // match: 0x00B73070
     bool IsActive() const { return (m_uControllerFlags & 1) != 0; }
