@@ -4,6 +4,7 @@
 #include "Core/Axon_Brain.h"
 #include "Core/Sniper2_CollisionAvoidance_Controller.h"
 #include "Knowledge/Sniper2_Knowledge_System_Vehicle.h"
+#include "Entity/Sniper2_Entity_Classification.h"
 class Asura_Any_Type;
 class Asura_Blackboard;
 struct Asura_Blackboard_Var_Ref;
@@ -20,7 +21,6 @@ class Sniper2_ClientEntity_Actor;
 class Sniper2_Knowledge;
 class Sniper2_Knowledge_System_Vehicle;
 class Sniper2_ServerEntity_Vehicle;
-
 // vtable: 0x019C9D90
 class Sniper2_Brain_Vehicle : public Axon_Brain {
 public:
