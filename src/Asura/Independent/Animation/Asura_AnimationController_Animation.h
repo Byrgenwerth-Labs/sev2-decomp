@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Animation/Asura_AnimationController.h"
-
+#include "Animation/Asura_AnimationBlend.h"
 class Asura_Animation;
 class Asura_AnimationController_Group;
 

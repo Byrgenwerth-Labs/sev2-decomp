@@ -3,7 +3,7 @@
 #include "AI/Asura_Nav_Types.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Movement_Traversal.h"
 #include "Collections/Asura_Collection_LinkedList.h"
-
+#include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 struct Asura_AI_NavConnection;
 class Asura_AVector3;
 class Asura_Bounding_Box;

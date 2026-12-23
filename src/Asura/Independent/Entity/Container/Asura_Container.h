@@ -12,6 +12,7 @@
 #include "Volume/Asura_VolumeGroup.h"
 #include "Core/Events/Asura_Event.h"
 #include "Entity/Container/Asura_Container_UID.h"
+#include "Physics/Constraints/Asura_Physics_Constraint.h"
 class Asura_Chunk_Stream;
 template <typename T> class Asura_ConstIterator_RandomAccess;
 class Asura_ContainerStateMachine;
@@ -57,7 +58,6 @@ enum ASURA_CONTAINER_MESH_FLAGS {
     ASURA_CONTAINER_MESH_FLAG_ALWAYS_UPDATE_BONES = 67108864,
     ASURA_CONTAINER_MESH_FLAG_BLOCK_WAYPOINT_LINKS_RUNTIME = 134217728,
 };
-
 
 
 

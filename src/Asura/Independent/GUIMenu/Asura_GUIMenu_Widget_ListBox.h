@@ -7,7 +7,7 @@
 #include "GUIMenu/Asura_GUIMenu_CommandManager.h"
 #include "GUIMenu/Asura_GUIMenu_Widget_Base.h"
 #include "Rendering/asura_colour.h"
-
+#include "GUIMenu/Asura_GUIMenu_Element_Base.h"
 class Asura_Bounding_Rectangle;
 class Asura_Chunk_Stream;
 class Asura_GUIMenu_Element_Base;
