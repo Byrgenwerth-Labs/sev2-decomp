@@ -183,3 +183,16 @@ private:
     static Asura_Collection_HashTable<unsigned int,Axon_BehaviourTree *,Asura_Default_Hash<unsigned int> > s_xBTCollection;
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
+// guess: Axon_BehaviourTree_Iterator: its type record directly follows that of Axon_BehaviourTree_System
+// pdbx: 0x2CED, 12 bytes
+class Axon_BehaviourTree_Iterator {
+public:
+    Axon_BehaviourTree_Iterator();
+    void Restart();
+    Axon_BehaviourTree *GetCurrent() const;
+    bool Done() const;
+    void Next();
+    unsigned int GetCurrentHash() const;
+private:
+    /* 0x0000 */ Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,Axon_BehaviourTree *,Asura_Default_Hash<unsigned int> >,Axon_BehaviourTree *,Asura_CollectionNode_HashTable<unsigned int,Axon_BehaviourTree *> > m_xIterator;
+};
