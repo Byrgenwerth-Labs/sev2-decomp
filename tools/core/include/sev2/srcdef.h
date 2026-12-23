@@ -93,6 +93,30 @@ const char *srcdef_line_end_error(const char *line);
  * line's constructor, else srcdef_find's. */
 bool srcdef_find_line_end(const StrList *lines, const SrcScopes *scopes, size_t at, bool is_ctor, SrcDef *out);
 
+/* The addresses of a `// data:` or `// vtable:` annotation, after its keyword: `0x<va>`, or the instances of a template
+ * separated by commas (`0x<va>, 0x<va>`), with nothing after them but the line's end or a `//` comment. Appended to
+ * *out; *end (may be NULL) gets the first character past them. False, *out as before, when they are malformed. */
+bool srcdef_addrs(const char *s, U32Vec *out, const char **end);
+
+/* True when `text` starts with a `template <...>` header with parameters (not an explicit specialization's
+ * `template <>`): what it defines has instances, each with an address of its own. */
+bool srcdef_is_template(const char *text);
+
+/* A `// data:` comment at the end of the line of a variable's definition (docs/match.md, "Annotations"): the line holds
+ * the whole definition, one variable from its type to its `;` (a `template <...>` header may stand on the line above),
+ * and nothing after it but comments, the first of them this one. */
+typedef struct {
+    U32Vec vas;       /* the addresses: several only for a template's instances. The caller frees them */
+    size_t comment;   /* offset of the comment's `//` */
+    size_t addrs;     /* offset of the first address */
+    size_t marks;     /* offset past the addresses: "" or further `// ...` comments, `// stop: <reason>` among them */
+    bool is_template; /* srcdef_is_template of the definition */
+} SrcLineData;
+
+/* True when 0-based line `at` ends in such a comment. False when it has none, or when *err (static text) says what is
+ * wrong with it. The line must not start inside a block comment; a UnitTest macro line's is srcdef_test_addrs's. */
+bool srcdef_line_data(const StrList *lines, size_t at, SrcLineData *out, const char **err);
+
 /* True when a PDB procedure name is a constructor's: its last two `::` components (template arguments aside) are the
  * same name ("Foo::Foo", "Bar<int>::Bar<int>", "Ns::Baz::Baz"). */
 bool srcdef_is_ctor_name(const char *pdb_name);

@@ -70,7 +70,7 @@ static bool dvs_bUseForcedSequence = false;
 static float dbg_fBulletCamRotationAngle = Pi * 2.0f;
 // data: 0x01E6823C
 Asura_Plane Sniper2_Bullet_Camera::s_xVictimPlane;
-Asura_Plane Sniper2_Bullet_Camera::s_xCameraPlane;
+Asura_Plane Sniper2_Bullet_Camera::s_xCameraPlane; // data: 0x01E6824C
 // data: 0x01A3A164
 float Sniper2_Bullet_Camera::s_fBulletCamTimeScale = 1.0f;
 // data: 0x01A3A168

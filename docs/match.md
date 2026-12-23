@@ -384,6 +384,28 @@ the end of the line; another comment may stand between). Every reader takes both
 the end of such a line. A `// match:` comment at the end of any other line (a declaration, the last line of a longer
 definition, a line that holds more than the definition) is not an annotation.
 
+A variable's definition may carry its `// data:` at the end of its line, with a `// stop: <reason>` after the address:
+`static float dbg_fRate = 1.0f; // data: 0x<va>`. The line holds the whole definition of one variable, from its type to
+its `;`; only a `template <...>` header may stand on the line above. The comment is the first one after the code. Every
+reader takes it (`srcdef_line_data` in `sev2/srcdef.h`: `match.exe`, `--merge-check`, `rules.exe`, `pdbx.exe stop`);
+`--claim` writes no `// data:`. A `// data:` at the end of any other line is an error, never ignored: an assignment, an
+`extern`, two definitions, one line of a longer definition, an address with other words after it.
+
+A template has one global or vtable per instance. `// data:` (above the definition or at its end) and `// vtable:` take
+their addresses separated by commas:
+
+```cpp
+template <class T>
+void *(__cdecl *Asura_LinkList<T>::s_pMemSupplyFuncPtr)() = 0; // data: 0x<va>, 0x<va>
+// vtable: 0x<va>, 0x<va>
+template <class T> class Asura_StaticMessageDesc : public Asura_StaticMessageNode {
+```
+
+Each address is checked and claimed on its own: the PDB's name there must be an instance of that definition (the same
+name once template arguments are set aside), and an instance the list leaves out does not count. The list is an error on
+a definition that is not a template's, an explicit specialization (`template <>`) included; a specialization's name is
+compared with its arguments. A stop below or after a list bounds every address in it, so `pdbx.exe stop` refuses there.
+
 A UnitTest macro line, `ASURA_UNITTEST_TEST(Group, Name)` or `ASURA_UNITTEST_TEST_DERIVED(Base, Group, Name)` alone on
 its line, defines four things at once: the class `<Group><Name>Test` (its vtable), its constructor, the global
 `<Group><Name>Instance`, and the head of `<Group><Name>Test::PerformTest`, whose body follows from the next line. The

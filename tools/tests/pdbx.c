@@ -1021,6 +1021,33 @@ static int test_linealign(const char *base_dir) {
 
 /* A UnitTest macro line: its constructor stands on it, PerformTest's `{` below. linecheck measures both, linealign moves
  * them together, and stop writes the constructor's stop at the line's end. */
+/* stop and lift on a `// data:` at a definition's line end; a template's instances share their line's marks */
+static int test_data_line_stop(void) {
+    static const char src[] = "int g_x = 1; // data: 0x01A00000\n"
+                              "template <class T>\n"
+                              "int L<T>::s_i; // data: 0x01A00010, 0x01A00014\n"
+                              "// data: 0x01A00020, 0x01A00024\n"
+                              "template <class T> int L<T>::s_j;\n";
+    StopPlan p;
+    char *stopped = stop_insert_text(src, sizeof src - 1, 0x01A00000, 0, "data CRC", &p);
+    REQUIRE(stopped != NULL && p.applied);
+    CHECK(str_prefix(stopped, "int g_x = 1; // data: 0x01A00000 // stop: data CRC\ntemplate"));
+    stop_plan_free(&p);
+    char *lifted = stop_lift_text(stopped, strlen(stopped), 0x01A00000, &p);
+    REQUIRE(lifted != NULL && p.applied);
+    CHECK_STR(lifted, src);
+    stop_plan_free(&p);
+    free(stopped), free(lifted);
+    static const u32 LISTED[] = {0x01A00010, 0x01A00014, 0x01A00020, 0x01A00024};
+    for (size_t i = 0; i < COUNTOF(LISTED); i++) {
+        stopped = stop_insert_text(src, sizeof src - 1, LISTED[i], 0, "data CRC", &p);
+        CHECK(stopped == NULL && !p.applied && p.method && strstr(p.method, "lists several instances"));
+        stop_plan_free(&p);
+        free(stopped);
+    }
+    return 0;
+}
+
 static int test_unittest_line(const char *base_dir) {
     char *dir = path_join(base_dir, "unittest_line");
     REQUIRE(fs_mkdirs(dir));
@@ -1779,6 +1806,7 @@ static int run(int argc, char **argv) {
     if (!rc) rc = test_bank_fixes(argv[2]);
     if (!rc) rc = test_stop_cmd(argv[2]);
     if (!rc) rc = test_unittest_line(argv[2]);
+    if (!rc) rc = test_data_line_stop();
     return rc == TEST_SKIP ? 0 : rc;
 }
 

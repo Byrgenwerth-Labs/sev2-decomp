@@ -17,13 +17,13 @@ struct Asura_ResourceSet_EfficencyReport {
     unsigned int m_uNumResources;
     unsigned int m_uAvgBucketSize;
 };
-// vtable: 0x0191EDAC
-// vtable: 0x0195FB38
-// vtable: 0x01967EFC
-// vtable: 0x0199C64C
-// vtable: 0x0199C678
-// vtable: 0x0199C6B0
-// vtable: 0x0199C6E4
+// vtable: 0x0191EDAC, 0x0191EEAC, 0x0192242C
+// vtable: 0x019244E8, 0x019334AC, 0x0195FB38
+// vtable: 0x01967EFC, 0x0199BA68, 0x0199BA90
+// vtable: 0x0199C64C, 0x0199C678, 0x0199C6B0
+// vtable: 0x0199C6E4, 0x0199F258, 0x0199F270
+// vtable: 0x019A31AC, 0x019A31E8, 0x019A3228
+// vtable: 0x019A3264, 0x019BBD00, 0x019BBD28
 template <typename T, typename TKey, int NLog2Buckets> class Asura_ResourceSet : private Asura_ResourceSet_Base {
     friend class Asura_ResourceSet_Iterator<T, TKey, NLog2Buckets>;
     friend class Asura_ResourceSet_ConstIterator<T, TKey, NLog2Buckets>;

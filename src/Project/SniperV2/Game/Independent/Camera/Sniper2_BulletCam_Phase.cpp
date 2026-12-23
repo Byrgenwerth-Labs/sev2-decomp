@@ -43,7 +43,7 @@ static float dbg_fDefaultInnerXRayExpandTimeProportion = 0.3f;
 // data: 0x01A3A270
 static float dbg_fChasePathMovementQueryProportionalStep = 0.05f;
 const float fEPSILON = 1.0e-5f;
-const float fDEFAULT_FOV_DEG = 46.7f;
+const float fDEFAULT_FOV_DEG = 46.7f; // data: 0x01A0CDD8
 // data: 0x01E682BC
 static Asura_AbstractClassFactory_CreationFunctor<Sniper2_BulletCam_StartPhase_ViewFirer> g_xAsura_AbstractClassFactory_Registration47;
 // data: 0x01E682C0

@@ -141,9 +141,9 @@ void (__cdecl *Asura_Entity_System::s_pfnProjectApplyRadialForceMessage)(const A
 
 
 
-Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityUpdate("ClientEntityUpdate"); // data: 0x01BA1538 on the next line
-Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityRender("ClientEntityRender");
-Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ServerEntityUpdate("ServerEntityUpdate");
+Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityUpdate("ClientEntityUpdate");
+Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityRender("ClientEntityRender"); // data: 0x01BA1538
+Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ServerEntityUpdate("ServerEntityUpdate"); // data: 0x01BA1870
 
 
 
@@ -154,8 +154,8 @@ Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ServerEntityUpdate(
 
 // data: 0x01BA11DC
 Asura_FunctionSequencer Asura_Entity_System::s_xDebugRenderFunctionSequencer;
-Asura_Collection_HashTable<unsigned int, Asura_Entity_Client *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xClientDebugRenderableList(32);
-Asura_Collection_HashTable<unsigned int, Asura_Entity_Server *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xServerDebugRenderableList(32);
+Asura_Collection_HashTable<unsigned int, Asura_Entity_Client *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xClientDebugRenderableList(32); // data: 0x01BA1BA8
+Asura_Collection_HashTable<unsigned int, Asura_Entity_Server *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xServerDebugRenderableList(32); // data: 0x01BA1BBC
 
 
 
@@ -345,7 +345,7 @@ void Asura_RecentlyDestroyedEntity_System::EmptyList(unsigned int uListID)
 
 // data: 0x01BA1BF8
 Asura_Entity_PeriodicClientUpdateList Asura_Entity_System::s_xPeriodicClientUpdateList;
-Asura_Hashed_List<Asura_Entity_Server> Asura_Entity_System::s_xConstantClientUpdateList(6);
+Asura_Hashed_List<Asura_Entity_Server> Asura_Entity_System::s_xConstantClientUpdateList(6); // data: 0x01BA1C88
 
 
 // match: 0x00D80AA0

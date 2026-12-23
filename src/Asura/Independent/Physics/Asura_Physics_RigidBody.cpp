@@ -209,7 +209,7 @@ Asura_TrackingHandlePool<Asura_Physics_RigidBodyInstance> Asura_Physics_RigidBod
 
 // data: 0x01BD1824
 Asura_ResizingMempool g_xObjectCollisionReportsPool(16u, sizeof(Asura_Physics_ObjectCollisionReport), __FILE__, __LINE__);
-Asura_ResizingMempool g_xEnvironmentCollisionReportsPool(16u, sizeof(Asura_Physics_EnvironmentCollisionReport), __FILE__, __LINE__);
+Asura_ResizingMempool g_xEnvironmentCollisionReportsPool(16u, sizeof(Asura_Physics_EnvironmentCollisionReport), __FILE__, __LINE__); // data: 0x01BD1858
 
 // data: 0x01BD17F0
 Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::s_pxDynamicList = NULL;

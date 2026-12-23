@@ -47,8 +47,8 @@
 static float dbg_fSchedulerNewCallbackDurationEstimateFactor = 0.125f;
 // data: 0x01B7BE0C
 Asura_ResizingMempool Asura_Scheduler::s_xListNodeMempool(32, Asura_List<QueueEntry>::GetMemoryElementSize(), __FILE__, __LINE__);
-Asura_ResizingMempool Asura_Scheduler::s_xQueueEntryMempool(32, sizeof(QueueEntry), __FILE__, __LINE__);
-Asura_ResizingMempool Asura_Scheduler::s_xCallbackMempool(32, 16, __FILE__, __LINE__);
+Asura_ResizingMempool Asura_Scheduler::s_xQueueEntryMempool(32, sizeof(QueueEntry), __FILE__, __LINE__); // data: 0x01B7BE40
+Asura_ResizingMempool Asura_Scheduler::s_xCallbackMempool(32, 16, __FILE__, __LINE__); // data: 0x01B7BE74
 
 
 

@@ -471,6 +471,175 @@ const char *srcdef_line_mark(const char *marks, const char *word) {
     return NULL;
 }
 
+/* ---- a variable definition's `// data:` comment ------------------------------------------------------------------ */
+
+bool srcdef_addrs(const char *s, U32Vec *out, const char **end) {
+    size_t had = out->len;
+    const char *p = s;
+    for (;;) {
+        p = skip_blanks(p);
+        const char *e = p;
+        while (*e && *e != ',' && *e != ' ' && *e != '\t' && *e != '\r') e++;
+        char *tok = xstrndup(p, (size_t)(e - p));
+        u32 va = 0;
+        bool ok = str_iprefix(tok, "0x") && str_parse_u32(tok, &va) && va;
+        free(tok);
+        while (*e == ' ' || *e == '\t' || *e == '\r') e++;
+        if (!ok || (*e && *e != ',' && (e[0] != '/' || e[1] != '/'))) {
+            out->len = had;
+            return false;
+        }
+        vec_push(out, va);
+        if (*e != ',') {
+            if (end) *end = e;
+            return true;
+        }
+        p = e + 1;
+    }
+}
+
+bool srcdef_is_template(const char *text) { return starts_template_header(text); }
+
+/* Past the `template <...>` headers at the start of p. */
+static const char *skip_template_headers(const char *p) {
+    for (;;) {
+        p = skip_blanks(p);
+        if (strncmp(p, "template", 8) != 0 || is_ident(p[8])) return p;
+        const char *q = skip_blanks(p + 8);
+        if (*q != '<') return p;
+        int depth = 0;
+        for (; *q; q++) {
+            if (*q == '<') depth++;
+            else if (*q == '>' && --depth == 0) break;
+        }
+        if (!*q) return p;
+        p = q + 1;
+    }
+}
+
+/* True when the code (srcdef_line_code) is one whole variable definition: a type, one name, an initialiser or
+ * constructor arguments if any, and the `;` that ends the line. */
+static bool one_variable_def(const char *code) {
+    static const char *const NOT_A_TYPE[] = {"return", "extern", "typedef", "using",  "goto",  "delete", "throw",
+                                             "else",   "case",   "if",      "for",    "while", "do",     "switch",
+                                             "friend", "new",    "default", "public", "break", "continue"};
+    const char *def = skip_template_headers(code);
+    for (size_t i = 0; i < COUNTOF(NOT_A_TYPE); i++) {
+        size_t n = strlen(NOT_A_TYPE[i]);
+        if (strncmp(def, NOT_A_TYPE[i], n) == 0 && !is_ident(def[n])) return false;
+    }
+    const char *stop = NULL; /* what ends the declarator: `=`, `(`, `[` or `;` */
+    int depth = 0, angle = 0;
+    bool assign = false, closed = false;
+    for (const char *p = def; *p; p++) {
+        char c = *p;
+        if (closed) {
+            if (c != ' ' && c != '\t' && c != '\r') return false; /* more code after the `;` */
+            continue;
+        }
+        if (!stop) {
+            if (c == '<') angle++;
+            else if (c == '>' && angle) angle--;
+            if (angle) continue;
+            if (c == '=' || c == '(' || c == '[' || c == ';') stop = p;
+        }
+        if (c == '{' && !assign && !depth) return false; /* a body */
+        if (c == '(' || c == '[' || c == '{') depth++;
+        else if ((c == ')' || c == ']' || c == '}') && --depth < 0) return false;
+        else if (!depth && c == '=') assign = true;
+        else if (!depth && c == ',') return false; /* a second declarator */
+        else if (c == ';') {
+            if (depth) return false;
+            closed = true;
+        }
+    }
+    if (!closed || !stop) return false;
+    const char *e = stop;
+    while (e > def && (e[-1] == ' ' || e[-1] == '\t')) e--;
+    const char *in = skip_blanks(stop + 1);
+    while (*stop == '(' && in[0] == '_' && in[1] == '_') { /* a calling convention */
+        while (is_ident(*in)) in++;
+        in = skip_blanks(in);
+    }
+    if (*stop != '(' || (*in != '*' && *in != '&')) { /* the name; a pointer to a function has it in the parentheses */
+        const char *name = e;
+        while (e > def) {
+            if (is_ident(e[-1]) || e[-1] == ':') {
+                e--;
+            } else if (e[-1] == '>' && e < name) { /* the class's template arguments */
+                int d = 0;
+                do {
+                    e--;
+                    if (*e == '>') d++;
+                    else if (*e == '<') d--;
+                } while (d && e > def);
+            } else {
+                break;
+            }
+        }
+        if (e == name || isdigit((unsigned char)*e)) return false;
+        while (e > def && (e[-1] == ' ' || e[-1] == '\t')) e--;
+    }
+    /* the type before it */
+    if (e == def || (e[-1] == '>' && e - 1 > def && e[-2] == '-')) return false;
+    if (!is_ident(e[-1]) && e[-1] != '*' && e[-1] != '&' && e[-1] != '>') return false;
+    return is_ident(*def) || *def == ':';
+}
+
+bool srcdef_line_data(const StrList *lines, size_t at, SrcLineData *out, const char **err) {
+    memset(out, 0, sizeof *out);
+    *err = NULL;
+    const char *line = lines->data[at];
+    if (!strstr(line, "data:") || is_test_line(line)) return false;
+    const char *p = comment_after_code(line);
+    if (!p) return false;
+    const char *b = skip_blanks(p + 2), *end = NULL;
+    if (!str_prefix(b, "data:")) return false;
+    b = skip_blanks(b + strlen("data:"));
+    U32Vec vas = {0};
+    if (!srcdef_addrs(b, &vas, &end)) {
+        vec_free(&vas);
+        *err = "`// data:` at the end of a line takes the address of the definition on it (0x%08X), or those of a "
+               "template's instances (0x%08X, 0x%08X)";
+        return false;
+    }
+    /* what stands before the line: the end of other code, or the definition's `template <...>` header */
+    SrcLex st = {0};
+    char *head = NULL;
+    for (size_t i = 0; i < at; i++) {
+        char *code = srcdef_line_code(lines->data[i], &st);
+        if (*skip_blanks(code) && *skip_blanks(code) != '\r') {
+            free(head);
+            head = code;
+        } else {
+            free(code);
+        }
+    }
+    char *code = srcdef_line_code(line, &st);
+    bool whole = one_variable_def(code);
+    bool tpl = starts_template_header(code);
+    if (head) {
+        size_t n = strlen(head);
+        while (n && (head[n - 1] == ' ' || head[n - 1] == '\t' || head[n - 1] == '\r')) n--;
+        const char *rest = skip_template_headers(head);
+        if (rest != head && !*skip_blanks(rest)) tpl = tpl || starts_template_header(head);
+        else if (!strchr(";{}:", head[n - 1])) whole = false; /* the line goes on with the code above it */
+    }
+    free(head);
+    free(code);
+    if (!whole) {
+        vec_free(&vas);
+        *err = "no whole variable definition stands on the line of its `// data:`";
+        return false;
+    }
+    out->comment = (size_t)(p - line);
+    out->addrs = (size_t)(b - line);
+    out->marks = (size_t)(end - line);
+    out->is_template = tpl;
+    out->vas = vas;
+    return true;
+}
+
 /* ---- constructor names ---------------------------------------------------------------------------------------- */
 
 /* The last `::` component of s[0, n) at template depth 0, template arguments removed (allocated); *rest_n gets the

@@ -195,6 +195,70 @@ static int run(int argc, char **argv) {
         strlist_free(&tl);
     }
 
+    /* `// data:` at the end of a variable definition's line */
+    {
+        static const struct {
+            const char *src;
+            u32 line, n, first; /* 0-based line; the addresses (0: none read), the first of them */
+            bool tpl, bad;
+        } D[] = {
+            {"static float g_fA = 1.0f; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"int Foo::s_aiB[2] = { 1, 2 }; // data: 0x00404000 // stop: CRC // x\n", 0, 1, 0x00404000, false, false},
+            {"Foo Foo::s_xC(1, NULL); /* c */ // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"Map<int, Foo> g_xD; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"const Foo *const *g_ppE = 0; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"void (__cdecl *g_pfn)(int) = 0; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"}\n\n// note\n#define X(a) \\\n  a +\nint g_iF; // data: 0x00404000\n", 5, 1, 0x00404000, false, false},
+            {"template <class T>\nint L<T>::s_i = 0; // data: 0x00404000, 0x00404010,0x00404020\n", 1, 3, 0x00404000, true, false},
+            {"template <class T> int L<T>::s_i; // data: 0x00404000\n", 0, 1, 0x00404000, true, false},
+            {"template<class T>\nvoid *(__cdecl *L<T>::s_p)() = 0; // data: 0x00404000\n", 1, 1, 0x00404000, true, false},
+            {"template <>\nint L<int>::s_i = 0; // data: 0x00404000\n", 1, 1, 0x00404000, false, false},
+            /* none: no comment of that kind, or no code before it */
+            {"int g_i; // the data: 0x00404000\n", 0, 0, 0, false, false},
+            {"// data: 0x00404000\n", 0, 0, 0, false, false},
+            {"int g_i;\n", 0, 0, 0, false, false},
+            {"ASURA_UNITTEST_TEST(A, B) // data: 0x00404000\n", 0, 0, 0, false, false},
+            /* malformed */
+            {"int g_i; // data: 0x00404000 on the next line\n", 0, 0, 0, false, true},
+            {"int g_i; // data: 404000h\n", 0, 0, 0, false, true},
+            {"int g_i; // data:\n", 0, 0, 0, false, true},
+            {"int g_i; // data: 0x00404000,\n", 0, 0, 0, false, true},
+            {"int g_i; // data: 0x00404000 0x00404004\n", 0, 0, 0, false, true},
+            /* no whole definition of one variable on the line */
+            {"int g_i = 0; int g_j = 0; // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"int g_i, g_j; // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"int g_i =\n    1; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"int g_ai[] = { // data: 0x00404000\n    1 };\n", 0, 0, 0, false, true},
+            {"static\nint g_i; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"extern int g_i; // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"{\n    g_i = 0; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    p->g_i = 0; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    x.g_i = 0; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    return g_i; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    Set(g_i); // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"int F() { return g_i; } // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"class A { // data: 0x00404000\n", 0, 0, 0, false, true},
+        };
+        for (size_t i = 0; i < COUNTOF(D); i++) {
+            StrList dl = str_split_lines(D[i].src, strlen(D[i].src));
+            SrcLineData ld;
+            const char *bad = NULL;
+            bool got = srcdef_line_data(&dl, D[i].line, &ld, &bad);
+            if (got != (D[i].n > 0) || (bad != NULL) != D[i].bad || ld.vas.len != D[i].n || ld.is_template != D[i].tpl ||
+                (got && ld.vas.data[0] != D[i].first)) {
+                fprintf(stderr, "data case %u: %s", (u32)i, D[i].src);
+                g_test_failures++;
+            }
+            if (got) {
+                CHECK(str_prefix(dl.data[D[i].line] + ld.comment, "// data:"));
+                CHECK(str_prefix(dl.data[D[i].line] + ld.addrs, "0x00404000"));
+            }
+            if (i == 1) CHECK_STR(dl.data[0] + ld.marks, "// stop: CRC // x");
+            vec_free(&ld.vas);
+            strlist_free(&dl);
+        }
+    }
+
     CHECK(srcdef_is_ctor_name("Foo::Foo"));
     CHECK(srcdef_is_ctor_name("Ns::Bar<int,Baz<char> >::Bar<int,Baz<char> >"));
     CHECK(srcdef_is_ctor_name("Asura_Any_Type::Asura_Any_Type<float>"));

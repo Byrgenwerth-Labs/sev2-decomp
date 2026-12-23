@@ -21,7 +21,7 @@ class Sniper2_ClientEntity_Actor;
 class Sniper2_ClientEntity_PhysicalObject;
 class Sniper2_SynchronisedBulletCam_Data;
 // guess: uSNIPER2_MAX_DAMAGED_BODY_PARTS in this header: it bounds m_auBPDBlueprints here and is used in Sniper2_BulletCam_Phase.cpp
-const unsigned int uSNIPER2_MAX_DAMAGED_BODY_PARTS = 10;
+const unsigned int uSNIPER2_MAX_DAMAGED_BODY_PARTS = 10; // data: 0x01A0CDCC
 // vtable: 0x01A0BF80
 class Sniper2_Bullet_Camera : public Sniper2_Actor_Camera {
 public:

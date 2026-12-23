@@ -125,6 +125,12 @@ static void dump(const RulesResult *r) {
 
 #define E RULES_ERROR
 #define W RULES_WARNING
+static size_t count_rule(const RulesResult *r, const char *rule) {
+    size_t n = 0;
+    for (size_t i = 0; i < r->findings.len; i++) n += strcmp(r->findings.data[i].rule, rule) == 0;
+    return n;
+}
+
 #define EXPECT(r, file, line, rule, sev)                                                                               \
     do {                                                                                                               \
         if (count(r, file, line, rule, sev) == 0) {                                                                    \
@@ -822,6 +828,50 @@ static int test_unittest_lines(void) {
     return 0;
 }
 
+/* ---- `// data:` at a definition's line end, and a template's instances ------------------------------------------ */
+
+static int test_data_lines(void) {
+    static const Src S[] = {
+        {"dl.cpp", "int g_iA = 1; // data: 0x00408000\n"
+                   "static int g_iB; // data: 0x00408004 // stop: CRC\n"
+                   "Foo Foo::s_xC(1, NULL); // data: 0x00408008\n"
+                   "template <class T>\n"
+                   "void *(__cdecl *L<T>::s_p)() = 0; // data: 0x00408010, 0x00408014\n"
+                   "template <class T> int L<T>::s_q = 0; // data: 0x00408018\n"
+                   "// vtable: 0x00407000, 0x00407010\n"
+                   "// vtable: 0x00407020\n"
+                   "template <class T>\n"
+                   "class Desc {\n"
+                   "};\n"},
+    };
+    RulesResult r;
+    REQUIRE(run_case("data_lines", S, COUNTOF(S), &r));
+    CHECK_U64(count_rule(&r, "annot"), 0);
+    rules_result_free(&r);
+
+    static const Src BAD[] = {
+        {"dl_bad.cpp", "int g_iA; // data: 0x00408000 on the next line\n" /* 1 */
+                       "int g_iB; int g_iC; // data: 0x00408004\n"       /* 2 */
+                       "extern int g_iD; // data: 0x00408008\n"          /* 3 */
+                       "int g_iE; // data: 0x00408010, 0x00408014\n"     /* 4: not a template's */
+                       "int g_iF; // data: 0x00408010\n"                 /* 5: again */
+                       "// vtable: 0x00407000, 0x00407010\n"             /* 6: not a template's */
+                       "class P {\n"
+                       "};\n"
+                       "int g_iG; // data: 0x00408020 // pending: R4 a cast\n" /* 9: under match: only */
+                       "// data: 0x00408030, 0x00408034\n"                     /* 10: a specialization */
+                       "template <> int L<int>::s_i;\n"
+                       "template <class T>\n"
+                       "int L<T>::s_i; // data: 0x00408040, 0x00408040\n"}, /* 13: twice in the list */
+    };
+    REQUIRE(run_case("data_lines_bad", BAD, COUNTOF(BAD), &r));
+    static const u32 LINES[] = {1, 2, 3, 4, 5, 6, 9, 10, 13};
+    for (size_t i = 0; i < COUNTOF(LINES); i++) EXPECT(&r, "dl_bad.cpp", LINES[i], "annot", E);
+    CHECK_U64(count_rule(&r, "annot"), COUNTOF(LINES));
+    rules_result_free(&r);
+    return 0;
+}
+
 /* ---- without the PDB tables: a note, and the other checks still run ------------------------------------------ */
 
 static int test_no_pdb(void) {
@@ -871,6 +921,7 @@ static int run(int argc, char **argv) {
     rc |= test_overlay();
     rc |= test_extents();
     rc |= test_unittest_lines();
+    rc |= test_data_lines();
     rc |= test_no_pdb();
 
     /* UTF-16LE LF source with // Class::Method + multi-line signature + elaborated return type: annotations are

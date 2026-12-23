@@ -39,7 +39,7 @@
 
 // data: 0x01BA61D4
 Asura_Hashed_List<Asura_ServerEntity_ActorController> Asura_ServerEntity_ActorController::s_xList(4);
-Asura_HashTable<Asura_ServerEntity_ActorController> Asura_ServerEntity_ActorController::s_xControllersByPuppet(16);
+Asura_HashTable<Asura_ServerEntity_ActorController> Asura_ServerEntity_ActorController::s_xControllersByPuppet(16); // data: 0x01BA61E8
 
 
 // match: 0x00F3D350

@@ -327,7 +327,7 @@ public:
 
 
 template <typename T1, typename T2>
-Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, sizeof(AStarNode), __FILE__, __LINE__);
+Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, sizeof(AStarNode), __FILE__, __LINE__); // data: 0x01E61CE0, 0x01E6AE6C
 // match: 0x017FF7A0
 template <typename T1, typename T2>
 inline bool Asura_AStarSearch<T1, T2>::Search(const T1 &xSourceNode, Asura_Collection_LinkedList<Asura_ConstReferenceWrapper<T1> > &xRoute)

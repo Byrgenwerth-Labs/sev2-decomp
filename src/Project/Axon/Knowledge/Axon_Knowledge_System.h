@@ -105,10 +105,10 @@ protected:
 };
 
 template <typename T>
-Asura_ResizingMempool *Axon_Knowledge_System<T>::s_pxKnowledgeMempool = NULL;
+Asura_ResizingMempool *Axon_Knowledge_System<T>::s_pxKnowledgeMempool = NULL; // data: 0x01E61DD8, 0x01E6B2EC
 
 template <typename T>
-unsigned int Axon_Knowledge_System<T>::s_uCurrentKnowledgeID = 0;
+unsigned int Axon_Knowledge_System<T>::s_uCurrentKnowledgeID = 0; // data: 0x01E61EFC, 0x01E6B2E0
 
 #include "Core/Asura_MemoryManagement_DebugOff.h"
 // match: 0x0188EA40

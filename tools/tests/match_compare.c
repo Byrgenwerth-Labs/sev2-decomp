@@ -4262,6 +4262,144 @@ static int test_unittest_lines(const char *base_dir) {
     return 0;
 }
 
+/* ---- `// data:` at a definition's line end, and a template's instances ------------------------------------------ */
+
+static int test_data_lines(const char *base_dir) {
+    char *dir = path_join(base_dir, "data_lines");
+    char *src_dir = path_join(dir, "src");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tt.obj\tC:/t.cpp\tC:/\t-Od\n"
+                                            "1\tu.obj\tC:/u.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tnparams\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n0x00403000\t??_7?$Desc@H@@6B@\n0x00403010\t??_7?$Desc@M@@6B@\n"
+                                            "0x00403020\t??_7?$Other@H@@6B@\n0x00403030\t??_7Plain@@6B@\n"
+                                            "0x00403040\t??_7Plain@@6BBase@@@\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"
+                                            "0x00404000\tgdata\tg_iA\t0\n"
+                                            "0x00404004\tgdata\tg_iB\t0\n"
+                                            "0x00404008\tgdata\tg_iElsewhere\t1\n"
+                                            "0x00404010\tgdata\tL<int>::s_p\t0\n"
+                                            "0x00404014\tgdata\tL<float>::s_p\t0\n"
+                                            "0x00404018\tgdata\tL<int>::s_q\t0\n"
+                                            "0x0040401C\tgdata\tM<int>::s_p\t0\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+
+    static const char good[] = "int g_iA = 1; // data: 0x00404000\n"
+                               "static int g_iB; // data: 0x00404004 // stop: CRC\n"
+                               "template <class T>\n"
+                               "void *(__cdecl *L<T>::s_p)() = 0; // data: 0x00404010, 0x00404014\n"
+                               "// vtable: 0x00403000, 0x00403010\n"
+                               "template <class T>\n"
+                               "class Desc {\n"
+                               "};\n"
+                               "// data: 0x00404018\n"
+                               "template <class T> int L<T>::s_q = 0;\n";
+    static const u32 VAS[] = {0x00404000, 0x00404004, 0x00404010, 0x00404014, 0x00404018, 0x00403000, 0x00403010};
+    DataResult data[COUNTOF(VAS)];
+    memset(data, 0, sizeof data);
+    for (size_t i = 0; i < COUNTOF(VAS); i++) {
+        data[i] = (DataResult){.kind = VAS[i] < 0x00404000 ? DATA_VTABLE : DATA_GLOBAL, .has_target = true, .va = VAS[i],
+                               .status = ST_MATCH};
+    }
+    UnitResult r;
+    memset(&r, 0, sizeof r);
+    r.data = data, r.ndata = COUNTOF(VAS);
+    char *e = unittest_errors(&c, good, &r);
+    CHECK_STR(e, "");
+    free(e);
+    for (size_t i = 0; i < COUNTOF(VAS); i++) CHECK(data[i].claimed == (VAS[i] != 0x00404004)); /* the stop's */
+
+    /* an instance that is not MATCH fails its claim, and only its */
+    data[3].status = ST_DIFF;
+    e = unittest_errors(&c, good, &r);
+    CHECK_STR(e, "");
+    free(e);
+    CHECK(data[3].claim_failed && !data[2].claim_failed);
+    data[3].status = ST_MATCH;
+
+    static const struct {
+        const char *src, *want;
+    } BAD[] = {
+        /* addresses that are not in the PDB, or in another module */
+        {"int g_iA; // data: 0x00409000\n", "t.cpp:1: no global of the PDB is at 0x00409000"},
+        {"template <class T>\nint L<T>::s_q; // data: 0x00404018, 0x00409000\n", "t.cpp:2: no global of the PDB is at 0x00409000"},
+        {"// vtable: 0x00403000, 0x00409000\ntemplate <class T> class Desc {\n};\n", "no vtable of the PDB is at 0x00409000"},
+        {"int g_iElsewhere; // data: 0x00404008\n", "in u.obj, not in t.obj"},
+        /* one address twice: on two lines, in one list, above the line and at its end */
+        {"int g_iA; // data: 0x00404000\nint g_iA; // data: 0x00404000\n",
+         "t.cpp:2: 0x00404000 is annotated twice (also t.cpp:1)"},
+        {"template <class T>\nint L<T>::s_q; // data: 0x00404018, 0x00404018\n", "0x00404018 is annotated twice"},
+        {"// data: 0x00404000\nint g_iA; // data: 0x00404000\n", "t.cpp:2: 0x00404000 is annotated twice (also t.cpp:1)"},
+        {"// vtable: 0x00403000, 0x00403000\ntemplate <class T> class Desc {\n};\n", "0x00403000 is annotated twice"},
+        /* the wrong symbol */
+        {"int g_iA; // data: 0x00404004\n", "the annotation's global is g_iA, the PDB's 0x00404004 is g_iB"},
+        {"template <class T>\nint L<T>::s_q; // data: 0x00404018, 0x00404014\n", "the PDB's 0x00404014 is L<float>::s_p"},
+        /* the wrong instance: another template's, an explicit specialization's sibling */
+        {"template <class T>\nint L<T>::s_p; // data: 0x00404010, 0x0040401C\n", "the PDB's 0x0040401C is M<int>::s_p"},
+        {"template <>\nint L<int>::s_p; // data: 0x00404014\n", "the annotation's global is L<int>::s_p, the PDB's 0x00404014 is L<float>::s_p"},
+        {"// vtable: 0x00403000, 0x00403020\ntemplate <class T> class Desc {\n};\n", "is the vtable of Other<int>"},
+        /* several addresses on what has no instances */
+        {"int g_iA; // data: 0x00404000, 0x00404004\n", "several addresses are for a template's instances"},
+        {"template <>\nint L<int>::s_p; // data: 0x00404010, 0x00404014\n", "several addresses are for a template's instances"},
+        {"// data: 0x00404000, 0x00404004\nint g_iA;\n", "several addresses are for a template's instances"},
+        {"// vtable: 0x00403030, 0x00403040\nclass Plain {\n};\n", "several addresses are for a template's instances"},
+        {"// match: 0x00401000, 0x00401010\nvoid F()\n{\n}\n", "`// match:` takes one address"},
+        /* the wrong line */
+        {"int g_iA; // data: 0x00404004 on the next line\nint g_iB;\n", "t.cpp:1: `// data:` at the end of a line takes"},
+        {"void F()\n{\n    g_iA = 0; // data: 0x00404000\n}\n", "t.cpp:3: no whole variable definition"},
+        {"int g_iA =\n    1; // data: 0x00404000\n", "t.cpp:2: no whole variable definition"},
+        {"int g_iA; int g_iB; // data: 0x00404000\n", "t.cpp:1: no whole variable definition"},
+    };
+    for (size_t i = 0; i < COUNTOF(BAD); i++) {
+        e = unittest_errors(&c, BAD[i].src, &r);
+        if (!strstr(e, BAD[i].want)) {
+            fprintf(stderr, "case %u: no `%s` in: %s\n", (u32)i, BAD[i].want, e);
+            g_test_failures++;
+        }
+        free(e);
+    }
+
+    /* --merge-check reads the same addresses */
+    static const char other[] = "// data: 0x00404014\nint g_iC;\n// vtable: 0x00403010\nclass X {\n};\nint g_iD; // data: 0x00404000\n";
+    char *ph = path_join(src_dir, "t.cpp"), *po = path_join(src_dir, "o.cpp"), *log = path_join(dir, "mc.txt");
+    REQUIRE(fs_write_atomic(ph, good, sizeof good - 1));
+    REQUIRE(fs_write_atomic(po, other, sizeof other - 1));
+    StrList files = {0};
+    vec_push(&files, xstrdup(ph));
+    FILE *fp = fopen(log, "wb");
+    REQUIRE(fp != NULL);
+    MergeCheckCounts mc = {0};
+    merge_check_files(dir, src_dir, &c.tabs, &files, &mc, fp);
+    fclose(fp);
+    CHECK_U64(mc.dup_annots, 3);
+    strlist_free(&files);
+
+    /* a claim edit leaves a listed line's annotations as they were */
+    static const char room[] = "// vtable: 0x00403000, 0x00403010\ntemplate <class T>\nclass Desc {\n};\n\nvoid F()\n{\n}\n";
+    ClaimEdit ce = {0};
+    ce.va = 0x00401000;
+    ce.kind = ANNOT_MATCH;
+    ce.slot = 5;
+    ce.def_line = 6;
+    ce.pdb_name = "F";
+    size_t n = 0;
+    char *out = claim_apply_text("t.cpp", room, sizeof room - 1, &ce, 1, &n);
+    CHECK(ce.applied);
+    CHECK(strstr(out, "};\n// match: 0x00401000\nvoid F()\n") != NULL);
+    free(out), free(ce.why);
+
+    pdbtab_free(&c.tabs);
+    free(ph), free(po), free(log), free(src_dir), free(dir);
+    return 0;
+}
+
 /* ---- --claim: a class's `// vtable:` lines ------------------------------------------------------------------- */
 
 static int test_claim_vtables(void) {
@@ -4663,6 +4801,7 @@ static int run_tests(int argc, char **argv) {
     if (test_claim_room_above()) return 1;
     if (test_line_end_annotations()) return 1;
     if (test_unittest_lines(dir)) return 1;
+    if (test_data_lines(dir)) return 1;
     if (test_claim_vtables()) return 1;
     if (test_inline_find()) return 1;
     if (test_same_parameters()) return 1;
