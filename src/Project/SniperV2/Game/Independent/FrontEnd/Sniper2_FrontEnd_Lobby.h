@@ -6,6 +6,17 @@
 class Sniper2_LobbySettings;
 
 
+// guess: SNIPER2_LOBBY_ATTRIBUTE: it indexes s_aiLobbySearchFilters below (5 values; 1 and 4 are set from the game type and the map hash)
+// pdbx: 0x9CB7, 4 bytes
+enum SNIPER2_LOBBY_ATTRIBUTE {
+    SNIPER2_LOBBY_ATTRIBUTE_SEARCH_SPACE = 0,
+    SNIPER2_LOBBY_ATTRIBUTE_GAMETYPE = 1,
+    SNIPER2_LOBBY_ATTRIBUTE_SKILL = 2,
+    SNIPER2_LOBBY_ATTRIBUTE_MAX_NUM_PLAYERS = 3,
+    SNIPER2_LOBBY_ATTRIBUTE_MAP_HASH = 4,
+    SNIPER2_LOBBY_NUM_ATTRIBUTES = 5,
+};
+
 class Sniper2_FrontEnd_Lobby {
 public:
     static bool Initialise();
