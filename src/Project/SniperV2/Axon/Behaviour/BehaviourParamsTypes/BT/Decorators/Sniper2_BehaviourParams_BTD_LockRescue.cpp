@@ -1,8 +1,8 @@
 #include "Sniper2_BehaviourParams_BTD_LockRescue.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 
