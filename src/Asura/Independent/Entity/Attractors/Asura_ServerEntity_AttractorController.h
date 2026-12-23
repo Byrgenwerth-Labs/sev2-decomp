@@ -15,19 +15,6 @@ public:
     static void Create(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     Asura_ServerEntity_AttractorController(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_AttractorController();
-    void SetToolsAttractorID(unsigned int);
-    unsigned int GetToolsAttractorID() const;
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-protected:
-    virtual void OnEntityActivateMessage();
-    virtual void OnEntityDeactivateMessage();
-    void SendAttractorFlagMessage(unsigned int uFlagsToSet, unsigned int uFlags);
-    /* 0x0028 */ unsigned int m_uNumCompiledAttractorIDs;
-    /* 0x002C */ unsigned int *m_puCompiledAttractorIDs;
-private:
-    /* 0x0030 */ unsigned int m_uToolsAttractorID;
-public:
 
 
 
@@ -39,11 +26,24 @@ public:
 
     // match: 0x00DAC970
     virtual bool HasClientEntities() const { return false; }
+    void SetToolsAttractorID(unsigned int);
+    unsigned int GetToolsAttractorID() const;
 
 
 
     // match: 0x00DAC9B0
     virtual bool CanBeSavedToChunk() const { return true; }
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+protected:
+    virtual void OnEntityActivateMessage();
+    virtual void OnEntityDeactivateMessage();
+    void SendAttractorFlagMessage(unsigned int uFlagsToSet, unsigned int uFlags);
+    /* 0x0028 */ unsigned int m_uNumCompiledAttractorIDs;
+    /* 0x002C */ unsigned int *m_puCompiledAttractorIDs;
+private:
+    /* 0x0030 */ unsigned int m_uToolsAttractorID;
+public:
 };
 
 // guess: Asura_Message_AttractorFlags: read by 2 modules; narrowest common header (4 readers)

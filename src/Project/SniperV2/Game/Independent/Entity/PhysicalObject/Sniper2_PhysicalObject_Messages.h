@@ -110,6 +110,8 @@ public:
     };
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    // match: 0x01519560
+    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
 
     void ApplyToEntity(Sniper2_ServerEntity_PhysicalObject &xObject) const;
     float GetValue() const;
@@ -124,8 +126,6 @@ private:
     /* 0x000C */ unsigned int m_uDamageFromGuid;
     static const char *s_aszTypeNames[3]; static const char *s_aszTypeHelp[3];
 public:
-    // match: 0x01519560
-    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
     typedef Asura_StaticMessage_Base PARENT;
 };
 

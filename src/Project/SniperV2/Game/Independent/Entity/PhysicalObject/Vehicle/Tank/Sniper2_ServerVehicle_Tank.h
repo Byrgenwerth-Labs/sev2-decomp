@@ -64,6 +64,8 @@ public:
     const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
     // match: 0x014A2C50
     void SetTurretAimDirection(Asura_Vector_3 &xAimDir) { m_xTurretAimDir = xAimDir; }
+    // match: 0x01473620
+    static Sniper2_ServerVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID); }
 
 
 
@@ -72,8 +74,6 @@ public:
 
 
     static const Asura_Hashed_List<Sniper2_ServerVehicle_Tank> *GetList();
-    // match: 0x01473620
-    static Sniper2_ServerVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID); }
     // match: 0x015E32D0
     float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
     // match: 0x015E3310
@@ -107,13 +107,13 @@ protected:
     void CreateAndAddCommander();
     virtual unsigned int GetNumberOfFuelCaps() const;
     virtual unsigned int GetCapHash(unsigned int uIndex) const;
-    virtual unsigned int GetInitialStateForDestroyedContainer(bool bFuelCapKill, unsigned int uFuelCapIndex);
 
 
 
 
     // match: 0x015E7CF0
     virtual unsigned int GetNumberOfWheels() const { return 0u; }
+    virtual unsigned int GetInitialStateForDestroyedContainer(bool bFuelCapKill, unsigned int uFuelCapIndex);
     /* 0x0130 */ float m_fTimeToPlayTurretAnimUntil;
     /* 0x0134 */ bool m_bTurretAnimDirectionIsLeft;
     /* 0x0138 */ Sniper2_Inventory_System *m_pxInventorySystem;

@@ -16,10 +16,6 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    // match: 0x0144D110
-    SNIPER2_AI_ALERT_STATE GetAlertState() const { return m_eAlertState; }
-    // match: 0x0144D150
-    bool IsPlayerKnowledge() const { return m_bPlayerKnowledge; }
 
 
 
@@ -30,6 +26,10 @@ public:
 
     // match: 0x01515C70
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
+    // match: 0x0144D110
+    SNIPER2_AI_ALERT_STATE GetAlertState() const { return m_eAlertState; }
+    // match: 0x0144D150
+    bool IsPlayerKnowledge() const { return m_bPlayerKnowledge; }
 private:
     /* 0x0000 */ SNIPER2_AI_ALERT_STATE m_eAlertState;
     /* 0x0004 */ bool m_bPlayerKnowledge;

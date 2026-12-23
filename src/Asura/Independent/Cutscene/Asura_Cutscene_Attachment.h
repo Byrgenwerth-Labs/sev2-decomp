@@ -61,10 +61,10 @@ public:
     virtual void SetTexturePriority(); // vtable +0x1C
     // match: 0x00D34D20
     virtual void PreDestructionCleanup() { } // vtable +0x20
-    // match: 0x00D34D60
-    virtual void InvalidateBonesUpdateFrameStamp() { } // vtable +0x24
     void Activate(bool bActive);
     bool IsActive() const;
+    // match: 0x00D34D60
+    virtual void InvalidateBonesUpdateFrameStamp() { } // vtable +0x24
     static Asura_Cutscene_Attachment *AllocateAttachment(Asura_Cutscene_Actor_Hierarchy *pxActor, int iType);
 
 

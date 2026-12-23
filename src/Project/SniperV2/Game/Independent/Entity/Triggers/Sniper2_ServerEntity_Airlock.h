@@ -18,9 +18,15 @@ public:
     static Asura_Entity *Create(unsigned int uGuid);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    // match: 0x015242B0
+    virtual bool HasClientEntities() const { return true; }
+    virtual bool GetHasCreateMessage() const { return true; } // match: 0x015242F0
     virtual bool HandleMessage(const Asura_Message *pxMessage);
 protected:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+    // match: 0x01524330
+    virtual unsigned int GetOccupierGuid() const { return ASURA_GUID_UNREGISTERED; }
+    virtual int GetNumOccupiers() const { return 0; } // match: 0x01524370
     virtual void OnTrigger();
     virtual void OnUnTrigger();
     virtual bool ShouldTrigger();
@@ -39,9 +45,6 @@ public:
 
 
 public:
-    // match: 0x015242B0
-    virtual bool HasClientEntities() const { return true; }
-    virtual bool GetHasCreateMessage() const { return true; } // match: 0x015242F0
 
 
 
@@ -54,9 +57,6 @@ public:
 
 
 protected:
-    // match: 0x01524330
-    virtual unsigned int GetOccupierGuid() const { return ASURA_GUID_UNREGISTERED; }
-    virtual int GetNumOccupiers() const { return 0; } // match: 0x01524370
 
 
 

@@ -19,6 +19,8 @@ public:
         FINISHED = 3,
         MAX_STATES = 4
     };
+    // match: 0x00E48C90
+    virtual void Reset() { m_pxParentMove = NULL; }
 
 
 
@@ -67,8 +69,6 @@ public:
 
 
     void SetStartType(const StartType);
-    // match: 0x00E48C90
-    virtual void Reset() { m_pxParentMove = NULL; }
     // match: 0x00E5D6A0
     StartType GetStartType() const { return static_cast<StartType>(m_eStartType); }
     // match: 0x00E59680

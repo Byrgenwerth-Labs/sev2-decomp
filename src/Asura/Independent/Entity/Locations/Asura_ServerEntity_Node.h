@@ -39,16 +39,16 @@ public:
 
     template <typename RF>
     static void FindNodesInRange(const Asura_Vector_3 &xPosition, const float fRange, RF &xRF);
-    static Asura_Entity *Create(const unsigned int uGuid);
     // match: 0x00DD57F0
     virtual bool HasClientEntities() const { return false; }
+    static Asura_Entity *Create(const unsigned int uGuid);
     // match: 0x00DD5830
     virtual bool IsAvailable() const { return IsValid() && IsEntityActive() && !IsOccupied(); }
     // match: 0x00DD58D0
     bool IsOccupied() const { return m_bIsOccupied; }
-    bool IsSmoothOverNode() const;
     // match: 0x00DD5920
     bool IsValid() const { return m_bIsValid; }
+    bool IsSmoothOverNode() const;
     // match: 0x00B3FCC0
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     // match: 0x00DD5970
@@ -94,6 +94,7 @@ public:
     // match: 0x00DD59D0
     virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     // match: 0x00DD6E40
     static Asura_Hashed_List<Asura_ServerEntity_Node> *GetList() { return &s_xNodeList; }
     // match: 0x00DD9DC0
@@ -103,7 +104,6 @@ public:
     {
         return GetGuid() == xOther.GetGuid();
     }
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static void CreateKDTree();
     static void ResetKDTree();
 

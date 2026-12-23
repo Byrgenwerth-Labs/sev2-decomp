@@ -110,7 +110,6 @@ public:
     }
 
     void Begin();
-    int GetCurrentHandle() const;
 
 
 
@@ -124,6 +123,7 @@ public:
     void Next() {
         m_iIterationIndex--;
     }
+    int GetCurrentHandle() const;
 
 private:
     Asura_Tracking_Handle_List *m_pxObjectToIterate;

@@ -573,8 +573,6 @@ public:
     }
     void ApproximateNormalise();
     float ApproximateNormaliseReturningMagnitude();
-    void Max(const Asura_AVector3 &, const Asura_AVector3 &);
-    void Min(const Asura_AVector3 &, const Asura_AVector3 &);
 
 
 
@@ -631,6 +629,8 @@ public:
         m_fY = ceilf(m_fY);
         m_fZ = ceilf(m_fZ);
     }
+    void Max(const Asura_AVector3 &, const Asura_AVector3 &);
+    void Min(const Asura_AVector3 &, const Asura_AVector3 &);
     // match: 0x01216C40
     void Lerp(const Asura_AVector3 &xTo, const float fWeight)
     {

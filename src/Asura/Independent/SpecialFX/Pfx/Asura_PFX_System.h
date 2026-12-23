@@ -105,19 +105,6 @@ public:
     static ASURA_PFX_RENDER_TYPE GetCurrentRenderType();
     static void SetRenderstateOverrideHook(void (__cdecl *const)());
     static void SetParticleColourOverrideHook(void (__cdecl *const)(const Asura_PFX_Effect *, const Asura_PFX_Particle_Template *, unsigned int, Asura_RGBA &));
-    static void (__cdecl *GetRenderStateOverride())();
-    static void (__cdecl *GetParticleColourOverride())(const Asura_PFX_Effect *, const Asura_PFX_Particle_Template *, unsigned int, Asura_RGBA &);
-
-    static bool QueueOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
-    static bool PlayOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
-    // match: 0x011FC650
-    static const Asura_Vector_3 &GetAffectorVelocity() { return s_xAffectorVelocity; }
-    // match: 0x011EB3E0
-    static float GetMaxLightingLuminance() { return s_fMaxLightingLuminance; }
-private:
-    static void RenderHeatHaze();
-    static Asura_PFX_Effect *GetEffect(unsigned int uEffectID);
-public:
 
 
 
@@ -185,6 +172,19 @@ public:
 
     // match: 0x014E5910
     static void SetClearTemplatesOnReset(bool bClear) { s_bClearTemplatesOnReset = bClear; }
+    static void (__cdecl *GetRenderStateOverride())();
+    static void (__cdecl *GetParticleColourOverride())(const Asura_PFX_Effect *, const Asura_PFX_Particle_Template *, unsigned int, Asura_RGBA &);
+
+    static bool QueueOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
+    static bool PlayOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
+    // match: 0x011FC650
+    static const Asura_Vector_3 &GetAffectorVelocity() { return s_xAffectorVelocity; }
+    // match: 0x011EB3E0
+    static float GetMaxLightingLuminance() { return s_fMaxLightingLuminance; }
+private:
+    static void RenderHeatHaze();
+    static Asura_PFX_Effect *GetEffect(unsigned int uEffectID);
+public:
 private:
     static void ClearAllTemplates();
     static void AddEffectToTree(Asura_PFX_Effect *pxEffect, Asura_TemplateTree<unsigned int,Asura_PFX_Effect *,Asura_TemplateTree_DefaultCompareFunction> &xTree, bool bWarnIfAlreadyInTree);

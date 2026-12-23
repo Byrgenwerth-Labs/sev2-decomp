@@ -145,6 +145,9 @@ public:
     void Activate();
     void Update();
     void Deactivate();
+    // match: 0x0170F680
+    // Asura_ControlMap::GetScale
+    float GetScale(const unsigned int uMapping) const { return m_pfScales[uMapping]; }
 
 
 
@@ -197,22 +200,19 @@ public:
 
 
     void SetScale(const unsigned int, const float);
-    float GetValue(const unsigned int) const;
-    // match: 0x0170F680
-    // Asura_ControlMap::GetScale
-    float GetScale(const unsigned int uMapping) const { return m_pfScales[uMapping]; }
 
     // match: 0x0100EA20
     bool IsActive() const { return m_bActive; }
+    float GetValue(const unsigned int) const;
     // match: 0x00C12990
     unsigned int GetNumMappings() const { return m_uNumberOfMappings; }
     unsigned int GetNumMappingsOfType(const unsigned int) const;
+    // match: 0x01509180
+    const Asura_ControlMapping *GetMapping(const unsigned int uMapping) const { return m_ppxMappings[uMapping]; }
     const Asura_ControlMapping_DeviceShake *GetMappingAsDeviceShake(const unsigned int) const;
     void ResetValues();
     void ResetValue(const unsigned int);
     void SetControllerIndex(unsigned int);
-    // match: 0x01509180
-    const Asura_ControlMapping *GetMapping(const unsigned int uMapping) const { return m_ppxMappings[uMapping]; }
 
 
 

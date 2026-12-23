@@ -42,9 +42,15 @@ public:
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    // match: 0x00DDD390
+    unsigned int GetEmergePointCount() const { return m_uEmergepointCount; }
 
     const Asura_Vector_3 &GetEmergePointPosition(unsigned int uEmergepointIndex) const;
     const Asura_Euler_3 &GetEmergePointOrientation(unsigned int uEmergepointIndex) const;
+
+
+    // match: 0x00DE0BB0
+    bool GetIsLowCover() const { return m_bIsLowCover; }
 
     unsigned short GetNearestWaypoint() const;
     float GetCoverAngle() const;
@@ -57,12 +63,6 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     bool GetFailedValidation() const;
     void SetFailedValidation(bool);
-    // match: 0x00DDD390
-    unsigned int GetEmergePointCount() const { return m_uEmergepointCount; }
-
-
-    // match: 0x00DE0BB0
-    bool GetIsLowCover() const { return m_bIsLowCover; }
 
 
 
@@ -93,14 +93,14 @@ public:
     virtual unsigned int GetCoverDataNumSlices() const { return s_uCoverDataNumSlices; } // vtable +0x8C
     // match: 0x00DDB400
     virtual unsigned int GetCoverDataNumSegments() const { return s_uCoverDataNumSegments; } // vtable +0x90
+    virtual float GetCharacterHeightForCover() const; // vtable +0x94
+    virtual float GetEmergedCharacterHeightForCover() const; // vtable +0x98
     // match: 0x00DE0C00
     static float GetCharacterHeightForHighCover() { return s_fCharacterHeightForHighCover; }
     // match: 0x00DE0C40
     static float GetCharacterHeightForLowCover() { return s_fCharacterHeightForLowCover; }
     // match: 0x00DE0CF0
     static float GetEmergedCharacterHeightForLowCover() { return s_fCharacterEmergeHeightForLowCover; }
-    virtual float GetCharacterHeightForCover() const; // vtable +0x94
-    virtual float GetEmergedCharacterHeightForCover() const; // vtable +0x98
     void CleanupCoverData();
     void InitialiseCoverData();
     void ReadCoverDataFromChunkStreamOld(Asura_Chunk_Stream &xStream);

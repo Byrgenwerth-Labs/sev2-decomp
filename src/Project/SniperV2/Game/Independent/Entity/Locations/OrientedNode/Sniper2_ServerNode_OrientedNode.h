@@ -23,6 +23,38 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0150E980
+    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_OrientedNode(uGuid); }
     // match: 0x01616C10
     static Sniper2_ServerNode_OrientedNode *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
     static const Asura_Hashed_List<Sniper2_ServerNode_OrientedNode> *GetList();
@@ -47,12 +79,5 @@ private:
         /* 0x0064 */ unsigned int m_uFlags;
         /* 0x0064:0 */ unsigned int m_bWaitTimeRandomOffset : 1;
     };
-
-
-
-
-
 public:
-    // match: 0x0150E980
-    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_OrientedNode(uGuid); }
 };

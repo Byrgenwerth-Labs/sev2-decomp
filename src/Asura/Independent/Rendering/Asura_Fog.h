@@ -11,10 +11,6 @@ public:
     unsigned int GetFogColourAsUint();
     const Asura_RGBA &GetFogColour();
     float GetFogNearPlane();
-    // match: 0x011508D0
-    float GetFogValueAtFarPlane() { return m_fFogValueAtFarPlane; }
-    float GetOneOverFogPlaneSeparation();
-    const Asura_Vector_2 &GetGraphFogPoint();
 
 
 
@@ -77,9 +73,13 @@ public:
 
     // match: 0x011E5AC0
     float GetFogFarPlane() { return m_fFogFarPlane; }
+    // match: 0x011508D0
+    float GetFogValueAtFarPlane() { return m_fFogValueAtFarPlane; }
+    float GetOneOverFogPlaneSeparation();
 
     // match: 0x011E5B50
     float GetSkyboxFogBlendFactor() { return m_fSkyboxFogBlendFactor; }
+    const Asura_Vector_2 &GetGraphFogPoint();
     // match: 0x011E5BE0
     bool IsGraphFogEnabled() { return m_bGraphFogEnabled; }
     float GetFogDensityAtDistance(float fDistance);
@@ -120,13 +120,6 @@ public:
     static void Reset();
     static void Shutdown();
     static void SetFog(const Asura_Fog_Parameters &xFogParameters);
-    static void SetInitialFog(const Asura_Fog_Parameters &xFogParameters);
-    static unsigned int GetFogColourAsUint();
-    static const Asura_RGBA &GetFogColour();
-    static float GetFogNearPlane();
-    static float GetOneOverFogPlaneSeparation();
-    // match: 0x01150880
-    static float GetFogValueAtFarPlane() { return s_xFogParameters.GetFogValueAtFarPlane(); }
 
 
 
@@ -141,6 +134,7 @@ public:
 
     // match: 0x0121E980
     static Asura_Fog_Parameters &GetFog() { return s_xFogParameters; }
+    static void SetInitialFog(const Asura_Fog_Parameters &xFogParameters);
 
     // match: 0x0121FD20
     static Asura_Fog_Parameters &GetInitialFog() { return s_xInitialFogParameters; }
@@ -176,6 +170,9 @@ public:
     static void SetInitialFogValueAtFarPlane(float fFogValueAtFarPlane);
     static void SetInitialSkyboxFogBlendFactor(float fBlendFactor);
     static void SetInitialGraphFogPoint(const Asura_Vector_2 &xGraphPoint);
+    static unsigned int GetFogColourAsUint();
+    static const Asura_RGBA &GetFogColour();
+    static float GetFogNearPlane();
 
 
 
@@ -192,6 +189,9 @@ public:
 
     // match: 0x011E5A70
     static float GetFogFarPlane() { return s_xFogParameters.GetFogFarPlane(); }
+    // match: 0x01150880
+    static float GetFogValueAtFarPlane() { return s_xFogParameters.GetFogValueAtFarPlane(); }
+    static float GetOneOverFogPlaneSeparation();
 
     // match: 0x011E5B00
     static float GetSkyboxFogBlendFactor() { return s_xFogParameters.GetSkyboxFogBlendFactor(); }

@@ -229,11 +229,6 @@ public:
     static void Render();
 
     static unsigned int AddArrow(const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int, const float, const float);
-
-
-
-    // match: 0x01470290
-    static unsigned int AddOBB(const Asura_OBB &xOBB, const unsigned int uARGB) { return 0; }
     static unsigned int AddAxis(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
 
     static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
@@ -432,6 +427,11 @@ public:
     static unsigned int AddCylinder(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const float fRadius, const float fHeight, const unsigned int uARGB, const unsigned int uNumSegments) {
         return 0;
     }
+
+
+
+    // match: 0x01470290
+    static unsigned int AddOBB(const Asura_OBB &xOBB, const unsigned int uARGB) { return 0; }
 
 
 

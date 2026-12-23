@@ -40,6 +40,8 @@ public:
         TANK_SOUNDS_MG_PIVOT = 6,
         TANK_SOUNDS_NUM_SOUNDS = 7,
     };
+    // match: 0x015E8F00
+    static Sniper2_ClientVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientVehicle_Tank> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -48,8 +50,6 @@ public:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
     void InitialiseInventorySystem();
-    // match: 0x015E8F00
-    static Sniper2_ClientVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
 
 
 
@@ -66,20 +66,18 @@ public:
     void ProcessClientUpdate(const Sniper2_Message_Tank_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri);
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    Asura_AnimationAttachment_Animation *GetLeftTrackAnimationAttachment();
-    Asura_AnimationAttachment_Animation *GetRightTrackAnimationAttachment();
     // match: 0x015E5300
     float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
     // match: 0x017CD700
     bool GetTurretAnimDirectionIsLeft() const { return m_bTurretAnimDirectionIsLeft; }
-    virtual float GetLeftSideVelocity() const;
-    virtual float GetRightSideVelocity() const;
-    void SetMGAimDirection(Asura_Vector_3 &);
+    Asura_AnimationAttachment_Animation *GetLeftTrackAnimationAttachment();
+    Asura_AnimationAttachment_Animation *GetRightTrackAnimationAttachment();
     // match: 0x015E4160
     virtual bool IsAIActor() const { return true; }
     // match: 0x015E41A0
     virtual unsigned int GetCurrentAlertState() const { return SNIPER2_ALERT_STATE_AGGRESSIVE; }
-    void SetTurretAimDirection(Asura_Vector_3 &);
+    virtual float GetLeftSideVelocity() const;
+    virtual float GetRightSideVelocity() const;
     // match: 0x017CC830
     bool GetShouldOpenHatch() const { return m_bOpenHatch; }
     // match: 0x017CC870
@@ -94,8 +92,10 @@ public:
     void SetShouldCloseHatch(bool bVal) { m_bCloseHatch = bVal; }
     // match: 0x017CEB50
     const Asura_Vector_3 &GetMGAimDirection() const { return m_xMGAimDir; }
+    void SetMGAimDirection(Asura_Vector_3 &);
     // match: 0x017CE500
     const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
+    void SetTurretAimDirection(Asura_Vector_3 &);
     virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const;
     virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const;
     // match: 0x015E9860

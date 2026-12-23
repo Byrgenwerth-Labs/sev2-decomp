@@ -15,9 +15,6 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetChangeSequence(bool);
-    void SetChangeSpeed(bool);
-    void SetSequence(unsigned int);
-    void SetSpeed(float);
 
 
 
@@ -63,10 +60,13 @@ public:
 
     // match: 0x00DAC5C0
     bool GetChangeSequence() const { return m_bChangeSequence; }
+    void SetChangeSpeed(bool);
     // match: 0x00DAC600
     bool GetChangeSpeed() const { return m_bChangeSpeed; }
+    void SetSequence(unsigned int);
     // match: 0x00DAC650
     unsigned int GetSequence() const { return m_uSequence; }
+    void SetSpeed(float);
     // match: 0x00DAC690
     float GetSpeed() const { return m_fSpeed; }
 private:

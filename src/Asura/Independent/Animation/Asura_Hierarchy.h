@@ -324,8 +324,6 @@ public:
     typedef bool __cdecl MaterialMatchesProperyFn(const unsigned int);
     Asura_Hierarchy_Skin();
     virtual ~Asura_Hierarchy_Skin(); // vtable +0x00
-    // match: 0x01533F70
-    int GetNumberOfBones() const { return NumberOfBones; }
  // match: 0x00B7BEF0
     const char *GetName() const { return Name.GetString(); }
     // match: 0x00B6FD70
@@ -334,6 +332,8 @@ public:
     unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
     // match: 0x00B8BAA0
     unsigned int GetBoneHashID(int iBoneID) const { return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u; }
+    // match: 0x01533F70
+    int GetNumberOfBones() const { return NumberOfBones; }
 
  // match: 0x00C2FBF0
     void Initialise(int numberOfVertices, int numberOfBones) {
@@ -661,6 +661,7 @@ public:
     float GetSpeed() const;
     // match: 0x00B8BB50
     unsigned int GetBoneHierarchyHash() const { return m_uBoneHierarchyHash; }
+    unsigned int GetBoneHashID(int) const;
  // match: 0x00B8BB90
     int GetBoneIDFromHash(unsigned int uBoneHash) const
     {
@@ -671,7 +672,6 @@ public:
         }
         return -1;
     }
-    unsigned int GetBoneHashID(int) const;
     void Initialise();
     void Shutdown();
     void Reset();

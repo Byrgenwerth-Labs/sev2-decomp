@@ -67,8 +67,6 @@ public:
     /* 0x0064 */ Asura_Dynamic_Music_TrackData::QUANTISATION m_eQuantiseOutroOffset;
     /* 0x0068 */ bool m_bMicroCrossFade;
     /* 0x006C */ unsigned int m_uMixerChannel;
-    Asura_Dynamic_Music_TrackData &operator=(const Asura_Dynamic_Music_TrackData &);
-    void WriteToChunkStream(Asura_Chunk_Stream &) const;
 
 
 
@@ -296,6 +294,7 @@ public:
 
         m_uMixerChannel = 0xB39A6962u;
     }
+    Asura_Dynamic_Music_TrackData &operator=(const Asura_Dynamic_Music_TrackData &);
 
 
 
@@ -339,6 +338,7 @@ public:
             iQuantisation = QUANTISATION_BARS;
         }
     }
+
 
     // match: 0x00C23D90
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -413,7 +413,7 @@ public:
             xHelper.Read(11u, m_afLayerVolumes[i], 1.0f);
         }
     }
-
+    void WriteToChunkStream(Asura_Chunk_Stream &) const;
 
 
 

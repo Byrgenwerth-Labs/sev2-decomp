@@ -271,9 +271,9 @@ public:
     void SetAISniperShouldMiss(const bool bAISniperShouldMiss) { m_bAISniperShouldMiss = bAISniperShouldMiss; }
     // match: 0x01454920
     bool GetAISniperShouldMiss() const { return m_bAISniperShouldMiss; }
-    void DecrementNumInitialMisses();
     void GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xShotAimDir);
     void GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition);
+    void DecrementNumInitialMisses();
     // match: 0x01489820
     float GetSniperTimeDelayBetweenShots() const { return m_fSniperTimeDelayBetweenShots; }
     // match: 0x01483460
@@ -281,19 +281,19 @@ public:
     // match: 0x014839F0
     float GetCosineProneSniperMaxAngleToTarget() const { return m_fCosineProneSniperMaxAngleToTarget; }
     void GenerateNumShotsBeforeRelocateFromMinMax();
+    void DecrementNumShotsBeforeRelocate();
     // match: 0x01484490
     unsigned int GetNumShotsBeforeRelocate() const { return m_uNumShotsBeforeRelocate; }
-    void DecrementNumShotsBeforeRelocate();
     bool ShouldSniperDoGlint() const;
     void SniperDoGlint();
     void ForceVelocity(const Asura_Vector_3 &xVelocity);
-    Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
     // match: 0x0144D0D0
     SNIPER2_AI_ALERT_STATE GetAlertState() const { return m_eAlertState; }
-    void RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid);
+    Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
 
     // match: 0x0146B6A0
     Sniper2_CollisionAvoider_Actor &GetCollisionAvoider() { return m_xCollisionAvoider; }
+    void RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid);
     // match: 0x01480A90
     void SetActiveAvoidance(bool bActivelyAvoiding) { m_bActivelyAvoiding = bActivelyAvoiding; }
     // match: 0x014678D0

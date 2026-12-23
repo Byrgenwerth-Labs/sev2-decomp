@@ -64,7 +64,6 @@ public:
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformClients);
     virtual void CreateAndAddPassenger(unsigned int uPassengerGuid, unsigned int uPassengerBPHashID, unsigned int uPassengerIndex); // vtable +0x58
     virtual void ReAddPassenger(Sniper2_ServerEntity_Actor *pxPassenger, unsigned int uPassengerIndex); // vtable +0x5C
-    void GetSurfaceNormalOurPosition(Asura_Vector_3 &xSurfaceNormal);
 
     // match: 0x015D94E0
     virtual void SetMovementAngle(float fAngle) {} // vtable +0x60
@@ -74,6 +73,7 @@ public:
     virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir) {} // vtable +0x68
     // match: 0x015D95A0
     virtual const Asura_Vector_3 &GetTargetTurnDirection() const { return Asura_Maths::ZeroVector3; } // vtable +0x6C
+    void GetSurfaceNormalOurPosition(Asura_Vector_3 &xSurfaceNormal);
     // match: 0x015E03A0
     Sniper2_Brain_Vehicle *GetVehicleBrain() const { return static_cast<Sniper2_Brain_Vehicle *>(GetBrain()); }
 
@@ -128,9 +128,9 @@ public:
 protected:
     Sniper2_ServerEntity_Vehicle(unsigned short usClassification, unsigned int uGUID);
     virtual ~Sniper2_ServerEntity_Vehicle();
-    virtual void MakeClientUpdateMessage();
     // match: 0x015D96A0
     virtual void RemovePassenger(unsigned int uGuid) {} // vtable +0x84
+    virtual void MakeClientUpdateMessage();
     void SetPassengersToDismount(bool *bPassengersTodismount);
     void DismountPassengers();
     void DismountDriverAndFrontPassenger();
@@ -146,6 +146,8 @@ protected:
     /* 0x007C */ unsigned int m_eMovementState;
     /* 0x0080 */ bool m_bIsDestroyed;
     bool GetDismountHasStarted() const;
+    // match: 0x015EF670
+    void SetDismountHasStarted(bool bVal) { m_bDismountStarted = bVal; }
 
 
 
@@ -153,8 +155,6 @@ protected:
 
     // match: 0x015D96E0
     virtual unsigned int GetNumberOfWheels() const { return 4u; } // vtable +0x90
-    // match: 0x015EF670
-    void SetDismountHasStarted(bool bVal) { m_bDismountStarted = bVal; }
     // match: 0x015D9720
     virtual void DetachPassengers() {} // vtable +0x94
     // match: 0x015D9760

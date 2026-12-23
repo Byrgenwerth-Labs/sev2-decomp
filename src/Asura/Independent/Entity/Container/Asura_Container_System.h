@@ -285,6 +285,10 @@ public:
     static void SetDoingDamageOverrideChange(bool bChanging) { Asura_Container_System::s_bDoingDamageOverrideChange = bChanging; } // match: 0x00ECEB80
     static void SetReportObjectCollisions(bool);
     static void SetReportEnvironmentCollisions(bool);
+    // match: 0x01692BA0
+    static void SetReportObjectCollisionFX(bool bReport) { s_bReportObjectCollisionFX = bReport; }
+    // match: 0x01692BE0
+    static void SetReportEnvironmentCollisionFX(bool bReport) { s_bReportEnvironmentCollisionFX = bReport; }
     static bool GetReportObjectCollisions() { return Asura_Container_System::s_bReportObjectCollision; } // match: 0x00EA1290
     static bool GetReportEnvironmentCollisions() { return Asura_Container_System::s_bReportEnvironmentCollision; } // match: 0x00EA12D0
     static bool GetReportObjectCollisionFX() { return Asura_Container_System::s_bReportObjectCollisionFX; } // match: 0x00EA1310
@@ -293,10 +297,6 @@ public:
     static bool GetEnableHeartbeats() { return Asura_Container_System::s_bEnableHeartbeats; } // match: 0x00F23130
     static bool GetDebugRenderOffInstances() { return Asura_Container_System::s_bDebugRenderOffInstances; } // match: 0x00EACEB0
     static unsigned int GetClientEntityDebugRenderGuid() { return Asura_Container_System::s_uClientEntityDebugRenderGuid; } // match: 0x00ECD7C0
-    // match: 0x01692BA0
-    static void SetReportObjectCollisionFX(bool bReport) { s_bReportObjectCollisionFX = bReport; }
-    // match: 0x01692BE0
-    static void SetReportEnvironmentCollisionFX(bool bReport) { s_bReportEnvironmentCollisionFX = bReport; }
     static unsigned int GetServerEntityDebugRenderGuid() { return Asura_Container_System::s_uServerEntityDebugRenderGuid; } // match: 0x00F2FF20
     static unsigned int GetPrimitiveRenderCategory() { return Asura_Container_System::s_uPrimitiveRenderCategory; } // match: 0x00EA4EC0
     static bool GetDebugRenderInstanceStates() { return Asura_Container_System::s_bDebugRenderInstanceStates; } // match: 0x00E9BDB0

@@ -18,6 +18,24 @@ public:
             CURRENT_VERSION = 0,
         };
     };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0150EC50
+    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_Lift(AsuraEntityClass_Lift, uGUID); }
     static Sniper2_ServerEntity_Lift *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ServerEntity_Lift> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
@@ -34,8 +52,6 @@ private:
 public:
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;
     typedef Asura_ServerEntity_Lift PARENT_ASURA;
-    // match: 0x0150EC50
-    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_Lift(AsuraEntityClass_Lift, uGUID); }
 };
 #pragma warning(pop)
 

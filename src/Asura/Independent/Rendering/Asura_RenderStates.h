@@ -64,35 +64,6 @@ enum ASURA_CULLMODE_ID {
 class Asura_Render_States {
 public:
 
-    void ResetTextureIndexToLast(const unsigned int);
-    void RequestTextureIndex(const int, const int);
-    // match: 0x01171310
-    // Asura_Render_States::RequestWireFrameMode
-    void RequestWireFrameMode(bool bWireFrameMode)
-    {
-        if (WireFrameMode != bWireFrameMode) {
-            SetWireFrameMode(bWireFrameMode);
-        }
-    }
-    void RequestDitheringMode(bool);
-    void RequestZBufferEnabled(bool);
-    void RequestZBufferCompareMode(ASURA_ZBUFFERCMP_ID);
-    void RequestZBufferWriteEnabled(bool);
-    bool GetZBufferWriteEnabled();
-    void RequestTranslucencyMode(ASURA_TRANSLUCENCY_MODE);
-    void InvalidateTextureOpMode();
-    void RequestTextureOpMode(ASURA_TEXTUREOP_ID);
-    // match: 0x00F85620
-    void RequestAlphaTest(bool b, int iRefValue)
-    {
-        if (AlphaTest != b || m_iAlphaTestRef != iRefValue) {
-            m_iAlphaTestRef = iRefValue;
-            SetAlphaTest(b);
-        }
-    }
-    void RequestCullMode(ASURA_CULLMODE_ID);
-    void RequestStencilEnabled(bool);
-
 
 
 
@@ -122,6 +93,35 @@ public:
         m_iAlphaTestRef = 10;
         SetStencilEnabled(false);
     }
+
+    void ResetTextureIndexToLast(const unsigned int);
+    void RequestTextureIndex(const int, const int);
+    // match: 0x01171310
+    // Asura_Render_States::RequestWireFrameMode
+    void RequestWireFrameMode(bool bWireFrameMode)
+    {
+        if (WireFrameMode != bWireFrameMode) {
+            SetWireFrameMode(bWireFrameMode);
+        }
+    }
+    void RequestDitheringMode(bool);
+    void RequestZBufferEnabled(bool);
+    void RequestZBufferCompareMode(ASURA_ZBUFFERCMP_ID);
+    void RequestZBufferWriteEnabled(bool);
+    bool GetZBufferWriteEnabled();
+    void RequestTranslucencyMode(ASURA_TRANSLUCENCY_MODE);
+    void InvalidateTextureOpMode();
+    void RequestTextureOpMode(ASURA_TEXTUREOP_ID);
+    // match: 0x00F85620
+    void RequestAlphaTest(bool b, int iRefValue)
+    {
+        if (AlphaTest != b || m_iAlphaTestRef != iRefValue) {
+            m_iAlphaTestRef = iRefValue;
+            SetAlphaTest(b);
+        }
+    }
+    void RequestCullMode(ASURA_CULLMODE_ID);
+    void RequestStencilEnabled(bool);
 private:
     void SetTextureIndex(int, int);
     void SetWireFrameMode(bool);

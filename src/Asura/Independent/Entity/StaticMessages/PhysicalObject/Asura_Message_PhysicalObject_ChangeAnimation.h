@@ -16,32 +16,6 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetAnimID(unsigned int);
 
-    void SetAnimFileID(unsigned int);
-    unsigned int GetAnimFileID() const;
-    void SetFlags(int);
-
-    void SetTweenDuration(float);
-
-    void SetShouldUseStartTime(bool);
-
-    void SetStartTime(float);
-
-    void SetShouldUseEndTime(bool);
-
-    void SetEndTime(float);
-
-private:
-    int ConvertOldAnimFlags(int iOldFlags);
-    /* 0x0000 */ unsigned int m_uAnimID;
-    /* 0x0004 */ unsigned int m_uAnimFileID;
-    /* 0x0008 */ int m_iFlags;
-    /* 0x000C */ float m_fTweenDuration;
-    /* 0x0010 */ unsigned int m_uUseStartTime;
-    /* 0x0014 */ float m_fStartTime;
-    /* 0x0018 */ unsigned int m_uUseEndTime;
-    /* 0x001C */ float m_fEndTime;
-public:
-
 
 
 
@@ -63,17 +37,43 @@ public:
     // match: 0x00E12B20
     unsigned int GetAnimID() const { return m_uAnimID; }
 
+    void SetAnimFileID(unsigned int);
+    unsigned int GetAnimFileID() const;
+    void SetFlags(int);
+
+private:
+    int ConvertOldAnimFlags(int iOldFlags);
+    /* 0x0000 */ unsigned int m_uAnimID;
+    /* 0x0004 */ unsigned int m_uAnimFileID;
+    /* 0x0008 */ int m_iFlags;
+    /* 0x000C */ float m_fTweenDuration;
+    /* 0x0010 */ unsigned int m_uUseStartTime;
+    /* 0x0014 */ float m_fStartTime;
+    /* 0x0018 */ unsigned int m_uUseEndTime;
+    /* 0x001C */ float m_fEndTime;
+public:
+
 
     // match: 0x00E12B60
     int GetFlags() const { return m_iFlags; }
+
+    void SetTweenDuration(float);
     // match: 0x00E12BA0
     float GetTweenDuration() const { return m_fTweenDuration; }
+
+    void SetShouldUseStartTime(bool);
     // match: 0x00E12BE0
     bool ShouldUseStartTime() const { return m_uUseStartTime > 0; }
+
+    void SetStartTime(float);
     // match: 0x00E12C30
     float GetStartTime() const { return m_fStartTime; }
+
+    void SetShouldUseEndTime(bool);
     // match: 0x00E12C70
     bool ShouldUseEndTime() const { return m_uUseEndTime > 0; }
+
+    void SetEndTime(float);
     // match: 0x00E12CC0
     float GetEndTime() const { return m_fEndTime; }
 };

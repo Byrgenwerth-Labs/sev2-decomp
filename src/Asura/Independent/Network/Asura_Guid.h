@@ -100,10 +100,10 @@ struct Asura_Guid_Wrapper {
     // match: 0x00C83470
     Asura_Guid_Wrapper(const unsigned int uGuid) : m_uGuid(uGuid) {}
     Asura_Guid_Wrapper();
-    // match: 0x00C84A20
-    operator unsigned int() const { return m_uGuid; }
     bool IsSet() const;
     void Clear();
+    // match: 0x00C84A20
+    operator unsigned int() const { return m_uGuid; }
 };
 
 // addr: 0x01BCE6EC

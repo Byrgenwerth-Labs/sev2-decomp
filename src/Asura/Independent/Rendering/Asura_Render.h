@@ -128,9 +128,6 @@ public:
     // match: 0x00CB0AC0
     static void EndMRT() { Platform_EndMRT(); }
     static void DebugClearScreenToCyclingColour();
-    // match: 0x00D43CC0
-    static void AllowFullScreenRendering() { Platform_AllowFullScreenRendering(); }
-    static bool SetVideoMode(int, int, bool);
 
 
 
@@ -142,6 +139,9 @@ public:
     static void EndSkyboxRendering() {
         Platform_EndSkyboxRendering();
     }
+    // match: 0x00D43CC0
+    static void AllowFullScreenRendering() { Platform_AllowFullScreenRendering(); }
+    static bool SetVideoMode(int, int, bool);
 
 
 

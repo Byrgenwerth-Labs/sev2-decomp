@@ -650,13 +650,13 @@ public:
 
     Asura_Network_MachineInfo() : m_pxConnectionHandle(NULL), m_uPing(999u), m_uPingTableEntry(0u), m_uTimeOfLastPing(0u) { m_fClearTimestamp = 0.0f; m_uSentBytes = 0u; m_uRecvBytes = 0u; m_uSentBPS = 0u; m_uRecvBPS = 0u; m_uPeakSentBPS = 0u; m_uPeakRecvBPS = 0u; m_uNumRetries = 0u; m_uNumAcks = 0u; } // match: 0x0106B830
     void SetConnectionHandle(Asura_NetConnection *pxConnection);
-    void ClearConnection();
 
     Asura_NetConnection *GetConnectionHandle() { return m_pxConnectionHandle; } // match: 0x01044E40
-    unsigned int GetIdleTime() const;
+    void ClearConnection();
 
 
     bool IsValid() const { return m_pxConnectionHandle != NULL; } // match: 0x01044E80
+
 
 
     // match: 0x01044ED0
@@ -685,8 +685,7 @@ public:
         }
         m_uPing = uPingSum >> 2;
     }
-
-    void ResetPacketLossStats();
+    unsigned int GetIdleTime() const;
 
 
 
@@ -740,6 +739,7 @@ public:
         }
     }
 
+    void ResetPacketLossStats();
 private:
     /* 0x0000 */ Asura_NetConnection *m_pxConnectionHandle;
     /* 0x0004 */ unsigned int m_uPing;

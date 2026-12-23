@@ -26,6 +26,12 @@ public:
     static void Update();
     static void SetActive(const bool bActive);
     static bool IsActive();
+    // match: 0x0115DC10
+    static bool GetUseVectorFont() { return s_bUseVectorFont; }
+    // match: 0x0115DC50
+    static float GetVectorFontWidth() { return s_fVectorFontWidth; }
+    // match: 0x0115DC90
+    static float GetVectorFontWHRatio() { return s_fVectorFontWHRatio; }
     static float GetDebugFontWidth();
     static float GetDebugFontHeight();
     static void SetRenderParams(float fTime, unsigned int uCategory, bool bUseZbuffer);
@@ -46,12 +52,6 @@ public:
     static void DrawCrossWorld(const Asura_Vector_3 &xPosition, const unsigned int uARGB, const float fSize);
     static void DrawCrossScreen(const Asura_Vector_2 &, const float, const unsigned int);
     static void DrawOBBWorld(const Asura_OBB &xOBB, const unsigned int uARGB);
-    // match: 0x0115DC10
-    static bool GetUseVectorFont() { return s_bUseVectorFont; }
-    // match: 0x0115DC50
-    static float GetVectorFontWidth() { return s_fVectorFontWidth; }
-    // match: 0x0115DC90
-    static float GetVectorFontWHRatio() { return s_fVectorFontWHRatio; }
     static void DrawTextWorld(const Asura_Vector_3 &xPos, const unsigned int uARGB, const char *const szFmtText, ...);
     static void DrawTextWorld(const Asura_Vector_3 &xPos, const unsigned int uARGB, const float fScale, const unsigned int uFormat, const char *const szFmtText, ...);
     static void DrawTextWorld(const Asura_Vector_3 &xPos, const unsigned int uARGB, const int iFontHandle, const float fScale, const unsigned int uFormat, const char *const szFmtText, ...);

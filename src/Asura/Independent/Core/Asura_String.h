@@ -625,10 +625,10 @@ public:
         return true;
 
     }
-    void MakeUppercase();
 
     // match: 0x00C62940
     void MakeLowercase() { Asura_StringUtil::MakeLowercase(Buffer); }
+    void MakeUppercase();
 
 
 

@@ -587,6 +587,42 @@ public:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0110F260
+    void ApplyPendingImpulse()
+    {
+        m_xBodyState.m_xLinearVelocity += m_xPendingLinearImpulse;
+        m_xBodyState.m_xAngularVelocity += m_xPendingAngularImpulse;
+
+        m_xPendingLinearImpulse.Zero();
+        m_xPendingAngularImpulse.Zero();
+    }
+
+
+
+
+
     // match: 0x01110BE0
     float GetInvMass() const { return m_pxDesc->GetInvMass(); }
     // match: 0x01111720
@@ -624,42 +660,6 @@ public:
         };
         /* 0x0118 */ unsigned int m_uAllBitFlags;
     };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x0110F260
-    void ApplyPendingImpulse()
-    {
-        m_xBodyState.m_xLinearVelocity += m_xPendingLinearImpulse;
-        m_xBodyState.m_xAngularVelocity += m_xPendingAngularImpulse;
-
-        m_xPendingLinearImpulse.Zero();
-        m_xPendingAngularImpulse.Zero();
-    }
 private:
     // match: 0x01112B80
     void SetGameTimeScaledDrag(const float fUnscaledDrag, const float fGameTimeScale)

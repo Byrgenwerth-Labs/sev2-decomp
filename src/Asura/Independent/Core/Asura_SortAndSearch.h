@@ -47,6 +47,7 @@ public:
         if (xData1->GetHashID() > xData2->GetHashID()) return 1;
         return 0;
     }
+    static void Qsort(void *pData, unsigned int uNumElements, unsigned int uElementSize, int (__cdecl *CompareElements)(const void *, const void *));
     // match: 0x00CD93D0
     static int SortStringsCaseInsensitive(const void *p1, const void *p2)
     {
@@ -68,7 +69,6 @@ public:
     {
         qsort(axData, uNumElements, sizeof(T), CompareElements);
     }
-    static void Qsort(void *pData, unsigned int uNumElements, unsigned int uElementSize, int (__cdecl *CompareElements)(const void *, const void *));
     static int SortAscendingInt(const void *pData1, const void *pData2);
     static int SortDescendingInt(const void *pData1, const void *pData2);
     static int SortAscendingFloat(const void *pData1, const void *pData2);

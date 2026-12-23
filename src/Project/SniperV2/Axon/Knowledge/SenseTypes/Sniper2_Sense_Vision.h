@@ -24,13 +24,6 @@ public:
     typedef Axon_Sense<Sniper2_Knowledge> PARENT;
     Sniper2_Sense_Vision(Sniper2_Knowledge_System *pxKnowledgeSystem);
     virtual ~Sniper2_Sense_Vision();
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    float GetRange() const;
-    Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
-    bool DoesHaveMoreRecentKnowledgeOf(unsigned int uGuid, float fAge);
-    void DestroyAllKnowledge();
-    static const Asura_String &GetTypeString(unsigned int uType);
 
 
 
@@ -39,6 +32,8 @@ public:
 
     // match: 0x014CE9A0
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x014CE9E0
     virtual void Update(const float fTimeslice) {}
     // match: 0x014CEA20
@@ -47,6 +42,11 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; }
     // match: 0x014CEAA0
     virtual void TargetingPrioritiesChanged() {}
+    float GetRange() const;
+    Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
+    bool DoesHaveMoreRecentKnowledgeOf(unsigned int uGuid, float fAge);
+    void DestroyAllKnowledge();
+    static const Asura_String &GetTypeString(unsigned int uType);
     // match: 0x015E2950
     const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xVisionList; }
     // match: 0x01453340

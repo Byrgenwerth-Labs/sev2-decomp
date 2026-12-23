@@ -42,11 +42,6 @@ public:
         FURTHEST = 2,
         NUM_RANGE_PREFERENCES = 3,
     };
-    int GetAttractRangePreference() const;
-    const Asura_Blueprint_Reference &GetSpecificBlueprintRef() const;
-    unsigned int GetAttractedGuid() const;
-    void StopAttractingMe(const unsigned int uAttractedGuid);
-    static Asura_Entity *Create(const unsigned int uGuid);
 
 
 
@@ -81,13 +76,18 @@ public:
 
     // match: 0x0161B0D0
     float GetAttractRange() const { return m_fAttractRange; }
+    int GetAttractRangePreference() const;
     // match: 0x0161B110
     int GetAttractType() const { return m_iAttractType; }
     unsigned int GetSpecificGuid() const { return m_uSpecificGuid; } // match: 0x0161B150
+    const Asura_Blueprint_Reference &GetSpecificBlueprintRef() const;
     // match: 0x00DE6660
     void SetAttractedGuid(const unsigned int uAttractedGuid) { m_uAttractedGuid = uAttractedGuid; }
+    unsigned int GetAttractedGuid() const;
     // match: 0x00DE5A70
     bool IsAttractingSomething() const { return m_uAttractedGuid != ASURA_GUID_UNREGISTERED; }
+    void StopAttractingMe(const unsigned int uAttractedGuid);
+    static Asura_Entity *Create(const unsigned int uGuid);
     static Asura_Hashed_List<Asura_ServerNode_GS2Attractor> *GetList();
 
 

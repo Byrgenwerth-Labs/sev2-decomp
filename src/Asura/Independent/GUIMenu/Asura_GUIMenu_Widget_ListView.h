@@ -191,8 +191,8 @@ public:
     // match: 0x00FDDF00
     virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const { return Asura_GUIMenu_Widget_ListView::LISTVIEW_TYPE_GRID; }
     virtual void Copy(const Asura_GUIMenu_Widget_ListView_Type_Interface *pxSource);
-    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
+    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     typedef Asura_GUIMenu_Widget_ListView_Type_Interface PARENT;
 private:
     /* 0x0018 */ int m_iNumVisibleRows;

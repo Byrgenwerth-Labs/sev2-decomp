@@ -73,21 +73,6 @@ class Sniper2_Message_ActorLaunchProjectile {
 public:
 
 
-    unsigned short GetClassification() const;
-    // match: 0x0157E570
-    unsigned int GetGuid() const { return m_uGuid; }
-    // match: 0x0157E5B0
-    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
-    // match: 0x0157E5F0
-    const Asura_Quat &GetOrientation() const { return m_xOrientation; }
-    // match: 0x0157E630
-    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; }
-    // match: 0x0157E670
-    float GetDamageMultiplier() const { return m_fDamageMultiplier; }
-    // match: 0x0157E6B0
-    float GetTimer() const { return m_fTimer; }
-
-
 
 
 
@@ -125,23 +110,38 @@ public:
     // match: 0x016BA830
     void SetClassification(unsigned short uClassification) { m_uClassification = uClassification; }
 
+
+    unsigned short GetClassification() const;
+
     // match: 0x016BA880
     void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; }
+    // match: 0x0157E570
+    unsigned int GetGuid() const { return m_uGuid; }
 
     // match: 0x016BA8D0
     void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; }
+    // match: 0x0157E5B0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
 
     // match: 0x016BA930
     void SetOrientation(const Asura_Quat &xOrientation) { m_xOrientation = xOrientation; }
+    // match: 0x0157E5F0
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; }
 
     // match: 0x016BA990
     void SetVelocity(const Asura_Vector_3 &xVelocity) { m_xVelocity = xVelocity; }
+    // match: 0x0157E630
+    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; }
 
     // match: 0x016BA9F0
     void SetDamageMultiplier(float fMultiplier) { m_fDamageMultiplier = fMultiplier; }
+    // match: 0x0157E670
+    float GetDamageMultiplier() const { return m_fDamageMultiplier; }
 
     // match: 0x016BAA40
     void SetTimer(float fTimer) { m_fTimer = fTimer; }
+    // match: 0x0157E6B0
+    float GetTimer() const { return m_fTimer; }
 private:
     /* 0x0000 */ unsigned short m_uClassification;
     /* 0x0004 */ unsigned int m_uGuid;

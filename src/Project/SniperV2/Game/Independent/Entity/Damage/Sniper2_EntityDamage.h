@@ -5,8 +5,6 @@ class Sniper2_EntityDamage {
 public:
     // match: 0x01530CB0
     Sniper2_EntityDamage() {}
-    // match: 0x01534A60
-    unsigned int GetAttackerGuid() const { return m_uAttackerGuid; }
 
 
 
@@ -36,6 +34,8 @@ public:
     unsigned int GetDamageType() const { return m_uTypeHash; }
     // match: 0x0153FFD0
     unsigned int GetWeaponBPHash() const { return m_uWeaponBPHash; }
+    // match: 0x01534A60
+    unsigned int GetAttackerGuid() const { return m_uAttackerGuid; }
     // match: 0x01540010
     unsigned int GetParentGuid() const { return m_uParentGuid; }
     // match: 0x01540050
