@@ -161,7 +161,7 @@ namespace Asura_Maths {
 
 const float Deg90 = Pi * 0.5f;
 const float Deg180 = Pi;
-const float Deg270 = Pi * 1.5f;
+const float Deg270 = Pi * 1.5f; // data: 0x01E6AC9C
 const float Deg360 = Pi * 2.0f;
 
 const float DegToRadConstant = Pi / 180.0f;

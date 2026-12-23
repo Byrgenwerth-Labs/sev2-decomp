@@ -371,8 +371,8 @@ public:
             }
         }
     };
-    // vtable: 0x01931018
-    // vtable: 0x019ED47C
+    // vtable: 0x0191CCA8, 0x0191CCE8, 0x01924BE0, 0x01924C00, 0x01924C24, 0x01931018, 0x01931284, 0x019312AC
+    // vtable: 0x019312D4, 0x019312F8, 0x0193131C, 0x0193134C, 0x01931370, 0x0193139C, 0x019313C8, 0x01955AE0, 0x019ED47C
     template <typename T> class Any : public AnyBase { public:
         // match: 0x00B6B7F0
         Any(const T &xValue) : m_xValue(xValue) {}

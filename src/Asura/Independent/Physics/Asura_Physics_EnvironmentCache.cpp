@@ -17,8 +17,8 @@ unsigned int Asura_Physics_EnvironmentCache::s_uNumberOfCacheUpdates = 0;
 
 // data: 0x01BD1564
 static Asura_ResizingMempool g_xFacePool(32, sizeof(Asura_Physics_EnvironmentCache_Face), __FILE__, __LINE__);
-static Asura_ResizingMempool g_xEdgePool(32, sizeof(Asura_Physics_EnvironmentCache_Edge), __FILE__, __LINE__);
-static Asura_ResizingMempool g_xVertexPool(32, sizeof(Asura_Physics_EnvironmentCache_Vertex), __FILE__, __LINE__);
+static Asura_ResizingMempool g_xEdgePool(32, sizeof(Asura_Physics_EnvironmentCache_Edge), __FILE__, __LINE__); // data: 0x01BD1598
+static Asura_ResizingMempool g_xVertexPool(32, sizeof(Asura_Physics_EnvironmentCache_Vertex), __FILE__, __LINE__); // data: 0x01BD15CC
 
 // match: 0x010F38B0
 // Asura_Physics_EnvironmentCache_Face::Create

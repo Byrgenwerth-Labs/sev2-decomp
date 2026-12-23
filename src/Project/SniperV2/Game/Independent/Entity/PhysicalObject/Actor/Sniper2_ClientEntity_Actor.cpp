@@ -5387,7 +5387,7 @@ void Sniper2_ClientEntity_Actor::OnBeginFalling()
 }
 // data: 0x01A34AF0
 static float dbg_fPreFallTimeLimit = 0.2f;
-static float dbg_fMinFallSpeed = 0.0f; static float dbg_fMinFallSpeedProne = 0.1f; // data: 0x01E642E8, 0x01A34AF4
+static float dbg_fMinFallSpeed = 0.0f; static float dbg_fMinFallSpeedProne = 0.1f; // two definitions on this line, unclaimed: 0x01E642E8, 0x01A34AF4
 // match: 0x0155F460
 // Sniper2_ClientEntity_Actor::UpdateFalling
 void Sniper2_ClientEntity_Actor::UpdateFalling(const Asura_Move *pxCurrentMove)

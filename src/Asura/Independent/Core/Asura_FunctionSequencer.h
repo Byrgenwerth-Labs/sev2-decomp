@@ -179,7 +179,7 @@ template <typename T> inline Asura_CollectionHelper_AllocationMemPool &Asura_Fun
 
 
 // static member of a class template: 0x01A48784 for void (match.exe checks a data annotation against the instance name, so it takes none)
-template <typename T> typename Asura_FunctionSequencerT<T>::StaticInitialisation Asura_FunctionSequencerT<T>::s_xStaticInitialisation;
+template <typename T> typename Asura_FunctionSequencerT<T>::StaticInitialisation Asura_FunctionSequencerT<T>::s_xStaticInitialisation; // data: 0x01A48784
 
 
 

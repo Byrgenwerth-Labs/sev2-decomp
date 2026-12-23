@@ -358,10 +358,10 @@ protected:
 };
 
 template <typename T>
-void *(__cdecl *Asura_HashTable<T>::s_pMemSupplyFuncPtr)() = NULL;
+void *(__cdecl *Asura_HashTable<T>::s_pMemSupplyFuncPtr)() = NULL; // data: 0x01B9FB0C, 0x01BA3150, 0x01BA3158, 0x01BA6204, 0x01BEC2E0, 0x01E67A4C
 
 template <typename T>
-void (__cdecl *Asura_HashTable<T>::s_pMemReturnFuncPtr)(void *) = NULL;
+void (__cdecl *Asura_HashTable<T>::s_pMemReturnFuncPtr)(void *) = NULL; // data: 0x01B9FB10, 0x01BA3160, 0x01BA3164, 0x01BA620C, 0x01BEC2E4, 0x01E67A54
 
 
 
