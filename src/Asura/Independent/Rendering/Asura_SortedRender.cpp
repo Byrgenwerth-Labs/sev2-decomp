@@ -665,14 +665,14 @@ void Asura_SortedRenderItem::SetupSecondSortKey(unsigned int uKey)
     m_uSecondSortKey = uKey;
 }
 // match: 0x011709A0
-void Asura_SortedRenderItem::RenderItem() const
-{
+// stop: relocation CRC: ucIgnore scope 6, ours 5; one more scope before the assert, no PDB block or line entry shows whose
+void Asura_SortedRenderItem::RenderItem() const {
     switch (m_eType) {
     case ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_SMOOTH_SKIN:
     case ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_HIERARCHICAL:
-        {
+
             static_cast<const Asura_SortedRenderItem_Animation *>(this)->Render();
-        }
+
         break;
     default:
 

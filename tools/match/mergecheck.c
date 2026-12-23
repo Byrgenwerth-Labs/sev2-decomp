@@ -124,7 +124,7 @@ static void scan_file_matches(const StrList *lines, const PdbTables *tabs, Match
             const PdbFunc *fn = tabs ? pdbtab_func_at(tabs, va) : NULL;
             SrcDef d;
             if (j < lines->len && !is_any_annot_line(lines->data[j]) &&
-                srcdef_find(lines, &scopes, j, fn && srcdef_is_ctor_name(fn->name), &d)) {
+                (line_end ? srcdef_find_line_end : srcdef_find)(lines, &scopes, j, fn && srcdef_is_ctor_name(fn->name), &d)) {
                 MatchSpan ms = {va, (u32)(i + 1), d.open_line, d.close_line, d.first_line};
                 vec_push(out, ms);
             }
@@ -284,6 +284,17 @@ static void scan_annots_light(const char *path, bool in_target, AnnotOccVec *out
                     }
                 }
                 continue;
+            }
+            SrcTestAddrs ta;
+            if (srcdef_test_addrs(line, &ta)) {
+                if (ta.va[SRC_TEST_VTABLE]) {
+                    AnnotOcc occ = {xstrdup(path), (u32)(i + 1), ta.va[SRC_TEST_VTABLE], ANNOT_VTABLE, in_target};
+                    vec_push(out, occ);
+                }
+                if (ta.va[SRC_TEST_DATA]) {
+                    AnnotOcc occ = {xstrdup(path), (u32)(i + 1), ta.va[SRC_TEST_DATA], ANNOT_DATA, in_target};
+                    vec_push(out, occ);
+                }
             }
             SrcLineMatch lm = {0};
             if (srcdef_line_match(line, &lm)) {

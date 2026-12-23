@@ -123,8 +123,8 @@ Asura_PosAndOriInterpolator::~Asura_PosAndOriInterpolator()
     delete[] m_pxEntries;
     delete[] m_pxVelocities;
 }
-
 // match: 0x00DA1D30
+// stop: relocation CRC: ucIgnore scope 40, ours 39; one more scope before the assert, no PDB block or line entry shows whose
 void Asura_PosAndOriInterpolator::GetCurrentPosition(Asura_Vector_3 &xOutputPos, Asura_Vector_3 &xOutputVel) const
 {
     float fCurrentTime = Asura_Timers::GetServerAbsoluteTime();
@@ -187,9 +187,9 @@ void Asura_PosAndOriInterpolator::GetCurrentPosition(Asura_Vector_3 &xOutputPos,
             break;
 
         default:
-        {
+
             ASURA_ASSERT(false, "unknown time lag type");
-        }
+
         case Asura_Entity_Renderable::TimeLag_NetworkEntity:
         {
             fMaxExtrapolationTime = m_pxCollisionObject != NULL ? dbg_fMaxExtrapolationTimeWithDynamics : dbg_fMaxExtrapolationTimeNoDynamics;

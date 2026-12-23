@@ -164,6 +164,7 @@ bool rl_teq(const SrcFile *f, const Tok *t, const char *s); /* a token's text eq
 /* The text of a comment after its marker and white space ("match: 0x..." for "// match: 0x..."). */
 char *rl_comment_body(const SrcFile *f, const Comment *c);
 void rl_lex_markers(Run *run, SrcFile *f); /* RULE-EXCEPTION, guess:, volatile: */
+char *rl_test_name(const SrcFile *f, u32 off); /* srcdef_test_name of the line that holds offset off */
 void rl_lex_annots(Run *run, SrcFile *f);  /* the annotations and their checks */
 
 /* ---- parse.c -------------------------------------------------------------------------------------------------- */

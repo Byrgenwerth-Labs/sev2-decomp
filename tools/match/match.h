@@ -548,7 +548,7 @@ void annot_list_free(AnnotList *l);
 typedef struct Gate Gate;
 
 /* A function that no source can annotate (a compiler-generated one: a name with a backquote, or no line entries
- * in the PDB) counts when it is MATCH. */
+ * in the PDB; or one that a compiler or Windows SDK header defines) counts when it is MATCH. */
 bool func_auto_counts(const PdbFunc *f);
 /* A copy of the target to splice into (c needs the target). */
 Gate *gate_new(Ctx *c);

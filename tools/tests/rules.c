@@ -763,6 +763,65 @@ static int test_extents(void) {
     return 0;
 }
 
+/* ---- UnitTest macro lines --------------------------------------------------------------------------------------- */
+
+static int test_unittest_lines(void) {
+    static const Src S[] = {
+        {"ut.cpp", "// match: 0x00406100\n"                                                                     /* 1 */
+                   "ASURA_UNITTEST_TEST(A, B) // vtable: 0x00407000 // data: 0x00408000 // match: 0x00406000\n" /* 2 */
+                   "{\n"                                                                                        /* 3 */
+                   "    __asm nop\n"                                                                            /* 4 */
+                   "}\n"                                                                                        /* 5 */
+                   "\n"
+                   "ASURA_UNITTEST_TEST(A, C) // match: 0x00406200 // pending: R4 a cast\n"                     /* 7 */
+                   "{\n"
+                   "}\n"},
+    };
+    RulesResult r;
+    REQUIRE(run_case("unittest", S, COUNTOF(S), &r));
+    CHECK_U64(r.errors, 1); /* the body below the line is checked, as PerformTest's */
+    EXPECT(&r, "ut.cpp", 4, "R18", E);
+    REQUIRE(r.functions.len == 3);
+    for (size_t i = 0; i < r.functions.len; i++) {
+        const RulesFunction *x = &r.functions.data[i];
+        if (x->va == 0x00406100) {
+            CHECK_STR(x->name, "ABTest::PerformTest");
+            CHECK(x->annot_line == 1 && x->first_line == 2 && x->last_line == 5);
+        } else if (x->va == 0x00406000) {
+            CHECK_STR(x->name, "ABTest::ABTest");
+            CHECK(x->annot_line == 2 && x->first_line == 2 && x->last_line == 2 && !x->pending);
+        } else {
+            CHECK_STR(x->name, "ACTest::ACTest");
+            CHECK(x->va == 0x00406200 && x->pending && x->annot_line == 7);
+        }
+    }
+    const RulesFunction *at = rules_function_at(&r, r.functions.data[0].file, 4);
+    CHECK(at && at->va == 0x00406100);
+    rules_result_free(&r);
+
+    static const Src BAD[] = {
+        {"bad.cpp", "ASURA_UNITTEST_TEST(A, B) // match: 0x00406000 // data: 0x00408000\n" /* 1: the order */
+                    "{\n"
+                    "}\n"
+                    "void ACTest::PerformTest() // vtable: 0x00407000 // match: 0x00406200\n" /* 4: not a macro line */
+                    "{\n"
+                    "}\n"
+                    "ASURA_UNITTEST_TEST(A, D) // data: 0x00408100\n" /* 7 */
+                    "{\n"
+                    "}\n"
+                    "ASURA_UNITTEST_TEST(A, E) // data: 0x00408100\n" /* 10: annotated again */
+                    "{\n"
+                    "}\n"},
+    };
+    REQUIRE(run_case("unittest_bad", BAD, COUNTOF(BAD), &r));
+    CHECK_U64(r.errors, 3);
+    EXPECT(&r, "bad.cpp", 1, "annot", E);
+    EXPECT(&r, "bad.cpp", 4, "annot", E);
+    EXPECT(&r, "bad.cpp", 10, "annot", E);
+    rules_result_free(&r);
+    return 0;
+}
+
 /* ---- without the PDB tables: a note, and the other checks still run ------------------------------------------ */
 
 static int test_no_pdb(void) {
@@ -811,6 +870,7 @@ static int run(int argc, char **argv) {
     rc |= test_bodies();
     rc |= test_overlay();
     rc |= test_extents();
+    rc |= test_unittest_lines();
     rc |= test_no_pdb();
 
     /* UTF-16LE LF source with // Class::Method + multi-line signature + elaborated return type: annotations are

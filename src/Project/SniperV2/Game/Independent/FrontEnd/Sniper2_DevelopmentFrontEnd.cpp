@@ -365,8 +365,8 @@ static int CompareStrings(const Asura_String &xString0, const Asura_String &xStr
     return (xString0FilenameOnly < xString1FilenameOnly) ? -1 : 1;
 }
 // match: 0x0164F610
-void Sniper2_DevelopmentFrontEnd::Update()
-{
+// stop: relocation CRC: ucIgnore scope 115, ours 112; three more scopes before the assert, no PDB block or line entry shows whose
+void Sniper2_DevelopmentFrontEnd::Update() {
     if (Asura_NetLinkManager::IsInvitationPending()) {
         if (Asura_NetLinkManager::IsDisconnected()) {
             s_eCurrentGameMode = SNIPER2_DFE_GAMEMODE_MP_JOIN_NETWORK_GAME;
@@ -482,7 +482,7 @@ void Sniper2_DevelopmentFrontEnd::Update()
     }
 
     switch (s_eMenuMode) {
-    case SNIPER2_DFE_MENUMODE_GAMESETUP: {
+    case SNIPER2_DFE_MENUMODE_GAMESETUP:
         if (s_eCurrentGameMode == SNIPER2_DFE_GAMEMODE_MP_JOIN_NETWORK_GAME) {
             if (s_eCurrentMPConnection == SNIPER2_DFE_MPCONNECTION_LOBBY) {
                 if (s_bANTSInitialised) {
@@ -505,9 +505,9 @@ void Sniper2_DevelopmentFrontEnd::Update()
         Update_KeyControls();
         Update_SelectedServer();
         Render();
-        break; }
+        break;
 
-    case SNIPER2_DFE_MENUMODE_CHOOSING_NETWORK: {
+    case SNIPER2_DFE_MENUMODE_CHOOSING_NETWORK:
         Update_KeyControls();
         if (s_bMPConnectionChosen) {
             if (s_eCurrentMPConnection == NUM_SNIPER2_DFE_MPCONNECTIONS) {
@@ -519,7 +519,7 @@ void Sniper2_DevelopmentFrontEnd::Update()
             }
         }
         RenderChoosingNetworkMode();
-        break; }
+        break;
 
     case SNIPER2_DFE_MENUMODE_STARTING_NETWORK: {
         bool bFinished = UpdateStartingNetworkMode();
@@ -543,7 +543,7 @@ void Sniper2_DevelopmentFrontEnd::Update()
         break;
     }
 
-    case SNIPER2_DFE_MENUMODE_LOBBY: {
+    case SNIPER2_DFE_MENUMODE_LOBBY:
         Sniper2_DevelopmentFrontEnd_Lobby::Render();
         if (!Sniper2_DevelopmentFrontEnd_Lobby::Update()) {
             if (Sniper2_DevelopmentFrontEnd_Lobby::IsRequestingGame()) {
@@ -557,7 +557,7 @@ void Sniper2_DevelopmentFrontEnd::Update()
                 OnEnterMode(s_eCurrentGameMode);
             }
         }
-        break; }
+        break;
 
     default:
 

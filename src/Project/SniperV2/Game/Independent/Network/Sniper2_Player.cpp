@@ -1236,8 +1236,8 @@ bool Sniper2_Dynamic_Audio::IsActorViable(const Sniper2_ServerEntity_Actor *pxAc
 
 }
 // match: 0x01685D40
-void Sniper2_Dynamic_Audio::Update()
-{
+// stop: relocation CRC: ucIgnore scope 25, ours 21; four more scopes before the assert, no PDB block or line entry shows whose
+void Sniper2_Dynamic_Audio::Update() {
 
     m_fCurrentStateTime += Asura_Timers::GetGameTimeSlice();
 
@@ -1272,25 +1272,25 @@ void Sniper2_Dynamic_Audio::Update()
                             switch (eState) {
 
 
-                            case SNIPER2_ALERT_STATE_PASSIVE: {
+                            case SNIPER2_ALERT_STATE_PASSIVE:
                                 uNumPassive++;
                                 break;
-                            }
 
-                            case SNIPER2_ALERT_STATE_SUSPICIOUS: {
+
+                            case SNIPER2_ALERT_STATE_SUSPICIOUS:
                                 uNumSuspicious++;
                                 break;
-                            }
 
-                            case SNIPER2_ALERT_STATE_ALERT: {
+
+                            case SNIPER2_ALERT_STATE_ALERT:
                                 uNumAlert++;
                                 break;
-                            }
 
-                            case SNIPER2_ALERT_STATE_AGGRESSIVE: {
+
+                            case SNIPER2_ALERT_STATE_AGGRESSIVE:
                                 uNumAggressive++;
                                 break;
-                            }
+
 
 
                             default:
