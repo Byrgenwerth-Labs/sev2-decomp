@@ -101,10 +101,10 @@ int SortAscendingByHashID(const void *pData1, const void *pData2)
 {
     return Asura_SortAndSearch::SortAscendingByHashID<Asura_SortAndSearch_HashIDUnitTestClass *>(pData1, pData2);
 }
-// data: 0x01B7BED4
-QuicksortSortAndSearchTest QuicksortSortAndSearchInstance;
+
+
 // match: 0x00CD7FA0
-void QuicksortSortAndSearchTest::PerformTest()
+ASURA_UNITTEST_TEST(Quicksort, SortAndSearch) // vtable: 0x01938990 // data: 0x01B7BED4 // match: 0x00CD9870
 {
     float afNumbers1[8] = { 4.0f, 9.0f, -5.0f, -2.0f, 4.0f, 8.0f, -3.0f, 0.0f };
     float afNumbers2[8] = { 4.0f, 9.0f, -5.0f, -2.0f, 4.0f, 8.0f, -3.0f, 0.0f };
@@ -148,7 +148,7 @@ void QuicksortSortAndSearchTest::PerformTest()
 }
 
 // match: 0x00CD9070
-void QuicksortStringsSortAndSearchTest::PerformTest()
+ASURA_UNITTEST_TEST(QuicksortStrings, SortAndSearch) // vtable: 0x019389C8 // data: 0x01B7BEEC // match: 0x00CD9A90
 {
     const char *aszStrings1[4] = { "banana", "Pear", "Banana", "apple" };
     const char *aszStrings2[4] = { "banana", "Pear", "Banana", "apple" };
@@ -164,6 +164,3 @@ void QuicksortStringsSortAndSearchTest::PerformTest()
         ASURA_UNITTEST_CHECK(!stricmp(aszStrings2[u], aszSortedStrings2[u]));
     }
 }
-
-// data: 0x01B7BEEC
-QuicksortStringsSortAndSearchTest QuicksortStringsSortAndSearchInstance;

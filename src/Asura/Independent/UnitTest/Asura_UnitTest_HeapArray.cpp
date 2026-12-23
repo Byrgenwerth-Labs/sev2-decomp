@@ -15,20 +15,20 @@ bool evilg_Asura_UnitTest_HeapArray;
 
 
 
-// vtable: 0x019A9454
-class HeapArrayGeneralTestsTest : public Asura_UnitTest_Test {
-public:
-    HeapArrayGeneralTestsTest();
-protected:
-    virtual void PerformTest();
-};
-// data: 0x01E5992C
-HeapArrayGeneralTestsTest HeapArrayGeneralTestsInstance;
-// match: 0x012E56C0
-HeapArrayGeneralTestsTest::HeapArrayGeneralTestsTest() : Asura_UnitTest_Test("HeapArray: GeneralTests") {}
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x012E4670
-void HeapArrayGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(HeapArray, GeneralTests) // vtable: 0x019A9454 // data: 0x01E5992C // match: 0x012E56C0
+{
     Asura_HeapArray<int> xArray;
 
     ASURA_UNITTEST_CHECK_EQUAL(0, xArray.Size());

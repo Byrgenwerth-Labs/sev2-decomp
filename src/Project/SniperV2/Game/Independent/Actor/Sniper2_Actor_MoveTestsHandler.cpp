@@ -1585,8 +1585,8 @@ bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
 static float dbg_fHorizontalDeadzone = 0.3f;
 // data: 0x01A3998C
 static float dbg_fUseFormerCoverPosLimit = 0.5f;
-
 // match: 0x017230B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput, bool bFireKeyPressed, bool bCoverKeyPressed, bool bSprintKeyPressed)
 {
     if (!m_xOwner.GetInputHandler())
@@ -2632,8 +2632,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 }
 
 
-
 // match: 0x01727D80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xNewAim)
 {
     Sniper2_Vertebrate_AnimationHandler *pxHandler = m_xOwner.GetAnimationHandler();
@@ -4059,8 +4059,8 @@ bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDi
     m_xMoveDirection = xMoveDir;
     return true;
 }
+
 // match: 0x0172EDC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckTurret() {
     Asura_Hashed_List_It<Sniper2_ClientEntity_Turret> xTurretIt(Sniper2_ClientEntity_Turret::GetList(), true);
     while (!xTurretIt.Done())
@@ -4143,8 +4143,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret() {
     m_eMoveType = SNIPER2_NONE;
     m_xOwner.SetTargetTurretGuid(999);
 }
+
 // match: 0x0172F9D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_Actor *pxActor, Asura_Vector_3 &xTargetPos) {
     if (!pxActor) return false;
 

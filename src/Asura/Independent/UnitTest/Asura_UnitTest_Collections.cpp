@@ -108,41 +108,41 @@ const unsigned int g_uInvalidHash = Asura_GetHashID("Invalid");
 
 
 
-// vtable: 0x019A925C
-class CollectionsRingBufferTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    CollectionsRingBufferTest();
-protected:
-    virtual void PerformTest();
-};
 
-// vtable: 0x019A91D4
-class CollectionsFlagArrayTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    CollectionsFlagArrayTest();
-protected:
-    virtual void PerformTest();
-};
 
-// vtable: 0x019A91FC
-class CollectionsDynamicFlagArrayTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    CollectionsDynamicFlagArrayTest();
-protected:
-    virtual void PerformTest();
-};
 
-// vtable: 0x019A922C
-class CollectionsWrapperFlagArrayTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    CollectionsWrapperFlagArrayTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -835,41 +835,41 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestIteratorCatagory(Co
         }
     }
 }
-// vtable: 0x019A8F7C
-class CollectionsLinkedList_DeferredOpTest : public UnitTest_LinkedList_DeferredOp {
-    typedef UnitTest_LinkedList_DeferredOp PARENT;
-public:
-    CollectionsLinkedList_DeferredOpTest();
-protected:
-    virtual void PerformTest();
-};
 
-// vtable: 0x019A8FF0
-class CollectionsVector_DeferredOpTest : public UnitTest_Vector_DeferredOp {
-    typedef UnitTest_Vector_DeferredOp PARENT;
-public:
-    CollectionsVector_DeferredOpTest();
-protected:
-    virtual void PerformTest();
-};
 
-// vtable: 0x019A90FC
-class CollectionsBinaryTree_DeferredOpTest : public UnitTest_BinaryTree_DeferredOp {
-    typedef UnitTest_BinaryTree_DeferredOp PARENT;
-public:
-    CollectionsBinaryTree_DeferredOpTest();
-protected:
-    virtual void PerformTest();
-};
 
-// vtable: 0x019A9174
-class CollectionsHashTable_DeferredOpTest : public UnitTest_HashTable_DeferredOp {
-    typedef UnitTest_HashTable_DeferredOp PARENT;
-public:
-    CollectionsHashTable_DeferredOpTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x01267330
 template <typename CollectionType, typename KeyType>
@@ -1540,16 +1540,16 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestTransform() {
 }
 typedef Asura_Collection_LinkedList<Asura_String> Collection_LinkedList;
 typedef Asura_UnitTest_Collection<Collection_LinkedList, void> UnitTest_LinkedList;
-// vtable: 0x019A8F48
-class CollectionsLinkedListTest : public UnitTest_LinkedList {
-    typedef UnitTest_LinkedList PARENT;
-public:
-    CollectionsLinkedListTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 // match: 0x01246030
-void CollectionsLinkedListTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_LinkedList, Collections, LinkedList) // vtable: 0x019A8F48 // data: 0x01E596C4 // match: 0x012DEF60
+{
     Collection_LinkedList xCollection;
 
 
@@ -1598,9 +1598,9 @@ void CollectionsLinkedListTest::PerformTest() {
 
 
 
-
 // match: 0x01246480
-void CollectionsLinkedList_DeferredOpTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_LinkedList_DeferredOp, Collections, LinkedList_DeferredOp) // vtable: 0x019A8F7C // data: 0x01E596E4 // match: 0x012DF1E0
+{
     Collection_LinkedList_DeferredOp xCollection;
 
 
@@ -1647,17 +1647,17 @@ void CollectionsLinkedList_DeferredOpTest::PerformTest() {
 }
 typedef Asura_Collection_Vector<Asura_String> Collection_Vector;
 typedef Asura_UnitTest_Collection<Collection_Vector, void> UnitTest_Vector;
-// vtable: 0x019A8FC0
-class CollectionsVectorTest : public UnitTest_Vector {
-    typedef UnitTest_Vector PARENT;
-public:
-    CollectionsVectorTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 
 // match: 0x01246960
-void CollectionsVectorTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_Vector, Collections, Vector) // vtable: 0x019A8FC0 // data: 0x01E59704 // match: 0x012DF460
+{
     Collection_Vector xCollection;
 
 
@@ -1697,9 +1697,9 @@ void CollectionsVectorTest::PerformTest() {
 
 
 
-
 // match: 0x01246AF0
-void CollectionsVector_DeferredOpTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_Vector_DeferredOp, Collections, Vector_DeferredOp) // vtable: 0x019A8FF0 // data: 0x01E59724 // match: 0x012DF6E0
+{
     Collection_Vector_DeferredOp xCollection;
 
 
@@ -1731,17 +1731,17 @@ void CollectionsVector_DeferredOpTest::PerformTest() {
 }
 typedef Asura_Collection_SortedVector<Asura_String, Asura_String, Asura_GeneralPurposeFunctors::LessThan<Asura_String> > Collection_SortedVector;
 typedef Asura_UnitTest_Collection<Collection_SortedVector, Asura_String> UnitTest_SortedVector;
-// vtable: 0x019A9030
-class CollectionsSortedVectorTest : public UnitTest_SortedVector {
-    typedef UnitTest_SortedVector PARENT;
-public:
-    CollectionsSortedVectorTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 
 // match: 0x01246CE0
-void CollectionsSortedVectorTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_SortedVector, Collections, SortedVector) // vtable: 0x019A9030 // data: 0x01E59744 // match: 0x012DF960
+{
     Collection_SortedVector xCollection;
 
 
@@ -1770,17 +1770,17 @@ void CollectionsSortedVectorTest::PerformTest() {
 }
 typedef Asura_Collection_MultiMap<unsigned int, Asura_String> Collection_MultiMap;
 typedef Asura_UnitTest_Collection<Collection_MultiMap, unsigned int> UnitTest_MultiMap;
-// vtable: 0x019A9068
-class CollectionsMultiMapTest : public UnitTest_MultiMap {
-    typedef UnitTest_MultiMap PARENT;
-public:
-    CollectionsMultiMapTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 
 // match: 0x01246E80
-void CollectionsMultiMapTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_MultiMap, Collections, MultiMap) // vtable: 0x019A9068 // data: 0x01E59764 // match: 0x012DFBE0
+{
     Collection_MultiMap xCollection;
 
 
@@ -1807,14 +1807,13 @@ void CollectionsMultiMapTest::PerformTest() {
 
 typedef Asura_Collection_Map<unsigned int, Asura_String> Collection_Map;
 typedef Asura_UnitTest_Collection<Collection_Map, unsigned int> UnitTest_Map;
-// vtable: 0x019A909C
-class CollectionsMapTest : public UnitTest_Map {
-    typedef UnitTest_Map PARENT;
-public:
-    CollectionsMapTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 
 
 
@@ -1845,7 +1844,8 @@ protected:
 
 
 // match: 0x01247080
-void CollectionsMapTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_Map, Collections, Map) // vtable: 0x019A909C // data: 0x01E59784 // match: 0x012DFE60
+{
     Collection_Map xCollection;
 
 
@@ -1872,14 +1872,13 @@ void CollectionsMapTest::PerformTest() {
 
 typedef Asura_Collection_BinaryTree<unsigned int, Asura_String, Asura_GeneralPurposeFunctors::LessThan<unsigned int> > Collection_BinaryTree;
 typedef Asura_UnitTest_Collection<Collection_BinaryTree, unsigned int> UnitTest_BinaryTree;
-// vtable: 0x019A90C8
-class CollectionsBinaryTreeTest : public UnitTest_BinaryTree {
-    typedef UnitTest_BinaryTree PARENT;
-public:
-    CollectionsBinaryTreeTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 
 
 
@@ -1910,7 +1909,8 @@ protected:
 
 
 // match: 0x01247220
-void CollectionsBinaryTreeTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_BinaryTree, Collections, BinaryTree) // vtable: 0x019A90C8 // data: 0x01E597A4 // match: 0x012E00E0
+{
     Collection_BinaryTree xCollection;
 
 
@@ -1930,9 +1930,9 @@ void CollectionsBinaryTreeTest::PerformTest() {
 
 
 
-
 // match: 0x01247340
-void CollectionsBinaryTree_DeferredOpTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_BinaryTree_DeferredOp, Collections, BinaryTree_DeferredOp) // vtable: 0x019A90FC // data: 0x01E597C4 // match: 0x012E0360
+{
     Collection_BinaryTree_DeferredOp xCollection;
 
 
@@ -1948,17 +1948,17 @@ void CollectionsBinaryTree_DeferredOpTest::PerformTest() {
 
 
 }
-// vtable: 0x019A9140
-class CollectionsHashTableTest : public UnitTest_HashTable {
-    typedef UnitTest_HashTable PARENT;
-public:
-    CollectionsHashTableTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 
 // match: 0x01247500
-void CollectionsHashTableTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_HashTable, Collections, HashTable) // vtable: 0x019A9140 // data: 0x01E597E4 // match: 0x012E05E0
+{
     Collection_HashTable xCollection(256);
 
 
@@ -1976,9 +1976,9 @@ void CollectionsHashTableTest::PerformTest() {
 
 
 
-
 // match: 0x01247620
-void CollectionsHashTable_DeferredOpTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(UnitTest_HashTable_DeferredOp, Collections, HashTable_DeferredOp) // vtable: 0x019A9174 // data: 0x01E59804 // match: 0x012E0860
+{
     Collection_HashTable_DeferredOp xCollection(256);
 
 
@@ -1993,17 +1993,17 @@ void CollectionsHashTable_DeferredOpTest::PerformTest() {
     TestSerialisation(xCollection, false);
 }
 typedef Asura_Collection_ArrayWrapper<int, 4> Collection_ArrayWrapper;
-// vtable: 0x019A91A8
-class CollectionsArrayWrapperTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    CollectionsArrayWrapperTest();
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
 
 // match: 0x012477E0
-void CollectionsArrayWrapperTest::PerformTest() {
+ASURA_UNITTEST_TEST(Collections, ArrayWrapper) // vtable: 0x019A91A8 // data: 0x01E59824 // match: 0x012E0990
+{
     Collection_ArrayWrapper xArrayWrapper1;
     xArrayWrapper1[0] = 10;
     xArrayWrapper1[1] = 16;
@@ -2069,10 +2069,10 @@ void CollectionsArrayWrapperTest::PerformTest() {
 
 
 
-
 // match: 0x01248930
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void CollectionsFlagArrayTest::PerformTest() {
+ASURA_UNITTEST_TEST(Collections, FlagArray) // vtable: 0x019A91D4 // data: 0x01E5983C // match: 0x012E0AE0
+{
 
     {
         Asura_Collection_BitSet<4> xBitSet;
@@ -2498,11 +2498,11 @@ void CollectionsFlagArrayTest::PerformTest() {
             ASURA_UNITTEST_CHECK_EQUAL(false, xBitSetRS_2[29]);
             ASURA_UNITTEST_CHECK_EQUAL(true, xBitSetRS_2[28]);
         }
-    }
-}
+    } }
 // match: 0x012526F0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void CollectionsDynamicFlagArrayTest::PerformTest() {
+ASURA_UNITTEST_TEST(Collections, DynamicFlagArray) // vtable: 0x019A91FC // data: 0x01E59854 // match: 0x012E0C30
+{
 
     {
         Asura_Collection_Dynamic_BitSet xBitSet(4);
@@ -2944,10 +2944,10 @@ void CollectionsDynamicFlagArrayTest::PerformTest() {
         }
     }
 }
-
 // match: 0x0125C600
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void CollectionsWrapperFlagArrayTest::PerformTest() {
+ASURA_UNITTEST_TEST(Collections, WrapperFlagArray) // vtable: 0x019A922C // data: 0x01E5986C // match: 0x012E0D80
+{
 
 
     {
@@ -3260,9 +3260,9 @@ static bool ConstRingBufferTest(const Asura_Collection_RingBuffer<int> &xRingBuf
     }
     return false;
 }
-
 // match: 0x01263110
-void CollectionsRingBufferTest::PerformTest() {
+ASURA_UNITTEST_TEST(Collections, RingBuffer) // vtable: 0x019A925C // data: 0x01E59884 // match: 0x012E0ED0
+{
     Asura_Collection_RingBuffer<int> xRingBuffer(10);
 
     for (int i = 0; i < 5; ++i) {
@@ -3354,83 +3354,3 @@ void CollectionsRingBufferTest::PerformTest() {
 }
 
 // The original declares class, instance and constructor on the line above each PerformTest, with one macro; spelled out because an annotation needs its definition.
-
-// data: 0x01E596C4
-CollectionsLinkedListTest CollectionsLinkedListInstance;
-// match: 0x012DEF60
-CollectionsLinkedListTest::CollectionsLinkedListTest() : PARENT("Collections: LinkedList") {}
-
-// data: 0x01E596E4
-CollectionsLinkedList_DeferredOpTest CollectionsLinkedList_DeferredOpInstance;
-// match: 0x012DF1E0
-CollectionsLinkedList_DeferredOpTest::CollectionsLinkedList_DeferredOpTest() : PARENT("Collections: LinkedList_DeferredOp") {}
-
-// data: 0x01E59704
-CollectionsVectorTest CollectionsVectorInstance;
-// match: 0x012DF460
-CollectionsVectorTest::CollectionsVectorTest() : PARENT("Collections: Vector") {}
-
-// data: 0x01E59724
-CollectionsVector_DeferredOpTest CollectionsVector_DeferredOpInstance;
-// match: 0x012DF6E0
-CollectionsVector_DeferredOpTest::CollectionsVector_DeferredOpTest() : PARENT("Collections: Vector_DeferredOp") {}
-
-// data: 0x01E59744
-CollectionsSortedVectorTest CollectionsSortedVectorInstance;
-// match: 0x012DF960
-CollectionsSortedVectorTest::CollectionsSortedVectorTest() : PARENT("Collections: SortedVector") {}
-
-// data: 0x01E59764
-CollectionsMultiMapTest CollectionsMultiMapInstance;
-// match: 0x012DFBE0
-CollectionsMultiMapTest::CollectionsMultiMapTest() : PARENT("Collections: MultiMap") {}
-
-// data: 0x01E59784
-CollectionsMapTest CollectionsMapInstance;
-// match: 0x012DFE60
-CollectionsMapTest::CollectionsMapTest() : PARENT("Collections: Map") {}
-
-// data: 0x01E597A4
-CollectionsBinaryTreeTest CollectionsBinaryTreeInstance;
-// match: 0x012E00E0
-CollectionsBinaryTreeTest::CollectionsBinaryTreeTest() : PARENT("Collections: BinaryTree") {}
-
-// data: 0x01E597C4
-CollectionsBinaryTree_DeferredOpTest CollectionsBinaryTree_DeferredOpInstance;
-// match: 0x012E0360
-CollectionsBinaryTree_DeferredOpTest::CollectionsBinaryTree_DeferredOpTest() : PARENT("Collections: BinaryTree_DeferredOp") {}
-
-// data: 0x01E597E4
-CollectionsHashTableTest CollectionsHashTableInstance;
-// match: 0x012E05E0
-CollectionsHashTableTest::CollectionsHashTableTest() : PARENT("Collections: HashTable") {}
-
-// data: 0x01E59804
-CollectionsHashTable_DeferredOpTest CollectionsHashTable_DeferredOpInstance;
-// match: 0x012E0860
-CollectionsHashTable_DeferredOpTest::CollectionsHashTable_DeferredOpTest() : PARENT("Collections: HashTable_DeferredOp") {}
-
-// data: 0x01E59824
-CollectionsArrayWrapperTest CollectionsArrayWrapperInstance;
-// match: 0x012E0990
-CollectionsArrayWrapperTest::CollectionsArrayWrapperTest() : PARENT("Collections: ArrayWrapper") {}
-
-// data: 0x01E5983C
-CollectionsFlagArrayTest CollectionsFlagArrayInstance;
-// match: 0x012E0AE0
-CollectionsFlagArrayTest::CollectionsFlagArrayTest() : PARENT("Collections: FlagArray") {}
-
-// data: 0x01E59854
-CollectionsDynamicFlagArrayTest CollectionsDynamicFlagArrayInstance;
-// match: 0x012E0C30
-CollectionsDynamicFlagArrayTest::CollectionsDynamicFlagArrayTest() : PARENT("Collections: DynamicFlagArray") {}
-
-// data: 0x01E5986C
-CollectionsWrapperFlagArrayTest CollectionsWrapperFlagArrayInstance;
-// match: 0x012E0D80
-CollectionsWrapperFlagArrayTest::CollectionsWrapperFlagArrayTest() : PARENT("Collections: WrapperFlagArray") {}
-
-// data: 0x01E59884
-CollectionsRingBufferTest CollectionsRingBufferInstance;
-// match: 0x012E0ED0
-CollectionsRingBufferTest::CollectionsRingBufferTest() : PARENT("Collections: RingBuffer") {}

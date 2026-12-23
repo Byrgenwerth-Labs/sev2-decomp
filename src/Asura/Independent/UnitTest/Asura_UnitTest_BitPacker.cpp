@@ -4,35 +4,35 @@
 
 // data: 0x01E59334
 bool evilg_Asura_UnitTest_BitPacker;
-// vtable: 0x019A6478
-class BitPackerGeneralTestsTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    BitPackerGeneralTestsTest();
-protected:
-    virtual void PerformTest();
-};
 
-// vtable: 0x019A64A0
-class BitUnpackerGeneralTestsTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    BitUnpackerGeneralTestsTest();
-protected:
-    virtual void PerformTest();
-};
 
-// match: 0x0123D590
-BitPackerGeneralTestsTest::BitPackerGeneralTestsTest()
-    : PARENT("BitPacker: GeneralTests")
-{ }
 
-// data: 0x01E59338
-BitPackerGeneralTestsTest BitPackerGeneralTestsInstance;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // match: 0x01239C80
-void BitPackerGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(BitPacker, GeneralTests) // vtable: 0x019A6478 // data: 0x01E59338 // match: 0x0123D590
+{
     Asura_BitPacker xBitPackerOneByte(1);
     Asura_BitPacker xBitPackerTwoBytes(2);
     const unsigned char *pucDataReturn = NULL;
@@ -246,13 +246,12 @@ void BitPackerGeneralTestsTest::PerformTest() {
         ASURA_UNITTEST_CHECK(uLenReturn == ((uTestLength+7)/uByteLength) + uNumOfSkippedBytes);
     }
 }
-// match: 0x0123D6E0
-BitUnpackerGeneralTestsTest::BitUnpackerGeneralTestsTest() : PARENT("BitUnpacker: GeneralTests") { }
-// data: 0x01E59350
-BitUnpackerGeneralTestsTest BitUnpackerGeneralTestsInstance;
+
+
 // match: 0x0123B8E0
-// stop: 25 ASURA_UNITTEST_CHECK temporary slots rotated by 1 (check #25 at [ebp-0xbf0] vs [ebp-0x3b0]); all 5866 bytes, opcodes, locals, lines and reloc CRC identical (c1xx $T numbering / PCH symbol count)
-void BitUnpackerGeneralTestsTest::PerformTest() {
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+ASURA_UNITTEST_TEST(BitUnpacker, GeneralTests) // vtable: 0x019A64A0 // data: 0x01E59350 // match: 0x0123D6E0
+{
     Asura_BitPacker xBitPackerOneByte(1);
     Asura_BitPacker xBitPackerTwoBytes(2);
     Asura_BitPacker xBitPackerTenBytes(10);

@@ -4,26 +4,26 @@
 #include "Collections/Deprecated/Asura_TemplateTree.h"
 // data: 0x01E59D58
 bool evilg_Asura_UnitTest_ListsPoolsEtc;
-// vtable: 0x019A9634
-class LinkListGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    // match: 0x012EF0C0
-    LinkListGeneralTestsTest() : PARENT("LinkList: GeneralTests") {}
-protected: virtual void PerformTest(); };
-// vtable: 0x019A965C
-class Asura_RingBufferGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    // match: 0x012EF210
-    Asura_RingBufferGeneralTestsTest() : PARENT("Asura_RingBuffer: GeneralTests") {}
-protected: virtual void PerformTest(); };
-// vtable: 0x019A9690
-class TemplateTreeGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    // match: 0x012EF360
-    TemplateTreeGeneralTestsTest() : PARENT("TemplateTree: GeneralTests") {}
-protected: virtual void PerformTest(); };
-// vtable: 0x019A96BC
-class TemplateTreeCompFuncGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    // match: 0x012EF4B0
-    TemplateTreeCompFuncGeneralTestsTest() : PARENT("TemplateTreeCompFunc: GeneralTests") {}
-protected: virtual void PerformTest(); };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x012E82B0
 static int IncreasingSort(const int &iOne, const int &iTwo) {
@@ -40,9 +40,9 @@ static int IncreasingSort(const int &iOne, const int &iTwo) {
         return 0;
     }
 }
-
 // match: 0x012E5810
-void LinkListGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(LinkList, GeneralTests) // vtable: 0x019A9634 // data: 0x01E59D5C // match: 0x012EF0C0
+{
 
     Asura_LinkList<int> xList;
     ASURA_UNITTEST_CHECK_EQUAL(0, xList.Size());
@@ -170,9 +170,9 @@ void LinkListGeneralTestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(13, xList.Size());
     xList.Clear();
 }
-
 // match: 0x012E83C0
-void Asura_RingBufferGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(Asura_RingBuffer, GeneralTests) // vtable: 0x019A965C // data: 0x01E59D74 // match: 0x012EF210
+{
 
     const unsigned int uRING_BUFFER_SIZE = 2048;
     const unsigned int uBUFFERSIZE = 1024;
@@ -495,9 +495,9 @@ void Asura_RingBufferGeneralTestsTest::PerformTest() {
     while (uTestRead < uNUMTESTS);
 
 }
-
 // match: 0x012E9BB0
-void TemplateTreeGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(TemplateTree, GeneralTests) // vtable: 0x019A9690 // data: 0x01E59D8C // match: 0x012EF360
+{
     Asura_TemplateTree<unsigned int, unsigned int> xTree;
     ASURA_UNITTEST_CHECK_EQUAL(0, xTree.GetNumberOfNodes());
 
@@ -530,7 +530,7 @@ struct CompFuncType
 };
 
 // match: 0x012EA180
-void TemplateTreeCompFuncGeneralTestsTest::PerformTest()
+ASURA_UNITTEST_TEST(TemplateTreeCompFunc, GeneralTests) // vtable: 0x019A96BC // data: 0x01E59DA4 // match: 0x012EF4B0
 {
     Asura_TemplateTree<unsigned int, unsigned int, CompFuncType> xTree;
     ASURA_UNITTEST_CHECK_EQUAL(0, xTree.GetNumberOfNodes());
@@ -554,12 +554,3 @@ void TemplateTreeCompFuncGeneralTestsTest::PerformTest()
     xTree.Reset();
     ASURA_UNITTEST_CHECK_EQUAL(0, xTree.GetNumberOfNodes());
 }
-
-// data: 0x01E59D5C
-LinkListGeneralTestsTest LinkListGeneralTestsInstance;
-// data: 0x01E59D74
-Asura_RingBufferGeneralTestsTest Asura_RingBufferGeneralTestsInstance;
-// data: 0x01E59D8C
-TemplateTreeGeneralTestsTest TemplateTreeGeneralTestsInstance;
-// data: 0x01E59DA4
-TemplateTreeCompFuncGeneralTestsTest TemplateTreeCompFuncGeneralTestsInstance;

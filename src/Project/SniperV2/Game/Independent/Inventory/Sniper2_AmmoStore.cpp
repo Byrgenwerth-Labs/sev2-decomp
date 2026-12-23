@@ -201,8 +201,8 @@ void Sniper2_AmmoStore::AddUnlimitedAmmo(unsigned int uTypeHash)
 }
 
 
-
 // match: 0x0169EBB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_AmmoType *Sniper2_AmmoType::CreateAmmoFromBlueprint(unsigned int uHash)
 {
     Sniper2_AmmoType *pxAmmo = new Sniper2_AmmoType(uHash);

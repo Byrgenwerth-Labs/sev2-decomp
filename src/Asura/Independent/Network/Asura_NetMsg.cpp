@@ -2949,18 +2949,18 @@ bool Asura_NetMsg_Field::HasQuatChanged(const unsigned char *pucCurrentValue, un
 
     return bChanged;
 }
-// vtable: 0x0197F1F8
-class ExactTestsNetMsgTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x010656D0
-    ExactTestsNetMsgTest() : PARENT("ExactTests: NetMsg") {} protected: virtual void PerformTest(); };
-// data: 0x01BCD9D4
-ExactTestsNetMsgTest ExactTestsNetMsgInstance;
-// vtable: 0x0197F21C
-class ApproximationsNetMsgTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x01065820
-    ApproximationsNetMsgTest() : PARENT("Approximations: NetMsg") {} protected: virtual void PerformTest(); };
-// data: 0x01BCD9EC
-ApproximationsNetMsgTest ApproximationsNetMsgInstance;
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x0105B5F0
 bool Asura_NetMsg_Field::HasChanged(const unsigned char *pucCurValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const
@@ -4352,9 +4352,9 @@ void Asura_NetMsg_TestClass_Approximations::ChangeAllFields()
 }
 
 
-
 // match: 0x010616A0
-void ExactTestsNetMsgTest::PerformTest() {
+ASURA_UNITTEST_TEST(ExactTests, NetMsg) // vtable: 0x0197F1F8 // data: 0x01BCD9D4 // match: 0x010656D0
+{
     Asura_NetMsg_UpdateData xUpdateData;
     Asura_NetMsg_UpdateData *apxUpdateData[1] = { &xUpdateData };
     Asura_NetMsg_Recipients xRecipients(apxUpdateData, 1);
@@ -4411,9 +4411,9 @@ void ExactTestsNetMsgTest::PerformTest() {
 
     delete pxNetMsg;
 }
-
 // match: 0x01061DF0
-void ApproximationsNetMsgTest::PerformTest() {
+ASURA_UNITTEST_TEST(Approximations, NetMsg) // vtable: 0x0197F21C // data: 0x01BCD9EC // match: 0x01065820
+{
     Asura_NetMsg_UpdateData xUpdateData;
     Asura_NetMsg_UpdateData *apxUpdateData[1] = { &xUpdateData };
     Asura_NetMsg_Recipients xRecipients(apxUpdateData, 1);
@@ -4537,9 +4537,3 @@ void Asura_NetMsg_System::ProcessTestData(const void *pData, unsigned int uDataS
     delete pxNetMsg;
 
 }
-
-
-
-
-
-
