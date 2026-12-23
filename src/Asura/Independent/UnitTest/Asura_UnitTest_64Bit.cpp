@@ -25,12 +25,13 @@ bool evilg_Asura_UnitTest_64Bit;
 
 
 
+
 // match: 0x01235030
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 ASURA_UNITTEST_TEST(SixtyFourBit, SizeTests) // vtable: 0x019A5D94 // data: 0x01E592A0 // match: 0x012395F0
 {
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(int64));
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(uint64));
+
 
 
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(long long));
@@ -39,7 +40,6 @@ ASURA_UNITTEST_TEST(SixtyFourBit, SizeTests) // vtable: 0x019A5D94 // data: 0x01
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(0LL));
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(0ULL));
 }
-
 
 
 // match: 0x012354F0
