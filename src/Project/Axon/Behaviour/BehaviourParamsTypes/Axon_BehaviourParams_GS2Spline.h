@@ -2,6 +2,17 @@
 #include "Behaviour/Axon_BehaviourParams.h"
 class Asura_Chunk_Stream;
 
+// guess: Axon_GS2_SplineTraverseMode: its type record is just before this class, which has m_iTraverseMode
+// pdbx: 0x7E3B, 4 bytes
+enum Axon_GS2_SplineTraverseMode {
+    AXON_GS2_STM_ANIM_MOVEMENT = 0,
+    AXON_GS2_STM_SPLINE_PATH_ANIM_SPEED = 1,
+    AXON_GS2_STM_SPLINE_PATH_SPLINE_SPEED = 2,
+    AXON_GS2_STM_FREE_MOVEMENT = 3,
+    AXON_GS2_STM_NUM_CORE_TRAVERSE_MODES = 4,
+    AXON_GS2_STM_FIRST_PROJECT_SPECIFIC = 1000,
+};
+
 // vtable: 0x01A1C6E0
 class Axon_BehaviourParams_GS2Spline : public Axon_BehaviourParams {
 public:
