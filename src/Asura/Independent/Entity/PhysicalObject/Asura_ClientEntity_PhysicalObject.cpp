@@ -1,4 +1,5 @@
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
+#include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Entity/Container/Asura_ClientEntity_Container.h"
 #include "Animation/Asura_Animation.h"
 #include "Animation/Asura_AnimationAttachment.h"
@@ -11,7 +12,6 @@
 #include "Debugging/Asura_DebugLineRender.h"
 #include "Entity/Asura_Entity_System.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_AttachmentManager.h"
-#include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
 #include "Entity/StaticMessages/PFX/Asura_Message_PlayPFXOnEntity.h"

@@ -39,32 +39,6 @@ public:
     static unsigned int GetDialogueEventHashID(const int iHandle);
     static void UpdatePosition(int iHandle, const Asura_Vector_3 &xPos);
     static void HandleMessage(const Asura_Message *pxMessage);
-    static void RenderSubtitles();
-    static void RenderSubtitles(const wchar_t *wszText);
-
-    static void SetProjectTriggerAnimation(void (__cdecl *)(unsigned int, unsigned int));
-    static bool IsSubtitle();
-    static const wchar_t *GetSubtitleText();
-    static unsigned int GetSubtitleCharacterID();
-    static unsigned int GetSubtitleCharacterGuid();
-    static void SetCurrentDialogueLine(const Asura_Dialogue_Line *pxLine, unsigned int uSpeakerGuid, float fSubtitleDuration, bool bBaseSubtitleDurationOnText);
-    static void RemoveCurrentDialogueLine(const Asura_Dialogue_Line *pxLine);
-    static void SetProjectPostSetCurrentDialogueLine(void (__cdecl *)(const Asura_Dialogue_Line *, unsigned int));
-    static void SetProjectPostRemoveCurrentDialogueLine(void (__cdecl *)(const Asura_Dialogue_Line *));
-    static void SetProjectPlayEvent(bool (__cdecl *)(const Asura_Dialogue_Event *, const Asura_Dialogue_CharacterMappingList *, unsigned int));
-    static void SetProjectVoiceCreateEvent(int (__cdecl *)(const Asura_Dialogue_Line &, unsigned int, float));
-    static int (__cdecl *GetProjectVoiceCreateEvent())(const Asura_Dialogue_Line &, unsigned int, float);
-    static void SetProjectPlayLineGetTemplate(void (__cdecl *)(const Asura_Dialogue_Line *, unsigned int, unsigned int &));
-    static void SetProjectGetGuid(void (__cdecl *)(const unsigned int, unsigned int &));
-    static void CancelSubtitle();
-    static void TriggerAnimation(unsigned int uSpeakerGuid, unsigned int uAnimation);
-    static bool GetShowSubtitles();
-    static void SetShowSubtitles(const bool bOnOff);
-    static unsigned int GetNumActiveHandles();
-    static void Debug_RenderInfo(const Asura_Vector_2 &xTopLeft, const Asura_Vector_2 &xBottomRight);
-    static void Debug_RenderActiveLineInfo(const Asura_Dialogue_ActiveLine *pxActiveLine, Asura_Vector_2 &xPos, int iMaxLines);
-    static void Pause();
-    static void Unpause();
 
 
 
@@ -207,6 +181,32 @@ public:
 
     // match: 0x014F48D0
     static void SetProjectRenderSubtitles(void (__cdecl *pfnProjectRenderSubtitles)(const wchar_t *)) { s_pfnProjectRenderSubtitles = pfnProjectRenderSubtitles; }
+    static void RenderSubtitles();
+    static void RenderSubtitles(const wchar_t *wszText);
+
+    static void SetProjectTriggerAnimation(void (__cdecl *)(unsigned int, unsigned int));
+    static bool IsSubtitle();
+    static const wchar_t *GetSubtitleText();
+    static unsigned int GetSubtitleCharacterID();
+    static unsigned int GetSubtitleCharacterGuid();
+    static void SetCurrentDialogueLine(const Asura_Dialogue_Line *pxLine, unsigned int uSpeakerGuid, float fSubtitleDuration, bool bBaseSubtitleDurationOnText);
+    static void RemoveCurrentDialogueLine(const Asura_Dialogue_Line *pxLine);
+    static void SetProjectPostSetCurrentDialogueLine(void (__cdecl *)(const Asura_Dialogue_Line *, unsigned int));
+    static void SetProjectPostRemoveCurrentDialogueLine(void (__cdecl *)(const Asura_Dialogue_Line *));
+    static void SetProjectPlayEvent(bool (__cdecl *)(const Asura_Dialogue_Event *, const Asura_Dialogue_CharacterMappingList *, unsigned int));
+    static void SetProjectVoiceCreateEvent(int (__cdecl *)(const Asura_Dialogue_Line &, unsigned int, float));
+    static int (__cdecl *GetProjectVoiceCreateEvent())(const Asura_Dialogue_Line &, unsigned int, float);
+    static void SetProjectPlayLineGetTemplate(void (__cdecl *)(const Asura_Dialogue_Line *, unsigned int, unsigned int &));
+    static void SetProjectGetGuid(void (__cdecl *)(const unsigned int, unsigned int &));
+    static void CancelSubtitle();
+    static void TriggerAnimation(unsigned int uSpeakerGuid, unsigned int uAnimation);
+    static bool GetShowSubtitles();
+    static void SetShowSubtitles(const bool bOnOff);
+    static unsigned int GetNumActiveHandles();
+    static void Debug_RenderInfo(const Asura_Vector_2 &xTopLeft, const Asura_Vector_2 &xBottomRight);
+    static void Debug_RenderActiveLineInfo(const Asura_Dialogue_ActiveLine *pxActiveLine, Asura_Vector_2 &xPos, int iMaxLines);
+    static void Pause();
+    static void Unpause();
 private:
     static void StopAllWithNoExternalHandleCallback(int);
     static void SkipLineCallback(int);

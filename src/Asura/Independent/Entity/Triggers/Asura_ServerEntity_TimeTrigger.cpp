@@ -5,8 +5,8 @@
 #include "Core/Asura_Timers.h"
 #include "Rendering/Asura_Render.h"
 #include "Entity/StaticMessages/Triggers/Asura_Message_SetTimer.h"
-#include "Entity/StaticMessages/Triggers/Asura_Message_TimeTrigger_SetTriggerTime.h"
 #include "Entity/StaticMessages/Triggers/Asura_Message_TimeTrigger_AddToTriggerTime.h"
+#include "Entity/StaticMessages/Triggers/Asura_Message_TimeTrigger_SetTriggerTime.h"
 #include "Entity/StaticMessages/Triggers/Asura_Message_TimeTrigger_AddTime.h"
 
 

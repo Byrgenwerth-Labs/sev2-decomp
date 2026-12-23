@@ -12,7 +12,6 @@ class Asura_Vector_3;
 class Sniper2_ServerEntity_AmmoMarker : public Asura_Entity_Server {
 public:
     virtual ~Sniper2_ServerEntity_AmmoMarker();
-    static Sniper2_ServerEntity_AmmoMarker *FindEntity(const unsigned int);
     static void Create(unsigned int, Asura_Chunk_Stream &);
     // match: 0x0164C2A0
     virtual bool CanBeSavedToChunk() const { return true; }
@@ -24,6 +23,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void SetPosition(const Asura_Vector_3 &);
     Asura_Vector_3 GetPosition() const;
+    static Sniper2_ServerEntity_AmmoMarker *FindEntity(const unsigned int);
     static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_AmmoMarker(uGuid); } // match: 0x0150E8E0
     static Asura_Hashed_List<Sniper2_ServerEntity_AmmoMarker> *GetList();
 protected:

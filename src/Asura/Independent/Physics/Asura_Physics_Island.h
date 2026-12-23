@@ -157,9 +157,9 @@ public:
     void Add(Asura_Physics_Constraint_OneBody *const pxConstraint) { AddNode(pxConstraint, m_pxSingleBodyConstraintNode); }
     // match: 0x0113FA50
     void Add(Asura_Physics_Constraint_TwoBody *const pxConstraint) { AddNode(pxConstraint, m_pxTwoBodyConstraintNode); }
-    Asura_Physics_Island *GetNextIsland();
-    // match: 0x010D17C0
-    Asura_Physics_Island *GetNext() { return m_pxNextIsland; }
+
+
+
 
 
 
@@ -409,6 +409,9 @@ public:
 
         AddNodeSorted<Asura_Physics_Pairing, Asura_Physics_Island_PairingNode>(pxPairing, m_pxPairingNode);
     }
+    Asura_Physics_Island *GetNextIsland();
+    // match: 0x010D17C0
+    Asura_Physics_Island *GetNext() { return m_pxNextIsland; }
 
     /* 0x0000 */ Asura_Physics_Island_ObjectNode *m_pxObjectNode;
     /* 0x0004 */ Asura_Physics_Island_PairingNode *m_pxPairingNode;
@@ -418,9 +421,6 @@ public:
 private:
     Asura_Physics_Island();
     ~Asura_Physics_Island();
-
-
-
 
 
 

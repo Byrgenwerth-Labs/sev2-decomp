@@ -902,6 +902,7 @@ public:
     static const wchar_t *GetSelectedPath() { return s_wszSelectedPath; }
     // match: 0x0101CA10
     static void GetIncrementValues(unsigned int &uIntIncrement, float &fFloatIncrement) { uIntIncrement = s_uIntIncrement; fFloatIncrement = s_fFloatIncrement; }
+    static void SetCurrentItem(const DVS_Item &, unsigned int);
     // match: 0x0101A350
     static void CursorPosOnIncreaseValue() { s_bCursorIsOnIncreaseValue = true; }
     // match: 0x0101A390
@@ -914,18 +915,17 @@ public:
     static void CursorPosOnScrollUp() { s_bCursorIsOnScrollUp = true; }
     // match: 0x0101A490
     static void CursorPosOnScrollDown() { s_bCursorIsOnScrollDown = true; }
-    static void SetCurrentItem(const DVS_Item &, unsigned int);
     static unsigned int *GetDebugVarCategoryLevelScrollY();
     static float &GetDebugVarScrollX();
     static void OpenDisplayDVS();
     static void CloseDisplayDVS();
-
-    // match: 0x0100EF50
-    static DVS_Item *RootItem() { return s_pxRootDVSItem; }
     static void AddVar(const wchar_t *, Asura_CommandConsole_VarRepository::Var *);
     static void AddCmd(const wchar_t *, Asura_CommandConsole_CmdList::Node *);
     static void DelVar(const wchar_t *);
     static void DelCmd(const wchar_t *);
+
+    // match: 0x0100EF50
+    static DVS_Item *RootItem() { return s_pxRootDVSItem; }
     static DVS_Item *FindItem(const wchar_t *);
     static DVS_Item *FindItem(const unsigned int);
     static wchar_t *ConvertName(const wchar_t *);

@@ -399,9 +399,9 @@ public:
     static bool IsAABBInFrustum(const Asura_Bounding_Box &xAABB);
     static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
 
-    static void GetUpVector(Asura_Vector_3 &);
-    static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
-    static void SetPhysicalScreenAspectRatio(float);
+
+
+
 
 
 
@@ -465,9 +465,9 @@ public:
 
     }
 
-
-
-
+    static void GetUpVector(Asura_Vector_3 &);
+    static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
+    static void SetPhysicalScreenAspectRatio(float);
 
 
 

@@ -166,9 +166,9 @@ public:
 
     // match: 0x017CEE50
     virtual void BeginEnumeration() {}
+    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue);
     // match: 0x017CEE90
     virtual void EndEnumeration(const bool bSuccess) {}
-    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue);
 private:
     /* 0x0004 */ Sniper2_Vehicle_BoneDataModifier_Tracks &m_xModifier;
 public:

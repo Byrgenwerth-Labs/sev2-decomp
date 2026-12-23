@@ -27,6 +27,8 @@ public:
     void Render_Deferred();
     void Reset();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
+    // match: 0x014EFE60
+    bool IsInitialised() const { return m_bInitialised; }
 
 
 
@@ -79,15 +81,13 @@ public:
 
     // match: 0x014F8F70
     bool IsBulletCamActive() const { return m_xBulletCamera.IsActive(); }
-    // match: 0x014EFE60
-    bool IsInitialised() const { return m_bInitialised; }
-
-    // match: 0x0167E620
-    unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
     // match: 0x014F6D90
     Sniper2_Bullet_Camera &GetBulletCamera() { return m_xBulletCamera; }
     // match: 0x014F9060
     bool IsSharedBulletCamActive() const { return m_xBulletCamera.IsSynchronisedSequence(); }
+
+    // match: 0x0167E620
+    unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
     // match: 0x016CCB00
     const Sniper2_Bullet_Camera &GetBulletCamera() const { return m_xBulletCamera; }
     void UpdateCurrentControlMap();
@@ -128,22 +128,22 @@ public:
     float GetCurrentBulletCamScoreMultiplier() const;
     void OnPuppetTeleportFromStaticMessage();
     static void AddConsoleCmdsAndVars();
+    // match: 0x014E9BF0
+    static void SetFlyCamEnabled(bool bEnabled) { s_bFlyCamEnabled = bEnabled; }
+    // match: 0x014E9C30
+    static void SetFixCamEnabled(bool bEnabled) { s_bFixCamEnabled = bEnabled; }
 
     // match: 0x014EA140
     static bool IsFlyCamEnabled() { return s_bFlyCamEnabled; }
-    // match: 0x014E9BF0
-    static void SetFlyCamEnabled(bool bEnabled) { s_bFlyCamEnabled = bEnabled; }
+    // match: 0x014EA180
+    static bool IsFixCamEnabled() { return s_bFixCamEnabled; }
     static Sniper2_Player *FindEntity(unsigned int);
+    // match: 0x014F6510
+    static const Asura_Hashed_List<Sniper2_Player> *GetList() { return &s_xList; }
     static void RenderPlayerAimingAid();
     static void RenderScopeHitIndicators();
     static void RenderPlayerAwarenessMeter();
     static void Platform_PreRenderAwarenessMeter();
-    // match: 0x014F6510
-    static const Asura_Hashed_List<Sniper2_Player> *GetList() { return &s_xList; }
-    // match: 0x014EA180
-    static bool IsFixCamEnabled() { return s_bFixCamEnabled; }
-    // match: 0x014E9C30
-    static void SetFixCamEnabled(bool bEnabled) { s_bFixCamEnabled = bEnabled; }
     static void Platform_PostRenderAwarenessMeter();
     static void RenderPlayerCoordinates();
     void RenderAimingAid() const;
@@ -194,9 +194,9 @@ private:
 
 class Sniper2_MsgData_PlayerConnected : public Asura_MsgData_PlayerConnected {
 public:
-    bool GetPlayerReady() const;
     // match: 0x01683DB0
     void SetPlayerReady(bool bReady) { m_bPlayerReady = bReady; }
+    bool GetPlayerReady() const;
     // match: 0x01683E00
     void SetIsRestarting(bool bIsRestarting) { m_bIsRestarting = bIsRestarting; }
     bool GetIsRestarting() const;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_Maths.h"
-
+#include "Input/Asura_Input.h"
 const float fASURA_CONTROLLER_INPUT_MAX = 1.0f;
 
 

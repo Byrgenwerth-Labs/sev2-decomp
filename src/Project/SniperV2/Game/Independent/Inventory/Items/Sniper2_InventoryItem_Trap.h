@@ -33,9 +33,6 @@ public:
     virtual float GetTimeProportionForHUD() const; // vtable +0xC0
     virtual bool CanUse() const;
     virtual bool GetCanUseIdling(const bool bInstant, const unsigned int uTransitionType) const;
-    virtual bool GetCanUseUsageType(const unsigned int uUsageType, const unsigned int uTransitionType) const;
-    virtual void InitialiseFromBlueprint();
-    static Sniper2_ServerEntity_Trap *CreateTrapFromMessage(const Sniper2_Message_CreateTrap *pxData, unsigned int uOwnerGuid);
 
 
 
@@ -56,18 +53,21 @@ public:
 
     // match: 0x016BD340
     virtual unsigned int GetUsageType() const { return UT_PLANT; }
+    virtual bool GetCanUseUsageType(const unsigned int uUsageType, const unsigned int uTransitionType) const;
 
     // match: 0x016BD380
     virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const
     {
 
         return IsUsing(false) ? SNIPER2_MOVESPEED_IDLE : SNIPER2_MOVESPEED_FAST; }
+    virtual void InitialiseFromBlueprint();
 
 
     // match: 0x016BD3F0
     virtual bool GetReorientateWhenUsing() const { return true; }
     // match: 0x016BD430
     virtual bool AllowTurning() const { return !IsUsing(true); }
+    static Sniper2_ServerEntity_Trap *CreateTrapFromMessage(const Sniper2_Message_CreateTrap *pxData, unsigned int uOwnerGuid);
 protected:
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState);
     virtual bool IsAnimPlaying() const; // vtable +0xC4

@@ -315,8 +315,6 @@ public:
         FOOT_FRONT_RIGHT = 3,
         MAX_NUM_FEET = 4,
     };
-    // match: 0x014F9910
-    static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList() { return &s_xList; }
     static ASURA_STATIC_ASSERTION_FAILURE<1> ASURA_STATIC_ASSERT_FAILED_14;
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     static SNIPER2_BODY_PART GetBodyPartFromBoneID(int iBoneID);
@@ -631,6 +629,8 @@ public:
     float GetCameraFOV() const;
     // match: 0x0144AC50
     static Sniper2_ClientEntity_Actor *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
+    // match: 0x014F9910
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList() { return &s_xList; }
     static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetRagdolledList() { return &s_xRagdolledList; } // match: 0x014FDC70
     unsigned int GetDogTagThiefId() const;
     bool GetHUDInfoShowDogTagTheftMessage() const;

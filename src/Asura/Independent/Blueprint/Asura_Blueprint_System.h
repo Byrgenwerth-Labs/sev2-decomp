@@ -2,7 +2,7 @@
 
 #include "Collections/Asura_Collection_HashTable.h"
 #include "Core/Asura_Graph_Store.h"
-
+#include "Blueprint/Asura_Blueprint.h"
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_Parameter;

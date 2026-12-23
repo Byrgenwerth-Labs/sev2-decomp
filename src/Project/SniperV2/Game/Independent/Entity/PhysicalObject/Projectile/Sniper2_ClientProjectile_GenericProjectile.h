@@ -25,6 +25,14 @@ public:
     virtual bool LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, const unsigned int uBoneID, const Asura_Vector_3 &xPosition, float fServerTime);
     virtual bool UnlinkFromParent(float fServerTime);
     void SetTargetGuid(unsigned int);
+    // match: 0x017B0640
+    unsigned int GetTargetGuid() { return m_uTargetGuid; }
+    // match: 0x0155C480
+    const Sniper2_GenericProjectileData *GetProjectileData() const { return m_pxProjectileData; }
+    // match: 0x0155C4C0
+    static Sniper2_ClientProjectile_GenericProjectile *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
+    // match: 0x016FF220
+    static const Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile> *GetList() { return &s_xList; }
 protected:
     /* 0x0088 */ Asura_Animation *m_pxAnimation;
     /* 0x008C */ const Sniper2_GenericProjectileData *m_pxProjectileData;
@@ -62,12 +70,4 @@ private:
 
 
 public:
-    // match: 0x017B0640
-    unsigned int GetTargetGuid() { return m_uTargetGuid; }
-    // match: 0x0155C480
-    const Sniper2_GenericProjectileData *GetProjectileData() const { return m_pxProjectileData; }
-    // match: 0x0155C4C0
-    static Sniper2_ClientProjectile_GenericProjectile *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
-    // match: 0x016FF220
-    static const Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile> *GetList() { return &s_xList; }
 };

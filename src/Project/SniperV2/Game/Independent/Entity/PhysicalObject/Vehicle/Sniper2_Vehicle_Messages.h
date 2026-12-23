@@ -17,8 +17,6 @@ public:
 private:
     Sniper2_Message_Vehicle_ClientUpdate(const Sniper2_Message_Vehicle_ClientUpdate &);
 public:
-
-    void FillVehicle(const Sniper2_ServerEntity_Vehicle &xVehicle);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
 
@@ -45,6 +43,8 @@ public:
     Sniper2_Message_Vehicle_ClientUpdate() {}
     // match: 0x015DDDA0
     ~Sniper2_Message_Vehicle_ClientUpdate() {}
+
+    void FillVehicle(const Sniper2_ServerEntity_Vehicle &xVehicle);
 
 
 
@@ -176,9 +176,9 @@ public:
     unsigned int GetTurretAnimIsToTheLeft() const { return m_uTurretAnimDirectionIsLeft; }
     // match: 0x015F2B20
     unsigned int GetKnowledgeState() const { return m_eKnowledgeState; }
+    void SetTurretAimDirection(Asura_Vector_3 &);
     // match: 0x015F2B60
     const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
-    void SetTurretAimDirection(Asura_Vector_3 &);
     void SetPlayerVisionTimer(const Sniper2_ServerEntity_Vehicle &xVehicle);
     void SetPlayerVisionTimer(float fTimer, unsigned int uPlayer);
     float GetPlayerVisionTimer(unsigned int uPlayer) const;

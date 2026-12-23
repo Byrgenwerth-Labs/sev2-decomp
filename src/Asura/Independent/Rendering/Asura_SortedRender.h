@@ -86,7 +86,6 @@ public:
     static void SetCurrentInstanceObject(int);
     static void SetCurrentInstanceNumStrips(int);
     static void SetCurrentInstanceNumObjects(int);
-    static bool GetIsFirstInstanceObject();
 
 
 
@@ -115,6 +114,7 @@ public:
 
     // match: 0x00BC8760
     static bool IsObjectInstanced() { return s_bIsInstancingOn; }
+    static bool GetIsFirstInstanceObject();
     // match: 0x00BC87A0
     static int GetCurrentInstanceStrip() { return s_iCurrentInstanceStrip; }
     static int GetCurrentInstanceCamera();

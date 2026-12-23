@@ -121,7 +121,6 @@ class Asura_Universal_HashLookup {
 public:
     static void Initialise();
     static void Shutdown();
-    static void AddName(const char *, unsigned int);
 
 
 
@@ -152,6 +151,7 @@ public:
 
     // match: 0x00B71BC0
     static const char *GetName(unsigned int uHashID, bool bAssertOnFail) { return NULL; }
+    static void AddName(const char *, unsigned int);
 };
 // match: 0x00C906E0
 inline void Asura_HashedFilename_System::Initialise() {}

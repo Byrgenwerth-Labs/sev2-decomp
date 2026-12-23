@@ -19,13 +19,13 @@ public:
     unsigned int GetEndGameState() const { return m_uEndGameState; }
     // match: 0x014F06F0
     bool GetDisableFade() const { return m_bDisableFade; }
+    // match: 0x014F8C00
+    void SetIsSuccess(bool bSuccess) { m_bIsSuccess = bSuccess; }
     void SetTextHashID(unsigned int);
     // match: 0x014F8C50
     void SetEndGameState(unsigned int uEndGameState) { m_uEndGameState = uEndGameState; }
     void SetDisableFade(bool);
     typedef Asura_StaticMessage_Base PARENT;
-    // match: 0x014F8C00
-    void SetIsSuccess(bool bSuccess) { m_bIsSuccess = bSuccess; }
 private:
     /* 0x0000 */ bool m_bIsSuccess;
     /* 0x0004 */ unsigned int m_uTextHashID;
@@ -392,9 +392,9 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     // match: 0x01511F50
     void SetWeaponSlotToUse(SNIPER2_WEAPON_SLOT eSlot) { m_uWeaponSlot = eSlot; }
+    void SetAimingState(bool);
     // match: 0x01511FA0
     void SetStanceToUse(Sniper2_ActorStance eStance) { m_uStance = eStance; }
-    void SetAimingState(bool);
     void ForceStance(bool);
     void ForceAiming(bool);
     void ForceWeapon(bool);

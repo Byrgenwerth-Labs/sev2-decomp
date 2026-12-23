@@ -73,6 +73,8 @@ public:
         SetGuaranteed(m.IsUsingGuaranteedDelivery());
         return *this;
     }
+
+    void ChangeByteOrder();
  // match: 0x0107C460
     bool operator==(const Asura_MessageHeader &xRHS) const
     {
@@ -84,8 +86,6 @@ public:
 
         return xRHS.m_usMsgID == m_usMsgID && xRHS.m_usEntityClassification == m_usEntityClassification && xRHS.m_uToGuid == m_uToGuid && xRHS.m_uFromGuid == m_uFromGuid && xRHS.m_fSentTime == m_fSentTime && xRHS.GetDataSize() == GetDataSize() && xRHS.IsGuaranteed() == IsGuaranteed();
     }
-
-    void ChangeByteOrder();
     /* 0x0000 */ unsigned short m_usMsgID;
     /* 0x0002 */ unsigned short m_usEntityClassification;
     /* 0x0004 */ unsigned int m_uToGuid;

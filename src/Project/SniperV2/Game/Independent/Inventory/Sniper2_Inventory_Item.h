@@ -128,7 +128,6 @@ protected:
     bool IsDeactivating(Sniper2_Inventory_Item::State eState) const { return eState == DEACTIVATING; }
 public:
     unsigned int GetPickupBlueprintHash() const; Sniper2_Inventory_System &GetParentSystem() const;
-    void SetEntityGuid(const unsigned int);
     // match: 0x016D4220
     Sniper2_Inventory_Group &GetParentGroup() const { return m_xParentGroup; }
     // match: 0x01489DB0
@@ -142,6 +141,7 @@ public:
     unsigned int GetCurrentUsageType() const { return m_uCurrentUsageType; }
     // match: 0x016B6F00
     unsigned int GetCurrentTransitionType() const { return m_uCurrentTransitionType; }
+    void SetEntityGuid(const unsigned int);
     // match: 0x016C61C0
     unsigned int GetEntityGuid() const { return m_uEntityGuid; }
     // match: 0x016C50F0

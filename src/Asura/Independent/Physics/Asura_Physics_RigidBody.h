@@ -54,6 +54,79 @@ public:
     bool ShouldWakePartner() const { return (!m_bMotionless && !m_bAsleep); }
     bool HasContacts() const;
     bool HasConstraints() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ // match: 0x010CFB20
+    bool IsMeshDefinitionInvalid()
+    {
+        if (m_pxDefinition == NULL)
+        {
+            ASURA_ASSERTF(m_pxDefinition, "Rigid body definition not yet set for object with handle 0x%x (entity guid %u). Flagging as ignore.", m_iHandle, m_uEntityGuid);
+            m_bIgnore = 1;
+        }
+        return m_pxDefinition == NULL;
+    }
     const Asura_AVector3 &GetForceEffect() const;
  // match: 0x00E310E0
     const Asura_AMatrix3x3 &GetOrientation() const { return m_xBodyState.m_xOrientation; }
@@ -81,8 +154,16 @@ public:
     void SetActorSuperSlidyOnFloor(bool bSuperSlidy);
     bool GetActorSuperSlidyOnFloor() const;
     void SetActorShouldTreatSteepSlopesAsVertical(bool bVertical);
+    bool GetActorShouldTreatSteepSlopesAsVertical() const;
+    void SetActorMoveAsVehicle(bool bMoveAsVehicle);
  // match: 0x010D0C00
     bool GetActorMoveAsVehicle() const { return m_bActor_MoveAsVehicle; }
+    void SetActorDontPushActors(bool bDontPushActors);
+    bool GetActorDontPushActors() const;
+    void SetLockYAxisToBeVertical(bool);
+    void SetAllSurfacesWalkable(bool bSet);
+    bool GetAllSurfacesWalkable() const;
+    void SetNotWalkableSurfaceFlags(unsigned short usFlags);
     unsigned short GetNotWalkableSurfaceFlags() const;
     void SetPolyFlagsToReturnForActorCollision(unsigned short usFlags);
     unsigned short GetPolyFlagsToReturnForActorCollision() const;
@@ -117,16 +198,6 @@ public:
     void SetUseOwnGravityDirection(bool bUseOwnGravityDirection);
     float GetElasticity() const;
     void SetElasticity(float fElasticity);
- // match: 0x010CFB20
-    bool IsMeshDefinitionInvalid()
-    {
-        if (m_pxDefinition == NULL)
-        {
-            ASURA_ASSERTF(m_pxDefinition, "Rigid body definition not yet set for object with handle 0x%x (entity guid %u). Flagging as ignore.", m_iHandle, m_uEntityGuid);
-            m_bIgnore = 1;
-        }
-        return m_pxDefinition == NULL;
-    }
     float GetFriction() const;
     void SetFriction(float fFriction);
     float GetDrag() const;
@@ -161,6 +232,154 @@ public:
     Asura_Physics_RigidBodyInstance *GetNextInstance() const { return m_pxNextInstance; }
  // match: 0x010D7380
     Asura_Physics_RigidBodyInstance *GetNext() const { return m_pxNextInstance; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ // match: 0x010F9810
+    void RemoveFromCurrentList()
+    {
+        if (m_pxNextInstance != NULL) {
+            m_pxNextInstance->m_ppxPrevInstanceNextPointer = m_ppxPrevInstanceNextPointer;
+        }
+        ASURA_ASSERT(m_ppxPrevInstanceNextPointer, "Code bug: list error");
+
+        if (m_ppxPrevInstanceNextPointer != NULL) {
+
+            *m_ppxPrevInstanceNextPointer = m_pxNextInstance;
+        }
+    }
  // match: 0x010F9910
     void AddToList(Asura_Physics_RigidBodyInstance **ppxListHead)
     {
@@ -367,27 +586,6 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
     friend class Asura_TrackingHandlePool_Node<Asura_Physics_RigidBodyInstance>;
 public:
- // match: 0x010F9810
-    void RemoveFromCurrentList()
-    {
-        if (m_pxNextInstance != NULL) {
-            m_pxNextInstance->m_ppxPrevInstanceNextPointer = m_ppxPrevInstanceNextPointer;
-        }
-        ASURA_ASSERT(m_ppxPrevInstanceNextPointer, "Code bug: list error");
-
-        if (m_ppxPrevInstanceNextPointer != NULL) {
-
-            *m_ppxPrevInstanceNextPointer = m_pxNextInstance;
-        }
-    }
-    bool GetActorShouldTreatSteepSlopesAsVertical() const;
-    void SetActorMoveAsVehicle(bool bMoveAsVehicle);
-    void SetActorDontPushActors(bool bDontPushActors);
-    bool GetActorDontPushActors() const;
-    void SetLockYAxisToBeVertical(bool);
-    void SetAllSurfacesWalkable(bool bSet);
-    bool GetAllSurfacesWalkable() const;
-    void SetNotWalkableSurfaceFlags(unsigned short usFlags);
 };
  // match: 0x010F9380
 inline Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::GetInstancePointer(int iHandle)

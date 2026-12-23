@@ -106,6 +106,11 @@ public:
     virtual bool LinkToParent(const unsigned int uParentGuid, const Asura_Vector_3 &xBoneRelativePos, const Asura_Quat &xBoneRelativeOri, const unsigned int uBoneID, float fServerTime, unsigned int uUniqueID); // vtable +0x54
     virtual bool LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, const unsigned int uBoneID, const Asura_Vector_3 &xPosition, float fServerTime); // vtable +0x50
     virtual bool UnlinkFromParent(float fServerTime); // vtable +0x5C
+    // match: 0x00E13EF0
+    unsigned int GetParentGuid() const { return m_uParentGuid; }
+
+    // match: 0x00E14FE0
+    float GetParentLinkServerTime() const { return m_fParentLinkServerTime; }
 
 
 
@@ -119,11 +124,6 @@ public:
     Asura_AnimationAttachment *GetParentAttachment() { return m_pxParentAttachment; }
     // match: 0x01589A00
     const Asura_AnimationAttachment *GetParentAttachment() const { return m_pxParentAttachment; }
-    // match: 0x00E13EF0
-    unsigned int GetParentGuid() const { return m_uParentGuid; }
-
-    // match: 0x00E14FE0
-    float GetParentLinkServerTime() const { return m_fParentLinkServerTime; }
 
 
 
@@ -233,15 +233,13 @@ protected:
     void UpdateVisibilityWhileAttached();
     void ProcessPlayPFXOnEntity(const Asura_Message_PlayPFXOnEntity *pxData);
     void SetSkyboxObject(bool bSet);
-    void SetIgnoreForLOS(bool bSet);
-    void FinishUnlinkingFromParent(float fServerTime);
-    int &GetSoundEventHandle();
 private:
     void UpdateSoundEvent();
 protected:
 
     // match: 0x00E15070
     bool GetSkyboxObject() const { return m_bSkyboxObject ? true : false; }
+    void SetIgnoreForLOS(bool bSet);
 
 
     // match: 0x00E150C0
@@ -252,6 +250,8 @@ protected:
     void SetAnimChanged(bool bSet) { m_bAnimChanged = bSet; }
     // match: 0x00E151D0
     bool GetAnimChanged() const { return m_bAnimChanged ? true : false; }
+    void FinishUnlinkingFromParent(float fServerTime);
+    int &GetSoundEventHandle();
     /* 0x0058 */ Asura_Movement_System *m_pxMovementSystem;
     /* 0x005C */ Asura_PhysicalObject_AttachmentManager *m_pxAttachmentManager;
     /* 0x0060 */ Axon_GS2_AnimSequenceData_Handler *m_pxGS2SequenceHandler;

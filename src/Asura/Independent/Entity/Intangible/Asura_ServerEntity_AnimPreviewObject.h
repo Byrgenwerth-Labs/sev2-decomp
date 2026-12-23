@@ -17,12 +17,38 @@ public:
     typedef Asura_Entity_Server PARENT;
     typedef Asura_Collection_Vector<Asura_String> AnimCollection;
     typedef Asura_Collection_Vector<unsigned int> SkinCollection;
+    // match: 0x00DC6540
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     unsigned int GetSkinIDByIndex(unsigned int uIndex) const;
     unsigned int GetAnimIDByIndex(unsigned int uIndex) const;
     const char *GetAnimNameByIndex(unsigned int uIndex) const;
     void SetSkinID(unsigned int uSkinID, unsigned int uIndex);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D78E50
+    static Asura_Entity *Create(unsigned int uGuid) { return new Asura_ServerEntity_AnimPreviewObject(AsuraEntityClass_AnimPreviewObject, uGuid); }
     static Asura_ServerEntity_AnimPreviewObject *FindEntity(unsigned int);
     static Asura_Hashed_List<Asura_ServerEntity_AnimPreviewObject> *GetList();
 protected:
@@ -35,18 +61,5 @@ protected:
     /* 0x0078 */ unsigned int m_uCurrentAnimIndex;
     static Asura_Hashed_List<Asura_ServerEntity_AnimPreviewObject> s_xList;
 public:
-    // match: 0x00DC6540
-    virtual bool CanBeSavedToChunk() const { return true; }
-
-
-
-
-
-
-
-
-
 public:
-    // match: 0x00D78E50
-    static Asura_Entity *Create(unsigned int uGuid) { return new Asura_ServerEntity_AnimPreviewObject(AsuraEntityClass_AnimPreviewObject, uGuid); }
 };

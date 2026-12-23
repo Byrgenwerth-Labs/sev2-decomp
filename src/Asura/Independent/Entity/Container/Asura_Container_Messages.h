@@ -74,7 +74,6 @@ public:
 
 class Asura_Container_PosOrientVel : public Asura_Container_PosOrient {
 public:
-    void SetDataFromPhysics(const Asura_Physics_Object *pxPhysics);
 
 
 
@@ -84,6 +83,7 @@ public:
 
     // match: 0x00E1F950
     Asura_Container_PosOrientVel() : m_xLinVelocity(Asura_Maths::ZeroVector3), m_xAngVelocity(Asura_Maths::ZeroVector3) { }
+    void SetDataFromPhysics(const Asura_Physics_Object *pxPhysics);
     /* 0x001C */ Asura_Vector_3 m_xLinVelocity;
     /* 0x0028 */ Asura_Vector_3 m_xAngVelocity;
 };

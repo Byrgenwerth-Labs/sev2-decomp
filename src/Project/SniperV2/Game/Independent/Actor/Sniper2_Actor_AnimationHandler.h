@@ -175,9 +175,6 @@ public:
     unsigned int GetFiringGroupHash() const;
     unsigned int GetWeaponGroupHash() const;
     static bool SetDebugGuidToLocalPlayerGuid(bool bHelp);
-    void SetMoveForcedTweenTime(float fTweenTime);
-    void SetMoveForcedSync(bool bSync);
-    void SetMoveForcedRegion(unsigned int uRegion);
 
     // match: 0x016E2A90
     virtual void EnableIKSolver() { } // vtable +0x48
@@ -186,9 +183,11 @@ public:
     virtual unsigned int GetFootStepFlags() const { return 0u; } // vtable +0x50
     // match: 0x016E2B50
     virtual Asura_AnimationController_Group *GetIdleGroup() { return NULL; } // vtable +0x54
+    void SetMoveForcedTweenTime(float fTweenTime);
+    void SetMoveForcedSync(bool bSync);
+    void SetMoveForcedRegion(unsigned int uRegion);
     bool GetHasMoveForcedData() const;
     unsigned int GetRootStatesGroupHash() const;
-    void RecreateStatesGroup(const float fTweenTime, const bool bSync, const bool bAnimatedTween);
 
 
 
@@ -197,6 +196,7 @@ public:
 
     // match: 0x01598040
     unsigned int GetStatesGroupHash() const { return m_uStatesGroupHash; }
+    void RecreateStatesGroup(const float fTweenTime, const bool bSync, const bool bAnimatedTween);
 
 
 

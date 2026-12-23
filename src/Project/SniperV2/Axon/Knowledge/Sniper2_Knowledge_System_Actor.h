@@ -65,11 +65,11 @@ public:
     Sniper2_ServerEntity_Actor &GetOwnerActor() const { return GetProjectBrain().GetActor(); }
     virtual void UpdatePositionAndDirection(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection); // vtable +0x4C
     virtual void RenderDebugInfo();
+    // match: 0x014BFA10
+    virtual Sniper2_Knowledge *GetBestKnowledge() const { return m_pxBestThreatKnowledge; }
 
     // match: 0x01453FD0
     Sniper2_Knowledge *GetBestHearingKnowledge() const { return m_pxBestHearingKnowledge; }
-    // match: 0x014BFA10
-    virtual Sniper2_Knowledge *GetBestKnowledge() const { return m_pxBestThreatKnowledge; }
 
     Sniper2_Knowledge *GetKnowledgeOfActor(const unsigned int uActorGuid);
     void UpdateKnowledgeFromSquad(const Sniper2_SquadTarget *pxTarget);
@@ -84,7 +84,6 @@ public:
     bool IsInVision(unsigned int uEntityGuid);
     unsigned int GetResolvedGuid(const unsigned int uGuid) const;
     bool GetClassificationAndPositions(const unsigned int uGuid, unsigned short &usClassification, Asura_Vector_3 &xPosition, Asura_Vector_3 &xEyePosition, Asura_Vector_3 &xUsToThreatVec, float &fUsToThreatDist) const;
-    void OnPause();
 
 
 
@@ -106,6 +105,7 @@ public:
 
     // match: 0x014CA7D0
     bool ShouldDiscardOldKnowledge() const { return GetProjectBrain().ShouldDiscardOldKnowledge(); }
+    void OnPause();
 
 
     // match: 0x014C0AC0

@@ -3,6 +3,9 @@
 // pdbx: 0x15A78, 44 bytes
 class ApplyForceMsg_ImpulseData {
 public:
+    // match: 0x00D893F0
+    ApplyForceMsg_ImpulseData() : m_fDamageAtNearRange(0.0f), m_fDamageAtFarRange(0.0f), m_fNearRange(0.0f), m_fFarRange(0.0f), m_fImpulseAtNearRange(0.0f), m_fImpulseAtFarRange(0.0f), m_uDamageTypeBPHash(0), m_uPlayPFXHash(0), m_uPlaySoundHash(0), m_uExtraInfoBPHash(0), m_bIgnoreMass(false) {
+    }
 
 
 
@@ -39,6 +42,14 @@ public:
     // match: 0x0160AF70
     float GetImpulseAtNearRange() const { return m_fImpulseAtNearRange; }
     float GetImpulseAtFarRange() const;
+
+
+
+
+
+
+    // match: 0x015410A0
+    unsigned int GetDamageTypeBPHash() const { return m_uDamageTypeBPHash; }
     unsigned int GetPlayPFXHash() const;
     unsigned int GetPlaySoundHash() const;
     // match: 0x0160AFB0
@@ -51,17 +62,6 @@ public:
     float CalculateImpulsePower(float fLength) const;
     float CalculateDamagePower(float fLength) const;
     bool FillFromBlueprint(const unsigned int uExtraInfoBPHash);
-    // match: 0x00D893F0
-    ApplyForceMsg_ImpulseData() : m_fDamageAtNearRange(0.0f), m_fDamageAtFarRange(0.0f), m_fNearRange(0.0f), m_fFarRange(0.0f), m_fImpulseAtNearRange(0.0f), m_fImpulseAtFarRange(0.0f), m_uDamageTypeBPHash(0), m_uPlayPFXHash(0), m_uPlaySoundHash(0), m_uExtraInfoBPHash(0), m_bIgnoreMass(false) {
-    }
-
-
-
-
-
-
-    // match: 0x015410A0
-    unsigned int GetDamageTypeBPHash() const { return m_uDamageTypeBPHash; }
 protected:
     /* 0x0000 */ float m_fDamageAtNearRange;
     /* 0x0004 */ float m_fDamageAtFarRange;

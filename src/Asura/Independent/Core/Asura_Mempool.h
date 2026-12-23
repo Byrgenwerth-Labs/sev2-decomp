@@ -6,7 +6,7 @@ class Asura_Mempool {
 public:
 
 
-    bool DidAllocationSucceed() const;
+
 
 
 
@@ -63,7 +63,7 @@ public:
         }
     }
 
-
+    bool DidAllocationSucceed() const;
     // match: 0x00D62660
     void *Allocate()
     {

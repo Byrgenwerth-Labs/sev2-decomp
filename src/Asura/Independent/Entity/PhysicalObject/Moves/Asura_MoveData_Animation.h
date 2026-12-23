@@ -96,11 +96,11 @@ public:
     void SetDontCalculateVelocity(const bool bValue) { m_bDontCalculateVelocity = bValue; } // match: 0x0159FF20
     void SetDontCalculateAngularVelocity(const bool bValue) { m_bDontCalculateAngularVelocity = bValue; } // match: 0x015A0070
     void SetTweenData(const float fTweenInDuration, const float fTweenOutDuration, const bool bAnimatedTween);
+    void SetParametricTimes(const float fStartTime, const float fEndTime);
     // match: 0x015BBBF0
     void RequestAnimationDuration(const float fAnimDuration) { m_fRequestAnimDuration = fAnimDuration; }
     // match: 0x00E48E20
     virtual bool HasValidAnimation() const { return m_uAnimHash != ASURA_HASH_ID_UNSET; } // vtable +0x3C
-    void SetParametricTimes(const float fStartTime, const float fEndTime);
     bool IsLooped() const;
     bool IsWaitingForCompletion() const;
     bool GetLeaveAnimAtEnd() const { return m_bLeaveAnimAtEnd; } // match: 0x0159F0D0

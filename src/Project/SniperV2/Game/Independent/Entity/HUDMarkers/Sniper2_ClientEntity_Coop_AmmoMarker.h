@@ -17,6 +17,25 @@ public:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void OnCreate(); // vtable +0x44
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0164B170
+    virtual void Render() {
+        ASURA_ASSERT(0, "Sniper2_ClientEntity_AmmoMarker::Render must be overriden if added to render list");
+    }
     // match: 0x016FAA80
     Asura_Vector_3 GetPosition() const { return m_xPosition; }
     static Sniper2_ClientEntity_AmmoMarker *FindEntity(const unsigned int);
@@ -30,10 +49,4 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> s_xList;
 public:
-
-
-    // match: 0x0164B170
-    virtual void Render() {
-        ASURA_ASSERT(0, "Sniper2_ClientEntity_AmmoMarker::Render must be overriden if added to render list");
-    }
 };

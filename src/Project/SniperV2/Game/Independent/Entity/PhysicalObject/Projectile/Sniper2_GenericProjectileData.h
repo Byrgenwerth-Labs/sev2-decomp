@@ -23,6 +23,8 @@ public:
     unsigned int GetTrailPFX() const { return m_uPFXTrail; }
     // match: 0x015C83B0
     unsigned int GetExplosionFX() const { return m_uExplosionFX; }
+    // match: 0x016BBE60
+    unsigned int GetPreviewArcPFX() const { return m_uPFXPreviewArc; }
     // match: 0x015BF3E0
     unsigned int GetTrailMarkerPoint() const { return m_uMarkerPointTrail; }
     // match: 0x015C5910
@@ -60,16 +62,18 @@ public:
     float GetMaxBounceVelocity() const { return m_fMaxBounceVelocity; }
     // match: 0x015C6760
     float GetFriction() const { return m_fFriction; }
-    // match: 0x016B9A20
-    float GetMinPitch() const { return m_fMinPitch; }
-    // match: 0x016BBE60
-    unsigned int GetPreviewArcPFX() const { return m_uPFXPreviewArc; }
     // match: 0x015C67A0
     float GetGravityScale() const { return m_fGravityScale; }
     // match: 0x015C67E0
     float GetMass() const { return m_fMass; }
     // match: 0x015C5950
     float GetMuzzleVelocity() const { return m_fMuzzleVelocity; }
+    // match: 0x016B99E0
+    float GetPitchAdjustment() const { return m_fPitchAdjustment; }
+    // match: 0x016B9A20
+    float GetMinPitch() const { return m_fMinPitch; }
+    // match: 0x016B9A60
+    float GetMaxPitch() const { return m_fMaxPitch; }
     // match: 0x015C5990
     float GetTimer() const { return m_fTimer; }
     // match: 0x016B9630
@@ -93,10 +97,6 @@ public:
     bool GetUseRenderMeshForCollisions() const { return m_bUseRenderMeshForCollisions; }
     // match: 0x015C7450
     float GetSafety() const { return m_fSafety; }
-    // match: 0x016B9A60
-    float GetMaxPitch() const { return m_fMaxPitch; }
-    // match: 0x016B99E0
-    float GetPitchAdjustment() const { return m_fPitchAdjustment; }
     // match: 0x015C7080
     unsigned int GetPickupHash() const { return m_uPickupHash; }
     static const Sniper2_GenericProjectileData *GetDataByHash(const unsigned int uHash, const unsigned int uTypeHash, const unsigned int uMyBPHash);

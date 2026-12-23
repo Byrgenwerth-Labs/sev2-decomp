@@ -2,7 +2,7 @@
 
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_Maths.h"
-
+#include "Attractors/Asura_Attractor_System.h"
 class Asura_Attractor_Compiled;
 class Asura_Blueprint;
 

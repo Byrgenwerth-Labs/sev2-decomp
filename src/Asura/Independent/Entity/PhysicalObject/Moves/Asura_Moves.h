@@ -3,7 +3,7 @@
 #include "Core/Asura_Timers.h"
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_Animation.h"
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_OrientationInterpolation.h"
-#include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
+
 class Asura_AVector3;
 class Asura_Message;
 class Asura_MoveData;
@@ -38,6 +38,12 @@ public:
     void ResetNextMoves();
     bool IsNextMove(unsigned int uHash) const;
     virtual bool HasFinished() const; // vtable +0x04
+    // match: 0x00E5D830
+    virtual bool CanBeAborted(const Asura_Msg_Move *pxStartMsg) const { return true; } // vtable +0x08
+    // match: 0x00E5D870
+    virtual bool CanBeStarted(const Asura_Msg_Move *pxStartMsg) const { return true; } // vtable +0x0C
+    // match: 0x00E5D8B0
+    virtual const char *GetName() const { return "<UNKNOWN MOVE>"; } // vtable +0x10
 
 
 
@@ -59,6 +65,14 @@ public:
     bool IsGravityIgnored() const { return m_bGravityIgnored; }
     bool IsPlayingAnimation() const;
     float GetAnimationParametricTimer() const;
+    // match: 0x00E59D40
+    bool ShouldNextMoveIgnoreMovePos() const { return !GetPositionInterpolationData(); }
+    // match: 0x00E59DA0
+    bool ShouldNextMoveIgnoreMoveOri() const { return !GetOrientationInterpolationData(); }
+    // match: 0x00E18EA0
+    Asura_Move::OrientationUsage GetOrientationUsage() const { return static_cast<OrientationUsage>(m_eOrientationUsage); }
+    // match: 0x00E18CB0
+    Asura_Move::PositionUsage GetPositionUsage() const { return static_cast<PositionUsage>(m_ePositionUsage); }
     Asura_MoveData_Animation *GetAnimationData();
     // match: 0x017515D0
     const Asura_MoveData_Animation *GetAnimationData() const { return m_pxAnimationData; }
@@ -69,27 +83,13 @@ public:
     // match: 0x00E522F0
     bool GetSuppressAbortMessage() const { return m_bSuppressAbortMessage; }
     bool GetSuppressFinishMessage() const;
+    // match: 0x00E5DFC0
+    Asura_Movement_System &GetParentSystem() { return m_xParentSystem; }
+    // match: 0x00E59E00
+    void UpdateFrameStamp() { m_uFrameStamp = Asura_Timers::GetFrameNumber(); }
 
     // match: 0x00E51C20
     bool StartedThisFrame() const { return m_uFrameStamp >= Asura_Timers::GetFrameNumber(); }
-    // match: 0x00E5D830
-    virtual bool CanBeAborted(const Asura_Msg_Move *pxStartMsg) const { return true; } // vtable +0x08
-    // match: 0x00E5D870
-    virtual bool CanBeStarted(const Asura_Msg_Move *pxStartMsg) const { return true; } // vtable +0x0C
-    // match: 0x00E5D8B0
-    virtual const char *GetName() const { return "<UNKNOWN MOVE>"; } // vtable +0x10
-    // match: 0x00E5DFC0
-    Asura_Movement_System &GetParentSystem() { return m_xParentSystem; }
-    // match: 0x00E59D40
-    bool ShouldNextMoveIgnoreMovePos() const { return !GetPositionInterpolationData(); }
-    // match: 0x00E59DA0
-    bool ShouldNextMoveIgnoreMoveOri() const { return !GetOrientationInterpolationData(); }
-    // match: 0x00E18EA0
-    Asura_Move::OrientationUsage GetOrientationUsage() const { return static_cast<OrientationUsage>(m_eOrientationUsage); }
-    // match: 0x00E18CB0
-    Asura_Move::PositionUsage GetPositionUsage() const { return static_cast<PositionUsage>(m_ePositionUsage); }
-    // match: 0x00E59E00
-    void UpdateFrameStamp() { m_uFrameStamp = Asura_Timers::GetFrameNumber(); }
     static void SetDebugRenderGuid(unsigned int uGuid, int iIndex);
     typedef Asura_TemplateHashTree<Asura_Move *> NextMoveList;
 protected:

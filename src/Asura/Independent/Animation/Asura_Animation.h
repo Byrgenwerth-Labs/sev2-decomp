@@ -186,10 +186,10 @@ public:
     float GetTightBoundingSphereRadius() const { m_xBoundsData.UpdateTightBoundingSphere(this); return m_xBoundsData.GetTightBoundingSphereRadius(); }
     // match: 0x00B97670
     float GetCoarseBoundingSphereRadius() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetCoarseBoundingSphereRadius(); }
-    // match: 0x0154A320
-    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); }
     // match: 0x00B97550
     const Asura_Vector_3 &GetBoundingSphereCentre() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetBoundingSphereCentre(); }
+    // match: 0x0154A320
+    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); }
     void GetCoarseBoundingBox(Asura_Bounding_Box &xAABB);
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
     // match: 0x00B75A50
@@ -252,6 +252,8 @@ public:
 
     // match: 0x0116D330
     void SetParent(Asura_Animation *pxParentAnimation) { m_pxParent = pxParentAnimation; }
+    // match: 0x00E14EB0
+    void SetParentEntity(unsigned int uGUID) { m_uParentEntityGuid = uGUID; }
 
     // match: 0x00EA0790
     bool GetRespectMaterialOverrides() const { return m_bRespectMaterialOverrides; }
@@ -261,8 +263,6 @@ public:
     {
         s_xAltSoundCallback.SetCallback(&xAltSoundCallback);
     }
-    // match: 0x00E14EB0
-    void SetParentEntity(unsigned int uGUID) { m_uParentEntityGuid = uGUID; }
 
 
 

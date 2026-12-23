@@ -24,8 +24,6 @@ public:
     static void Render();
     static bool HandleClientMessages(const Asura_Message *pxMessage);
 
-    static const Asura_TeleportedPlayerData *GetPlayerTeleportData(const unsigned int uGuidTeleported);
-
 
 
 
@@ -93,6 +91,8 @@ public:
 
     // match: 0x014F4910
     static void SetProjectTeleportServerEntityFunction(bool (__cdecl *const pfnProjectTeleportServerEntity)(const unsigned int, const Asura_Vector_3 &, const Asura_Quat &)) { s_pfnProjectTeleportServerEntity = pfnProjectTeleportServerEntity; }
+
+    static const Asura_TeleportedPlayerData *GetPlayerTeleportData(const unsigned int uGuidTeleported);
 private:
     static Asura_Teleport_System::State s_eCurrentState;
     static Asura_Teleport_System::State s_eNewState;

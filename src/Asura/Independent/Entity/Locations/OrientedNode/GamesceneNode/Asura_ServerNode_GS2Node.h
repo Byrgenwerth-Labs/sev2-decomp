@@ -34,18 +34,6 @@ public:
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
 
 
-    // match: 0x00DE18B0
-    bool HasPendingActors() const { return m_uPendingCount > 0; }
-    void EnterNode(const unsigned int uActorGuid);
-    void ExitNode(const unsigned int uActorGuid);
-    Axon_BehaviourTree *GetBT() const;
-    Axon_BehaviourParams *GetBespokeBTParams() const;
-    // match: 0x018070F0
-    bool ShouldTestForCollisions() const { return static_cast<bool>(m_bTestForCollisions); }
-    bool ShouldIgnoreCollisions() const;
-    bool ShouldFollowSurface(const bool bIgnoreToolsOptimisation) const;
-
-
 
 
 
@@ -64,29 +52,42 @@ public:
 
     // match: 0x017FE5C0
     void IncPendingCount() { ++m_uPendingCount; }
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x017FE870
     void DecPendingCount() { ASURA_ASSERT(m_uPendingCount > 0, "Asura_ServerNode_GS2Node::DecPendingCount - pending count going negative"); --m_uPendingCount; }
 
 
-
-
-
-
-
-
-
-
-
-
-
-    unsigned short GetWaypointID() const;
+    // match: 0x00DE18B0
+    bool HasPendingActors() const { return m_uPendingCount > 0; }
+    void EnterNode(const unsigned int uActorGuid);
+    void ExitNode(const unsigned int uActorGuid);
+    Axon_BehaviourTree *GetBT() const;
+    Axon_BehaviourParams *GetBespokeBTParams() const;
+    // match: 0x018070F0
+    bool ShouldTestForCollisions() const { return static_cast<bool>(m_bTestForCollisions); }
+    bool ShouldIgnoreCollisions() const;
+    bool ShouldFollowSurface(const bool bIgnoreToolsOptimisation) const;
     // match: 0x014784D0
     bool ShouldUseLinkWeights() const { return m_bUseLinkWeights; }
+
+
     // match: 0x01478520
     float GetLinkWeight(const unsigned int uLink) const {
         ASURA_ASSERT(uLink < GetNumberLinks(), "Asura_ServerNode_GS2Node::GetLinkWeight - bad link index");
         return m_pfLinkWeights[uLink];
     }
+    unsigned short GetWaypointID() const;
     // match: 0x00B402B0
     void SetWaypointID(const unsigned short usID) { m_usWaypointID = usID; }
     virtual void RenderDebugInfo();
@@ -121,7 +122,6 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 9;
     static Asura_Hashed_List<Asura_ServerNode_GS2Node> s_xList;
 };
-
 // match: 0x01805500
 inline bool Asura_ServerNode_GS2Node::ShouldFollowSurface(const bool bIgnoreToolsOptimisation) const
 {

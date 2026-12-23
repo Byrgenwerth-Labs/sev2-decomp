@@ -1142,7 +1142,6 @@ public:
     void SetBottomRight(const Asura_Vector_2 &);
     void SetDimensions(const float, const float);
     void SetDimensions(const Asura_Vector_2 &);
-    const Asura_Vector_2 GetDimension() const;
     // match: 0x00F9C0C0
     const Asura_Vector_2 GetTopLeft() const
     {
@@ -1157,6 +1156,7 @@ public:
     {
         return Asura_Vector_2(MaxX, MaxY);
     }
+    const Asura_Vector_2 GetDimension() const;
 
 
 
@@ -1260,6 +1260,8 @@ public:
         float m_fElement[6];
     };
 
+    void Reset();
+
 
 
     // match: 0x00B43500
@@ -1287,8 +1289,6 @@ public:
 
         return IsValid() && MinX > -fLimit && MinY > -fLimit && MinZ > -fLimit && MaxX < fLimit && MaxY < fLimit && MaxZ < fLimit;
     }
-
-
     // match: 0x00B4FB70
     void Grow(const float fIncrease)
     {
@@ -1372,6 +1372,11 @@ public:
     }
     // match: 0x00B4FCC0
     void Zero() { MinX = MaxX = MinY = MaxY = MinZ = MaxZ = 0.0f; }
+    void Set(const Asura_Bounding_Box &);
+    void Set(const Asura_Vector_3 &);
+    Asura_Vector_3 CalculateCentre() const;
+    Asura_Vector_3 CalculateExtents() const;
+    float GetVolume() const;
 
 
 
@@ -1385,13 +1390,6 @@ public:
 
         return (fLength * fWidth + fHeight * fWidth + fLength * fHeight) * 2.0f;
     }
-
-    void Reset();
-    void Set(const Asura_Bounding_Box &);
-    void Set(const Asura_Vector_3 &);
-    Asura_Vector_3 CalculateCentre() const;
-    Asura_Vector_3 CalculateExtents() const;
-    float GetVolume() const;
     bool Intersects(const Asura_Bounding_Box &, const Asura_Vector_3 &) const;
     bool Intersects(const Asura_Bounding_Box &) const;
     bool IntersectsSphere(const Asura_Vector_3 &, const float) const;
@@ -1404,20 +1402,18 @@ public:
     float GetSqdMinDistFromBB(const Asura_Bounding_Box &) const;
     float GetSqdMinDistFromPoint(const Asura_Vector_3 &) const;
     void CalcMinVectorIntoBox(const Asura_Vector_3 &, Asura_Vector_3 &) const;
-    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
-    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
     // match: 0x00EA3800
     bool operator==(const Asura_Bounding_Box &xBB) const
     {
 
         return MinX == xBB.MinX && MinY == xBB.MinY && MinZ == xBB.MinZ && MaxX == xBB.MaxX && MaxY == xBB.MaxY && MaxZ == xBB.MaxZ;
     }
-    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
     // match: 0x00EA3790
     bool operator!=(const Asura_Bounding_Box &xBB) const
     {
         return !(*this == xBB);
     }
+    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
 
 
 
@@ -1454,6 +1450,10 @@ public:
     Asura_Vector_3 GetMax() const { return Asura_Vector_3(MaxX, MaxY, MaxZ); }
     // match: 0x00B72CC0
     Asura_Vector_3 GetMin() const { return Asura_Vector_3(MinX, MinY, MinZ); }
+    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
+    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
+
+
 
 
 
@@ -2823,6 +2823,7 @@ public:
         fMin = fProjectedCentre - fHalfExtent;
         fMax = fProjectedCentre + fHalfExtent;
     }
+    unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     // match: 0x010E6440
     // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
@@ -2855,7 +2856,6 @@ public:
         }
         xAxis = xAxis * GetOrientation();
     }
-    unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     // match: 0x00E309C0
     // Asura_OBB::Intersects
     bool Intersects(const Asura_OBB &xOtherOBB) const
@@ -2946,6 +2946,7 @@ public:
 
         return fDistanceSquared <= fSphereRadius * fSphereRadius;
     }
+    bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
 
 
 
@@ -2980,7 +2981,6 @@ public:
         xAABB.MinZ = m_xCentre.GetZ() - fWorldSpaceExtentZ;
         xAABB.MaxZ = m_xCentre.GetZ() + fWorldSpaceExtentZ;
     }
-    bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
 private:
 
 

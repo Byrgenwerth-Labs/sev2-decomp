@@ -15,16 +15,7 @@ public:
     typedef Asura_ServerEntity_VolumeTrigger PARENT;
     virtual ~Sniper2_ServerEntity_InteractionTrigger();
     static const Asura_Hashed_List<Sniper2_ServerEntity_InteractionTrigger> *GetList();
-
-
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual bool HandleMessage(const Asura_Message *pxMessage);
 protected:
-    Sniper2_ServerEntity_InteractionTrigger(unsigned short usClassification, unsigned int uGuid);
-    virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
-    virtual void OnTrigger();
-    virtual void OnUnTrigger();
     /* 0x0060 */ bool m_bUseDirection;
     /* 0x0064 */ float m_fDirectionTolerance;
     /* 0x0068 */ Asura_Vector_3 m_xDirection;
@@ -41,6 +32,15 @@ public:
     // match: 0x016889D0
     static Sniper2_ServerEntity_InteractionTrigger *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
 
+
+
+
+
+
+
+
+
+
     // match: 0x0150EFD0
     static Asura_Entity *Create(unsigned int uGuid) {
         Sniper2_ServerEntity_InteractionTrigger *pxEntity = new Sniper2_ServerEntity_InteractionTrigger(SNIPER2_ENTITYCLASS_INTERACTION_TRIGGER, uGuid);
@@ -48,21 +48,25 @@ public:
 
         return pxEntity;
     }
-
-
-
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 public:
     // match: 0x015255C0
     virtual bool HasClientEntities() const { return true; }
     // match: 0x01525600
     virtual bool GetHasCreateMessage() const { return true; }
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
     // match: 0x01525640
     virtual unsigned int GetTriggeringEntity() const { return m_uTriggeringEntity; } // vtable +0xB8
 protected:
+    Sniper2_ServerEntity_InteractionTrigger(unsigned short usClassification, unsigned int uGuid);
+    virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     // match: 0x01525680
     virtual unsigned int GetOccupierGuid() const { return ASURA_GUID_UNREGISTERED; }
     // match: 0x015256C0
     virtual int GetNumOccupiers() const { return 0; }
+    virtual void OnTrigger();
+    virtual void OnUnTrigger();
 };
 
 // pdbx: 0x141C5, 4 bytes
