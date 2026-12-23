@@ -216,8 +216,8 @@ static bool ExtractRouteLinks(const Asura_Collection_LinkedList<Asura_ConstRefer
     return true;
 }
 // match: 0x017FB0F0
-bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage)
-{
+// stop: relocation CRC: ucIgnore scopes 27 and 71, ours 23 and 67; four more scopes before the asserts, no PDB block or line entry shows whose
+bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID())
     {
 
@@ -267,40 +267,40 @@ bool Axon_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage)
 
 
         case Axon_Msg_GS2_Dont_Stop_At_Node::NEXT_NODE:
-        {
+
             m_bSkipNextNode = true;
             break;
-        }
+
 
 
 
         case Axon_Msg_GS2_Dont_Stop_At_Node::ALL_NODES:
-        {
+
             m_bSkipAllNodes = true;
             break;
-        }
+
 
 
 
 
         case Axon_Msg_GS2_Dont_Stop_At_Node::SPECIFIC_NODE:
-        {
+
             if (pxDSANMsg->GetNodeGuid() != ASURA_GUID_UNREGISTERED)
             {
                 m_xNodesToSkip.Push_Front(pxDSANMsg->GetNodeGuid());
             }
             break;
-        }
+
 
 
 
         case Axon_Msg_GS2_Dont_Stop_At_Node::CLEAR_SETTINGS:
-        {
+
             m_bSkipNextNode = false;
             m_bSkipAllNodes = false;
             m_xNodesToSkip.Clear();
             break;
-        }
+
 
         default:
             ASURA_ASSERT(false, "Axon_Behaviour_GS2Actor::HandleMessage - bad node type");

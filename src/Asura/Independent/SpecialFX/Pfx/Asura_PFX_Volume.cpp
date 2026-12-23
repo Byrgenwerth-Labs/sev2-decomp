@@ -143,14 +143,14 @@ unsigned int Asura_PFX_Volume::GetChunkBufferSize() const
     }
 }
 // match: 0x01217CE0
-Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *pxRNG) const
-{
+// stop: relocation CRC: ucIgnore scope 62, ours 61; one more scope before the assert, no PDB block or line entry shows whose
+Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *pxRNG) const {
     switch (m_eType) {
     case ASURA_PFX_VOLUME_POINT:
         return Asura_Maths::ZeroVector3;
 
     case ASURA_PFX_VOLUME_CUBOID:
-        {
+
             if (m_bSpawnOnSurface) {
                 int iSide = Asura_Random::GetInt(0, 5);
                 Asura_Vector_3 xPos;
@@ -186,7 +186,7 @@ Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *px
                 xPos.z = pxRNG->GetFloat(m_xCuboidDesc.m_xBB.MinZ, m_xCuboidDesc.m_xBB.MaxZ);
                 return xPos;
             }
-        }
+
 
     case ASURA_PFX_VOLUME_SPHERE:
         {

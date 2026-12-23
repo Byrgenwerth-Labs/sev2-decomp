@@ -736,8 +736,8 @@ void Asura_Dynamic_Music_Trigger_Data::ReplaceTrackReferences(const unsigned int
 
 
 
-
 // match: 0x011AD790
+// stop: relocation CRC: ucIgnore scope 37, ours 36; one more scope before the assert, no PDB block or line entry shows whose
 void Asura_Dynamic_Music_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
@@ -790,7 +790,7 @@ void Asura_Dynamic_Music_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &x
     case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
         TriggerData.m_pxJoinRelease->ReadFromChunkStream(xStream);
         break;
-    default: {
+    default:
 
 
 
@@ -809,7 +809,7 @@ void Asura_Dynamic_Music_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &x
 
 
         ASURA_ASSERT(false, "Unrecognised trigger type");
-        break; }
+        break;
     }
 }
 
