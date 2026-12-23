@@ -1,8 +1,8 @@
 #include "ChunkSystem/Asura_Chunk_Font.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Rendering/Asura_Font_System.h"
 #include "Core/Asura_TextureManagement.h"
 #include "FileAccess/Asura_FileAccess.h"
-#include "Rendering/Asura_Font_System.h"
 
 struct Asura_Font_Glyph_V3 {
     float u;

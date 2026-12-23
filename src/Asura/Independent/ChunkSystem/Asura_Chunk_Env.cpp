@@ -2,6 +2,8 @@
 #include "ChunkSystem/Asura_Chunk_Loaders.h"
 #include "FileAccess/Asura_FileAccess.h"
 #include "Mesh/Asura_CollisionMesh.h"
+#include "Mesh/Asura_Env.h"
+#include "Mesh/Asura_Env_System.h"
 #include "Rendering/Asura_Module.h"
 #include "Camera/Asura_Camera.h"
 #include "Camera/Asura_Frustum_Planes.h"
@@ -44,8 +46,6 @@
 #include "Input/Asura_Platform_InputDefines.h"
 #include "zlib/zconf.h"
 #include "zlib/zlib.h"
-#include "Mesh/Asura_Env.h"
-#include "Mesh/Asura_Env_System.h"
 
 
 

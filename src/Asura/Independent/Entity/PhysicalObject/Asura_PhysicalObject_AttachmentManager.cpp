@@ -11,8 +11,8 @@
 #include "Entity/Container/Asura_Container.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Network/Asura_Guid.h"
-#include "Entity/StaticMessages/AttachmentSystem/Asura_Msg_Attachment_Create.h"
 #include "Entity/StaticMessages/AttachmentSystem/Asura_Msg_Attachment_Container_ChangeState.h"
+#include "Entity/StaticMessages/AttachmentSystem/Asura_Msg_Attachment_Create.h"
 
 
 

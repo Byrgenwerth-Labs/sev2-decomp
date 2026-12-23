@@ -57,6 +57,7 @@
 
 
 #include "GUIMenu/Asura_GUIMenu_Menu_Page.h"
+#include "Core/Asura_Core.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "GUIMenu/Asura_GUIMenu_Widget_Base.h"
 #include "GUIMenu/Asura_GUIMenu_Widget_Button.h"
@@ -68,7 +69,6 @@
 #include "GUIMenu/Asura_Profiling_GUIMenu.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Collections/Deprecated/Asura_LinkList.h"
-#include "Core/Asura_Core.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_Timers.h"
 #include "Rendering/Asura_Render.h"

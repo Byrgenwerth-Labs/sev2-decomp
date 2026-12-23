@@ -1,4 +1,5 @@
 #include "Cutscene/Asura_Cutscene_Actor.h"
+#include "Rendering/Asura_Render.h"
 #include "Cutscene/Asura_Cutscene.h"
 #include "Cutscene/Asura_Cutscene_Attachment.h"
 #include "Cutscene/Asura_Cutscene_System.h"
@@ -25,7 +26,6 @@
 #include "FacialAnimation/Asura_FacialAnimation_System.h"
 #include "Core/Asura_Texture_Streaming.h"
 #include "Core/Maths/Asura_Interpolator.h"
-#include "Rendering/Asura_Render.h"
 
 
 
