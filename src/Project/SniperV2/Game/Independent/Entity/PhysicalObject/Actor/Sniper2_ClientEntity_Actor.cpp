@@ -6126,7 +6126,7 @@ void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyT
                                 Asura_Decal_System::AddDecal(xParams, true);
                             }
                             else
-                            { // RULE-EXCEPTION: R17, compiled-out body: the Remastered PDB (2019) has this else on this line with an object decal in it; the $LN labels and scope numbers count it, the lines 6126..6145 leave its gap and the CRC is exact only with it
+                            { // RULE-EXCEPTION: R17, compiled-out body: the Remastered PDB (2019) has the else of this if, an object decal, at the same place (lines 7208..7223, ours + 1085); the CRC, scope numbers and $LN labels are exact with it and not without, and the lines 6126..6145 leave its gap
 
 
 
