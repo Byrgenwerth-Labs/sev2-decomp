@@ -112,7 +112,7 @@
 #include "sound/Sniper2_Sound_HashID_Constants.h"
 #include "SpecialFX/Sniper2_SkinEffect.h"
 #include "Volume/Asura_Volume.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 // data: 0x019E0808
 static const unsigned int s_auDialogueHashIDs[47] = {
     0xDAD6EEA3, 0x74F0B3D1, 0xB4B82B93, 0x9409DE4E, 0x6A416A7C, 0x3E6F133E, 0xF9726C92, 0x742F9E40,

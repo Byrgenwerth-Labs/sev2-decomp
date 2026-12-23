@@ -110,7 +110,7 @@
 #include "mesh/Sniper2_PolygonFlags.h"
 #include "sound/Sniper2_Sound_HashID_Constants.h"
 #include "Core/Asura_TextureManagement.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
 // data: 0x01A34A9C
