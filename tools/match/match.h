@@ -234,6 +234,7 @@ typedef enum {
     ST_SIZE,
     ST_MISSING,
     ST_EXTRA,
+    ST_MERGED, /* DATA_GLOBAL only: an EXTRA `$initializer$` pointer that the linker merged (compare.c, merged_pointer) */
     ST_COUNT
 } Status;
 
@@ -324,7 +325,7 @@ typedef enum {
 typedef struct {
     DataKind kind;
     const PdbGlobal *pdb; /* DATA_GLOBAL: the PDB's record (NULL: none at va) */
-    bool has_target;      /* va is the target's copy; false: EXTRA */
+    bool has_target;      /* va is the target's copy; false: EXTRA, MERGED */
     u32 va;
     int section;          /* our object section (1-based); 0: MISSING */
     u32 sec_offset;       /* our symbol's offset in that section */

@@ -961,7 +961,9 @@ void status_render_markdown(const StatusReport *r, const char *img_rel, StrBuf *
             "(compiled with non-zero instruction similarity, not counted), grey is not started inside a started unit, "
             "and hatched blocks hold the units with no compiled functions yet. A unit is complete when every function "
             "and global of its module counts and the unit compiles with no `EXTRA` item, failed claim, `.rtc` mismatch "
-            "or annotation error.\n");
+            "or annotation error. An initializer pointer of a template's static that the linker dropped for another "
+            "module's copy (`MERGED`, shown from the object, the PDB and the image) is not an `EXTRA` item and is not "
+            "counted.\n");
 }
 
 void status_render_readme_block(const StatusReport *r, const char *img_rel, const char *eol, StrBuf *out) {

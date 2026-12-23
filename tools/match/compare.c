@@ -10,7 +10,7 @@
 #include "sev2/hash.h"
 
 static const char *const STATUS_NAMES[ST_COUNT] = {"MATCH", "MATCH?", "REFERENT", "CRC",
-                                                   "DIFF",  "SIZE",   "MISSING",  "EXTRA"};
+                                                   "DIFF",  "SIZE",   "MISSING",  "EXTRA", "MERGED"};
 
 const char *status_name(Status s) { return s < ST_COUNT ? STATUS_NAMES[s] : "?"; }
 
@@ -1915,6 +1915,124 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
     umap_free(&taken);
 }
 
+static u32 target_pointer(Ctx *c, u32 va, u32 addend);
+static int associated_section(const Coff *obj, int secno);
+
+/* ---- the initializer pointers the linker merged ----
+ * cl puts the pointer to a template static's dynamic initializer (`X$initializer$`, in .CRT$XCU) in a COMDAT that is
+ * ASSOCIATIVE to the static's own: the linker drops it with every copy of the static but the one it keeps, while each
+ * module keeps its own initializer function. Such a pointer has no copy of its module's to compare with. */
+
+/* Why the linker cannot be shown to have merged the unmatched pointer d into another module's copy (allocated), or
+ * NULL when every step holds in the object, the PDB and the image; *kept_out then gets the PDB's kept pointer. */
+static char *merged_pointer(Cmp *m, const DataResult *d, const FuncResult *funcs, size_t nfuncs,
+                            const PdbGlobal **kept_out) {
+    Ctx *c = m->c;
+    const PdbTables *t = &c->tabs;
+    const Coff *obj = m->obj;
+    /* our pointer: a COMDAT of its own, one address, kept or dropped with the static's COMDAT */
+    const CoffSection *sec = &obj->sections[d->section - 1];
+    int parent = associated_section(obj, d->section);
+    if (!(sec->characteristics & COFF_SCN_LNK_COMDAT) || parent <= 0 || parent > obj->nsections) {
+        return xstrdup("it is not in a COMDAT associated with its static's");
+    }
+    if (d->sec_offset || sec->raw_size != 4 || !sec->data || rd32(sec->data) || sec->nrelocs != 1 ||
+        sec->relocs[0].offset || sec->relocs[0].type != COFF_REL_I386_DIR32) {
+        return xstrdup("its section is not one address");
+    }
+    const char *var = NULL; /* the static: the external symbol of a COMDAT the linker keeps one copy of */
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (s->is_aux || s->section != parent) continue;
+        if (s->aux_kind == COFF_AUX_SECTION && s->section_def.selection != COFF_COMDAT_ANY) {
+            return xstrdup("its static's COMDAT is not one the linker keeps any one copy of");
+        }
+        if (!is_section_symbol(s) && s->storage_class == COFF_CLASS_EXTERNAL && s->value == 0) var = s->name;
+    }
+    char *var_name = var ? undecorate_name(var) : NULL;
+    char *want = var ? xprintf("%s$initializer$", var_name) : NULL;
+    bool named = var && annot_is_template_instance(var_name) && strcmp(want, d->name) == 0;
+    free(var_name);
+    free(want);
+    if (!named) return xstrdup("it is not the pointer of a template's static in the COMDAT it is associated with");
+    /* its target: that static's dynamic initializer, this module's own copy, MATCH */
+    const CoffSymbol *ts = coff_symbol(obj, sec->relocs[0].symbol);
+    char *init = xprintf("??__E%s@@YAXXZ", var);
+    bool is_init = ts && strcmp(ts->name, init) == 0;
+    free(init);
+    if (!is_init) return xstrdup("its target is not the dynamic initializer of its static");
+    const FuncResult *ours = NULL;
+    for (size_t i = 0; i < nfuncs; i++) {
+        if (ts->section > 0 && funcs[i].section == ts->section && funcs[i].sec_offset == ts->value) ours = &funcs[i];
+    }
+    if (!ours || !ours->pdb || ours->shared || ours->status != ST_MATCH) {
+        return xprintf("its target, the dynamic initializer, is %s in this unit",
+                       !ours || !ours->pdb ? "not a procedure of the PDB" : ours->shared ? "SHARED"
+                                                                                       : status_name(ours->status));
+    }
+    /* the kept copy: the only record of that name in the PDB, another module's, in the module that kept the static */
+    const PdbGlobal *kept = NULL;
+    u32 n = 0;
+    for (size_t i = 0; i < t->nglobals; i++) {
+        if (!name_eq_nospace(t->globals[i].name, d->name)) continue;
+        kept = &t->globals[i];
+        n++;
+    }
+    if (n != 1) return xprintf("the PDB has %u pointers of that name, not the one kept copy", n);
+    const PdbContrib *pc = pdbtab_contrib_at(t, kept->va);
+    if (!pc || pc->size != 4 || !global_of_module(kept, pc->mod)) {
+        return xprintf("the PDB's 0x%08X is not a contribution of 4 bytes of its module", kept->va);
+    }
+    if (pc->mod == m->mod->mod) return xprintf("the kept copy (0x%08X) is this module's own", kept->va);
+    const PdbPublic *pub = pdbtab_public(t, var);
+    const PdbContrib *vc = pub ? pdbtab_contrib_containing(t, pub->va) : NULL;
+    if (!vc || vc->mod != pc->mod) {
+        return xprintf("the module that kept 0x%08X is not the one that kept its static", kept->va);
+    }
+    /* the same symbol: the original object's section has our attributes, bytes and relocation, name included */
+    if ((pc->characteristics & ~SCN_ALIGN_MASK) != (sec->characteristics & ~SCN_ALIGN_MASK)) {
+        return xprintf("the kept copy (0x%08X) has characteristics 0x%08X, ours 0x%08X", kept->va,
+                       pc->characteristics, sec->characteristics);
+    }
+    if (!pc->has_crc || !contrib_reloc_crc_comparable(obj, d->section) ||
+        pc->data_crc != contrib_data_crc(sec->data, sec->raw_size) ||
+        pc->reloc_crc != contrib_reloc_crc(obj, d->section, NULL)) {
+        return xprintf("the kept copy's CRCs (0x%08X) do not show the same relocation as ours", kept->va);
+    }
+    /* the image: the kept copy points at the keeping module's own copy of that initializer */
+    u32 at = target_pointer(c, kept->va, 0);
+    const PdbFunc *theirs = at ? pdbtab_func_at(t, at) : NULL;
+    if (!theirs || theirs->mod != pc->mod || strcmp(theirs->name, ours->pdb->name) != 0) {
+        return xprintf("the image's 0x%08X does not point at its module's dynamic initializer of that static", kept->va);
+    }
+    *kept_out = kept;
+    return NULL;
+}
+
+/* An EXTRA `$initializer$` pointer becomes MERGED when merged_pointer shows it; else its detail says what fails. */
+static void find_merged_pointers(Cmp *m, const FuncResult *funcs, size_t nfuncs, DataResultList *data) {
+    static const char TAIL[] = "$initializer$";
+    for (size_t i = 0; i < data->len; i++) {
+        DataResult *d = &data->data[i];
+        size_t n = d->name ? strlen(d->name) : 0;
+        if (d->kind != DATA_GLOBAL || d->status != ST_EXTRA || n < sizeof TAIL ||
+            strcmp(d->name + n - (sizeof TAIL - 1), TAIL) != 0) {
+            continue;
+        }
+        const PdbGlobal *kept = NULL;
+        char *why = merged_pointer(m, d, funcs, nfuncs, &kept), *was = d->detail;
+        if (why) {
+            d->detail = xprintf("%s; not shown to be merged: %s", was ? was : "", why);
+        } else {
+            const PdbModule *owner = pdbtab_module(&m->c->tabs, pdbtab_contrib_at(&m->c->tabs, kept->va)->mod);
+            d->status = ST_MERGED;
+            d->detail = xprintf("the linker kept %s's copy, 0x%08X", owner ? owner->object : "another module", kept->va);
+        }
+        free(why);
+        free(was);
+    }
+}
+
 /* The target's 4-byte field at va through its base relocation, minus addend, followed through the ILT; 0 when va
  * holds no address. */
 static u32 target_pointer(Ctx *c, u32 va, u32 addend) {
@@ -2148,7 +2266,7 @@ static void compare_vtables(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
 }
 
 static int data_rank(const DataResult *d) {
-    if (d->status == ST_EXTRA) return 2;
+    if (d->status == ST_EXTRA || d->status == ST_MERGED) return 2;
     return d->shared ? 1 : 0;
 }
 
@@ -2302,6 +2420,7 @@ bool compare_unit_as(Ctx *c, const PdbModule *mod, const Coff *obj, const char *
     DataResultList data = {0};
     u32 hash_theirs = source_path_hash(mod->source);
     compare_globals(&m, &data, hash_ours, hash_theirs, pch_ours, pch_theirs);
+    find_merged_pointers(&m, out->funcs, out->nfuncs, &data);
     compare_rtcs(&m, out->funcs, out->nfuncs, &data, hash_ours, hash_theirs, pch_ours, pch_theirs);
     compare_vtables(&m, &data, hash_ours, hash_theirs, pch_ours, pch_theirs);
     if (data.len) qsort(data.data, data.len, sizeof *data.data, cmp_data);
