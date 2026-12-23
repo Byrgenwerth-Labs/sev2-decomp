@@ -24,8 +24,8 @@
 #define ASURA_LOBBY_MAX_SEARCH_RESULTS 100
 #define ASURA_LOBBY_MAX_SEARCH_CRITERIA 7
 
-// guess: names, from the ASURA_MSG_LOBBY_* strings and assert texts; the PDB has no such enum
-enum { ASURA_MSG_LOBBY_FIRST_PROJECT_SPECIFIC = 9, ASURA_MSG_LOBBY_FIRST_PLATFORM_SPECIFIC = 3840 };
+
+
 // guess: INDEX; the PDB has only the names
 class Asura_Lobby_Team0 { public: enum { INDEX = 0 }; };
 class Asura_Lobby_Team1 { public: enum { INDEX = 1 }; };
@@ -5471,14 +5471,14 @@ const char *Asura_Lobby_System::GetMessageDebugText(unsigned int uMsgID)
 
     switch (uMsgID) {
 
-        case 0: { pszDesc = "ASURA_MSG_LOBBY_UPDATE"; break; }
-        case 1: { pszDesc = "ASURA_MSG_LOBBY_CLIENTSTATUS"; break; }
-        case 2: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_DATA"; break; }
-        case 3: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_STATUS"; break; }
-        case 4: { pszDesc = "ASURA_MSG_LOBBY_REMOVE_PLAYER"; break; }
-        case 5: { pszDesc = "ASURA_MSG_LOBBY_TEAMS_CHANGED"; break; }
-        case 6: { pszDesc = "ASURA_MSG_LOBBY_TIMER_UPDATE"; break; }
-        case 7: { pszDesc = "ASURA_MSG_LOBBY_PASSWORD"; break; }
+        case ASURA_MSG_LOBBY_UPDATE: { pszDesc = "ASURA_MSG_LOBBY_UPDATE"; break; }
+        case ASURA_MSG_LOBBY_CLIENTSTATUS: { pszDesc = "ASURA_MSG_LOBBY_CLIENTSTATUS"; break; }
+        case ASURA_MSG_LOBBY_PLAYER_DATA: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_DATA"; break; }
+        case ASURA_MSG_LOBBY_PLAYER_STATUS: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_STATUS"; break; }
+        case ASURA_MSG_LOBBY_REMOVE_PLAYER: { pszDesc = "ASURA_MSG_LOBBY_REMOVE_PLAYER"; break; }
+        case ASURA_MSG_LOBBY_TEAMS_CHANGED: { pszDesc = "ASURA_MSG_LOBBY_TEAMS_CHANGED"; break; }
+        case ASURA_MSG_LOBBY_TIMER_UPDATE: { pszDesc = "ASURA_MSG_LOBBY_TIMER_UPDATE"; break; }
+        case ASURA_MSG_LOBBY_PASSWORD: { pszDesc = "ASURA_MSG_LOBBY_PASSWORD"; break; }
 
 
 
@@ -5486,7 +5486,7 @@ const char *Asura_Lobby_System::GetMessageDebugText(unsigned int uMsgID)
 
 
 
-        case 8: { pszDesc = "ASURA_MSG_LOBBY_CHAT_TEXT"; break; }
+        case ASURA_MSG_LOBBY_CHAT_TEXT: { pszDesc = "ASURA_MSG_LOBBY_CHAT_TEXT"; break; }
 
 
         default: {
