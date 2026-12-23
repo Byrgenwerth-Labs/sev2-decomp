@@ -8,12 +8,12 @@ class Asura_Quat;
 class Asura_RGBA;
 class Asura_Vector_3;
 
-
-
-
-
-
-
+// guess: Asura_Spline_Point_Flags: named after this header, whose class tests flag 1 for straight sections
+// pdbx: 0x3C6C, 4 bytes
+enum Asura_Spline_Point_Flags {
+    Asura_Spline_Point_Flag_Straight = 1,
+    Asura_Spline_Point_Flag_First_Unreserved_Flag = 16,
+};
 
 
 
@@ -61,10 +61,10 @@ template <typename T> void RemoveCollectionElement(Asura_Collection_Vector<T> &x
 
 }
 // pdbx: 0x3F79, 60 bytes (instantiated as Asura_Spline<Asura_Vector_3>)
+// vtable: 0x0191A8AC
 template <typename T>
 class Asura_Spline {
 public:
-
 
     // match: 0x00B494F0
     Asura_Spline()
@@ -304,7 +304,7 @@ template <typename T> void Asura_Spline<T>::CalculateLengths()
     {
         float fLength = 0.0f;
 
-        if (m_xSectionFlags[uSection] & 1)
+        if (m_xSectionFlags[uSection] & Asura_Spline_Point_Flag_Straight)
         {
             fLength = (m_xPositions[uSection + 2] - m_xPositions[uSection + 1]).Magnitude();
         }
@@ -482,9 +482,9 @@ template <typename T> void Asura_Spline<T>::OnChanged()
 // match: 0x00B4C700
 template <typename T> void Asura_Spline<T>::GetPositionInSection(unsigned int uSection, float fLerpValue, T &xOutput) const
 {
-    const bool bStraightBefore = uSection > 0 ? (m_xSectionFlags[uSection - 1] & 1) != 0 : false;
-    const bool bStraight = (m_xSectionFlags[uSection] & 1) != 0;
-    const bool bStraightAfter = uSection < m_uNumberOfPoints - 3 ? (m_xSectionFlags[uSection + 1] & 1) != 0 : false;
+    const bool bStraightBefore = uSection > 0 ? (m_xSectionFlags[uSection - 1] & Asura_Spline_Point_Flag_Straight) != 0 : false;
+    const bool bStraight = (m_xSectionFlags[uSection] & Asura_Spline_Point_Flag_Straight) != 0;
+    const bool bStraightAfter = uSection < m_uNumberOfPoints - 3 ? (m_xSectionFlags[uSection + 1] & Asura_Spline_Point_Flag_Straight) != 0 : false;
 
     Asura_Maths::CalcCatmullRomPosition<T>(
         m_xPositions[uSection], m_xPositions[uSection + 1], m_xPositions[uSection + 2], m_xPositions[uSection + 3],
@@ -493,9 +493,9 @@ template <typename T> void Asura_Spline<T>::GetPositionInSection(unsigned int uS
 // match: 0x00DF1CD0
 template <class T>
 void Asura_Spline<T>::GetTangentInSection(const unsigned int uSection, const float fLerpValue, T &xOutput) const {
-    const bool bStraightBefore = uSection > 0 ? (m_xSectionFlags[uSection - 1] & 1) != 0 : false;
-    const bool bStraight = (m_xSectionFlags[uSection] & 1) != 0;
-    const bool bStraightAfter = uSection < m_uNumberOfPoints - 3 ? (m_xSectionFlags[uSection + 1] & 1) != 0 : false;
+    const bool bStraightBefore = uSection > 0 ? (m_xSectionFlags[uSection - 1] & Asura_Spline_Point_Flag_Straight) != 0 : false;
+    const bool bStraight = (m_xSectionFlags[uSection] & Asura_Spline_Point_Flag_Straight) != 0;
+    const bool bStraightAfter = uSection < m_uNumberOfPoints - 3 ? (m_xSectionFlags[uSection + 1] & Asura_Spline_Point_Flag_Straight) != 0 : false;
 
 
     Asura_Maths::CalcCatmullRomTangent<T>(

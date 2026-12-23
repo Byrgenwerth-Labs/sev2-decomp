@@ -2,12 +2,12 @@
 
 #include "Collections/Deprecated/Asura_List.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
+#include "Entity/Asura_Entity_Classification.h"
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
-
 // vtable: 0x019ED498
 class Sniper2_ServerEntity_TacticalNode : public Asura_ServerEntity_Node {
 public:

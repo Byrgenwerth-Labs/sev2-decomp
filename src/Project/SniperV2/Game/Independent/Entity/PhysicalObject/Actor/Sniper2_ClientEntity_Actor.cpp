@@ -1326,7 +1326,7 @@ void Sniper2_ClientEntity_Actor::UpdatePickups() {
     }
 }
 // match: 0x0154BBB0
-// stop: relocation CRC: ucIgnore scope 63, ours 61; two more scopes before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 63, ours 61; braces on two of the three cases CRATE, GOLD and default give the target, no PDB block or line entry shows which two
 bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly) {
     bool bHandled = false;
     if (pxPickup != NULL) {
@@ -3406,8 +3406,8 @@ bool Sniper2_ClientEntity_Actor::LOSTest(const Asura_LOS_InputData *pxInputData,
 
     return PARENT::LOSTest(pxInputData, pxOutputData);
 }
-
 // match: 0x01554CB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime) {
     PARENT::ReadFromClientCreateStream(xStream, fServerTime);
 

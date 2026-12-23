@@ -6,6 +6,16 @@ class Asura_Chunk_Stream;
 class Axon_Behaviour;
 struct Axon_ChooseNode_ObjectData;
 
+// guess: Axon_ChooseNode_PickItemTypes: by its name; its values are the types of the PickItem classes below
+// pdbx: 0x7675, 4 bytes
+enum Axon_ChooseNode_PickItemTypes {
+    AXON_CN_PIT_BEST = 0,
+    AXON_CN_PIT_TOP_X = 1,
+    AXON_CN_PIT_TOP_X_PERCENT = 2,
+    AXON_CN_PIT_TOP_X_SCORE_PERCENT = 3,
+    AXON_CN_PIT_FIRST_PROJECT_SPECIFIC = 100000,
+};
+
 // vtable: 0x01A16CE8
 class Axon_ChooseNode_PickItem {
 public:
@@ -33,16 +43,6 @@ private:
 
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_ChooseNode_PickItem &xValue);
 Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_ChooseNode_PickItem &xValue);
-
-
-
-
-
-
-
-
-
-
 
 
 

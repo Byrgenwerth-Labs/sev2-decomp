@@ -825,10 +825,10 @@ Asura_MemoryManagement_System::Asura_MemoryManagement_System()
 // Asura_MemoryManagement_System::Allocate
 void *Asura_MemoryManagement_System::Allocate(unsigned int uNumBytes, ASURA_MM_EVENT_ID eEventID, unsigned int uAlignment, const char *szFile, int iLine, unsigned int uPlatformFlags, unsigned int uReturnAddr)
 {
-    void *pMem;
+
     if (g_pxMMCore != NULL && g_pxMMCore->bEnableMemoryManager) {
         Asura_MemoryManagement_System::Platform_Lock();
-        pMem = g_pxMMCore->Allocate(uNumBytes, eEventID, uAlignment, szFile, iLine, uPlatformFlags, uReturnAddr);
+        void *pMem = g_pxMMCore->Allocate(uNumBytes, eEventID, uAlignment, szFile, iLine, uPlatformFlags, uReturnAddr);
         Asura_MemoryManagement_System::Platform_Unlock();
         return pMem;
     } else {
@@ -854,10 +854,10 @@ void Asura_MemoryManagement_System::Deallocate(void *pMem, ASURA_MM_EVENT_ID eEv
 // Asura_MemoryManagement_System::GetAllocInfo
 bool Asura_MemoryManagement_System::GetAllocInfo(void *pMem, ASURA_MM_EVENT_ID *peEventID, unsigned int *puSize, unsigned int *puAlignment)
 {
-    bool bFound;
+
     if (g_pxMMCore != NULL && g_pxMMCore->bEnableMemoryManager) {
         Asura_MemoryManagement_System::Platform_Lock();
-        bFound = g_pxMMCore->GetAllocInfo(pMem, peEventID, puSize, puAlignment);
+        bool bFound = g_pxMMCore->GetAllocInfo(pMem, peEventID, puSize, puAlignment);
         Asura_MemoryManagement_System::Platform_Unlock();
         return bFound;
 
@@ -871,12 +871,12 @@ bool Asura_MemoryManagement_System::GetAllocInfo(void *pMem, ASURA_MM_EVENT_ID *
 // Asura_MemoryManagement_System::RegisterExternalAllocation
 bool Asura_MemoryManagement_System::RegisterExternalAllocation(void *pMem, const unsigned int uNumBytes, const unsigned int uBytesToAllocate, const unsigned int uAlignment, const char *szFile, const int iLine, const unsigned int uPlatformFlags, const unsigned int uReturnAddr, const bool bRegisterForCheckpoint)
 {
-    bool bSuccess;
+
     if (g_pxMMCore != NULL && g_pxMMCore->bEnableMemoryManager) {
 
 
         Asura_MemoryManagement_System::Platform_Lock();
-        bSuccess = g_pxMMCore->RegisterAllocation(pMem, uNumBytes, uBytesToAllocate, uAlignment, szFile, iLine, uPlatformFlags, uReturnAddr, "RegisterExternalAllocation", bRegisterForCheckpoint);
+        bool bSuccess = g_pxMMCore->RegisterAllocation(pMem, uNumBytes, uBytesToAllocate, uAlignment, szFile, iLine, uPlatformFlags, uReturnAddr, "RegisterExternalAllocation", bRegisterForCheckpoint);
         Asura_MemoryManagement_System::Platform_Unlock();
 
         return bSuccess;
@@ -892,10 +892,10 @@ bool Asura_MemoryManagement_System::RegisterExternalAllocation(void *pMem, const
 // Asura_MemoryManagement_System::UnregisterExternalAllocation
 bool Asura_MemoryManagement_System::UnregisterExternalAllocation(void *pMem, const char *szFile, const int iLine, const unsigned int uPlatformFlags, void **ppActualAddress, unsigned int *puActualSize, const bool bRegisterForCheckpoint)
 {
-    bool bSuccess;
+
     if (g_pxMMCore != NULL && g_pxMMCore->bEnableMemoryManager) {
         Asura_MemoryManagement_System::Platform_Lock();
-        bSuccess = g_pxMMCore->UnregisterAllocation(pMem, szFile, iLine, uPlatformFlags, ppActualAddress, puActualSize, "UnregisterExternalAllocation", bRegisterForCheckpoint);
+        bool bSuccess = g_pxMMCore->UnregisterAllocation(pMem, szFile, iLine, uPlatformFlags, ppActualAddress, puActualSize, "UnregisterExternalAllocation", bRegisterForCheckpoint);
         Asura_MemoryManagement_System::Platform_Unlock();
 
         return bSuccess;
@@ -1119,8 +1119,8 @@ bool Asura_MemoryManagement_Core::ConsoleCmd_DumpMallocInfo(bool bHelp)
 void Asura_MemoryManagement_Core::Initialise()
 {
     // pdbx: partial lift (1 of 81 instructions unrecognised)
-    int i;
-    int iState;
+
+
     m_uEventCount_New = 0u;
     m_uEventCount_Delete = 0u;
     m_uEventCount_NewArray = 0u;
@@ -1144,13 +1144,13 @@ void Asura_MemoryManagement_Core::Initialise()
     m_uNumberOfCheckpointMemoryNodes = 0u;
     m_uTotalMemoryInCheckpointMemoryNodes = 0u;
 
-    i = 0;
-    for (; i < 32768; i = i + 1) {
+    for (int i = 0; i < 32768; ++i)
+    {
         m_apxHashTable[i] = NULL;
     }
 
-    iState = 0;
-    for (; iState < 5; iState = iState + 1) {
+    for (int iState = 0; iState < 5; ++iState)
+    {
         m_axPreviousStates[iState].m_uNumberOfCheckpointAllocations = 0xFFFFFFFFu;
         m_axPreviousStates[iState].m_uSizeOfCheckpointAllocations = 0xFFFFFFFFu;
     }
@@ -1313,7 +1313,7 @@ Asura_MemoryNode *Asura_MemoryManagement_Core::FindMemoryNode(void *pMem, Asura_
 // Asura_MemoryManagement_Core::ReleaseMemoryNode
 void Asura_MemoryManagement_Core::ReleaseMemoryNode(Asura_MemoryNode *pxNode, Asura_MemoryNode *pxPrevNode, const bool bRegisterForCheckpoint)
 {
-    unsigned int uHashIndex;
+
     if (pxNode != NULL) {
 
 
@@ -1323,7 +1323,7 @@ void Asura_MemoryManagement_Core::ReleaseMemoryNode(Asura_MemoryNode *pxNode, As
 
         } else {
 
-            uHashIndex = GetHashIndex(pxNode->GetReportedAddress());
+            unsigned int uHashIndex = GetHashIndex(pxNode->GetReportedAddress());
             m_apxHashTable[uHashIndex] = pxNode->m_pxNextNode;
         }
 

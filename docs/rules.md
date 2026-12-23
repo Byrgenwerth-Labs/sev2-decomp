@@ -52,7 +52,7 @@ global) are read with the same coverage.
 
 ## Annotated functions
 
-For every `// match: 0x<va>` of a checked file (on its own line, or at the end of a one-line definition's:
+For every `// match: 0x<va>` of a checked file (on its own line, or at the end of a one-line definition's or a UnitTest macro line's:
 [match.md](match.md), "Annotations") the library records the extent of the definition that follows: the
 first line of code after the annotation's comment block (its signature) to the line of the closing brace, found by
 brace matching over the tokens (comments, string and character literals and preprocessor lines skipped), with the

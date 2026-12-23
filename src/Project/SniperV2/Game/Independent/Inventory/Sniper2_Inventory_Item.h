@@ -1,7 +1,7 @@
 #pragma once
-
 #include "Actor/Sniper2_Actor_AnimStateData.h"
-
+#include "Inventory/Sniper2_InventoryItem_Messages.h"
+#include "Core/Asura_LOS.h"
 class Asura_Blueprint;
 class Asura_Bounding_Box;
 class Asura_Chunk_Memory_Stream;

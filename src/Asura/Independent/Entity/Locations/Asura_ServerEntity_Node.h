@@ -2,7 +2,7 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
-
+#include "Core/Asura_KDTree.h"
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;

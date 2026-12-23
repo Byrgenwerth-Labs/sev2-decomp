@@ -444,13 +444,15 @@ void Asura_DMS_Automation::ReadStateFromChunkStream(Asura_Chunk_Stream &xStream)
 // match: 0x011A9B60
 void Asura_DMS_Automation::Debug_GetActiveAutomation(char *szText, unsigned int uBufferSize)
 {
-    if (s_uActivePreset == 0u) {
+    if (s_uActivePreset == 0u)
+    {
         Asura_StringUtil::Copy(szText, "[None]", uBufferSize);
-        return;
     }
-
-    Asura_DMS_Automation_Preset *pxPreset = FindAutomationPresetByHash(s_uActivePreset);
-    if (pxPreset != NULL) {
-        Asura_PrintfToBfr(szText, "%s", uBufferSize, true, pxPreset->GetName()->GetString());
+    else
+    {
+        Asura_DMS_Automation_Preset *pxPreset = FindAutomationPresetByHash(s_uActivePreset);
+        if (pxPreset != NULL) {
+            Asura_PrintfToBfr(szText, "%s", uBufferSize, true, pxPreset->GetName()->GetString());
+        }
     }
 }

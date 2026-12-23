@@ -89,25 +89,25 @@ void Sniper2_PlayerInfo_Stats::WriteToChunkStream(Asura_Chunk_Stream &xStream) c
 {
     xStream << uCURRENT_CHUNK_VERSION;
 }
+
 // match: 0x01628200
-// stop: relocation CRC 0x6E579EBD vs 0x599E15FA (data CRC and all instructions/referents identical)
 void Sniper2_PlayerInfo_Stats::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
     xStream >> uVersion;
     ASURA_ASSERT(uVersion <= uCURRENT_CHUNK_VERSION, "Invalid player info chunk version.");
-    if (uVersion == 2u) {
-        return;
+
+    if (uVersion == 2u)
+    { // RULE-EXCEPTION: R17, compiled-out body: the target jumps from this empty block past its else (the $LN labels and the lines 100..104 count it)
     }
-    if (uVersion == 1u) {
+
+    else if (uVersion == 1u)
+    {
         unsigned int uGarbage;
         xStream >> uGarbage;
     }
 }
-
-
 // match: 0x01628330
-// Sniper2_PlayerInfo_Stats::RecordScore
 void Sniper2_PlayerInfo_Stats::RecordScore(unsigned int uTicket, float fScore, unsigned int uKills, bool bIsScoped)
 {
     if (m_pxShotScoreTracker == NULL) {

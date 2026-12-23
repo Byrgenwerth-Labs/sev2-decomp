@@ -155,26 +155,26 @@ void Asura_ReliableSocket_Info::RecordData(const Asura_NetAddress &xDestination,
 void Asura_ReliableSocket_Info::Update()
 {
     const unsigned int uCurrentTime = Asura_Timers::GetMSecsSinceStart_Continuous();
+
     if (s_uLastUpdateTimestamp + s_uTimeBetweenUpdates < uCurrentTime) {
+
         const float fTimePeriod = (uCurrentTime - s_uLastUpdateTimestamp) / 1000.0f;
-        for (Collection_Map_Machine::Iterator xIt = s_xMachines.BeginIteration(); !xIt.IsDone(); xIt.Next()) {
+
+        Collection_Map_Machine::Iterator xIt = s_xMachines.BeginIteration();
+        for (; !xIt.IsDone(); xIt.Next()) {
+
             Machine &xMachine = xIt.GetData();
             xMachine.Update(fTimePeriod);
         }
+
         for (int i = 0; i < NUM_DIRECTIONS; ++i) {
+
             s_axTotalData[i].Update(fTimePeriod);
         }
+
         s_uLastUpdateTimestamp = uCurrentTime;
     }
 }
-
-
-
-
-
-
-
-
 // match: 0x01080CD0
 void Asura_ReliableSocket_Info::RegisterMachine(const Asura_NetAddress &xDestination)
 {

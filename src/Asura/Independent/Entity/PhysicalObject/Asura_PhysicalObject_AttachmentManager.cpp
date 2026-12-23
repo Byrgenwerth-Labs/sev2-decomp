@@ -1220,10 +1220,10 @@ void Asura_PhysicalObject_AttachmentManager::AddAttachmentToGroup(const unsigned
 void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromGroup(const unsigned int uAttachID, const unsigned int uGroupID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
+
     pxAttachment = GetAttachment(uAttachID);
     if (pxAttachment != NULL) {
-        pxGroup = m_xGroups.FindObjectByHashID(uGroupID);
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup = m_xGroups.FindObjectByHashID(uGroupID);
         if (pxGroup != NULL) {
             pxGroup->RemoveFromGroup(pxAttachment);
             if (pxGroup->IsEmpty()) {

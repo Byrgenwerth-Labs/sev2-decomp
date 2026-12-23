@@ -1545,10 +1545,10 @@ bool Asura_GUIMenu_Animator::Update(unsigned int &uFrameOut, unsigned int &uNext
 
         Asura_CommandConsole_VarRepository::Var *pxVar = pxNonConstSeq->GetConsoleVar().GetConsoleVar();
 
-
+        float fConsoleValue;
 
         if (pxVar) {
-            float fConsoleValue;
+
             pxSeq->GetConsoleVar().GetFloatValue(fConsoleValue);
             fProportionalTime = (fConsoleValue - pxVar->m_xData.fLowerLimit) / (pxVar->m_xData.fUpperLimit - pxVar->m_xData.fLowerLimit);
 
@@ -2314,15 +2314,15 @@ bool Asura_GUIMenu_Animator_Folder::SkipChunkData(Asura_Chunk_Stream &xStream)
         unsigned int uHashID;
         xStream >> uHashID;
     }
+    bool bOK;
     for (i = 0; i < uSubFolderCount; ++i) {
-        bool bOK = SkipChunkData(xStream);
+        bOK = SkipChunkData(xStream);
         if (!bOK) {
             return false;
         }
     }
     return true;
 }
-
 
 
 

@@ -3531,21 +3531,21 @@ void Asura_ServerEntity_Container::RenderDebugInfo()
 
 
         Asura_Primitive_Render::SetRenderParams(0.0f, Asura_Container_System::GetPrimitiveRenderCategory(), false);
-
-        Asura_Vector_2 xPosition(Asura_Primitive_Render::GetDebugFontWidth(), Asura_Primitive_Render::GetDebugFontHeight());
-
-
-        Asura_Primitive_Render::DrawTextScreenAbs(xPosition, uColour, "Asura_ServerEntity_Container (GUID %d)", GetGuid());
-        xPosition[0u] += Asura_Primitive_Render::GetDebugFontWidth() * 2.0f;
-        xPosition[1u] += Asura_Primitive_Render::GetDebugFontHeight();
-
-        if (m_pxServerInstance) {
-
-            const unsigned int uDepthLeftToDisplay = 0xFFFFFFFF;
+        {
+            Asura_Vector_2 xPosition(Asura_Primitive_Render::GetDebugFontWidth(), Asura_Primitive_Render::GetDebugFontHeight());
 
 
-            m_pxServerInstance->DebugRender(uDepthLeftToDisplay, xPosition);
+            Asura_Primitive_Render::DrawTextScreenAbs(xPosition, uColour, "Asura_ServerEntity_Container (GUID %d)", GetGuid());
+            xPosition[0u] += Asura_Primitive_Render::GetDebugFontWidth() * 2.0f;
+            xPosition[1u] += Asura_Primitive_Render::GetDebugFontHeight();
 
+            if (m_pxServerInstance) {
+
+                const unsigned int uDepthLeftToDisplay = 0xFFFFFFFF;
+
+
+                m_pxServerInstance->DebugRender(uDepthLeftToDisplay, xPosition);
+            }
         }
         Asura_Primitive_Render::UseDefaultRenderParams();
 

@@ -565,7 +565,7 @@ public:
     typedef typename T::KeyType KeyType;
     typedef typename T::DataType DataType;
     typedef typename T::SerialisationDataType SerialisationDataType;
-    typedef Asura_CollectionTag_SortedKeyData CategoryType;
+    typedef typename T::CategoryType CategoryType;
     typedef Asura_IteratorAdapter_DeferredOp<typename T::Iterator> Iterator;
     typedef Asura_IteratorAdapter_DeferredOp<typename T::ConstIterator> ConstIterator;
     typedef Asura_IteratorAdapter_DeferredOp<typename T::SaveIterator> SaveIterator;
@@ -748,7 +748,7 @@ public:
     typedef Asura_IteratorAdapter_DeferredOp<TBaseIter> THIS_CLASS;
     typedef TBaseIter PARENT;
     typedef typename TBaseIter::CollectionType CollectionType;
-    typedef typename TBaseIter::DataType DataType;
+    typedef typename CollectionType::DataType DataType;
     typedef Asura_Collection_DeferredOpMediator_Base<CollectionType> DeferredOpMediator;
 
     // guess: friends, the adapters and the converting operator call the protected constructor

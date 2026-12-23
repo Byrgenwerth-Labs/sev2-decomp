@@ -3,7 +3,7 @@
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Core/Asura_ClassFactory.h"
 #include "Core/Asura_Maths.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 #define SNIPER2_ACTOR_ANIMSTATEDATA_MAX_BLEND_REGIONS 4
 #define SNIPER2_ACTOR_ANIMSTATEDATA_MAX_ANIMS_PER_REGION 5
 

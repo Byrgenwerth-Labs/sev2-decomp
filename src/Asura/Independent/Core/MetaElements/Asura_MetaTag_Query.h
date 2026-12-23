@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Collections/Asura_Collection_Vector.h"
 #include "Collections/Asura_Iterator_RandomAccessData.h"
 #include "Core/Asura_StringBuffer.h"
-
 class Asura_Chunk_Stream;
 class Asura_MetaTag_Library;
 
@@ -62,7 +62,7 @@ public:
     typedef Asura_Metatag_Query_Element DataType;
     typedef Asura_Iterator_RandomAccess<Asura_MetaTag_Query> Iterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_MetaTag_Query> ConstIterator;
-
+    Asura_MetaTag_Query(const Asura_Collection_Vector<unsigned int> &);
     Asura_MetaTag_Query(const unsigned int);
     // match: 0x00C17C00
     Asura_MetaTag_Query() : m_uNumElements(0u) {}
@@ -98,7 +98,8 @@ public:
     ConstIterator GetEnd() const;
     Iterator GetEnd();
     void WriteTagsToString(Asura_StringBuffer<256> &, const Asura_MetaTag_Library *) const;
-
+    class ExplicitCopyElementWithNoFallBack { public: Asura_Metatag_Query_Element operator()(const unsigned int) const; };
+    class Functor_TagMatch { public: bool operator()(const Asura_Metatag_Query_Element &, const unsigned int) const; };
 private:
     unsigned int m_uNumElements;
     Asura_Metatag_Query_Element m_axElements[ASURA_METATAG_QUERY_MAX_SIZE];
@@ -136,7 +137,6 @@ inline Asura_MetaTag_Query::ConstIterator Asura_MetaTag_Query::GetEnd() const
 {
     return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToEnd());
 }
-
 
 
 

@@ -524,8 +524,8 @@ void Axon_Brain::PrintAllocationData()
     }
 }
 // match: 0x01877590
-void Axon_Brain::PrintBehaviourSizes()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Axon_Brain::PrintBehaviourSizes() {
     Asura_Collection_LinkedList<BehaviourData> xBehavioursBySize;
 
     if (Axon_System::GetBrains().GetSize()) {
@@ -1851,9 +1851,9 @@ bool Axon_Brain::IsOnThisGS2Object(const unsigned int uGS2ObjectGuid) const
 
     return false;
 }
+
 // match: 0x0187BC30
-void Axon_Brain::InitialiseStatic()
-{
+void Axon_Brain::InitialiseStatic() {
     s_pxSmallBehaviourMempool = new Asura_ResizingMempool(150, 88, __FILE__, __LINE__);
     s_pxMediumBehaviourMempool = new Asura_ResizingMempool(64, 128, __FILE__, __LINE__);
     s_pxLargeBehaviourMempool = new Asura_ResizingMempool(8, 1024, __FILE__, __LINE__);

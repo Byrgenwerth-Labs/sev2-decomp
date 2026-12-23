@@ -1492,8 +1492,8 @@ Asura_Physics_Ragdoll_CollisionObject::Asura_Physics_Ragdoll_CollisionObject()
     : m_xPendingLinearImpulse(Asura_Maths::ZeroAVector3), m_xPendingAngularImpulse(Asura_Maths::ZeroAVector3), m_uAllBitFlags(0)
 {
 }
-
 // match: 0x01111C20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_CollisionObject::Integrate() {
 
 
@@ -1859,8 +1859,8 @@ void Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle(Asura_Physics_T
 
 
 
+
 // match: 0x01113930
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asura_Bounding_Box &xBox, const Asura_AVector3 &xPos, const Asura_AMatrix3x3 &xOri) const
 {
     const Asura_AVector3 &xExtents = m_pxDesc->GetCollisionExtents();

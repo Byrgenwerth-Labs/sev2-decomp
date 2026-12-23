@@ -384,6 +384,23 @@ the end of the line; another comment may stand between). Every reader takes both
 the end of such a line. A `// match:` comment at the end of any other line (a declaration, the last line of a longer
 definition, a line that holds more than the definition) is not an annotation.
 
+A UnitTest macro line, `ASURA_UNITTEST_TEST(Group, Name)` or `ASURA_UNITTEST_TEST_DERIVED(Base, Group, Name)` alone on
+its line, defines four things at once: the class `<Group><Name>Test` (its vtable), its constructor, the global
+`<Group><Name>Instance`, and the head of `<Group><Name>Test::PerformTest`, whose body follows from the next line. The
+first three take their addresses at the end of that line, in this order, each at most once and each optional:
+
+```cpp
+// match: 0x<PerformTest>
+ASURA_UNITTEST_TEST(Asura_Foo, Equality) // vtable: 0x<va> // data: 0x<instance> // match: 0x<constructor>
+{
+```
+
+A mark at the end (`// stop: <reason>`, `// pending: <rule> <reason>`) is the constructor's. PerformTest's own `// match:`
+stands above the line, its marks below it as usual. Every reader takes the same meaning from it (`srcdef_test_addrs` in
+`sev2/srcdef.h`), checks the names built from the macro's arguments against the PDB, and never moves the macro line away
+from the `{` below it; `--claim` does not write these addresses. Errors: another order, two of a kind, an `addr:`, a mark
+without the constructor's `// match:`, and several addresses at the end of any line that is not such a macro line.
+
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
 `// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), treating
 LF, CRLF, bare CR, UTF-8 BOM and UTF-16LE/BE alike, accepting flexible horizontal spacing after `//`, and skipping
@@ -684,7 +701,8 @@ target's addresses, each item that counts:
 
 - a function that is `MATCH` and claimed, or that no source can annotate: a compiler-generated function (a name with
   a backquote, `` `dynamic initializer for 'x'' ``, `` `scalar deleting destructor' ``, or no line entries: implicit
-  members) counts when `MATCH`;
+  members), or one that a header of the compiler or of the Windows SDK defines (`sqrtf`, `strchr`, by the file of its
+  PDB line entries), counts when `MATCH`;
 - an `INSTANCE`: another `MATCH` instantiation of a claimed template definition, or another module's `MATCH` copy of a
   claimed header `static` (the same name, signature, file and line), checked against the code rules of that
   definition's body;

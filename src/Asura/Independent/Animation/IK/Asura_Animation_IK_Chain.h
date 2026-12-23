@@ -70,6 +70,7 @@ public:
     bool IsActive() { return (!m_bAnimVeto && (m_fTargetLerp * m_fDistanceFade > 0.0f)) || (GetCurrentLerp() > 0.0f); }
     // match: 0x00BCFA50
     float GetCurrentLerp() { UpdateLerpTimer(); return m_fLerp * m_fDistanceFade; }
+    float GetTargetLerp() const;
     void SetElbowHintDir(const Asura_AVector3 &vDir);
     // match: 0x00BDDF10
     // Asura_Animation_IK_Chain::SetIsRootBoneMover

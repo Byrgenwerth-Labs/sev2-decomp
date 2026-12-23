@@ -639,22 +639,22 @@ void Asura_UnitTest_ChunkSystem::DoStreamTestOtherRead(Asura_Chunk_Stream &xStre
 
     ASURA_UNITTEST_CHECK(44 + uStartPosition == xStreamReader.GetPosition());
 }
-// vtable: 0x019A70E0
-class Asura_Chunk_StreamMemoryStreamBasicTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamMemoryStreamBasicTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A712C
-class Asura_Chunk_StreamMemoryStreamAsuraTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamMemoryStreamAsuraTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A716C
-class Asura_Chunk_StreamMemoryStreamGetPositionTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamMemoryStreamGetPositionTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A71AC
-class Asura_Chunk_StreamMemoryStreamOtherTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamMemoryStreamOtherTest(); protected: virtual void PerformTest(); };
-// match: 0x01244BA0
-Asura_Chunk_StreamMemoryStreamBasicTypesTest::Asura_Chunk_StreamMemoryStreamBasicTypesTest() : PARENT("Asura_Chunk_Stream: MemoryStreamBasicTypes") {}
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x012428F0
-void Asura_Chunk_StreamMemoryStreamBasicTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, MemoryStreamBasicTypes) // vtable: 0x019A70E0 // data: 0x01E59460 // match: 0x01244BA0
+{
     InitialiseGlobals();
 
     const unsigned int uSize = 1024;
@@ -674,10 +674,10 @@ void Asura_Chunk_StreamMemoryStreamBasicTypesTest::PerformTest() {
 }
 
 
-// match: 0x01244E20
-Asura_Chunk_StreamMemoryStreamAsuraTypesTest::Asura_Chunk_StreamMemoryStreamAsuraTypesTest() : PARENT("Asura_Chunk_Stream: MemoryStreamAsuraTypes") {}
+
 // match: 0x01242B60
-void Asura_Chunk_StreamMemoryStreamAsuraTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, MemoryStreamAsuraTypes) // vtable: 0x019A712C // data: 0x01E59478 // match: 0x01244E20
+{
     InitialiseGlobals();
 
     const unsigned int uSize = 1024;
@@ -699,10 +699,10 @@ void Asura_Chunk_StreamMemoryStreamAsuraTypesTest::PerformTest() {
 
 
 
-// match: 0x01244F50
-Asura_Chunk_StreamMemoryStreamGetPositionTest::Asura_Chunk_StreamMemoryStreamGetPositionTest() : PARENT("Asura_Chunk_Stream: MemoryStreamGetPosition") {}
+
 // match: 0x01242CD0
-void Asura_Chunk_StreamMemoryStreamGetPositionTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, MemoryStreamGetPosition) // vtable: 0x019A716C // data: 0x01E59490 // match: 0x01244F50
+{
     InitialiseGlobals();
 
     const unsigned int uSize = 1024;
@@ -719,10 +719,10 @@ void Asura_Chunk_StreamMemoryStreamGetPositionTest::PerformTest() {
     Asura_Deallocate(pMem, __FILE__, __LINE__);
 }
 
-// match: 0x01245080
-Asura_Chunk_StreamMemoryStreamOtherTest::Asura_Chunk_StreamMemoryStreamOtherTest() : PARENT("Asura_Chunk_Stream: MemoryStreamOther") {}
+
 // match: 0x01242DE0
-void Asura_Chunk_StreamMemoryStreamOtherTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, MemoryStreamOther) // vtable: 0x019A71AC // data: 0x01E594A8 // match: 0x01245080
+{
     InitialiseGlobals();
 
     const unsigned int uSize = 1024;
@@ -741,23 +741,23 @@ void Asura_Chunk_StreamMemoryStreamOtherTest::PerformTest() {
 
     Asura_Deallocate(pMem, __FILE__, __LINE__);
 }
-// vtable: 0x019A71E8
-class Asura_Chunk_StreamChunkBufferStreamBasicTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamChunkBufferStreamBasicTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A7230
-class Asura_Chunk_StreamChunkBufferStreamAsuraTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamChunkBufferStreamAsuraTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A7278
-class Asura_Chunk_StreamChunkBufferStreamGetPositionTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamChunkBufferStreamGetPositionTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A72C0
-class Asura_Chunk_StreamChunkBufferStreamOtherTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamChunkBufferStreamOtherTest(); protected: virtual void PerformTest(); };
 
-// match: 0x012451B0
-Asura_Chunk_StreamChunkBufferStreamBasicTypesTest::Asura_Chunk_StreamChunkBufferStreamBasicTypesTest() : PARENT("Asura_Chunk_Stream: ChunkBufferStreamBasicTypes") {}
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01242F50
-void Asura_Chunk_StreamChunkBufferStreamBasicTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, ChunkBufferStreamBasicTypes) // vtable: 0x019A71E8 // data: 0x01E594C0 // match: 0x012451B0
+{
     InitialiseGlobals();
     char *pcBuffer1;
     char *pcBuffer2;
@@ -783,10 +783,10 @@ void Asura_Chunk_StreamChunkBufferStreamBasicTypesTest::PerformTest() {
 }
 
 
-// match: 0x012452E0
-Asura_Chunk_StreamChunkBufferStreamAsuraTypesTest::Asura_Chunk_StreamChunkBufferStreamAsuraTypesTest() : PARENT("Asura_Chunk_Stream: ChunkBufferStreamAsuraTypes") {}
+
 // match: 0x012430F0
-void Asura_Chunk_StreamChunkBufferStreamAsuraTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, ChunkBufferStreamAsuraTypes) // vtable: 0x019A7230 // data: 0x01E594D8 // match: 0x012452E0
+{
     InitialiseGlobals();
     char *pcBuffer1;
     char *pcBuffer2;
@@ -812,10 +812,10 @@ void Asura_Chunk_StreamChunkBufferStreamAsuraTypesTest::PerformTest() {
 }
 
 
-// match: 0x01245410
-Asura_Chunk_StreamChunkBufferStreamGetPositionTest::Asura_Chunk_StreamChunkBufferStreamGetPositionTest() : PARENT("Asura_Chunk_Stream: ChunkBufferStreamGetPosition") {}
+
 // match: 0x01243290
-void Asura_Chunk_StreamChunkBufferStreamGetPositionTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, ChunkBufferStreamGetPosition) // vtable: 0x019A7278 // data: 0x01E594F0 // match: 0x01245410
+{
     InitialiseGlobals();
     char *pcBuffer;
 
@@ -834,10 +834,10 @@ void Asura_Chunk_StreamChunkBufferStreamGetPositionTest::PerformTest() {
 }
 
 
-// match: 0x01245540
-Asura_Chunk_StreamChunkBufferStreamOtherTest::Asura_Chunk_StreamChunkBufferStreamOtherTest() : PARENT("Asura_Chunk_Stream: ChunkBufferStreamOther") {}
+
 // match: 0x012433B0
-void Asura_Chunk_StreamChunkBufferStreamOtherTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, ChunkBufferStreamOther) // vtable: 0x019A72C0 // data: 0x01E59508 // match: 0x01245540
+{
     InitialiseGlobals();
     char *pcBuffer1;
     char *pcBuffer2;
@@ -859,23 +859,23 @@ void Asura_Chunk_StreamChunkBufferStreamOtherTest::PerformTest() {
 
     Asura_Deallocate(pMem, __FILE__, __LINE__);
 }
-// vtable: 0x019A7300
-class Asura_Chunk_StreamSaveBlockStreamBasicTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamSaveBlockStreamBasicTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A7344
-class Asura_Chunk_StreamSaveBlockStreamAsuraTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamSaveBlockStreamAsuraTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A7388
-class Asura_Chunk_StreamSaveBlockStreamGetPositionTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamSaveBlockStreamGetPositionTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A73CC
-class Asura_Chunk_StreamSaveBlockStreamOtherTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamSaveBlockStreamOtherTest(); protected: virtual void PerformTest(); };
 
-// match: 0x01245670
-Asura_Chunk_StreamSaveBlockStreamBasicTypesTest::Asura_Chunk_StreamSaveBlockStreamBasicTypesTest() : PARENT("Asura_Chunk_Stream: SaveBlockStreamBasicTypes") {}
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01243550
-void Asura_Chunk_StreamSaveBlockStreamBasicTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, SaveBlockStreamBasicTypes) // vtable: 0x019A7300 // data: 0x01E59520 // match: 0x01245670
+{
     InitialiseGlobals();
 
     Asura_SaveBlock xAsuraSaveBlock;
@@ -895,10 +895,10 @@ void Asura_Chunk_StreamSaveBlockStreamBasicTypesTest::PerformTest() {
 }
 
 
-// match: 0x012457A0
-Asura_Chunk_StreamSaveBlockStreamAsuraTypesTest::Asura_Chunk_StreamSaveBlockStreamAsuraTypesTest() : PARENT("Asura_Chunk_Stream: SaveBlockStreamAsuraTypes") {}
+
 // match: 0x012436C0
-void Asura_Chunk_StreamSaveBlockStreamAsuraTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, SaveBlockStreamAsuraTypes) // vtable: 0x019A7344 // data: 0x01E59538 // match: 0x012457A0
+{
     InitialiseGlobals();
 
     Asura_SaveBlock xAsuraSaveBlock;
@@ -917,10 +917,10 @@ void Asura_Chunk_StreamSaveBlockStreamAsuraTypesTest::PerformTest() {
 }
 
 
-// match: 0x012458D0
-Asura_Chunk_StreamSaveBlockStreamGetPositionTest::Asura_Chunk_StreamSaveBlockStreamGetPositionTest() : PARENT("Asura_Chunk_Stream: SaveBlockStreamGetPosition") {}
+
 // match: 0x01243830
-void Asura_Chunk_StreamSaveBlockStreamGetPositionTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, SaveBlockStreamGetPosition) // vtable: 0x019A7388 // data: 0x01E59550 // match: 0x012458D0
+{
     InitialiseGlobals();
 
     Asura_SaveBlock xAsuraSaveBlock;
@@ -934,10 +934,10 @@ void Asura_Chunk_StreamSaveBlockStreamGetPositionTest::PerformTest() {
 }
 
 
-// match: 0x01245A00
-Asura_Chunk_StreamSaveBlockStreamOtherTest::Asura_Chunk_StreamSaveBlockStreamOtherTest() : PARENT("Asura_Chunk_Stream: SaveBlockStreamOther") {}
+
 // match: 0x01243920
-void Asura_Chunk_StreamSaveBlockStreamOtherTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, SaveBlockStreamOther) // vtable: 0x019A73CC // data: 0x01E59568 // match: 0x01245A00
+{
     InitialiseGlobals();
 
     Asura_SaveBlock xAsuraSaveBlock;
@@ -1089,22 +1089,22 @@ void Asura_Chunk_StreamSaveBlockStreamOtherTest::PerformTest() {
 
 
 
-// vtable: 0x019A740C
-class Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A745C
-class Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A74AC
-class Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019A74FC
-class Asura_Chunk_StreamCompressedSaveBlockStreamOtherTest : public Asura_UnitTest_ChunkSystem { typedef Asura_UnitTest_ChunkSystem PARENT;
-public: Asura_Chunk_StreamCompressedSaveBlockStreamOtherTest(); protected: virtual void PerformTest(); };
-// match: 0x01245B30
-Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesTest::Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesTest() : PARENT("Asura_Chunk_Stream: CompressedSaveBlockStreamBasicTypes") {}
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01243A90
-void Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, CompressedSaveBlockStreamBasicTypes) // vtable: 0x019A740C // data: 0x01E59580 // match: 0x01245B30
+{
     InitialiseGlobals();
 
     Asura_CompressedSaveBlock xAsuraSaveBlock(1024, true);
@@ -1124,10 +1124,10 @@ void Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesTest::PerformTest() {
 }
 
 
-// match: 0x01245C60
-Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesTest::Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesTest() : PARENT("Asura_Chunk_Stream: CompressedSaveBlockStreamAsuraTypes") {}
+
 // match: 0x01243C30
-void Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, CompressedSaveBlockStreamAsuraTypes) // vtable: 0x019A745C // data: 0x01E59598 // match: 0x01245C60
+{
     InitialiseGlobals();
 
     Asura_CompressedSaveBlock xAsuraSaveBlock(1024, true);
@@ -1148,10 +1148,10 @@ void Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesTest::PerformTest() {
 }
 
 
-// match: 0x01245D90
-Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionTest::Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionTest() : PARENT("Asura_Chunk_Stream: CompressedSaveBlockStreamGetPosition") {}
+
 // match: 0x01243DD0
-void Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, CompressedSaveBlockStreamGetPosition) // vtable: 0x019A74AC // data: 0x01E595B0 // match: 0x01245D90
+{
     InitialiseGlobals();
 
     Asura_CompressedSaveBlock xAsuraSaveBlock(1024, true);
@@ -1165,10 +1165,10 @@ void Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionTest::PerformTest() {
 }
 
 
-// match: 0x01245EC0
-Asura_Chunk_StreamCompressedSaveBlockStreamOtherTest::Asura_Chunk_StreamCompressedSaveBlockStreamOtherTest() : PARENT("Asura_Chunk_Stream: CompressedSaveBlockStreamOther") {}
+
 // match: 0x012444B0
-void Asura_Chunk_StreamCompressedSaveBlockStreamOtherTest::PerformTest() {
+ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_ChunkSystem, Asura_Chunk_Stream, CompressedSaveBlockStreamOther) // vtable: 0x019A74FC // data: 0x01E595C8 // match: 0x01245EC0
+{
     InitialiseGlobals();
 
     Asura_CompressedSaveBlock xAsuraSaveBlock(1024, true);
@@ -1187,36 +1187,3 @@ void Asura_Chunk_StreamCompressedSaveBlockStreamOtherTest::PerformTest() {
 
     DoStreamTestOtherRead(xStreamReader, true);
 }
-
-// data: 0x01E59460
-Asura_Chunk_StreamMemoryStreamBasicTypesTest Asura_Chunk_StreamMemoryStreamBasicTypesInstance;
-// data: 0x01E59478
-Asura_Chunk_StreamMemoryStreamAsuraTypesTest Asura_Chunk_StreamMemoryStreamAsuraTypesInstance;
-// data: 0x01E59490
-Asura_Chunk_StreamMemoryStreamGetPositionTest Asura_Chunk_StreamMemoryStreamGetPositionInstance;
-// data: 0x01E594A8
-Asura_Chunk_StreamMemoryStreamOtherTest Asura_Chunk_StreamMemoryStreamOtherInstance;
-// data: 0x01E594C0
-Asura_Chunk_StreamChunkBufferStreamBasicTypesTest Asura_Chunk_StreamChunkBufferStreamBasicTypesInstance;
-// data: 0x01E594D8
-Asura_Chunk_StreamChunkBufferStreamAsuraTypesTest Asura_Chunk_StreamChunkBufferStreamAsuraTypesInstance;
-// data: 0x01E594F0
-Asura_Chunk_StreamChunkBufferStreamGetPositionTest Asura_Chunk_StreamChunkBufferStreamGetPositionInstance;
-// data: 0x01E59508
-Asura_Chunk_StreamChunkBufferStreamOtherTest Asura_Chunk_StreamChunkBufferStreamOtherInstance;
-// data: 0x01E59520
-Asura_Chunk_StreamSaveBlockStreamBasicTypesTest Asura_Chunk_StreamSaveBlockStreamBasicTypesInstance;
-// data: 0x01E59538
-Asura_Chunk_StreamSaveBlockStreamAsuraTypesTest Asura_Chunk_StreamSaveBlockStreamAsuraTypesInstance;
-// data: 0x01E59550
-Asura_Chunk_StreamSaveBlockStreamGetPositionTest Asura_Chunk_StreamSaveBlockStreamGetPositionInstance;
-// data: 0x01E59568
-Asura_Chunk_StreamSaveBlockStreamOtherTest Asura_Chunk_StreamSaveBlockStreamOtherInstance;
-// data: 0x01E59580
-Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesTest Asura_Chunk_StreamCompressedSaveBlockStreamBasicTypesInstance;
-// data: 0x01E59598
-Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesTest Asura_Chunk_StreamCompressedSaveBlockStreamAsuraTypesInstance;
-// data: 0x01E595B0
-Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionTest Asura_Chunk_StreamCompressedSaveBlockStreamGetPositionInstance;
-// data: 0x01E595C8
-Asura_Chunk_StreamCompressedSaveBlockStreamOtherTest Asura_Chunk_StreamCompressedSaveBlockStreamOtherInstance;

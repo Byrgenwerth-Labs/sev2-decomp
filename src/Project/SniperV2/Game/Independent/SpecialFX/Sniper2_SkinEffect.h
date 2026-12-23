@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Rendering/Asura_Colour.h"
-
+#include "SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h"
 class Asura_AVector4;
 class Asura_Animation;
 class Asura_Blueprint;

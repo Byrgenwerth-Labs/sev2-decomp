@@ -2344,8 +2344,8 @@ bool Asura_ClientEntity_Container::LinkAnimation_BoneRelativeObjectSpace(Asura_A
     ASURA_ASSERTF(false, "Failed to link to child entity %u.", GetGuid());
     return false;
 }
-
 // match: 0x00ED1420
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AnimationAttachment_Animation *Asura_ClientEntity_Container::LinkAnimation(Asura_Animation *pxChildAnimation, unsigned int uMarker)
 {
     ASURA_ASSERT(pxChildAnimation, "Child animation is null, can't link.");
@@ -2978,7 +2978,7 @@ public:
     }
     // match: 0x00ED3AE0
     bool GetResult() const { return m_bResult; }
-private: /* 0x0008 */ bool m_bResult;
+    /* 0x0008 */ bool m_bResult;
 };
 // match: 0x00ED38A0
 bool Asura_ClientEntity_Container::WasRenderedThisFrame() const

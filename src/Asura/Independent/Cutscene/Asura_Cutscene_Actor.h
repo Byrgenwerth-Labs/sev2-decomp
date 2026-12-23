@@ -3,7 +3,7 @@
 #include "Animation/Asura_Animation.h"
 #include "Cutscene/Asura_Cutscene_Camera_Shake.h"
 #include "Debugging/Asura_Assert.h"
-
+#include "Collections/Deprecated/Asura_NameTree.h"
 
 class Asura_Animation_IK_Solver;
 class Asura_Bounding_Box;

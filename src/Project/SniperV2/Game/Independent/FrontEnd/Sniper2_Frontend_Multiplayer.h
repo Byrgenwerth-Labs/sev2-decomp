@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Sniper2_Game_Core.h"
 // guess: Sniper2_FrontEnd_Multiplayer: out-of-line functions in Sniper2_Frontend_Multiplayer.cpp (28)
 // pdbx: 0xFD12, 1 bytes
 class Sniper2_FrontEnd_Multiplayer {

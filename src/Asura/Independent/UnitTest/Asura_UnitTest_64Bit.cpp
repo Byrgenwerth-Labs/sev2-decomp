@@ -3,35 +3,35 @@
 // data: 0x01E5929C
 bool evilg_Asura_UnitTest_64Bit;
 
-// vtable: 0x019A5D94
-class SixtyFourBitSizeTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x012395F0
-    SixtyFourBitSizeTestsTest() : PARENT("SixtyFourBit: SizeTests") {} protected: virtual void PerformTest(); };
-// data: 0x01E592A0
-SixtyFourBitSizeTestsTest SixtyFourBitSizeTestsInstance;
 
-// vtable: 0x019A5DBC
-class SixtyFourBitOverflowTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x01239740
-    SixtyFourBitOverflowTestsTest() : PARENT("SixtyFourBit: OverflowTests") {} protected: virtual void PerformTest(); };
-// data: 0x01E592B8
-SixtyFourBitOverflowTestsTest SixtyFourBitOverflowTestsInstance;
 
-// vtable: 0x019A5DEC
-class SixtyFourBitMin_Max_TestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x01239890
-    SixtyFourBitMin_Max_TestsTest() : PARENT("SixtyFourBit: Min_Max_Tests") {} protected: virtual void PerformTest(); };
-// data: 0x01E592D0
-SixtyFourBitMin_Max_TestsTest SixtyFourBitMin_Max_TestsInstance;
-// vtable: 0x019A5E1C
-class SixtyFourBitClampToRangeTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x012399E0
-    SixtyFourBitClampToRangeTest() : PARENT("SixtyFourBit: ClampToRange") {} protected: virtual void PerformTest(); };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01235030
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void SixtyFourBitSizeTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(SixtyFourBit, SizeTests) // vtable: 0x019A5D94 // data: 0x01E592A0 // match: 0x012395F0
+{
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(int64));
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(uint64));
+
 
 
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(long long));
@@ -42,9 +42,9 @@ void SixtyFourBitSizeTestsTest::PerformTest() {
 }
 
 
-
 // match: 0x012354F0
-void SixtyFourBitOverflowTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(SixtyFourBit, OverflowTests) // vtable: 0x019A5DBC // data: 0x01E592B8 // match: 0x01239740
+{
     int64 lZero = 0;
     int64 lOne = 1;
     uint64 ulZero = 0;
@@ -54,14 +54,14 @@ void SixtyFourBitOverflowTestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK((ulZero - ulOne) == ulMax);
     ASURA_UNITTEST_CHECK(static_cast<int64>(lZero - ulMax) == lOne);
 }
-// vtable: 0x019A5E48
-class SixtyFourBitSortTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    SixtyFourBitSortTest() : PARENT("SixtyFourBit: Sort") {} protected: virtual void PerformTest(); };
-// data: 0x01E592E8
-SixtyFourBitClampToRangeTest SixtyFourBitClampToRangeInstance;
+
+
+
+
 
 // match: 0x01235730
-void SixtyFourBitMin_Max_TestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(SixtyFourBit, Min_Max_Tests) // vtable: 0x019A5DEC // data: 0x01E592D0 // match: 0x01239890
+{
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 0LL, 1LL ));
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 1LL, 0LL ));
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 0LL, 0LL ));
@@ -108,9 +108,9 @@ void SixtyFourBitMin_Max_TestsTest::PerformTest() {
 }
 
 
-
 // match: 0x01238100
-void SixtyFourBitClampToRangeTest::PerformTest() {
+ASURA_UNITTEST_TEST(SixtyFourBit, ClampToRange) // vtable: 0x019A5E1C // data: 0x01E592E8 // match: 0x012399E0
+{
     ASURA_UNITTEST_CHECK(3 == Asura_Maths::ClampToRange<int64>( 1LL ,3LL ,5LL));
     ASURA_UNITTEST_CHECK(20 == Asura_Maths::ClampToRange<int64>(192LL, 12LL, 20LL));
     ASURA_UNITTEST_CHECK(7 == Asura_Maths::ClampToRange<int64>(7LL, 1LL, 10LL));
@@ -120,9 +120,9 @@ void SixtyFourBitClampToRangeTest::PerformTest() {
 }
 
 
-
 // match: 0x01238850
-void SixtyFourBitSortTest::PerformTest() {
+ASURA_UNITTEST_TEST(SixtyFourBit, Sort) // vtable: 0x019A5E48 // data: 0x01E59300 // match: 0x01239B30
+{
     int64 lA;
     int64 lB;
     lA = 10;
@@ -151,6 +151,3 @@ void SixtyFourBitSortTest::PerformTest() {
     ASURA_UNITTEST_CHECK(ulA == 5);
     ASURA_UNITTEST_CHECK(ulB == 5);
 }
-
-// data: 0x01E59300
-SixtyFourBitSortTest SixtyFourBitSortInstance;

@@ -3,7 +3,7 @@
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_Animation.h"
-
+#include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
 class Asura_AVector3;
 class Asura_Animation;
 class Asura_AnimationController_Animation;

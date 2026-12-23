@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Cutscene/Asura_ServerEntity_CutsceneController.h"
 class Asura_ServerEntity_CutsceneController;
 class Asura_String;
 

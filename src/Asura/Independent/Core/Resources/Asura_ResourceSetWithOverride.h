@@ -2,7 +2,7 @@
 
 #include "Core/Resources/Asura_ResourceSet.h"
 #include "Collections/Deprecated/Asura_HashTree.h"
-
+#include "Collections/Deprecated/Asura_List.h"
 template <typename T, int N> class Asura_ResourceSetWithOverride_ResourceIterator;
 template <typename T, int N> class Asura_ResourceSetWithOverride_ConstResourceIterator;
 template <typename T> class Asura_ResourceSetWithOverride_OverrideMapIterator;

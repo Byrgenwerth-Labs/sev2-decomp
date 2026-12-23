@@ -1,7 +1,7 @@
 #pragma once
-
 #include "Collections/Deprecated/Asura_TemplateTree.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Core/Resources/Asura_ResourceSetWithOverride.h"
 static const char *szPFX_EFFECT_STATS_LOGFILE = "logfiles\\pfx_effect_stats.txt";
 class Asura_Bounding_Box;
 template <typename T> class Asura_Collection_Vector;

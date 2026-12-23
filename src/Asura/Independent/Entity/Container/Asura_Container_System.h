@@ -1,5 +1,6 @@
 #pragma once
-
+#include "Collections/Asura_CollectionHelper_Iteration_DeferredOp.h"
+#include "Entity/Container/Asura_ClientEntity_Container.h"
 class Asura_Animation;
 class Asura_ClientContainerInstance;
 template <typename T1, typename T2, typename T3> class Asura_Collection_BinaryTree;
@@ -20,7 +21,6 @@ template <typename T1, typename T2, int N1> class Asura_ResourceSet;
 class Asura_ServerContainerInstance;
 class Asura_ServerContainerInstance_Interface;
 class Asura_Vector_2;
-
 
 
 

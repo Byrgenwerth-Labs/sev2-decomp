@@ -832,8 +832,8 @@ void Asura_NetConnection::Reject(const char *pcMessage, int iLength)
     Close(true, ASURA_CLOSE_LOCAL);
 }
 // match: 0x0103BAF0
-bool Asura_NetConnection::Send(const void *pvMessage, int iLength, bool bReliable)
-{
+// stop: relocation CRC: ucIgnore scope 69, ours 68; one more scope before the assert, no PDB block or line entry shows whose
+bool Asura_NetConnection::Send(const void *pvMessage, int iLength, bool bReliable) {
     bool bSuccess = false;
 
     ASURA_ASSERT(pvMessage, "No message.");
@@ -914,11 +914,11 @@ bool Asura_NetConnection::Send(const void *pvMessage, int iLength, bool bReliabl
 
 
             default:
-            {
+
                 ASURA_ASSERTF(false, "unhandled error from send (%d)", iLastError);
 
                 return Close(true, ASURA_CLOSE_ERROR_SOCKETERROR);
-            }
+
             }
             return false;
 

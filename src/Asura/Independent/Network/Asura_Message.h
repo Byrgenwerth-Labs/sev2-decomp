@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Network/Asura_Network.h"
 enum ASURA_MSG_ID {
     ASURA_MSG_INVALID = 0,
     ASURA_MSG_INITIALISE = 1,
@@ -483,7 +483,7 @@ public:
     {
         return m_uDataSize;
     }
-
+    // match: 0x00E3B550
     void SetMsgID(unsigned short usMsgID)
     {
         m_usMsgID = usMsgID;

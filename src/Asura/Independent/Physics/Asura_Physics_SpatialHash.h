@@ -151,13 +151,13 @@ m_pucBuffer = new unsigned char[ASURA_PHYSICS_SPATIALHASHSIZE];
     template <typename U>
     void AddObjectToList(U *const pxInstance, bool bMakePairings, bool bBigObject, bool bRememberObject)
     {
-        if (bMakePairings)
-        {
-            EntryType *pxNode = m_pxBigObjectList;
-            while (pxNode != NULL)
+        if (bMakePairings) {
             {
-                ReportCollision(pxInstance, pxNode);
-                pxNode = pxNode->GetNext();
+                EntryType *pxNode = m_pxBigObjectList;
+                while (pxNode != NULL) {
+                    ReportCollision(pxInstance, pxNode);
+                    pxNode = pxNode->GetNext();
+                }
             }
             if (bBigObject)
             {
@@ -390,19 +390,19 @@ ASURA_ASSERTF(false, "DoesOBBIntersectAnyObjects: Very large AABB being used (ma
                 }
             }
         }
-        for (EntryType *pxNode = m_pxBigObjectList; pxNode != NULL; pxNode = pxNode->GetNext())
         {
-            if (pxNode->HasHandle(iHandleToIgnore))
-            {
-                continue;
-            }
-            if (pxNode->IsIgnore())
-            {
-                continue;
-            }
-            if (pxNode->CreateOBB().Intersects(xOBB))
-            {
-                return true;
+            for (EntryType *pxNode = m_pxBigObjectList; pxNode != NULL; pxNode = pxNode->GetNext()) {
+                if (pxNode->HasHandle(iHandleToIgnore))
+                {
+                    continue;
+                }
+                if (pxNode->IsIgnore())
+                {
+                    continue;
+                }
+                if (pxNode->CreateOBB().Intersects(xOBB)) {
+                    return true;
+                }
             }
         }
         return false;
@@ -485,7 +485,7 @@ ASURA_ASSERTF(false, "BroadphaseQuery: Very large AABB being used (max length %.
             }
         }
     }
-
+    float GetBestGuessSpatialHashScale(); unsigned int GetNumberOfHashNodes(); unsigned int GetNumberOfEntries(unsigned int uHash);
 private:
     // match: 0x010DB450
     unsigned int GetHash(int iX, int iY, int iZ)

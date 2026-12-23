@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Entity/Triggers/Asura_ServerEntity_Trigger.h"
-
+#include "Entity/Asura_Entity_Classification.h"
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 struct Asura_DebugWaypointTrigger_Message;

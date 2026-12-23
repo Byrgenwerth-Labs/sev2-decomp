@@ -251,7 +251,7 @@ public:
     Sniper2_ServerEntity_Actor *GetCurrent() { return m_xCurrent.GetCurrent(); } // match: 0x01590050
     void Restart() { m_xCurrent.Restart(); } // match: 0x015900A0
     bool Done() { return m_xCurrent.Done(); } // match: 0x015900F0
-private:
+
     /* 0x0000 */ Asura_Hashed_List_It<Sniper2_ServerEntity_Actor> m_xCurrent;
 };
 class ServerActorBVH_BBRetrievalWrapper {
@@ -2145,8 +2145,8 @@ bool Sniper2_ServerEntity_Actor::IsBaseOrDerivativeOf(unsigned short usClassific
 {
     return usClassification == SNIPER2_ENTITYCLASS_ACTOR ? true : PARENT::IsBaseOrDerivativeOf(usClassification);
 }
-
 // match: 0x0157FC10
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_Actor::GetProperty
 bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const {
     switch (uProperty) {
@@ -4170,7 +4170,7 @@ void Sniper2_ServerEntity_Actor::ForceMovementDirection(const Asura_Vector_3 &xM
     m_bForceMovementDirection = true;
 }
 // match: 0x01588930
-// stop: relocation CRC 0x4F6079CE vs 0xAA2214B4 (all else identical; ucIgnore is in scope 69 here, 70 in the target: one more scope before it, and no record says where)
+// stop: relocation CRC 0x4F6079CE vs 0xAA2214B4 (ucIgnore is in scope 69 here, 70 in the target: one more scope before it, and no record says where); 16 bytes differ: temp layout (7 $T slots)
 void Sniper2_ServerEntity_Actor::UpdateMovement() {
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
 

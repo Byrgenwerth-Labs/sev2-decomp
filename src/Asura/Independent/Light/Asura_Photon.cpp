@@ -232,21 +232,21 @@ void Asura_Photon_System::Initialise()
 
 
 
+    {
+        Asura_CommandConsole_Restrictions xRestrict(2u);
 
-    Asura_CommandConsole_Restrictions xRestrict(2u);
-
-    Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Cuboid", &dvs_bEnableCuboid);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Sphere", &dvs_bEnableSphere);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.SphereSegment", &dvs_bEnableSphereSegment);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Sunlight", &dvs_bEnableSunLight);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Spotlight", &dvs_bEnableSpotlight);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Projector", &dvs_bEnableProjector);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Cuboid", &dvs_bEnableCuboid);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Sphere", &dvs_bEnableSphere);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.SphereSegment", &dvs_bEnableSphereSegment);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Sunlight", &dvs_bEnableSunLight);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Spotlight", &dvs_bEnableSpotlight);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.LightTypes.Projector", &dvs_bEnableProjector);
 
 
+
+    }
 
 }
-
-
 // match: 0x01020A90
 void Asura_Photon_System::Reset()
 {
@@ -596,11 +596,11 @@ void Asura_Photon::RenderLightVolume(unsigned int uColour, bool bShowText) const
     }
     if (GetIsProjector() && !GetCustomLightVolumeEnable()) {
         RenderFrustum(uColour, bShowText);
-        return;
     }
-    Asura_Vector_3 xOutputPos(GetPosition());
-    if (bShowText) {
-        if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) && xOutputPos.z > 0.0f) {
+    else {
+        Asura_Vector_3 xOutputPos(GetPosition());
+        if (bShowText && Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) && xOutputPos.z > 0.0f) {
+
             Asura_Font_System::Print(
                 xOutputPos.x,
                 xOutputPos.y,
@@ -614,68 +614,68 @@ void Asura_Photon::RenderLightVolume(unsigned int uColour, bool bShowText) const
                 (GetShadowParameters().m_uFlags & 2) ? "Casts Own Shadows\n" : "",
                 (GetShadowParameters().m_uFlags & 0x10) ? "Environment Shadow\n" : "");
         }
-    }
 
-    bool bPrev = Asura_Render::GetEnableBatchedLineRendering();
-    Asura_Render::SetEnableBatchedLineRendering(false);
-    Asura_Render::CurrentStates.RequestZBufferWriteEnabled(false);
-    Asura_Render::CurrentStates.RequestZBufferCompareMode(ASURA_ZBUFFERCMP_ALWAYS);
 
-    unsigned int uCol1;
-    unsigned int uCol2;
-    float fDistSquared = GetDistanceFadeStart() + GetDistanceFadeDist();
-    fDistSquared *= fDistSquared;
-    Asura_Vector_3 xVec = *Asura_Camera::GetPosition() - GetPosition();
-    if (xVec.MagnitudeSquared() > fDistSquared && GetDistanceFadeEnable()) {
-        uCol1 = 0x18888888;
-        uCol2 = 0x80888888;
-    } else {
-        uCol1 = (uColour & 0xFFFFFF) | 0x20000000;
-        uCol2 = uColour | 0xFF000000;
-    }
+        bool bPrev = Asura_Render::GetEnableBatchedLineRendering();
+        Asura_Render::SetEnableBatchedLineRendering(false);
+        Asura_Render::CurrentStates.RequestZBufferWriteEnabled(false);
+        Asura_Render::CurrentStates.RequestZBufferCompareMode(ASURA_ZBUFFERCMP_ALWAYS);
 
-    if (GetCustomLightVolumeEnable()) {
-        Asura_Bounding_Box xBB;
-        Asura_Matrix_3x3 xOri;
-        xBB = GetCustomLightVolume();
-        Asura_Vector_3 xCtr = xBB.CalculateCentre();
-        Asura_Vector_3 xPos(xCtr);
-        xBB.Displace(-xCtr);
-        GetCustomLightVolumeOrient().ToMatrix(xOri);
-        Asura_Render::RenderBB(xBB, xPos, xOri, uCol1);
-        Asura_DebugLineRender::AddBoundingBox(xBB, xPos, xOri, uCol2);
-    } else {
-        Asura_Vector_3 xPos(GetPosition());
-        float fRadius = GetMaxRange();
-        Asura_Vector_3 xUp(0.0f, 1.0f, 0.0f);
-        Asura_Vector_3 xRight(1.0f, 0.0f, 0.0f);
-        Asura_Vector_3 xForwards(0.0f, 0.0f, 1.0f);
-
-        Asura_DebugLineRender::AddSphere(xPos, fRadius, uCol2, 8u, 8u);
-
-        for (int i = 0; i < 16; i++) {
-            float fAngle = (Pi / 8.0f) * static_cast<float>(i);
-            float fAngle2 = (Pi / 8.0f) * static_cast<float>(i + 1);
-
-            Asura_Vector_3 xA = xPos + xUp * (Asura_Maths::Sine(fAngle) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle) * fRadius);
-            Asura_Vector_3 xB = xPos + xUp * (Asura_Maths::Sine(fAngle2) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle2) * fRadius);
-            Asura_Render::RenderLine(xA, xB, uCol1);
-
-            xA = xPos + xUp * (Asura_Maths::Sine(fAngle) * fRadius) + xForwards * (Asura_Maths::Cosine(fAngle) * fRadius);
-            xB = xPos + xUp * (Asura_Maths::Sine(fAngle2) * fRadius) + xForwards * (Asura_Maths::Cosine(fAngle2) * fRadius);
-            Asura_Render::RenderLine(xA, xB, uCol1);
-
-            xA = xPos + xForwards * (Asura_Maths::Sine(fAngle) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle) * fRadius);
-            xB = xPos + xForwards * (Asura_Maths::Sine(fAngle2) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle2) * fRadius);
-            Asura_Render::RenderLine(xA, xB, uCol1);
+        unsigned int uCol1;
+        unsigned int uCol2;
+        float fDistSquared = GetDistanceFadeStart() + GetDistanceFadeDist();
+        fDistSquared *= fDistSquared;
+        Asura_Vector_3 xVec = *Asura_Camera::GetPosition() - GetPosition();
+        if (xVec.MagnitudeSquared() > fDistSquared && GetDistanceFadeEnable()) {
+            uCol1 = 0x18888888;
+            uCol2 = 0x80888888;
+        } else {
+            uCol1 = (uColour & 0xFFFFFF) | 0x20000000;
+            uCol2 = uColour | 0xFF000000;
         }
+
+        if (GetCustomLightVolumeEnable()) {
+            Asura_Bounding_Box xBB;
+            Asura_Matrix_3x3 xOri;
+            xBB = GetCustomLightVolume();
+            Asura_Vector_3 xCtr = xBB.CalculateCentre();
+            Asura_Vector_3 xPos(xCtr);
+            xBB.Displace(-xCtr);
+            GetCustomLightVolumeOrient().ToMatrix(xOri);
+            Asura_Render::RenderBB(xBB, xPos, xOri, uCol1);
+            Asura_DebugLineRender::AddBoundingBox(xBB, xPos, xOri, uCol2);
+        } else {
+            Asura_Vector_3 xPos(GetPosition());
+            float fRadius = GetMaxRange();
+            Asura_Vector_3 xUp(0.0f, 1.0f, 0.0f);
+            Asura_Vector_3 xRight(1.0f, 0.0f, 0.0f);
+            Asura_Vector_3 xForwards(0.0f, 0.0f, 1.0f);
+
+            Asura_DebugLineRender::AddSphere(xPos, fRadius, uCol2, 8u, 8u);
+
+            for (int i = 0; i < 16; i++) {
+                float fAngle = (Pi / 8.0f) * static_cast<float>(i);
+                float fAngle2 = (Pi / 8.0f) * static_cast<float>(i + 1);
+
+                Asura_Vector_3 xA = xPos + xUp * (Asura_Maths::Sine(fAngle) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle) * fRadius);
+                Asura_Vector_3 xB = xPos + xUp * (Asura_Maths::Sine(fAngle2) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle2) * fRadius);
+                Asura_Render::RenderLine(xA, xB, uCol1);
+
+                xA = xPos + xUp * (Asura_Maths::Sine(fAngle) * fRadius) + xForwards * (Asura_Maths::Cosine(fAngle) * fRadius);
+                xB = xPos + xUp * (Asura_Maths::Sine(fAngle2) * fRadius) + xForwards * (Asura_Maths::Cosine(fAngle2) * fRadius);
+                Asura_Render::RenderLine(xA, xB, uCol1);
+
+                xA = xPos + xForwards * (Asura_Maths::Sine(fAngle) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle) * fRadius);
+                xB = xPos + xForwards * (Asura_Maths::Sine(fAngle2) * fRadius) + xRight * (Asura_Maths::Cosine(fAngle2) * fRadius);
+                Asura_Render::RenderLine(xA, xB, uCol1);
+            }
+        }
+
+        Asura_Render::CurrentStates.RequestZBufferWriteEnabled(true);
+        Asura_Render::CurrentStates.RequestZBufferCompareMode(ASURA_ZBUFFERCMP_LESSEQUAL);
+        Asura_Render::SetEnableBatchedLineRendering(bPrev);
     }
-
-    Asura_Render::CurrentStates.RequestZBufferWriteEnabled(true);
-    Asura_Render::CurrentStates.RequestZBufferCompareMode(ASURA_ZBUFFERCMP_LESSEQUAL);
-    Asura_Render::SetEnableBatchedLineRendering(bPrev);
 }
-
 
 
 
@@ -791,9 +791,11 @@ bool Asura_Photon::IsVisible() const
     if (!Asura_Camera::IsSphereInFrustum(xPosition, fRadius)) {
         return false;
     }
-    Asura_Bounding_Box xBB = GetAABB();
-    if (!m_xVisibilityQuery.IsAABBVisibleFromCurrentCamera(xBB)) {
-        return false;
+    {
+        Asura_Bounding_Box xBB = GetAABB();
+        if (!m_xVisibilityQuery.IsAABBVisibleFromCurrentCamera(xBB)) {
+            return false;
+        }
     }
     return true;
 }
@@ -801,8 +803,6 @@ bool Asura_Photon::IsVisible() const
 void Asura_Photon::RecalculateBoundingBox() const
 {
     if (m_bIsSunlight) {
-
-
 
 
         m_xBB.SetToPoint(*Asura_Camera::GetPosition());

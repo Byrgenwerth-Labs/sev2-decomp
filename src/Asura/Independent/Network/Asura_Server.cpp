@@ -38,8 +38,8 @@
 
 
 
-
 // match: 0x01086AA0
+// stop: relocation CRC: ucIgnore scope 16, ours 11; five more scopes before the assert, no PDB block or line entry shows whose
 void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
@@ -62,13 +62,13 @@ void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 
 
 
-    case ASURA_MSG_SKIP_CUTSCENES: {
+    case ASURA_MSG_SKIP_CUTSCENES:
         Forward(pxMessage, 10u, 999u, false, true);
         return;
 
-    }
+
     case ASURA_MSG_APPLY_RADIAL_FORCE:
-    case ASURA_MSG_APPLY_RADIAL_FORCE_EXTENDED: {
+    case ASURA_MSG_APPLY_RADIAL_FORCE_EXTENDED:
         Asura_Entity_System::HandleRadialForceMessage(pxMessage);
         return;
 
@@ -82,21 +82,21 @@ void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 
 
 
-    }
-    case ASURA_MSG_DYNAMIC_MUSIC_AUTOMATION: {
+
+    case ASURA_MSG_DYNAMIC_MUSIC_AUTOMATION:
         Asura_Dynamic_Music_System::HandleMessage(pxMessage);
         return;
 
 
 
-    }
-    case ASURA_MSG_TRIGGER_REWARD_EVENT: {
+
+    case ASURA_MSG_TRIGGER_REWARD_EVENT:
         Forward(pxMessage, 8u, 999u, false, true);
         return;
 
 
-    }
-    case ASURA_MSG_TRIGGER_ACTION: {
+
+    case ASURA_MSG_TRIGGER_ACTION:
         if (pxMessage->GetData()) {
 
             Asura_ServerEntity_ActionTrigger::TriggerAction(*static_cast<const unsigned int *>(pxMessage->GetData()));
@@ -105,7 +105,7 @@ void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 
 
 
-    }
+
     default:
         if (Platform_ServerMessageHandler(pxMessage)) {
 

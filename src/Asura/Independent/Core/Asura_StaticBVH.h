@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Visibility/Asura_Visibility_System.h"
 class Asura_Chunk_Stream;
 class Asura_StaticBVH_ConstructionNode;
 class Asura_StaticBVH_ConstructionLeaf;
@@ -694,28 +694,28 @@ Asura_StaticBVH_Creator::Asura_StaticBVH_Creator(Asura_StaticBVH &xBVH, T &tHelp
     }
 
 
-
-
-    unsigned int uMemRequired = m_uNumberOfNodes * sizeof(Asura_StaticBVH_Node);
-    xBVH.m_uNumberOfNodes = m_uNumberOfNodes;
-    xBVH.m_pxNodes = static_cast<Asura_StaticBVH_Node *>(Asura_AllocateAlign(uMemRequired, ASURA_ALIGN_128_BYTE, __FILE__, __LINE__, 0));
-
-    Asura_Mem::Copy(xBVH.m_pxNodes, m_pxFinalNodes, uMemRequired);
-
-    for (unsigned int u = 0; u < m_uNumberOfNodes; ++u)
     {
+        unsigned int uMemRequired = m_uNumberOfNodes * sizeof(Asura_StaticBVH_Node);
 
+        xBVH.m_uNumberOfNodes = m_uNumberOfNodes;
+        xBVH.m_pxNodes = static_cast<Asura_StaticBVH_Node *>(Asura_AllocateAlign(uMemRequired, ASURA_ALIGN_128_BYTE, __FILE__, __LINE__, 0));
 
+        Asura_Mem::Copy(xBVH.m_pxNodes, m_pxFinalNodes, uMemRequired);
 
-
-        unsigned int uLeaves = m_pxFinalNodes[u].m_axLeafData[0].m_uNumberOfLeaves + m_pxFinalNodes[u].m_axLeafData[1].m_uNumberOfLeaves + m_pxFinalNodes[u].m_axLeafData[2].m_uNumberOfLeaves + m_pxFinalNodes[u].m_axLeafData[3].m_uNumberOfLeaves;
-        if (uLeaves)
+        for (unsigned int u = 0; u < m_uNumberOfNodes; ++u)
         {
-            xBVH.m_uFirstNodeWithLeaves = u;
-            break;
+
+
+
+
+            unsigned int uLeaves = m_pxFinalNodes[u].m_axLeafData[0].m_uNumberOfLeaves + m_pxFinalNodes[u].m_axLeafData[1].m_uNumberOfLeaves + m_pxFinalNodes[u].m_axLeafData[2].m_uNumberOfLeaves + m_pxFinalNodes[u].m_axLeafData[3].m_uNumberOfLeaves;
+            if (uLeaves)
+            {
+                xBVH.m_uFirstNodeWithLeaves = u;
+                break;
+            }
         }
     }
-
 
     if (bUseLeafThresholdAndReorder)
     {

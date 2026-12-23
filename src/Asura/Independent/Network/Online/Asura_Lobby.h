@@ -1106,11 +1106,11 @@ public:
     Asura_Lobby_ListEntry();
     unsigned __int64 GetLobbyId() const;
     void DoPlayerListAction() const;
+
     // match: 0x01655140
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     unsigned int GetNumPlayers() const { return m_uNumPlayers; }
+
     // match: 0x01655180
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     unsigned int GetMaxPlayers() const { return m_uMaxPlayers; }
     unsigned int GetPrivateSlots() const;
     unsigned int GetPassword() const;
@@ -1493,21 +1493,21 @@ inline Asura_Lobby_Player::Asura_Lobby_Player(Asura_Lobby &xLobbyParent)
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: ASURA_LOBBY_MESSAGE_ID: named like the lobby enums and message classes of this header
+// pdbx: 0x1D221, 4 bytes
+enum ASURA_LOBBY_MESSAGE_ID {
+    ASURA_MSG_LOBBY_UPDATE = 0,
+    ASURA_MSG_LOBBY_CLIENTSTATUS = 1,
+    ASURA_MSG_LOBBY_PLAYER_DATA = 2,
+    ASURA_MSG_LOBBY_PLAYER_STATUS = 3,
+    ASURA_MSG_LOBBY_REMOVE_PLAYER = 4,
+    ASURA_MSG_LOBBY_TEAMS_CHANGED = 5,
+    ASURA_MSG_LOBBY_TIMER_UPDATE = 6,
+    ASURA_MSG_LOBBY_PASSWORD = 7,
+    ASURA_MSG_LOBBY_CHAT_TEXT = 8,
+    ASURA_MSG_LOBBY_FIRST_PROJECT_SPECIFIC = 9,
+    ASURA_MSG_LOBBY_FIRST_PLATFORM_SPECIFIC = 3840,
+};
 
 
 

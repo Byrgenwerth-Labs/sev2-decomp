@@ -103,8 +103,8 @@ Asura_Ragdoll_Wrapper::~Asura_Ragdoll_Wrapper()
         SetClientEntityAsDestroyed();
     }
 }
+
 // match: 0x00E5EEC0
-// stop: relocation CRC 0x0E4238FB vs 0xB687037E (data CRC and all instructions/referents identical; internal $LN label numbering)
 void Asura_Ragdoll_Wrapper::Update(Asura_Animation *pxAnimation) {
 
     Asura_Entity_Renderable *pxClient = GetClientEntity();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity/Asura_Entity_Renderable.h"
+#include "Collections/Deprecated/Asura_List.h"
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
@@ -17,7 +18,6 @@ public:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
-
 
 
 

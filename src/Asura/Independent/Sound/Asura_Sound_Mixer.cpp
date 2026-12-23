@@ -155,12 +155,12 @@ void Asura_Sound_Mixer_System::Initialise()
         }
         Asura_CommandConsole::AddCmd(wszCMD_QUEUE, ConsoleCmd_MixerQueuePreset);
         Asura_CommandConsole::AddCmd(wszCMD_UNQUEUE, ConsoleCmd_MixerUnqueuePreset);
-        Asura_CommandConsole_Restrictions xAllowAlways(0xFFFFFFFFu);
-        Asura_CommandConsole::AddCmd(L"Mute", ConsoleCmd_Mute);
+        {
+            Asura_CommandConsole_Restrictions xAllowAlways(0xFFFFFFFFu);
+            Asura_CommandConsole::AddCmd(L"Mute", ConsoleCmd_Mute);
+        }
     }
 }
-
-
 
 
 
@@ -1392,18 +1392,18 @@ void Asura_Sound_Mixer_Channel::Update(float fNonSoloScale, unsigned int uFrameS
     m_uUpdateFrameStamp = uFrameStamp;
     if (IsMute()) {
         m_fCurrentVolume = 0.0f;
-        return;
     }
-    m_fCurrentVolume = m_xSettings.m_fVolume;
-    if (m_pxOutput) {
-        m_pxOutput->Update(fNonSoloScale, uFrameStamp);
-        m_fCurrentVolume *= m_pxOutput->m_fCurrentVolume;
+    else {
+        m_fCurrentVolume = m_xSettings.m_fVolume;
+        if (m_pxOutput) {
+            m_pxOutput->Update(fNonSoloScale, uFrameStamp);
+            m_fCurrentVolume *= m_pxOutput->m_fCurrentVolume;
+        }
+        m_fCurrentVolume *= m_fMuteFadeTimer;
+        float fSoloScale = (1.0f - m_fSoloFadeTimer) + fNonSoloScale;
+        m_fCurrentVolume *= fSoloScale;
     }
-    m_fCurrentVolume *= m_fMuteFadeTimer;
-    float fSoloScale = (1.0f - m_fSoloFadeTimer) + fNonSoloScale;
-    m_fCurrentVolume *= fSoloScale;
 }
-
 
 
 

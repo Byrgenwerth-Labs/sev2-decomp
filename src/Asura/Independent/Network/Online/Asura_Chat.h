@@ -2,9 +2,9 @@
 
 #include "Network/Asura_NetworkUtilities.h"
 #include "Core/Asura_ClassFactory.h"
-
+#include "Network/Asura_GUID.h"
+#include "Network/Asura_ReliableSocket.h"
 class Asura_Lobby;
-
 // guess: ASURA_CHAT_TYPE: read by 71 modules; narrowest common header (71 readers)
 // pdbx: 0x9D08, 4 bytes
 enum ASURA_CHAT_TYPE {
@@ -16,16 +16,16 @@ enum ASURA_CHAT_TYPE {
 
 #define ASURA_CHAT_MAX_CHANNELS 8
 
-
-
-
-
-
-
-
-
-
-
+// guess: ASURA_CHAT_DATA_TYPE: named after this header; the PDB does not show whether the header or Asura_Chat.cpp has it
+// pdbx: 0x1D46C, 4 bytes
+enum ASURA_CHAT_DATA_TYPE {
+    ASURA_CHAT_DATA_NONE = 1,
+    ASURA_CHAT_DATA_HAS_MIC = 2,
+    ASURA_CHAT_DATA_MUTE_FLAGS = 4,
+    ASURA_CHAT_DATA_ACTIVE_CHANNEL = 8,
+    ASURA_CHAT_DATA_CONNECTED_CHANNELS = 16,
+    ASURA_CHAT_DATA_ALL = 31,
+};
 
 
 

@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/PhysicalObject/Asura_ServerEntity_PickupObject.h"
 class Asura_ServerEntity_PickupObject;
 
 

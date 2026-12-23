@@ -1,5 +1,5 @@
 #pragma once
-
+#include "ProjectSettings/Asura_PhysicsConfiguration.h"
 class Asura_AVector3;
 
 // pdbx: 0x58F8, 160 bytes

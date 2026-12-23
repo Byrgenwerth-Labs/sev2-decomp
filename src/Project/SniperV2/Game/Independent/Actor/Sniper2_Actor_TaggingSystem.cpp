@@ -123,7 +123,6 @@ Asura_Hashed_List<Sniper2_Tag_Environment> Sniper2_Tag_Environment::s_xList(5, f
 
 
 
-
 // match: 0x0173D9E0
 Sniper2_Tag::Sniper2_Tag()
     : m_eCurrentState(TS_INVALID)
@@ -142,6 +141,7 @@ Sniper2_Tag::Sniper2_Tag()
 {
     Sniper2_Tag::s_xList.AddToList(this, true);
 }
+
 // match: 0x0173DE90
 Sniper2_Tag::Sniper2_Tag(unsigned int uActorGuid, float fLifeSpan)
     : m_eCurrentState(TS_INVALID)
@@ -183,9 +183,9 @@ Sniper2_Tag::Sniper2_Tag(unsigned int uActorGuid, float fLifeSpan)
 
     Sniper2_Tag::s_xList.AddToList(this, true);
 }
+
 // match: 0x0173E130
-Sniper2_Tag::~Sniper2_Tag()
-{
+Sniper2_Tag::~Sniper2_Tag() {
     if (m_pxIndicator != NULL) {
 
         delete m_pxIndicator;

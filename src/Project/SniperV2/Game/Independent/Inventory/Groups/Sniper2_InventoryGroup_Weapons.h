@@ -3,7 +3,7 @@
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Inventory/Sniper2_Inventory_Group.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
-
+#include "Inventory/Sniper2_Inventory_HashIDs.h"
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 

@@ -29,24 +29,179 @@ enum Asura_Close_Reason {
     ASURA_CLOSE_ERROR_CHECKSUM = 9,
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x9B33, 16 bytes
 class Asura_Network_Buffer_Entry {
     friend class Asura_Network_Buffer;
 public:
-    Asura_Network_Buffer_Entry();
-    ~Asura_Network_Buffer_Entry();
-    void DeleteBuffer() { if (m_pcBuffer != NULL) { delete[] m_pcBuffer; } } // match: 0x010695D0
-    void RemoveEntry() { m_uSendTime = m_uBufferSize = 0u; m_pcBuffer = NULL; } // match: 0x01069A10
-    bool IsValid() const;
-    unsigned int GetSendTime() const;
-    unsigned int GetBufferSize() const;
-    const char *GetBuffer() const;
+
+    // match: 0x010693F0
+    Asura_Network_Buffer_Entry() : m_uSendTime(0u), m_pcBuffer(NULL), m_uBufferSize(0u) {
+    }
+
+    // match: 0x01069580
+    ~Asura_Network_Buffer_Entry() {
+        DeleteBuffer();
+    }
+    // match: 0x010695D0
+    void DeleteBuffer() {
+        if (m_pcBuffer != NULL) { delete[] m_pcBuffer; }
+    }
+    // match: 0x01069A10
+    void RemoveEntry() {
+        m_uSendTime = m_uBufferSize = 0u;
+        m_pcBuffer = NULL;
+    }
+
+    // match: 0x01069A70
+    bool IsValid() const {
+
+        ASURA_ASSERT(m_usSN == *(unsigned short*)m_pcBuffer, "Serial number does not match buffer; buffer possibly deleted?");
+
+        return m_uBufferSize != 0u && m_pcBuffer != NULL && *(unsigned short*)m_pcBuffer != 0u;
+    }
+
+    unsigned int GetSendTime() const { return m_uSendTime; } // match: 0x0103C8B0
+    unsigned int GetBufferSize() const { return m_uBufferSize; } // match: 0x0103C8F0
+    const char *GetBuffer() const { return m_pcBuffer; } // match: 0x0103C930
 private:
     /* 0x0000 */ unsigned int m_uSendTime;
     /* 0x0004 */ char *m_pcBuffer;
     /* 0x0008 */ unsigned int m_uBufferSize;
     /* 0x000C */ unsigned short m_usSN;
 };
+
+
+
+
 
 // pdbx: 0x9B47, 2068 bytes
 class Asura_Network_Buffer {
@@ -57,7 +212,21 @@ public:
     void RemoveMessage(unsigned short usSN);
     bool AddMessage(unsigned int uSendTime, char *pcMessage, unsigned int uMessageLength);
     const Asura_Network_Buffer_Entry *GetMessageA(unsigned int uIndex) const;
-    unsigned int GetNumberOfEntries() const;
+
+
+
+
+
+
+
+
+
+
+
+
+    unsigned int GetNumberOfEntries() const { return m_uNumberOfMessages; } // match: 0x0103C970
+
+
     // match: 0x01044E00
     float GetBufferUsage() const { return m_fCurrentBufferUsage; }
     float GetPeakBufferUsage(bool bReset) const;
@@ -72,6 +241,48 @@ private:
     /* 0x080C */ float m_fCurrentBufferUsage;
     /* 0x0810 */ mutable float m_fPeakBufferUsage;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x9BA0, 1 bytes
 class Asura_NetTransport_System {
     friend class Asura_NetConnection;
@@ -84,6 +295,7 @@ public:
         CCS_Connected = 4,
         NumClientConnectionStates = 5,
     };
+
     static bool IsInitialised() { return s_uInitialiseCount != 0u; } // match: 0x0106D7D0
     static bool IsGameNetworkingInitialised() { return s_pxMachineInfo != NULL; } // match: 0x01041D20
     static void Initialise();
@@ -124,28 +336,72 @@ public:
     static Asura_NetSocket *GetSocket();
     static void CloseSocket();
     static bool NeedToCloseSocketManually();
-    // match: 0x013FEDD0
-    static bool HasSocket() { return s_pxSocket != 0; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static bool HasSocket() { return s_pxSocket != 0; } // match: 0x013FEDD0
 #ifdef SetPort
 #undef SetPort
 #endif
     static void SetPort(unsigned short usPort) { s_usPort = usPort; s_bPortSetExternally = usPort != 0; } // match: 0x010ADA80
     static unsigned short GetPort() { return s_usPort; } // match: 0x0106BC90
-    // match: 0x013F92C0
-    // Asura_NetTransport_System::SetServerPort
-    static void SetServerPort(unsigned short uPort) { s_usServerPort = uPort; }
+
+    static void SetServerPort(unsigned short uPort) { s_usServerPort = uPort; } // match: 0x013F92C0
     static unsigned short GetServerPort();
     static void SetNetAdapter(int);
     static int GetNetAdapter();
+
+
+
+
+
+
     static unsigned int GetNetAdapterIP(int iAdapter) { return Platform_GetNetAdaptorIP(iAdapter); } // match: 0x0106BFA0
     static const char *GetNetAdapterIPStr(int iAdapter);
     static const wchar_t *GetNetAdapterIPWStr(int iAdapter);
+
+
+
     // match: 0x01037020
-    static const char *GetStringFromAddress(Asura_NetAddress xAddress, unsigned short usPort) { return Asura_NetworkUtilities::GetStringFromAddress(xAddress, usPort); }
-    static void GetAddressFromString(const char *szAddress, Asura_NetAddress *xAddress, unsigned short *pusPort) { Asura_NetworkUtilities::GetAddressFromString(szAddress, xAddress, pusPort); } // match: 0x010C83A0
+    static const char *GetStringFromAddress(Asura_NetAddress xAddress, unsigned short usPort) {
+        return Asura_NetworkUtilities::GetStringFromAddress(xAddress, usPort);
+    }
+
+    // match: 0x010C83A0
+    static void GetAddressFromString(const char *szAddress, Asura_NetAddress *xAddress, unsigned short *pusPort) {
+        Asura_NetworkUtilities::GetAddressFromString(szAddress, xAddress, pusPort);
+    }
     static void SetPassword(const char *szPassword);
-    static unsigned int GetPasswordHash();
-    static unsigned int GetMaxPlayersPerMachine();
+
+    static unsigned int GetPasswordHash() { return s_uPasswordHash; } // match: 0x0103AC10
+    static unsigned int GetMaxPlayersPerMachine() { return s_uMaxPlayersPerMachine; } // match: 0x0103AC50
     static void SetMaxPlayersPerMachine(unsigned int);
     static const void *GetSessionData();
     static unsigned int GetSessionDataSize();
@@ -157,10 +413,8 @@ public:
     static float GetTimeBetweenBandwidthCalculations() { return s_fTimeBetweenBandwidthCalculations; } // match: 0x0103D1A0
     static void SetTimeBetweenBandwidthCalculations(float fInterval);
     static unsigned int GetMaxNumberOfMachines() { return s_uMaxNumberOfMachines; } // match: 0x01041D60
-    // match: 0x010370A0
-    static unsigned int GetServerSessionID() { return s_uServerSessionID; }
-    // match: 0x010C5F50
-    static void SetServerSessionID(unsigned int uServerSessionID) { s_uServerSessionID = uServerSessionID; }
+    static unsigned int GetServerSessionID() { return s_uServerSessionID; } // match: 0x010370A0
+    static void SetServerSessionID(unsigned int uServerSessionID) { s_uServerSessionID = uServerSessionID; } // match: 0x010C5F50
     static void StartGame();
     static bool SendMessageToAddress(const void *pMessage, int iLength, Asura_NetAddress xAddress, bool bEncrypted);
     static bool SendMessageToAddressAndPort(const void *pMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort, bool bEncrypted);
@@ -171,7 +425,28 @@ public:
     static void BroadcastTestNetMsg(const void *pData, unsigned int uDataSize);
     static void ProcessTestNetMsg(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, unsigned int uDataLength);
     static unsigned short ComputeChecksum(const void *pData, int iLength);
-    static int GetPacketHeaderSize();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static int GetPacketHeaderSize() { return s_iPacketHeaderSize; } // match: 0x0103C160
     static unsigned int GetSendBPS();
     static unsigned int GetReceiveBPS();
     static unsigned int GetPeakSendBPS();
@@ -206,10 +481,47 @@ private:
     static void SendAsuraMessage(Asura_NetConnection *pxConnection, const Asura_Message *pxMessage);
     static bool Project_ShouldAddMessageToQueue(unsigned int uMsgID);
     static void UpdateBandwidthStats();
-    // match: 0x01036CB0
-    static void AddDirectSendBytes(unsigned int uBytes) { s_uDirectSendBytes += s_iPacketHeaderSize + uBytes; }
-    // match: 0x01067050
-    static void AddDirectReceivedBytes(unsigned int uBytes) { s_uDirectReceiveBytes += s_iPacketHeaderSize + uBytes; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static void AddDirectSendBytes(unsigned int uBytes) { s_uDirectSendBytes += s_iPacketHeaderSize + uBytes; } // match: 0x01036CB0
+    static void AddDirectReceivedBytes(unsigned int uBytes) { s_uDirectReceiveBytes += s_iPacketHeaderSize + uBytes; } // match: 0x01067050
     static bool GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc);
     static void HandleClientLatencies(const char *pcMessage, int iLength);
     static void SendLatenciesToClients();
@@ -311,318 +623,6 @@ private:
 
 
 
-// pdbx: 0x9A6A, 128 bytes
-class Asura_Network_SessionInfo {
-public:
-    Asura_Network_SessionInfo(Asura_NetAddress xAddress, unsigned short usHostPort, unsigned int uPing, unsigned int uServerSessionID, const void *pLobbyData, unsigned int uLobbyDataSize, const void *pPlatformData, unsigned int uPlatformDataSize, const void *pSessionData, unsigned int uSessionDataSize, const wchar_t *pszSessionName, unsigned char ucNumPlayers, unsigned char ucMaxPlayers);
-private:
-    Asura_Network_SessionInfo(const Asura_Network_SessionInfo &);
-public:
-    ~Asura_Network_SessionInfo();
-    // match: 0x01037D90
-    void SetHostQosPort(unsigned short usQosPort) { m_usHostQosPort = usQosPort; }
-    bool Platform_IsSameHost(Asura_Network_SessionInfo *pxSession);
-    void Refresh(unsigned int uPing, const void *pPlatformData, unsigned int uPlatformDataSize, const void *pSessionData, unsigned int uSessionDataSize, const wchar_t *pszSessionName, unsigned char ucNumPlayers, unsigned char ucMaxPlayers);
-    // match: 0x0107E590
-    Asura_NetAddress GetHostAddr() const { return m_xHostAddr; }
-    // match: 0x0107E5F0
-    unsigned short GetHostPort() const { return m_usHostPort; }
-    // match: 0x0107E630
-    unsigned short GetHostQosPort() const { return m_usHostQosPort; }
-    // match: 0x0107E670
-    unsigned int GetNumPlayers() const { return m_ucNumPlayers; }
-    // match: 0x0107E6B0
-    unsigned int GetMaxPlayers() const { return m_ucMaxPlayers; }
-    // match: 0x0107E6F0
-    const wchar_t *GetSessionName() const { return m_wszSessionName; }
-    // match: 0x0107E730
-    const void *GetSessionData() const { return m_pSessionData; }
-    // match: 0x0107E770
-    unsigned int GetSessionDataSize() const { return m_uSessionDataSize; }
-    // match: 0x0107E7B0
-    const void *GetPlatformData() const { return m_pPlatformData; }
-    // match: 0x0107E7F0
-    unsigned int GetPlatformDataSize() const { return m_uPlatformDataSize; }
-    // match: 0x0107E830
-    const void *GetLobbyData() const { return m_pLobbyData; }
-    // match: 0x0107E870
-    unsigned int GetLobbyDataSize() const { return m_uLobbyDataSize; }
-    // match: 0x0107E8B0
-    unsigned int GetPing() const { return m_uPing; }
-    // match: 0x0107E8F0
-    unsigned int GetServerSessionID() const { return m_uServerSessionID; }
-    // match: 0x0106D810
-    float GetLastUpdateTime() const { return m_fLastUpdateTime; }
-    void GetAddress(Asura_NetAddress *, unsigned short *) const;
-private:
-    Asura_Network_SessionInfo &operator=(Asura_Network_SessionInfo &);
-    /* 0x0000 */ Asura_NetAddress m_xHostAddr;
-    /* 0x0010 */ unsigned short m_usHostPort;
-    /* 0x0012 */ unsigned short m_usHostQosPort;
-    /* 0x0014 */ float m_fLastUpdateTime;
-    /* 0x0018 */ unsigned int m_uPing;
-    /* 0x001C */ unsigned int m_uServerSessionID;
-    /* 0x0020 */ void *m_pPlatformData;
-    /* 0x0024 */ unsigned int m_uPlatformDataSize;
-    /* 0x0028 */ void *m_pSessionData;
-    /* 0x002C */ unsigned int m_uSessionDataSize;
-    /* 0x0030 */ void *m_pLobbyData;
-    /* 0x0034 */ unsigned int m_uLobbyDataSize;
-    /* 0x0038 */ unsigned char m_ucNumPlayers;
-    /* 0x0039 */ unsigned char m_ucMaxPlayers;
-    /* 0x003A */ wchar_t m_wszSessionName[32];
-};
-// match: 0x0103C8B0
-inline unsigned int Asura_Network_Buffer_Entry::GetSendTime() const { return m_uSendTime; }
-// match: 0x0103C8F0
-inline unsigned int Asura_Network_Buffer_Entry::GetBufferSize() const { return m_uBufferSize; }
-// match: 0x0103C930
-inline const char *Asura_Network_Buffer_Entry::GetBuffer() const { return m_pcBuffer; }
-// match: 0x0103C970
-inline unsigned int Asura_Network_Buffer::GetNumberOfEntries() const { return m_uNumberOfMessages; }
-// match: 0x0103AC10
-inline unsigned int Asura_NetTransport_System::GetPasswordHash() { return s_uPasswordHash; }
-// match: 0x0103AC50
-inline unsigned int Asura_NetTransport_System::GetMaxPlayersPerMachine() { return s_uMaxPlayersPerMachine; }
-// match: 0x0103C160
-inline int Asura_NetTransport_System::GetPacketHeaderSize() { return s_iPacketHeaderSize; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -648,7 +648,7 @@ inline int Asura_NetTransport_System::GetPacketHeaderSize() { return s_iPacketHe
 class Asura_Network_MachineInfo {
 public:
 
-    Asura_Network_MachineInfo();
+    Asura_Network_MachineInfo() : m_pxConnectionHandle(NULL), m_uPing(999u), m_uPingTableEntry(0u), m_uTimeOfLastPing(0u) { m_fClearTimestamp = 0.0f; m_uSentBytes = 0u; m_uRecvBytes = 0u; m_uSentBPS = 0u; m_uRecvBPS = 0u; m_uPeakSentBPS = 0u; m_uPeakRecvBPS = 0u; m_uNumRetries = 0u; m_uNumAcks = 0u; } // match: 0x0106B830
     void SetConnectionHandle(Asura_NetConnection *pxConnection);
     void ClearConnection();
 
@@ -704,25 +704,25 @@ public:
         uSentBPS = m_uPeakSentBPS;
         uRecvBPS = m_uPeakRecvBPS;
     }
+    // match: 0x0106F700
+    void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv) {
+        float fTimeSinceLastClear = fCurrentTime - m_fClearTimestamp;
+        m_uSentBPS = Asura_Maths::FloatToInt(m_uSentBytes / fTimeSinceLastClear);
+        m_uRecvBPS = Asura_Maths::FloatToInt(m_uRecvBytes / fTimeSinceLastClear);
+        if (m_uSentBPS > m_uPeakSentBPS) {
 
-    void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv);
+            m_uPeakSentBPS = m_uSentBPS;
+        }
+        if (m_uRecvBPS > m_uPeakRecvBPS) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            m_uPeakRecvBPS = m_uRecvBPS;
+        }
+        uSent = m_uSentBytes;
+        uRecv = m_uRecvBytes;
+        m_uSentBytes = 0u;
+        m_uRecvBytes = 0u;
+        m_fClearTimestamp = fCurrentTime;
+    }
 
     // match: 0x0103C9B0
     void IncrementNumRetries() { ++m_uNumRetries; }
@@ -755,4 +755,143 @@ private:
     /* 0x0038 */ unsigned int m_uPeakRecvBPS;
     /* 0x003C */ unsigned int m_uNumRetries;
     /* 0x0040 */ unsigned int m_uNumAcks;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x9A6A, 128 bytes
+class Asura_Network_SessionInfo {
+public:
+    Asura_Network_SessionInfo(Asura_NetAddress xAddress, unsigned short usHostPort, unsigned int uPing, unsigned int uServerSessionID, const void *pLobbyData, unsigned int uLobbyDataSize, const void *pPlatformData, unsigned int uPlatformDataSize, const void *pSessionData, unsigned int uSessionDataSize, const wchar_t *pszSessionName, unsigned char ucNumPlayers, unsigned char ucMaxPlayers);
+private:
+    Asura_Network_SessionInfo(const Asura_Network_SessionInfo &);
+public:
+    ~Asura_Network_SessionInfo();
+
+
+    void SetHostQosPort(unsigned short usQosPort) { m_usHostQosPort = usQosPort; } // match: 0x01037D90
+    bool Platform_IsSameHost(Asura_Network_SessionInfo *pxSession);
+    void Refresh(unsigned int uPing, const void *pPlatformData, unsigned int uPlatformDataSize, const void *pSessionData, unsigned int uSessionDataSize, const wchar_t *pszSessionName, unsigned char ucNumPlayers, unsigned char ucMaxPlayers);
+
+
+
+
+
+
+
+
+
+    Asura_NetAddress GetHostAddr() const { return m_xHostAddr; } // match: 0x0107E590
+    unsigned short GetHostPort() const { return m_usHostPort; } // match: 0x0107E5F0
+    unsigned short GetHostQosPort() const { return m_usHostQosPort; } // match: 0x0107E630
+    unsigned int GetNumPlayers() const { return m_ucNumPlayers; } // match: 0x0107E670
+    unsigned int GetMaxPlayers() const { return m_ucMaxPlayers; } // match: 0x0107E6B0
+
+    const wchar_t *GetSessionName() const { return m_wszSessionName; } // match: 0x0107E6F0
+    const void *GetSessionData() const { return m_pSessionData; } // match: 0x0107E730
+    unsigned int GetSessionDataSize() const { return m_uSessionDataSize; } // match: 0x0107E770
+    const void *GetPlatformData() const { return m_pPlatformData; } // match: 0x0107E7B0
+    unsigned int GetPlatformDataSize() const { return m_uPlatformDataSize; } // match: 0x0107E7F0
+    const void *GetLobbyData() const { return m_pLobbyData; } // match: 0x0107E830
+    unsigned int GetLobbyDataSize() const { return m_uLobbyDataSize; } // match: 0x0107E870
+    unsigned int GetPing() const { return m_uPing; } // match: 0x0107E8B0
+    unsigned int GetServerSessionID() const { return m_uServerSessionID; } // match: 0x0107E8F0
+    float GetLastUpdateTime() const { return m_fLastUpdateTime; } // match: 0x0106D810
+    void GetAddress(Asura_NetAddress *, unsigned short *) const;
+private:
+    Asura_Network_SessionInfo &operator=(Asura_Network_SessionInfo &);
+    /* 0x0000 */ Asura_NetAddress m_xHostAddr;
+    /* 0x0010 */ unsigned short m_usHostPort;
+    /* 0x0012 */ unsigned short m_usHostQosPort;
+    /* 0x0014 */ float m_fLastUpdateTime;
+    /* 0x0018 */ unsigned int m_uPing;
+    /* 0x001C */ unsigned int m_uServerSessionID;
+    /* 0x0020 */ void *m_pPlatformData;
+    /* 0x0024 */ unsigned int m_uPlatformDataSize;
+    /* 0x0028 */ void *m_pSessionData;
+    /* 0x002C */ unsigned int m_uSessionDataSize;
+    /* 0x0030 */ void *m_pLobbyData;
+    /* 0x0034 */ unsigned int m_uLobbyDataSize;
+    /* 0x0038 */ unsigned char m_ucNumPlayers;
+    /* 0x0039 */ unsigned char m_ucMaxPlayers;
+    /* 0x003A */ wchar_t m_wszSessionName[32];
 };

@@ -25,43 +25,43 @@ const float fTan45 = 1.0f;
 const float fTanMinus45 = -1.0f;
 const float fTan10 = 0.17632698f;
 const float fTan20 = 0.36397023f;
-// vtable: 0x019B0EB0
-class TrigDegToRadTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigDegToRadTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0ED0
-class TrigRadToDegTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigRadToDegTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0EF0
-class TrigSineTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigSineTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F0C
-class TrigArcSineTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigArcSineTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F28
-class TrigCosTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigCosTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F34
-class TrigArcCosTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigArcCosTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F40
-class TrigTanTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigTanTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F4C
-class TrigArcTanTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigArcTanTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F58
-class TrigSinCosTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigSinCosTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F64
-class TrigSinCos2Test : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigSinCos2Test(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F70
-class TrigSquareRootTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigSquareRootTest(); protected: virtual void PerformTest(); };
-// vtable: 0x019B0F90
-class TrigInvSquareRootTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigInvSquareRootTest(); protected: virtual void PerformTest(); };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // match: 0x01347930
-void TrigDegToRadTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, DegToRad) // vtable: 0x019B0EB0 // data: 0x01E5B794 // match: 0x01350CF0
+{
     ASURA_UNITTEST_CHECK_FLOAT(Pi, 3.14159274f, fSMALLEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::DegToRad(0.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(Pi / 2.0f, Asura_Maths::DegToRad(90.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Pi, Asura_Maths::DegToRad(180.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Pi * 2.0f, Asura_Maths::DegToRad(360.0f), fEPSILON);
 }
-
 // match: 0x01347F20
-void TrigRadToDegTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, RadToDeg) // vtable: 0x019B0ED0 // data: 0x01E5B7B0 // match: 0x01350E40
+{
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::RadToDeg(0.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(90.0f, Asura_Maths::RadToDeg(Pi / 2.0f), fEPSILON);
 
@@ -73,9 +73,9 @@ void TrigRadToDegTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(180.0f, Asura_Maths::RadToDeg(Pi), 2.0f * fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(360.0f, Asura_Maths::RadToDeg(Pi * 2.0f), 4.0f * fEPSILON);
 }
-
 // match: 0x01348410
-void TrigSineTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, Sine) // vtable: 0x019B0EF0 // data: 0x01E5B7CC // match: 0x01350F90
+{
     ASURA_UNITTEST_CHECK_FLOAT(fSinZero, Asura_Maths::Sine(0.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fSin45, Asura_Maths::Sine(Asura_Maths::DegToRad(45.0f)), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fSin90, Asura_Maths::Sine(Asura_Maths::DegToRad(90.0f)), fEPSILON);
@@ -97,9 +97,9 @@ void TrigSineTest::PerformTest() {
 
     }
 }
-
 // match: 0x01349100
-void TrigArcSineTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, ArcSine) // vtable: 0x019B0F0C // data: 0x01E5B7E4 // match: 0x013510E0
+{
 
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::ArcSine(fSinZero), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(45.0f), Asura_Maths::ArcSine(fSin45), fEPSILON_3DP);
@@ -110,9 +110,9 @@ void TrigArcSineTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(0.0f), Asura_Maths::ArcSine(fSin360), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(-90.0f), Asura_Maths::ArcSine(fSinMinus90), fEPSILON);
 }
-
 // match: 0x01349AC0
-void TrigCosTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, Cos) // vtable: 0x019B0F28 // data: 0x01E5B7FC // match: 0x01351230
+{
     ASURA_UNITTEST_CHECK_FLOAT(fCosZero, Asura_Maths::Cosine(0.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fCos45, Asura_Maths::Cosine(Asura_Maths::DegToRad(45.0f)), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fCos90, Asura_Maths::Cosine(Asura_Maths::DegToRad(90.0f)), fEPSILON);
@@ -132,9 +132,9 @@ void TrigCosTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Cosine(fRandomFloat), Asura_Maths::Sine((Pi * 0.5f) + fRandomFloat), fEPSILON);
     }
 }
-
 // match: 0x0134A7A0
-void TrigArcCosTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, ArcCos) // vtable: 0x019B0F34 // data: 0x01E5B814 // match: 0x01351380
+{
 
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::ArcCosine(fCosZero), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(45.0f), Asura_Maths::ArcCosine(fCos45), fEPSILON_3DP);
@@ -146,8 +146,8 @@ void TrigArcCosTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(90.0f), Asura_Maths::ArcCosine(fCosMinus90), fEPSILON);
 }
 // match: 0x0134B170
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void TrigTanTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, Tan) // vtable: 0x019B0F40 // data: 0x01E5B82C // match: 0x013514D0
+{
     ASURA_UNITTEST_CHECK_FLOAT(fTanZero, Asura_Maths::Tangent(Asura_Maths::DegToRad(0.0f)), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fTan45, Asura_Maths::Tangent(Asura_Maths::DegToRad(45.0f)), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fTanMinus45, Asura_Maths::Tangent(Asura_Maths::DegToRad(-45.0f)), fEPSILON);
@@ -162,18 +162,18 @@ void TrigTanTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Tangent(fRandomFloat), -1.0f * Asura_Maths::Tangent(-1.0f * fRandomFloat), fEPSILON);
     }
 }
-
 // match: 0x0134B950
-void TrigArcTanTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, ArcTan) // vtable: 0x019B0F4C // data: 0x01E5B844 // match: 0x01351620
+{
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(0.0f), Asura_Maths::ArcTangent(fTanZero, 1.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(45.0f), Asura_Maths::ArcTangent(fTan45, 1.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(-45.0f), Asura_Maths::ArcTangent(fTanMinus45, 1.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(10.0f), Asura_Maths::ArcTangent(fTan10, 1.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(20.0f), Asura_Maths::ArcTangent(fTan20, 1.0f), fEPSILON);
 }
-
 // match: 0x0134BF90
-void TrigSinCosTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, SinCos) // vtable: 0x019B0F58 // data: 0x01E5B85C // match: 0x01351770
+{
     float fSin;
     float fCos;
     Asura_Maths::SinCos(0.0f, fSin, fCos);
@@ -208,10 +208,10 @@ void TrigSinCosTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(fSinMinus90, fSin, fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fCosMinus90, fCos, fEPSILON);
 }
-
 // match: 0x0134D390
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void TrigSinCos2Test::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, SinCos2) // vtable: 0x019B0F64 // data: 0x01E5B874 // match: 0x013518C0
+{
     float fSin0, fCos0;
     float fSin1, fCos1;
 
@@ -263,9 +263,9 @@ void TrigSinCos2Test::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(fSinMinus90, fSin1, fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(fCosMinus90, fCos1, fEPSILON);
 }
-
 // match: 0x0134FF10
-void TrigSquareRootTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, SquareRoot) // vtable: 0x019B0F70 // data: 0x01E5B88C // match: 0x01351A10
+{
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::Sqrt(0.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, Asura_Maths::Sqrt(1.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, Asura_Maths::Sqrt(4.0f), fSMALLEPSILON);
@@ -278,9 +278,9 @@ void TrigSquareRootTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(fRandomFloat, Asura_Maths::Sqrt(fRandomFloat * fRandomFloat), fEPSILON_3DP);
     }
 }
-
 // match: 0x01350730
-void TrigInvSquareRootTest::PerformTest() {
+ASURA_UNITTEST_TEST(Trig, InvSquareRoot) // vtable: 0x019B0F90 // data: 0x01E5B8A4 // match: 0x01351B60
+{
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, Asura_Maths::InvSqrt(1.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.5f, Asura_Maths::InvSqrt(4.0f), fSMALLEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f / 3.0f, Asura_Maths::InvSqrt(9.0f), fEPSILON);
@@ -291,63 +291,3 @@ void TrigInvSquareRootTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(1.0f / Asura_Maths::Sqrt(fRandomFloat), Asura_Maths::InvSqrt(fRandomFloat), fEPSILON_3DP);
     }
 }
-
-// match: 0x01350CF0
-TrigDegToRadTest::TrigDegToRadTest() : PARENT("Trig: DegToRad") {}
-// data: 0x01E5B794
-TrigDegToRadTest TrigDegToRadInstance;
-
-// match: 0x01350E40
-TrigRadToDegTest::TrigRadToDegTest() : PARENT("Trig: RadToDeg") {}
-// data: 0x01E5B7B0
-TrigRadToDegTest TrigRadToDegInstance;
-
-// match: 0x01350F90
-TrigSineTest::TrigSineTest() : PARENT("Trig: Sine") {}
-// data: 0x01E5B7CC
-TrigSineTest TrigSineInstance;
-
-// match: 0x013510E0
-TrigArcSineTest::TrigArcSineTest() : PARENT("Trig: ArcSine") {}
-// data: 0x01E5B7E4
-TrigArcSineTest TrigArcSineInstance;
-
-// match: 0x01351230
-TrigCosTest::TrigCosTest() : PARENT("Trig: Cos") {}
-// data: 0x01E5B7FC
-TrigCosTest TrigCosInstance;
-
-// match: 0x01351380
-TrigArcCosTest::TrigArcCosTest() : PARENT("Trig: ArcCos") {}
-// data: 0x01E5B814
-TrigArcCosTest TrigArcCosInstance;
-
-// match: 0x013514D0
-TrigTanTest::TrigTanTest() : PARENT("Trig: Tan") {}
-// data: 0x01E5B82C
-TrigTanTest TrigTanInstance;
-
-// match: 0x01351620
-TrigArcTanTest::TrigArcTanTest() : PARENT("Trig: ArcTan") {}
-// data: 0x01E5B844
-TrigArcTanTest TrigArcTanInstance;
-
-// match: 0x01351770
-TrigSinCosTest::TrigSinCosTest() : PARENT("Trig: SinCos") {}
-// data: 0x01E5B85C
-TrigSinCosTest TrigSinCosInstance;
-
-// match: 0x013518C0
-TrigSinCos2Test::TrigSinCos2Test() : PARENT("Trig: SinCos2") {}
-// data: 0x01E5B874
-TrigSinCos2Test TrigSinCos2Instance;
-
-// match: 0x01351A10
-TrigSquareRootTest::TrigSquareRootTest() : PARENT("Trig: SquareRoot") {}
-// data: 0x01E5B88C
-TrigSquareRootTest TrigSquareRootInstance;
-
-// match: 0x01351B60
-TrigInvSquareRootTest::TrigInvSquareRootTest() : PARENT("Trig: InvSquareRoot") {}
-// data: 0x01E5B8A4
-TrigInvSquareRootTest TrigInvSquareRootInstance;

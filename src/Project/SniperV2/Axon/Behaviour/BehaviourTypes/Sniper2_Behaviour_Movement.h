@@ -42,6 +42,13 @@ public:
     /* 0x0008 */ bool m_bValid;
 };
 
+// guess: Sniper2_Traverser_Type: continues Axon_Traverser_Type for the class below; its type record stands among those of Sniper2_Behaviour_Movement.obj
+// pdbx: 0x1741F, 4 bytes
+enum Sniper2_Traverser_Type {
+    SNIPER2_TRAVERSER_TYPE_ENVHOOK = 3,
+    NUM_SNIPER2_TRAVERSER_TYPES = 4,
+};
+
 // guess: Sniper2_LinkTraverser_EnvHook: out-of-line functions in Sniper2_Behaviour_Movement.cpp (14)
 // pdbx: 0x171E2, 40 bytes, vtable 0x019CA4AC
 // vtable: 0x019CA4AC

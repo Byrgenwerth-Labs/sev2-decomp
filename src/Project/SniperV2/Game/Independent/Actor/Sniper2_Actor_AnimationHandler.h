@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
 class Asura_Animation;
 class Asura_AnimationBlend;
 class Asura_AnimationController_Group;

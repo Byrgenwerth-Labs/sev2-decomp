@@ -3,7 +3,7 @@
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_HashedList.h"
 #include "Core/Sniper2_Enums.h"
-
+#include "Core/Sniper2_Game_Core.h"
 class Asura_Blueprint;
 class Asura_GUIMenu_Element_Image;
 template <typename T> class Asura_Hashed_List;

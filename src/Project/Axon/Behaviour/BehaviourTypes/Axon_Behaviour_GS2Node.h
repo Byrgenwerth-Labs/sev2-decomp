@@ -9,6 +9,18 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
+// guess: Axon_GS2_NodeExitConditions: its type record stands among enums of headers Axon_Brain.cpp reads;
+// it does not read Axon_BehaviourParams_GS2Node.h. HasNextGuidControl compares m_iExitConditions with 3
+// pdbx: 0x4840, 4 bytes
+enum Axon_GS2_NodeExitConditions {
+    AXON_GS2_NEC_NONE = 0,
+    AXON_GS2_NEC_TIMEOUT = 1,
+    AXON_GS2_NEC_ANIMS_FINISHED = 2,
+    AXON_GS2_NEC_NEXT_NODE_FREE = 3,
+    AXON_GS2_NEC_NUM_CORE_CONDITIONS = 4,
+    AXON_GS2_NEC_FIRST_PROJECT_SPECIFIC = 1000,
+};
+
 // vtable: 0x01A13270
 class Axon_Behaviour_GS2Node : public Axon_Behaviour_GS2Interface {
 public:

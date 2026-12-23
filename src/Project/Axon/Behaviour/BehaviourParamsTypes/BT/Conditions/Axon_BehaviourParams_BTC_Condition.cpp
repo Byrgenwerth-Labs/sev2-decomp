@@ -94,8 +94,8 @@ Axon_BehaviourParams_BTC_Condition::~Axon_BehaviourParams_BTC_Condition()
 bool Axon_BehaviourParams_BTC_Condition::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTC_CONDITION) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType); }
+
 // match: 0x01865260
-// stop: relocation CRC only: $LN base +2 (RTC descriptor labels: the target's $LN20..$LN34, ours $LN18..$LN32); bytes, referents and lines exact
 void Axon_BehaviourParams_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -214,9 +214,9 @@ void Axon_BehaviourParams_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream 
             m_xRHS.ForceValue(xConstant);
         }
     }
-
-
-
+    else if (uVersion == 0u)
+    { // RULE-EXCEPTION: R17, compiled-out block of version 0, the one version of the chain without code: the $LN labels count its else and its if, the lines 216..220 leave its gap and the CRC is exact only with it
+    }
 }
 // match: 0x018659E0
 void Axon_BehaviourParams_BTC_Condition::WriteToChunkStream(Asura_Chunk_Stream &xStream) const

@@ -35,38 +35,38 @@ Sniper2_ServerNode_GS2Node::~Sniper2_ServerNode_GS2Node()
 {
     s_xList.RemoveFromList(this);
 }
+
 // match: 0x01619AB0
-// stop: CRC: 2 $LN labels and 4 scopes short; an empty then-branch with the assert in its else (lines 62..68) plus a second else (after line 50 or 58) give the exact CRC, the place of the second not shown by the PDB
 void Sniper2_ServerNode_GS2Node::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
 
 
     unsigned int uVersion = xStream.PeekInt();
 
-    if (uVersion < uCURRENT_CHUNK_VERSION) {
-
-        Asura_ServerNode_GS2Node::ReadFromChunkStream(xStream);
-
-        return;
-    }
-    xStream >> uVersion;
-
-
-    if (GetClassification() == 80) {
-
-
+    if (uVersion < uCURRENT_CHUNK_VERSION)
+    {
         Asura_ServerNode_GS2Node::ReadFromChunkStream(xStream);
     }
+    else
+    {
+        xStream >> uVersion;
 
 
-    if (uVersion == uCURRENT_CHUNK_VERSION) {
+        if (GetClassification() == 80)
+        {
+
+            Asura_ServerNode_GS2Node::ReadFromChunkStream(xStream);
+        }
 
 
-        return;
+        if (uVersion == uCURRENT_CHUNK_VERSION)
+        { // RULE-EXCEPTION: R17, compiled-out body: the target jumps from this empty block past its else (the $LN labels and scope numbers count it, lines 62..65)
+        }
+        else
+        {
+            ASURA_ASSERTF(uVersion <= uCURRENT_CHUNK_VERSION, "Sniper2_ServerNode_GS2Node::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
+        }
     }
-    ASURA_ASSERTF(uVersion <= uCURRENT_CHUNK_VERSION, "Sniper2_ServerNode_GS2Node::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-
-
 }
 
 

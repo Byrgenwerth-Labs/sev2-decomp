@@ -433,6 +433,22 @@ static bool params_like(const SrcFile *f, u32 lp) {
     return false;
 }
 
+/* The line of f's text that holds offset off (allocated); *start gets its first offset. */
+static char *line_text(const SrcFile *f, size_t off, size_t *start) {
+    size_t from = off, to = off;
+    while (from > 0 && f->text[from - 1] != '\n' && f->text[from - 1] != '\r') from--;
+    while (f->text[to] && f->text[to] != '\n' && f->text[to] != '\r') to++;
+    if (start) *start = from;
+    return xstrndup(f->text + from, to - from);
+}
+
+char *rl_test_name(const SrcFile *f, u32 off) {
+    char *line = line_text(f, off, NULL);
+    char *name = srcdef_test_name(line);
+    free(line);
+    return name;
+}
+
 /* The definition after an annotation: the braces of a function or class body, or the ';' of a declaration. */
 static void annot_definition(Run *run, SrcFile *f, Annot *a) {
     static const char *const WHAT[] = {"function definition", "variable definition", "declaration", "class definition"};
@@ -481,6 +497,12 @@ static void annot_definition(Run *run, SrcFile *f, Annot *a) {
     if (lparen != NONE) {
         char *name = rl_qualified_name_before(f, lparen, a->def_tok);
         a->name = name;
+        char *test = a->kind == ANN_MATCH ? rl_test_name(f, rl_ctok(f, a->def_tok)->off) : NULL;
+        if (test) { /* a UnitTest macro line: the body below it is PerformTest's */
+            free(a->name);
+            a->name = xprintf("%sTest::PerformTest", test);
+            free(test);
+        }
     }
     if (!a->name) a->name = xstrdup("");
     switch (a->kind) {
@@ -576,15 +598,46 @@ static void both_marks(Run *run, SrcFile *f, const Annot *a) {
                "`// stop:` and `// pending:` on one annotation: pending marks exact bytes, stop a bound");
 }
 
+/* The addresses at the end of a UnitTest macro line (srcdef_test_addrs): its class's vtable, its instance and its
+ * constructor, which the macro defines on that line. */
+static void annot_test_line(Run *run, SrcFile *f, const char *line, const char *test, const SrcTestAddrs *ta, u32 l) {
+    static const u8 KIND[SRC_TEST_COUNT] = {ANN_VTABLE, ANN_DATA, ANN_MATCH};
+    static const char *const WORD[SRC_TEST_COUNT] = {"vtable:", "data:", "match:"};
+    for (int k = 0; k < SRC_TEST_COUNT; k++) {
+        if (!ta->va[k]) continue;
+        Annot a = {l, KIND[k], false, 0, false, false, false, l, NONE, NONE, NONE, l, NULL};
+        const char *at = line + ta->at[k];
+        char *addr = xstrndup(at, strcspn(at, " \t"));
+        annot_address(run, f, &a, addr, WORD[k]);
+        free(addr);
+        if (k == SRC_TEST_MATCH) {
+            const char *stop = srcdef_line_mark(line + ta->marks, "stop:");
+            const char *pending = srcdef_line_mark(line + ta->marks, "pending:");
+            if (stop) annot_mark(run, f, &a, stop, l);
+            if (pending) annot_mark(run, f, &a, pending, l);
+            both_marks(run, f, &a);
+            a.name = xprintf("%sTest::%sTest", test, test);
+        } else {
+            a.name = xprintf(k == SRC_TEST_DATA ? "%sInstance" : "%sTest", test);
+        }
+        vec_push(&f->annots, a);
+    }
+}
+
 /* A `// match:` comment at the end of a one-line definition's own line (srcdef_line_match), with the marks after its
- * address. */
+ * address, or the addresses at the end of a UnitTest macro line. */
 static void annot_line_end(Run *run, SrcFile *f, const Comment *c) {
-    size_t from = c->off, to = c->off;
-    while (from > 0 && f->text[from - 1] != '\n' && f->text[from - 1] != '\r') from--;
-    while (f->text[to] && f->text[to] != '\n' && f->text[to] != '\r') to++;
-    char *line = xstrndup(f->text + from, to - from);
+    size_t from = 0;
+    char *line = line_text(f, c->off, &from);
+    const char *bad = srcdef_line_end_error(line);
+    if (bad) rl_finding(run, f, c->line, "annot", RULES_ERROR, "%s", bad);
+    SrcTestAddrs ta;
+    char *test = !bad && srcdef_test_addrs(line, &ta) ? srcdef_test_name(line) : NULL;
     SrcLineMatch lm = {0};
-    if (srcdef_line_match(line, &lm) && lm.comment == c->off - from) {
+    if (test) {
+        annot_test_line(run, f, line, test, &ta, c->line);
+        free(test);
+    } else if (!bad && srcdef_line_match(line, &lm) && lm.comment == c->off - from) {
         Annot a = {c->line, ANN_MATCH, false, 0, false, false, false, 0, NONE, NONE, NONE, 0, NULL};
         char *addr = xstrndup(line + lm.comment, lm.marks - lm.comment);
         annot_address(run, f, &a, strstr(addr, "match:") + strlen("match:"), "match:");

@@ -455,27 +455,27 @@ private:
     /* 0x0081 */ bool m_bIsLeft;
 };
 
+// guess: Sniper2_Move_Cover_DoorSwitch and Sniper2_Move_Cover_RollOver: their type records stand between those of the
+// classes above and below, and the PDB lines leave this gap
+// pdbx: 0x24A81, 128 bytes
+class Sniper2_Move_Cover_DoorSwitch : public Sniper2_Move {
+public:
+    Sniper2_Move_Cover_DoorSwitch(Asura_Movement_System &);
+    virtual bool Start(const Asura_Msg_Move *);
+    virtual const char *GetName() const;
+    static unsigned int GetStaticHash();
+    typedef Sniper2_Move PARENT;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// pdbx: 0x24A82, 128 bytes
+class Sniper2_Move_Cover_RollOver : public Sniper2_Move {
+public:
+    Sniper2_Move_Cover_RollOver(Asura_Movement_System &);
+    virtual bool Start(const Asura_Msg_Move *);
+    virtual const char *GetName() const;
+    static unsigned int GetStaticHash();
+    typedef Sniper2_Move PARENT;
+};
 
 
 

@@ -1,8 +1,8 @@
 #pragma once
-
+#include "Core/Asura_Spline.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Apply.h"
 template <typename T> class Asura_Spline;
 class Asura_Vector_3;
-
 // guess: SNIPER2_BULLET_INTERPOLATOR_TYPE: read by 66 modules; narrowest common header (66 readers)
 // pdbx: 0xB11B, 4 bytes
 enum SNIPER2_BULLET_INTERPOLATOR_TYPE {

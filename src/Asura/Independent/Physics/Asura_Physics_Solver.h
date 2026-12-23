@@ -260,8 +260,8 @@ public:
 // pdbx: 0x17930, 256 bytes
 class Asura_Physics_Solver_ConeTwistConstraint {
 public:
+
     // match: 0x011368E0
-    // stop: temp layout: $T wrap (19 slots, frame +0x10)
     static void Solve(Asura_Physics_Solver_ConeTwistConstraint &xContact)
     {
         Asura_Physics_Solver_Body &xBodyA = *xContact.m_pxBodyA;

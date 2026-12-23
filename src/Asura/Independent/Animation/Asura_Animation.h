@@ -10,6 +10,7 @@
 #include "Core/Asura_Callback.h"
 #include "Rendering/Asura_Colour.h"
 #include "Animation/Asura_AnimationAttachment.h"
+#include "Animation/Asura_AnimationController_Animation.h"
 #ifdef PlaySound
 #undef PlaySound
 #endif
@@ -23,7 +24,6 @@ class Asura_Animation_BoneDataModifier;
 class Asura_Animation_IK_Solver;
 class Asura_Animation_SoundInstance;
 class Asura_Bounding_Box;
-
 class Asura_Hierarchy_Anim;
 class Asura_Hierarchy_Skin;
 class Asura_Hierarchy_Sound;

@@ -2,11 +2,11 @@
 
 #include "Collections/Deprecated/Asura_LinkList.h"
 #include "Rendering/Asura_Overlay_Quad.h"
-
+#include "Core/Asura_Multithread.h"
+#include "Core/Asura_Timers.h"
 class Asura_Mutex;
 class Asura_ProducerConsumerQueue;
 class Asura_String;
-
 
 
 

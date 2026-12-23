@@ -17,6 +17,7 @@ class Asura_Chunk_Stream;
 class Asura_CollisionMesh;
 class Asura_Matrix_3x3;
 #include "Core/Asura_MempoolFactory_Template.h"
+#include "Collections/Deprecated/Asura_List.h"
 class Asura_Physics_Island;
 class Asura_Physics_Island_RagdollNode;
 class Asura_Physics_MPR_Body;
@@ -33,7 +34,6 @@ class Asura_String;
 template <typename T> class Asura_TemplateHashTree;
 template <typename T> class Asura_TrackingHandlePool_Iterator;
 class Asura_Vector_3;
-
 
 
 
@@ -574,8 +574,8 @@ public:
     void ApplyImpulse(const Asura_AVector3 &);
 
 
-
     // match: 0x01110B20
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void ApplyImpulse(const Asura_AVector3 &xImpulse, const bool bIgnoreMass)
     {
         m_xPendingLinearImpulse += bIgnoreMass ? xImpulse : xImpulse * GetInvMass();

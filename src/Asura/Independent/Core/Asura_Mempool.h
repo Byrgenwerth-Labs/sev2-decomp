@@ -517,11 +517,13 @@ public:
     bool AllocatedThisMemory(const void *pMem) const
     {
         const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+
         Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
-        unsigned int uElementIndex;
-        while (pxNode != NULL) {
-            if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize) {
-                uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
+        while (pxNode != NULL)
+        {
+            if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize)
+            {
+                unsigned int uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
                 return uElementIndex < m_uNumElementsPerPool;
             }
 
@@ -530,8 +532,6 @@ public:
 
         return false;
     }
-
-
     // match: 0x00CD5700
     unsigned int GetSizeOfElement() const { return m_uElementSize; }
 private:
@@ -587,7 +587,7 @@ private:
 class Asura_ResizingMempool_ConstIterator {
 public:
 
-
+    // match: 0x0143D720
     Asura_ResizingMempool_ConstIterator(const Asura_ResizingMempool &xMemPool)
         : m_xMemPool(xMemPool), m_pxCurrentNode(xMemPool.m_pxHeadOfPoolList), m_uCurrentNodeIndex(0), m_pucCurrentElement(NULL), m_uCurrentElementIndexInPool(0), m_pucUsedNodeBitList(NULL)
     {
@@ -637,7 +637,7 @@ public:
         }
     }
 
-
+    // match: 0x0143D9C0
     ~Asura_ResizingMempool_ConstIterator() {
         if (m_pucUsedNodeBitList != NULL) {
 
@@ -645,12 +645,12 @@ public:
         }
     }
 
-
+    // match: 0x0143DA40
     bool Done() const {
         return m_pucCurrentElement == NULL;
     }
 
-
+    // match: 0x0143DA90
     bool Next() {
         m_pucCurrentElement = NULL;
         m_uCurrentElementIndexInPool++;

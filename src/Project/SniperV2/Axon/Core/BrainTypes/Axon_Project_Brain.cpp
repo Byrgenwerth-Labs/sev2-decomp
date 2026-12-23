@@ -918,9 +918,9 @@ void Axon_Project_Brain::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
         xStream << false;
     }
 }
+
 // match: 0x0144C1C0
-void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     Asura_Chunk_Stream_ReadHelper<1> xReadHelper(xStream);
     if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
 

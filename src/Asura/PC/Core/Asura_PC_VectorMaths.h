@@ -231,8 +231,8 @@ public:
 
 
     }
-    Asura_AVector3(const float fX, const float fY, const float fZ)
-    {
+    // match: 0x00B3C190
+    Asura_AVector3(const float fX, const float fY, const float fZ) {
 
 
 

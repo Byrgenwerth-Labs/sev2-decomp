@@ -1573,22 +1573,22 @@ unsigned int Asura_Decal_System::ClipPolyToPlane(Asura_Decal_Vertex *pxInVertice
 {
     unsigned int uNewVertexCount = 0;
 
-
-
     float fDot[9];
-    bool bAllNegative = true;
-    for (unsigned int u = 0; u < uNumberOfVertices; ++u)
+
     {
-        fDot[u] = (pxInVertices[u].m_xPosition * xPlaneNormal) + fPlaneConstant;
-        if (fDot[u] >= 0.0f) { bAllNegative = false; }
+        bool bAllNegative = true;
+        for (unsigned int u = 0; u < uNumberOfVertices; ++u)
+        {
+            fDot[u] = (pxInVertices[u].m_xPosition * xPlaneNormal) + fPlaneConstant;
+            if (fDot[u] >= 0.0f)
+            {
+                bAllNegative = false;
+            }
+        }
 
 
-
+        if (bAllNegative) return 0;
     }
-
-
-    if (bAllNegative) { return 0; }
-
 
     for (unsigned int u = 0; u < uNumberOfVertices; ++u)
     {
@@ -1761,7 +1761,7 @@ void Asura_Decal_System::RenderDebugInfo()
                 }
 
                 Asura_Render::CurrentStates.RequestZBufferEnabled(false);
-                for (unsigned int uFace = 0; uFace < pxDebugDecal->m_uNumFaces; ++uFace)
+                { for (unsigned int uFace = 0; uFace < pxDebugDecal->m_uNumFaces; ++uFace)
                 {
                     const DecalDebugInstance::Face *pxFace = &pxDebugDecal->m_pxFaces[uFace];
                     const Asura_AVector3 &xV0 = pxFace->m_xV0;
@@ -1837,7 +1837,7 @@ void Asura_Decal_System::RenderDebugInfo()
                             }
                         }
                     }
-                }
+                } }
                 Asura_Render::CurrentStates.RequestZBufferEnabled(true);
                 pxPrevDebugDecal = pxDebugDecal;
                 pxDebugDecal = pxDebugDecal->m_pxNext;

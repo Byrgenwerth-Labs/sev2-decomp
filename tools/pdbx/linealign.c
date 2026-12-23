@@ -176,7 +176,7 @@ static void scan_align_spans(const StrList *lines, const Tsv *f, const U32Map *v
                     SrcDef d;
                     bool is_ctor = srcdef_is_ctor_name(tcell(f, fr, "name"));
                     if (j < lines->len && !is_any_annot_line(lines->data[j]) &&
-                        srcdef_find(lines, &scopes, j, is_ctor, &d)) {
+                        (line_end ? srcdef_find_line_end : srcdef_find)(lines, &scopes, j, is_ctor, &d)) {
                         u32 open_line = d.open_line, close_line = d.close_line;
                         /* Walk upward over contiguous non-annotation `//` comment lines directly above `// match:`. */
                         u32 bstart = (u32)(i + 1);
