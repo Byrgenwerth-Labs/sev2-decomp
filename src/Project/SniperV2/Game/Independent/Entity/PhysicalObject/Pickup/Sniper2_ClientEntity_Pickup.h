@@ -11,7 +11,7 @@ class Asura_Message;
 class Sniper2_Message_Pickup_ClientUpdate;
 // vtable: 0x019E77A8
 // vtable: 0x019E7860
-// pdbx: 0x24BF9, 512 bytes
+// vtable: 0x019E78E8
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ClientEntity_Pickup : public Sniper2_ClientEntity_PhysicalObject, public Asura_ClientEntity_PickupObject {

@@ -315,7 +315,7 @@ public:
 private:
     static Asura_AVector3 GetInitialVector(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, const bool bSwept);
 };
-
+// data: 0x01992CD8
 const unsigned int uASURA_MAX_NUMBER_OF_SPHERES_IN_SPHEREGROUP = 4;
 
 // guess: Asura_Physics_CollisionData: the PDB does not name its header; this one declares its users

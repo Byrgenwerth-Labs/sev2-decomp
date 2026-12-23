@@ -7,7 +7,6 @@
 
 
 
-
 #include "Camera/Sniper2_Bullet_Camera.h"
 #include "Animation/Asura_Animation.h"
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
@@ -51,6 +50,7 @@
 #include "Rewards/Sniper2_Rewards_System.h"
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Sound/Asura_Sound_Event_System.h"
+// data: 0x01A0BEFC
 const float fSNIPER2_BULLETCAM_MIN_TIMESCALE = 1.0e-5f;
 // data: 0x01E68210
 static bool dvs_bProjectRenderPFXEnabled = false;
