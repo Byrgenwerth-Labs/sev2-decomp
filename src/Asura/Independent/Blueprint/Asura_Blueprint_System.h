@@ -615,3 +615,99 @@ protected:
     Asura_Blueprint_Type_ConstIterator *m_pxBPTypeIter;
     Asura_BlueprintType::BlueprintCollection::ConstIterator *m_pxBPIter;
 };
+
+// guess: the four iterators below belong to this header: in the PDB their type records directly follow
+// that of Asura_Blueprint_ConstIterator, the class above
+class Asura_Value;
+// pdbx: 0x1FA6, 32 bytes
+class Asura_Blueprint_Parameter_Iterator {
+    Asura_Blueprint_Parameter_Iterator(const Asura_Blueprint_Parameter_Iterator &);
+public:
+    Asura_Blueprint_Parameter_Iterator(const unsigned int, const unsigned int);
+    void Restart();
+    Asura_Parameter *GetCurrent() const;
+    bool Done() const;
+    void Next();
+    Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    unsigned int GetCurrentBlueprintTypeHash() const;
+    unsigned int GetBlueprintTypeHash() const;
+    unsigned int GetBlueprintHash() const;
+protected:
+    /* 0x0000 */ Asura_Blueprint_Iterator m_xBlueprintIterator;
+    /* 0x0014 */ unsigned int m_uBlueprintHash;
+    /* 0x0018 */ Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x001C */ int m_iCurrentParameterIndex;
+private:
+    Asura_Blueprint_Parameter_Iterator &operator=(const Asura_Blueprint_Parameter_Iterator &);
+};
+
+// pdbx: 0x1FBB, 32 bytes
+class Asura_Blueprint_Parameter_ConstIterator {
+    Asura_Blueprint_Parameter_ConstIterator(const Asura_Blueprint_Parameter_ConstIterator &);
+public:
+    Asura_Blueprint_Parameter_ConstIterator(const Asura_Blueprint *);
+    Asura_Blueprint_Parameter_ConstIterator(const unsigned int, const unsigned int);
+    void Restart();
+    const Asura_Parameter *GetCurrent() const;
+    bool Done() const;
+    void Next();
+    const Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    unsigned int GetCurrentBlueprintTypeHash() const;
+    unsigned int GetBlueprintTypeHash() const;
+    unsigned int GetBlueprintHash() const;
+protected:
+    /* 0x0000 */ Asura_Blueprint_ConstIterator m_xBlueprintIterator;
+    /* 0x0014 */ unsigned int m_uBlueprintHash;
+    /* 0x0018 */ const Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x001C */ int m_iCurrentParameterIndex;
+private:
+    Asura_Blueprint_Parameter_ConstIterator &operator=(const Asura_Blueprint_Parameter_ConstIterator &);
+};
+
+// pdbx: 0x1FD1, 16 bytes
+class Asura_Blueprint_UniqueParam_Iterator {
+    Asura_Blueprint_UniqueParam_Iterator(const Asura_Blueprint_UniqueParam_Iterator &);
+public:
+    Asura_Blueprint_UniqueParam_Iterator(Asura_Blueprint *);
+    Asura_Blueprint_UniqueParam_Iterator(const unsigned int, const unsigned int);
+    void Restart();
+    Asura_Parameter *GetCurrent() const;
+    unsigned int GetCurrentParameterHash() const;
+    bool GetCurrentParameterValue(Asura_Value &) const;
+    Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    bool Done() const;
+    void Next();
+protected:
+    /* 0x0000 */ Asura_Blueprint *m_pxStartBlueprint;
+    /* 0x0004 */ Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x0008 */ int m_iCurrentParameterIndex;
+    /* 0x000C */ unsigned int m_uCurrentParamHashID;
+private:
+    Asura_Blueprint_UniqueParam_Iterator &operator=(const Asura_Blueprint_UniqueParam_Iterator &);
+};
+
+// pdbx: 0x1FE5, 16 bytes
+class Asura_Blueprint_UniqueParam_ConstIterator {
+    Asura_Blueprint_UniqueParam_ConstIterator(const Asura_Blueprint_UniqueParam_ConstIterator &);
+public:
+    Asura_Blueprint_UniqueParam_ConstIterator(const Asura_Blueprint *);
+    Asura_Blueprint_UniqueParam_ConstIterator(const unsigned int, const unsigned int);
+    void Restart();
+    const Asura_Parameter *GetCurrent() const;
+    unsigned int GetCurrentParameterHash() const;
+    bool GetCurrentParameterValue(Asura_Value &) const;
+    const Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    bool Done() const;
+    void Next();
+protected:
+    /* 0x0000 */ const Asura_Blueprint *m_pxStartBlueprint;
+    /* 0x0004 */ const Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x0008 */ int m_iCurrentParameterIndex;
+    /* 0x000C */ unsigned int m_uCurrentParamHashID;
+private:
+    Asura_Blueprint_UniqueParam_ConstIterator &operator=(const Asura_Blueprint_UniqueParam_ConstIterator &);
+};
