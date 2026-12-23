@@ -10,6 +10,15 @@ class Asura_VolumeGroup;
 class Sniper2_ServerEntity_Actor;
 class Sniper2_ServerEntity_PhysicalObject;
 
+// guess: SNIPER2_MULTIDAMAGEVOLUME_TYPES: by its name; its type record stands among those of a unit that reads this header
+// pdbx: 0x15703, 4 bytes
+enum SNIPER2_MULTIDAMAGEVOLUME_TYPES {
+    SNIPER2_DAMAGEVOLUMETYPE_PLAYER = 0,
+    SNIPER2_DAMAGEVOLUMETYPE_ACTOR = 1,
+    NUM_SNIPER2_DAMAGEVOLUMETYPES = 2,
+    SNIPER2_DAMAGEVOLUMETYPE_INVALID = 2,
+};
+
 // vtable: 0x019DD550
 class Sniper2_ServerEntity_MultiDamageVolume : public Asura_ServerEntity_MultiDamageVolume {
 public:
