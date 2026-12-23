@@ -20,22 +20,22 @@
 #include "Animation/Asura_Hierarchy_Tween.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 #include "Animation/Asura_AnimationController_Group.h"
+// data: 0x01994174
 const float fTOTAL_TIME_IN_CONTACT_BEFORE_SLEEPING = 10.0f;
+// data: 0x01994178
 const float fTOTAL_TIME_MOTIONLESS_BEFORE_SLEEPING = 0.5f;
+// data: 0x01A2FBE0
 static float dvs_fRagdollAnimationInheritance = 0.2f;
+// data: 0x01A2FBE4
 static bool dbg_bInheritBoneVelocities = true;
+// data: 0x01A2FBE8
 static float dbg_fDefaultCollisionObjectDrag = 0.998f;
-
+// data: 0x01BD1754
 static unsigned int g_uDebugRenderCategory;
+// data: 0x01BD1758
 static Asura_Task_Queue<Asura_Physics_RagdollList> *g_pxRagdollUpdateTask;
+// data: 0x01BD175C
 static Asura_Physics_RagdollList *g_pxRagdollUpdateList;
-
-
-
-
-
-
-
 
 
 

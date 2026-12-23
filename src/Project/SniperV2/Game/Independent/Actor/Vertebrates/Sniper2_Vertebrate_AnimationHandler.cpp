@@ -48,93 +48,93 @@
 #include "Network/Sniper2_Player.h"
 #include "Physics/Asura_Physics_Ragdoll.h"
 #include "Rendering/Asura_Skin_Instance.h"
-
+// data: 0x01A39D14
 static float dbg_fIKBlendOutTime = 0.2f;
+// data: 0x01A39D18
 static float dbg_fWeaponGroupTweenTime = 0.2f;
+// data: 0x01A39D1C
 static float dbg_fAimTweenTime = 0.2f;
+// data: 0x01A39D20
 static float dbg_fEnterExitCoverHoldTweenTime = 0.15f;
+// data: 0x01A39D24
 static const char *szROOTLEGSFLINCHGROUPNAME = "LegsFlinchGroup";
+// data: 0x01A39D28
 static const char *szROOTARMSFLINCHGROUPNAME = "ArmsFlinchGroup";
+// data: 0x01A39D2C
 static const char *szROOTTORSOFLINCHGROUPNAME = "TorsoFlinchGroup";
+// data: 0x01A39D30
 static const char *szWEAPON_ACTIONS_GROUPNAME = "WeaponActionsGroup";
+// data: 0x01A39D34
 static const char *szTHROWING_GROUPNAME = "ThrowingGroup";
+// data: 0x01A39D38
 static float dvs_fCoverChangeTweenTime = 0.3f;
+// data: 0x01A39D3C
 static float dvs_fSlowStanceTweenTime = 0.35f;
+// data: 0x01A39D40
 static float dvs_fFastStanceTweenTime = 0.15f;
+// data: 0x01A39D44
 static float dvs_fRehitWeight = 0.3f;
+// data: 0x01A39D48
 static float dvs_fFiringWeight = 0.15f;
+// data: 0x01A39D4C
 static float dvs_fRootBoneMaxMovement = 0.5f;
+// data: 0x01A39D50
 static float dbg_fVelocityMultiplier = 0.3f;
+// data: 0x01A39D54
 static float dbg_fBaseRagdollTweenTime = 0.18f;
+// data: 0x01A39D58
 static float dbg_fRagdollTimescaleAdjustmentOffset = 0.1f;
+// data: 0x01A39D5C
 static float dbg_fRagdollNoTweenTimescale = 0.2f;
+// data: 0x01A39D60
 static float dbg_fRagdollFadeMoveDownDist = 1.0f;
 static float dgb_fRestFidgetTweenDuration = 0.5f;
+// data: 0x01A39D68
 static float dbg_fBankAnimsBlendRate = 3.0f;
+// data: 0x01A39D6C
 static float dbg_fWeaponStateChangeTweenTime = 0.1f;
+// data: 0x01A39D70
 static float dvs_aafStandardAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 10.0f }, { 4.0f, 0.0f, 4.0f, 8.0f }, { 4.0f, 4.0f, 0.0f, 1.0f }, { 4.0f, 4.0f, 4.0f, 0.0f } };
+// data: 0x01A39DB0
 static float dvs_aafFiringAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 10.0f }, { 4.0f, 0.0f, 4.0f, 8.0f }, { 10.0f, 10.0f, 0.0f, 1.0f }, { 10.0f, 10.0f, 10.0f, 0.0f } };
+// data: 0x01A39DF0
 static float dvs_aafSpecialistAccelerationRates[4][4] = { { 0.0f, 4.0f, 4.0f, 4.0f }, { 16.0f, 0.0f, 4.0f, 4.0f }, { 16.0f, 16.0f, 0.0f, 1.0f }, { 16.0f, 16.0f, 16.0f, 0.0f } };
+// data: 0x01A39E30
 static float dvs_aafAIStandardAccelerationRates[4][4] = { { 0.0f, 2.5f, 2.0f, 2.0f }, { 2.5f, 0.0f, 0.5f, 2.0f }, { 1.5f, 1.5f, 0.0f, 1.0f }, { 4.0f, 4.0f, 4.0f, 0.0f } };
+// data: 0x01A39E70
 static float dvs_aafAIFiringAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 2.0f }, { 4.0f, 0.0f, 4.0f, 2.0f }, { 2.0f, 1.0f, 0.0f, 1.0f }, { 10.0f, 10.0f, 10.0f, 0.0f } };
+// data: 0x01A39EB0
 static float dvs_aafAISpecialistAccelerationRates[4][4] = { { 0.0f, 4.0f, 4.0f, 4.0f }, { 16.0f, 0.0f, 4.0f, 4.0f }, { 16.0f, 16.0f, 0.0f, 1.0f }, { 16.0f, 16.0f, 16.0f, 0.0f } };
-static float dbg_fWeaponSwitchAnimsTweenDuration = 0.1f;
-static const char *szTRANSITION_MOVE_REGION_EXTENSION = "Region";
-static const char *szTRANSITION_MOVE_ANIM_EXTENSION = "Anim";
-static const char *szHIGH = ".High";
-
-static const unsigned short s_auExclusions[1] = { 0x8001 };
-static const char *const szPLAY_ARMS = ".PlayArmsReaction";
-static const char *const szPLAY_LEGS = ".PlayLegsReaction";
-static const char *const szPLAY_TORSO = ".PlayTorsoReaction";
-static const char *const szPLAY_HEAD = ".PlayHeadReaction";
-static const char *const szLEGFLINCH_USE_HITDIR = ".LegsUseHitDirection";
-static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
-static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
-static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
-static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
-
-
-
-
-
-
-
-
-
-
-
-
 
 // data: 0x01E68160
 static Asura_AVector3 g_xDownVector(0.0f, 1.0f, 0.0f);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static float dbg_fWeaponSwitchAnimsTweenDuration = 0.1f;
+// data: 0x01A39EF4
+static const char *szTRANSITION_MOVE_REGION_EXTENSION = "Region";
+// data: 0x01A39EF8
+static const char *szTRANSITION_MOVE_ANIM_EXTENSION = "Anim";
+// data: 0x01A39EFC
+static const char *szHIGH = ".High";
+// data: 0x01A09D54
+static const unsigned short s_auExclusions[1] = { 0x8001 };
+// data: 0x01A09D58
+static const char *const szPLAY_ARMS = ".PlayArmsReaction";
+// data: 0x01A09D5C
+static const char *const szPLAY_LEGS = ".PlayLegsReaction";
+// data: 0x01A09D60
+static const char *const szPLAY_TORSO = ".PlayTorsoReaction";
+// data: 0x01A09D64
+static const char *const szPLAY_HEAD = ".PlayHeadReaction";
+// data: 0x01A09D68
+static const char *const szLEGFLINCH_USE_HITDIR = ".LegsUseHitDirection";
+// data: 0x01A09D6C
+static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
+// data: 0x01A09D70
+static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
+// data: 0x01A09D74
+static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
+// data: 0x01A09D78
+static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
 
 
 
@@ -463,9 +463,9 @@ void Sniper2_Vertebrate_AnimationHandler::Initialise()
         m_fRestrictionDuration = pxBlueprint->GetParameterAsFloat(0x15BDDBFA, 0.0f);
 
         if (m_pxAnimation != NULL) {
+            // vtable: 0x01A0A0D4
             class InitiallyHiddenSkinElementEnumerator : public Asura_Blueprint_ParameterEnumerator_ByHash {
             public:
-
                 // match: 0x0174BBC0
                 InitiallyHiddenSkinElementEnumerator(Asura_Animation &xAnim) : m_xAnimation(xAnim) { }
                 // match: 0x0174BC30

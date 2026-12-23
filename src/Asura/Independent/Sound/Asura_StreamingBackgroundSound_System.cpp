@@ -13,7 +13,7 @@
 #include "Sound/Asura_Audio_Debug.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Volume/Asura_VolumeGroup.h"
-
+#include "Sound/Asura_Phonon.h"
 // data: 0x019A0518
 const float Asura_Active_SB_Sound::fAASBS_MAX_VOLUME_DELTA = 0.33f;
 

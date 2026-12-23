@@ -56,7 +56,7 @@ bool Sniper2_FrontEnd::s_bSniperDemo = false;
 
 // data: 0x01E66598
 static Asura_StringBuffer<64> s_x3DFrontEndLevelPath("Envs\\3D_FrontEnd\\3D_FrontEnd");
-
+// data: 0x019F0F04
 static const float g_fConnectionTimeoutDuration = 25.0f;
 
 static const char *szSNIPER2_LOADING_SCREEN_FILENAME = "GUIMenu\\loading.gui";

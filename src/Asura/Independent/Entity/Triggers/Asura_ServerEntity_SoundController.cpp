@@ -38,7 +38,7 @@
 
 
 
-
+// data: 0x01BA4550
 Asura_Hashed_List<Asura_ServerEntity_SoundController> Asura_ServerEntity_SoundController::s_xList(5, false);
 
 
