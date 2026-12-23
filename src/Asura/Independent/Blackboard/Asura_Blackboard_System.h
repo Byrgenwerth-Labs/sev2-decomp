@@ -93,6 +93,22 @@ private:
 };
 
 
+// guess: Asura_Blackboard_Template_Iterator: its type record directly follows that of Asura_Blackboard_System
+// pdbx: 0x1764, 20 bytes
+class Asura_Blackboard_Template_Iterator {
+    Asura_Blackboard_Template_Iterator(const Asura_Blackboard_Template_Iterator &);
+public:
+    Asura_Blackboard_Template_Iterator();
+    void Restart();
+    bool Done();
+    void Next();
+    Asura_Blackboard *GetCurrent();
+    unsigned int GetCurrentHash();
+private:
+    /* 0x0000 */ Asura_TemplateHashTree_Iterator<Asura_Blackboard *> m_xBBIter;
+    Asura_Blackboard_Template_Iterator &operator=(const Asura_Blackboard_Template_Iterator &);
+};
+
 class Asura_Blackboard_Fetcher {
 public:
     class Impl;
@@ -104,22 +120,6 @@ public:
     Asura_Blackboard_Fetcher(const Asura_FlowGraph_WIP &xFlowgraph);
     ~Asura_Blackboard_Fetcher();
     Asura_Blackboard_Fetcher &operator=(const Asura_Blackboard_Fetcher &xRHS);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

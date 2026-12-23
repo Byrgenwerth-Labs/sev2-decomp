@@ -4,6 +4,23 @@
 
 class Asura_Chunk_Stream;
 
+// guess: Axon_BT_DecoratorLoopMode and Axon_BT_DecoratorExitMode: their type records directly precede this class,
+// which has m_iLoopMode and m_iExitMode
+// pdbx: 0x7408, 4 bytes
+enum Axon_BT_DecoratorLoopMode {
+    AXON_BT_DLM_NUM_TIMES = 0,
+    AXON_BT_DLM_MAX_DURATION = 1,
+    AXON_BT_DLM_END_ENUM = 2,
+};
+
+// pdbx: 0x740A, 4 bytes
+enum Axon_BT_DecoratorExitMode {
+    AXON_BT_DEM_EXIT_ON_FAILURE = 0,
+    AXON_BT_DEM_EXIT_ON_SUCCESS = 1,
+    AXON_BT_DEM_EXIT_ON_NEITHER = 2,
+    AXON_BT_DEM_END_ENUM = 3,
+};
+
 // vtable: 0x01A20DE0
 class Axon_BehaviourParams_BTD_Loop : public Axon_BehaviourParams_BTD_Base {
 public:
