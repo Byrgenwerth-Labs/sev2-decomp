@@ -5930,8 +5930,8 @@ void Sniper2_ClientEntity_Actor::OnEntityDeactivate()
 
     Asura_ClientEntity_PhysicalObject::OnEntityDeactivate();
 }
+
 // match: 0x01561830
-// stop: relocation CRC: ucIgnore scopes 104 and 116, ours 102 and 114, and one $LN label short; an empty else gives the exact CRC but the line gap 6126..6145 does not show which if has it
 void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied) {
     bool bDontFlinch = false;
 
@@ -6125,22 +6125,22 @@ void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyT
                                 Asura_Decal_CreationParams xParams(xHit, pxOutput->m_xNormal, xProperties);
                                 Asura_Decal_System::AddDecal(xParams, true);
                             }
+                            else
+                            { // RULE-EXCEPTION: R17, compiled-out body: the Remastered PDB (2019) has this else on this line with an object decal in it; the $LN labels and scope numbers count it, the lines 6126..6145 leave its gap and the CRC is exact only with it
 
+
+
+
+
+
+
+
+
+
+
+                            }
                         }
                     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                 } else {
 
