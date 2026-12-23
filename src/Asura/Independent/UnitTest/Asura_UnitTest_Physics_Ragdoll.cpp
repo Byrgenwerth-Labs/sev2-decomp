@@ -145,16 +145,8 @@ static bool PhysicsRayIntersectsTri(const Asura_AVector3 &alpha, const Asura_AVe
     return true;
 }
 
-// match: 0x01395290
-inline Asura_PhysicsRayIntersectsTriTest::Asura_PhysicsRayIntersectsTriTest() : PARENT("Asura_Physics: RayIntersectsTri") { }
-#line 148
-// data: 0x01E5CA28
-Asura_PhysicsRayIntersectsTriTest Asura_PhysicsRayIntersectsTriInstance;
-
 // match: 0x01394A30
-// pending: R17 #line 149 stands in for the unit-test macro that put the constructor, the instance and PerformTest on line 148
-#line 149
-void Asura_PhysicsRayIntersectsTriTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_Physics, RayIntersectsTri) // vtable: 0x019B5FA0 // data: 0x01E5CA28 // match: 0x01395290
 {
     bool bFacingTowards;
     float fDistance;

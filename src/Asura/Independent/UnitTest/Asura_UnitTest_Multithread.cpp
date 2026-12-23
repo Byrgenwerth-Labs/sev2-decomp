@@ -58,19 +58,20 @@ static void AddNumbers(const void *)
     g_pxUnitTestSemaphore2->Signal();
 }
 
-// vtable: 0x019B5EBC
-class MutexAndSemaphoreMultithreadTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    // match: 0x013948E0
-    // MutexAndSemaphoreMultithreadTest::MutexAndSemaphoreMultithreadTest
-    MutexAndSemaphoreMultithreadTest() : PARENT("MutexAndSemaphore: Multithread") { }
-protected:
-    virtual void PerformTest();
-};
 
-// data: 0x01E5C9F8
-MutexAndSemaphoreMultithreadTest MutexAndSemaphoreMultithreadInstance;
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -78,8 +79,7 @@ MutexAndSemaphoreMultithreadTest MutexAndSemaphoreMultithreadInstance;
 
 
 // match: 0x013940F0
-
-void MutexAndSemaphoreMultithreadTest::PerformTest()
+ASURA_UNITTEST_TEST(MutexAndSemaphore, Multithread) // vtable: 0x019B5EBC // data: 0x01E5C9F8 // match: 0x013948E0
 {
 
     g_pxUnitTestMutex = new Asura_Mutex();

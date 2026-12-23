@@ -1794,8 +1794,8 @@ void Asura_AI_Navigation_System::DestroyNavigationFunctor(Asura_Navigation::Navi
 
 
 
+
 // match: 0x00B45640
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Navigation::NavigationFunctorParams *Asura_AI_Navigation_System::CreateNavigationFunctorParams(const int iType)
 {
 

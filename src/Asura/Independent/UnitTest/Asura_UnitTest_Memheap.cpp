@@ -103,12 +103,12 @@ private:
 
 
 
-// vtable: 0x019B5D88
-class MemHeapGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x01393FA0
-    MemHeapGeneralTestsTest() : PARENT("MemHeap: GeneralTests") {} protected: virtual void PerformTest(); };
-// data: 0x01E5C98C
-MemHeapGeneralTestsTest MemHeapGeneralTestsInstance;
+
+
+
+
+
+
 
 // data: 0x01E5C984
 static Asura_Memory_Page *g_pxMemPage = NULL;
@@ -128,11 +128,11 @@ static void *Asura_MemHeap_Test_Trim(unsigned int uSize)
     {
         return g_pxMemPage->TrimMemory(uSize);
     }
-    return NULL;
-}
+    return NULL; }
 // match: 0x01392170
 // stop: relocation CRC: six ucIgnore scopes 12, 31, 48, 65, 78, 95 (from solving the CRC), ours 1, 2, 3, 4, 4, 5 lower: one more per ASURA_UNITTEST_CHECK; no record shows the macro form
-void MemHeapGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(MemHeap, GeneralTests) // vtable: 0x019B5D88 // data: 0x01E5C98C // match: 0x01393FA0
+{
 
     int iHigh;
     int iLow;

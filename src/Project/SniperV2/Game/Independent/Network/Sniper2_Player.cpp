@@ -82,8 +82,8 @@ bool Sniper2_Player::s_bShowCam;
 bool Sniper2_Player::s_bConfirmedLoadout;
 // data: 0x01E66E94
 static bool dvs_bRenderPlayerLightValue;
-
 // match: 0x01680520
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Player::Sniper2_Player(unsigned short usClassification)
     : Asura_Entity(usClassification, ASURA_GUID_UNREGISTERED), Asura_Entity_Player(usClassification, ASURA_GUID_UNREGISTERED, false),
       m_bInitialised(false),

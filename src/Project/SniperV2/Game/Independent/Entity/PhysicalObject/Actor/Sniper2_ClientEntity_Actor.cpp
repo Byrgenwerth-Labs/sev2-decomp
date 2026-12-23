@@ -1068,8 +1068,8 @@ public:
         m_fNearestPickupDistance = fDist;
         m_pxNearestPickup = &xPickup;
     } };
+
 // match: 0x0154A4F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdatePickups() {
     if (!IsLocalPlayer() || m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED) {
 
@@ -3406,8 +3406,8 @@ bool Sniper2_ClientEntity_Actor::LOSTest(const Asura_LOS_InputData *pxInputData,
 
     return PARENT::LOSTest(pxInputData, pxOutputData);
 }
-
 // match: 0x01554CB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime) {
     PARENT::ReadFromClientCreateStream(xStream, fServerTime);
 
