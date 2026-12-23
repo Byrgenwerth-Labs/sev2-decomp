@@ -55,6 +55,7 @@ PDB nowhere).
 | `SIZE` | our section and the target's contribution differ in size (similarity as for `DIFF`) |
 | `MISSING` | a procedure (`gproc`, `lproc`) the PDB places in the module that the object does not hold |
 | `EXTRA` | a function of the object that the PDB has nowhere (or not unambiguously) |
+| `MERGED` | an `$initializer$` pointer the PDB does not have in the module, shown to be merged into another module's copy ([below](#merged-initializer-pointers)); the detail names that copy. It is not a `MATCH`: it counts nowhere and is not spliced, but it does not keep the unit from being complete |
 | `SHARED` | a function of the object whose kept copy the PDB places in another module (header inline functions, template instances, a function defined in the wrong unit): compared against that copy, the detail gives its status; it does not count for the unit |
 | `INSTANCE` | another `MATCH` instantiation of a claimed template definition, or another module's `MATCH` copy of a claimed header `static` (not the address its `// match:` names): reported separately, and it counts (`--gate` splices it, under the code rules of the definition's body) |
 
@@ -113,6 +114,23 @@ A global that has a copy in every object that includes a header (an internal-lin
 `LargeFloat`, whose name the PDB records in several modules), a function-local static's `$S<n>` guard word, and
 the compiler's `$initializer$` pointers cannot carry a `// data:` line (no definition in the unit names them, or
 the address differs per object): they count when they are `MATCH`, without one.
+
+<a id="merged-initializer-pointers"></a>
+**Merged initializer pointers.** cl puts the pointer to the dynamic initializer of a template's static
+(`X$initializer$`, in `.CRT$XCU`) in a COMDAT associated with the static's own, so the linker drops it with every copy
+of the static but the one it keeps; the initializer function stays in every module. The PDB then has the pointer in
+one module only, and every other object that has it shows an item without a counterpart. Such a pointer is `MERGED`
+when each step is shown, and stays `EXTRA`, with the step that fails in its detail, when one is not:
+
+- in the object, it is one address in a COMDAT associated with that of the static it is named after, a template's
+  static that the linker keeps any one copy of, and its relocation names that static's dynamic initializer;
+- that initializer is a function of this module and a `MATCH` in this unit;
+- the PDB has exactly one pointer of that name, a 4-byte contribution of another module, the one that also kept the
+  static, with the same characteristics, data CRC and relocation CRC as ours (the relocation CRC covers the symbol the
+  pointer names);
+- in the image, that address holds a relocated pointer to the keeping module's own initializer of the same static.
+
+A `$S<n>` guard word has no such proof and stays `EXTRA`.
 
 **Statics of a dropped function.** VC9 drops an unused static function but keeps those of its local statics that have
 an explicit initialiser (`static unsigned char ucIgnore = 0;`), and the PDB records them at module scope, without a

@@ -21,7 +21,7 @@ typedef struct {
 typedef struct {
     i32 mod;
     bool compiled;    /* a unit of src\ compiles to this module */
-    bool clean;       /* the unit had no EXTRA, no failed claim, no annotation error and no failed .rtc section */
+    bool clean;       /* the unit had no EXTRA (a MERGED pointer is none), no failed claim, no annotation error and no failed .rtc section */
 } ModState;
 
 struct Gate {

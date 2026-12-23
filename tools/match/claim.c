@@ -267,7 +267,7 @@ static void record_before(ClaimTracker *t, i32 ui, const Coff *obj, const UnitRe
     }
     for (size_t i = 0; i < r->ndata; i++) {
         const DataResult *d = &r->data[i];
-        if (!d->va || d->status == ST_EXTRA) continue;
+        if (!d->va || d->status == ST_EXTRA || d->status == ST_MERGED) continue;
         bool dins = false;
         u64 *s = umap_put(&ur->data, d->va, &dins);
         if (dins) *s = (u64)d->status + 1;

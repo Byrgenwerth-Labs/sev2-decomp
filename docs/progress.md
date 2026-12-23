@@ -28,7 +28,10 @@ it counts for the gate ([match.md](match.md), "The byte gate"), and only on a ga
 - **Measures:** `total_code`/`matched_code` sum the functions' sizes, `total_data`/`matched_data` the module's
   globals' and kept vtables' sizes, `total_functions`/`matched_functions` count them; `fuzzy_match_percent` is the code-weighted mean.
   A unit is **complete** when every function and global of its module counts and its unit compiled with no `EXTRA`
-  item, no failed claim or `.rtc` section and no annotation error; then `complete_code` and `complete_data` are its
+  item, no failed claim or `.rtc` section and no annotation error. A `MERGED` item is left out of this: an initializer
+  pointer of a template's static that the linker dropped from this module because it kept another module's copy, which
+  the tool shows from the object, the PDB and the image ([match.md](match.md#merged-initializer-pointers)); it counts
+  in no total. When a unit is complete, `complete_code` and `complete_data` are its
   totals and `complete_units` 1. The report's measures and each category's sum the units'.
 - **Sections:** `.text` (the code) and, when the module has globals, `.data` (all its data).
 - **Categories:** `asura` (Asura engine: `Asura/`), `game` (Sniper Elite V2: `Project/SniperV2/`), `axon`

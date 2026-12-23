@@ -1231,6 +1231,193 @@ static int test_shared_comdat_rtc(const char *base_dir) {
     return 0;
 }
 
+/* ---- the initializer pointers the linker merged ---------------------------------------------------------------- */
+
+typedef struct {
+    const char *var, *name;   /* the static: its symbol and its undecorated name */
+    const char *pdb_name;     /* the kept pointer's static in the PDB, NULL for no kept pointer */
+    int kept_mod;             /* the module of the kept pointer */
+    int kept_again;           /* a second pointer of that name */
+    int static_mod;           /* the module that kept the static */
+    const char *crc_symbol;   /* the symbol the kept pointer's relocation names, NULL for ours */
+    u32 image_target;         /* where the image's kept pointer points */
+    bool init_differs;        /* our dynamic initializer is not a MATCH */
+    bool not_comdat;          /* our pointer is not in a COMDAT */
+    bool other_target;        /* our pointer points at another function */
+    u8 selection;             /* the static's COMDAT selection */
+    bool bad_base_reloc;      /* the image has no base relocation at the kept pointer */
+} MergedCase;
+
+#define MERGED_CASE                                                                                                    \
+    {                                                                                                                  \
+        .var = "?s_xPool@?$Search@H@@2HA", .name = "Search<int>::s_xPool", .pdb_name = "Search<int>::s_xPool",         \
+        .kept_mod = 1, .static_mod = 1, .image_target = 0x401200, .selection = COFF_COMDAT_ANY                         \
+    }
+
+/* The verdict of an object whose pointer (0x401800 is the kept one) the PDB does not have in module 0. A `$S1` guard
+ * word stands beside it, which stays EXTRA in every case. */
+static int merged_case(const char *base_dir, const MergedCase *mc, Status want, const char *why) {
+    char *dir = path_join(base_dir, "merged");
+    REQUIRE(fs_mkdirs(dir));
+    static u8 code[2] = {0x90, 0xC3}, other_code[1] = {0xC3}, zero[4];
+    static u8 img[IMG_SIZE], aux[36];
+    build_image(img);
+    u8 *t = img + 0x200;
+    t[0x000] = mc->init_differs ? 0xCC : 0x90; /* module 0's dynamic initializer */
+    t[0x001] = 0xC3;
+    t[0x100] = 0xC3; /* a function of module 0 */
+    t[0x200] = 0x90; /* module 1's dynamic initializer */
+    t[0x201] = 0xC3;
+    t[0x300] = 0xC3; /* a function of module 1 */
+    put32(t + 0x800, mc->image_target);
+
+    char *init = xprintf("??__E%s@@YAXXZ", mc->var);
+    char *pointer = xprintf("?s_xPool$initializer$%s0P6AXXZA", mc->var + strlen("?s_xPool"));
+    /* "...@@2HA": the pointer's type replaces the static's */
+    char *tail = strstr(pointer, "2HA");
+    REQUIRE(tail);
+    memmove(tail, tail + 3, strlen(tail + 3) + 1);
+
+    CoffReloc rel = {0, mc->other_target ? 1 : 0, COFF_REL_I386_DIR32};
+    CoffSection secs[5] = {
+        {.name = ".text", .raw_size = 2, .characteristics = 0x60501020u, .data = code},
+        {.name = ".text", .raw_size = 1, .characteristics = 0x60501020u, .data = other_code},
+        {.name = ".bss", .raw_size = 4, .characteristics = 0xC0301080u},
+        {.name = ".CRT$XCU",
+         .raw_size = 4,
+         .nrelocs = 1,
+         .characteristics = mc->not_comdat ? 0x40300040u : 0x40301040u,
+         .data = zero,
+         .relocs = &rel},
+        {.name = ".bss", .raw_size = 4, .characteristics = 0xC0300080u},
+    };
+    CoffSymbol syms[7] = {
+        {.name = init, .section = 1, .type = 0x20, .storage_class = COFF_CLASS_STATIC},
+        {.name = "?Other@@YAXXZ", .section = 2, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = ".bss",
+         .section = 3,
+         .storage_class = COFF_CLASS_STATIC,
+         .aux_kind = COFF_AUX_SECTION,
+         .section_def = {.length = 4, .selection = mc->selection}},
+        {.name = (char *)mc->var, .section = 3, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = ".CRT$XCU",
+         .section = 4,
+         .storage_class = COFF_CLASS_STATIC,
+         .naux = 2,
+         .aux = aux,
+         .aux_kind = COFF_AUX_SECTION,
+         .section_def = {.length = 4, .nrelocs = 1, .number = 3, .selection = COFF_COMDAT_ASSOCIATIVE}},
+        {.name = pointer, .section = 4, .storage_class = COFF_CLASS_STATIC},
+        {.name = "?$S1@?1??Other@@YAXXZ@4IA", .section = 5, .storage_class = COFF_CLASS_STATIC},
+    };
+    Coff obj = {.sections = secs, .nsections = 5, .symbols = syms, .nsymbols = 7};
+    memset(aux, 0, sizeof aux);
+    put32(aux + 18, contrib_reloc_crc(&obj, 4, NULL));
+    const char *names[1] = {mc->crc_symbol};
+    u32 rcrc = contrib_reloc_crc(&obj, 4, mc->crc_symbol ? names : NULL);
+
+    REQUIRE(write_table(dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:/m.cpp\tC:/\t-Od\n"
+                        "1\tother.obj\tC:/other.cpp\tC:/\t-Od\n2\tthird.obj\tC:/third.cpp\tC:/\t-Od\n"));
+    char *funcs = xprintf("# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"
+                          "0x00401000\t2\t2\tlproc\t`dynamic initializer for '%s''\t\t0\tm.obj\n"
+                          "0x00401100\t1\t1\tgproc\tOther\t?Other@@YAXXZ\t0\tm.obj\n"
+                          "0x00401200\t2\t2\tlproc\t`dynamic initializer for '%s''\t\t1\tother.obj\n"
+                          "0x00401300\t1\t1\tgproc\tFar\t?Far@@YAXXZ\t1\tother.obj\n",
+                          mc->name, mc->name);
+    REQUIRE(write_table(dir, "functions.tsv", funcs));
+    char *pubs = xprintf("# va\tname\n0x00401100\t?Other@@YAXXZ\n0x00401300\t?Far@@YAXXZ\n0x00401900\t%s\n", mc->var);
+    REQUIRE(write_table(dir, "publics.tsv", pubs));
+    StrBuf globals = {0}, contribs = {0};
+    sb_puts(&globals, "# va\tkind\tname\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\n");
+    sb_printf(&globals, "0x00401900\tgdata\t%s\tint\t-1\t\t4\t%d\n", mc->name, mc->static_mod);
+    sb_puts(&contribs, "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n");
+    for (int i = 0; mc->pdb_name && i < 1 + mc->kept_again; i++) {
+        int mod = mc->kept_mod + i;
+        sb_printf(&globals, "0x%08X\tldata\t%s$initializer$\tvoid (__cdecl *)()\t%d\t\t4\t%d\n", 0x401800 + 4 * i,
+                  mc->pdb_name, mod, mod);
+        sb_printf(&contribs, "0x%08X\t4\t%d\t0x40301040\t0x00000000\t0x%08X\n", 0x401800 + 4 * i, mod, rcrc);
+    }
+    sb_printf(&contribs, "0x00401900\t4\t%d\t0xC0301080\t0x00000000\t0x00000000\n", mc->static_mod);
+    REQUIRE(write_table(dir, "globals.tsv", sb_cstr(&globals)));
+    REQUIRE(write_table(dir, "contribs.tsv", sb_cstr(&contribs)));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "merged.exe"));
+    c.have_pe = true;
+    static u32 rels[1];
+    rels[0] = 0x1800;
+    c.relocs.rvas = rels;
+    c.relocs.count = mc->bad_base_reloc ? 0 : 1;
+    c.dis = dis_open();
+
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    const DataResult *ptr = NULL, *guard = NULL;
+    for (size_t i = 0; i < r.ndata; i++) {
+        if (r.data[i].section == 4) ptr = &r.data[i];
+        if (r.data[i].section == 5) guard = &r.data[i];
+    }
+    REQUIRE(ptr && ptr->detail);
+    CHECK_STR(status_name(ptr->status), status_name(want));
+    CHECK(!ptr->has_target && !ptr->auto_count); /* never spliced or counted */
+    CHECK(strstr(ptr->detail, why) != NULL);
+    if (!strstr(ptr->detail, why)) fprintf(stderr, "wanted \"%s\" in \"%s\"\n", why, ptr->detail);
+    CHECK(guard && guard->status == ST_EXTRA && !strstr(guard->detail, "merged"));
+    CHECK_U64(r.global_counts[ST_MERGED], want == ST_MERGED);
+    CHECK_U64(r.global_counts[ST_EXTRA], want == ST_MERGED ? 1 : 2);
+    unit_result_free(&r);
+
+    dis_close(c.dis);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    sb_free(&globals);
+    sb_free(&contribs);
+    free(funcs);
+    free(pubs);
+    free(init);
+    free(pointer);
+    free(dir);
+    return 0;
+}
+
+static int test_merged_pointers(const char *dir) {
+    MergedCase ok = MERGED_CASE, mc = ok;
+    if (merged_case(dir, &mc, ST_MERGED, "the linker kept other.obj's copy, 0x00401800")) return 1;
+
+    mc = ok, mc.pdb_name = NULL;
+    if (merged_case(dir, &mc, ST_EXTRA, "the PDB has 0 pointers of that name")) return 1;
+    mc = ok, mc.kept_again = 1;
+    if (merged_case(dir, &mc, ST_EXTRA, "the PDB has 2 pointers of that name")) return 1;
+    mc = ok, mc.pdb_name = "Search<char>::s_xPool"; /* another instance's */
+    if (merged_case(dir, &mc, ST_EXTRA, "the PDB has 0 pointers of that name")) return 1;
+    mc = ok, mc.crc_symbol = "??__E?s_xPool@?$Search@D@@2HA@@YAXXZ"; /* the same name, another symbol */
+    if (merged_case(dir, &mc, ST_EXTRA, "do not show the same relocation as ours")) return 1;
+    mc = ok, mc.static_mod = 2;
+    if (merged_case(dir, &mc, ST_EXTRA, "is not the one that kept its static")) return 1;
+    mc = ok, mc.init_differs = true;
+    if (merged_case(dir, &mc, ST_EXTRA, "the dynamic initializer, is DIFF in this unit")) return 1;
+    mc = ok, mc.other_target = true;
+    if (merged_case(dir, &mc, ST_EXTRA, "its target is not the dynamic initializer of its static")) return 1;
+    mc = ok, mc.image_target = 0x401300;
+    if (merged_case(dir, &mc, ST_EXTRA, "does not point at its module's dynamic initializer")) return 1;
+    mc = ok, mc.image_target = 0x401000; /* ours, not the keeping module's */
+    if (merged_case(dir, &mc, ST_EXTRA, "does not point at its module's dynamic initializer")) return 1;
+    mc = ok, mc.bad_base_reloc = true;
+    if (merged_case(dir, &mc, ST_EXTRA, "does not point at its module's dynamic initializer")) return 1;
+    mc = ok, mc.not_comdat = true;
+    if (merged_case(dir, &mc, ST_EXTRA, "it is not in a COMDAT associated with its static's")) return 1;
+    mc = ok, mc.selection = COFF_COMDAT_NODUPLICATES;
+    if (merged_case(dir, &mc, ST_EXTRA, "is not one the linker keeps any one copy of")) return 1;
+    mc = ok, mc.var = "?s_xPool@Search@@2HA", mc.name = mc.pdb_name = "Search::s_xPool"; /* no template */
+    if (merged_case(dir, &mc, ST_EXTRA, "it is not the pointer of a template's static")) return 1;
+    return 0;
+}
+
 /* ---- Item 3: __LINE__Var of a PCH header inline function carries the PCH source path's hash -------------------- */
 
 static int test_pch_linevar_hash(const char *base_dir) {
@@ -4783,6 +4970,7 @@ static int run_tests(int argc, char **argv) {
     if (test_header_static_copies(dir)) return 1;
     if (test_guard_and_sehtable(dir)) return 1;
     if (test_shared_comdat_rtc(dir)) return 1;
+    if (test_merged_pointers(dir)) return 1;
     if (test_pch_linevar_hash(dir)) return 1;
     if (test_ilt_import_and_recursive_call(dir)) return 1;
     if (test_crc_diagnostics_and_disasm_strings(dir)) return 1;
