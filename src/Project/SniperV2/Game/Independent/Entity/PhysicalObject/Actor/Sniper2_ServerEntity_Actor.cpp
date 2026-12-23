@@ -2145,8 +2145,8 @@ bool Sniper2_ServerEntity_Actor::IsBaseOrDerivativeOf(unsigned short usClassific
 {
     return usClassification == SNIPER2_ENTITYCLASS_ACTOR ? true : PARENT::IsBaseOrDerivativeOf(usClassification);
 }
+
 // match: 0x0157FC10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_Actor::GetProperty
 bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const {
     switch (uProperty) {

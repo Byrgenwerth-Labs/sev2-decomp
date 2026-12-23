@@ -523,8 +523,8 @@ void Axon_Brain::PrintAllocationData()
         OutputBehaviourMempoolContents(*s_pxLargeBehaviourMempool);
     }
 }
+
 // match: 0x01877590
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Brain::PrintBehaviourSizes() {
     Asura_Collection_LinkedList<BehaviourData> xBehavioursBySize;
 
