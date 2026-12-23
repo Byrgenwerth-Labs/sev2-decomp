@@ -153,56 +153,56 @@ void Asura_GUIMenu_Element_Image::SetTexture(int iTextureID)
 // Asura_GUIMenu_Element_Image::SetTexture
 void Asura_GUIMenu_Element_Image::SetTexture(const Asura_String &xTextureName, bool bFromASR)
 {
-    if (!xTextureName.IsNull()) {
-        if (!xTextureName.IsBlank()) {
-            Asura_String xTexName;
+    if (!xTextureName.IsNull() && !xTextureName.IsBlank())
+    {
+        Asura_String xTexName;
 
-            if (!bFromASR) {
-                xTexName = "\\GUI\\";
-            }
-            xTexName += xTextureName;
-
-
+        if (!bFromASR) {
+            xTexName = "\\GUI\\";
+        }
+        xTexName += xTextureName;
 
 
 
-            m_iTextureID = Asura_Texture_Management::GetIndexFromHashID(xTexName.GetHash_IgnoreExtension());
 
-            if (m_iTextureID == -1) {
 
-                m_iTextureID = Asura_Texture_Management::AddTexture(xTexName, NULL);
+        m_iTextureID = Asura_Texture_Management::GetIndexFromHashID(xTexName.GetHash_IgnoreExtension());
 
-                if (m_iTextureID != -1) {
+        if (m_iTextureID == -1) {
 
-                    if (m_bDoNotTileTexture) {
+            m_iTextureID = Asura_Texture_Management::AddTexture(xTexName, NULL);
 
-                        Asura_Texture_Management::SetTextureFlags(m_iTextureID, 24616);
+            if (m_iTextureID != -1) {
 
-                    } else {
+                if (m_bDoNotTileTexture) {
 
-                        Asura_Texture_Management::SetTextureFlags(m_iTextureID, 25640);
-                    }
+                    Asura_Texture_Management::SetTextureFlags(m_iTextureID, 24616);
+
+                } else {
+
+                    Asura_Texture_Management::SetTextureFlags(m_iTextureID, 25640);
                 }
             }
-
-
-
-
-
-
-            m_xTextureName = xTexName;
-
-
-            m_uHashTextureName = Asura_GetHashID_IgnoreExtension(xTexName.GetString());
-
-            return;
         }
+
+
+
+
+
+
+        m_xTextureName = xTexName;
+
+
+        m_uHashTextureName = Asura_GetHashID_IgnoreExtension(xTexName.GetString());
+
     }
-    SetTexture(-1);
-    m_xTextureName = xTextureName;
+    else
+    {
+        SetTexture(-1);
+        m_xTextureName = xTextureName;
 
-    m_uHashTextureName = 0u;
-
+        m_uHashTextureName = 0u;
+    }
 }
 
 
@@ -1558,12 +1558,12 @@ void Asura_GUIMenu_Element_Image::ImagePopulationOldCallback(const wchar_t *wszO
 void Asura_GUIMenu_Element_Image::ImagePopulationCallback(const Asura_GUIMenu_ImageDesc &xImageDesc)
 {
     Asura_GUIMenu_Root *pxPopulationObject;
-    Asura_GUIMenu_Element_Image *pxImageElement;
-    int iTextureID;
+
+
     pxPopulationObject = Asura_GUIMenu_Root::GetPopulationObject();
     if (pxPopulationObject->GetType() == 1001) {
-        pxImageElement = static_cast<Asura_GUIMenu_Element_Image *>(pxPopulationObject);
-        iTextureID = xImageDesc.GetTextureID();
+        Asura_GUIMenu_Element_Image *pxImageElement = static_cast<Asura_GUIMenu_Element_Image *>(pxPopulationObject);
+        int iTextureID = xImageDesc.GetTextureID();
         if (iTextureID != -2) {
 
             pxImageElement->SetTexture(iTextureID);

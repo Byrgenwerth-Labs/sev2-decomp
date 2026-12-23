@@ -1,11 +1,9 @@
 #pragma once
 
 #include "Core/Resources/Asura_Resource_System.h"
-
 template <typename T, typename TKey, int NLog2Buckets> class Asura_ResourceSet;
 template <typename T, typename TKey, int NLog2Buckets> class Asura_ResourceSet_Iterator;
 template <typename T, typename TKey, int NLog2Buckets> class Asura_ResourceSet_ConstIterator;
-
 struct Asura_ResourceSet_EfficencyReport {
     unsigned int m_uLargestBucketSize;
     unsigned int m_uSmallestBucketSize;
@@ -20,19 +18,21 @@ struct Asura_ResourceSet_EfficencyReport {
     unsigned int m_uAvgBucketSize;
 };
 // vtable: 0x0191EDAC
-template <typename T, typename TKey, int NLog2Buckets>
-class Asura_ResourceSet : private Asura_ResourceSet_Base {
+// vtable: 0x0195FB38
+// vtable: 0x01967EFC
+// vtable: 0x0199C64C
+// vtable: 0x0199C678
+// vtable: 0x0199C6B0
+// vtable: 0x0199C6E4
+template <typename T, typename TKey, int NLog2Buckets> class Asura_ResourceSet : private Asura_ResourceSet_Base {
     friend class Asura_ResourceSet_Iterator<T, TKey, NLog2Buckets>;
     friend class Asura_ResourceSet_ConstIterator<T, TKey, NLog2Buckets>;
-
     typedef Asura_ResourceSet_ConstIterator<T, TKey, NLog2Buckets> ConstIterator;
     typedef Asura_ResourceSet_Iterator<T, TKey, NLog2Buckets> Iterator;
-
     enum {
         LOG2_NUM_BUCKETS = NLog2Buckets,
         NUM_BUCKETS = 1 << NLog2Buckets
     };
-
 public:
     // match: 0x00CA3F60
     Asura_ResourceSet(const char *pName) : Asura_ResourceSet_Base(pName) { }

@@ -1048,10 +1048,10 @@ void Asura_GUIMenu_Element_Text::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 
             unsigned int uCharCount;
             xStream >> uCharCount;
-
+            unsigned int u;
             wszName[0] = 0;
 
-            for (unsigned int u = 0; u < uCharCount; u++) {
+            for (u = 0; u < uCharCount; u++) {
 
                 xStream >> wszName[u];
                 wszName[u + 1] = 0;
@@ -1365,9 +1365,10 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
 {
     unsigned int u;
     unsigned int uModifierCount = GetModifierCount();
+    unsigned int uModifierState;
+    Asura_GUIMenu_Modifier *pxMod;
     for (u = 0; u < uModifierCount; u++) {
-        unsigned int uModifierState;
-        Asura_GUIMenu_Modifier *pxMod = GetModifier(u);
+        pxMod = GetModifier(u);
         if (pxMod != NULL) {
             uModifierState = pxMod->GetStateBeingModified();
             if ((uModifierState & uStateToMatch) && pxMod->IsActivationConditionMet()) {
@@ -1383,8 +1384,8 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                         xJustificationRect.MinY += xDeltaPos.y;
                         xJustificationRect.MaxX += xDeltaPos.x;
                         xJustificationRect.MaxY += xDeltaPos.y;
+                        break;
                     }
-                    break;
                     case ASURA_GUIMENU_MODIFY_POSITION_RELATIVE:
                     {
                         Asura_Vector_2 xDims(Asura_Maths::ZeroVector2);
@@ -1397,8 +1398,8 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                         xRect.MinY += xDeltaPos.y * xDims.y;
                         xRect.MaxX += xDeltaPos.x * xDims.x;
                         xRect.MaxY += xDeltaPos.y * xDims.y;
+                        break;
                     }
-                    break;
                     case ASURA_GUIMENU_MODIFY_COLOUR: {
                         uColour = pxMod->GetColourData().ToUIntARGB(false);
                         break; }
@@ -1427,8 +1428,8 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                     {
                         Asura_GUIMenu_TextPageAndID xTextPageAndID = pxMod->GetTextPageAndIDData();
                         *ppwszText = Asura_HashedLocalisedText::GetString(xTextPageAndID.m_uTextPageHash != 0 ? xTextPageAndID.m_uTextPageHash : m_uTextPageHash, xTextPageAndID.m_uTextID);
+                        break;
                     }
-                    break;
                     case ASURA_GUIMENU_MODIFY_FONT_SCALE: {
                         fFontScale = pxMod->GetFloatData();
                         break; }
@@ -1488,15 +1489,14 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
 
 
 
-
                         ASURA_ASSERT(fAlphaScale >= 0.0f && fAlphaScale <= 1.0f, "alpha scale out of range");
                         float fNewAlpha = static_cast<float>(iAlpha) * fAlphaScale;
                         iAlpha = Asura_Maths::FloatToInt(fNewAlpha);
                         ASURA_ASSERT(iAlpha >= 0 && iAlpha <= 255, "alpha out of range");
                         unsigned int uAlpha = iAlpha << 24;
                         uColour = (uColour & 0x00FFFFFF) | uAlpha;
+                        break;
                     }
-                    break;
                     case ASURA_GUIMENU_MODIFY_TEXT_SCROLL_RATE: {
                         fScrollRate = pxMod->GetFloatData();
                         break; }

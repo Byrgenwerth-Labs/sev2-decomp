@@ -673,7 +673,7 @@ void Asura_Matchmaking_System::EnterState_Hosting()
 // match: 0x010BA4D0
 void Asura_Matchmaking_System::ExecuteState_Hosting()
 {
-    bool bShouldSearch;
+
     if (!Asura_Lobby_System::IsHost()) {
         Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_CREATING);
         return;
@@ -684,24 +684,24 @@ void Asura_Matchmaking_System::ExecuteState_Hosting()
     }
     if (Asura_Matchmaking_System::LobbyHasSufficientPlayers() || !Asura_Lobby_System::IsAutomatching()) {
         Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_FINISHED);
-        return;
     }
-    bShouldSearch = false;
-    if (Asura_Lobby_System::GetNumPlayers() <= 1u) {
-        if (Asura_Matchmaking_System::s_fStateTimer > Asura_Matchmaking_System::s_fTimeBetweenSearchesWhenHostingAlone) {
-            bShouldSearch = true;
+    else {
+        bool bShouldSearch = false;
+        if (Asura_Lobby_System::GetNumPlayers() <= 1u) {
+            if (Asura_Matchmaking_System::s_fStateTimer > Asura_Matchmaking_System::s_fTimeBetweenSearchesWhenHostingAlone) {
+                bShouldSearch = true;
+            }
+        } else {
+            if (Asura_Matchmaking_System::s_fStateTimer > Asura_Matchmaking_System::s_fTimeBetweenSearchesWhenHostingWithOthers) {
+                bShouldSearch = true;
+            }
         }
-    } else {
-        if (Asura_Matchmaking_System::s_fStateTimer > Asura_Matchmaking_System::s_fTimeBetweenSearchesWhenHostingWithOthers) {
-            bShouldSearch = true;
+        if (bShouldSearch) {
+            Asura_Matchmaking_System::ReduceMatchQualityThreshold();
+            Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_SEARCHING);
         }
-    }
-    if (bShouldSearch) {
-        Asura_Matchmaking_System::ReduceMatchQualityThreshold();
-        Asura_Matchmaking_System::ChangeState(ASURA_MATCHMAKING_STATE_SEARCHING);
     }
 }
-
 
 
 

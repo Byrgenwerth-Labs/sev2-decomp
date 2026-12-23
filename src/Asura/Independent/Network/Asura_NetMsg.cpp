@@ -1419,11 +1419,11 @@ bool Asura_NetMsg_System::BeginMessage(unsigned short usMsgID, unsigned short us
 void Asura_NetMsg_System::AddMessageHeader()
 
 {
-    unsigned int u;
-    u = 0u;
-    for (; u < Asura_NetMsg_System::s_uNumClientsForCurMessage; u = u + 1) {
+    for (unsigned int u = 0u; u < Asura_NetMsg_System::s_uNumClientsForCurMessage; u = u + 1)
+    {
         Asura_NetMsg_System::s_apxClientsForCurMessage[u]->AddMessageHeader();
     }
+
 
     Asura_NetMsg_System::s_pxAsuraMessageToAdd = NULL;
 }
@@ -1447,10 +1447,10 @@ void Asura_NetMsg_System::AddMessageDataFieldID(unsigned int uFieldIndex)
 // Asura_NetMsg_System::AddBits
 void Asura_NetMsg_System::AddBits(unsigned int uValue, unsigned int uNumBits)
 {
-    unsigned int u;
-    u = 0u;
-    for (; u < Asura_NetMsg_System::s_uNumClientsForCurMessage; u = u + 1) {
+    for (unsigned int u = 0u; u < Asura_NetMsg_System::s_uNumClientsForCurMessage; u = u + 1)
+    {
         Asura_NetMsg_System::s_apxClientsForCurMessage[u]->AddBits(uValue, uNumBits); }
+
 }
 
 
@@ -2060,11 +2060,11 @@ void Asura_NetMsg::ChangeFieldThreshold(unsigned int uByteOffset, unsigned int u
 // match: 0x01057E90
 Asura_NetMsg_ThresholdType Asura_NetMsg::GetFieldThresholdType(unsigned int uByteOffset) const
 {
-    unsigned int uField;
+
 
     uByteOffset = uByteOffset + Asura_NetMsg::s_uRegistrationBaseOffset;
-    uField = 0u;
-    for (; uField < m_ucNumFields; uField = uField + 1) {
+    for (unsigned int uField = 0u; uField < m_ucNumFields; uField = uField + 1)
+    {
         const Asura_NetMsg_Field &xField = m_axFields[uField];
         if (xField.m_usByteOffset == uByteOffset) {
             return static_cast<Asura_NetMsg_ThresholdType>(xField.m_ucThresholdType);

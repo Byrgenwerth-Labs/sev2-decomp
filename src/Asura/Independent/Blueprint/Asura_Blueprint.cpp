@@ -1385,8 +1385,8 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             } else {
                 xValue.SetValue(iValue, NULL);
             }
-            break;
         }
+            break;
 
         case Asura_Value::VT_FLOAT:
         {
@@ -1405,8 +1405,8 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             } else {
                 xValue.SetValue(fValue, NULL);
             }
-            break;
         }
+            break;
 
         case Asura_Value::VT_BOOL:
         {
@@ -1425,8 +1425,8 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             } else {
                 xValue.SetValue(bValue, NULL);
             }
-            break;
         }
+            break;
 
         case Asura_Value::VT_HASH:
         {
@@ -1445,8 +1445,8 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             } else {
                 xValue.SetValue(uValue, NULL);
             }
-            break;
         }
+            break;
 
         case Asura_Value::VT_STRING:
         {
@@ -1537,24 +1537,24 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             int iValue;
             xStream >> iValue;
             xValue.SetValue(iValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_FLOAT:
         {
             float fValue;
             xStream >> fValue;
             xValue.SetValue(fValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_BOOL:
         {
             bool bValue;
             xStream >> bValue;
             xValue.SetValue(bValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_HASH:
         {
@@ -1569,8 +1569,8 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             } else {
                 xValue.SetValue(uValue, NULL);
             }
-            break;
         }
+            break;
 
         case Asura_Value::VT_STRING:
         {
@@ -1635,24 +1635,24 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             int iValue;
             xStream >> iValue;
             xValue.SetValue(iValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_FLOAT:
         {
             float fValue;
             xStream >> fValue;
             xValue.SetValue(fValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_BOOL:
         {
             bool bValue;
             xStream >> bValue;
             xValue.SetValue(bValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_HASH:
         {
@@ -1667,8 +1667,8 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             } else {
                 xValue.SetValue(uValue, NULL);
             }
-            break;
         }
+            break;
 
         case Asura_Value::VT_STRING:
         {
@@ -1733,24 +1733,24 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
             int iValue;
             xStream >> iValue;
             xValue.SetValue(iValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_FLOAT:
         {
             float fValue;
             xStream >> fValue;
             xValue.SetValue(fValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_BOOL:
         {
             bool bValue;
             xStream >> bValue;
             xValue.SetValue(bValue, NULL);
-            break;
         }
+            break;
 
         case Asura_Value::VT_HASH:
         {
@@ -1814,24 +1814,24 @@ void Asura_Blueprint::ReadParameterFromStream(const int iChunkVersion, Asura_Chu
                 int iValue;
                 xStream >> iValue;
                 xValue.SetValue(iValue, NULL);
-                break;
             }
+                break;
 
             case Asura_Value::VT_FLOAT:
             {
                 float fValue;
                 xStream >> fValue;
                 xValue.SetValue(fValue, NULL);
-                break;
             }
+                break;
 
             case Asura_Value::VT_BOOL:
             {
                 bool bValue;
                 xStream >> bValue;
                 xValue.SetValue(bValue, NULL);
-                break;
             }
+                break;
 
             case Asura_Value::VT_HASH:
             {
