@@ -384,6 +384,16 @@ public:
 
 
 
+// guess: Sniper2_Msg_MoveStart_TankCommanderIdle: its type record directly precedes the class below
+// pdbx: 0x15DAC, 12 bytes
+class Sniper2_Msg_MoveStart_TankCommanderIdle : public Asura_Msg_Move {
+public:
+    void SetAnimHash(const unsigned int);
+    unsigned int GetAnimHashID() const;
+protected:
+    /* 0x0008 */ unsigned int m_uAnimHash;
+    typedef Asura_Msg_Move PARENT;
+};
 // vtable: 0x019E5300
 
 class Sniper2_Move_TankCommanderIdle : public Sniper2_Move {
@@ -392,16 +402,6 @@ public:
     Sniper2_Move_TankCommanderIdle(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
-
-
-
-
-
-
-
-
-
-
 
 
 
