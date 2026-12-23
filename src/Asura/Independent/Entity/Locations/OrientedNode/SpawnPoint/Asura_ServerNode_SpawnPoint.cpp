@@ -359,8 +359,8 @@ void Asura_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
         ASURA_ASSERTF(false, "Asura_ServerNode_SpawnPoint::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
     }
 }
+
 // match: 0x00DEBD30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_ServerNode_SpawnPoint::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
     case ASURA_MSG_SPAWN:
