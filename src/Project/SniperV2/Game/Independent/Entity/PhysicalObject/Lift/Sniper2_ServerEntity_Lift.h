@@ -8,7 +8,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 // vtable: 0x019E1A5C
 // vtable: 0x019E1A60
-// pdbx: 0x24DA0, 308 bytes
+// vtable: 0x019E1AF8
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ServerEntity_Lift : public Sniper2_ServerEntity_PhysicalObject, virtual public Asura_ServerEntity_Lift {

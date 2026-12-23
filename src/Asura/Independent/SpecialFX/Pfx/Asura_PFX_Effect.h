@@ -41,7 +41,7 @@ public:
     virtual void PostCreate(Asura_PFX_Effect *) = 0; // vtable +0x04
 };
 
-// pdbx: 0x9382, 8 bytes, vtable 0x019E6C64
+// vtable: 0x019E6C64
 class Asura_PFX_Effect_PostCreateFunctor_Scale : public Asura_PFX_Effect_PostCreateFunctor {
 public:
     Asura_PFX_Effect_PostCreateFunctor_Scale(float fScale) { m_fScale = fScale; } // match: 0x015BF270

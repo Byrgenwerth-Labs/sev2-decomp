@@ -33,10 +33,10 @@
 
 
 
-
+// data: 0x01A36510
 static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_DENIED = 0xF8A9C180u;
+// data: 0x01A36514
 static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_CANCELED = 0x3970E53Eu;
-
 // data: 0x01E65F38
 Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> Sniper2_ClientEntity_PlayerInfo::s_xList(4);
 

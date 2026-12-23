@@ -10,8 +10,8 @@
 #include "Core/Asura_Maths.h"
 
 static const float fAXIALLYALIGNED_DIST_THRESHOLD = 0.005f;
+// data: 0x01992CE8
 static const float fCLIPPING_EPSILON = 1e-8f;
-
 
 
 
