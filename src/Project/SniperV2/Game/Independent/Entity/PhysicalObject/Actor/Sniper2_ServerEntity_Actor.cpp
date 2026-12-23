@@ -4170,7 +4170,7 @@ void Sniper2_ServerEntity_Actor::ForceMovementDirection(const Asura_Vector_3 &xM
     m_bForceMovementDirection = true;
 }
 // match: 0x01588930
-// stop: relocation CRC 0x4F6079CE vs 0xAA2214B4 (all else identical; ucIgnore is in scope 69 here, 70 in the target: one more scope before it, and no record says where)
+// stop: relocation CRC 0x4F6079CE vs 0xAA2214B4 (ucIgnore is in scope 69 here, 70 in the target: one more scope before it, and no record says where); 16 bytes differ: temp layout (7 $T slots)
 void Sniper2_ServerEntity_Actor::UpdateMovement() {
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
 
