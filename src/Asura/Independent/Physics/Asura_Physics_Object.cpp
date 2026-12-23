@@ -41,8 +41,8 @@ void Asura_Physics_Object::SetDefaultFlagsOfPolysToIgnoreCallback(unsigned short
 {
     g_pfnDefaultFlagsOfPolysToIgnoreCallback = pfnCallback;
 }
-
 // match: 0x010F9080
+// stop: relocation CRC: ucIgnore scopes 17 and 27, ours 14 and 24; three more scopes before the asserts, no PDB block or line entry shows whose
 Asura_Physics_Object *Asura_Physics_Object::Create(ASURA_PHYSICS_OBJECT_TYPE eType)
 {
     int iHandle = s_xFactory.CreateInstance();
@@ -63,15 +63,15 @@ Asura_Physics_Object *Asura_Physics_Object::Create(ASURA_PHYSICS_OBJECT_TYPE eTy
             pxInstance->m_fFriction = 0.0f;
             break;
         }
-    case ASURA_PHYSICS_OBJECT_DYNAMIC: {
+    case ASURA_PHYSICS_OBJECT_DYNAMIC:
         pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateDynamicInstance();
-        break; }
-    case ASURA_PHYSICS_OBJECT_EXTERNALCONTROL: {
+        break;
+    case ASURA_PHYSICS_OBJECT_EXTERNALCONTROL:
         pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance();
-        break; }
-    case ASURA_PHYSICS_OBJECT_STATIC: {
+        break;
+    case ASURA_PHYSICS_OBJECT_STATIC:
         pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateStaticInstance();
-        break; }
+        break;
     default:
         pxNewObject->m_iRigidBodyHandle = -1;
         break;
@@ -130,8 +130,8 @@ Asura_Physics_Object *Asura_Physics_Object::Create(ASURA_PHYSICS_OBJECT_TYPE eTy
 
 
 
-
 // match: 0x010F9420
+// stop: relocation CRC: ucIgnore scope 26, ours 24; two more scopes before the assert, no PDB block or line entry shows whose
 void Asura_Physics_Object::ChangeType(ASURA_PHYSICS_OBJECT_TYPE eType)
 {
     if (m_eType == eType) {
@@ -159,14 +159,14 @@ void Asura_Physics_Object::ChangeType(ASURA_PHYSICS_OBJECT_TYPE eType)
         }
         m_pxRigidBodyInstance->WakeUp();
         break;
-    case ASURA_PHYSICS_OBJECT_EXTERNALCONTROL: {
+    case ASURA_PHYSICS_OBJECT_EXTERNALCONTROL:
         m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetExternallyControlledList());
         m_pxRigidBodyInstance->WakeUp();
-        break; }
-    case ASURA_PHYSICS_OBJECT_STATIC: {
+        break;
+    case ASURA_PHYSICS_OBJECT_STATIC:
         m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetStaticList());
         m_pxRigidBodyInstance->m_bAsleep = 1;
-        break; }
+        break;
     }
     m_pxRigidBodyInstance->CalculateInvInertiaTensorDiagonal();
     if (bStaticsChanged) {

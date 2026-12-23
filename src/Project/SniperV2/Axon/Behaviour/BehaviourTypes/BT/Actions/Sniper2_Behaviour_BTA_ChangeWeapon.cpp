@@ -107,8 +107,8 @@ void Sniper2_Behaviour_BTA_ChangeWeapon::HandleParams(const Axon_BehaviourParams
     }
 }
 // match: 0x014854A0
-bool Sniper2_Behaviour_BTA_ChangeWeapon::DoChangeWeapon() const
-{
+// stop: relocation CRC: ucIgnore scope 17, ours 14; three more scopes before the assert, no PDB block or line entry shows whose
+bool Sniper2_Behaviour_BTA_ChangeWeapon::DoChangeWeapon() const {
     Sniper2_ServerEntity_Actor &xOurServerActor = GetProjectBrain().GetActor();
     if (xOurServerActor.GetInventorySystem()) {
 
@@ -124,19 +124,19 @@ bool Sniper2_Behaviour_BTA_ChangeWeapon::DoChangeWeapon() const
                 switch (m_iChangeWeaponToType)
                 {
                 case Sniper2_BehaviourParams_BTA_ChangeWeapon::SNIPER2_CHANGE_WEAPON_TO_RIFLE:
-                    {
+
                         return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_SNIPERRIFLE), false);
-                    }
+
 
                 case Sniper2_BehaviourParams_BTA_ChangeWeapon::SNIPER2_CHANGE_WEAPON_TO_PISTOL:
-                    {
+
                         return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_PISTOL), false);
-                    }
+
 
                 case Sniper2_BehaviourParams_BTA_ChangeWeapon::SNIPER2_CHANGE_WEAPON_TO_OTHER:
-                    {
+
                         return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_OTHER), false);
-                    }
+
 
                 default:
                     ASURA_ASSERT(false, "Sniper2_Behaviour_BTA_ChangeWeapon::DoChangeWeapon() - Tried to change to unknown weapon type");

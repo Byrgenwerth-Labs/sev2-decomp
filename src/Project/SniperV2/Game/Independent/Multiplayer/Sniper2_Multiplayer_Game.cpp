@@ -887,8 +887,8 @@ void Sniper2_Multiplayer_Game::CalculateRemainingEnemies()
         }
     }
 }
-
 // match: 0x017AD4B0
+// stop: relocation CRC: ucIgnore scope 7, ours 5; two more scopes before the assert, no PDB block or line entry shows whose
 Sniper2_Multiplayer_Team::Sniper2_Multiplayer_Team(Sniper2_Settings::Team eTeam, unsigned int uMaxPlayers)
     : m_eTeam(eTeam),
       m_uMaxPlayers(uMaxPlayers),
@@ -903,18 +903,18 @@ Sniper2_Multiplayer_Team::Sniper2_Multiplayer_Team(Sniper2_Settings::Team eTeam,
 
 
 
-    case Sniper2_Settings::SNIPER2_TEAM_ONE: {
+    case Sniper2_Settings::SNIPER2_TEAM_ONE:
         AddTeamConsoleCmdsAndVars<Sniper2_Multiplayer_Team1>();
         m_uTeamColour = 0xFF0000FF;
         break;
-    }
 
 
-    case Sniper2_Settings::SNIPER2_TEAM_TWO: {
+
+    case Sniper2_Settings::SNIPER2_TEAM_TWO:
         AddTeamConsoleCmdsAndVars<Sniper2_Multiplayer_Team2>();
         m_uTeamColour = 0xFFFF0000;
         break;
-    }
+
 
 
 

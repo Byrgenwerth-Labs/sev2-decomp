@@ -117,8 +117,8 @@ unsigned int Asura_Font_Special_Effects::Update()
 
 
 
-
 // match: 0x01152510
+// stop: relocation CRC: ucIgnore scope 17, ours 11; six more scopes before the assert, no PDB block or line entry shows whose
 float Asura_Font_Special_Effects::CalcCharacterAge(unsigned int uCharPos, unsigned int uStringLength,
                                                    unsigned int uLineStartPos, unsigned int uLineEndPos) const
 {
@@ -145,44 +145,44 @@ float Asura_Font_Special_Effects::CalcCharacterAge(unsigned int uCharPos, unsign
 
 
     case ASURA_GUIMENU_TELETYPE_TOP_LEFT:
-    {
+
         uCharRenderPos = uCharPos;
-    }
+
         break;
 
     case ASURA_GUIMENU_TELETYPE_TOP_RIGHT:
-    {
+
         uCharRenderPos = uLineStartPos;
 
 
         uCharRenderPos += uLineEndPos - uCharPos;
-    }
+
         break;
 
     case ASURA_GUIMENU_TELETYPE_BOTTOM_LEFT:
-    {
+
         uCharRenderPos = uStringLength - uLineEndPos;
 
         uCharRenderPos += uCharPos - uLineStartPos;
-    }
+
         break;
 
     case ASURA_GUIMENU_TELETYPE_BOTTOM_RIGHT:
-    {
+
         uCharRenderPos = uStringLength - uCharPos;
-    }
+
         break;
 
     case ASURA_GUIMENU_TELETYPE_SWEEP_LEFT:
-    {
+
         uCharRenderPos = uCharPos - uLineStartPos;
-    }
+
         break;
 
     case ASURA_GUIMENU_TELETYPE_SWEEP_RIGHT:
-    {
+
         uCharRenderPos = uLineEndPos - uCharPos;
-    }
+
         break;
     default:
         ASURA_ASSERT(false, "Unknown Teletype direction");

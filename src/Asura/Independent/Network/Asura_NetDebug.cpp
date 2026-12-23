@@ -1353,8 +1353,8 @@ void Asura_NetDebug_TrafficStats::EnableTrafficStats(bool bEnable)
     CheckNetworkMsgLogSettings();
 }
 
-
 // match: 0x01041740
+// stop: relocation CRC: ucIgnore scope 24, ours 23; one more scope before the assert, no PDB block or line entry shows whose
 void Asura_NetDebug_TrafficStats::StartWritingLogs()
 {
     s_fTimeOfLastExternalLog = 0.0f;
@@ -1441,10 +1441,10 @@ void Asura_NetDebug_TrafficStats::StartWritingLogs()
 
                         {
                         case ASURA_NETDEBUG_MESSAGE_UDP:
-                            {
+
                                 xOutput += uMachine;
                                 break;
-                            }
+
 
 
 
