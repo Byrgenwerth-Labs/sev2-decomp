@@ -31,7 +31,7 @@
 #include "Knowledge/SenseTypes/Sniper2_Sense_Vision_Actor.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
 // data: 0x01A3696C

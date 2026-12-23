@@ -112,7 +112,7 @@
 #include "sound/Sniper2_Sound_HashID_Constants.h"
 #include "SpecialFX/Sniper2_SkinEffect.h"
 #include "Volume/Asura_Volume.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 // data: 0x019E0808
 static const unsigned int s_auDialogueHashIDs[47] = {
     0xDAD6EEA3, 0x74F0B3D1, 0xB4B82B93, 0x9409DE4E, 0x6A416A7C, 0x3E6F133E, 0xF9726C92, 0x742F9E40,
@@ -2145,8 +2145,8 @@ bool Sniper2_ServerEntity_Actor::IsBaseOrDerivativeOf(unsigned short usClassific
 {
     return usClassification == SNIPER2_ENTITYCLASS_ACTOR ? true : PARENT::IsBaseOrDerivativeOf(usClassification);
 }
+
 // match: 0x0157FC10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ServerEntity_Actor::GetProperty
 bool Sniper2_ServerEntity_Actor::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const {
     switch (uProperty) {

@@ -67,9 +67,9 @@
 #include "Network/Sniper2_Message_Data.h"
 #include "Network/Sniper2_MessageBuffer.h"
 #include "Rewards/Sniper2_Rewards_System.h"
+#include "Blackboard/Asura_Blackboard_System.h"
 // data: 0x01A38DAC
 static float dbg_fSpreadLerpRate = 0.2f;
-
 
 
 
