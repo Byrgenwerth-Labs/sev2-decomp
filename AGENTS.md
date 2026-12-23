@@ -195,6 +195,10 @@ A function defined whole on one line, with no blank line above it for its annota
 line instead (owner's ruling), its mark after it: `int Get() const { return m_i; } // match: 0x00401000`, and
 `... // match: 0x00401000 // stop: <reason>`. A `// match:` at the end of any other line claims nothing.
 
+A UnitTest macro line (`ASURA_UNITTEST_TEST(Group, Name)`) takes the addresses of what it defines at its end:
+`// vtable: 0x... // data: 0x<instance> // match: 0x<constructor>`; PerformTest's `// match:` stands above it
+([docs/match.md](docs/match.md), "Annotations").
+
 ### Stop and pending
 
 No `stop:` or `pending:` function counts as matched.

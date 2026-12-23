@@ -188,7 +188,9 @@ char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, si
             if (found_brace && brace_idx > m + 1 && e->pdb_line > 0 && (u32)(brace_idx + 1) == e->pdb_line) {
                 const char *prev = lines.data[brace_idx - 1];
                 const char *prev_ws = skip_ws(prev);
-                if (*prev_ws && *prev_ws != '#' && !has_line_comment(prev)) {
+                char *test = srcdef_test_name(prev); /* its constructor stands on its line, which must not move */
+                free(test);
+                if (*prev_ws && *prev_ws != '#' && !has_line_comment(prev) && !test) {
                     size_t plen = strlen(prev);
                     while (plen > 0 && (prev[plen - 1] == ' ' || prev[plen - 1] == '\t')) plen--;
                     char *joined = xprintf("%.*s {", (int)plen, prev);

@@ -4130,6 +4130,138 @@ static int test_line_end_annotations(void) {
     return 0;
 }
 
+/* ---- the addresses at the end of a UnitTest macro line --------------------------------------------------------- */
+
+/* Scans and checks `src`: the error lines, joined (allocated). */
+static char *unittest_errors(Ctx *c, const char *src, UnitResult *r) {
+    AnnotList l = {0};
+    StrList err = {0};
+    Unit u = {0};
+    u.path = "t.cpp";
+    u.mod = &c->tabs.modules[0];
+    annot_scan_text("t.cpp", src, strlen(src), &l, &err);
+    annot_check(c, &u, &l, r, &err);
+    StrBuf sb = {0};
+    for (size_t i = 0; i < err.len; i++) sb_printf(&sb, "%s\n", err.data[i]);
+    annot_list_free(&l);
+    strlist_free(&err);
+    char *out = xstrdup(sb.len ? sb_cstr(&sb) : "");
+    sb_free(&sb);
+    return out;
+}
+
+static int test_unittest_lines(const char *base_dir) {
+    char *dir = path_join(base_dir, "unittest");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tt.obj\tC:/t.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tnparams\n"
+                        "0x00401000\t16\t16\tgproc\tABTest::ABTest\t??0ABTest@@QAE@XZ\t0\tt.obj\tc:\\t.cpp\t2\t0\n"
+                        "0x00401100\t16\t16\tgproc\tABTest::PerformTest\t?PerformTest@ABTest@@MAEXXZ\t0\tt.obj\tc:\\t.cpp\t3\t0\n"
+                        "0x00401200\t16\t16\tgproc\tACTest::ACTest\t??0ACTest@@QAE@XZ\t0\tt.obj\tc:\\t.cpp\t7\t0\n"
+                        "0x00401300\t16\t16\tgproc\tACTest::PerformTest\t?PerformTest@ACTest@@MAEXXZ\t0\tt.obj\tc:\\t.cpp\t8\t0\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n0x00403000\t??_7ABTest@@6B@\n0x00403100\t??_7ACTest@@6B@\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n0x00404000\tgdata\tABInstance\t0\n"
+                                            "0x00404100\tgdata\tACInstance\t0\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+
+    static const char good[] =
+        "// match: 0x00401100\n"
+        "ASURA_UNITTEST_TEST(A, B) // vtable: 0x00403000 // data: 0x00404000 // match: 0x00401000\n"
+        "{\n"
+        "}\n"
+        "\n"
+        "// match: 0x00401300\n"
+        "ASURA_UNITTEST_TEST_DERIVED(Base, A, C) // data: 0x00404100 // match: 0x00401200\n"
+        "{\n"
+        "}\n";
+    FuncResult funcs[2];
+    DataResult data[2];
+    memset(funcs, 0, sizeof funcs);
+    memset(data, 0, sizeof data);
+    funcs[0] = (FuncResult){.pdb = pdbtab_func_at(&c.tabs, 0x00401000), .va = 0x00401000, .status = ST_MATCH};
+    funcs[1] = (FuncResult){.pdb = pdbtab_func_at(&c.tabs, 0x00401100), .va = 0x00401100, .status = ST_MATCH};
+    data[0] = (DataResult){.kind = DATA_VTABLE, .has_target = true, .va = 0x00403000, .status = ST_MATCH};
+    data[1] = (DataResult){.kind = DATA_GLOBAL, .has_target = true, .va = 0x00404000, .status = ST_MATCH};
+    UnitResult r;
+    memset(&r, 0, sizeof r);
+    r.funcs = funcs, r.nfuncs = 2, r.data = data, r.ndata = 2;
+    char *e = unittest_errors(&c, good, &r);
+    CHECK_STR(e, "");
+    free(e);
+    CHECK(funcs[0].claimed && funcs[1].claimed && data[0].claimed && data[1].claimed);
+
+    /* a stop at the end is the constructor's, and only its */
+    e = unittest_errors(&c, "ASURA_UNITTEST_TEST(A, B) // vtable: 0x00403000 // match: 0x00401000 // stop: CRC\n{\n}\n", &r);
+    CHECK_STR(e, "");
+    free(e);
+    CHECK(!funcs[0].claimed && data[0].claimed);
+
+    /* refusals */
+    static const struct {
+        const char *src, *want;
+    } BAD[] = {
+        /* addresses that are not in the PDB */
+        {"ASURA_UNITTEST_TEST(A, B) // match: 0x00409000\n{\n}\n", "no procedure of the PDB starts at 0x00409000"},
+        {"ASURA_UNITTEST_TEST(A, B) // data: 0x00409000\n{\n}\n", "no global of the PDB is at 0x00409000"},
+        {"ASURA_UNITTEST_TEST(A, B) // vtable: 0x00409000\n{\n}\n", "no vtable of the PDB is at 0x00409000"},
+        /* one address twice: on two lines, on one */
+        {"// match: 0x00401000\nASURA_UNITTEST_TEST(A, B) // match: 0x00401000\n{\n}\n",
+         "t.cpp:2: 0x00401000 is annotated twice (also t.cpp:1)"},
+        {"ASURA_UNITTEST_TEST(A, B) // data: 0x00404000\n{\n}\nASURA_UNITTEST_TEST(A, B) // data: 0x00404000\n{\n}\n",
+         "t.cpp:4: 0x00404000 is annotated twice (also t.cpp:1)"},
+        {"ASURA_UNITTEST_TEST(A, B) // match: 0x00401000 // match: 0x00401000\n{\n}\n", "one address of a kind"},
+        /* the wrong line: another test's, or one that is not a macro line */
+        {"ASURA_UNITTEST_TEST(A, B) // match: 0x00401200\n{\n}\n",
+         "the annotation's function is ABTest::ABTest, the PDB's 0x00401200 is ACTest::ACTest"},
+        {"ASURA_UNITTEST_TEST(A, B) // data: 0x00404100\n{\n}\n", "ACInstance"},
+        {"ASURA_UNITTEST_TEST(A, B) // vtable: 0x00403100\n{\n}\n", "is the vtable of ACTest"},
+        {"ASURA_UNITTEST_TEST(A, B)\n{ // vtable: 0x00403000 // match: 0x00401000\n}\n",
+         "t.cpp:2: only a UnitTest macro line"},
+        {"void ABTest::PerformTest() // vtable: 0x00403000 // match: 0x00401000\n{\n}\n",
+         "t.cpp:1: only a UnitTest macro line"},
+        /* the constructor's address above the line is PerformTest's place */
+        {"// match: 0x00401000\nASURA_UNITTEST_TEST(A, B)\n{\n}\n",
+         "the annotation's function is ABTest::PerformTest, the PDB's 0x00401000 is ABTest::ABTest"},
+        {"ASURA_UNITTEST_TEST(A, B) // match: 0x00401000 // vtable: 0x00403000\n{\n}\n", "stand in the order"},
+    };
+    for (size_t i = 0; i < COUNTOF(BAD); i++) {
+        e = unittest_errors(&c, BAD[i].src, &r);
+        if (!strstr(e, BAD[i].want)) {
+            fprintf(stderr, "case %u: no `%s` in: %s\n", (u32)i, BAD[i].want, e);
+            g_test_failures++;
+        }
+        free(e);
+    }
+
+    /* a temp-layout stop of the constructor goes to the end of its line and comes off again; one of PerformTest never
+     * joins the macro line onto the `{`, which would move the constructor */
+    TempStopEdit t = {0x00401000, 2, 0, 0, TS_STOP, false, NULL};
+    char *stopped = temp_stop_apply_text(good, sizeof good - 1, &t, 1);
+    CHECK(t.applied);
+    free(t.method);
+    t = (TempStopEdit){0x00401000, 2, 2, 0, TS_LIFT, false, NULL};
+    char *lifted = temp_stop_apply_text(stopped, strlen(stopped), &t, 1);
+    CHECK(t.applied);
+    CHECK_STR(lifted, good);
+    free(t.method), free(stopped), free(lifted);
+    static const char tight[] = "int g_i;\n// match: 0x00401100\nASURA_UNITTEST_TEST(A, B)\n{\n}\n";
+    t = (TempStopEdit){0x00401100, 2, 0, 4, TS_STOP, false, NULL};
+    char *held = temp_stop_apply_text(tight, sizeof tight - 1, &t, 1);
+    CHECK(!t.applied);
+    CHECK_STR(held, tight);
+    free(t.method), free(held);
+    pdbtab_free(&c.tabs);
+    free(dir);
+    return 0;
+}
+
 /* ---- --claim: a class's `// vtable:` lines ------------------------------------------------------------------- */
 
 static int test_claim_vtables(void) {
@@ -4530,6 +4662,7 @@ static int run_tests(int argc, char **argv) {
     if (test_claim_room()) return 1;
     if (test_claim_room_above()) return 1;
     if (test_line_end_annotations()) return 1;
+    if (test_unittest_lines(dir)) return 1;
     if (test_claim_vtables()) return 1;
     if (test_inline_find()) return 1;
     if (test_same_parameters()) return 1;

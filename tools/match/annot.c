@@ -485,8 +485,30 @@ static bool is_func_decl_only(const StrList *lines, size_t start) {
 /* The annotation at the end of a one-line definition's own line (`int Get() const { return m_i; } // match: 0x...`),
  * a `// stop: <reason>` or `// pending: ...` after the address on the same line: appended to `out` when the line has one. */
 static void line_end_match(const char *path, const char *line, u32 no, AnnotList *out, StrList *errors) {
+    const char *bad = srcdef_line_end_error(line);
+    if (bad) {
+        vec_push(errors, xprintf("%s:%u: %s", path, no, bad));
+        return;
+    }
+    SrcTestAddrs ta;
+    char *test = srcdef_test_addrs(line, &ta) ? srcdef_test_name(line) : NULL;
+    if (test) { /* a UnitTest macro line's vtable and instance; its constructor is the `// match:` below */
+        if (ta.va[SRC_TEST_VTABLE]) {
+            Annot v = {xstrdup(path), no,   ta.va[SRC_TEST_VTABLE], ANNOT_VTABLE, false, false, false, 0,
+                       xprintf("%sTest", test), NULL, no, 0, false, false, false};
+            vec_push(out, v);
+        }
+        if (ta.va[SRC_TEST_DATA]) {
+            Annot d = {xstrdup(path), no,   ta.va[SRC_TEST_DATA], ANNOT_DATA, false, false, false, 0,
+                       xprintf("%sInstance", test), NULL, no, 0, false, false, false};
+            vec_push(out, d);
+        }
+    }
     SrcLineMatch lm = {0};
-    if (!srcdef_line_match(line, &lm)) return;
+    if (!srcdef_line_match(line, &lm)) {
+        free(test);
+        return;
+    }
     Annot a = {xstrdup(path), no, lm.va, ANNOT_MATCH, false, false, false, 0, NULL, NULL, no, 0, false, false, true};
     const char *stop = srcdef_line_mark(line + lm.marks, "stop:");
     a.stop = stop != NULL;
@@ -498,7 +520,13 @@ static void line_end_match(const char *path, const char *line, u32 no, AnnotList
     StrBuf def = {0};
     bool blk = false;
     append_code_line(&def, line, &blk);
-    a.def_name = parse_func_sig(sb_cstr(&def), &a.nparams, &a.has_nparams, &a.is_template);
+    if (test) {
+        a.def_name = xprintf("%sTest::%sTest", test, test);
+        a.has_nparams = true; /* the macro's constructor takes none */
+        free(test);
+    } else {
+        a.def_name = parse_func_sig(sb_cstr(&def), &a.nparams, &a.has_nparams, &a.is_template);
+    }
     sb_free(&def);
     if (!a.def_name) {
         a.def_name = xstrdup("");
@@ -611,10 +639,19 @@ void annot_scan_text(const char *path, const char *text, size_t size, AnnotList 
         if (j < lines.len && annot_kind(lines.data[j]) < 0) {
             const char *text_def = sb_cstr(&def);
             switch (a.kind) {
-            case ANNOT_MATCH:
+            case ANNOT_MATCH: {
                 name = parse_func_sig(text_def, &a.nparams, &a.has_nparams, &a.is_template);
                 if (name && is_func_decl_only(&lines, j)) decl_only = true;
+                char *test = srcdef_test_name(lines.data[j]);
+                if (test) { /* a UnitTest macro line: the body below it is PerformTest's */
+                    free(name);
+                    name = xprintf("%sTest::PerformTest", test);
+                    a.nparams = 0;
+                    a.has_nparams = true;
+                    free(test);
+                }
                 break;
+            }
             case ANNOT_DATA: name = variable_name(text_def); break;
             case ANNOT_VTABLE: name = class_name(text_def); break;
             case ANNOT_ADDR:

@@ -512,6 +512,13 @@ static void add_body(Ps *ps, u32 a, u32 lparen, u32 open, u32 close, u32 cls, co
         free(n);
         n = q;
     }
+    char *test = rl_test_name(f, rl_ctok(f, a)->off);
+    if (test) { /* a UnitTest macro line: its arguments are no parameters, the body is PerformTest's */
+        free(n);
+        n = xprintf("%sTest::PerformTest", test);
+        free(test);
+        b.rparen = NONE;
+    }
     b.name = n ? n : xstrdup("");
     vec_push(&f->bodies, b);
 }

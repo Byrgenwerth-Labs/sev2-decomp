@@ -1389,7 +1389,10 @@ char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *
             const char *name = NULL;
             u32 pl = pdb_line(pdb_arg, an->va, &name);
             SrcDef d;
-            if (!pl || !srcdef_find(&view, &scopes, an->def_line - 1, name && srcdef_is_ctor_name(name), &d)) continue;
+            bool ctor = name && srcdef_is_ctor_name(name);
+            if (!pl || !(an->line_end ? srcdef_find_line_end : srcdef_find)(&view, &scopes, an->def_line - 1, ctor, &d)) {
+                continue;
+            }
             Guard g = {d.first_line, pl, name ? name : an->def_name, -1};
             vec_push(&guards, g);
         }
@@ -2404,7 +2407,16 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun
             continue;
         }
         PlaceKind pk = find_place(&ft->lines, cd->first_line, &cd->def_line, &cd->top, &cd->why);
-        if (pk == PLACE_BLANK) {
+        char *test = cd->def_line == cd->first_line && cd->def_line
+                         ? srcdef_test_name(ft->lines.data[cd->def_line - 1])
+                         : NULL;
+        if (test) { /* the constructor, not the PerformTest whose `// match:` stands above the line */
+            free(test);
+            cd->kind = none;
+            free(cd->why);
+            cd->why = xprintf("line %u is a UnitTest macro line: its constructor's address goes at the line's end, by hand",
+                              cd->def_line);
+        } else if (pk == PLACE_BLANK) {
             cd->slot = cd->top - 1;
         } else if (pk == PLACE_CODE && cd->def_line == cd->first_line &&
                    srcdef_one_line_def(ft->lines.data[cd->def_line - 1], NULL)) {

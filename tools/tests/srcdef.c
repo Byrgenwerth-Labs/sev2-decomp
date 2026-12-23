@@ -130,6 +130,71 @@ static int run(int argc, char **argv) {
     CHECK(srcdef_line_mark("// stop: a // pending: b", "pending:") == NULL);
     CHECK(srcdef_line_mark("", "stop:") == NULL);
 
+    /* UnitTest macro lines: the names, and the addresses at the line's end */
+    static const struct {
+        const char *line, *name;
+    } TESTS[] = {
+        {"ASURA_UNITTEST_TEST(Asura_Foo, Equality)", "Asura_FooEquality"},
+        {"  ASURA_UNITTEST_TEST ( A , B )  // vtable: 0x00401000\r", "AB"},
+        {"ASURA_UNITTEST_TEST_DERIVED(Base, A, B) /* x */", "AB"},
+        {"ASURA_UNITTEST_TEST(A, B) {", NULL},
+        {"ASURA_UNITTEST_TEST(A, B);", NULL},
+        {"ASURA_UNITTEST_TEST(A)", NULL},
+        {"ASURA_UNITTEST_TEST(A, B, C)", NULL},
+        {"ASURA_UNITTEST_TEST_DERIVED(A, B)", NULL},
+        {"ASURA_UNITTEST_TESTS(A, B)", NULL},
+        {"ASURA_UNITTEST_CHECK(a, b)", NULL},
+        {"#define ASURA_UNITTEST_TEST(group, name)", NULL},
+        {"// ASURA_UNITTEST_TEST(A, B)", NULL},
+        {"void F(int a)", NULL},
+    };
+    for (size_t i = 0; i < COUNTOF(TESTS); i++) {
+        char *name = srcdef_test_name(TESTS[i].line);
+        CHECK((name != NULL) == (TESTS[i].name != NULL));
+        if (name && TESTS[i].name) CHECK_STR(name, TESTS[i].name);
+        free(name);
+    }
+    SrcTestAddrs ta;
+    SrcLineMatch lm = {0};
+    const char *full = "ASURA_UNITTEST_TEST(A, B) // vtable: 0x00403000 // data: 0x00404000 // match: 0x00401000 // stop: CRC // x";
+    CHECK(srcdef_test_addrs(full, &ta) && !srcdef_line_end_error(full));
+    CHECK(ta.va[SRC_TEST_VTABLE] == 0x00403000 && ta.va[SRC_TEST_DATA] == 0x00404000 && ta.va[SRC_TEST_MATCH] == 0x00401000);
+    CHECK(srcdef_line_match(full, &lm) && lm.va == 0x00401000);
+    CHECK_STR(full + lm.comment, "// match: 0x00401000 // stop: CRC // x");
+    CHECK_STR(full + lm.marks, "// stop: CRC // x");
+    CHECK(srcdef_test_addrs("ASURA_UNITTEST_TEST(A, B)", &ta) && !ta.va[0] && !ta.va[1] && !ta.va[2]);
+    CHECK(!srcdef_line_match("ASURA_UNITTEST_TEST(A, B) // data: 0x00404000", &lm));
+    static const char *const BAD[] = {
+        "ASURA_UNITTEST_TEST(A, B) // match: 0x00401000 // data: 0x00404000",      /* the order */
+        "ASURA_UNITTEST_TEST(A, B) // data: 0x00404000 // data: 0x00404010",       /* two of a kind */
+        "ASURA_UNITTEST_TEST(A, B) // data: 0x00404000 // stop: a reason",         /* only the constructor's */
+        "ASURA_UNITTEST_TEST(A, B) // stop: a reason",
+        "ASURA_UNITTEST_TEST(A, B) // addr: 0x00404000",
+        "ASURA_UNITTEST_TEST(A, B) // vtable: 403000h",
+        "ASURA_UNITTEST_TEST(A, B) // vtable: 0x00403000 0x00404000",
+        "int F() { return 1; } // match: 0x00401000 // match: 0x00401010",         /* not a macro line */
+        "void ABTest::PerformTest() // vtable: 0x00403000 // match: 0x00401000",
+        "ASURA_UNITTEST_TEST(A, B); // vtable: 0x00403000 // match: 0x00401000",
+    };
+    for (size_t i = 0; i < COUNTOF(BAD); i++) {
+        CHECK(srcdef_line_end_error(BAD[i]) != NULL);
+        if (str_prefix(BAD[i], "ASURA")) {
+            CHECK(!srcdef_test_addrs(BAD[i], &ta));
+            CHECK(!srcdef_line_match(BAD[i], &lm));
+        }
+    }
+    CHECK(srcdef_line_end_error("int g_iA = 1; // data: 0x00404000") == NULL);
+    CHECK(srcdef_line_end_error("int F() { return 1; } // match: 0x00401000 // stop: as // match: 0x00401010") == NULL);
+    CHECK(srcdef_line_end_error("// match: 0x00401000 // match: 0x00401010") == NULL); /* no code: the line readers' */
+    {
+        static const char T[] = "ASURA_UNITTEST_TEST(A, B)\n{\n}\n";
+        StrList tl = str_split_lines(T, sizeof T - 1);
+        SrcDef d;
+        CHECK(srcdef_find(&tl, NULL, 0, false, &d) && d.first_line == 2 && d.close_line == 3); /* PerformTest */
+        CHECK(srcdef_find_line_end(&tl, NULL, 0, true, &d) && d.first_line == 1 && d.close_line == 1);
+        strlist_free(&tl);
+    }
+
     CHECK(srcdef_is_ctor_name("Foo::Foo"));
     CHECK(srcdef_is_ctor_name("Ns::Bar<int,Baz<char> >::Bar<int,Baz<char> >"));
     CHECK(srcdef_is_ctor_name("Asura_Any_Type::Asura_Any_Type<float>"));

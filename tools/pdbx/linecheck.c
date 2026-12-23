@@ -80,6 +80,7 @@ typedef struct {
     u32 open_line;  /* 1-based line of '{' */
     u32 close_line; /* 1-based line of matching '}' */
     u32 def_idx;    /* 0-based first line of the definition */
+    bool line_end;  /* the annotation ends the definition's own line */
 } MatchSpan;
 
 typedef VEC(MatchSpan) MatchSpanVec;
@@ -107,8 +108,9 @@ static void scan_file_matches(const StrList *lines, MatchSpanVec *out) {
                 break;
             }
             SrcDef d;
-            if (j < lines->len && !is_any_annot_line(lines->data[j]) && srcdef_find(lines, NULL, j, false, &d)) {
-                MatchSpan ms = {va, (u32)(i + 1), d.open_line, d.close_line, (u32)j};
+            if (j < lines->len && !is_any_annot_line(lines->data[j]) &&
+                (line_end ? srcdef_find_line_end : srcdef_find)(lines, NULL, j, false, &d)) {
+                MatchSpan ms = {va, (u32)(i + 1), d.open_line, d.close_line, (u32)j, line_end};
                 vec_push(out, ms);
             }
         }
@@ -397,7 +399,10 @@ int cmd_linecheck(Tables *ts, int argc, char **argv) {
             const char *name = tsv_cell(f, fr, (size_t)cf_name);
             /* the line VC9 records first: the `{`'s, or the name's (an in-class constructor, a member template) */
             SrcDef d;
-            if (!srcdef_find(&lines, &scopes, ms->def_idx, srcdef_is_ctor_name(name), &d)) continue;
+            if (!(ms->line_end ? srcdef_find_line_end : srcdef_find)(&lines, &scopes, ms->def_idx,
+                                                                     srcdef_is_ctor_name(name), &d)) {
+                continue;
+            }
             u32 first = d.first_line;
 
             i32 open_delta = (i32)first - (i32)pdb_line;

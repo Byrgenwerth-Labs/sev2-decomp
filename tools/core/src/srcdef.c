@@ -265,8 +265,170 @@ bool srcdef_one_line_def(const char *line, size_t *end) {
     return true;
 }
 
+/* ---- UnitTest macro lines --------------------------------------------------------------------------------------- */
+
+static const char *skip_blanks(const char *p) {
+    while (*p == ' ' || *p == '\t') p++;
+    return p;
+}
+
+/* The identifier at *p, past the blanks around it, or NULL. */
+static char *take_ident(const char **p) {
+    const char *s = skip_blanks(*p), *e = s;
+    if (isdigit((unsigned char)*s)) return NULL;
+    while (is_ident(*e)) e++;
+    if (e == s) return NULL;
+    *p = skip_blanks(e);
+    return xstrndup(s, (size_t)(e - s));
+}
+
+char *srcdef_test_name(const char *line) {
+    static const char MACRO[] = "ASURA_UNITTEST_TEST";
+    if (!str_prefix(skip_blanks(line), MACRO)) return NULL;
+    SrcLex st = {0};
+    char *code = srcdef_line_code(line, &st);
+    const char *p = skip_blanks(code) + sizeof MACRO - 1;
+    u32 want = 2, n = 0;
+    if (str_prefix(p, "_DERIVED")) {
+        p += strlen("_DERIVED");
+        want = 3;
+    }
+    p = skip_blanks(p);
+    char *arg[3] = {NULL, NULL, NULL};
+    bool ok = *p == '(' && !st.in_block;
+    while (ok && n < want) {
+        p++; /* the `(` or `,` */
+        ok = (arg[n] = take_ident(&p)) != NULL && *p == (n + 1 < want ? ',' : ')');
+        n++;
+    }
+    if (ok) {
+        p = skip_blanks(p + 1);
+        ok = !*p || *p == '\r';
+    }
+    char *name = ok ? xprintf("%s%s", arg[want - 2], arg[want - 1]) : NULL;
+    for (u32 i = 0; i < COUNTOF(arg); i++) free(arg[i]);
+    free(code);
+    return name;
+}
+
+/* The first `//` comment after a line's code (block comments between skipped), or NULL when it has none, or no code. */
+static const char *comment_after_code(const char *line) {
+    if (!strstr(line, "//")) return NULL;
+    SrcLex st = {0};
+    char *code = srcdef_line_code(line, &st);
+    size_t end = strlen(code);
+    while (end && (code[end - 1] == ' ' || code[end - 1] == '\t' || code[end - 1] == '\r')) end--;
+    free(code);
+    if (!end || st.in_block || st.in_pp) return NULL;
+    const char *p = line + end;
+    for (;;) {
+        p = skip_blanks(p);
+        const char *close = p[0] == '/' && p[1] == '*' ? strstr(p + 2, "*/") : NULL;
+        if (!close) break;
+        p = close + 2;
+    }
+    return p[0] == '/' && p[1] == '/' ? p : NULL;
+}
+
+/* The address after an annotation's keyword, nothing else before the next `//`: *at its first character, *end past it
+ * and the blanks. 0 when there is none. */
+static u32 end_address(const char *p, const char **at, const char **end) {
+    p = skip_blanks(p);
+    const char *e = p;
+    while (*e && *e != ' ' && *e != '\t' && *e != '\r') e++;
+    char *tok = xstrndup(p, (size_t)(e - p));
+    u32 va = 0;
+    bool ok = str_iprefix(tok, "0x") && str_parse_u32(tok, &va);
+    free(tok);
+    *at = p;
+    while (*e == ' ' || *e == '\t' || *e == '\r') e++;
+    *end = e;
+    return ok && (!*e || (e[0] == '/' && e[1] == '/')) ? va : 0;
+}
+
+/* The annotations at the end of a UnitTest macro line; NULL, or what is wrong with them. */
+static const char *test_addrs(const char *line, SrcTestAddrs *out) {
+    static const char *const WORDS[SRC_TEST_COUNT] = {"vtable:", "data:", "match:"};
+    memset(out, 0, sizeof *out);
+    int last = -1;
+    for (const char *p = comment_after_code(line); p; p = strstr(p + 2, "//")) {
+        const char *b = skip_blanks(p + 2);
+        if (str_prefix(b, "stop:") || str_prefix(b, "pending:")) {
+            return last == SRC_TEST_MATCH ? NULL
+                                          : "a `// stop:` or `// pending:` at the end of a UnitTest macro line follows the "
+                                            "constructor's `// match:`";
+        }
+        if (str_prefix(b, "addr:")) return "a UnitTest macro line takes no `// addr:`";
+        for (int k = 0; k < SRC_TEST_COUNT; k++) {
+            if (!str_prefix(b, WORDS[k])) continue;
+            if (k == last) return "a UnitTest macro line takes one address of a kind";
+            if (k < last) return "the addresses at the end of a UnitTest macro line stand in the order vtable:, data:, match:";
+            const char *at = NULL, *end = NULL;
+            u32 va = end_address(b + strlen(WORDS[k]), &at, &end);
+            if (!va) return "each annotation at the end of a UnitTest macro line takes one address (0x%08X)";
+            out->va[k] = va;
+            out->at[k] = (size_t)(at - line);
+            if (k == SRC_TEST_MATCH) {
+                out->comment = (size_t)(p - line);
+                out->marks = (size_t)(end - line);
+            }
+            last = k;
+        }
+    }
+    return NULL;
+}
+
+static bool is_test_line(const char *line) {
+    char *name = srcdef_test_name(line);
+    free(name);
+    return name != NULL;
+}
+
+bool srcdef_test_addrs(const char *line, SrcTestAddrs *out) {
+    memset(out, 0, sizeof *out);
+    if (!is_test_line(line)) return false;
+    if (!test_addrs(line, out)) return true;
+    memset(out, 0, sizeof *out);
+    return false;
+}
+
+const char *srcdef_line_end_error(const char *line) {
+    static const char *const WORDS[] = {"match:", "data:", "vtable:", "addr:"};
+    if (is_test_line(line)) {
+        SrcTestAddrs ta;
+        return test_addrs(line, &ta);
+    }
+    u32 n = 0;
+    for (const char *p = comment_after_code(line); p; p = strstr(p + 2, "//")) {
+        const char *b = skip_blanks(p + 2);
+        if (str_prefix(b, "stop:") || str_prefix(b, "pending:")) break;
+        for (size_t k = 0; k < COUNTOF(WORDS); k++) {
+            const char *at = NULL, *end = NULL;
+            if (str_prefix(b, WORDS[k]) && end_address(b + strlen(WORDS[k]), &at, &end)) n++;
+        }
+    }
+    return n > 1 ? "only a UnitTest macro line (ASURA_UNITTEST_TEST) takes several addresses at its end" : NULL;
+}
+
+bool srcdef_find_line_end(const StrList *lines, const SrcScopes *scopes, size_t at, bool is_ctor, SrcDef *out) {
+    if (at >= lines->len || !is_test_line(lines->data[at])) return srcdef_find(lines, scopes, at, is_ctor, out);
+    memset(out, 0, sizeof *out);
+    out->name_line = out->open_line = out->close_line = out->first_line = (u32)(at + 1);
+    return true;
+}
+
 bool srcdef_line_match(const char *line, SrcLineMatch *out) {
     size_t at = 0;
+    SrcTestAddrs ta;
+    if (srcdef_test_addrs(line, &ta)) {
+        if (!ta.va[SRC_TEST_MATCH]) return false;
+        if (out) {
+            out->va = ta.va[SRC_TEST_MATCH];
+            out->comment = ta.comment;
+            out->marks = ta.marks;
+        }
+        return true;
+    }
     if (!strstr(line, "match:") || !srcdef_one_line_def(line, &at)) return false;
     const char *p = line + at;
     for (;;) {
