@@ -60,7 +60,8 @@ static bool is_stop_or_pending_line(const char *s) {
     return str_prefix(p, "stop:") || str_prefix(p, "pending:");
 }
 
-static bool parse_annot_va(const char *s, bool *is_match_out, u32 *va_out) {
+/* Reads a `// match:` line's address, or those of a `// data:` line (several: a template's instances) into *vas. */
+static bool parse_annot_vas(const char *s, bool *is_match_out, U32Vec *vas) {
     const char *p = slash_body(s);
     if (!p) return false;
     bool is_match = false;
@@ -73,15 +74,12 @@ static bool parse_annot_va(const char *s, bool *is_match_out, u32 *va_out) {
     } else {
         return false;
     }
-    const char *e = p;
-    while (*e && *e != ' ' && *e != '\t') e++;
-    char *tok = xstrndup(p, (size_t)(e - p));
-    u32 va = 0;
-    bool ok = str_iprefix(tok, "0x") && str_parse_u32(tok, &va) && !*skip_ws(e);
-    free(tok);
-    if (!ok) return false;
-    if (is_match_out) *is_match_out = is_match;
-    if (va_out) *va_out = va;
+    const char *end = NULL;
+    if (!srcdef_addrs(p, vas, &end) || *end || (is_match && vas->len > 1)) {
+        vas->len = 0;
+        return false;
+    }
+    *is_match_out = is_match;
     return true;
 }
 
@@ -217,7 +215,8 @@ typedef struct {
     u32 annot_line; /* 1-based */
     u32 open_line;  /* 1-based (0 for // data: or when no braces found) */
     u32 close_line; /* 1-based */
-    bool line_end;  /* at the end of a one-line definition's own line (srcdef_line_match) */
+    bool line_end;  /* at the end of the definition's own line (srcdef_line_match, srcdef_line_data) */
+    bool listed;    /* one of several addresses, a template's instances: a stop there would bound them all */
 } AnnotSpan;
 
 typedef VEC(AnnotSpan) AnnotSpanVec;
@@ -227,12 +226,20 @@ static void scan_annots(const StrList *lines, AnnotSpanVec *out) {
     for (size_t i = 0; i < lines->len; i++) {
         const char *line = lines->data[i];
         bool is_match = false;
-        u32 va = 0;
+        U32Vec vas = {0};
         SrcLineMatch lm = {0};
+        SrcLineData ld;
+        const char *bad = NULL;
         if (!in_block && srcdef_line_match(line, &lm)) {
-            AnnotSpan sp = {lm.va, true, (u32)(i + 1), (u32)(i + 1), (u32)(i + 1), true};
+            AnnotSpan sp = {lm.va, true, (u32)(i + 1), (u32)(i + 1), (u32)(i + 1), true, false};
             vec_push(out, sp);
-        } else if (!in_block && parse_annot_va(line, &is_match, &va)) {
+        } else if (!in_block && srcdef_line_data(lines, i, &ld, &bad)) {
+            for (size_t k = 0; k < ld.vas.len; k++) {
+                AnnotSpan sp = {ld.vas.data[k], false, (u32)(i + 1), 0, 0, true, ld.vas.len > 1};
+                vec_push(out, sp);
+            }
+            vec_free(&ld.vas);
+        } else if (!in_block && parse_annot_vas(line, &is_match, &vas)) {
             u32 open_line = 0, close_line = 0;
             if (is_match) {
                 size_t j = i + 1;
@@ -259,11 +266,25 @@ static void scan_annots(const StrList *lines, AnnotSpanVec *out) {
                     find_func_braces(lines, j, &open_line, &close_line);
                 }
             }
-            AnnotSpan sp = {va, is_match, (u32)(i + 1), open_line, close_line, false};
-            vec_push(out, sp);
+            for (size_t k = 0; k < vas.len; k++) {
+                AnnotSpan sp = {vas.data[k], is_match, (u32)(i + 1), open_line, close_line, false, vas.len > 1};
+                vec_push(out, sp);
+            }
         }
+        vec_free(&vas);
         advance_block_comment(line, &in_block);
     }
+}
+
+/* Where the marks of an annotation at the end of 0-based line `m` start (srcdef_line_match, srcdef_line_data). */
+static const char *line_end_marks(const StrList *lines, size_t m) {
+    const char *line = lines->data[m], *bad = NULL;
+    SrcLineMatch lm = {0};
+    if (srcdef_line_match(line, &lm)) return line + lm.marks;
+    SrcLineData ld;
+    if (!srcdef_line_data(lines, m, &ld, &bad)) return line + strlen(line);
+    vec_free(&ld.vas);
+    return line + ld.marks;
 }
 
 /* Marks lines where blank lines must NEVER be deleted: inside multiline block comments, backslash-continued macros,
@@ -441,16 +462,23 @@ char *stop_insert_text(const char *text, size_t len, u32 va, u32 pdb_line, const
     const AnnotSpan *sp = &spans.data[target_k];
     size_t m = sp->annot_line - 1;
     plan->annot_line = sp->annot_line;
+    if (sp->listed) {
+        plan->method = xprintf("0x%08X: line %u lists several instances, which one // stop: would all bound", va,
+                               sp->annot_line);
+        free(clean_reason);
+        vec_free(&spans);
+        strlist_free(&lines);
+        return NULL;
+    }
     size_t ind_len = (size_t)(skip_ws(lines.data[m]) - lines.data[m]);
     char *stop_str = xprintf("%.*s// stop: %s", (int)ind_len, lines.data[m], clean_reason);
     plan->stop_text = xprintf("// stop: %s", clean_reason);
     free(clean_reason);
 
     if (sp->line_end) { /* the stop ends the definition's line */
-        SrcLineMatch lm = {0};
         char *line = lines.data[m], *result = NULL;
-        srcdef_line_match(line, &lm);
-        if (srcdef_line_mark(line + lm.marks, "stop:") || srcdef_line_mark(line + lm.marks, "pending:")) {
+        const char *marks = line_end_marks(&lines, m);
+        if (srcdef_line_mark(marks, "stop:") || srcdef_line_mark(marks, "pending:")) {
             plan->method = xstrdup("annotation already has // stop: or // pending:");
         } else {
             size_t n = strlen(line);
@@ -671,10 +699,8 @@ char *stop_lift_text(const char *text, size_t len, u32 va, StopPlan *plan) {
     plan->annot_line = sp->annot_line;
 
     if (sp->line_end) { /* the stop ends the definition's line */
-        SrcLineMatch lm = {0};
         char *line = lines.data[m], *result = NULL;
-        srcdef_line_match(line, &lm);
-        const char *mark = srcdef_line_mark(line + lm.marks, "stop:");
+        const char *mark = srcdef_line_mark(line_end_marks(&lines, m), "stop:");
         if (!mark) {
             plan->method = xprintf("0x%08X: no // stop: at the end of line %u", va, sp->annot_line);
         } else {

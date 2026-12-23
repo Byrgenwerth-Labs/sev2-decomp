@@ -396,6 +396,51 @@ static u32 code_at_line(const SrcFile *f, u32 line) {
     return lo < f->code.len ? (u32)lo : NONE;
 }
 
+static void annot_address(Run *run, SrcFile *f, Annot *a, const char *rest, const char *kw);
+
+/* Reads the addresses after the keyword: one 0x%08X, or several separated by commas after data: and vtable:, a
+ * template's instances (srcdef_addrs). The first goes to `a`, the others to *more. */
+static void annot_addresses(Run *run, SrcFile *f, Annot *a, const char *rest, const char *kw, U32Vec *more) {
+    U32Vec vas = {0};
+    const char *end = NULL;
+    bool lists = (a->kind == ANN_DATA || a->kind == ANN_VTABLE) && strchr(rest, ',');
+    if (lists && srcdef_addrs(rest, &vas, &end) && !*end) {
+        a->va = vas.data[0];
+        a->va_ok = true;
+        for (size_t i = 1; i < vas.len; i++) vec_push(more, vas.data[i]);
+        for (const char *p = skip_ws(rest); *p;) {
+            size_t n = strcspn(p, ", \t\r");
+            if (n != 10) {
+                rl_finding(run, f, a->line, "annot", RULES_WARNING, "the address takes 8 hex digits after 0x: `%.*s`",
+                           (int)n, p);
+            }
+            p += n;
+            p += strspn(p, ", \t\r");
+        }
+    } else {
+        annot_address(run, f, a, rest, kw);
+    }
+    vec_free(&vas);
+}
+
+/* Stores an annotation, and one more for each other address of its list; the definition must then be a template's. */
+static void annot_store(Run *run, SrcFile *f, const Annot *a, U32Vec *more) {
+    if (more->len && a->def_tok != NONE &&
+        !(rl_ceq(f, a->def_tok, "template") && !rl_ceq(f, a->def_tok + 2, ">"))) {
+        rl_finding(run, f, a->line, "annot", RULES_ERROR,
+                   "several addresses on one annotation are for a template's instances: the definition is not a "
+                   "template's");
+    }
+    vec_push(&f->annots, *a);
+    for (size_t i = 0; i < more->len; i++) {
+        Annot b = *a;
+        b.va = more->data[i];
+        b.name = xstrdup(a->name);
+        vec_push(&f->annots, b);
+    }
+    vec_free(more);
+}
+
 /* Reads the address after the keyword: one 0x%08X. */
 static void annot_address(Run *run, SrcFile *f, Annot *a, const char *rest, const char *kw) {
     rest = skip_ws(rest);
@@ -624,6 +669,39 @@ static void annot_test_line(Run *run, SrcFile *f, const char *line, const char *
     }
 }
 
+/* A `// data:` comment at the end of a variable definition's own line (srcdef_line_data). */
+static void annot_line_data(Run *run, SrcFile *f, const Comment *c, const char *line, size_t from) {
+    char *body = rl_comment_body(f, c);
+    bool data = str_prefix(body, "data:");
+    free(body);
+    if (!data) return;
+    StrList lines = str_split_lines(f->text, f->size);
+    SrcLineData ld = {0};
+    const char *bad = NULL;
+    if (c->line <= lines.len && srcdef_line_data(&lines, c->line - 1, &ld, &bad) && ld.comment == c->off - from) {
+        Annot a = {c->line, ANN_DATA, false, 0, false, false, false, 0, NONE, NONE, NONE, 0, NULL};
+        U32Vec more = {0};
+        char *addr = xstrndup(line + ld.addrs, ld.marks - ld.addrs);
+        annot_addresses(run, f, &a, addr, "data:", &more);
+        free(addr);
+        const char *stop = srcdef_line_mark(line + ld.marks, "stop:");
+        const char *pending = srcdef_line_mark(line + ld.marks, "pending:");
+        if (stop) annot_mark(run, f, &a, stop, c->line);
+        if (pending) annot_mark(run, f, &a, pending, c->line);
+        both_marks(run, f, &a);
+        a.def_line = c->line;
+        /* the definition's `template <...>` header may stand on a line above */
+        u32 l = c->line;
+        while (ld.is_template && l > 1 && !rl_ceq(f, code_at_line(f, l), "template")) l--;
+        a.def_line = l;
+        annot_definition(run, f, &a);
+        annot_store(run, f, &a, &more);
+    }
+    if (bad) rl_finding(run, f, c->line, "annot", RULES_ERROR, "%s", bad);
+    vec_free(&ld.vas);
+    strlist_free(&lines);
+}
+
 /* A `// match:` comment at the end of a one-line definition's own line (srcdef_line_match), with the marks after its
  * address, or the addresses at the end of a UnitTest macro line. */
 static void annot_line_end(Run *run, SrcFile *f, const Comment *c) {
@@ -650,6 +728,8 @@ static void annot_line_end(Run *run, SrcFile *f, const Comment *c) {
         a.def_line = c->line;
         annot_definition(run, f, &a);
         vec_push(&f->annots, a);
+    } else if (!bad) {
+        annot_line_data(run, f, c, line, from);
     }
     free(line);
 }
@@ -677,7 +757,8 @@ void rl_lex_annots(Run *run, SrcFile *f) {
             continue;
         }
         Annot a = {c->line, (u8)kind, false, 0, false, false, false, 0, NONE, NONE, NONE, 0, NULL};
-        annot_address(run, f, &a, body + strlen(ANN_WORDS[kind]), ANN_WORDS[kind]);
+        U32Vec more = {0};
+        annot_addresses(run, f, &a, body + strlen(ANN_WORDS[kind]), ANN_WORDS[kind], &more);
         free(body);
         /* the comment block below it: stop:, pending:, other comments; blank lines; or a run of vtable: lines */
         u32 l = c->line + 1;
@@ -704,7 +785,7 @@ void rl_lex_annots(Run *run, SrcFile *f) {
         both_marks(run, f, &a);
         a.def_line = !broken && l <= f->nlines ? l : 0;
         annot_definition(run, f, &a);
-        vec_push(&f->annots, a);
+        annot_store(run, f, &a, &more);
     }
     for (size_t i = 0; i < f->comments.len; i++) {
         const Comment *c = &f->comments.data[i];

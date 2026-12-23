@@ -521,6 +521,7 @@ typedef struct {
     bool is_template; /* preceded by template<...> or carrying template arguments */
     bool line_end;    /* ANNOT_MATCH at the end of a one-line definition's own line (srcdef_line_match); def_line and a
                        * temp-layout stop's stop_line are then `line` */
+    bool listed;      /* ANNOT_DATA, ANNOT_VTABLE: one of several addresses, a template's instances (srcdef_addrs) */
 } Annot;
 
 typedef VEC(Annot) AnnotList;

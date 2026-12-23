@@ -838,7 +838,9 @@ char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit
             size_t ai = 0;
             for (size_t bi = 0; bi < before.len; bi++) {
                 while (ai < after.len && after.data[ai].line < before.data[bi].line) ai++;
-                if (ai >= after.len || !same_annot(&before.data[bi], &after.data[ai])) {
+                if (ai < after.len && same_annot(&before.data[bi], &after.data[ai])) {
+                    ai++; /* the next may be another address of the same line */
+                } else {
                     /* blame the nearest applied edit below it */
                     ClaimEdit *blame = NULL;
                     for (size_t k = 0; k < nedits; k++) {
@@ -1528,7 +1530,10 @@ char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *
                 moved.def_line = b->def_line ? pos[b->def_line] : 0;
                 if (b->stop_line) moved.stop_line = pos[b->stop_line];
                 while (ai < after.len && after.data[ai].line < moved.line) ai++;
-                if (ai < after.len && same_annot(&moved, &after.data[ai])) continue;
+                if (ai < after.len && same_annot(&moved, &after.data[ai])) {
+                    ai++; /* the next may be another address of the same line */
+                    continue;
+                }
                 /* blame the applied edit whose annotation is nearest below it (else the nearest one) */
                 size_t best = SIZE_MAX;
                 i32 blame = -1;
