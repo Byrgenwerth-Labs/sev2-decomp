@@ -7,7 +7,7 @@
 #include "Debugging/Asura_DebugLineRender.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
 
@@ -216,8 +216,8 @@ Sniper2_Navigation_System::~Sniper2_Navigation_System()
 
 
 
+
 // match: 0x017A32A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Navigation::NavigationFunctorParams *Sniper2_Navigation_System::CreateNavigationFunctorParams(const int iType)
 {
     switch (iType)

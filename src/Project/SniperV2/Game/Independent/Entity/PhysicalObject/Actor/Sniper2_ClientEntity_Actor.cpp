@@ -110,7 +110,7 @@
 #include "mesh/Sniper2_PolygonFlags.h"
 #include "sound/Sniper2_Sound_HashID_Constants.h"
 #include "Core/Asura_TextureManagement.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
 // data: 0x01A34A9C
@@ -5113,8 +5113,8 @@ void Sniper2_ClientEntity_Actor::UpdateMovement() {
         }
     }
 }
-
 // match: 0x0155D470
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
     Asura_AVector3 xAimDir;
     Asura_Euler_3 xFlatEuler(0.0f, GetCurrentOrientation().Heading(), 0.0f);

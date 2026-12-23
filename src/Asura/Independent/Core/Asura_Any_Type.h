@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Blackboard/Asura_Blackboard_System.h"
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Enum_Wrapper.h"
 #include "Core/Asura_Mempool.h"
@@ -8,6 +7,8 @@
 #include "Network/Asura_Guid.h"
 
 class Asura_Any_Type;
+class Asura_Blackboard_Fetcher;
+struct Asura_Blackboard_Var_Ref;
 class Asura_Chunk_Stream;
 struct Asura_Blueprint_Param_Reference;
 struct Asura_Blueprint_Reference;
@@ -16,7 +17,6 @@ class Asura_Quat;
 class Asura_ResizingMempool;
 class Asura_String;
 class Asura_Vector_3;
-
 // guess: Asura_Any_Types::Type: read by 705 modules; narrowest common header (705 readers)
 namespace Asura_Any_Types {
 // pdbx: 0x10A7, 4 bytes

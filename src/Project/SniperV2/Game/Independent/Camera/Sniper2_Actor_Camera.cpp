@@ -97,7 +97,7 @@ static Asura_Vector_3 g_xOffsetScaleThirdPerson(0.5f, 0.0f, 0.5f); // data: 0x01
 #include "Inventory/Sniper2_Inventory_ItemTypes.h"
 #include "Inventory/Sniper2_InventoryItem_Messages.h"
 #include "mesh/Sniper2_PolygonFlags.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
 
