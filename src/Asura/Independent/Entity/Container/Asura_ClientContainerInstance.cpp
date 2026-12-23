@@ -98,10 +98,10 @@
 
 
 #define ASURA_CONTAINER_INSTANCE_FLAG_SHARED_PHYSICS 0x10u // guess: only the name is known (an assert string)
+// data: 0x01A2DE28
 static float dbg_fRadiusThresholdForNoCollisionOnClientMachines = 1.0f;
+// data: 0x0195A754
 static const float g_fDebugIndent_Instance = 40.0f;
-
-
 
 
 

@@ -23,6 +23,7 @@ static const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_WEIGHT = ".Weight";
 // guess: auSNIPER2_BLUEPRINT_PARAM_LOADOUT_WEAPON in this header: both modules holding a copy (Sniper2_Actor_PlayerLoadoutSelector, Sniper2_ServerEntity_Actor) read sniper2_blueprint_hashids.h
 const unsigned int auSNIPER2_BLUEPRINT_PARAM_LOADOUT_WEAPON[4] = { 0x73A104C6, 0x163EC7F5, 0x8C12610E, 0x38E1084A };
 // guess: auSNIPER2_BLUEPRINT_PARAM_LOADOUT_AMMO in this header: next to auSNIPER2_BLUEPRINT_PARAM_LOADOUT_WEAPON in Sniper2_ServerEntity_Actor.obj
+// data: 0x019E07D8
 const unsigned int auSNIPER2_BLUEPRINT_PARAM_LOADOUT_AMMO[4] = { 0x7398D996, 0x16369CC5, 0x8C0A35DE, 0 };
 const unsigned int uSNIPER2_BP_PARAM_ENTERCOVER_ANIM = 0x35CE3A71;
 const unsigned int uSNIPER2_BP_PARAM_ENTERCOVER_BACK_ANIM = 0x07483209;

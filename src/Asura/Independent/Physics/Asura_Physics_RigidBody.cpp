@@ -20,24 +20,24 @@
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Physics/Asura_Physics_CollisionMesh.h"
 #include "Entity/Asura_Entity.h"
+// data: 0x01994AB4
 static const float fTWIST_FRICTION_SCALE = 0.1f;
-
+// data: 0x01994AB8
 static const float fMOTIONLESS_SPEED_THRESHOLD = 0.005f;
-
+// data: 0x01994ABC
 static const float fMOTIONLESS_ANGULAR_SPEED_THRESHOLD = 0.005f;
 // data: 0x01994AC0
 static const float fMOTIONLESS_TIME_THRESHOLD = 0.75f;
-
 static const float fAXIALLYALIGNED_DIST_THRESHOLD = 0.005f;
-
+// data: 0x01994AC8
 static const float fAXIALLYALIGNED_MOVEMENT_THRESHOLD = 0.00001f;
-
+// data: 0x01994ACC
 static const float fPRECOLLISION_MOVEMENT_THRESHOLD = 0.0001f;
-
+// data: 0x01994AD0
 static const float fPOSTCOLLISION_MOVEMENT_THRESHOLD = 0.00001f;
 // data: 0x01994AD4
 static const float fVERTICAL_BOUNDARY = 0.707106769f;
-
+// data: 0x01994AD8
 static const float fEDGE_AS_FLOOR_THRESHOLD = 0.9848f;
 
 static const float fDEFAULT_AIR_DRAG = 0.999f;
@@ -47,13 +47,13 @@ static const float fDEFAULT_ELASTICITY = 0.5f;
 static const float fDEFAULT_FRICTION = 1.0f;
 
 static const float fDEFAULT_ANGULAR_DRAG = 0.99f;
-
+// data: 0x01994AEC
 static const float fSELF_RIGHTING_CONSTRAINT = 0.195090294f;
-
+// data: 0x01994AF0
 static const float fASURA_PHYSICS_ACTOR_MOVEMENT_DEADZONE = 0.0004f;
-
+// data: 0x01994AF4
 static const float fACTOR_SLIDE_OFF_MOVEMENT_OVERRIDE_SPEED = 0.025f;
-
+// data: 0x01994AF8
 static const float fACTOR_SLIDE_OFF_JUMP_SPEED_LIMIT = 10.0f;
 // data: 0x01A2FC3C
 static bool dbg_bDrawEdges = true;

@@ -1,53 +1,53 @@
 #include "UnitTest/Asura_UnitTest.h"
 // data: 0x01E5B790
 bool evilg_Asura_UnitTest_Maths_Trig;
+// data: 0x019B0DB8
 const float fSMALLEPSILON = 0.000001f;
 const float fEPSILON = 0.00001f;
+// data: 0x019B0DC0
 const float fEPSILON_3DP = 0.001f;
+// data: 0x019B0DC4
 const float fSinZero = 0.0f;
+// data: 0x019B0DC8
 const float fSin45 = 0.707106f;
+// data: 0x019B0DCC
 const float fSin90 = 1.0f;
+// data: 0x019B0DD0
 const float fSin135 = 0.707106f;
+// data: 0x019B0DD4
 const float fSin180 = 0.0f;
+// data: 0x019B0DD8
 const float fSin225 = -0.707106f;
+// data: 0x019B0DDC
 const float fSin360 = 0.0f;
+// data: 0x019B0DE0
 const float fSinMinus90 = -1.0f;
+// data: 0x019B0DE4
 const float fCosZero = 1.0f;
+// data: 0x019B0DE8
 const float fCos45 = 0.707106f;
+// data: 0x019B0DEC
 const float fCos90 = 0.0f;
+// data: 0x019B0DF0
 const float fCos135 = -0.707106f;
+// data: 0x019B0DF4
 const float fCos180 = -1.0f;
+// data: 0x019B0DF8
 const float fCos225 = -0.707106f;
+// data: 0x019B0DFC
 const float fCos360 = 1.0f;
+// data: 0x019B0E00
 const float fCosMinus90 = -0.0f;
+// data: 0x019B0E04
 const float fTanZero = 0.0f;
+// data: 0x019B0E08
 const float fTan45 = 1.0f;
+// data: 0x019B0E0C
 const float fTanMinus45 = -1.0f;
+// data: 0x019B0E10
 const float fTan10 = 0.17632698f;
+// data: 0x019B0E14
 const float fTan20 = 0.36397023f;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x01347930

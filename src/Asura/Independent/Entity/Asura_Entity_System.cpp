@@ -38,20 +38,28 @@
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include <float.h>
+// data: 0x01946DDC
 static const wchar_t *const wszASURA_DEACTIVATE_DISTANT_ENTITIES = L"Entity.DeactivateDistantEntities";
+// data: 0x01946DE0
 static const wchar_t *const wszASURA_DEACTIVATE_ENTITY_DISTANCE = L"Entity.DeactivateDistance";
+// data: 0x01946DE4
 static const wchar_t *const wszASURA_RENDER_CLIENT_POS_ORI = L"Entity.ClientEntitiesPosOriRender";
+// data: 0x01946DE8
 static const wchar_t *const wszASURA_RENDER_SERVER_POS_ORI = L"Entity.ServerEntitiesPosOriRender";
+// data: 0x01946DEC
 static const wchar_t *const wszASURA_RENDER_RENDERING_USES_BVH = L"Entity.RenderingUsesBVH";
+// data: 0x01946DF0
 static const wchar_t *const wszASURA_LOG_ENTITY_PROFILING = L"Entity.LogEntityProfiling";
+// data: 0x01946DF4
 static const wchar_t *const wszASURA_TOGGLE_ON_DEBUG_RENDER_LIST = L"Entity.DebugRender.ToggleGuid";
+// data: 0x01946DF8
 static const wchar_t *const wszASURA_TOGGLE_UNDER_XHAIR_ON_DEBUG_RENDER_LIST = L"ToggleThisForDebugRendering";
+// data: 0x01946DFC
 static const wchar_t *const wszASURA_ENTITY_ENUMERATE_PROPERTIES = L"Entity.EnumerateProperties";
+// data: 0x01946E00
 static const wchar_t *const wszASURA_ENTITY_GET_PROPERTY = L"Entity.GetProperty";
-
 // data: 0x01A2D594
 static float dvs_fDistToDeactivateEntities = 50.0f;
-
 // data: 0x01BA1140
 static Asura_Entity *g_apxDestroyList[16];
 // data: 0x01BA1188
@@ -62,15 +70,12 @@ static bool g_bExceededMaxListLen = false;
 static bool g_bFlushingDestroyList = false;
 // data: 0x01BA1190
 static unsigned int g_uMessageRecursionCount = 0;
-
 // data: 0x01BA11B7
 static bool dbg_bUpdateAllServerEntities = false;
 // data: 0x01BA11B9
 static bool dbg_bRenderAllEntities = false;
-
 static bool ConsoleCmd_EntityEnumerateProperties(const char *szArg, bool bInterogate, bool bHelp);
 static bool ConsoleCmd_EntityGetProperty(const char *szArg, bool bInterogate, bool bHelp);
-
 // data: 0x01BA1130
 unsigned int Asura_Entity_System::NextGameCreatedGuid = 0;
 // data: 0x01BA1184
@@ -99,12 +104,7 @@ bool (__cdecl *Asura_Entity_System::s_pfnProjectDeliverMessageToServerEntity)(co
 void (__cdecl *Asura_Entity_System::s_pfnProjectHandleRadialForceMessage)(const Asura_Message *) = NULL;
 // data: 0x01BA11A4
 void (__cdecl *Asura_Entity_System::s_pfnProjectApplyRadialForceMessage)(const ApplyForceMsg_ImpulseData &, const Asura_Vector_3 &, unsigned int, unsigned int) = NULL;
-
 // data: 0x01BA1200
-
-
-
-
 
 
 
@@ -3370,8 +3370,8 @@ public:
 
 
 class Asura_PhysicsQueryResultStorage {
-public:
     static const unsigned int uMAX_NUM_PHYSICS_RESULTS = 128;
+public:
 
 
     // match: 0x00D89A30

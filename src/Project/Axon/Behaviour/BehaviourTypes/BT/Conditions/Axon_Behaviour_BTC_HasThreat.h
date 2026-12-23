@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Axon_Brain;
 class Asura_Vector_2;
 
-// pdbx: vtable 0x01A18630 (stopped for EXTRA .rtc$IMZ/.rtc$TMZ)
+// vtable: 0x01A18630
 class Axon_Behaviour_BTC_HasThreat : public Axon_Behaviour_BTC_Base {
     typedef Axon_Behaviour_BTC_Base PARENT;
 public:

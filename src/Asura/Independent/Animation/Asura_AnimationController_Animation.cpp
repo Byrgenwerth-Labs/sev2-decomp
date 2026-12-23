@@ -11,7 +11,7 @@
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Physics/Asura_Physics.h"
 #include "Rendering/Asura_Viewport.h"
-
+// data: 0x01A2C388
 static const char *s_aszStateString[4] = { "INVALID", "PAUSED", "PLAYING", "FINISHED" };
 
 

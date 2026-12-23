@@ -15,8 +15,8 @@
 #include "Network/Asura_GUID.h"
 #include "Rendering/Asura_Font_System.h"
 
-
-
+// data: 0x01A32814
+static float dbg_fDeadzoneValue = 0.2f;
 
 
 

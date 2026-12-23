@@ -153,12 +153,12 @@ enum STARTUP_STATE {
     STARTUP_STATE_END = 11
 };
 
-
+// data: 0x019D6F00
 static const char *const szASURA_AUDIO_STREAMING_META_FILENAME = "Sounds\\StreamingSounds.ssm";
-
+// data: 0x019D6F0C
 static const float fSNIPER2_MAX_TIME_UPDATING_OCCLUSIONS = 1.0f / 3000.0f;
+// data: 0x019D6F10
 static const float fSNIPER2_MAX_FRAMERATE = 30.0f;
-
 // data: 0x01E62950
 bool Sniper2_Core::s_bReadyToQuit = false;
 // data: 0x01E62954

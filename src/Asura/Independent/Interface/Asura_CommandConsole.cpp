@@ -30,10 +30,10 @@ enum INPUT_HISTORY_DELTA {
     INPUT_HISTORY_DELTA_FORWARD = -1,
     INPUT_HISTORY_DELTA_BACK = 1
 };
-
+// data: 0x01973E14
 static const unsigned int uASURA_CONSOLE_DEFAULT_RESTRICTIONS = 6;
+// data: 0x01973E18
 static const Asura_CommandConsole::REMOVE eASURA_REMOVE_DEFAULT = Asura_CommandConsole::REMOVE_AT_SHUTDOWN;
-
 static void AttemptTabCompletion(bool);
 static void ClearConsole();
 static bool ConsoleCmd_Clear(bool);
