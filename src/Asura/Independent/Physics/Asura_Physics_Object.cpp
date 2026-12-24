@@ -41,67 +41,67 @@ void Asura_Physics_Object::SetDefaultFlagsOfPolysToIgnoreCallback(unsigned short
 {
     g_pfnDefaultFlagsOfPolysToIgnoreCallback = pfnCallback;
 }
+
 // match: 0x010F9080
-// stop: relocation CRC: ucIgnore scopes 17 and 27, ours 14 and 24; three more scopes before the asserts, no PDB block or line entry shows whose
 Asura_Physics_Object *Asura_Physics_Object::Create(ASURA_PHYSICS_OBJECT_TYPE eType)
 {
     int iHandle = s_xFactory.CreateInstance();
-    if (iHandle == -1) {
-        return NULL;
-    }
+
+    if (iHandle == -1) return NULL;
+
     Asura_Physics_Object *pxNewObject = s_xFactory.GetInstancePointer(iHandle);
+
     pxNewObject->m_eType = eType;
     pxNewObject->m_iHandle = iHandle;
     pxNewObject->m_pxCollisionObject = NULL;
-    switch (eType) {
+
+    switch (eType)
+    {
     case ASURA_PHYSICS_OBJECT_ACTOR:
         {
             pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateDynamicInstance();
+
             Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetInstancePointer(pxNewObject->m_iRigidBodyHandle);
+
             pxInstance->m_bAxiallyAligned = 1;
             pxInstance->m_bActor = 1;
+
+
             pxInstance->m_fFriction = 0.0f;
             break;
         }
     case ASURA_PHYSICS_OBJECT_DYNAMIC:
-        pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateDynamicInstance();
-        break;
+        {
+            pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateDynamicInstance();
+            break;
+        }
     case ASURA_PHYSICS_OBJECT_EXTERNALCONTROL:
-        pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance();
-        break;
+        {
+            pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance();
+            break;
+        }
     case ASURA_PHYSICS_OBJECT_STATIC:
-        pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateStaticInstance();
-        break;
+        {
+            pxNewObject->m_iRigidBodyHandle = Asura_Physics_RigidBodyInstance::CreateStaticInstance();
+            break;
+        }
+
     default:
-        pxNewObject->m_iRigidBodyHandle = -1;
-        break;
+        {
+            pxNewObject->m_iRigidBodyHandle = -1;
+            break;
+        }
     }
-    if (pxNewObject->m_iRigidBodyHandle != -1) {
+
+    if (pxNewObject->m_iRigidBodyHandle != -1)
+    {
         pxNewObject->m_pxRigidBodyInstance = Asura_Physics_RigidBodyInstance::GetInstancePointer(pxNewObject->m_iRigidBodyHandle);
-    } else {
+
+
+    } else
+    {
         pxNewObject->m_pxRigidBodyInstance = NULL;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     ASURA_ASSERT(pxNewObject->m_pxRigidBodyInstance, "Fatal Error: Unable to allocate a rigid body!");
 
@@ -110,101 +110,101 @@ Asura_Physics_Object *Asura_Physics_Object::Create(ASURA_PHYSICS_OBJECT_TYPE eTy
 
 
     ASURA_ASSERT(pxNewObject->m_iRigidBodyHandle == pxNewObject->m_pxRigidBodyInstance->GetHandle(), "Handle Mismatch!");
+
     pxNewObject->SetIgnore(false);
+
     pxNewObject->SetPosition(Asura_Maths::ZeroVector3);
     pxNewObject->SetOrientation(Asura_Maths::IdentityMatrix3x3, false);
-    if (g_pfnDefaultFlagsOfPolysToIgnoreCallback != NULL) {
+
+
+
+
+
+
+
+
+    if (g_pfnDefaultFlagsOfPolysToIgnoreCallback != NULL)
+    {
         pxNewObject->SetFlagsOfPolysToIgnore(g_pfnDefaultFlagsOfPolysToIgnoreCallback());
     }
+
+
     return pxNewObject;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010F9420
-// stop: relocation CRC: ucIgnore scope 26, ours 24; two more scopes before the assert, no PDB block or line entry shows whose
 void Asura_Physics_Object::ChangeType(ASURA_PHYSICS_OBJECT_TYPE eType)
 {
-    if (m_eType == eType) {
+    if (m_eType == eType)
+    {
         return;
     }
+
     bool bStaticsChanged = (m_eType == ASURA_PHYSICS_OBJECT_STATIC) || (eType == ASURA_PHYSICS_OBJECT_STATIC);
+
     m_eType = eType;
 
-
-
-
     ASURA_ASSERT(m_pxRigidBodyInstance, "Fatal error: Rigid body instance not allocated!");
+
+
     m_pxRigidBodyInstance->m_bActor = (eType == ASURA_PHYSICS_OBJECT_ACTOR);
     m_pxRigidBodyInstance->m_bStatic = (eType == ASURA_PHYSICS_OBJECT_STATIC);
     m_pxRigidBodyInstance->m_bExternallyControlled = (eType == ASURA_PHYSICS_OBJECT_EXTERNALCONTROL);
+
+
+
+
+
     m_pxRigidBodyInstance->SetIsland(NULL);
+
     m_pxRigidBodyInstance->FlushCachedData();
     m_pxRigidBodyInstance->m_xJumpVelocity.Zero();
+
     m_pxRigidBodyInstance->RemoveFromCurrentList();
-    switch (eType) {
+
+    switch (eType)
+    {
+    case ASURA_PHYSICS_OBJECT_ACTOR:
+    case ASURA_PHYSICS_OBJECT_DYNAMIC:
     default:
-        m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetDynamicList());
-        if (m_pxRigidBodyInstance->GetInvMass(true) == 0.0f) {
-            m_pxRigidBodyInstance->SetInvMass(1.0f);
+        {
+            m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetDynamicList());
+
+
+
+            if (m_pxRigidBodyInstance->GetInvMass(true) == 0.0f)
+            {
+                m_pxRigidBodyInstance->SetInvMass(1.0f);
+            }
+
+            m_pxRigidBodyInstance->WakeUp();
+            break;
         }
-        m_pxRigidBodyInstance->WakeUp();
-        break;
     case ASURA_PHYSICS_OBJECT_EXTERNALCONTROL:
-        m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetExternallyControlledList());
-        m_pxRigidBodyInstance->WakeUp();
-        break;
+        {
+            m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetExternallyControlledList());
+
+
+
+
+
+            m_pxRigidBodyInstance->WakeUp();
+            break;
+        }
     case ASURA_PHYSICS_OBJECT_STATIC:
-        m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetStaticList());
-        m_pxRigidBodyInstance->m_bAsleep = 1;
-        break;
+        {
+            m_pxRigidBodyInstance->AddToList(&Asura_Physics_RigidBodyInstance::GetStaticList());
+
+
+
+            m_pxRigidBodyInstance->m_bAsleep = 1;
+            break;
+        }
     }
+
+
     m_pxRigidBodyInstance->CalculateInvInertiaTensorDiagonal();
-    if (bStaticsChanged) {
-        Asura_Physics_Broadphase_System::NotifyOfChangeToStaticObjects();
-    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (bStaticsChanged) Asura_Physics_Broadphase_System::NotifyOfChangeToStaticObjects();
 
     ASURA_ASSERT(m_pxRigidBodyInstance, "Fatal error: Rigid body instance not allocated!");
 }
