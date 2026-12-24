@@ -505,8 +505,8 @@ bool Axon_Behaviour_GS2Node::UpdateExitConditions(const float fTimeslice)
 void Axon_Behaviour_GS2Node::ShutdownExitConditions()
 {
 }
+
 // match: 0x01806CF0
-// stop: CRC: 4 $LN labels short, two per switch: `case UNSET: break; case NUM_STATES: break;` before the default of both gives the exact CRC and has room (lines 531..543, 607..617), but nothing else shows those cases
 void Axon_Behaviour_GS2Node::SwitchToState(Axon_Behaviour_GS2Node::State iState) {
 
     switch (m_iState) {
@@ -525,22 +525,22 @@ void Axon_Behaviour_GS2Node::SwitchToState(Axon_Behaviour_GS2Node::State iState)
 
     case FINISHED:
         SetFinished(false);
-
-
-
-
-
-
-
-
-
-
-
-
         break;
+
+
     case UNSET:
-    default:
+
         break;
+
+    case NUM_STATES:
+
+        break;
+
+    default:
+
+        break;
+
+
     }
     m_iState = iState;
     switch (m_iState) {
@@ -601,19 +601,19 @@ void Axon_Behaviour_GS2Node::SwitchToState(Axon_Behaviour_GS2Node::State iState)
 
     case FINISHED:
         SetFinished(true);
+        break;
 
 
-
-
-
-
-
-
-
+    case UNSET:
 
         break;
-    case UNSET:
+
+    case NUM_STATES:
+
+        break;
+
     default:
+
         break;
     }
 }
