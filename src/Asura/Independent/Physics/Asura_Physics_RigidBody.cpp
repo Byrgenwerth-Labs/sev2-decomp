@@ -20,24 +20,24 @@
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Physics/Asura_Physics_CollisionMesh.h"
 #include "Entity/Asura_Entity.h"
+// data: 0x01994AB4
 static const float fTWIST_FRICTION_SCALE = 0.1f;
-
+// data: 0x01994AB8
 static const float fMOTIONLESS_SPEED_THRESHOLD = 0.005f;
-
+// data: 0x01994ABC
 static const float fMOTIONLESS_ANGULAR_SPEED_THRESHOLD = 0.005f;
 // data: 0x01994AC0
 static const float fMOTIONLESS_TIME_THRESHOLD = 0.75f;
-
 static const float fAXIALLYALIGNED_DIST_THRESHOLD = 0.005f;
-
+// data: 0x01994AC8
 static const float fAXIALLYALIGNED_MOVEMENT_THRESHOLD = 0.00001f;
-
+// data: 0x01994ACC
 static const float fPRECOLLISION_MOVEMENT_THRESHOLD = 0.0001f;
-
+// data: 0x01994AD0
 static const float fPOSTCOLLISION_MOVEMENT_THRESHOLD = 0.00001f;
 // data: 0x01994AD4
 static const float fVERTICAL_BOUNDARY = 0.707106769f;
-
+// data: 0x01994AD8
 static const float fEDGE_AS_FLOOR_THRESHOLD = 0.9848f;
 
 static const float fDEFAULT_AIR_DRAG = 0.999f;
@@ -47,13 +47,13 @@ static const float fDEFAULT_ELASTICITY = 0.5f;
 static const float fDEFAULT_FRICTION = 1.0f;
 
 static const float fDEFAULT_ANGULAR_DRAG = 0.99f;
-
+// data: 0x01994AEC
 static const float fSELF_RIGHTING_CONSTRAINT = 0.195090294f;
-
+// data: 0x01994AF0
 static const float fASURA_PHYSICS_ACTOR_MOVEMENT_DEADZONE = 0.0004f;
-
+// data: 0x01994AF4
 static const float fACTOR_SLIDE_OFF_MOVEMENT_OVERRIDE_SPEED = 0.025f;
-
+// data: 0x01994AF8
 static const float fACTOR_SLIDE_OFF_JUMP_SPEED_LIMIT = 10.0f;
 // data: 0x01A2FC3C
 static bool dbg_bDrawEdges = true;
@@ -209,7 +209,7 @@ Asura_TrackingHandlePool<Asura_Physics_RigidBodyInstance> Asura_Physics_RigidBod
 
 // data: 0x01BD1824
 Asura_ResizingMempool g_xObjectCollisionReportsPool(16u, sizeof(Asura_Physics_ObjectCollisionReport), __FILE__, __LINE__);
-Asura_ResizingMempool g_xEnvironmentCollisionReportsPool(16u, sizeof(Asura_Physics_EnvironmentCollisionReport), __FILE__, __LINE__);
+Asura_ResizingMempool g_xEnvironmentCollisionReportsPool(16u, sizeof(Asura_Physics_EnvironmentCollisionReport), __FILE__, __LINE__); // data: 0x01BD1858
 
 // data: 0x01BD17F0
 Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::s_pxDynamicList = NULL;
@@ -2844,8 +2844,8 @@ void Asura_Physics_RigidBodyInstance::TestForNewContacts_OBB() {
     }
 }
 
+
 // match: 0x01126720
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::TestForNewContacts_SphereStack() {
     const Asura_Physics_RigidBodyInstance &xThis = *this;
     Asura_Physics_SphereGroup xSphereStack(xThis);
@@ -3654,8 +3654,8 @@ void Asura_Physics_RigidBodyInstance::TestForNewContacts_EnvironmentVertices() {
 
 
 
-
 // match: 0x011285F0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::CalculateCollisionResponses(const Asura_Physics_ContactCluster *pxCluster, bool bInelastic) {
     if (IsActor() && !GetActorMoveAsVehicle()) return;
 
@@ -4121,8 +4121,8 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
         m_bIsInContactWithFloor = false;
     }
 }
-
 // match: 0x0112A400
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_RigidBodyInstance::HandleOrientationConstraints() {
     if (m_bAxiallyAligned) {
 
@@ -4271,32 +4271,32 @@ void Asura_Physics_RigidBodyInstance::SetCollisionTestAABB(bool bUpdateEnvCache)
 
 
 
-
-            float fWorldSpaceExtentX = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetX());
-
-
-
-            float fWorldSpaceExtentY = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetY());
+            {
+                float fWorldSpaceExtentX = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetX()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetX());
 
 
 
-            float fWorldSpaceExtentZ = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetZ());
+                float fWorldSpaceExtentY = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetY()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetY());
+
+
+
+                float fWorldSpaceExtentZ = Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsX() * m_xBodyState.m_xOrientation.GetColumn0().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsY() * m_xBodyState.m_xOrientation.GetColumn1().GetZ()) + Asura_Maths::Abs(m_pxDefinition->GetOBBHalfExtentsZ() * m_xBodyState.m_xOrientation.GetColumn2().GetZ());
 
 
 
 
 
-            m_xBoundingBox.MinX = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) - fWorldSpaceExtentX;
-            m_xBoundingBox.MaxX = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) + fWorldSpaceExtentX;
+                m_xBoundingBox.MinX = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) - fWorldSpaceExtentX;
+                m_xBoundingBox.MaxX = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetX(), m_xBodyState.m_xPreviousCentreOfMass.GetX()) + fWorldSpaceExtentX;
 
-            m_xBoundingBox.MinY = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) - fWorldSpaceExtentY;
-            m_xBoundingBox.MaxY = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) + fWorldSpaceExtentY;
+                m_xBoundingBox.MinY = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) - fWorldSpaceExtentY;
+                m_xBoundingBox.MaxY = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetY(), m_xBodyState.m_xPreviousCentreOfMass.GetY()) + fWorldSpaceExtentY;
 
-            m_xBoundingBox.MinZ = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) - fWorldSpaceExtentZ;
-            m_xBoundingBox.MaxZ = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) + fWorldSpaceExtentZ;
+                m_xBoundingBox.MinZ = Asura_Maths::Min<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) - fWorldSpaceExtentZ;
+                m_xBoundingBox.MaxZ = Asura_Maths::Max<float>(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) + fWorldSpaceExtentZ;
+            }
         }
     }
-
 
 
 

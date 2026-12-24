@@ -38,20 +38,28 @@
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include <float.h>
+// data: 0x01946DDC
 static const wchar_t *const wszASURA_DEACTIVATE_DISTANT_ENTITIES = L"Entity.DeactivateDistantEntities";
+// data: 0x01946DE0
 static const wchar_t *const wszASURA_DEACTIVATE_ENTITY_DISTANCE = L"Entity.DeactivateDistance";
+// data: 0x01946DE4
 static const wchar_t *const wszASURA_RENDER_CLIENT_POS_ORI = L"Entity.ClientEntitiesPosOriRender";
+// data: 0x01946DE8
 static const wchar_t *const wszASURA_RENDER_SERVER_POS_ORI = L"Entity.ServerEntitiesPosOriRender";
+// data: 0x01946DEC
 static const wchar_t *const wszASURA_RENDER_RENDERING_USES_BVH = L"Entity.RenderingUsesBVH";
+// data: 0x01946DF0
 static const wchar_t *const wszASURA_LOG_ENTITY_PROFILING = L"Entity.LogEntityProfiling";
+// data: 0x01946DF4
 static const wchar_t *const wszASURA_TOGGLE_ON_DEBUG_RENDER_LIST = L"Entity.DebugRender.ToggleGuid";
+// data: 0x01946DF8
 static const wchar_t *const wszASURA_TOGGLE_UNDER_XHAIR_ON_DEBUG_RENDER_LIST = L"ToggleThisForDebugRendering";
+// data: 0x01946DFC
 static const wchar_t *const wszASURA_ENTITY_ENUMERATE_PROPERTIES = L"Entity.EnumerateProperties";
+// data: 0x01946E00
 static const wchar_t *const wszASURA_ENTITY_GET_PROPERTY = L"Entity.GetProperty";
-
 // data: 0x01A2D594
 static float dvs_fDistToDeactivateEntities = 50.0f;
-
 // data: 0x01BA1140
 static Asura_Entity *g_apxDestroyList[16];
 // data: 0x01BA1188
@@ -62,15 +70,12 @@ static bool g_bExceededMaxListLen = false;
 static bool g_bFlushingDestroyList = false;
 // data: 0x01BA1190
 static unsigned int g_uMessageRecursionCount = 0;
-
 // data: 0x01BA11B7
 static bool dbg_bUpdateAllServerEntities = false;
 // data: 0x01BA11B9
 static bool dbg_bRenderAllEntities = false;
-
 static bool ConsoleCmd_EntityEnumerateProperties(const char *szArg, bool bInterogate, bool bHelp);
 static bool ConsoleCmd_EntityGetProperty(const char *szArg, bool bInterogate, bool bHelp);
-
 // data: 0x01BA1130
 unsigned int Asura_Entity_System::NextGameCreatedGuid = 0;
 // data: 0x01BA1184
@@ -99,7 +104,6 @@ bool (__cdecl *Asura_Entity_System::s_pfnProjectDeliverMessageToServerEntity)(co
 void (__cdecl *Asura_Entity_System::s_pfnProjectHandleRadialForceMessage)(const Asura_Message *) = NULL;
 // data: 0x01BA11A4
 void (__cdecl *Asura_Entity_System::s_pfnProjectApplyRadialForceMessage)(const ApplyForceMsg_ImpulseData &, const Asura_Vector_3 &, unsigned int, unsigned int) = NULL;
-
 // data: 0x01BA1200
 
 
@@ -137,13 +141,9 @@ void (__cdecl *Asura_Entity_System::s_pfnProjectApplyRadialForceMessage)(const A
 
 
 
-
-
-
-
-Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityUpdate("ClientEntityUpdate"); // data: 0x01BA1538 on the next line
-Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityRender("ClientEntityRender");
-Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ServerEntityUpdate("ServerEntityUpdate");
+Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityUpdate("ClientEntityUpdate");
+Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ClientEntityRender("ClientEntityRender"); // data: 0x01BA1538
+Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ServerEntityUpdate("ServerEntityUpdate"); // data: 0x01BA1870
 
 
 
@@ -154,8 +154,8 @@ Asura_Entity_ProfileData Asura_Entity_System::s_xProfileData_ServerEntityUpdate(
 
 // data: 0x01BA11DC
 Asura_FunctionSequencer Asura_Entity_System::s_xDebugRenderFunctionSequencer;
-Asura_Collection_HashTable<unsigned int, Asura_Entity_Client *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xClientDebugRenderableList(32);
-Asura_Collection_HashTable<unsigned int, Asura_Entity_Server *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xServerDebugRenderableList(32);
+Asura_Collection_HashTable<unsigned int, Asura_Entity_Client *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xClientDebugRenderableList(32); // data: 0x01BA1BA8
+Asura_Collection_HashTable<unsigned int, Asura_Entity_Server *, Asura_Default_Hash<unsigned int> > Asura_Entity_System::s_xServerDebugRenderableList(32); // data: 0x01BA1BBC
 
 
 
@@ -345,7 +345,7 @@ void Asura_RecentlyDestroyedEntity_System::EmptyList(unsigned int uListID)
 
 // data: 0x01BA1BF8
 Asura_Entity_PeriodicClientUpdateList Asura_Entity_System::s_xPeriodicClientUpdateList;
-Asura_Hashed_List<Asura_Entity_Server> Asura_Entity_System::s_xConstantClientUpdateList(6);
+Asura_Hashed_List<Asura_Entity_Server> Asura_Entity_System::s_xConstantClientUpdateList(6); // data: 0x01BA1C88
 
 
 // match: 0x00D80AA0
@@ -671,8 +671,8 @@ void Asura_Entity_System::RegisterGameCreatedGuid(unsigned int guid)
 
 
 
-
 // match: 0x00D819D0
+// stop: relocation CRC: ucIgnore scope 13, ours 12; one more scope before the assert, no PDB block or line entry shows whose (else if gives 484 bytes vs 482)
 // Asura_Entity_System::DeliverMessageToClientEntity
 bool Asura_Entity_System::DeliverMessageToClientEntity(const Asura_Message *pxMessage)
 {
@@ -681,7 +681,7 @@ bool Asura_Entity_System::DeliverMessageToClientEntity(const Asura_Message *pxMe
     if (Asura_Entity_Client::HasRecentlyBeenDestroyed(pxMessage->From))
     {
 
-        { __Asura_OutputToDebugger("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From); } // guess: the block
+        __Asura_OutputToDebugger("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From);
         return false;
     }
     if (g_uMessageRecursionCount > 20)
@@ -1270,7 +1270,7 @@ void Asura_Entity_ProfileData::HandleEntities(const Asura_Classified_List<TEntit
 
     BeginTiming();
 
-
+    {
     for (Asura_Classified_List_It<TEntity> xEntityIterator(&xEntityList, true); !xEntityIterator.Done(); xEntityIterator.Next())
     {
         TEntity *pxEntity = xEntityIterator.GetCurrent();
@@ -1318,7 +1318,7 @@ void Asura_Entity_ProfileData::HandleEntities(const Asura_Classified_List<TEntit
     {
         pxClassification->EndTiming();
     }
-
+    }
     EndTiming();
 }
 
@@ -1342,8 +1342,8 @@ void Asura_Entity_ProfileData::HandleEntities(const Asura_DynamicBVH<TEntity> &x
 
 
 
-
 // match: 0x00D99770
+// stop: relocation CRC: the CRC is exact with one more scope before the asserts; no PDB block or line entry shows whose
 template <class TEntity, class THandlePolicy>
 bool Asura_Entity_ProfileData::HandleEntity(TEntity &xEntity, THandlePolicy &xHandlePolicy)
 {
@@ -1377,7 +1377,7 @@ bool Asura_Entity_ProfileData::HandleEntity(TEntity &xEntity, THandlePolicy &xHa
     }
 
 
-    { ASURA_ASSERTF(false, "Failed to find classification %d when handling entity %d", usClassification, xEntity.GetGuid()); } // guess: the block
+    ASURA_ASSERTF(false, "Failed to find classification %d when handling entity %d", usClassification, xEntity.GetGuid());
     return false;
 }
 
@@ -1929,9 +1929,9 @@ void Asura_Entity_System::FindEntityInLOS(const Asura_LOS_InputData *pxInputData
         Asura_Entity_Renderable::GetLineOfSightBVH().TestRay(*pxInputData, xNewOutput);
 
         *pxOutputData = xNewOutput;
-
-        return;
     }
+    else
+    {
     for (Asura_Hashed_List_It<Asura_ServerEntity_PhysicalObject> xIt(Asura_ServerEntity_PhysicalObject::GetList()); !xIt.Done(); xIt.Next())
     {
         const Asura_ServerEntity_PhysicalObject *pxPO = xIt.GetCurrent();
@@ -1941,11 +1941,11 @@ void Asura_Entity_System::FindEntityInLOS(const Asura_LOS_InputData *pxInputData
 
         if (!pxPO->IsEntityActive()) continue;
 
-        if (uIgnore != 0) { if (pxPO->GetGuid() == uIgnore || pxPO->GetParentGuid() == uIgnore) continue; } // guess: the nesting
+        if (uIgnore != 0 && (pxPO->GetGuid() == uIgnore || pxPO->GetParentGuid() == uIgnore)) continue;
 
         pxPO->LOSTest(pxInputData, pxOutputData);
     }
-
+    }
 }
 // match: 0x00D851A0
 const Asura_DynamicBVH<Asura_Entity_Renderable> &Asura_Entity_System::GetLineOfSightBVH()
@@ -1953,8 +1953,8 @@ const Asura_DynamicBVH<Asura_Entity_Renderable> &Asura_Entity_System::GetLineOfS
     return Asura_Entity_Renderable::GetLineOfSightBVH();
 }
 // match: 0x00D851F0
-bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage)
-{
+// stop: relocation CRC: ucIgnore scopes 46 and 68, ours 45 and 65; some case bodies are braced, no PDB block or line entry shows which
+bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage) {
 
     if (Asura_Network::IsServer() && !Asura_Network::IsExternalNetworkActive())
     {
@@ -2008,11 +2008,11 @@ bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage)
             case AsuraEntityClass_LookAtTrigger:
             case AsuraEntityClass_DebugWaypointTrigger:
             case AsuraEntityClass_Container:
-            {
+
 
                 SendRequestCreateMessage(pxMessage->GetFromGuid(), usClassification);
                 return true;
-            }
+
             }
             break;
         }
@@ -2075,22 +2075,22 @@ bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage)
                 return false;
             }
 
-            break;
         }
+            break;
         case ASURA_MSG_DESTRUCT:
-        {
+
             UnhandledDestroyMessage(pxMessage->From);
 
             break;
-        }
+
 
 
 
         case ASURA_MSG_HIDE:
         case ASURA_MSG_UNHIDE:
-        {
+
             break;
-        }
+
         case ASURA_MSG_CUTSCENECONTROLLER_PROFILE_CUTSCENE:
         case ASURA_MSG_CUTSCENECONTROLLER_ACTIVATE:
         {
@@ -3370,8 +3370,8 @@ public:
 
 
 class Asura_PhysicsQueryResultStorage {
-public:
     static const unsigned int uMAX_NUM_PHYSICS_RESULTS = 128;
+public:
 
 
     // match: 0x00D89A30

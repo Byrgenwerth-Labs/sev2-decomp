@@ -4,8 +4,8 @@
 #include "Behaviour/Axon_BehaviourParams.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

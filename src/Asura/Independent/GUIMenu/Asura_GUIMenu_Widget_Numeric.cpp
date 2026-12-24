@@ -703,8 +703,8 @@ void Asura_GUIMenu_Widget_Numeric::UpdateFeedbackText()
                     int iVal = 0;
                     m_xConsoleVar.GetIntValue(iVal);
                     m_fCurrentValue = static_cast<float>(iVal);
+                    break;
                 }
-                break;
             case Asura_CommandConsole_VarRepository::Var::TYPE_INVALID:
                 {
 
@@ -757,8 +757,8 @@ void Asura_GUIMenu_Widget_Numeric::UpdateFeedbackText()
                     int iVal = 0;
                     m_xConsoleVar.GetIntValue(iVal);
                     m_fCurrentValue = static_cast<float>(iVal);
+                    break;
                 }
-                break;
             case Asura_CommandConsole_VarRepository::Var::TYPE_INVALID:
                 {
 
@@ -865,9 +865,9 @@ bool Asura_GUIMenu_Widget_Numeric::OnInit(const Asura_Message_GUIMenu_Notify *px
 // Asura_GUIMenu_Widget_Numeric::OnDeInit
 bool Asura_GUIMenu_Widget_Numeric::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
-    Asura_CommandConsole_VarRepository::Var *pxVar;
+
     if (GetFlag(64u) == true) {
-        pxVar = Asura_CommandConsole_VarRepository::Find(m_xConsoleVar.GetHash());
+        Asura_CommandConsole_VarRepository::Var *pxVar = Asura_CommandConsole_VarRepository::Find(m_xConsoleVar.GetHash());
         UpdateRangeFromConsoleVar(pxVar);
         SetConsoleVar(pxVar);
         Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFFu, GetID(), 1u, 2009u, Asura_Maths::FloatToInt(m_fCurrentValue * 100.0f));
@@ -883,17 +883,17 @@ bool Asura_GUIMenu_Widget_Numeric::OnDeInit(const Asura_Message_GUIMenu_Notify *
 bool Asura_GUIMenu_Widget_Numeric::OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
     bool bHandled;
-    Asura_CommandConsole_VarRepository::Var *pxVar;
+
     bHandled = false;
     if (pxMessage->uFromID != GetID()) {
         if (pxMessage->WidgetType == 2009u) {
             switch ((pxMessage->uActionType >> 16) & 65535) {
-            case 1u:
-                pxVar = Asura_CommandConsole_VarRepository::Find(m_xConsoleVar.GetHash());
+            case 1u: {
+                Asura_CommandConsole_VarRepository::Var *pxVar = Asura_CommandConsole_VarRepository::Find(m_xConsoleVar.GetHash());
                 UpdateRangeFromConsoleVar(pxVar);
                 m_fCurrentValue = static_cast<float>(pxMessage->uData);
                 SetConsoleVar(pxVar);
-                break;
+                } break;
             default:
                 break;
             }

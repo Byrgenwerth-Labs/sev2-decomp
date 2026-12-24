@@ -10,7 +10,7 @@
 #include "Shakes/Asura_Shake_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
-
+#include "Rendering/Sniper2_Primitive_Render.h"
 // data: 0x019D5E08
 const float fSNIPER2_ANIMATION_IMPACT_LOS_TEST_NUDGE = 0.1f;
 
@@ -409,26 +409,26 @@ void Sniper2_AnimationEvent_System::DebugRender()
     xTextPosition.y += 14.0f;
 
 
-
-    const Asura_Blueprint *const pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xAA13E996, s_uLastEvent);
-
-    if (pxBlueprint)
     {
+        const Asura_Blueprint *const pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xAA13E996, s_uLastEvent);
+
+        if (pxBlueprint)
+        {
 
 
 
 
-        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "The animation event blueprint %s was played", pxBlueprint->GetIdentifierString());
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "The animation event blueprint %s was played", pxBlueprint->GetIdentifierString());
+        }
+        else
+        {
+
+
+
+
+            Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "There is no animation event with hash 0x%X - no event was played", s_uLastEvent);
+        }
     }
-    else
-    {
-
-
-
-
-        Asura_Primitive_Render::DrawTextScreenAbs(xTextPosition, 0xFFFFFFFF, "There is no animation event with hash 0x%X - no event was played", s_uLastEvent);
-    }
-
 
 
 

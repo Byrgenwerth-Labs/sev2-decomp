@@ -84,12 +84,12 @@ public:
     virtual Sniper2_Knowledge *GetBestKnowledge() const { return NULL; } // vtable +0x2C
     virtual void RenderDebugInfo();
     virtual void RenderKnowledge(); // vtable +0x30
-    // match: 0x0145A490
-    const Sniper2_Knowledge_Settings &GetSettings() const { return m_xSettings; }
     // match: 0x015E2990
     const Sniper2_Sense_Vision *GetVisionSense() const { return m_pxVision; }
     const Sniper2_Sense_Hearing *GetHearingSense() const;
     const Sniper2_Sense_Touch *GetTouchSense() const;
+    // match: 0x0145A490
+    const Sniper2_Knowledge_Settings &GetSettings() const { return m_xSettings; }
 
     // match: 0x014C0B10
     Axon_Brain &GetBrain() const { return m_xBrain; }

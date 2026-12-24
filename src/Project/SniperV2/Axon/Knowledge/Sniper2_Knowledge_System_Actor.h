@@ -2,7 +2,8 @@
 
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Knowledge/Sniper2_Knowledge_System.h"
-
+#include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
+#include "Core/Axon_Sound_Registry.h"
 class Asura_Chunk_Stream;
 class Asura_Vector_3;
 class Axon_Project_Brain;
@@ -15,7 +16,6 @@ class Sniper2_Sense_Vision;
 class Sniper2_Sense_Vision_Actor;
 class Sniper2_ServerEntity_Actor;
 class Sniper2_SquadTarget;
-
 // vtable: 0x019D4408
 class Sniper2_Knowledge_System_Actor : public Sniper2_Knowledge_System {
 public:
@@ -65,11 +65,11 @@ public:
     Sniper2_ServerEntity_Actor &GetOwnerActor() const { return GetProjectBrain().GetActor(); }
     virtual void UpdatePositionAndDirection(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection); // vtable +0x4C
     virtual void RenderDebugInfo();
+    // match: 0x014BFA10
+    virtual Sniper2_Knowledge *GetBestKnowledge() const { return m_pxBestThreatKnowledge; }
 
     // match: 0x01453FD0
     Sniper2_Knowledge *GetBestHearingKnowledge() const { return m_pxBestHearingKnowledge; }
-    // match: 0x014BFA10
-    virtual Sniper2_Knowledge *GetBestKnowledge() const { return m_pxBestThreatKnowledge; }
 
     Sniper2_Knowledge *GetKnowledgeOfActor(const unsigned int uActorGuid);
     void UpdateKnowledgeFromSquad(const Sniper2_SquadTarget *pxTarget);
@@ -84,7 +84,6 @@ public:
     bool IsInVision(unsigned int uEntityGuid);
     unsigned int GetResolvedGuid(const unsigned int uGuid) const;
     bool GetClassificationAndPositions(const unsigned int uGuid, unsigned short &usClassification, Asura_Vector_3 &xPosition, Asura_Vector_3 &xEyePosition, Asura_Vector_3 &xUsToThreatVec, float &fUsToThreatDist) const;
-    void OnPause();
 
 
 
@@ -106,6 +105,7 @@ public:
 
     // match: 0x014CA7D0
     bool ShouldDiscardOldKnowledge() const { return GetProjectBrain().ShouldDiscardOldKnowledge(); }
+    void OnPause();
 
 
     // match: 0x014C0AC0

@@ -223,18 +223,18 @@ void Asura_EventCondition_ContainerCollectionStateChangedTo::Cache::InitialiseCl
             if (pxInstanceCollection == NULL) {
 
                 ASURA_ASSERTF(false, "Failed to find collection-instance with unique ID 0x%08X", m_uUniqueID);
-
-                return;
             }
-            const Asura_Container_InputState &xInputState = pxInstanceCollection->GetCurrentState();
-            const unsigned int uNumInputs = xInputState.GetNumInputs();
+            else
+            {
+                const Asura_Container_InputState &xInputState = pxInstanceCollection->GetCurrentState();
+                const unsigned int uNumInputs = xInputState.GetNumInputs();
 
 
-            m_xCurrentStates.Reserve(uNumInputs);
-            for (unsigned int u = 0; u < uNumInputs; ++u) {
+                m_xCurrentStates.Reserve(uNumInputs);
+                for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
-            }
+                    m_xCurrentStates.PushBack(0);
+                } }
         }
     }
 
@@ -275,18 +275,18 @@ void Asura_EventCondition_ContainerCollectionStateChangedTo::Cache::InitialiseSe
             if (pxInstanceCollection == NULL) {
 
                 ASURA_ASSERTF(false, "Failed to find collection-instance with unique ID 0x%08X", m_uUniqueID);
-
-                return;
             }
-            const Asura_Container_InputState &xInputState = pxInstanceCollection->GetInputState();
-            const unsigned int uNumInputs = xInputState.GetNumInputs();
+            else
+            {
+                const Asura_Container_InputState &xInputState = pxInstanceCollection->GetInputState();
+                const unsigned int uNumInputs = xInputState.GetNumInputs();
 
 
-            m_xCurrentStates.Reserve(uNumInputs);
-            for (unsigned int u = 0; u < uNumInputs; ++u) {
+                m_xCurrentStates.Reserve(uNumInputs);
+                for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
-            }
+                    m_xCurrentStates.PushBack(0);
+                } }
         }
     }
 
@@ -533,18 +533,18 @@ void Asura_EventCondition_ContainerCollectionParentStateChangedTo::Cache::Initia
             if (pxInstanceCollection == NULL) {
 
                 ASURA_ASSERTF(false, "Failed to find collection-instance with unique ID 0x%08X", m_uUniqueID);
-
-                return;
             }
-            const Asura_Container_InputState &xInputState = pxInstanceCollection->GetCurrentState();
-            const unsigned int uNumInputs = xInputState.GetNumInputs();
+            else
+            {
+                const Asura_Container_InputState &xInputState = pxInstanceCollection->GetCurrentState();
+                const unsigned int uNumInputs = xInputState.GetNumInputs();
 
 
-            m_xCurrentStates.Reserve(uNumInputs);
-            for (unsigned int u = 0; u < uNumInputs; ++u) {
+                m_xCurrentStates.Reserve(uNumInputs);
+                for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
-            }
+                    m_xCurrentStates.PushBack(0);
+                } }
         }
     }
 
@@ -583,18 +583,18 @@ void Asura_EventCondition_ContainerCollectionParentStateChangedTo::Cache::Initia
             if (pxInstanceCollection == NULL) {
 
                 ASURA_ASSERTF(false, "Failed to find collection-instance with unique ID 0x%08X", m_uUniqueID);
-
-                return;
             }
-            const Asura_Container_InputState &xInputState = pxInstanceCollection->GetInputState();
-            const unsigned int uNumInputs = xInputState.GetNumInputs();
+            else
+            {
+                const Asura_Container_InputState &xInputState = pxInstanceCollection->GetInputState();
+                const unsigned int uNumInputs = xInputState.GetNumInputs();
 
 
-            m_xCurrentStates.Reserve(uNumInputs);
-            for (unsigned int u = 0; u < uNumInputs; ++u) {
+                m_xCurrentStates.Reserve(uNumInputs);
+                for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
-            }
+                    m_xCurrentStates.PushBack(0);
+                } }
         }
     }
 
@@ -821,30 +821,30 @@ void Asura_EventCondition_ContainerCollectionChildStateChangedTo::Cache::Initial
         if (pxInstance == NULL) {
 
             ASURA_ASSERTF(false, "Failed to find container-instance for child-hash %08X", uChildHash);
-
-            return;
         }
-        if (pxInstance->GetClassification() == AsuraContainerClass_Collection) {
+        else
+        {
+            if (pxInstance->GetClassification() == AsuraContainerClass_Collection) {
 
-            const Asura_ClientContainerInstance_Collection *pxInstanceCollection = static_cast<const Asura_ClientContainerInstance_Collection *>(pxInstance);
-            const Asura_Container_InputState &xInputState = pxInstanceCollection->GetCurrentState();
-            const unsigned int uNumInputs = xInputState.GetNumInputs();
+                const Asura_ClientContainerInstance_Collection *pxInstanceCollection = static_cast<const Asura_ClientContainerInstance_Collection *>(pxInstance);
+                const Asura_Container_InputState &xInputState = pxInstanceCollection->GetCurrentState();
+                const unsigned int uNumInputs = xInputState.GetNumInputs();
 
 
-            m_uChildUniqueID = pxInstance->GetUniqueID();
+                m_uChildUniqueID = pxInstance->GetUniqueID();
 
 
-            m_xCurrentStates.Reserve(uNumInputs);
-            for (unsigned int u = 0; u < uNumInputs; ++u) {
+                m_xCurrentStates.Reserve(uNumInputs);
+                for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
+                    m_xCurrentStates.PushBack(0);
+                }
+
             }
-
-        } else
-
-            ASURA_ASSERTF(false, "Child-instance is not a container-collection (child-hash %08X)", uChildHash);
-
-
+            else {
+                ASURA_ASSERTF(false, "Child-instance is not a container-collection (child-hash %08X)", uChildHash);
+            }
+        }
     }
 }
 
@@ -900,30 +900,30 @@ void Asura_EventCondition_ContainerCollectionChildStateChangedTo::Cache::Initial
 
 
             ASURA_ASSERTF(false, "Failed to find container-instance for child-hash 0x%08X of container 0x%08X, entity %u", uChildHash, pxInstanceThisCollection->GetContainerHash(), pxInstanceThisCollection->GetOwnerGuid());
-
-            return;
         }
-        if (pxInstance->GetClassification() == AsuraContainerClass_Collection) {
+        else
+        {
+            if (pxInstance->GetClassification() == AsuraContainerClass_Collection) {
 
-            const Asura_ServerContainerInstance_Collection *pxInstanceCollection = static_cast<const Asura_ServerContainerInstance_Collection *>(pxInstance);
-            const Asura_Container_InputState &xInputState = pxInstanceCollection->GetInputState();
-            const unsigned int uNumInputs = xInputState.GetNumInputs();
+                const Asura_ServerContainerInstance_Collection *pxInstanceCollection = static_cast<const Asura_ServerContainerInstance_Collection *>(pxInstance);
+                const Asura_Container_InputState &xInputState = pxInstanceCollection->GetInputState();
+                const unsigned int uNumInputs = xInputState.GetNumInputs();
 
 
-            m_uChildUniqueID = pxInstance->GetUniqueID();
+                m_uChildUniqueID = pxInstance->GetUniqueID();
 
 
-            m_xCurrentStates.Reserve(uNumInputs);
-            for (unsigned int u = 0; u < uNumInputs; ++u) {
+                m_xCurrentStates.Reserve(uNumInputs);
+                for (unsigned int u = 0; u < uNumInputs; ++u) {
 
-                if (m_xCurrentStates.PushBack(0)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later scopes and labels need it
+                    m_xCurrentStates.PushBack(0);
+                }
+
             }
-
-        } else
-
-            ASURA_ASSERTF(false, "Child-instance is not a container-collection (child-hash %08X)", uChildHash);
-
-
+            else {
+                ASURA_ASSERTF(false, "Child-instance is not a container-collection (child-hash %08X)", uChildHash);
+            }
+        }
     }
 }
 
@@ -2417,8 +2417,8 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::CanCreateCache(const
 }
 
 
-
 // match: 0x00F05B90
+// stop: relocation CRC: $LN base one label short with the assert after the switch (no lines left for closing braces after 2455); an empty default gives the exact CRC, but no line entry shows one
 bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
 
@@ -2426,14 +2426,14 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(
     unsigned int uVersion;
     xStream >> uVersion;
 
-    switch (uVersion) {
-
-
+    switch (uVersion)
+    {
     case 1:
+    {
 
         m_xInputState.ReadFromChunkStream(xStream);
         return true;
-
+    }
 
     case 2:
     {
@@ -2447,13 +2447,13 @@ bool Asura_EventAction_ContainerCollectionChangeInputState::ReadFromChunkStream(
 
         return true;
     }
+    }
 
 
-    default:
-    {
 
-        ASURA_ASSERTF(false, "Unexpected chunk version found when reading \"Asura_EventAction_ContainerCollectionChangeInputState\" (found %d, current %d).", uVersion, s_uChunkVersion);
-        return false; } }
+
+    ASURA_ASSERTF(false, "Unexpected chunk version found when reading \"Asura_EventAction_ContainerCollectionChangeInputState\" (found %d, current %d).", uVersion, s_uChunkVersion);
+    return false;
 }
 
 

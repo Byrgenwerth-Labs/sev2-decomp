@@ -17,8 +17,6 @@ struct Axon_Knowledge {
     /* 0x0034 */ float m_fDistance;
     /* 0x0038 */ unsigned int m_uProjectData;
     /* 0x003C */ float m_fIndividualLifeTime;
-    bool Equals(const Axon_Knowledge &, const bool) const;
-    bool HasAnIndividualLifeTime() const;
 
 
 
@@ -83,6 +81,8 @@ struct Axon_Knowledge {
         m_uProjectData = 0;
         m_fIndividualLifeTime = 0.0f;
     }
+    bool Equals(const Axon_Knowledge &, const bool) const;
+
 
 
 
@@ -142,11 +142,11 @@ struct Axon_Knowledge {
         xStream << m_uProjectData;
         xStream << m_fIndividualLifeTime;
     }
-
     // match: 0x0188FE00
     unsigned int GetGuid() const { return m_uSourceGuid; }
     // match: 0x0188FF30
     bool IsDestroyed() const { return false; }
+    bool HasAnIndividualLifeTime() const;
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

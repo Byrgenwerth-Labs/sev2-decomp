@@ -84,22 +84,10 @@ public:
     bool IsActive() const { return m_bActive; }
     bool IsTooFaintToRender() const;
     void SetPosition(const Asura_Vector_3 &xPosition) { m_xPosition = xPosition; m_bBBValid = false; } // match: 0x00B9B6B0
-    int GetProjCubeTextureIndex() const;
-    int GetProjCubeBlurredTextureIndex() const;
-    const float *GetRGB() const;
-    bool IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const;
-    bool IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const;
-    // match: 0x00EB4220
-    void SetIsProjector(bool bEnable) { m_bIsProjector = bEnable; m_bBBValid = false; }
-    void SetIsSpotLight(bool);
-    void SetAngularFalloff(float fInnerAngle, float fOuterAngle);
-    float GetAngularFalloffScale() const;
     // match: 0x00DB5420
     const Asura_Vector_3 &GetPosition() const {
         return m_xPosition;
     }
-    float GetArcCosLimitAngle(unsigned int uNumSides) const;
-    unsigned int GetSphereLOD(unsigned int uSphereLodCount) const;
     // match: 0x00DB4F00
     void SetColours(const float fRed, const float fGreen, const float fBlue) {
         m_afRGB[0] = fRed;
@@ -118,6 +106,7 @@ public:
     float GetBlueComponent() const {
         return m_afRGB[2];
     }
+    const float *GetRGB() const;
 
 
     // match: 0x00DB3620
@@ -131,19 +120,10 @@ public:
     float GetMinRange() const { return m_fMinRange; }
     bool HasCorona() const;
     void SetCorona(bool);
-    float GetProjCubeLerpDist() const;
-    void RenderLightVolume(unsigned int uColour, bool bShowText) const;
-    void RenderFrustum(unsigned int uColour, bool bShowText) const;
-
-    // match: 0x00DB36F0
-    void SetFalloffScale(float fScale) { m_fFalloffScale = fScale; }
-    // match: 0x00DB3790
-    void SetCustomLightVolumeEnable(bool bEnable) { m_bUsingCustomLightVolume = bEnable; m_bBBValid = false; }
     // match: 0x00DB5340
     int GetHandle() const {
         return m_iHandle;
     }
-    bool IsVisible() const;
     // match: 0x01022840
     const Asura_ShadowParameters &GetShadowParameters() const {
         return m_xShadowParams;
@@ -154,6 +134,9 @@ public:
         m_xShadowParams = xParams;
     }
 
+    // match: 0x00DB36F0
+    void SetFalloffScale(float fScale) { m_fFalloffScale = fScale; }
+
     // match: 0x00DB3740
     void SetFalloffPower(float fPower) { m_fFalloffPower = fPower; }
     // match: 0x01024500
@@ -162,22 +145,29 @@ public:
     float GetFalloffPower() const { return m_fFalloffPower; }
     // match: 0x01022880
     bool GetCustomLightVolumeEnable() const { return m_bUsingCustomLightVolume; }
+    // match: 0x00DB3790
+    void SetCustomLightVolumeEnable(bool bEnable) { m_bUsingCustomLightVolume = bEnable; m_bBBValid = false; }
     // match: 0x00DB3800
     void SetCustomLightVolume(const Asura_Bounding_Box &xBB) { m_xCustomLightVolume = xBB; m_bBBValid = false; }
+    // match: 0x00DB3880
+    void SetCustomLightVolumeOrient(const Asura_Quat &xOrient) { m_xCustomLightVolumeOrient = xOrient; m_bBBValid = false; }
 
     // match: 0x010228D0
     const Asura_Bounding_Box &GetCustomLightVolume() const { return m_xCustomLightVolume; }
     // match: 0x01022910
     const Asura_Quat &GetCustomLightVolumeOrient() const { return m_xCustomLightVolumeOrient; }
-    // match: 0x00DB3880
-    void SetCustomLightVolumeOrient(const Asura_Quat &xOrient) { m_xCustomLightVolumeOrient = xOrient; m_bBBValid = false; }
+    bool IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const;
+    bool IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const;
+    // match: 0x00DB38F0
+    void SetIsDirectional(bool bEnable) { m_bIsDirectional = bEnable; m_bBBValid = false; }
 
     // match: 0x0101FD80
     bool GetIsDirectional() const { return m_bIsDirectional; }
-    // match: 0x00DB38F0
-    void SetIsDirectional(bool bEnable) { m_bIsDirectional = bEnable; m_bBBValid = false; }
+    // match: 0x00EB4220
+    void SetIsProjector(bool bEnable) { m_bIsProjector = bEnable; m_bBBValid = false; }
     // match: 0x00DB4F70
     bool GetIsProjector() const { return m_bIsProjector; }
+    void SetIsSpotLight(bool);
     // match: 0x00DB4FC0
     bool GetIsSpotlight() const { return m_bIsSpotlight; }
     // match: 0x00DB3960
@@ -205,31 +195,41 @@ public:
     float GetDistanceFadeStart() const { return m_fDistanceFadeStart; }
     // match: 0x01022A20
     float GetDistanceFadeDist() const { return m_fDistanceFadeDist; }
+    // match: 0x00DB4460
+    void SetLimitAnglesEnabled(bool bEnable) { m_bHasAngularLimits = bEnable; m_bBBValid = false; }
 
     // match: 0x010235E0
     bool GetLimitAnglesEnabled() const { return m_bHasAngularLimits; }
-    // match: 0x00DB4460
-    void SetLimitAnglesEnabled(bool bEnable) { m_bHasAngularLimits = bEnable; m_bBBValid = false; }
+    // match: 0x00DB44D0
+    void SetFOV(float fFoV) { m_fFoV = fFoV; m_bBBValid = false; }
+    void SetAngularFalloff(float fInnerAngle, float fOuterAngle);
     // match: 0x01149240
     float GetFoV() const { return m_fFoV; }
     // match: 0x01023DD0
     float GetAngularFalloffOffset() const { return m_fAngularFalloffOffset; }
+    float GetAngularFalloffScale() const;
+    float GetArcCosLimitAngle(unsigned int uNumSides) const;
+    unsigned int GetSphereLOD(unsigned int uSphereLodCount) const;
     // match: 0x00DB39D0
     void SetProjCubeTextureIndex(int iIdx) { m_iProjCubeTextureIndex = iIdx; }
+    int GetProjCubeTextureIndex() const;
 
     // match: 0x00DB3A20
     void SetProjCubeBlurredTextureIndex(int iIdx) { m_iProjCubeBlurredTextureIndex = iIdx; }
+    int GetProjCubeBlurredTextureIndex() const;
 
     // match: 0x00DB3A70
     void SetProjCubeLerpDist(float fDist) { m_fProjCubeLerpDist = fDist; }
-    // match: 0x00DB44D0
-    void SetFOV(float fFoV) { m_fFoV = fFoV; m_bBBValid = false; }
+    float GetProjCubeLerpDist() const;
     // match: 0x00DB3AC0
     void SetDistanceFade(bool bEnable, float fStart, float fDist) {
         m_fDistanceFadeStart = fStart;
         m_fDistanceFadeDist = fDist;
         m_bDistanceFadeEnable = bEnable;
     }
+    void RenderLightVolume(unsigned int uColour, bool bShowText) const;
+    void RenderFrustum(unsigned int uColour, bool bShowText) const;
+    bool IsVisible() const;
 
 
 

@@ -169,9 +169,9 @@ public:
 
     // match: 0x00B95170
     bool IsLinked() const { return m_pxParentAnimation != NULL; }
-    void SetRenderFlagsToRemove(const unsigned int);
     // match: 0x00E18600
     void SetRenderFlagsToAdd(const unsigned int uFlags) { m_uRenderFlagsToAdd = uFlags; }
+    void SetRenderFlagsToRemove(const unsigned int);
     // match: 0x00E18650
     unsigned int GetRenderFlagsToAdd() const { return m_uRenderFlagsToAdd; }
     unsigned int GetRenderFlagsToRemove() const;
@@ -1026,8 +1026,8 @@ public:
 protected:
     // match: 0x00BA1B80
     virtual void Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags) { m_xData.Render(xPos, xOrient, uRenderFlags); }
-    virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
-    {
+    // match: 0x00BA1BF0
+    virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const {
         m_xData.RenderWithCallback(xCB, bShadow, uRenderFlags);
     }
     // match: 0x00BA1C60

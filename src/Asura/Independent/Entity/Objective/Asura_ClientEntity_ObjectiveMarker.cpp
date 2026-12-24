@@ -45,9 +45,9 @@ Asura_ClientEntity_ObjectiveMarker::Asura_ClientEntity_ObjectiveMarker(unsigned 
 
     s_xList.AddToList(this, true);
 }
+
 // match: 0x00E05B10
-Asura_ClientEntity_ObjectiveMarker::~Asura_ClientEntity_ObjectiveMarker()
-{
+Asura_ClientEntity_ObjectiveMarker::~Asura_ClientEntity_ObjectiveMarker() {
     s_xList.RemoveFromList(this);
 
     if (m_pxVolumeGroup != NULL) {

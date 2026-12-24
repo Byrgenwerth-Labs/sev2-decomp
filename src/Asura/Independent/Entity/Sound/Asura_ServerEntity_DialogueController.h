@@ -4,7 +4,7 @@
 #include "Entity/Asura_Entity_StaticMessageBlock.h"
 #include "Entity/Triggers/Asura_ServerEntity_Activatable.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Sound/Asura_Dialogue.h"
 class Asura_Dialogue_CharacterMapping;
 class Asura_Dialogue_Event;
 class Asura_Entity;

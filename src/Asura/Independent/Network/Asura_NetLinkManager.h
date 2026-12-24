@@ -119,8 +119,8 @@ public:
     static bool IsInvitationPending();
     static int GetInvitationType();
     static bool CanConsumeInvites();
-    static unsigned int GetApproxUploadBandwidth();
-    static unsigned int GetApproxDownloadBandwidth();
+    static unsigned int GetApproxUploadBandwidth() { return s_uUploadBitsPerSec; } // match: 0x0106C5F0
+    static unsigned int GetApproxDownloadBandwidth() { return s_uDownloadBitsPerSec; } // match: 0x0106C630
     static bool IsCurrentlyMeasuringBandwidth();
     static void SetApproxUploadBandwidth(unsigned int uUploadBitsPerSec);
     static void SetApproxDownloadBandwidth(unsigned int uDownloadBitsPerSec);

@@ -158,8 +158,8 @@ bool Asura_ServerEntity_LookAtTrigger::HandleMessage(const Asura_Message *pxMess
         if (pxData != NULL) {
             m_iClientNumberCurrentlyTriggering += pxData->m_iCurrent - pxData->m_iPrevious;
         }
-        return true;
     }
+        return true;
     }
     return Asura_ServerEntity_Activatable::HandleMessage(pxMessage);
 }

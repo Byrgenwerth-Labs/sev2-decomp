@@ -717,8 +717,8 @@ void Asura_Network::ResetPlayerStatus()
 }
 
 
-
 // match: 0x01072210
+// stop: relocation CRC: ucIgnore scopes 16 and 31, ours 15 and 30; one more scope before the first assert, no PDB block or line entry shows whose
 void Asura_Network::Shutdown()
 {
 
@@ -762,7 +762,7 @@ void Asura_Network::Shutdown()
     } else {
 
 
-        { Asura_NetMsg::UnregisterAll(); } // guess: the extra braces (ucIgnore scope numbers)
+        Asura_NetMsg::UnregisterAll();
     }
 
 
@@ -1011,54 +1011,54 @@ void Asura_Network::Update()
     }
     Asura_CPUProfile_Renderer::SetName(40, "Network Messages");
     Asura_CPUProfile_Renderer::StartProfile(40);
+    {
     s_fTimeSinceLastClientUpdates += Asura_Timers::GetFrameTime();
-    const float fEpsilon = 0.01f;
-    if (s_fTimeSinceLastClientUpdates >= fASURA_NETWORK_TIME_BETWEEN_ENTITY_UPDATES - fEpsilon) {
-        s_bSendThisFrame = true;
+        const float fEpsilon = 0.01f;
+        if (s_fTimeSinceLastClientUpdates >= fASURA_NETWORK_TIME_BETWEEN_ENTITY_UPDATES - fEpsilon) {
+            s_bSendThisFrame = true;
+        }
     }
     if (s_bExternalNetworkActive) {
         PlatformUpdate();
         if (IsServer()) {
             UpdateClientCreateMessageList();
         }
-        Platform_LockMessageQueue();
-        unsigned int uNumberOfMessages = 0u;
-        if (g_pxMessageQueue != NULL && !IsServer()) {
-            float fEarliest = LargeFloat;
-            Asura_Message_Node *pxMsgNode = g_pxMessageQueue;
-            while (pxMsgNode != NULL) {
-                const Asura_Message *pxMessage = pxMsgNode->Message;
-                if ((s_pfnProjectHasAccurateSendTime == NULL || s_pfnProjectHasAccurateSendTime(pxMessage)) && (!pxMessage->IsUsingGuaranteedDelivery() || !Asura_Timers::HasServerAbsoluteTimeBeenSynchronised())) {
-                    if (pxMessage->GetSentTime() < fEarliest) {
-                        fEarliest = pxMessage->GetSentTime();
+        {
+            Platform_LockMessageQueue();
+            unsigned int uNumberOfMessages = 0u;
+            if (g_pxMessageQueue != NULL && !IsServer()) {
+                float fEarliest = LargeFloat;
+                Asura_Message_Node *pxMsgNode = g_pxMessageQueue;
+                while (pxMsgNode != NULL) {
+                    const Asura_Message *pxMessage = pxMsgNode->Message;
+                    if ((s_pfnProjectHasAccurateSendTime == NULL || s_pfnProjectHasAccurateSendTime(pxMessage)) && (!pxMessage->IsUsingGuaranteedDelivery() || !Asura_Timers::HasServerAbsoluteTimeBeenSynchronised())) {
+                        if (pxMessage->GetSentTime() < fEarliest) {
+                            fEarliest = pxMessage->GetSentTime();
+                        }
                     }
+                    pxMsgNode = pxMsgNode->Next;
                 }
-                pxMsgNode = pxMsgNode->Next;
+                if (fEarliest != LargeFloat) {
+                    Asura_Timers::UpdateServerAbsoluteTime(fEarliest, GetLatency(), false);
+                }
             }
-            if (fEarliest != LargeFloat) {
-                Asura_Timers::UpdateServerAbsoluteTime(fEarliest, GetLatency(), false);
+            while (g_pxMessageQueue != NULL) {
+                Asura_Message_Node *pxNext = g_pxMessageQueue->Next;
+                Send(g_pxMessageQueue->Message, true, false);
+                delete g_pxMessageQueue;
+                g_pxMessageQueue = pxNext;
+                ++uNumberOfMessages;
             }
-        }
-        while (g_pxMessageQueue != NULL) {
-            Asura_Message_Node *pxNext = g_pxMessageQueue->Next;
-            Send(g_pxMessageQueue->Message, true, false);
-            delete g_pxMessageQueue;
-            g_pxMessageQueue = pxNext;
-            ++uNumberOfMessages;
-        }
-        g_pxMessageQueueLast = NULL;
-        Platform_UnlockMessageQueue();
-        if (uNumberOfMessages != 0u) {
-            s_uTimeOfLastMessageReceived = Asura_Timers::GetMSecsSinceStart();
+            g_pxMessageQueueLast = NULL;
+            Platform_UnlockMessageQueue();
+            if (uNumberOfMessages != 0u) {
+                s_uTimeOfLastMessageReceived = Asura_Timers::GetMSecsSinceStart();
+            }
         }
     }
     s_uPeakNumberOfPlayers = Asura_Maths::Max<unsigned int>(s_uNumberOfPlayers, s_uPeakNumberOfPlayers);
     Asura_CPUProfile_Renderer::StopProfile(40);
 }
-
-
-
-
 
 
 
@@ -1887,20 +1887,16 @@ void Asura_Network::SendToSpecificMachine(Asura_Message *pxMsg, unsigned int uCl
     if (uClientGuid == ASURA_GUID_UNREGISTERED) {
 
         Send(pxMsg, true, true);
-
-        return;
     }
-    int iMachine = GetMachineForPlayer(uClientGuid, false);
-    if (iMachine != -1) {
+    else
+    {
+        int iMachine = GetMachineForPlayer(uClientGuid, false);
+        if (iMachine != -1) {
 
-        pxMsg->SentTime = Asura_Timers::GetServerAbsoluteTime();
-
-
-        if (iMachine == 0) {
-
+            pxMsg->SentTime = Asura_Timers::GetServerAbsoluteTime();
 
 
-
+            if (iMachine == 0) {
 
 
 
@@ -1908,23 +1904,27 @@ void Asura_Network::SendToSpecificMachine(Asura_Message *pxMsg, unsigned int uCl
 
 
 
-            Asura_Entity_System::DeliverMessageToClientEntity(pxMsg);
-
-        } else {
 
 
-            BufferMessageToSingleClient(pxMsg, iMachine);
+
+
+                Asura_Entity_System::DeliverMessageToClientEntity(pxMsg);
+
+            } else {
+
+
+                BufferMessageToSingleClient(pxMsg, iMachine);
+            }
+        }
+
+
+
+
+        if (bDestroyMsg) {
+
+            DestroyMessage(pxMsg);
         }
     }
-
-
-
-
-    if (bDestroyMsg) {
-
-        DestroyMessage(pxMsg);
-    }
-
 }
 
 
@@ -2607,18 +2607,18 @@ unsigned int Asura_Network::Console_GetGUIDFromInput(const wchar_t *wszInput)
 
 
 
+    {
+        int iValue;
+        if (Asura_StringUtil::GetIntValue(bForceGUID ? (wszInput + 1) : wszInput, &iValue, false) && iValue >= 0) {
 
-    int iValue;
-    if (Asura_StringUtil::GetIntValue(bForceGUID ? (wszInput + 1) : wszInput, &iValue, false) && iValue >= 0) {
 
 
-
-        if (GetPlayerName(iValue) != NULL) {
-            uGUIDFromGUID = iValue;
+            if (GetPlayerName(iValue) != NULL) {
+                uGUIDFromGUID = iValue;
+            }
         }
+
     }
-
-
 
     if (!bForceGUID) {
 

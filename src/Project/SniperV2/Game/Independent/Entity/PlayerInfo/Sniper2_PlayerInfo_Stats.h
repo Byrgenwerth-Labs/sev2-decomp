@@ -20,12 +20,6 @@ public:
     void SetPlayerName(const wchar_t *pwszPlayerName);
     unsigned int GetGuid();
 
-    void Update();
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    void RecordScore(unsigned int uTicket, float fScore, unsigned int uKills, bool bIsScoped);
-    const Sniper2_ShotScoreTracker *GetShotScoreTracker() const;
-
 
 
 
@@ -59,6 +53,12 @@ public:
 
     // match: 0x014F9E60
     bool IsDestroyed() { return false; }
+
+    void Update();
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    void RecordScore(unsigned int uTicket, float fScore, unsigned int uKills, bool bIsScoped);
+    const Sniper2_ShotScoreTracker *GetShotScoreTracker() const;
 protected:
     /* 0x0000 */ Sniper2_ShotScoreTracker *m_pxShotScoreTracker;
     /* 0x0004 */ unsigned int m_uPlayerGuid;

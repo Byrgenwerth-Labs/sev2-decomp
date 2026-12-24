@@ -58,7 +58,7 @@ public:
     void CheckBufferIntegrity();
     // match: 0x01067100
     Asura_Network_MachineInfo *GetMachineInfo() const { return m_pxMachineInfo; }
-    void SetMachineInfo(Asura_Network_MachineInfo *pxData);
+    void SetMachineInfo(Asura_Network_MachineInfo *pxData) { m_pxMachineInfo = pxData; } // match: 0x01070EA0
     // match: 0x010673B0
     Asura_NetAddress GetAddress() const { return m_xAddress; }
     // match: 0x01067410
@@ -69,12 +69,12 @@ public:
     bool GetInitiated() const { return m_bInitiated; }
     // match: 0x01067140
     Asura_Network_Result GetResult() const { return m_eConnectionResult; }
-    Asura_Close_Reason GetCloseReason() const;
+    Asura_Close_Reason GetCloseReason() const { return m_eCloseReason; } // match: 0x0106EBA0
     unsigned int GetIdleTime() const;
     bool HasTimedOut() const;
     char *GetClientRequestData() const;
     void ClearClientRequestData();
-    const Asura_Network_Buffer &GetOutgoingBuffer() const;
+    const Asura_Network_Buffer &GetOutgoingBuffer() const { return m_xOutgoingBuffer; } // match: 0x01045120
     static unsigned int Platform_GetMessageDataSize(const unsigned int uMessageID);
     static void Platform_FillMessageData(const unsigned int uMessageID, void *pData);
     static void Platform_ProcessMessageData(const unsigned int uMessageID, const void *pData);

@@ -74,7 +74,7 @@ const Asura_RGBA &Asura_PFX_Lighting::GetLighting() const
 // match: 0x011EAC80
 void Asura_PFX_Lighting::UpdateLighting(const float fDesaturation, const Asura_Vector_3 &xPos)
 {
-    Asura_SphericalHarmonics_Order2_RGB xSH;
+
     m_xLightingSolution.SetPosition(xPos);
 
 
@@ -88,45 +88,45 @@ void Asura_PFX_Lighting::UpdateLighting(const float fDesaturation, const Asura_V
 
 
 
+    {
+        Asura_SphericalHarmonics_Order2_RGB xSH;
+        m_xLightingSolution.RecalculateLighting(xSH, true, true);
 
-
-    m_xLightingSolution.RecalculateLighting(xSH, true, true);
-
-    xSH.Desaturate(fDesaturation);
-
-
-
-
-    m_xLightingValues.m_fR = Asura_Maths::Abs(xSH.m_afRedCoefficients[0]) + Asura_Maths::Abs(xSH.m_afRedCoefficients[1]) + Asura_Maths::Abs(xSH.m_afRedCoefficients[2]) + Asura_Maths::Abs(xSH.m_afRedCoefficients[3]);
+        xSH.Desaturate(fDesaturation);
 
 
 
-    m_xLightingValues.m_fG = Asura_Maths::Abs(xSH.m_afGreenCoefficients[0]) + Asura_Maths::Abs(xSH.m_afGreenCoefficients[1]) + Asura_Maths::Abs(xSH.m_afGreenCoefficients[2]) + Asura_Maths::Abs(xSH.m_afGreenCoefficients[3]);
+
+        m_xLightingValues.m_fR = Asura_Maths::Abs(xSH.m_afRedCoefficients[0]) + Asura_Maths::Abs(xSH.m_afRedCoefficients[1]) + Asura_Maths::Abs(xSH.m_afRedCoefficients[2]) + Asura_Maths::Abs(xSH.m_afRedCoefficients[3]);
 
 
 
-    m_xLightingValues.m_fB = Asura_Maths::Abs(xSH.m_afBlueCoefficients[0]) + Asura_Maths::Abs(xSH.m_afBlueCoefficients[1]) + Asura_Maths::Abs(xSH.m_afBlueCoefficients[2]) + Asura_Maths::Abs(xSH.m_afBlueCoefficients[3]);
-    m_xLightingValues.m_fA = 1.0f;
+        m_xLightingValues.m_fG = Asura_Maths::Abs(xSH.m_afGreenCoefficients[0]) + Asura_Maths::Abs(xSH.m_afGreenCoefficients[1]) + Asura_Maths::Abs(xSH.m_afGreenCoefficients[2]) + Asura_Maths::Abs(xSH.m_afGreenCoefficients[3]);
 
 
 
+        m_xLightingValues.m_fB = Asura_Maths::Abs(xSH.m_afBlueCoefficients[0]) + Asura_Maths::Abs(xSH.m_afBlueCoefficients[1]) + Asura_Maths::Abs(xSH.m_afBlueCoefficients[2]) + Asura_Maths::Abs(xSH.m_afBlueCoefficients[3]);
+        m_xLightingValues.m_fA = 1.0f;
 
 
 
 
 
 
-    m_xLightingValues.m_fR = m_xLightingValues.m_fR * 2.0f;
-    m_xLightingValues.m_fG = m_xLightingValues.m_fG * 2.0f;
-    m_xLightingValues.m_fB = m_xLightingValues.m_fB * 2.0f;
+
+
+
+        m_xLightingValues.m_fR = m_xLightingValues.m_fR * 2.0f;
+        m_xLightingValues.m_fG = m_xLightingValues.m_fG * 2.0f;
+        m_xLightingValues.m_fB = m_xLightingValues.m_fB * 2.0f;
 
 
 
 
 
 
-    m_xLightingValues.ClampLuminance(Asura_PFX_System::GetMaxLightingLuminance());
-
+        m_xLightingValues.ClampLuminance(Asura_PFX_System::GetMaxLightingLuminance());
+    }
 }
 // data: 0x01BEE69C
 Asura_Callback_Wrapper_1Arg<bool,Asura_PFX_Effect const *> Asura_PFX_Effect::s_xProjectRenderCallback; // dynamic initializer 0x018CA750

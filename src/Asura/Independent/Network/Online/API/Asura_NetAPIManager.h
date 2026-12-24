@@ -88,7 +88,7 @@ private:
     static T *s_pxAPI;
 };
 template <class T>
-T *Asura_NetAPIManager_Instance<T>::s_pxAPI = NULL;
+T *Asura_NetAPIManager_Instance<T>::s_pxAPI = NULL; // data: 0x01BCF518, 0x01BCF51C, 0x01BCF520, 0x01BCF524, 0x01BCF528, 0x01BCF52C, 0x01BCF530, 0x01BCF534, 0x01BCF538
 // match: 0x010BFB20
 template <class T>
 bool Asura_NetAPIManager_Instance<T>::CreateAPI(unsigned int uAPI)

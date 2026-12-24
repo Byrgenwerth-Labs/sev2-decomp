@@ -2,7 +2,7 @@
 
 #include "GUIMenu/Asura_GUIMenu_Element_Base.h"
 #include "Rendering/Asura_RenderStates.h"
-
+#include "Rendering/Asura_Font_System.h"
 struct Asura_DF_Font_Settings;
 class Asura_Font_Special_Effects;
 class Asura_GUIMenu_Animator;

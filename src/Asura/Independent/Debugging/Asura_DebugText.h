@@ -15,7 +15,7 @@ public:
     static void Reset();
     static void AddDefaultTextBlock(const unsigned int, const int, const char *, ...);
     static void IncrementDefaultTextX(const unsigned int);
-    static void IncrementDefaultTextY(const unsigned int);
+    static void IncrementDefaultTextY(const unsigned int uIncrement) { s_uDefaultTextY += uIncrement; } // match: 0x0106C5B0
     static unsigned int GetDefaultTextX();
     static unsigned int GetDefaultTextY();
     static void AddTextBlock(const unsigned int, const unsigned int, const unsigned int, const int, const char *, ...);

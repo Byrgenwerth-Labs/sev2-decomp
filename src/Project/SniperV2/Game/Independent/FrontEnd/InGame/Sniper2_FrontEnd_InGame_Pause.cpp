@@ -10,6 +10,7 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "LoadAndSave/PlayerProfile/Sniper2_PlayerProfileLoadAndSave.h"
 #include "Network/Sniper2_Player.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 
@@ -34,7 +35,6 @@
 
 // data: 0x01E66CAC
 bool Sniper2_FrontEnd_InGame_Pause::s_bRemotePause = false;
-
 
 // match: 0x01672AC0
 void Sniper2_FrontEnd_InGame_Pause::AddCommands()

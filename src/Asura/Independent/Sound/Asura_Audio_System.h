@@ -1,9 +1,10 @@
 #pragma once
-
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_String.h"
 #include "Sound/Asura_Audio_DSP.h"
-
+#include "Core/Threads/Asura_ProducerConsumerQueue.h"
+#include "Core/Resources/Asura_ResourceSet.h"
+#include "ChunkSystem/Asura_Chunk_Loaders.h"
 class Asura_Chunk_Stream;
 class Asura_Audio_DSPChain;
 class Asura_Audio_Voice;
@@ -27,7 +28,6 @@ public:
     Asura_Audio_Reverb(const Asura_Audio_Reverb *pxA, const Asura_Audio_Reverb *pxB, const float fLerp);
     Asura_Audio_Reverb();
     bool operator==(const Asura_Audio_Reverb &xReverb);
-
     Asura_String m_xName;
     int m_iRoom;
     int m_iRoomHF;
@@ -121,15 +121,15 @@ public:
     // Asura_Audio_System::SetEnvironmentOcclusionFactorCallback
     static void SetEnvironmentOcclusionFactorCallback(float (__cdecl *pfnCallback)(const Asura_LOS_OutputData *)) { s_pfnGetEnvironmentOcclusionFactor = pfnCallback; }
 
-    typedef float (__cdecl *OcclusionFactorCallback)(const Asura_LOS_OutputData *);
+
 
     // match: 0x0118A2D0
     // Asura_Audio_System::GetEntityOcclusionFactorCallback
-    static OcclusionFactorCallback GetEntityOcclusionFactorCallback() { return s_pfnGetEntityOcclusionFactor; }
+    static float (__cdecl *GetEntityOcclusionFactorCallback())(const Asura_LOS_OutputData *) { return s_pfnGetEntityOcclusionFactor; }
 
     // match: 0x0118A310
     // Asura_Audio_System::GetEnvironmentOcclusionFactorCallback
-    static OcclusionFactorCallback GetEnvironmentOcclusionFactorCallback() { return s_pfnGetEnvironmentOcclusionFactor; }
+    static float (__cdecl *GetEnvironmentOcclusionFactorCallback())(const Asura_LOS_OutputData *) { return s_pfnGetEnvironmentOcclusionFactor; }
 
     // match: 0x014E62B0
     // Asura_Audio_System::SetOcclusionCPUTimePerFrame

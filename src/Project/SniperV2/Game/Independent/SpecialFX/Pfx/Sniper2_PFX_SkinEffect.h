@@ -3,7 +3,7 @@
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Handle.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Source.h"
 class Asura_Animation;
 class Asura_PFX_Effect_Template;
 class Asura_PFX_Particle_Source;

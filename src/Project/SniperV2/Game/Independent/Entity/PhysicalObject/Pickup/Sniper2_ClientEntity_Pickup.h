@@ -11,7 +11,7 @@ class Asura_Message;
 class Sniper2_Message_Pickup_ClientUpdate;
 // vtable: 0x019E77A8
 // vtable: 0x019E7860
-// pdbx: 0x24BF9, 512 bytes
+// vtable: 0x019E78E8
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ClientEntity_Pickup : public Sniper2_ClientEntity_PhysicalObject, public Asura_ClientEntity_PickupObject {
@@ -20,6 +20,8 @@ public:
     static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); } // match: 0x0154D860
     static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList() { return &s_xList; } // match: 0x016FAB20
     virtual bool HandleMessage(const Asura_Message *pxMsg);
+    // match: 0x015CAA10
+    virtual void Update() { Asura_ClientEntity_PickupObject::Update(); Sniper2_ClientEntity_PhysicalObject::Update(); }
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
     unsigned int GetAmmoBPHash() const { return m_uAmmoBlueprintHash; } // match: 0x0154C040
     unsigned int GetItemBPHash() const { return m_uItemBlueprintHash; } // match: 0x0154C080
@@ -38,8 +40,6 @@ public:
     unsigned int GetSoundEvent() const { return m_uPickUpSound; }
     // match: 0x0154D8C0
     unsigned int GetSoundEventDirect() const { return m_uPickUpSoundDirect; }
-    // match: 0x015CAA10
-    virtual void Update() { Asura_ClientEntity_PickupObject::Update(); Sniper2_ClientEntity_PhysicalObject::Update(); }
     // match: 0x0170A0A0
     unsigned int GetInfoPromptTextPage() const { return m_uInfoPromptTextPage; }
     // match: 0x0170A0E0

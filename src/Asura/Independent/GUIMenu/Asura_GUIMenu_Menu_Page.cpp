@@ -57,6 +57,7 @@
 
 
 #include "GUIMenu/Asura_GUIMenu_Menu_Page.h"
+#include "Core/Asura_Core.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "GUIMenu/Asura_GUIMenu_Widget_Base.h"
 #include "GUIMenu/Asura_GUIMenu_Widget_Button.h"
@@ -68,7 +69,6 @@
 #include "GUIMenu/Asura_Profiling_GUIMenu.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Collections/Deprecated/Asura_LinkList.h"
-#include "Core/Asura_Core.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_Timers.h"
 #include "Rendering/Asura_Render.h"
@@ -163,11 +163,11 @@ Asura_GUIMenu_Menu_Page::~Asura_GUIMenu_Menu_Page()
 // match: 0x00F97EB0
 void Asura_GUIMenu_Menu_Page::Update(float fElapsedTime)
 {
-    unsigned int uType;
-    Asura_GUIMenu_Widget_Base *pxWidget;
-    bool bIsWidgetHidden;
-    Asura_GUIMenu_Root *pxParent;
-    Asura_GUIMenu_Widget_Base *pxParentWidget;
+
+
+
+
+
     if (Asura_GUIMenu_System::IsMenuPageDefered(this)) {
         return;
     }
@@ -300,14 +300,14 @@ void Asura_GUIMenu_Menu_Page::Update(float fElapsedTime)
     }
 
     if (m_pxActiveWidget != NULL) {
-        uType = m_pxActiveWidget->GetType();
+        unsigned int uType = m_pxActiveWidget->GetType();
         if (uType >= 2000u && uType <= 3999u) {
-            pxWidget = static_cast<Asura_GUIMenu_Widget_Base *>(m_pxActiveWidget);
-            bIsWidgetHidden = pxWidget->IsSelectable() == 0;
-            pxParent = pxWidget->GetParentObject();
+            Asura_GUIMenu_Widget_Base *pxWidget = static_cast<Asura_GUIMenu_Widget_Base *>(m_pxActiveWidget);
+            bool bIsWidgetHidden = pxWidget->IsSelectable() == 0;
+            Asura_GUIMenu_Root *pxParent = pxWidget->GetParentObject();
             while (pxParent != NULL) {
                 if (pxParent->IsWidget()) {
-                    pxParentWidget = static_cast<Asura_GUIMenu_Widget_Base *>(pxParent);
+                    Asura_GUIMenu_Widget_Base *pxParentWidget = static_cast<Asura_GUIMenu_Widget_Base *>(pxParent);
                     bIsWidgetHidden = bIsWidgetHidden | pxParentWidget->IsHiddenByConditionVar();
                 }
                 pxParent = pxParent->GetParentObject();
@@ -970,8 +970,8 @@ bool Asura_GUIMenu_Menu_Page::WillRender()
 // match: 0x00F9A9C0
 void Asura_GUIMenu_Menu_Page::Render(unsigned int uState)
 {
-    unsigned int uContainerCount;
-    unsigned int i;
+
+
     if (!GetState()) {
         if (IsLayerType() == true) {
             SetState(8192u);
@@ -989,9 +989,9 @@ void Asura_GUIMenu_Menu_Page::Render(unsigned int uState)
             Asura_Render::AllowFullScreenRendering();
         }
 
-        uContainerCount = GetContainerCount();
-        i = 0u;
-        for (; i < uContainerCount; i = i + 1) {
+        unsigned int uContainerCount = GetContainerCount();
+        for (unsigned int i = 0u; i < uContainerCount; ++i)
+        {
             if (!m_ppxContainerParts[i]->IsRenderingDisabled()) {
                 if (m_ppxContainerParts[i]->IsWidget()) {
                     m_ppxContainerParts[i]->Render(GetState());
@@ -1344,8 +1344,8 @@ unsigned int Asura_GUIMenu_Menu_Page::GetMenuPageFlags() const
 
 
 
-
 // match: 0x00F9B620
+// stop: relocation CRC: the CRC is exact with the uChunkVersion >= 2 && <= 6 test as two ifs (more scopes and one more $LN label); no line entry shows two
 void Asura_GUIMenu_Menu_Page::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
 {
     unsigned int uStartupWidget;
@@ -1483,8 +1483,8 @@ void Asura_GUIMenu_Menu_Page::ReadFromChunkStream(Asura_Chunk_Stream &xStream, A
     {
         xStream.SkipString();
     }
-    // guess: two ifs on one line instead of && (the label numbers need one more; it could be another condition)
-    if (uChunkVersion >= 2u) if (uChunkVersion <= 6u)
+
+    if (uChunkVersion >= 2u && uChunkVersion <= 6u)
     {
         int iPlatform;
         xStream >> iPlatform;
@@ -1794,8 +1794,8 @@ void Asura_GUIMenu_Menu_Page::ReadFromChunkStream(Asura_Chunk_Stream &xStream, A
 
 
 
+
 // match: 0x00F9BCD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Menu_Page::AutoResize()
 {
 
@@ -2359,14 +2359,14 @@ Asura_GUIMenu_Widget_Button *Asura_GUIMenu_Menu_Page::GetTrapBackKeyPressButton(
 Asura_GUIMenu_Widget_Button *Asura_GUIMenu_Menu_Page::GetTrapBackKeyPressButton()
 {
     unsigned int uContainerCount;
-    unsigned int u;
-    Asura_GUIMenu_Widget_Button *pxButton;
-    Asura_GUIMenu_Widget_Group *pxGroup;
+
+
+
     uContainerCount = GetContainerCount();
-    u = 0u;
-    for (; u < uContainerCount; u = u + 1) {
+    for (unsigned int u = 0u; u < uContainerCount; ++u)
+    {
         if (m_ppxContainerParts[u]->IsWidget()) {
-            pxButton = NULL;
+            Asura_GUIMenu_Widget_Button *pxButton = NULL;
             if (m_ppxContainerParts[u]->GetType() == 2001) {
                 pxButton = static_cast<Asura_GUIMenu_Widget_Button *>(m_ppxContainerParts[u]);
                 if (pxButton->TrapBackKeyPress() == true) {
@@ -2378,7 +2378,7 @@ Asura_GUIMenu_Widget_Button *Asura_GUIMenu_Menu_Page::GetTrapBackKeyPressButton(
                 }
             } else {
                 if (m_ppxContainerParts[u]->GetType() == 2006) {
-                    pxGroup = static_cast<Asura_GUIMenu_Widget_Group *>(m_ppxContainerParts[u]);
+                    Asura_GUIMenu_Widget_Group *pxGroup = static_cast<Asura_GUIMenu_Widget_Group *>(m_ppxContainerParts[u]);
                     pxButton = GetTrapBackKeyPressButton(pxGroup);
                     if (pxButton != NULL) {
                         return pxButton;
@@ -2460,11 +2460,11 @@ void Asura_GUIMenu_Menu_Page::GetBackMenuAndWidgetHash(unsigned int &uOutMenuHas
 unsigned int Asura_GUIMenu_Menu_Page::GetBackMenuHash(bool bGetLocalOnly) const
 {
     unsigned int uHashBackID;
-    Asura_GUIMenu_Menu_Page *pxMenuPage;
-    unsigned int uHashMenuTemp;
+
+
     uHashBackID = m_uHashBackMenuID;
     if (!bGetLocalOnly) {
-        pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(m_uHashBackMenuID);
+        Asura_GUIMenu_Menu_Page *pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(m_uHashBackMenuID);
         while (pxMenuPage != NULL) {
             if (pxMenuPage->CanBackIntoThisMenu()) {
                 uHashBackID = pxMenuPage->GetID();
@@ -2475,7 +2475,7 @@ unsigned int Asura_GUIMenu_Menu_Page::GetBackMenuHash(bool bGetLocalOnly) const
 
 
 
-                uHashMenuTemp = pxMenuPage->GetBackMenuHash(false);
+                unsigned int uHashMenuTemp = pxMenuPage->GetBackMenuHash(false);
 
 
                 pxMenuPage->ClearBackMenuHash();
@@ -2519,11 +2519,11 @@ bool Asura_GUIMenu_Menu_Page::CanAutoResize()
 void Asura_GUIMenu_Menu_Page::ForceGenerateAllSubIDs()
 {
     unsigned int uContainerCount;
-    unsigned int i;
+
     GenerateHashID();
     uContainerCount = GetContainerCount();
-    i = 0u;
-    for (; i < uContainerCount; i = i + 1) {
+    for (unsigned int i = 0u; i < uContainerCount; ++i)
+    {
         m_ppxContainerParts[i]->ForceGenerateAllSubIDs();
     }
 }
@@ -2580,8 +2580,8 @@ Asura_GUIMenu_Widget_Base *Asura_GUIMenu_Menu_Page::FindWidget(const unsigned in
 {
     Asura_GUIMenu_Widget_Base *pxFoundWidget;
     Asura_GUIMenu_Menu_Widget_Match *pxMatchFound;
-    unsigned int u;
-    Asura_GUIMenu_Root *pxFoundRoot;
+
+
     pxFoundWidget = NULL;
     pxMatchFound = Asura_GUIMenu_System::FastSearchForWidget(uHashWidgetID);
     if (pxMatchFound != NULL) {
@@ -2592,8 +2592,8 @@ Asura_GUIMenu_Widget_Base *Asura_GUIMenu_Menu_Page::FindWidget(const unsigned in
         }
     }
     if (pxFoundWidget == NULL) {
-        u = 0u;
-        for (; u < GetContainerCount(); u = u + 1) {
+        for (unsigned int u = 0u; u < GetContainerCount(); ++u)
+        {
             if (m_ppxContainerParts[u]->GetID() == uHashWidgetID) {
 
 
@@ -2605,7 +2605,7 @@ Asura_GUIMenu_Widget_Base *Asura_GUIMenu_Menu_Page::FindWidget(const unsigned in
                     }
                 }
             }
-            pxFoundRoot = m_ppxContainerParts[u]->FindContainerItemByID(uHashWidgetID);
+            Asura_GUIMenu_Root *pxFoundRoot = m_ppxContainerParts[u]->FindContainerItemByID(uHashWidgetID);
             if (pxFoundRoot != NULL) {
 
 

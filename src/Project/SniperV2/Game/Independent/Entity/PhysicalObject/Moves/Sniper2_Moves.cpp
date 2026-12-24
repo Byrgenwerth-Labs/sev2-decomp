@@ -22,6 +22,7 @@
 #include "Inventory/Sniper2_Inventory_System.h"
 #include "Inventory/Sniper2_Inventory_Group.h"
 #include "Shakes/Asura_Shake_System.h"
+#include "Blackboard/Asura_Blackboard_System.h"
 // data: 0x01A34FD4
 static float dbg_fMaxIdleSpeed = 1.25f;
 // data: 0x01A34FD8
@@ -50,7 +51,6 @@ static float dbg_fDroppedTweenOutTime = 0.2f;
 static float dbg_fSafeChangeTimer = 0.375f;
 // data: 0x01A35008
 static float dbg_fTransitionAnimationMovementInputOverrideMinCosAngleDifference = 0.707f;
-
 
 
 
@@ -3077,8 +3077,8 @@ Sniper2_Move_MovementStateTransition::Sniper2_Move_MovementStateTransition(Asura
 }
 
 
+
 // match: 0x015ABD90
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Move_MovementStateTransition::Start(const Asura_Msg_Move *pxStartMsg)
 {
 

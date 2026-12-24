@@ -2,7 +2,8 @@
 
 #include "Collections/Deprecated/Asura_List.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
-
+#include "Volume/Asura_Volume.h"
+#include "Volume/Asura_VolumeGroup.h"
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
@@ -12,7 +13,6 @@ class Asura_Quat;
 class Asura_Vector_3;
 class Asura_Volume;
 class Asura_VolumeGroup;
-
 // vtable: 0x019EE898
 class Sniper2_ServerEntity_AnchorPoint : public Asura_ServerEntity_Node {
 public:
@@ -50,23 +50,6 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void PostLoadInitialise();
     virtual void Update();
-    virtual void OnEntityDeactivate();
-    virtual void OnEntityActivate();
-    virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
-    virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    void ActorFinishedWithAnchor(unsigned int uActorGuid);
-    virtual bool Contains(const Asura_Vector_3 &xPosition) const; // vtable +0x84
-    unsigned int GetNumberOfVolumes() const;
-    Asura_Quat *GetVolumeOrient(unsigned int) const;
-    Asura_Volume *GetVolume(unsigned int);
-    void AddVolume(Asura_Volume *);
-    void RemoveVolume(Asura_Volume *);
-    void RemoveVolume(unsigned int);
-    void DisplaceVolumes(Asura_Vector_3 &);
-    Asura_VolumeGroup *GetVolumes() const;
-    int GetNumVolumes() const;
-    bool ShouldAutoPatrol();
-    bool ShouldDefinedPatrol();
 
 
 
@@ -102,12 +85,24 @@ public:
     virtual bool CanBeSavedToChunk() const { return true; }
     // match: 0x0162E050
     virtual bool HasClientEntities() const { return false; }
+    virtual void OnEntityDeactivate();
+    virtual void OnEntityActivate();
+    virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
+    virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
+    void ActorFinishedWithAnchor(unsigned int uActorGuid);
+    virtual bool Contains(const Asura_Vector_3 &xPosition) const; // vtable +0x84
+    unsigned int GetNumberOfVolumes() const;
+    Asura_Quat *GetVolumeOrient(unsigned int) const;
+    Asura_Volume *GetVolume(unsigned int);
+    void AddVolume(Asura_Volume *);
+    void RemoveVolume(Asura_Volume *);
+    void RemoveVolume(unsigned int);
+    void DisplaceVolumes(Asura_Vector_3 &);
+    Asura_VolumeGroup *GetVolumes() const;
+    int GetNumVolumes() const;
+    bool ShouldAutoPatrol();
+    bool ShouldDefinedPatrol();
     static Asura_Entity *Create(unsigned int uGuid);
-
-    static const Asura_Hashed_List<Sniper2_ServerEntity_AnchorPoint> *GetList();
-    bool ShouldPatrol();
-    void AddActor(unsigned int uActorGuid);
-    void ClearActor(unsigned int uActorGuid);
 
 
 
@@ -131,6 +126,11 @@ public:
 
     // match: 0x014517E0
     static Sniper2_ServerEntity_AnchorPoint *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
+
+    static const Asura_Hashed_List<Sniper2_ServerEntity_AnchorPoint> *GetList();
+    bool ShouldPatrol();
+    void AddActor(unsigned int uActorGuid);
+    void ClearActor(unsigned int uActorGuid);
 
 
 

@@ -294,23 +294,23 @@ Asura_GUIMenu_Root *Asura_GUIMenu_Root::s_pxPopulationObject;
 void Asura_GUIMenu_Root::ReadStyleFragsFromChunckStream(Asura_Chunk_Stream &xStream, unsigned int uChunkVersion)
 {
     int iStyleFlagCount;
-    int i;
-    bool bFlag;
+
     xStream >> iStyleFlagCount;
+
     if (iStyleFlagCount == 0) {
 
         return;
     }
 
-    i = 0;
-    for (; i < iStyleFlagCount; i = i + 1) {
-        bFlag = false;
+    for (int i = 0; i < iStyleFlagCount; i = i + 1) {
+
+        bool bFlag = false;
         xStream >> bFlag;
-
-
-
-
     }
+
+
+
+
 }
 
 
@@ -651,9 +651,9 @@ void Asura_GUIMenu_Root::Copy(const Asura_GUIMenu_Root *pxSource)
     m_fPageTurnScale = pxSource->m_fPageTurnScale;
     m_bPageTurning = pxSource->m_bPageTurning;
 }
+
 // match: 0x00FA74C0
-void Asura_GUIMenu_Root::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType)
-{
+void Asura_GUIMenu_Root::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType) {
     unsigned int i;
 
     if (eCopyType == COPY_ANIMATORS) {
@@ -744,13 +744,13 @@ void Asura_GUIMenu_Root::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_G
 // Asura_GUIMenu_Root::GetDisplayConditionCountIncludingChildren
 unsigned int Asura_GUIMenu_Root::GetDisplayConditionCountIncludingChildren()
 {
-    unsigned int uCount;
-    unsigned int i;
-    uCount = GetDisplayConditionCount();
-    i = 0u;
-    for (; i < m_usContainerPartsCount; i = i + 1) {
+    unsigned int uCount = GetDisplayConditionCount();
+
+    for (unsigned int i = 0u; i < m_usContainerPartsCount; i = i + 1)
+    {
         uCount = m_ppxContainerParts[i]->GetDisplayConditionCountIncludingChildren() + uCount;
     }
+
     return uCount;
 }
 
@@ -1265,9 +1265,11 @@ void Asura_GUIMenu_Root::ToggleFlag(unsigned int uFlag)
 // Asura_GUIMenu_Root::FindOwnerMenu
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_Root::FindOwnerMenu() const
 {
-    Asura_GUIMenu_Root *pxOwnerMenu;
+
+
     if (m_pxOwnerMenu == NULL) {
-        pxOwnerMenu = NULL;
+
+        Asura_GUIMenu_Root *pxOwnerMenu = NULL;
         pxOwnerMenu = GetParentObject();
 
         if (pxOwnerMenu != NULL) {
@@ -1290,8 +1292,6 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_Root::FindOwnerMenu() const
 
     return m_pxOwnerMenu;
 }
-
-
 
 // match: 0x00FA9180
 // Asura_GUIMenu_Root::SetName
@@ -1442,29 +1442,29 @@ void Asura_GUIMenu_Root::TextInputEnded(bool Cancelled)
 // match: 0x00FA9700
 Asura_GUIMenu_Root *Asura_GUIMenu_Root::FindContainerObject(const unsigned int uHashID) const
 {
-    Asura_GUIMenu_Root *pxObject;
-    unsigned int u;
-    Asura_GUIMenu_Root *pxTemp;
-    pxObject = NULL;
-    u = 0u;
-    for (; u < m_usContainerPartsCount; u = u + 1) {
-        if (m_ppxContainerParts[u] != NULL) {
-            if (m_ppxContainerParts[u]->GetID() == uHashID) {
+    Asura_GUIMenu_Root *pxObject = NULL;
+
+    for (unsigned int u = 0u; u < m_usContainerPartsCount; u = u + 1)
+    {
+        if (m_ppxContainerParts[u] != NULL)
+        {
+            if (m_ppxContainerParts[u]->GetID() == uHashID)
+            {
                 pxObject = m_ppxContainerParts[u];
                 break;
             }
-            pxTemp = m_ppxContainerParts[u]->FindContainerObject(uHashID);
-            if (pxTemp != NULL) {
+
+            Asura_GUIMenu_Root *pxTemp = m_ppxContainerParts[u]->FindContainerObject(uHashID);
+            if (pxTemp != NULL)
+            {
                 pxObject = pxTemp;
                 break;
             }
         }
     }
+
     return pxObject;
 }
-
-
-
 
 // match: 0x00FA97F0
 // Asura_GUIMenu_Root::AddToThisContainer
@@ -1651,22 +1651,22 @@ bool Asura_GUIMenu_Root::IsContainerEmpty()
 // Asura_GUIMenu_Root::FindContainerItemByLocalNameHash
 Asura_GUIMenu_Root *Asura_GUIMenu_Root::FindContainerItemByLocalNameHash(unsigned int uHashLocalName, bool bRecurseChildren) const
 {
-    Asura_GUIMenu_Root *pxFoundItem;
-    unsigned int u;
-    Asura_GUIMenu_Root *pxItem;
-    pxFoundItem = NULL;
-    u = 0u;
-    for (; u < GetContainerCount(); u = u + 1) {
-        pxItem = GetContainerItem(u);
-        if (pxItem->m_uHashName == uHashLocalName) {
+    Asura_GUIMenu_Root *pxFoundItem = NULL;
+
+    for (unsigned int u = 0u; u < GetContainerCount(); u = u + 1)
+    {
+        Asura_GUIMenu_Root *pxItem = GetContainerItem(u);
+        if (pxItem->m_uHashName == uHashLocalName)
+        {
             pxFoundItem = pxItem;
             break;
         }
-        if (bRecurseChildren) {
 
+        if (bRecurseChildren)
+        {
             pxFoundItem = pxItem->FindContainerItemByLocalNameHash(uHashLocalName, true);
-            if (pxFoundItem != NULL) {
-
+            if (pxFoundItem != NULL)
+            {
                 break;
             }
         }
@@ -1747,7 +1747,7 @@ void Asura_GUIMenu_Root::SetScaledWorldBounds(const Asura_Bounding_Rectangle &xB
     }
 }
 // match: 0x00FAA230
-// stop: incomplete: 2388 vs 2368 bytes (with the && assertf form)
+// stop: relocation CRC: ucIgnore scopes 32 and 53, ours 31 and 52; one more scope before the first assert, no PDB block or line entry shows whose
 void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 {
 
@@ -1781,11 +1781,11 @@ void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 
 
 
-            // guess: the relocation CRC needs one scope more before the first assert; which block it was is not known
-            {
-                xVirtualScale.x = pxParentMenu->GetVirtualSize().x / pxParentMenu->GetUnscaledLocalBounds().GetWidth();
-                xVirtualScale.y = pxParentMenu->GetVirtualSize().y / pxParentMenu->GetUnscaledLocalBounds().GetHeight();
-            }
+
+
+            xVirtualScale.x = pxParentMenu->GetVirtualSize().x / pxParentMenu->GetUnscaledLocalBounds().GetWidth();
+            xVirtualScale.y = pxParentMenu->GetVirtualSize().y / pxParentMenu->GetUnscaledLocalBounds().GetHeight();
+
         }
 
         if (ShouldApplyPageTurnOffset() && pxParentMenu != this) {
@@ -3097,19 +3097,20 @@ unsigned int Asura_GUIMenu_Root::ReadLocalChunkHeader(Asura_Chunk_Stream &xStrea
 
     return uChunkVersion;
 }
-
 // match: 0x00FAC6A0
+// stop: relocation CRC: ucIgnore scope 10, ours 9; one more scope before the assert, no PDB block or line entry shows whose
 // Asura_GUIMenu_Root::CheckVersionNumber
 bool Asura_GUIMenu_Root::CheckVersionNumber(const unsigned int uChunkVersion, Asura_GUIMenu_Root::Asura_GUIMenu_Object_Type eType, const int iFileHandle)
 {
-    // pdbx: partial lift (1 of 43 instructions unrecognised)
-    bool bRet;
-    unsigned int uCurrentVersion;
-    bRet = true;
-    uCurrentVersion = GetChunkVersionNumber(eType);
+    bool bRet = true;
+    unsigned int uCurrentVersion = GetChunkVersionNumber(eType);
+
     if (uChunkVersion > uCurrentVersion) {
+
         bRet = false;
     }
+
+
     if (!bRet) {
 
 
@@ -3122,21 +3123,20 @@ bool Asura_GUIMenu_Root::CheckVersionNumber(const unsigned int uChunkVersion, As
 
 
 
-        // evidence: target ucIgnore is scope ?9 (ours ?8 without this block); relocation CRC requires it
 
-        {
+
 
         ASURA_ASSERTF(false, "Unrecognised GUI Menu ROOT chunk version '%u'", uChunkVersion);
-
-        }
-
-
-
-
-
     }
+
+
+
+
+
     return bRet;
 }
+
+
 // match: 0x00FAC7A0
 bool Asura_GUIMenu_Root::ReadAllChildObjects(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParent)
 {
@@ -3145,8 +3145,8 @@ bool Asura_GUIMenu_Root::ReadAllChildObjects(Asura_Chunk_Stream &xStream, Asura_
     xStream >> uContainerCount;
 
     AllocateContainerArraySpace(static_cast<unsigned short>(uContainerCount));
-
-    for (unsigned int u = 0; u < uContainerCount; u++) {
+    unsigned int u;
+    for (u = 0; u < uContainerCount; u++) {
 
         ReadChildObject(xStream, pxParent);
     }
@@ -4300,14 +4300,14 @@ int Asura_GUIMenu_Root::CreateModifier(unsigned int uStateToModify, ASURA_GUIMEN
 // Asura_GUIMenu_Root::FindModifier
 Asura_GUIMenu_Modifier *Asura_GUIMenu_Root::FindModifier(ASURA_GUIMENU_MODIFY_TYPE eType)
 {
-    int iModifierCount;
-    int n;
-    Asura_GUIMenu_Modifier *pxModifier;
-    iModifierCount = GetModifierCount();
-    n = 0;
-    for (; n < iModifierCount; n = n + 1) {
-        pxModifier = GetModifier(n);
-        if (pxModifier->GetModifyType() == eType) {
+    int iModifierCount = GetModifierCount();
+
+    for (int n = 0; n < iModifierCount; n = n + 1)
+    {
+        Asura_GUIMenu_Modifier *pxModifier = GetModifier(n);
+
+        if (pxModifier->GetModifyType() == eType)
+        {
             return pxModifier;
         }
     }
@@ -4368,10 +4368,10 @@ Asura_GUIMenu_Animator *Asura_GUIMenu_Root::GetAnimator(unsigned int uIndex) con
 // match: 0x00FAE810
 const Asura_GUIMenu_Animator *Asura_GUIMenu_Root::GetAnimatorBySequenceHash(unsigned int uHash) const
 {
-    unsigned int i;
-    i = 0u;
-    for (; i < m_ucAnimatorCount; i = i + 1) {
+    for (unsigned int i = 0u; i < m_ucAnimatorCount; i = i + 1) {
+
         if (m_ppxAnimators[i]->GetSequenceHash() == uHash) {
+
             return m_ppxAnimators[i];
         }
     }

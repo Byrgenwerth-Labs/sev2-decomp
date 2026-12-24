@@ -2,7 +2,7 @@
 
 #include "Core/Asura_Maths.h"
 #include "Rendering/Asura_Frustum.h"
-
+#include "Debugging/Asura_RenderAnalysis.h"
 class Asura_AMatrix4x4;
 class Asura_Animation;
 class Asura_Photon;

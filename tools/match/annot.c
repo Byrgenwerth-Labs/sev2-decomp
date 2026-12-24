@@ -248,7 +248,11 @@ static char *variable_name(const char *text) {
             q++;
             while (*q == ' ' || *q == '\t' || *q == '*') q++;
             const char *e = q;
-            while (is_ident(*e) || *e == ':' || *e == '~') e++;
+            while (is_ident(*e) || *e == ':' || *e == '~' || *e == '<') {
+                const char *after = *e == '<' ? skip_balanced(e, '<', '>') : e + 1; /* a class's template arguments */
+                if (!after) break;
+                e = after;
+            }
             return e > q ? xstrndup(q, (size_t)(e - q)) : NULL;
         }
     }
@@ -485,9 +489,32 @@ static bool is_func_decl_only(const StrList *lines, size_t start) {
 /* The annotation at the end of a one-line definition's own line (`int Get() const { return m_i; } // match: 0x...`),
  * a `// stop: <reason>` or `// pending: ...` after the address on the same line: appended to `out` when the line has one. */
 static void line_end_match(const char *path, const char *line, u32 no, AnnotList *out, StrList *errors) {
+    const char *bad = srcdef_line_end_error(line);
+    if (bad) {
+        vec_push(errors, xprintf("%s:%u: %s", path, no, bad));
+        return;
+    }
+    SrcTestAddrs ta;
+    char *test = srcdef_test_addrs(line, &ta) ? srcdef_test_name(line) : NULL;
+    if (test) { /* a UnitTest macro line's vtable and instance; its constructor is the `// match:` below */
+        if (ta.va[SRC_TEST_VTABLE]) {
+            Annot v = {xstrdup(path), no,   ta.va[SRC_TEST_VTABLE], ANNOT_VTABLE, false, false, false, 0,
+                       xprintf("%sTest", test), NULL, no, 0, false, false, false, false};
+            vec_push(out, v);
+        }
+        if (ta.va[SRC_TEST_DATA]) {
+            Annot d = {xstrdup(path), no,   ta.va[SRC_TEST_DATA], ANNOT_DATA, false, false, false, 0,
+                       xprintf("%sInstance", test), NULL, no, 0, false, false, false, false};
+            vec_push(out, d);
+        }
+    }
     SrcLineMatch lm = {0};
-    if (!srcdef_line_match(line, &lm)) return;
-    Annot a = {xstrdup(path), no, lm.va, ANNOT_MATCH, false, false, false, 0, NULL, NULL, no, 0, false, false, true};
+    if (!srcdef_line_match(line, &lm)) {
+        free(test);
+        return;
+    }
+    Annot a = {xstrdup(path), no,    lm.va, ANNOT_MATCH, false, false, false, 0,
+               NULL,          NULL,  no,    0,           false, false, true,  false};
     const char *stop = srcdef_line_mark(line + lm.marks, "stop:");
     a.stop = stop != NULL;
     a.pending = srcdef_line_mark(line + lm.marks, "pending:") != NULL;
@@ -498,13 +525,60 @@ static void line_end_match(const char *path, const char *line, u32 no, AnnotList
     StrBuf def = {0};
     bool blk = false;
     append_code_line(&def, line, &blk);
-    a.def_name = parse_func_sig(sb_cstr(&def), &a.nparams, &a.has_nparams, &a.is_template);
+    if (test) {
+        a.def_name = xprintf("%sTest::%sTest", test, test);
+        a.has_nparams = true; /* the macro's constructor takes none */
+        free(test);
+    } else {
+        a.def_name = parse_func_sig(sb_cstr(&def), &a.nparams, &a.has_nparams, &a.is_template);
+    }
     sb_free(&def);
     if (!a.def_name) {
         a.def_name = xstrdup("");
         vec_push(errors, xprintf("%s:%u: no function definition on the line of its `// match:`", path, no));
     }
     vec_push(out, a);
+}
+
+/* The `// data:` at the end of a variable definition's own line (srcdef_line_data), with a `// stop: <reason>` after its
+ * addresses: one annotation per address appended to `out`. */
+static void line_end_data(const char *path, const StrList *lines, size_t at, AnnotList *out, StrList *errors) {
+    const char *line = lines->data[at], *bad = NULL;
+    u32 no = (u32)(at + 1);
+    SrcLineData ld;
+    if (!srcdef_line_data(lines, at, &ld, &bad)) {
+        if (bad) vec_push(errors, xprintf("%s:%u: %s", path, no, bad));
+        return;
+    }
+    StrBuf def = {0};
+    bool blk = false;
+    append_code_line(&def, line, &blk);
+    char *name = variable_name(sb_cstr(&def));
+    sb_free(&def);
+    if (!name) vec_push(errors, xprintf("%s:%u: no variable definition on the line of its `// data:`", path, no));
+    bool stop = srcdef_line_mark(line + ld.marks, "stop:") != NULL;
+    bool pending = srcdef_line_mark(line + ld.marks, "pending:") != NULL;
+    for (size_t i = 0; i < ld.vas.len; i++) {
+        Annot a = {xstrdup(path),
+                   no,
+                   ld.vas.data[i],
+                   ANNOT_DATA,
+                   stop,
+                   pending,
+                   false,
+                   0,
+                   xstrdup(name ? name : ""),
+                   NULL,
+                   no,
+                   0,
+                   false,
+                   ld.is_template,
+                   false,
+                   ld.vas.len > 1};
+        vec_push(out, a);
+    }
+    free(name);
+    vec_free(&ld.vas);
 }
 
 bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
@@ -529,23 +603,24 @@ void annot_scan_text(const char *path, const char *text, size_t size, AnnotList 
         int kind = annot_kind_ex(lines.data[i], &after_kw);
         if (kind < 0) {
             line_end_match(path, lines.data[i], (u32)(i + 1), out, errors);
+            line_end_data(path, &lines, i, out, errors);
             advance_block_comment(lines.data[i], &in_block);
             continue;
         }
         const char *kw = ANNOT_KEYWORDS[kind];
-        const char *v = skip_space_c(after_kw);
-        const char *endv = v;
-        while (*endv && *endv != ' ' && *endv != '\t') endv++;
-        char *tok = xstrndup(v, (size_t)(endv - v));
-        u32 va = 0;
-        bool ok = str_iprefix(tok, "0x") && str_parse_u32(tok, &va) && !*skip_space_c(endv);
-        free(tok);
-        if (!ok) {
-            vec_push(errors, xprintf("%s:%zu: `// %s` takes one address (0x%%08X)", path, i + 1, kw));
+        const char *endv = NULL;
+        bool lists = kind == ANNOT_DATA || kind == ANNOT_VTABLE; /* a template's instances */
+        U32Vec vas = {0};
+        if (!srcdef_addrs(after_kw, &vas, &endv) || *endv || (vas.len > 1 && !lists)) {
+            vec_push(errors, lists ? xprintf("%s:%zu: `// %s` takes one address (0x%%08X), or those of a template's "
+                                             "instances (0x%%08X, 0x%%08X)",
+                                             path, i + 1, kw)
+                                   : xprintf("%s:%zu: `// %s` takes one address (0x%%08X)", path, i + 1, kw));
+            vec_free(&vas);
             continue;
         }
-        Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, false, 0,
-                   NULL,          NULL,         0,  0,               false, false, false};
+        Annot a = {xstrdup(path), (u32)(i + 1), vas.data[0], (AnnotKind)kind, false, false, false, 0,
+                   NULL,          NULL,         0,           0,               false, false, false, vas.len > 1};
         size_t j = i + 1;
         bool skip_block = false;
         bool past_vtable = false;
@@ -611,12 +686,27 @@ void annot_scan_text(const char *path, const char *text, size_t size, AnnotList 
         if (j < lines.len && annot_kind(lines.data[j]) < 0) {
             const char *text_def = sb_cstr(&def);
             switch (a.kind) {
-            case ANNOT_MATCH:
+            case ANNOT_MATCH: {
                 name = parse_func_sig(text_def, &a.nparams, &a.has_nparams, &a.is_template);
                 if (name && is_func_decl_only(&lines, j)) decl_only = true;
+                char *test = srcdef_test_name(lines.data[j]);
+                if (test) { /* a UnitTest macro line: the body below it is PerformTest's */
+                    free(name);
+                    name = xprintf("%sTest::PerformTest", test);
+                    a.nparams = 0;
+                    a.has_nparams = true;
+                    free(test);
+                }
                 break;
-            case ANNOT_DATA: name = variable_name(text_def); break;
-            case ANNOT_VTABLE: name = class_name(text_def); break;
+            }
+            case ANNOT_DATA:
+                name = variable_name(text_def);
+                a.is_template = srcdef_is_template(text_def);
+                break;
+            case ANNOT_VTABLE:
+                name = class_name(text_def);
+                a.is_template = srcdef_is_template(text_def);
+                break;
             case ANNOT_ADDR:
                 name = parse_func_sig(text_def, &a.nparams, &a.has_nparams, &a.is_template);
                 a.alt_name = variable_name(text_def);
@@ -638,6 +728,14 @@ void annot_scan_text(const char *path, const char *text, size_t size, AnnotList 
             vec_push(errors, xprintf("%s:%zu: a declaration follows `// match:` (no function definition)", path, i + 1));
         }
         vec_push(out, a);
+        for (size_t n = 1; n < vas.len; n++) { /* the other instances: the same definition and marks */
+            Annot more = a;
+            more.va = vas.data[n];
+            more.file = xstrdup(a.file);
+            more.def_name = xstrdup(a.def_name);
+            vec_push(out, more);
+        }
+        vec_free(&vas);
     }
     strlist_free(&lines);
 }
@@ -830,6 +928,68 @@ static char *canonicalize_name(const char *name, bool strip_templates) {
     return sb_detach(&out);
 }
 
+/* A class template's conversion operator whose target is one of the class's template arguments ("Wrap<Foo>::operator
+ * Foo const &"), with that argument by its position: "Wrap::operator $0 const&". NULL for every other name. */
+static char *generic_conversion(const char *pdb) {
+    char *full = canonicalize_name(pdb, false);
+    const char *args = NULL, *args_end = NULL, *target = NULL;
+    for (const char *p = full; *p && !target;) {
+        const char *after = *p == '<' ? skip_balanced(p, '<', '>') : NULL;
+        if (after) {
+            args = p + 1;
+            args_end = after - 1;
+            p = after;
+        } else if (args && p == args_end + 1 && str_prefix(p, "::operator ")) {
+            target = p + 11;
+        } else {
+            p++;
+        }
+    }
+    char *out = NULL;
+    if (target) {
+        size_t n = 0;
+        while (target[n] && !strchr(" *&", target[n])) {
+            const char *after = target[n] == '<' ? skip_balanced(target + n, '<', '>') : NULL;
+            n = after ? (size_t)(after - target) : n + 1;
+        }
+        u32 index = 0;
+        for (const char *p = args; n && p < args_end; index++) {
+            const char *q = p;
+            while (q < args_end && *q != ',') {
+                const char *after = *q == '<' ? skip_balanced(q, '<', '>') : NULL;
+                q = after ? after : q + 1;
+            }
+            if ((size_t)(q - p) == n && memcmp(p, target, n) == 0) {
+                char *cls = xstrndup(full, (size_t)(args_end + 1 - full));
+                char *bare = canonicalize_name(cls, true);
+                out = xprintf("%s::operator $%u%s", bare, index, target + n);
+                free(bare);
+                free(cls);
+                break;
+            }
+            p = q + 1;
+        }
+    }
+    free(full);
+    return out;
+}
+
+/* `generic` (generic_conversion) and a definition's "operator T const&" or "Wrap::operator T const&": the same but for
+ * the template parameter's name. */
+static bool conversion_agrees(const char *generic, const char *def) {
+    const char *op = str_prefix(def, "operator ") ? def : strstr(def, "::operator ");
+    if (!op) return false;
+    const char *word = op + (op == def ? 9 : 11);
+    const char *rest = word;
+    while (is_ident(*rest)) rest++;
+    const char *slot = strchr(generic, '$');
+    const char *tail = slot + 1;
+    while (*tail >= '0' && *tail <= '9') tail++;
+    size_t nd = (size_t)(word - def), ng = (size_t)(slot - generic);
+    if (rest == word || strcmp(rest, tail) != 0 || nd > ng || memcmp(slot - nd, def, nd) != 0) return false;
+    return nd == ng || (ng >= nd + 2 && slot[-(ptrdiff_t)nd - 1] == ':' && slot[-(ptrdiff_t)nd - 2] == ':');
+}
+
 /* The PDB's "A::B::f" and a definition's "f" or "B::f" agree (spaces normalised; template arguments stripped when
  * `strip_templates` is true). */
 static bool names_agree_ex(const char *pdb, const char *def, bool strip_templates) {
@@ -838,12 +998,15 @@ static bool names_agree_ex(const char *pdb, const char *def, bool strip_template
     size_t nx = strlen(x), ny = strlen(y);
     bool yes = strcmp(x, y) == 0 || (nx > ny + 2 && strcmp(x + nx - ny, y) == 0 && x[nx - ny - 1] == ':' &&
                                      x[nx - ny - 2] == ':');
+    if (!yes && strip_templates) {
+        char *g = generic_conversion(pdb);
+        yes = g && conversion_agrees(g, y);
+        free(g);
+    }
     free(x);
     free(y);
     return yes;
 }
-
-static bool names_agree(const char *pdb, const char *def) { return names_agree_ex(pdb, def, false); }
 
 /* True when a PDB procedure name carries template arguments (distinguishing `Foo<int>` and `operator<<<256>` from
  * non-template `operator<` / `operator<<`). */
@@ -865,6 +1028,12 @@ static bool same_template_def(const PdbFunc *f_annot, const PdbFunc *f) {
     char *a = canonicalize_name(f_annot->name, true);
     char *b = canonicalize_name(f->name, true);
     bool yes = strcmp(a, b) == 0;
+    if (!yes) { /* a conversion to the class's own template argument */
+        char *ga = generic_conversion(f_annot->name), *gb = generic_conversion(f->name);
+        yes = ga && gb && strcmp(ga, gb) == 0;
+        free(ga);
+        free(gb);
+    }
     free(a);
     free(b);
     return yes;
@@ -888,6 +1057,13 @@ static bool same_header_static_def(const PdbFunc *f_annot, const PdbFunc *f) {
 static const char *shown_path(const Ctx *c, const char *path) {
     size_t n = strlen(c->root);
     return str_iprefix(path, c->root) && (path[n] == '\\') ? path + n + 1 : path;
+}
+
+/* Several addresses on one annotation are a template's instances: an error for anything else at one of them. */
+static void list_check(const Annot *a, const char *pdb_name, const char *where, StrList *errors) {
+    if (!a->listed || (a->is_template && is_template_instance_name(pdb_name))) return;
+    vec_push(errors, xprintf("%s:%u: several addresses are for a template's instances: %s", where, a->line,
+                             a->is_template ? pdb_name : "the definition is not a template's"));
 }
 
 u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors, StrList *warnings) {
@@ -937,6 +1113,7 @@ u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrL
                 continue;
             }
             char *cls = vtable_class(pub->name);
+            list_check(a, cls, where, errors);
             if (*a->def_name && !names_agree_ex(cls, a->def_name, true)) {
                 vec_push(errors, xprintf("%s:%u: the annotation's class is %s, the PDB's 0x%08X is the vtable of %s",
                                          where, a->def_line, a->def_name, a->va, cls));
@@ -966,7 +1143,10 @@ u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrL
                 vec_push(errors, xprintf("%s:%u: no global of the PDB is at 0x%08X", where, a->line, a->va));
                 continue;
             }
-            if (*a->def_name && !names_agree(g->name, a->def_name)) {
+            list_check(a, g->name, where, errors);
+            /* a template's static: the PDB's name has the instance's arguments, the definition's the parameters */
+            bool inst = a->is_template && is_template_instance_name(g->name);
+            if (*a->def_name && !names_agree_ex(g->name, a->def_name, inst)) {
                 vec_push(errors, xprintf("%s:%u: the annotation's global is %s, the PDB's 0x%08X is %s", where,
                                          a->def_line, a->def_name, a->va, g->name));
             }

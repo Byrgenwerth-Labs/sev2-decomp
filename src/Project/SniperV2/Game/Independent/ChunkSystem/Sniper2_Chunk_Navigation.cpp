@@ -13,8 +13,8 @@
 #include "Entity/Container/Asura_ContainerState.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
-// data: 0x01A33A20
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 
 

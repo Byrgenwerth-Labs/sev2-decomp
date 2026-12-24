@@ -40,15 +40,15 @@ class Asura_EventContext {
 public:
     typedef Asura_AbstractClassFactory<Asura_EventContext> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
+
+    // match: 0x00F0C750
+    virtual Asura_EventContext *Duplicate() const { Asura_EventContext *pxNewClass; if (GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
     // match: 0x00D0F470
     static Asura_AbstractClassFactory<Asura_EventContext> &GetClassFactory()
     {
         static Asura_AbstractClassFactory<Asura_EventContext> xClassFactory;
         return xClassFactory;
     }
-
-    // match: 0x00F0C750
-    virtual Asura_EventContext *Duplicate() const { Asura_EventContext *pxNewClass; if (GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
 
 
     // match: 0x00F0C8D0

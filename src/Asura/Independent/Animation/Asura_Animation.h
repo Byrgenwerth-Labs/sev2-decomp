@@ -10,6 +10,7 @@
 #include "Core/Asura_Callback.h"
 #include "Rendering/Asura_Colour.h"
 #include "Animation/Asura_AnimationAttachment.h"
+#include "Animation/Asura_AnimationController_Animation.h"
 #ifdef PlaySound
 #undef PlaySound
 #endif
@@ -23,7 +24,6 @@ class Asura_Animation_BoneDataModifier;
 class Asura_Animation_IK_Solver;
 class Asura_Animation_SoundInstance;
 class Asura_Bounding_Box;
-
 class Asura_Hierarchy_Anim;
 class Asura_Hierarchy_Skin;
 class Asura_Hierarchy_Sound;
@@ -186,10 +186,10 @@ public:
     float GetTightBoundingSphereRadius() const { m_xBoundsData.UpdateTightBoundingSphere(this); return m_xBoundsData.GetTightBoundingSphereRadius(); }
     // match: 0x00B97670
     float GetCoarseBoundingSphereRadius() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetCoarseBoundingSphereRadius(); }
-    // match: 0x0154A320
-    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); }
     // match: 0x00B97550
     const Asura_Vector_3 &GetBoundingSphereCentre() const { m_xBoundsData.UpdateCoarseBoundingSphere(this); return m_xBoundsData.GetBoundingSphereCentre(); }
+    // match: 0x0154A320
+    const Asura_Bounding_Box &GetObjectSpaceAABB() const { m_xBoundsData.UpdateBoundingBox(this); return m_xBoundsData.GetBoundingBox(); }
     void GetCoarseBoundingBox(Asura_Bounding_Box &xAABB);
     const Asura_Animation_ModelSpaceTransforms &GetModelSpaceTransforms() const;
     // match: 0x00B75A50
@@ -220,7 +220,7 @@ public:
     unsigned int GetRenderSkinCount() const { return GetSkinCount() > 1 ? 3 : GetSkinCount(); }
     // match: 0x01535110
     const Asura_Animation *GetParent() const { return m_pxParent; }
-    Asura_Animation *GetParent();
+    Asura_Animation *GetParent() { return m_pxParent; } // match: 0x00ED2430
     // match: 0x00B728C0
     unsigned int GetParentEntityGUID() const { return m_uParentEntityGuid; }
     unsigned int GetRootParentEntityGUID() const;
@@ -252,6 +252,8 @@ public:
 
     // match: 0x0116D330
     void SetParent(Asura_Animation *pxParentAnimation) { m_pxParent = pxParentAnimation; }
+    // match: 0x00E14EB0
+    void SetParentEntity(unsigned int uGUID) { m_uParentEntityGuid = uGUID; }
 
     // match: 0x00EA0790
     bool GetRespectMaterialOverrides() const { return m_bRespectMaterialOverrides; }
@@ -261,8 +263,6 @@ public:
     {
         s_xAltSoundCallback.SetCallback(&xAltSoundCallback);
     }
-    // match: 0x00E14EB0
-    void SetParentEntity(unsigned int uGUID) { m_uParentEntityGuid = uGUID; }
 
 
 

@@ -48,32 +48,32 @@ public:
     Axon_Knowledge_System() {}
     // match: 0x0188CCA0
     virtual ~Axon_Knowledge_System() {}
-    static void CreateStorage();
-    static void DestroyStorage();
+    // match: 0x0143D490
+    static void CreateStorage() {
+        if (s_pxKnowledgeMempool == NULL) {
+
+            s_pxKnowledgeMempool = new Asura_ResizingMempool(s_iMempoolPageSize, sizeof(T), __FILE__, __LINE__);
+        }
+    }
+    // match: 0x0143D550
+    static void DestroyStorage() {
+        if (s_pxKnowledgeMempool != NULL) {
+
+            if (!s_pxKnowledgeMempool->IsEmpty()) {
+
+                unsigned int uKnowledgeCount = 0;
+                for (Asura_ResizingMempool_ConstIterator xMPIter(*s_pxKnowledgeMempool); !xMPIter.Done(); xMPIter.Next()) {
+
+                    uKnowledgeCount++;
+                }
+                ASURA_ASSERTF(false, "Axon_Knowledge_System::DestroyStorage - there are still %u knowledges allocated", uKnowledgeCount);
+            }
+
+            delete s_pxKnowledgeMempool;
+            s_pxKnowledgeMempool = NULL;
+        }
+    }
     static void ResetStorage();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -105,10 +105,10 @@ protected:
 };
 
 template <typename T>
-Asura_ResizingMempool *Axon_Knowledge_System<T>::s_pxKnowledgeMempool = NULL;
+Asura_ResizingMempool *Axon_Knowledge_System<T>::s_pxKnowledgeMempool = NULL; // data: 0x01E61DD8, 0x01E6B2EC
 
 template <typename T>
-unsigned int Axon_Knowledge_System<T>::s_uCurrentKnowledgeID = 0;
+unsigned int Axon_Knowledge_System<T>::s_uCurrentKnowledgeID = 0; // data: 0x01E61EFC, 0x01E6B2E0
 
 #include "Core/Asura_MemoryManagement_DebugOff.h"
 // match: 0x0188EA40

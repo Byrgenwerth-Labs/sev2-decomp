@@ -4,7 +4,7 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Sniper2_Settings.h"
 #include "Core/Profile/Sniper2_PlayerProfile.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

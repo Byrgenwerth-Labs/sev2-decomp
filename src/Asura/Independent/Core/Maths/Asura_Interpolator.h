@@ -2,6 +2,7 @@
 
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_Timers.h"
+#include "Rendering/asura_colour.h"
 class Asura_Interpolate {
 public:
     enum CURVE_TYPE {
@@ -11,7 +12,6 @@ public:
         CURVE_HERMITE_BLEND = 3,
         NUM_CURVE_TYPES = 4,
     };
-
     static float GetCurveValue(float fInput, CURVE_TYPE eCurveType);
     static float GetInverseCurveValue(float fInput, CURVE_TYPE eCurveType);
     static const char *s_aszCurveTypeStrings[NUM_CURVE_TYPES];
@@ -198,8 +198,8 @@ public:
         return Interpolate(xValue0, xValue1, Asura_Interpolate::GetCurveValue(fParametric, eCurveType));
     }
 protected:
-    virtual T InterpolateInternal() const
-    {
+    // match: 0x017C5070
+    virtual T InterpolateInternal() const {
         return Interpolate(this->m_xStartValue, this->m_xTargetValue, this->GetLambda());
     }
 };
@@ -263,7 +263,7 @@ template <typename T>
 class Asura_Interpolator_RotateVector : public Asura_Interpolator<T> {
     typedef Asura_Interpolator<T> PARENT;
 public:
-    Asura_Interpolator_RotateVector(const T &xInitialValue) : PARENT(xInitialValue) { }
+    Asura_Interpolator_RotateVector(const T &xInitialValue) : PARENT(xInitialValue), m_xRotationQuat(Asura_Maths::IdentityQuat) { } // match: 0x0147A350
     virtual void SetTargetValue(const T &xTargetValue, float fDuration);
     virtual void SetTargetValue(const T &xTargetValue);
     void SetTargetWithAngularVelocity(const T &xTarget, float fAngularVelocity);

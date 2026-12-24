@@ -41,7 +41,6 @@ public:
     static void Initialise();
     static void Update();
     static void Shutdown();
-    static SNIPER2_GAMESTATE GetState();
 
 
 
@@ -51,8 +50,9 @@ public:
 
 
 
-    // match: 0x017BC0E0
-    static SNIPER2_GAMESTATE GetPendingState() { return s_ePendingState; }
+    // match: 0x01658B60
+    static SNIPER2_GAMESTATE GetState() { return s_eState; }
+    static SNIPER2_GAMESTATE GetPendingState() { return s_ePendingState; } // match: 0x017BC0E0
     static void Terminate(int iNetworkDisconnectReason);
     static void Restart(bool bFromCheckpoint);
 private:
@@ -67,8 +67,6 @@ public:
     static void ContinueFromCheckPoint();
     static void ContinueToNextLevel();
     static void UpdateDisconnectionReason();
-    // match: 0x014F1770
-    static bool IsContinueToNextLevel() { return s_bContinueToNextLevel; }
     // match: 0x017BE730
     static int GetReasonForDisconnection() { return s_iNetworkDisconnectReason; }
     static void ClearReasonForDisconnection();
@@ -79,6 +77,8 @@ public:
     static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
     // match: 0x01585620
     static bool IsRestartFromCheckpoint() { return s_bCheckpointRestart; }
+    // match: 0x014F1770
+    static bool IsContinueToNextLevel() { return s_bContinueToNextLevel; }
     // match: 0x0165D870
     static bool IsContinuingFromCheckpoint() { return s_bContinueFromCheckPoint; }
     // match: 0x0165B9C0
@@ -95,7 +95,8 @@ public:
     static void ReadPlayerCheckpointInfoFromStream(Asura_Chunk_Stream &xStream);
     static void UpdateObjectiveAndPlayerInfoForCheckpointSave();
     static bool Cmd_IsContinuingFromCheckpoint(bool bHelp);
-    static bool IsPlayingTutorial();
+    // match: 0x01659DB0
+    static bool IsPlayingTutorial() { return s_bPlayingTutorial; }
 private:
     static void EnterStateLoading();
     static void ExecuteStateLoading();

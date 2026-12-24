@@ -2,7 +2,7 @@
 
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
 #include "Core/Asura_HashedList.h"
-
+#include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
 class Asura_Any_Type;
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
@@ -62,9 +62,9 @@ public:
     virtual void PostSpawn(Asura_ServerEntity_PhysicalObject &xSpawnee, const Asura_SpawnEntityCreationData &xEntityCreationData); // vtable +0x8C
     bool CanSpawn(const bool bAllowMaxInPlayOverload) const;
     virtual bool SpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages); // vtable +0x90
+    bool DoesTimeAllowForSpawn() const;
     // match: 0x00DEA9F0
     virtual bool GetVerifySpawnMessageToTypes() const { return true; } // vtable +0x94
-    bool DoesTimeAllowForSpawn() const;
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual void RenderSpawnPointDebugInfo(const unsigned int uColour); // vtable +0x98
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
@@ -87,9 +87,9 @@ public:
     bool GetLinkedFromContoller() const { return m_bLinkedFromController; }
     // match: 0x00DF8E70
     bool GetUseVisibilityCheck() const { return m_bUseVisibilityTest; }
+    bool ShouldTeleportSpawneesToInitialGS2Node() const;
     // match: 0x00DEDB00
     unsigned int GetNumSpawnTypes() const { return m_uNumSpawnTypes; }
-    bool ShouldTeleportSpawneesToInitialGS2Node() const;
     unsigned int GetInPlayGuid(const int iIndex) const;
     unsigned int GetLinkedGS2NodeGuid() const;
     void SetLinkedFromController(const bool);

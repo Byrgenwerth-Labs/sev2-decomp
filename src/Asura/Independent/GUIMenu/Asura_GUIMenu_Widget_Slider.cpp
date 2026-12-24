@@ -248,9 +248,9 @@ unsigned int Asura_GUIMenu_Widget_Slider::ProcessInputActivity(const Asura_GUIMe
                 StopEditingAudio();
                 m_bCursorDrag = false;
             }
-            break;
         }
-        default: {
+            break;
+        default:
             uButtonsTrapped |= ProcessNavigationInput(uButtonPresses);
 
             bool bStartEdit = false;
@@ -277,7 +277,7 @@ unsigned int Asura_GUIMenu_Widget_Slider::ProcessInputActivity(const Asura_GUIMe
                 }
             }
             break;
-        }
+
     }
 
     return uButtonsTrapped;
@@ -736,8 +736,8 @@ void Asura_GUIMenu_Widget_Slider::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
             m_uNumSteps = (fStep == 0.0f) ? 0 : Asura_Maths::FloatToInt_Near(1.0f / fStep);
             xStream >> m_uEditingAudioHash;
             xStream >> m_uSliderFlags;
-            break;
         }
+            break;
         case 2: {
             float fStep;
             xStream >> fStep;
@@ -745,8 +745,8 @@ void Asura_GUIMenu_Widget_Slider::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
             xStream >> m_uEditingAudioHash;
             xStream >> m_uSliderFlags;
             m_xConsoleVar.ReadFromChunkStream(xStream);
-            break;
         }
+            break;
         case 3: {
             xStream >> m_uNumSteps;
             xStream >> m_uEditingAudioHash;
@@ -804,14 +804,14 @@ void Asura_GUIMenu_Widget_Slider::InitFromConsoleVar()
 // match: 0x00FE93F0
 void Asura_GUIMenu_Widget_Slider::SetConsoleVar() const
 {
+    float fFinalVal;
+    float fRange;
     if (!m_xConsoleVar.IsBlank()) {
-        float fFinalVal;
-        float fRange = m_fConsoleVarUpperLimit - m_fConsoleVarLowerLimit;
+        fRange = m_fConsoleVarUpperLimit - m_fConsoleVarLowerLimit;
         fFinalVal = (m_fPosition * fRange) + m_fConsoleVarLowerLimit;
         m_xConsoleVar.SetFloatValue(fFinalVal);
     }
 }
-
 // match: 0x00FE94C0
 void Asura_GUIMenu_Widget_Slider::SetSliderFromCursorPos(const Asura_Vector_2 &xCursorPos)
 {

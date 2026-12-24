@@ -5,7 +5,8 @@
 #include "AI/Asura_Nav_Types_NFParams.h"
 #include "BehaviourTrees/Axon_BehaviourTree_Types.h"
 #include "Network/Asura_Guid.h"
-
+#include "Core/Asura_AABB_Tree.h"
+#include "Rendering/Asura_Font_System.h"
 struct Asura_AI_NavConnection;
 class Asura_AI_NavVertex;
 class Asura_Chunk_Stream;
@@ -14,7 +15,6 @@ class Asura_Vector_3;
 class Axon_Behaviour;
 class Sniper2_ServerEntity_Actor;
 class Sniper2_ServerEntity_AnchorPoint;
-
 namespace Asura_Navigation {
 enum Sniper2_SearchFunctor_Types {
     SNIPER2_SEARCHFUNCTOR_POSITIONEVALUATION = 2000,

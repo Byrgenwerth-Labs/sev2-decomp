@@ -1434,8 +1434,8 @@ void Asura_Sound_Event_Controller::UpdateWhilePlaying(bool bMixerChanged)
                     pxVoice->SetPitch(fPitch);
                 }
             }
-            return;
         }
+        else
         if (bMixerChanged) {
             const bool bIgnoreGameSpeedPitch = Asura_Sound_Mixer_System::IsIgnoreGameSpeedPitch(m_xPlayParams.m_pxMixingChannel);
             float fMixerVolumeScale = Asura_Sound_Mixer_System::GetMixerVolume(m_xPlayParams.m_pxMixingChannel);

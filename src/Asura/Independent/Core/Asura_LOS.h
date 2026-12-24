@@ -3,16 +3,97 @@
 class Asura_LOS_OutputData;
 class Asura_Vector_3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x218E, 56 bytes
 class Asura_LOS_InputData {
 public:
-    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore);
-    // match: 0x00B7CC20
-    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange) { Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange); }
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore) { Initialise(xOrigin, xDirection, uEntityToIgnore); } // match: 0x00CAFFD0
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange) { Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange); } // match: 0x00B7CC20
     Asura_LOS_InputData(const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int, const bool);
-    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly);
-    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore);
-    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore, const unsigned int uFlagsToTestFor);
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly) { Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange, bBoundingBoxOnly); } // match: 0x00DF8FF0
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore) { Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange, bBoundingBoxOnly, uFlagsToIgnore); } // match: 0x00BD4C40
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore, const unsigned int uFlagsToTestFor) { Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange, bBoundingBoxOnly, uFlagsToIgnore, uFlagsToTestFor); } // match: 0x0183B3C0
 protected:
     Asura_LOS_InputData();
 public:
@@ -25,13 +106,15 @@ public:
     void ResetBoneScale();
     void SetBoneScale(const Asura_Vector_3 &);
     void SetIncludeBackfacingTris(bool);
-    bool GetIncludeBackfacingTris() const;
+    bool GetIncludeBackfacingTris() const { return m_bIncludeBackfacing; } // match: 0x010F20E0
     void SetIgnoreNonStaticContainers(bool);
+
     bool GetIgnoreNonStaticContainers() const { return m_bIgnoreNonStaticContainers; } // match: 0x00EA4150
     void SetUpdateAnimationBoneData(bool);
-    // match: 0x00B78E50
-    bool GetUpdateAnimationBoneData() const { return m_bUpdateAnimationBoneData; }
-    Asura_LOS_InputData &operator=(const Asura_LOS_InputData &xRhs);
+
+    bool GetUpdateAnimationBoneData() const { return m_bUpdateAnimationBoneData; } // match: 0x00B78E50
+
+    Asura_LOS_InputData &operator=(const Asura_LOS_InputData &xRhs) { m_xOrigin = xRhs.m_xOrigin; m_xDirection = xRhs.m_xDirection; m_xBoneScale = xRhs.m_xBoneScale; m_uEntityToIgnore = xRhs.m_uEntityToIgnore; m_fInitialMaximumRange = xRhs.m_fInitialMaximumRange; m_uFlags = xRhs.m_uFlags; m_uPolyFlagsToIgnore = xRhs.m_uPolyFlagsToIgnore; m_uPolyFlagsToTestFor = xRhs.m_uPolyFlagsToTestFor; return *this; } // match: 0x0161E960
     /* 0x0000 */ Asura_Vector_3 m_xOrigin;
     /* 0x000C */ Asura_Vector_3 m_xDirection;
     /* 0x0018 */ Asura_Vector_3 m_xBoneScale;
@@ -98,14 +181,7 @@ bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &, const Asura_Ve
 float GetMinDistSqdBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
 }
 
-// match: 0x0183B3C0
-inline Asura_LOS_InputData::Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore, const unsigned int uFlagsToTestFor)
-{ Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange, bBoundingBoxOnly, uFlagsToIgnore, uFlagsToTestFor); }
 namespace Asura_Maths {
 // addr: 0x00CA9FA0
 void GetLeastOffsetBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, Asura_Vector_3 &, Asura_Vector_3 *, Asura_Vector_3 *);
 }
-
-
-// match: 0x010F20E0
-inline bool Asura_LOS_InputData::GetIncludeBackfacingTris() const { return m_bIncludeBackfacing; }

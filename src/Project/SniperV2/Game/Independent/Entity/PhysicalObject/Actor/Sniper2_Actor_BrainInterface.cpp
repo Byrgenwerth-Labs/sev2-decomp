@@ -7,7 +7,7 @@
 #include "Animation/Sniper2_Animation_BodyRig.h"
 #include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad_Infantry.h"
 #include "Network/Asura_Guid.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 

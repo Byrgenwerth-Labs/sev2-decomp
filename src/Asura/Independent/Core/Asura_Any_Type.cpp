@@ -1,10 +1,10 @@
 #include "Core/Asura_Any_Type.h"
+#include "Animation/Asura_Animation_System.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Blueprint/Asura_Blueprint.h"
-#include "Blackboard/Asura_Blackboard.h"
+#include "Blackboard/Asura_Blackboard_System.h"
 #include "Network/Asura_Network.h"
-
 
 
 
@@ -63,8 +63,8 @@
 
 // data: 0x01A45000
 Asura_ResizingMempool Asura_Any_Type::s_x8ByteMempool(2048u, 8u, __FILE__, __LINE__);
-Asura_ResizingMempool Asura_Any_Type::s_x16ByteMempool(1024u, 16u, __FILE__, __LINE__);
-Asura_ResizingMempool Asura_Any_Type::s_x32ByteMempool(128u, 32u, __FILE__, __LINE__);
+Asura_ResizingMempool Asura_Any_Type::s_x16ByteMempool(1024u, 16u, __FILE__, __LINE__); // data: 0x01A45034
+Asura_ResizingMempool Asura_Any_Type::s_x32ByteMempool(128u, 32u, __FILE__, __LINE__); // data: 0x01A45068
 // data: 0x01A4509C
 const Asura_Any_Type Asura_Any_Type::s_xEmpty;
 // match: 0x00C82590

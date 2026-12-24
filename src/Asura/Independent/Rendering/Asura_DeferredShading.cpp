@@ -107,22 +107,22 @@ void Asura_DeferredShading::Initialise()
 // match: 0x011442C0
 void Asura_DeferredShading::AddConsoleCommands()
 {
-    Asura_CommandConsole_Restrictions xRestrict(2u);
+    {
+        Asura_CommandConsole_Restrictions xRestrict(2u);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.ShowBuffers", &Asura_RenderAnalysis::s_abModeFlags[Asura_RenderAnalysis::DEFERRED_BUFFERS]);
+        Asura_CommandConsole::AddVar(L"Render.Analysis.UseStencilBuffer", &Asura_DeferredShading::s_bUseStencilBuffer);
 
-    Asura_CommandConsole::AddVar(L"Render.Deferred.ShowBuffers", &Asura_RenderAnalysis::s_abModeFlags[Asura_RenderAnalysis::DEFERRED_BUFFERS]);
-    Asura_CommandConsole::AddVar(L"Render.Analysis.UseStencilBuffer", &Asura_DeferredShading::s_bUseStencilBuffer);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.ShowPhotons", &Asura_DeferredShading::s_bShowingPhotonOutlines);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.UseStencilBuffer", &Asura_DeferredShading::s_bUseStencilBuffer);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.ShowStencils", &Asura_DeferredShading::s_bShowStencils);
+        Asura_CommandConsole::AddVar(L"Render.Deferred.ShowProjectors", &Asura_DeferredShading::s_bShowProjectorFrustums);
 
-    Asura_CommandConsole::AddVar(L"Render.Deferred.ShowPhotons", &Asura_DeferredShading::s_bShowingPhotonOutlines);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.UseStencilBuffer", &Asura_DeferredShading::s_bUseStencilBuffer);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.ShowStencils", &Asura_DeferredShading::s_bShowStencils);
-    Asura_CommandConsole::AddVar(L"Render.Deferred.ShowProjectors", &Asura_DeferredShading::s_bShowProjectorFrustums);
+        Asura_CommandConsole::AddVar(L"Render.Shadows.ShadowFadeStart", &g_fShadowFadeStart, 0.01f, 1.0f);
+        Asura_CommandConsole::AddVar(L"Render.Shadows.ShadowFadeEnd", &g_fShadowFadeEnd, 0.0f, 1.0f);
 
-    Asura_CommandConsole::AddVar(L"Render.Shadows.ShadowFadeStart", &g_fShadowFadeStart, 0.01f, 1.0f);
-    Asura_CommandConsole::AddVar(L"Render.Shadows.ShadowFadeEnd", &g_fShadowFadeEnd, 0.0f, 1.0f);
-
-    Asura_CommandConsole::AddVar(L"Render.Analysis.LightingStats", &dvs_bShowLightStats);
+        Asura_CommandConsole::AddVar(L"Render.Analysis.LightingStats", &dvs_bShowLightStats);
+    }
 }
-
 
 
 
@@ -243,20 +243,24 @@ void Asura_DeferredShading::AddProjector(Asura_Photon &xProjector)
         return;
     }
     float fDistanceFade = 1.0f;
-    Asura_Vector_3 xDisp = *Asura_Camera::GetPosition() - xProjector.GetPosition();
-    float fDist = xDisp.Magnitude();
-    if (fDist > xProjector.GetDistanceFadeStart()) {
-        fDistanceFade = 1.0f - (fDist - xProjector.GetDistanceFadeStart()) / xProjector.GetDistanceFadeDist();
-        if (fDistanceFade <= 0.0f) {
-            return;
+    {
+        Asura_Vector_3 xDisp = *Asura_Camera::GetPosition() - xProjector.GetPosition();
+        float fDist = xDisp.Magnitude();
+        if (fDist > xProjector.GetDistanceFadeStart()) {
+            fDistanceFade = 1.0f - (fDist - xProjector.GetDistanceFadeStart()) / xProjector.GetDistanceFadeDist();
+            if (fDistanceFade <= 0.0f) {
+                return;
+            }
         }
     }
     if (!xProjector.IsVisible()) {
         return;
     }
-    Asura_ConvexHull_Mesh xProjectorFrustum(xProjector.GetVertices(), 8u);
-    if (!Asura_ConvexHull::Intersects(g_xCameraViewFrustum, xProjectorFrustum)) {
-        return;
+    {
+        Asura_ConvexHull_Mesh xProjectorFrustum(xProjector.GetVertices(), 8u);
+        if (!Asura_ConvexHull::Intersects(g_xCameraViewFrustum, xProjectorFrustum)) {
+            return;
+        }
     }
     xProjector.UpdateUVs();
     if (xProjector.HasPreRenderFunctor()) {
@@ -278,10 +282,6 @@ void Asura_DeferredShading::AddProjector(Asura_Photon &xProjector)
     if (!bHasShadows) {
         fShadowStrength = 0.0f;
     }
-
-
-
-
 
 
 
@@ -491,76 +491,76 @@ void Asura_DeferredShading::Render()
         return;
     }
     Asura_DeferredShading::Platform_BeginRender();
+    {
+        Asura_CPUProfile_Renderer::SetName(66, "Deferred Shading Render");
+        Asura_CPUProfile_Renderer::StartProfile(66);
 
-    Asura_CPUProfile_Renderer::SetName(66, "Deferred Shading Render");
-    Asura_CPUProfile_Renderer::StartProfile(66);
+        g_uNumVisibleLights = 0;
+        g_uNumLightsWithObjectShadows = 0;
+        g_uNumLightsWithEnvironmentShadows = 0;
+        g_uNumObjectShadowCasters = 0;
+        g_uNumEnvironmentShadowCasters = 0;
 
-    g_uNumVisibleLights = 0;
-    g_uNumLightsWithObjectShadows = 0;
-    g_uNumLightsWithEnvironmentShadows = 0;
-    g_uNumObjectShadowCasters = 0;
-    g_uNumEnvironmentShadowCasters = 0;
+        g_pxWorstLight = NULL;
 
-    g_pxWorstLight = NULL;
-
-    const unsigned int uNumberOfCameras = Asura_Camera::GetNumberOfCameras();
-    for (unsigned int uCameraIndex = 0; uCameraIndex < uNumberOfCameras; ++uCameraIndex) {
-        if (uNumberOfCameras != 1u) {
-            Asura_Camera::SetCameraIndex(uCameraIndex);
-            if (!Asura_Camera::IsCameraActive()) {
-                continue;
+        const unsigned int uNumberOfCameras = Asura_Camera::GetNumberOfCameras();
+        for (unsigned int uCameraIndex = 0; uCameraIndex < uNumberOfCameras; ++uCameraIndex) {
+            if (uNumberOfCameras != 1u) {
+                Asura_Camera::SetCameraIndex(uCameraIndex);
+                if (!Asura_Camera::IsCameraActive()) {
+                    continue;
+                }
+                Asura_Render::ApplyCameraSettings();
             }
-            Asura_Render::ApplyCameraSettings();
+
+            Asura_CPUProfile_Renderer::SetName(58, "Deferred Shading Update");
+            Asura_CPUProfile_Renderer::StartProfile(58);
+            if (g_pxRenderPhotonList != NULL && g_pxPhotonTask != NULL) {
+                g_pxPhotonTask->YieldUntilTaskFinished();
+            }
+            if (g_pxRenderProjectorList != NULL && g_pxProjectorTask != NULL) {
+                g_pxProjectorTask->YieldUntilTaskFinished();
+            }
+            Asura_CPUProfile_Renderer::StopProfile(58);
+
+            if (g_pxRenderPhotonList != NULL) {
+                Asura_DeferredShading::Platform_BeginRenderPhotons();
+                const Asura_RenderPhotonData *pxLight = g_pxRenderPhotonList;
+                do {
+                    Asura_DeferredShading::Platform_RenderPhoton(*pxLight);
+                    SetLightDebugInfo(pxLight);
+                    pxLight = pxLight->GetNext();
+                } while (pxLight != NULL);
+                Asura_DeferredShading::Platform_EndRenderPhotons();
+            }
+
+            if (g_pxRenderProjectorList != NULL) {
+                Asura_DeferredShading::Platform_BeginRenderProjectors();
+                const Asura_RenderPhotonData *pxLight = g_pxRenderProjectorList;
+                do {
+                    Asura_DeferredShading::Platform_RenderProjector(*pxLight);
+                    SetLightDebugInfo(pxLight);
+                    pxLight = pxLight->GetNext();
+                } while (pxLight != NULL);
+                Asura_DeferredShading::Platform_EndRenderProjectors();
+            }
         }
 
-        Asura_CPUProfile_Renderer::SetName(58, "Deferred Shading Update");
-        Asura_CPUProfile_Renderer::StartProfile(58);
-        if (g_pxRenderPhotonList != NULL && g_pxPhotonTask != NULL) {
-            g_pxPhotonTask->YieldUntilTaskFinished();
-        }
-        if (g_pxRenderProjectorList != NULL && g_pxProjectorTask != NULL) {
-            g_pxProjectorTask->YieldUntilTaskFinished();
-        }
-        Asura_CPUProfile_Renderer::StopProfile(58);
-
-        if (g_pxRenderPhotonList != NULL) {
-            Asura_DeferredShading::Platform_BeginRenderPhotons();
-            const Asura_RenderPhotonData *pxLight = g_pxRenderPhotonList;
-            do {
-                Asura_DeferredShading::Platform_RenderPhoton(*pxLight);
-                SetLightDebugInfo(pxLight);
-                pxLight = pxLight->GetNext();
-            } while (pxLight != NULL);
-            Asura_DeferredShading::Platform_EndRenderPhotons();
+        if (dvs_bShowLightStats && g_pxWorstLight != NULL) {
+            DebugShowLightShadowCount(g_pxWorstLight);
         }
 
-        if (g_pxRenderProjectorList != NULL) {
-            Asura_DeferredShading::Platform_BeginRenderProjectors();
-            const Asura_RenderPhotonData *pxLight = g_pxRenderProjectorList;
-            do {
-                Asura_DeferredShading::Platform_RenderProjector(*pxLight);
-                SetLightDebugInfo(pxLight);
-                pxLight = pxLight->GetNext();
-            } while (pxLight != NULL);
-            Asura_DeferredShading::Platform_EndRenderProjectors();
-        }
+        delete g_pxRenderPhotonList;
+        g_pxRenderPhotonList = NULL;
+        delete g_pxRenderProjectorList;
+        g_pxRenderProjectorList = NULL;
+        Asura_CPUProfile_Renderer::StopProfile(66);
+
+        Asura_AmbientOcclusion::Render();
+        Asura_Fog::Render();
     }
-
-    if (dvs_bShowLightStats && g_pxWorstLight != NULL) {
-        DebugShowLightShadowCount(g_pxWorstLight);
-    }
-
-    delete g_pxRenderPhotonList;
-    g_pxRenderPhotonList = NULL;
-    delete g_pxRenderProjectorList;
-    g_pxRenderProjectorList = NULL;
-    Asura_CPUProfile_Renderer::StopProfile(66);
-
-    Asura_AmbientOcclusion::Render();
-    Asura_Fog::Render();
     Asura_DeferredShading::Platform_EndRender();
 }
-
 
 
 
@@ -1224,17 +1224,17 @@ void Asura_RenderPhotonData::GetProjMatrix(Asura_AMatrix4x4 &xOut) const
 {
     if (HasCubeMapShadowMap()) {
         Asura_Camera::GetProjectionMatrix(xOut);
-        return;
+
+    } else {
+        if (GetProjector().GetIsDirectional()) {
+            float fScale = GetProjector().GetScale() * 2.0f;
+            xOut.SetOrthographicForLH(GetProjector().GetUVAspect() * fScale, fScale, GetFrustum().GetNearPlane(), GetFrustum().GetFarPlane());
+        } else {
+
+        GetFrustum().GetProjectionMatrix(xOut);
+        }
     }
-    if (GetProjector().GetIsDirectional()) {
-        float fScale = GetProjector().GetScale() * 2.0f;
-        xOut.SetOrthographicForLH(GetProjector().GetUVAspect() * fScale, fScale, GetFrustum().GetNearPlane(), GetFrustum().GetFarPlane());
-        return;
-    }
-    GetFrustum().GetProjectionMatrix(xOut);
 }
-
-
 
 
 

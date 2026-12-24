@@ -7,7 +7,7 @@
 #include "Entity/Asura_Entity.h"
 #include "Entity/Container/Asura_ContainerState.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
-
+#include "Entity/Container/Asura_Container_Messages.h"
 class ApplyForceMsg_ImpulseData;
 class Asura_AVector3;
 class Asura_Any_Type;
@@ -216,7 +216,7 @@ public:
     Asura_Quat GetOrientationQuat(unsigned int uUniqueID) const;
     void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, bool bInformClients);
     void SetPendingVelocity(const Asura_Vector_3 &xLinVelocity, const Asura_Vector_3 &xAngVelocity);
-    void ClearPendingVelocity();
+    void ClearPendingVelocity() { m_uContainerFlags |= 8; } // match: 0x00ECA0D0
     Asura_Vector_3 GetAveragePhysicsPosition() const;
     unsigned int GetNumPhysicsParam() const;
     // match: 0x00F19270
@@ -249,7 +249,7 @@ public:
     unsigned int FillForcedOffInstanceParam(Asura_Container_Create_Stream &xStream) const;
     unsigned int CalculateNumForcedOffInstanceParam() const;
     bool GetStoredPhysicsVelocity(unsigned int uUniqueID, Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity, bool bUseCreationVelocity);
-    bool HasPendingVelocityData() const;
+    bool HasPendingVelocityData() const { return m_pxPendingVel != NULL; } // match: 0x00ECA120
     unsigned int GetNumInputs() const;
     const Asura_Container_InputState &GetInputState() const;
     void ChangeState(const Asura_Container_InputState &xNewInputState);

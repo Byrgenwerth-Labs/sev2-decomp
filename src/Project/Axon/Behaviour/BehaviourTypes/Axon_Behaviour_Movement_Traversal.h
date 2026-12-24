@@ -10,6 +10,15 @@ class Asura_ServerNode_GS2Node;
 class Asura_Vector_2;
 class Axon_Brain;
 
+// guess: Axon_Traverser_Type: its values are the types of the LinkTraverser classes below; its type record stands among those of Axon_Behaviour_Movement.obj
+// pdbx: 0x8CE4, 4 bytes
+enum Axon_Traverser_Type {
+    AXON_TRAVERSER_TYPE_NONE = 0,
+    AXON_TRAVERSER_TYPE_STANDARD = 1,
+    AXON_TRAVERSER_TYPE_GS2 = 2,
+    AXON_TRAVERSER_TYPE_FIRST_PROJECT_SPECIFIC = 3,
+};
+
 // pdbx: 0x4ACB, 16 bytes, vtable 0x019CA3AC
 // vtable: 0x019CA3AC
 class Axon_LinkTraverser {
@@ -62,15 +71,6 @@ protected:
     virtual bool IsValidLinkToTraverse(const Asura_AI_NavConnection *) { return true; } // vtable +0x2C
     // match: 0x01467E40
     virtual bool IsValidPathPointToTraverse(const Asura_ListElt<Asura_Navigation::PathPoint> *) { return true; } // vtable +0x30
-
-
-
-
-
-
-
-
-
 
 
 

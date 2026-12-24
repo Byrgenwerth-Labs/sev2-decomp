@@ -17,7 +17,7 @@
 unsigned int g_uParticlesAllocatedInSources = 0;
 // data: 0x01BEE710
 unsigned int g_uParticlesUsedInSources = 0;
-
+static const int iASURA_ALPHATEST_REF_DEFAULT = 10; // guess: name, type and value are the PDB's constant record; the header it came from is unknown
 
 
 
@@ -183,8 +183,8 @@ void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_V
         } else {
             float fLifeTime = pxParticleTemplate->m_fMinLifetime;
             const float fAgeIncrement = (fLifeTime > 0.0f) ? (fTimeSlice / fLifeTime) : 0.0f;
-            unsigned int uParticle = 0;
-            while (uParticle < m_uNumParticles) {
+
+            for (unsigned int uParticle = 0; uParticle < m_uNumParticles; ) {
                 m_pxParticles[uParticle].m_fAge += fAgeIncrement;
                 if (m_pxParticles[uParticle].m_fAge > 1.0f) {
                     if (pxParticleTemplate->m_bLooped && m_pxEffect->GetState() != ASURA_PFX_EFFECT_STOPPING) {
@@ -646,7 +646,7 @@ void Asura_PFX_Particle_Source::RemoveAllParticles()
 
 
 // match: 0x011FDDE0
-// stop: TU-wide $S counter offset ($S1/$S2 vs $S4/$S5 in _RTC_CheckStackVars) and 10.0f * (1.0f / 255.0f) constant folding at +0x58A
+// stop: TU-wide $S counter offset: $S1/$S2 for the target's $S4/$S5 in _RTC_CheckStackVars; every other byte is equal
 void Asura_PFX_Particle_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB, const float fEffectLifeTime) const
 {
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
@@ -743,7 +743,7 @@ void Asura_PFX_Particle_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB,
 
     const float fActualParticleLifetime = pxParticleTemplate->GetMaxLifetime();
     const float fEffectiveSizeLifetime = GetEffectiveGraphProportion(pxParticleTemplate->m_xSize);
-    const float fEffectiveAlphaLifetime = GetEffectiveGraphProportion(pxParticleTemplate->m_xColour, 10.0f * (1.0f / 255.0f));
+    const float fEffectiveAlphaLifetime = GetEffectiveGraphProportion(pxParticleTemplate->m_xColour, static_cast<float>(iASURA_ALPHATEST_REF_DEFAULT) * (1.0f / 255.0f));
     const float fMinEffectiveLifetime = Asura_Maths::Min(fEffectiveSizeLifetime, fEffectiveAlphaLifetime);
     const float fMaxParticleLifetime = fActualParticleLifetime * fMinEffectiveLifetime;
 

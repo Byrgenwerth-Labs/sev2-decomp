@@ -88,7 +88,7 @@ public:
         }
         }
     }
-    // identity-TODO: the annotation parser requires SwapBytes<unsigned int> for the instance at 0x00C91930.
+    // match: 0x00C91930
     template<class T> static T SwapBytes(const T xValue)
     {
         T xDest = xValue;

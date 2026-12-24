@@ -157,9 +157,9 @@ public:
     void Add(Asura_Physics_Constraint_OneBody *const pxConstraint) { AddNode(pxConstraint, m_pxSingleBodyConstraintNode); }
     // match: 0x0113FA50
     void Add(Asura_Physics_Constraint_TwoBody *const pxConstraint) { AddNode(pxConstraint, m_pxTwoBodyConstraintNode); }
-    Asura_Physics_Island *GetNextIsland();
-    // match: 0x010D17C0
-    Asura_Physics_Island *GetNext() { return m_pxNextIsland; }
+
+
+
 
 
 
@@ -283,8 +283,8 @@ public:
         }
     }
     // match: 0x010D1310
-    void MergeIsland(Asura_Physics_Island *pxOtherIsland)
-    {
+    // stop: relocation CRC: the CRC is exact with one more scope before the asserts; no PDB block or line entry shows whose
+    void MergeIsland(Asura_Physics_Island *pxOtherIsland) {
         ASURA_ASSERT(pxOtherIsland != this, "Cannot merge with self");
 
 
@@ -318,44 +318,44 @@ public:
 
         if (m_pxPairingNode != NULL)
         {
+
+            Asura_Physics_Island_PairingNode *pxPrevNode = NULL;
+            Asura_Physics_Island_PairingNode *pxNextNode = m_pxPairingNode;
+
+            Asura_Physics_Island_PairingNode *pxOtherNode = pxOtherIsland->m_pxPairingNode;
+
+            while (pxNextNode != NULL && pxOtherNode != NULL)
             {
-                Asura_Physics_Island_PairingNode *pxPrevNode = NULL;
-                Asura_Physics_Island_PairingNode *pxNextNode = m_pxPairingNode;
-
-                Asura_Physics_Island_PairingNode *pxOtherNode = pxOtherIsland->m_pxPairingNode;
-
-                while (pxNextNode != NULL && pxOtherNode != NULL)
+                if (pxNextNode->m_pxData->GetPairingHashID() < pxOtherNode->m_pxData->GetPairingHashID())
                 {
-                    if (pxNextNode->m_pxData->GetPairingHashID() < pxOtherNode->m_pxData->GetPairingHashID())
-                    {
-                        pxPrevNode = pxNextNode;
-                        pxNextNode = pxNextNode->m_pxNextNode;
+                    pxPrevNode = pxNextNode;
+                    pxNextNode = pxNextNode->m_pxNextNode;
 
-                    } else {
+                } else {
 
 
-                        Asura_Physics_Island_PairingNode *pxNodeToInsert = pxOtherNode;
+                    Asura_Physics_Island_PairingNode *pxNodeToInsert = pxOtherNode;
 
 
-                        pxOtherNode = pxOtherNode->m_pxNextNode;
+                    pxOtherNode = pxOtherNode->m_pxNextNode;
 
 
-                        AddNodeAfter<Asura_Physics_Island_PairingNode>(pxNodeToInsert, m_pxPairingNode, pxPrevNode);
+                    AddNodeAfter<Asura_Physics_Island_PairingNode>(pxNodeToInsert, m_pxPairingNode, pxPrevNode);
 
 
-                        pxPrevNode = pxNodeToInsert;
-                    }
+                    pxPrevNode = pxNodeToInsert;
                 }
+            }
 
 
-                if (pxOtherNode != NULL && pxPrevNode != NULL)
-                {
-                    ASURA_ASSERT(m_pxPairingNode != pxOtherNode, "Fail");
-                    ASURA_ASSERT(pxPrevNode != pxOtherNode, "Fail");
+            if (pxOtherNode != NULL && pxPrevNode != NULL)
+            {
+                ASURA_ASSERT(m_pxPairingNode != pxOtherNode, "Fail");
+                ASURA_ASSERT(pxPrevNode != pxOtherNode, "Fail");
 
-                    pxPrevNode->m_pxNextNode = pxOtherNode;
-                }
-            } // guess: an extra scope around the merge (ucIgnore scope numbers of the asserts)
+                pxPrevNode->m_pxNextNode = pxOtherNode;
+            }
+
 
         } else {
 
@@ -409,6 +409,9 @@ public:
 
         AddNodeSorted<Asura_Physics_Pairing, Asura_Physics_Island_PairingNode>(pxPairing, m_pxPairingNode);
     }
+    Asura_Physics_Island *GetNextIsland();
+    // match: 0x010D17C0
+    Asura_Physics_Island *GetNext() { return m_pxNextIsland; }
 
     /* 0x0000 */ Asura_Physics_Island_ObjectNode *m_pxObjectNode;
     /* 0x0004 */ Asura_Physics_Island_PairingNode *m_pxPairingNode;
@@ -418,9 +421,6 @@ public:
 private:
     Asura_Physics_Island();
     ~Asura_Physics_Island();
-
-
-
 
 
 

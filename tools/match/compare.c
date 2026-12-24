@@ -1,4 +1,5 @@
 /* The object's functions against the target's: bytes, relocations, referents, statuses (match.h, docs/match.md). */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,7 +10,7 @@
 #include "sev2/hash.h"
 
 static const char *const STATUS_NAMES[ST_COUNT] = {"MATCH", "MATCH?", "REFERENT", "CRC",
-                                                   "DIFF",  "SIZE",   "MISSING",  "EXTRA"};
+                                                   "DIFF",  "SIZE",   "MISSING",  "EXTRA", "MERGED"};
 
 const char *status_name(Status s) { return s < ST_COUNT ? STATUS_NAMES[s] : "?"; }
 
@@ -250,8 +251,70 @@ static bool name_eq_nospace(const char *a, const char *b) {
     }
 }
 
+/* The parameter list "(...)" that ends `sig` (a trailing cv-qualifier aside), without spaces and class-key words, a
+ * leading `const`/`volatile` of a parameter after its type name (UnDecorateSymbolName writes `char const *`, the
+ * PDB's signature `const char *`). NULL when `sig` has no parameter list. */
+static char *canonical_params(const char *sig) {
+    const char *end = strrchr(sig, ')');
+    if (!end) return NULL;
+    const char *p = end;
+    int depth = 0;
+    for (;; p--) {
+        if (*p == ')') depth++;
+        else if (*p == '(' && --depth == 0) break;
+        if (p == sig) return NULL;
+    }
+    static const char *const KEYS[] = {"class", "struct", "union", "enum", "__w64"};
+    StrBuf out = {0}, cv = {0};
+    bool type_seen = false; /* the parameter's type name has begun */
+    depth = 0;
+    for (p++; p < end;) {
+        if (isalnum((unsigned char)*p) || *p == '_') {
+            const char *q = p;
+            while (q < end && (isalnum((unsigned char)*q) || *q == '_')) q++;
+            size_t n = (size_t)(q - p);
+            bool key = false;
+            for (size_t i = 0; i < sizeof KEYS / sizeof *KEYS; i++) {
+                key = key || (strlen(KEYS[i]) == n && memcmp(KEYS[i], p, n) == 0);
+            }
+            bool is_cv = (n == 5 && memcmp(p, "const", 5) == 0) || (n == 8 && memcmp(p, "volatile", 8) == 0);
+            if (is_cv && depth == 0 && !type_seen) {
+                sb_append(&cv, p, n);
+            } else if (!key) {
+                sb_append(&out, p, n);
+                type_seen = type_seen || depth == 0;
+            }
+            p = q;
+            continue;
+        }
+        if (depth == 0 && cv.len && (*p == '*' || *p == '&' || *p == ',')) {
+            sb_puts(&out, sb_cstr(&cv));
+            sb_free(&cv);
+            memset(&cv, 0, sizeof cv);
+        }
+        if (*p == '<' || *p == '(') depth++;
+        if (*p == '>' || *p == ')') depth--;
+        if (*p == ',' && depth == 0) type_seen = false;
+        if (*p != ' ') sb_putc(&out, *p);
+        p++;
+    }
+    if (cv.len) sb_puts(&out, sb_cstr(&cv));
+    sb_free(&cv);
+    char *r = xstrdup(sb_cstr(&out));
+    sb_free(&out);
+    return r;
+}
+
+bool same_parameters(const char *a, const char *b) {
+    char *pa = canonical_params(a), *pb = canonical_params(b);
+    bool same = pa && pb && strcmp(pa, pb) == 0;
+    free(pa);
+    free(pb);
+    return same;
+}
+
 /* The PDB procedure of one of our function symbols: by decorated name (publics, mangled), else by name among the
- * unit module's procedures (statics). `length` breaks ties between overloads. */
+ * unit module's procedures (statics). `length`, then the parameter types, break ties between overloads. */
 static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, bool skip_taken, bool *ambiguous) {
     const PdbTables *t = &m->c->tabs;
     *ambiguous = false;
@@ -278,6 +341,20 @@ static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, boo
             nfit++;
             fit = f;
         }
+    }
+    if (n > 1 && nfit != 1) {
+        /* static overloads of one size: the PDB gives no decorated name, but its signature names the parameters */
+        char *full = undecorate_full(s->name);
+        nfit = 0;
+        for (size_t i = 0; i < m->mod_funcs.len; i++) {
+            const PdbFunc *f = &t->funcs[m->mod_funcs.data[i]];
+            if (*f->mangled && s->storage_class == COFF_CLASS_EXTERNAL) continue;
+            if (!name_eq_nospace(f->name, und) || !same_parameters(full, f->sig)) continue;
+            if (skip_taken && umap_get(&m->taken, f->va)) continue;
+            nfit++;
+            fit = f;
+        }
+        free(full);
     }
     free(und);
     if (n <= 1) return best;
@@ -1623,6 +1700,132 @@ static bool counts_without_annotation(Ctx *c, const char *name, const PdbGlobal 
     return n && *n > 1;
 }
 
+/* ---- the statics of a static function cl dropped ----
+ * VC9 drops an unused static function but keeps those of its local statics that have an explicit initialiser, and the
+ * PDB records them at module scope (S_LDATA32 without a procedure). In our object they are function-local statics whose
+ * function the object does not define. */
+
+typedef struct {
+    const CoffSymbol *s;
+    char *name; /* the bare name ("ucIgnore") */
+    char *type; /* as undecorated ("unsigned char") */
+} DroppedStatic;
+
+/* The full names of the functions the object defines. */
+static void defined_functions(const Coff *obj, StrMap *out) {
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (s->is_aux || s->section <= 0 || ((s->type >> 4) & 3) != 2) continue;
+        char *full = undecorate_full(s->name);
+        smap_set(out, full, 1);
+        free(full);
+    }
+}
+
+static bool dropped_static(const Coff *obj, const CoffSymbol *s, const StrMap *defined, DroppedStatic *out) {
+    if (s->is_aux || s->section <= 0 || s->section > obj->nsections || s->storage_class != COFF_CLASS_STATIC) return false;
+    if (!is_data_section(&obj->sections[s->section - 1])) return false;
+    char *local = NULL;
+    u32 scope = 0;
+    if (!parse_local_static(s->name, &local, &scope)) return false;
+    char *enc = is_guard_name(local) ? NULL : local_static_enclosing(s->name, local, scope);
+    bool yes = enc && !smap_get(defined, enc);
+    if (yes) {
+        char *full = undecorate_full(s->name);
+        const char *tick = strchr(full, '`');
+        size_t n = tick ? (size_t)(tick - full) : 0;
+        while (n && full[n - 1] == ' ') n--;
+        *out = (DroppedStatic){s, local, xstrndup(full, n)};
+        free(full);
+    } else {
+        free(local);
+    }
+    free(enc);
+    return yes;
+}
+
+static int cmp_dropped(const void *a, const void *b) {
+    const DroppedStatic *x = a, *y = b;
+    int by_name = strcmp(x->name, y->name);
+    if (by_name) return by_name;
+    if (x->s->section != y->s->section) return x->s->section < y->s->section ? -1 : 1;
+    return x->s->value < y->s->value ? -1 : x->s->value > y->s->value;
+}
+
+static int cmp_global_va(const void *a, const void *b) {
+    const PdbGlobal *x = *(const PdbGlobal *const *)a, *y = *(const PdbGlobal *const *)b;
+    return x->va < y->va ? -1 : x->va > y->va;
+}
+
+/* Compares the statics of dropped functions with the module-scope records of their name. Those of one name pair in
+ * address order, and only when both sides have as many: otherwise ours are EXTRA (and the PDB's stay MISSING). A pair
+ * must agree in type, then in what compare_global checks: size, section and initial value. */
+static void compare_dropped_statics(Cmp *m, DataResultList *out, U32Map *taken, u32 hash_ours, u32 hash_theirs,
+                                    u32 pch_ours, u32 pch_theirs) {
+    Ctx *c = m->c;
+    const PdbTables *t = &c->tabs;
+    const Coff *obj = m->obj;
+    StrMap defined = {0};
+    defined_functions(obj, &defined);
+    DroppedStatic *ours = xcalloc(obj->nsymbols + 1, sizeof *ours);
+    const PdbGlobal **theirs = xcalloc(m->data_globals.len + 1, sizeof *theirs);
+    size_t n = 0;
+    for (u32 i = 0; i < obj->nsymbols; i++) n += dropped_static(obj, &obj->symbols[i], &defined, &ours[n]);
+    if (n) qsort(ours, n, sizeof *ours, cmp_dropped);
+    for (size_t first = 0, end; first < n; first = end) {
+        for (end = first + 1; end < n && strcmp(ours[end].name, ours[first].name) == 0;) end++;
+        size_t nt = 0;
+        for (size_t k = 0; k < m->data_globals.len; k++) {
+            const PdbGlobal *g = &t->globals[m->data_globals.data[k]];
+            if (g->has_func || g->mod != m->mod->mod || strcmp(g->kind, "ldata") != 0) continue;
+            if (strcmp(g->name, ours[first].name) == 0 && !umap_get(taken, g->va)) theirs[nt++] = g;
+        }
+        if (nt) qsort(theirs, nt, sizeof *theirs, cmp_global_va);
+        for (size_t k = first; k < end; k++) {
+            const CoffSymbol *s = ours[k].s;
+            DataResult *d = vec_push_zero(out);
+            d->kind = DATA_GLOBAL;
+            d->sym = s->name;
+            d->hash_ours = hash_ours;
+            d->hash_theirs = hash_theirs;
+            d->pch_hash_ours = pch_ours;
+            d->pch_hash_theirs = pch_theirs;
+            d->name = xstrdup(ours[k].name);
+            d->section = s->section;
+            d->sec_offset = s->value;
+            d->length = symbol_end(obj, s->section, s->value) - s->value;
+            if (nt != end - first) {
+                d->status = ST_EXTRA;
+                d->detail = xprintf("%s: ours has %zu of that name from dropped functions, the PDB %zu at module scope",
+                                    s->name, end - first, nt);
+                continue;
+            }
+            const PdbGlobal *g = theirs[k - first];
+            umap_set(taken, g->va, 1);
+            d->has_target = true;
+            d->va = g->va;
+            d->pdb = g;
+            d->auto_count = counts_without_annotation(c, d->name, g);
+            if (!name_eq_nospace(ours[k].type, g->type_name)) {
+                d->status = ST_DIFF;
+                d->detail = xprintf("ours is of type %s, the target's %s", ours[k].type, g->type_name);
+            } else if (!pdbtab_contrib_containing(t, g->va)) {
+                d->status = ST_DIFF;
+                d->detail = xstrdup("no contribution of the target holds it: its section is unknown");
+            } else {
+                compare_global(m, d, s);
+            }
+        }
+    }
+    for (size_t k = 0; k < n; k++) {
+        free(ours[k].name);
+        free(ours[k].type);
+    }
+    free(ours);
+    free(theirs);
+    smap_free(&defined);
+}
+
 static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash_theirs, u32 pch_ours,
                             u32 pch_theirs) {
     Ctx *c = m->c;
@@ -1694,6 +1897,7 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
         d->auto_count = counts_without_annotation(c, d->name, g);
         compare_global(m, d, s);
     }
+    compare_dropped_statics(m, out, &taken, hash_ours, hash_theirs, pch_ours, pch_theirs);
     for (size_t k = 0; k < m->data_globals.len; k++) {
         const PdbGlobal *g = &t->globals[m->data_globals.data[k]];
         if (umap_get(&taken, g->va)) continue;
@@ -1709,6 +1913,124 @@ static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
         d->detail = xprintf("%s: not defined by the unit", *g->type_name ? g->type_name : g->kind);
     }
     umap_free(&taken);
+}
+
+static u32 target_pointer(Ctx *c, u32 va, u32 addend);
+static int associated_section(const Coff *obj, int secno);
+
+/* ---- the initializer pointers the linker merged ----
+ * cl puts the pointer to a template static's dynamic initializer (`X$initializer$`, in .CRT$XCU) in a COMDAT that is
+ * ASSOCIATIVE to the static's own: the linker drops it with every copy of the static but the one it keeps, while each
+ * module keeps its own initializer function. Such a pointer has no copy of its module's to compare with. */
+
+/* Why the linker cannot be shown to have merged the unmatched pointer d into another module's copy (allocated), or
+ * NULL when every step holds in the object, the PDB and the image; *kept_out then gets the PDB's kept pointer. */
+static char *merged_pointer(Cmp *m, const DataResult *d, const FuncResult *funcs, size_t nfuncs,
+                            const PdbGlobal **kept_out) {
+    Ctx *c = m->c;
+    const PdbTables *t = &c->tabs;
+    const Coff *obj = m->obj;
+    /* our pointer: a COMDAT of its own, one address, kept or dropped with the static's COMDAT */
+    const CoffSection *sec = &obj->sections[d->section - 1];
+    int parent = associated_section(obj, d->section);
+    if (!(sec->characteristics & COFF_SCN_LNK_COMDAT) || parent <= 0 || parent > obj->nsections) {
+        return xstrdup("it is not in a COMDAT associated with its static's");
+    }
+    if (d->sec_offset || sec->raw_size != 4 || !sec->data || rd32(sec->data) || sec->nrelocs != 1 ||
+        sec->relocs[0].offset || sec->relocs[0].type != COFF_REL_I386_DIR32) {
+        return xstrdup("its section is not one address");
+    }
+    const char *var = NULL; /* the static: the external symbol of a COMDAT the linker keeps one copy of */
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (s->is_aux || s->section != parent) continue;
+        if (s->aux_kind == COFF_AUX_SECTION && s->section_def.selection != COFF_COMDAT_ANY) {
+            return xstrdup("its static's COMDAT is not one the linker keeps any one copy of");
+        }
+        if (!is_section_symbol(s) && s->storage_class == COFF_CLASS_EXTERNAL && s->value == 0) var = s->name;
+    }
+    char *var_name = var ? undecorate_name(var) : NULL;
+    char *want = var ? xprintf("%s$initializer$", var_name) : NULL;
+    bool named = var && annot_is_template_instance(var_name) && strcmp(want, d->name) == 0;
+    free(var_name);
+    free(want);
+    if (!named) return xstrdup("it is not the pointer of a template's static in the COMDAT it is associated with");
+    /* its target: that static's dynamic initializer, this module's own copy, MATCH */
+    const CoffSymbol *ts = coff_symbol(obj, sec->relocs[0].symbol);
+    char *init = xprintf("??__E%s@@YAXXZ", var);
+    bool is_init = ts && strcmp(ts->name, init) == 0;
+    free(init);
+    if (!is_init) return xstrdup("its target is not the dynamic initializer of its static");
+    const FuncResult *ours = NULL;
+    for (size_t i = 0; i < nfuncs; i++) {
+        if (ts->section > 0 && funcs[i].section == ts->section && funcs[i].sec_offset == ts->value) ours = &funcs[i];
+    }
+    if (!ours || !ours->pdb || ours->shared || ours->status != ST_MATCH) {
+        return xprintf("its target, the dynamic initializer, is %s in this unit",
+                       !ours || !ours->pdb ? "not a procedure of the PDB" : ours->shared ? "SHARED"
+                                                                                       : status_name(ours->status));
+    }
+    /* the kept copy: the only record of that name in the PDB, another module's, in the module that kept the static */
+    const PdbGlobal *kept = NULL;
+    u32 n = 0;
+    for (size_t i = 0; i < t->nglobals; i++) {
+        if (!name_eq_nospace(t->globals[i].name, d->name)) continue;
+        kept = &t->globals[i];
+        n++;
+    }
+    if (n != 1) return xprintf("the PDB has %u pointers of that name, not the one kept copy", n);
+    const PdbContrib *pc = pdbtab_contrib_at(t, kept->va);
+    if (!pc || pc->size != 4 || !global_of_module(kept, pc->mod)) {
+        return xprintf("the PDB's 0x%08X is not a contribution of 4 bytes of its module", kept->va);
+    }
+    if (pc->mod == m->mod->mod) return xprintf("the kept copy (0x%08X) is this module's own", kept->va);
+    const PdbPublic *pub = pdbtab_public(t, var);
+    const PdbContrib *vc = pub ? pdbtab_contrib_containing(t, pub->va) : NULL;
+    if (!vc || vc->mod != pc->mod) {
+        return xprintf("the module that kept 0x%08X is not the one that kept its static", kept->va);
+    }
+    /* the same symbol: the original object's section has our attributes, bytes and relocation, name included */
+    if ((pc->characteristics & ~SCN_ALIGN_MASK) != (sec->characteristics & ~SCN_ALIGN_MASK)) {
+        return xprintf("the kept copy (0x%08X) has characteristics 0x%08X, ours 0x%08X", kept->va,
+                       pc->characteristics, sec->characteristics);
+    }
+    if (!pc->has_crc || !contrib_reloc_crc_comparable(obj, d->section) ||
+        pc->data_crc != contrib_data_crc(sec->data, sec->raw_size) ||
+        pc->reloc_crc != contrib_reloc_crc(obj, d->section, NULL)) {
+        return xprintf("the kept copy's CRCs (0x%08X) do not show the same relocation as ours", kept->va);
+    }
+    /* the image: the kept copy points at the keeping module's own copy of that initializer */
+    u32 at = target_pointer(c, kept->va, 0);
+    const PdbFunc *theirs = at ? pdbtab_func_at(t, at) : NULL;
+    if (!theirs || theirs->mod != pc->mod || strcmp(theirs->name, ours->pdb->name) != 0) {
+        return xprintf("the image's 0x%08X does not point at its module's dynamic initializer of that static", kept->va);
+    }
+    *kept_out = kept;
+    return NULL;
+}
+
+/* An EXTRA `$initializer$` pointer becomes MERGED when merged_pointer shows it; else its detail says what fails. */
+static void find_merged_pointers(Cmp *m, const FuncResult *funcs, size_t nfuncs, DataResultList *data) {
+    static const char TAIL[] = "$initializer$";
+    for (size_t i = 0; i < data->len; i++) {
+        DataResult *d = &data->data[i];
+        size_t n = d->name ? strlen(d->name) : 0;
+        if (d->kind != DATA_GLOBAL || d->status != ST_EXTRA || n < sizeof TAIL ||
+            strcmp(d->name + n - (sizeof TAIL - 1), TAIL) != 0) {
+            continue;
+        }
+        const PdbGlobal *kept = NULL;
+        char *why = merged_pointer(m, d, funcs, nfuncs, &kept), *was = d->detail;
+        if (why) {
+            d->detail = xprintf("%s; not shown to be merged: %s", was ? was : "", why);
+        } else {
+            const PdbModule *owner = pdbtab_module(&m->c->tabs, pdbtab_contrib_at(&m->c->tabs, kept->va)->mod);
+            d->status = ST_MERGED;
+            d->detail = xprintf("the linker kept %s's copy, 0x%08X", owner ? owner->object : "another module", kept->va);
+        }
+        free(why);
+        free(was);
+    }
 }
 
 /* The target's 4-byte field at va through its base relocation, minus addend, followed through the ILT; 0 when va
@@ -1944,7 +2266,7 @@ static void compare_vtables(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
 }
 
 static int data_rank(const DataResult *d) {
-    if (d->status == ST_EXTRA) return 2;
+    if (d->status == ST_EXTRA || d->status == ST_MERGED) return 2;
     return d->shared ? 1 : 0;
 }
 
@@ -2098,6 +2420,7 @@ bool compare_unit_as(Ctx *c, const PdbModule *mod, const Coff *obj, const char *
     DataResultList data = {0};
     u32 hash_theirs = source_path_hash(mod->source);
     compare_globals(&m, &data, hash_ours, hash_theirs, pch_ours, pch_theirs);
+    find_merged_pointers(&m, out->funcs, out->nfuncs, &data);
     compare_rtcs(&m, out->funcs, out->nfuncs, &data, hash_ours, hash_theirs, pch_ours, pch_theirs);
     compare_vtables(&m, &data, hash_ours, hash_theirs, pch_ours, pch_theirs);
     if (data.len) qsort(data.data, data.len, sizeof *data.data, cmp_data);

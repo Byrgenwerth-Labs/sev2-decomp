@@ -40,12 +40,12 @@ public:
     float GetAverageLinkSpeed() const;
     float GetPositionFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput, Asura_Quat *pxOutputOrientation) const;
     float GetSpeedFromTime(const float fTimeElapsed) const;
-    const Asura_Quat &GetLinkOrientation(const int iIndex) const;
-    bool TakeOrientationFromPoints() const;
-    virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
 
     // match: 0x00DF6E30
     float GetTotalLinkTime() const { return (m_bOverrideDuration || m_bDistanceVsTimeGraph) ? m_fDurationOverride : m_fTotalTimeRequired; }
+    const Asura_Quat &GetLinkOrientation(const int iIndex) const;
+    bool TakeOrientationFromPoints() const;
+    virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     static Asura_Entity *Create(unsigned int uGuid);
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);

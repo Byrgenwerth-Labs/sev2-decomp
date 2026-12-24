@@ -1,7 +1,7 @@
 #include "Entity/StaticMessages/GS2/Axon_Msg_GS2_Use_Node.h"
 #include "ChunkSystem/Asura_Chunk_Entity.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Entity/Locations/OrientedNode/GameSceneNode/Asura_ServerNode_GS2Node.h"
 // data: 0x01BA6260
 Axon_Msg_GS2_Use_Node *Axon_Msg_GS2_Use_Node::s_pxGS2UseNodeMessage = NULL;
 

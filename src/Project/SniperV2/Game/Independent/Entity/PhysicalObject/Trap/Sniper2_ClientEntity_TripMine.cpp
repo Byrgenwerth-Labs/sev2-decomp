@@ -11,7 +11,7 @@
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Skin_Instance.h"
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 
@@ -91,10 +91,10 @@ void Sniper2_ClientEntity_TripMine::GetRenderAABB(Asura_Bounding_Box &xAABB) con
 {
     PARENT::GetRenderAABB(xAABB);
 
-    Asura_Bounding_Box xTempBox;
+
     if (m_pxWireEndSpike != NULL)
     {
-
+        Asura_Bounding_Box xTempBox;
         m_pxWireEndSpike->GetCoarseBoundingBox(xTempBox);
         xAABB.Set(xTempBox);
     }
@@ -172,11 +172,11 @@ Asura_Entity *Sniper2_ClientEntity_TripMine::Create(const Asura_Message *pxMsg)
 {
     if (pxMsg != NULL && pxMsg->GetMsgID() == 153)
     {
-        Sniper2_ClientEntity_TripMine *pxTrip = new Sniper2_ClientEntity_TripMine(
-            SNIPER2_ENTITYCLASS_TRIPMINE);
-
-        if (pxTrip != NULL) { pxTrip->HandleMessage(pxMsg); }
-
+        Sniper2_ClientEntity_TripMine *pxTrip = new Sniper2_ClientEntity_TripMine(SNIPER2_ENTITYCLASS_TRIPMINE);
+        if (pxTrip != NULL)
+        {
+            pxTrip->HandleMessage(pxMsg);
+        }
 
         return pxTrip;
     }
@@ -194,9 +194,9 @@ void Sniper2_ClientEntity_TripMine::InitialiseFromBlueprint(const Asura_Blueprin
 
     m_uWireSkinHash = xBlueprint.GetParameterAsHash(0xC467CB82, 0);
 }
+
 // match: 0x015D0680
-void Sniper2_ClientEntity_TripMine::CreatePlacementEffect() const
-{
+void Sniper2_ClientEntity_TripMine::CreatePlacementEffect() const {
     if (m_uPlacementCFX != 0u)
     {
 

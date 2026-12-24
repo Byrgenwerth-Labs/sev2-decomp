@@ -130,6 +130,135 @@ static int run(int argc, char **argv) {
     CHECK(srcdef_line_mark("// stop: a // pending: b", "pending:") == NULL);
     CHECK(srcdef_line_mark("", "stop:") == NULL);
 
+    /* UnitTest macro lines: the names, and the addresses at the line's end */
+    static const struct {
+        const char *line, *name;
+    } TESTS[] = {
+        {"ASURA_UNITTEST_TEST(Asura_Foo, Equality)", "Asura_FooEquality"},
+        {"  ASURA_UNITTEST_TEST ( A , B )  // vtable: 0x00401000\r", "AB"},
+        {"ASURA_UNITTEST_TEST_DERIVED(Base, A, B) /* x */", "AB"},
+        {"ASURA_UNITTEST_TEST(A, B) {", NULL},
+        {"ASURA_UNITTEST_TEST(A, B);", NULL},
+        {"ASURA_UNITTEST_TEST(A)", NULL},
+        {"ASURA_UNITTEST_TEST(A, B, C)", NULL},
+        {"ASURA_UNITTEST_TEST_DERIVED(A, B)", NULL},
+        {"ASURA_UNITTEST_TESTS(A, B)", NULL},
+        {"ASURA_UNITTEST_CHECK(a, b)", NULL},
+        {"#define ASURA_UNITTEST_TEST(group, name)", NULL},
+        {"// ASURA_UNITTEST_TEST(A, B)", NULL},
+        {"void F(int a)", NULL},
+    };
+    for (size_t i = 0; i < COUNTOF(TESTS); i++) {
+        char *name = srcdef_test_name(TESTS[i].line);
+        CHECK((name != NULL) == (TESTS[i].name != NULL));
+        if (name && TESTS[i].name) CHECK_STR(name, TESTS[i].name);
+        free(name);
+    }
+    SrcTestAddrs ta;
+    SrcLineMatch lm = {0};
+    const char *full = "ASURA_UNITTEST_TEST(A, B) // vtable: 0x00403000 // data: 0x00404000 // match: 0x00401000 // stop: CRC // x";
+    CHECK(srcdef_test_addrs(full, &ta) && !srcdef_line_end_error(full));
+    CHECK(ta.va[SRC_TEST_VTABLE] == 0x00403000 && ta.va[SRC_TEST_DATA] == 0x00404000 && ta.va[SRC_TEST_MATCH] == 0x00401000);
+    CHECK(srcdef_line_match(full, &lm) && lm.va == 0x00401000);
+    CHECK_STR(full + lm.comment, "// match: 0x00401000 // stop: CRC // x");
+    CHECK_STR(full + lm.marks, "// stop: CRC // x");
+    CHECK(srcdef_test_addrs("ASURA_UNITTEST_TEST(A, B)", &ta) && !ta.va[0] && !ta.va[1] && !ta.va[2]);
+    CHECK(!srcdef_line_match("ASURA_UNITTEST_TEST(A, B) // data: 0x00404000", &lm));
+    static const char *const BAD[] = {
+        "ASURA_UNITTEST_TEST(A, B) // match: 0x00401000 // data: 0x00404000",      /* the order */
+        "ASURA_UNITTEST_TEST(A, B) // data: 0x00404000 // data: 0x00404010",       /* two of a kind */
+        "ASURA_UNITTEST_TEST(A, B) // data: 0x00404000 // stop: a reason",         /* only the constructor's */
+        "ASURA_UNITTEST_TEST(A, B) // stop: a reason",
+        "ASURA_UNITTEST_TEST(A, B) // addr: 0x00404000",
+        "ASURA_UNITTEST_TEST(A, B) // vtable: 403000h",
+        "ASURA_UNITTEST_TEST(A, B) // vtable: 0x00403000 0x00404000",
+        "int F() { return 1; } // match: 0x00401000 // match: 0x00401010",         /* not a macro line */
+        "void ABTest::PerformTest() // vtable: 0x00403000 // match: 0x00401000",
+        "ASURA_UNITTEST_TEST(A, B); // vtable: 0x00403000 // match: 0x00401000",
+    };
+    for (size_t i = 0; i < COUNTOF(BAD); i++) {
+        CHECK(srcdef_line_end_error(BAD[i]) != NULL);
+        if (str_prefix(BAD[i], "ASURA")) {
+            CHECK(!srcdef_test_addrs(BAD[i], &ta));
+            CHECK(!srcdef_line_match(BAD[i], &lm));
+        }
+    }
+    CHECK(srcdef_line_end_error("int g_iA = 1; // data: 0x00404000") == NULL);
+    CHECK(srcdef_line_end_error("int F() { return 1; } // match: 0x00401000 // stop: as // match: 0x00401010") == NULL);
+    CHECK(srcdef_line_end_error("// match: 0x00401000 // match: 0x00401010") == NULL); /* no code: the line readers' */
+    {
+        static const char T[] = "ASURA_UNITTEST_TEST(A, B)\n{\n}\n";
+        StrList tl = str_split_lines(T, sizeof T - 1);
+        SrcDef d;
+        CHECK(srcdef_find(&tl, NULL, 0, false, &d) && d.first_line == 2 && d.close_line == 3); /* PerformTest */
+        CHECK(srcdef_find_line_end(&tl, NULL, 0, true, &d) && d.first_line == 1 && d.close_line == 1);
+        strlist_free(&tl);
+    }
+
+    /* `// data:` at the end of a variable definition's line */
+    {
+        static const struct {
+            const char *src;
+            u32 line, n, first; /* 0-based line; the addresses (0: none read), the first of them */
+            bool tpl, bad;
+        } D[] = {
+            {"static float g_fA = 1.0f; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"int Foo::s_aiB[2] = { 1, 2 }; // data: 0x00404000 // stop: CRC // x\n", 0, 1, 0x00404000, false, false},
+            {"Foo Foo::s_xC(1, NULL); /* c */ // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"Map<int, Foo> g_xD; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"const Foo *const *g_ppE = 0; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"void (__cdecl *g_pfn)(int) = 0; // data: 0x00404000\n", 0, 1, 0x00404000, false, false},
+            {"}\n\n// note\n#define X(a) \\\n  a +\nint g_iF; // data: 0x00404000\n", 5, 1, 0x00404000, false, false},
+            {"template <class T>\nint L<T>::s_i = 0; // data: 0x00404000, 0x00404010,0x00404020\n", 1, 3, 0x00404000, true, false},
+            {"template <class T> int L<T>::s_i; // data: 0x00404000\n", 0, 1, 0x00404000, true, false},
+            {"template<class T>\nvoid *(__cdecl *L<T>::s_p)() = 0; // data: 0x00404000\n", 1, 1, 0x00404000, true, false},
+            {"template <>\nint L<int>::s_i = 0; // data: 0x00404000\n", 1, 1, 0x00404000, false, false},
+            /* none: no comment of that kind, or no code before it */
+            {"int g_i; // the data: 0x00404000\n", 0, 0, 0, false, false},
+            {"// data: 0x00404000\n", 0, 0, 0, false, false},
+            {"int g_i;\n", 0, 0, 0, false, false},
+            {"ASURA_UNITTEST_TEST(A, B) // data: 0x00404000\n", 0, 0, 0, false, false},
+            /* malformed */
+            {"int g_i; // data: 0x00404000 on the next line\n", 0, 0, 0, false, true},
+            {"int g_i; // data: 404000h\n", 0, 0, 0, false, true},
+            {"int g_i; // data:\n", 0, 0, 0, false, true},
+            {"int g_i; // data: 0x00404000,\n", 0, 0, 0, false, true},
+            {"int g_i; // data: 0x00404000 0x00404004\n", 0, 0, 0, false, true},
+            /* no whole definition of one variable on the line */
+            {"int g_i = 0; int g_j = 0; // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"int g_i, g_j; // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"int g_i =\n    1; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"int g_ai[] = { // data: 0x00404000\n    1 };\n", 0, 0, 0, false, true},
+            {"static\nint g_i; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"extern int g_i; // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"{\n    g_i = 0; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    p->g_i = 0; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    x.g_i = 0; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    return g_i; // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"{\n    Set(g_i); // data: 0x00404000\n", 1, 0, 0, false, true},
+            {"int F() { return g_i; } // data: 0x00404000\n", 0, 0, 0, false, true},
+            {"class A { // data: 0x00404000\n", 0, 0, 0, false, true},
+        };
+        for (size_t i = 0; i < COUNTOF(D); i++) {
+            StrList dl = str_split_lines(D[i].src, strlen(D[i].src));
+            SrcLineData ld;
+            const char *bad = NULL;
+            bool got = srcdef_line_data(&dl, D[i].line, &ld, &bad);
+            if (got != (D[i].n > 0) || (bad != NULL) != D[i].bad || ld.vas.len != D[i].n || ld.is_template != D[i].tpl ||
+                (got && ld.vas.data[0] != D[i].first)) {
+                fprintf(stderr, "data case %u: %s", (u32)i, D[i].src);
+                g_test_failures++;
+            }
+            if (got) {
+                CHECK(str_prefix(dl.data[D[i].line] + ld.comment, "// data:"));
+                CHECK(str_prefix(dl.data[D[i].line] + ld.addrs, "0x00404000"));
+            }
+            if (i == 1) CHECK_STR(dl.data[0] + ld.marks, "// stop: CRC // x");
+            vec_free(&ld.vas);
+            strlist_free(&dl);
+        }
+    }
+
     CHECK(srcdef_is_ctor_name("Foo::Foo"));
     CHECK(srcdef_is_ctor_name("Ns::Bar<int,Baz<char> >::Bar<int,Baz<char> >"));
     CHECK(srcdef_is_ctor_name("Asura_Any_Type::Asura_Any_Type<float>"));

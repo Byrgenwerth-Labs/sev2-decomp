@@ -47,6 +47,7 @@ public:
         if (xData1->GetHashID() > xData2->GetHashID()) return 1;
         return 0;
     }
+    static void Qsort(void *pData, unsigned int uNumElements, unsigned int uElementSize, int (__cdecl *CompareElements)(const void *, const void *));
     // match: 0x00CD93D0
     static int SortStringsCaseInsensitive(const void *p1, const void *p2)
     {
@@ -68,7 +69,6 @@ public:
     {
         qsort(axData, uNumElements, sizeof(T), CompareElements);
     }
-    static void Qsort(void *pData, unsigned int uNumElements, unsigned int uElementSize, int (__cdecl *CompareElements)(const void *, const void *));
     static int SortAscendingInt(const void *pData1, const void *pData2);
     static int SortDescendingInt(const void *pData1, const void *pData2);
     static int SortAscendingFloat(const void *pData1, const void *pData2);
@@ -138,29 +138,29 @@ private:
     /* 0x0000 */ unsigned int m_uHashID;
 };
 
-// guess: QuicksortSortAndSearchTest: out-of-line functions in Asura_SortAndSearch.cpp (2)
-// pdbx: 0x211EC, 24 bytes, vtable 0x01938990
-// vtable: 0x01938990
-class QuicksortSortAndSearchTest : public Asura_UnitTest_Test {
-public:
-    typedef Asura_UnitTest_Test PARENT;
-    // match: 0x00CD9870
-    QuicksortSortAndSearchTest() : PARENT("Quicksort: SortAndSearch") {}
-protected:
-    virtual void PerformTest();
-};
 
-// guess: QuicksortStringsSortAndSearchTest: out-of-line functions in Asura_SortAndSearch.cpp (2)
-// pdbx: 0x211DE, 24 bytes, vtable 0x019389C8
-// vtable: 0x019389C8
-class QuicksortStringsSortAndSearchTest : public Asura_UnitTest_Test {
-public:
-    typedef Asura_UnitTest_Test PARENT;
-    // match: 0x00CD9A90
-    QuicksortStringsSortAndSearchTest() : PARENT("QuicksortStrings: SortAndSearch") {}
-protected:
-    virtual void PerformTest();
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // guess: Asura_ResizingMempool for the s_xAStarNodeMempool definition at line 330 (the target's initializer passes asura_sortandsearch.h, 330)
 #include "Core/Asura_MemPool.h"
 
@@ -327,7 +327,7 @@ public:
 
 
 template <typename T1, typename T2>
-Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, sizeof(AStarNode), __FILE__, __LINE__);
+Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, sizeof(AStarNode), __FILE__, __LINE__); // data: 0x01E61CE0, 0x01E6AE6C
 // match: 0x017FF7A0
 template <typename T1, typename T2>
 inline bool Asura_AStarSearch<T1, T2>::Search(const T1 &xSourceNode, Asura_Collection_LinkedList<Asura_ConstReferenceWrapper<T1> > &xRoute)

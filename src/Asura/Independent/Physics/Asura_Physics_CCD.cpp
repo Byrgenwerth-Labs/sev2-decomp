@@ -1,15 +1,16 @@
 #include "Physics/Asura_Physics_CCD.h"
 #include "Physics/Asura_Physics.h"
+#include "Physics/Asura_Physics_Environment.h"
+#include "Physics/Asura_Physics_MovementQuery.h"
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Physics/Asura_Physics_RigidBodyDefinition.h"
 #include "Physics/Asura_Physics_Ragdoll.h"
-#include "Physics/Asura_Physics_MovementQuery.h"
-#include "Physics/Asura_Physics_Environment.h"
 #include "Physics/Asura_Physics_EnvironmentCache.h"
 #include "Mesh/Asura_CollisionMesh.h"
 #include "Core/Asura_Maths.h"
 
 static const float fAXIALLYALIGNED_DIST_THRESHOLD = 0.005f;
+// data: 0x01992CE8
 static const float fCLIPPING_EPSILON = 1e-8f;
 
 
@@ -26,7 +27,6 @@ static const float fCLIPPING_EPSILON = 1e-8f;
 
 
 // match: 0x010DF900
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int uNumberOfVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
 
@@ -37,20 +37,20 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 
     float fDot[9];
 
+    {
+        bool bAllNegative = true;
+        for (unsigned int u = 0; u < uNumberOfVertices; u++) {
 
-    bool bAllNegative = true;
-    for (unsigned int u = 0; u < uNumberOfVertices; u++) {
+            fDot[u] = (pxInVertices[u] * xPlaneNormal) + fPlaneConstant;
+            if (fDot[u] >= 0.0f) {
 
-        fDot[u] = (pxInVertices[u] * xPlaneNormal) + fPlaneConstant;
-        if (fDot[u] >= 0.0f) {
-
-            bAllNegative = false;
+                bAllNegative = false;
+            }
         }
+
+
+        if (bAllNegative) { return 0; }
     }
-
-
-    if (bAllNegative) { return 0; }
-
 
     for (unsigned int u = 0; u < uNumberOfVertices; u++) {
 
@@ -113,8 +113,8 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 
     return uNewVertexCount;
 }
+
 // match: 0x010DEE30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
     float fDot0 = (pxInVertices[0] * xPlaneNormal) + fPlaneConstant;
@@ -340,8 +340,8 @@ static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, cons
 
     return uNumberOfClippedVertices;
 }
-
 // match: 0x010DE1B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void ProjectVertexOntoEdge(const Asura_AVector3 &xVertex, const Asura_AVector3 *pxEdge, Asura_AVector3 &xProjectedVertex)
 {
     Asura_AVector3 xAlongEdge = pxEdge[1] - pxEdge[0];
@@ -363,8 +363,8 @@ static void ProjectVertexOntoEdge(const Asura_AVector3 &xVertex, const Asura_AVe
         xProjectedVertex = pxEdge[0];
     }
 }
-
 // match: 0x010DE470
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void ProjectEdgeOntoEdge(const Asura_AVector3 *pxEdgeA, const Asura_AVector3 *pxEdgeB, Asura_AVector3 &xProjectedVertexA, Asura_AVector3 &xProjectedVertexB) {
     Asura_AVector3 xAlongEdgeA = pxEdgeA[1] - pxEdgeA[0];
     Asura_AVector3 xAlongEdgeB = pxEdgeB[1] - pxEdgeB[0];
@@ -539,8 +539,8 @@ unsigned int Asura_Physics_CCD::FindContactPointsFromSupportFeatures(Asura_AVect
 
 
 }
-
 // match: 0x010DFD70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, float &fPenetration, Asura_AVector3 &xAxis) {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
     const Asura_AMatrix3x3 &xObjectBOrient = xObjectB.GetOrientation();
@@ -647,8 +647,8 @@ bool Asura_Physics_CCD::FindPenetration_SphereVsTri(const Asura_Physics_Tri &xTr
 
 
 
-
 // match: 0x010E0620
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, const Asura_AVector3 &xRelativeVelocity, float &fTimeToImpact, Asura_AVector3 &xAxisUsed, bool bIgnoreInitialOverlap)
 {
     const Asura_AMatrix3x3 &xObjectAOrient = xObjectA.GetOrientation();
@@ -1087,7 +1087,7 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
         if (xAxis.MagnitudeSquared() < 0.001f) continue;
 
 
-        if ((xAxis * xAToB) > 0.0f) { xAxis = -xAxis; }
+        if ((xAxis * xAToB) > 0.0f) xAxis = -xAxis;
 
         xAxis.Normalise();
 
@@ -1125,21 +1125,21 @@ bool Asura_Physics_CCD::DoesOBBIntersectTri(const Asura_OBB &xOBB, const Asura_P
 
 
     uBestAxis = uNumberOfSeparatingAxes;
+    { // PDB block +0x472..+0x513, u
+        for (unsigned int u = 0; u < uNumberOfSeparatingAxes; u++) {
 
-    for (unsigned int u = 0; u < uNumberOfSeparatingAxes; u++) {
 
+            if (axAxes[u].MagnitudeSquared() < 0.001f) continue;
 
-        if (axAxes[u].MagnitudeSquared() < 0.001f) continue;
+            const float f = afSeparationDistance[u];
 
-        const float f = afSeparationDistance[u];
+            if ((f >= 0.0f) && (f < fMinimumDistance)) {
 
-        if ((f >= 0.0f) && (f < fMinimumDistance)) {
-
-            uBestAxis = u;
-            fMinimumDistance = f;
+                uBestAxis = u;
+                fMinimumDistance = f;
+            }
         }
     }
-
 
     if (uBestAxis >= uNumberOfSeparatingAxes) {
 
@@ -1843,8 +1843,8 @@ void Asura_Physics_SphereGroup::Displace(const Asura_AVector3 &xDisplacement)
         m_axSphereCentres[u] += xDisplacement;
     }
 }
+
 // match: 0x010E5980
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_Physics_SphereGroup::SweptSpheresVsEnvironment(const Asura_AVector3 &xDirection, const float fDistance, const Asura_Physics_EnvironmentCache &xEnvCache, Asura_AVector3 &xLastCollisionNormal, unsigned int &uLastCollisionFaceID, bool &bHitEdge)
 {
     const float fEpsilon = 0.0001f;
@@ -2331,7 +2331,6 @@ Asura_Physics_MPR_Body::Asura_Physics_MPR_Body(const Asura_Physics_MovementQuery
 
 
 
-
 // match: 0x010E9190
 void Swap(Asura_AVector3 &xV1, Asura_AVector3 &xV2)
 {
@@ -2340,6 +2339,7 @@ void Swap(Asura_AVector3 &xV1, Asura_AVector3 &xV2)
     xV2 = xTemp;
 }
 // match: 0x010E6CC0
+// stop: temp layout: $T wrap shifts 43 temporary slots (tool BLOCKED: no room above)
 Asura_AVector3 Asura_Physics_MPR_Body::GetSupportPoint(const Asura_AVector3 &xAxis, bool bPreviousPosition) const {
 
     if (m_pxTri != NULL) {
@@ -3015,8 +3015,8 @@ bool Asura_Physics_CCD::MPR_Test(const Asura_Physics_Ragdoll_CollisionObject &xB
         }
     }
 }
-
 // match: 0x010E9B80
+// stop: relocation CRC: ucIgnore scopes 28 and 52, ours 27 and 51; one more scope before the first assert, no PDB block or line entry shows whose
 bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis, float &fRewindTime, float &fPenetration) {
 
     Asura_AVector3 xVel1 = xBody1.GetCentre() - xBody1.GetPreviousCentre();
@@ -3137,7 +3137,7 @@ bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, con
 
 
 
-            { ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!"); } // guess: the extra braces (ucIgnore scope numbers)
+            ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!");
             return false;
         }
 
@@ -3277,8 +3277,8 @@ bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, con
     }
 }
 
-
 // match: 0x010EABA0
+// stop: relocation CRC: ucIgnore scopes 22 and 46, ours 21 and 45; one more scope before the first assert, no PDB block or line entry shows whose
 bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, Asura_AVector3 &xAxis)
 {
 
@@ -3360,7 +3360,7 @@ bool Asura_Physics_CCD::Swept_MPR_Test(const Asura_Physics_MPR_Body &xBody1, con
 
 
 
-            { ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!"); } // guess: the extra braces (ucIgnore scope numbers)
+            ASURA_ASSERT(0, "Swept_MPR_Test: Too many iterations!");
             return false;
         }
 
@@ -3506,8 +3506,8 @@ bool Asura_Physics_CCD::Swept_MPR_Test_BinarySearch(Asura_Physics_MPR_Body &xBod
             } else {
                 fMin = fTest;
             }
-            uIterations--;
-        } while (uIterations != 0);
+
+        } while (--uIterations);
         xBody1.SetCentre(xEnd);
         xAxis = xNormal;
         fRewindTime = 1.0f - fMin;

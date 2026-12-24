@@ -918,9 +918,9 @@ void Axon_Project_Brain::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
         xStream << false;
     }
 }
+
 // match: 0x0144C1C0
-void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_Project_Brain::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     Asura_Chunk_Stream_ReadHelper<1> xReadHelper(xStream);
     if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
 
@@ -3783,8 +3783,8 @@ void Axon_Project_Brain::SniperDoGlint()
         }
     }
 }
+
 // match: 0x014589E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Project_Brain::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const {
     switch (uProperty) {
     case SNIPER2_ENT_PROP_AI_CURRENT_THREAT:

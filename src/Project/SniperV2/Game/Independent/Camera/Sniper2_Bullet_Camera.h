@@ -1,10 +1,10 @@
 #pragma once
-
 #include "Blueprint/Asura_Blueprint.h"
 #include "Camera/Sniper2_Actor_Camera.h"
 #include "Core/Asura_BitPacker.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
-
+#include "Entity/Locations/Sniper2_ClientEntity_ViewPoint.h"
+#include "Camera/Sniper2_Tracking_Camera_Path.h"
 class Asura_AVector3;
 class Asura_Animation;
 class Asura_AnimationAttachment_ClientContainerInstance;
@@ -21,7 +21,7 @@ class Sniper2_ClientEntity_Actor;
 class Sniper2_ClientEntity_PhysicalObject;
 class Sniper2_SynchronisedBulletCam_Data;
 // guess: uSNIPER2_MAX_DAMAGED_BODY_PARTS in this header: it bounds m_auBPDBlueprints here and is used in Sniper2_BulletCam_Phase.cpp
-const unsigned int uSNIPER2_MAX_DAMAGED_BODY_PARTS = 10;
+const unsigned int uSNIPER2_MAX_DAMAGED_BODY_PARTS = 10; // data: 0x01A0CDCC
 // vtable: 0x01A0BF80
 class Sniper2_Bullet_Camera : public Sniper2_Actor_Camera {
 public:

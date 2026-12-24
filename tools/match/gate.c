@@ -21,7 +21,7 @@ typedef struct {
 typedef struct {
     i32 mod;
     bool compiled;    /* a unit of src\ compiles to this module */
-    bool clean;       /* the unit had no EXTRA, no failed claim, no annotation error and no failed .rtc section */
+    bool clean;       /* the unit had no EXTRA (a MERGED pointer is none), no failed claim, no annotation error and no failed .rtc section */
 } ModState;
 
 struct Gate {
@@ -61,9 +61,22 @@ static ModState *mod_state(Gate *g, i32 mod) {
     return m;
 }
 
+/* The PDB's folders of the compiler's and the Windows SDK's headers. */
+static const char *const TOOLCHAIN_INCLUDES[] = {
+    "c:\\program files (x86)\\microsoft visual studio 9.0\\vc\\include\\",
+    "c:\\program files\\microsoft sdks\\windows\\v6.0a\\include\\",
+};
+
 /* A function that no source can annotate: the compiler made it (`dynamic initializer for ...', `scalar deleting
- * destructor', an implicit member: no line entries). It counts when MATCH. */
-bool func_auto_counts(const PdbFunc *f) { return strchr(f->name, '`') || !*f->file; }
+ * destructor', an implicit member: no line entries), or a header of the toolchain defines it (sqrtf, strchr). It
+ * counts when MATCH. */
+bool func_auto_counts(const PdbFunc *f) {
+    if (strchr(f->name, '`') || !*f->file) return true;
+    for (size_t i = 0; i < COUNTOF(TOOLCHAIN_INCLUDES); i++) {
+        if (str_iprefix(f->file, TOOLCHAIN_INCLUDES[i])) return true;
+    }
+    return false;
+}
 
 /* Our bytes [sec_offset, + len) of section secno, relocations applied, written to the copy at va. */
 static void splice(Gate *g, const char *unit, const Coff *obj, int secno, u32 sec_offset, u32 len, u32 va,

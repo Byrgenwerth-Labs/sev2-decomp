@@ -29,6 +29,8 @@
 #include "Network/Sniper2_Player.h"
 #include "Camera/Sniper2_Bullet_Camera.h"
 #include "Camera/Sniper2_Actor_Camera.h"
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 // vtable: 0x01A03A74
 // pdbx: 0x124E8, 8 bytes
 class Sniper2_PFX_Effect_PostCreateFunctor_SetSpline : public Asura_PFX_Effect_PostCreateFunctor {
@@ -46,8 +48,6 @@ unsigned int Sniper2_BulletTrail_Manager::s_auBulletPFXID[100];
 float Sniper2_BulletTrail_Manager::s_afPFXAge[100];
 // data: 0x01E67938
 Asura_HashTable<Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData> Sniper2_RangedWeapon_ClientEffectsHandler::s_xClientDataTree(32u, false); // dynamic initializer 0x018F1810
-
-
 
 
 
@@ -81,51 +81,51 @@ void Sniper2_BulletTrail_Manager::Shutdown()
 unsigned int Sniper2_BulletTrail_Manager::GetNewSplineIndex()
 {
     for (unsigned int i = 0u; i < 100u; i = i + 1) {
+
         if (Sniper2_BulletTrail_Manager::s_auBulletPFXID[i] == 0u) {
+
             return i;
         }
     }
+
+
     float fMaxAge = -1.0f;
     unsigned int uIndex = 100u;
+
+
     for (unsigned int i = 0u; i < 100u; i = i + 1) {
+
         if (Sniper2_BulletTrail_Manager::s_afPFXAge[i] > fMaxAge) {
+
             uIndex = i;
             fMaxAge = Sniper2_BulletTrail_Manager::s_afPFXAge[i];
         }
     }
+
+
     Asura_PFX_System::DestroyEffect(Sniper2_BulletTrail_Manager::s_auBulletPFXID[uIndex]);
     Sniper2_BulletTrail_Manager::s_auBulletPFXID[uIndex] = 0u;
     Sniper2_BulletTrail_Manager::s_afPFXAge[uIndex] = 0.0f;
+
     return uIndex;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x016DBE00
 // Sniper2_BulletTrail_Manager::ConvertNodesToPositions
 unsigned int Sniper2_BulletTrail_Manager::ConvertNodesToPositions(const Sniper2_BulletPathNode *pxPath, unsigned int uPoints, Asura_Vector_3 *pxPositions)
 {
     unsigned int uRicochetPoint = uPoints;
+
     for (unsigned int u = 0u; u < uPoints; u = u + 1) {
+
         pxPositions[u] = pxPath[u].m_xPos;
         if (pxPath[u].m_eType == 4) {
+
             uRicochetPoint = u;
         }
     }
     return uRicochetPoint;
 }
-
-
-
 
 
 
@@ -169,10 +169,10 @@ void Sniper2_BulletTrail_Manager::AddNewTrail(const Asura_Vector_3 &xDirection, 
 // Sniper2_BulletTrail_Manager::Update
 void Sniper2_BulletTrail_Manager::Update()
 {
-    unsigned int i;
     Sniper2_BulletTrail_Manager::CleanUnusedPFX(false);
-    i = 0u;
-    for (; i < 100u; i = i + 1) {
+
+    for (unsigned int i = 0u; i < 100u; ++i) {
+
         if (Asura_PFX_System::DoesEffectExist(Sniper2_BulletTrail_Manager::s_auBulletPFXID[i])) {
             Sniper2_BulletTrail_Manager::s_afPFXAge[i] = Asura_Timers::GetGameTimeScale() + Sniper2_BulletTrail_Manager::s_afPFXAge[i];
         }
@@ -182,10 +182,10 @@ void Sniper2_BulletTrail_Manager::Update()
 // Sniper2_BulletTrail_Manager::CleanUnusedPFX
 void Sniper2_BulletTrail_Manager::CleanUnusedPFX(bool bClearAll)
 {
-    unsigned int i;
-    i = 0u;
-    for (; i < 100u; i = i + 1) {
+    for (unsigned int i = 0u; i < 100u; ++i) {
+
         if (!Asura_PFX_System::DoesEffectExist(Sniper2_BulletTrail_Manager::s_auBulletPFXID[i])) {
+
             Sniper2_BulletTrail_Manager::s_auBulletPFXID[i] = 0u;
             Sniper2_BulletTrail_Manager::s_auBulletPFXID[i] = 0u;
             Sniper2_BulletTrail_Manager::s_afPFXAge[i] = 0.0f;
@@ -218,9 +218,9 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::AddConsoleCmdsAndVars()
 // Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData::Sniper2_RangedWeapon_ClientData
 Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData::Sniper2_RangedWeapon_ClientData(const Asura_Blueprint *pxBlueprint)
 {
-    unsigned int u;
-    u = 0u;
-    for (; u < 19u; u = u + 1) {
+    for (unsigned int u = 0u; u < 19u; ++u) {
+
+
         m_auSoundEventHash[u] = 0u;
         m_auSoundEventHashDirect[u] = 0u;
         m_auAnimHash[u] = 0u;
@@ -349,21 +349,21 @@ Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientEffectsHan
     if (m_pxClientData == NULL) {
 
         m_pxClientData = new Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData(xParentWeapon.GetBlueprint());
+
         Sniper2_RangedWeapon_ClientEffectsHandler::s_xClientDataTree.AddObject(m_pxClientData);
     }
 
     for (unsigned int uEffectItr = 0u; uEffectItr < 19u; uEffectItr = uEffectItr + 1) {
+
         Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffectItr = static_cast<Sniper2_RangedWeapon_ClientEffectsHandler::EffectType>(uEffectItr);
         m_aiSoundHandles[eEffectItr] = -1;
     }
 }
 
-
-
 // match: 0x016DCCC0
-Sniper2_RangedWeapon_ClientEffectsHandler::~Sniper2_RangedWeapon_ClientEffectsHandler() { StopSound(EFFECT_ANY); }
-
-
+Sniper2_RangedWeapon_ClientEffectsHandler::~Sniper2_RangedWeapon_ClientEffectsHandler() {
+    StopSound(EFFECT_ANY);
+}
 // match: 0x016DCD20
 void Sniper2_RangedWeapon_ClientEffectsHandler::PlaySound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect, float fVolumeScale)
 {
@@ -449,47 +449,46 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::PlaySound(Sniper2_RangedWeapon_C
 
 
 
-
 // match: 0x016DD070
 // Sniper2_RangedWeapon_ClientEffectsHandler::StopSound
 void Sniper2_RangedWeapon_ClientEffectsHandler::StopSound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect)
 {
     if (eEffect == EFFECT_ANY) {
+
         for (unsigned int uItr = 0u; uItr < 19u; uItr = uItr + 1) {
+
             if (m_aiSoundHandles[uItr] != -1) {
+
                 Asura_Sound_Event_System::Stop(m_aiSoundHandles[uItr], -1.0f, true);
                 m_aiSoundHandles[uItr] = -1;
             }
         }
+
         return;
     }
+
     Asura_Sound_Event_System::Stop(m_aiSoundHandles[eEffect], -1.0f, true);
     m_aiSoundHandles[eEffect] = -1;
 }
-
-
-
-
-
 // match: 0x016DD170
 // Sniper2_RangedWeapon_ClientEffectsHandler::IsSoundPlaying
 bool Sniper2_RangedWeapon_ClientEffectsHandler::IsSoundPlaying(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect) const
 {
-    unsigned int uItr;
     if (eEffect == EFFECT_ANY) {
-        uItr = 0u;
-        for (; uItr < 19u; uItr = uItr + 1) {
-            if (m_aiSoundHandles[uItr] != -1) {
-                if (Asura_Sound_Event_System::IsPlaying(m_aiSoundHandles[uItr])) {
-                    return true;
-                }
+
+        for (unsigned int uItr = 0u; uItr < 19u; ++uItr) {
+
+            if (m_aiSoundHandles[uItr] != -1 && Asura_Sound_Event_System::IsPlaying(m_aiSoundHandles[uItr])) {
+
+                return true;
             }
         }
+
         return false;
     }
+
     return (m_aiSoundHandles[eEffect] != -1) && Asura_Sound_Event_System::IsPlaying(m_aiSoundHandles[eEffect]);
 } // pdbx: the closing brace's line entry is line 491
-
 // match: 0x016DD270
 // Sniper2_RangedWeapon_ClientEffectsHandler::UpdateSound
 void Sniper2_RangedWeapon_ClientEffectsHandler::UpdateSound(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect)
@@ -504,6 +503,7 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::UpdateSound(Sniper2_RangedWeapon
     }
     Asura_Sound_Event_System::UpdatePosition(m_aiSoundHandles[eEffect], xPosition);
 }
+
 
 
 // match: 0x016DD390
@@ -615,11 +615,11 @@ bool Sniper2_RangedWeapon_ClientEffectsHandler::IsActorAnimPlaying(Sniper2_Range
             }
             if (m_uActorAnimControllerHash != 0u) {
                 const Asura_AnimationController_Animation *pxAACA = pxAnim->GetControllerAnimationFromHash(m_uActorAnimControllerHash);
-                if (pxAACA != NULL) {
-                    if (eEffect == EFFECT_ANY || uActorAnim == pxAACA->GetAnimationHash()) {
-                        bPlaying = !pxAACA->IsFinished();
-                    }
+                if (pxAACA != NULL && (eEffect == EFFECT_ANY || uActorAnim == pxAACA->GetAnimationHash())) {
+                    bPlaying = !pxAACA->IsFinished();
                 }
+
+
             }
         }
     }
@@ -775,11 +775,11 @@ bool Sniper2_RangedWeapon_ClientEffectsHandler::IsWeaponAnimPlaying(Sniper2_Rang
         }
         if (m_uWeaponAnimControllerHash != 0u) {
             const Asura_AnimationController_Animation *pxAACA = pxWeaponAnim->GetControllerAnimationFromHash(m_uWeaponAnimControllerHash);
-            if (pxAACA != NULL) {
-                if (eEffect == EFFECT_ANY || uWeaponAnim == pxAACA->GetAnimationHash()) {
-                    bPlaying = !pxAACA->IsFinished();
-                }
+            if (pxAACA != NULL && (eEffect == EFFECT_ANY || uWeaponAnim == pxAACA->GetAnimationHash())) {
+                bPlaying = !pxAACA->IsFinished();
             }
+
+
         }
     }
     return bPlaying;
@@ -807,12 +807,12 @@ unsigned int Sniper2_RangedWeapon_ClientEffectsHandler::GetWeaponAnimFlagsForLas
 // Sniper2_RangedWeapon_ClientEffectsHandler::GetWeaponAnimDuration
 float Sniper2_RangedWeapon_ClientEffectsHandler::GetWeaponAnimDuration(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect) const
 {
-    unsigned int uHash;
-    const Asura_Hierarchy_Anim *pxAnim;
-    uHash = GetWeaponAnimForEffectType(eEffect);
+    unsigned int uHash = GetWeaponAnimForEffectType(eEffect);
     if (uHash != 0u) {
-        pxAnim = Asura_Animation_System::GetAnimByHash(uHash);
+
+        const Asura_Hierarchy_Anim *pxAnim = Asura_Animation_System::GetAnimByHash(uHash);
         if (pxAnim != NULL) {
+
             return pxAnim->GetDuration();
         }
     }
@@ -822,34 +822,34 @@ float Sniper2_RangedWeapon_ClientEffectsHandler::GetWeaponAnimDuration(Sniper2_R
 // Sniper2_RangedWeapon_ClientEffectsHandler::PlayEffect
 void Sniper2_RangedWeapon_ClientEffectsHandler::PlayEffect(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect)
 {
-    float fVolumeScale;
-    Sniper2_Player *pxPlayer;
     if (eEffect != EFFECT_ZOOM_IN && eEffect != EFFECT_ZOOM_OUT) {
         PlayActorAnim(eEffect, 0.0f);
         PlayWeaponAnim(eEffect);
     }
-    fVolumeScale = 1.0f;
-    if (m_xParentWeapon.GetParentSystem().GetParentClient()) {
-        if (m_xParentWeapon.GetParentSystem().GetParentClient()->IsLocalPlayer()) {
-            pxPlayer = Sniper2_Game_Core::GetPlayer();
-            if (pxPlayer != NULL) {
-                if (pxPlayer->IsBulletCamActive()) {
-                    fVolumeScale = 0.0f;
-                }
-            }
+    float fVolumeScale = 1.0f;
+
+
+    if (m_xParentWeapon.GetParentSystem().GetParentClient() && m_xParentWeapon.GetParentSystem().GetParentClient()->IsLocalPlayer()) {
+
+        Sniper2_Player *pxPlayer = Sniper2_Game_Core::GetPlayer();
+        if (pxPlayer != NULL && pxPlayer->IsBulletCamActive()) {
+
+            fVolumeScale = 0.0f;
         }
     }
+
+
     PlaySound(eEffect, fVolumeScale);
 } // pdbx: the closing brace's line entry is line 843
 // match: 0x016DE5E0
 // Sniper2_RangedWeapon_ClientEffectsHandler::StopEffect
 void Sniper2_RangedWeapon_ClientEffectsHandler::StopEffect(const bool bInstant)
 {
-    if (IsEffectPlaying(EFFECT_FIRE_LOOP)) {
-        if (IsSoundPlaying(EFFECT_FIRE_LOOP)) {
-            StopSound(EFFECT_FIRE_LOOP);
-        }
+    if (IsEffectPlaying(EFFECT_FIRE_LOOP) && IsSoundPlaying(EFFECT_FIRE_LOOP)) {
+        StopSound(EFFECT_FIRE_LOOP);
     }
+
+
     StopActorAnim(bInstant);
     StopWeaponAnim(bInstant);
     StopCameraShake();
@@ -886,18 +886,18 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::DoRecoilCameraShake(unsigned int
     if (uCameraShakeHash != 0u) {
         if (!m_xParentWeapon.IsFullAuto()) {
             Asura_Shake_System::StartShake(uCameraShakeHash, uPlayerGuid);
-            return;
         }
-        if (m_iShakeHandle == -1) {
-            m_iShakeHandle = Asura_Shake_System::StartShake(uCameraShakeHash, uPlayerGuid);
-        }
-        const unsigned int uCameraShakeOnlyHash = m_pxClientData->m_uCameraShakeOnlyHash;
-        if (uCameraShakeOnlyHash != 0u) {
-            Asura_Shake_System::StartShake(uCameraShakeOnlyHash, uPlayerGuid);
+        else {
+            if (m_iShakeHandle == -1) {
+                m_iShakeHandle = Asura_Shake_System::StartShake(uCameraShakeHash, uPlayerGuid);
+            }
+            const unsigned int uCameraShakeOnlyHash = m_pxClientData->m_uCameraShakeOnlyHash;
+            if (uCameraShakeOnlyHash != 0u) {
+                Asura_Shake_System::StartShake(uCameraShakeOnlyHash, uPlayerGuid);
+            }
         }
     }
 }
-
 
 
 
@@ -940,11 +940,11 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::PlayPFXOnMarker(unsigned int uPF
             return;
         }
         unsigned short uPFXFlags = 15;
-        if (m_xParentWeapon.GetParentSystem().GetParentClient()) {
-            if (m_xParentWeapon.GetParentSystem().GetParentClient()->IsLocalPlayer()) {
-                uPFXFlags = static_cast<unsigned short>(uPFXFlags | 1024);
-            }
+        if (m_xParentWeapon.GetParentSystem().GetParentClient() && m_xParentWeapon.GetParentSystem().GetParentClient()->IsLocalPlayer()) {
+            uPFXFlags = static_cast<unsigned short>(uPFXFlags | 1024);
         }
+
+
         unsigned int uPFXEffectID = 0u;
         if (fStart == 0.0f && fEnd == 1.0f) {
             uPFXEffectID = Asura_PFX_Effect::Create(xPosition, xOrientation, uPFXHash, NULL, uPFXFlags, m_uOwnerGuid, NULL);
@@ -967,21 +967,21 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::PlayPFXOnMarker(unsigned int uPF
             Asura_AnimationAttachment *pxAttachment = new Asura_AnimationAttachment_PFX(uPFXEffectID, true);
             pxAttachment->LinkAttachment(pxWeaponAnim, uMarkerHash, true);
         }
-        return;
     }
-    Sniper2_ClientEntity_PhysicalObject *pxClientOwner = m_xParentWeapon.GetParentSystem().GetParentClient();
-    if (pxClientOwner != NULL && !pxClientOwner->GetMarkerLocationFromHash(uMarkerHash, &xPosition, &xOrientation, true, -1, false)) {
-        return;
-    }
-    unsigned short uPFXFlags = 15;
-    if (m_xParentWeapon.GetParentSystem().GetParentClient()) {
-        if (m_xParentWeapon.GetParentSystem().GetParentClient()->IsLocalPlayer()) {
+    else {
+        Sniper2_ClientEntity_PhysicalObject *pxClientOwner = m_xParentWeapon.GetParentSystem().GetParentClient();
+        if (pxClientOwner != NULL) {
+            if (!pxClientOwner->GetMarkerLocationFromHash(uMarkerHash, &xPosition, &xOrientation, true, -1, false)) {
+                return;
+            }
+        }
+        unsigned short uPFXFlags = 15;
+        if (m_xParentWeapon.GetParentSystem().GetParentClient() && m_xParentWeapon.GetParentSystem().GetParentClient()->IsLocalPlayer()) {
             uPFXFlags = static_cast<unsigned short>(uPFXFlags | 1024);
         }
+        Asura_PFX_Effect::Create(xPosition, xOrientation, uPFXHash, NULL, uPFXFlags, m_uOwnerGuid, NULL);
     }
-    Asura_PFX_Effect::Create(xPosition, xOrientation, uPFXHash, NULL, uPFXFlags, m_uOwnerGuid, NULL);
 }
-
 
 
 
@@ -1320,11 +1320,11 @@ static float dbg_fImpulseOffset = 0.0199999996f;
 // Sniper2_RangedWeapon_ClientEffectsHandler::DoWeaponRecoilGrunt
 void Sniper2_RangedWeapon_ClientEffectsHandler::DoWeaponRecoilGrunt(float fWeaponRecoilStrength)
 {
-    Sniper2_ClientEntity_Actor *pxOwner;
-    Sniper2_ClientEntity_Turret *pxTurret;
-    pxOwner = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+    Sniper2_ClientEntity_Actor *pxOwner = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
     if (pxOwner == NULL) {
-        pxTurret = Sniper2_ClientEntity_Turret::FindEntity(m_uOwnerGuid);
+
+
+        Sniper2_ClientEntity_Turret *pxTurret = Sniper2_ClientEntity_Turret::FindEntity(m_uOwnerGuid);
         pxOwner = (pxTurret != NULL) ? Sniper2_ClientEntity_Actor::FindEntity(pxTurret->GetOccupierGuid()) : NULL;
     }
     if (pxOwner != NULL) {
@@ -1343,6 +1343,8 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::DoWeaponRecoilGrunt(float fWeapo
     }
 } // pdbx: the closing brace's line entry is line 1348
 
+
+
 // match: 0x016E0180
 // Sniper2_RangedWeapon_ClientEffectsHandler::StopCameraShake
 void Sniper2_RangedWeapon_ClientEffectsHandler::StopCameraShake()
@@ -1356,8 +1358,6 @@ void Sniper2_RangedWeapon_ClientEffectsHandler::StopCameraShake()
 static float dbg_fEphemeronDefaultVerticalFOV = Asura_Maths::DegToRad(46.7000008f); // dynamic initializer 0x018F1870
 
 
-
-
 // match: 0x016E01F0
 // Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter
 Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter(unsigned int uSkinHash, unsigned int uMaxItems, unsigned int uOwnerGuid, bool bSphereStack)
@@ -1368,33 +1368,39 @@ Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter(unsigned int uSkinHash, uns
     , m_uMaxNumItems(uMaxItems)
     , m_uMaxImpactsForSound(3u)
     , m_uSoundEventHash(0u)
+    , m_fMaxTime(dbg_fEphemeronDefaultLifetime)
+    , m_fFOVScaledVisibleDistanceFromCam(dbg_fEphemeronDefaultVisibleDistance * dbg_fEphemeronDefaultVerticalFOV)
+    , m_fYOffset(0.0f)
 {
-    m_fMaxTime = dbg_fEphemeronDefaultLifetime;
-    m_fFOVScaledVisibleDistanceFromCam = dbg_fEphemeronDefaultVisibleDistance * dbg_fEphemeronDefaultVerticalFOV;
-    m_fYOffset = 0.0f;
     m_pxItems = new Item[m_uMaxNumItems];
     m_ppxAnimations = new Asura_Animation *[m_uMaxNumItems];
     for (unsigned int u = 0u; u < m_uMaxNumItems; u = u + 1) {
 
         m_ppxAnimations[u] = new Asura_Animation(uSkinHash);
+
         m_pxItems[u].m_fTimer = 0.0f;
         m_pxItems[u].m_uNumImpacts = 0u;
         m_pxItems[u].m_pxDynamicObject = NULL;
     }
 }
-
 // match: 0x016E04F0
 // Sniper2_Ephemeron_Emitter::~Sniper2_Ephemeron_Emitter
 Sniper2_Ephemeron_Emitter::~Sniper2_Ephemeron_Emitter() {
     for (unsigned int u = 0u; u < m_uMaxNumItems; u = u + 1) {
+
         if (m_pxItems[u].m_pxDynamicObject != NULL) {
+
             Asura_Physics_Object::Destroy(m_pxItems[u].m_pxDynamicObject);
         }
         delete m_ppxAnimations[u];
     }
+
     delete[] m_pxItems;
     delete[] m_ppxAnimations;
 }
+
+
+
 // match: 0x016E0660
 // Sniper2_Ephemeron_Emitter::Render
 void Sniper2_Ephemeron_Emitter::Render()
@@ -1435,22 +1441,26 @@ void Sniper2_Ephemeron_Emitter::Render()
 
 
 
+
+
 // match: 0x016E09C0
 // Sniper2_Ephemeron_Emitter::Launch
 void Sniper2_Ephemeron_Emitter::Launch(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xVelocity)
 {
-    bool bWithinRange = false;
-    const Sniper2_ClientEntity_Actor *pxPlayerClient = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Game_Core::GetPlayer()->GetPuppetGuid());
-    const Sniper2_ClientEntity_PhysicalObject *pxOwner = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uOwnerGuid, true);
-    if (pxPlayerClient != NULL && pxPlayerClient->GetActorCamera() && pxOwner != NULL) {
-        Asura_Vector_3 xOwnerToCam = pxPlayerClient->GetActorCamera()->GetCameraPosition() - pxOwner->GetCurrentPosition();
-        float fFOVScaledDistance = xOwnerToCam.Magnitude() * pxPlayerClient->GetActorCamera()->GetCameraFOV();
-        if (m_fFOVScaledVisibleDistanceFromCam >= fFOVScaledDistance) {
-            bWithinRange = true;
+    {
+        bool bWithinRange = false;
+        const Sniper2_ClientEntity_Actor *pxPlayerClient = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Game_Core::GetPlayer()->GetPuppetGuid());
+        const Sniper2_ClientEntity_PhysicalObject *pxOwner = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uOwnerGuid, true);
+        if (pxPlayerClient != NULL && pxPlayerClient->GetActorCamera() && pxOwner != NULL) {
+            Asura_Vector_3 xOwnerToCam = pxPlayerClient->GetActorCamera()->GetCameraPosition() - pxOwner->GetCurrentPosition();
+            float fFOVScaledDistance = xOwnerToCam.Magnitude() * pxPlayerClient->GetActorCamera()->GetCameraFOV();
+            if (m_fFOVScaledVisibleDistanceFromCam >= fFOVScaledDistance) {
+                bWithinRange = true;
+            }
         }
-    }
-    if (!bWithinRange) {
-        return;
+        if (!bWithinRange) {
+            return;
+        }
     }
     if (m_pxItems[m_uNextIndex].m_pxDynamicObject == NULL) {
         m_pxItems[m_uNextIndex].m_pxDynamicObject = Asura_Physics_Object::Create(static_cast<ASURA_PHYSICS_OBJECT_TYPE>(2));
@@ -1500,8 +1510,6 @@ void Sniper2_Ephemeron_Emitter::Launch(const Asura_Vector_3 &xPosition, const As
         m_uNextIndex = 0u;
     }
 }
-
-
 
 
 

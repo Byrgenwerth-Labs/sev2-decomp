@@ -33,9 +33,9 @@ Asura_Animation_IK_Template::Asura_Animation_IK_Template(const char *szName)
     m_uHashID = Asura_GetHashID(szName);
     Asura_Animation_IK_Template_System::AddTemplateToTree(*this);
 }
+
 // match: 0x00BDD070
-Asura_Animation_IK_Template::~Asura_Animation_IK_Template()
-{
+Asura_Animation_IK_Template::~Asura_Animation_IK_Template() {
     for (unsigned int i = 0; i < m_uNumIKChains; i++) {
         delete m_ppxIKChains[i];
     }

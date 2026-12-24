@@ -150,13 +150,13 @@ Asura_Network_Buffer::Asura_Network_Buffer() : m_pxIndexTree(new Asura_HashTree)
     m_fPeakBufferUsage = 0.0f;
 } // pdbx: the closing brace's line entry is line 153
 
+
 // match: 0x010694C0
 Asura_Network_Buffer::~Asura_Network_Buffer()
 {
     Reset();
     delete m_pxIndexTree;
 } // pdbx: the closing brace's line entry is line 159
-
 // match: 0x01069890
 void Asura_Network_Buffer::Reset()
 {
@@ -172,75 +172,75 @@ void Asura_Network_Buffer::Reset()
     m_fCurrentBufferUsage = 0.0f;
     m_fPeakBufferUsage = 0.0f;
 } // pdbx: the closing brace's line entry is line 175
+
 // match: 0x01069BF0
-// stop: incomplete: unrec float check and buffer entry field stores in AddMessage
 bool Asura_Network_Buffer::AddMessage(unsigned int uSendTime, char *pcMessage, unsigned int uMessageLength)
 {
-    // pdbx: partial lift (8 of 206 instructions unrecognised)
-    unsigned short usSN;
-    int iIndex;
-    static unsigned char ucIgnore;
     ASURA_ASSERT(pcMessage && uMessageLength, "No message.");
-    if (pcMessage != NULL) {
-        if (uMessageLength == 0u) {
-            return false;
-        }
-        ASURA_ASSERT(m_uTotalMessageSize + uMessageLength <= ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT, "outgoing network buffer overflow");
-        if (m_uTotalMessageSize + uMessageLength > 16384u) {
-            ASURA_OUTPUT_TO_DEBUGGER("outgoing buffer: out of memory ( %u + %u > %u )\n", m_uTotalMessageSize, uMessageLength, 16384);
-            PrintContentsToDebugger();
-            return false;
-        }
-        // unrec +0x0146: fxch st(1)
-        // unrec +0x0148: fcompi st(1)
-        // unrec +0x014A: fstp st(0)
-        // unrec +0x014C: jbe 0x1069d4f
-        ASURA_OUTPUT_TO_DEBUGGER("outgoing buffer: message is dangerously large ( %d ) could cause client disconnection. Consider increasing ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT.\n", uMessageLength);
-        ASURA_ASSERT(m_uNumberOfMessages < ASURA_NETWORK_BUFFER_MAX_MESSAGES, "Too many messages");
-        if (m_uNumberOfMessages >= 128u) {
+    if (!pcMessage || !uMessageLength) {
 
-
-
-
-            ASURA_OUTPUT_TO_DEBUGGER("outgoing buffer: too many messages\n");
-            return false;
-        }
-
-        usSN = *pcMessage;
-
-        if (m_pxIndexTree->FindNodeIndexByHash(usSN, true, iIndex)) {
-
-            ASURA_ASSERT(0, "Message already exists in buffer");
-            return false;
-        }
-        ASURA_ASSERT(iIndex >= 0 && iIndex < int(ASURA_NETWORK_BUFFER_MAX_MESSAGES), "Index out of range");
-        // unrec +0x02AE: mov dword ptr [ecx + eax + 4], edx
-        // unrec +0x02BE: mov dword ptr [ecx + eax + 8], edx
-        // unrec +0x02CE: mov dword ptr [ecx + eax + 0xc], edx
-
-        // unrec +0x02E1: mov word ptr [ecx + eax + 0x10], dx
-
-        m_uNumberOfMessages = m_uNumberOfMessages + 1;
-        m_uTotalMessageSize = m_uTotalMessageSize + uMessageLength;
-
-        CalculateBufferUsage();
-
+        return false;
     }
+
+    ASURA_ASSERT(m_uTotalMessageSize + uMessageLength <= ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT, "outgoing network buffer overflow");
+    if (m_uTotalMessageSize + uMessageLength > ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT) {
+
+        ASURA_OUTPUT_TO_DEBUGGER("outgoing buffer: out of memory ( %u + %u > %u )\n", m_uTotalMessageSize, uMessageLength, ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT);
+
+
+        PrintContentsToDebugger();
+
+
+        return false;
+    }
+
+    if (uMessageLength > ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT * dbg_fOutgoingBufferStateUsageThreshold) {
+
+        ASURA_OUTPUT_TO_DEBUGGER("outgoing buffer: message is dangerously large ( %d ) could cause client disconnection. Consider increasing ASURA_NETTRANSPORT_BUFFER_SIZE_LIMIT.\n", uMessageLength);
+    }
+
+    ASURA_ASSERT(m_uNumberOfMessages < ASURA_NETWORK_BUFFER_MAX_MESSAGES, "Too many messages");
+    if (m_uNumberOfMessages >= ASURA_NETWORK_BUFFER_MAX_MESSAGES) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        ASURA_OUTPUT_TO_DEBUGGER("outgoing buffer: too many messages\n");
+        return false;
+    }
+
+    const unsigned short usSN = *reinterpret_cast<const unsigned short *>(pcMessage); // RULE-EXCEPTION: R4, a message starts with its sequence number
+    int iIndex;
+    if (m_pxIndexTree->FindNodeIndexByHash(usSN, true, iIndex)) {
+
+        ASURA_ASSERT(0, "Message already exists in buffer");
+        return false;
+    }
+    ASURA_ASSERT(iIndex >= 0 && iIndex < int(ASURA_NETWORK_BUFFER_MAX_MESSAGES), "Index out of range");
+    m_axMessageBuffer[iIndex].m_uSendTime = uSendTime;
+    m_axMessageBuffer[iIndex].m_pcBuffer = pcMessage;
+    m_axMessageBuffer[iIndex].m_uBufferSize = uMessageLength;
+
+    m_axMessageBuffer[iIndex].m_usSN = *reinterpret_cast<const unsigned short *>(pcMessage); // RULE-EXCEPTION: R4, a message starts with its sequence number
+
+    m_uNumberOfMessages++;
+    m_uTotalMessageSize += uMessageLength;
+
+    CalculateBufferUsage();
+
     return true;
-} // pdbx: the closing brace's line entry is line 243
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 // match: 0x0106A3D0
 void Asura_Network_Buffer::RemoveMessage(unsigned short usSN)
 {
@@ -290,53 +290,36 @@ void Asura_Network_Buffer::CheckIntegrity() const
     }
 } // pdbx: the closing brace's line entry is line 292
 
+
 // match: 0x0106AB10
-// stop: incomplete: unrec header copy and debug print in PrintContentsToDebugger
 void Asura_Network_Buffer::PrintContentsToDebugger() const
 {
-    // pdbx: partial lift (19 of 117 instructions unrecognised)
-    unsigned int i;
-    Asura_MessageHeader xHeader;
-    const char *szDesc;
-    const unsigned char *pucData;
-    const unsigned char *pucEnd;
-    const void *pUnpackedBuffer;
-    unsigned int uSizeOfPackedData;
-    Asura_MessageHeader xPackedHeader;
     ASURA_OUTPUT_TO_DEBUGGER("buffer contents:\n");
-    i = 0u;
-    for (; i < m_uNumberOfMessages; i = i + 1) {
-        // unrec +0x005D: mov edx, dword ptr [ecx + eax + 8]
-        // unrec +0x0061: add edx, 4
-        // unrec +0x0064: mov eax, dword ptr [edx]
-        // unrec +0x0066: mov dword ptr [ebp - 0x30], eax
-        // unrec +0x0069: mov ecx, dword ptr [edx + 4]
-        // unrec +0x006C: mov dword ptr [ebp - 0x2c], ecx
-        // unrec +0x006F: mov eax, dword ptr [edx + 8]
-        // unrec +0x0072: mov dword ptr [ebp - 0x28], eax
-        // unrec +0x0075: mov ecx, dword ptr [edx + 0xc]
-        // unrec +0x0078: mov dword ptr [ebp - 0x24], ecx
-        // unrec +0x007B: mov edx, dword ptr [edx + 0x10]
-        // unrec +0x007E: mov dword ptr [ebp - 0x20], edx
-        szDesc = NULL;
+    for (unsigned int i = 0; i < m_uNumberOfMessages; i++) {
+
+        Asura_MessageHeader xHeader = *reinterpret_cast<const Asura_MessageHeader *>(m_axMessageBuffer[i].m_pcBuffer + 4); // RULE-EXCEPTION: R4, wire packet buffer cast
+
+        const char *szDesc = NULL;
         Asura_Network::GetMsgIDDesc(xHeader.GetMsgID(), &szDesc);
-        // unrec +0x00A9: lea ecx, [ecx + eax + 4]
-        // unrec +0x00AD: call 0xb042f6
-        // unrec +0x00B2: push eax
-        // unrec +0x00C8: call 0xb08a95
+        ASURA_OUTPUT_TO_DEBUGGER("  -%s, size: %u, buffersize: %u\n", szDesc, xHeader.GetDataSize() + sizeof(Asura_MessageHeader), m_axMessageBuffer[i].GetBufferSize());
         if (xHeader.GetMsgID() == 154) {
-            pucData = reinterpret_cast<const unsigned char *>(m_axMessageBuffer[i].GetBuffer() + 24); // RULE-EXCEPTION: R4, wire packet buffer cast
-            pucEnd = xHeader.GetDataSize() + pucData;
+
+            const unsigned char *pucData = reinterpret_cast<const unsigned char *>(m_axMessageBuffer[i].m_pcBuffer + 24); // RULE-EXCEPTION: R4, wire packet buffer cast
+            const unsigned char *pucEnd = pucData + xHeader.GetDataSize();
+
             while (pucData < pucEnd) {
-                uSizeOfPackedData = 0u;
-                pUnpackedBuffer = Asura_MessagePacking::UnpackBufferToMessageHeader(pucData, true, xPackedHeader, uSizeOfPackedData);
+
+                Asura_MessageHeader xPackedHeader;
+                unsigned int uSizeOfPackedData = 0;
+                const void *pUnpackedBuffer = Asura_MessagePacking::UnpackBufferToMessageHeader(pucData, true, xPackedHeader, uSizeOfPackedData);
                 Asura_Network::GetMsgIDDesc(xPackedHeader.GetMsgID(), &szDesc);
-                ASURA_OUTPUT_TO_DEBUGGER("    -%s, size: %u, from: %u, classfn: %u\n", szDesc, xPackedHeader.GetDataSize() + 20, xPackedHeader.GetFromGuid(), xPackedHeader.GetEntityClassification());
-                pucData = static_cast<const unsigned char *>(pUnpackedBuffer) + xPackedHeader.GetDataSize();
+                ASURA_OUTPUT_TO_DEBUGGER("    -%s, size: %u, from: %u, classfn: %u\n", szDesc, xPackedHeader.GetDataSize() + sizeof(Asura_MessageHeader), xPackedHeader.GetFromGuid(), xPackedHeader.GetEntityClassification());
+                pucData = static_cast<const unsigned char *>(pUnpackedBuffer) + (uSizeOfPackedData ? uSizeOfPackedData : xPackedHeader.GetDataSize());
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 321
+}
+
 // match: 0x0106ADF0
 float Asura_Network_Buffer::GetPeakBufferUsage(bool bReset) const
 {
@@ -348,6 +331,7 @@ float Asura_Network_Buffer::GetPeakBufferUsage(bool bReset) const
     }
     return m_fPeakBufferUsage;
 } // pdbx: the closing brace's line entry is line 334
+
 // match: 0x0106AE70
 void Asura_Network_Buffer::CalculateBufferUsage()
 {
@@ -356,6 +340,8 @@ void Asura_Network_Buffer::CalculateBufferUsage()
     m_fCurrentBufferUsage = Asura_Maths::Max<float>(fUsageByCount, fUsageBySize);
     m_fPeakBufferUsage = Asura_Maths::Max<float>(m_fCurrentBufferUsage, m_fPeakBufferUsage);
 } // pdbx: the closing brace's line entry is line 342
+
+
 // match: 0x0106AFD0
 void Asura_NetTransport_System::Initialise()
 {
@@ -386,6 +372,20 @@ void Asura_NetTransport_System::Initialise()
     Asura_NetTransport_System::s_uInitialiseCount = 1u;
     ASURA_OUTPUT_TO_DEBUGGER("Asura_NetTransport_System :: Initialised\n");
 } // pdbx: the closing brace's line entry is line 402
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -439,53 +439,32 @@ void Asura_NetTransport_System::Shutdown()
 
 
 
+
 // match: 0x0106B2D0
-// stop: incomplete: 4-byte SIZE diff in InitialiseGameNetworking (1104 vs 1100)
 void Asura_NetTransport_System::InitialiseGameNetworking()
 {
-    // pdbx: partial lift (9 of 253 instructions unrecognised)
-    static unsigned char ucIgnore;
-    unsigned int uMessageSize;
-    char *pcUserConnectData;
-    Asura_NetAddress xNetAddress;
-    const void *pExtraConnectData;
-    Asura_NetTransport_System::Initialise();
+    Initialise();
+
     ASURA_ASSERT(!s_pxMachineInfo, "Asura Network Transport System already initialised");
-    if (Asura_NetTransport_System::s_pxMachineInfo != NULL) {
-        return;
+    if (s_pxMachineInfo) return;
+    if (Asura_Network::IsServer() && Asura_Network::IsExternalNetworkActive()) {
+
+        s_uMaxNumberOfMachines = Asura_Network::GetMaxNumberOfMachines();
+
+    } else {
+
+        s_uMaxNumberOfMachines = 1;
     }
-    if (Asura_Network::IsServer()) {
-        if (Asura_Network::IsExternalNetworkActive()) {
-            Asura_NetTransport_System::s_uMaxNumberOfMachines = Asura_Network::GetMaxNumberOfMachines();
-        } else {
-            Asura_NetTransport_System::s_uMaxNumberOfMachines = 1u;
-        }
-        Asura_NetTransport_System::s_pxMachineInfo = new Asura_Network_MachineInfo[Asura_NetTransport_System::s_uMaxNumberOfMachines];
-        ASURA_ASSERT(s_pxSocket, "no socket, Initialise() was supposed to create it");
-        Asura_NetTransport_System::s_pxSocket->AllocateConnectionsArray(Asura_NetTransport_System::s_uMaxNumberOfMachines);
-        Asura_NetTransport_System::s_fTimeOfLastBandwidthCalculation = 0.0f;
-        Asura_NetTransport_System::s_uPeakSendBPS = 0u;
-        Asura_NetTransport_System::s_uPeakReceiveBPS = 0u;
-        Asura_NetTransport_System::s_uDirectSendBytes = 0u;
-        Asura_NetTransport_System::s_uDirectReceiveBytes = 0u;
+    s_pxMachineInfo = new Asura_Network_MachineInfo[s_uMaxNumberOfMachines];
+    ASURA_ASSERT(s_pxSocket, "no socket, Initialise() was supposed to create it");
+    s_pxSocket->AllocateConnectionsArray(s_uMaxNumberOfMachines);
 
 
-        ASURA_OUTPUT_TO_DEBUGGER("Asura_NetTransport_System :: Game Networking Initialised\n");
-        Asura_NetTransport_System::SetConnectionsTimeOutEnabled(Asura_NetTransport_System::s_bDoConnectionTimeouts);
-        Asura_NetTransport_System::SetConnectionsTimeOutLimit(Asura_NetTransport_System::s_uNetConnectionTimeOut);
-
-
-        Asura_InternetSimulation::Initialise();
-
-
-
-        if (Asura_NetTransport_System::s_uMaxNumberOfMachines > 1u) {
-
-            ASURA_ASSERT(Asura_Network::GetMaxNumberOfPlayers() > 1, "expecting more than one player");
-            Asura_NetTransport_System::s_pxLatencyDataScratch = new Asura_Network_LatencyData[Asura_Network::GetMaxNumberOfPlayers()];
-        }
-        Asura_NetTransport_System::s_uLastLatencySendTime = 0u;
-        Asura_NetTransport_System::s_uLastLatencySendMachine = 0u;
+    s_fTimeOfLastBandwidthCalculation = 0.0f;
+    s_uPeakSendBPS = 0;
+    s_uPeakReceiveBPS = 0;
+    s_uDirectSendBytes = 0;
+    s_uDirectReceiveBytes = 0;
 
 
 
@@ -494,33 +473,54 @@ void Asura_NetTransport_System::InitialiseGameNetworking()
 
 
 
-        if (Asura_Network::IsServer()) {
-            if (Asura_Network::GetNumberOfPlayers()) {
-                if (Asura_Network::IsExternalNetworkActive()) {
-                    uMessageSize = Asura_NetTransport_System::GetSizeOfConnectData();
-                    pcUserConnectData = new char[uMessageSize];
-                    if (pcUserConnectData != NULL) {
-                        const unsigned int uFirstLocalGUID = Asura_Network::GetClientID();
-                        Asura_NetTransport_System::FillOutConnectData(pcUserConnectData);
-                        pExtraConnectData = pcUserConnectData + 64;
+    ASURA_OUTPUT_TO_DEBUGGER("Asura_NetTransport_System :: Game Networking Initialised\n");
+    SetConnectionsTimeOutEnabled(s_bDoConnectionTimeouts);
+    SetConnectionsTimeOutLimit(s_uNetConnectionTimeOut);
 
-                        xNetAddress = 0;
-                        Asura_NetTransport_System::Project_ProcessConnection(xNetAddress, 0, uFirstLocalGUID, pExtraConnectData);
-                        if (Asura_Lobby_System::IsInitialised()) {
-                            ASURA_ASSERT(Asura_Network::GetNumberOfPlayers() == 1, "Asura_Lobby does not currently support mutiple local players");
-                            Asura_Lobby_System::SetLocalPlayerGuid(uFirstLocalGUID);
-                        }
-                    }
-                    delete[] pcUserConnectData;
-                }
+
+    Asura_InternetSimulation::Initialise();
+
+
+
+    if (s_uMaxNumberOfMachines > 1) {
+
+        ASURA_ASSERT(Asura_Network::GetMaxNumberOfPlayers() > 1, "expecting more than one player");
+        s_pxLatencyDataScratch = new Asura_Network_LatencyData[Asura_Network::GetMaxNumberOfPlayers()];
+    }
+    s_uLastLatencySendTime = 0;
+    s_uLastLatencySendMachine = 0;
+
+
+
+
+
+
+
+
+    if (Asura_Network::IsServer() && Asura_Network::GetNumberOfPlayers() && Asura_Network::IsExternalNetworkActive()) {
+
+        unsigned int uMessageSize = GetSizeOfConnectData();
+        char *pcUserConnectData = new char[uMessageSize];
+        if (pcUserConnectData != NULL) {
+
+            const unsigned int uFirstLocalGUID = Asura_Network::GetClientID();
+            FillOutConnectData(pcUserConnectData);
+            const void *pExtraConnectData = pcUserConnectData + 64;
+            Asura_NetAddress xNetAddress;
+            xNetAddress = 0;
+            Project_ProcessConnection(xNetAddress, 0, uFirstLocalGUID, pExtraConnectData);
+
+
+            if (Asura_Lobby_System::IsInitialised()) {
+
+                ASURA_ASSERT(Asura_Network::GetNumberOfPlayers() == 1, "Asura_Lobby does not currently support mutiple local players");
+                Asura_Lobby_System::SetLocalPlayerGuid(uFirstLocalGUID);
             }
         }
+
+        delete[] pcUserConnectData;
     }
-} // pdbx: the closing brace's line entry is line 523
-
-
-
-
+}
 // match: 0x0106B920
 void Asura_NetTransport_System::ShutdownGameNetworking()
 {
@@ -1186,78 +1186,78 @@ void Asura_NetTransport_System::StartGame()
 
 
 
+
 // match: 0x0106DAE0
-// stop: incomplete: 4-byte SIZE diff in ProcessMachineConnection (711 vs 715)
 void Asura_NetTransport_System::ProcessMachineConnection(Asura_NetConnection *pxConnection, const Asura_Network_ConnectData *pxConnectData, unsigned int uPing, const void *pExtraConnectData)
 {
-    // pdbx: partial lift (11 of 180 instructions unrecognised)
-    int iMachineHandle;
+
     const unsigned short usNumPlayers = pxConnectData->m_usNBONumPlayers;
-    unsigned int u;
-    Asura_Lobby_GameConnectData xLobbyData;
-    unsigned int uClientGuid;
-    Asura_MsgData_ValidClientGuid *pxData;
-    Asura_Message *pxMessage;
-    iMachineHandle = Asura_Network::AddMachineToGame(usNumPlayers);
+    int iMachineHandle = Asura_Network::AddMachineToGame(usNumPlayers);
+
     ASURA_ASSERT(iMachineHandle != ASURA_INVALID_HANDLE, "Too many machines! Should have been stopped before now!");
     ASURA_ASSERT(static_cast<u_int>(iMachineHandle) < s_uMaxNumberOfMachines, "too many machines");
-    Asura_NetTransport_System::s_pxMachineInfo[iMachineHandle].SetConnectionHandle(pxConnection);
-    Asura_NetTransport_System::s_pxMachineInfo[iMachineHandle].InitPing(uPing);
-    u = 0u;
-    for (; u < usNumPlayers; u = u + 1) {
-        uClientGuid = 999u;
-        xLobbyData.m_xPlayerID.m_xSteamID.m_uSteamID = pxConnectData->m_xNBOLobbyData.m_xPlayerID.m_xSteamID.m_uSteamID;
+
+    s_pxMachineInfo[iMachineHandle].SetConnectionHandle(pxConnection);
+    s_pxMachineInfo[iMachineHandle].InitPing(uPing);
+
+
+    for (unsigned int u = 0; u < usNumPlayers; u++) {
+
+
+        unsigned int uClientGuid = ASURA_GUID_UNREGISTERED;
+
+        Asura_Lobby_GameConnectData xLobbyData;
+        xLobbyData = pxConnectData->m_xNBOLobbyData;
         xLobbyData.ChangeByteOrder();
+
+
+
+
+
         if (Asura_Lobby_System::IsMigratingGame()) {
+
             uClientGuid = Asura_Lobby_System::GetPlayerGuid(xLobbyData);
             ASURA_ASSERT(uClientGuid > ASURA_GUID_UNREGISTERED, "Connecting player not migrating?");
         }
-        if (uClientGuid == 999u) {
+
+
+        if (uClientGuid == ASURA_GUID_UNREGISTERED) {
 
             uClientGuid = Asura_Network::GetNewClientGuid(iMachineHandle);
         }
 
         Asura_Network::AddPlayerToMachine(uClientGuid, iMachineHandle);
 
-        pxMessage = Asura_Network::CreateMessage(157, 4u, 0, NULL);
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(157, 4, 0, NULL);
 
 
-        pxData = static_cast<Asura_MsgData_ValidClientGuid *>(pxMessage->GetData());
+        Asura_MsgData_ValidClientGuid *pxData = static_cast<Asura_MsgData_ValidClientGuid *>(pxMessage->GetData());
 
         pxData->Guid = uClientGuid;
 
-        pxMessage->To = 11u;
+        pxMessage->To = 11;
         pxMessage->From = uClientGuid;
         pxMessage->UseGuaranteedDelivery();
 
         Asura_Network::Send(pxMessage, true, true);
 
-        Asura_NetTransport_System::Project_ProcessConnection(pxConnection->GetAddress(), pxConnection->GetPort(), uClientGuid, pExtraConnectData);
+        Project_ProcessConnection(pxConnection->GetAddress(), pxConnection->GetPort(), uClientGuid, pExtraConnectData);
+
+
         if (Asura_Lobby_System::IsInitialised()) {
+
             Asura_Lobby_System::SetPlayerGuid(xLobbyData, uClientGuid);
         }
-
     }
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x0106DEE0
@@ -1836,11 +1836,11 @@ void Asura_NetTransport_System::SendLatenciesToClients()
     }
 
 }
-
 // match: 0x0106FE10
 bool Asura_NetTransport_System::SendMessageToAddress(const void *pMessage, int iLength, Asura_NetAddress xAddress, bool bEncrypted)
 {
     return SendMessageToAddressAndPort(pMessage, iLength, xAddress, s_usPort, bEncrypted); }
+
 
 // match: 0x0106FEA0
 bool Asura_NetTransport_System::SendMessageToAddressAndPort(const void *pMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort, bool bEncrypted) {
@@ -2178,50 +2178,3 @@ void Asura_Network_MachineInfo::ResetPacketLossStats()
 //   0x01BCE3B8  Asura_NetTransport_System::ClientConnectionState Asura_NetTransport_System::s_eClientConnectionState;
 //   0x01BCE3BC  int Asura_NetTransport_System::s_iPacketHeaderSize;
 
-// pdbx: functions the PDB places in Asura_NetTransport_System.obj whose lines are in other files (or that have none):
-//   0x0106A360  Asura_HashTree_Node::Asura_HashTree_Node  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:35
-//   0x01069450  Asura_HashTree::Asura_HashTree  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:62
-//   0x010696C0  Asura_HashTree::~Asura_HashTree  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:81
-//   0x01069B70  Asura_HashTree::Reset  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:89
-//   0x0106A030  Asura_HashTree::FindNodeIndexByHash  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:125
-//   0x0106A540  Asura_HashTree::DeleteNodeByHash  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:187
-//   0x01069780  Asura_HashTree::FreeAll  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:283
-//   0x010697E0  Asura_HashTree::FreeAllRecursive  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:288
-//   0x0106A5F0  Asura_HashTree::FindNodeByIndexRecursive  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:317
-//   0x0106A6B0  Asura_HashTree::DeleteNodeByHashInternal  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_hashtree.h:341
-//   0x0106C5B0  Asura_DebugText::IncrementDefaultTextY  c:\sourcecode\asura_root\asura\independent\debugging\asura_debugtext.h:83
-//   0x0106C3F0  Asura_InternetSimulation::GetSettings  c:\sourcecode\asura_root\asura\independent\network\asura_internetsimulation.h:62
-//   0x0106F0A0  Asura_MessageHeader::operator=  c:\sourcecode\asura_root\asura\independent\network\asura_messageheader.h:66
-//   0x01070EA0  Asura_NetConnection::SetMachineInfo  c:\sourcecode\asura_root\asura\independent\network\asura_netconnection.h:90
-//   0x0106EBA0  Asura_NetConnection::GetCloseReason  c:\sourcecode\asura_root\asura\independent\network\asura_netconnection.h:96
-//   0x0106C5F0  Asura_NetLinkManager::GetApproxUploadBandwidth  c:\sourcecode\asura_root\asura\independent\network\asura_netlinkmanager.h:189
-//   0x0106C630  Asura_NetLinkManager::GetApproxDownloadBandwidth  c:\sourcecode\asura_root\asura\independent\network\asura_netlinkmanager.h:190
-//   0x0106BCD0  Asura_NetSocket::Bind  c:\sourcecode\asura_root\asura\independent\network\asura_netsocket.h:52
-//   0x0106C950  Asura_NetSocket::SetListening  c:\sourcecode\asura_root\asura\independent\network\asura_netsocket.h:68
-//   0x0106BD60  Asura_NetSocket::IsConnected  c:\sourcecode\asura_root\asura\independent\network\asura_netsocket.h:69
-//   0x0106BDA0  Asura_NetSocket::GetPort  c:\sourcecode\asura_root\asura\independent\network\asura_netsocket.h:74
-//   0x010693F0  Asura_Network_Buffer_Entry::Asura_Network_Buffer_Entry  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:167
-//   0x01069580  Asura_Network_Buffer_Entry::~Asura_Network_Buffer_Entry  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:171
-//   0x010695D0  Asura_Network_Buffer_Entry::DeleteBuffer  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:175
-//   0x01069A10  Asura_Network_Buffer_Entry::RemoveEntry  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:179
-//   0x01069A70  Asura_Network_Buffer_Entry::IsValid  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:185
-//   0x0106D7D0  Asura_NetTransport_System::IsInitialised  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:299
-//   0x0106BC90  Asura_NetTransport_System::GetPort  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:374
-//   0x0106BFA0  Asura_NetTransport_System::GetNetAdapterIP  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:386
-//   0x0106B830  Asura_Network_MachineInfo::Asura_Network_MachineInfo  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:651
-//   0x0106C360  Asura_Network_MachineInfo::GetTimeOfLastPing  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:667
-//   0x0106C3A0  Asura_Network_MachineInfo::SetTimeOfLastPing  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:668
-//   0x0106DE60  Asura_Network_MachineInfo::InitPing  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:670
-//   0x0106F700  Asura_Network_MachineInfo::GetAndClearBytes  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:708
-//   0x0106D810  Asura_Network_SessionInfo::GetLastUpdateTime  c:\sourcecode\asura_root\asura\independent\network\asura_nettransport_system.h:878
-//   0x0106E660  Asura_Network::SetWaitingForConnection  c:\sourcecode\asura_root\asura\independent\network\asura_network.h:205
-//   0x0106EB60  Asura_Network::GetReasonForDisconnection  c:\sourcecode\asura_root\asura\independent\network\asura_network.h:313
-//   0x0106D750  Asura_Network_Session_System::IsInitialised  c:\sourcecode\asura_root\asura\independent\network\asura_network_session.h:165
-//   0x0106D790  Asura_Network_Session_System::SetNumberOfSessions  c:\sourcecode\asura_root\asura\independent\network\asura_network_session.h:173
-//   0x0106E820  Asura_NetPlayerID::FillWithLocalPlayer  c:\sourcecode\asura_root\asura\independent\network\asura_networkutilities.h:118
-//   0x0106E7D0  Asura_Lobby_GameConnectData::Fill  c:\sourcecode\asura_root\asura\independent\network\online\asura_lobby_types.h:73
-//   0x01071060  Asura_Maths::Max<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x01071140  Asura_Maths::Max<float>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x010710D0  Asura_Maths::Min<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:63
-//   0x0106F860  Asura_Maths::FloatToInt  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:274
-//   0x01069650  Asura_HashTree::`scalar deleting destructor'  (no line entries)

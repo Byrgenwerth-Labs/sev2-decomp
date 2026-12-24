@@ -20,7 +20,6 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    void SetNumEntries(unsigned int);
 
 
 
@@ -48,6 +47,7 @@ public:
     static bool UseStructSizeForDataSize() { return false; }
     // match: 0x00F46DE0
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return pxStaticMessage->m_usDataSize; }  // pdbx: line 49
+    void SetNumEntries(unsigned int);
 
 
 

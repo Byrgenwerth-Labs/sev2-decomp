@@ -55,6 +55,7 @@ PDB nowhere).
 | `SIZE` | our section and the target's contribution differ in size (similarity as for `DIFF`) |
 | `MISSING` | a procedure (`gproc`, `lproc`) the PDB places in the module that the object does not hold |
 | `EXTRA` | a function of the object that the PDB has nowhere (or not unambiguously) |
+| `MERGED` | an `$initializer$` pointer the PDB does not have in the module, shown to be merged into another module's copy ([below](#merged-initializer-pointers)); the detail names that copy. It is not a `MATCH`: it counts nowhere and is not spliced, but it does not keep the unit from being complete |
 | `SHARED` | a function of the object whose kept copy the PDB places in another module (header inline functions, template instances, a function defined in the wrong unit): compared against that copy, the detail gives its status; it does not count for the unit |
 | `INSTANCE` | another `MATCH` instantiation of a claimed template definition, or another module's `MATCH` copy of a claimed header `static` (not the address its `// match:` names): reported separately, and it counts (`--gate` splices it, under the code rules of the definition's body) |
 
@@ -97,8 +98,8 @@ the external and static symbols of its data sections (`.data`, `.rdata`, `.bss`,
 the data the compiler makes for the code that uses it, which the functions' referent checks cover: labels (`$SG`,
 `$LN`), string literals (`??_C@`), floating constants (`__real@`, `__xmm@`), SEH/EH tables (`__sehtable$`,
 `__ehfuncinfo$`, `__unwindtable$`, ...), function-local statics (`__LINE__Var` included; their module-scope
-`$S<n>` guard words are matched as globals) and vtables (`??_7`, `??_8`). An external symbol finds its global by
-its public, a static one by its name among the module's globals (a guard symbol `?$S<n>@?...` by `$S<n>`). Each
+`$S<n>` guard words are matched as globals; those of a dropped function: below) and vtables (`??_7`, `??_8`). An
+external symbol finds its global by its public, a static one by its name among the module's globals (a guard symbol `?$S<n>@?...` by `$S<n>`). Each
 global is compared over its type's size (`globals.tsv` `size`):
 
 - the section kind: the characteristics of our section and of the target's contribution that holds the global,
@@ -113,6 +114,38 @@ A global that has a copy in every object that includes a header (an internal-lin
 `LargeFloat`, whose name the PDB records in several modules), a function-local static's `$S<n>` guard word, and
 the compiler's `$initializer$` pointers cannot carry a `// data:` line (no definition in the unit names them, or
 the address differs per object): they count when they are `MATCH`, without one.
+
+<a id="merged-initializer-pointers"></a>
+**Merged initializer pointers.** cl puts the pointer to the dynamic initializer of a template's static
+(`X$initializer$`, in `.CRT$XCU`) in a COMDAT associated with the static's own, so the linker drops it with every copy
+of the static but the one it keeps; the initializer function stays in every module. The PDB then has the pointer in
+one module only, and every other object that has it shows an item without a counterpart. Such a pointer is `MERGED`
+when each step is shown, and stays `EXTRA`, with the step that fails in its detail, when one is not:
+
+- in the object, it is one address in a COMDAT associated with that of the static it is named after, a template's
+  static that the linker keeps any one copy of, and its relocation names that static's dynamic initializer;
+- that initializer is a function of this module and a `MATCH` in this unit;
+- the PDB has exactly one pointer of that name, a 4-byte contribution of another module, the one that also kept the
+  static, with the same characteristics, data CRC and relocation CRC as ours (the relocation CRC covers the symbol the
+  pointer names);
+- in the image, that address holds a relocated pointer to the keeping module's own initializer of the same static.
+
+A `$S<n>` guard word has no such proof and stays `EXTRA`.
+
+**Statics of a dropped function.** VC9 drops an unused static function but keeps those of its local statics that have
+an explicit initialiser (`static unsigned char ucIgnore = 0;`), and the PDB records them at module scope, without a
+procedure. In our object such a symbol is a function-local static whose function the object does not define; only
+those are paired this way (not guard words). They are taken by bare name, together with the module's local data
+records of that name that belong to no function and that no other symbol has taken:
+
+- when both sides have the same number of that name, they pair in address order. Each pair is compared by type (a
+  difference is `DIFF`), then as any global: size, section kind, bytes, referents. A record that no contribution of
+  the target holds is `DIFF`;
+- when the numbers differ, none is paired: ours are `EXTRA`, the PDB's `MISSING`.
+
+The limit: the PDB does not name the dropped function, so statics of the same name, type, size and value (the two
+`ucIgnore` of `Asura_Maths::Lerp`) are told apart by their address order only. `MATCH` says that the module has as
+many of them, alike, not which statement each came from.
 
 **The .rtc sections.** Every `-RTC1` object with code has two 4-byte sections, `.rtc$IMZ` and `.rtc$TMZ`, pointers
 to `_RTC_InitBase` and `_RTC_Shutdown`, each its own contribution in `.rdata`. Ours are found among the module's
@@ -255,7 +288,7 @@ ahead of the one the main thread is on.
 
 - **Functions.** Every function symbol of a code section (`IMAGE_SCN_CNT_CODE`; with `-ZI` each function is its
   own COMDAT) is matched to the PDB: an external by its decorated name (`publics.tsv`, then `functions.tsv`
-  `mangled`), a static by its undecorated name among the module's procedures (overloads by size). Then every
+  `mangled`), a static by its undecorated name among the module's procedures (overloads by size, then by parameter types). Then every
   `gproc`/`lproc` of the module that no symbol matched is `MISSING`.
 - **Bytes.** The object section's whole raw data is compared with the target's bytes at the function's address
   over the section's length, which must equal the contribution's size (`contrib_size`, else the procedure size):
@@ -368,6 +401,45 @@ the end of the line; another comment may stand between). Every reader takes both
 `pdbx.exe` `linecheck`, `linealign`, `stop`, `place`), and `--temp-stops` and `pdbx.exe stop` write and lift a stop at
 the end of such a line. A `// match:` comment at the end of any other line (a declaration, the last line of a longer
 definition, a line that holds more than the definition) is not an annotation.
+
+A variable's definition may carry its `// data:` at the end of its line, with a `// stop: <reason>` after the address:
+`static float dbg_fRate = 1.0f; // data: 0x<va>`. The line holds the whole definition of one variable, from its type to
+its `;`; only a `template <...>` header may stand on the line above. The comment is the first one after the code. Every
+reader takes it (`srcdef_line_data` in `sev2/srcdef.h`: `match.exe`, `--merge-check`, `rules.exe`, `pdbx.exe stop`);
+`--claim` writes no `// data:`. A `// data:` at the end of any other line is an error, never ignored: an assignment, an
+`extern`, two definitions, one line of a longer definition, an address with other words after it.
+
+A template has one global or vtable per instance. `// data:` (above the definition or at its end) and `// vtable:` take
+their addresses separated by commas:
+
+```cpp
+template <class T>
+void *(__cdecl *Asura_LinkList<T>::s_pMemSupplyFuncPtr)() = 0; // data: 0x<va>, 0x<va>
+// vtable: 0x<va>, 0x<va>
+template <class T> class Asura_StaticMessageDesc : public Asura_StaticMessageNode {
+```
+
+Each address is checked and claimed on its own: the PDB's name there must be an instance of that definition (the same
+name once template arguments are set aside), and an instance the list leaves out does not count. The list is an error on
+a definition that is not a template's, an explicit specialization (`template <>`) included; a specialization's name is
+compared with its arguments. A stop below or after a list bounds every address in it, so `pdbx.exe stop` refuses there.
+
+A UnitTest macro line, `ASURA_UNITTEST_TEST(Group, Name)` or `ASURA_UNITTEST_TEST_DERIVED(Base, Group, Name)` alone on
+its line, defines four things at once: the class `<Group><Name>Test` (its vtable), its constructor, the global
+`<Group><Name>Instance`, and the head of `<Group><Name>Test::PerformTest`, whose body follows from the next line. The
+first three take their addresses at the end of that line, in this order, each at most once and each optional:
+
+```cpp
+// match: 0x<PerformTest>
+ASURA_UNITTEST_TEST(Asura_Foo, Equality) // vtable: 0x<va> // data: 0x<instance> // match: 0x<constructor>
+{
+```
+
+A mark at the end (`// stop: <reason>`, `// pending: <rule> <reason>`) is the constructor's. PerformTest's own `// match:`
+stands above the line, its marks below it as usual. Every reader takes the same meaning from it (`srcdef_test_addrs` in
+`sev2/srcdef.h`), checks the names built from the macro's arguments against the PDB, and never moves the macro line away
+from the `{` below it; `--claim` does not write these addresses. Errors: another order, two of a kind, an `addr:`, a mark
+without the constructor's `// match:`, and several addresses at the end of any line that is not such a macro line.
 
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
 `// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), treating
@@ -669,7 +741,8 @@ target's addresses, each item that counts:
 
 - a function that is `MATCH` and claimed, or that no source can annotate: a compiler-generated function (a name with
   a backquote, `` `dynamic initializer for 'x'' ``, `` `scalar deleting destructor' ``, or no line entries: implicit
-  members) counts when `MATCH`;
+  members), or one that a header of the compiler or of the Windows SDK defines (`sqrtf`, `strchr`, by the file of its
+  PDB line entries), counts when `MATCH`;
 - an `INSTANCE`: another `MATCH` instantiation of a claimed template definition, or another module's `MATCH` copy of a
   claimed header `static` (the same name, signature, file and line), checked against the code rules of that
   definition's body;

@@ -229,9 +229,9 @@ bool Axon_Behaviour_BTA_TurnTo::GetTurnToPosition(Asura_Vector_3 &xPosition) con
         return true;
     }
 }
+
 // match: 0x018231B0
-bool Axon_Behaviour_BTA_TurnTo::GetTolerance(float &fTolerance)
-{
+bool Axon_Behaviour_BTA_TurnTo::GetTolerance(float &fTolerance) {
     if (m_fAbsoluteTolerance == LargeFloat)
     {
         Asura_Any_Type xAnyType;

@@ -70,13 +70,15 @@ public:
     bool IsActive() { return (!m_bAnimVeto && (m_fTargetLerp * m_fDistanceFade > 0.0f)) || (GetCurrentLerp() > 0.0f); }
     // match: 0x00BCFA50
     float GetCurrentLerp() { UpdateLerpTimer(); return m_fLerp * m_fDistanceFade; }
+    float GetTargetLerp() const;
+    // match: 0x00BDB2A0
+    // Asura_Animation_IK_Chain::IsRootBoneMover
+    bool IsRootBoneMover() const { return m_bRootBoneMover; }
+    void MoveEverything(const Asura_AVector3 &xPosDelta, const Asura_Quat &xRotQuat, const Asura_AVector3 &xRotCentre);
     void SetElbowHintDir(const Asura_AVector3 &vDir);
     // match: 0x00BDDF10
     // Asura_Animation_IK_Chain::SetIsRootBoneMover
     void SetIsRootBoneMover(bool bSet) { m_bRootBoneMover = bSet; }
-    // match: 0x00BDB2A0
-    // Asura_Animation_IK_Chain::IsRootBoneMover
-    bool IsRootBoneMover() const { return m_bRootBoneMover; }
     void SetDoJointConstraints(bool bDo);
     // match: 0x00BDF4D0
     // Asura_Animation_IK_Chain::SetDoCollisionConstraints
@@ -98,7 +100,6 @@ public:
     // match: 0x00BDA480
     // Asura_Animation_IK_Chain::IsOwnedBySolver
     bool IsOwnedBySolver() const { return m_bOwnedBySolver; }
-    void MoveEverything(const Asura_AVector3 &xPosDelta, const Asura_Quat &xRotQuat, const Asura_AVector3 &xRotCentre);
     // match: 0x00BDF530
     // Asura_Animation_IK_Chain::SetBoneCollisionRadius
     void SetBoneCollisionRadius(const float fSet) { m_fBoneCollisionRadius = fSet; }

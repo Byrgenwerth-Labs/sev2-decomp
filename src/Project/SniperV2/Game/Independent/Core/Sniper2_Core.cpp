@@ -122,6 +122,7 @@
 #include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Sniper2_Messages.h"
 #include "Core/Asura_TextureManagement.h"
+#include "Rendering/Sniper2_Primitive_Render.h"
 
 
 
@@ -152,13 +153,12 @@ enum STARTUP_STATE {
     STARTUP_STATE_END = 11
 };
 
-
+// data: 0x019D6F00
 static const char *const szASURA_AUDIO_STREAMING_META_FILENAME = "Sounds\\StreamingSounds.ssm";
-static const char *szSNIPER2_PRIMITIVE_RENDER_ANIMATIONEVENT = "AnimationEvent";
-
+// data: 0x019D6F0C
 static const float fSNIPER2_MAX_TIME_UPDATING_OCCLUSIONS = 1.0f / 3000.0f;
+// data: 0x019D6F10
 static const float fSNIPER2_MAX_FRAMERATE = 30.0f;
-
 // data: 0x01E62950
 bool Sniper2_Core::s_bReadyToQuit = false;
 // data: 0x01E62954
@@ -880,8 +880,8 @@ void Sniper2_Core::ShutdownNetwork()
 
 
 
-
 // match: 0x014E77A0
+// stop: relocation CRC: ucIgnore scopes 17 and 30, ours 16 and 29; one more scope before the first assert, no PDB block or line entry shows whose
 bool Sniper2_Core::MainLoop()
 {
 
@@ -907,9 +907,9 @@ bool Sniper2_Core::MainLoop()
 
 
 
-        {
-            Asura_Audio_Systems_Manager::Update(0x81);
-        }
+
+        Asura_Audio_Systems_Manager::Update(0x81);
+
     }
 
 

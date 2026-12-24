@@ -143,8 +143,8 @@ bool Asura_OcclusionMesh::Load(Asura_Chunk_Stream &xStream, int iVersion)
             m_uNumberOfIndices = (m_uNumberOfIndices * 4) / 3;
 
             m_pusIndices = new unsigned short[m_uNumberOfIndices];
-            unsigned int u = 0u;
-            while (u < m_uNumberOfIndices) {
+
+            for (unsigned int u = 0u; u < m_uNumberOfIndices;) {
                 unsigned int uOldIndex0, uOldIndex1, uOldIndex2;
                 xStream >> uOldIndex0;
                 xStream >> uOldIndex1;
@@ -282,133 +282,133 @@ void Asura_OcclusionMesh::Render(Asura_OcclusionMap *pxMap) const
     const float fOneOverZ = 1.0f / fASURA_OCCLUSION_NEAR_Z_PLANE;
 
     TransformVertices(pxMap);
+    {
+        for (unsigned int u = 0u; u < m_uNumberOfIndices; ) {
+            // loop body
+            unsigned int uVertex1 = m_pusIndices[u++];
+            unsigned int uVertex2 = m_pusIndices[u++];
+            unsigned int uVertex3 = m_pusIndices[u++];
+            unsigned int uVertex4 = m_pusIndices[u++];
 
-    for (unsigned int u = 0u; u < m_uNumberOfIndices; ) {
-        // loop body
-        unsigned int uVertex1 = m_pusIndices[u++];
-        unsigned int uVertex2 = m_pusIndices[u++];
-        unsigned int uVertex3 = m_pusIndices[u++];
-        unsigned int uVertex4 = m_pusIndices[u++];
+            for (unsigned int uTri = 0; uTri < 2u; ++uTri) {
+                if (uTri != 0u) {
+                    if (uVertex4 == 0xFFFF) break;
 
-        for (unsigned int uTri = 0; uTri < 2u; ++uTri) {
-            if (uTri != 0u) {
-                if (uVertex4 == 0xFFFF) {
-                    break;
-                }
-                Asura_Maths::Swap(uVertex1, uVertex3);
-                uVertex2 = uVertex4;
-            }
 
-            if ((m_pucTransformedVertexBitMask[uVertex1] & m_pucTransformedVertexBitMask[uVertex2] & m_pucTransformedVertexBitMask[uVertex3]) != 0) {
-                continue;
-            }
-
-            if (((m_pucTransformedVertexBitMask[uVertex1] | m_pucTransformedVertexBitMask[uVertex2] | m_pucTransformedVertexBitMask[uVertex3]) & 1) == 0) {
-                const Asura_Occ_SSVertex &xV1 = m_pxScreenSpaceVertices[uVertex1];
-                const Asura_Occ_SSVertex &xV2 = m_pxScreenSpaceVertices[uVertex2];
-                const Asura_Occ_SSVertex &xV3 = m_pxScreenSpaceVertices[uVertex3];
-                if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
-                    pxMap->Platform_RenderTriangle(xV1, xV2, xV3);
-                } else {
-                    pxMap->Reference_RenderTriangle(xV1, xV2, xV3);
-                }
-            } else {
-                unsigned int auIndices[3] = { uVertex1, uVertex2, uVertex3 };
-                Asura_Occ_SSVertex axVerts[4];
-                unsigned int uNumberOfVerts = 0u;
-
-                for (unsigned int uEdge = 0; uEdge < 3u; ++uEdge) {
-                    unsigned int uIndexA = auIndices[uEdge];
-                    unsigned int uIndexB = auIndices[(1 << uEdge) & 3];
-                    unsigned int uVertexAClipped = m_pucTransformedVertexBitMask[uIndexA] & 1;
-                    unsigned int uVertexBClipped = m_pucTransformedVertexBitMask[uIndexB] & 1;
-
-                    if (uVertexAClipped && uVertexBClipped) {
-                        continue;
-                    }
-                    if (!uVertexAClipped) {
-                        axVerts[uNumberOfVerts++] = m_pxScreenSpaceVertices[uIndexA];
-                    }
-                    if (uVertexAClipped || uVertexBClipped) {
-                        Asura_AVector3 xA = m_pxTransformedVertices[uIndexA];
-                        Asura_AVector3 xB = m_pxTransformedVertices[uIndexB];
-                        float fZA = xA.GetZ();
-                        float fZB = xB.GetZ();
-                        float fLambda = (fASURA_OCCLUSION_NEAR_Z_PLANE - fZA) / (fZB - fZA);
-                        Asura_AVector3 xV = xA + (xB - xA) * fLambda;
-
-                        int iX = Asura_Maths::FloatToInt_Chop(pxMap->GetHalfWidth() + xV.GetX() * fOneOverTanHalfFovX * fOneOverZ);
-                        int iY = Asura_Maths::FloatToInt_Chop(pxMap->GetHalfHeight() + xV.GetY() * fOneOverTanHalfFovY * fOneOverZ);
-
-                        axVerts[uNumberOfVerts].m_fOneOverZ = fOneOverZ;
-                        axVerts[uNumberOfVerts].m_iX = iX;
-                        axVerts[uNumberOfVerts].m_iY = iY;
-                        axVerts[uNumberOfVerts].m_fX = static_cast<float>(iX);
-                        axVerts[uNumberOfVerts].m_fY = static_cast<float>(iY);
-                        ++uNumberOfVerts;
-                    }
+                    Asura_Maths::Swap(uVertex1, uVertex3);
+                    uVertex2 = uVertex4;
                 }
 
+                if ((m_pucTransformedVertexBitMask[uVertex1] & m_pucTransformedVertexBitMask[uVertex2] & m_pucTransformedVertexBitMask[uVertex3]) != 0) {
+                    continue;
+                }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                ASURA_ASSERT(uNumberOfVerts==3 || uNumberOfVerts ==4, "Code bug in clipper");
-                if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
-                    pxMap->Platform_RenderTriangle(axVerts[0], axVerts[1], axVerts[2]);
-                    if (uNumberOfVerts == 4u) {
-                        pxMap->Platform_RenderTriangle(axVerts[0], axVerts[2], axVerts[3]);
+                if (((m_pucTransformedVertexBitMask[uVertex1] | m_pucTransformedVertexBitMask[uVertex2] | m_pucTransformedVertexBitMask[uVertex3]) & 1) == 0) {
+                    const Asura_Occ_SSVertex &xV1 = m_pxScreenSpaceVertices[uVertex1];
+                    const Asura_Occ_SSVertex &xV2 = m_pxScreenSpaceVertices[uVertex2];
+                    const Asura_Occ_SSVertex &xV3 = m_pxScreenSpaceVertices[uVertex3];
+                    if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
+                        pxMap->Platform_RenderTriangle(xV1, xV2, xV3);
+                    } else {
+                        pxMap->Reference_RenderTriangle(xV1, xV2, xV3);
                     }
                 } else {
-                    pxMap->Reference_RenderTriangle(axVerts[0], axVerts[1], axVerts[2]);
-                    if (uNumberOfVerts == 4u) {
-                        pxMap->Reference_RenderTriangle(axVerts[0], axVerts[2], axVerts[3]);
+                    unsigned int auIndices[3] = { uVertex1, uVertex2, uVertex3 };
+                    Asura_Occ_SSVertex axVerts[4];
+                    unsigned int uNumberOfVerts = 0u;
+
+                    for (unsigned int uEdge = 0; uEdge < 3u; ++uEdge) {
+                        unsigned int uIndexA = auIndices[uEdge];
+                        unsigned int uIndexB = auIndices[(1 << uEdge) & 3];
+                        unsigned int uVertexAClipped = m_pucTransformedVertexBitMask[uIndexA] & 1;
+                        unsigned int uVertexBClipped = m_pucTransformedVertexBitMask[uIndexB] & 1;
+
+                        if (uVertexAClipped && uVertexBClipped) {
+                            continue;
+                        }
+                        if (!uVertexAClipped) {
+                            axVerts[uNumberOfVerts++] = m_pxScreenSpaceVertices[uIndexA];
+                        }
+                        if (uVertexAClipped || uVertexBClipped) {
+                            Asura_AVector3 xA = m_pxTransformedVertices[uIndexA];
+                            Asura_AVector3 xB = m_pxTransformedVertices[uIndexB];
+                            float fZA = xA.GetZ();
+                            float fZB = xB.GetZ();
+                            float fLambda = (fASURA_OCCLUSION_NEAR_Z_PLANE - fZA) / (fZB - fZA);
+                            Asura_AVector3 xV = xA + (xB - xA) * fLambda;
+
+                            int iX = Asura_Maths::FloatToInt_Chop(pxMap->GetHalfWidth() + xV.GetX() * fOneOverTanHalfFovX * fOneOverZ);
+                            int iY = Asura_Maths::FloatToInt_Chop(pxMap->GetHalfHeight() + xV.GetY() * fOneOverTanHalfFovY * fOneOverZ);
+
+                            axVerts[uNumberOfVerts].m_fOneOverZ = fOneOverZ;
+                            axVerts[uNumberOfVerts].m_iX = iX;
+                            axVerts[uNumberOfVerts].m_iY = iY;
+                            axVerts[uNumberOfVerts].m_fX = static_cast<float>(iX);
+                            axVerts[uNumberOfVerts].m_fY = static_cast<float>(iY);
+                            ++uNumberOfVerts;
+                        }
+                    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    ASURA_ASSERT(uNumberOfVerts==3 || uNumberOfVerts ==4, "Code bug in clipper");
+                    if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
+                        pxMap->Platform_RenderTriangle(axVerts[0], axVerts[1], axVerts[2]);
+                        if (uNumberOfVerts == 4u) {
+                            pxMap->Platform_RenderTriangle(axVerts[0], axVerts[2], axVerts[3]);
+                        }
+                    } else {
+                        pxMap->Reference_RenderTriangle(axVerts[0], axVerts[1], axVerts[2]);
+                        if (uNumberOfVerts == 4u) {
+                            pxMap->Reference_RenderTriangle(axVerts[0], axVerts[2], axVerts[3]);
+                        }
                     }
                 }
             }
         }
     }
-
     pxMap->FillHierarchicalData();
 }
 
@@ -711,15 +711,15 @@ bool Asura_OcclusionMap::TestAABB(const Asura_Bounding_Box &xAABB, bool bDoAccur
     Asura_Vector_3 xPoint;
     Asura_Bounding_Box xLocalAABB = xAABB;
     xLocalAABB.Grow(0.1f);
+    {
+        const float fAxisX = xAxis.x;
+        const float fAxisY = xAxis.y;
+        const float fAxisZ = xAxis.z;
 
-    const float fAxisX = xAxis.x;
-    const float fAxisY = xAxis.y;
-    const float fAxisZ = xAxis.z;
-
-    xPoint.x = (fAxisX >= 0.0f) ? xLocalAABB.MinX : xLocalAABB.MaxX;
-    xPoint.y = (fAxisY >= 0.0f) ? xLocalAABB.MinY : xLocalAABB.MaxY;
-    xPoint.z = (fAxisZ >= 0.0f) ? xLocalAABB.MinZ : xLocalAABB.MaxZ;
-
+        xPoint.x = (fAxisX >= 0.0f) ? xLocalAABB.MinX : xLocalAABB.MaxX;
+        xPoint.y = (fAxisY >= 0.0f) ? xLocalAABB.MinY : xLocalAABB.MaxY;
+        xPoint.z = (fAxisZ >= 0.0f) ? xLocalAABB.MinZ : xLocalAABB.MaxZ;
+    }
     float fZDistanceToAABB = (xPoint * xAxis) - m_fCameraPosDotDirection;
     if (fZDistanceToAABB <= fASURA_OCCLUSION_NEAR_Z_PLANE) {
         return true;
@@ -829,24 +829,24 @@ bool Asura_OcclusionMap::TestAABB(const Asura_Bounding_Box &xAABB, bool bDoAccur
         axScreenSpaceVerts[u].m_fY = static_cast<float>(axScreenSpaceVerts[u].m_iY);
         axScreenSpaceVerts[u].m_fOneOverZ = xPos.GetZ();
     }
-
-    const unsigned int *puIndex = g_auCuboidQuadIndices;
-    for (unsigned int u = 0; u < 6u; ++u) {
-        const Asura_Occ_SSVertex &xV1 = axScreenSpaceVerts[*puIndex++];
-        const Asura_Occ_SSVertex &xV2 = axScreenSpaceVerts[*puIndex++];
-        const Asura_Occ_SSVertex &xV3 = axScreenSpaceVerts[*puIndex++];
-        const Asura_Occ_SSVertex &xV4 = axScreenSpaceVerts[*puIndex++];
-        if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
-            if (Platform_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
-                return true;
-            }
-        } else {
-            if (Reference_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
-                return true;
+    {
+        const unsigned int *puIndex = g_auCuboidQuadIndices;
+        for (unsigned int u = 0; u < 6u; ++u) {
+            const Asura_Occ_SSVertex &xV1 = axScreenSpaceVerts[*puIndex++];
+            const Asura_Occ_SSVertex &xV2 = axScreenSpaceVerts[*puIndex++];
+            const Asura_Occ_SSVertex &xV3 = axScreenSpaceVerts[*puIndex++];
+            const Asura_Occ_SSVertex &xV4 = axScreenSpaceVerts[*puIndex++];
+            if (Asura_Visibility_System::ShouldUsePlatformVersion()) {
+                if (Platform_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
+                    return true;
+                }
+            } else {
+                if (Reference_TestQuad(xV1, xV2, xV3, xV4, uBufferToRead)) {
+                    return true;
+                }
             }
         }
     }
-
     return false;
 }
 

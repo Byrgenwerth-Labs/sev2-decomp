@@ -3,7 +3,7 @@
 #include "Animation/Asura_Animation.h"
 #include "Cutscene/Asura_Cutscene_Camera_Shake.h"
 #include "Debugging/Asura_Assert.h"
-
+#include "Collections/Deprecated/Asura_NameTree.h"
 
 class Asura_Animation_IK_Solver;
 class Asura_Bounding_Box;
@@ -218,9 +218,9 @@ public:
 
     // match: 0x00D2DCD0
     virtual bool IsHierarchyActor() const { return true; }
-    const char *GetSkinName() const;
     // match: 0x00D2DD10
     virtual Asura_Animation *GetAnimation() const { return NULL; } // vtable +0x74
+    const char *GetSkinName() const;
     // match: 0x00D2DD50
     virtual void UpdateAnimTimers() {} // vtable +0x78
     virtual void ChangeAnimation(int, float, int, float, float) = 0; // vtable +0x80

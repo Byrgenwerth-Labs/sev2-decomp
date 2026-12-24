@@ -45,9 +45,6 @@ public:
     static bool GetProperty(const unsigned int uGuid, const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData);
     static bool SetProperty(const unsigned int uGuid, const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
 
-    static void SetProjectSetCallback(const Asura_Callback_Base_4Arg<bool,unsigned int const ,unsigned int const ,Asura_Any_Type const &,Asura_Any_Type const &> &);
-    static void EnumerateProperties(const unsigned int uGuid, Asura_Ent_Prop_Enumerator &xEnumerator);
-
 
 
 
@@ -679,6 +676,9 @@ public:
     {
         s_xGetCallback.SetCallback(&xCallback);
     }
+
+    static void SetProjectSetCallback(const Asura_Callback_Base_4Arg<bool,unsigned int const ,unsigned int const ,Asura_Any_Type const &,Asura_Any_Type const &> &);
+    static void EnumerateProperties(const unsigned int uGuid, Asura_Ent_Prop_Enumerator &xEnumerator);
 
 
 

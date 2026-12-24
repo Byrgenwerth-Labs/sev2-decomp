@@ -58,6 +58,47 @@ public:
     static unsigned int GetNumberOfIndices(unsigned int);
     static unsigned int GetNumberOfVertices(unsigned int);
     static void SetTexturePriorities();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0114E640
+    static Asura_EnvironmentRenderer_Strip &GetStrip(unsigned int uStrip)
+    {
+        ASURA_ASSERT(uStrip<s_uNumberOfStrips, "Code bug: invalid strip");
+        return s_pxEnvironmentStrips[uStrip];
+    }
     static bool RenderToShadowCubemap(const Asura_RenderPhotonData &, Asura_AMatrix4x4 *, int);
     static void RenderToShadowProjector(const Asura_RenderPhotonData &, Asura_AMatrix4x4 *);
     static void RenderToCSMShadow(const unsigned int, Asura_AMatrix4x4 *);
@@ -93,12 +134,6 @@ private:
     static void Platform_BindVertexBuffer(unsigned int, ASURA_ENV_VERTEX_TYPE);
     static void Render_ZPrePassSolidAlphaTestStrips();
 public:
-    // match: 0x0114E640
-    static Asura_EnvironmentRenderer_Strip &GetStrip(unsigned int uStrip)
-    {
-        ASURA_ASSERT(uStrip<s_uNumberOfStrips, "Code bug: invalid strip");
-        return s_pxEnvironmentStrips[uStrip];
-    }
 private:
     static bool Platform_ZPrePassSetup();
     static void Platform_ZPrePassCleanup();

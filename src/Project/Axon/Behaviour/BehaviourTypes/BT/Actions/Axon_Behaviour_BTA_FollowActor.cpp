@@ -10,12 +10,12 @@
 #include "Core/Axon_Brain.h"
 #include "Entity/Asura_Entity.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
+#include "Entity/Container/Asura_ContainerState.h"
 // data: 0x01A14BB4
 static const float s_fStandStillPeriodMin = 5.0f;
 // data: 0x01A14BB8
 static const float s_fStandStillPeriodMax = 15.0f;
-
 // data: 0x01A3AFF0
 static const char *s_aszStateStrings[5] = {
     "WAITING",
@@ -350,8 +350,8 @@ void Axon_Behaviour_BTA_FollowActor::PerFrameUpdate(const float fTimeslice)
                 SetInError(true);
                 SetFinished(true);
             }
+            break;
         }
-        break;
     case MOVING_TOWARDS:
         {
             m_fTimer += fTimeslice;
@@ -373,8 +373,8 @@ void Axon_Behaviour_BTA_FollowActor::PerFrameUpdate(const float fTimeslice)
                 const float fSpeed = Asura_Maths::ClampToRange(fPathLength * 0.1f, 0.25f, 1.0f);
                 m_pxMovementChild->SetSpeed(fSpeed);
             }
+            break;
         }
-        break;
     case MOVING_AWAY:
         {
             m_fTimer += fTimeslice;
@@ -396,8 +396,8 @@ void Axon_Behaviour_BTA_FollowActor::PerFrameUpdate(const float fTimeslice)
                 const float fSpeed = Asura_Maths::ClampToRange(fPathLength * 0.1f, 0.25f, 1.0f);
                 m_pxMovementChild->SetSpeed(fSpeed);
             }
+            break;
         }
-        break;
     case MOVING_AROUND:
         {
             const bool bCanTerminateMovement = m_pxMovementChild->DoCanBeTerminated();
@@ -414,8 +414,8 @@ void Axon_Behaviour_BTA_FollowActor::PerFrameUpdate(const float fTimeslice)
             } else if (bMovementFinished) {
                 SwitchToState(WAITING);
             }
+            break;
         }
-        break;
     default:
         m_uGuidToFollow = 999u;
         break;
@@ -529,16 +529,16 @@ void Axon_Behaviour_BTA_FollowActor::SwitchToState(int iNextState)
                 SetInError(true);
                 SetFinished(true);
             }
+            break;
         }
-        break;
     case MOVING_TOWARDS:
         {
             const float fPathLength = m_pxMovementChild->GetPathRemainingLength();
             const float fSpeed = Asura_Maths::ClampToRange(fPathLength * 0.1f, 0.25f, 1.0f);
             m_pxMovementChild->SetSpeed(fSpeed);
             m_pxMovementChild->StartPathTraversal();
+            break;
         }
-        break;
     case MOVING_AWAY:
         {
             GetTargetFollowPosition(m_xPathfindBasePos);
@@ -594,8 +594,8 @@ void Axon_Behaviour_BTA_FollowActor::SwitchToState(int iNextState)
             }
 
             GetBrain().DestroyNavigationFunctor(pxIDTIFunctor);
+            break;
         }
-        break;
     case WAITING:
         m_fTimer = Asura_Random::GetFloat(s_fStandStillPeriodMin, s_fStandStillPeriodMax);
         break;

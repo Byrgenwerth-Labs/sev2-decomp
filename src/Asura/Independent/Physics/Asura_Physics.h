@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Mesh/Asura_Mesh_PolygonFlags.h"
 class Asura_AVector3;
 class Asura_Bounding_Box;
 class Asura_Collision_Object;
@@ -37,7 +37,7 @@ public:
     // match: 0x010F8ED0
     static bool GetDisplayVehicleQueries() { return s_bDisplayDebugVehicleQueries; }
     static float GetTimeStep();
-    static float GetTimeSlice();
+    static float GetTimeSlice() { return s_fPhysicsTime; } // match: 0x010F9DA0
     // match: 0x010D0970
     static float GetGameTimeScale() { return s_fGameTimeScale; }
     static float GetPreviousTimeSlice();

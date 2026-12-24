@@ -16,12 +16,42 @@ public:
     virtual ~Sniper2_ServerEntity_SearchTrigger();
     static const Asura_Hashed_List<Sniper2_ServerEntity_SearchTrigger> *GetList();
     static Sniper2_ServerEntity_SearchTrigger *FindEntity(unsigned int);
-    bool UsedForSearchingParts() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0150F090
+    static Asura_Entity *Create(unsigned int uGuid) {
+        Sniper2_ServerEntity_SearchTrigger *pxEntity = new Sniper2_ServerEntity_SearchTrigger(SNIPER2_ENTITYCLASS_SEARCH_TRIGGER, uGuid);
+        pxEntity->m_bTriggersOnClient = true;
+
+        return pxEntity;
+    }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     // match: 0x01528AB0
     virtual unsigned int GetTriggeringEntity() const { return m_uSearchingEntity; }
+    bool UsedForSearchingParts() const;
     bool UsedForPlacingParts() const;
 protected:
     Sniper2_ServerEntity_SearchTrigger(unsigned short usClassification, unsigned int uGuid);
@@ -39,13 +69,6 @@ private:
     /* 0x0089 */ bool m_bIsSearched;
     /* 0x008A */ bool m_bIsPlaced;
 public:
-    // match: 0x0150F090
-    static Asura_Entity *Create(unsigned int uGuid) {
-        Sniper2_ServerEntity_SearchTrigger *pxEntity = new Sniper2_ServerEntity_SearchTrigger(SNIPER2_ENTITYCLASS_SEARCH_TRIGGER, uGuid);
-        pxEntity->m_bTriggersOnClient = true;
-
-        return pxEntity;
-    }
 }; class Sniper2_Message_Search_Trigger_Begin_Search { public: // pdbx: 0x16376, 4 bytes
     // match: 0x015294B0
     Sniper2_Message_Search_Trigger_Begin_Search() : m_uSearchingEntity(ASURA_GUID_UNREGISTERED) {}

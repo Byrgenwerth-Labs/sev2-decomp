@@ -1,8 +1,8 @@
 #include "Entity/Triggers/Asura_ServerEntity_CountedTrigger.h"
-#include "Entity/StaticMessages/Triggers/Asura_Message_CountedTrigger_AddCounter.h"
-#include "Entity/StaticMessages/Triggers/Asura_Message_CountedTrigger_SetCounter.h"
 #include "Entity/StaticMessages/Triggers/Asura_Message_CountedTrigger_MessageHash.h"
+#include "Entity/StaticMessages/Triggers/Asura_Message_CountedTrigger_SetCounter.h"
 #include "Entity/StaticMessages/Triggers/Asura_Message_CountedTrigger_SetTriggerCount.h"
+#include "Entity/StaticMessages/Triggers/Asura_Message_CountedTrigger_AddCounter.h"
 #include "Core/Asura_Any_Type.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Entity/Asura_Entity_Property.h"
@@ -410,7 +410,8 @@ void Asura_ServerEntity_CountedTrigger::WriteToChunkStream(Asura_Chunk_Stream &x
         xBitfieldWrapper.Add(m_pxMessageBlocks[i].m_bRetriggerable, 1);
         xStream << xBitfieldWrapper;
     }
-
-    int iToolsDataSize = 0;
-    xStream << iToolsDataSize;
+    {
+        int iToolsDataSize = 0;
+        xStream << iToolsDataSize;
+    }
 }

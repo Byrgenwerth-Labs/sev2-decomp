@@ -2,6 +2,8 @@
 #include "ChunkSystem/Asura_Chunk_Loaders.h"
 #include "FileAccess/Asura_FileAccess.h"
 #include "Mesh/Asura_CollisionMesh.h"
+#include "Mesh/Asura_Env.h"
+#include "Mesh/Asura_Env_System.h"
 #include "Rendering/Asura_Module.h"
 #include "Camera/Asura_Camera.h"
 #include "Camera/Asura_Frustum_Planes.h"
@@ -44,8 +46,6 @@
 #include "Input/Asura_Platform_InputDefines.h"
 #include "zlib/zconf.h"
 #include "zlib/zlib.h"
-#include "Mesh/Asura_Env.h"
-#include "Mesh/Asura_Env_System.h"
 
 
 
@@ -60,7 +60,7 @@
 
 
 // match: 0x00C27380
-// stop: relocation CRC 0x0A0C6A86 vs 0x1304F79E with data CRC 0xBD72D05E and all 1485 bytes and referents equal; the --diff solver finds no ucIgnore scope / $LN assignment in its window (8 statics, 4 labels), nor does an unbraced if (Version >= 7)
+// stop: relocation CRC: the only scope numbers a wider search found put one more scope before the fourth assert, four before the fifth and one before the sixth; no PDB block or line entry shows whose
 bool Asura_Chunk_Environment_ModuleList::Process(int fileHandle)
 {
     ASURA_ASSERT(Version<=ASURA_CHUNK_ENVIRONMENT_MODULELIST_VERSION, "Unknown chunk version");

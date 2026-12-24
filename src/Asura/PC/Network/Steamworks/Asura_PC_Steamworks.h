@@ -284,8 +284,8 @@ public:
     Asura_List<Asura_PC_Steamworks_KeyValuePair> m_xMetaData;
     wchar_t m_wszHostName[64];
 };
-// vtable: 0x019BF148
-// vtable: 0x019C0034
+// vtable: 0x019BF148, 0x019BF2EC, 0x019BF310, 0x019BF334, 0x019BF358, 0x019BF37C, 0x019BFD18, 0x019BFD3C, 0x019BFD60
+// vtable: 0x019BFD84, 0x019C0034, 0x019C2250, 0x019C2274, 0x019C2298, 0x019C22BC, 0x019C22E0, 0x019C2304, 0x019C24EC, 0x019C2510
 template<class T>
 class Asura_PC_Steam_Callback : public CCallbackBase {
 private:

@@ -78,9 +78,9 @@ Asura_FlowGraph_DefaultNodeFactory::Asura_FlowGraph_DefaultNodeFactory()
     AddSupportedType(Asura_FlowGraph_SwitchNode::uTYPE_HASH);
     AddSupportedType(Asura_FlowGraph_FlowGraphNode::uTYPE_HASH);
 }
+
 // match: 0x00C9BBB0
-Asura_FlowGraph_Node *Asura_FlowGraph_DefaultNodeFactory::CreateNode(const unsigned int uNodeType) const
-{
+Asura_FlowGraph_Node *Asura_FlowGraph_DefaultNodeFactory::CreateNode(const unsigned int uNodeType) const {
     switch (uNodeType) {
 
     case Asura_FlowGraph_PauseNode::uTYPE_HASH: return new Asura_FlowGraph_PauseNode;
@@ -528,24 +528,24 @@ void Asura_FlowGraph_PauseNode::OnUpdateNode()
 
 
         Finish(-1);
-
-        return;
     }
-    float fCurrentTime = 0.0f;
-    if (m_bUseGameTimescale) {
+    else
+    {
+        float fCurrentTime = 0.0f;
+        if (m_bUseGameTimescale) {
 
-        fCurrentTime = Asura_Timers::GetLocalScaledTime();
+            fCurrentTime = Asura_Timers::GetLocalScaledTime();
 
-    } else {
+        } else {
 
-        fCurrentTime = Asura_Timers::GetLocalUnscaledTime();
+            fCurrentTime = Asura_Timers::GetLocalUnscaledTime();
+        }
+
+        if (fCurrentTime - m_fStartTime >= m_fPauseDuration) {
+
+            Finish(-1);
+        }
     }
-
-    if (fCurrentTime - m_fStartTime >= m_fPauseDuration) {
-
-        Finish(-1);
-    }
-
 }
 // match: 0x00C9D480
 bool Asura_FlowGraph_PauseNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)

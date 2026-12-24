@@ -10,6 +10,9 @@
 #include "Rendering/Asura_Colour.h"
 #include "Shadows/Asura_Shadow_System.h"
 #include "Volume/Asura_VolumeGroup.h"
+#include "Core/Events/Asura_Event.h"
+#include "Entity/Container/Asura_Container_UID.h"
+#include "Physics/Constraints/Asura_Physics_Constraint.h"
 class Asura_Chunk_Stream;
 template <typename T> class Asura_ConstIterator_RandomAccess;
 class Asura_ContainerStateMachine;
@@ -22,42 +25,39 @@ class Asura_Matrix_3x3;
 class Asura_Physics_Constraint;
 class Asura_Quat;
 class Asura_Vector_3;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: the container flag enums belong to this header, whose classes test the same bits under the same names
+// pdbx: 0x24858, 4 bytes
+enum ASURA_CONTAINER_MESH_FLAGS {
+    ASURA_CONTAINER_MESH_COLLISION_PROXY_MASK = 15,
+    ASURA_CONTAINER_MESH_COLLISION_PROXY_OBB = 0,
+    ASURA_CONTAINER_MESH_COLLISION_PROXY_SPHERE = 1,
+    ASURA_CONTAINER_MESH_COLLISION_PROXY_SPHERESTACK = 2,
+    ASURA_CONTAINER_MESH_COLLISION_PROXY_POLYGONAL = 3,
+    ASURA_CONTAINER_MESH_FLAG_NO_COLLISIONS = 16,
+    ASURA_CONTAINER_MESH_FLAG_IGNORE_FOR_LOS = 32,
+    ASURA_CONTAINER_MESH_FLAG_PHYSICS_OBJECT = 64,
+    ASURA_CONTAINER_MESH_FLAG_IGNORE_FOR_DAMAGE = 128,
+    ASURA_CONTAINER_MESH_FLAG_HAS_OWN_PHYSICS = 256,
+    ASURA_CONTAINER_MESH_FLAG_USE_SELF_ILLUMINATION_COLOUR = 512,
+    ASURA_CONTAINER_MESH_FLAG_USE_SELF_ILLUMINATION_FLICKER = 1024,
+    ASURA_CONTAINER_MESH_FLAG_USE_SELF_ILLUMINATION_STROBE = 2048,
+    ASURA_CONTAINER_MESH_FLAG_ANIMTIMER_RANDOMISE = 4096,
+    ASURA_CONTAINER_MESH_FLAG_ANIMTIMER_PRESERVE = 8192,
+    ASURA_CONTAINER_MESH_FLAG_DONT_RENDER = 16384,
+    ASURA_CONTAINER_MESH_FLAG_BLOCK_NAVDATA_GENERATION = 32768,
+    ASURA_CONTAINER_MESH_FLAG_BLOCK_WAYPOINT_LINKS = 65536,
+    ASURA_CONTAINER_MESH_FLAG_ANIMTIMER_CHECKPOINT_SAVE = 131072,
+    ASURA_CONTAINER_MESH_FLAG_INITIALISE_FROM_SHARED = 262144,
+    ASURA_CONTAINER_MESH_FLAG_DETACH_PHYSICS = 524288,
+    ASURA_CONTAINER_MESH_FLAG_IGNORE_EXTERNAL_CONTROL_OBJECT_COLLISIONS = 1048576,
+    ASURA_CONTAINER_MESH_FLAG_IGNORE_DYNAMIC_OBJECT_COLLISIONS = 2097152,
+    ASURA_CONTAINER_MESH_FLAG_PHYSICS_OBJECT_CULLING_ALLOWED = 4194304,
+    ASURA_CONTAINER_MESH_FLAG_PLAY_ANIM_BEFORE_PHYSICS = 8388608,
+    ASURA_CONTAINER_MESH_FLAG_USE_ANIM_TIME_SCALE_OVERRIDE = 16777216,
+    ASURA_CONTAINER_MESH_FLAG_USE_AS_REST_FRAME = 33554432,
+    ASURA_CONTAINER_MESH_FLAG_ALWAYS_UPDATE_BONES = 67108864,
+    ASURA_CONTAINER_MESH_FLAG_BLOCK_WAYPOINT_LINKS_RUNTIME = 134217728,
+};
 
 
 
@@ -205,36 +205,36 @@ public:
     bool ShouldTween() const { return (m_bTween | m_bAnimatedTween) != 0; } // match: 0x00EA0820
     bool ShouldAnimateTween() const { return m_bAnimatedTween != 0; } // match: 0x00EA0870
     bool HasShadow() const { return (m_uRenderFlags & 0x40000000) != 0x40000000; } // match: 0x00EA20D0
-    bool HasNoCollisions() const { return (m_uContainerMeshFlags & 16) != 0; } // match: 0x00EA0970
-    bool IsIgnoreForLOS() const { return (m_uContainerMeshFlags & 32) != 0; } // match: 0x00EA2130
-    bool IsPhysicsObject() const { return (m_uContainerMeshFlags & 64) != 0; } // match: 0x00EA09C0
-    bool IsIgnoreForDamage() const { return (m_uContainerMeshFlags & 128) != 0; } // match: 0x00E9FA80
-    bool HasOwnPhysicsObject() const { return (m_uContainerMeshFlags & 256) != 0; } // match: 0x00EA2180
-    bool IsInitFromShared() const { return (m_uContainerMeshFlags & 0x40000) != 0; } // match: 0x00EA22C0
-    bool IsDetachPhysics() const { return (m_uContainerMeshFlags & 0x80000) != 0; } // match: 0x00EA10C0
-    bool IsPhysicsObjectCullingAllowed() const { return (m_uContainerMeshFlags & 0x400000) != 0; } // match: 0x00EA21D0
-    bool IsPlayAnimBeforePhysics() const { return (m_uContainerMeshFlags & 0x800000) != 0; } // match: 0x00EA0A10
-    bool IsUsingAnimTimeScaleOverride() const { return (m_uContainerMeshFlags & 0x1000000) != 0; } // match: 0x00EA3940
+    bool HasNoCollisions() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_NO_COLLISIONS) != 0; } // match: 0x00EA0970
+    bool IsIgnoreForLOS() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_IGNORE_FOR_LOS) != 0; } // match: 0x00EA2130
+    bool IsPhysicsObject() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_PHYSICS_OBJECT) != 0; } // match: 0x00EA09C0
+    bool IsIgnoreForDamage() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_IGNORE_FOR_DAMAGE) != 0; } // match: 0x00E9FA80
+    bool HasOwnPhysicsObject() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_HAS_OWN_PHYSICS) != 0; } // match: 0x00EA2180
+    bool IsInitFromShared() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_INITIALISE_FROM_SHARED) != 0; } // match: 0x00EA22C0
+    bool IsDetachPhysics() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_DETACH_PHYSICS) != 0; } // match: 0x00EA10C0
+    bool IsPhysicsObjectCullingAllowed() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_PHYSICS_OBJECT_CULLING_ALLOWED) != 0; } // match: 0x00EA21D0
+    bool IsPlayAnimBeforePhysics() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_PLAY_ANIM_BEFORE_PHYSICS) != 0; } // match: 0x00EA0A10
+    bool IsUsingAnimTimeScaleOverride() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_USE_ANIM_TIME_SCALE_OVERRIDE) != 0; } // match: 0x00EA3940
     bool ShouldPlayAnimBeforePhysics() const { return IsPlayAnimBeforePhysics() && IsPhysicsObject() && !HasNoCollisions() && GetAnimHash() != 0u; } // match: 0x00EA08C0
     bool ShouldInitFromSharedPhysicsObject() const { return IsInitFromShared() && IsPhysicsObject() && HasOwnPhysicsObject(); } // match: 0x00EA2220
     bool ShouldDetachPhysicsFromAttachment() const { return IsDetachPhysics() && IsPhysicsObject(); } // match: 0x00EA1030
     bool IsUsingSharedPhysics() const { return IsPhysicsObject() && !HasNoCollisions() && !HasOwnPhysicsObject(); } // match: 0x00ED0D80
-    bool IsUsingGraphColourForSelfIllumination() const { return (m_uContainerMeshFlags & 512) != 0; } // match: 0x00EA3D60
-    bool IsUsingGraphFlickerForSelfIllumination() const { return (m_uContainerMeshFlags & 1024) != 0; } // match: 0x00EA3DB0
-    bool IsUsingStrobeForSelfIllumination() const { return (m_uContainerMeshFlags & 2048) != 0; } // match: 0x00EA3E00
+    bool IsUsingGraphColourForSelfIllumination() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_USE_SELF_ILLUMINATION_COLOUR) != 0; } // match: 0x00EA3D60
+    bool IsUsingGraphFlickerForSelfIllumination() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_USE_SELF_ILLUMINATION_FLICKER) != 0; } // match: 0x00EA3DB0
+    bool IsUsingStrobeForSelfIllumination() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_USE_SELF_ILLUMINATION_STROBE) != 0; } // match: 0x00EA3E00
     bool HasSelfIllumination() const { return (m_uContainerMeshFlags & 3584) != 0; } // match: 0x00EA3E50
     float GetSelfIlluminationContribution() const { return m_fSelfIlluminationContribution; } // match: 0x00EA3EA0
     float GetSelfIlluminationColourise() const { return m_fSelfIlluminationColourise; } // match: 0x00EA3EE0
-    bool ShouldRandomiseAnimTimer() const { return (m_uContainerMeshFlags & 4096) != 0; } // match: 0x00EA0A60
-    bool ShouldPreserveAnimTimer() const { return (m_uContainerMeshFlags & 8192) != 0; } // match: 0x00EA0AB0
-    bool ShouldSaveAnimTimer() const { return (m_uContainerMeshFlags & 0x20000) != 0 || ShouldPlayAnimBeforePhysics(); } // match: 0x00EA0B00
-    bool IsDontRender() const { return (m_uContainerMeshFlags & 16384) != 0; } // match: 0x00EA2780
+    bool ShouldRandomiseAnimTimer() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_ANIMTIMER_RANDOMISE) != 0; } // match: 0x00EA0A60
+    bool ShouldPreserveAnimTimer() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_ANIMTIMER_PRESERVE) != 0; } // match: 0x00EA0AB0
+    bool ShouldSaveAnimTimer() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_ANIMTIMER_CHECKPOINT_SAVE) != 0 || ShouldPlayAnimBeforePhysics(); } // match: 0x00EA0B00
+    bool IsDontRender() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_DONT_RENDER) != 0; } // match: 0x00EA2780
     float GetInitialDelayDontRender() const { return m_fInitialDelayDontRender; } // match: 0x00EA27D0
     bool ShouldBlockNavDataGeneration() const;
-    virtual bool ShouldBlockWaypointLinks() const { return (m_uContainerMeshFlags & 0x10000) != 0; } // match: 0x00EE5A70
-    virtual bool ShouldBlockLinksForAll() const { return (m_uContainerMeshFlags & 0x10000) != 0; } // match: 0x00EE5AC0
-    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return (m_uContainerMeshFlags & 0x8000000) != 0; } // match: 0x00EE5B10
-    bool ShouldAlwaysUpdateBones() const { return (m_uContainerMeshFlags & 0x4000000) != 0; } // match: 0x00EA3990
+    virtual bool ShouldBlockWaypointLinks() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_BLOCK_WAYPOINT_LINKS) != 0; } // match: 0x00EE5A70
+    virtual bool ShouldBlockLinksForAll() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_BLOCK_WAYPOINT_LINKS) != 0; } // match: 0x00EE5AC0
+    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_BLOCK_WAYPOINT_LINKS_RUNTIME) != 0; } // match: 0x00EE5B10
+    bool ShouldAlwaysUpdateBones() const { return (m_uContainerMeshFlags & ASURA_CONTAINER_MESH_FLAG_ALWAYS_UPDATE_BONES) != 0; } // match: 0x00EA3990
     bool IsMeshFlagSet(unsigned int uFlag) const { return (m_uContainerMeshFlags & uFlag) == uFlag; } // match: 0x00EA1110
     bool IsFullBright() const { return false; } // match: 0x00EA2650
     float GetAlpha() const { return 1.0f; } // match: 0x00EA2690
@@ -284,74 +284,74 @@ protected:
 };
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// pdbx: 0xDEC7, 4 bytes
+enum ASURA_CONTAINER_SE_FLAGS {
+    ASURA_CONTAINER_SE_FLAG_TRANSITION_ONLY = 1,
+    ASURA_CONTAINER_SE_FLAG_USE_STROBE = 2,
+    ASURA_CONTAINER_SE_FLAG_INVERT_STROBE = 4,
+    ASURA_CONTAINER_SE_FLAG_TRIGGER_ON_STROBE = 8,
+};
+// pdbx: 0xDEB3, 4 bytes
+enum ASURA_CONTAINER_ATTACH_FLAGS {
+    ASURA_CONTAINER_ATTACH_FLAG_HAS_OFFSET = 1,
+    ASURA_CONTAINER_ATTACH_FLAG_ATTACH_TO_SHARED_OBJECT = 2,
+    ASURA_CONTAINER_ATTACH_FLAG_POSITION_FROM_OBJECT_CENTRE = 4,
+    ASURA_CONTAINER_ATTACH_FLAG_ORIENTATION_IN_WORLDSPACE = 8,
+};
+// pdbx: 0xDEB5, 4 bytes
+enum ASURA_CONTAINER_PFX_FLAGS {
+    ASURA_CONTAINER_PFX_FLAG_TRANSITION_ONLY = 1,
+    ASURA_CONTAINER_PFX_FLAG_ALLOW_RETRIGGER_IF_STOPPED = 2,
+    ASURA_CONTAINER_PFX_FLAG_USE_STROBE = 4,
+};
+// pdbx: 0xDEB7, 4 bytes
+enum ASURA_CONTAINER_CORONA_FLAGS {
+    ASURA_CONTAINER_CORONA_FLAG_NO_DISTANCE_FADEOUT = 1,
+    ASURA_CONTAINER_CORONA_FLAG_USE_VISIBILTY_TEST = 2,
+    ASURA_CONTAINER_CORONA_FLAG_USE_STROBE = 4,
+    ASURA_CONTAINER_CORONA_FLAG_USE_GRAPH_COLOUR = 8,
+    ASURA_CONTAINER_CORONA_FLAG_USE_GRAPH_FLICKER = 16,
+    ASURA_CONTAINER_CORONA_FLAG_USE_DIRECTION_FADEOUT = 32,
+};
+// pdbx: 0xDEBB, 4 bytes
+enum ASURA_CONTAINER_PROJECTOR_FLAGS {
+    ASURA_CONTAINER_PROJECTOR_FLAG_TYPE_MASK = 255,
+    ASURA_CONTAINER_PROJECTOR_FLAG_DYNAMIC_SPOTLIGHT = 2,
+    ASURA_CONTAINER_PROJECTOR_FLAG_PARALLEL = 256,
+    ASURA_CONTAINER_PROJECTOR_FLAG_TOOLS_RENDER_FRUSTRUM = 1024,
+    ASURA_CONTAINER_PROJECTOR_FLAG_USE_STROBE = 2048,
+    ASURA_CONTAINER_PROJECTOR_FLAG_USE_GRAPH_COLOUR = 4096,
+    ASURA_CONTAINER_PROJECTOR_FLAG_USE_GRAPH_RANGE = 8192,
+    ASURA_CONTAINER_PROJECTOR_FLAG_USE_GRAPH_FLICKER = 16384,
+};
+// pdbx: 0xDEBD, 4 bytes
+enum ASURA_CONTAINER_PHOTON_FLAGS {
+    ASURA_CONTAINER_PHOTON_FLAG_USE_LIGHT_VOLUME = 1,
+    ASURA_CONTAINER_PHOTON_FLAG_TOOLS_RENDER_LIGHT_VOLUME = 2,
+    ASURA_CONTAINER_PHOTON_FLAG_USE_LIMITING_ANGLES = 4,
+    ASURA_CONTAINER_PHOTON_FLAG_USE_STROBE = 8,
+    ASURA_CONTAINER_PHOTON_FLAG_USE_GRAPH_COLOUR = 16,
+    ASURA_CONTAINER_PHOTON_FLAG_USE_GRAPH_RANGE = 32,
+    ASURA_CONTAINER_PHOTON_FLAG_USE_GRAPH_FLICKER = 64,
+};
+// pdbx: 0xDEC3, 4 bytes
+enum ASURA_CONTAINER_GRAPHCOLOUR_FLAGS {
+    ASURA_CONTAINER_GRAPHCOLOUR_FLAG_ENABLE_GRAPH_FLICKER = 1,
+    ASURA_CONTAINER_GRAPHCOLOUR_FLAG_ENABLE_GRAPH_COLOUR = 2,
+    ASURA_CONTAINER_GRAPHCOLOUR_FLAG_ENABLE_GRAPH_RANGE = 4,
+    ASURA_CONTAINER_GRAPHCOLOUR_FLAG_GRAPH_IS_LOOPED = 8,
+};
+// pdbx: 0xDECC, 4 bytes
+enum ASURA_CONTAINER_COLLECTION_FLAGS {
+    ASURA_CONTAINER_COLLECTION_FLAG_ON_PARENT_STATE_EVENT = 1,
+    ASURA_CONTAINER_COLLECTION_FLAG_REGISTER_CHILD_EVENTS = 2,
+};
+// pdbx: 0xDED5, 4 bytes
+enum ASURA_CONTAINER_WPB_FLAGS {
+    ASURA_CONTAINER_WPB_FLAG_BLOCK_WP_GEN = 1,
+    ASURA_CONTAINER_WPB_FLAG_BLOCK_LINK_ALL = 2,
+    ASURA_CONTAINER_WPB_FLAG_PROJECT_MASK = -65536,
+};
 
 
 
@@ -525,8 +525,8 @@ public:
     const Asura_Collection_Vector<unsigned int> &GetMeshOnAnimFinishEvent() const { return m_xMeshOnAnimFinishEvent; } // match: 0x00EA91B0
     bool HasMeshOnAnimFinishEvent() const { return !m_xMeshOnAnimFinishEvent.IsEmpty(); } // match: 0x00EA91F0
     void SetCollectionFlags(unsigned int);
-    bool HasOnParentStateChangeEvent() const { return (m_uCollectionFlags & 1) != 0; } // match: 0x00EA68D0
-    bool ShouldRegisterChildEvents() const { return (m_uCollectionFlags & 2) != 0; } // match: 0x00EBC120
+    bool HasOnParentStateChangeEvent() const { return (m_uCollectionFlags & ASURA_CONTAINER_COLLECTION_FLAG_ON_PARENT_STATE_EVENT) != 0; } // match: 0x00EA68D0
+    bool ShouldRegisterChildEvents() const { return (m_uCollectionFlags & ASURA_CONTAINER_COLLECTION_FLAG_REGISTER_CHILD_EVENTS) != 0; } // match: 0x00EBC120
 protected:
     void Reset();
     void UpdateCachedData() const;
@@ -550,11 +550,11 @@ public:
     unsigned int GetChildContainerHash() const { return m_uChildContainerHash; } // match: 0x00EADA80
     unsigned int GetMarkerPointHash() const { return m_uMarkerPointHash; } // match: 0x00EAEA30
     void ApplyOffset(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOri, Asura_Vector_3 &xNewPosition, Asura_Matrix_3x3 &xNewOri) const;
-    bool HasOffset() const { return (m_uAttachmentFlags & 1) != 0; } // match: 0x00B9DAF0
-    bool ShouldAttachToPhysicsObject() const { return (m_uAttachmentFlags & 2) != 0; } // match: 0x00EAEA70
-    bool IsPositionTakenFromCentreOfObject() const { return (m_uAttachmentFlags & 4) != 0; } // match: 0x00EAF1B0
+    bool HasOffset() const { return (m_uAttachmentFlags & ASURA_CONTAINER_ATTACH_FLAG_HAS_OFFSET) != 0; } // match: 0x00B9DAF0
+    bool ShouldAttachToPhysicsObject() const { return (m_uAttachmentFlags & ASURA_CONTAINER_ATTACH_FLAG_ATTACH_TO_SHARED_OBJECT) != 0; } // match: 0x00EAEA70
+    bool IsPositionTakenFromCentreOfObject() const { return (m_uAttachmentFlags & ASURA_CONTAINER_ATTACH_FLAG_POSITION_FROM_OBJECT_CENTRE) != 0; } // match: 0x00EAF1B0
     // match: 0x00EDE6A0
-    bool IsOrientationOffsetInWorldSpace() const { return (m_uAttachmentFlags & 8) != 0; }
+    bool IsOrientationOffsetInWorldSpace() const { return (m_uAttachmentFlags & ASURA_CONTAINER_ATTACH_FLAG_ORIENTATION_IN_WORLDSPACE) != 0; }
     unsigned int GetAttachmentFlags() const;
     void UpdateHasOffsetFlag();
     unsigned int GetChildClassification() const;
@@ -578,8 +578,8 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetEffectTemplateHash() const;
     const Asura_Entity_PFX_Effect_Data &GetPFXData() const { return m_xPFXData; } // match: 0x00EAF9E0
-    bool IsUsingStrobe() const { return (m_uPFXFlags & 4) != 0; } // match: 0x00EAFED0
-    bool IsTransitionOnly() const { return (m_uPFXFlags & 1) != 0; } // match: 0x00EAF640
+    bool IsUsingStrobe() const { return (m_uPFXFlags & ASURA_CONTAINER_PFX_FLAG_USE_STROBE) != 0; } // match: 0x00EAFED0
+    bool IsTransitionOnly() const { return (m_uPFXFlags & ASURA_CONTAINER_PFX_FLAG_TRANSITION_ONLY) != 0; } // match: 0x00EAF640
     bool IsRetriggerAllowed() const;
     float GetInitialDelay() const { return m_fInitialDelay; } // match: 0x00EB0390
 protected:
@@ -595,10 +595,10 @@ public:
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    bool IsUsingStrobe() const { return (m_uCoronaFlags & 4) != 0; } // match: 0x00EB0880
-    bool IsUsingGraphColour() const { return (m_uCoronaFlags & 8) != 0; } // match: 0x00EB1160
-    bool IsUsingGraphFlicker() const { return (m_uCoronaFlags & 16) != 0; } // match: 0x00EB11B0
-    bool IsUsingDirectionFadeout() const { return (m_uCoronaFlags & 32) != 0; } // match: 0x00EB0DC0
+    bool IsUsingStrobe() const { return (m_uCoronaFlags & ASURA_CONTAINER_CORONA_FLAG_USE_STROBE) != 0; } // match: 0x00EB0880
+    bool IsUsingGraphColour() const { return (m_uCoronaFlags & ASURA_CONTAINER_CORONA_FLAG_USE_GRAPH_COLOUR) != 0; } // match: 0x00EB1160
+    bool IsUsingGraphFlicker() const { return (m_uCoronaFlags & ASURA_CONTAINER_CORONA_FLAG_USE_GRAPH_FLICKER) != 0; } // match: 0x00EB11B0
+    bool IsUsingDirectionFadeout() const { return (m_uCoronaFlags & ASURA_CONTAINER_CORONA_FLAG_USE_DIRECTION_FADEOUT) != 0; } // match: 0x00EB0DC0
     bool IsUsingGraph() const { return (m_uCoronaFlags & 24) != 0; } // match: 0x00EB1200
     /* 0x0000 */ unsigned int m_uCoronaTextureHash;
     /* 0x0004 */ float m_fCoronaSize;
@@ -613,7 +613,7 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     // match: 0x00EB0D10
-    bool HasNoDistanceFadeOut() const { return (m_xParam.m_uCoronaFlags & 1) != 0; }
+    bool HasNoDistanceFadeOut() const { return (m_xParam.m_uCoronaFlags & ASURA_CONTAINER_CORONA_FLAG_NO_DISTANCE_FADEOUT) != 0; }
     bool UsesVisibilityTest() const;
     bool IsUsingStrobe() const { return m_xParam.IsUsingStrobe(); } // match: 0x00EB0820
     bool IsUsingDirectionFadeout() const { return m_xParam.IsUsingDirectionFadeout(); } // match: 0x00EB0D60
@@ -669,10 +669,10 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool IsSpotLight() const;
     bool IsParallel() const;
-    bool IsUsingStrobe() const { return (m_uFlags & 2048) != 0; } // match: 0x00EB3160
-    bool IsUsingGraphColour() const { return (m_uFlags & 4096) != 0; } // match: 0x00EB3D80
-    bool IsUsingGraphRange() const { return (m_uFlags & 8192) != 0; } // match: 0x00EB3DD0
-    bool IsUsingGraphFlicker() const { return (m_uFlags & 16384) != 0; } // match: 0x00EB3E20
+    bool IsUsingStrobe() const { return (m_uFlags & ASURA_CONTAINER_PROJECTOR_FLAG_USE_STROBE) != 0; } // match: 0x00EB3160
+    bool IsUsingGraphColour() const { return (m_uFlags & ASURA_CONTAINER_PROJECTOR_FLAG_USE_GRAPH_COLOUR) != 0; } // match: 0x00EB3D80
+    bool IsUsingGraphRange() const { return (m_uFlags & ASURA_CONTAINER_PROJECTOR_FLAG_USE_GRAPH_RANGE) != 0; } // match: 0x00EB3DD0
+    bool IsUsingGraphFlicker() const { return (m_uFlags & ASURA_CONTAINER_PROJECTOR_FLAG_USE_GRAPH_FLICKER) != 0; } // match: 0x00EB3E20
     bool IsUsingGraph() const { return (m_uFlags & 28672) != 0; } // match: 0x00EB3E70
     bool operator==(const Asura_Container_Projector_Param &) const;
     /* 0x0000 */ unsigned int m_uTextureHash;
@@ -717,12 +717,12 @@ public:
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    bool IsUsingLightVolume() const { return (m_uFlags & 1) != 0; } // match: 0x00EB50C0
-    bool IsUsingLimitingAngles() const { return (m_uFlags & 4) != 0; } // match: 0x00EB5110
-    bool IsUsingStrobe() const { return (m_uFlags & 8) != 0; } // match: 0x00EB4900
-    bool IsUsingGraphColour() const { return (m_uFlags & 16) != 0; } // match: 0x00EB5450
-    bool IsUsingGraphRange() const { return (m_uFlags & 32) != 0; } // match: 0x00EB54A0
-    bool IsUsingGraphFlicker() const { return (m_uFlags & 64) != 0; } // match: 0x00EB54F0
+    bool IsUsingLightVolume() const { return (m_uFlags & ASURA_CONTAINER_PHOTON_FLAG_USE_LIGHT_VOLUME) != 0; } // match: 0x00EB50C0
+    bool IsUsingLimitingAngles() const { return (m_uFlags & ASURA_CONTAINER_PHOTON_FLAG_USE_LIMITING_ANGLES) != 0; } // match: 0x00EB5110
+    bool IsUsingStrobe() const { return (m_uFlags & ASURA_CONTAINER_PHOTON_FLAG_USE_STROBE) != 0; } // match: 0x00EB4900
+    bool IsUsingGraphColour() const { return (m_uFlags & ASURA_CONTAINER_PHOTON_FLAG_USE_GRAPH_COLOUR) != 0; } // match: 0x00EB5450
+    bool IsUsingGraphRange() const { return (m_uFlags & ASURA_CONTAINER_PHOTON_FLAG_USE_GRAPH_RANGE) != 0; } // match: 0x00EB54A0
+    bool IsUsingGraphFlicker() const { return (m_uFlags & ASURA_CONTAINER_PHOTON_FLAG_USE_GRAPH_FLICKER) != 0; } // match: 0x00EB54F0
     bool IsUsingGraph() const { return (m_uFlags & 112) != 0; } // match: 0x00EB5540
     bool operator==(const Asura_Container_Photon_Param &) const;
     /* 0x0000 */ float m_afRGB[3];
@@ -779,10 +779,10 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, bool bExporting) const;
     // match: 0x00EB6AC0
-    bool IsFlickerEnabled() const { return (m_uFlags & 1) != 0; }
-    bool IsColourEnabled() const { return (m_uFlags & 2) != 0; } // match: 0x00EB6B10
-    bool IsRangeEnabled() const { return (m_uFlags & 4) != 0; } // match: 0x00EB6B60
-    bool IsLooped() const { return (m_uFlags & 8) != 0; } // match: 0x00EB6BB0
+    bool IsFlickerEnabled() const { return (m_uFlags & ASURA_CONTAINER_GRAPHCOLOUR_FLAG_ENABLE_GRAPH_FLICKER) != 0; }
+    bool IsColourEnabled() const { return (m_uFlags & ASURA_CONTAINER_GRAPHCOLOUR_FLAG_ENABLE_GRAPH_COLOUR) != 0; } // match: 0x00EB6B10
+    bool IsRangeEnabled() const { return (m_uFlags & ASURA_CONTAINER_GRAPHCOLOUR_FLAG_ENABLE_GRAPH_RANGE) != 0; } // match: 0x00EB6B60
+    bool IsLooped() const { return (m_uFlags & ASURA_CONTAINER_GRAPHCOLOUR_FLAG_GRAPH_IS_LOOPED) != 0; } // match: 0x00EB6BB0
     /* 0x0000 */ unsigned int m_uFlags;
     /* 0x0004 */ float m_fGraphDuration;
     /* 0x0008 */ Asura_Graph<Asura_RGBA> m_xColourRangeGraph;
@@ -1017,7 +1017,7 @@ public:
     unsigned int GetWaypointBlockerFlags() const { return m_uWaypointBlockerFlags; }
     bool ShouldBlockNavDataGeneration() const;
     // match: 0x00EE3740
-    virtual bool ShouldBlockLinksForAll() const { return (m_uWaypointBlockerFlags & 2) != 0; }
+    virtual bool ShouldBlockLinksForAll() const { return (m_uWaypointBlockerFlags & ASURA_CONTAINER_WPB_FLAG_BLOCK_LINK_ALL) != 0; }
     // match: 0x00EE3790
     virtual bool ShouldBlockWaypointLinks() const { return ShouldBlockLinksForAll(); }
 protected:

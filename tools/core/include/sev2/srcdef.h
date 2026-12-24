@@ -47,7 +47,7 @@ bool srcdef_find(const StrList *lines, const SrcScopes *scopes, size_t start, bo
 
 /* A `// match: 0x<va>` comment at the end of the line of a one-line function definition (docs/match.md,
  * "Annotations"): the line holds the whole definition, its parameter list to its closing brace, and nothing after it but
- * comments. */
+ * comments; or the constructor's on a UnitTest macro line (below). */
 typedef struct {
     u32 va;
     size_t comment; /* offset of the comment's `//` */
@@ -64,6 +64,58 @@ bool srcdef_one_line_def(const char *line, size_t *end);
 /* The body of the first `// <word>...` comment ("stop:", "pending:") in the marks of an end-of-line annotation
  * (`line + marks`), or NULL; it runs to the end of the line. */
 const char *srcdef_line_mark(const char *marks, const char *word);
+
+/* A UnitTest macro line (docs/match.md, "Annotations"): `ASURA_UNITTEST_TEST(Group, Name)` or
+ * `ASURA_UNITTEST_TEST_DERIVED(Base, Group, Name)`, alone on its line but for comments. It expands to the class
+ * `<Group><Name>Test` with its constructor, the global `<Group><Name>Instance`, and the head of
+ * `<Group><Name>Test::PerformTest`, whose body follows on the next lines. The line's end may carry the addresses of the
+ * first three, in this order, each at most once: `// vtable: 0x<va> // data: 0x<va> // match: 0x<constructor>`, then the
+ * constructor's `// stop:` or `// pending:`. PerformTest's own `// match:` stands above the line, as any function's. */
+enum { SRC_TEST_VTABLE, SRC_TEST_DATA, SRC_TEST_MATCH, SRC_TEST_COUNT };
+typedef struct {
+    u32 va[SRC_TEST_COUNT];    /* 0: not given */
+    size_t at[SRC_TEST_COUNT]; /* offset of the address */
+    size_t comment, marks;     /* of the constructor's `// match:`, as in SrcLineMatch */
+} SrcTestAddrs;
+
+/* "<Group><Name>" when `line` is a UnitTest macro line (allocated), else NULL. */
+char *srcdef_test_name(const char *line);
+
+/* The addresses at the end of a UnitTest macro line; false when it is not one, or when they are malformed
+ * (srcdef_line_end_error says why). */
+bool srcdef_test_addrs(const char *line, SrcTestAddrs *out);
+
+/* What is wrong with the annotation comments after a line's code (static text), or NULL: malformed ones on a UnitTest
+ * macro line, or several addresses at the end of any other line. The line must not start inside a block comment. */
+const char *srcdef_line_end_error(const char *line);
+
+/* The definition that an annotation at the end of 0-based line `at` describes: the line itself for a UnitTest macro
+ * line's constructor, else srcdef_find's. */
+bool srcdef_find_line_end(const StrList *lines, const SrcScopes *scopes, size_t at, bool is_ctor, SrcDef *out);
+
+/* The addresses of a `// data:` or `// vtable:` annotation, after its keyword: `0x<va>`, or the instances of a template
+ * separated by commas (`0x<va>, 0x<va>`), with nothing after them but the line's end or a `//` comment. Appended to
+ * *out; *end (may be NULL) gets the first character past them. False, *out as before, when they are malformed. */
+bool srcdef_addrs(const char *s, U32Vec *out, const char **end);
+
+/* True when `text` starts with a `template <...>` header with parameters (not an explicit specialization's
+ * `template <>`): what it defines has instances, each with an address of its own. */
+bool srcdef_is_template(const char *text);
+
+/* A `// data:` comment at the end of the line of a variable's definition (docs/match.md, "Annotations"): the line holds
+ * the whole definition, one variable from its type to its `;` (a `template <...>` header may stand on the line above),
+ * and nothing after it but comments, the first of them this one. */
+typedef struct {
+    U32Vec vas;       /* the addresses: several only for a template's instances. The caller frees them */
+    size_t comment;   /* offset of the comment's `//` */
+    size_t addrs;     /* offset of the first address */
+    size_t marks;     /* offset past the addresses: "" or further `// ...` comments, `// stop: <reason>` among them */
+    bool is_template; /* srcdef_is_template of the definition */
+} SrcLineData;
+
+/* True when 0-based line `at` ends in such a comment. False when it has none, or when *err (static text) says what is
+ * wrong with it. The line must not start inside a block comment; a UnitTest macro line's is srcdef_test_addrs's. */
+bool srcdef_line_data(const StrList *lines, size_t at, SrcLineData *out, const char **err);
 
 /* True when a PDB procedure name is a constructor's: its last two `::` components (template arguments aside) are the
  * same name ("Foo::Foo", "Bar<int>::Bar<int>", "Ns::Baz::Baz"). */

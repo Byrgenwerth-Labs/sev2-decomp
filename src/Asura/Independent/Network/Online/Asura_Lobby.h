@@ -334,7 +334,7 @@ public:
     static bool IsAutomatching();
     static void SetNumPlayersBeingWaitedFor(unsigned int uNumPlayers);
     static unsigned int GetNumPlayersBeingWaitedFor();
-    static unsigned int GetNumSearchResults();
+    static unsigned int GetNumSearchResults() { return s_uNumSearchResults; } // match: 0x010B9E90
     static const Asura_Lobby_ListEntry &GetSearchResultByIndex(unsigned int uIndex, bool bIndexIsSorted);
     static void SetProjectSearchResultComparator(int (__cdecl *pfnComparator)(const Asura_Lobby_ListEntry &, const Asura_Lobby_ListEntry &));
     static bool GetUnsortedSearchResultIndex(unsigned int &uIndex);
@@ -361,7 +361,7 @@ public:
     static ASURA_LOBBY_GAMESTATE GetGameState();
     // match: 0x010370E0
     static ASURA_LOBBY_STATE GetState() { return s_eLobbyState; }
-    static ASURA_LOBBY_SEARCHSTATE GetSearchState();
+    static ASURA_LOBBY_SEARCHSTATE GetSearchState() { return s_eSearchState; } // match: 0x010B9ED0
     // match: 0x0109E270
     static int GetErrorCode() { return s_iNetworkDisconnectReason; }
     static void ClearErrorCode();
@@ -443,65 +443,6 @@ public:
     static void SetMOTD(const wchar_t *wszMessage, unsigned char ucChannel);
     static const wchar_t *GetMOTD();
     static void SetServerBlacklistSize(unsigned int uSize);
-    // match: 0x0108E020
-    static bool IsHostingDedicatedServer() { return s_bIsHostingDedicatedServer; }
-    // match: 0x0109C240
-    static bool IsConnectedToDedicatedServer() { return s_bConnectedToDedicatedServer; }
-    static bool SetPassword(const wchar_t *wszPassword);
-    // match: 0x0109C280
-    static const wchar_t *GetPassword() { return s_wszPassword; }
-    // match: 0x0109C2C0
-    static bool HasPassword() { return s_wszPassword[0] != 0; }
-    static void SetProjectCallback(void (__cdecl *pfnCallback)(ASURA_LOBBY_EVENT, const void *));
-    static void (__cdecl *GetProjectCallback())(ASURA_LOBBY_EVENT, const void *);
-    static void SetProjectServerMessageHandler(bool (__cdecl *pfnHandler)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *));
-    static void SetProjectClientMessageHandler(bool (__cdecl *pfnHandler)(unsigned short, unsigned short, const char *));
-    static bool SendProjectMessage(int iMessageID, const void *pData, unsigned int uDataSize);
-    static bool InviteFriends();
-    static bool CanInviteFriends();
-protected:
-    Asura_Lobby_System();
-    virtual void API_Initialise() = 0; // vtable +0x0C
-    virtual void API_Shutdown() = 0; // vtable +0x10
-    virtual void API_Terminate() = 0; // vtable +0x14
-    virtual void API_Update() = 0; // vtable +0x18
-    virtual Asura_Lobby *API_AllocateLobby(unsigned int, unsigned int, const Asura_Lobby_Attributes &, Asura_Lobby_HostScoreCalculator_Item **, bool) = 0; // vtable +0x1C
-    virtual void API_CreateLobby(bool) = 0; // vtable +0x20
-    virtual bool API_UpdateLobbyCreation() = 0; // vtable +0x24
-    virtual bool API_UpdateSessionRegistration() = 0; // vtable +0x28
-    virtual bool API_UpdateStartingSession() = 0; // vtable +0x2C
-    virtual bool API_UpdateEndingSession() = 0; // vtable +0x30
-    virtual bool API_UpdateTerminating() = 0; // vtable +0x34
-    virtual void API_EndGame() = 0; // vtable +0x38
-    virtual void API_BeginSearch(const ASURA_LOBBY_SEARCH) = 0; // vtable +0x3C
-    virtual void API_CancelSearch() = 0; // vtable +0x40
-    virtual bool API_SearchHasFinished() = 0; // vtable +0x44
-    virtual bool API_UpdateGetPings() = 0; // vtable +0x48
-    virtual void API_GetDefaultLocalPlayerName(wchar_t *, unsigned int) = 0; // vtable +0x4C
-    virtual bool API_IsPlayingOnline() = 0; // vtable +0x50
-    virtual bool API_PrepareToJoinLobby(unsigned int, Asura_NetAddress &, Asura_NetPort &, int &) = 0; // vtable +0x54
-    virtual void API_DoPlayerListAction(unsigned int) = 0; // vtable +0x5C
-public:
-    virtual void API_DoPlayerListAction(const Asura_Lobby_ListEntry &) const = 0; // vtable +0x58
-protected:
-    virtual bool API_InviteFriends() = 0; // vtable +0x60
-    virtual bool API_UpdateInitialisingGameConnection() = 0; // vtable +0x64
-    virtual bool API_GetMigrationAddress(Asura_NetAddress &, Asura_NetPort &) = 0; // vtable +0x68
-    virtual void API_ServerStartMigration(bool) = 0; // vtable +0x6C
-    virtual bool API_ServerEndMigration() = 0; // vtable +0x70
-    virtual bool API_ClientEndMigration() = 0; // vtable +0x74
-    virtual void API_UpdateDebugOutput(unsigned int &, unsigned int &) = 0; // vtable +0x78
-    virtual bool API_ClientMessageHandler(unsigned short, unsigned short, const char *) = 0; // vtable +0x7C
-    virtual bool API_ServerMessageHandler(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *) = 0; // vtable +0x80
-    virtual bool API_GetPrivateSlotPassword(unsigned int &) = 0; // vtable +0x84
-    virtual void API_SetAllowJoinInProgress(const bool) = 0; // vtable +0x88
-    virtual unsigned __int64 API_GetCurrentLobbyId() = 0; // vtable +0x8C
-    virtual bool API_ReturnToLobby() = 0; // vtable +0x90
-    virtual bool API_JoinLobbyFromCommandLine(const wchar_t *) = 0; // vtable +0x94
-    virtual const char *API_GetMessageDebugText(unsigned int) = 0; // vtable +0x98
-public:
-    virtual void API_FillConnectData(Asura_Lobby_ConnectData &) = 0; // vtable +0x9C
-    virtual unsigned __int64 API_GetLobbyID(const Asura_Lobby_ListEntry &) const = 0; // vtable +0xA0
 
 
 
@@ -682,6 +623,65 @@ public:
 
     // match: 0x014E9140
     static void SetIsHostingDedicatedServer(bool bIsDedicated) { s_bIsHostingDedicatedServer = bIsDedicated; }
+    // match: 0x0108E020
+    static bool IsHostingDedicatedServer() { return s_bIsHostingDedicatedServer; }
+    // match: 0x0109C240
+    static bool IsConnectedToDedicatedServer() { return s_bConnectedToDedicatedServer; }
+    static bool SetPassword(const wchar_t *wszPassword);
+    // match: 0x0109C280
+    static const wchar_t *GetPassword() { return s_wszPassword; }
+    // match: 0x0109C2C0
+    static bool HasPassword() { return s_wszPassword[0] != 0; }
+    static void SetProjectCallback(void (__cdecl *pfnCallback)(ASURA_LOBBY_EVENT, const void *));
+    static void (__cdecl *GetProjectCallback())(ASURA_LOBBY_EVENT, const void *);
+    static void SetProjectServerMessageHandler(bool (__cdecl *pfnHandler)(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *));
+    static void SetProjectClientMessageHandler(bool (__cdecl *pfnHandler)(unsigned short, unsigned short, const char *));
+    static bool SendProjectMessage(int iMessageID, const void *pData, unsigned int uDataSize);
+    static bool InviteFriends();
+    static bool CanInviteFriends();
+protected:
+    Asura_Lobby_System();
+    virtual void API_Initialise() = 0; // vtable +0x0C
+    virtual void API_Shutdown() = 0; // vtable +0x10
+    virtual void API_Terminate() = 0; // vtable +0x14
+    virtual void API_Update() = 0; // vtable +0x18
+    virtual Asura_Lobby *API_AllocateLobby(unsigned int, unsigned int, const Asura_Lobby_Attributes &, Asura_Lobby_HostScoreCalculator_Item **, bool) = 0; // vtable +0x1C
+    virtual void API_CreateLobby(bool) = 0; // vtable +0x20
+    virtual bool API_UpdateLobbyCreation() = 0; // vtable +0x24
+    virtual bool API_UpdateSessionRegistration() = 0; // vtable +0x28
+    virtual bool API_UpdateStartingSession() = 0; // vtable +0x2C
+    virtual bool API_UpdateEndingSession() = 0; // vtable +0x30
+    virtual bool API_UpdateTerminating() = 0; // vtable +0x34
+    virtual void API_EndGame() = 0; // vtable +0x38
+    virtual void API_BeginSearch(const ASURA_LOBBY_SEARCH) = 0; // vtable +0x3C
+    virtual void API_CancelSearch() = 0; // vtable +0x40
+    virtual bool API_SearchHasFinished() = 0; // vtable +0x44
+    virtual bool API_UpdateGetPings() = 0; // vtable +0x48
+    virtual void API_GetDefaultLocalPlayerName(wchar_t *, unsigned int) = 0; // vtable +0x4C
+    virtual bool API_IsPlayingOnline() = 0; // vtable +0x50
+    virtual bool API_PrepareToJoinLobby(unsigned int, Asura_NetAddress &, Asura_NetPort &, int &) = 0; // vtable +0x54
+    virtual void API_DoPlayerListAction(unsigned int) = 0; // vtable +0x5C
+public:
+    virtual void API_DoPlayerListAction(const Asura_Lobby_ListEntry &) const = 0; // vtable +0x58
+protected:
+    virtual bool API_InviteFriends() = 0; // vtable +0x60
+    virtual bool API_UpdateInitialisingGameConnection() = 0; // vtable +0x64
+    virtual bool API_GetMigrationAddress(Asura_NetAddress &, Asura_NetPort &) = 0; // vtable +0x68
+    virtual void API_ServerStartMigration(bool) = 0; // vtable +0x6C
+    virtual bool API_ServerEndMigration() = 0; // vtable +0x70
+    virtual bool API_ClientEndMigration() = 0; // vtable +0x74
+    virtual void API_UpdateDebugOutput(unsigned int &, unsigned int &) = 0; // vtable +0x78
+    virtual bool API_ClientMessageHandler(unsigned short, unsigned short, const char *) = 0; // vtable +0x7C
+    virtual bool API_ServerMessageHandler(const Asura_ReliableConnectionID &, unsigned short, unsigned short, const char *) = 0; // vtable +0x80
+    virtual bool API_GetPrivateSlotPassword(unsigned int &) = 0; // vtable +0x84
+    virtual void API_SetAllowJoinInProgress(const bool) = 0; // vtable +0x88
+    virtual unsigned __int64 API_GetCurrentLobbyId() = 0; // vtable +0x8C
+    virtual bool API_ReturnToLobby() = 0; // vtable +0x90
+    virtual bool API_JoinLobbyFromCommandLine(const wchar_t *) = 0; // vtable +0x94
+    virtual const char *API_GetMessageDebugText(unsigned int) = 0; // vtable +0x98
+public:
+    virtual void API_FillConnectData(Asura_Lobby_ConnectData &) = 0; // vtable +0x9C
+    virtual unsigned __int64 API_GetLobbyID(const Asura_Lobby_ListEntry &) const = 0; // vtable +0xA0
 protected:
     static void SetInstance(Asura_Lobby_System *pxInstance);
     static Asura_Lobby_System *GetInstance();
@@ -1106,18 +1106,18 @@ public:
     Asura_Lobby_ListEntry();
     unsigned __int64 GetLobbyId() const;
     void DoPlayerListAction() const;
+
     // match: 0x01655140
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     unsigned int GetNumPlayers() const { return m_uNumPlayers; }
+
     // match: 0x01655180
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     unsigned int GetMaxPlayers() const { return m_uMaxPlayers; }
     unsigned int GetPrivateSlots() const;
     unsigned int GetPassword() const;
     bool IsRanked() const;
     bool IsBlacklisted() const;
     short GetPing() const;
-    const wchar_t *GetDescription() const;
+    const wchar_t *GetDescription() const { return m_awcDescription; } // match: 0x010BAFC0
     const Asura_Lobby_Attributes &GetAttributes() const;
     /* 0x0030 */ wchar_t m_awcDescription[40];
     /* 0x0080 */ unsigned int m_uNumPlayers;
@@ -1493,21 +1493,21 @@ inline Asura_Lobby_Player::Asura_Lobby_Player(Asura_Lobby &xLobbyParent)
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: ASURA_LOBBY_MESSAGE_ID: named like the lobby enums and message classes of this header
+// pdbx: 0x1D221, 4 bytes
+enum ASURA_LOBBY_MESSAGE_ID {
+    ASURA_MSG_LOBBY_UPDATE = 0,
+    ASURA_MSG_LOBBY_CLIENTSTATUS = 1,
+    ASURA_MSG_LOBBY_PLAYER_DATA = 2,
+    ASURA_MSG_LOBBY_PLAYER_STATUS = 3,
+    ASURA_MSG_LOBBY_REMOVE_PLAYER = 4,
+    ASURA_MSG_LOBBY_TEAMS_CHANGED = 5,
+    ASURA_MSG_LOBBY_TIMER_UPDATE = 6,
+    ASURA_MSG_LOBBY_PASSWORD = 7,
+    ASURA_MSG_LOBBY_CHAT_TEXT = 8,
+    ASURA_MSG_LOBBY_FIRST_PROJECT_SPECIFIC = 9,
+    ASURA_MSG_LOBBY_FIRST_PLATFORM_SPECIFIC = 3840,
+};
 
 
 

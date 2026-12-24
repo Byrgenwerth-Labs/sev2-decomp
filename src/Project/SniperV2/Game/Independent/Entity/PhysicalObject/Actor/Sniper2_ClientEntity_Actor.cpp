@@ -2,13 +2,15 @@
 #include "AI/Asura_AI_Navigation.h"
 #include "Actor/Sniper2_Actor_FidgetAnimHandler.h"
 #include "Actor/Sniper2_Actor_HUDHandler.h"
+#include "AnimTemplates/AxonSniper2_GS2_AnimTemplates.h"
 #include "Actor/Sniper2_Actor_HUDPromptHandler.h"
 #include "Actor/Sniper2_Actor_HeartRateHandler.h"
 #include "Actor/Sniper2_Actor_InputHandler.h"
 #include "Actor/Sniper2_Actor_Map.h"
 #include "Actor/Sniper2_Actor_TaggingSystem.h"
+#include "Entity/PhysicalObject/Pickup/Sniper2_ClientEntity_Pickup.h"
+#include "Entity/Ragdoll/Asura_Ragdoll_Wrapper.h"
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
-#include "AnimTemplates/AxonSniper2_GS2_AnimTemplates.h"
 #include "Animation/Asura_AnimationController_Animation.h"
 #include "Animation/Asura_AnimationBlend.h"
 #include "Animation/IK/Asura_Animation_IK_Chain_LOS.h"
@@ -40,11 +42,10 @@
 #include "Entity/Damage/Sniper2_EntityDamage_Messages.h"
 #include "Entity/Locations/Sniper2_ClientEntity_ViewPoint.h"
 #include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
+#include "Entity/PhysicalObject/Moves/Sniper2_Moves_AI.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_Actor_Messages.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_AttachmentManager.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Actor_Movement_System.h"
-#include "Entity/PhysicalObject/Moves/Sniper2_Moves_AI.h"
-#include "Entity/PhysicalObject/Pickup/Sniper2_ClientEntity_Pickup.h"
 #include "Entity/PhysicalObject/Pickup/Sniper2_Pickup_Messages.h"
 #include "Entity/PhysicalObject/Pickup/Sniper2_ServerEntity_Pickup.h"
 #include "Entity/PhysicalObject/Projectile/Sniper2_ClientProjectile_GenericProjectile.h"
@@ -62,7 +63,6 @@
 #include "Entity/PlayerInfo/Sniper2_ClientEntity_PlayerInfo.h"
 #include "Entity/PlayerInfo/Sniper2_PlayerInfo_Stats.h"
 #include "Entity/PlayerInfo/Sniper2_ServerEntity_PlayerInfo.h"
-#include "Entity/Ragdoll/Asura_Ragdoll_Wrapper.h"
 #include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Sniper2_Messages.h"
 #include "Entity/Spawners/Asura_ClientEntity_StartPoint.h"
@@ -110,15 +110,15 @@
 #include "mesh/Sniper2_PolygonFlags.h"
 #include "sound/Sniper2_Sound_HashID_Constants.h"
 #include "Core/Asura_TextureManagement.h"
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
-
-
-static float dbg_fFloorLOSDistance = 1.0f; // data: 0x01A34A9C
-static float dbg_fNoSpeedChangeTimer = 0.3f; // data: 0x01A34AA0
-static float dbg_fPickupDelayTime = 1.0f; // data: 0x01A34AA4
-
-
+// data: 0x01A34A9C
+static float dbg_fFloorLOSDistance = 1.0f;
+// data: 0x01A34AA0
+static float dbg_fNoSpeedChangeTimer = 0.3f;
+// data: 0x01A34AA4
+static float dbg_fPickupDelayTime = 1.0f;
 
 
 
@@ -130,37 +130,47 @@ bool Sniper2_ClientEntity_Actor::s_bShowBodyLOSMesh = false; // data: 0x01E64276
 float Sniper2_ClientEntity_Actor::s_fExistingRagdollHitModifier = 0.5f; // data: 0x01A34AAC
 float Sniper2_ClientEntity_Actor::s_fRagdollInitialImpulseModifier = 0.5f; // data: 0x01A34AB0
 bool Sniper2_ClientEntity_Actor::s_bUseBoundingBoxForTaggingLOSTest = false; // data: 0x01E64277
-float Sniper2_ClientEntity_Actor::s_afFallDamages[5] = { 0.0f }; // data: 0x01E64278
-float Sniper2_ClientEntity_Actor::s_afFallThresholds[5] = { 0.0f }; // data: 0x01E6428C
+// data: 0x01E64278
+float Sniper2_ClientEntity_Actor::s_afFallDamages[5] = { 0.0f };
+// data: 0x01E6428C
+float Sniper2_ClientEntity_Actor::s_afFallThresholds[5] = { 0.0f };
 float Sniper2_ClientEntity_Actor::s_afImpactCamMinOffset[5] = { 0.0f }; // data: 0x01E642A0
 float Sniper2_ClientEntity_Actor::s_fADSDropFallingTimeThreshold = 0.0f; // data: 0x01E642B4
 unsigned int Sniper2_ClientEntity_Actor::s_auFallShakes[5] = { 0 }; // data: 0x01E642B8
-
-
 static float dbg_fMaxMovingOrientationAngVel = Asura_Maths::DegToRad(360.0f); // data: 0x01E64340
 static float dbg_fMaxAimRightLeftLimit = Pi; // data: 0x01E64344
-static float dbg_fOutOfWorldFallThreshold = 100.0f; // data: 0x01A34AB4
-
-static bool dvs_bRagdollWhenCarried = false; // data: 0x01E642CC
-
-static bool dvs_bSniper2_RenderPickupBBs = false; // data: 0x01E642CD
-static float dvs_fSniper2_PickupSearchBoxWidth = 1.1f; // data: 0x01A34AB8
-static float dvs_fSniper2_PickupSearchBoxHeight = 1.2f; // data: 0x01A34ABC
-static float dvs_fSniper2_PickupSearchBoxDepth = 1.2f; // data: 0x01A34AC0
-static float dvs_fSniper2_PickupSearchBoxOffsetX = 0.1f; // data: 0x01A34AC4
-static float dvs_fSniper2_PickupSearchBoxOffsetY = 0.1f; // data: 0x01A34AC8
-static float dvs_fSniper2_PickupSearchCorpseWidth = 0.3f; // data: 0x01A34ACC
-static float dvs_fSniper2_PickupSearchCorpseHeight = 0.5f; // data: 0x01A34AD0
-static float dvs_fSniper2_PickupSearchCorpseDepth = 0.4f; // data: 0x01A34AD4
-
-static bool dvs_bSniper2_AdjustWeaponAim = false; // data: 0x01E642CE
-static float dvs_fSniper2_AdjustWeaponAimLimit = 20.0f; // data: 0x01A34AD8
-
-static float dvs_fSniper2_WeaponDropDelay = 0.2f; // data: 0x01A34ADC
-
-static bool dvs_bSniper2_DebugPlayerInventory = false; // data: 0x01E642CF
-static float dbg_fDeathAnimTweenTime = 0.2f; // data: 0x01A34AE0
-
+// data: 0x01A34AB4
+static float dbg_fOutOfWorldFallThreshold = 100.0f;
+// data: 0x01E642CC
+static bool dvs_bRagdollWhenCarried = false;
+// data: 0x01E642CD
+static bool dvs_bSniper2_RenderPickupBBs = false;
+// data: 0x01A34AB8
+static float dvs_fSniper2_PickupSearchBoxWidth = 1.1f;
+// data: 0x01A34ABC
+static float dvs_fSniper2_PickupSearchBoxHeight = 1.2f;
+// data: 0x01A34AC0
+static float dvs_fSniper2_PickupSearchBoxDepth = 1.2f;
+// data: 0x01A34AC4
+static float dvs_fSniper2_PickupSearchBoxOffsetX = 0.1f;
+// data: 0x01A34AC8
+static float dvs_fSniper2_PickupSearchBoxOffsetY = 0.1f;
+// data: 0x01A34ACC
+static float dvs_fSniper2_PickupSearchCorpseWidth = 0.3f;
+// data: 0x01A34AD0
+static float dvs_fSniper2_PickupSearchCorpseHeight = 0.5f;
+// data: 0x01A34AD4
+static float dvs_fSniper2_PickupSearchCorpseDepth = 0.4f;
+// data: 0x01E642CE
+static bool dvs_bSniper2_AdjustWeaponAim = false;
+// data: 0x01A34AD8
+static float dvs_fSniper2_AdjustWeaponAimLimit = 20.0f;
+// data: 0x01A34ADC
+static float dvs_fSniper2_WeaponDropDelay = 0.2f;
+// data: 0x01E642CF
+static bool dvs_bSniper2_DebugPlayerInventory = false;
+// data: 0x01A34AE0
+static float dbg_fDeathAnimTweenTime = 0.2f;
 // data: 0x019DEFDC
 static const char *const szBACK_HIT = "BackHit";
 // data: 0x019DEFE0
@@ -175,18 +185,8 @@ static const char *const szNUMBER_OF_VERSIONS = ".NumberOfVersions";
 static const char *const szBASE_ANIM = ".Anim0";
 
 
-
-
-
-
-
-
-
-
-
-
-
-Asura_Hashed_List<Sniper2_ClientEntity_Actor> Sniper2_ClientEntity_Actor::s_xList(5, NULL); // data: 0x01E64348
+// data: 0x01E64348
+Asura_Hashed_List<Sniper2_ClientEntity_Actor> Sniper2_ClientEntity_Actor::s_xList(5, NULL);
 Asura_Hashed_List<Sniper2_ClientEntity_Actor> Sniper2_ClientEntity_Actor::s_xRagdolledList(2, NULL); // data: 0x01E6435C
 // match: 0x01546D40
 // Sniper2_ClientEntity_Actor::Sniper2_ClientEntity_Actor
@@ -1068,8 +1068,8 @@ public:
         m_fNearestPickupDistance = fDist;
         m_pxNearestPickup = &xPickup;
     } };
+
 // match: 0x0154A4F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdatePickups() {
     if (!IsLocalPlayer() || m_uOccupiedTurretGuid != ASURA_GUID_UNREGISTERED) {
 
@@ -1326,8 +1326,8 @@ void Sniper2_ClientEntity_Actor::UpdatePickups() {
     }
 }
 // match: 0x0154BBB0
-bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly)
-{
+// stop: relocation CRC: ucIgnore scope 63, ours 61; braces on two of the three cases CRATE, GOLD and default give the target, no PDB block or line entry shows which two
+bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly) {
     bool bHandled = false;
     if (pxPickup != NULL) {
 
@@ -1425,15 +1425,15 @@ bool Sniper2_ClientEntity_Actor::Pickup(Sniper2_ClientEntity_Pickup *pxPickup, b
                 break;
             }
             case PICKUP_TYPE_CRATE:
-            {
+
 
                 break;
-            }
+
             case PICKUP_TYPE_GOLD:
-            {
+
                 bPickedup = true;
                 break;
-            }
+
             default:
 
                 ASURA_ASSERT(false, "Pick up type unhandled");
@@ -1848,8 +1848,8 @@ void Sniper2_ClientEntity_Actor::UpdateFocusDistances()
 
     }
 }
-
 // match: 0x0154E040
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::Update
 void Sniper2_ClientEntity_Actor::Update()
 {
@@ -2316,8 +2316,8 @@ static void RenderSingleBoneData(const Asura_Animation *pxAnimation, const Asura
                 }
             }
         }
-
-    } else if (pxSkin->m_pxSectionBoundingBoxData[iBone].m_uValid) {
+    }
+    else if (pxSkin->m_pxSectionBoundingBoxData[iBone].m_uValid) {
 
         const Asura_Bounding_Box &xBB = pxSkin->m_pxSectionBoundingBoxData[iBone].m_xBB;
 
@@ -4634,8 +4634,8 @@ void Sniper2_ClientEntity_Actor::GetAimDirection(Asura_AVector3 &xAimDir) const
     }
 }
 
-
-static float dbg_fPosAndOriInterpolationRestartRate = 0.5f / (Asura_Physics_System::GetTimeStep() * 6.0f); // data: 0x01E64378
+// data: 0x01E64378
+static float dbg_fPosAndOriInterpolationRestartRate = 0.5f / (Asura_Physics_System::GetTimeStep() * 6.0f);
 // match: 0x0155B020
 void Sniper2_ClientEntity_Actor::UpdateInterpolator()
 {
@@ -4935,12 +4935,12 @@ void Sniper2_ClientEntity_Actor::SetEmergencyIgnorePhysicsHandle(int xHandle)
     }
     m_xEmergencyIgnorePhysHandle = xHandle;
 }
-
 static float dbg_fConstrainedMovementMaxCorrectionSpeed = 0.3f; // data: 0x01A34AE8
-static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed; // data: 0x01E6437C
-static float dbg_fGravitySlideCompensation = -0.125f; // data: 0x01A34AEC
+// data: 0x01E6437C
+static float dbg_fConstrainedMovementMaxCorrectionSpeedSquared = dbg_fConstrainedMovementMaxCorrectionSpeed * dbg_fConstrainedMovementMaxCorrectionSpeed;
+// data: 0x01A34AEC
+static float dbg_fGravitySlideCompensation = -0.125f;
 // match: 0x0155C700
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ClientEntity_Actor::UpdateMovement() {
 
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED) {
@@ -5157,9 +5157,9 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
             xAimDir = xRot.RotateVector(xAimDir);
             xAimDir.Normalise();
             SetAimDirection(xAimDir, -1.0f);
-
-            break;
         }
+        break;
+
         case AIM_DIRECTION_SET_DIRECTLY:
         {
             m_bGotOldFwdForAimDirReset = false;
@@ -5226,9 +5226,9 @@ void Sniper2_ClientEntity_Actor::UpdateAimDirection() {
             xNewAimDir.Normalise();
 
             SetAimDirection(xNewAimDir, -1.0f);
-
-            break;
         }
+        break;
+
         case AIM_DIRECTION_NOT_USED:
         {
             m_bGotOldFwdForAimDirReset = false;
@@ -5385,9 +5385,9 @@ void Sniper2_ClientEntity_Actor::OnBeginFalling()
     }
 
 }
-
-static float dbg_fPreFallTimeLimit = 0.2f; // data: 0x01A34AF0
-static float dbg_fMinFallSpeed = 0.0f; static float dbg_fMinFallSpeedProne = 0.1f; // data: 0x01E642E8, 0x01A34AF4
+// data: 0x01A34AF0
+static float dbg_fPreFallTimeLimit = 0.2f;
+static float dbg_fMinFallSpeed = 0.0f; static float dbg_fMinFallSpeedProne = 0.1f; // two definitions on this line, unclaimed: 0x01E642E8, 0x01A34AF4
 // match: 0x0155F460
 // Sniper2_ClientEntity_Actor::UpdateFalling
 void Sniper2_ClientEntity_Actor::UpdateFalling(const Asura_Move *pxCurrentMove)
@@ -5557,11 +5557,11 @@ float Sniper2_ClientEntity_Actor::GetSpeedFromAnimation()
     if (pxAnimation != NULL) {
 
         Asura_Vector_3 xVelocity;
-
+        float fSpeed;
 
         if (pxAnimation->GetVelocity(&xVelocity)) {
 
-            float fSpeed = xVelocity.Magnitude();
+            fSpeed = xVelocity.Magnitude();
             return fSpeed;
 
         } else {
@@ -5930,9 +5930,9 @@ void Sniper2_ClientEntity_Actor::OnEntityDeactivate()
 
     Asura_ClientEntity_PhysicalObject::OnEntityDeactivate();
 }
+
 // match: 0x01561830
-void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied)
-{
+void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied) {
     bool bDontFlinch = false;
 
     if (GetAnimSequenceHandler() != NULL) {
@@ -6124,23 +6124,23 @@ void Sniper2_ClientEntity_Actor::OnApplyDamage(const Sniper2_EntityDamage_ApplyT
 
                                 Asura_Decal_CreationParams xParams(xHit, pxOutput->m_xNormal, xProperties);
                                 Asura_Decal_System::AddDecal(xParams, true);
-                            } else { // RULE-EXCEPTION: R17, an empty else (the ucIgnore scopes and the $LN labels count one here)
+                            }
+                            else
+                            { // RULE-EXCEPTION: R17, compiled-out body: the Remastered PDB (2019) has the else of this if, an object decal, at the same place (lines 7208..7223, ours + 1085); the CRC, scope numbers and $LN labels are exact with it and not without, and the lines 6126..6145 leave its gap
+
+
+
+
+
+
+
+
+
+
+
                             }
                         }
                     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                 } else {
 
@@ -6780,12 +6780,12 @@ float Sniper2_ClientEntity_Actor::GetAnimDurationModifier() const
     }
 }
 
-
-
-
-static float dbg_fSwingLimitX = 0.1f; // data: 0x01A34AFC
-static float dbg_fSwingLimitY = 0.1f; // data: 0x01A34B00
-static float dbg_fTwistLimitZ = 0.1f; // data: 0x01A34B04
+// data: 0x01A34AFC
+static float dbg_fSwingLimitX = 0.1f;
+// data: 0x01A34B00
+static float dbg_fSwingLimitY = 0.1f;
+// data: 0x01A34B04
+static float dbg_fTwistLimitZ = 0.1f;
 // match: 0x01564590
 // Sniper2_ClientEntity_Actor::SetCarryState
 void Sniper2_ClientEntity_Actor::SetCarryState(Sniper2_CarryState eState)
@@ -6876,8 +6876,8 @@ void Sniper2_ClientEntity_Actor::SetCarryState(Sniper2_CarryState eState)
         m_eCarryState = eState;
     }
 }
-
-static float dbg_fPostMoveStanceTween = 0.5f; // data: 0x01A34B08
+// data: 0x01A34B08
+static float dbg_fPostMoveStanceTween = 0.5f;
 // match: 0x01564DE0
 void Sniper2_ClientEntity_Actor::SetStance(Sniper2_ActorStance eStance, bool bDontPlayAnim)
 {
@@ -7202,8 +7202,8 @@ bool Sniper2_ClientEntity_Actor::IsAimingOverLedge() const
 
     return false;
 }
+
 // match: 0x01566160
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_ClientEntity_Actor::InitialiseMovementSystem() {
     if (m_pxMovementSystem == NULL) {
 
@@ -8250,8 +8250,8 @@ void Sniper2_ClientEntity_Actor::SetAimDirectionLimitAngle(Sniper2_ClientEntity_
 
                 m_afAimDirectionLimitAngle[eReq][uItr] = fAngle;
             }
-
-        } else {
+        }
+        else {
 
             m_afAimDirectionLimitAngle[eReq][eLimit] = fAngle;
         }
@@ -8373,8 +8373,8 @@ void Sniper2_ClientEntity_Actor::GetEyesPosition(Asura_Vector_3 &xPosition, cons
         GetApproximateEyesPosition(this, GetCurrentOrientation(), xPosition);
     }
 }
-
-static float dbg_fEyesFallbackOffset = -1.2f; // data: 0x01A34B0C
+// data: 0x01A34B0C
+static float dbg_fEyesFallbackOffset = -1.2f;
 static float dbg_fEyesBBHeightScale = -0.9f; // data: 0x01A34B10
 // match: 0x0156C920
 void Sniper2_ClientEntity_Actor::GetApproximateEyesPosition(const Sniper2_ClientEntity_Actor *pxClientActor, const Asura_Matrix_3x3 &xOrientation, Asura_Vector_3 &xPosition)
@@ -8405,8 +8405,8 @@ void Sniper2_ClientEntity_Actor::GetChestPosition(Asura_Vector_3 &xPosition, con
         GetApproximateChestPosition(this, GetCurrentOrientation(), xPosition);
     }
 }
-
-static float dbg_fChestFallbackOffset = -1.0f; // data: 0x01A34B14
+// data: 0x01A34B14
+static float dbg_fChestFallbackOffset = -1.0f;
 static float dbg_fChestBBHeightScale = -0.7f; // data: 0x01A34B18
 // match: 0x0156CB60
 void Sniper2_ClientEntity_Actor::GetApproximateChestPosition(const Sniper2_ClientEntity_Actor *pxClientActor, const Asura_Matrix_3x3 &xOrientation, Asura_Vector_3 &xPosition)
@@ -9336,8 +9336,8 @@ bool Sniper2_ClientEntity_Actor::IsDismounting() const
 
 
 
-
-static bool g_bRenderTargetingSphereDebugInfo; // data: 0x01E642FC
+// data: 0x01E642FC
+static bool g_bRenderTargetingSphereDebugInfo;
 
 // match: 0x0156FA70
 bool Sniper2_ClientEntity_Actor::TestRayAgainstTargetingSpheres(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const float fMaxRange, const unsigned int uGuidToIgnore, unsigned int *const puFirstHitGuid, float *const pfFirstHitDistance, float *const pfHitRadiusParametric) {
@@ -9415,8 +9415,8 @@ bool Sniper2_ClientEntity_Actor::TestRayAgainstTargetingSpheres(const Asura_Vect
                 Asura_DebugLineRender::AddSphere(xSphereCentre, fOuterSphereRadius, uColour, 16, 8);
                 Asura_DebugLineRender::AddArrow(xRayOrigin, xSphereCentre + xOffset, uColour, 0.125f, 0.0f);
             }
-        }
 
+        }
     }
     return bHit;
 }
@@ -9484,8 +9484,8 @@ float Sniper2_ClientEntity_Actor::GetCurrentAIVisionTimer(unsigned int uPlayer) 
         }
     }
 }
-
 // match: 0x01570480
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera
 void Sniper2_ClientEntity_Actor::UpdateAimDirFromCamera(Asura_AVector3 &xAimDir, const Asura_AMatrix3x3 &xClientOri) {
     if (m_pxActorCamera != NULL) {
@@ -9904,8 +9904,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerDeath(const Sniper2_Enti
                 uDeathAnimHashID = pxTankBlueprint->GetParameterAsHash(0x3A1537BB, 0);
                 uDeathIdleAnimHashID = pxTankBlueprint->GetParameterAsHash(0xE768DE27, 0);
             }
-            break;
-        }
+        } break;
+
 
         case SNIPER2_ENTITYCLASS_PASSENGERCAR:
         {
@@ -10034,8 +10034,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerDeath(const Sniper2_Enti
                     }
                 }
             }
-            break;
-        }
+        } break;
+
 
         case SNIPER2_ENTITYCLASS_TRUCK:
         {
@@ -10129,8 +10129,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerDeath(const Sniper2_Enti
                     }
                 }
             }
-            break;
-        }
+        } break;
+
         default:
         {
             return false;
@@ -10250,9 +10250,9 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerFlinch(const Sniper2_Ent
 
             uFlinchBPHash = pxTankBlueprint->GetParameterAsHash(0x6E42665E, 0);
 
-
-            break;
         }
+        break;
+
         case SNIPER2_ENTITYCLASS_PASSENGERCAR:
         {
 
@@ -10316,8 +10316,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerFlinch(const Sniper2_Ent
                     }
                 }
             }
-            break;
-        }
+        } break;
+
         case SNIPER2_ENTITYCLASS_TRUCK:
         {
 
@@ -10398,8 +10398,8 @@ bool Sniper2_ClientEntity_Actor::ProcessVehiclePassengerFlinch(const Sniper2_Ent
                     }
                 }
             }
-            break;
-        }
+        } break;
+
         default:
         {
             return false;

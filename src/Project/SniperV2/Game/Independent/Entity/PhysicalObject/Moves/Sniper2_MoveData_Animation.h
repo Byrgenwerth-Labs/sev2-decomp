@@ -3,7 +3,7 @@
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_Animation.h"
-
+#include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
 class Asura_AVector3;
 class Asura_Animation;
 class Asura_AnimationController_Animation;
@@ -183,11 +183,11 @@ public:
     virtual ~Sniper2_Blueprint_ParameterEnumerator_MoveData_BlendedAnimation_Region() {}
     // match: 0x0159A790
     virtual void BeginEnumeration() {}
+    virtual bool Enumerate(const unsigned int uIndex, const char *const szName, const Asura_Value &xValue);
     // match: 0x0159A7D0
     virtual void EndEnumeration(const bool bSuccess) {}
     // match: 0x0159A810
     virtual const char *GetParameterFormat() const { return "%s%0*d.Anim.01"; }
-    virtual bool Enumerate(const unsigned int uIndex, const char *const szName, const Asura_Value &xValue);
     typedef Asura_Blueprint_ParameterEnumerator PARENT;
 private:
     /* 0x0004 */ const Asura_Blueprint &m_xBP;
@@ -203,9 +203,9 @@ public:
     virtual ~Sniper2_Blueprint_ParameterEnumerator_MoveData_BlendedAnimation_Anim() {}
     // match: 0x0159A9C0
     virtual void BeginEnumeration() {}
+    virtual bool Enumerate(const unsigned int uIndex, const char *const szName, const Asura_Value &xValue);
     // match: 0x0159AA00
     virtual void EndEnumeration(const bool bSuccess) {}
-    virtual bool Enumerate(const unsigned int uIndex, const char *const szName, const Asura_Value &xValue);
     virtual const char *GetParameterFormat() const;
     typedef Asura_Blueprint_ParameterEnumerator PARENT;
 private:

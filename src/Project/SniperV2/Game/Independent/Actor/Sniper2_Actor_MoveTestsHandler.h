@@ -106,14 +106,14 @@ protected:
     float DistanceToObject(const Asura_Vector_3 &xStartPos, float fmaxDist, const Asura_Vector_3 &xDir, float fStartDist, bool bEnvOnly, Asura_Vector_3 *pxOutputNormal);
 public:
     static void Initialise(bool bForce);
+    // match: 0x014F5A10
+    static void ShutDown() { s_bContextParamInitialised = false; }
     static bool AreContextMovePrompted();
     static unsigned int GetMoveColour(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE);
     static Asura_Vector_3 GetIncapacitatedPickupLeftOffsetVec();
     static Asura_Vector_3 GetIncapacitatedPickupRightOffsetVec();
     static void AddConsoleVars();
     static bool s_bContextMovePrompted;
-    // match: 0x014F5A10
-    static void ShutDown() { s_bContextParamInitialised = false; }
 protected:
     void SendStartMoveRequest();
     void RequestEndOfCoverMove(bool bFloorCheck, bool bTopCheck, bool bBottomCheck, bool bAtRightEnd);

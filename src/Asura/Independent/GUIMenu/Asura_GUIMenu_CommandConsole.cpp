@@ -781,7 +781,7 @@ Asura_GUIMenu_ConditionVar::Asura_GUIMenu_ConditionVar()
     m_eCondition = ASURA_GUIMENU_CONDITION_NONE;
 }
 // match: 0x00F7B730
-// stop: REFERENT 2 of 10 ucIgnore statics missing from PDB S_LDATA32 (tool gap; identical data CRC 0x842E3AA6)
+// stop: relocation CRC: by solving it, one more scope before the first assert and one in each of the bool, int and float cases; no PDB block or line entry shows whose. The default braces follow the other cases; a blank line 1058 would fit too
 // Asura_GUIMenu_ConditionVar::IsConditionMet
 bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 {
@@ -1055,12 +1055,12 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
         break;
     }
     default:
-
+    {
         ASURA_ASSERT(false, "unsupported variable type");
-
-
         break;
     }
+    }
+
     return true;
 }
 // match: 0x00F7D040
@@ -1235,8 +1235,8 @@ Asura_GUIMenu_ConditionVarManager::Asura_GUIMenu_ConditionVarManager()
 // Asura_GUIMenu_ConditionVarManager::~Asura_GUIMenu_ConditionVarManager
 Asura_GUIMenu_ConditionVarManager::~Asura_GUIMenu_ConditionVarManager()
 { delete[] m_pxConditionVars; }
-
 // match: 0x00F7C890
+// stop: relocation CRC: ucIgnore scope 31, ours 28; three more scopes before the assert, no PDB block or line entry shows whose
 // Asura_GUIMenu_ConditionVarManager::IsConditionMet
 bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
 {
@@ -1249,7 +1249,7 @@ bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
     bool bResult = true;
     switch (m_eOperator) {
     case ASURA_GUIMENU_LOGIC_AND:
-    {
+
         for (unsigned int i = 0; i < m_uNumConditionVars; ++i) {
             if (!m_pxConditionVars[i].IsConditionMet()) {
                 bResult = false;
@@ -1257,9 +1257,9 @@ bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
             }
         }
         break;
-    }
+
     case ASURA_GUIMENU_LOGIC_OR:
-    {
+
         bResult = false;
         for (unsigned int i = 0; i < m_uNumConditionVars; ++i) {
             if (m_pxConditionVars[i].IsConditionMet()) {
@@ -1268,9 +1268,9 @@ bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
             }
         }
         break;
-    }
+
     case ASURA_GUIMENU_LOGIC_XOR:
-    {
+
         bResult = false;
         for (unsigned int i = 0; i < m_uNumConditionVars; ++i) {
             if (m_pxConditionVars[i].IsVarBlank() && m_pxConditionVars[i].IsCmdBlank())
@@ -1280,7 +1280,7 @@ bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
             }
         }
         break;
-    }
+
     default:
 
 

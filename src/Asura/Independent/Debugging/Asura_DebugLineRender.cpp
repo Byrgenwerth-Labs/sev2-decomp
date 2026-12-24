@@ -173,8 +173,8 @@ unsigned int Asura_DebugLineRender_LineSet::AddLine(const Asura_AVector3 &xStart
         return 0;
     }
 }
-
 // match: 0x00D53EB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_DebugLineRender_LineSet::AddArrow
 unsigned int Asura_DebugLineRender_LineSet::AddArrow(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, const unsigned int uARGB, const float fHeadProportion, const float fCrossSize)
 {
@@ -682,14 +682,16 @@ void Asura_DebugLineRender_TimedLineSet::Update(const float fTimeStep)
 // Asura_DebugLineRender_TimedLineSet::Render
 void Asura_DebugLineRender_TimedLineSet::Render()
 {
-    if (m_fFadeDuration == 0.0f) {
+    if (m_fFadeDuration == 0.0f)
+    {
         Asura_DebugLineRender_LineSet::Render(1.0f);
-        return;
     }
-    const float fAlpha = (m_fTimeLeft > 0.0f) ? 1.0f : (m_fFadeTimeLeft / m_fFadeDuration);
-    Asura_DebugLineRender_LineSet::Render(fAlpha);
+    else
+    {
+        const float fAlpha = (m_fTimeLeft > 0.0f) ? 1.0f : (m_fFadeTimeLeft / m_fFadeDuration);
+        Asura_DebugLineRender_LineSet::Render(fAlpha);
+    }
 }
-
 // match: 0x00D568F0
 // Asura_DebugLineRender_TimedLineSet::Reset
 void Asura_DebugLineRender_TimedLineSet::Reset()

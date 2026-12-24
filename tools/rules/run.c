@@ -188,7 +188,7 @@ bool rules_check(const RulesOptions *opt, const char *const *paths, size_t npath
                 fn.file = xstrdup(f->path);
                 fn.va = an->va;
                 fn.annot_line = an->line;
-                fn.first_line = an->open != NONE ? rl_ctok(f, an->def_tok)->line : 0;
+                fn.first_line = an->open != NONE ? rl_ctok(f, an->def_tok)->line : an->last_line;
                 fn.last_line = an->last_line;
                 fn.name = xstrdup(an->name ? an->name : "");
                 fn.stop = an->stop;

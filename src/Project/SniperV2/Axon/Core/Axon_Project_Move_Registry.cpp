@@ -4,8 +4,8 @@
 #include "Core/Asura_Any_Type.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves_AI.h"
-
-
+#include "Core/BrainTypes/Axon_Project_Brain.h"
+#include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 
 
 

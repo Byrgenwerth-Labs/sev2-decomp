@@ -124,7 +124,7 @@ static void scan_file_matches(const StrList *lines, const PdbTables *tabs, Match
             const PdbFunc *fn = tabs ? pdbtab_func_at(tabs, va) : NULL;
             SrcDef d;
             if (j < lines->len && !is_any_annot_line(lines->data[j]) &&
-                srcdef_find(lines, &scopes, j, fn && srcdef_is_ctor_name(fn->name), &d)) {
+                (line_end ? srcdef_find_line_end : srcdef_find)(lines, &scopes, j, fn && srcdef_is_ctor_name(fn->name), &d)) {
                 MatchSpan ms = {va, (u32)(i + 1), d.open_line, d.close_line, d.first_line};
                 vec_push(out, ms);
             }
@@ -270,8 +270,15 @@ static void scan_annots_light(const char *path, bool in_target, AnnotOccVec *out
                 else if (in_target && str_prefix(s, "addr:")) { kind = ANNOT_ADDR; klen = 5; }
                 if (kind >= 0) {
                     s = skip_ws(s + klen);
+                    U32Vec vas = {0};
+                    bool lists = (kind == ANNOT_DATA || kind == ANNOT_VTABLE) && srcdef_addrs(s, &vas, NULL);
+                    for (size_t k = 0; k < vas.len; k++) { /* a template's instances */
+                        AnnotOcc occ = {xstrdup(path), (u32)(i + 1), vas.data[k], (AnnotKind)kind, in_target};
+                        vec_push(out, occ);
+                    }
+                    vec_free(&vas);
                     const char *e = s;
-                    while (*e && *e != ' ' && *e != '\t') e++;
+                    while (!lists && *e && *e != ' ' && *e != '\t') e++;
                     if (e > s + 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X') && (size_t)(e - s) < 24) {
                         char buf[24];
                         memcpy(buf, s, (size_t)(e - s));
@@ -285,10 +292,30 @@ static void scan_annots_light(const char *path, bool in_target, AnnotOccVec *out
                 }
                 continue;
             }
+            SrcTestAddrs ta;
+            if (srcdef_test_addrs(line, &ta)) {
+                if (ta.va[SRC_TEST_VTABLE]) {
+                    AnnotOcc occ = {xstrdup(path), (u32)(i + 1), ta.va[SRC_TEST_VTABLE], ANNOT_VTABLE, in_target};
+                    vec_push(out, occ);
+                }
+                if (ta.va[SRC_TEST_DATA]) {
+                    AnnotOcc occ = {xstrdup(path), (u32)(i + 1), ta.va[SRC_TEST_DATA], ANNOT_DATA, in_target};
+                    vec_push(out, occ);
+                }
+            }
             SrcLineMatch lm = {0};
             if (srcdef_line_match(line, &lm)) {
                 AnnotOcc occ = {xstrdup(path), (u32)(i + 1), lm.va, ANNOT_MATCH, in_target};
                 vec_push(out, occ);
+            }
+            SrcLineData ld;
+            const char *bad = NULL; /* match.exe's annotation check reports it */
+            if (srcdef_line_data(&lines, i, &ld, &bad)) {
+                for (size_t k = 0; k < ld.vas.len; k++) {
+                    AnnotOcc occ = {xstrdup(path), (u32)(i + 1), ld.vas.data[k], ANNOT_DATA, in_target};
+                    vec_push(out, occ);
+                }
+                vec_free(&ld.vas);
             }
         }
         bool in_str = false, in_chr = false;

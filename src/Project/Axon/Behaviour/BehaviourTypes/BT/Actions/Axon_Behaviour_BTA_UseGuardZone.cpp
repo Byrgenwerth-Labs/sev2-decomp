@@ -7,6 +7,7 @@
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Font_System.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 // data: 0x01A3B0AC
 static const char *s_aszStateStrings[4] = {
@@ -15,7 +16,6 @@ static const char *s_aszStateStrings[4] = {
     "WAITING_AT_GUARD_POINT",
     "MOVING_TO_GUARD_POINT"
 };
-
 
 
 
@@ -206,8 +206,8 @@ void Axon_Behaviour_BTA_UseGuardZone::Update(const float fTimeslice)
             } else {
                 SwitchToState(WAITING_FOR_GUARD_POINT, NULL);
             }
+            break;
         }
-        break;
     default:
         m_uGuardZoneGuid = 999u;
         break;
@@ -270,8 +270,8 @@ void Axon_Behaviour_BTA_UseGuardZone::SwitchToState(int iNextState, Asura_Server
                 pxOldGuardPoint->SetIsOccupied(false);
             }
             m_uGuardPointGuid = 999u;
+            break;
         }
-        break;
     case MOVING_TO_GUARD_POINT:
         {
             if (iNextState != WAITING_AT_GUARD_POINT) {

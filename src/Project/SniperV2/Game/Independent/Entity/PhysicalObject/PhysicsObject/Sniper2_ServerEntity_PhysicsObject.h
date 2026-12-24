@@ -16,8 +16,27 @@ class Sniper2_ServerEntity_PhysicsObject : public Sniper2_ServerEntity_PhysicalO
 public:
     Sniper2_ServerEntity_PhysicsObject(unsigned short usClassification, unsigned int uGUID, bool bAllocateDynamicsBlock);
     virtual ~Sniper2_ServerEntity_PhysicsObject();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0150ED40
+    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_PhysicsObject(AsuraEntityClass_PhysicsObject, uGUID, true); }
     // match: 0x01455D60
     static Sniper2_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
+
+    // match: 0x0160EB60
+    static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicsObject> *GetList() { return &s_xList; }
 
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -27,25 +46,6 @@ public:
     virtual void PostLoadInitialise();
     void SetExitenceTiedToActor(unsigned int);
     bool ShouldDisableClientUpdate() const;
-
-
-
-    // match: 0x0150ED40
-    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_PhysicsObject(AsuraEntityClass_PhysicsObject, uGUID, true); }
-
-    // match: 0x0160EB60
-    static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicsObject> *GetList() { return &s_xList; }
-
-
-
-
-
-
-
-
-
-
-
 
 
 

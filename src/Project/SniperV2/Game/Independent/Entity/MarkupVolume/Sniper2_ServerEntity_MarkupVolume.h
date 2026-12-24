@@ -47,9 +47,9 @@ public:
 
     // match: 0x01649850
     virtual bool CanBeSavedToChunk() const { return true; }
+    virtual void PostLoadInitialise();
     // match: 0x01649890
     virtual bool HasClientEntities() const { return false; }
-    virtual void PostLoadInitialise();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     static Asura_Entity *Create(const unsigned int uGuid);
     static Sniper2_ServerEntity_MarkupVolume *GetVolumeThatContainsPosition(const Asura_Vector_3 &xPosition, const unsigned int uCurrentGPVGuid);

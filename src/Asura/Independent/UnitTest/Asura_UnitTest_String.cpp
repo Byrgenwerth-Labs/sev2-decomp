@@ -8,29 +8,29 @@ bool evilg_Asura_UnitTest_String;
 // data: 0x01E5CA49
 bool evilg_bStringUnitTestExpectsFail;
 
-// vtable: 0x019B85DC
-class Asura_StringUtilGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    // match: 0x013A3120
-    Asura_StringUtilGeneralTestsTest() : PARENT("Asura_StringUtil: GeneralTests") {}
-protected: virtual void PerformTest(); };
 
-// vtable: 0x019B8610
-class StringGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    // match: 0x013A3270
-    StringGeneralTestsTest() : PARENT("String: GeneralTests") {}
-protected: virtual void PerformTest(); };
 
-// vtable: 0x019B8638
-class StringBufferGeneralTestsTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-    // match: 0x013A33C0
-    StringBufferGeneralTestsTest() : PARENT("StringBuffer: GeneralTests") {}
-protected: virtual void PerformTest(); };
 
-// data: 0x01E5CA4C
-Asura_StringUtilGeneralTestsTest Asura_StringUtilGeneralTestsInstance;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x013953E0
-void Asura_StringUtilGeneralTestsTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_StringUtil, GeneralTests) // vtable: 0x019B85DC // data: 0x01E5CA4C // match: 0x013A3120
 {
     int iTest = Asura_StringUtil::CountInstancesOfString("*****test**hello***f", "***");
     ASURA_UNITTEST_CHECK(( iTest == 2 ));
@@ -314,10 +314,10 @@ void Asura_StringUtilGeneralTestsTest::PerformTest()
             ASURA_UNITTEST_CHECK_EQUAL(ucTestHex, 255);
         }
     }
-
 }
 // match: 0x0139A690
-void StringGeneralTestsTest::PerformTest()
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+ASURA_UNITTEST_TEST(String, GeneralTests) // vtable: 0x019B8610 // data: 0x01E5CA64 // match: 0x013A3270
 {
     const char *const szTestString = "Australia";
     Asura_String xString(szTestString);
@@ -369,11 +369,11 @@ void StringGeneralTestsTest::PerformTest()
     {
         Asura_String xExtTestStr("foo.bar");
         ASURA_UNITTEST_CHECK(xExtTestStr.EqualsIgnoringExtension("foo.baz") == true);
-    }
-}
+    } }
 // match: 0x0139BD10
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void StringBufferGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(StringBuffer, GeneralTests) // vtable: 0x019B8638 // data: 0x01E5CA7C // match: 0x013A33C0
+{
     Asura_String xTestString("Australia.guff");
     Asura_StringBuffer<64> xTest1(xTestString.GetString());
 
@@ -598,8 +598,3 @@ void StringBufferGeneralTestsTest::PerformTest() {
     Asura_StringBuffer<256> xStringBuffer2; xStream >> xStringBuffer2;
     ASURA_UNITTEST_CHECK(( xStringBuffer2 == "Jim's Streaming Masterclass"));
 }
-
-// data: 0x01E5CA64
-StringGeneralTestsTest StringGeneralTestsInstance;
-// data: 0x01E5CA7C
-StringBufferGeneralTestsTest StringBufferGeneralTestsInstance;

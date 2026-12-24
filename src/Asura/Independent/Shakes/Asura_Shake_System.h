@@ -52,6 +52,11 @@ public:
     void Apply(int iCameraIndex, Asura_Matrix_3x3 &xOrientation, float fDistCurve, float &fRumbleMotor1, float &fRumbleMotor2) const;
     bool CalculateDistanceCurve(Asura_Vector_3 &xCamPos, float &fDistanceCurve) const;
 
+    // match: 0x013C14E0
+    void SetScale(float fScale) { m_fScale = fScale; }
+    // match: 0x013C17A0
+    void SetPaused(bool bPaused) { m_bPaused = bPaused; }
+
 
 
 
@@ -61,35 +66,30 @@ public:
 
 
     const Asura_Vector_3 &GetPosition();
-
-    // match: 0x013C14E0
-    void SetScale(float fScale) { m_fScale = fScale; }
-    // match: 0x013C17A0
-    void SetPaused(bool bPaused) { m_bPaused = bPaused; }
     // match: 0x013C12A0
     unsigned int GetSourceGuid() const { return m_uSourceGuid; }
     // match: 0x013C0B20
     float GetMaxDuration() const { return m_fMaxDuration; }
+
+    unsigned int GetFlags() const;
     // match: 0x013C0B60
     float GetMaxDistance() const { return m_fMaxDistance; }
+    int GetHandle() const;
     // match: 0x013C0BA0
     bool GetOnlyPlayForSourcePlayer() const { return m_bOnlyPlayForSourcePlayer; }
     // match: 0x013C0BE0
     bool GetSourceIgnoresDistance() const { return m_bSourceIgnoresDistance; }
-
-    unsigned int GetFlags() const;
-    int GetHandle() const;
     bool GetLooping() const;
     bool HasNoRandomYOffset() const;
     bool HasNoRandomZOffset() const;
     bool HasShakeFinished() const;
 
-    // match: 0x013C0C30
-    bool IsLooping() const { return m_bLooping; }
-
     bool IsActiveForCamera(int iCamera) const;
     bool IsIgnoringDistanceForCamera(int iCamera) const;
     bool IsPaused() const;
+
+    // match: 0x013C0C30
+    bool IsLooping() const { return m_bLooping; }
 
     void SetParametersFromBlueprint(Asura_Blueprint *pxBlueprint);
     void Platform_SetParametersFromBlueprint(Asura_Blueprint *pxBlueprint);

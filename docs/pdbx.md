@@ -508,7 +508,8 @@ pdbx.exe stop --lift <file> <0xVA|name> [--write]
   decorated name, exact PDB name, `::last` component(s) (case-sensitive then case-insensitive), or case-insensitive
   substring; ambiguous matches are listed on stderr.
 - **At the end of a line.** An annotation at the end of a one-line definition's line takes its stop there too
-  (`// match: 0x<va> // stop: <reason>`), and `--lift` takes it off again.
+  (`// match: 0x<va> // stop: <reason>`), and `--lift` takes it off again; so does a `// data:` at the end of a
+  variable's line. An annotation that lists several instances of a template is refused: one stop would bound them all.
 - **Line-neutral insertion.** Refuses if the annotation already has `// stop:` or `// pending:`. Otherwise inserts
   `// stop: <reason>` at the annotation's indentation after `// match:`/`// data:` and absorbs the extra line in
   priority order: (1) delete a blank line immediately above the annotation (or above attached `//` comment lines),

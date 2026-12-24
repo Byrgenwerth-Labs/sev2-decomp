@@ -449,18 +449,18 @@ void Asura_Container_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream
                 m_xChildCollection.Clear();
                 m_xChildCollection.Reserve(uNumChildren);
 
+                { // PDB block +0x91..+0x131, puArray
+                    unsigned int *puArray = new unsigned int[uNumChildren];
+                    Asura_ReadFromStream_Array_Wrapper<unsigned int> xArray(uNumChildren, puArray);
 
-                unsigned int *puArray = new unsigned int[uNumChildren];
-                Asura_ReadFromStream_Array_Wrapper<unsigned int> xArray(uNumChildren, puArray);
+                    xStream >> xArray;
 
-                xStream >> xArray;
-                {
                     for (unsigned int u = 0u; u < uNumChildren; u++)
                     {
                         m_xChildCollection.PushBack(puArray[u]);
                     }
-                }
-                delete[] puArray;
+
+                    delete[] puArray; }
             }
 
             break;
@@ -477,18 +477,18 @@ void Asura_Container_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream
                 m_xChildCollection.Clear();
                 m_xChildCollection.Reserve(uNumChildren);
 
+                { // PDB block +0x166..+0x206, puArray
+                    unsigned int *puArray = new unsigned int[uNumChildren];
+                    Asura_ReadFromStream_Array_Wrapper<unsigned int> xArray(uNumChildren, puArray);
 
-                unsigned int *puArray = new unsigned int[uNumChildren];
-                Asura_ReadFromStream_Array_Wrapper<unsigned int> xArray(uNumChildren, puArray);
+                    xStream >> xArray;
 
-                xStream >> xArray;
-                {
                     for (unsigned int u = 0u; u < uNumChildren; u++)
                     {
                         m_xChildCollection.PushBack(puArray[u]);
                     }
-                }
-                delete[] puArray;
+
+                    delete[] puArray; }
             }
 
             m_xStateMachine.ReadFromChunkStream(xStream);

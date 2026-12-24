@@ -179,7 +179,6 @@ public:
     Asura_Entity_ProfileData(const char *szName);
 private:
     Asura_Entity_ProfileData(const Asura_Entity_ProfileData &);
-    Asura_Entity_ProfileData &operator=(const Asura_Entity_ProfileData &);
 public:
     template <class TEntity>
     void CountEntities(const Asura_Classified_List<TEntity> &xEntityList);
@@ -198,6 +197,7 @@ public:
     typedef Asura_Collection_BinaryTree<unsigned short, Asura_Entity_ProfileData_Classification> ClassificationProfileCollection;
     typedef Asura_Collection_BinaryTree<unsigned int, Asura_Entity_ProfileData_GUID> GuidProfileCollection;
 private:
+    Asura_Entity_ProfileData &operator=(const Asura_Entity_ProfileData &);
     void BeginTiming();
     void EndTiming();
     /* 0x0000 */ unsigned int m_uNumEntities;
@@ -412,13 +412,13 @@ public:
     static void SetRenderingUsesBVH(const bool);
     static bool IsRenderingUsesBVH();
 
+    // match: 0x00D84AB0
+    static bool IsDebugRenderEnabled() { return s_bDebugRender; }
+
 
 
     // match: 0x014E9AB0
     static void SetDebugRenderEnabled(bool bEnable) { s_bDebugRender = bEnable; }
-
-    // match: 0x00D84AB0
-    static bool IsDebugRenderEnabled() { return s_bDebugRender; }
     // match: 0x00D7BED0
     static unsigned int GetPrimitiveRenderCategoryHash() { return s_uPrimitiveRenderCategoryHash; }
     static void HandleRadialForceMessage(const Asura_Message *pxMessage);

@@ -23,8 +23,6 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetNodeType(int);
 
-    void SetNodeGuid(unsigned int);
-
 
 
 
@@ -53,6 +51,8 @@ public:
 
     // match: 0x017FBB60
     int GetNodeType() const { return m_iNodeType; }
+
+    void SetNodeGuid(unsigned int);
     // match: 0x017FBBA0
     unsigned int GetNodeGuid() const { return m_uNodeGuid; }
 private:

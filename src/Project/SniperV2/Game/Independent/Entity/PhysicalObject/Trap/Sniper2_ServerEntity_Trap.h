@@ -23,6 +23,17 @@ public:
     Sniper2_ServerEntity_Trap(unsigned short usClassification, unsigned int uGuid, unsigned int uOwnerGuid);
     virtual ~Sniper2_ServerEntity_Trap();
     void Explode();
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x015D3250
     float GetCreationTimeStamp() const { return m_fCreationTimestamp; }
     unsigned int GetPlayerWhoDestroyedThisTrap();
@@ -40,7 +51,16 @@ public:
     static Sniper2_ServerEntity_Trap *Create(const Asura_Message *pxMsg);
     static Sniper2_ServerEntity_Trap *Create(const Sniper2_Message_CreateTrap *pxData, const unsigned int uOwnerGuid);
     static Asura_Entity *CreateForChunkRead(unsigned int uGuid);
-    static const Asura_Hashed_List<Sniper2_ServerEntity_Trap> *GetList();
+
+
+
+
+
+
+
+
+    // match: 0x0160BC10
+    static const Asura_Hashed_List<Sniper2_ServerEntity_Trap> *GetList() { return &s_xList; }
     static Sniper2_ServerEntity_Trap *FindEntity(unsigned int);
 protected:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);

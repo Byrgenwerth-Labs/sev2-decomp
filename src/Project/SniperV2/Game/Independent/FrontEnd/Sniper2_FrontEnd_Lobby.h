@@ -6,6 +6,17 @@
 class Sniper2_LobbySettings;
 
 
+// guess: SNIPER2_LOBBY_ATTRIBUTE: it indexes s_aiLobbySearchFilters below (5 values; 1 and 4 are set from the game type and the map hash)
+// pdbx: 0x9CB7, 4 bytes
+enum SNIPER2_LOBBY_ATTRIBUTE {
+    SNIPER2_LOBBY_ATTRIBUTE_SEARCH_SPACE = 0,
+    SNIPER2_LOBBY_ATTRIBUTE_GAMETYPE = 1,
+    SNIPER2_LOBBY_ATTRIBUTE_SKILL = 2,
+    SNIPER2_LOBBY_ATTRIBUTE_MAX_NUM_PLAYERS = 3,
+    SNIPER2_LOBBY_ATTRIBUTE_MAP_HASH = 4,
+    SNIPER2_LOBBY_NUM_ATTRIBUTES = 5,
+};
+
 class Sniper2_FrontEnd_Lobby {
 public:
     static bool Initialise();
@@ -21,6 +32,10 @@ public:
     static void CreateLobbyForAutomatch();
     static void SetSearchFilters(unsigned int uSkillThreshold, Asura_Lobby_SearchCriterion *axFilters, unsigned int &uNumFilters);
     static bool IsRequested();
+    // match: 0x014E9180
+    static bool IsQuitRequested() { return s_bQuitRequested; }
+    // match: 0x014E8E30
+    static void SetupForReturnToLobby() { s_bSetupComplete = false; }
 
     static const wchar_t *GetLastMatchmakingOutput();
     static bool PopulateMatchmakingOutput(unsigned int uIndex);
@@ -62,6 +77,8 @@ public:
     static bool Dedicated_CanStartGame() { return CanStartGame(); }
     // match: 0x017DA4E0
     static void Dedicated_RequestStartGame() { RequestStartGame(); }
+    // match: 0x014E91C0
+    static void Dedicated_CreateLobby() { CreateLobby(false); }
 
 
     // match: 0x01654C30
@@ -74,12 +91,6 @@ public:
     static bool Browse_Refresh(bool bHelp);
     // match: 0x01677130
     static const int *GetSearchFilters() { return s_aiLobbySearchFilters; }
-    // match: 0x014E9180
-    static bool IsQuitRequested() { return s_bQuitRequested; }
-    // match: 0x014E8E30
-    static void SetupForReturnToLobby() { s_bSetupComplete = false; }
-    // match: 0x014E91C0
-    static void Dedicated_CreateLobby() { CreateLobby(false); }
 private:
     static void Platform_Initialise();
     static void Platform_Shutdown();

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Asura_Collection_Vector.h"
-
+#include "Core/Asura_Graph.h"
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Graph;
 

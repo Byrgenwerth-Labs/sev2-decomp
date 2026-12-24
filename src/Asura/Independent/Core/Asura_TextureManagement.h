@@ -4,8 +4,8 @@
 #include "Core/Asura_String.h"
 #include "Core/Asura_TextureFlags.h"
 
-#define ASURA_TEXTURE_NONE -1
-#define ASURA_TEXTURE_INVALID -2
+
+
 #define ASURA_TEXTURE_UNUSED -1
 #define ASURA_TEXTURE_NOT_LOADED 0
 #define ASURA_TEXTURE_LOADED_PERMANENT 1
@@ -48,10 +48,221 @@ public:
 
     static const Asura_String *GetTextureName(int);
     static int GetNumberOfTextures();
+    // match: 0x00C55F10
+    // Asura_Texture_Management::GetTextureFlags
+    static int GetTextureFlags(int i)
+    {
+        if (i == -1) {
+            return 0;
+        }
+        return TextureFlags[i];
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C55F60
+    // Asura_Texture_Management::SetTextureFlags
+    static void SetTextureFlags(int iTexID, int iFlags)
+    {
+        if (iTexID >= 0 && iTexID < 2048) {
+            TextureFlags[iTexID] = iFlags;
+        }
+        else {
+
+
+            ASURA_ASSERT(false, "Invalid parameter passed to Asura_Texture_Management::SetTextureFlags().");
+        }
+    }
 
 
     static void AddTextureFlags(int, int);
     static bool IsTextureIDValid(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C56020
+    // Asura_Texture_Management::IsTextureLoaded
+    static bool IsTextureLoaded(int textureIndex)
+    {
+        if (textureIndex == -1) {
+            return false;
+        }
+        return Loaded[textureIndex] > 0;
+    }
 
     static int GetTextureLoadState(int);
     static void SetTextureLoadState(const int, const int);
@@ -110,216 +321,8 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00CF0EE0
     static int GetTextureIndex(const Asura_String &name) { return GetTextureIndex(name.GetString()); }
-    // match: 0x00C55F10
-    // Asura_Texture_Management::GetTextureFlags
-    static int GetTextureFlags(int i)
-    {
-        if (i == -1) {
-            return 0;
-        }
-        return TextureFlags[i];
-    }
-
-    // match: 0x00C55F60
-    // Asura_Texture_Management::SetTextureFlags
-    static void SetTextureFlags(int iTexID, int iFlags)
-    {
-        if (iTexID >= 0 && iTexID < 2048) {
-            TextureFlags[iTexID] = iFlags;
-        }
-        else {
-
-
-            ASURA_ASSERT(false, "Invalid parameter passed to Asura_Texture_Management::SetTextureFlags().");
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x00C56020
-    // Asura_Texture_Management::IsTextureLoaded
-    static bool IsTextureLoaded(int textureIndex)
-    {
-        if (textureIndex == -1) {
-            return false;
-        }
-        return Loaded[textureIndex] > 0;
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00C64410
     static unsigned int GetTextureResetGroup() { return s_uCurResetGroup; }
     static void SetTextureResetGroup(unsigned int);
@@ -331,7 +334,6 @@ public:
     static bool IsTextureCubemap(const int);
     static int GetTextureFileSize(int);
     static void SetTextureFileSize(int, int);
-
 private:
     static Asura_TextureTreeData *GetTextureTreeDataFromID(int);
     static unsigned int GetInternalHash(unsigned int, unsigned int);
@@ -340,7 +342,6 @@ private:
     static void LoadTexturesCallback(unsigned int, Asura_TextureTreeData *);
     static bool GetTextureTreeDataCallback(unsigned int, Asura_TextureTreeData *, void *);
     static void DumpSingleTexture(unsigned int, Asura_TextureTreeData *);
-
     static Asura_Mutex s_xMutex;
     static Asura_TemplateHashTree<Asura_TextureTreeData> *s_pxTextureTree;
     static Asura_Handle_List *s_pxTextureHandleList;
@@ -352,7 +353,6 @@ private:
     static int *ConversionList;
     static int ConversionListSize;
     static unsigned int s_uCurResetGroup;
-
     static void Platform_Initialise();
     static void Platform_Shutdown();
     static void Platform_Reset();

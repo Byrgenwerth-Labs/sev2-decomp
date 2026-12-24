@@ -2,7 +2,7 @@
 
 #include "Collections/Asura_Collection_HashTable.h"
 #include "Core/Asura_Graph_Store.h"
-
+#include "Blueprint/Asura_Blueprint.h"
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_Parameter;
@@ -22,11 +22,7 @@ struct Asura_Blueprint_Reference {
     /* 0x0004 */ unsigned int m_uBPHashID;
     Asura_Blueprint_Reference();
     Asura_Blueprint_Reference(const Asura_Blueprint_Reference &xRef);
-    // match: 0x00C0DD30
-    Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID)
-        : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID)
-    {
-    }
+    Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID);
     bool IsSet() const;
     void Reset();
     bool operator==(const Asura_Blueprint_Reference &xRHS) const;
@@ -40,19 +36,231 @@ struct Asura_Blueprint_Param_Reference {
     /* 0x0008 */ unsigned int m_uBPParamHashID;
     Asura_Blueprint_Param_Reference();
     Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef);
-    // match: 0x00C0DD80
-    Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID)
-        : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID), m_uBPParamHashID(uBPParamHashID)
-    {
-    }
+    Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID);
     bool IsSet() const;
     void Reset();
     bool operator==(const Asura_Blueprint_Param_Reference &xRHS) const;
     bool operator!=(const Asura_Blueprint_Param_Reference &) const;
 };
 
+
+
+
+
+
+
+
+
+
+// match: 0x00C834C0
+inline Asura_Blueprint_Reference::Asura_Blueprint_Reference() : m_uBPTypeHashID(0u), m_uBPHashID(0u) {
+}
+
+
+// match: 0x00C83C40
+inline Asura_Blueprint_Reference::Asura_Blueprint_Reference(const Asura_Blueprint_Reference &xRef) : m_uBPTypeHashID(xRef.m_uBPTypeHashID), m_uBPHashID(xRef.m_uBPHashID) {
+}
+
+
+// match: 0x00C0DD30
+inline Asura_Blueprint_Reference::Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID) : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID) {
+}
+inline bool Asura_Blueprint_Reference::IsSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u; } // match: 0x00C84A60
+
+
+
+
+
+// match: 0x00C86470
+inline bool Asura_Blueprint_Reference::operator==(const Asura_Blueprint_Reference &xRHS) const {
+    return m_uBPTypeHashID == xRHS.m_uBPTypeHashID && m_uBPHashID == xRHS.m_uBPHashID;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C80F50
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference() : m_uBPTypeHashID(0u), m_uBPHashID(0u), m_uBPParamHashID(0u) {
+}
+
+
+
+// match: 0x00C82040
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef) : m_uBPTypeHashID(xRef.m_uBPTypeHashID), m_uBPHashID(xRef.m_uBPHashID), m_uBPParamHashID(xRef.m_uBPParamHashID) {
+}
+
+
+
+// match: 0x00C0DD80
+inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID) : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID), m_uBPParamHashID(uBPParamHashID) {
+}
+inline bool Asura_Blueprint_Param_Reference::IsSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u && m_uBPParamHashID != 0u; } // match: 0x00C81320
+// match: 0x00D6ECA0
+inline void Asura_Blueprint_Param_Reference::Reset() {
+    m_uBPTypeHashID = 0u;
+    m_uBPHashID = 0u;
+    m_uBPParamHashID = 0u;
+}
+// match: 0x00C82320
+inline bool Asura_Blueprint_Param_Reference::operator==(const Asura_Blueprint_Param_Reference &xRHS) const {
+
+
+
+    return m_uBPTypeHashID == xRHS.m_uBPTypeHashID && m_uBPHashID == xRHS.m_uBPHashID && m_uBPParamHashID == xRHS.m_uBPParamHashID;
+}
+
 extern const Asura_Blueprint_Reference xASURA_BP_REF_UNSET;
 extern const Asura_Blueprint_Param_Reference xASURA_BP_PARAM_REF_UNSET;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0x1DDF, 1 bytes
 class Asura_Blueprint_System {
@@ -81,9 +289,11 @@ public:
     static Asura_Graph<T> *GetGraph(const unsigned int uTypeHashID, const unsigned int uGraphHashID)
     {
         Asura_BlueprintType *pxType = GetType(uTypeHashID);
-        if (pxType != NULL) {
+        if (pxType != NULL)
+        {
             return pxType->m_xGraphStore.GetGraph<T>(uGraphHashID);
         }
+
         return NULL;
     }
     static void EstablishAllLinkage(const unsigned int uTypeHashID);
@@ -98,216 +308,6 @@ private:
     static Asura_Collection_HashTable<unsigned int, Asura_BlueprintType *, Asura_Default_Hash<unsigned int> > s_xBlueprintTypes;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-// match: 0x00C80F50
-inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference() : m_uBPTypeHashID(0u), m_uBPHashID(0u), m_uBPParamHashID(0u) {
-}
-// match: 0x00C82040
-inline Asura_Blueprint_Param_Reference::Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef) : m_uBPTypeHashID(xRef.m_uBPTypeHashID), m_uBPHashID(xRef.m_uBPHashID), m_uBPParamHashID(xRef.m_uBPParamHashID) {
-}
-// match: 0x00C81320
-inline bool Asura_Blueprint_Param_Reference::IsSet() const { return m_uBPTypeHashID != 0u && m_uBPHashID != 0u && m_uBPParamHashID != 0u; }
-// match: 0x00D6ECA0
-inline void Asura_Blueprint_Param_Reference::Reset()
-{
-    m_uBPTypeHashID = 0u;
-    m_uBPHashID = 0u;
-    m_uBPParamHashID = 0u;
-}
-// match: 0x00C82320
-inline bool Asura_Blueprint_Param_Reference::operator==(const Asura_Blueprint_Param_Reference &xRHS) const {
-
-
-
-    return m_uBPTypeHashID == xRHS.m_uBPTypeHashID && m_uBPHashID == xRHS.m_uBPHashID && m_uBPParamHashID == xRHS.m_uBPParamHashID;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -614,4 +614,100 @@ protected:
     const Asura_BlueprintType *m_pxCurrentBlueprintType;
     Asura_Blueprint_Type_ConstIterator *m_pxBPTypeIter;
     Asura_BlueprintType::BlueprintCollection::ConstIterator *m_pxBPIter;
+};
+
+// guess: the four iterators below belong to this header: in the PDB their type records directly follow
+// that of Asura_Blueprint_ConstIterator, the class above
+class Asura_Value;
+// pdbx: 0x1FA6, 32 bytes
+class Asura_Blueprint_Parameter_Iterator {
+    Asura_Blueprint_Parameter_Iterator(const Asura_Blueprint_Parameter_Iterator &);
+public:
+    Asura_Blueprint_Parameter_Iterator(const unsigned int, const unsigned int);
+    void Restart();
+    Asura_Parameter *GetCurrent() const;
+    bool Done() const;
+    void Next();
+    Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    unsigned int GetCurrentBlueprintTypeHash() const;
+    unsigned int GetBlueprintTypeHash() const;
+    unsigned int GetBlueprintHash() const;
+protected:
+    /* 0x0000 */ Asura_Blueprint_Iterator m_xBlueprintIterator;
+    /* 0x0014 */ unsigned int m_uBlueprintHash;
+    /* 0x0018 */ Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x001C */ int m_iCurrentParameterIndex;
+private:
+    Asura_Blueprint_Parameter_Iterator &operator=(const Asura_Blueprint_Parameter_Iterator &);
+};
+
+// pdbx: 0x1FBB, 32 bytes
+class Asura_Blueprint_Parameter_ConstIterator {
+    Asura_Blueprint_Parameter_ConstIterator(const Asura_Blueprint_Parameter_ConstIterator &);
+public:
+    Asura_Blueprint_Parameter_ConstIterator(const Asura_Blueprint *);
+    Asura_Blueprint_Parameter_ConstIterator(const unsigned int, const unsigned int);
+    void Restart();
+    const Asura_Parameter *GetCurrent() const;
+    bool Done() const;
+    void Next();
+    const Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    unsigned int GetCurrentBlueprintTypeHash() const;
+    unsigned int GetBlueprintTypeHash() const;
+    unsigned int GetBlueprintHash() const;
+protected:
+    /* 0x0000 */ Asura_Blueprint_ConstIterator m_xBlueprintIterator;
+    /* 0x0014 */ unsigned int m_uBlueprintHash;
+    /* 0x0018 */ const Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x001C */ int m_iCurrentParameterIndex;
+private:
+    Asura_Blueprint_Parameter_ConstIterator &operator=(const Asura_Blueprint_Parameter_ConstIterator &);
+};
+
+// pdbx: 0x1FD1, 16 bytes
+class Asura_Blueprint_UniqueParam_Iterator {
+    Asura_Blueprint_UniqueParam_Iterator(const Asura_Blueprint_UniqueParam_Iterator &);
+public:
+    Asura_Blueprint_UniqueParam_Iterator(Asura_Blueprint *);
+    Asura_Blueprint_UniqueParam_Iterator(const unsigned int, const unsigned int);
+    void Restart();
+    Asura_Parameter *GetCurrent() const;
+    unsigned int GetCurrentParameterHash() const;
+    bool GetCurrentParameterValue(Asura_Value &) const;
+    Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    bool Done() const;
+    void Next();
+protected:
+    /* 0x0000 */ Asura_Blueprint *m_pxStartBlueprint;
+    /* 0x0004 */ Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x0008 */ int m_iCurrentParameterIndex;
+    /* 0x000C */ unsigned int m_uCurrentParamHashID;
+private:
+    Asura_Blueprint_UniqueParam_Iterator &operator=(const Asura_Blueprint_UniqueParam_Iterator &);
+};
+
+// pdbx: 0x1FE5, 16 bytes
+class Asura_Blueprint_UniqueParam_ConstIterator {
+    Asura_Blueprint_UniqueParam_ConstIterator(const Asura_Blueprint_UniqueParam_ConstIterator &);
+public:
+    Asura_Blueprint_UniqueParam_ConstIterator(const Asura_Blueprint *);
+    Asura_Blueprint_UniqueParam_ConstIterator(const unsigned int, const unsigned int);
+    void Restart();
+    const Asura_Parameter *GetCurrent() const;
+    unsigned int GetCurrentParameterHash() const;
+    bool GetCurrentParameterValue(Asura_Value &) const;
+    const Asura_Blueprint *GetCurrentBlueprint() const;
+    unsigned int GetCurrentBlueprintHash() const;
+    bool Done() const;
+    void Next();
+protected:
+    /* 0x0000 */ const Asura_Blueprint *m_pxStartBlueprint;
+    /* 0x0004 */ const Asura_Blueprint *m_pxCurrentBlueprint;
+    /* 0x0008 */ int m_iCurrentParameterIndex;
+    /* 0x000C */ unsigned int m_uCurrentParamHashID;
+private:
+    Asura_Blueprint_UniqueParam_ConstIterator &operator=(const Asura_Blueprint_UniqueParam_ConstIterator &);
 };

@@ -1,6 +1,7 @@
 #include "GUIMenu/Asura_GUIMenu_Includes.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Debugging/Asura_Logfile.h"
+#include "GUIMenu/Asura_GUIMenu_Element_Text.h"
 #include "GUIMenu/Asura_GUIMenu_Menu_Page.h"
 #include "GUIMenu/Asura_GUIMenu_Animator.h"
 #include "GUIMenu/Asura_GUIMenu_Modifier.h"
@@ -10,7 +11,6 @@
 #include "GUIMenu/Asura_GUIMenu_CommandManager.h"
 #include "GUIMenu/Asura_GUIMenu_CommandConsole.h"
 #include "GUIMenu/Asura_GUIMenu_Element_Base.h"
-#include "GUIMenu/Asura_GUIMenu_Element_Text.h"
 #include "GUIMenu/Asura_GUIMenu_Element_StatusText.h"
 #include "GUIMenu/Asura_GUIMenu_Element_Image.h"
 #include "GUIMenu/Asura_GUIMenu_Element_Path.h"
@@ -3054,10 +3054,10 @@ void Asura_GUIMenu_System::RemoveWidgetFromSearchCache(unsigned int uWidgetHash)
 
 bool Asura_GUIMenu_System::ShouldPause()
 {
-    unsigned int u;
-    u = 0u;
-    for (; u < s_uMenuPageCount; u = u + 1) {
+    for (unsigned int u = 0u; u < s_uMenuPageCount; u = u + 1) {
+
         if (IsMenuPageActive(u)) {
+
             if (s_apxMenuPages[u]->ShouldPause()) {
 
                 return true;
@@ -3380,8 +3380,8 @@ void Asura_GUIMenu_System::ProcessOpenEventRequest(Asura_GUIMenu_Menu_Page *pxPa
 }
 
 
-
 // match: 0x00FB8EE0
+// stop: relocation CRC: ucIgnore scope 10, ours 9; one more scope before the assert, no PDB block or line entry shows whose
 void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxPage);
@@ -3398,7 +3398,7 @@ void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *
 
 
 
-            { ASURA_ASSERT(false, "ProcessActivateEventRequest. Should never be called for layers"); } // guess: the relocation CRC needs one scope more before this assert; which block it was is not known
+            ASURA_ASSERT(false, "ProcessActivateEventRequest. Should never be called for layers");
             return;
         }
 
@@ -4772,13 +4772,16 @@ void Asura_GUIMenu_System::DeferLayersOpeningMenuPage(Asura_GUIMenu_Menu_Page *p
 bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    Asura_GUIMenu_System::RenderUpdatePageData *pxWaitingData;
+
+
+
     pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxMenu);
+
     if (pxData != NULL && pxData->m_pxWaitingForPageToClose != NULL) {
 
 
 
-        pxWaitingData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxData->m_pxWaitingForPageToClose);
+        Asura_GUIMenu_System::RenderUpdatePageData *pxWaitingData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxData->m_pxWaitingForPageToClose);
 
         if (pxWaitingData != NULL && pxWaitingData->m_uActivationCount > 0u) {
 
@@ -4796,9 +4799,6 @@ bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 
     return false;
 }
-
-
-
 // match: 0x00FBC9F0
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageWaitingToClose(Asura_GUIMenu_Menu_Page *pxMenu)
 {
@@ -4924,19 +4924,19 @@ void Asura_GUIMenu_System::UpdateSoundEntries()
 // match: 0x00FBD0A0
 void Asura_GUIMenu_System::DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
 {
-    Asura_Message_GUIMenu_Notify xMessage;
     if (pxRoot != NULL) {
+        Asura_Message_GUIMenu_Notify xMessage;
+
+
         xMessage.uToID = pxRoot->GetID();
         xMessage.uFromID = uFrom;
         xMessage.uActionType = uActionType;
         xMessage.WidgetType = uWidgetType;
         xMessage.uData = uData;
+
         pxRoot->Whisper(&xMessage);
     }
 }
-
-
-
 // match: 0x00FBD170
 void Asura_GUIMenu_System::DispatchMessageA(unsigned int uTo, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
 {

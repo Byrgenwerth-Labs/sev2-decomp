@@ -155,9 +155,9 @@ void Sniper2_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream 
 
     Asura_ServerNode_SpawnController::ReadFromChunkStream(xStream);
 
-
-
-
+    if (uVersion == 1000u)
+    { // RULE-EXCEPTION: R17, compiled-out block of version 1000, the one version of the chain without code: the scope numbers and $LN labels count it, the lines 156..162 leave its gap and the CRC is exact only with it
+    }
 
     if (uVersion == 1001u) {
 
@@ -202,10 +202,10 @@ void Sniper2_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream 
         xStream >> m_fSpawnDelayTimer;
     }
 
-    if (uVersion < 1000u) { if (uVersion > 1005u) { // guess: two ifs, the relocation CRC needs one more braced if before the assert
+    if (uVersion < 1000u && uVersion > 1005u) {
 
         ASURA_ASSERTF(false, "Asura_ServerNode_SpawnController::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    } }
+    }
 }
 // match: 0x016238D0
 void Sniper2_ServerNode_SpawnController::Update()

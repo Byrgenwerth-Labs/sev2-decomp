@@ -6,8 +6,8 @@
 #include "Core/Asura_SortAndSearch.h"
 #include "Core/Asura_StaticBVH.h"
 #include "Core/Asura_Timers.h"
-#include "Core/Axon_System.h"
 #include "Debugging/Asura_DebugLineRender.h"
+#include "Core/Axon_System.h"
 #include "Entity/Locations/OrientedNode/GameSceneNode/Asura_ServerNode_GS2Node.h"
 #include "Interface/Asura_CommandConsole.h"
 
@@ -333,8 +333,8 @@ Asura_ResizingMempool *Asura_AI_Navigation_System::s_pxNavigationFunctorMempool 
 
 
 
-Asura_LinkList<Asura_AI_Navigation_System::AsynchSearch> Asura_AI_Navigation_System::s_xAsynchSearches; // data: 0x01A3C9E0
-Asura_LinkList<Asura_AI_Navigation_System::AsynchRefine> Asura_AI_Navigation_System::s_xAsynchRefines;
+Asura_LinkList<Asura_AI_Navigation_System::AsynchSearch> Asura_AI_Navigation_System::s_xAsynchSearches;
+Asura_LinkList<Asura_AI_Navigation_System::AsynchRefine> Asura_AI_Navigation_System::s_xAsynchRefines; // data: 0x01A3C9E0
 
 // match: 0x00B403D0
 void Asura_AI_Navigation_System::RenderWaypoints(const unsigned int uColour, const unsigned int uNumSegments, const unsigned int uNumSlices)

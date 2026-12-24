@@ -23,7 +23,7 @@
 #include "Shakes/Asura_Shake_System.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
 

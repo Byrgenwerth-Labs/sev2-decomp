@@ -6,7 +6,7 @@ class Asura_Mempool {
 public:
 
 
-    bool DidAllocationSucceed() const;
+
 
 
 
@@ -63,7 +63,7 @@ public:
         }
     }
 
-
+    bool DidAllocationSucceed() const;
     // match: 0x00D62660
     void *Allocate()
     {
@@ -517,11 +517,13 @@ public:
     bool AllocatedThisMemory(const void *pMem) const
     {
         const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+
         Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
-        unsigned int uElementIndex;
-        while (pxNode != NULL) {
-            if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize) {
-                uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
+        while (pxNode != NULL)
+        {
+            if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize)
+            {
+                unsigned int uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
                 return uElementIndex < m_uNumElementsPerPool;
             }
 
@@ -530,12 +532,10 @@ public:
 
         return false;
     }
-
-
     // match: 0x00CD5700
     unsigned int GetSizeOfElement() const { return m_uElementSize; }
 private:
-    Asura_ResizingMempool &operator=(const Asura_ResizingMempool &);
+
 
 
     // match: 0x00B475A0
@@ -587,7 +587,7 @@ private:
 class Asura_ResizingMempool_ConstIterator {
 public:
 
-
+    // match: 0x0143D720
     Asura_ResizingMempool_ConstIterator(const Asura_ResizingMempool &xMemPool)
         : m_xMemPool(xMemPool), m_pxCurrentNode(xMemPool.m_pxHeadOfPoolList), m_uCurrentNodeIndex(0), m_pucCurrentElement(NULL), m_uCurrentElementIndexInPool(0), m_pucUsedNodeBitList(NULL)
     {
@@ -637,7 +637,7 @@ public:
         }
     }
 
-
+    // match: 0x0143D9C0
     ~Asura_ResizingMempool_ConstIterator() {
         if (m_pucUsedNodeBitList != NULL) {
 
@@ -645,12 +645,12 @@ public:
         }
     }
 
-
+    // match: 0x0143DA40
     bool Done() const {
         return m_pucCurrentElement == NULL;
     }
 
-
+    // match: 0x0143DA90
     bool Next() {
         m_pucCurrentElement = NULL;
         m_uCurrentElementIndexInPool++;
@@ -765,36 +765,36 @@ public:
 
         return m_pxHandleList->IsActiveHandle(iHandle) ? &m_pxElementPool[iHandle] : NULL;
     }
+    // match: 0x01027170
+    void Traverse(void (__cdecl *pfnCallback)(T *))
+    {
+        Asura_Tracking_Handle_List_Iterator xTraversePosition = m_pxHandleList->GetIterator();
+        xTraversePosition.Begin();
 
-    void Traverse(void (__cdecl *)(T *, void *), void *);
-    void Traverse(void (__cdecl *)(T *));
+        while (!xTraversePosition.End()) {
+
+            pfnCallback(&m_pxElementPool[xTraversePosition.GetCurrentHandle()]);
+            xTraversePosition.Next();
+        }
+    }
+    // match: 0x01027270
+    void Traverse(void (__cdecl *pfnCallback)(T *, void *), void *pData)
+    {
+        Asura_Tracking_Handle_List_Iterator xTraversePosition = m_pxHandleList->GetIterator();
+        xTraversePosition.Begin();
+
+        while (!xTraversePosition.End()) {
+
+            pfnCallback(&m_pxElementPool[xTraversePosition.GetCurrentHandle()], pData);
+            xTraversePosition.Next();
+        }
+    }
 
     T *m_pxElementPool;
     Asura_Tracking_Handle_List *m_pxHandleList;
     int m_iLowestHandle;
     Asura_TrackingHandlePool_Node *m_pxNextNode;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1002,32 +1002,32 @@ public:
         }
         return NULL;
     }
-    void Traverse(void (__cdecl *)(T *, void *), void *);
-    void Traverse(void (__cdecl *)(T *));
     bool ContainsHandle(int);
+    // match: 0x01026A00
+    void Traverse(void (__cdecl *pfnCallback)(T *))
+    {
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
 
+        while (pxNode) {
+
+            pxNode->Traverse(pfnCallback);
+
+            pxNode = pxNode->m_pxNextNode;
+        }
+    }
+    // match: 0x01026A80
+    void Traverse(void (__cdecl *pfnCallback)(T *, void *), void *pData)
+    {
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
+
+        while (pxNode) {
+
+            pxNode->Traverse(pfnCallback, pData);
+
+            pxNode = pxNode->m_pxNextNode;
+        }
+    }
 private:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

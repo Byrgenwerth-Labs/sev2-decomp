@@ -11,8 +11,8 @@
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
 
-// data: 0x01A318A8
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 
 
@@ -67,8 +67,8 @@ bool Sniper2_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage)
         }
         return true;
 
-        break;
     }
+break;
 
     default:
         return PARENT::HandleMessage(pxMessage);

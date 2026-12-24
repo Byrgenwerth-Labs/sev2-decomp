@@ -1,6 +1,7 @@
 #include "Actor/Sniper2_Actor_InputHandler.h"
 
 #include "Actor/Sniper2_Actor_HeartRateHandler.h"
+#include "Camera/Sniper2_Actor_Camera.h"
 #include "Actor/Sniper2_Actor_HUDHandler.h"
 #include "Actor/Sniper2_Actor_HUDPromptHandler.h"
 #include "Actor/Sniper2_Actor_MoveTestsHandler.h"
@@ -9,7 +10,7 @@
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Camera/Asura_Camera.h"
-#include "Camera/Sniper2_Actor_Camera.h"
+#include "Inventory/Items/Sniper2_InventoryItem_Projectile.h"
 #include "Camera/Sniper2_Bullet_Camera.h"
 #include "Camera/Sniper2_Spectator_Camera.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
@@ -42,7 +43,6 @@
 #include "Input/Asura_ControlMapping_Axis.h"
 #include "Input/Asura_Input.h"
 #include "Interface/Asura_CommandConsole.h"
-#include "Inventory/Items/Sniper2_InventoryItem_Projectile.h"
 #include "Inventory/Items/Sniper2_InventoryItem_Weapon.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Inventory/Sniper2_Inventory_Group.h"
@@ -1120,9 +1120,9 @@ void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xCl
 
 
 
+
 // match: 0x0170FF20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-// Sniper2_Actor_InputHandler::UpdateMovementInput
+// stop: temp layout, [ebp-X] displacements only: matches with 720, 790 or 840 more $T ids inside the function (0, 600, 900 do not); no start offset can match; what took the ids is not known
 void Sniper2_Actor_InputHandler::UpdateMovementInput(Sniper2_ClientEntity_Actor &xClient)
 {
     m_bRunningAtWall = 0;

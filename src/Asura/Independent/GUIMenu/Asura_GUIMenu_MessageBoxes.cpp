@@ -243,8 +243,8 @@ void Asura_GUIMenu_MessageBox::Update()
 // match: 0x00F9FF90
 void Asura_GUIMenu_MessageBox::UpdateAll()
 {
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_GUIMenu_MessageBox *> > xIt = GetList().BeginIteration();
-    for (; xIt.IsIterating(); xIt.Next()) {
+
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_GUIMenu_MessageBox *> > xIt = GetList().BeginIteration(); xIt.IsIterating(); xIt.Next()) {
         Asura_GUIMenu_MessageBox *pxMessageBox = xIt.GetData();
         pxMessageBox->Update();
     }
@@ -656,83 +656,84 @@ bool Asura_GUIMenu_MessageBox_System::ConsoleCmd_PopulateNumericLabel(unsigned i
 // match: 0x00FA1490
 void Asura_GUIMenu_MessageBox_System::Update()
 {
+
+
+
+
+
+
+
+
     if (s_bHideAllBoxesTemporarily) {
+
         return;
     }
+
     if (s_uMessageBoxPageHash == 0) {
+
+
         return;
     }
+
+
     Asura_GUIMenu_MessageBox::UpdateAll();
+
     if (s_xActiveMessageBoxes.Size() == 0) {
-        if (IsMsgBoxMenuPageOpen() && !Asura_GUIMenu_System::IsMenuPageClosingByID(s_uMessageBoxPageHash)) {
-            CloseMsgBoxMenuPage();
+
+
+
+        if (IsMsgBoxMenuPageOpen()) {
+
+            if (!Asura_GUIMenu_System::IsMenuPageClosingByID(s_uMessageBoxPageHash)) {
+
+                CloseMsgBoxMenuPage();
+            }
         }
         return;
     }
+
+
     if (!IsMsgBoxMenuPageOpen()) {
+
         OpenMsgBoxMenuPage();
+
+
         if (!IsMsgBoxMenuPageOpen()) {
+
             return;
         }
+
         SelectWidget();
     }
+
+
     if (Asura_GUIMenu_System::GetFocusedMenuHashID() != s_uMessageBoxPageHash) {
+
         s_uLastOpenedMenuHash = Asura_GUIMenu_System::GetFocusedMenuHashID();
-        if (Asura_GUIMenu_System::SetFocusedMenuByID(s_uMessageBoxPageHash)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later ucIgnore scopes need it
+        Asura_GUIMenu_System::SetFocusedMenuByID(s_uMessageBoxPageHash);
     }
+
 
     PriorityListItem *pxItem = s_xActiveMessageBoxes.Front();
     while (pxItem != NULL) {
+
         PriorityListItem *pxCurrentElement = pxItem;
         pxItem = pxItem->Next();
+
         Asura_GUIMenu_MessageBox *pxMessageBox = pxCurrentElement->Data();
         if (pxMessageBox != NULL) {
+
             unsigned int uReturnValue = pxMessageBox->OnUpdate();
+
             switch (uReturnValue) {
             case Asura_GUIMenu_MessageBox::RETV_CONTINUE_UPDATING:
+
                 break;
             case Asura_GUIMenu_MessageBox::RETV_JUST_CLOSE_MSGBOX:
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 ASURA_ASSERT(!pxMessageBox->ShouldOpen(), "ShouldOpen returning true while OnUpdate returns CLOSE - logic of derived (project) messagebox must be faulty cause this");
                 if (!pxMessageBox->ShouldOpen()) {
+
                     pxMessageBox->Close();
                 }
                 break;
@@ -752,11 +753,10 @@ void Asura_GUIMenu_MessageBox_System::Update()
         }
     }
 
+
+
     MakeCorrectWidgetsVisible();
 }
-
-
-
 // match: 0x00FA1760
 bool Asura_GUIMenu_MessageBox_System::ConsoleCmd_AcceptXButtonYes(bool bHelp)
 {

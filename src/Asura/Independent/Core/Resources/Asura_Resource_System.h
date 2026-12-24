@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_TextureManagement.h"
 class Asura_ResourceSet_Base;
 struct Asura_ResourceSet_EfficencyReport;
 class Asura_String;
@@ -185,7 +185,7 @@ class Asura_ResourceSet_Base {
 public:
     // match: 0x00B8D1E0
     const Asura_String &GetName() const { return m_xName; }
-    unsigned int GetNumResources() const;
+    unsigned int GetNumResources() const { return m_uNumResources; } // match: 0x00BCAE20
     virtual void CreateEfficiencyReport(Asura_ResourceSet_EfficencyReport &) const = 0; // vtable +0x00
     virtual void Verify() const = 0; // vtable +0x04
     virtual void DestroyResourceBank(const unsigned int) = 0; // vtable +0x08

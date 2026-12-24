@@ -176,17 +176,17 @@ Asura_ServerEntity_PhysicalObject::~Asura_ServerEntity_PhysicalObject()
 // match: 0x00E329D0
 bool Asura_ServerEntity_PhysicalObject::HandleMessage(const Asura_Message *pxMessage)
 {
-    if (!pxMessage) { return false; }
+    if (!pxMessage) return false;
 
     switch (pxMessage->GetMsgID()) {
 
 
     case ASURA_MSG_DESTRUCT:
-
+    {
         SendOnDestructionMessages();
         SetThisAndClientsAsDestroyed();
         return true;
-
+    }
 
 
     case ASURA_MSG_CHANGE_ANIMATION:
@@ -2367,9 +2367,9 @@ void Asura_ServerEntity_PhysicalObject::CreateAndInitialiseBrain()
             m_bHasBrain = false;
         } }
 }
+
 // match: 0x00E3B280
-void Asura_ServerEntity_PhysicalObject::ShutdownAndDestroyBrain()
-{
+void Asura_ServerEntity_PhysicalObject::ShutdownAndDestroyBrain() {
     if (GetBrain()) {
 
         GetBrain()->Shutdown();

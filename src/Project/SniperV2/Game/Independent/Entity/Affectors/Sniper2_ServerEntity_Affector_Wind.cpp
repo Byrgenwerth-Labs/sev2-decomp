@@ -6,7 +6,7 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Core/Sniper2_Settings.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 // data: 0x01E65FDC
 Sniper2_ServerEntity_Affector_Wind *Sniper2_ServerEntity_Affector_Wind::s_pxWindInstance = NULL;
 // data: 0x01E65FE0

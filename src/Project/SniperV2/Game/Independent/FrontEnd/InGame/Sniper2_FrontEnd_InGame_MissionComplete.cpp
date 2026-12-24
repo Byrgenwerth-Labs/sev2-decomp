@@ -12,7 +12,7 @@
 #include "FrontEnd/Sniper2_FrontEnd_Lobby.h"
 #include "Network/Sniper2_Stats.h"
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 // data: 0x019FA03C
 static const float fRANDOM_STAT_TIMEOUT = 5.0f;
 

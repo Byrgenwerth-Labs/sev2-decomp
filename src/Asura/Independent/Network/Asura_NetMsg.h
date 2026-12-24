@@ -1,7 +1,7 @@
 #pragma once
 
 #include "UnitTest/Asura_UnitTest.h"
-
+#include "Core/Asura_HashedList.h"
 class Asura_BitPacker;
 class Asura_BitUnpacker;
 template <typename T> class Asura_Hashed_List;
@@ -550,18 +550,18 @@ public:
     void ChangeFieldThreshold(unsigned int uByteOffset, unsigned int uFieldSize, unsigned char ucArraySize, Asura_NetMsg_ThresholdType eThresholdType);
     Asura_NetMsg_ThresholdType GetFieldThresholdType(unsigned int uByteOffset) const;
     void SetBaseOffset(unsigned int uOffset);
-    unsigned int UnpackToInstance(unsigned char *pucInstanceData, bool &bSkippedLastUpdate, Asura_BitUnpacker &xBitUnpacker) const;
-    void PackWholeMessage(const void *pMessage, Asura_NetMsg_Recipients &xRecipients) const;
-    void UnpackWholeMessage(void *pMessage, Asura_BitUnpacker &xBitUnpacker) const;
-    Asura_NetMsg_MasterInstance *FindMasterInstance(unsigned int uGuid) const;
-    Asura_NetMsg_SlaveInstance *FindSlaveInstance(unsigned int uGuid) const;
-    void AddToMasterInstanceList(Asura_NetMsg_MasterInstance *pxObject) const;
-    void AddToSlaveInstanceList(Asura_NetMsg_SlaveInstance *pxObject) const;
-    void RemoveFromMasterInstanceList(Asura_NetMsg_MasterInstance *pxObject) const;
-    void RemoveFromSlaveInstanceList(Asura_NetMsg_SlaveInstance *pxObject) const;
     // match: 0x0105D0C0
     // Asura_NetMsg::GetMsgID
     unsigned short GetMsgID() const { return m_usMsgID; }
+    // match: 0x0105D100
+    // Asura_NetMsg::GetEntityClassification
+    unsigned short GetEntityClassification() const { return m_usEntityClassification; }
+    // match: 0x01038BA0
+    // Asura_NetMsg::GetDataSize
+    unsigned short GetDataSize() const { return m_usDataSize; }
+    // match: 0x0105C650
+    // Asura_NetMsg::GetMaxSendDataSize
+    unsigned int GetMaxSendDataSize() const { return m_usMaxSendDataSize; }
 
     // match: 0x01058280
     // Asura_NetMsg::GetField
@@ -573,15 +573,15 @@ public:
     // match: 0x01058340
     // Asura_NetMsg::GetNumFields
     unsigned char GetNumFields() const { return m_ucNumFields; }
-    // match: 0x0105D100
-    // Asura_NetMsg::GetEntityClassification
-    unsigned short GetEntityClassification() const { return m_usEntityClassification; }
-    // match: 0x01038BA0
-    // Asura_NetMsg::GetDataSize
-    unsigned short GetDataSize() const { return m_usDataSize; }
-    // match: 0x0105C650
-    // Asura_NetMsg::GetMaxSendDataSize
-    unsigned int GetMaxSendDataSize() const { return m_usMaxSendDataSize; }
+    unsigned int UnpackToInstance(unsigned char *pucInstanceData, bool &bSkippedLastUpdate, Asura_BitUnpacker &xBitUnpacker) const;
+    void PackWholeMessage(const void *pMessage, Asura_NetMsg_Recipients &xRecipients) const;
+    void UnpackWholeMessage(void *pMessage, Asura_BitUnpacker &xBitUnpacker) const;
+    Asura_NetMsg_MasterInstance *FindMasterInstance(unsigned int uGuid) const;
+    Asura_NetMsg_SlaveInstance *FindSlaveInstance(unsigned int uGuid) const;
+    void AddToMasterInstanceList(Asura_NetMsg_MasterInstance *pxObject) const;
+    void AddToSlaveInstanceList(Asura_NetMsg_SlaveInstance *pxObject) const;
+    void RemoveFromMasterInstanceList(Asura_NetMsg_MasterInstance *pxObject) const;
+    void RemoveFromSlaveInstanceList(Asura_NetMsg_SlaveInstance *pxObject) const;
 
 
 
@@ -593,6 +593,9 @@ public:
     {
         return MakeGuid(m_usMsgID, m_usEntityClassification);
     }
+    // match: 0x01062EC0
+    // Asura_NetMsg::IsDestroyed
+    bool IsDestroyed() const { return false; }
 
     // match: 0x01058030
     // Asura_NetMsg::MakeGuid
@@ -602,9 +605,6 @@ public:
         uTemp = uTemp << 16 | usEntityClassification;
         return uTemp;
     }
-    // match: 0x01062EC0
-    // Asura_NetMsg::IsDestroyed
-    bool IsDestroyed() const { return false; }
     static const Asura_NetMsg *FindNetMsgObject(unsigned short usMsgID, unsigned short usEntityClassification);
     static void UnregisterAll();
 private:

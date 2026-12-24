@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_HashTree.h"
+
 class Asura_MetaTag_Query;
 template <typename T> class Asura_MetaTaggedResource_Library;
 template <typename T> class Asura_TemplateHashTree;
@@ -25,4 +27,17 @@ private:
     static Axon_Gamescene_AnimTemplate_System *s_pxThis;
     static Asura_TemplateHashTree<Axon_Gamescene_AnimTemplate *> s_xAnimTemplatePtrTree;
     static Asura_MetaTaggedResource_Library<Axon_Gamescene_AnimTemplate> s_xTemplateLibrary;
+};
+// guess: Axon_GS2_AnimTemplate_Iterator: its type record follows that of s_xTemplateLibrary's class, the last member above
+// pdbx: 0x457D, 20 bytes
+class Axon_GS2_AnimTemplate_Iterator {
+public:
+    Axon_GS2_AnimTemplate_Iterator();
+    void Restart();
+    Axon_Gamescene_AnimTemplate *GetCurrent() const;
+    bool Done() const;
+    void Next();
+    unsigned int GetCurrentUniqueID() const;
+private:
+    /* 0x0000 */ Asura_TemplateHashTree_Iterator<Axon_Gamescene_AnimTemplate *> m_xHashTreeIter;
 };

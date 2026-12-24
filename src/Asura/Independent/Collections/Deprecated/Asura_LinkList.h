@@ -45,10 +45,10 @@ public:
     // match: 0x00B69D30
     Asura_ListElt(const T &xNew, Asura_ListElt<T> *pxNext, Asura_ListElt<T> *pxPrev) : m_pxNext(pxNext), m_pxPrev(pxPrev), m_xData(xNew)
     {
-
         if (m_pxNext) m_pxNext->m_pxPrev = this;
         if (m_pxPrev) m_pxPrev->m_pxNext = this;
     }
+    Asura_ListElt();
     // match: 0x00B69780
     Asura_ListElt<T> *Next() const { return m_pxNext; }
     // match: 0x00B697C0
@@ -100,14 +100,14 @@ public:
         : m_pxFront(0), m_pxBack(0), m_uSize(0)
     {
     }
-    Asura_LinkList(const Asura_LinkList<T> &);
 
 
-
-
-
-
-
+    // match: 0x00DE3E50
+    Asura_LinkList(const Asura_LinkList<T> &xRHS)
+        : m_pxFront(0), m_pxBack(0), m_uSize(0)
+    {
+        operator=(xRHS);
+    }
     // match: 0x00B6C310
     ~Asura_LinkList()
     {
@@ -380,10 +380,10 @@ private:
 };
 
 template <class T>
-void *(__cdecl *Asura_LinkList<T>::s_pMemSupplyFuncPtr)() = 0;
+void *(__cdecl *Asura_LinkList<T>::s_pMemSupplyFuncPtr)() = 0; // data: 0x01A3D880, 0x01A3D888, 0x01A3D978, 0x01A3D97C, 0x01BA2D6C, 0x01BA4708, 0x01BA4980, 0x01BAA934, 0x01BAA950, 0x01BAACB0, 0x01BAADBC, 0x01BACECC, 0x01BCE760, 0x01BF1BD0, 0x01E59EA8, 0x01E5CC68, 0x01E5CC6C, 0x01E66F80, 0x01E67468, 0x01E6B00C
 
 template <class T>
-void (__cdecl *Asura_LinkList<T>::s_pMemReturnFuncPtr)(void *) = 0;
+void (__cdecl *Asura_LinkList<T>::s_pMemReturnFuncPtr)(void *) = 0; // data: 0x01A3D884, 0x01A3D88C, 0x01A3D974, 0x01A3D980, 0x01BA2D64, 0x01BA4700, 0x01BA497C, 0x01BAA92C, 0x01BAA94C, 0x01BAACAC, 0x01BAADC0, 0x01BACEC8, 0x01BCE75C, 0x01BF1BCC, 0x01E59E9C, 0x01E5CC64, 0x01E5CC84, 0x01E66F7C, 0x01E67460, 0x01E6B008
 
 template <typename T>
 class Asura_LinkList_It {

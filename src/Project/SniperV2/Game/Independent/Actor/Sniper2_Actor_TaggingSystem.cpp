@@ -1,5 +1,5 @@
 #include "Actor/Sniper2_Actor_TaggingSystem.h"
-
+#include "Knowledge/Sniper2_Knowledge.h"
 #include "Actor/Sniper2_Actor_HUDHandler.h"
 #include "Actor/Sniper2_Actor_HUDPromptHandler.h"
 #include "Actor/Sniper2_Actor_InputHandler.h"
@@ -51,7 +51,7 @@
 #include "Sound/Asura_Sound_Event_System.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "SpecialFX/PFX/Asura_PFX_System.h"
-
+#include "Core/Sniper2_TacticalNavigation.h"
 // data: 0x01E68040
 static bool dvs_RenderDebugInfo = false;
 
@@ -61,6 +61,8 @@ unsigned int Sniper2_Actor_Tagging_System::s_uOwnerGuid = 999u;
 unsigned int Sniper2_Actor_Tagging_System::s_uOwnerPuppetGuid = 999u;
 // data: 0x01A39BF0
 bool Sniper2_Actor_Tagging_System::s_bTaggedAllowHostileEnemies = true;
+// data: 0x01A39BF1
+static bool s_bFirstTime = true;
 // data: 0x01E68041
 bool Sniper2_Actor_Tagging_System::s_bIsTagging = false;
 // data: 0x01E68042
@@ -121,9 +123,6 @@ Asura_Hashed_List<Sniper2_Tag_Environment> Sniper2_Tag_Environment::s_xList(5, f
 
 
 
-
-
-
 // match: 0x0173D9E0
 Sniper2_Tag::Sniper2_Tag()
     : m_eCurrentState(TS_INVALID)
@@ -142,6 +141,7 @@ Sniper2_Tag::Sniper2_Tag()
 {
     Sniper2_Tag::s_xList.AddToList(this, true);
 }
+
 // match: 0x0173DE90
 Sniper2_Tag::Sniper2_Tag(unsigned int uActorGuid, float fLifeSpan)
     : m_eCurrentState(TS_INVALID)
@@ -183,9 +183,9 @@ Sniper2_Tag::Sniper2_Tag(unsigned int uActorGuid, float fLifeSpan)
 
     Sniper2_Tag::s_xList.AddToList(this, true);
 }
+
 // match: 0x0173E130
-Sniper2_Tag::~Sniper2_Tag()
-{
+Sniper2_Tag::~Sniper2_Tag() {
     if (m_pxIndicator != NULL) {
 
         delete m_pxIndicator;

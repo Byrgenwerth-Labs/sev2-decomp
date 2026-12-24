@@ -2,9 +2,9 @@
 
 #include "Camera/Sniper2_Tracking_Camera_Path.h"
 #include "Camera/Sniper2_Tracking_Camera_Path_Correcter.h"
-
-
-
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 
@@ -27,34 +27,34 @@ void Sniper2_Tracking_Camera_Step::FindCorrectResult()
             STEP_RESULT eNextStepResult = m_pxNextStep->GetResult();
             switch (eNextStepResult)
             {
+
             case STEP_NEUTRAL_POSITIVE:
             case STEP_NEUTRAL_NEGATIVE:
             case STEP_NEUTRAL_NEUTRAL:
                 eConstraint = END_STEP_RESULT_CONSTRAINT_NEUTRAL;
                 break;
+
+
             case STEP_POSITIVE_POSITIVE:
             case STEP_POSITIVE_NEGATIVE:
             case STEP_POSITIVE_NEUTRAL:
                 eConstraint = END_STEP_RESULT_CONSTRAINT_POSITIVE;
                 break;
+
+
             case STEP_NEGATIVE_POSITIVE:
             case STEP_NEGATIVE_NEGATIVE:
             case STEP_NEGATIVE_NEUTRAL:
                 eConstraint = END_STEP_RESULT_CONSTRAINT_NEGATIVE;
+
+
                 break;
             }
         }
     }
-
     FilterCorrectResults(eConstraint);
     PickResult();
 }
-
-
-
-
-
-
 
 
 // match: 0x0179C3A0
@@ -143,37 +143,39 @@ void Sniper2_Tracking_Camera_Step::AddToCorrectResults(STEP_RESULT eResult)
     {
         switch (eResult)
         {
+
         case STEP_POSITIVE_NEGATIVE:
         case STEP_NEGATIVE_POSITIVE:
             m_xHighPriorityCorrectResults.PushBack(eResult);
             break;
+
+
         case STEP_POSITIVE_NEUTRAL:
         case STEP_NEGATIVE_NEUTRAL:
             m_xMediumPriorityCorrectResults.PushBack(eResult);
             break;
+
+
         default:
             m_xLowPriorityCorrectResults.PushBack(eResult);
+
             break;
         }
     }
 }
-
-
-
-
-
-
 // match: 0x0179CCF0
 void Sniper2_Tracking_Camera_Step::FilterCorrectResults(END_STEP_RESULT_CONSTRAINT eConstraint)
 {
     switch (eConstraint)
     {
     case END_STEP_RESULT_CONSTRAINT_ANY:
+    {
         for (int i = STEP_NEUTRAL_POSITIVE; i <= STEP_NEGATIVE_NEUTRAL; i <<= 1)
         {
             AddToCorrectResults(static_cast<STEP_RESULT>(i));
         }
         break;
+    }
     case END_STEP_RESULT_CONSTRAINT_POSITIVE:
         AddToCorrectResults(STEP_NEUTRAL_POSITIVE);
         AddToCorrectResults(STEP_POSITIVE_POSITIVE);
@@ -191,8 +193,6 @@ void Sniper2_Tracking_Camera_Step::FilterCorrectResults(END_STEP_RESULT_CONSTRAI
         break;
     }
 }
-
-
 
 
 

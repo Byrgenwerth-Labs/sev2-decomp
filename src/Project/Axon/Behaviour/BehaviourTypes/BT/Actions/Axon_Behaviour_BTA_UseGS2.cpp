@@ -10,7 +10,7 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "Entity/Locations/OrientedNode/GameSceneNode/Asura_ServerNode_GS2Node.h"
 
 
 
@@ -302,12 +302,12 @@ void Axon_Behaviour_BTA_UseGS2::PerFrameUpdate(const float fTimeslice)
             SetInError(true);
         }
 
-        return;
+    } else {
+
+
+
+        SetFinished(true);
     }
-
-
-    SetFinished(true);
-
 }
 
 // match: 0x018257C0

@@ -4,6 +4,7 @@
 #include "Physics/Asura_Physics_Solver.h"
 #include "Physics/Asura_Physics_Island.h"
 #include "Physics/Asura_Physics_RigidBodyDefinition.h"
+#include "Animation/Asura_Animation.h"
 #include "Physics/Asura_Physics_RestFrame.h"
 #include "Physics/Asura_Physics_CCD.h"
 #include "Physics/Asura_Physics_ContactCluster.h"
@@ -16,26 +17,25 @@
 #include "Mesh/Asura_CollisionMesh.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Interface/Asura_CommandConsole.h"
-#include "Animation/Asura_Animation.h"
 #include "Animation/Asura_Hierarchy_Tween.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 #include "Animation/Asura_AnimationController_Group.h"
+// data: 0x01994174
 const float fTOTAL_TIME_IN_CONTACT_BEFORE_SLEEPING = 10.0f;
+// data: 0x01994178
 const float fTOTAL_TIME_MOTIONLESS_BEFORE_SLEEPING = 0.5f;
+// data: 0x01A2FBE0
 static float dvs_fRagdollAnimationInheritance = 0.2f;
+// data: 0x01A2FBE4
 static bool dbg_bInheritBoneVelocities = true;
+// data: 0x01A2FBE8
 static float dbg_fDefaultCollisionObjectDrag = 0.998f;
-
+// data: 0x01BD1754
 static unsigned int g_uDebugRenderCategory;
+// data: 0x01BD1758
 static Asura_Task_Queue<Asura_Physics_RagdollList> *g_pxRagdollUpdateTask;
+// data: 0x01BD175C
 static Asura_Physics_RagdollList *g_pxRagdollUpdateList;
-
-
-
-
-
-
-
 
 
 
@@ -987,8 +987,8 @@ void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 
 
 
-
 // match: 0x0110F500
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll::UpdateAnimation()
 {
 
@@ -1668,55 +1668,55 @@ void Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts(Asura_Physic
     m_xEnvironmentCache.Update(m_xBroadphaseAABB, 0.1f);
 
     if (!m_xEnvironmentCache.GetFaceList()) return;
-
-
-    Asura_Physics_MPR_Body xBody1(this);
-
-
-    const bool bDoCollisionFX = pxParentRagdoll->GetReportEnvironmentCollisionFX();
-
-
-    for (Asura_Physics_EnvironmentCache_Face *pxFace = m_xEnvironmentCache.GetFaceList(); pxFace; pxFace = pxFace->m_pxNext)
     {
-        Asura_Physics_Tri xTri(pxFace->m_uFaceID);
+
+        Asura_Physics_MPR_Body xBody1(this);
 
 
-        Asura_AVector3 xNormal;
+        const bool bDoCollisionFX = pxParentRagdoll->GetReportEnvironmentCollisionFX();
 
-        float fSeparation;
-        const Asura_Physics_Ragdoll_CollisionObject &xThis = *this;
-        if (Asura_Physics_CCD::MPR_Test(xThis, xTri, xNormal, fSeparation))
+
+        for (Asura_Physics_EnvironmentCache_Face *pxFace = m_xEnvironmentCache.GetFaceList(); pxFace; pxFace = pxFace->m_pxNext)
         {
-            Asura_AVector3 axContactPoints[10];
+            Asura_Physics_Tri xTri(pxFace->m_uFaceID);
 
 
-            unsigned int uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(axContactPoints, &xBody1, xTri, xNormal);
+            Asura_AVector3 xNormal;
 
-            if (uNumberOfContactPoints == 0) continue;
-
-
-
-            Asura_AVector3 xN;
-            xTri.GetUnnormalisedNormal(xN);
-
-            if (xNormal * xN < 0.0f)
+            float fSeparation;
+            const Asura_Physics_Ragdoll_CollisionObject &xThis = *this;
+            if (Asura_Physics_CCD::MPR_Test(xThis, xTri, xNormal, fSeparation))
             {
-                xNormal = -xNormal;
+                Asura_AVector3 axContactPoints[10];
+
+
+                unsigned int uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(axContactPoints, &xBody1, xTri, xNormal);
+
+                if (uNumberOfContactPoints == 0) continue;
+
+
+
+                Asura_AVector3 xN;
+                xTri.GetUnnormalisedNormal(xN);
+
+                if (xNormal * xN < 0.0f)
+                {
+                    xNormal = -xNormal;
+                }
+
+                const float fPenetration = -fSeparation;
+                for (unsigned int u = 0; u < uNumberOfContactPoints; ++u)
+                {
+                    m_xContactClusterList.AddContactPosition(GetPosition(), axContactPoints[u], xNormal, fPenetration);
+                }
+
+
+                if (bDoCollisionFX)
+                {
+                    pxParentRagdoll->RegisterEnvCFX(GetLinearVelocity(), axContactPoints[0], xNormal, pxFace->m_uFaceID);
+                }
+
             }
-
-            const float fPenetration = -fSeparation;
-            for (unsigned int u = 0; u < uNumberOfContactPoints; ++u)
-            {
-                m_xContactClusterList.AddContactPosition(GetPosition(), axContactPoints[u], xNormal, fPenetration);
-            }
-
-
-            if (bDoCollisionFX)
-            {
-                pxParentRagdoll->RegisterEnvCFX(GetLinearVelocity(), axContactPoints[0], xNormal, pxFace->m_uFaceID);
-            }
-
-
         }
     }
 }

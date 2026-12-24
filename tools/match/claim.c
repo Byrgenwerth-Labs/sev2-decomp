@@ -267,7 +267,7 @@ static void record_before(ClaimTracker *t, i32 ui, const Coff *obj, const UnitRe
     }
     for (size_t i = 0; i < r->ndata; i++) {
         const DataResult *d = &r->data[i];
-        if (!d->va || d->status == ST_EXTRA) continue;
+        if (!d->va || d->status == ST_EXTRA || d->status == ST_MERGED) continue;
         bool dins = false;
         u64 *s = umap_put(&ur->data, d->va, &dins);
         if (dins) *s = (u64)d->status + 1;
@@ -838,7 +838,9 @@ char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit
             size_t ai = 0;
             for (size_t bi = 0; bi < before.len; bi++) {
                 while (ai < after.len && after.data[ai].line < before.data[bi].line) ai++;
-                if (ai >= after.len || !same_annot(&before.data[bi], &after.data[ai])) {
+                if (ai < after.len && same_annot(&before.data[bi], &after.data[ai])) {
+                    ai++; /* the next may be another address of the same line */
+                } else {
                     /* blame the nearest applied edit below it */
                     ClaimEdit *blame = NULL;
                     for (size_t k = 0; k < nedits; k++) {
@@ -1389,7 +1391,10 @@ char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *
             const char *name = NULL;
             u32 pl = pdb_line(pdb_arg, an->va, &name);
             SrcDef d;
-            if (!pl || !srcdef_find(&view, &scopes, an->def_line - 1, name && srcdef_is_ctor_name(name), &d)) continue;
+            bool ctor = name && srcdef_is_ctor_name(name);
+            if (!pl || !(an->line_end ? srcdef_find_line_end : srcdef_find)(&view, &scopes, an->def_line - 1, ctor, &d)) {
+                continue;
+            }
             Guard g = {d.first_line, pl, name ? name : an->def_name, -1};
             vec_push(&guards, g);
         }
@@ -1525,7 +1530,10 @@ char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *
                 moved.def_line = b->def_line ? pos[b->def_line] : 0;
                 if (b->stop_line) moved.stop_line = pos[b->stop_line];
                 while (ai < after.len && after.data[ai].line < moved.line) ai++;
-                if (ai < after.len && same_annot(&moved, &after.data[ai])) continue;
+                if (ai < after.len && same_annot(&moved, &after.data[ai])) {
+                    ai++; /* the next may be another address of the same line */
+                    continue;
+                }
                 /* blame the applied edit whose annotation is nearest below it (else the nearest one) */
                 size_t best = SIZE_MAX;
                 i32 blame = -1;
@@ -2404,7 +2412,16 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun
             continue;
         }
         PlaceKind pk = find_place(&ft->lines, cd->first_line, &cd->def_line, &cd->top, &cd->why);
-        if (pk == PLACE_BLANK) {
+        char *test = cd->def_line == cd->first_line && cd->def_line
+                         ? srcdef_test_name(ft->lines.data[cd->def_line - 1])
+                         : NULL;
+        if (test) { /* the constructor, not the PerformTest whose `// match:` stands above the line */
+            free(test);
+            cd->kind = none;
+            free(cd->why);
+            cd->why = xprintf("line %u is a UnitTest macro line: its constructor's address goes at the line's end, by hand",
+                              cd->def_line);
+        } else if (pk == PLACE_BLANK) {
             cd->slot = cd->top - 1;
         } else if (pk == PLACE_CODE && cd->def_line == cd->first_line &&
                    srcdef_one_line_def(ft->lines.data[cd->def_line - 1], NULL)) {

@@ -3,7 +3,7 @@
 #include "AI/Asura_Nav_Types.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Movement_Traversal.h"
 #include "Collections/Asura_Collection_LinkedList.h"
-
+#include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 struct Asura_AI_NavConnection;
 class Asura_AVector3;
 class Asura_Bounding_Box;
@@ -40,6 +40,13 @@ public:
     /* 0x0000 */ const Asura_Vector_3 &m_xTestPosition;
     /* 0x0004 */ const Asura_Navigation::TestParams &m_xTestParams;
     /* 0x0008 */ bool m_bValid;
+};
+
+// guess: Sniper2_Traverser_Type: continues Axon_Traverser_Type for the class below; its type record stands among those of Sniper2_Behaviour_Movement.obj
+// pdbx: 0x1741F, 4 bytes
+enum Sniper2_Traverser_Type {
+    SNIPER2_TRAVERSER_TYPE_ENVHOOK = 3,
+    NUM_SNIPER2_TRAVERSER_TYPES = 4,
 };
 
 // guess: Sniper2_LinkTraverser_EnvHook: out-of-line functions in Sniper2_Behaviour_Movement.cpp (14)

@@ -18,8 +18,8 @@
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Physics/Asura_Physics.h"
 #include "Animation/Asura_AnimationBlend.h"
-// data: 0x01A08B14
-static const float fASURA_PHYSICS_GRAVITY = 10.0f;
+
+
 // data: 0x01A08B20
 static const float fSNIPER2_INTERSECTION_TOLERANCE = 0.01f;
 

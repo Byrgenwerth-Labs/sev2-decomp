@@ -5,7 +5,7 @@
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Dynamics/Asura_Collision_Object.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

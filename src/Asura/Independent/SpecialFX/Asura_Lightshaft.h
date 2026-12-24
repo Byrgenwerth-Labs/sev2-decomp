@@ -2,7 +2,7 @@
 
 #include "Core/Asura_TextureFlags.h"
 #include "Rendering/Asura_Colour.h"
-
+#include "Core/Asura_TextureManagement.h"
 class Asura_Bounding_Box;
 class Asura_LightShaft;
 class Asura_Matrix_3x3;
@@ -117,11 +117,11 @@ public:
     void SetOrientation(const Asura_Matrix_3x3 &xInput) { m_xOrient = xInput; }
     void SetFade(float, float);
     int GetHandle();
+    const Asura_Vector_3 &GetPosition() const;
+    const Asura_Matrix_3x3 &GetOrient() const;
 
     // match: 0x011E1D00
     const Asura_Bounding_Box &GetBoundingBox() const { return m_xBB; }
-    const Asura_Vector_3 &GetPosition() const;
-    const Asura_Matrix_3x3 &GetOrient() const;
     float GetNearRadius() const;
     float GetNearDistance() const;
     float GetFarRadius() const;

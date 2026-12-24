@@ -4,8 +4,8 @@
 #include "Dynamics/Asura_Collision_Object.h"
 #include "Entity/ASURA_ENTITY_EVENT.h"
 #include "Entity/Asura_Entity_Classification.h"
-#include "Entity/Locations/OrientedNode/LiftNode/Asura_ServerNode_LiftNode.h"
 #include "Entity/Locations/Spline/LiftSpline/Asura_ServerNode_LiftSpline.h"
+#include "Entity/Locations/OrientedNode/LiftNode/Asura_ServerNode_LiftNode.h"
 #include "Entity/StaticMessages/Lift/Asura_Message_Lift_Goto_Node.h"
 #include "Entity/StaticMessages/Lift/Asura_Message_Lift_SetFlags.h"
 #include "Network/Asura_Message.h"
@@ -73,52 +73,52 @@ Asura_ServerEntity_Lift::~Asura_ServerEntity_Lift()
 // match: 0x00E2BCE0
 void Asura_ServerEntity_Lift::SetRunning(const bool bRunning)
 {
-    const bool bIsRunning = m_bRunning;
-    if (bIsRunning != bRunning) {
-        if (bRunning) {
-            m_bSendStartSound = true;
-        } else {
-            m_bSendStopSound = true;
-        }
-        if (IsEntityActive()) {
-            RequestClientUpdate();
+
+
+
+
+
+
+
+    {
+        const bool bIsRunning = m_bRunning;
+        if (bIsRunning != bRunning) {
+
+            if (bRunning) {
+
+                m_bSendStartSound = true;
+            } else {
+                m_bSendStopSound = true;
+            }
+
+
+
+
+            if (IsEntityActive()) {
+
+                RequestClientUpdate();
+            }
         }
     }
+
     if (bRunning) {
+
+
         BlockLiftNodeLinks(false);
     }
+
     if (bRunning && !m_bRunning) {
+
         m_bJustStarted = true;
         SendMessagesForEvent(ASURA_ENTITY_EVENT_ONSTARTED);
+
     } else if (!bRunning && m_bRunning) {
+
         SendMessagesForEvent(ASURA_ENTITY_EVENT_ONSTOPPED);
     }
+
     m_bRunning = bRunning;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E2BE90
 void Asura_ServerEntity_Lift::SetReversing(bool bReversing)
 {

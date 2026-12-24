@@ -24,8 +24,8 @@
 #define ASURA_LOBBY_MAX_SEARCH_RESULTS 100
 #define ASURA_LOBBY_MAX_SEARCH_CRITERIA 7
 
-// guess: names, from the ASURA_MSG_LOBBY_* strings and assert texts; the PDB has no such enum
-enum { ASURA_MSG_LOBBY_FIRST_PROJECT_SPECIFIC = 9, ASURA_MSG_LOBBY_FIRST_PLATFORM_SPECIFIC = 3840 };
+
+
 // guess: INDEX; the PDB has only the names
 class Asura_Lobby_Team0 { public: enum { INDEX = 0 }; };
 class Asura_Lobby_Team1 { public: enum { INDEX = 1 }; };
@@ -1184,8 +1184,8 @@ void Asura_Lobby_System::UpdateDebugOutput()
 
 }
 // match: 0x0109C740
-void Asura_Lobby_System::Update()
-{
+// stop: relocation CRC: third ucIgnore scope 40, ours 39 (the later ones +1 too); one more scope since the second, no PDB block or line entry shows whose
+void Asura_Lobby_System::Update() {
 
 
 
@@ -1235,12 +1235,12 @@ void Asura_Lobby_System::Update()
 
     if (s_bInitialised && s_bInvitationPending && s_iNetworkDisconnectReason == 0 && Asura_NetLinkManager::CanConsumeInvites()) {
 
-        { // guess: a block of its own (one more scope before the next assert; its place is not known)
-            s_uGameCompletionHostedDVS = GetGameCompletionHistory().GetNumGamesHosted();
-            s_uGameCompletionStartedDVS = GetGameCompletionHistory().GetNumGamesStarted();
-            s_uGameCompletionCompletedDVS = GetGameCompletionHistory().GetNumGamesCompleted();
-            s_fGameCompletionRatioDVS = GetGameCompletionHistory().GetAdjustedCompletionRatio();
-        }
+
+        s_uGameCompletionHostedDVS = GetGameCompletionHistory().GetNumGamesHosted();
+        s_uGameCompletionStartedDVS = GetGameCompletionHistory().GetNumGamesStarted();
+        s_uGameCompletionCompletedDVS = GetGameCompletionHistory().GetNumGamesCompleted();
+        s_fGameCompletionRatioDVS = GetGameCompletionHistory().GetAdjustedCompletionRatio();
+
 
 
 
@@ -2113,16 +2113,16 @@ void Asura_Lobby_System::JoinLobby(unsigned int uIndexOfSearchResult, bool bInde
 
             delete s_pxClientSocket;
             s_pxClientSocket = NULL;
+            { // PDB block +0x29E..+0x2DD, bConnectingToServer
+                bool bConnectingToServer = false;
 
-            bool bConnectingToServer = false;
 
-            { // guess: a block of its own (one more scope before the last assert; its place is not known)
 
                 bConnectingToServer = xLobbyInfo.m_xSteamData.m_bIsDedicatedServer;
-            }
-            s_pxClientSocket = Asura_ReliableSocket_Client::Create(bConnectingToServer);
-            s_pxClientSocket->SetCallback_Message(ClientMessageHandler);
-            s_pxClientSocket->SetCallback_Disconnection(ClientDisconnected);
+
+                s_pxClientSocket = Asura_ReliableSocket_Client::Create(bConnectingToServer);
+                s_pxClientSocket->SetCallback_Message(ClientMessageHandler);
+                s_pxClientSocket->SetCallback_Disconnection(ClientDisconnected); }
         }
 
 
@@ -3708,11 +3708,11 @@ void Asura_Lobby_System::ExecuteState_StartingGame()
     ChangeState(ASURA_LOBBY_STATE_PLAYING_GAME);
 }
 // match: 0x010A4C60
-void Asura_Lobby_System::EnterState_PlayingGame()
-{
+// stop: relocation CRC: ucIgnore scope 8, ours 6; two more scopes before the assert, no PDB block or line entry shows whose
+void Asura_Lobby_System::EnterState_PlayingGame() {
     s_fUpdateMessageTimer = 0.0f;
 
-    if (IsHost()) if (s_pxLobby != NULL) { // guess: two ifs, from the scope count of the next assert
+    if (IsHost() && s_pxLobby != NULL) {
 
         s_pxLobby->SetGameState(ASURA_LOBBY_GAMESTATE_PLAYING);
     }
@@ -5471,14 +5471,14 @@ const char *Asura_Lobby_System::GetMessageDebugText(unsigned int uMsgID)
 
     switch (uMsgID) {
 
-        case 0: { pszDesc = "ASURA_MSG_LOBBY_UPDATE"; break; }
-        case 1: { pszDesc = "ASURA_MSG_LOBBY_CLIENTSTATUS"; break; }
-        case 2: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_DATA"; break; }
-        case 3: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_STATUS"; break; }
-        case 4: { pszDesc = "ASURA_MSG_LOBBY_REMOVE_PLAYER"; break; }
-        case 5: { pszDesc = "ASURA_MSG_LOBBY_TEAMS_CHANGED"; break; }
-        case 6: { pszDesc = "ASURA_MSG_LOBBY_TIMER_UPDATE"; break; }
-        case 7: { pszDesc = "ASURA_MSG_LOBBY_PASSWORD"; break; }
+        case ASURA_MSG_LOBBY_UPDATE: { pszDesc = "ASURA_MSG_LOBBY_UPDATE"; break; }
+        case ASURA_MSG_LOBBY_CLIENTSTATUS: { pszDesc = "ASURA_MSG_LOBBY_CLIENTSTATUS"; break; }
+        case ASURA_MSG_LOBBY_PLAYER_DATA: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_DATA"; break; }
+        case ASURA_MSG_LOBBY_PLAYER_STATUS: { pszDesc = "ASURA_MSG_LOBBY_PLAYER_STATUS"; break; }
+        case ASURA_MSG_LOBBY_REMOVE_PLAYER: { pszDesc = "ASURA_MSG_LOBBY_REMOVE_PLAYER"; break; }
+        case ASURA_MSG_LOBBY_TEAMS_CHANGED: { pszDesc = "ASURA_MSG_LOBBY_TEAMS_CHANGED"; break; }
+        case ASURA_MSG_LOBBY_TIMER_UPDATE: { pszDesc = "ASURA_MSG_LOBBY_TIMER_UPDATE"; break; }
+        case ASURA_MSG_LOBBY_PASSWORD: { pszDesc = "ASURA_MSG_LOBBY_PASSWORD"; break; }
 
 
 
@@ -5486,7 +5486,7 @@ const char *Asura_Lobby_System::GetMessageDebugText(unsigned int uMsgID)
 
 
 
-        case 8: { pszDesc = "ASURA_MSG_LOBBY_CHAT_TEXT"; break; }
+        case ASURA_MSG_LOBBY_CHAT_TEXT: { pszDesc = "ASURA_MSG_LOBBY_CHAT_TEXT"; break; }
 
 
         default: {

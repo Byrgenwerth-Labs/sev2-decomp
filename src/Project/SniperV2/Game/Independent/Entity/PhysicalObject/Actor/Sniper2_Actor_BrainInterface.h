@@ -17,6 +17,8 @@ public:
     virtual void SetLookDirection(const Asura_Vector_3 &xDirection);
     virtual void SetLookPosition(const Asura_Vector_3 &xPosition);
     virtual void SetPhysicsObjectType(const int iType);
+    // match: 0x01453C10
+    Sniper2_ClientEntity_Actor *GetClientActor() const { UpdateClient(); return m_pxClientActor; }
     Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
     bool IsFlinching() const;
 
@@ -32,8 +34,6 @@ public:
     Sniper2_ServerEntity_Actor &GetActor() { return m_xActor; }
     // match: 0x01453D80
     const Sniper2_ServerEntity_Actor &GetActor() const { return m_xActor; }
-    // match: 0x01453C10
-    Sniper2_ClientEntity_Actor *GetClientActor() const { UpdateClient(); return m_pxClientActor; }
 protected:
     virtual void UpdateClient() const;
     /* 0x0014 */ Sniper2_ServerEntity_Actor &m_xActor;

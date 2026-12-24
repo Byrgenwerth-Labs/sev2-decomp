@@ -8,7 +8,7 @@
 #include "Network/Asura_Network.h"
 #include "Network/Asura_Network_Session.h"
 #include "Network/Asura_NetworkUtilities.h"
-
+#include "Network/Asura_NetSocket.h"
 class Asura_Blueprint;
 class Asura_ControlMapping;
 struct Asura_NetAddress;
@@ -60,8 +60,6 @@ public:
     static void SetGametypeName(const char *szGametypeName);
  // match: 0x01506CB0
     static const char *GetGametypeName() { return s_acGametypeName; }
- // match: 0x014E7600
-    static char *GetAddressToConnectTo() { return s_acAddressToConnectTo; }
     static unsigned int GetLevelBriefingImageHashID() { return s_xLevelBriefingImageHashID; } // match: 0x0165B770
     static unsigned int GetBaseLevelMapHashID() { return s_xBaseLevelMapHashID; } // match: 0x017196A0
     static unsigned int GetBaseMissionHashID() { return s_xBaseMissionHashID; } // match: 0x014EF420
@@ -83,6 +81,8 @@ public:
     static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType) { return (eGameType < 4) ? s_auGameTypeMaxScoreLimit[eGameType] : 0; }
     static void SetRequestedMultiplayerTeam(Sniper2_Settings::Team eTeam) { s_iRequestedMultiplayerTeam = eTeam; } // match: 0x01666690
     static Sniper2_Settings::Team GetRequestedMultiplayerTeam() { return static_cast<Sniper2_Settings::Team>(s_iRequestedMultiplayerTeam); } // match: 0x01666110
+ // match: 0x014E7600
+    static char *GetAddressToConnectTo() { return s_acAddressToConnectTo; }
     static bool GetIsServer() { return s_bIsServer; } // match: 0x014E7640
     static bool GetExternalNetworkActive() { return s_bExternalNetwork; } // match: 0x014E7680
     static unsigned int GetNumberOfLocalPlayers() { return s_uNumberOfLocalPlayers; } // match: 0x014E76C0
@@ -128,6 +128,7 @@ public:
     static bool UseKillCamera() { return s_bKillCamera; } // match: 0x01563A40
  // match: 0x0166BCA0
     static bool UseBulletCamera() { return s_bBulletCamera; }
+    static bool ShowHeartRate() { return s_bHeartRate; } // match: 0x016F2730
     static bool GetFriendlyFire() { return s_bFriendlyFire; } // match: 0x0157FA90
     static void SetFriendlyFire(bool bFire) { s_bFriendlyFire = bFire; } // match: 0x01662DD0
     static bool GetIsGameEnding() { return s_bGameEnding; } // match: 0x014F07B0
@@ -187,7 +188,6 @@ private:
     static bool s_bIsSinglePlayer;
     static bool s_bCompetitiveCoop; static bool s_bAdversarialMP;
 public:
-    static bool ShowHeartRate() { return s_bHeartRate; } // match: 0x016F2730
 private: static bool s_bIsUsingGameFrontEnd; static bool s_bShowMoveTestsVolumes;
     static bool s_bSpectatorCamera;
     static bool s_bKillCamera;

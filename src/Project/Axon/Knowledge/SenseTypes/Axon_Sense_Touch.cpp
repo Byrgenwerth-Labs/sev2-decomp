@@ -155,23 +155,23 @@ void Axon_Sense_Touch::AddTouchData(const unsigned int uSourceGuid, const unsign
         pxExistingKnowledge->m_xDirection = xDirection;
         pxExistingKnowledge->m_fDistance = fDistance;
         pxExistingKnowledge->m_fThreatValue = fThreatValue;
-        return;
-    }
+    } else {
 
-    Axon_Knowledge *pxKnowledge = m_pxKnowledgeSystem->CreateKnowledge();
-    if (pxKnowledge != NULL) {
-        pxKnowledge->Reset();
-        pxKnowledge->m_uKnowledgeID = Axon_Knowledge_System<Axon_Knowledge>::GetNewKnowledgeID();
-        pxKnowledge->m_uSourceGuid = uSourceGuid;
-        pxKnowledge->m_uSourceClassification = uClassification;
-        pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_TOUCH;
-        pxKnowledge->m_uTypeInformation = uDamageType;
-        pxKnowledge->m_fAge = 0.0f;
-        pxKnowledge->m_xPosition = xPosition;
-        pxKnowledge->m_xDirection = xDirection;
-        pxKnowledge->m_fDistance = fDistance;
-        pxKnowledge->m_fThreatValue = fThreatValue;
-        m_xTouchList.AddToList(pxKnowledge, true);
+        Axon_Knowledge *pxKnowledge = m_pxKnowledgeSystem->CreateKnowledge();
+        if (pxKnowledge != NULL) {
+            pxKnowledge->Reset();
+            pxKnowledge->m_uKnowledgeID = Axon_Knowledge_System<Axon_Knowledge>::GetNewKnowledgeID();
+            pxKnowledge->m_uSourceGuid = uSourceGuid;
+            pxKnowledge->m_uSourceClassification = uClassification;
+            pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_TOUCH;
+            pxKnowledge->m_uTypeInformation = uDamageType;
+            pxKnowledge->m_fAge = 0.0f;
+            pxKnowledge->m_xPosition = xPosition;
+            pxKnowledge->m_xDirection = xDirection;
+            pxKnowledge->m_fDistance = fDistance;
+            pxKnowledge->m_fThreatValue = fThreatValue;
+            m_xTouchList.AddToList(pxKnowledge, true);
+        }
     }
 }
 

@@ -9,7 +9,7 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/StaticMessages/Spawners/Sniper2_Message_Spawn.h"
 #include "Network/Asura_Message.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 
@@ -86,6 +86,10 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     xStream >> uVersion;
     Asura_ServerNode_SpawnPoint::ReadFromChunkStream(xStream);
 
+    if (uVersion == 1000)
+    { // RULE-EXCEPTION: R17, compiled-out block of version 1000, the one version of the chain without code: the scope numbers and $LN labels count it, the lines 91..98 leave its gap and the CRC is exact only with it
+    }
+
     if (uVersion == 1001) {
         xStream >> m_uSquadGuid;
     }
@@ -95,11 +99,7 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
         xStream >> m_uAnchorGuid;
     }
 
-    if (uVersion < 1000) { if (uVersion > 1002) { // guess: two ifs, the relocation CRC needs one more braced if before the assert
-
-
-
-
+    if (uVersion < 1000 && uVersion > 1002) {
 
 
 
@@ -110,7 +110,7 @@ void Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 
 
         ASURA_ASSERTF(false, "Sniper2_ServerNode_SpawnPoint::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-    } }
+    }
 }
 // match: 0x0161FB60
 Asura_SpawnEntityCreationData *Sniper2_ServerNode_SpawnPoint::CreateEntityCreationData()

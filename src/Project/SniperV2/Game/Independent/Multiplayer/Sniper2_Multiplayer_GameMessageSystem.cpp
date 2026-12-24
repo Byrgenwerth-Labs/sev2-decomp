@@ -229,9 +229,9 @@ void Sniper2_Multiplayer_GameMessageSystem::AddConsoleCmdsAndVars()
         Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageHasExtraInfo", GetKilledMessageHasExtraInfo);
     }
 }
+
 // match: 0x017B07B0
-void Sniper2_Multiplayer_GameMessageSystem::CleanupMessageQueues()
-{
+void Sniper2_Multiplayer_GameMessageSystem::CleanupMessageQueues() {
 
     if (s_pxKilledMessages != NULL) {
 

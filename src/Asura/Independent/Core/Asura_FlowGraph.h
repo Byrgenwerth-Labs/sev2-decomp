@@ -2,7 +2,7 @@
 
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Collections/Asura_Collection_Vector.h"
-
+#include "Blackboard/Asura_Blackboard.h"
 class Asura_Blackboard;
 class Asura_Chunk_Stream;
 class Asura_FlowGraph_Comment;

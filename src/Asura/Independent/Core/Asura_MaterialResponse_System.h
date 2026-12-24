@@ -4,7 +4,7 @@
 #include "Collections/Asura_Collection_HashTable.h"
 #include "Collections/Asura_Collection_BinaryTree.h"
 #include "Core/Asura_Maths.h"
-
+#include "Collections/Asura_Collection_ArrayWrapper.h"
 class Asura_Animation;
 template <typename T> class Asura_ConstReferenceWrapper;
 class Asura_TextureAnimationController;
@@ -155,13 +155,13 @@ public:
     void GetSelfIllumination(const Asura_TextureAnimationController *const pxTextureAnimationController, float &fContribution, float &fColourise, Asura_RGBA &xColour) const;
     float GetParallaxScale() const;
     float GetPrelightDiffuseStrength() const;
+    // match: 0x00CEB220
+    int GetTexture(Asura_MaterialResponse::TEXTURE_SLOT_ID eSlot) const { return m_aiTextures[eSlot]; }
     int GetMaterialIndex() const;
     // match: 0x00BBF3D0
     unsigned int GetTextureAnim() const { return m_uTextureAnimHashID; }
     // match: 0x00BBF250
     Asura_MaterialResponse::BLEND_MODE GetBlendMode() const { return m_eBlendMode; }
-    // match: 0x00CEB220
-    int GetTexture(Asura_MaterialResponse::TEXTURE_SLOT_ID eSlot) const { return m_aiTextures[eSlot]; }
 
 
 
@@ -442,113 +442,6 @@ public:
     static void Update();
     // match: 0x016FB840
     static void SetMaterialProjectContextCallback(void (__cdecl *pfnMaterialProjectContextCallback)(unsigned int, unsigned int)) { s_pfnMaterialProjectContextCallback = pfnMaterialProjectContextCallback; }
-    static void (__cdecl *GetMaterialProjectContextCallback())(unsigned int, unsigned int);
-
-    static void (__cdecl *GetAlbedoModifierCallback())(const Asura_Animation *const, const unsigned int, Asura_RGBA &);
-    static Asura_RGBA GetAlbedoModifier(const Asura_MaterialResponse &xMaterial, const Asura_Animation *pxAnim);
-    static Asura_MaterialResponse *CreateNewMaterial(const unsigned int uHashID, Asura_MaterialResponse **ppxExistingMaterial);
-    static const Asura_MaterialResponse *GetMaterialByHashID(const unsigned int uNameHashID, const bool bCheckForOverrides);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x00C3E770
-    static void InitialiseMaterial(const Asura_MaterialResponse &xMaterial)
-    {
-        s_bMaterialChanged = true;
-        Platform_InitialiseMaterial(xMaterial);
-    }
-    static Asura_MaterialResponse_OverrideMap *CreateOverrideMap(const unsigned int uHashID, unsigned int uExpectedNumOverrides);
-    static bool DestroyOverrideMap(const unsigned int uHash);
-    static Asura_MaterialResponse_OverrideMap *GetOverrideMap(const unsigned int uHash);
-    static unsigned int GetNumOverrideMaps();
-    static void ResetCurrentOverrideMap();
-    static void SetCurrentOverrideMap(const unsigned int uHash);
-    static Asura_MaterialResponse_OverrideMap *GetCurrentOverrideMap();
-    static unsigned int GetCurrentOverrideMapHash();
-    static void SetDefaultSurfaceTypeHash(const unsigned int);
-
-
-
-
-    // match: 0x00CB8C30
-    static unsigned int GetDefaultSurfaceTypeHash() { return s_uDefaultSurfaceTypeHash; }
-    static int GetNumGlobalMaterials();
-    static bool IsGlobalResetPointHit();
-    static void SetGlobalResetPointHit();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x00C3E7D0
-    static unsigned int GetNumMaterialsTextureLines() { return s_uNumMaterialsTextureLines; }
-    static void SetNumMaterialsTextureLines(const unsigned int);
-    static unsigned __int64 CombineShaderHashes(const Asura_MaterialResponse *const pxMaterial1, const Asura_MaterialResponse *const pxMaterial2, const bool bSkin);
-    static unsigned int GetOverriddenHash(const unsigned int uNameHashID);
-    static bool ShaderUsesParallaxMapping(const unsigned __int64 uShaderHash);
-    static unsigned __int64 StripParallaxBits(const unsigned __int64 uShaderHash);
-    static unsigned short GetCurrentPolygonFlags(const unsigned int uMaterialHash);
-protected:
-    static bool s_bGlobalResetPointHit;
-    static int s_iNumGlobalMaterials;
-    static int s_iNumTextureLinesForReset;
-    static void Platform_Initialise();
-    static void Platform_Reset(const bool bFullReset);
-    static void Platform_Shutdown();
-    static void Platform_InitialiseMaterial(const Asura_MaterialResponse &xMaterial);
-    static Asura_MaterialResponse_Override *GetMaterialResponseOverride(const unsigned int uNameHashID);
-    static unsigned short GetPolygonFlags(const Asura_MaterialResponse &xMaterial);
-public:
-    typedef Asura_Collection_HashTable<unsigned int,Asura_MaterialResponse,Asura_Default_Hash<unsigned int> > MaterialCollection;
-    typedef Asura_Collection_HashTable<unsigned int,Asura_ConstReferenceWrapper<Asura_MaterialResponse>,Asura_Default_Hash<unsigned int> > AnimatedMaterialCollection;
-    typedef Asura_Collection_HashTable<unsigned int,unsigned short,Asura_Default_Hash<unsigned int> > PolygonFlagCollection;
 
 
 
@@ -714,6 +607,113 @@ public:
     {
         s_pfnAlbedoModifierCallback = pfnCallback;
     }
+    static void (__cdecl *GetMaterialProjectContextCallback())(unsigned int, unsigned int);
+
+    static void (__cdecl *GetAlbedoModifierCallback())(const Asura_Animation *const, const unsigned int, Asura_RGBA &);
+    static Asura_RGBA GetAlbedoModifier(const Asura_MaterialResponse &xMaterial, const Asura_Animation *pxAnim);
+    static Asura_MaterialResponse *CreateNewMaterial(const unsigned int uHashID, Asura_MaterialResponse **ppxExistingMaterial);
+    static const Asura_MaterialResponse *GetMaterialByHashID(const unsigned int uNameHashID, const bool bCheckForOverrides);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C3E770
+    static void InitialiseMaterial(const Asura_MaterialResponse &xMaterial)
+    {
+        s_bMaterialChanged = true;
+        Platform_InitialiseMaterial(xMaterial);
+    }
+    static Asura_MaterialResponse_OverrideMap *CreateOverrideMap(const unsigned int uHashID, unsigned int uExpectedNumOverrides);
+    static bool DestroyOverrideMap(const unsigned int uHash);
+    static Asura_MaterialResponse_OverrideMap *GetOverrideMap(const unsigned int uHash);
+    static unsigned int GetNumOverrideMaps();
+    static void ResetCurrentOverrideMap();
+    static void SetCurrentOverrideMap(const unsigned int uHash);
+    static Asura_MaterialResponse_OverrideMap *GetCurrentOverrideMap();
+    static unsigned int GetCurrentOverrideMapHash();
+    static void SetDefaultSurfaceTypeHash(const unsigned int);
+
+
+
+
+    // match: 0x00CB8C30
+    static unsigned int GetDefaultSurfaceTypeHash() { return s_uDefaultSurfaceTypeHash; }
+    static int GetNumGlobalMaterials();
+    static bool IsGlobalResetPointHit();
+    static void SetGlobalResetPointHit();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C3E7D0
+    static unsigned int GetNumMaterialsTextureLines() { return s_uNumMaterialsTextureLines; }
+    static void SetNumMaterialsTextureLines(const unsigned int);
+    static unsigned __int64 CombineShaderHashes(const Asura_MaterialResponse *const pxMaterial1, const Asura_MaterialResponse *const pxMaterial2, const bool bSkin);
+    static unsigned int GetOverriddenHash(const unsigned int uNameHashID);
+    static bool ShaderUsesParallaxMapping(const unsigned __int64 uShaderHash);
+    static unsigned __int64 StripParallaxBits(const unsigned __int64 uShaderHash);
+    static unsigned short GetCurrentPolygonFlags(const unsigned int uMaterialHash);
+protected:
+    static bool s_bGlobalResetPointHit;
+    static int s_iNumGlobalMaterials;
+    static int s_iNumTextureLinesForReset;
+    static void Platform_Initialise();
+    static void Platform_Reset(const bool bFullReset);
+    static void Platform_Shutdown();
+    static void Platform_InitialiseMaterial(const Asura_MaterialResponse &xMaterial);
+    static Asura_MaterialResponse_Override *GetMaterialResponseOverride(const unsigned int uNameHashID);
+    static unsigned short GetPolygonFlags(const Asura_MaterialResponse &xMaterial);
+public:
+    typedef Asura_Collection_HashTable<unsigned int,Asura_MaterialResponse,Asura_Default_Hash<unsigned int> > MaterialCollection;
+    typedef Asura_Collection_HashTable<unsigned int,Asura_ConstReferenceWrapper<Asura_MaterialResponse>,Asura_Default_Hash<unsigned int> > AnimatedMaterialCollection;
+    typedef Asura_Collection_HashTable<unsigned int,unsigned short,Asura_Default_Hash<unsigned int> > PolygonFlagCollection;
 private:
     static bool s_bMaterialChanged;
     static Asura_Collection_HashTable<unsigned int,Asura_MaterialResponse,Asura_Default_Hash<unsigned int> > s_xMaterialResponses;

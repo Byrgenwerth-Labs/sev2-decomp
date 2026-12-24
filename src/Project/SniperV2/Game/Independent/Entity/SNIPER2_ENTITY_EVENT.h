@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/ASURA_ENTITY_EVENT.h"
 // guess: SNIPER2_ENTITY_EVENT: named after this header
 // pdbx: 0x14DAC, 4 bytes
 enum SNIPER2_ENTITY_EVENT {

@@ -382,8 +382,8 @@ unsigned short Sniper2_Font_System::GetTileOrStringIndexFromCharMap(wchar_t wcCh
             return Platform_GetTileOrStringIndexForSpecialCaseCharMap(wcChar, uCurrentControllerIndex); }
         case 59408:
         case 59409:
-        case 59410:
-            return GetTileOrStringIndexForIconCharMap(wcChar, uCurrentControllerIndex);
+        case 59410: {
+            return GetTileOrStringIndexForIconCharMap(wcChar, uCurrentControllerIndex); }
         default: {
             break; }
         }
@@ -404,8 +404,8 @@ unsigned short Sniper2_Font_System::GetTileOrStringIndexFromCharMap(wchar_t wcCh
                 }
 
                 return uUnsignedIndex;
-            } else {
-                if (bAssertIfUndefined) {
+            }
+            else if (bAssertIfUndefined) {
 
 
 
@@ -437,7 +437,7 @@ unsigned short Sniper2_Font_System::GetTileOrStringIndexFromCharMap(wchar_t wcCh
 
                     ASURA_ASSERTF(false, "Char Map '0x%x' recognised and a control id has been found, but no string or tile could be matched.", wcChar);
                 }
-            }
+
         } else if (!g_bCharInitialisationTest && bAssertIfUndefined) {
 
         ASURA_ASSERTF(false, "Char Map '0x%x' recognise as control ID but no valid mapping was found. Does it have a valid control mapping in the blueprints?", wcChar);

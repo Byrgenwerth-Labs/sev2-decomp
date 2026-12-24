@@ -14,7 +14,7 @@
 #include "Knowledge/SenseTypes/Sniper2_Sense_Hearing.h"
 #include "Knowledge/Sniper2_Knowledge_System_Actor.h"
 #include "Rendering/Asura_Primitive_Render.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x019D4094
 static const float fDEFAULT_VISION_TIMER = 20.0f;
 
@@ -358,15 +358,15 @@ float Sniper2_Knowledge_Settings::GetRangeForSoundType(unsigned int uSoundType) 
                 {
                     const float fHearingFootstepScale = pxAIDiff->GetParameterAsFloat(0x96246A9C, 1.0f);
                     fRange *= fHearingFootstepScale;
+                    break;
                 }
-                break;
             case AXON_SOUND_TYPE_GUNFIRE:
             case SNIPER2_SOUND_TYPE_SNIPER_FIRE:
                 {
                     const float fHearingGunfireScale = pxAIDiff->GetParameterAsFloat(0x09AB08C8, 1.0f);
                     fRange *= fHearingGunfireScale;
+                    break;
                 }
-                break;
             default:
                 break;
             }

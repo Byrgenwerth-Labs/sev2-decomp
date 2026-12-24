@@ -189,10 +189,10 @@ public:
     const Asura_Euler_3 &GetLookInput() const;
     float GetControlMapValue(const unsigned int uMapping) const;
     bool GetInteractControlConsumed() const { return m_bInteractControlConsumed; } // match: 0x0154B9D0
+    void SetInteractControlConsumed();
     // match: 0x016D7D50
     bool GetFireControlConsumed() const { return m_bFireControlConsumed; }
     void SetFireControlConsumed() { m_bFireControlConsumed = true; } // match: 0x01725A20
-    void SetInteractControlConsumed();
     Asura_ControlMap &GetMapFirstPerson();
     Asura_ControlMap &GetMapSpectator();
     Asura_ControlMap &GetMapBulletCam();

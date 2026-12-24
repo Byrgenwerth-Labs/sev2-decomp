@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Sniper2_Core.h"
 
 
 
@@ -43,13 +43,13 @@ public:
     static void AddCommands();
     static void CustomiseMainLoop(bool bAdd);
     static void StartAsyncLoad(bool bInitialiseAsyncLoader, bool bSetLoadingScreen);
-    static void RequestIIS();
     // match: 0x014E7A20
     static bool IsLoading() { return s_eState == SNIPER2_FRONTEND_LOADING_FRONTEND; }
-    static void SetRequestedIIS(bool);
+    static void RequestIIS();
 
     // match: 0x014E7B20
     static bool GetHasPassedThroughMainMenu() { return s_bPassedThroughMainMenu; }
+    static void SetRequestedIIS(bool);
     // match: 0x014F5A50
     static bool GetHasRequestedIIS() { return s_bRequestedIIS; }
     // match: 0x01663D00

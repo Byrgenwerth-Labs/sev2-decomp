@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_StringBuffer.h"
-
+#include "Debugging/Asura_DebugOverlay_Modes.h"
 class Asura_AVector3;
 class Asura_Bounding_Box;
 class Asura_Frustum;
@@ -23,23 +23,9 @@ public:
     static void Render();
     static void Update();
     static bool ModeIsRegistered(const int iMode);
-    static void DrawSphereWorld(const int, const Asura_Vector_3 &, const float, const unsigned int, const unsigned int, const unsigned int);
-    static void DrawLineWorld(const int, const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int);
-    static void DrawLineWorld(const int, const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int);
-    static void DrawArrowWorld(const int, const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int, const float, const float);
-    static void DrawCrossWorld(const int, const Asura_Vector_3 &, const unsigned int, const float);
-    static void DrawOBBWorld(const int, const Asura_OBB &, const unsigned int);
-    static void DrawTextWorld(const int iMode, const Asura_Vector_3 &xPos, const unsigned int uARGB, const char *const szFmtText, ...);
-    static void DrawAxisWorld(const int, const Asura_Vector_3 &, const Asura_Quat &, const float, const float);
-    static void DrawAxisWorld(const int, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
-    static void DrawBoundingBoxWorld(const int, const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
-    static void DrawBoundingBoxWorld(const int, const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int);
-    static void DrawFrustumWorld(const int, const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
-    static void DrawFrustumWorld(const int, const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int);
-    static void DrawTextScreen(const int iMode, const Asura_Vector_2 &xPos, const unsigned int uARGB, const char *const szFmtText, ...);
-    static void DrawConsoleText(const int iMode, const char *const szFmtText, ...);
-    static void DrawConsoleText(const int iMode, const unsigned int uARGB, const char *const szFmtText, ...);
-    static void Printf(const int iMode, const char *const szFmtText, ...);
+    static void SetActive(const bool bActive);
+    static bool IsActive();
+    static int GetCurrentMode();
 
 
 
@@ -80,9 +66,23 @@ public:
     static float GetVectorFontWidth() { return s_fVectorFontWidth; }
     // match: 0x00D57E80
     static float GetVectorFontWHRatio() { return s_fVectorFontWHRatio; }
-    static void SetActive(const bool bActive);
-    static bool IsActive();
-    static int GetCurrentMode();
+    static void DrawSphereWorld(const int, const Asura_Vector_3 &, const float, const unsigned int, const unsigned int, const unsigned int);
+    static void DrawLineWorld(const int, const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int);
+    static void DrawLineWorld(const int, const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int);
+    static void DrawArrowWorld(const int, const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int, const float, const float);
+    static void DrawCrossWorld(const int, const Asura_Vector_3 &, const unsigned int, const float);
+    static void DrawOBBWorld(const int, const Asura_OBB &, const unsigned int);
+    static void DrawTextWorld(const int iMode, const Asura_Vector_3 &xPos, const unsigned int uARGB, const char *const szFmtText, ...);
+    static void DrawAxisWorld(const int, const Asura_Vector_3 &, const Asura_Quat &, const float, const float);
+    static void DrawAxisWorld(const int, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
+    static void DrawBoundingBoxWorld(const int, const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
+    static void DrawBoundingBoxWorld(const int, const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int);
+    static void DrawFrustumWorld(const int, const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
+    static void DrawFrustumWorld(const int, const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int);
+    static void DrawTextScreen(const int iMode, const Asura_Vector_2 &xPos, const unsigned int uARGB, const char *const szFmtText, ...);
+    static void DrawConsoleText(const int iMode, const char *const szFmtText, ...);
+    static void DrawConsoleText(const int iMode, const unsigned int uARGB, const char *const szFmtText, ...);
+    static void Printf(const int iMode, const char *const szFmtText, ...);
 private:
     static int s_iCurrentMode;
     static bool s_bActive;

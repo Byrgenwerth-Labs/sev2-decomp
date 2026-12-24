@@ -3,7 +3,7 @@
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Sniper2_CollisionAvoidance_Controller.h"
 #include "Knowledge/SenseTypes/Axon_Sense_Types.h"
-
+#include "Knowledge/Axon_Sense.h"
 class Asura_Blueprint;
 class Axon_Brain;
 class Sniper2_ServerEntity_Actor;

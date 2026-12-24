@@ -486,8 +486,8 @@ public:
     {
         return new(__FILE__, __LINE__, 0) Asura_Callback_UserData<R, U1>(m_pCallbackFnPtr, m_xUserData);
     }
-    virtual Asura_Callback_Base<R> *Clone(void *pMemory) const
-    {
+    // match: 0x01015530
+    virtual Asura_Callback_Base<R> *Clone(void *pMemory) const {
 
         return new(pMemory) Asura_Callback_UserData<R, U1>(m_pCallbackFnPtr, m_xUserData);
 
@@ -1115,8 +1115,8 @@ public:
     {
         return new(__FILE__, __LINE__, 0) Asura_Callback_Void_1Arg<R, A1>(m_pCallbackFnPtr);
     }
-    virtual Asura_Callback_Base_1Arg<R, A1> *Clone(void *pMemory) const
-    {
+    // match: 0x01011FF0
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone(void *pMemory) const {
 
         return new(pMemory) Asura_Callback_Void_1Arg<R, A1>(m_pCallbackFnPtr);
 
@@ -1306,8 +1306,8 @@ public:
     {
         return new(__FILE__, __LINE__, 0) Asura_Callback_Void_2Arg<R, A1, A2>(m_pCallbackFnPtr);
     }
-    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *pMemory) const
-    {
+    // match: 0x014EBD80
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *pMemory) const {
 
         return new(pMemory) Asura_Callback_Void_2Arg<R, A1, A2>(m_pCallbackFnPtr);
 
@@ -1325,11 +1325,11 @@ private:
 // vtable: 0x01976598
 // vtable: 0x019765D0
 // vtable: 0x01976528
+// vtable: 0x01976608
+// vtable: 0x01976640
 template<class R, class A1, class A2, class A3>
-class Asura_Callback_Base_3Arg {
-public:
+class Asura_Callback_Base_3Arg { public:
     // match: 0x01012510
-
     virtual ~Asura_Callback_Base_3Arg() { }
     virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone() const = 0;
     virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone(void *) const = 0;
@@ -1496,8 +1496,8 @@ public:
     {
         return new(__FILE__, __LINE__, 0) Asura_Callback_Void_3Arg<R, A1, A2, A3>(m_pCallbackFnPtr);
     }
-    virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone(void *pMemory) const
-    {
+    // match: 0x01012360
+    virtual Asura_Callback_Base_3Arg<R, A1, A2, A3> *Clone(void *pMemory) const {
 
         return new(pMemory) Asura_Callback_Void_3Arg<R, A1, A2, A3>(m_pCallbackFnPtr);
 
@@ -1619,8 +1619,8 @@ public:
     {
         return new(__FILE__, __LINE__, 0) Asura_Callback_Void_4Arg<R, A1, A2, A3, A4>(m_pCallbackFnPtr);
     }
-    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *pMemory) const
-    {
+    // match: 0x014EB3C0
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *pMemory) const {
 
         return new(pMemory) Asura_Callback_Void_4Arg<R, A1, A2, A3, A4>(m_pCallbackFnPtr);
 

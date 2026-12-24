@@ -12,6 +12,7 @@
 #include "Debugging/Asura_DebugLineRender.h"
 #include "Core/Sniper2_Settings.h"
 #include "Entity/Triggers/Sniper2_ClientEntity_Airlock.h"
+#include "Physics/Asura_Physics_MovementQuery.h"
 #include "Entity/Container/Sniper2_ClientEntity_Container.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
@@ -20,7 +21,6 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Physics/Asura_Physics.h"
-#include "Physics/Asura_Physics_MovementQuery.h"
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Physics/Sniper2_Collision_Descriptor.h"
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
@@ -88,44 +88,44 @@ float Sniper2_Actor_MoveTestsHandler::s_fTripMineHookHeight = 0.2f;
 float Sniper2_Actor_MoveTestsHandler::s_fTripMineWidth = 0.05f;
 // data: 0x01A398A4
 float Sniper2_Actor_MoveTestsHandler::s_fNoRetestAngleLimit = 0.174533f;
-float Sniper2_Actor_MoveTestsHandler::s_fVerticalityAngleLimit = Asura_Maths::Deg90 - 0.0872664601f;
-float Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMin = Asura_Maths::Deg180 - 2.3567946f;
-float Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMax = Asura_Maths::Deg180 - 3.10668612f;
-float Sniper2_Actor_MoveTestsHandler::s_fConcaveCornerAngleLimit = Asura_Maths::Deg180 - 1.30899704f;
-float Sniper2_Actor_MoveTestsHandler::s_fSlopeAngleLimit = Asura_Maths::Deg90 / 2.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fStandingHeight = 1.8f;
-float Sniper2_Actor_MoveTestsHandler::s_fCrouchHeight = 1.4f;
-float Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck = 1.0f;
-unsigned int Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupLeftBlueprint = 0u;
-unsigned int Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupRightBlueprint = 0u;
-float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetX = 0.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetZ = 0.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetX = 0.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetZ = 0.0f;
-Asura_Bounding_Box Sniper2_Actor_MoveTestsHandler::s_xCoverPosture;
-float Sniper2_Actor_MoveTestsHandler::s_fStealthKillMaxDistance = 1.5f;
-float Sniper2_Actor_MoveTestsHandler::s_fStealthKillBehindAngle = Asura_Maths::Deg90 / 2.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fStealthKillFacingAngle = Asura_Maths::Deg90 / 2.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fDiveToProneCheckDistance = 2.1f;
-float Sniper2_Actor_MoveTestsHandler::s_fProneElbowOffset = 0.9f;
-float Sniper2_Actor_MoveTestsHandler::s_fProneAnkleOffset = 1.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fCoverWallFloorMaxAngle = Asura_Maths::DegToRad(105.0f);
-float Sniper2_Actor_MoveTestsHandler::s_fCoverFrontAngleRange = Asura_Maths::Deg180;
-int Sniper2_Actor_MoveTestsHandler::s_iCoverTestNumSteps = 8;
-float Sniper2_Actor_MoveTestsHandler::s_fCoverDirExitAngleLimit = Asura_Maths::Deg180 / 6.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitLeft = Asura_Maths::Deg180 / 6.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitRight = Asura_Maths::Deg180 / 6.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitPeekLeft = Asura_Maths::Deg180 / 6.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitPeekRight = Asura_Maths::Deg180 / 6.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fCoverFaceMiddleLimit = Asura_Maths::DegToRad(10.0f);
-float Sniper2_Actor_MoveTestsHandler::s_fTurretMaxDistance = 2.5f;
-float Sniper2_Actor_MoveTestsHandler::s_fTurretBehindAngle = Asura_Maths::Deg90 / 3.0f;
-float Sniper2_Actor_MoveTestsHandler::s_fTurretFacingAngle = Asura_Maths::Deg90 / 4.0f;
-unsigned int Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = 0xFFFFFFFFu;
-unsigned short Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore = 0x0904;
-Asura_AVector3 Sniper2_Actor_MoveTestsHandler::s_xTurretSettle(0.103f, 0.0f, 0.009f);
-Asura_AVector3 Sniper2_Actor_MoveTestsHandler::s_xTurretSmallTurn(0.296f, 0.0f, 0.079f);
-Asura_AVector3 Sniper2_Actor_MoveTestsHandler::s_xTurretBigTurn(0.512f, 0.0f, 0.296f);
+float Sniper2_Actor_MoveTestsHandler::s_fVerticalityAngleLimit = Asura_Maths::Deg90 - 0.0872664601f; // data: 0x01E67EB0
+float Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMin = Asura_Maths::Deg180 - 2.3567946f; // data: 0x01E67EB8
+float Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMax = Asura_Maths::Deg180 - 3.10668612f; // data: 0x01E67EBC
+float Sniper2_Actor_MoveTestsHandler::s_fConcaveCornerAngleLimit = Asura_Maths::Deg180 - 1.30899704f; // data: 0x01E67EC0
+float Sniper2_Actor_MoveTestsHandler::s_fSlopeAngleLimit = Asura_Maths::Deg90 / 2.0f; // data: 0x01E67EC4
+float Sniper2_Actor_MoveTestsHandler::s_fStandingHeight = 1.8f; // data: 0x01A398A8
+float Sniper2_Actor_MoveTestsHandler::s_fCrouchHeight = 1.4f; // data: 0x01A398AC
+float Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck = 1.0f; // data: 0x01A398B0
+unsigned int Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupLeftBlueprint = 0u; // data: 0x01E67E7C
+unsigned int Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupRightBlueprint = 0u; // data: 0x01E67E80
+float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetX = 0.0f; // data: 0x01E67E84
+float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetZ = 0.0f; // data: 0x01E67E88
+float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetX = 0.0f; // data: 0x01E67E8C
+float Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetZ = 0.0f; // data: 0x01E67E90
+Asura_Bounding_Box Sniper2_Actor_MoveTestsHandler::s_xCoverPosture; // data: 0x01E67E60
+float Sniper2_Actor_MoveTestsHandler::s_fStealthKillMaxDistance = 1.5f; // data: 0x01A398B4
+float Sniper2_Actor_MoveTestsHandler::s_fStealthKillBehindAngle = Asura_Maths::Deg90 / 2.0f; // data: 0x01E67EC8
+float Sniper2_Actor_MoveTestsHandler::s_fStealthKillFacingAngle = Asura_Maths::Deg90 / 2.0f; // data: 0x01E67ECC
+float Sniper2_Actor_MoveTestsHandler::s_fDiveToProneCheckDistance = 2.1f; // data: 0x01A398B8
+float Sniper2_Actor_MoveTestsHandler::s_fProneElbowOffset = 0.9f; // data: 0x01A398BC
+float Sniper2_Actor_MoveTestsHandler::s_fProneAnkleOffset = 1.0f; // data: 0x01A398C0
+float Sniper2_Actor_MoveTestsHandler::s_fCoverWallFloorMaxAngle = Asura_Maths::DegToRad(105.0f); // data: 0x01E67ED4
+float Sniper2_Actor_MoveTestsHandler::s_fCoverFrontAngleRange = Asura_Maths::Deg180; // data: 0x01E67ED8
+int Sniper2_Actor_MoveTestsHandler::s_iCoverTestNumSteps = 8; // data: 0x01A398C4
+float Sniper2_Actor_MoveTestsHandler::s_fCoverDirExitAngleLimit = Asura_Maths::Deg180 / 6.0f; // data: 0x01E67EDC
+float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitLeft = Asura_Maths::Deg180 / 6.0f; // data: 0x01E67EE0
+float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitRight = Asura_Maths::Deg180 / 6.0f; // data: 0x01E67EE4
+float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitPeekLeft = Asura_Maths::Deg180 / 6.0f; // data: 0x01E67EE8
+float Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitPeekRight = Asura_Maths::Deg180 / 6.0f; // data: 0x01E67EEC
+float Sniper2_Actor_MoveTestsHandler::s_fCoverFaceMiddleLimit = Asura_Maths::DegToRad(10.0f); // data: 0x01E67EF0
+float Sniper2_Actor_MoveTestsHandler::s_fTurretMaxDistance = 2.5f; // data: 0x01A398C8
+float Sniper2_Actor_MoveTestsHandler::s_fTurretBehindAngle = Asura_Maths::Deg90 / 3.0f; // data: 0x01E67EF4
+float Sniper2_Actor_MoveTestsHandler::s_fTurretFacingAngle = Asura_Maths::Deg90 / 4.0f; // data: 0x01E67EF8
+unsigned int Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = 0xFFFFFFFFu; // data: 0x01A398CC
+unsigned short Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore = 0x0904; // data: 0x01A398D0
+Asura_AVector3 Sniper2_Actor_MoveTestsHandler::s_xTurretSettle(0.103f, 0.0f, 0.009f); // data: 0x01E67F00
+Asura_AVector3 Sniper2_Actor_MoveTestsHandler::s_xTurretSmallTurn(0.296f, 0.0f, 0.079f); // data: 0x01E67F10
+Asura_AVector3 Sniper2_Actor_MoveTestsHandler::s_xTurretBigTurn(0.512f, 0.0f, 0.296f); // data: 0x01E67F20
 // data: 0x01A398D8
 unsigned int Sniper2_Actor_MoveTestsHandler::s_uMoveColours[34] = {
     0, 0xFF00FF00, 0xFFFF00FF, 0xFF0000FF, 0xFF00FFFF, 0,
@@ -3697,8 +3697,8 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
     }
     return true;
 }
-
 // match: 0x0172D080
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, Asura_Vector_3 xTestDir, Sniper2_ActorStance eStance) {
     float fDistAdjust = 0.0f;
     Asura_OBB xOBB(s_fAllowanceFromMetric);
@@ -3869,10 +3869,10 @@ Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_V
 }
 // data: 0x01E67EFC
 static float dbg_fNormalDirVsInputDirAngle = Asura_Maths::DegToRad(80.0f);
-static float dbg_fSlopeDirVsInputDirAngle = Asura_Maths::DegToRad(15.0f);
-
+static float dbg_fSlopeDirVsInputDirAngle = Asura_Maths::DegToRad(15.0f); // data: 0x01E67F30
 
 // match: 0x0172E020
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, float fLookDist, Asura_Vector_3 *pxOutputDir) {
     if (!m_xOwner.GetPhysicsObject()) return SNIPER2_MOVESPEED_IDLE;
 
@@ -4059,8 +4059,8 @@ bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDi
     m_xMoveDirection = xMoveDir;
     return true;
 }
+
 // match: 0x0172EDC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckTurret() {
     Asura_Hashed_List_It<Sniper2_ClientEntity_Turret> xTurretIt(Sniper2_ClientEntity_Turret::GetList(), true);
     while (!xTurretIt.Done())
@@ -4143,8 +4143,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret() {
     m_eMoveType = SNIPER2_NONE;
     m_xOwner.SetTargetTurretGuid(999);
 }
-
 // match: 0x0172F9D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_Actor *pxActor, Asura_Vector_3 &xTargetPos) {
     if (!pxActor) return false;
 
@@ -4703,8 +4703,8 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 }
 
 
-
 // match: 0x01732390
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
 {
 

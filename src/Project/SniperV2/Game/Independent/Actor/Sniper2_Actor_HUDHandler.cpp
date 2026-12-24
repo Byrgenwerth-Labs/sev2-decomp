@@ -490,9 +490,9 @@ Sniper2_Actor_HUDHandler::Sniper2_Actor_HUDHandler(const Sniper2_ClientEntity_Ac
 
 
 }
+
 // match: 0x016F3AD0
-Sniper2_Actor_HUDHandler::~Sniper2_Actor_HUDHandler()
-{
+Sniper2_Actor_HUDHandler::~Sniper2_Actor_HUDHandler() {
     if (m_pxAwarenessMeterInstance != NULL)
     {
         delete m_pxAwarenessMeterInstance;

@@ -4,7 +4,7 @@
 #include "GUIMenu/Asura_GUIMenu_Root.h"
 #include "Rendering/Asura_Colour.h"
 #include "Rendering/Asura_RenderStates.h"
-
+#include "Rendering/Asura_Overlay_Quad.h"
 class Asura_Bounding_Rectangle;
 class Asura_Chunk_Stream;
 class Asura_GUIMenu_Animator;
@@ -56,29 +56,29 @@ class Asura_Vector_2;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // pdbx: 0xF2FC, 56 bytes
 class Asura_GUIMenu_ImageDesc {
 public:
     Asura_GUIMenu_ImageDesc(int, float, float, float, float, float, float, float, float);
-    Asura_GUIMenu_ImageDesc(int iTextureID, float fU1, float fV1, float fU2, float fV2);
+    // match: 0x00FD2670
+    Asura_GUIMenu_ImageDesc(int iTextureID, float fU1, float fV1, float fU2, float fV2)
+    {
+
+
+        m_bHasRenderCoords = false;
+        m_bHasTextureCoords = true;
+        m_bHasColour = false;
+        m_iTextureID = iTextureID;
+        m_xTopLeftUV.u = fU1;
+        m_xTopLeftUV.v = fV1;
+        m_xBottomRightUV.u = fU2;
+        m_xBottomRightUV.v = fV2;
+        m_fPosX = 0.0f;
+        m_fPosY = 0.0f;
+        m_xDims.x = 0.0f;
+        m_xDims.y = 0.0f;
+        m_xColour.Zero();
+    }
     // match: 0x0165C660
     Asura_GUIMenu_ImageDesc(int iTextureID)
     {

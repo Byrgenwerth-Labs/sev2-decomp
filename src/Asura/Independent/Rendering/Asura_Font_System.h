@@ -3,11 +3,12 @@
 #include "Core/Asura_Maths.h"
 #include "Rendering/Asura_DF_Font_Settings.h"
 #include "Rendering/Asura_RenderStates.h"
-
+#include "Rendering/Asura_Render.h"
 class Asura_Font;
 class Asura_Font_Special_Effects;
 
 struct Asura_Font_Glyph {
+    enum { INVALID_KERNING_IDX = 65535 };
     float u;
     float v;
     float width;
@@ -16,7 +17,6 @@ struct Asura_Font_Glyph {
     wchar_t wcThisChar;
     unsigned short usKerningIndex;
 };
-
 union Asura_Font_KerningData {
     unsigned short usCount;
     wchar_t wFollowingChar;
@@ -94,7 +94,7 @@ public:
     static bool IsFontLoaded(const char *);
     static bool IsFontLoaded(const unsigned int);
     static bool DoesFontHandleExist(int iFontHandle);
-    static int GetCurrentFontHandle();
+    static int GetCurrentFontHandle() { return s_iCurrentFontHandle; } // match: 0x0103F9A0
     static void SetStartGlyph(int, int);
     static float GetFontHeight();
     static void SetPixelSpacing(float);

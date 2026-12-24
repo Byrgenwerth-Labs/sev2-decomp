@@ -1019,6 +1019,87 @@ static int test_linealign(const char *base_dir) {
     return 0;
 }
 
+/* A UnitTest macro line: its constructor stands on it, PerformTest's `{` below. linecheck measures both, linealign moves
+ * them together, and stop writes the constructor's stop at the line's end. */
+/* stop and lift on a `// data:` at a definition's line end; a template's instances share their line's marks */
+static int test_data_line_stop(void) {
+    static const char src[] = "int g_x = 1; // data: 0x01A00000\n"
+                              "template <class T>\n"
+                              "int L<T>::s_i; // data: 0x01A00010, 0x01A00014\n"
+                              "// data: 0x01A00020, 0x01A00024\n"
+                              "template <class T> int L<T>::s_j;\n";
+    StopPlan p;
+    char *stopped = stop_insert_text(src, sizeof src - 1, 0x01A00000, 0, "data CRC", &p);
+    REQUIRE(stopped != NULL && p.applied);
+    CHECK(str_prefix(stopped, "int g_x = 1; // data: 0x01A00000 // stop: data CRC\ntemplate"));
+    stop_plan_free(&p);
+    char *lifted = stop_lift_text(stopped, strlen(stopped), 0x01A00000, &p);
+    REQUIRE(lifted != NULL && p.applied);
+    CHECK_STR(lifted, src);
+    stop_plan_free(&p);
+    free(stopped), free(lifted);
+    static const u32 LISTED[] = {0x01A00010, 0x01A00014, 0x01A00020, 0x01A00024};
+    for (size_t i = 0; i < COUNTOF(LISTED); i++) {
+        stopped = stop_insert_text(src, sizeof src - 1, LISTED[i], 0, "data CRC", &p);
+        CHECK(stopped == NULL && !p.applied && p.method && strstr(p.method, "lists several instances"));
+        stop_plan_free(&p);
+        free(stopped);
+    }
+    return 0;
+}
+
+static int test_unittest_line(const char *base_dir) {
+    char *dir = path_join(base_dir, "unittest_line");
+    REQUIRE(fs_mkdirs(dir));
+    static const char funcs_tsv[] =
+        "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\tret_type\tnparams\n"
+        "0x00401000\t0x00001000\t32\t32\tgproc\tABTest::ABTest\t??0ABTest@@QAE@XZ\t0\tu.obj\tu.cpp\t4\t4\tvoid\t0\n"
+        "0x00401040\t0x00001040\t32\t32\tgproc\tABTest::PerformTest\t?PerformTest@ABTest@@MAEXXZ\t0\tu.obj\tu.cpp\t5\t6\tvoid\t0\n";
+    static const char lines_tsv[] = "# func_va\toffset\tline\tis_statement\tfile\tmod\tva\n"
+                                    "0x00401000\t0\t4\t1\tu.cpp\t0\t0x00401000\n"
+                                    "0x00401040\t0\t5\t1\tu.cpp\t0\t0x00401040\n";
+    char *fp = path_join(dir, "functions.tsv"), *lp = path_join(dir, "lines.tsv"), *cpp = path_join(dir, "u.cpp");
+    REQUIRE(fs_write_atomic(fp, funcs_tsv, sizeof funcs_tsv - 1));
+    REQUIRE(fs_write_atomic(lp, lines_tsv, sizeof lines_tsv - 1));
+    static const char exact[] = "int g_i;\n\n// match: 0x00401040\n"
+                                "ASURA_UNITTEST_TEST(A, B) // data: 0x00404000 // match: 0x00401000\n{\n}\n";
+    static const char above[] = "int g_i;\n// match: 0x00401040\n"
+                                "ASURA_UNITTEST_TEST(A, B) // data: 0x00404000 // match: 0x00401000\n{\n}\n";
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = dir;
+    char *argv[] = {cpp, "--write"};
+    REQUIRE(fs_write_atomic(cpp, exact, sizeof exact - 1));
+    CHECK_U64((u64)cmd_linecheck(&ts, 1, argv), 0);
+    REQUIRE(fs_write_atomic(cpp, above, sizeof above - 1));
+    CHECK_U64((u64)cmd_linecheck(&ts, 1, argv), 1);
+    CHECK_U64((u64)cmd_linealign(&ts, 2, argv), 0);
+    char *txt = NULL;
+    REQUIRE(fs_read_text(cpp, &txt, NULL, NULL));
+    CHECK_STR(txt, exact);
+    free(txt);
+
+    StopPlan p;
+    char *stopped = stop_insert_text(exact, sizeof exact - 1, 0x00401000, 4, "CRC", &p);
+    REQUIRE(stopped != NULL && p.applied);
+    CHECK(strstr(stopped, "// data: 0x00404000 // match: 0x00401000 // stop: CRC\n{\n") != NULL);
+    stop_plan_free(&p);
+    char *lifted = stop_lift_text(stopped, strlen(stopped), 0x00401000, &p);
+    REQUIRE(lifted != NULL && p.applied);
+    CHECK_STR(lifted, exact);
+    stop_plan_free(&p);
+    free(stopped), free(lifted);
+    static const char tight[] = "int g_i;\n// match: 0x00401040\nASURA_UNITTEST_TEST(A, B)\n{\n}\n";
+    stopped = stop_insert_text(tight, sizeof tight - 1, 0x00401040, 4, "CRC", &p); /* the macro line stays */
+    CHECK(stopped == NULL && !p.applied);
+    stop_plan_free(&p);
+
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(fp), free(lp), free(cpp), free(dir);
+    return 0;
+}
+
 /* linealign --statements: statements onto their PDB lines inside the body, nothing outside it moved, __LINE__ users
  * left where they are. */
 static int test_linealign_statements(const char *base_dir) {
@@ -1724,6 +1805,8 @@ static int run(int argc, char **argv) {
     int rc = test_fixture(argv[1], argv[2]);
     if (!rc) rc = test_bank_fixes(argv[2]);
     if (!rc) rc = test_stop_cmd(argv[2]);
+    if (!rc) rc = test_unittest_line(argv[2]);
+    if (!rc) rc = test_data_line_stop();
     return rc == TEST_SKIP ? 0 : rc;
 }
 

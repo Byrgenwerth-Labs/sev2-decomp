@@ -2,9 +2,9 @@
 
 #include "Network/Asura_NetworkUtilities.h"
 #include "Core/Asura_ClassFactory.h"
-
+#include "Network/Asura_GUID.h"
+#include "Network/Asura_ReliableSocket.h"
 class Asura_Lobby;
-
 // guess: ASURA_CHAT_TYPE: read by 71 modules; narrowest common header (71 readers)
 // pdbx: 0x9D08, 4 bytes
 enum ASURA_CHAT_TYPE {
@@ -16,16 +16,16 @@ enum ASURA_CHAT_TYPE {
 
 #define ASURA_CHAT_MAX_CHANNELS 8
 
-
-
-
-
-
-
-
-
-
-
+// guess: ASURA_CHAT_DATA_TYPE: named after this header; the PDB does not show whether the header or Asura_Chat.cpp has it
+// pdbx: 0x1D46C, 4 bytes
+enum ASURA_CHAT_DATA_TYPE {
+    ASURA_CHAT_DATA_NONE = 1,
+    ASURA_CHAT_DATA_HAS_MIC = 2,
+    ASURA_CHAT_DATA_MUTE_FLAGS = 4,
+    ASURA_CHAT_DATA_ACTIVE_CHANNEL = 8,
+    ASURA_CHAT_DATA_CONNECTED_CHANNELS = 16,
+    ASURA_CHAT_DATA_ALL = 31,
+};
 
 
 
@@ -286,6 +286,8 @@ public:
     static void ClearNewTextAvailable();
     static bool HandleData(const void *pData, int iSize);
     static void HandleTextData(const Asura_Chat_Text_Data *pxData);
+    // match: 0x017B01E0
+    static void SetProjectTextMessageCallback(void (__cdecl *pfnCallback)(const Asura_Chat_Text_Data &)) { s_pfnProjectTextMessageCallback = pfnCallback; }
     static void SetProjectTextFormatCallback(const wchar_t *(__cdecl *)(const Asura_Chat_Text_Data &));
     static unsigned int GetNumMessages();
     static const Asura_Chat_Text_Data *GetMessageA(unsigned int uMessageNumber);
@@ -305,35 +307,33 @@ protected:
     static bool ConsoleCmd_IsNewTextAvailable(bool bHelp);
     static void ClearOutgoingData(bool bConsume);
     static void RefreshTextBlob();
-    static void SetLocalPlayerDataChanged(unsigned int uDataFlags);
-    static void UpdateDebugOutput();
-    virtual void API_Initialise() = 0; // vtable +0x0C
-    virtual void API_Shutdown() = 0; // vtable +0x10
-    virtual void API_Update() = 0; // vtable +0x14
-    virtual void API_AddPlayer(const Asura_NetPlayerID &) = 0; // vtable +0x18
-    virtual void API_RemovePlayer(const Asura_NetPlayerID &) = 0; // vtable +0x1C
-    virtual bool API_IsPlayerTalking(const Asura_NetPlayerID &) = 0; // vtable +0x20
-    virtual bool API_IsMicrophoneAttached() = 0; // vtable +0x24
-    static bool s_bInitialised;
-    static bool s_bShowDebugOutput;
-public:
-    // match: 0x017B01E0
-    static void SetProjectTextMessageCallback(void (__cdecl *pfnCallback)(const Asura_Chat_Text_Data &)) { s_pfnProjectTextMessageCallback = pfnCallback; }
-protected:
-    static Asura_Lobby *s_pxLobby;
-    static Asura_Chat_Data s_xLocalPlayerData;
-    static unsigned char s_aucLocalPlayerActiveChannel[2];
-    static unsigned int s_uLocalPlayerMuteFlagsBitIndex;
-    static void (__cdecl *s_pfnProjectTextMessageCallback)(const Asura_Chat_Text_Data &);
-    static const wchar_t *(__cdecl *s_pfnProjectTextFormatCallback)(const Asura_Chat_Text_Data &);
-    static bool s_bNewTextAvailable;
-    static Asura_Chat_Text_Data s_xOutgoingData;
-    static Asura_Chat_Text_Data *s_paxIncomingData;
-    static bool s_bSendingOutgoingData;
-    static unsigned int s_uLastOutgoingDataSendTime;
-    static unsigned int s_uLastHistoryEntry;
-    static unsigned int s_uNumMessages;
-    static Asura_Chat_System *s_pxInstance;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -376,4 +376,31 @@ protected:
         }
         return 0;
     }
+    static void SetLocalPlayerDataChanged(unsigned int uDataFlags);
+    static void UpdateDebugOutput();
+    virtual void API_Initialise() = 0; // vtable +0x0C
+    virtual void API_Shutdown() = 0; // vtable +0x10
+    virtual void API_Update() = 0; // vtable +0x14
+    virtual void API_AddPlayer(const Asura_NetPlayerID &) = 0; // vtable +0x18
+    virtual void API_RemovePlayer(const Asura_NetPlayerID &) = 0; // vtable +0x1C
+    virtual bool API_IsPlayerTalking(const Asura_NetPlayerID &) = 0; // vtable +0x20
+    virtual bool API_IsMicrophoneAttached() = 0; // vtable +0x24
+    static bool s_bInitialised;
+    static bool s_bShowDebugOutput;
+public:
+protected:
+    static Asura_Lobby *s_pxLobby;
+    static Asura_Chat_Data s_xLocalPlayerData;
+    static unsigned char s_aucLocalPlayerActiveChannel[2];
+    static unsigned int s_uLocalPlayerMuteFlagsBitIndex;
+    static void (__cdecl *s_pfnProjectTextMessageCallback)(const Asura_Chat_Text_Data &);
+    static const wchar_t *(__cdecl *s_pfnProjectTextFormatCallback)(const Asura_Chat_Text_Data &);
+    static bool s_bNewTextAvailable;
+    static Asura_Chat_Text_Data s_xOutgoingData;
+    static Asura_Chat_Text_Data *s_paxIncomingData;
+    static bool s_bSendingOutgoingData;
+    static unsigned int s_uLastOutgoingDataSendTime;
+    static unsigned int s_uLastHistoryEntry;
+    static unsigned int s_uNumMessages;
+    static Asura_Chat_System *s_pxInstance;
 };

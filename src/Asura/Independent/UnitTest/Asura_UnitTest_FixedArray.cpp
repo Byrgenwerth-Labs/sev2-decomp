@@ -15,20 +15,20 @@ bool evilg_Asura_UnitTest_FixedArray;
 
 
 
-// vtable: 0x019A93C0
-class FixedArrayGeneralTestsTest : public Asura_UnitTest_Test {
-    typedef Asura_UnitTest_Test PARENT;
-public:
-    // match: 0x012E4520
-    FixedArrayGeneralTestsTest() : PARENT("FixedArray: GeneralTests") {}
-protected:
-    virtual void PerformTest();
-};
-// data: 0x01E59900
-FixedArrayGeneralTestsTest FixedArrayGeneralTestsInstance;
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x012E1020
-void FixedArrayGeneralTestsTest::PerformTest() {
+ASURA_UNITTEST_TEST(FixedArray, GeneralTests) // vtable: 0x019A93C0 // data: 0x01E59900 // match: 0x012E4520
+{
     Asura_FixedArray<int, 4> xArray;
     xArray[0] = 10;
     xArray[1] = 16;

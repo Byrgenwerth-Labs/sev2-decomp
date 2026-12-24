@@ -33,10 +33,10 @@
 
 
 
-
+// data: 0x01A36510
 static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_DENIED = 0xF8A9C180u;
+// data: 0x01A36514
 static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_CANCELED = 0x3970E53Eu;
-
 // data: 0x01E65F38
 Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> Sniper2_ClientEntity_PlayerInfo::s_xList(4);
 
@@ -109,9 +109,9 @@ bool Sniper2_ClientEntity_PlayerInfo::HandleMessage(const Asura_Message *pxMessa
         {
             ProcessClientCreate(pxData, pxMessage->GetSentTime());
         }
-
-        return true;
     }
+        return true;
+
     case ASURA_MSG_CLIENTUPDATE:
     {
         const Sniper2_Message_PlayerInfo_ClientUpdate *pxData = static_cast<const Sniper2_Message_PlayerInfo_ClientUpdate *>(pxMessage->GetData());
@@ -119,9 +119,9 @@ bool Sniper2_ClientEntity_PlayerInfo::HandleMessage(const Asura_Message *pxMessa
         {
             ProcessClientUpdate(pxData, pxMessage->GetSentTime());
         }
-
-        return true;
     }
+        return true;
+
     case ASURA_MSG_DESTRUCT:
     {
 

@@ -35,7 +35,7 @@
 #include "Entity/Sniper2_StaticMessage_Classes.h"
 #include "Network/Asura_Network.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 // data: 0x01A366AC
 unsigned int Sniper2_ServerEntity_PlayerInfo::s_uActionRequestFrom = 999u;
 // data: 0x01E65F8C
@@ -266,8 +266,8 @@ void Sniper2_ServerEntity_PlayerInfo::ReadFromChunkStream(Asura_Chunk_Stream &xS
     xStream >> uVersion;
     ASURA_ASSERT(uVersion <= uCURRENT_CHUNK_VERSION, "Invalid player info chunk version.");
     Asura_ServerEntity_ActorController::ReadFromChunkStream(xStream);
+    unsigned int uJunkData;
     if (uVersion == 1u) {
-        unsigned int uJunkData;
         xStream >> uJunkData;
     }
     m_xStats.ReadFromChunkStream(xStream);
@@ -310,23 +310,23 @@ void Sniper2_ServerEntity_PlayerInfo::Update()
 void Sniper2_ServerEntity_PlayerInfo::MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed)
 {
     Asura_Message *pxMessage = NULL;
+
+
     Sniper2_Message_PlayerInfo_ClientCreate xMsgData;
     FillCreateData(xMsgData);
     pxMessage = Asura_Network::CreateMessage(153, 80u, GetClassification(), &xMsgData);
+
     if (pxMessage != NULL) {
+
         pxMessage->SetToGuid(2u);
         pxMessage->SetFromGuid(GetGuid());
         if (bSendGuaranteed) {
+
             pxMessage->UseGuaranteedDelivery();
         }
         Asura_Network::SendToSpecificMachine(pxMessage, uRequestingClient, true);
     }
 }
-
-
-
-
-
 // match: 0x01629880
 Sniper2_ServerEntity_PlayerInfo *Sniper2_ServerEntity_PlayerInfo::Create(const unsigned int uGuid, Sniper2_PlayerInfo_Stats &xStats, bool bIsAI)
 {
@@ -358,33 +358,33 @@ Asura_Entity *Sniper2_ServerEntity_PlayerInfo::Create(const unsigned int uGuid)
         }
 
         ASURA_ASSERTF(pxServer, "Failed to create player with GUID %d.", uGuid);
+
+
         Asura_Network::RemovePlayer(uGuid, ASURA_NDR_SERVERFULL);
     }
 
-
-
     ASURA_ASSERT(pxStats, "Sniper2_ServerEntity_PlayerInfo::Create(...) can't find stat for server player info!");
+
     return NULL;
 }
-
 // match: 0x01629BD0
 void Sniper2_ServerEntity_PlayerInfo::ResetMultiplayerInfoForAllPlayers()
 {
     Asura_Hashed_List_It<Sniper2_ServerEntity_PlayerInfo> xPlayerInfoIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true);
-
     while (!xPlayerInfoIt.Done()) {
+
         Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = xPlayerInfoIt.GetCurrent();
         ASURA_ASSERT(pxPlayerInfo, "Invalid player info pointer when resetting the scores");
         if (pxPlayerInfo != NULL) {
+
+
+
             pxPlayerInfo->SetAllowToRespawn(true);
         }
+
         xPlayerInfoIt.Next();
     }
 }
-
-
-
-
 // match: 0x01629D60
 bool Sniper2_ServerEntity_PlayerInfo::IsPlayer(unsigned int uGuid)
 {

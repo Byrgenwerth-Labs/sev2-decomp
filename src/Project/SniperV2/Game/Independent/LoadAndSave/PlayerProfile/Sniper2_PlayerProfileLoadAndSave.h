@@ -1,13 +1,13 @@
 #pragma once
 #include "ChunkSystem/Asura_SaveBlock.h" // guess: the inline GetCheckpointBlock needs the complete type
+#include "Core/Asura_StringBuffer.h"
+#include "Core/Sniper2_Settings.h"
 class Asura_Chunk_Memory_Stream;
 class Asura_SaveBlock_Base;
 class Asura_StaticSaveBlock;
 template <unsigned int BUFFER_SIZE> class Asura_StringBuffer;
 class Sniper2_PlayerProfile;
-
 // guess: SNIPER2_LOADSAVE_RESULT: read by 21 modules; narrowest common header (21 readers)
-
 enum SNIPER2_LOADSAVE_RESULT {
     SNIPER2_LOADSAVE_INACTIVE = 0,
     SNIPER2_LOADSAVE_IN_PROGRESS = 1,
@@ -80,6 +80,8 @@ public:
     // match: 0x01676290
     static void SetCheckpointLoadedMissionHashID(unsigned int uHashID) { s_uCheckpointLoadedMissionHashID = uHashID; }
     static SNIPER2_LOADSAVE_STATES GetLoadingState();
+    // match: 0x014F8110
+    static Asura_SaveBlock_Base &GetLevelStartBlock() { return s_xLevelStartBlock; }
 
     // match: 0x014F0280
     static Asura_SaveBlock_Base &GetCheckpointBlock() { return s_xCheckpointBlock; }
@@ -94,8 +96,6 @@ public:
     static void SetProfileLoaded(bool bSet) { s_bProfileLoaded = bSet; }
     static void SetProfileFlowStarted(bool);
     static unsigned int GetProfileMaxSaveSize();
-    // match: 0x014F8110
-    static Asura_SaveBlock_Base &GetLevelStartBlock() { return s_xLevelStartBlock; }
 private:
     static void Platform_BeginProfileFlow();
     static bool Platform_DoesAnySaveGameExist();

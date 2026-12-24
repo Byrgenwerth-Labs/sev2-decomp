@@ -7,7 +7,7 @@
 #include "Collections/Asura_Collection_Vector.h"
 #include "Collections/Asura_CollectionHelper_Algorithms.h"
 #include "Collections/Asura_CollectionHelper_Serialisation.h"
-#include "Collections/Asura_Iterator_RandomAccessData.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Collections/Deprecated/Asura_HashTree.h"
 #include "Collections/Deprecated/Asura_TemplateTree.h"
 #include "Core/Asura_Any_Type.h"

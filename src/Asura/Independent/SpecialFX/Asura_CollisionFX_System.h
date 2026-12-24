@@ -2,7 +2,7 @@
 
 #include "Core/Asura_Mempool.h"
 #include "Collections/Deprecated/Asura_HashTable.h"
-
+#include "SpecialFX/Asura_CollisionFX_Messages.h"
 class Asura_BitPacker;
 class Asura_CFX_Decal_Handle;
 class Asura_CFX_Effect;

@@ -4,7 +4,7 @@
 #include "Core/Asura_ModificationInfo.h"
 #include "Core/Asura_String.h"
 #include "Sound/Asura_Audio_Voice.h"
-
+#include "Core/Asura_Graph.h"
 class Asura_Audio_Graph;
 class Asura_PrimeSearch;
 class Asura_Sound_Mixer_Channel;
@@ -299,7 +299,7 @@ public:
     const char *GetName() const { return m_xEventName.GetString(); }
     const char *GetEventType() const;
     const char *GetEventSubType() const;
-    const char *GetMixerChannelName() const { return m_xMixerChannelName.GetString(); }
+    const char *GetMixerChannelName() const { return m_xMixerChannelName.GetString(); } // match: 0x011BF220
     const char *GetFilename() const;
     const char *GetInstanceGroupName() const;
     bool IsGlobalSound() const;

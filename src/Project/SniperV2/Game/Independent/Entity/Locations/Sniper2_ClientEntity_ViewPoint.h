@@ -1,7 +1,7 @@
 #pragma once
-
 #include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
+#include "Entity/Spawners/Asura_ClientEntity_StartPoint.h"
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;

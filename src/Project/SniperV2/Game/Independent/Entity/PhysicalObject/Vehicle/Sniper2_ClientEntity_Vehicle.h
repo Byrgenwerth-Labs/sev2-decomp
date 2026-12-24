@@ -29,6 +29,8 @@ public:
         MOVEMENT_MODE_MOVING = 4,
         MOVEMENT_MODE_MAX_MOVEMENT_MODES = 5,
     };
+    // match: 0x014C6AE0
+    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
 
 
 
@@ -44,8 +46,6 @@ public:
 
     // match: 0x014F9950
     static const Asura_Hashed_List<Sniper2_ClientEntity_Vehicle> *GetList() { return &s_xList; }
-    // match: 0x014C6AE0
-    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
 
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -56,8 +56,6 @@ public:
     virtual void PreDestructionShutdown();
     void ProcessClientUpdate(const Sniper2_Message_Vehicle_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration);
-    virtual void UnregisterControlledByBulletCam();
     // match: 0x015D64D0
     float GetVelocity() const { return m_fVelocity; }
     // match: 0x015E4640
@@ -74,6 +72,7 @@ public:
     bool IsVehicleDestroyed() const { return m_bIsDestroyed; }
     // match: 0x01740FE0
     unsigned int GetNumberOfPassengers() const { return m_uPassengerCount; }
+    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
     // match: 0x015D65A0
     virtual bool SupportsTagging() const { return true; }
     // match: 0x015D65E0
@@ -82,7 +81,8 @@ public:
     virtual bool GetCanGenerateShake() const { return false; } // vtable +0xC0
     // match: 0x015D6660
     virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const { return 0; } // vtable +0xC4
-    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
+    virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration);
+    virtual void UnregisterControlledByBulletCam();
 
 
 

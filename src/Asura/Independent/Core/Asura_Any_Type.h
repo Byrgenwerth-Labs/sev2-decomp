@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Blackboard/Asura_Blackboard_System.h"
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Enum_Wrapper.h"
 #include "Core/Asura_Mempool.h"
@@ -8,6 +7,8 @@
 #include "Network/Asura_Guid.h"
 
 class Asura_Any_Type;
+class Asura_Blackboard_Fetcher;
+struct Asura_Blackboard_Var_Ref;
 class Asura_Chunk_Stream;
 struct Asura_Blueprint_Param_Reference;
 struct Asura_Blueprint_Reference;
@@ -16,7 +17,6 @@ class Asura_Quat;
 class Asura_ResizingMempool;
 class Asura_String;
 class Asura_Vector_3;
-
 // guess: Asura_Any_Types::Type: read by 705 modules; narrowest common header (705 readers)
 namespace Asura_Any_Types {
 // pdbx: 0x10A7, 4 bytes
@@ -371,9 +371,9 @@ public:
             }
         }
     };
-    // vtable: 0x01931018
-    template <typename T> class Any : public AnyBase {
-    public:
+    // vtable: 0x0191CCA8, 0x0191CCE8, 0x01924BE0, 0x01924C00, 0x01924C24, 0x01931018, 0x01931284, 0x019312AC
+    // vtable: 0x019312D4, 0x019312F8, 0x0193131C, 0x0193134C, 0x01931370, 0x0193139C, 0x019313C8, 0x01955AE0, 0x019ED47C
+    template <typename T> class Any : public AnyBase { public:
         // match: 0x00B6B7F0
         Any(const T &xValue) : m_xValue(xValue) {}
         // match: 0x00B6B870

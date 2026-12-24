@@ -5,7 +5,7 @@
 #include "Network/Asura_NetTransport_System.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Encrypt.h"
-
+#include "Blueprint/Asura_Blueprint_System.h"
 class Asura_Blueprint;
 class Asura_DLC_RetailUnit;
 template <typename T> class Asura_Collection_LinkedList;
@@ -210,23 +210,33 @@ inline bool Asura_DLC_Asset<T>::IsOwned() const
 
 
 
-
-
-
-
-
-// match: 0x014E35B0
+// match: 0x017A7770
 template <typename T>
-const Asura_DLC_RetailUnit *Asura_DLC_Asset<T>::GetDLCRetailUnit() const
+unsigned int Asura_DLC_Asset<T>::GetDLCRetailUnitHash() const
+{
+    return m_uDLCRetailUnitHash;
+}
+// match: 0x014E35B0
+template <typename T> const Asura_DLC_RetailUnit *Asura_DLC_Asset<T>::GetDLCRetailUnit() const
 {
     return Asura_DLC_RetailUnit::GetRetailUnitByHash(m_uDLCRetailUnitHash);
 }
-
 // match: 0x015085B0
-template <typename T>
-unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
+template <typename T> unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
 {
     return m_uBlueprintHash;
+}
+// match: 0x017A73F0
+template <typename T> const Asura_Blueprint *Asura_DLC_Asset<T>::GetBlueprint() const
+{
+
+    const unsigned int uBlueprintTypeHash = GetDLCRetailUnitHash();
+
+
+
+    const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetBlueprintByHashID(uBlueprintTypeHash, GetBlueprintHash());
+
+    return pxBP;
 }
 
 
@@ -252,6 +262,10 @@ unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
 
 
 
+// match: 0x015015B0
+template <typename T>
+const T *Asura_DLC_Asset<T>::GetEntryByIndex(unsigned int uIndex)
+{
 
 
 
@@ -259,39 +273,25 @@ unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
 
 
 
+    if (uIndex >= s_xAssetList.GetSize()) {
+
+        return NULL;
+    }
+
+    typename Asura_Collection_LinkedList<T *>::ConstIterator xItr(s_xAssetList.BeginIteration());
+
+    while (uIndex--) {
+
+        xItr.Next();
+    }
 
 
+    if (xItr.IsIterating()) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return xItr.GetData();
+    }
+    return NULL;
+}
 // match: 0x01678E50
 template <typename T>
 void Asura_DLC_Asset<T>::Cleanup()
@@ -324,11 +324,11 @@ const T *Asura_DLC_Asset<T>::GetEntryByHash(unsigned int uHash)
 
     return s_pxDefaultAsset;
 }
-
-
-
-
-
+// match: 0x015016B0
+template <typename T> unsigned int Asura_DLC_Asset<T>::GetNumEntries()
+{
+    return GetList().GetSize();
+}
 
 
 
@@ -367,9 +367,9 @@ Asura_DLC_Asset<T>::Asura_DLC_Asset()
 
 {
 }
+// match: 0x014E3690
 template <typename T>
-bool Asura_DLC_Asset<T>::AddAssetToList(T *pxAsset)
-{
+bool Asura_DLC_Asset<T>::AddAssetToList(T *pxAsset) {
     if (pxAsset) {
 
         const unsigned int uHash = pxAsset->GetHashID();
@@ -414,3 +414,4 @@ const Asura_Collection_LinkedList<T *> &Asura_DLC_Asset<T>::GetList()
 {
     return s_xAssetList;
 }
+#include "Core/Asura_MemoryManagement_DebugOn.h"

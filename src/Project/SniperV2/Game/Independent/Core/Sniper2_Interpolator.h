@@ -2,12 +2,12 @@
 
 #include "Core/Asura_Timers.h"
 // vtable: 0x019D5B1C
+// vtable: 0x019E071C
 template <typename T>
 class Sniper2_Interpolator {
 public:
     Sniper2_Interpolator(const T &xInitialValue, float fInitialTime);
     Sniper2_Interpolator();
-
 
 
 
@@ -173,8 +173,8 @@ void Sniper2_Interpolator<T>::Reset(const T &xNewValue, float fTime)
     }
     m_uNextSlot = 1;
 }
+
 // match: 0x014DDA30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 void Sniper2_Interpolator<T>::Interpolate(const T &xFromVal, const T &xToVal, const float fFromTime, const float fToTime, const float fCurrentTime, T &xOutVal) const {
     float fParametric = Asura_Maths::ClampToRange<float>((fCurrentTime - fToTime) / (fToTime - fFromTime), 0.0f, 1.0f);

@@ -56,10 +56,10 @@ public:
     static void UnregisterBrain(Axon_Brain *pxBrain);
     typedef Asura_Collection_LinkedList<Axon_Brain *> BrainCollection;
 
-    static const Axon_Brain *GetBrain(const unsigned int uOwnerGuid);
-
     // match: 0x01877CC0
     static const Asura_Collection_LinkedList<Axon_Brain *> &GetBrains() { return s_xBrains; }
+
+    static const Axon_Brain *GetBrain(const unsigned int uOwnerGuid);
 
     // match: 0x0143ACD0
     static Asura_Scheduler &GetBehaviourUpdateScheduler() { return s_xBehaviourUpdateScheduler; }
@@ -83,6 +83,20 @@ public:
     static bool ConsoleCmd_AISystemUpdate(bool bUpdate, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_AISystemPrintAllocations(bool bHelp);
     static bool ConsoleCmd_AISystemPrintBehaviourSizes(bool bHelp);
+    // match: 0x01889220
+    static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
+    // match: 0x01889260
+    static bool GetRenderNavLinksAll() { return s_bRenderNavLinksAll; }
+    // match: 0x018892A0
+    static bool GetRenderNavLinksBlocked() { return s_bRenderNavLinksBlocked; }
+    // match: 0x00B40720
+    static float GetRenderNavRangeSQ() { return s_fRenderNavRangeSQ; }
+    // match: 0x01889050
+    static bool GetShouldUpdateAI() { return s_bUpdateAI; }
+    // match: 0x018892E0
+    static bool GetRenderScheduler() { return s_bRenderScheduler; }
+    // match: 0x013D00D0
+    static Asura_Vector_2 &GetTextRenderPos() { return s_xTextPosition; }
 
 
 
@@ -148,20 +162,6 @@ public:
 
     // match: 0x0145E950
     static unsigned int GetOutputLevel() { return s_uOutputLevel; }
-    // match: 0x01889220
-    static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
-    // match: 0x01889260
-    static bool GetRenderNavLinksAll() { return s_bRenderNavLinksAll; }
-    // match: 0x018892A0
-    static bool GetRenderNavLinksBlocked() { return s_bRenderNavLinksBlocked; }
-    // match: 0x00B40720
-    static float GetRenderNavRangeSQ() { return s_fRenderNavRangeSQ; }
-    // match: 0x01889050
-    static bool GetShouldUpdateAI() { return s_bUpdateAI; }
-    // match: 0x018892E0
-    static bool GetRenderScheduler() { return s_bRenderScheduler; }
-    // match: 0x013D00D0
-    static Asura_Vector_2 &GetTextRenderPos() { return s_xTextPosition; }
 
 protected:
     // match: 0x0143A860

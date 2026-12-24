@@ -389,8 +389,8 @@ protected:
     static void *(__cdecl *s_pMemSupplyFuncPtr)();
     static void (__cdecl *s_pMemReturnFuncPtr)(void *);
 };
-template<class T> void *(__cdecl *Asura_List<T>::s_pMemSupplyFuncPtr)() = NULL;
-template<class T> void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL;
+template<class T> void *(__cdecl *Asura_List<T>::s_pMemSupplyFuncPtr)() = NULL; // data: 0x01A489A8, 0x01B7BEC8, 0x01BA2F20, 0x01BA3330, 0x01BACFE4, 0x01BCEDA8, 0x01BE97BC, 0x01BE97C8, 0x01BE97D0, 0x01BF1BBC, 0x01E61074, 0x01E61518, 0x01E617F8, 0x01E61804, 0x01E618B4, 0x01E6191C, 0x01E61BF4, 0x01E61C00, 0x01E61F08, 0x01E64134, 0x01E65EC0, 0x01E6A5C0, 0x01E6A5C8, 0x01E6A5D0, 0x01E6B128, 0x01E6B13C, 0x01E6B2DC
+template<class T> void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL; // data: 0x01A489B0, 0x01B7BECC, 0x01BA2F28, 0x01BA333C, 0x01BACFEC, 0x01BCEDB0, 0x01BE97C4, 0x01BE97CC, 0x01BE97D8, 0x01BF1BC0, 0x01E6107C, 0x01E6151C, 0x01E617FC, 0x01E61800, 0x01E6180C, 0x01E618BC, 0x01E61924, 0x01E61BFC, 0x01E61C04, 0x01E61DE0, 0x01E61F00, 0x01E62684, 0x01E64130, 0x01E65EC8, 0x01E6A5C4, 0x01E6A5CC, 0x01E6B12C, 0x01E6B2E8
 
 
 

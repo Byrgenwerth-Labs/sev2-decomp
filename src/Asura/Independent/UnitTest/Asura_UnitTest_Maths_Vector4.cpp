@@ -45,15 +45,15 @@ static Asura_AMatrix4x4 xMatMinus1To16(-1.0f, -2.0f, -3.0f, -4.0f, -5.0f, -6.0f,
 // data: 0x01E5C4B8
 static Asura_AMatrix4x4 xMat1To16T(1.0f, 5.0f, 9.0f, 13.0f, 2.0f, 6.0f, 10.0f, 14.0f, 3.0f, 7.0f, 11.0f, 15.0f, 4.0f, 8.0f, 12.0f, 16.0f);
 // match: 0x0136B240
-void Asura_AVector4LoadAndStoreTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, LoadAndStore) // vtable: 0x019B5084 // data: 0x01E5C11C // match: 0x0138D400
 {
 
     float *pfFloats = static_cast<float *>(Asura_AllocateAlign(7 * sizeof(float), ASURA_ALIGN_16_BYTE, __FILE__, __LINE__, 0));
 
-
-    float afFloats[7] = { 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f };
-    memcpy(pfFloats, afFloats, sizeof(afFloats));
-
+    {
+        float afFloats[7] = { 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f };
+        memcpy(pfFloats, afFloats, sizeof(afFloats));
+    }
     Asura_AVector4 xVectorFromFloats;
 
     xVectorFromFloats.ZeroW0();
@@ -92,7 +92,7 @@ void Asura_AVector4LoadAndStoreTest::PerformTest()
     ASURA_UNITTEST_CHECK(axHalves[7] == 4.0f);
 }
 // match: 0x0136C0A0
-void Asura_AVector4PlusEqualsTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, PlusEquals) // vtable: 0x019B50B4 // data: 0x01E5C134 // match: 0x0138D550
 {
     Asura_AVector4 xVector;
     xVector.ZeroW0();
@@ -107,7 +107,7 @@ void Asura_AVector4PlusEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W0);
 }
 // match: 0x0136C3B0
-void Asura_AVector4MinusEqualsTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, MinusEquals) // vtable: 0x019B50E0 // data: 0x01E5C14C // match: 0x0138D6A0
 {
     Asura_AVector4 xVector;
     xVector.ZeroW0();
@@ -122,7 +122,7 @@ void Asura_AVector4MinusEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W0);
 }
 // match: 0x0136C610
-void Asura_AVector4TimesEqualsTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, TimesEquals) // vtable: 0x019B5110 // data: 0x01E5C164 // match: 0x0138D7F0
 {
     Asura_AVector4 xVector(xVec1234);
     xVector *= 2.0f;
@@ -134,11 +134,11 @@ void Asura_AVector4TimesEqualsTest::PerformTest()
 
     xVector = xVec1234;
     xVector *= 0.0f;
-    ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W0);
-}
+    ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W0); }
 // match: 0x0136C910
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_AVector4DivideEqualsTest::PerformTest() {
+ASURA_UNITTEST_TEST(Asura_AVector4, DivideEquals) // vtable: 0x019B5140 // data: 0x01E5C17C // match: 0x0138D940
+{
     Asura_AVector4 xVector(xVec2468);
     xVector /= 2.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec1234, 1.0e-3f));
@@ -152,12 +152,12 @@ void Asura_AVector4DivideEqualsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals( xVec1234, 1.0e-3f ));
 }
 // match: 0x0136CC30
-void Asura_AVector4UnaryMinusTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, UnaryMinus) // vtable: 0x019B5170 // data: 0x01E5C194 // match: 0x0138DA90
 {
     ASURA_UNITTEST_CHECK(-xVec1234 == xVecMinus1234);
 }
 // match: 0x0136CD40
-void Asura_AVector4AdditionTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Addition) // vtable: 0x019B519C // data: 0x01E5C1AC // match: 0x0138DBE0
 {
     Asura_AVector4 xVector;
     xVector = xVec1234 + xVec1234;
@@ -173,7 +173,7 @@ void Asura_AVector4AdditionTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == xVec1111);
 }
 // match: 0x0136D150
-void Asura_AVector4SubtractionTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Subtraction) // vtable: 0x019B51C8 // data: 0x01E5C1C4 // match: 0x0138DD30
 {
     Asura_AVector4 xVector;
     xVector = Asura_Maths::ZeroAVector4W0 - xVec1000 - xVec0100 - xVec0010 - xVec0001;
@@ -186,7 +186,7 @@ void Asura_AVector4SubtractionTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == xVec2468);
 }
 // match: 0x0136D4B0
-void Asura_AVector4ScalarMultiplicationTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, ScalarMultiplication) // vtable: 0x019B51F8 // data: 0x01E5C1DC // match: 0x0138DE80
 {
     Asura_AVector4 xVector;
     xVector = xVec1234 * 2.0f;
@@ -209,7 +209,7 @@ void Asura_AVector4ScalarMultiplicationTest::PerformTest()
 
 }
 // match: 0x0136DAB0
-void Asura_AVector4ScalarDivisionTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, ScalarDivision) // vtable: 0x019B5230 // data: 0x01E5C1F4 // match: 0x0138DFD0
 {
     Asura_AVector4 xVector;
     xVector = xVec2468 / 2.0f;
@@ -222,7 +222,7 @@ void Asura_AVector4ScalarDivisionTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec1234));
 }
 // match: 0x0136DDF0
-void Asura_AVector4ScalarProductTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, ScalarProduct) // vtable: 0x019B5264 // data: 0x01E5C20C // match: 0x0138E120
 {
     Asura_AVector4 xVector(xVec4567);
     xVector.Normalise();
@@ -258,7 +258,7 @@ void Asura_AVector4ScalarProductTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(4.0f, xVec1234.DotProduct4(xVec0001), 0.001f);
 }
 // match: 0x0136F850
-void Asura_AVector4CrossProductTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, CrossProduct) // vtable: 0x019B5294 // data: 0x01E5C224 // match: 0x0138E270
 {
     ASURA_UNITTEST_CHECK(xVec1000.ApproximatelyEquals(xVec0100 ^ xVec0010));
     ASURA_UNITTEST_CHECK(xVec0100.ApproximatelyEquals(xVec0010 ^ xVec1000));
@@ -266,7 +266,7 @@ void Asura_AVector4CrossProductTest::PerformTest()
     ASURA_UNITTEST_CHECK((xVec1234 ^ xVec4567) == -(xVec4567 ^ xVec1234));
 }
 // match: 0x0136FC10
-void Asura_AVector4ApproximateEqualityTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, ApproximateEquality) // vtable: 0x019B52C4 // data: 0x01E5C23C // match: 0x0138E3C0
 {
     Asura_AVector4 xVec1(0.1f, 0.2f, 0.3f, 0.4f);
     Asura_AVector4 xVec2(0.1001f, 0.2001f, 0.30001f, 0.40001f);
@@ -276,7 +276,7 @@ void Asura_AVector4ApproximateEqualityTest::PerformTest()
     ASURA_UNITTEST_CHECK(!xVec1.ApproximatelyEquals(xVec3));
 }
 // match: 0x0136FEF0
-void Asura_AVector4InequalityTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Inequality) // vtable: 0x019B52FC // data: 0x01E5C254 // match: 0x0138E510
 {
     ASURA_UNITTEST_CHECK(!(xVec1000 != xVec1000));
     ASURA_UNITTEST_CHECK(!(xVec0100 != xVec0100));
@@ -287,7 +287,7 @@ void Asura_AVector4InequalityTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec1234 != xVecMinus1234);
 }
 // match: 0x01370410
-void Asura_AVector4ComponentwiseProductTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, ComponentwiseProduct) // vtable: 0x019B5328 // data: 0x01E5C26C // match: 0x0138E660
 {
     ASURA_UNITTEST_CHECK((xVec1000.ComponentwiseProduct( xVec1000 )) == xVec1000);
     ASURA_UNITTEST_CHECK((xVec0100.ComponentwiseProduct( xVec0100 )) == xVec0100);
@@ -300,7 +300,7 @@ void Asura_AVector4ComponentwiseProductTest::PerformTest()
     ASURA_UNITTEST_CHECK((xVec1234.ComponentwiseProduct( xVec1234 )) == Asura_AVector4(1.0f, 4.0f, 9.0f, 16.0f));
 }
 // match: 0x01370C50
-void Asura_AVector4NormaliseTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Normalise) // vtable: 0x019B5360 // data: 0x01E5C284 // match: 0x0138E7B0
 {
     Asura_AVector4 xVector(xVec0001);
     xVector.Normalise();
@@ -351,7 +351,7 @@ void Asura_AVector4NormaliseTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVector.Magnitude(), 0.001f);
 }
 // match: 0x01371920
-void Asura_AVector4NormaliseReturningMagnitudeTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, NormaliseReturningMagnitude) // vtable: 0x019B538C // data: 0x01E5C29C // match: 0x0138E900
 {
 
     float fMagnitude; Asura_AVector4 xVector, xVector2;
@@ -456,7 +456,7 @@ void Asura_AVector4NormaliseReturningMagnitudeTest::PerformTest()
     ASURA_UNITTEST_CHECK((xVector + xVec1234) == xVec1234);
 }
 // match: 0x013745E0
-void Asura_AVector4FloorTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Floor) // vtable: 0x019B53CC // data: 0x01E5C2B4 // match: 0x0138EA50
 {
     Asura_AVector4 xFloats(-5.8f, 1.0f, 2.3f, 32.58f);
     Asura_AVector4 xInts(-6.0f, 1.0f, 2.0f, 32.0f);
@@ -464,7 +464,7 @@ void Asura_AVector4FloorTest::PerformTest()
     ASURA_UNITTEST_CHECK(xFloats.ApproximatelyEquals( xInts ));
 }
 // match: 0x013747B0
-void Asura_AVector4CeilingTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Ceiling) // vtable: 0x019B53F4 // data: 0x01E5C2CC // match: 0x0138EBA0
 {
     Asura_AVector4 xFloats(-5.8f, 1.0f, 2.3f, 32.58f);
     Asura_AVector4 xInts(-5.0f, 1.0f, 3.0f, 33.0f);
@@ -472,7 +472,7 @@ void Asura_AVector4CeilingTest::PerformTest()
     ASURA_UNITTEST_CHECK(xFloats.ApproximatelyEquals( xInts ));
 }
 // match: 0x01374980
-void Asura_AVector4MagnitudeTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Magnitude) // vtable: 0x019B541C // data: 0x01E5C2E4 // match: 0x0138ECF0
 {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec0001.Magnitude(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec0010.Magnitude(), 0.001f);
@@ -483,7 +483,7 @@ void Asura_AVector4MagnitudeTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Sqrt(30.0f), xVec1234.Magnitude(), 0.001f);
 }
 // match: 0x013751A0
-void Asura_AVector4MagnitudeSquaredTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, MagnitudeSquared) // vtable: 0x019B5448 // data: 0x01E5C2FC // match: 0x0138EE40
 {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec0001.MagnitudeSquared(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec0010.MagnitudeSquared(), 0.001f);
@@ -494,7 +494,7 @@ void Asura_AVector4MagnitudeSquaredTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(30.0f, xVec1234.MagnitudeSquared(), 0.001f);
 }
 // match: 0x013759B0
-void Asura_AVector4GetXYZWTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, GetXYZW) // vtable: 0x019B547C // data: 0x01E5C314 // match: 0x0138EF90
 {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec1234.GetX(), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec1234.GetY(), 0.0f);
@@ -503,10 +503,10 @@ void Asura_AVector4GetXYZWTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(4.0f, xVec4567.GetX(), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(5.0f, xVec4567.GetY(), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(6.0f, xVec4567.GetZ(), 0.0f);
-    ASURA_UNITTEST_CHECK_FLOAT(7.0f, xVec4567.GetW(), 0.0f);
-}
+    ASURA_UNITTEST_CHECK_FLOAT(7.0f, xVec4567.GetW(), 0.0f); }
 // match: 0x013762C0
-void Asura_AVector4SetXYZWTest::PerformTest()
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+ASURA_UNITTEST_TEST(Asura_AVector4, SetXYZW) // vtable: 0x019B54A4 // data: 0x01E5C32C // match: 0x0138F0E0
 {
     Asura_AVector4 xVec4;
 
@@ -534,7 +534,7 @@ void Asura_AVector4SetXYZWTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec4 == xVec4567);
 }
 // match: 0x01376790
-void Asura_AVector4GetElementTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, GetElement) // vtable: 0x019B54CC // data: 0x01E5C344 // match: 0x0138F230
 {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec1234.GetElement(0u), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec1234.GetElement(1u), 0.0f);
@@ -546,7 +546,7 @@ void Asura_AVector4GetElementTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(7.0f, xVec4567.GetElement(3u), 0.0f);
 }
 // match: 0x013770B0
-void Asura_AVector4SetElementTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, SetElement) // vtable: 0x019B54F8 // data: 0x01E5C35C // match: 0x0138F380
 {
     Asura_AVector4 xVec4;
 
@@ -574,7 +574,7 @@ void Asura_AVector4SetElementTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec4 == xVec4567);
 }
 // match: 0x01377590
-void Asura_AVector4SelectTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Select) // vtable: 0x019B5524 // data: 0x01E5C374 // match: 0x0138F4D0
 {
 
     Asura_AVector4 xVector;
@@ -699,7 +699,7 @@ void Asura_AVector4SelectTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_AVector4(7.0f, 5.0f, 6.0f, 7.0f) == xVector);
 }
 // match: 0x01379F10
-void Asura_AVector4ZeroW0Test::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, ZeroW0) // vtable: 0x019B554C // data: 0x01E5C38C // match: 0x0138F620
 {
     Asura_AVector4 xVector(xVec0001);
     xVector.ZeroW0();
@@ -715,11 +715,11 @@ void Asura_AVector4ZeroW0Test::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W0);
     xVector = xVec4567;
     xVector.ZeroW0();
-    ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W0);
-}
+    ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W0); }
 // match: 0x0137AC30
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_AVector4ZeroW1Test::PerformTest() {
+ASURA_UNITTEST_TEST(Asura_AVector4, ZeroW1) // vtable: 0x019B5574 // data: 0x01E5C3A4 // match: 0x0138F770
+{
     Asura_AVector4 xVector(xVec0001);
     xVector.ZeroW1();
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W1);
@@ -737,7 +737,7 @@ void Asura_AVector4ZeroW1Test::PerformTest() {
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector4W1);
 }
 // match: 0x0137B5E0
-void Asura_AVector4MinTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Min) // vtable: 0x019B559C // data: 0x01E5C3BC // match: 0x0138F8C0
 {
     Asura_AVector4 xVector;
 
@@ -747,7 +747,7 @@ void Asura_AVector4MinTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_AVector4(0.0f, 0.0f, 0.0f, 2.0f) == xVector);
 }
 // match: 0x0137BD70
-void Asura_AVector4MaxTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Max) // vtable: 0x019B55C0 // data: 0x01E5C3D4 // match: 0x0138FA10
 {
     Asura_AVector4 xVector;
 
@@ -757,7 +757,7 @@ void Asura_AVector4MaxTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_AVector4(2.0f, 2.0f, 3.0f, 4.0f) == xVector);
 }
 // match: 0x0137C490
-void Asura_AVector4ConstructorsTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Constructors) // vtable: 0x019B55E4 // data: 0x01E5C3EC // match: 0x0138FB60
 {
 
     Asura_AVector4 xVectorFrom4Floats(1.0f, 2.0f, 3.0f, 4.0f);
@@ -778,7 +778,7 @@ void Asura_AVector4ConstructorsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec1234 == xVectorFromAVec3);
 }
 // match: 0x0137CAE0
-void Asura_AVector4AssignmentTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Assignment) // vtable: 0x019B5614 // data: 0x01E5C404 // match: 0x0138FCB0
 {
 
     Asura_AVector4 xVector4(1.0f, 2.0f, 3.0f, 4.0f);
@@ -787,7 +787,7 @@ void Asura_AVector4AssignmentTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec1234 == xVectorFromVec4);
 }
 // match: 0x0137CCB0
-void Asura_AVector4EqualityTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AVector4, Equality) // vtable: 0x019B5640 // data: 0x01E5C41C // match: 0x0138FE00
 {
     ASURA_UNITTEST_CHECK(xVec1000 == xVec1000);
     ASURA_UNITTEST_CHECK(xVec0100 == xVec0100);
@@ -806,7 +806,7 @@ static Asura_AMatrix4x4 xMat4To19T(4.0f, 8.0f, 12.0f, 16.0f, 5.0f, 9.0f, 13.0f, 
 
 
 // match: 0x0137D1D0
-void Asura_AMatrix4x4ConstructorsTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Constructors) // vtable: 0x019B568C // data: 0x01E5C578 // match: 0x0138FF50
 {
 
     ASURA_UNITTEST_CHECK(1.0f == xMat1To16.GetElement(0,0));
@@ -917,12 +917,12 @@ void Asura_AMatrix4x4ConstructorsTest::PerformTest()
     }
 }
 // match: 0x0137FAA0
-void Asura_AMatrix4x4UnaryMinusTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, UnaryMinus) // vtable: 0x019B56C0 // data: 0x01E5C590 // match: 0x013900A0
 {
     ASURA_UNITTEST_CHECK(-xMat1To16 == xMatMinus1To16);
 }
 // match: 0x0137FCC0
-void Asura_AMatrix4x4GetElementTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, GetElement) // vtable: 0x019B56F0 // data: 0x01E5C5A8 // match: 0x013901F0
 {
     Asura_AMatrix4x4 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
 
@@ -932,7 +932,7 @@ void Asura_AMatrix4x4GetElementTest::PerformTest()
 }
 
 // match: 0x01380040
-void Asura_AMatrix4x4SetElementTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, SetElement) // vtable: 0x019B5720 // data: 0x01E5C5C0 // match: 0x01390340
 {
     Asura_AMatrix4x4 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
 
@@ -947,14 +947,14 @@ void Asura_AMatrix4x4SetElementTest::PerformTest()
 }
 
 // match: 0x01380660
-void Asura_AMatrix4x4AssignmentTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Assignment) // vtable: 0x019B5750 // data: 0x01E5C5D8 // match: 0x01390490
 {
     Asura_AMatrix4x4 xMatrix1to16(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatrix(xMatrix1to16);
     ASURA_UNITTEST_CHECK(xMatrix1to16 == xMatrix);
 }
 // match: 0x013808A0
-void Asura_AMatrix4x4GetColumnsTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, GetColumns) // vtable: 0x019B5780 // data: 0x01E5C5F0 // match: 0x013905E0
 {
     Asura_AMatrix4x4 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AVector4 xVector = xMatrix.GetColumn(0u);
@@ -983,7 +983,7 @@ void Asura_AMatrix4x4GetColumnsTest::PerformTest()
 }
 
 // match: 0x01381250
-void Asura_AMatrix4x4TransposeTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Transpose) // vtable: 0x019B57B0 // data: 0x01E5C608 // match: 0x01390730
 {
     Asura_AMatrix4x4 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatT;
@@ -993,14 +993,14 @@ void Asura_AMatrix4x4TransposeTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_AMatrix4x4(1.0f, 5.0f, 9.0f, 13.0f, 2.0f, 6.0f, 10.0f, 14.0f, 3.0f, 7.0f, 11.0f, 15.0f, 4.0f, 8.0f, 12.0f, 16.0f) == xMatrix);
 }
 // match: 0x013817F0
-void Asura_AMatrix4x4ApplyMatrixToVectorTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, ApplyMatrixToVector) // vtable: 0x019B57E0 // data: 0x01E5C620 // match: 0x01390880
 {
     Asura_AMatrix4x4 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AVector4 xVec = xVec1111 * xMatrix;
     ASURA_UNITTEST_CHECK(xVec.ApproximatelyEquals(Asura_AVector4(10.0f, 26.0f, 42.0f, 58.0f)));
 }
 // match: 0x01381A70
-void Asura_AMatrix4x4ApplyMatrixToVectorArrayTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, ApplyMatrixToVectorArray) // vtable: 0x019B581C // data: 0x01E5C638 // match: 0x013909D0
 {
     Asura_AVector4 xVecIn[4];
     Asura_AVector4 xVecOut[4];
@@ -1019,7 +1019,7 @@ void Asura_AMatrix4x4ApplyMatrixToVectorArrayTest::PerformTest()
     }
 }
 // match: 0x01381FB0
-void Asura_AMatrix4x4IdentityTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Identity) // vtable: 0x019B585C // data: 0x01E5C650 // match: 0x01390B20
 {
     Asura_AMatrix4x4 xMatrix(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     Asura_AMatrix4x4 xMatrix2;
@@ -1028,8 +1028,8 @@ void Asura_AMatrix4x4IdentityTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityAMatrix4x4 == xMatrix2);
 }
 // match: 0x01382250
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_AMatrix4x4MatrixMultiplyTest::PerformTest() {
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, MatrixMultiply) // vtable: 0x019B5888 // data: 0x01E5C668 // match: 0x01390C70
+{
     Asura_AMatrix4x4 xMatrix1(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatrix2(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
 
@@ -1062,7 +1062,7 @@ void Asura_AMatrix4x4MatrixMultiplyTest::PerformTest() {
     }
 }
 // match: 0x01382BA0
-void Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, ApplyMatrixToMatrixArray) // vtable: 0x019B58BC // data: 0x01E5C680 // match: 0x01390DC0
 {
     Asura_AMatrix4x4 xMatIn[4];
     Asura_AMatrix4x4 xMatOut[4];
@@ -1085,7 +1085,7 @@ void Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest::PerformTest()
     }
 }
 // match: 0x01383690
-void Asura_AMatrix4x4ScalingTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Scaling) // vtable: 0x019B58FC // data: 0x01E5C698 // match: 0x01390F10
 {
 
     Asura_AMatrix4x4 xMatrix = Asura_AMatrix4x4(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f) * 2.0f;
@@ -1118,7 +1118,7 @@ void Asura_AMatrix4x4ScalingTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_AVector4(8.0f, 16.0f, 24.0f, 32.0f).ApproximatelyEquals( xVector ));
 }
 // match: 0x01384360
-void Asura_AMatrix4x4ZeroTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Zero) // vtable: 0x019B5928 // data: 0x01E5C6B0 // match: 0x01391060
 {
     Asura_AMatrix4x4 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     xMatrix.Zero();
@@ -1128,7 +1128,7 @@ void Asura_AMatrix4x4ZeroTest::PerformTest()
     }
 }
 // match: 0x01384680
-void Asura_AMatrix4x4EqualityTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Equality) // vtable: 0x019B5950 // data: 0x01E5C6C8 // match: 0x013911B0
 {
     Asura_AMatrix4x4 xMatrix0(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatrix1(0.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
@@ -1168,7 +1168,7 @@ void Asura_AMatrix4x4EqualityTest::PerformTest()
     ASURA_UNITTEST_CHECK(!(xMatrix0 == xMatrix16));
 }
 // match: 0x013863A0
-void Asura_AMatrix4x4InqualityTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Inquality) // vtable: 0x019B597C // data: 0x01E5C6E0 // match: 0x01391300
 {
     Asura_AMatrix4x4 xMatrix0(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     Asura_AMatrix4x4 xMatrix1(0.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
@@ -1208,17 +1208,17 @@ void Asura_AMatrix4x4InqualityTest::PerformTest()
     ASURA_UNITTEST_CHECK((xMatrix0 != xMatrix16));
 }
 // match: 0x01388280
-void Asura_AMatrix4x4DeterminantTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Determinant) // vtable: 0x019B59AC // data: 0x01E5C6F8 // match: 0x01391450
 {
     Asura_AMatrix4x4 xMatrix1(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xMatrix1.Determinant(), 0.0001f);
 
     Asura_AMatrix4x4 xMatrix2(1.0f, 0.0f, 0.0f, 4.0f, 0.0f, 1.0f, 0.0f, 3.0f, 0.0f, 0.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-    ASURA_UNITTEST_CHECK_FLOAT(1.0f, xMatrix2.Determinant(), 0.0001f);
-}
+    ASURA_UNITTEST_CHECK_FLOAT(1.0f, xMatrix2.Determinant(), 0.0001f); }
 // match: 0x013886C0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_AMatrix4x4InverseTest::PerformTest() {
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Inverse) // vtable: 0x019B59DC // data: 0x01E5C710 // match: 0x013915A0
+{
     Asura_AMatrix4x4 xMatrix2(1.0f, 0.0f, 0.0f, 4.0f, 0.0f, 1.0f, 0.0f, 3.0f, 0.0f, 0.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
     Asura_AMatrix4x4 xInverse;
@@ -1242,7 +1242,7 @@ void Asura_AMatrix4x4InverseTest::PerformTest() {
 }
 
 // match: 0x01388CC0
-void Asura_AMatrix4x4InvertOrthogonalTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, InvertOrthogonal) // vtable: 0x019B5A08 // data: 0x01E5C728 // match: 0x013916F0
 {
     float fAngle = Asura_Maths::DegToRad(45.0f);
     float fCos = Asura_Maths::Cosine(fAngle);
@@ -1296,7 +1296,7 @@ void Asura_AMatrix4x4InvertOrthogonalTest::PerformTest()
 }
 
 // match: 0x01389850
-void Asura_AMatrix4x4IdentityTransformTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, IdentityTransform) // vtable: 0x019B5A40 // data: 0x01E5C740 // match: 0x01391840
 {
     Asura_AVector4 xVec;
 
@@ -1304,8 +1304,8 @@ void Asura_AMatrix4x4IdentityTransformTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec == xVec1234);
 }
 // match: 0x013899B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_AMatrix4x4TranslationTest::PerformTest() {
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Translation) // vtable: 0x019B5A78 // data: 0x01E5C758 // match: 0x01391990
+{
     Asura_AMatrix4x4 xTransMat;
     Asura_AVector3 xVec3;
     Asura_AVector4 xVec4;
@@ -1327,7 +1327,7 @@ void Asura_AMatrix4x4TranslationTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xVec4 == Asura_AVector4(1.0f, 1.0f, 1.0f, 1.0f));
 }
 // match: 0x0138A100
-void Asura_AMatrix4x4RotationTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Rotation) // vtable: 0x019B5AA8 // data: 0x01E5C770 // match: 0x01391AE0
 {
     Asura_Matrix_3x3 xRotMat3x3;
     xRotMat3x3.Identity();
@@ -1339,8 +1339,8 @@ void Asura_AMatrix4x4RotationTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_AVector4(0, -1, 0, 1).ApproximatelyEquals(Asura_AVector4(0, 1, 0, 1) * xRotMat));
 }
 // match: 0x0138A420
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_AMatrix4x4MultiplySequenceTest::PerformTest() {
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, MultiplySequence) // vtable: 0x019B5AD4 // data: 0x01E5C788 // match: 0x01391C30
+{
     Asura_AMatrix4x4 xTransMat;
     xTransMat.Identity();
     xTransMat.SetTranslation(Asura_AVector3(0.0f, 1.0f, 0.0f));
@@ -1354,7 +1354,7 @@ void Asura_AMatrix4x4MultiplySequenceTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_AVector4(0, -1, 0, 1).ApproximatelyEquals(xVec, 1.0e-3f));
 }
 // match: 0x0138A710
-void Asura_AMatrix4x4FromAndToMatrixTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, FromAndToMatrix) // vtable: 0x019B5B0C // data: 0x01E5C7A0 // match: 0x01391D80
 {
 
 
@@ -1374,7 +1374,7 @@ void Asura_AMatrix4x4FromAndToMatrixTest::PerformTest()
     ASURA_UNITTEST_CHECK(xAMat4 == Asura_AMatrix4x4(1.0f, 2.0f, 3.0f, 0.0f, 5.0f, 6.0f, 7.0f, 0.0f, 9.0f, 10.0f, 11.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f));
 }
 // match: 0x0138AB20
-void Asura_AMatrix4x4LoadAndStoreTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, LoadAndStore) // vtable: 0x019B5B40 // data: 0x01E5C7B8 // match: 0x01391ED0
 {
     float *pfFloats = static_cast<float *>(Asura_AllocateAlign(19 * sizeof(float), ASURA_ALIGN_16_BYTE, __FILE__, __LINE__, 0));
 
@@ -1461,7 +1461,7 @@ void Asura_AMatrix4x4LoadAndStoreTest::PerformTest()
     Asura_DeallocateAlign(pfFloats, __FILE__, __LINE__);
 }
 // match: 0x0138CF40
-void Asura_AMatrix4x4ProjectionTest::PerformTest()
+ASURA_UNITTEST_TEST(Asura_AMatrix4x4, Projection) // vtable: 0x019B5B74 // data: 0x01E5C7D0 // match: 0x01392020
 {
     const float fFovY = Asura_Maths::DegToRad(75.0f);
     const float fAspectRatio = 4.0f / 3.0f;
@@ -1506,298 +1506,3 @@ void Asura_AMatrix4x4ProjectionTest::PerformTest()
         ASURA_UNITTEST_CHECK(xTestMatrix.ApproximatelyEquals(xOrthoMatrix, 0.0001f));
     }
 }
-
-// match: 0x0138D400
-Asura_AVector4LoadAndStoreTest::Asura_AVector4LoadAndStoreTest() : PARENT("Asura_AVector4: LoadAndStore") {}
-// data: 0x01E5C11C
-Asura_AVector4LoadAndStoreTest Asura_AVector4LoadAndStoreInstance;
-
-// match: 0x0138D550
-Asura_AVector4PlusEqualsTest::Asura_AVector4PlusEqualsTest() : PARENT("Asura_AVector4: PlusEquals") {}
-// data: 0x01E5C134
-Asura_AVector4PlusEqualsTest Asura_AVector4PlusEqualsInstance;
-
-// match: 0x0138D6A0
-Asura_AVector4MinusEqualsTest::Asura_AVector4MinusEqualsTest() : PARENT("Asura_AVector4: MinusEquals") {}
-// data: 0x01E5C14C
-Asura_AVector4MinusEqualsTest Asura_AVector4MinusEqualsInstance;
-
-// match: 0x0138D7F0
-Asura_AVector4TimesEqualsTest::Asura_AVector4TimesEqualsTest() : PARENT("Asura_AVector4: TimesEquals") {}
-// data: 0x01E5C164
-Asura_AVector4TimesEqualsTest Asura_AVector4TimesEqualsInstance;
-
-// match: 0x0138D940
-Asura_AVector4DivideEqualsTest::Asura_AVector4DivideEqualsTest() : PARENT("Asura_AVector4: DivideEquals") {}
-// data: 0x01E5C17C
-Asura_AVector4DivideEqualsTest Asura_AVector4DivideEqualsInstance;
-
-// match: 0x0138DA90
-Asura_AVector4UnaryMinusTest::Asura_AVector4UnaryMinusTest() : PARENT("Asura_AVector4: UnaryMinus") {}
-// data: 0x01E5C194
-Asura_AVector4UnaryMinusTest Asura_AVector4UnaryMinusInstance;
-
-// match: 0x0138DBE0
-Asura_AVector4AdditionTest::Asura_AVector4AdditionTest() : PARENT("Asura_AVector4: Addition") {}
-// data: 0x01E5C1AC
-Asura_AVector4AdditionTest Asura_AVector4AdditionInstance;
-
-// match: 0x0138DD30
-Asura_AVector4SubtractionTest::Asura_AVector4SubtractionTest() : PARENT("Asura_AVector4: Subtraction") {}
-// data: 0x01E5C1C4
-Asura_AVector4SubtractionTest Asura_AVector4SubtractionInstance;
-
-// match: 0x0138DE80
-Asura_AVector4ScalarMultiplicationTest::Asura_AVector4ScalarMultiplicationTest() : PARENT("Asura_AVector4: ScalarMultiplication") {}
-// data: 0x01E5C1DC
-Asura_AVector4ScalarMultiplicationTest Asura_AVector4ScalarMultiplicationInstance;
-
-// match: 0x0138DFD0
-Asura_AVector4ScalarDivisionTest::Asura_AVector4ScalarDivisionTest() : PARENT("Asura_AVector4: ScalarDivision") {}
-// data: 0x01E5C1F4
-Asura_AVector4ScalarDivisionTest Asura_AVector4ScalarDivisionInstance;
-
-// match: 0x0138E120
-Asura_AVector4ScalarProductTest::Asura_AVector4ScalarProductTest() : PARENT("Asura_AVector4: ScalarProduct") {}
-// data: 0x01E5C20C
-Asura_AVector4ScalarProductTest Asura_AVector4ScalarProductInstance;
-
-// match: 0x0138E270
-Asura_AVector4CrossProductTest::Asura_AVector4CrossProductTest() : PARENT("Asura_AVector4: CrossProduct") {}
-// data: 0x01E5C224
-Asura_AVector4CrossProductTest Asura_AVector4CrossProductInstance;
-
-// match: 0x0138E3C0
-Asura_AVector4ApproximateEqualityTest::Asura_AVector4ApproximateEqualityTest() : PARENT("Asura_AVector4: ApproximateEquality") {}
-// data: 0x01E5C23C
-Asura_AVector4ApproximateEqualityTest Asura_AVector4ApproximateEqualityInstance;
-
-// match: 0x0138E510
-Asura_AVector4InequalityTest::Asura_AVector4InequalityTest() : PARENT("Asura_AVector4: Inequality") {}
-// data: 0x01E5C254
-Asura_AVector4InequalityTest Asura_AVector4InequalityInstance;
-
-// match: 0x0138E660
-Asura_AVector4ComponentwiseProductTest::Asura_AVector4ComponentwiseProductTest() : PARENT("Asura_AVector4: ComponentwiseProduct") {}
-// data: 0x01E5C26C
-Asura_AVector4ComponentwiseProductTest Asura_AVector4ComponentwiseProductInstance;
-
-// match: 0x0138E7B0
-Asura_AVector4NormaliseTest::Asura_AVector4NormaliseTest() : PARENT("Asura_AVector4: Normalise") {}
-// data: 0x01E5C284
-Asura_AVector4NormaliseTest Asura_AVector4NormaliseInstance;
-
-// match: 0x0138E900
-Asura_AVector4NormaliseReturningMagnitudeTest::Asura_AVector4NormaliseReturningMagnitudeTest() : PARENT("Asura_AVector4: NormaliseReturningMagnitude") {}
-// data: 0x01E5C29C
-Asura_AVector4NormaliseReturningMagnitudeTest Asura_AVector4NormaliseReturningMagnitudeInstance;
-
-// match: 0x0138EA50
-Asura_AVector4FloorTest::Asura_AVector4FloorTest() : PARENT("Asura_AVector4: Floor") {}
-// data: 0x01E5C2B4
-Asura_AVector4FloorTest Asura_AVector4FloorInstance;
-
-// match: 0x0138EBA0
-Asura_AVector4CeilingTest::Asura_AVector4CeilingTest() : PARENT("Asura_AVector4: Ceiling") {}
-// data: 0x01E5C2CC
-Asura_AVector4CeilingTest Asura_AVector4CeilingInstance;
-
-// match: 0x0138ECF0
-Asura_AVector4MagnitudeTest::Asura_AVector4MagnitudeTest() : PARENT("Asura_AVector4: Magnitude") {}
-// data: 0x01E5C2E4
-Asura_AVector4MagnitudeTest Asura_AVector4MagnitudeInstance;
-
-// match: 0x0138EE40
-Asura_AVector4MagnitudeSquaredTest::Asura_AVector4MagnitudeSquaredTest() : PARENT("Asura_AVector4: MagnitudeSquared") {}
-// data: 0x01E5C2FC
-Asura_AVector4MagnitudeSquaredTest Asura_AVector4MagnitudeSquaredInstance;
-
-// match: 0x0138EF90
-Asura_AVector4GetXYZWTest::Asura_AVector4GetXYZWTest() : PARENT("Asura_AVector4: GetXYZW") {}
-// data: 0x01E5C314
-Asura_AVector4GetXYZWTest Asura_AVector4GetXYZWInstance;
-
-// match: 0x0138F0E0
-Asura_AVector4SetXYZWTest::Asura_AVector4SetXYZWTest() : PARENT("Asura_AVector4: SetXYZW") {}
-// data: 0x01E5C32C
-Asura_AVector4SetXYZWTest Asura_AVector4SetXYZWInstance;
-
-// match: 0x0138F230
-Asura_AVector4GetElementTest::Asura_AVector4GetElementTest() : PARENT("Asura_AVector4: GetElement") {}
-// data: 0x01E5C344
-Asura_AVector4GetElementTest Asura_AVector4GetElementInstance;
-
-// match: 0x0138F380
-Asura_AVector4SetElementTest::Asura_AVector4SetElementTest() : PARENT("Asura_AVector4: SetElement") {}
-// data: 0x01E5C35C
-Asura_AVector4SetElementTest Asura_AVector4SetElementInstance;
-
-// match: 0x0138F4D0
-Asura_AVector4SelectTest::Asura_AVector4SelectTest() : PARENT("Asura_AVector4: Select") {}
-// data: 0x01E5C374
-Asura_AVector4SelectTest Asura_AVector4SelectInstance;
-
-// match: 0x0138F620
-Asura_AVector4ZeroW0Test::Asura_AVector4ZeroW0Test() : PARENT("Asura_AVector4: ZeroW0") {}
-// data: 0x01E5C38C
-Asura_AVector4ZeroW0Test Asura_AVector4ZeroW0Instance;
-
-// match: 0x0138F770
-Asura_AVector4ZeroW1Test::Asura_AVector4ZeroW1Test() : PARENT("Asura_AVector4: ZeroW1") {}
-// data: 0x01E5C3A4
-Asura_AVector4ZeroW1Test Asura_AVector4ZeroW1Instance;
-
-// match: 0x0138F8C0
-Asura_AVector4MinTest::Asura_AVector4MinTest() : PARENT("Asura_AVector4: Min") {}
-// data: 0x01E5C3BC
-Asura_AVector4MinTest Asura_AVector4MinInstance;
-
-// match: 0x0138FA10
-Asura_AVector4MaxTest::Asura_AVector4MaxTest() : PARENT("Asura_AVector4: Max") {}
-// data: 0x01E5C3D4
-Asura_AVector4MaxTest Asura_AVector4MaxInstance;
-
-// match: 0x0138FB60
-Asura_AVector4ConstructorsTest::Asura_AVector4ConstructorsTest() : PARENT("Asura_AVector4: Constructors") {}
-// data: 0x01E5C3EC
-Asura_AVector4ConstructorsTest Asura_AVector4ConstructorsInstance;
-
-// match: 0x0138FCB0
-Asura_AVector4AssignmentTest::Asura_AVector4AssignmentTest() : PARENT("Asura_AVector4: Assignment") {}
-// data: 0x01E5C404
-Asura_AVector4AssignmentTest Asura_AVector4AssignmentInstance;
-
-// match: 0x0138FE00
-Asura_AVector4EqualityTest::Asura_AVector4EqualityTest() : PARENT("Asura_AVector4: Equality") {}
-// data: 0x01E5C41C
-Asura_AVector4EqualityTest Asura_AVector4EqualityInstance;
-
-// match: 0x0138FF50
-Asura_AMatrix4x4ConstructorsTest::Asura_AMatrix4x4ConstructorsTest() : PARENT("Asura_AMatrix4x4: Constructors") {}
-// data: 0x01E5C578
-Asura_AMatrix4x4ConstructorsTest Asura_AMatrix4x4ConstructorsInstance;
-
-// match: 0x013900A0
-Asura_AMatrix4x4UnaryMinusTest::Asura_AMatrix4x4UnaryMinusTest() : PARENT("Asura_AMatrix4x4: UnaryMinus") {}
-// data: 0x01E5C590
-Asura_AMatrix4x4UnaryMinusTest Asura_AMatrix4x4UnaryMinusInstance;
-
-// match: 0x013901F0
-Asura_AMatrix4x4GetElementTest::Asura_AMatrix4x4GetElementTest() : PARENT("Asura_AMatrix4x4: GetElement") {}
-// data: 0x01E5C5A8
-Asura_AMatrix4x4GetElementTest Asura_AMatrix4x4GetElementInstance;
-
-// match: 0x01390340
-Asura_AMatrix4x4SetElementTest::Asura_AMatrix4x4SetElementTest() : PARENT("Asura_AMatrix4x4: SetElement") {}
-// data: 0x01E5C5C0
-Asura_AMatrix4x4SetElementTest Asura_AMatrix4x4SetElementInstance;
-
-// match: 0x01390490
-Asura_AMatrix4x4AssignmentTest::Asura_AMatrix4x4AssignmentTest() : PARENT("Asura_AMatrix4x4: Assignment") {}
-// data: 0x01E5C5D8
-Asura_AMatrix4x4AssignmentTest Asura_AMatrix4x4AssignmentInstance;
-
-// match: 0x013905E0
-Asura_AMatrix4x4GetColumnsTest::Asura_AMatrix4x4GetColumnsTest() : PARENT("Asura_AMatrix4x4: GetColumns") {}
-// data: 0x01E5C5F0
-Asura_AMatrix4x4GetColumnsTest Asura_AMatrix4x4GetColumnsInstance;
-
-// match: 0x01390730
-Asura_AMatrix4x4TransposeTest::Asura_AMatrix4x4TransposeTest() : PARENT("Asura_AMatrix4x4: Transpose") {}
-// data: 0x01E5C608
-Asura_AMatrix4x4TransposeTest Asura_AMatrix4x4TransposeInstance;
-
-// match: 0x01390880
-Asura_AMatrix4x4ApplyMatrixToVectorTest::Asura_AMatrix4x4ApplyMatrixToVectorTest() : PARENT("Asura_AMatrix4x4: ApplyMatrixToVector") {}
-// data: 0x01E5C620
-Asura_AMatrix4x4ApplyMatrixToVectorTest Asura_AMatrix4x4ApplyMatrixToVectorInstance;
-
-// match: 0x013909D0
-Asura_AMatrix4x4ApplyMatrixToVectorArrayTest::Asura_AMatrix4x4ApplyMatrixToVectorArrayTest() : PARENT("Asura_AMatrix4x4: ApplyMatrixToVectorArray") {}
-// data: 0x01E5C638
-Asura_AMatrix4x4ApplyMatrixToVectorArrayTest Asura_AMatrix4x4ApplyMatrixToVectorArrayInstance;
-
-// match: 0x01390B20
-Asura_AMatrix4x4IdentityTest::Asura_AMatrix4x4IdentityTest() : PARENT("Asura_AMatrix4x4: Identity") {}
-// data: 0x01E5C650
-Asura_AMatrix4x4IdentityTest Asura_AMatrix4x4IdentityInstance;
-
-// match: 0x01390C70
-Asura_AMatrix4x4MatrixMultiplyTest::Asura_AMatrix4x4MatrixMultiplyTest() : PARENT("Asura_AMatrix4x4: MatrixMultiply") {}
-// data: 0x01E5C668
-Asura_AMatrix4x4MatrixMultiplyTest Asura_AMatrix4x4MatrixMultiplyInstance;
-
-// match: 0x01390DC0
-Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest::Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest() : PARENT("Asura_AMatrix4x4: ApplyMatrixToMatrixArray") {}
-// data: 0x01E5C680
-Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest Asura_AMatrix4x4ApplyMatrixToMatrixArrayInstance;
-
-// match: 0x01390F10
-Asura_AMatrix4x4ScalingTest::Asura_AMatrix4x4ScalingTest() : PARENT("Asura_AMatrix4x4: Scaling") {}
-// data: 0x01E5C698
-Asura_AMatrix4x4ScalingTest Asura_AMatrix4x4ScalingInstance;
-
-// match: 0x01391060
-Asura_AMatrix4x4ZeroTest::Asura_AMatrix4x4ZeroTest() : PARENT("Asura_AMatrix4x4: Zero") {}
-// data: 0x01E5C6B0
-Asura_AMatrix4x4ZeroTest Asura_AMatrix4x4ZeroInstance;
-
-// match: 0x013911B0
-Asura_AMatrix4x4EqualityTest::Asura_AMatrix4x4EqualityTest() : PARENT("Asura_AMatrix4x4: Equality") {}
-// data: 0x01E5C6C8
-Asura_AMatrix4x4EqualityTest Asura_AMatrix4x4EqualityInstance;
-
-// match: 0x01391300
-Asura_AMatrix4x4InqualityTest::Asura_AMatrix4x4InqualityTest() : PARENT("Asura_AMatrix4x4: Inquality") {}
-// data: 0x01E5C6E0
-Asura_AMatrix4x4InqualityTest Asura_AMatrix4x4InqualityInstance;
-
-// match: 0x01391450
-Asura_AMatrix4x4DeterminantTest::Asura_AMatrix4x4DeterminantTest() : PARENT("Asura_AMatrix4x4: Determinant") {}
-// data: 0x01E5C6F8
-Asura_AMatrix4x4DeterminantTest Asura_AMatrix4x4DeterminantInstance;
-
-// match: 0x013915A0
-Asura_AMatrix4x4InverseTest::Asura_AMatrix4x4InverseTest() : PARENT("Asura_AMatrix4x4: Inverse") {}
-// data: 0x01E5C710
-Asura_AMatrix4x4InverseTest Asura_AMatrix4x4InverseInstance;
-
-// match: 0x013916F0
-Asura_AMatrix4x4InvertOrthogonalTest::Asura_AMatrix4x4InvertOrthogonalTest() : PARENT("Asura_AMatrix4x4: InvertOrthogonal") {}
-// data: 0x01E5C728
-Asura_AMatrix4x4InvertOrthogonalTest Asura_AMatrix4x4InvertOrthogonalInstance;
-
-// match: 0x01391840
-Asura_AMatrix4x4IdentityTransformTest::Asura_AMatrix4x4IdentityTransformTest() : PARENT("Asura_AMatrix4x4: IdentityTransform") {}
-// data: 0x01E5C740
-Asura_AMatrix4x4IdentityTransformTest Asura_AMatrix4x4IdentityTransformInstance;
-
-// match: 0x01391990
-Asura_AMatrix4x4TranslationTest::Asura_AMatrix4x4TranslationTest() : PARENT("Asura_AMatrix4x4: Translation") {}
-// data: 0x01E5C758
-Asura_AMatrix4x4TranslationTest Asura_AMatrix4x4TranslationInstance;
-
-// match: 0x01391AE0
-Asura_AMatrix4x4RotationTest::Asura_AMatrix4x4RotationTest() : PARENT("Asura_AMatrix4x4: Rotation") {}
-// data: 0x01E5C770
-Asura_AMatrix4x4RotationTest Asura_AMatrix4x4RotationInstance;
-
-// match: 0x01391C30
-Asura_AMatrix4x4MultiplySequenceTest::Asura_AMatrix4x4MultiplySequenceTest() : PARENT("Asura_AMatrix4x4: MultiplySequence") {}
-// data: 0x01E5C788
-Asura_AMatrix4x4MultiplySequenceTest Asura_AMatrix4x4MultiplySequenceInstance;
-
-// match: 0x01391D80
-Asura_AMatrix4x4FromAndToMatrixTest::Asura_AMatrix4x4FromAndToMatrixTest() : PARENT("Asura_AMatrix4x4: FromAndToMatrix") {}
-// data: 0x01E5C7A0
-Asura_AMatrix4x4FromAndToMatrixTest Asura_AMatrix4x4FromAndToMatrixInstance;
-
-// match: 0x01391ED0
-Asura_AMatrix4x4LoadAndStoreTest::Asura_AMatrix4x4LoadAndStoreTest() : PARENT("Asura_AMatrix4x4: LoadAndStore") {}
-// data: 0x01E5C7B8
-Asura_AMatrix4x4LoadAndStoreTest Asura_AMatrix4x4LoadAndStoreInstance;
-
-// match: 0x01392020
-Asura_AMatrix4x4ProjectionTest::Asura_AMatrix4x4ProjectionTest() : PARENT("Asura_AMatrix4x4: Projection") {}
-// data: 0x01E5C7D0
-Asura_AMatrix4x4ProjectionTest Asura_AMatrix4x4ProjectionInstance;

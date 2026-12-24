@@ -1,6 +1,6 @@
 #pragma once
-
 #include "Entity/Triggers/Asura_ClientEntity_Activatable.h"
+#include "Entity/Triggers/Asura_ServerEntity_Trigger.h"
 class Asura_Chunk_Stream;
 struct Asura_EventAndMessage;
 // vtable: 0x01956C78

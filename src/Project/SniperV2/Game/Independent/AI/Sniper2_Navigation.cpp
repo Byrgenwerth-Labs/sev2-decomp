@@ -6,8 +6,8 @@
 #include "Core/Axon_System.h"
 #include "Debugging/Asura_DebugLineRender.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
-
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Blackboard/Asura_Blackboard_System.h"
 
 
 

@@ -151,9 +151,9 @@ void Asura_Font_System::Shutdown()
 // Asura_Font_System::Reset
 void Asura_Font_System::Reset()
 {
-    int i;
-    i = 0;
-    for (; i < 6; i = i + 1) {
+
+    for (int i = 0; i < 6; ++i)
+    {
         delete Asura_Font_System::s_apxFontStorage[i];
         Asura_Font_System::s_apxFontStorage[i] = NULL;
     }
@@ -186,14 +186,14 @@ float Asura_Font_System::GetWidthOfChar(wchar_t wChar, float fScale)
 float Asura_Font_System::GetWidthOfChar_Unscaled(wchar_t wChar, float fScale)
 {
     float fWidth;
-    const Asura_Font *pxFont;
-    const Asura_Font_Glyph *pxThisGlyph;
+
+
     fWidth = Asura_Font_System::Project_GetWidthOfChar(wChar, fScale);
     if (0.0f >= fWidth) {
         fWidth = 0.0f;
-        pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
+        const Asura_Font *pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
         if (pxFont != NULL) {
-            pxThisGlyph = pxFont->GetGlyphData(wChar, 0u, NULL, true, true);
+            const Asura_Font_Glyph *pxThisGlyph = pxFont->GetGlyphData(wChar, 0u, NULL, true, true);
             if (pxThisGlyph != NULL) {
                 fWidth = pxThisGlyph->width * fScale;
             }
@@ -556,13 +556,13 @@ bool Asura_Font_System::PrintChar(const Asura_Bounding_Rectangle *pxPixelRect, f
         unsigned int uCharFormat = Asura_Font_System::s_uCharacterFormat;
         if ((uCharFormat & 0x6000) != 0) {
             unsigned int uShadowARGB = 0u;
-            float fCharAlpha = static_cast<float>(static_cast<int>((uCharARGB >> 24) & 255));
-            float fShadowAlpha = ((uCharFormat & 0x4000) != 0) ? dbg_fLightDropShadowAlpha : dbg_fHeavyDropShadowAlpha;
-            fShadowAlpha = fCharAlpha / 255.0f * fShadowAlpha;
-            uShadowARGB = Asura_Maths::FloatToInt_Near(fShadowAlpha) << 24 | uShadowARGB;
-
+            {
+                float fCharAlpha = static_cast<float>(static_cast<int>((uCharARGB >> 24) & 255));
+                float fShadowAlpha = ((uCharFormat & 0x4000) != 0) ? dbg_fLightDropShadowAlpha : dbg_fHeavyDropShadowAlpha;
+                fShadowAlpha = fCharAlpha / 255.0f * fShadowAlpha;
+                uShadowARGB = Asura_Maths::FloatToInt_Near(fShadowAlpha) << 24 | uShadowARGB;
+            }
             Asura_Render::Overlay.Colour = uShadowARGB;
-
             Asura_Render::Overlay.Y[1] = fStartY + Asura_Font_System::s_fShadowOffsetX;
             Asura_Render::Overlay.Y[0] = Asura_Render::Overlay.Y[1];
             Asura_Render::Overlay.Y[3] = fEndY + Asura_Font_System::s_fShadowOffsetY;
@@ -629,10 +629,10 @@ bool Asura_Font_System::PrintChar(const Asura_Bounding_Rectangle *pxPixelRect, f
 // Asura_Font_System::Print
 void Asura_Font_System::Print(const float x, const float y, const unsigned int colour, const unsigned int format, const wchar_t *string, ...)
 {
-    wchar_t buffer[255];
-    va_list ap;
     if (Asura_Font_System::s_bAnyFontHasLoaded && string != NULL) {
+        wchar_t buffer[255];
         if ((format & 0x1000) != 0) {
+            va_list ap;
             va_start(ap, string);
             Asura_PrintfToBfr(buffer, string, ap, 255u, true);
             va_end(ap);
@@ -645,10 +645,10 @@ void Asura_Font_System::Print(const float x, const float y, const unsigned int c
 // Asura_Font_System::Print
 void Asura_Font_System::Print(const float x, const float y, const float fScale, const unsigned int colour, const unsigned int format, const wchar_t *string, ...)
 {
-    wchar_t buffer[255];
-    va_list ap;
     if (Asura_Font_System::s_bAnyFontHasLoaded && string != NULL) {
+        wchar_t buffer[255];
         if ((format & 0x1000) != 0) {
+            va_list ap;
             va_start(ap, string);
             Asura_PrintfToBfr(buffer, string, ap, 255u, true);
             va_end(ap);
@@ -661,10 +661,10 @@ void Asura_Font_System::Print(const float x, const float y, const float fScale, 
 // Asura_Font_System::Print
 void Asura_Font_System::Print(const float x, const float y, const unsigned int colour, const unsigned int format, const char *string, ...)
 {
-    char buffer[255];
-    va_list ap;
     if (Asura_Font_System::s_bAnyFontHasLoaded && string != NULL) {
+        char buffer[255];
         if ((format & 0x1000) != 0) {
+            va_list ap;
             va_start(ap, string);
             Asura_PrintfToBfr(buffer, string, ap, 255u, true);
             va_end(ap);
@@ -690,10 +690,10 @@ bool Asura_Font_System::PrintShortString(const char *szIn, const Asura_Bounding_
 // Asura_Font_System::Print
 void Asura_Font_System::Print(const float x, const float y, const float fScale, const unsigned int colour, const unsigned int format, const char *string, ...)
 {
-    char buffer[255];
-    va_list ap;
     if (Asura_Font_System::s_bAnyFontHasLoaded && string != NULL) {
+        char buffer[255];
         if ((format & 0x1000) != 0) {
+            va_list ap;
             va_start(ap, string);
             Asura_PrintfToBfr(buffer, string, ap, 255u, true);
             va_end(ap);
@@ -707,11 +707,11 @@ void Asura_Font_System::Print(const float x, const float y, const float fScale, 
 bool Asura_Font_System::Print(const Asura_Bounding_Rectangle &xRect, const float fXOffset, const float fYOffset, const float fLineSpacing, const float fScale, const unsigned int uColour, const unsigned int uFormat, const wchar_t *pcString, ...)
 {
     wchar_t wszTempBuffer[255];
-    va_list ap;
     if (!Asura_Font_System::s_bAnyFontHasLoaded || pcString == NULL) {
         return false;
     }
     if ((uFormat & 0x1000) != 0) {
+        va_list ap;
         va_start(ap, pcString);
         Asura_PrintfToBfr(wszTempBuffer, pcString, ap, 255u, true);
         va_end(ap);
@@ -1220,10 +1220,10 @@ float Asura_Font_System::GetTextHeight(const wchar_t *wszString, const unsigned 
         return fTextHeight;
     } else {
         float fTextHeight = 0.0f;
-        float fLineWidth;
-        int iNumWords;
-        bool bNeedHyphen;
         while (*wszCurrent) {
+            float fLineWidth;
+            int iNumWords;
+            bool bNeedHyphen;
             wszCurrent = Asura_Font_System::FindSplitPoint_Unscaled(wszCurrent, fRectWidthPixels, fScale, &fLineWidth, &iNumWords, &bNeedHyphen);
             fTextHeight += (0.0f == fTextHeight) ? fCharacterHeight : fLineHeight;
         }
@@ -1251,10 +1251,10 @@ float Asura_Font_System::GetTextWidth(const wchar_t *wszString, const unsigned i
     const wchar_t *wszCurrent = wszString;
     float fSplitWidth = ((uFormat & 0x80) == 0) ? LargeFloat : fRectWidthPixels;
     float fTextWidth = 0.0f;
-    float fLineWidth;
-    int iNumWords;
-    bool bNeedHyphen;
     while (*wszCurrent) {
+        float fLineWidth;
+        int iNumWords;
+        bool bNeedHyphen;
         wszCurrent = Asura_Font_System::FindSplitPoint_Unscaled(wszCurrent, fSplitWidth, fScale, &fLineWidth, &iNumWords, &bNeedHyphen);
         fTextWidth = Asura_Maths::Max<float>(fTextWidth, fLineWidth);
     }
@@ -2482,19 +2482,19 @@ float Asura_Font_System::GetWidthOfText(const wchar_t *wszString, const Asura_Bo
 // Asura_Font_System::Print
 bool Asura_Font_System::Print(const Asura_Bounding_Rectangle &xRect, const float fXOffset, const float fYOffset, const float fLineSpacing, const float fScale, const unsigned int uColour, const unsigned int uFormat, const char *string, ...)
 {
-    char buffer[255];
-    wchar_t uniString[255];
-    va_list ap;
-    int i;
+
     if (Asura_Font_System::s_bAnyFontHasLoaded && string != NULL) {
+        char buffer[255];
+        wchar_t uniString[255];
         if ((uFormat & 0x1000) != 0) {
+            va_list ap;
             va_start(ap, string);
             Asura_PrintfToBfr(buffer, string, ap, 255u, true);
             va_end(ap);
         } else {
             Asura_PrintfToBfr(buffer, "%s", 255u, true, string);
         }
-        for (i = 0; i < 255; i++) {
+        for (int i = 0; i < 255; i++) {
             uniString[i] = static_cast<wchar_t>(buffer[i]);
         }
         return Asura_Font_System::Print(xRect, fXOffset, fYOffset, fLineSpacing, fScale, uColour, uFormat, uniString);
@@ -2761,8 +2761,8 @@ bool Asura_Font_System::StoreFontDetails(Asura_Font *pxNewFont)
 
     ASURA_ASSERTF(FindFontInternal(pxNewFont->m_szFileName) == ASURA_INVALID_HANDLE, "Font '%s' already exists.", pxNewFont->m_szFileName);
     int iFree = -1;
-    int i = 0;
-    for (; i < 6; i = i + 1) {
+    for (int i = 0; i < 6; i = i + 1)
+    {
         if (Asura_Font_System::s_apxFontStorage[i] == NULL) {
             iFree = i;
             break;
@@ -2889,11 +2889,11 @@ bool Asura_Font_System::IsFontLoaded(const unsigned int uFontNameHash)
 int Asura_Font_System::FindFontInternal(const char *szName)
 {
     // pdbx: partial lift (1 of 28 instructions unrecognised)
-    int i;
-    const Asura_Font *pxFont;
-    i = 0;
-    for (; i < 6; i = i + 1) {
-        pxFont = Asura_Font_System::s_apxFontStorage[i];
+
+
+    for (int i = 0; i < 6; ++i)
+    {
+        const Asura_Font *pxFont = Asura_Font_System::s_apxFontStorage[i];
         if (pxFont != NULL) {
             if (!stricmp(szName, pxFont->m_szFileName)) {
                 return i;
@@ -2909,11 +2909,11 @@ int Asura_Font_System::FindFontInternal(const unsigned int uFontNameHash)
 {
     // pdbx: partial lift (1 of 25 instructions unrecognised)
     unsigned int uFontHash;
-    int i;
-    const Asura_Font *pxFont;
-    i = 0;
-    for (; i < 6; i = i + 1) {
-        pxFont = Asura_Font_System::s_apxFontStorage[i];
+
+
+    for (int i = 0; i < 6; ++i)
+    {
+        const Asura_Font *pxFont = Asura_Font_System::s_apxFontStorage[i];
         if (pxFont != NULL) {
             uFontHash = Asura_GetHashID(pxFont->m_szFileName);
             if (uFontHash == uFontNameHash) {

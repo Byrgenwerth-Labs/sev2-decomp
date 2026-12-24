@@ -370,7 +370,7 @@ void Asura_AsyncLoader::Reset()
 
 
 // match: 0x00F591F0
-// stop: relocation CRC mismatch (0x9795537C vs 0x4CD6AD50) on ASURA_ASSERT ucIgnore scope; 100% byte-identical (175 bytes)
+// stop: CRC only, bytes identical: ucIgnore scope 13 in the target, 10 here; braces on the else (gap at 388 and 390) and two scopes per logging call give it, and the same two per call give LoadAllFiles, but nothing else shows the second scope
 void Asura_AsyncLoader::Abort()
 {
     if (Asura_AsyncLoader::s_eState == ASURA_ASYNC_LOADING_ACTIVE) {
@@ -488,8 +488,8 @@ void Asura_AsyncLoader::DestroyLoadingScreen()
         Asura_Render::BeginFrame();
         Asura_Render::ClearScreen(0xFF000000);
         Asura_Render::EndFrame();
-        Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIterator = Asura_AsyncLoader::s_xLoadedMenuPages.GetBegin();
-        for (; xIterator.IsIterating(); xIterator.Next()) {
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xIterator = Asura_AsyncLoader::s_xLoadedMenuPages.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
+
             const unsigned int uMenuHash = xIterator.GetData();
             Asura_GUIMenu_Menu_Page *pxPage = Asura_GUIMenu_System::GetMenuPageByID(uMenuHash);
             if (pxPage != NULL) {
@@ -536,7 +536,7 @@ void Asura_AsyncLoader::LoadingThread(const void *pvParam)
 
 
 // match: 0x00F59EE0
-// stop: relocation CRC mismatch (0xF3C70E79 vs 0xC8726185) on ASURA_ASSERT/ASURA_ASSERTF ucIgnore scopes; 100% byte-identical (1352 bytes)
+// stop: CRC only, bytes identical: the 4th ucIgnore scope is 82 in the target, 74 here; two scopes for each of the four logging calls before it give that (see Abort), but nothing else shows the second scope
 void Asura_AsyncLoader::LoadAllFiles()
 {
     ASURA_ASSERT(!s_bLoadComplete, "Load already completed?");

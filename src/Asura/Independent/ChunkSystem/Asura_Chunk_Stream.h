@@ -1,4 +1,5 @@
 #pragma once
+#include "Collections/Deprecated/Asura_LinkList.h"
 class Asura_String;
 struct Asura_Blueprint_Reference;
 class Asura_SphericalHarmonics_Order2_RGB;
@@ -25,7 +26,6 @@ public:
     // match: 0x00B35A10
     Asura_ReadFromStream_Bitfield_Wrapper(T &xValue) : m_xValue(xValue) {}
 private:
-    Asura_ReadFromStream_Bitfield_Wrapper &operator=(const Asura_ReadFromStream_Bitfield_Wrapper &);
     T &m_xValue;
 };
 template<typename T>
@@ -37,7 +37,7 @@ public:
     // match: 0x00B35AB0
     void Add(const T xValue, const unsigned int uNumberOfBits) {}
 private:
-    Asura_WriteToStream_Bitfield_Wrapper &operator=(const Asura_WriteToStream_Bitfield_Wrapper &);
+
     const T &m_xValue;
 };
 template<typename T>
@@ -236,8 +236,9 @@ inline void Asura_Chunk_Stream::Write2BytePadding(const unsigned char ucPad) { W
 // match: 0x01241760
 inline void Asura_Chunk_Stream::Write4BytePadding(const unsigned char ucPad) { WritePadding((4 - m_iChunkSize) & 3, ucPad); }
 
-// match: 0x00C719A0
-inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); }
+
+inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); } // match: 0x00C719A0
+inline void Asura_Chunk_Stream::Skip4BytePadding() { SkipPadding((4 - m_iChunkSize) & 3); } // match: 0x00C02D00
 // vtable: 0x0192E400
 class Asura_Chunk_ChunkBuffer_Stream : public Asura_Chunk_Stream {
     Asura_Chunk_ChunkBuffer_Stream(const Asura_Chunk_ChunkBuffer_Stream &);
@@ -265,7 +266,6 @@ private:
     virtual void BeginPeek();
     virtual void EndPeek();
 };
-
 
 
 
@@ -1061,7 +1061,7 @@ public:
     // match: 0x00F777E0
     Asura_ReadFromStream_Enum_Wrapper(T &xValue) : m_xValue(xValue) {}
 private:
-    Asura_ReadFromStream_Enum_Wrapper &operator=(const Asura_ReadFromStream_Enum_Wrapper &);
+
     T &m_xValue;
 };
 template<typename T>
@@ -1071,7 +1071,7 @@ public:
     // match: 0x01218BA0
     Asura_WriteToStream_Enum_Wrapper(const T &xValue) : m_xValue(xValue) {}
 private:
-    Asura_WriteToStream_Enum_Wrapper &operator=(const Asura_WriteToStream_Enum_Wrapper &);
+
     const T &m_xValue;
 };
 template<typename T>

@@ -155,34 +155,36 @@ void Asura_SortedRender::End()
     int iCurrentListLength = 0;
     bool bIsInstancingEnabled = Asura_Hierarchy_System::IsInstancingEnabled();
     Platform_BeginRender();
-    for (int i = 0; i < s_iQueueSize; i++) {
-        const bool bTransparent = (s_apxRenderQueue[i]->m_uSortKey & 0x80000000) != 0;
-        if (bTransparent && s_iFirstTransparentItem < 0) {
-            s_iFirstTransparentItem = i;
-        }
-        if (!bIsInstancingEnabled) {
-            s_apxRenderQueue[i]->RenderItem();
-        } else {
-            unsigned int uObjectHashID = s_apxRenderQueue[i]->m_uSecondSortKey;
-            if (uObjectHashID == 0) {
-                Platform_RenderItems(iObjectListStart, iCurrentListLength);
-                iCurrentListLength = 0;
-                uLastObjectHashID = 0;
-                Platform_RenderItems(i, 1);
-            } else if (uObjectHashID != uLastObjectHashID) {
-                if (uLastObjectHashID != 0) {
-                    Platform_RenderItems(iObjectListStart, iCurrentListLength);
-                }
-                iObjectListStart = i;
-                iCurrentListLength = 1;
-                uLastObjectHashID = uObjectHashID;
+    {
+        for (int i = 0; i < s_iQueueSize; i++) {
+            const bool bTransparent = (s_apxRenderQueue[i]->m_uSortKey & 0x80000000) != 0;
+            if (bTransparent && s_iFirstTransparentItem < 0) {
+                s_iFirstTransparentItem = i;
+            }
+            if (!bIsInstancingEnabled) {
+                s_apxRenderQueue[i]->RenderItem();
             } else {
-                iCurrentListLength++;
+                unsigned int uObjectHashID = s_apxRenderQueue[i]->m_uSecondSortKey;
+                if (uObjectHashID == 0) {
+                    Platform_RenderItems(iObjectListStart, iCurrentListLength);
+                    iCurrentListLength = 0;
+                    uLastObjectHashID = 0;
+                    Platform_RenderItems(i, 1);
+                } else if (uObjectHashID != uLastObjectHashID) {
+                    if (uLastObjectHashID != 0) {
+                        Platform_RenderItems(iObjectListStart, iCurrentListLength);
+                    }
+                    iObjectListStart = i;
+                    iCurrentListLength = 1;
+                    uLastObjectHashID = uObjectHashID;
+                } else {
+                    iCurrentListLength++;
+                }
             }
         }
-    }
-    if (bIsInstancingEnabled) {
-        Platform_RenderItems(iObjectListStart, iCurrentListLength);
+        if (bIsInstancingEnabled) {
+            Platform_RenderItems(iObjectListStart, iCurrentListLength);
+        }
     }
     if (s_pxCustomRendererList != NULL) {
         for (Asura_SortedRender_CustomRenderer *pxRenderer = s_pxCustomRendererList; pxRenderer != NULL; pxRenderer = pxRenderer->m_pxNextToRender) {
@@ -192,8 +194,6 @@ void Asura_SortedRender::End()
     Platform_EndRender();
     Asura_CPUProfile_Renderer::StopProfile(28);
 }
-
-
 
 
 
@@ -254,8 +254,10 @@ void Asura_SortedRender::RenderTransparentItems()
     if (s_iQueueSize > 0 && s_iFirstTransparentItem >= 0) {
         s_bTransparentPass = true;
         Platform_BeginRender();
-        for (int i = s_iFirstTransparentItem; i < s_iQueueSize; i++) {
-            s_apxRenderQueue[i]->RenderItem();
+        {
+            for (int i = s_iFirstTransparentItem; i < s_iQueueSize; i++) {
+                s_apxRenderQueue[i]->RenderItem();
+            }
         }
         if (s_pxCustomRendererList != NULL) {
             for (Asura_SortedRender_CustomRenderer *pxRenderer = s_pxCustomRendererList; pxRenderer != NULL; pxRenderer = pxRenderer->m_pxNextToRender) {
@@ -280,8 +282,6 @@ void Asura_SortedRender::RenderTransparentItems()
     }
     Asura_CPUProfile_Renderer::StopProfile(28);
 }
-
-
 
 
 
@@ -410,111 +410,111 @@ void Asura_SortedRender::AddAnimation(Asura_Animation *pxAnimation, unsigned int
 
     const Asura_Hierarchy_Skin *pxSkin = pxAnimation->GetSkin(0);
     ASURA_ASSERT(pxSkin, "");
-    if (s_pxCustomRendererStack != NULL && s_pxCustomRendererStack->ShouldReplaceAsuraRender(pxAnimation)) { return; }
+
+    if (s_pxCustomRendererStack != NULL && s_pxCustomRendererStack->ShouldReplaceAsuraRender(pxAnimation)) {
+
+        return;
+    }
+
+
 
 
 
 
     const bool bAlpha = (1.0f != pxAnimation->GetAlpha()) || pxSkin->HasAnyTransparentMaterials(pxAnimation->GetRespectMaterialOverrides());
+
+
+
     Asura_SortedRenderItem_Type eType = pxSkin->IsSkinnedModel() ? ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_SMOOTH_SKIN : ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_HIERARCHICAL;
+
+
     if (bAlpha) {
+
+
         unsigned int uCamBit = 1 << (Asura_Camera::GetNumberOfCameras() - 1);
         for (int iCam = Asura_Camera::GetNumberOfCameras(); iCam--; uCamBit >>= 1) {
+
+
             if (!(uCamBit & uCamVisFlags)) continue;
-            if (Asura_Hierarchy_System::ShouldJustRenderForCurCam() && iCam != static_cast<int>(Asura_Camera::GetCameraIndex())) { continue; }
 
 
 
+            if (Asura_Hierarchy_System::ShouldJustRenderForCurCam() && iCam != static_cast<int>(Asura_Camera::GetCameraIndex())) {
 
+                continue;
+            }
 
 
             Asura_SortedRenderItem_Animation *pxAnimItem = static_cast<Asura_SortedRenderItem_Animation *>(AllocateSpace(sizeof(Asura_SortedRenderItem_Animation)));
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(pxAnimItem, "");
+
             pxAnimItem->m_eType = eType;
             pxAnimItem->m_pxAnimation = pxAnimation;
             pxAnimItem->m_uCamVisFlags = uCamBit;
             pxAnimItem->m_uRenderFlags = uRenderFlags;
+
             SetSortedRenderItemZoneHashID(pxAnimItem);
+
             pxAnimItem->SetupDepthSortKey(iCam, pxAnimation->GetPosition(), true);
         }
-    } else {
-        Asura_SortedRenderItem_Animation *pxAnimItem = static_cast<Asura_SortedRenderItem_Animation *>(AllocateSpace(sizeof(Asura_SortedRenderItem_Animation)));
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    ASURA_ASSERT(pxAnimItem, "");
-    pxAnimItem->m_eType = eType;
-    pxAnimItem->m_pxAnimation = pxAnimation;
-    pxAnimItem->m_uCamVisFlags = uCamVisFlags;
-    pxAnimItem->m_uRenderFlags = uRenderFlags;
-    SetSortedRenderItemZoneHashID(pxAnimItem);
-    const int iSortKey = pxSkin->Platform_GetTextureIndex();
-    pxAnimItem->SetupSortKey(iSortKey, bAlpha);
-    if (Asura_Hierarchy_System::IsInstancingEnabled()) {
-        const unsigned int uSecondSortKey = pxSkin->GetHashID();
-        pxAnimItem->SetupSecondSortKey(uSecondSortKey);
     }
+    else {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        Asura_SortedRenderItem_Animation *pxAnimItem = static_cast<Asura_SortedRenderItem_Animation *>(AllocateSpace(sizeof(Asura_SortedRenderItem_Animation)));
+        ASURA_ASSERT(pxAnimItem, "");
+
+            pxAnimItem->m_eType = eType;
+            pxAnimItem->m_pxAnimation = pxAnimation;
+            pxAnimItem->m_uCamVisFlags = uCamVisFlags;
+            pxAnimItem->m_uRenderFlags = uRenderFlags;
+
+            SetSortedRenderItemZoneHashID(pxAnimItem);
+
+            const int iSortKey = pxSkin->Platform_GetTextureIndex();
+            pxAnimItem->SetupSortKey(iSortKey, bAlpha);
+
+            if (Asura_Hierarchy_System::IsInstancingEnabled()) {
+
+
+                const unsigned int uSecondSortKey = pxSkin->GetHashID();
+                pxAnimItem->SetupSecondSortKey(uSecondSortKey);
+            }
     }
 }
-
-
-
-
-
-
 
 
 
@@ -665,14 +665,14 @@ void Asura_SortedRenderItem::SetupSecondSortKey(unsigned int uKey)
     m_uSecondSortKey = uKey;
 }
 // match: 0x011709A0
-void Asura_SortedRenderItem::RenderItem() const
-{
+// stop: relocation CRC: ucIgnore scope 6, ours 5; one more scope before the assert, no PDB block or line entry shows whose
+void Asura_SortedRenderItem::RenderItem() const {
     switch (m_eType) {
     case ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_SMOOTH_SKIN:
     case ASURA_SORTEDRENDERITEM_TYPE_ANIMATION_HIERARCHICAL:
-        {
+
             static_cast<const Asura_SortedRenderItem_Animation *>(this)->Render();
-        }
+
         break;
     default:
 

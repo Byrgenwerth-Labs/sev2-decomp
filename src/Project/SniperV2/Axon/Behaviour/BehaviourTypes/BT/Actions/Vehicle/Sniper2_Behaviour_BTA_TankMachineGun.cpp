@@ -15,8 +15,8 @@
 #include "Network/Asura_GUID.h"
 #include "Rendering/Asura_Font_System.h"
 
-
-
+// data: 0x01A32814
+static float dbg_fDeadzoneValue = 0.2f;
 
 
 
@@ -357,8 +357,8 @@ bool Sniper2_Behaviour_BTA_TankMachineGun::CalculateAimPoint()
 
 
 
+
 // match: 0x014A2620
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_BTA_TankMachineGun::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);

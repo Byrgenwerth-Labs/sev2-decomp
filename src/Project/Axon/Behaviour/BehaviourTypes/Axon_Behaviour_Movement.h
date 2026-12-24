@@ -96,11 +96,11 @@ public:
     const Asura_ListElt<Asura_Navigation::PathPoint> *GetCurrentPathPoint() const { return m_pxCurrPathPointElt; }
     void SetCurrentPathPoint(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPointElt);
     void IncrementCurrentPathPoint();
+    float GetPathRemainingLength() const;
+    float GetPathLength() const;
 
     // match: 0x0146ECD0
     const Axon_LinkTraverser *GetCurrentTraverser() const { return m_pxCurrTraverser; }
-    float GetPathRemainingLength() const;
-    float GetPathLength() const;
     void SetDontForceIdleAtEnd();
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:

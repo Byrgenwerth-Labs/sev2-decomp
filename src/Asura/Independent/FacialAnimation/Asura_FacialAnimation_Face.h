@@ -1,10 +1,10 @@
 #pragma once
-
+#include "FacialAnimation/Asura_FacialAnimation_MuscleGroup.h"
+#include "Collections/Deprecated/Asura_List.h"
 class Asura_Animation;
 class Asura_AnimationController_Group;
 class Asura_Chunk_Stream;
 class Asura_FacialAnimation_MuscleGroup;
-
 // guess: Asura_FacialAnimation_Face_EyeBone: read by 2 modules; narrowest common header (14 readers)
 // pdbx: 0x11012, 24 bytes
 struct Asura_FacialAnimation_Face_EyeBone {

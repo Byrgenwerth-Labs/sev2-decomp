@@ -2,7 +2,7 @@
 
 #include "Entity/Triggers/Asura_ServerEntity_Trigger.h"
 #include "Volume/Asura_VolumeGroup.h"
-
+#include "Entity/Asura_Entity_Classification.h"
 class Asura_Any_Type;
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;
@@ -40,6 +40,7 @@ public:
     const Asura_VolumeGroup *GetVolumeGroup() const { return m_pxVolumeGroup; }
     // match: 0x0160EC40
     Asura_Volume *GetVolume(unsigned int uIndex) { return m_pxVolumeGroup->GetVolume(uIndex); }
+    void AddVolume(Asura_Volume *);
     void RemoveVolume(Asura_Volume *);
     void RemoveVolume(unsigned int);
     void DisplaceVolumes(Asura_Vector_3 &);
@@ -61,7 +62,6 @@ public:
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
     Asura_VolumeGroup *GetVolumeGroup();
-    void AddVolume(Asura_Volume *);
 protected:
     Asura_ServerEntity_VolumeTrigger(unsigned short usClassification, unsigned int uGuid);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;

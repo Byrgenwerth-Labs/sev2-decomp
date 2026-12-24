@@ -1,8 +1,8 @@
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
 #include "Entity/PhysicalObject/Sniper2_PhysicalObject_Messages.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_PhysicalObject_MovementSystem.h"
-#include "Actor/Sniper2_Actor_TaggingSystem.h"
 #include "Network/Sniper2_Player.h"
+#include "Actor/Sniper2_Actor_TaggingSystem.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Core/Asura_Maths.h"
@@ -29,7 +29,7 @@
 #include "Teleport/Asura_Teleport_Messages.h"
 #include "Entity/Damage/Sniper2_EntityDamage_Message_ApplyToEntity.h"
 #include "Inventory/Sniper2_Inventory_System.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 
 
 
@@ -548,9 +548,9 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
                 pxData->GetOrientation(xOrientation);
                 TeleportTo(xPosition, xOrientation);
             }
-
-            return true;
         }
+            return true;
+
 
         case SNIPER2_MSGID_SET_BULLETCAM_OVERRIDE_BLUEPRINT:
         {
@@ -1021,10 +1021,10 @@ bool Sniper2_ClientEntity_PhysicalObject::DetailedLOSTest(const Asura_LOS_InputD
 
                                 m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
                             }
-
                         }
                         else
                         {
+
 
                             Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
                             if (pxExit)
@@ -1107,10 +1107,10 @@ bool Sniper2_ClientEntity_PhysicalObject::DetailedLOSTest(const Asura_LOS_InputD
 
                                 m_pxDetailedLOS_Result->AddBoneIntersection(pxExit, xIterator);
                             }
-
                         }
                         else
                         {
+
 
                             Sniper2_DetailedLOS_BoneSurfaceIntersection *pxExit = new Sniper2_DetailedLOS_BoneSurfaceIntersection;
                             if (pxExit)

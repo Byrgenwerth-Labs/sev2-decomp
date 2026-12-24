@@ -12,10 +12,10 @@
 #include "Core/Asura_HashedList.h"
 #include "Vehicle/Sniper2_PassengerCar_AnimationHandler.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
-
+#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Core/Sniper2_TacticalNavigation.h"
 // data: 0x01A35E60
 static float fStep = 0.001f;
-
 // data: 0x01E64D90
 Asura_Hashed_List<Sniper2_ClientVehicle_PassengerCar> Sniper2_ClientVehicle_PassengerCar::s_xList(2, false);
 
@@ -383,9 +383,9 @@ bool Sniper2_ClientVehicle_PassengerCar::HandleMessage(const Asura_Message *pxMs
         ProcessClientUpdate(pxData, pxMsg->GetSentTime(), true);
 
         return true;
-
-        break;
     }
+        break;
+
 
     default:
         return PARENT::HandleMessage(pxMsg);

@@ -1195,8 +1195,8 @@ bool Sniper2_Behaviour_Truck_Movement::HandleMessage(const Asura_Message *pxMess
                     }
                 }
             }
+            return true;
         }
-        return true;
 
     case SNIPER2_MSGID_START_VEHICLE:
         SwitchToTraversalState(TRAVERSAL_STATE_ON_LINK);
@@ -1213,8 +1213,8 @@ bool Sniper2_Behaviour_Truck_Movement::HandleMessage(const Asura_Message *pxMess
                     m_fCurrentVelocity = m_fMaxVelocity;
                 }
             }
+            return true;
         }
-        return true;
 
     case SNIPER2_MSGID_STOP_AT_NODE:
         {
@@ -1223,8 +1223,8 @@ bool Sniper2_Behaviour_Truck_Movement::HandleMessage(const Asura_Message *pxMess
             {
                 m_uStopAtNodeGuid = pxMsgData->GetNodeGuid();
             }
+            return true;
         }
-        return true;
 
     default:
         return PARENT::HandleMessage(pxMessage);

@@ -52,7 +52,37 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    static Sniper2_ServerNode_SniperPoint *FindEntity(unsigned int uGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0150EAC0
+    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_SniperPoint(uGuid); }
+    static Sniper2_ServerNode_SniperPoint *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); } // match: 0x014823E0
     static const Asura_Hashed_List<Sniper2_ServerNode_SniperPoint> *GetList();
     // match: 0x0149ADA0
     float GetExposure() const { return m_fExposure; }
@@ -80,8 +110,6 @@ protected:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 10;
 public:
-    // match: 0x0150EAC0
-    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_SniperPoint(uGuid); }
 private:
     /* 0x0050 */ int m_uNumberOfKillsAtThisPoint;
     /* 0x0054 */ int m_uNumberOfBotDeathsAtThisPoint;

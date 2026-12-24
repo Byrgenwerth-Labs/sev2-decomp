@@ -4,6 +4,15 @@
 
 class Asura_Chunk_Stream;
 
+// guess: Axon_BT_HealthCheckMode: its type record directly precedes this class, which has m_iHealthCheckMode
+// pdbx: 0x75D1, 4 bytes
+enum Axon_BT_HealthCheckMode {
+    AXON_BT_HCM_LOWER_THAN = 0,
+    AXON_BT_HCM_BETWEEN = 1,
+    AXON_BT_HCM_HIGHER_THAN = 2,
+    AXON_BT_HCM_END_ENUM = 3,
+};
+
 // vtable: 0x01A1F424
 class Axon_BehaviourParams_BTC_HealthCheck : public Axon_BehaviourParams_BTC_Base {
 public:

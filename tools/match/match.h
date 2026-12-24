@@ -234,6 +234,7 @@ typedef enum {
     ST_SIZE,
     ST_MISSING,
     ST_EXTRA,
+    ST_MERGED, /* DATA_GLOBAL only: an EXTRA `$initializer$` pointer that the linker merged (compare.c, merged_pointer) */
     ST_COUNT
 } Status;
 
@@ -324,7 +325,7 @@ typedef enum {
 typedef struct {
     DataKind kind;
     const PdbGlobal *pdb; /* DATA_GLOBAL: the PDB's record (NULL: none at va) */
-    bool has_target;      /* va is the target's copy; false: EXTRA */
+    bool has_target;      /* va is the target's copy; false: EXTRA, MERGED */
     u32 va;
     int section;          /* our object section (1-based); 0: MISSING */
     u32 sec_offset;       /* our symbol's offset in that section */
@@ -414,6 +415,9 @@ u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 /* Parses a VC9 function-local static name "?<local>@?<scope>?<enclosing>@..." into its local name and numeric
  * lexical scope (MSVC encoding: '0'..'9' -> 1..10; 'A'..'P'+ ending in '@' -> base-16). */
 bool parse_local_static(const char *name, char **local_out, u32 *scope_out);
+
+/* Whether two function signatures (an UnDecorateSymbolName text, the PDB's) have the same parameter types. */
+bool same_parameters(const char *a, const char *b);
 /* Parses a VC9 internal label "$LN<n>" (n >= 1). */
 bool parse_ln_label(const char *name, u32 *num_out);
 
@@ -518,6 +522,7 @@ typedef struct {
     bool is_template; /* preceded by template<...> or carrying template arguments */
     bool line_end;    /* ANNOT_MATCH at the end of a one-line definition's own line (srcdef_line_match); def_line and a
                        * temp-layout stop's stop_line are then `line` */
+    bool listed;      /* ANNOT_DATA, ANNOT_VTABLE: one of several addresses, a template's instances (srcdef_addrs) */
 } Annot;
 
 typedef VEC(Annot) AnnotList;
@@ -545,7 +550,7 @@ void annot_list_free(AnnotList *l);
 typedef struct Gate Gate;
 
 /* A function that no source can annotate (a compiler-generated one: a name with a backquote, or no line entries
- * in the PDB) counts when it is MATCH. */
+ * in the PDB; or one that a compiler or Windows SDK header defines) counts when it is MATCH. */
 bool func_auto_counts(const PdbFunc *f);
 /* A copy of the target to splice into (c needs the target). */
 Gate *gate_new(Ctx *c);

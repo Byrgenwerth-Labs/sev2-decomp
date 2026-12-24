@@ -70,14 +70,14 @@ public:
     const Asura_Vector_3 GetCentreOfMass() const;
     bool GetAABB(Asura_Bounding_Box &xAABB) const;
     void SetIgnoreForSurfaceReorientation(bool bIgnore);
-    // match: 0x01440390
-    Asura_Physics_Object *GetPhysicsObject() const { return m_pxDynamicObject; }
     // match: 0x01541F80
     bool IsIgnoredForSurfaceReorientation() const { return m_bIgnoreForSurfaceReorientation; }
     // match: 0x0158BDC0
     const Asura_Collision_Object *GetCollisionObject() const { return m_pxDynamicObject == NULL ? NULL : m_pxDynamicObject->GetCollisionObject(); }
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     virtual void SendDamageMessageToClient(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x0C
+    // match: 0x01440390
+    Asura_Physics_Object *GetPhysicsObject() const { return m_pxDynamicObject; }
 
     // match: 0x015C4310
     bool HasPhysicsObject() const { return m_pxDynamicObject != NULL; }
@@ -103,8 +103,8 @@ public:
     void SetAllegianceBPHashID(const unsigned int uAllegianceBPHashID) { m_uAllegianceBPHashID = uAllegianceBPHashID; }
     // match: 0x0144AA60
     unsigned int GetAllegianceBPHashID() const { return m_uAllegianceBPHashID; }
-    // match: 0x0150EB60
-    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); }
+
+    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); } // match: 0x0150EB60
     // match: 0x0153CB80
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return NULL; } // vtable +0x2C
     // match: 0x0153CBC0
@@ -141,7 +141,6 @@ protected:
     virtual ~Sniper2_ServerEntity_PhysicalObject();
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
-    virtual void MakeDead();
 
 
 
@@ -152,6 +151,7 @@ protected:
 
     // match: 0x0153CD00
     virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage) {} // vtable +0x4C
+    virtual void MakeDead();
     // match: 0x0153CD40
     virtual void BeforeDeath(unsigned int uAttackerID) {} // vtable +0x50
     virtual void OnOutOfWorld(); // vtable +0x54

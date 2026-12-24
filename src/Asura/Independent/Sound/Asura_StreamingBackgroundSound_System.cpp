@@ -13,7 +13,7 @@
 #include "Sound/Asura_Audio_Debug.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Volume/Asura_VolumeGroup.h"
-
+#include "Sound/Asura_Phonon.h"
 // data: 0x019A0518
 const float Asura_Active_SB_Sound::fAASBS_MAX_VOLUME_DELTA = 0.33f;
 
@@ -949,7 +949,7 @@ void Asura_StreamingBackgroundSound_System::HandleMessage(const Asura_Message *p
                 pxSound->m_uFlags &= ~pxData->m_uFlagsToSet;
                 pxSound->m_uFlags |= pxData->m_uFlags & pxData->m_uFlagsToSet;
             }
-        } break;
+            break; }
 
     default:
 
@@ -1517,7 +1517,7 @@ void Asura_Active_SB_Sound::Update()
 
         break;
     case AASBS_STATE_KEYOFF:
-
+        {
 
         if (pxVoice->IsPreparing())
         {
@@ -1529,7 +1529,7 @@ void Asura_Active_SB_Sound::Update()
         {
             m_eState = AASBS_STATE_FINISHED;
         }
-        {
+
 
             const float fMaxDelta = Asura_Timers::GetFrameTime() * fAASBS_MAX_VOLUME_DELTA;
             if (fMaxDelta >= m_fCurrentVolume)
@@ -1549,8 +1549,8 @@ void Asura_Active_SB_Sound::Update()
 
                 m_eState = AASBS_STATE_FINISHED;
             }
+            break;
         }
-        break;
     default:
         break;
     }

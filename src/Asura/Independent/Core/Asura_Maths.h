@@ -8,14 +8,14 @@ class Asura_Matrix_3x3;
 class Asura_Ranrot;
 class Asura_RandomGenerator;
 class Asura_Quat;
-
 namespace Asura_Maths {
 static inline float Sqrt(float f);
+static inline bool IsNaN(const float fNum);
 template <typename T> inline void Sort(T &tA, T &tB);
 extern const Asura_AVector3 ZeroAVector3;
 extern const Asura_Quat IdentityQuat;
 }
-
+class Asura_Bounding_Box;
 class Asura_Vector_3 {
 public:
     Asura_Vector_3(const Asura_AVector3 &);
@@ -161,7 +161,7 @@ namespace Asura_Maths {
 
 const float Deg90 = Pi * 0.5f;
 const float Deg180 = Pi;
-const float Deg270 = Pi * 1.5f;
+const float Deg270 = Pi * 1.5f; // data: 0x01E6AC9C
 const float Deg360 = Pi * 2.0f;
 
 const float DegToRadConstant = Pi / 180.0f;
@@ -312,56 +312,56 @@ public:
     void Zero();
 };
 
-class Asura_Bounding_Box {
-public:
-    union {
-        struct {
-            float MinX;
-            float MaxX;
-            float MinY;
-            float MaxY;
-            float MinZ;
-            float MaxZ;
-        };
-        float m_fElement[6];
-    };
-    void Reset();
-    void Set(const Asura_Bounding_Box &);
-    void Set(const Asura_Vector_3 &);
-    void SetToPoint(const Asura_Vector_3 &);
-    bool IsValid() const;
-    bool IsValidAndSensiblySized() const;
-    void Grow(const float);
-    void Shrink(const float);
-    void Scale(const Asura_Vector_3 &);
-    void Scale(const float);
-    void Zero();
-    Asura_Vector_3 CalculateCentre() const;
-    Asura_Vector_3 CalculateExtents() const;
-    float GetVolume() const;
-    float GetSurfaceArea() const;
-    bool Intersects(const Asura_Bounding_Box &, const Asura_Vector_3 &) const;
-    bool Intersects(const Asura_Bounding_Box &) const;
-    bool IntersectsSphere(const Asura_Vector_3 &, const float) const;
-    bool DoesRayIntersect_NoDivisions(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
-    bool DoesRayIntersect(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
-    bool DoesRayIntersectVertDown(const Asura_Vector_3 &, float &) const;
-    bool Contains(const Asura_Bounding_Box &) const;
-    bool Contains(const Asura_Vector_3 &) const;
-    void Displace(const Asura_Vector_3 &);
-    float GetSqdMinDistFromBB(const Asura_Bounding_Box &) const;
-    float GetSqdMinDistFromPoint(const Asura_Vector_3 &) const;
-    void CalcMinVectorIntoBox(const Asura_Vector_3 &, Asura_Vector_3 &) const;
-    bool operator==(const Asura_Bounding_Box &) const;
-    bool operator!=(const Asura_Bounding_Box &) const;
-    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
-    Asura_Bounding_Box Intersection(const Asura_Bounding_Box &) const;
-    float CalculateRadius() const;
-    Asura_Vector_3 GetMax() const;
-    Asura_Vector_3 GetMin() const;
-    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
-    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 namespace Asura_Maths {
 // addr: 0x013ED220
@@ -734,7 +734,7 @@ public:
 };
 
 
-#include "Core/Asura_PlatformMaths.h"
+
 
 
 // match: 0x01188270
@@ -1142,7 +1142,6 @@ public:
     void SetBottomRight(const Asura_Vector_2 &);
     void SetDimensions(const float, const float);
     void SetDimensions(const Asura_Vector_2 &);
-    const Asura_Vector_2 GetDimension() const;
     // match: 0x00F9C0C0
     const Asura_Vector_2 GetTopLeft() const
     {
@@ -1157,6 +1156,7 @@ public:
     {
         return Asura_Vector_2(MaxX, MaxY);
     }
+    const Asura_Vector_2 GetDimension() const;
 
 
 
@@ -1246,218 +1246,212 @@ inline Asura_Vector_2 Asura_Bounding_Rectangle::CalculateCentre() const
     return Asura_Vector_2((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f);
 }
 
+class Asura_Bounding_Box {
+public:
+    union {
+        struct {
+            float MinX;
+            float MaxX;
+            float MinY;
+            float MaxY;
+            float MinZ;
+            float MaxZ;
+        };
+        float m_fElement[6];
+    };
+
+    void Reset();
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00B43500
-inline void Asura_Bounding_Box::SetToPoint(const Asura_Vector_3 &xPoint)
-{
-    MinX = MaxX = xPoint.x;
-    MinY = MaxY = xPoint.y;
-    MinZ = MaxZ = xPoint.z;
-}
-
-// match: 0x00D7EC00
-inline bool Asura_Bounding_Box::IsValid() const
-{
-
-    return MinX <= MaxX && MinY <= MaxY && MinZ <= MaxZ;
-}
-
-// match: 0x00D7EAE0
-inline bool Asura_Bounding_Box::IsValidAndSensiblySized() const
-{
-    const float fLimit = 20000.0f;
-
-
-
-
-    return IsValid() && MinX > -fLimit && MinY > -fLimit && MinZ > -fLimit && MaxX < fLimit && MaxY < fLimit && MaxZ < fLimit;
-}
-
-// match: 0x00B4FB70
-// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; the target has the literal 1299, so Grow was defined in-class at line 1294 (Asura_Bounding_Box is at line 315 in shared PCH)
-inline void Asura_Bounding_Box::Grow(const float fIncrease)
-{
-    ASURA_ASSERT(( fIncrease >= 0.0f ), "Asura_Bounding_Box::Grow - must grow by a +ve amount.");
-
-    MinX = MinX - fIncrease;
-    MinY = MinY - fIncrease;
-    MinZ = MinZ - fIncrease;
-
-    MaxX = MaxX + fIncrease;
-    MaxY = MaxY + fIncrease;
-    MaxZ = MaxZ + fIncrease;
-}
-
-
-
-// match: 0x013AA560
-// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)
-inline void Asura_Bounding_Box::Shrink(const float fDecrease)
-{
-    ASURA_ASSERT(( fDecrease >= 0.0f ), "Asura_Bounding_Box::Shrink - must shrink by a +ve amount.");
-
-    MinX = MinX + fDecrease;
-    if (MinX > MaxX) {
-
-        MinX = MaxX;
-    }
-    MinY = MinY + fDecrease;
-    if (MinY > MaxY) {
-
-        MinY = MaxY;
-    }
-    MinZ = MinZ + fDecrease;
-    if (MinZ > MaxZ) {
-
-        MinZ = MaxZ;
+    // match: 0x00B43500
+    void SetToPoint(const Asura_Vector_3 &xPoint)
+    {
+        MinX = MaxX = xPoint.x;
+        MinY = MaxY = xPoint.y;
+        MinZ = MaxZ = xPoint.z;
     }
 
-    MaxX = MaxX - fDecrease;
-    if (MinX > MaxX) {
+    // match: 0x00D7EC00
+    bool IsValid() const
+    {
 
-        MaxX = MinX;
+        return MinX <= MaxX && MinY <= MaxY && MinZ <= MaxZ;
     }
-    MaxY = MaxY - fDecrease;
-    if (MinY > MaxY) {
 
-        MaxY = MinY;
+    // match: 0x00D7EAE0
+    bool IsValidAndSensiblySized() const
+    {
+        const float fLimit = 20000.0f;
+
+
+
+
+        return IsValid() && MinX > -fLimit && MinY > -fLimit && MinZ > -fLimit && MaxX < fLimit && MaxY < fLimit && MaxZ < fLimit;
     }
-    MaxZ = MaxZ - fDecrease;
-    if (MinZ > MaxZ) {
+    // match: 0x00B4FB70
+    void Grow(const float fIncrease)
+    {
 
-        MaxZ = MinZ;
+
+
+
+        ASURA_ASSERT(( fIncrease >= 0.0f ), "Asura_Bounding_Box::Grow - must grow by a +ve amount.");
+
+        MinX = MinX - fIncrease;
+        MinY = MinY - fIncrease;
+        MinZ = MinZ - fIncrease;
+
+        MaxX = MaxX + fIncrease;
+        MaxY = MaxY + fIncrease;
+        MaxZ = MaxZ + fIncrease;
     }
-}
-// match: 0x011FF3D0
-// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; the target has the constant 1350 (Asura_Bounding_Box is at line 315 in shared PCH)
-inline void Asura_Bounding_Box::Scale(const float fScale)
-{
-    ASURA_ASSERT((fScale >= 0.0f), "Must scale by a +ve amount");
+    // match: 0x013AA560
+    void Shrink(const float fDecrease)
+    {
+        ASURA_ASSERT(( fDecrease >= 0.0f ), "Asura_Bounding_Box::Shrink - must shrink by a +ve amount.");
 
-    MinX *= fScale;
-    MinY *= fScale;
-    MinZ *= fScale;
+        MinX = MinX + fDecrease;
+        if (MinX > MaxX) {
 
-    MaxX *= fScale;
-    MaxY *= fScale;
-    MaxZ *= fScale;
-}
-// match: 0x00B78C70
-// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Scale in-class at line 1361 (Asura_Bounding_Box is at line 315 in shared PCH)
-inline void Asura_Bounding_Box::Scale(const Asura_Vector_3 &xScale) {
-    ASURA_ASSERT(((xScale[0] > 0.0f) && (xScale[1] > 0.0f) && (xScale[2] > 0.0f)), "Must scale by a +ve amount");
+            MinX = MaxX;
+        }
+        MinY = MinY + fDecrease;
+        if (MinY > MaxY) {
 
-    MinX *= xScale[0];
-    MinY *= xScale[1];
-    MinZ *= xScale[2];
+            MinY = MaxY;
+        }
+        MinZ = MinZ + fDecrease;
+        if (MinZ > MaxZ) {
 
-    MaxX *= xScale[0];
-    MaxY *= xScale[1];
-    MaxZ *= xScale[2];
-}
-// match: 0x00B4FCC0
-inline void Asura_Bounding_Box::Zero() { MinX = MaxX = MinY = MaxY = MinZ = MaxZ = 0.0f; }
+            MinZ = MaxZ;
+        }
 
+        MaxX = MaxX - fDecrease;
+        if (MinX > MaxX) {
 
+            MaxX = MinX;
+        }
+        MaxY = MaxY - fDecrease;
+        if (MinY > MaxY) {
 
+            MaxY = MinY;
+        }
+        MaxZ = MaxZ - fDecrease;
+        if (MinZ > MaxZ) {
 
-// match: 0x00CA7F70
-inline float Asura_Bounding_Box::GetSurfaceArea() const
-{
-    const float fLength = MaxX - MinX;
-    const float fWidth = MaxZ - MinZ;
-    const float fHeight = MaxY - MinY;
+            MaxZ = MinZ;
+        }
+    }
 
-    return (fLength * fWidth + fHeight * fWidth + fLength * fHeight) * 2.0f;
-}
+    // match: 0x011FF3D0
+    void Scale(const float fScale)
+    {
+        ASURA_ASSERT((fScale >= 0.0f), "Must scale by a +ve amount");
 
+        MinX *= fScale;
+        MinY *= fScale;
+        MinZ *= fScale;
 
+        MaxX *= fScale;
+        MaxY *= fScale;
+        MaxZ *= fScale;
+    }
+    // match: 0x00B78C70
+    void Scale(const Asura_Vector_3 &xScale)
+    {
+        ASURA_ASSERT(((xScale[0] > 0.0f) && (xScale[1] > 0.0f) && (xScale[2] > 0.0f)), "Must scale by a +ve amount");
 
+        MinX *= xScale[0];
+        MinY *= xScale[1];
+        MinZ *= xScale[2];
 
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00FCE420
-// stop: SHARED REFERENT module-local LargeFloat copy (tool gap)
-inline void Asura_Bounding_Rectangle::Reset()
-{
-
-    MinX = LargeFloat;
-    MinY = LargeFloat;
-
-    MaxX = -LargeFloat;
-    MaxY = -LargeFloat;
-}
-// match: 0x00EA3800
-inline bool Asura_Bounding_Box::operator==(const Asura_Bounding_Box &xBB) const
-{
-
-    return MinX == xBB.MinX && MinY == xBB.MinY && MinZ == xBB.MinZ && MaxX == xBB.MaxX && MaxY == xBB.MaxY && MaxZ == xBB.MaxZ;
-}
-// match: 0x00EA3790
-inline bool Asura_Bounding_Box::operator!=(const Asura_Bounding_Box &xBB) const
-{
-    return !(*this == xBB);
-}
-// match: 0x01023B10
-inline Asura_Bounding_Box Asura_Bounding_Box::Intersection(const Asura_Bounding_Box &b) const
-{
-    Asura_Bounding_Box result = b;
-    if (result.MaxX > MaxX) { result.MaxX = MaxX; }
-    if (result.MaxY > MaxY) { result.MaxY = MaxY; }
-    if (result.MaxZ > MaxZ) { result.MaxZ = MaxZ; }
-
-    if (result.MinX < MinX) { result.MinX = MinX; }
-    if (result.MinY < MinY) { result.MinY = MinY; }
-    if (result.MinZ < MinZ) { result.MinZ = MinZ; }
-
-
-
-    if (result.MinX > result.MaxX || result.MinY > result.MaxY || result.MinZ > result.MaxZ) {
-
-        result.MinX = MinX; result.MaxX = result.MinX;
-        result.MinY = MinY; result.MaxY = result.MinY;
-        result.MinZ = MinZ; result.MaxZ = result.MinZ; }
-
-    return result;
-}
-// match: 0x00B80720
-inline float Asura_Bounding_Box::CalculateRadius() const
-{
-    return CalculateExtents().Magnitude() * 0.5f;
-}
-// match: 0x00B72C40
-inline Asura_Vector_3 Asura_Bounding_Box::GetMax() const { return Asura_Vector_3(MaxX, MaxY, MaxZ); }
-// match: 0x00B72CC0
-inline Asura_Vector_3 Asura_Bounding_Box::GetMin() const { return Asura_Vector_3(MinX, MinY, MinZ); }
+        MaxX *= xScale[0];
+        MaxY *= xScale[1];
+        MaxZ *= xScale[2];
+    }
+    // match: 0x00B4FCC0
+    void Zero() { MinX = MaxX = MinY = MaxY = MinZ = MaxZ = 0.0f; }
+    void Set(const Asura_Bounding_Box &);
+    void Set(const Asura_Vector_3 &);
+    Asura_Vector_3 CalculateCentre() const;
+    Asura_Vector_3 CalculateExtents() const;
+    float GetVolume() const;
 
 
 
 
+    // match: 0x00CA7F70
+    float GetSurfaceArea() const
+    {
+        const float fLength = MaxX - MinX;
+        const float fWidth = MaxZ - MinZ;
+        const float fHeight = MaxY - MinY;
+
+        return (fLength * fWidth + fHeight * fWidth + fLength * fHeight) * 2.0f;
+    }
+    bool Intersects(const Asura_Bounding_Box &, const Asura_Vector_3 &) const;
+    bool Intersects(const Asura_Bounding_Box &) const;
+    bool IntersectsSphere(const Asura_Vector_3 &, const float) const;
+    bool DoesRayIntersect_NoDivisions(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersect(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersectVertDown(const Asura_Vector_3 &, float &) const;
+    bool Contains(const Asura_Bounding_Box &) const;
+    bool Contains(const Asura_Vector_3 &) const;
+    void Displace(const Asura_Vector_3 &);
+    float GetSqdMinDistFromBB(const Asura_Bounding_Box &) const;
+    float GetSqdMinDistFromPoint(const Asura_Vector_3 &) const;
+    void CalcMinVectorIntoBox(const Asura_Vector_3 &, Asura_Vector_3 &) const;
+    // match: 0x00EA3800
+    bool operator==(const Asura_Bounding_Box &xBB) const
+    {
+
+        return MinX == xBB.MinX && MinY == xBB.MinY && MinZ == xBB.MinZ && MaxX == xBB.MaxX && MaxY == xBB.MaxY && MaxZ == xBB.MaxZ;
+    }
+    // match: 0x00EA3790
+    bool operator!=(const Asura_Bounding_Box &xBB) const
+    {
+        return !(*this == xBB);
+    }
+    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
+
+
+
+
+    // match: 0x01023B10
+    Asura_Bounding_Box Intersection(const Asura_Bounding_Box &b) const
+    {
+        Asura_Bounding_Box result = b;
+        if (result.MaxX > MaxX) { result.MaxX = MaxX; }
+        if (result.MaxY > MaxY) { result.MaxY = MaxY; }
+        if (result.MaxZ > MaxZ) { result.MaxZ = MaxZ; }
+
+        if (result.MinX < MinX) { result.MinX = MinX; }
+        if (result.MinY < MinY) { result.MinY = MinY; }
+        if (result.MinZ < MinZ) { result.MinZ = MinZ; }
+
+
+
+        if (result.MinX > result.MaxX || result.MinY > result.MaxY || result.MinZ > result.MaxZ) {
+
+            result.MinX = MinX; result.MaxX = result.MinX;
+            result.MinY = MinY; result.MaxY = result.MinY;
+            result.MinZ = MinZ; result.MaxZ = result.MinZ; }
+
+        return result;
+    }
+
+    // match: 0x00B80720
+    float CalculateRadius() const
+    {
+        return CalculateExtents().Magnitude() * 0.5f;
+    }
+    // match: 0x00B72C40
+    Asura_Vector_3 GetMax() const { return Asura_Vector_3(MaxX, MaxY, MaxZ); }
+    // match: 0x00B72CC0
+    Asura_Vector_3 GetMin() const { return Asura_Vector_3(MinX, MinY, MinZ); }
+    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
+    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 
 
 
@@ -1470,6 +1464,12 @@ inline Asura_Vector_3 Asura_Bounding_Box::GetMin() const { return Asura_Vector_3
 
 
 
+
+
+
+};
+
+#include "Core/Asura_PlatformMaths.h"
 
 class Asura_HermiteSpline {
 public:
@@ -1871,14 +1871,14 @@ extern const Asura_IntVector_2 ZeroIntVector2;
 }
 
 
-
-
-
-
-
-
-
-
+// match: 0x00FCE420
+inline void Asura_Bounding_Rectangle::Reset()
+{
+    MinX = LargeFloat;
+    MinY = LargeFloat;
+    MaxX = -LargeFloat;
+    MaxY = -LargeFloat;
+}
 
 
 
@@ -2059,11 +2059,11 @@ inline void ResolveToPlane(const T &xPlaneNormal, const T &xVectorIn, T &xVector
 }
 
 namespace Asura_Maths {
+
 // match: 0x00B50510
 template <typename T>
 void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue,
-    const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput)
-{
+    const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput) {
     ASURA_ASSERT(0.0f <= fLerpValue && fLerpValue <= 1.0f, "CalcCatmullRomPosition - interpolation parameter out of range");
 
     if (bStraight) {
@@ -2112,58 +2112,58 @@ void CalcCatmullRomPosition(const T &xP0, const T &xP1, const T &xP2, const T &x
 
 
 
+namespace Asura_Maths {
 
+// match: 0x00DF1E70
+template <typename T>
+void CalcCatmullRomTangent(const T &xP0, const T &xP1, const T &xP2, const T &xP3, const float fLerpValue, const bool bStraightBefore, const bool bStraight, const bool bStraightAfter, T &xOutput) {
+    ASURA_ASSERT(0.0f <= fLerpValue && fLerpValue <= 1.0f, "CalcCatmullRomTangent - interpolation parameter out of range");
 
+    if (bStraight) {
 
+        xOutput = xP2 - xP1;
+        return;
+    }
 
+    const float fLerpSquared = fLerpValue * fLerpValue;
 
+    if (bStraightBefore) {
 
+        if (bStraightAfter) {
 
+            xOutput =
+                xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+                xP1 * (7.5f * fLerpSquared - 8.0f * fLerpValue + 0.5f) +
+                xP2 * (-7.5f * fLerpSquared + 7.0f * fLerpValue) +
+                xP3 * (1.5f * fLerpSquared - fLerpValue);
 
+        } else {
 
+            xOutput =
+                xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+                xP1 * (6.0f * fLerpSquared - 7.0f * fLerpValue + 0.5f) +
+                xP2 * (-6.0f * fLerpSquared + 6.0f * fLerpValue) +
+                xP3 * (1.5f * fLerpSquared - fLerpValue);
+        }
 
+    } else if (bStraightAfter) {
 
+        xOutput =
+            xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+            xP1 * (6.0f * fLerpSquared - 6.0f * fLerpValue) +
+            xP2 * (-6.0f * fLerpSquared + 5.0f * fLerpValue + 0.5f) +
+            xP3 * (1.5f * fLerpSquared - fLerpValue);
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        xOutput =
+            xP0 * (-1.5f * fLerpSquared + 2.0f * fLerpValue - 0.5f) +
+            xP1 * (4.5f * fLerpSquared - 5.0f * fLerpValue) +
+            xP2 * (-4.5f * fLerpSquared + 4.0f * fLerpValue + 0.5f) +
+            xP3 * (1.5f * fLerpSquared - fLerpValue);
+    }
+}
+}
 
 
 
@@ -2672,8 +2672,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
+
     // match: 0x00DA5E30
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
@@ -2823,6 +2823,7 @@ public:
         fMin = fProjectedCentre - fHalfExtent;
         fMax = fProjectedCentre + fHalfExtent;
     }
+    unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     // match: 0x010E6440
     // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
@@ -2855,7 +2856,6 @@ public:
         }
         xAxis = xAxis * GetOrientation();
     }
-    unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     // match: 0x00E309C0
     // Asura_OBB::Intersects
     bool Intersects(const Asura_OBB &xOtherOBB) const
@@ -2920,8 +2920,8 @@ public:
 
         return true;
     }
-
     // match: 0x013AEEB0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
@@ -2946,6 +2946,7 @@ public:
 
         return fDistanceSquared <= fSphereRadius * fSphereRadius;
     }
+    bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
 
 
 
@@ -2980,7 +2981,6 @@ public:
         xAABB.MinZ = m_xCentre.GetZ() - fWorldSpaceExtentZ;
         xAABB.MaxZ = m_xCentre.GetZ() + fWorldSpaceExtentZ;
     }
-    bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
 private:
 
 

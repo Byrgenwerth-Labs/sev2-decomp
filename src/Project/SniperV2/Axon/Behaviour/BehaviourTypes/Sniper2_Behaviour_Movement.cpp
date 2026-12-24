@@ -7,10 +7,10 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_LOS.h"
 #include "Core/Asura_Timers.h"
+#include "Debugging/Asura_DebugLineRender.h"
 #include "Core/Axon_Project_System.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Core/Sniper2_CollisionAvoidance_Controller.h"
-#include "Debugging/Asura_DebugLineRender.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
@@ -24,8 +24,8 @@ const unsigned int Sniper2_Behaviour_Movement::uCURRENT_CHUNK_VERSION = 1000;
 // data: 0x019CA344
 static const float s_fCos45 = 0.707f;
 
-// data: 0x01A3190C
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A31910
 static float dbg_fWalkDistance = 30.0f;
 // data: 0x01A31914

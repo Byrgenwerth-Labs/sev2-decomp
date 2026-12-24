@@ -16,10 +16,10 @@
 #include "Inventory/Sniper2_Inventory_Item.h"
 #include "Shakes/Asura_Shake_System.h"
 #include "Sound/Asura_Dialogue_System.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 // data: 0x01E63E08
 unsigned int Sniper2_GeneralGameSettings::s_auNewWeaponUnlocks[32];
-
 
 
 

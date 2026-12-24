@@ -7,10 +7,10 @@
 
 
 
-
 #include "Camera/Sniper2_Bullet_Camera.h"
 #include "Animation/Asura_Animation.h"
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
+#include "FSFX/Asura_FSFX_System.h"
 #include "Animation/Sniper2_Animation_ProjectData.h"
 #include "Animation/Sniper2_Animation_BodyRig.h"
 #include "Blueprint/Asura_Blueprint_System.h"
@@ -44,13 +44,13 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
 #include "Entity/PlayerInfo/Sniper2_ServerEntity_PlayerInfo.h"
-#include "FSFX/Asura_FSFX_System.h"
 #include "Interface/Asura_CommandConsole.h"
 #include "Inventory/Sniper2_AmmoStore.h"
 #include "Network/Sniper2_Player.h"
 #include "Rewards/Sniper2_Rewards_System.h"
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Sound/Asura_Sound_Event_System.h"
+// data: 0x01A0BEFC
 const float fSNIPER2_BULLETCAM_MIN_TIMESCALE = 1.0e-5f;
 // data: 0x01E68210
 static bool dvs_bProjectRenderPFXEnabled = false;
@@ -70,7 +70,7 @@ static bool dvs_bUseForcedSequence = false;
 static float dbg_fBulletCamRotationAngle = Pi * 2.0f;
 // data: 0x01E6823C
 Asura_Plane Sniper2_Bullet_Camera::s_xVictimPlane;
-Asura_Plane Sniper2_Bullet_Camera::s_xCameraPlane;
+Asura_Plane Sniper2_Bullet_Camera::s_xCameraPlane; // data: 0x01E6824C
 // data: 0x01A3A164
 float Sniper2_Bullet_Camera::s_fBulletCamTimeScale = 1.0f;
 // data: 0x01A3A168
@@ -522,9 +522,9 @@ void Sniper2_Bullet_Camera::TriggerVictimExit(unsigned int uPathIndex)
         PlayExitWoundSound();
     }
 }
+
 // match: 0x01770210
-void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffectIndex)
-{
+void Sniper2_Bullet_Camera::TriggerExternalDamageEffects(unsigned int uMaxEffectIndex) {
     if (uMaxEffectIndex >= m_uNextExpectedVictimEffect)
 
     {
@@ -1522,8 +1522,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
     }
 }
 // match: 0x01774000
-void Sniper2_Bullet_Camera::Shutdown(bool bCompletedSuccessfully)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Bullet_Camera::Shutdown(bool bCompletedSuccessfully) {
     if (bCompletedSuccessfully && Sniper2_Settings::GetIsServer())
 
     {
@@ -3120,8 +3120,8 @@ void Sniper2_Bullet_Camera::FindBodyPartsToDamage(const Asura_AVector3 &xRayOrig
         }
     }
 }
+
 // match: 0x0177A7B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Bullet_Camera::FillDamagedBodyPartOBB(Asura_OBB &xOBB, const Asura_Blueprint &xBP, const Sniper2_ClientEntity_PhysicalObject &xVictim) const
 {
     Asura_AVector3 xOBBExtents = Asura_Maths::ZeroAVector3;

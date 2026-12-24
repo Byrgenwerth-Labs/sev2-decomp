@@ -2,6 +2,13 @@
 
 #include "FSFX/Asura_FSFX_Component.h"
 #include "Core/Asura_String.h"
+// guess: Sniper2_FSFX_Type: its values are the types of the two classes below; its type record stands among those of a unit that reads this header
+// pdbx: 0xB2F6, 4 bytes
+enum Sniper2_FSFX_Type {
+    SNIPER2_FSFX_DISPLACEMENT_MAP = 1000,
+    SNIPER2_FSFX_USE_STENCIL = 1001,
+};
+
 // vtable: 0x019FB150
 class Sniper2_FSFX_Component_UseStencil : public Asura_FSFX_Component {
 public:
@@ -10,7 +17,7 @@ public:
     virtual void Platform_Render(const float fIntensity);
 
     // match: 0x016749D0
-    static Asura_FSFX_Component::Type GetTypeID() { return static_cast<Asura_FSFX_Component::Type>(FSFX_FIRST_PROJECT_SPECIFIC + 1); }
+    static Asura_FSFX_Component::Type GetTypeID() { return static_cast<Asura_FSFX_Component::Type>(SNIPER2_FSFX_USE_STENCIL); }
     // match: 0x01674980
     virtual Asura_FSFX_Component::Type GetType() { return GetTypeID(); }
 
@@ -42,7 +49,7 @@ public:
     virtual void Platform_Render(const float fIntensity);
 
     // match: 0x01675080
-    static Asura_FSFX_Component::Type GetTypeID() { return FSFX_FIRST_PROJECT_SPECIFIC; }
+    static Asura_FSFX_Component::Type GetTypeID() { return static_cast<Asura_FSFX_Component::Type>(SNIPER2_FSFX_DISPLACEMENT_MAP); }
     // match: 0x01675030
     virtual Asura_FSFX_Component::Type GetType() { return GetTypeID(); }
 

@@ -5,6 +5,13 @@
 class Sniper2_GUIMenu_MessageBox_Quickmatch : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Quickmatch();
+
+
+
+
+
+    // match: 0x017BEE70
+    virtual ~Sniper2_GUIMenu_MessageBox_Quickmatch() {}
     // match: 0x016684E0
     static Sniper2_GUIMenu_MessageBox_Quickmatch &GetInstance() { return s_xQuickmatchMsgBox; }
 protected:
@@ -16,13 +23,6 @@ protected:
     virtual bool ShouldOpen();
     static Sniper2_GUIMenu_MessageBox_Quickmatch s_xQuickmatchMsgBox;
 public:
-
-
-
-
-
-    // match: 0x017BEE70
-    virtual ~Sniper2_GUIMenu_MessageBox_Quickmatch() {}
 };
 
 // guess: Sniper2_Lobby_SearchSpace_Union: read by 1 modules; narrowest common header (4 readers)

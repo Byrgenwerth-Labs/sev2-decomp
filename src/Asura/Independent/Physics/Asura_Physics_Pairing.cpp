@@ -1,9 +1,9 @@
 #include "Physics/Asura_Physics_Pairing.h"
+#include "Physics/Asura_Physics_Island.h"
 #include "Physics/Asura_Physics.h"
 #include "Physics/Asura_Physics_CCD.h"
 #include "Physics/Asura_Physics_CollisionFX_Report.h"
 #include "Physics/Asura_Physics_CollisionMesh.h"
-#include "Physics/Asura_Physics_Island.h"
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Physics/Asura_Physics_RigidBodyDefinition.h"
 #include "Physics/Asura_Physics_Solver.h"
@@ -273,36 +273,36 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(unsigned int uNumberOfCo
         xContact.m_xRelA = pxContactsOnA[u] - m_pxInstanceA->m_xBodyState.m_xCentreOfMass;
         xContact.m_xRelB = pxContactsOnB[u] - m_pxInstanceB->m_xBodyState.m_xCentreOfMass;
 
-
-        Asura_AVector3 xDenomA = xContact.m_xRelA ^ xAxis;
-        Asura_AVector3 xDenomB = xContact.m_xRelB ^ xAxis;
-
-        xDenomA = xDenomA * xInvInertiaTensorA;
-        xDenomB = xDenomB * xInvInertiaTensorB;
-
-        Asura_AVector3 xDenom = (xDenomA ^ xContact.m_xRelA) + (xDenomB ^ xContact.m_xRelB);
-
-        xContact.m_fInvNormalDenom = (m_pxInstanceA->GetInvMass(true) + m_pxInstanceB->GetInvMass(true)) + (xDenom * xAxis);
-
-        if (xContact.m_fInvNormalDenom != 0.0f)
         {
-            xContact.m_fInvNormalDenom = 1.0f / xContact.m_fInvNormalDenom;
+            Asura_AVector3 xDenomA = xContact.m_xRelA ^ xAxis;
+            Asura_AVector3 xDenomB = xContact.m_xRelB ^ xAxis;
+
+            xDenomA = xDenomA * xInvInertiaTensorA;
+            xDenomB = xDenomB * xInvInertiaTensorB;
+
+            Asura_AVector3 xDenom = (xDenomA ^ xContact.m_xRelA) + (xDenomB ^ xContact.m_xRelB);
+
+            xContact.m_fInvNormalDenom = (m_pxInstanceA->GetInvMass(true) + m_pxInstanceB->GetInvMass(true)) + (xDenom * xAxis);
+
+            if (xContact.m_fInvNormalDenom != 0.0f)
+            {
+                xContact.m_fInvNormalDenom = 1.0f / xContact.m_fInvNormalDenom;
+            }
+
+
+
+
         }
-
-
-
-
-
         Asura_AVector3 xRelVelocity;
+        {
+            Asura_AVector3 xVelB;
 
-        Asura_AVector3 xVelB;
+            m_pxInstanceA->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelA, xRelVelocity);
+            m_pxInstanceB->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelB, xVelB);
 
-        m_pxInstanceA->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelA, xRelVelocity);
-        m_pxInstanceB->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelB, xVelB);
+            xRelVelocity -= xVelB;
 
-        xRelVelocity -= xVelB;
-
-
+        }
         float fNormalVelocity = xRelVelocity * xAxis;
 
 
@@ -353,34 +353,34 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(unsigned int uNumberOfCo
 
 
             Asura_AVector3 xRelVelocity;
+            {
+                Asura_AVector3 xVelB;
 
-            Asura_AVector3 xVelB;
+                m_pxInstanceA->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelA, xRelVelocity);
+                m_pxInstanceB->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelB, xVelB);
 
-            m_pxInstanceA->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelA, xRelVelocity);
-            m_pxInstanceB->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelB, xVelB);
-
-            xRelVelocity -= xVelB;
-
+                xRelVelocity -= xVelB;
+            }
             float fNormalVelocity = xRelVelocity * xAxis;
 
-
-            float fNumerator = xContact.m_fRequiredNormalSpeed - fNormalVelocity;
-
-
-
-            bSatisfied = false;
-
-            float fNormalImpulse = fNumerator * xContact.m_fInvNormalDenom;
-
-            Asura_AVector3 xImpulse = xAxis * fNormalImpulse;
-
-            m_pxInstanceA->ApplyImpulseAtRelativePosition(xContact.m_xRelA, xImpulse);
-
-            xImpulse = -xImpulse;
-
-            m_pxInstanceB->ApplyImpulseAtRelativePosition(xContact.m_xRelB, xImpulse);
+            {
+                float fNumerator = xContact.m_fRequiredNormalSpeed - fNormalVelocity;
 
 
+                    {
+                    bSatisfied = false;
+
+                    float fNormalImpulse = fNumerator * xContact.m_fInvNormalDenom;
+
+                    Asura_AVector3 xImpulse = xAxis * fNormalImpulse;
+
+                    m_pxInstanceA->ApplyImpulseAtRelativePosition(xContact.m_xRelA, xImpulse);
+
+                    xImpulse = -xImpulse;
+
+                    m_pxInstanceB->ApplyImpulseAtRelativePosition(xContact.m_xRelB, xImpulse);
+                    }
+            }
         }
 
         if (bSatisfied) break;
@@ -416,16 +416,16 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(unsigned int uNumberOfCo
         Asura_AVector3 xRelB = xCentreB - m_pxInstanceB->m_xBodyState.m_xCentreOfMass;
 
         Asura_AVector3 xRelVelocity;
+        {
+            Asura_AVector3 xVelB;
 
-        Asura_AVector3 xVelB;
+            m_pxInstanceA->CalculateVelocityOfRelativePointOnBody(xRelA, xRelVelocity);
+            m_pxInstanceB->CalculateVelocityOfRelativePointOnBody(xRelB, xVelB);
 
-        m_pxInstanceA->CalculateVelocityOfRelativePointOnBody(xRelA, xRelVelocity);
-        m_pxInstanceB->CalculateVelocityOfRelativePointOnBody(xRelB, xVelB);
-
-        xRelVelocity -= xVelB;
+            xRelVelocity -= xVelB;
 
 
-
+        }
         float fNormalVelocity = xRelVelocity * xAxis;
 
         Asura_AVector3 xTangent = xRelVelocity - (xAxis * fNormalVelocity);
@@ -433,34 +433,32 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(unsigned int uNumberOfCo
 
 
 
+        {
+            Asura_AVector3 xDenomA = xRelA ^ xTangent;
+            Asura_AVector3 xDenomB = xRelB ^ xTangent;
 
-        Asura_AVector3 xDenomA = xRelA ^ xTangent;
-        Asura_AVector3 xDenomB = xRelB ^ xTangent;
+            xDenomA = xDenomA * xInvInertiaTensorA;
+            xDenomB = xDenomB * xInvInertiaTensorB;
 
-        xDenomA = xDenomA * xInvInertiaTensorA;
-        xDenomB = xDenomB * xInvInertiaTensorB;
+            Asura_AVector3 xDenom = (xDenomA ^ xRelA) + (xDenomB ^ xRelB);
 
-        Asura_AVector3 xDenom = (xDenomA ^ xRelA) + (xDenomB ^ xRelB);
+            float fDenominator = (m_pxInstanceA->GetInvMass(true) + m_pxInstanceB->GetInvMass(true)) + (xDenom * xTangent);
 
-        float fDenominator = (m_pxInstanceA->GetInvMass(true) + m_pxInstanceB->GetInvMass(true)) + (xDenom * xTangent);
+            float fFrictionImpulse = fTangentialSpeed / fDenominator;
 
-        float fFrictionImpulse = fTangentialSpeed / fDenominator;
+            fFrictionImpulse = Asura_Maths::Min<float>(fFrictionImpulse, Asura_Maths::Abs(fFrictionNormalImpulse) * fFriction);
 
-        fFrictionImpulse = Asura_Maths::Min<float>(fFrictionImpulse, Asura_Maths::Abs(fFrictionNormalImpulse) * fFriction);
+            Asura_AVector3 xImpulse = (-xTangent) * fFrictionImpulse;
 
-        Asura_AVector3 xImpulse = (-xTangent) * fFrictionImpulse;
+            m_pxInstanceA->ApplyImpulseAtRelativePosition(xRelA, xImpulse);
 
-        m_pxInstanceA->ApplyImpulseAtRelativePosition(xRelA, xImpulse);
+            xImpulse = -xImpulse;
 
-        xImpulse = -xImpulse;
+            m_pxInstanceB->ApplyImpulseAtRelativePosition(xRelB, xImpulse);
 
-        m_pxInstanceB->ApplyImpulseAtRelativePosition(xRelB, xImpulse);
-
-        m_pxInstanceA->m_xBodyState.m_xAngularVelocity = m_pxInstanceA->m_xBodyState.m_xAngularVelocity - (xAxis * (((m_pxInstanceA->m_xBodyState.m_xAngularVelocity * xAxis) * fFriction) * 0.05f));
-        m_pxInstanceB->m_xBodyState.m_xAngularVelocity = m_pxInstanceB->m_xBodyState.m_xAngularVelocity - (xAxis * (((m_pxInstanceB->m_xBodyState.m_xAngularVelocity * xAxis) * fFriction) * 0.05f));
-    }
-
-
+            m_pxInstanceA->m_xBodyState.m_xAngularVelocity = m_pxInstanceA->m_xBodyState.m_xAngularVelocity - (xAxis * (((m_pxInstanceA->m_xBodyState.m_xAngularVelocity * xAxis) * fFriction) * 0.05f));
+            m_pxInstanceB->m_xBodyState.m_xAngularVelocity = m_pxInstanceB->m_xBodyState.m_xAngularVelocity - (xAxis * (((m_pxInstanceB->m_xBodyState.m_xAngularVelocity * xAxis) * fFriction) * 0.05f));
+        }
 
 
 
@@ -483,6 +481,8 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(unsigned int uNumberOfCo
 
 
 
+
+        }
 }
 // match: 0x011052B0
 // stop: SSE-aligned frame $T temp-slot layout diff (exact 2392 bytes)
@@ -512,22 +512,22 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(Asura_Physics_RigidBodyI
 
         xContact.m_xRelA = pxContactsOnA[u] - m_pxDynamicInstance->m_xBodyState.m_xCentreOfMass;
 
-
-        Asura_AVector3 xDenomA = xContact.m_xRelA ^ xAxis;
-
-        xDenomA = xDenomA * xInvInertiaTensorA;
-
-        Asura_AVector3 xDenom = xDenomA ^ xContact.m_xRelA;
-
-        xContact.m_fInvNormalDenom = m_pxDynamicInstance->GetInvMass(true) + (xDenom * xAxis);
-
-        if (xContact.m_fInvNormalDenom != 0.0f)
         {
-            xContact.m_fInvNormalDenom = 1.0f / xContact.m_fInvNormalDenom;
+            Asura_AVector3 xDenomA = xContact.m_xRelA ^ xAxis;
+
+            xDenomA = xDenomA * xInvInertiaTensorA;
+
+            Asura_AVector3 xDenom = xDenomA ^ xContact.m_xRelA;
+
+            xContact.m_fInvNormalDenom = m_pxDynamicInstance->GetInvMass(true) + (xDenom * xAxis);
+
+            if (xContact.m_fInvNormalDenom != 0.0f)
+            {
+                xContact.m_fInvNormalDenom = 1.0f / xContact.m_fInvNormalDenom;
+            }
+
+
         }
-
-
-
         Asura_AVector3 xRelVelocity;
 
         m_pxDynamicInstance->CalculateVelocityOfRelativePointOnBody(xContact.m_xRelA, xRelVelocity);
@@ -585,22 +585,22 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(Asura_Physics_RigidBodyI
 
             float fNormalVelocity = xRelVelocity * xAxis;
 
-
-            float fNumerator = xContact.m_fRequiredNormalSpeed - fNormalVelocity;
-
-
-
-            bSatisfied = false;
-
-            float fNormalImpulse = fNumerator * xContact.m_fInvNormalDenom;
-
-            Asura_AVector3 xImpulse = xAxis * fNormalImpulse;
-
-            m_pxDynamicInstance->ApplyImpulseAtRelativePosition(xContact.m_xRelA, xImpulse);
+            {
+                float fNumerator = xContact.m_fRequiredNormalSpeed - fNormalVelocity;
 
 
+                    {
+                    bSatisfied = false;
+
+                    float fNormalImpulse = fNumerator * xContact.m_fInvNormalDenom;
+
+                    Asura_AVector3 xImpulse = xAxis * fNormalImpulse;
+
+                    m_pxDynamicInstance->ApplyImpulseAtRelativePosition(xContact.m_xRelA, xImpulse);
 
 
+                    }
+            }
         }
 
         if (bSatisfied) break;
@@ -637,31 +637,31 @@ void Asura_Physics_Pairing::CalculateCollisionResponses(Asura_Physics_RigidBodyI
 
 
 
+        {
+            Asura_AVector3 xDenomA = xRelA ^ xTangent;
 
-        Asura_AVector3 xDenomA = xRelA ^ xTangent;
+            xDenomA = xDenomA * xInvInertiaTensorA;
 
-        xDenomA = xDenomA * xInvInertiaTensorA;
+            Asura_AVector3 xDenom = xDenomA ^ xRelA;
 
-        Asura_AVector3 xDenom = xDenomA ^ xRelA;
+            float fDenominator = m_pxDynamicInstance->GetInvMass(true) + (xDenom * xTangent);
 
-        float fDenominator = m_pxDynamicInstance->GetInvMass(true) + (xDenom * xTangent);
+            float fFrictionImpulse = fTangentialSpeed / fDenominator;
 
-        float fFrictionImpulse = fTangentialSpeed / fDenominator;
+            fFrictionImpulse = Asura_Maths::Min<float>(fFrictionImpulse, Asura_Maths::Abs(fFrictionNormalImpulse) * fFriction);
 
-        fFrictionImpulse = Asura_Maths::Min<float>(fFrictionImpulse, Asura_Maths::Abs(fFrictionNormalImpulse) * fFriction);
+            Asura_AVector3 xImpulse = (-xTangent) * fFrictionImpulse;
 
-        Asura_AVector3 xImpulse = (-xTangent) * fFrictionImpulse;
-
-        m_pxDynamicInstance->ApplyImpulseAtRelativePosition(xRelA, xImpulse);
-
-
-        m_pxDynamicInstance->m_xBodyState.m_xAngularVelocity = m_pxDynamicInstance->m_xBodyState.m_xAngularVelocity - (xAxis * (((m_pxDynamicInstance->m_xBodyState.m_xAngularVelocity * xAxis) * fFriction) * 0.05f));
-    }
+            m_pxDynamicInstance->ApplyImpulseAtRelativePosition(xRelA, xImpulse);
 
 
+            m_pxDynamicInstance->m_xBodyState.m_xAngularVelocity = m_pxDynamicInstance->m_xBodyState.m_xAngularVelocity - (xAxis * (((m_pxDynamicInstance->m_xBodyState.m_xAngularVelocity * xAxis) * fFriction) * 0.05f));
+        }
 
 
 
+
+        }
 }
 // match: 0x01105E60
 bool Asura_Physics_Pairing::FindContactPoints_SweptOBBs2() {
@@ -1025,16 +1025,16 @@ bool Asura_Physics_Pairing::FindContactPoints_MPR_Concave(Asura_Physics_RigidBod
                 fPenetration = 0.001f;
             }
 
+            {
+                Asura_AVector3 axContactPointsForPrimitive[10];
+                Asura_AVector3 axContactPointsForTri[10];
 
-            Asura_AVector3 axContactPointsForPrimitive[10];
-            Asura_AVector3 axContactPointsForTri[10];
 
+                unsigned int uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(axContactPointsForPrimitive, axContactPointsForTri, pxPrimitiveInstance, xImpactTri, -xAxis);
 
-            unsigned int uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(axContactPointsForPrimitive, axContactPointsForTri, pxPrimitiveInstance, xImpactTri, -xAxis);
-
-            AddContactsToSolver(pxPolygonInstance, pxPrimitiveInstance, axContactPointsForTri, axContactPointsForPrimitive, uNumberOfContactPoints, xAxis, fPenetration);
+                AddContactsToSolver(pxPolygonInstance, pxPrimitiveInstance, axContactPointsForTri, axContactPointsForPrimitive, uNumberOfContactPoints, xAxis, fPenetration);
+            }
         }
-
     }
     {
 
@@ -1217,33 +1217,33 @@ bool Asura_Physics_Pairing::FindContactPoints_MPR() {
         fPenetration = 0.0f;
     }
 
-
-    bool bIntersect = IntersectionTest(m_pxInstanceA, m_pxInstanceB, xAxis, fPenetration);
-
-    if (bIntersect)
     {
+        bool bIntersect = IntersectionTest(m_pxInstanceA, m_pxInstanceB, xAxis, fPenetration);
 
-
-
-        fPenetration = -fPenetration;
-        const float fScaledDistance = (fPenetration + fASURA_PHYSICS_PAIRING_EXTRA_SEPARATION) * m_fMassCoefficient;
-
-        if (bShouldResolveCollision && m_pxInstanceA->IsActor())
+        if (bIntersect)
         {
-            const float fDistanceA = Asura_Maths::Min<float>(m_pxInstanceA->GetInvMass(true) * fScaledDistance, m_pxInstanceA->GetDefinition()->GetMinimumRadius() * 0.9f);
-            m_pxInstanceA->m_xBodyState.m_xCentreOfMass += xAxis * fDistanceA;
+
+
+
+            fPenetration = -fPenetration;
+            const float fScaledDistance = (fPenetration + fASURA_PHYSICS_PAIRING_EXTRA_SEPARATION) * m_fMassCoefficient;
+
+            if (bShouldResolveCollision && m_pxInstanceA->IsActor())
+            {
+                const float fDistanceA = Asura_Maths::Min<float>(m_pxInstanceA->GetInvMass(true) * fScaledDistance, m_pxInstanceA->GetDefinition()->GetMinimumRadius() * 0.9f);
+                m_pxInstanceA->m_xBodyState.m_xCentreOfMass += xAxis * fDistanceA;
+            }
+            if (bShouldResolveCollision && m_pxInstanceB->IsActor())
+            {
+                const float fDistanceB = Asura_Maths::Min<float>(m_pxInstanceB->GetInvMass(true) * fScaledDistance, m_pxInstanceB->GetDefinition()->GetMinimumRadius() * 0.9f);
+                m_pxInstanceB->m_xBodyState.m_xCentreOfMass += (-xAxis) * fDistanceB;
+            }
         }
-        if (bShouldResolveCollision && m_pxInstanceB->IsActor())
-        {
-            const float fDistanceB = Asura_Maths::Min<float>(m_pxInstanceB->GetInvMass(true) * fScaledDistance, m_pxInstanceB->GetDefinition()->GetMinimumRadius() * 0.9f);
-            m_pxInstanceB->m_xBodyState.m_xCentreOfMass += (-xAxis) * fDistanceB;
-        }
+
+
+        if (!bIntersect && !bSweptIntersect) return false;
+
     }
-
-
-    if (!bIntersect && !bSweptIntersect) return false;
-
-
 
     Asura_AVector3 axContactPointsForA[10];
     Asura_AVector3 axContactPointsForB[10];
@@ -1743,12 +1743,12 @@ bool Asura_Physics_Pairing::FindContactPoints_SweptOBBVsSweptSphere(Asura_Physic
 
     if (bCollisionOccurred)
     {
+        {
+            Asura_AVector3 xRelA = xAxis * fSphereRadius;
+            Asura_AVector3 xRelB = (pxSphereInstance->m_xBodyState.m_xCentreOfMass + xAxis * (fSphereRadius - fPenetration)) - pxOBBInstance->m_xBodyState.m_xCentreOfMass;
 
-        Asura_AVector3 xRelA = xAxis * fSphereRadius;
-        Asura_AVector3 xRelB = (pxSphereInstance->m_xBodyState.m_xCentreOfMass + xAxis * (fSphereRadius - fPenetration)) - pxOBBInstance->m_xBodyState.m_xCentreOfMass;
-
-        m_pxSolver->AddPairingContact(pxSphereInstance, xRelA, pxOBBInstance, xRelB, -xAxis, fPenetration);
-
+            m_pxSolver->AddPairingContact(pxSphereInstance, xRelA, pxOBBInstance, xRelB, -xAxis, fPenetration);
+        }
 
         if (m_pxInstanceA == pxOBBInstance)
         {

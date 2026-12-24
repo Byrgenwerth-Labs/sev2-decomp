@@ -55,13 +55,13 @@ void Asura_GUIMenu_FMV_System::Reset()
 void Asura_GUIMenu_FMV_System::Shutdown()
 {
     Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxElement;
-    Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxCurrentElement;
-    Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData;
+
+
     pxElement = Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Front();
     while (pxElement != NULL) {
-        pxCurrentElement = pxElement;
+        Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxCurrentElement = pxElement;
         pxElement = pxElement->Next();
-        pxData = pxCurrentElement->Data();
+        Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData = pxCurrentElement->Data();
         Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Remove(pxCurrentElement);
         if (pxData->m_pxVideoToTexture != NULL) {
             pxData->m_pxVideoToTexture->Destroy(true);
@@ -76,10 +76,10 @@ void Asura_GUIMenu_FMV_System::Shutdown()
 void Asura_GUIMenu_FMV_System::Update()
 {
     Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxElement;
-    Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData;
+
     pxElement = Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Front();
     for (; pxElement != NULL; pxElement = pxElement->Next()) {
-        pxData = pxElement->Data();
+        Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData = pxElement->Data();
         if (pxData->m_pxVideoToTexture != NULL) {
             if (pxData->m_pxVideoToTexture->GetPlayerState() == Asura_VideoToTexture::PLAYER_STATE_FILE_OPENED) {
                 pxData->m_pxVideoToTexture->Play();
@@ -118,8 +118,8 @@ void Asura_GUIMenu_FMV_System::Update()
 
 
 
+
 // match: 0x00F82700
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 int Asura_GUIMenu_FMV_System::RegisterFMV(Asura_String xFilename, int iTextureRTIndex, unsigned int uSoundTrackIndex, bool bPlaySound, bool bLoop, bool bAlpha)
 {
     unsigned int uFlags = 0u;
@@ -207,10 +207,10 @@ void Asura_GUIMenu_FMV_System::DeregisterFMV(int &iHandle)
 Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *Asura_GUIMenu_FMV_System::FindFMV(int iHandle)
 {
     Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxElement;
-    Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData;
+
     pxElement = Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Front();
     for (; pxElement != NULL; pxElement = pxElement->Next()) {
-        pxData = pxElement->Data();
+        Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData = pxElement->Data();
         if (pxData->m_iHandle == iHandle) {
             return pxData;
         }
@@ -223,10 +223,10 @@ Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *Asura_GUIMenu_FMV_System::FindFMV(i
 void Asura_GUIMenu_FMV_System::DeleteFMV(int iHandle)
 {
     Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxElement;
-    Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData;
+
     pxElement = Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Front();
     for (; pxElement != NULL; pxElement = pxElement->Next()) {
-        pxData = pxElement->Data();
+        Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData = pxElement->Data();
         if (pxData->m_iHandle == iHandle) {
             Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Remove(pxElement);
             if (pxData->m_pxVideoToTexture != NULL) {
@@ -431,10 +431,10 @@ void Asura_GUIMenu_FMV_System::Stop(int iHandle)
 void Asura_GUIMenu_FMV_System::StopAllForced()
 {
     Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxElement;
-    Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData;
+
     pxElement = Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Front();
     for (; pxElement != NULL; pxElement = pxElement->Next()) {
-        pxData = pxElement->Data();
+        Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData = pxElement->Data();
         if (pxData->m_pxVideoToTexture != NULL) {
             pxData->m_iPlayCount = 0;
             Asura_GUIMenu_FMV_System::s_uNumMoviesPlaying = Asura_GUIMenu_FMV_System::s_uNumMoviesPlaying - 1;
@@ -488,13 +488,13 @@ void Asura_GUIMenu_FMV_System::HeartBeat(int iHandle)
 unsigned int Asura_GUIMenu_FMV_System::DebugOutput(unsigned int uCol, unsigned int uRow)
 {
     Asura_ListElt<Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *> *pxElement;
-    Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData;
+
     Asura_DebugText::AddTextBlock(uCol, uRow++, 0xFFFFFFFFu, 0, "FMV");
     Asura_DebugText::AddTextBlock(uCol, uRow++, 0xFFFFFFFFu, 0, "                               Texture Reg   Play  Heart  Frame");
     Asura_DebugText::AddTextBlock(uCol, uRow++, 0xFFFFFFFFu, 0, "FMV Name                       Index   Count Count Beat   Started Playing");
     pxElement = Asura_GUIMenu_FMV_System::s_xRegisteredFMV.Front();
     for (; pxElement != NULL; pxElement = pxElement->Next()) {
-        pxData = pxElement->Data();
+        Asura_GUIMenu_FMV_System::Asura_GUIMenu_FMV *pxData = pxElement->Data();
         if (pxData->m_pxVideoToTexture != NULL) {
             Asura_DebugText::AddTextBlock(uCol, uRow, 0xFF00FF00, 0, "%-30s %-7d %-5d %-5d %-6d %-7d (Yes)", pxData->m_xFilename.GetString(), pxData->m_iTextureRTIndex, pxData->m_iRegisterCount, pxData->m_iPlayCount, pxData->m_uHeartBeatFrameNum, pxData->m_uFrameNumStarted);
         } else {

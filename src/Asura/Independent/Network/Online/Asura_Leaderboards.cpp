@@ -79,7 +79,7 @@ Asura_Leaderboard_System::~Asura_Leaderboard_System()
 // Asura_Leaderboard_System::AddConsoleCmdsAndVars
 void Asura_Leaderboard_System::AddConsoleCmdsAndVars()
 {
-    unsigned int u;
+
     if (!Asura_CommandConsole::CmdExists(L"Network.Leaderboards.Init")) {
         Asura_CommandConsole::AddCmd(L"Network.Leaderboards.Init", Asura_Leaderboard_System::Initialise);
         Asura_CommandConsole::AddCmd(L"Network.Leaderboards.Update", Asura_Leaderboard_System::Update);
@@ -125,8 +125,8 @@ void Asura_Leaderboard_System::AddConsoleCmdsAndVars()
 
 
 
-    u = 0u;
-    for (; u < Asura_Leaderboard_System::Project_GetNumLeaderboards(); u = u + 1) {
+
+    for (unsigned int u = 0u; u < Asura_Leaderboard_System::Project_GetNumLeaderboards(); ++u) {
 
 
 
@@ -717,9 +717,9 @@ void Asura_Leaderboard::PageUp()
         const unsigned int uNumPagesInMemory = 100 / uRowsPerPage;
         const unsigned int uNumPagesPreFetch = (uNumPagesInMemory >= 2u) ? (uNumPagesInMemory - 2u) : 0u;
         SetViewPosition(uCurViewPosition - uRowsPerPage, uNumPagesPreFetch * uRowsPerPage);
-        return;
     }
-    if (!IsOnFirstPage()) {
+
+    else if (!IsOnFirstPage()) {
         SetViewPosition(0u, 0u);
     }
 }

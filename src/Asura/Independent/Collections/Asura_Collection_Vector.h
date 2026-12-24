@@ -39,7 +39,7 @@ public:
     typedef Asura_Iterator_RandomAccess<THIS_CLASS> Iterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> SaveIterator;
-    typedef typename Asura_Collection_Vector_Param<T>::Type ParamType;
+
 
     Asura_Collection_Vector(const Asura_Collection_Vector<T> &xOther);
     Asura_Collection_Vector(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = 0);
@@ -50,22 +50,22 @@ public:
 
     bool Reserve(const unsigned int uCapacity);
     void Release();
-    bool PushBack(ParamType xData);
-    bool PushFront(ParamType xData);
-    bool Insert(ParamType xData);
-    bool Insert(Iterator &xIterator, ParamType xData);
-    bool InsertIndex(const unsigned int uIndex, ParamType xData);
-    Iterator InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData);
+    bool PushBack(typename Asura_Collection_Vector_Param<T>::Type xData);
+    bool PushFront(typename Asura_Collection_Vector_Param<T>::Type xData);
+    bool Insert(typename Asura_Collection_Vector_Param<T>::Type xData);
+    bool Insert(Iterator &xIterator, typename Asura_Collection_Vector_Param<T>::Type xData);
+    bool InsertIndex(const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData);
+    Iterator InsertIndexReturningIterator(const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData);
     bool Erase(Iterator &xIterator);
     bool EraseIndex(const unsigned int uIndex);
     void Clear();
     bool PopBack();
     bool PopFront();
-    Iterator FindIterator(ParamType xTarget);
-    ConstIterator FindIterator(ParamType xTarget) const;
-    bool FindAndErase(ParamType xData);
-    Iterator InsertReturningIterator(ParamType xData);
-    Iterator Assign(const unsigned int uSize, ParamType xData);
+    Iterator FindIterator(typename Asura_Collection_Vector_Param<T>::Type xTarget);
+    ConstIterator FindIterator(typename Asura_Collection_Vector_Param<T>::Type xTarget) const;
+    bool FindAndErase(typename Asura_Collection_Vector_Param<T>::Type xData);
+    Iterator InsertReturningIterator(typename Asura_Collection_Vector_Param<T>::Type xData);
+    Iterator Assign(const unsigned int uSize, typename Asura_Collection_Vector_Param<T>::Type xData);
 
 
 
@@ -204,8 +204,8 @@ public:
     const T *GetFront() const { return (m_uSize == 0) ? NULL : m_pxData; }
     // match: 0x00C97EC0
     T *GetFront() { return (m_uSize == 0) ? NULL : m_pxData; }
-    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const;
-    bool Contains(ParamType xTarget) const;
+    bool FindIndex(typename Asura_Collection_Vector_Param<T>::Type xTarget, unsigned int &uIndex) const;
+    bool Contains(typename Asura_Collection_Vector_Param<T>::Type xTarget) const;
     // match: 0x00D227F0
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22850
@@ -219,8 +219,8 @@ private:
 
     T *Allocate(const unsigned int uCapacity);
     void Deallocate(T *&pxDataArray);
-    T *InsertIndexReturningData(const unsigned int uIndex, ParamType xData);
-    static T *ElementConstructor(T *pxArray, const unsigned int uIndex, ParamType xData);
+    T *InsertIndexReturningData(const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData);
+    static T *ElementConstructor(T *pxArray, const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData);
     static T *ElementDestructor(T *pxArray, const unsigned int uIndex);
 
 
@@ -338,31 +338,31 @@ inline Asura_Collection_Vector<T> &Asura_Collection_Vector<T>::operator=(const A
     return *this;
 }
 
+// match: 0x00C89370
+template <class T>
+inline bool Asura_Collection_Vector<T>::operator==(const Asura_Collection_Vector<T> &xOther) const
+{
+    if (this != &xOther)
+    {
+        if (m_uSize != xOther.m_uSize)
+        {
+            return false;
+        }
 
+        for (unsigned int u = 0u; u < m_uSize; ++u)
+        {
+            if (m_pxData[u] == xOther.m_pxData[u])
+            { // RULE-EXCEPTION: R17, +0x7D je and +0x7F jmp over the else are an empty block, PDB lines 349 and 352 leave its two braces, the size is exact only with it
+            }
+            else
+            {
+                return false;
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return true;
+}
 
 
 
@@ -458,7 +458,7 @@ inline typename Asura_Collection_Vector<T>::SaveIterator Asura_Collection_Vector
 
 // match: 0x00BF10E0
 template <class T>
-inline T *Asura_Collection_Vector<T>::InsertIndexReturningData(const unsigned int uIndex, ParamType xData)
+inline T *Asura_Collection_Vector<T>::InsertIndexReturningData(const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData)
 {
 
 
@@ -496,7 +496,7 @@ inline T *Asura_Collection_Vector<T>::InsertIndexReturningData(const unsigned in
 
 // match: 0x00BF0480
 template <class T>
-inline bool Asura_Collection_Vector<T>::InsertIndex(const unsigned int uIndex, ParamType xData)
+inline bool Asura_Collection_Vector<T>::InsertIndex(const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     T *pxElement = InsertIndexReturningData(uIndex, xData);
     return pxElement != NULL;
@@ -534,7 +534,7 @@ inline bool Asura_Collection_Vector<T>::InsertIndex(const unsigned int uIndex, P
 
 // match: 0x00D23EE0
 template <class T>
-inline bool Asura_Collection_Vector<T>::PushBack(ParamType xData)
+inline bool Asura_Collection_Vector<T>::PushBack(typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     if (IsFull()) {
         ASURA_ASSERT(false, "Array size has reached capacity");
@@ -547,7 +547,7 @@ inline bool Asura_Collection_Vector<T>::PushBack(ParamType xData)
 
 // match: 0x00BEFEC0
 template <class T>
-inline bool Asura_Collection_Vector<T>::Insert(ParamType xData)
+inline bool Asura_Collection_Vector<T>::Insert(typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     return InsertIndex(m_uSize, xData);
 }
@@ -563,7 +563,7 @@ inline bool Asura_Collection_Vector<T>::Insert(ParamType xData)
 
 template <typename T>
 // match: 0x014BCD40
-inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertReturningIterator(ParamType xData)
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertReturningIterator(typename Asura_Collection_Vector_Param<T>::Type xData)
 {
 
     return InsertIndexReturningIterator(m_uSize, xData);
@@ -571,7 +571,7 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
 
 template <typename T>
 // match: 0x014BC920
-inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::Assign(const unsigned int uSize, ParamType xData)
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::Assign(const unsigned int uSize, typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     if (uSize > 0)
     {
@@ -700,7 +700,7 @@ inline void Asura_Collection_Vector<T>::Clear()
 
 // match: 0x01850A50
 template <class T>
-inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned int &uIndex) const
+inline bool Asura_Collection_Vector<T>::FindIndex(typename Asura_Collection_Vector_Param<T>::Type xTarget, unsigned int &uIndex) const
 {
 
     for (unsigned int u = 0u; u < m_uSize; ++u) {
@@ -715,7 +715,7 @@ inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned in
 }
 // match: 0x012066A0
 template <class T>
-inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::FindIterator(ParamType xTarget)
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::FindIterator(typename Asura_Collection_Vector_Param<T>::Type xTarget)
 {
     unsigned int uIndex;
     T *pxData = FindIndex(xTarget, uIndex) ? &m_pxData[uIndex] : NULL;
@@ -727,7 +727,7 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
 
 // match: 0x017F1470
 template <class T>
-inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::FindIterator(ParamType xTarget) const
+inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::FindIterator(typename Asura_Collection_Vector_Param<T>::Type xTarget) const
 {
     unsigned int uIndex;
     T *pxData = FindIndex(xTarget, uIndex) ? &m_pxData[uIndex] : NULL;
@@ -736,7 +736,7 @@ inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vecto
 
 // match: 0x01850940
 template <class T>
-inline bool Asura_Collection_Vector<T>::Contains(ParamType xTarget) const
+inline bool Asura_Collection_Vector<T>::Contains(typename Asura_Collection_Vector_Param<T>::Type xTarget) const
 {
     unsigned int uIndex;
     return FindIndex(xTarget, uIndex);
@@ -784,7 +784,7 @@ inline void Asura_Collection_Vector<T>::Deallocate(T *&pxDataArray)
 
 // match: 0x00D257F0
 template <class T>
-inline T *Asura_Collection_Vector<T>::ElementConstructor(T *pxArray, const unsigned int uIndex, ParamType xData)
+inline T *Asura_Collection_Vector<T>::ElementConstructor(T *pxArray, const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     T *pxData = &pxArray[uIndex];
     new (pxData) T(xData);
@@ -815,7 +815,7 @@ inline T *Asura_Collection_Vector<T>::ElementDestructor(T *pxArray, const unsign
 
 // match: 0x00D04560
 template <class T>
-inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData)
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertIndexReturningIterator(const unsigned int uIndex, typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     T *pxElement = InsertIndexReturningData(uIndex, xData);
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxElement);
@@ -823,7 +823,7 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
 
 // match: 0x00D03E50
 template <class T>
-inline bool Asura_Collection_Vector<T>::Insert(Iterator &xIterator, ParamType xData)
+inline bool Asura_Collection_Vector<T>::Insert(Iterator &xIterator, typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     const unsigned int xIndex = xIterator - GetBegin();
     xIterator = InsertIndexReturningIterator(xIndex, xData);
@@ -862,14 +862,14 @@ inline bool Asura_Collection_Vector<T>::Erase(Iterator &xIterator)
 
 // match: 0x00F9F170
 template <class T>
-inline bool Asura_Collection_Vector<T>::PushFront(ParamType xData)
+inline bool Asura_Collection_Vector<T>::PushFront(typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     return InsertIndex(0u, xData);
 }
 
 // match: 0x00F9F1D0
 template <class T>
-inline bool Asura_Collection_Vector<T>::FindAndErase(ParamType xData)
+inline bool Asura_Collection_Vector<T>::FindAndErase(typename Asura_Collection_Vector_Param<T>::Type xData)
 {
     for (unsigned int u = 0u; u < m_uSize; u++) {
         if (m_pxData[u] == xData) {

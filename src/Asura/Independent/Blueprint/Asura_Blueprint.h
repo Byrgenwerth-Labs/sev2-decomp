@@ -411,9 +411,9 @@ public:
     // match: 0x00C038E0
     virtual void EndEnumeration(const bool bSuccess) {}
 };
-template <typename T>
-class Asura_Blueprint_ParameterEnumerator_FillCollectionVector : public Asura_Blueprint_ParameterEnumerator_ByHash {
-public:
+// vtable: 0x019519F8
+// vtable: 0x01951FE4
+template <typename T> class Asura_Blueprint_ParameterEnumerator_FillCollectionVector : public Asura_Blueprint_ParameterEnumerator_ByHash { public:
     // match: 0x00E1C670
     Asura_Blueprint_ParameterEnumerator_FillCollectionVector(Asura_Collection_Vector<T> &xCollection) : m_xCollection(xCollection)
     {
@@ -421,8 +421,8 @@ public:
     virtual ~Asura_Blueprint_ParameterEnumerator_FillCollectionVector() {} // match: 0x00E1C6E0
     // match: 0x00E1C740
     virtual void BeginEnumeration() {}
-    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue)
-    {
+    // match: 0x00E1C780
+    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue) {
         T tValue = Asura_Blueprint_ReadValue<T>(xValue);
         if (m_xCollection.IsIndexValid(uIndex))
         {

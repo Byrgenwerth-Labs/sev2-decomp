@@ -103,8 +103,8 @@ Asura_Ragdoll_Wrapper::~Asura_Ragdoll_Wrapper()
         SetClientEntityAsDestroyed();
     }
 }
+
 // match: 0x00E5EEC0
-// stop: relocation CRC 0x0E4238FB vs 0xB687037E (data CRC and all instructions/referents identical; internal $LN label numbering)
 void Asura_Ragdoll_Wrapper::Update(Asura_Animation *pxAnimation) {
 
     Asura_Entity_Renderable *pxClient = GetClientEntity();
@@ -153,17 +153,17 @@ void Asura_Ragdoll_Wrapper::Update(Asura_Animation *pxAnimation) {
                 m_fFadeOutTimer = -1.0f;
                 Destroy(m_iHandlerID, true);
 
-
-                return;
             }
-            float fAlpha = m_fFadeOutTimer / m_fFadeOutDuration;
-            if (pxAnimation != NULL)
+            else
             {
-                pxAnimation->SetAlpha(fAlpha, true);
+                float fAlpha = m_fFadeOutTimer / m_fFadeOutDuration;
+                if (pxAnimation != NULL)
+                {
+                    pxAnimation->SetAlpha(fAlpha, true);
+                }
             }
         }
     }
-
 
 
 
@@ -422,33 +422,33 @@ bool Asura_Ragdoll_Wrapper::RemoveMostObsoleteRagdoll(const bool bRemoveImmediat
 
 
         if (bOnlyConsiderActiveRagdolls && !pxRagdollEntity->IsActive()) continue;
-
-
-        const unsigned int uNumberOfCameras = Asura_Camera::GetNumberOfCameras();
-
-        pxRagdollEntity->m_bIsLinkedInToVisibleModule = false;
-        pxRagdollEntity->m_bIsLinkedInAndInFrustum = false;
-
-        for (unsigned int uCam = 0; uCam < uNumberOfCameras; uCam++)
         {
-            Asura_Camera::SetCameraIndex(uCam);
 
-            if (!Asura_Camera::IsCameraActive()) continue;
+            const unsigned int uNumberOfCameras = Asura_Camera::GetNumberOfCameras();
 
-            if (pxRagdollEntity->IsVisibleFromCurrentCamera())
+            pxRagdollEntity->m_bIsLinkedInToVisibleModule = false;
+            pxRagdollEntity->m_bIsLinkedInAndInFrustum = false;
+
+            for (unsigned int uCam = 0; uCam < uNumberOfCameras; uCam++)
             {
-                pxRagdollEntity->m_bIsLinkedInToVisibleModule = true;
+                Asura_Camera::SetCameraIndex(uCam);
 
-                if (Asura_Camera::IsAABBInFrustum(pxRagdollEntity->GetBB()))
+                if (!Asura_Camera::IsCameraActive()) continue;
+
+                if (pxRagdollEntity->IsVisibleFromCurrentCamera())
                 {
-                    pxRagdollEntity->m_bIsLinkedInAndInFrustum = true;
-                    break;
+                    pxRagdollEntity->m_bIsLinkedInToVisibleModule = true;
+
+                    if (Asura_Camera::IsAABBInFrustum(pxRagdollEntity->GetBB()))
+                    {
+                        pxRagdollEntity->m_bIsLinkedInAndInFrustum = true;
+                        break;
+                    }
                 }
+
             }
 
         }
-
-
 
         if (pxRagdollEntity->IsBetterToRemoveThan(pxMostFavourableCandidate, bRemoveImmediately) && (pxRagdollEntity->GetOwnerGuid() == 999u || pxRagdollEntity->GetOwnerGuid() != uParentGuid))
         {

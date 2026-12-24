@@ -4,7 +4,7 @@
 #include "Core/Asura_Maths.h"
 #include "Entity/Asura_StaticMessageBlock.h"
 #include "Collections/Deprecated/Asura_NameList.h"
-
+#include "FileAccess/Asura_FileAccess.h"
 class Asura_Chunk_Stream;
 class Asura_Chunk_Cutscene;
 class Asura_Cutscene_Actor;

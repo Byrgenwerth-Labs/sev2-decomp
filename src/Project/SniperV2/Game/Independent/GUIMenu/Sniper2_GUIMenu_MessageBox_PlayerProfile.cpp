@@ -8,8 +8,8 @@
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Collections/Deprecated/Asura_List.h"
 #include "Core/Asura_TextureManagement.h"
-
-
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

@@ -798,10 +798,10 @@ void Asura_CFX_Effect_PFX_SE_Decal::Start(const Asura_Physics_CollisionFX_Report
 // Asura_CFX_Effect_PFX_SE_Decal::StartClient
 void Asura_CFX_Effect_PFX_SE_Decal::StartClient(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xNormal)
 {
-    Asura_Vector_3 *pxTopDir;
+
     if (GetDecalSetHash()) {
         if (m_xDecalHandle.GetCreatedDecalSuccessfully()) {
-            pxTopDir = NULL;
+            Asura_Vector_3 *pxTopDir = NULL;
             if (!m_xTopDirection.ApproximatelyEquals(Asura_Maths::ZeroVector3, 9.99999997e-07f)) {
                 pxTopDir = &m_xTopDirection;
             }

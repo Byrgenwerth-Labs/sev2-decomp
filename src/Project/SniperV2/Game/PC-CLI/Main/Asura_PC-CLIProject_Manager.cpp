@@ -15,7 +15,7 @@
 #include "Network/Asura_Network.h"
 #include "Network/Online/Asura_Lobby.h"
 #include "Network/Steamworks/Asura_PC_SteamworksServer.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 

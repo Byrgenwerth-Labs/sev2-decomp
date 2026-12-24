@@ -178,7 +178,7 @@ C++ unit is compiled with `Sniper2_PC_PCH.h` forced in. Library objects (the CRT
 
 ```cpp
 // match: 0x00401000                 a function compiled from this source (or at the end of its line: below)
-// data: 0x...                       a global this source defines
+// data: 0x...                       a global this source defines (or at the end of its line: below)
 // addr: 0x...                       a function or global the target has and this source only declares
 // vtable: 0x...                     a vtable of the class defined next (consecutive lines for multiple vtables)
 // stop: <reason>                    (after a match: or data: line) complete but bounded below exact
@@ -194,6 +194,17 @@ every address, so an annotation is a claim checked against the PDB, not a lookup
 A function defined whole on one line, with no blank line above it for its annotation, carries it at the end of that
 line instead (owner's ruling), its mark after it: `int Get() const { return m_i; } // match: 0x00401000`, and
 `... // match: 0x00401000 // stop: <reason>`. A `// match:` at the end of any other line claims nothing.
+
+A variable defined whole on one line may carry its `// data:` at the end of that line in the same way (owner's
+ruling): `static float dbg_fRate = 1.0f; // data: 0x01A3A0A4`. A `// data:` at the end of any other line is an error.
+
+A template's static member and a class template's vtable have one address per instance: one `// data:` or `// vtable:`
+takes them all, separated by commas (`// data: 0x01A3D880, 0x01A3D888`); each must be an instance of that definition.
+Several addresses on anything but a template are an error.
+
+A UnitTest macro line (`ASURA_UNITTEST_TEST(Group, Name)`) takes the addresses of what it defines at its end:
+`// vtable: 0x... // data: 0x<instance> // match: 0x<constructor>`; PerformTest's `// match:` stands above it
+([docs/match.md](docs/match.md), "Annotations").
 
 ### Stop and pending
 
@@ -225,7 +236,9 @@ global is a defect (`REFERENT`); a relocation nobody resolved makes the function
 - **What counts** (owner's ruling): a function or global that is `MATCH` and claimed (its annotation has no `stop:`
   or `pending:`), or one that no source can annotate, which counts when `MATCH` without an annotation: a
   compiler-generated function (a name with a backquote, such as `` `scalar deleting destructor' `` or
-  `` `dynamic initializer for 'x'' ``, or no line entries in the PDB: implicit members), a constant that a header gives
+  `` `dynamic initializer for 'x'' ``, or no line entries in the PDB: implicit members), an
+  inline function that a compiler or Windows SDK header defines (its file in the PDB lies in the Visual C++ 9.0 or SDK
+  v6.0A `include` folder), a constant that a header gives
   every object including it (an internal-linkage global whose name the PDB records in several modules, such as
   `LargeFloat`), and the compiler's `$initializer$` pointers. A template's other instantiations count with the one
   its `// match:` line names, and a header `static` function's copies in other modules with the claimed one: an
