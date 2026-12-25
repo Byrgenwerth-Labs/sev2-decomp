@@ -718,7 +718,7 @@ void Asura_Network::ResetPlayerStatus()
 
 
 // match: 0x01072210
-// stop: relocation CRC: ucIgnore scopes 16 and 31, ours 15 and 30; one more scope before the first assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scopes 16 and 31, ours 15 and 30 (+1 before line 787); 62/62 lines exact, all if/else/while braced, no raw log call or S_BLOCK32, and all 5 other builds (remastered, avp0820, avp0802, rw126, avp1006) show no code in gaps 724..738, 767..771, 782..786
 void Asura_Network::Shutdown()
 {
 
