@@ -2028,21 +2028,21 @@ bool Asura_ClientContainerInstance_Mesh::GetRenderAABB(Asura_Bounding_Box &xAABB
 // match: 0x00EA2FE0
 void Asura_ClientContainerInstance_Mesh::OnExternalMovement()
 {
-    if (m_pxPhysicsObject != NULL) {
-        if (GetFlag(2u)) {
-            if (!GetFlag(0x40000)) {
-                const Asura_Vector_3 &xPosition = m_pxPhysicsObject->GetPosition();
-                const Asura_Matrix_3x3 &xOrientation = m_pxPhysicsObject->GetOrientation();
-                if (HasPositionChanged(xPosition, xOrientation)) {
-                    OnPositionChange(xPosition, xOrientation, false);
-                    if (m_pxParentCollection != NULL) {
-                        m_pxParentCollection->OnChildExternalMovement(this);
-                        m_pxParentCollection->OnChildSpatialPropertiesChange();
-                    }
-                }
+    if (m_pxPhysicsObject != NULL && GetFlag(2u) && !GetFlag(0x40000)) {
+        const Asura_Vector_3 &xPosition = m_pxPhysicsObject->GetPosition();
+        const Asura_Matrix_3x3 &xOrientation = m_pxPhysicsObject->GetOrientation();
+        if (HasPositionChanged(xPosition, xOrientation)) {
+            OnPositionChange(xPosition, xOrientation, false);
+            if (m_pxParentCollection != NULL) {
+                m_pxParentCollection->OnChildExternalMovement(this);
+                m_pxParentCollection->OnChildSpatialPropertiesChange();
             }
         }
     }
+
+
+
+
 }
 
 
