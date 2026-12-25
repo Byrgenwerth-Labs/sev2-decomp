@@ -5149,13 +5149,13 @@ void Asura_ClientContainerInstance_Attachment::TeleportTo(const Asura_Vector_3 &
 // match: 0x00EADE40
 void Asura_ClientContainerInstance_Attachment::Render(unsigned int uOverallRenderFlags, const Asura_ContainerTraversalFlags &xTraversalFlags)
 {
-    if (m_pxParentMeshForMarker == NULL) {
-        if (CanRender() && m_pxChild != NULL) {
-            if (m_pxChild->CanTraverse(xTraversalFlags)) {
-                m_pxChild->Render(uOverallRenderFlags, xTraversalFlags);
-            }
-        }
+    if (m_pxParentMeshForMarker == NULL && CanRender() && m_pxChild != NULL && m_pxChild->CanTraverse(xTraversalFlags)) {
+        m_pxChild->Render(uOverallRenderFlags, xTraversalFlags);
     }
+
+
+
+
 }
 
 
