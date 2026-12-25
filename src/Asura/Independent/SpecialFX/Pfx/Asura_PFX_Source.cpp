@@ -414,16 +414,16 @@ void Asura_PFX_Particle_Source::Render()
     UpdateTemplates();
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
-    if (!pxTemplate || !pxParticleTemplate) {
-        return;
-    }
-    if (m_uNumParticles == 0) {
-        return;
-    }
+
+    if (!pxTemplate || !pxParticleTemplate) return;
+    if (m_uNumParticles == 0) return;
 
     const Asura_RGBA &xColour = m_pxEffect->GetLightingColour();
     m_pxEffect->RenderParticles(m_pxParticles, m_uNumParticles, pxParticleTemplate, xColour, m_pPlatformRenderData);
 }
+
+
+
 // match: 0x011FCB20
 void Asura_PFX_Particle_Source::Stop(bool bImmediate)
 {
