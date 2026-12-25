@@ -1113,8 +1113,8 @@ void Sniper2_ServerEntity_Actor::ProcessDismountFinished()
 
     SendMessagesForEvent(SNIPER2_ENTITY_EVENT_PASSENGER_HAS_DISMOUNTED);
 }
+
 // match: 0x0157C3C0
-// stop: relocation CRC 0xA7BBED37 vs 0x8BF0DFBF (data CRC and all instructions/referents identical; ucIgnore scope numbering)
 bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
@@ -1460,7 +1460,7 @@ bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
         case SNIPER2_MSGID_INVENTORY_ITEM_RELOAD:
         {
 
-            if (GetInventorySystem() != NULL) { GetInventorySystem()->HandleMessage(pxMessage); }
+            if (GetInventorySystem() != NULL) GetInventorySystem()->HandleMessage(pxMessage); // RULE-EXCEPTION: R17, single PDB line 1463 opens no scope (all 5 ucIgnore scopes 139..205 vs 140..206)
             Asura_Network::Forward(pxMessage, 2, GetGuid(), false, true);
             return true;
         }
@@ -1775,9 +1775,9 @@ bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
 
             return true;
         }
+        default:
+        break;
     }
-
-
 
     return PARENT::HandleMessage(pxMessage);
 }
