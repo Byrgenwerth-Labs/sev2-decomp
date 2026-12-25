@@ -735,10 +735,13 @@ void Asura_Physics_Environment::TestPoly(const unsigned int uPolyIndex, T &tFunc
 
 
 // match: 0x010F05A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (4 temp slots circularly shifted: 12B Asura_Vector_3 temp wrapped past three 16B Asura_AVector3 temps; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) only; relocation CRC exact after splitting && into nested ifs per line table (+0x015F L777)
 bool Asura_Physics_Environment::FindPolyInLOS(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData)
 {
-    if (!s_uTotalNumberOfPolys) return false;
+    if (!s_uTotalNumberOfPolys)
+    {
+        return false;
+    }
 
     Asura_RayTestFunctor xRayTest(pxInputData, pxOutputData);
     s_xPolyBVH.TestRay(xRayTest);
@@ -762,9 +765,12 @@ bool Asura_Physics_Environment::FindPolyInLOS(const Asura_LOS_InputData *pxInput
 
         pxOutputData->m_usPolyFlags = xPoly.GetPolyFlags() | Asura_MaterialResponse_System::GetCurrentPolygonFlags(xPoly.GetMaterialHash());
 
-        if ((pxOutputData->m_usPolyFlags & 1) && (Asura_Vector_3(xNormal) * pxInputData->m_xDirection) > 0.0f)
+        if (pxOutputData->m_usPolyFlags & 1)
         {
-            pxOutputData->m_xNormal = -xNormal;
+            if ((Asura_Vector_3(xNormal) * pxInputData->m_xDirection) > 0.0f)
+            {
+                pxOutputData->m_xNormal = -xNormal;
+            }
         }
 
         pxOutputData->m_uMaterialResponseHashID = xPoly.GetMaterialHash();
@@ -774,12 +780,6 @@ bool Asura_Physics_Environment::FindPolyInLOS(const Asura_LOS_InputData *pxInput
 
     return false;
 }
-
-
-
-
-
-
 
 
 
