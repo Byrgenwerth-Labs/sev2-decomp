@@ -129,8 +129,8 @@ static void *Asura_MemHeap_Test_Trim(unsigned int uSize)
         return g_pxMemPage->TrimMemory(uSize);
     }
     return NULL; }
+
 // match: 0x01392170
-// stop: relocation CRC: six ucIgnore scopes 12, 31, 48, 65, 78, 95 (from solving the CRC), ours 1, 2, 3, 4, 4, 5 lower: one more per ASURA_UNITTEST_CHECK; no record shows the macro form
 ASURA_UNITTEST_TEST(MemHeap, GeneralTests) // vtable: 0x019B5D88 // data: 0x01E5C98C // match: 0x01393FA0
 {
 
