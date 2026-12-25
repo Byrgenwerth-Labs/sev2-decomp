@@ -41,22 +41,22 @@ static Asura_AbstractClassFactory_CreationFunctor<Asura_CompoundAnimation_Hierar
 // match: 0x00BF6F70
 bool Asura_CompoundAnimation_HierarchyAnimFallBackFunctor::OnResourceNotFound(unsigned int uTagLstHash, const Asura_Collection_Vector<unsigned int> &xSortedTagList, Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_CompoundAnimation> > &xResults) const
 {
+
+
     Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > xItermediateResults;
     Asura_Animation_System::GetMetaTaggedResourceLibrary().FindResourcesForwarded(uTagLstHash, xSortedTagList, xItermediateResults);
     if (!xItermediateResults.GetSize()) {
+
         xResults.Clear();
         return false;
     }
-    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > > xItr(xItermediateResults.GetBegin()); xItr.IsValid(); xItr.Next()) {
+
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > > xItr(xItermediateResults.GetBegin());
+         xItr.IsValid(); xItr.Next())
+    {
         const Asura_Hierarchy_Anim &xHA = xItr.GetData();
         Asura_CompoundAnimation_HierarchyAnim xNewCAHA(xHA.GetHashID());
         xNewCAHA.GetMetaTagReferenceList() = xHA.GetMetaTagReferenceList();
-
-
-
-
-
-
 
 
 
@@ -70,7 +70,9 @@ bool Asura_CompoundAnimation_HierarchyAnimFallBackFunctor::OnResourceNotFound(un
                 xResults.Reserve(xResults.GetCapacity() + 1);
             }
             xResults.PushBack(*pxCA);
+
         } else {
+
             return false;
         }
     }
@@ -82,8 +84,6 @@ Asura_ResourceSet<Asura_CompoundAnimation,unsigned int,9> Asura_CompoundAnimatio
 Asura_MetaTaggedResource_Library<Asura_CompoundAnimation> Asura_CompoundAnimation_System::s_xMetaTaggedResourceLibrary(Asura_Animation_System::GetMetaTagLibrary(), 1024u);
 // data: 0x01A44000
 Asura_MetaTaggedResource_QueryCache<Asura_CompoundAnimation> Asura_CompoundAnimation_System::s_xQueryCache(Asura_CompoundAnimation_System::s_xMetaTaggedResourceLibrary, 1024u);
-
-
 
 
 
