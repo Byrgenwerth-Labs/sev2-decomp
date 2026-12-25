@@ -3969,9 +3969,9 @@ bool Asura_ClientContainerInstance_Collection::FindMarkerPoint(Asura_ClientConta
         Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
         if (pxChildInstance != NULL) {
             const bool bFound = pxChildInstance->FindMarkerPoint(pxAttachment);
-            if (bFound) {
-                return true;
-            }
+            if (bFound) return true;
+
+
         }
     }
     return false;
