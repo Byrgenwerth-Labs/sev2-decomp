@@ -442,14 +442,14 @@ bool Asura_ClientContainerInstance::GetGraphColourFromCollection(Asura_Container
 
             SetFlag(8u);
             return true;
-        } else {
-            if (GetFlag(8u)) {
-
-
-                ResetFlag(8u);
-                return true;
-            }
         }
+        else if (GetFlag(8u)) {
+
+
+            ResetFlag(8u);
+            return true;
+        }
+
     }
 
     return false;
