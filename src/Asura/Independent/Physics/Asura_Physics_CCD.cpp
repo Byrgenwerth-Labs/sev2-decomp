@@ -1727,53 +1727,53 @@ unsigned int Asura_Physics_Tri::GetSupportFeature(Asura_AVector3 *pxSupportPoint
 Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_Physics_RigidBodyInstance &xInstance)
 {
     const unsigned int uMIN_NUMBER_OF_SPHERES_IN_STACK = 2;
+
+
     Asura_AVector3 xCentre = xInstance.GetCollisionMeshCentre();
-    if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERESTACK) {
+
+    if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERESTACK)
+    {
         Asura_AVector3 xAxis;
+
         xInstance.GetDefinition()->GetSphereStackInfo(xAxis, m_fRadius);
         float fHalfHeight = xAxis.NormaliseReturningMagnitude();
+
         xAxis = xAxis * xInstance.GetOrientation();
+
+
         m_uNumberOfSpheres = Asura_Maths::FloatToInt_Chop(fHalfHeight / m_fRadius) + 1;
+
+
         m_uNumberOfSpheres = Asura_Maths::ClampToRange(m_uNumberOfSpheres, uMIN_NUMBER_OF_SPHERES_IN_STACK, uASURA_MAX_NUMBER_OF_SPHERES_IN_SPHEREGROUP);
+
+
         Asura_AVector3 xBottomOffset = xAxis * (fHalfHeight - m_fRadius);
         Asura_AVector3 xSphereCentre = xCentre + xBottomOffset;
+
+
         float fSphereOffset = ((fHalfHeight - m_fRadius) * 2.0f) / (float)(m_uNumberOfSpheres - 1);
         Asura_AVector3 xSphereOffset = xAxis * fSphereOffset;
-        for (unsigned int u = 0; u < m_uNumberOfSpheres; u++) {
+
+
+        for (unsigned int u = 0; u < m_uNumberOfSpheres; u++)
+        {
             m_axSphereCentres[u] = xSphereCentre;
             xSphereCentre -= xSphereOffset;
         }
-    } else if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERE) {
+    }
+    else if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERE)
+    {
         m_fRadius = xInstance.GetDefinition()->GetMaximumRadius();
         m_uNumberOfSpheres = 1;
         m_axSphereCentres[0] = xCentre;
-    } else {
+    }
+    else
+    {
         m_fRadius = xInstance.GetDefinition()->GetMinimumRadius() * 0.5f;
         m_uNumberOfSpheres = 1;
         m_axSphereCentres[0] = xCentre;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010E54E0
 Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_OBB &xOBB, bool bSphereStack)
 {
