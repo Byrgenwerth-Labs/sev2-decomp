@@ -508,9 +508,9 @@ void Asura_GUIMenu_System::Update()
     s_uButtonInput = (Platform_ShouldUpdateControls() && s_bShouldUpdateControls) ? Handle_ControllerInput() : 0u;
     Handle_MenuPageUpdate(s_uButtonInput);
 
-    if (!s_bShouldUpdateControls) {
-        s_bShouldUpdateControls = true;
-    }
+    if (!s_bShouldUpdateControls) s_bShouldUpdateControls = true;
+
+
     s_bConsoleVar_SuppressingInput = SuppressingInputOnAnyMenuPage();
 
 
@@ -541,9 +541,9 @@ void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
 
 
 
-    if (bRenderingToTexture == true && s_pxRenderTarget == NULL) {
-        return;
-    }
+    if (bRenderingToTexture == true && s_pxRenderTarget == NULL) return;
+
+
 
     ASURA_CPU_PROFILE_START(74, "GUIMenu Render");
 
@@ -1577,9 +1577,9 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestP
             }
 
             ASURA_ASSERT(pxCopy, "Failed to find existing listbox entry to copy over");
-
-        } else {
-
+        }
+        else
+        {
             pxCopy = Create(pxSource->GetType(), Asura_Bounding_Rectangle(0.0f, 0.0f, 0.0f, 0.0f), true);
 
             if (pxCopy != NULL) {
@@ -1784,14 +1784,14 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreatePathElement(const Asura_Vector_2
     Asura_Bounding_Rectangle xRect;
 
 
-    xRect.MaxY = 0.0f;
-    xRect.MaxX = xRect.MaxY;
-    xRect.MinY = xRect.MaxX;
-    xRect.MinX = xRect.MinY;
+    xRect.MinX = xRect.MinY = xRect.MaxX = xRect.MaxY = 0.0f;
+
     pxRoot = Asura_GUIMenu_System::Create(1003u, xRect, true);
     if (pxRoot != NULL) {
+
         pxPath = static_cast<Asura_GUIMenu_Element_Path *>(pxRoot);
         pxPath->SetPointArray(pxPointArray, uPointCount);
+
         if (pxColour != NULL) {
             pxPath->SetColour(pxColour);
         }
@@ -2001,8 +2001,8 @@ void Asura_GUIMenu_System::FlagMenuPageAsCodeDrivenByID(unsigned int uHashID, bo
 {
     unsigned int i;
 
-    i = 0u;
-    for (; i < s_uMenuPageCount; i = i + 1) {
+    for (i = 0u; i < s_uMenuPageCount; i++) {
+
         if (s_apxMenuPages[i] != NULL) {
 
             if (s_apxMenuPages[i]->GetID() == uHashID) {
@@ -3152,20 +3152,20 @@ void Asura_GUIMenu_System::SetAutoMenuOffsets(float fXOffset, float fYOffset)
 
         if (0.0f > fXOffset) {
 
-            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE TOP, offset has not been applied"); return;
+            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE TOP, offset has not been applied");
+            return;
+
         } else if (fXOffset + s_xAutoMenuSizeDims.x > static_cast<float>(Asura_Viewport::GetWidth())) {
 
+            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE BOTTOM, offset has not been applied");
+            return;
 
-
-            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE BOTTOM, offset has not been applied"); return;
         } else if (0.0f > fYOffset) {
 
+            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE LEFT, offset has not been applied");
+            return;
 
-
-            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE LEFT, offset has not been applied"); return;
         } else if (fYOffset + s_xAutoMenuSizeDims.y > static_cast<float>(Asura_Viewport::GetHeight())) {
-
-
 
             ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE BOTTOM, offset has not been applied");
             return;
@@ -3279,8 +3279,8 @@ void Asura_GUIMenu_System::NotifyVideoModeChange()
     SetAutoMenuSizes((float)Asura_Viewport::GetWidth(), (float)Asura_Viewport::GetHeight());
     SetAutoMenuOffsets(0.0f, 0.0f);
 
-    u = 0u;
-    for (; u < s_uMenuPageCount; u = u + 1) {
+    for (u = 0u; u < s_uMenuPageCount; u++) {
+
         if (IsMenuPageInRenderUpdateList(s_apxMenuPages[u])) {
 
             s_apxMenuPages[u]->AutoResize();
@@ -4451,11 +4451,11 @@ void Asura_GUIMenu_System::RenderDebugOutput()
 
             Asura_DebugText::AddTextBlock(uCol, uRow++, uTextColour, 0, "%-26s %-4s %-4s %-4s %-5s %-5s %-4d %-2d %-6d %-6d %-2.2f %-20s %-20s", xStrPage.GetString(), xStrRend.GetString(), xStrInit.GetString(), xStrOpened.GetString(), xStrClosing.GetString(), xStrLayer.GetString(), iPriority, pxData->m_uActivationCount, pxData->m_uFrameAdded, pxData->m_uFrameLastUpdated, pxPage->GetTransitionAnimTime(), xWaitingName.GetString(), xStrBackButton.GetString());
 
-            if (bFirstPage)
+            if (bFirstPage) bFirstPage = false;
 
-                bFirstPage = false;
             xDebugIter.Next();
         }
+
         ++uRow;
     }
 
@@ -4777,25 +4777,25 @@ bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 
     pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxMenu);
 
-    if (pxData != NULL && pxData->m_pxWaitingForPageToClose != NULL) {
+    if (pxData != NULL) {
+
+        if (pxData->m_pxWaitingForPageToClose != NULL) {
+
+            Asura_GUIMenu_System::RenderUpdatePageData *pxWaitingData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxData->m_pxWaitingForPageToClose);
+
+            if (pxWaitingData != NULL) {
+
+                if (pxWaitingData->m_uActivationCount > 0u) {
+
+                    return true;
+                }
+            }
 
 
 
-        Asura_GUIMenu_System::RenderUpdatePageData *pxWaitingData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxData->m_pxWaitingForPageToClose);
-
-        if (pxWaitingData != NULL && pxWaitingData->m_uActivationCount > 0u) {
-
-
-
-            return true;
+            pxData->m_pxWaitingForPageToClose = NULL;
         }
-
-
-
-
-        pxData->m_pxWaitingForPageToClose = NULL;
     }
-
 
     return false;
 }
@@ -5181,10 +5181,10 @@ void Asura_GUIMenu_Debug_Event_Log::RenderLog(unsigned int uCol, unsigned int uR
         }
 
         uIndex++;
-        if (uIndex >= 20)
-            uIndex = 0;
+        if (uIndex >= 20) uIndex = 0;
         uCount++;
     }
+
 
     s_uLogEntryCount -= uNumOldLogMessages;
 }
