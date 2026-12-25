@@ -7820,11 +7820,11 @@ void Asura_ClientContainerInstance_Blueprint::DebugRender(const unsigned int uDe
 Asura_ClientContainerInstance_RadialForce::Asura_ClientContainerInstance_RadialForce(const Asura_Container_RadialForce &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 
