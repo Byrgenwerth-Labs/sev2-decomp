@@ -261,26 +261,26 @@ public:
     static void SetEntityToIgnore(unsigned int);
     static void SetNumberOfCameras(int);
     static void SetCameraActiveStatus(bool);
-    static void SetCameraData(unsigned int, const Asura_CameraData &);
-    static void SetCurrentCameraData(const Asura_CameraData &);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // guess: uncalled inline in the 258..290 gap, absent from Asura_Camera.cpp; assigns Asura_CameraData
+    // (synthesizing Asura_Frustum_Planes::operator=, whose 3 arrays consume $S1..$S3) and calls private HasChanged (0 binary xrefs)
+    static void SetCameraData(unsigned int uCamIdx, const Asura_CameraData &xCameraData)
+    {
+        ASURA_ASSERT(uCamIdx < static_cast<u_int>(s_iNumberOfCameras), "");
+        if (s_axCameraStorage[uCamIdx].HasChanged(xCameraData)) {
+            if (uCamIdx == s_uCameraIndex) {
+                s_bCameraHasChanged = true;
+            }
+            s_axCameraStorage[uCamIdx] = xCameraData;
+        }
+    }
+    // guess: sibling uncalled inline to SetCameraData (lines 258..290 gap); sets current camera data via HasChanged + assignment
+    static void SetCurrentCameraData(const Asura_CameraData &xCameraData)
+    {
+        if (s_pxCurrentCamera->HasChanged(xCameraData)) {
+            s_bCameraHasChanged = true;
+            *s_pxCurrentCamera = xCameraData;
+        }
+    }
 
 
 
