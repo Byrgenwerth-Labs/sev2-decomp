@@ -624,29 +624,29 @@ bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, cons
 bool Asura_Physics_CCD::FindPenetration_SphereVsTri(const Asura_Physics_Tri &xTri, const Asura_AVector3 &xSphereCentre, const float fRadius, float &fPenetration, Asura_AVector3 &xPenetrationAxis, Asura_AVector3 &xContactPoint)
 {
     const Asura_AVector3 *xTriVerts = xTri.GetVertexArray();
+
     Asura_AVector3 xNearestPoint;
+
     Asura_Maths::FindClosestPointOnTriangle(xSphereCentre, xTriVerts[0], xTriVerts[1], xTriVerts[2], xNearestPoint);
+
     xPenetrationAxis = xSphereCentre - xNearestPoint;
-    if (xPenetrationAxis.MagnitudeSquared() > (fRadius * fRadius)) {
-        return false;
-    }
+
+    if (xPenetrationAxis.MagnitudeSquared() > (fRadius * fRadius)) return false;
+
     Asura_AVector3 xNormal;
     xTri.GetUnnormalisedNormal(xNormal);
-    if ((xPenetrationAxis * xNormal) < 0.0f) {
-        return false;
-    }
+
+
+
+    if ((xPenetrationAxis * xNormal) < 0.0f) return false;
+
     xContactPoint = xNearestPoint;
+
     float fSeparation = xPenetrationAxis.NormaliseReturningMagnitude();
+
     fPenetration = fRadius - fSeparation;
     return true;
 }
-
-
-
-
-
-
-
 // match: 0x010E0620
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, const Asura_AVector3 &xRelativeVelocity, float &fTimeToImpact, Asura_AVector3 &xAxisUsed, bool bIgnoreInitialOverlap)
