@@ -2575,10 +2575,10 @@ bool Asura_ClientContainerInstance_Mesh::GetCoarseBoundingSphere(float &fRadius,
 // match: 0x00EA4C80
 void Asura_ClientContainerInstance_Mesh::ApplyImpulse(const Asura_Vector_3 &xImpulse, const Asura_Vector_3 &xPosition, bool bIgnoreMass)
 {
-    if (!Asura_Network::IsServer()) {
+    if (!Asura_Network::IsServer()) return;
 
-        return;
-    }
+
+
 
     if (m_pxPhysicsObject != NULL && m_pxPhysicsObject->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
 
