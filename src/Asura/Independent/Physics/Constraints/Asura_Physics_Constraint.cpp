@@ -559,10 +559,10 @@ void Asura_Physics_Constraint_OneBody::SetupConeTwist(Asura_Physics_Solver_Singl
                     Asura_AVector3 xAxis = xWorldAxisZ ^ xBodyAxisY;
                     xAxis.Normalise();
 
-                    if ((fZZ < 0.0f) != (fYZ < 0.0f)) { xAxis = -xAxis; }
-
-
-
+                    if ((fZZ < 0.0f) != (fYZ < 0.0f))
+                    {
+                        xAxis = -xAxis;
+                    }
 
                     xConstraint.m_xSwingAxisX = xAxis;
                     xConstraint.m_fSwingInvJacobianDiagonalX = Asura_Physics_Solver_SingleBodyConstraint::CalculateAngularJacobian(xAxis, pxBodyState->m_xWorldInvInertiaTensor);
@@ -583,10 +583,10 @@ void Asura_Physics_Constraint_OneBody::SetupConeTwist(Asura_Physics_Solver_Singl
                     Asura_AVector3 xAxis = xWorldAxisZ ^ xBodyAxisX;
                     xAxis.Normalise();
 
-                    if ((fZZ < 0.0f) != (fXZ < 0.0f)) { xAxis = -xAxis; }
-
-
-
+                    if ((fZZ < 0.0f) != (fXZ < 0.0f))
+                    {
+                        xAxis = -xAxis;
+                    }
 
                     xConstraint.m_xSwingAxisY = xAxis;
                     xConstraint.m_fSwingInvJacobianDiagonalY = Asura_Physics_Solver_SingleBodyConstraint::CalculateAngularJacobian(xAxis, pxBodyState->m_xWorldInvInertiaTensor);
