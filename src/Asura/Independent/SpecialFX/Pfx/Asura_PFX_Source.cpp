@@ -1208,21 +1208,18 @@ void Asura_PFX_Particle_Source::SetAge(const float fAgeInSeconds)
 void Asura_PFX_Particle_Source::UpdatePhotons(Asura_Collection_Vector<Asura_Photon *> &xPhotons, unsigned int &uPhotonIndex) const
 {
     const Asura_PFX_Effect_Template *pxEffectTemplate = m_pxEffect->GetTemplate();
-    for (unsigned int uParticle = 0; uParticle < m_uNumParticles; uParticle++) {
-        if (!xPhotons.IsIndexValid(uPhotonIndex)) {
+    for (unsigned int uParticle = 0; uParticle < m_uNumParticles; uParticle++)
+    {
+
+
+
+
+        if (!xPhotons.IsIndexValid(uPhotonIndex))
+        {
             xPhotons.Insert(Asura_Photon_System::CreatePhoton());
-
-
-
-
-
-
             ASURA_ASSERTF(xPhotons[uPhotonIndex], "Failed to create photon for particle.");
-            if (!xPhotons[uPhotonIndex]) {
-                continue;
-            }
+            if (!xPhotons[uPhotonIndex]) { continue; }
         }
-
         const float fAge = m_pxParticles[uParticle].m_fAge;
         Asura_RGBA xPhotonColour = pxEffectTemplate->m_xPhotonColour.GetValueAtTime_Discrete(fAge);
         xPhotons[uPhotonIndex]->SetColours(xPhotonColour.m_fR, xPhotonColour.m_fG, xPhotonColour.m_fB);
@@ -1230,7 +1227,10 @@ void Asura_PFX_Particle_Source::UpdatePhotons(Asura_Collection_Vector<Asura_Phot
         xPhotons[uPhotonIndex]->SetPosition(m_pxParticles[uParticle].m_xPosition);
         xPhotons[uPhotonIndex]->SetFalloffPower(pxEffectTemplate->m_fPhotonFalloffPower);
         xPhotons[uPhotonIndex]->SetFalloffScale(1.0f / (1.0f - pxEffectTemplate->m_fPhotonFalloffInnerRatio));
+
+
         xPhotons[uPhotonIndex]->SetDistanceFade(pxEffectTemplate->m_bUsePhotonDistanceFade, pxEffectTemplate->m_fPhotonFadeoutStart, pxEffectTemplate->m_fPhotonFadeoutDist);
+
         uPhotonIndex++;
     }
 }
