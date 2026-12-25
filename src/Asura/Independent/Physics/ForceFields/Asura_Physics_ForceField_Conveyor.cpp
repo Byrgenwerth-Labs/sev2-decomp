@@ -50,22 +50,31 @@ void Asura_Physics_ForceField_Conveyor::Update()
     }
 }
 
+
+
+
 // match: 0x0113ADB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations; 0 structural line diffs, only temp layout left)
 // Asura_Physics_ForceField_Conveyor::DebugRender
 void Asura_Physics_ForceField_Conveyor::DebugRender()
 {
     Asura_Bounding_Box xAABB;
+
+
+
     xAABB.MinX = -m_xOBB.GetHalfExtentX();
     xAABB.MaxX = m_xOBB.GetHalfExtentX();
     xAABB.MinY = -m_xOBB.GetHalfExtentY();
     xAABB.MaxY = m_xOBB.GetHalfExtentY();
     xAABB.MinZ = -m_xOBB.GetHalfExtentZ();
     xAABB.MaxZ = m_xOBB.GetHalfExtentZ();
+
     Asura_Vector_3 xCentre(m_xOBB.GetCentre());
     Asura_Matrix_3x3 xOrient;
     m_xOBB.GetOrientation().ToMat3(xOrient);
+
     Asura_DebugLineRender::AddBoundingBox(xAABB, xCentre, xOrient, 0xFFFF0000);
+
 
     Asura_RandomGenerator xRandom(0);
     float fLineLength = 0.1f;
@@ -85,18 +94,9 @@ void Asura_Physics_ForceField_Conveyor::DebugRender()
         fX = Asura_Maths::FloatMod(fX, m_xOBB.GetHalfExtentX());
         fY = Asura_Maths::FloatMod(fY, m_xOBB.GetHalfExtentY());
         fZ = Asura_Maths::FloatMod(fZ, m_xOBB.GetHalfExtentZ());
-        if (fX < 0.0f)
-        {
-            fX += m_xOBB.GetHalfExtentX();
-        }
-        if (fY < 0.0f)
-        {
-            fY += m_xOBB.GetHalfExtentY();
-        }
-        if (fZ < 0.0f)
-        {
-            fZ += m_xOBB.GetHalfExtentZ();
-        }
+        if (fX < 0.0f) fX += m_xOBB.GetHalfExtentX();
+        if (fY < 0.0f) fY += m_xOBB.GetHalfExtentY();
+        if (fZ < 0.0f) fZ += m_xOBB.GetHalfExtentZ();
         Asura_AVector3 xPointInBox(fX, fY, fZ);
         xPointInBox = xPointInBox * 2.0f - xHalfExtents;
         xPointInBox = xPointInBox * m_xOBB.GetOrientation() + m_xOBB.GetCentre();
