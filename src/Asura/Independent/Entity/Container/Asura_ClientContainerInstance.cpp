@@ -7832,13 +7832,13 @@ Asura_ClientContainerInstance_RadialForce::Asura_ClientContainerInstance_RadialF
 void Asura_ClientContainerInstance_RadialForce::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
 {
     BeginInitialisation(pxParentCollection, xData);
-    if (!GetFlag(256u)) {
-        if (Asura_Network::IsServer()) {
-            const Asura_Container_RadialForce &xContainer = GetContainer();
-            const float fDuration = xContainer.GetInitialDelay();
-            RegisterEvent_OnTimerExpired(fDuration, 0x8A547FE);
-        }
+    if (!GetFlag(256u) && Asura_Network::IsServer()) {
+        const Asura_Container_RadialForce &xContainer = GetContainer();
+        const float fDuration = xContainer.GetInitialDelay();
+        RegisterEvent_OnTimerExpired(fDuration, 0x8A547FE);
     }
+
+
     EndInitialisation();
 }
 
