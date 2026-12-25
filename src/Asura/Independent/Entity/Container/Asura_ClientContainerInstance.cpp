@@ -1068,14 +1068,16 @@ void Asura_ClientContainerInstance_Mesh::TeleportAndInitialise(const Asura_Vecto
     if (m_pxPhysicsObject == NULL) {
         xNewPos = xPosition;
         xNewOri = xOrientation;
-    } else if (GetFlag(0x10000)) {
-        xNewPos = m_pxPhysicsObject->GetPosition();
-        xNewOri = m_pxPhysicsObject->GetOrientation();
-        ResetFlag(0x10000);
     } else {
-        xNewPos = xPosition;
-        xNewOri = xOrientation;
-        MovePhysics(xPosition, xOrientation);
+        if (GetFlag(0x10000)) {
+            xNewPos = m_pxPhysicsObject->GetPosition();
+            xNewOri = m_pxPhysicsObject->GetOrientation();
+            ResetFlag(0x10000);
+        } else {
+            xNewPos = xPosition;
+            xNewOri = xOrientation;
+            MovePhysics(xPosition, xOrientation);
+        }
     }
     if (m_pxAnimation != NULL) {
         m_pxAnimation->SetPositionAndOrientation(xNewPos, xNewOri);
@@ -1086,8 +1088,6 @@ void Asura_ClientContainerInstance_Mesh::TeleportAndInitialise(const Asura_Vecto
         BlockLinks(xMeshContainer, true);
     }
 }
-
-
 
 
 
