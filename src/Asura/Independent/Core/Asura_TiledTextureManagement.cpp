@@ -551,11 +551,11 @@ void Asura_TiledTextureManagement::DeleteTileInternal(Asura_Iterator_HashTable<A
     if (xIter.IsValid()) {
         Asura_InternalTiledTextureInfo *pxTile = xIter.GetData();
         pxTile->m_bInUse = false;
-        if (bDestroyUnusedTextures) {
-            if (!IsTextureUsedByAnyTile(pxTile->m_iIndexOfTextureUsed)) {
-                Asura_Texture_Management::DestroyTexture(pxTile->m_iIndexOfTextureUsed);
-            }
+        if (bDestroyUnusedTextures && !IsTextureUsedByAnyTile(pxTile->m_iIndexOfTextureUsed)) {
+            Asura_Texture_Management::DestroyTexture(pxTile->m_iIndexOfTextureUsed);
         }
+
+
         g_xTiles.Erase(xIter);
         delete pxTile;
     }
