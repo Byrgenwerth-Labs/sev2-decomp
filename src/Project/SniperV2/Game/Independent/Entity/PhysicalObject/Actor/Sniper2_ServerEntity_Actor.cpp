@@ -1460,7 +1460,7 @@ bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
         case SNIPER2_MSGID_INVENTORY_ITEM_RELOAD:
         {
 
-            if (GetInventorySystem() != NULL) GetInventorySystem()->HandleMessage(pxMessage); // RULE-EXCEPTION: R17, single PDB line 1463 opens no scope (all 5 ucIgnore scopes 139..205 vs 140..206)
+            if (GetInventorySystem() != NULL) GetInventorySystem()->HandleMessage(pxMessage);
             Asura_Network::Forward(pxMessage, 2, GetGuid(), false, true);
             return true;
         }
@@ -1776,7 +1776,7 @@ bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
             return true;
         }
         default:
-        break;
+            break;
     }
 
     return PARENT::HandleMessage(pxMessage);
