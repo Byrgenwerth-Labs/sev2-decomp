@@ -349,37 +349,37 @@ int Asura_Scheduler::RegisterCallback(const float fUpdatePeriod, const Asura_Cal
         ASURA_ASSERT(false, "Asura_Scheduler::RegisterCallback - callback is larger than the element size allowed by the mempool");
         return -1;
     }
-
     if (0.0f > fUpdatePeriod) {
+
         ASURA_ASSERT(false, "Asura_Scheduler::RegisterCallback - negative update period");
         return -1;
     }
 
     QueueEntry *pxNewEntry = static_cast<QueueEntry *>(s_xQueueEntryMempool.Allocate());
-    if (pxNewEntry == NULL) {
-        return -1;
-    }
+    if (pxNewEntry == NULL) return -1;
 
     pxNewEntry->m_iHandle = m_iNextHandle++;
     pxNewEntry->m_pxCallback = pxCallback->Clone(s_xCallbackMempool.Allocate());
     pxNewEntry->m_fScaledUpdatePeriod = fUpdatePeriod;
     pxNewEntry->m_fLastScaledExecutionTime = -1.0f;
+
     pxNewEntry->m_bUpdatePeriodHasChanged = true;
+
     pxNewEntry->m_fNextScaledExecutionTime = Asura_Timers::GetLocalScaledTime() + Asura_Random::GetFloat(0.0f, fUpdatePeriod);
     pxNewEntry->m_fAvInFrameExecutionTime = dbg_fSchedulerNewCallbackDurationEstimateFactor * m_fMaxPerFrameTime;
     pxNewEntry->m_uNumExecutions = 0;
 
     if (m_bMidUpdate) {
+
         m_xToBeRegistered.AddToList(pxNewEntry, true);
+
     } else {
+
         m_xQueue.InsertInList(pxNewEntry, QueueEntry::Compare);
     }
 
     return pxNewEntry->m_iHandle;
 }
-
-
-
 
 // match: 0x00CD5740
 void Asura_Scheduler::SetUpdatePeriodForCallback(const int iHandle, const float fUpdatePeriod)
@@ -617,11 +617,10 @@ void Asura_Scheduler::RenderDebugInfo(Asura_Vector_2 &xTextPosition)
 
 void __cdecl Asura_Scheduler::AddToSchedulerLog(const char *szFormat, ...)
 {
-    if (m_szPerFrameLogFile == NULL) {
-        return;
-    }
+    if (m_szPerFrameLogFile == NULL) return;
 
     if (m_uAccumulatedLogLength + 256 >= 32768) {
+
         FlushSchedulerLog(false);
     }
 
@@ -630,6 +629,7 @@ void __cdecl Asura_Scheduler::AddToSchedulerLog(const char *szFormat, ...)
     m_uAccumulatedLogLength += Asura_PrintfToBfr(m_szAccumulatedLog + m_uAccumulatedLogLength, szFormat, xArgs, 256, true);
     va_end(xArgs);
 }
+
 // match: 0x00CD6520
 void Asura_Scheduler::FlushSchedulerLog(bool bLeaveEmpty)
 {

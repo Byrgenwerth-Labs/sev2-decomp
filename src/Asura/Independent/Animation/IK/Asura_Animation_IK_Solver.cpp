@@ -118,8 +118,8 @@ void Asura_Animation_IK_Solver::AddChain(Asura_Animation_IK_Chain &xNewChain, un
 // match: 0x00BDA4D0
 ChainAndCollection::ChainAndCollection(Asura_Animation_IK_Chain *pxChain, Asura_TemplateHashTree<Asura_Animation_IK_Chain *> &xCollection)
     : m_pxChain(pxChain), m_xCollection(xCollection)
-{
-}
+{}
+
 
 
 

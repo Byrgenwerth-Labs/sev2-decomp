@@ -164,108 +164,108 @@ bool LoadAsuraFile(const char *szName)
 // match: 0x00C37800
 bool Asura_ChunkLoading_System::LoadAsuraFile(const char *szName, unsigned char *pucChecksumOutput)
 {
-    if (szName == NULL) {
-        return false;
-    }
+    if (szName == NULL) return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     ++s_iRecursionLevel;
 
     bool bComputeChecksum = pucChecksumOutput != NULL;
     int iHandle = Asura_FileAccess::Open(szName, bComputeChecksum, false);
 
+
+
+
+
+
     s_xLastFileHandle = iHandle;
 
-    if (iHandle == ASURA_INVALID_HANDLE) {
-        if (dbg_bLogFailedAsuraFileLoads) {
+    if (iHandle == ASURA_INVALID_HANDLE)
+    {
+
+        if (dbg_bLogFailedAsuraFileLoads)
+        {
             ASURA_LOGFILE_OUTPUT(FILELOADING_LOGFILE, "failed to load %s\n", szName);
         }
-        if (dbg_bPrintFailedAsuraFileLoads) {
+        if (dbg_bPrintFailedAsuraFileLoads)
+        {
             ASURA_OUTPUT_TO_DEBUGGER("failed to load %s\n", szName);
         }
 
         --s_iRecursionLevel;
         return false;
-    } else {
-        if (dbg_bLogSucessfulAsuraFileLoads) {
+    }
+    else
+    {
+
+        if (dbg_bLogSucessfulAsuraFileLoads)
+        {
             ASURA_LOGFILE_OUTPUT(FILELOADING_LOGFILE, "loaded %s\n", szName);
         }
-        if (dbg_bPrintSuccessfulAsuraFileLoads) {
+        if (dbg_bPrintSuccessfulAsuraFileLoads)
+        {
             ASURA_OUTPUT_TO_DEBUGGER("loaded %s\n", szName);
         }
     }
 
-    if (s_bDisplayDebugInfo) {
+
+
+
+
+
+
+
+
+
+
+    if (s_bDisplayDebugInfo)
+    {
         ASURA_OUTPUT_TO_DEBUGGER("\nLoading Asura file \"%s\"...\n", szName);
     }
 
+
     bool bOkay = LoadAsuraFileMain(iHandle);
 
-    if (s_bDisplayDebugInfo) {
-        if (bOkay) {
+
+    if (s_bDisplayDebugInfo)
+    {
+        if (bOkay)
+        {
             ASURA_OUTPUT_TO_DEBUGGER("...succeeded.\n\n");
-        } else {
+        }
+        else
+        {
             ASURA_OUTPUT_TO_DEBUGGER("...failed.\n\n");
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
 
     Asura_FileAccess::Close(iHandle, pucChecksumOutput, false);
     --s_iRecursionLevel;
     return bOkay;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00C379F0
 bool Asura_ChunkLoading_System::LoadAsuraFile(int iFileHandle)
 {
@@ -894,23 +894,36 @@ void Asura_ChunkLoading_System::YieldBackgroundProcessing()
 // match: 0x00C3C900
 void Asura_ChunkLoading_System::FixUpDirectoryPathInReferencedFile(int iCurFileHandle, char *szReferencedFile)
 {
+
+
+
+
+
+
+
+
     const char *szCurFilePath = Asura_FileAccess::GetFilename(iCurFileHandle);
+
     const char *szLastSlash = NULL;
-    for (const char *szIt = szCurFilePath; *szIt; ++szIt) {
-        if (*szIt == '/' || *szIt == '\\') {
-            szLastSlash = szIt;
-        }
+    for (const char *szIt = szCurFilePath; *szIt; ++szIt)
+    {
+        if (*szIt == '/' || *szIt == '\\') szLastSlash = szIt;
     }
-    if (szLastSlash != NULL) {
+
+    if (szLastSlash != NULL)
+    {
         const char *szIt1, *szIt2;
-        for (szIt1 = szReferencedFile, szIt2 = szCurFilePath; szIt2 < szLastSlash + 1; ++szIt1, ++szIt2) {
+
+        for (szIt1 = szReferencedFile, szIt2 = szCurFilePath; szIt2 < szLastSlash + 1; ++szIt1, ++szIt2)
+        {
             const char c1 = (*szIt1 == '/') ? '\\' : static_cast<char>(tolower(*szIt1));
             const char c2 = (*szIt2 == '/') ? '\\' : static_cast<char>(tolower(*szIt2));
-            if (c1 != c2) {
-                break;
-            }
+
+            if (c1 != c2) break;
         }
-        if (szIt2 == szLastSlash + 1) {
+
+        if (szIt2 == szLastSlash + 1)
+        {
             Asura_Mem::Copy(szReferencedFile, szCurFilePath, static_cast<unsigned int>(szLastSlash + 1 - szCurFilePath));
         }
     }

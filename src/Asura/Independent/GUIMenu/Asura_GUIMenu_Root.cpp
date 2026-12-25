@@ -490,19 +490,19 @@ void Asura_GUIMenu_Root::ReadStyleFragsFromChunckStream(Asura_Chunk_Stream &xStr
 // match: 0x00FA65B0
 // Asura_GUIMenu_Root::Asura_GUIMenu_Root
 Asura_GUIMenu_Root::Asura_GUIMenu_Root()
-    : m_usType(0), m_usContainerPartsCount(0), m_usMaxContainerPartsCount(0), m_ucScalingFlags(0), m_ppxContainerParts(NULL), m_uHashName(0u), m_eTranslucencyMode(ASURA_TRANSLUCENCY_NORMAL), m_uFlags(0u), m_xScaledWorldBounds(0.0f, 0.0f, 0.0f, 0.0f), m_xUnscaledLocalBounds(0.0f, 0.0f, 0.0f, 0.0f), m_ppxModifiers(NULL), m_ppxAnimators(NULL), m_ucModifierCount(0), m_ucMaxModifierCount(0), m_ucAnimatorCount(0), m_ucMaxAnimatorCount(0), m_uHashID(0u), m_pxParent(NULL)
+    : m_usType(0), m_usContainerPartsCount(0), m_usMaxContainerPartsCount(0), m_ucScalingFlags(0), m_ppxContainerParts(NULL), m_uHashName(0u), m_eTranslucencyMode(ASURA_TRANSLUCENCY_NORMAL), m_uFlags(0u), m_xScaledWorldBounds(0.0f, 0.0f, 0.0f, 0.0f), m_xUnscaledLocalBounds(0.0f, 0.0f, 0.0f, 0.0f), m_ppxModifiers(NULL), m_ppxAnimators(NULL), m_ucModifierCount(0), m_ucMaxModifierCount(0), m_ucAnimatorCount(0), m_ucMaxAnimatorCount(0), m_uHashID(0u), m_pxParent(NULL), m_fHideTimer(0.0f), m_pxOwnerMenu(NULL), m_pxFunctions(NULL), m_uConditionsTriggered(0u), m_fPageTurnScale(1.0f), m_bPageTurning(false)
 {
-    m_fHideTimer = 0.0f;
-    m_pxOwnerMenu = NULL;
-    m_pxFunctions = NULL;
-    m_uConditionsTriggered = 0u;
-    m_fPageTurnScale = 1.0f;
-    m_bPageTurning = false;
     m_xColour.FromUIntRGBA(0xFFFFFFFF);
+
     m_aePosMode[0] = POS_NORMAL;
     m_aePosMode[1] = POS_NORMAL;
     m_xPosOrigin.Zero();
+
     m_pxTriggers = NULL;
+
+
+
+
 
 
 
@@ -520,45 +520,56 @@ Asura_GUIMenu_Root::~Asura_GUIMenu_Root()
 {
     unsigned int i;
 
+
     m_xName.MakeNull();
 
 
     if (m_ppxContainerParts != NULL) {
 
-        i = 0u;
-        for (; i < m_usContainerPartsCount; i = i + 1) {
+        for (i = 0u; i < m_usContainerPartsCount; i++) {
+
             delete m_ppxContainerParts[i];
         }
+
         delete[] m_ppxContainerParts;
         m_ppxContainerParts = NULL;
+
         m_usContainerPartsCount = 0;
         m_usMaxContainerPartsCount = 0;
     }
+
     if (m_ppxModifiers != NULL) {
-        i = 0u;
-        for (; i < m_ucModifierCount; i = i + 1) {
+
+        for (i = 0u; i < m_ucModifierCount; i++) {
+
             delete m_ppxModifiers[i];
             m_ppxModifiers[i] = NULL;
         }
+
         delete[] m_ppxModifiers;
         m_ppxModifiers = NULL;
         m_ucMaxModifierCount = 0;
         m_ucModifierCount = 0;
     }
+
     if (m_ppxAnimators != NULL) {
 
-        i = 0u;
-        for (; i < m_ucAnimatorCount; i = i + 1) {
+        for (i = 0u; i < m_ucAnimatorCount; i++) {
+
             delete m_ppxAnimators[i];
             m_ppxAnimators[i] = NULL;
         }
+
         delete[] m_ppxAnimators;
         m_ppxAnimators = NULL;
         m_ucMaxAnimatorCount = 0;
         m_ucAnimatorCount = 0;
     }
+
     delete m_pxTriggers;
+
     if (m_pxFunctions != NULL) {
+
         delete m_pxFunctions;
     }
 
@@ -576,20 +587,9 @@ Asura_GUIMenu_Root::~Asura_GUIMenu_Root()
 
 
 
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x00FA7010
@@ -767,18 +767,18 @@ void Asura_GUIMenu_Root::ApplyDisplayConditionSettings()
         SetRenderingDisabledFlag(bShouldBeHiddenByConditionVar, false);
     }
 
-    if (!bShouldBeHiddenByConditionVar && m_ppxContainerParts != NULL) {
+    if (!bShouldBeHiddenByConditionVar) {
 
+        if (m_ppxContainerParts != NULL) {
 
+            for (i = 0u; i < m_usContainerPartsCount; i++) {
 
-        i = 0u;
-        for (; i < m_usContainerPartsCount; i = i + 1) {
-            m_ppxContainerParts[i]->ApplyDisplayConditionSettings();
-
-
+                m_ppxContainerParts[i]->ApplyDisplayConditionSettings();
+            }
         }
     }
 }
+
 // match: 0x00FA7BE0
 // Asura_GUIMenu_Root::SetRenderingDisabledFlag
 void Asura_GUIMenu_Root::SetRenderingDisabledFlag(bool bDisableRendering, bool bNoAnims)
@@ -787,30 +787,30 @@ void Asura_GUIMenu_Root::SetRenderingDisabledFlag(bool bDisableRendering, bool b
 
         ChangeFlag(256, bDisableRendering);
 
-    }
+    } else {
 
-    else if ((IsRenderingDisabled() || m_fHideTimer > 0.0f) && !bDisableRendering) {
+        if ((IsRenderingDisabled() || m_fHideTimer > 0.0f) && !bDisableRendering) {
 
-        m_fHideTimer = 0.0f;
-
-
-        ProcessTriggerEvent(Asura_GUIMenu_Trigger::EXIT_HIDE, true);
-        ChangeFlag(256, false);
-    }
-    else if (!IsRenderingDisabled() && bDisableRendering && 0.0f >= m_fHideTimer) {
+            m_fHideTimer = 0.0f;
 
 
+            ProcessTriggerEvent(Asura_GUIMenu_Trigger::EXIT_HIDE, true);
+            ChangeFlag(256, false);
+        }
+        else if (!IsRenderingDisabled() && bDisableRendering && 0.0f >= m_fHideTimer) {
 
-        m_fHideTimer = GetTriggerAnimationDuration(Asura_GUIMenu_Trigger::ENTER_HIDE);
-        ProcessTriggerEvent(Asura_GUIMenu_Trigger::ENTER_HIDE, true);
-
-        if (0.0f >= m_fHideTimer) {
 
 
-            ChangeFlag(256, true);
+            m_fHideTimer = GetTriggerAnimationDuration(Asura_GUIMenu_Trigger::ENTER_HIDE);
+            ProcessTriggerEvent(Asura_GUIMenu_Trigger::ENTER_HIDE, true);
+
+            if (0.0f >= m_fHideTimer) {
+
+
+                ChangeFlag(256, true);
+            }
         }
     }
-
 }
 
 
@@ -1280,14 +1280,14 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_Root::FindOwnerMenu() const
             }
         }
 
-        if (pxOwnerMenu != NULL) {
-            if (pxOwnerMenu->GetType() == 1) {
+        if (pxOwnerMenu != NULL && pxOwnerMenu->GetType() == 1) {
 
 
 
-                m_pxOwnerMenu = static_cast<Asura_GUIMenu_Menu_Page *>(pxOwnerMenu);
-            }
+
+            m_pxOwnerMenu = static_cast<Asura_GUIMenu_Menu_Page *>(pxOwnerMenu);
         }
+
     }
 
     return m_pxOwnerMenu;
@@ -1320,8 +1320,8 @@ void Asura_GUIMenu_Root::ForceGenerateAllSubIDs()
 
     GenerateHashID();
 
-    i = 0u;
-    for (; i < m_usContainerPartsCount; i = i + 1) {
+    for (i = 0u; i < m_usContainerPartsCount; i++) {
+
         m_ppxContainerParts[i]->ForceGenerateAllSubIDs();
     }
 }
@@ -1525,12 +1525,12 @@ bool Asura_GUIMenu_Root::MoveItemToIndex(Asura_GUIMenu_Root *pxObject, unsigned 
     }
 
 
-    if (uCurrentIndex == -1) {
-        return false;
-    }
-    if (uCurrentIndex == static_cast<int>(uIndex)) {
-        return true;
-    }
+    if (uCurrentIndex == -1) return false;
+
+
+    if (uCurrentIndex == static_cast<int>(uIndex)) return true;
+
+
     int iDirection = 1;
 
     if (uCurrentIndex > static_cast<int>(uIndex)) {
@@ -1948,18 +1948,18 @@ bool Asura_GUIMenu_Root::IsChildObjectBeingScaled()
 void Asura_GUIMenu_Root::RenderDebugBounds()
 {
     unsigned int u;
+
     Asura_Render::Render2DLine(m_xScaledWorldBounds.MinX, m_xScaledWorldBounds.MinY, m_xScaledWorldBounds.MaxX, m_xScaledWorldBounds.MinY, 0xFFFFFFFF);
     Asura_Render::Render2DLine(m_xScaledWorldBounds.MaxX, m_xScaledWorldBounds.MinY, m_xScaledWorldBounds.MaxX, m_xScaledWorldBounds.MaxY, 0xFFFFFFFF);
     Asura_Render::Render2DLine(m_xScaledWorldBounds.MinX, m_xScaledWorldBounds.MaxY, m_xScaledWorldBounds.MaxX, m_xScaledWorldBounds.MaxY, 0xFFFFFFFF);
     Asura_Render::Render2DLine(m_xScaledWorldBounds.MinX, m_xScaledWorldBounds.MinY, m_xScaledWorldBounds.MinX, m_xScaledWorldBounds.MaxY, 0xFFFFFFFF);
-    u = 0u;
-    for (; u < m_usContainerPartsCount; u = u + 1) {
+
+    for (u = 0u; u < m_usContainerPartsCount; u++) {
+
         m_ppxContainerParts[u]->RenderDebugBounds();
     }
 }
-
 // match: 0x00FAB170
-// Asura_GUIMenu_Root::RenderDebugBounds
 void Asura_GUIMenu_Root::RenderDebugBounds(unsigned int uColor)
 {
     Asura_Render::Render2DLine(m_xScaledWorldBounds.MinX, m_xScaledWorldBounds.MinY, m_xScaledWorldBounds.MaxX, m_xScaledWorldBounds.MinY, uColor);
@@ -4523,9 +4523,9 @@ void Asura_GUIMenu_Root::RecurseInitialiseAnimators(bool bInitMenuPage)
 
             m_ppxContainerParts[u]->RecurseInitialiseAnimators(bInitMenuPage);
         }
-
-    } else {
-
+    }
+    else
+    {
         ProcessTriggerEvent(Asura_GUIMenu_Trigger::ON_MENU_PAGE_INIT, true);
     }
 }
@@ -4679,22 +4679,22 @@ Asura_Vector_2 Asura_GUIMenu_Root::GetRelativeDimensionScale(const Asura_Vector_
     if (GetScalingFlag(ASURA_GUIMENU_ELEMENT_FLAG_SCALE_DIMENSION_X_TO_PARENTX)) {
 
         xScale.x = xParentScale.x;
-    } else {
-        if (GetScalingFlag(ASURA_GUIMENU_ELEMENT_FLAG_SCALE_DIMENSION_X_TO_PARENTY)) {
 
-            xScale.x = xParentScale.y;
-        }
+    } else if (GetScalingFlag(ASURA_GUIMENU_ELEMENT_FLAG_SCALE_DIMENSION_X_TO_PARENTY)) {
+
+        xScale.x = xParentScale.y;
     }
+
 
     if (GetScalingFlag(ASURA_GUIMENU_ELEMENT_FLAG_SCALE_DIMENSION_Y_TO_PARENTY)) {
 
         xScale.y = xParentScale.y;
-    } else {
-        if (GetScalingFlag(ASURA_GUIMENU_ELEMENT_FLAG_SCALE_DIMENSION_Y_TO_PARENTX)) {
 
-            xScale.y = xParentScale.x;
-        }
+    } else if (GetScalingFlag(ASURA_GUIMENU_ELEMENT_FLAG_SCALE_DIMENSION_Y_TO_PARENTX)) {
+
+        xScale.y = xParentScale.x;
     }
+
     return xScale;
 }
 

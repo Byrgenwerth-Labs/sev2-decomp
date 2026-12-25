@@ -306,15 +306,15 @@ bool Asura_Cutscene_Event::HasBeenTriggered() const
 // match: 0x00D3B620
 void Asura_Cutscene_Event::UpdateAfterTrigger(Asura_Cutscene *__formal)
 {
-    if (m_pxAnimationFlagActor != NULL && m_pxCutscene != NULL && m_pxCutscene->Timer > m_fNextTriggerTime) {
-        m_bTriggered = false;
+
+    if (m_pxAnimationFlagActor != NULL && m_pxCutscene != NULL)
+    {
+        if (m_pxCutscene->Timer > m_fNextTriggerTime)
+        {
+            m_bTriggered = false;
+        }
     }
-} // pdbx: the closing brace's line entry is line 317
-
-
-
-
-
+}
 // match: 0x00D3B6A0
 bool Asura_Cutscene_Event::IsTimeToTrigger(float fCurCutsceneTime)
 {
@@ -404,15 +404,15 @@ void Asura_Cutscene_Event::Render(Asura_Cutscene *pxCutscene)
 // match: 0x00D3B9F0
 bool Asura_Cutscene_Event::IsEnabled() const
 {
-    if (m_bDisabled) {
-        return false;
-    }
-    if (m_iEnableID == 0) {
-        return true;
-    }
+    if (m_bDisabled) return false;
+
+    if (m_iEnableID == 0) return true;
+
     unsigned int uBit = 1 << (m_iEnableID - 1);
     return (m_pxCutscene->m_uEnabledEvents & uBit) ? true : false;
-} // pdbx: the closing brace's line entry is line 413
+}
+
+
 
 
 
@@ -466,53 +466,53 @@ Asura_Cutscene_Event_AnimationChange::Asura_Cutscene_Event_AnimationChange(Asura
 void Asura_Cutscene_Event_AnimationChange::Trigger(Asura_Cutscene *cutscene)
 {
     Asura_Cutscene_Event::Trigger(cutscene);
-    if (m_pxTargetActor == NULL)
-        return;
 
-    if (m_pxTargetActor->IsHierarchyActor()) {
-        if (m_iAnimationIndex == -1)
-            return;
+    if (m_pxTargetActor == NULL) return;
 
+
+    if (m_pxTargetActor->IsHierarchyActor())
+    {
+        if (m_iAnimationIndex == -1) return;
         Asura_Cutscene_Actor_Hierarchy *actor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
 
 
         ASURA_ASSERT(cutscene == m_pxCutscene, "");
+
+
         const float fTweenTime = (m_iAnimationFlags & 2) ? m_fTweenDuration : 0.0f;
-        if (m_iAnimationFlags & 0x80000000) {
+        if (m_iAnimationFlags & 0x80000000)
+        {
             actor->PlayAnimationToPos(m_iAnimationIndex, m_fNextTriggerTime, m_fStartTimer, m_fEndTimer, ConvertAnimationChangeFlags(m_iAnimationFlags), fTweenTime, m_fAnimDelay);
-        } else {
+        }
+        else
+        {
             actor->ChangeAnimation(m_iAnimationIndex, m_fNextTriggerTime, ConvertAnimationChangeFlags(m_iAnimationFlags), fTweenTime, m_fAnimDelay);
         }
+
         actor->SetIgnoreAnimMovement((m_iAnimationFlags & 0x40000000) != 0);
         actor->SetScaleAnimDurationWithSpeed((m_iAnimationFlags & 0x10000000) == 0);
-    } else if (m_pxTargetActor->Type == 0) {
+    }
+    else if (m_pxTargetActor->Type == 0)
+    {
         Asura_Cutscene_Actor_Camera *pxCamera = static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor);
+
         pxCamera->ChangeAnimation(m_iAnimationIndex, m_fNextTriggerTime, ConvertAnimationChangeFlags(m_iAnimationFlags));
     }
-} // pdbx: the closing brace's line entry is line 501
-
-
-
-
-
-
-
-
-
+}
 
 // match: 0x00D3BF00
 void Asura_Cutscene_Event_AnimationChange::LoadFiles()
 {
-    if (m_pxTargetActor == NULL) {
-        return;
-    }
-    if (m_iAnimationIndex != -1) {
+
+    if (m_pxTargetActor == NULL) return;
+
+    if (m_iAnimationIndex != -1)
+    {
         const Asura_String &AnimationName = m_pxCutscene->AnimationNames.GetName(m_iAnimationIndex);
         Asura_String &AnimationFileName = m_pxCutscene->AnimationFileNames.GetName(m_iAnimationIndex);
         m_pxTargetActor->LoadAnimFile(AnimationName, AnimationFileName);
     }
-} // pdbx: the closing brace's line entry is line 515
-
+}
 // match: 0x00D3BFD0
 void Asura_Cutscene_Event_AnimationChange::PreDestructionCleanup(Asura_Cutscene *cutscene)
 {
@@ -572,72 +572,72 @@ void Asura_Cutscene_Event_SecondaryAnimation::Initialise()
 void Asura_Cutscene_Event_SecondaryAnimation::Finish()
 {
     Asura_Cutscene_Event::Finish();
-    if (m_uAnimControllerHash != 0u) {
-        if (m_pxTargetActor == NULL)
-            return;
+
+    if (m_uAnimControllerHash != 0u)
+    {
 
 
-
+        if (m_pxTargetActor == NULL) return;
         ASURA_ASSERT(m_pxTargetActor->IsHierarchyActor(), "");
+
         Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
+
         pxActor->RemoveSecondaryAnimation(m_uAnimControllerHash);
         m_uAnimControllerHash = 0u;
     }
-} // pdbx: the closing brace's line entry is line 588
-
-
+}
 // match: 0x00D3C490
 void Asura_Cutscene_Event_SecondaryAnimation::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
-    if (m_pxTargetActor == NULL) return;
-    if (m_iAnimationIndex == -1)
-        return;
 
+
+    if (m_pxTargetActor == NULL) return;
+    if (m_iAnimationIndex == -1) return;
     ASURA_ASSERT(m_pxTargetActor->IsHierarchyActor(), "");
+
     Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
+
     int iControllerFlags = ConvertAnimationChangeFlags(m_iAnimationFlags);
     bool bAutoRemove = (m_fDuration == 0.0f && (m_iAnimationFlags & 1) == 0);
     float fTweenIn = (m_iAnimationFlags & 2) ? m_fTweenDuration : 0.0f;
     float fTweenOut = (m_iAnimationFlags & 0x20) ? m_fTweenDuration : 0.0f;
-    if (m_iAnimationFlags & 0x80000000) {
+
+
+    if (m_iAnimationFlags & 0x80000000)
+    {
+
         m_uAnimControllerHash = pxActor->PlaySecondaryAnimationToPos(m_iAnimationIndex, m_fNextTriggerTime, m_fStartTimer, m_fEndTimer, iControllerFlags, m_fWeight, fTweenIn, fTweenOut, bAutoRemove, m_fAnimDelay);
-    } else {
+    }
+    else
+    {
         m_uAnimControllerHash = pxActor->PlaySecondaryAnimation(m_iAnimationIndex, m_fNextTriggerTime, iControllerFlags, m_fWeight, fTweenIn, fTweenOut, bAutoRemove, m_fAnimDelay);
     }
-    if (m_fDuration == 0.0f) {
+    if (m_fDuration == 0.0f)
+    {
+
         m_uAnimControllerHash = 0u;
     }
-} // pdbx: the closing brace's line entry is line 621
-
-
-
-
-
-
-
-
-
-
+}
 // match: 0x00D3C7D0
 void Asura_Cutscene_Event_SecondaryAnimation::UpdateAfterTrigger(Asura_Cutscene *pxCutscene)
 {
     if (m_uAnimControllerHash == 0u) return;
     ASURA_ASSERT(m_fDuration > 0, "");
-    if (pxCutscene->Timer >= m_fDuration + m_fNextTriggerTime) {
-        if (m_pxTargetActor == NULL)
-            return;
+
+    if (pxCutscene->Timer >= m_fDuration + m_fNextTriggerTime)
+    {
 
 
-
+        if (m_pxTargetActor == NULL) return;
         ASURA_ASSERT(m_pxTargetActor->IsHierarchyActor(), "");
+
         Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
+
         pxActor->StopSecondaryAnimation(m_uAnimControllerHash);
         m_uAnimControllerHash = 0u;
     }
-} // pdbx: the closing brace's line entry is line 640
-
-
+}
 
 
 
@@ -666,15 +666,15 @@ Asura_Cutscene_Event_TextureAnimation::Asura_Cutscene_Event_TextureAnimation(Asu
 void Asura_Cutscene_Event_TextureAnimation::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
-    if (m_pxTargetActor == NULL)
-        return;
 
+
+    if (m_pxTargetActor == NULL) return;
     ASURA_ASSERT(m_pxTargetActor->IsHierarchyActor(), "");
+
     Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
+
     pxActor->ChangeTextureAnimation(m_iSequence, m_fSpeed, m_uTextureAnimFlags);
 }
-
-
 
 
 
@@ -768,67 +768,67 @@ void Asura_Cutscene_Event_FieldOfView::Trigger(Asura_Cutscene *cutscene)
 {
     Asura_Cutscene_Event::Trigger(cutscene);
 
-    if (m_xTargetActorName.IsBlank()) {
+    if (m_xTargetActorName.IsBlank())
+    {
+
         m_fInitialFOV = Asura_Camera::GetVerticalFieldOfView();
-    } else if (m_pxTargetActor != NULL && m_pxTargetActor->IsCamera()) {
-        m_fInitialFOV = static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor)->GetFOV();
-    } else {
-        m_fInitialFOV = m_fFinalFOV;
+    }
+    else
+    {
+
+
+        if (m_pxTargetActor != NULL && m_pxTargetActor->IsCamera())
+        {
+            m_fInitialFOV = static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor)->GetFOV();
+        }
+        else
+        {
+            m_fInitialFOV = m_fFinalFOV;
+        }
     }
     m_bFinished = false;
     UpdateAfterTrigger(cutscene);
-} // pdbx: the closing brace's line entry is line 791
-
-
-
-
-
-
-
-
-
-
-
+}
 // match: 0x00D3D1D0
 void Asura_Cutscene_Event_FieldOfView::UpdateAfterTrigger(Asura_Cutscene *cutscene)
 {
-    float newFOV;
-    if (m_bFinished)
-        return;
+    if (m_bFinished) return;
 
-    if (cutscene->Timer >= m_fDuration + m_fNextTriggerTime) {
+    float newFOV;
+    if (cutscene->Timer >= m_fDuration + m_fNextTriggerTime)
+    {
         newFOV = m_fFinalFOV;
         m_bFinished = true;
-    } else {
-
-
+    }
+    else
+    {
         ASURA_ASSERT(m_fDuration, "");
         newFOV = (m_fFinalFOV - m_fInitialFOV) * ((cutscene->Timer - m_fNextTriggerTime) / m_fDuration) + m_fInitialFOV;
     }
-    if (m_xTargetActorName.IsBlank()) {
-        for (int i = 0; i < m_pxCutscene->NumberOfActors; i++) {
-            if (m_pxCutscene->Actors[i]->IsCamera()) {
+
+    if (m_xTargetActorName.IsBlank())
+    {
+
+        for (int i = 0; i < m_pxCutscene->NumberOfActors; i++)
+        {
+            if (m_pxCutscene->Actors[i]->IsCamera())
+            {
                 static_cast<Asura_Cutscene_Actor_Camera *>(m_pxCutscene->Actors[i])->SetFOV(newFOV);
             }
         }
-    } else if (m_pxTargetActor != NULL) {
 
-
-
-
-
-
-
-
+    }
+    else if (m_pxTargetActor != NULL)
+    {
 
         ASURA_ASSERT(m_pxTargetActor->IsCamera(), "Target of FOV event must be a camera actor");
-        if (m_pxTargetActor->IsCamera()) {
+        if (m_pxTargetActor->IsCamera())
+        {
             static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor)->SetFOV(newFOV);
         }
+
     }
-} // pdbx: the closing brace's line entry is line 831
-
-
+}
 
 
 
@@ -929,21 +929,28 @@ Asura_Cutscene_Event_LoopBack::Asura_Cutscene_Event_LoopBack(Asura_Cutscene *pxC
 void Asura_Cutscene_Event_LoopBack::Trigger(Asura_Cutscene *pCutscene)
 {
     float fTimeToLoopBackTo;
-    if (m_iEventToLoopBackTo >= 0) {
+    if (m_iEventToLoopBackTo >= 0)
+    {
+
         Asura_Cutscene_Event *pEvent = pCutscene->Events[m_iEventToLoopBackTo];
         m_fNumSecondsToLoopBack = m_fTriggerTime - pEvent->m_fTriggerTime;
-        if (0.0f > m_fNumSecondsToLoopBack) {
-            m_fNumSecondsToLoopBack = 0.0f;
-        }
+        if (0.0f > m_fNumSecondsToLoopBack) m_fNumSecondsToLoopBack = 0.0f;
         fTimeToLoopBackTo = pEvent->m_fTriggerTime;
-    } else {
+
+    }
+    else
+    {
         fTimeToLoopBackTo = m_fTriggerTime - m_fNumSecondsToLoopBack;
     }
+
     float fTriggerTime = m_fTriggerTime;
 
-    float fLoopDuration = m_fTriggerTime - fTimeToLoopBackTo;
-    if (fLoopDuration != 0.0f) {
 
+
+
+    float fLoopDuration = m_fTriggerTime - fTimeToLoopBackTo;
+    if (fLoopDuration != 0.0f)
+    {
         int iLoops = Asura_Maths::FloatToInt((pCutscene->Timer - m_fTriggerTime) / fLoopDuration);
 
 
@@ -951,35 +958,28 @@ void Asura_Cutscene_Event_LoopBack::Trigger(Asura_Cutscene *pCutscene)
 
 
         if (pCutscene->Timer >= fTriggerTime + fLoopDuration)
+        {
             fTriggerTime = fTriggerTime + fLoopDuration;
-
-
-
-
-
-
-
-
-
+        }
 
         ASURA_ASSERT(m_fTriggerTime+fTriggerTime-fTimeToLoopBackTo > pCutscene->Timer, "Error calculating new trigger time for loop back event");
     }
 
-    for (int i = 0; i < pCutscene->NumberOfEvents; i++) {
+
+
+
+
+    for (int i = 0; i < pCutscene->NumberOfEvents; i++)
+    {
         Asura_Cutscene_Event *pEvent = pCutscene->Events[i];
-        if (m_pxTargetActor == NULL || pEvent->AffectsActor(m_pxTargetActor)) {
+        if (m_pxTargetActor == NULL || pEvent->AffectsActor(m_pxTargetActor))
+        {
+
+
             pEvent->HandleCutsceneLoopBack(fTriggerTime, fTimeToLoopBackTo);
         }
     }
-} // pdbx: the closing brace's line entry is line 982
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1006,25 +1006,25 @@ void Asura_Cutscene_Event_Attachment::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
 
-    if (m_pxTargetActor == NULL)
-        return;
 
-    if (!m_pxTargetActor->IsHierarchyActor())
-        return;
-
-    if (m_uAttachmentID == 0u)
-        return;
+    if (m_pxTargetActor == NULL) return;
+    if (!m_pxTargetActor->IsHierarchyActor()) return;
+    if (m_uAttachmentID == 0u) return;
 
     Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
-    if (m_iType == ACET_ActivateAttachment) {
+
+
+    if (m_iType == ACET_ActivateAttachment)
+    {
         pxActor->ActivateAttachment(m_uAttachmentID, true);
-    } else if (m_iType == ACET_ReactivateAttachment) {
+    }
+    else if (m_iType == ACET_ReactivateAttachment)
+    {
         pxActor->ActivateAttachment(m_uAttachmentID, false);
         pxActor->ActivateAttachment(m_uAttachmentID, true);
-    } else {
-
-
-
+    }
+    else
+    {
         ASURA_ASSERT(m_iType == ACET_DeactivateAttachment, "");
         pxActor->ActivateAttachment(m_uAttachmentID, false);
     }
@@ -1068,15 +1068,18 @@ Asura_Cutscene_Event_AttachmentControl::~Asura_Cutscene_Event_AttachmentControl(
 void Asura_Cutscene_Event_AttachmentControl::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
-    if (m_pxTargetActor == NULL)
-        return;
 
-    if (!m_pxTargetActor->IsHierarchyActor())
-        return;
+
+    if (m_pxTargetActor == NULL) return;
+    if (!m_pxTargetActor->IsHierarchyActor()) return;
 
     Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
-    for (unsigned int i = 0u; i < m_uNumAttachments; i++) {
-        switch (m_pxAttachments[i].m_uType) {
+
+
+    for (unsigned int i = 0u; i < m_uNumAttachments; i++)
+    {
+        switch (m_pxAttachments[i].m_uType)
+        {
         case Asura_Cutscene_Event_AttachmentControl_Attachment::ACTIVATE:
             pxActor->ActivateAttachment(m_pxAttachments[i].m_uID, true);
             break;
@@ -1088,14 +1091,11 @@ void Asura_Cutscene_Event_AttachmentControl::Trigger(Asura_Cutscene *pxCutscene)
             pxActor->ActivateAttachment(m_pxAttachments[i].m_uID, true);
             break;
         default:
-
-
-
             ASURA_ASSERT(m_pxAttachments[i].m_uType==Asura_Cutscene_Event_AttachmentControl_Attachment::NONE, "Unexpeceted type");
             break;
         }
     }
-} // pdbx: the closing brace's line entry is line 1098
+}
 
 
 
@@ -1234,44 +1234,44 @@ void Asura_Cutscene_Event_Fade::Finish()
 void Asura_Cutscene_Event_Fade::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
+
     int iRed = Asura_Maths::FloatToInt(m_fRed * 255.0f);
     int iGreen = Asura_Maths::FloatToInt(m_fGreen * 255.0f);
     int iBlue = Asura_Maths::FloatToInt(m_fBlue * 255.0f);
+
     unsigned int uColour = (iRed << 16) | 0xFF000000 | (iGreen << 8) | iBlue;
+
+
+
     Asura_FullScreenSFX_System::FADE eFadeType = (m_uFlags & 1) ? Asura_FullScreenSFX_System::FADE_TO_COLOUR : Asura_FullScreenSFX_System::FADE_FROM_COLOUR;
+
     float fDuration = m_fDuration;
-    if (pxCutscene->m_bAdvancingToTime) {
+    if (pxCutscene->m_bAdvancingToTime)
+    {
+
         fDuration -= (pxCutscene->Timer - m_fTriggerTime);
-        if (0.0f > fDuration) {
-            fDuration = 0.0f;
-        }
+        if (0.0f > fDuration) fDuration = 0.0f;
     }
-    if (pxCutscene->m_bAdvancingToTime && pxCutscene->m_bSkipMessagesAfterLoad && 0.0f >= fDuration) {
+
+
+
+
+
+    if (pxCutscene->m_bAdvancingToTime && pxCutscene->m_bSkipMessagesAfterLoad && 0.0f >= fDuration)
+    {
         return;
     }
 
     bool bUseGameTime = true;
-    if (m_uFlags & 4) {
+    if (m_uFlags & 4)
+    {
         bUseGameTime = false;
     }
+
 
     Asura_FullScreenSFX_System::CancelFade();
     Asura_FullScreenSFX_System::BeginFade(eFadeType, fDuration, uColour, Asura_FullScreenSFX_System::EFFECT_FADE_WORLD, bUseGameTime);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1304,31 +1304,31 @@ Asura_Cutscene_Event_Subtitle::Asura_Cutscene_Event_Subtitle(Asura_Cutscene *pxC
 void Asura_Cutscene_Event_Subtitle::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
+
+
     float fMaxEndTime = pxCutscene->CutsceneEndTime;
-    for (int i = 0; i < pxCutscene->NumberOfEvents; i++) {
-        if (pxCutscene->Events[i]->GetType() != ACET_Subtitle) {
-            continue;
-        }
-        if (pxCutscene->Events[i]->m_fTriggerTime > m_fTriggerTime) {
+    for (int i = 0; i < pxCutscene->NumberOfEvents; i++)
+    {
+        if (pxCutscene->Events[i]->GetType() != ACET_Subtitle) continue;
+
+        if (pxCutscene->Events[i]->m_fTriggerTime > m_fTriggerTime)
+        {
+
             fMaxEndTime = pxCutscene->Events[i]->m_fTriggerTime;
             break;
         }
     }
 
     float fEndTime = fMaxEndTime;
-    if (m_fDuration != 0.0f) {
+    if (m_fDuration != 0.0f)
+    {
+
         fEndTime = Asura_Maths::Min<float>(fMaxEndTime, m_fDuration + m_fTriggerTime);
     }
 
+
     pxCutscene->SetSubtitle(m_uTextHash, fEndTime);
 }
-
-
-
-
-
-
-
 
 
 
@@ -1461,12 +1461,12 @@ void Asura_Cutscene_Event_ChangeCamera::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
 
-    if (m_pxTargetActor != NULL) {
-        if (m_pxTargetActor->IsCamera()) {
-            m_pxCutscene->SetActiveCamera(static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor));
-        }
+    if (m_pxTargetActor != NULL && m_pxTargetActor->IsCamera())
+    {
+        m_pxCutscene->SetActiveCamera(static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor));
     }
-} // pdbx: the closing brace's line entry is line 1468
+}
+
 
 
 
@@ -1487,12 +1487,12 @@ void Asura_Cutscene_Event_ChangeCameraTarget::Trigger(Asura_Cutscene *pxCutscene
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
 
-    if (m_pxTargetActor != NULL) {
-        if (m_pxTargetActor->IsCamera()) {
-            static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor)->SetCameraTarget(m_xCameraTargetName.GetString());
-        }
+    if (m_pxTargetActor != NULL && m_pxTargetActor->IsCamera())
+    {
+        static_cast<Asura_Cutscene_Actor_Camera *>(m_pxTargetActor)->SetCameraTarget(m_xCameraTargetName.GetString());
     }
-} // pdbx: the closing brace's line entry is line 1494
+}
+
 
 
 
@@ -1541,9 +1541,9 @@ void Asura_Cutscene_Event_Unhide::Trigger(Asura_Cutscene *)
 
 // match: 0x00D3F400
 Asura_Cutscene_Event_ChangeCameraShake::Asura_Cutscene_Event_ChangeCameraShake(Asura_Cutscene *pxCutscene)
-    : Asura_Cutscene_Event(22, pxCutscene)
-{ m_fDuration = 0.0f; }
-
+    : Asura_Cutscene_Event(22, pxCutscene), m_fDuration(0.0f)
+{
+}
 // match: 0x00D3F560
 void Asura_Cutscene_Event_ChangeCameraShake::Trigger(Asura_Cutscene *)
 {
@@ -1574,10 +1574,10 @@ void Asura_Cutscene_Event_ChangeCameraShake::Trigger(Asura_Cutscene *)
 
 // match: 0x00D3F6A0
 Asura_Cutscene_Event_SetAlpha::Asura_Cutscene_Event_SetAlpha(Asura_Cutscene *pxCutscene)
-    : Asura_Cutscene_Event(23, pxCutscene), m_xAlpha(8u, 0.0f, 1.0f, 0.0f, 1.0f)
+    : Asura_Cutscene_Event(23, pxCutscene), m_xAlpha(8u, 0.0f, 1.0f, 0.0f, 1.0f), m_fDuration(0.0f)
 {
-    m_fDuration = 0.0f;
-} // pdbx: the closing brace's line entry is line 1579
+}
+
 // match: 0x00D3F820
 void Asura_Cutscene_Event_SetAlpha::Trigger(Asura_Cutscene *pxCutscene)
 {
@@ -1622,9 +1622,9 @@ void Asura_Cutscene_Event_SetAlpha::UpdateAfterTrigger(Asura_Cutscene *pxCutscen
 
 // match: 0x00D3F9E0
 Asura_Cutscene_Event_ChangePlayerCameraControl::Asura_Cutscene_Event_ChangePlayerCameraControl(Asura_Cutscene *pxCutscene)
-    : Asura_Cutscene_Event(24, pxCutscene)
-{ m_fPitchLimit = 0.0f; m_fYawLimit = 0.0f; m_fDuration = 0.0f; m_fInitialPitchLimit = 0.0f; m_fInitialYawLimit = 0.0f; }
-
+    : Asura_Cutscene_Event(24, pxCutscene), m_fPitchLimit(0.0f), m_fYawLimit(0.0f), m_fDuration(0.0f), m_fInitialPitchLimit(0.0f), m_fInitialYawLimit(0.0f)
+{
+}
 
 // match: 0x00D3FB70
 void Asura_Cutscene_Event_ChangePlayerCameraControl::Trigger(Asura_Cutscene *pxCutscene)
@@ -2140,15 +2140,15 @@ Asura_Cutscene_Event_FacialAnimation::Asura_Cutscene_Event_FacialAnimation(Asura
 void Asura_Cutscene_Event_FacialAnimation::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
-    if (m_pxTargetActor != NULL) {
-        if (m_pxTargetActor->IsHierarchyActor()) {
-            bool bLooped = (m_uAnimationFlags & 1) ? true : false;
-            Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
-            pxActor->PlayFacialAnimation(m_uAnimID, m_fNextTriggerTime, bLooped);
-        }
-    }
-} // pdbx: the closing brace's line entry is line 2151
 
+    if (m_pxTargetActor != NULL && m_pxTargetActor->IsHierarchyActor())
+    {
+        bool bLooped = (m_uAnimationFlags & 1) ? true : false;
+
+        Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
+        pxActor->PlayFacialAnimation(m_uAnimID, m_fNextTriggerTime, bLooped);
+    }
+}
 
 
 
@@ -2355,27 +2355,27 @@ Asura_Cutscene_Event_SkinElementVisibility::Asura_Cutscene_Event_SkinElementVisi
 void Asura_Cutscene_Event_SkinElementVisibility::Trigger(Asura_Cutscene *pxCutscene)
 {
     Asura_Cutscene_Event::Trigger(pxCutscene);
-    if (m_pxTargetActor == NULL)
-        return;
 
-    if (!m_pxTargetActor->IsHierarchyActor())
-        return;
+
+    if (m_pxTargetActor == NULL) return;
+    if (!m_pxTargetActor->IsHierarchyActor()) return;
+
 
     Asura_Cutscene_Actor_Hierarchy *pxActor = static_cast<Asura_Cutscene_Actor_Hierarchy *>(m_pxTargetActor);
     Asura_Animation *pxAnim = pxActor->GetAnimation();
-    if (pxAnim == NULL) {
-        return;
-    }
-    for (unsigned int i = 0u; i < m_xElementsToShow.GetSize(); i++) {
+    if (pxAnim == NULL) return;
+
+
+    for (unsigned int i = 0u; i < m_xElementsToShow.GetSize(); i++)
+    {
         pxAnim->SetSkinElementVisibility(m_xElementsToShow[i], true);
     }
-    for (unsigned int i = 0u; i < m_xElementsToHide.GetSize(); i++) {
+
+    for (unsigned int i = 0u; i < m_xElementsToHide.GetSize(); i++)
+    {
         pxAnim->SetSkinElementVisibility(m_xElementsToHide[i], false);
     }
-} // pdbx: the closing brace's line entry is line 2378
-
-
-
+}
 
 
 

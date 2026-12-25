@@ -276,17 +276,17 @@ const Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::GetRagdol
 // match: 0x0110C570
 Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::CreateNewRagdollDescription(const Asura_String &xName)
 {
-    Asura_Physics_Ragdoll_Description *pxRagdollDescription;
-    pxRagdollDescription = Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.GetDataByHash(xName.GetHash(), true);
-    if (pxRagdollDescription != NULL) {
-        return NULL;
-    }
+    Asura_Physics_Ragdoll_Description *pxRagdollDescription = Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.GetDataByHash(xName.GetHash(), true);
+    if (pxRagdollDescription != NULL) return NULL;
+
     pxRagdollDescription = Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.AddNode(xName.GetHash());
-    if (pxRagdollDescription != NULL) {
+    if (pxRagdollDescription != NULL)
+    {
         pxRagdollDescription->SetName(xName);
     }
     return pxRagdollDescription;
 }
+
 
 // match: 0x0110C670
 int Asura_Physics_Ragdoll_System::CreateRagdoll(const Asura_Physics_Ragdoll_Description &xRagdollDesc, Asura_Animation *pxAnim, const Asura_Vector_3 &xAnimPos, const Asura_Matrix_3x3 &xAnimOri, float fTweenDuration)
@@ -385,22 +385,22 @@ void Asura_Physics_Ragdoll_System::DestroyRagdoll(const int iHandle)
 // match: 0x0110C960
 unsigned int Asura_Physics_Ragdoll_System::GetNumberOfActiveRagdolls()
 {
-    unsigned int uNumberActive;
-    uNumberActive = 0u;
+    unsigned int uNumberActive = 0u;
+
+
     Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = Asura_Physics_Ragdoll_System::s_xFactory.GetPool()->GetIterator();
 
 
 
-    for (xIterator.Begin(); !xIterator.End(); xIterator.Next()) {
+    for (xIterator.Begin(); !xIterator.End(); xIterator.Next())
+    {
         Asura_Physics_Ragdoll *pxRagdoll = xIterator.GetCurrentPointer();
 
-        if (!pxRagdoll->IsAsleep()) {
-            uNumberActive = uNumberActive + 1;
-        }
+        if (!pxRagdoll->IsAsleep()) uNumberActive = uNumberActive + 1;
     }
+
     return uNumberActive;
 }
-
 // match: 0x0110CA60
 unsigned int Asura_Physics_Ragdoll_System::GetNumberOfRagdolls()
 {
@@ -677,13 +677,13 @@ void Asura_Physics_Ragdoll::Shutdown() {
 void Asura_Physics_Ragdoll::CheckSleepiness()
 {
 
-    if (IsAsleep())
+    if (IsAsleep()) return;
 
 
 
-    {
-        return;
-    }
+
+
+
     if (m_fTimeInContact > fTOTAL_TIME_IN_CONTACT_BEFORE_SLEEPING)
     {
         Sleep();
@@ -756,10 +756,10 @@ void Asura_Physics_Ragdoll::ZeroMomentum()
 // match: 0x0110E8E0
 void Asura_Physics_Ragdoll::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame)
 {
-    if (m_pxRestFrame == pxRestFrame) {
-        return;
-    }
+    if (m_pxRestFrame == pxRestFrame) return;
+
     UnlinkFromRestFrame();
+
     pxRestFrame->Link();
     m_pxRestFrame = pxRestFrame;
 }
@@ -775,31 +775,31 @@ void Asura_Physics_Ragdoll::UnlinkFromRestFrame()
 // match: 0x0110E9E0
 void Asura_Physics_Ragdoll::MoveWithRestFrame()
 {
-    if (!m_pxRestFrame)
-    {
-        return;
-    }
+
+    if (!m_pxRestFrame) return;
+
     if (Asura_Physics_System::IsFirstUpdateThisFrame())
     {
         unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
+
         for (unsigned int u = 0; u < uNumberOfCollisionObjects; ++u)
         {
             Asura_Physics_Ragdoll_CollisionObject &xInstance = m_pxCollisionObjects[u];
+
             m_pxRestFrame->TransformPosition(xInstance.m_xBodyState.m_xCentreOfMass);
             m_pxRestFrame->TransformPosition(xInstance.m_xBodyState.m_xPreviousCentreOfMass);
+
             m_pxRestFrame->TransformOrientation(xInstance.m_xBodyState.m_xOrientation);
         }
     }
+
+
+
     if (!IsAsleep())
     {
         UnlinkFromRestFrame();
     }
 }
-
-
-
-
-
 // match: 0x0110EB10
 bool Asura_Physics_Ragdoll::ShouldIgnoreObject(const Asura_Physics_Ragdoll_CollisionObject *const pxObject, const Asura_Physics_Ragdoll *const pxParentRagdoll) const
 {
@@ -996,12 +996,12 @@ void Asura_Physics_Ragdoll::UpdateAnimation()
     if (!m_bAsleep || (m_pxRestFrame && m_pxRestFrame->IsMoving()))
     {
         m_bHasUpdatedAnimOnceWhileAsleep = false;
-
     }
+    else
+    {
 
-
-    else if (m_bHasUpdatedAnimOnceWhileAsleep) { return; }
-
+        if (m_bHasUpdatedAnimOnceWhileAsleep) return;
+    }
 
 
 

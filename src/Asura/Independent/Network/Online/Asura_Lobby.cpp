@@ -492,9 +492,9 @@ void Asura_Lobby_HostScoreCalculator::UpdateDebugOutput(unsigned int &uX, unsign
 
     Asura_DebugText::AddTextBlock(uX, uY++, 0xFFFFFFFF, 0, "Overall Host Score Band: %d", m_cScore);
     Asura_DebugText::AddTextBlock(uX, uY++, 0xFFFFFFFF, 0, "Overall Host Score: %f", m_fDebugScore);
-    for (unsigned char c = 0; c < m_ucNumItems; c++) {
 
-        m_apxItems[c]->UpdateDebugOutput(uX, uY); }
+
+    for (unsigned char c = 0; c < m_ucNumItems; c++) { m_apxItems[c]->UpdateDebugOutput(uX, uY); }
 }
 
 
@@ -5076,13 +5076,13 @@ bool Asura_Lobby_System::GetPlayerMicrophoneAttached(unsigned int uPlayerIndex, 
 // match: 0x010A9280
 bool Asura_Lobby_System::DoPlayerListAction(unsigned int uPlayerIndex, bool bInterrogate, bool bHelp)
 {
-    if (bHelp || bInterrogate) {
-
+    if (bHelp || bInterrogate)
+    {
         return false;
-    } else {
-        if (s_pxLobby != NULL && uPlayerIndex < s_pxLobby->GetNumPlayers()) {
-
-            g_pxInstance->API_DoPlayerListAction(uPlayerIndex); }
+    }
+    else if (s_pxLobby != NULL && uPlayerIndex < s_pxLobby->GetNumPlayers())
+    {
+        g_pxInstance->API_DoPlayerListAction(uPlayerIndex);
     }
     return true;
 }
@@ -6886,14 +6886,14 @@ void Asura_Lobby::UpdateTeamMappingsForPlayerRemoval(unsigned int uIndexOfPlayer
 void Asura_Lobby_Team::UpdateMappingsForPlayerRemoval(unsigned int uIndexOfPlayerBeingRemoved)
 {
     const unsigned int uNumPlayersInTeam = m_uNumPlayersInTeam;
-    for (unsigned int uTeamPlayer = 0; uTeamPlayer < uNumPlayersInTeam; uTeamPlayer++) {
+    for (unsigned int uTeamPlayer = 0; uTeamPlayer < uNumPlayersInTeam; uTeamPlayer++)
+    {
+        if (m_puPlayerMapping[uTeamPlayer] > uIndexOfPlayerBeingRemoved)
+        {
 
-        if (m_puPlayerMapping[uTeamPlayer] > uIndexOfPlayerBeingRemoved) {
-
-
-            m_puPlayerMapping[uTeamPlayer]--; }
+            m_puPlayerMapping[uTeamPlayer]--;
+        }
     }
-
 }
 // match: 0x010AF910
 unsigned int Asura_Lobby_Team::GetPlayerMapping(unsigned int uTeamPlayerIndex) const
@@ -6957,14 +6957,14 @@ void Asura_Lobby::SetAttributes(const Asura_Lobby_Attributes &xAttributes)
 // match: 0x010AFE50
 void Asura_Lobby::ResetAllClientGuids()
 {
-    for (unsigned int u = 0; u < m_uNumPlayers; u++) {
-
+    for (unsigned int u = 0; u < m_uNumPlayers; u++)
+    {
 
 
         Asura_Lobby_Player *pxPlayer = m_apxPlayers[u];
         bool bChangedData = pxPlayer->HasDataChanged();
         pxPlayer->SetHasClientGuid(false);
-        if (!bChangedData) { pxPlayer->ClearDataChanged(); }
+        if (!bChangedData) pxPlayer->ClearDataChanged();
     }
 }
 // match: 0x010AFF00
@@ -7157,27 +7157,27 @@ const Asura_Lobby_Player *Asura_Lobby::FindCurrentHost() const
 }
 // match: 0x010B0850
 void Asura_Lobby::InvalidateAllPlayers()
-{ Asura_ReliableConnectionID xInvalidID;
+{
+    Asura_ReliableConnectionID xInvalidID;
     xInvalidID.Invalidate();
-    for (unsigned int u = 0; u < m_uNumPlayers; u++) {
 
+    for (unsigned int u = 0; u < m_uNumPlayers; u++)
+    {
         Asura_Lobby_Player &xPlayer = GetPlayerByIndex(u);
-
         xPlayer.SetConnectionID(xInvalidID);
     }
-
 }
 // match: 0x010B0930
 void Asura_Lobby::RemoveInvalidPlayers()
 {
-    for (unsigned int u = 0; u < m_uNumPlayers; u++) {
-
+    for (unsigned int u = 0; u < m_uNumPlayers; u++)
+    {
         const Asura_Lobby_Player &xPlayer = GetPlayerByIndex(u);
-        if (!xPlayer.GetID().IsValid()) {
-
-            RemovePlayer(u, 4); }
+        if (!xPlayer.GetID().IsValid())
+        {
+            RemovePlayer(u, 4);
+        }
     }
-
 }
 // match: 0x010B09E0
 Asura_Lobby_Player &Asura_Lobby::GetPlayerByIndex(unsigned int uIndex) const

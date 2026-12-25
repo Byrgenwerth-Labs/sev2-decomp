@@ -97,8 +97,8 @@ class Asura_GUIMenu_ListBox_PopulationFuncParser
 public:
 
     // match: 0x00FD10E0
-    Asura_GUIMenu_ListBox_PopulationFuncParser(const wchar_t *pwszString)
-        : m_pwszParseString(pwszString) { }
+    Asura_GUIMenu_ListBox_PopulationFuncParser(const wchar_t *pwszString) : m_pwszParseString(pwszString) {
+    }
     // match: 0x00FD1130
     ~Asura_GUIMenu_ListBox_PopulationFuncParser()
     {

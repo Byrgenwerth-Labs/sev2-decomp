@@ -107,21 +107,21 @@ bool Sniper2_InventoryItem_Projectile::HandleMessage(const Asura_Message *pxMess
 
         Sniper2_ClientEntity_Actor *pxClientActor = GetParentSystem().GetParentClientActor();
 
-        if (pxClientActor != NULL && m_uAttachmentHash != 0u) {
+        if (pxClientActor != NULL) {
 
+            if (m_uAttachmentHash != 0u) {
 
+                if (IsItemAttached()) {
 
-            if (IsItemAttached()) {
+                    Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = pxClientActor->GetAttachmentManager();
+                    if (pxAttachmentManager != NULL) {
 
-                Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = pxClientActor->GetAttachmentManager();
-                if (pxAttachmentManager != NULL) {
-
-                    DetachItem(*pxAttachmentManager);
+                        DetachItem(*pxAttachmentManager);
+                    }
                 }
             }
         }
     }
-
     return Sniper2_Inventory_Item::HandleMessage(pxMessage);
 }
 // match: 0x016B6390
@@ -214,9 +214,9 @@ bool Sniper2_InventoryItem_Projectile::GetCanUseIdling(const bool bInstant, cons
 }
 // match: 0x016B6860
 void Sniper2_InventoryItem_Projectile::SetProjectileGuid(const unsigned int uGuid)
-{ m_uCurrentProjectileGuid = uGuid; }
-
-
+{
+    m_uCurrentProjectileGuid = uGuid;
+}
 // match: 0x016B68B0
 const Sniper2_InventoryItem_Projectile *Sniper2_InventoryItem_Projectile::GetClientProjectile() const
 {

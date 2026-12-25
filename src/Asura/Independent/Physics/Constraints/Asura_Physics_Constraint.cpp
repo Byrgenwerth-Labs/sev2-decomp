@@ -28,8 +28,8 @@ Asura_Physics_Constraint_RigidBodyData::Asura_Physics_Constraint_RigidBodyData()
     : m_xRelativeJointSpace(Asura_Maths::IdentityAMatrix3x3)
     , m_xRelativePosition(Asura_Maths::ZeroAVector3)
     , m_iHandle(-1)
-{
-}
+{}
+
 
 // match: 0x0113B9B0
 Asura_Physics_Constraint_RigidBodyData &Asura_Physics_Constraint_RigidBodyData::operator=(const Asura_Physics_Constraint_RigidBodyData &xOther)
@@ -145,32 +145,32 @@ void Asura_Physics_Constraint_RigidBodyData::RemoveConstraint(const Asura_Physic
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0113C010
 Asura_Physics_Constraint::Asura_Physics_Constraint()
-{
-    m_fHealth = 0.0f;
-    m_fImpulseThreshold = 20.0f;
-    m_fLOSSphereRadius = 0.0f;
-    m_fSeparationLimit = 0.001f;
-    m_fSwingLimitX = Pi;
-    m_fSwingLimitY = Pi;
-    m_fTwistLimitZ = Pi;
-    m_uFlags = 0;
-    m_bDestroyed = 0;
-    m_bIsValid = 0;
-    m_bAsleep = 1;
-}
+    : m_fHealth(0.0f)
+    , m_fImpulseThreshold(20.0f)
+    , m_fLOSSphereRadius(0.0f)
+    , m_fSeparationLimit(0.001f)
+    , m_fSwingLimitX(Pi)
+    , m_fSwingLimitY(Pi)
+    , m_fTwistLimitZ(Pi)
+    , m_uFlags(0)
+    , m_bDestroyed(0)
+    , m_bIsValid(0)
+    , m_bAsleep(1)
+{}
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0113C120
 Asura_Physics_Constraint &Asura_Physics_Constraint::operator=(const Asura_Physics_Constraint &xOther)
 {
@@ -246,8 +246,8 @@ void Asura_Physics_Constraint::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 // match: 0x0113C830
 Asura_Physics_Constraint_OneBody::Asura_Physics_Constraint_OneBody()
-{
-}
+{}
+
 // match: 0x0113C8C0
 Asura_Physics_Constraint_OneBody::~Asura_Physics_Constraint_OneBody()
 {
@@ -559,10 +559,10 @@ void Asura_Physics_Constraint_OneBody::SetupConeTwist(Asura_Physics_Solver_Singl
                     Asura_AVector3 xAxis = xWorldAxisZ ^ xBodyAxisY;
                     xAxis.Normalise();
 
-                    if ((fZZ < 0.0f) != (fYZ < 0.0f)) { xAxis = -xAxis; }
-
-
-
+                    if ((fZZ < 0.0f) != (fYZ < 0.0f))
+                    {
+                        xAxis = -xAxis;
+                    }
 
                     xConstraint.m_xSwingAxisX = xAxis;
                     xConstraint.m_fSwingInvJacobianDiagonalX = Asura_Physics_Solver_SingleBodyConstraint::CalculateAngularJacobian(xAxis, pxBodyState->m_xWorldInvInertiaTensor);
@@ -583,10 +583,10 @@ void Asura_Physics_Constraint_OneBody::SetupConeTwist(Asura_Physics_Solver_Singl
                     Asura_AVector3 xAxis = xWorldAxisZ ^ xBodyAxisX;
                     xAxis.Normalise();
 
-                    if ((fZZ < 0.0f) != (fXZ < 0.0f)) { xAxis = -xAxis; }
-
-
-
+                    if ((fZZ < 0.0f) != (fXZ < 0.0f))
+                    {
+                        xAxis = -xAxis;
+                    }
 
                     xConstraint.m_xSwingAxisY = xAxis;
                     xConstraint.m_fSwingInvJacobianDiagonalY = Asura_Physics_Solver_SingleBodyConstraint::CalculateAngularJacobian(xAxis, pxBodyState->m_xWorldInvInertiaTensor);
@@ -687,8 +687,8 @@ Asura_Physics_Constraint_OneBody Asura_Physics_Constraint_OneBody::Create(Asura_
 
 // match: 0x0113EDD0
 Asura_Physics_Constraint_TwoBody::Asura_Physics_Constraint_TwoBody()
-{
-}
+{}
+
 
 
 // match: 0x0113EE50

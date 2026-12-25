@@ -117,158 +117,158 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 // match: 0x010DEE30
 static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
+
+
     float fDot0 = (pxInVertices[0] * xPlaneNormal) + fPlaneConstant;
     float fDot1 = (pxInVertices[1] * xPlaneNormal) + fPlaneConstant;
+
     bool bVert0Behind = fDot0 < 0.0f;
     bool bVert1Behind = fDot1 < 0.0f;
-    if (bVert0Behind && bVert1Behind) {
+
+    if (bVert0Behind && bVert1Behind)
+    {
+
         return 0;
-    } else if (bVert0Behind) {
+    }
+    else if (bVert0Behind)
+    {
+
+
         Asura_AVector3 xEdge = pxInVertices[1] - pxInVertices[0];
+
+
+
+
+
+
         float f = Asura_Maths::Max(xEdge * xPlaneNormal, fCLIPPING_EPSILON);
         float fLambda = fDot1 / f;
-        if (fLambda < 0.0f) {
-            fLambda = 0.0f;
-        }
-        if (fLambda > 1.0f) {
-            fLambda = 1.0f;
-        }
+
+
+        if (fLambda < 0.0f) fLambda = 0.0f;
+        if (fLambda > 1.0f) fLambda = 1.0f;
+
         pxOutVertices[0] = pxInVertices[1] - (xEdge * fLambda);
+
         pxOutVertices[1] = pxInVertices[1];
+
         return 2;
-    } else if (bVert1Behind) {
+    }
+
+    else if (bVert1Behind)
+    {
         Asura_AVector3 xEdge = pxInVertices[0] - pxInVertices[1];
+
+
+
+
+
+
         float f = Asura_Maths::Max(xEdge * xPlaneNormal, fCLIPPING_EPSILON);
         float fLambda = fDot0 / f;
-        if (fLambda < 0.0f) {
-            fLambda = 0.0f;
-        }
-        if (fLambda > 1.0f) {
-            fLambda = 1.0f;
-        }
+
+
+        if (fLambda < 0.0f) fLambda = 0.0f;
+        if (fLambda > 1.0f) fLambda = 1.0f;
+
         pxOutVertices[0] = pxInVertices[0];
+
         pxOutVertices[1] = pxInVertices[0] - (xEdge * fLambda);
+
         return 2;
-    } else {
+    }
+    else
+    {
         pxOutVertices[0] = pxInVertices[0];
         pxOutVertices[1] = pxInVertices[1];
         return 2;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x010DF2C0
 static unsigned int ClipPolyToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, unsigned int uNumberOfClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
 
-
-    if (uNumberOfClipperVertices < 3) {
+    if (uNumberOfClipperVertices < 3)
+    {
         ASURA_ASSERT(false, "Too few verts in clipper poly");
         return 0;
     }
 
 
-
-    if (uNumberOfClippeeVertices < 3) {
+    if (uNumberOfClippeeVertices < 3)
+    {
         ASURA_ASSERT(false, "Too few verts in clippee poly");
         return 0;
     }
 
-
-
     Asura_AVector3 xClipperNormal = (pxClipperVertices[1] - pxClipperVertices[0]) ^ (pxClipperVertices[2] - pxClipperVertices[0]);
     float fMagnitude = xClipperNormal.NormaliseReturningMagnitude();
-    if (fMagnitude == 0.0f) {
+
+    if (fMagnitude == 0.0f)
+    {
         ASURA_ASSERT(false, "Clipper poly is degenerate");
         return 0;
     }
 
     unsigned int uNumberOfClippedVertices = uNumberOfClippeeVertices;
+
+
     Asura_Mem::Copy(pxClippedVertices, pxClippeeVertices, uNumberOfClippeeVertices * sizeof(Asura_AVector3));
+
     Asura_AVector3 axBuffer[10];
+
+
     unsigned int uStart = uNumberOfClipperVertices - 1;
+
     Asura_AVector3 xCentre = pxClipperVertices[0] + pxClipperVertices[1] + pxClipperVertices[2] + pxClipperVertices[3];
+
     xCentre *= 0.25f;
-    for (unsigned int uEnd = 0; uEnd < uNumberOfClipperVertices; uStart = uEnd++) {
+
+    for (unsigned int uEnd = 0; uEnd < uNumberOfClipperVertices; uStart = uEnd++)
+    {
         Asura_AVector3 xEdgeStart = pxClipperVertices[uStart];
         Asura_AVector3 xEdgeEnd = pxClipperVertices[uEnd];
+
         Asura_AVector3 xPlaneNormal = (xEdgeEnd - xEdgeStart) ^ xClipperNormal;
+
+
+
+
+
+
         float fPlaneNormalMagnitude = xPlaneNormal.NormaliseReturningMagnitude();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(fPlaneNormalMagnitude != 0, "edge parallel to normal!");
+
         float fPlaneConstant = (-xEdgeStart) * xPlaneNormal;
-        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f) {
+
+
+        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f)
+        {
             xPlaneNormal = -xPlaneNormal;
             fPlaneConstant = -fPlaneConstant;
         }
-        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f) {
+        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f)
+        {
             return 0;
         }
+
         uNumberOfClippedVertices = ClipPolyToPlane(pxClippedVertices, uNumberOfClippedVertices, axBuffer, xPlaneNormal, fPlaneConstant);
-        if (uNumberOfClippedVertices > 8) {
+
+        if (uNumberOfClippedVertices > 8)
+        {
             return 0;
         }
+
+
         Asura_Mem::Copy(pxClippedVertices, axBuffer, uNumberOfClippedVertices * sizeof(Asura_AVector3));
-        if (uNumberOfClippedVertices == 0) {
-            return 0;
-        }
+
+        if (uNumberOfClippedVertices == 0) return 0;
     }
+
     return uNumberOfClippedVertices;
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x010DE910
 static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
@@ -624,29 +624,29 @@ bool Asura_Physics_CCD::FindPenetration_OBBVsOBB(const Asura_OBB &xObjectA, cons
 bool Asura_Physics_CCD::FindPenetration_SphereVsTri(const Asura_Physics_Tri &xTri, const Asura_AVector3 &xSphereCentre, const float fRadius, float &fPenetration, Asura_AVector3 &xPenetrationAxis, Asura_AVector3 &xContactPoint)
 {
     const Asura_AVector3 *xTriVerts = xTri.GetVertexArray();
+
     Asura_AVector3 xNearestPoint;
+
     Asura_Maths::FindClosestPointOnTriangle(xSphereCentre, xTriVerts[0], xTriVerts[1], xTriVerts[2], xNearestPoint);
+
     xPenetrationAxis = xSphereCentre - xNearestPoint;
-    if (xPenetrationAxis.MagnitudeSquared() > (fRadius * fRadius)) {
-        return false;
-    }
+
+    if (xPenetrationAxis.MagnitudeSquared() > (fRadius * fRadius)) return false;
+
     Asura_AVector3 xNormal;
     xTri.GetUnnormalisedNormal(xNormal);
-    if ((xPenetrationAxis * xNormal) < 0.0f) {
-        return false;
-    }
+
+
+
+    if ((xPenetrationAxis * xNormal) < 0.0f) return false;
+
     xContactPoint = xNearestPoint;
+
     float fSeparation = xPenetrationAxis.NormaliseReturningMagnitude();
+
     fPenetration = fRadius - fSeparation;
     return true;
 }
-
-
-
-
-
-
-
 // match: 0x010E0620
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(const Asura_OBB &xObjectA, const Asura_OBB &xObjectB, const Asura_AVector3 &xRelativeVelocity, float &fTimeToImpact, Asura_AVector3 &xAxisUsed, bool bIgnoreInitialOverlap)
@@ -1727,99 +1727,99 @@ unsigned int Asura_Physics_Tri::GetSupportFeature(Asura_AVector3 *pxSupportPoint
 Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_Physics_RigidBodyInstance &xInstance)
 {
     const unsigned int uMIN_NUMBER_OF_SPHERES_IN_STACK = 2;
+
+
     Asura_AVector3 xCentre = xInstance.GetCollisionMeshCentre();
-    if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERESTACK) {
+
+    if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERESTACK)
+    {
         Asura_AVector3 xAxis;
+
         xInstance.GetDefinition()->GetSphereStackInfo(xAxis, m_fRadius);
         float fHalfHeight = xAxis.NormaliseReturningMagnitude();
+
         xAxis = xAxis * xInstance.GetOrientation();
+
+
         m_uNumberOfSpheres = Asura_Maths::FloatToInt_Chop(fHalfHeight / m_fRadius) + 1;
+
+
         m_uNumberOfSpheres = Asura_Maths::ClampToRange(m_uNumberOfSpheres, uMIN_NUMBER_OF_SPHERES_IN_STACK, uASURA_MAX_NUMBER_OF_SPHERES_IN_SPHEREGROUP);
+
+
         Asura_AVector3 xBottomOffset = xAxis * (fHalfHeight - m_fRadius);
         Asura_AVector3 xSphereCentre = xCentre + xBottomOffset;
+
+
         float fSphereOffset = ((fHalfHeight - m_fRadius) * 2.0f) / (float)(m_uNumberOfSpheres - 1);
         Asura_AVector3 xSphereOffset = xAxis * fSphereOffset;
-        for (unsigned int u = 0; u < m_uNumberOfSpheres; u++) {
+
+
+        for (unsigned int u = 0; u < m_uNumberOfSpheres; u++)
+        {
             m_axSphereCentres[u] = xSphereCentre;
             xSphereCentre -= xSphereOffset;
         }
-    } else if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERE) {
+    }
+    else if (xInstance.GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_SPHERE)
+    {
         m_fRadius = xInstance.GetDefinition()->GetMaximumRadius();
         m_uNumberOfSpheres = 1;
         m_axSphereCentres[0] = xCentre;
-    } else {
+    }
+    else
+    {
         m_fRadius = xInstance.GetDefinition()->GetMinimumRadius() * 0.5f;
         m_uNumberOfSpheres = 1;
         m_axSphereCentres[0] = xCentre;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010E54E0
 Asura_Physics_SphereGroup::Asura_Physics_SphereGroup(const Asura_OBB &xOBB, bool bSphereStack)
 {
     const unsigned int uMIN_NUMBER_OF_SPHERES_IN_STACK = 2;
+
+
     Asura_AVector3 xCentre = xOBB.GetCentre();
-    if (bSphereStack) {
+
+    if (bSphereStack)
+    {
         Asura_AVector3 xAxis;
+
         xOBB.GetPrimaryAxisAndItsRadius(xAxis, m_fRadius);
         float fHalfHeight = xAxis.NormaliseReturningMagnitude();
+
+
         m_uNumberOfSpheres = Asura_Maths::FloatToInt_Chop(fHalfHeight / m_fRadius) + 1;
+
+
         m_uNumberOfSpheres = Asura_Maths::ClampToRange(m_uNumberOfSpheres, uMIN_NUMBER_OF_SPHERES_IN_STACK, uASURA_MAX_NUMBER_OF_SPHERES_IN_SPHEREGROUP);
+
+
         Asura_AVector3 xBottomOffset = xAxis * (fHalfHeight - m_fRadius);
         Asura_AVector3 xSphereCentre = xCentre + xBottomOffset;
+
+
         float fSphereOffset = ((fHalfHeight - m_fRadius) * 2.0f) / (float)(m_uNumberOfSpheres - 1);
         Asura_AVector3 xSphereOffset = xAxis * fSphereOffset;
-        for (unsigned int u = 0; u < m_uNumberOfSpheres; u++) {
+
+
+        for (unsigned int u = 0; u < m_uNumberOfSpheres; u++)
+        {
             m_axSphereCentres[u] = xSphereCentre;
             xSphereCentre -= xSphereOffset;
+
+
+
         }
-    } else {
+    }
+    else
+    {
         m_fRadius = xOBB.GetMaximumHalfExtent();
         m_uNumberOfSpheres = 1;
         m_axSphereCentres[0] = xCentre;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010E5830
 unsigned int Asura_Physics_SphereGroup::GetNumberOfSpheres() const
 {
@@ -2426,9 +2426,9 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetSupportPoint(const Asura_AVector3 &xAx
 
 
                 xPoint = (xPoint * m_pxBody->GetOrientation()) + m_pxBody->GetRenderingPosition();
-
-            } else {
-
+            }
+            else
+            {
 
                 xPoint = m_pxBody->GetRenderingPosition();
 
@@ -2586,26 +2586,26 @@ Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body 
         fLambda = Asura_Maths::ClampToRange(fLambda, -fMagnitude, fMagnitude);
         xOffset *= fLambda;
         xV0 -= xOffset;
-    } else {
+    }
+    else
+    {
+
         xOffset = xBody1.GetLargestHalfExtent();
-
-
         fMagnitude = xOffset.NormaliseReturningMagnitude();
-        if (fMagnitude > fHalfExtentThreshold) {
+        if (fMagnitude > fHalfExtentThreshold)
+        {
+
             float fLambda = xV0 * xOffset;
-
-
             fMagnitude *= fMagnitudeFactor;
             fLambda = Asura_Maths::ClampToRange(fLambda, -fMagnitude, fMagnitude);
             xOffset *= fLambda;
             xV0 -= xOffset;
         }
     }
-    if (xV0 == Asura_Maths::ZeroAVector3) {
 
 
-        xV0 = Asura_AVector3(0.01f, 0.0f, 0.0f);
-    }
+    if (xV0 == Asura_Maths::ZeroAVector3) xV0 = Asura_AVector3(0.01f, 0.0f, 0.0f);
+
     return xV0;
 }
 

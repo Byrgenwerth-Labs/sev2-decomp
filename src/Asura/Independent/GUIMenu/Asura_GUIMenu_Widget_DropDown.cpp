@@ -31,15 +31,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
 // data: 0x01BACEEC
 Asura_GUIMenu_Widget_DropDown *Asura_GUIMenu_Widget_DropDown::s_pxPopulationDropDown = NULL;
 // data: 0x01BACEF0
@@ -56,10 +47,16 @@ Asura_GUIMenu_Widget_DropDown::Asura_GUIMenu_Widget_DropDown()
     m_usType = ASURA_GUIMENU_TYPEID_WIDGET_DROPDOWN;
 }
 
+
+
+
+
 // match: 0x00FC8070
 Asura_GUIMenu_Widget_DropDown::~Asura_GUIMenu_Widget_DropDown()
 {
 }
+
+
 
 // match: 0x00FC8130
 Asura_GUIMenu_Widget_ListBox *Asura_GUIMenu_Widget_DropDown::GetListBox()
@@ -73,36 +70,50 @@ Asura_GUIMenu_Widget_ListBox *Asura_GUIMenu_Widget_DropDown::GetListBox()
     return NULL;
 }
 
+
 // match: 0x00FC81E0
 unsigned int Asura_GUIMenu_Widget_DropDown::ProcessInputActivity(const Asura_GUIMenu_Input &xInput)
 {
     if (IsHiddenByConditionVar() == true) {
+
         return 0u;
     }
+
 
     int iActionButtonIndex = -1;
     unsigned int uButtonsTrapped = 0u;
     const unsigned int uButtonPresses = xInput.m_uButtonPresses;
 
     if (m_bShowDropDown == true) {
+
         Asura_GUIMenu_Widget_ListBox *pxListBox = GetListBox();
         if (pxListBox != NULL) {
+
             pxListBox->SetDropDown(true);
+
             uButtonsTrapped = pxListBox->ProcessInputActivity(xInput);
+
+
             if ((uButtonsTrapped & 0x40000000) || (uButtonsTrapped & 0x10)) {
+
                 if (!pxListBox->IsDraggingScrollbar()) {
+
                     ShowDropDown(false);
+
                     m_uSelectedIndex = pxListBox->GetSelectedIndex();
                 }
 
                 Asura_GUIMenu_ConsoleVar *pxVar = pxListBox->GetCurrentValueVar();
+
                 if (pxVar != NULL && !pxVar->IsBlank()) {
+
                     pxVar->SetIntValue(m_uSelectedIndex);
                 }
                 pxListBox->SetSelectedIndex(m_uSelectedIndex);
             }
 
             if (uButtonsTrapped != 0u) {
+
                 return uButtonsTrapped;
             }
         }
@@ -111,29 +122,40 @@ unsigned int Asura_GUIMenu_Widget_DropDown::ProcessInputActivity(const Asura_GUI
     uButtonsTrapped = ProcessNavigationInput(uButtonPresses);
 
     if (uButtonsTrapped == 0u) {
+
+
+
         for (unsigned int u = 0u; u <= 14u; ++u) {
+
             unsigned int uAcceptType = 1u << u;
+
             if (uButtonPresses & uAcceptType) {
+
                 iActionButtonIndex = uAcceptType;
                 uButtonsTrapped |= uAcceptType;
             }
         }
     }
 
-    if (xInput.m_bUseCursor && ContainsPos(xInput.m_xCursorPos) && (uButtonPresses & 0x40000000)) {
-        iActionButtonIndex = 0x40000000;
-        uButtonsTrapped |= 0x40000000;
+    if (xInput.m_bUseCursor && ContainsPos(xInput.m_xCursorPos)) {
+
+        if (uButtonPresses & 0x40000000) {
+
+            iActionButtonIndex = 0x40000000;
+            uButtonsTrapped |= 0x40000000;
+        }
     }
 
     if (iActionButtonIndex != -1) {
+
         if (IsSelectable()) {
+
             DoClickActions(uButtonsTrapped);
         }
     }
 
     return uButtonsTrapped;
 }
-
 // match: 0x00FC8580
 void Asura_GUIMenu_Widget_DropDown::DoClickActions(unsigned int uButton)
 {
@@ -171,6 +193,27 @@ void Asura_GUIMenu_Widget_DropDown::DoClickActions(unsigned int uButton)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FC86E0
 void Asura_GUIMenu_Widget_DropDown::ShowDropDown(bool bShow)
 {
@@ -202,17 +245,37 @@ void Asura_GUIMenu_Widget_DropDown::ShowDropDown(bool bShow)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FC8A10
 bool Asura_GUIMenu_Widget_DropDown::ShouldUsePopulationFunction(const Asura_GUIMenu_ConsoleCmd *pxPopFunction) const
 {
-    if (pxPopFunction == NULL) {
-        return false;
-    }
-    if (pxPopFunction->GetName().GetLength() == 0) {
-        return false;
-    }
+    if (pxPopFunction == NULL) return false;
+    if (pxPopFunction->GetName().GetLength() == 0) return false;
+
+
+
+
     return true;
 }
+
+
 
 // match: 0x00FC8A90
 void Asura_GUIMenu_Widget_DropDown::AddTextElementCallback(const wchar_t *wszPopulationData)
@@ -224,75 +287,12 @@ void Asura_GUIMenu_Widget_DropDown::AddTextElementCallback(const wchar_t *wszPop
     }
 }
 
+
+
 // match: 0x00FC8B20
 void Asura_GUIMenu_Widget_DropDown::AddImageElementCallback(const wchar_t *wszPopulationData)
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00FC8B50
 // stop: relocation CRC: ucIgnore #2 scope 58, ours 54 (+4 scopes, 0 $LN diff in lines 359..427 after fixing 2nd switch from Button::Update); bracing all 3 cases TEXT/IMAGE/default reaches only 57, leaving 1 unaccounted scope (remastered also skips 392..406)
@@ -458,11 +458,47 @@ void Asura_GUIMenu_Widget_DropDown::Update(float fElapsedTime)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FC9160
 void Asura_GUIMenu_Widget_DropDown::Copy(const Asura_GUIMenu_Root *pxSource)
 {
     Asura_GUIMenu_Widget_Base::Copy(pxSource);
 }
+
+
 
 // match: 0x00FC91C0
 void Asura_GUIMenu_Widget_DropDown::CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType)
@@ -472,6 +508,13 @@ void Asura_GUIMenu_Widget_DropDown::CopySpecial(const Asura_GUIMenu_Root *pxSour
     if (pxSource->GetType() == ASURA_GUIMENU_TYPEID_WIDGET_DROPDOWN) {
     }
 }
+
+
+
+
+
+
+
 
 // match: 0x00FC9230
 void Asura_GUIMenu_Widget_DropDown::Render(unsigned int uState)
@@ -490,19 +533,32 @@ void Asura_GUIMenu_Widget_DropDown::Render(unsigned int uState)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FC9370
 bool Asura_GUIMenu_Widget_DropDown::OnInit(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
+
     Asura_GUIMenu_Widget_Base::OnInit(pxMessage);
+
 
     m_bShowDropDown = false;
 
     Asura_GUIMenu_Widget_ListBox *pxListBox = GetListBox();
-    if (pxListBox != NULL) {
-        if (!pxListBox->IsRenderingDisabled()) {
-            pxListBox->SetRenderingDisabledFlag(true, true);
-            pxListBox->SetSelectable(false);
-        }
+    if (pxListBox != NULL && !pxListBox->IsRenderingDisabled()) {
+
+        pxListBox->SetRenderingDisabledFlag(true, true);
+        pxListBox->SetSelectable(false);
     }
 
     m_bInitialised = false;
@@ -510,11 +566,13 @@ bool Asura_GUIMenu_Widget_DropDown::OnInit(const Asura_Message_GUIMenu_Notify *p
     return true;
 }
 
+
 // match: 0x00FC9430
 bool Asura_GUIMenu_Widget_DropDown::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
     return true;
 }
+
 
 // match: 0x00FC9470
 bool Asura_GUIMenu_Widget_DropDown::OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -522,11 +580,13 @@ bool Asura_GUIMenu_Widget_DropDown::OnDataChange(const Asura_Message_GUIMenu_Not
     return true;
 }
 
+
 // match: 0x00FC94B0
 bool Asura_GUIMenu_Widget_DropDown::OnDataRequest(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
     return true;
 }
+
 
 // match: 0x00FC94F0
 bool Asura_GUIMenu_Widget_DropDown::OnClicked(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -538,6 +598,8 @@ bool Asura_GUIMenu_Widget_DropDown::OnClicked(const Asura_Message_GUIMenu_Notify
     return true;
 }
 
+
+
 // match: 0x00FC9560
 bool Asura_GUIMenu_Widget_DropDown::OnRollIn(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
@@ -546,6 +608,9 @@ bool Asura_GUIMenu_Widget_DropDown::OnRollIn(const Asura_Message_GUIMenu_Notify 
     return true;
 }
 
+
+
+
 // match: 0x00FC95D0
 bool Asura_GUIMenu_Widget_DropDown::OnRollOut(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
@@ -553,6 +618,9 @@ bool Asura_GUIMenu_Widget_DropDown::OnRollOut(const Asura_Message_GUIMenu_Notify
     SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_ROLL_OFF);
     return true;
 }
+
+
+
 
 // match: 0x00FC9640
 bool Asura_GUIMenu_Widget_DropDown::OnEnable(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -573,111 +641,43 @@ bool Asura_GUIMenu_Widget_DropDown::OnEnable(const Asura_Message_GUIMenu_Notify 
     return true;
 }
 
+
+
+
+
+
+
+
 // match: 0x00FC96E0
 Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_DropDown::GetPopulationFunctionForItem(unsigned int uItem)
 {
     return m_xPopulationFunctionTree.GetDataByHash(uItem, true);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FC9740
 Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_DropDown::AddPopulationFunction(unsigned int uItem)
 {
     ASURA_ASSERTF(!m_xPopulationFunctionTree.GetDataByHash(uItem), "Population for item '%x' already exists.", uItem);
     return m_xPopulationFunctionTree.AddNode(uItem);
 }
-
 // match: 0x00FC9830
 void Asura_GUIMenu_Widget_DropDown::RemovePopulationFunction(unsigned int uItem)
 {
     m_xPopulationFunctionTree.DeleteNodeByHash(uItem);
 }
-
 // match: 0x00FC9890
 void Asura_GUIMenu_Widget_DropDown::RemapPopulationFunction(unsigned int uOldID, unsigned int uNewID)
 {
     m_xPopulationFunctionTree.ReplaceHash(uOldID, uNewID);
 }
-
 // match: 0x00FC9900
 void Asura_GUIMenu_Widget_DropDown::ChildIDChanged(unsigned int uOldID, unsigned int uNewID)
 {
     Asura_GUIMenu_Root::ChildIDChanged(uOldID, uNewID);
     RemapPopulationFunction(uOldID, uNewID);
 }
+
+
+
 
 
 
@@ -726,6 +726,11 @@ void Asura_GUIMenu_Widget_DropDown::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     }
 }
 
+
+
+
+
+
 // match: 0x00FC9BB0
 bool Asura_GUIMenu_Widget_DropDown::AddToThisContainer(Asura_GUIMenu_Root *pxObject)
 {
@@ -739,6 +744,7 @@ bool Asura_GUIMenu_Widget_DropDown::AddToThisContainer(Asura_GUIMenu_Root *pxObj
 
     return true;
 }
+
 
 // match: 0x00FC9C50
 bool Asura_GUIMenu_Widget_DropDown::RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject)
@@ -754,10 +760,135 @@ bool Asura_GUIMenu_Widget_DropDown::RemoveFromThisContainer(Asura_GUIMenu_Root *
     return true;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FC9CF0
 void Asura_GUIMenu_Widget_DropDown::RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol)
 {
 }
+
+
+
+
+
+
+
 
 // match: 0x00FC9D30
 void Asura_GUIMenu_Widget_DropDown::SetupDefaultElements()

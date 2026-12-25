@@ -958,11 +958,11 @@ bool Asura_GUIMenu_Menu_Page::WillRender()
 
 
 
-    if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_HUD)) {
-        if (Asura_GUIMenu_Menu_Page::ComparePriorities(m_eDisplayPriority, HUD_HIGH) <= 0) {
-            return false;
-        }
+    if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_HUD) && Asura_GUIMenu_Menu_Page::ComparePriorities(m_eDisplayPriority, HUD_HIGH) <= 0) {
+
+        return false;
     }
+
     return IsRenderingDisabled() == 0;
 }
 
@@ -1115,20 +1115,20 @@ bool Asura_GUIMenu_Menu_Page::AddToThisContainer(Asura_GUIMenu_Root *pxObject)
     bool bRet = false;
     ASURA_ASSERT(pxObject != NULL, "Asura_GUIMenu_Menu_Page::AddToThisContainer - Asura_GUIMenu_Root* pxObject == NULL");
 
+
     CheckAndExpandContainerIfNecessary();
 
 
     if (m_usContainerPartsCount < m_usMaxContainerPartsCount) {
 
-        m_ppxContainerParts[m_usContainerPartsCount] = pxObject;
-        m_usContainerPartsCount++;
+        m_ppxContainerParts[m_usContainerPartsCount++] = pxObject;
         pxObject->SetParentObject(this);
+
         bRet = true;
     }
 
     return bRet;
 }
-
 
 
 // match: 0x00F9B150
@@ -1154,19 +1154,19 @@ bool Asura_GUIMenu_Menu_Page::Whisper(const Asura_Message_GUIMenu_Notify *pxNoti
 
     if (pxWidget == NULL)
     {
-        if ((bIsOwnerOfWidgetHash || pxNotify->uToID == 0u)
-
-            && !bMessageHandled)
+        if (bIsOwnerOfWidgetHash || pxNotify->uToID == 0u)
         {
-            for (unsigned int u = 0u; u < GetContainerCount(); u++)
+            if (!bMessageHandled)
             {
-                bMessageHandled = m_ppxContainerParts[u]->Whisper(pxNotify);
+                for (unsigned int u = 0u; u < GetContainerCount(); u++)
+                {
+                    bMessageHandled = m_ppxContainerParts[u]->Whisper(pxNotify);
 
-                if (bMessageHandled == true && pxNotify->uToID != 0u)
-                    break;
+                    if (bMessageHandled == true && pxNotify->uToID != 0u)
+                        break;
+                }
             }
         }
-
 
     } else {
 
@@ -2358,39 +2358,39 @@ Asura_GUIMenu_Widget_Button *Asura_GUIMenu_Menu_Page::GetTrapBackKeyPressButton(
 // match: 0x00F9D820
 Asura_GUIMenu_Widget_Button *Asura_GUIMenu_Menu_Page::GetTrapBackKeyPressButton()
 {
-    unsigned int uContainerCount;
+    unsigned int uContainerCount = GetContainerCount();
 
-
-
-    uContainerCount = GetContainerCount();
     for (unsigned int u = 0u; u < uContainerCount; ++u)
     {
         if (m_ppxContainerParts[u]->IsWidget()) {
+
             Asura_GUIMenu_Widget_Button *pxButton = NULL;
+
             if (m_ppxContainerParts[u]->GetType() == 2001) {
+
                 pxButton = static_cast<Asura_GUIMenu_Widget_Button *>(m_ppxContainerParts[u]);
-                if (pxButton->TrapBackKeyPress() == true) {
-                    if (pxButton->IsSelectable()) {
-                        if (!pxButton->IsHiddenByConditionVar()) {
-                            return pxButton;
-                        }
-                    }
+
+
+                if (pxButton->TrapBackKeyPress() == true && pxButton->IsSelectable() && !pxButton->IsHiddenByConditionVar()) {
+
+                    return pxButton;
                 }
             } else {
                 if (m_ppxContainerParts[u]->GetType() == 2006) {
+
                     Asura_GUIMenu_Widget_Group *pxGroup = static_cast<Asura_GUIMenu_Widget_Group *>(m_ppxContainerParts[u]);
+
                     pxButton = GetTrapBackKeyPressButton(pxGroup);
                     if (pxButton != NULL) {
+
                         return pxButton;
                     }
                 }
-            }
-        }
+            } }
     }
+
     return NULL;
 }
-
-
 
 
 // match: 0x00F9D9A0
@@ -2578,46 +2578,46 @@ void Asura_GUIMenu_Menu_Page::ForceGenerateAllSubIDs()
 // match: 0x00F9DEC0
 Asura_GUIMenu_Widget_Base *Asura_GUIMenu_Menu_Page::FindWidget(const unsigned int uHashWidgetID) const
 {
-    Asura_GUIMenu_Widget_Base *pxFoundWidget;
-    Asura_GUIMenu_Menu_Widget_Match *pxMatchFound;
+    Asura_GUIMenu_Widget_Base *pxFoundWidget = NULL;
 
-
-    pxFoundWidget = NULL;
-    pxMatchFound = Asura_GUIMenu_System::FastSearchForWidget(uHashWidgetID);
+    Asura_GUIMenu_Menu_Widget_Match *pxMatchFound = Asura_GUIMenu_System::FastSearchForWidget(uHashWidgetID);
     if (pxMatchFound != NULL) {
-        if (pxMatchFound->pxMenuPage->GetID() == GetID()) {
-            if (pxMatchFound->pxWidgetBase->GetID() == uHashWidgetID) {
-                pxFoundWidget = pxMatchFound->pxWidgetBase;
-            }
+
+
+        if (pxMatchFound->pxMenuPage->GetID() == GetID() && pxMatchFound->pxWidgetBase->GetID() == uHashWidgetID) {
+
+            pxFoundWidget = pxMatchFound->pxWidgetBase;
         }
     }
+
     if (pxFoundWidget == NULL) {
+
         for (unsigned int u = 0u; u < GetContainerCount(); ++u)
         {
             if (m_ppxContainerParts[u]->GetID() == uHashWidgetID) {
 
 
-                if (m_ppxContainerParts[u]->GetType() >= 2000) {
-                    if (m_ppxContainerParts[u]->GetType() <= 2999) {
-                        pxFoundWidget = static_cast<Asura_GUIMenu_Widget_Base *>(m_ppxContainerParts[u]);
-                        Asura_GUIMenu_System::AddWidgetToSearchCache(pxFoundWidget, this);
-                        break;
-                    }
+                if (m_ppxContainerParts[u]->GetType() >= 2000 && m_ppxContainerParts[u]->GetType() <= 2999) {
+
+                    pxFoundWidget = static_cast<Asura_GUIMenu_Widget_Base *>(m_ppxContainerParts[u]);
+                    Asura_GUIMenu_System::AddWidgetToSearchCache(pxFoundWidget, this);
+                    break;
                 }
             }
+
             Asura_GUIMenu_Root *pxFoundRoot = m_ppxContainerParts[u]->FindContainerItemByID(uHashWidgetID);
             if (pxFoundRoot != NULL) {
 
 
-                if (pxFoundRoot->GetType() >= 2000) {
-                    if (pxFoundRoot->GetType() <= 2999) {
-                        pxFoundWidget = static_cast<Asura_GUIMenu_Widget_Base *>(pxFoundRoot);
-                        Asura_GUIMenu_System::AddWidgetToSearchCache(pxFoundWidget, this);
-                        break;
-                    }
+                if (pxFoundRoot->GetType() >= 2000 && pxFoundRoot->GetType() <= 2999) {
+
+                    pxFoundWidget = static_cast<Asura_GUIMenu_Widget_Base *>(pxFoundRoot);
+                    Asura_GUIMenu_System::AddWidgetToSearchCache(pxFoundWidget, this);
+                    break;
                 }
             }
             if (pxFoundWidget != NULL) {
+
                 break;
             }
         }

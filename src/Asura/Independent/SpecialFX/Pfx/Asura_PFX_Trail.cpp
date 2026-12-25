@@ -11,51 +11,51 @@
 // data: 0x01BF1B88
 unsigned int Asura_PFX_Trail::s_uNumTrailElementsRendered = 0u;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01211D00
 Asura_PFX_Trail::Asura_PFX_Trail(const Asura_PFX_Trail_Template *pxTemplate)
-    : m_fAge(0.0f), m_fReleaseTimer(0.0f), m_fAlpha(1.0f), m_pxTemplate(pxTemplate), m_xElements(0u, ASURA_ALIGN_8_BYTE)
+    : m_fAge(0.0f)
+    , m_fReleaseTimer(0.0f)
+    , m_fAlpha(1.0f)
+    , m_pxTemplate(pxTemplate)
+    , m_xElements(0u, ASURA_ALIGN_8_BYTE)
 {
-    if (m_pxTemplate == NULL) return;
+    if (m_pxTemplate == NULL)
+    {
+        return;
+    }
     unsigned int uNumElements = 0u;
     if (m_pxTemplate->m_bUseLength)
+    {
         uNumElements = Asura_Maths::FloatToInt_Ceil(m_pxTemplate->m_fTotalLength / m_pxTemplate->m_fSegmentLength) + 1;
+    }
     else
+    {
         uNumElements = Asura_Maths::FloatToInt_Ceil(pxTemplate->m_fReleaseRate * pxTemplate->m_fElementDuration) + 1;
+    }
     m_xElements.Create(uNumElements, ASURA_ALIGN_16_BYTE);
     m_pPlatformRenderData = NULL;
 }
 // match: 0x01211F50
-Asura_PFX_Trail::~Asura_PFX_Trail() {}
+Asura_PFX_Trail::~Asura_PFX_Trail()
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 // match: 0x01211FB0
 void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
@@ -65,7 +65,11 @@ void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *p
         return;
     }
     ASURA_ASSERT(m_pxTemplate, "Missing trail template");
-    if (m_pxTemplate == NULL) return;
+    if (m_pxTemplate == NULL)
+    {
+        return;
+    }
+
     const float fSplineLength = pxSpline->GetTotalLength();
     const float fSegmentLength = m_pxTemplate->m_fSegmentLength;
     const unsigned int uNumElements = Asura_Maths::FloatToInt_Ceil(fSplineLength / fSegmentLength) + 1;
@@ -75,6 +79,7 @@ void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *p
     {
         Asura_Vector_3 xPos;
         const float fDistance = u * fSegmentLength;
+
         pxSpline->GetPositionFromDistance(fDistance, xPos);
         if (m_pxTemplate->m_bUseInitialOffset)
         {
@@ -88,26 +93,25 @@ void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *p
         }
         AddElement(Asura_AVector3(xPos), Asura_Maths::ZeroAVector3);
     }
-    if (fSplineLength > fSegmentLength) m_fReleaseTimer = 0.0f;
-    else m_fReleaseTimer = fSplineLength / fSegmentLength;
+
+    if (fSplineLength > fSegmentLength)
+    {
+        m_fReleaseTimer = 0.0f;
+    }
+    else
+    {
+        m_fReleaseTimer = fSplineLength / fSegmentLength;
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x012124D0
 void Asura_PFX_Trail::InitialiseFromRay(const Asura_AVector3 &xStartPos, const Asura_AVector3 &xDir, const float fLength)
 {
     ASURA_ASSERT(m_pxTemplate, "Missing trail template");
-    if (m_pxTemplate == NULL) return;
+    if (m_pxTemplate == NULL)
+    {
+        return;
+    }
+
     const float fSegmentLength = m_pxTemplate->m_fSegmentLength;
     const unsigned int uNumElements = Asura_Maths::FloatToInt_Ceil(fLength / fSegmentLength) + 1;
     m_xElements.Destroy();
@@ -117,6 +121,7 @@ void Asura_PFX_Trail::InitialiseFromRay(const Asura_AVector3 &xStartPos, const A
     for (unsigned int u = 0u; u < uNumElements; ++u)
     {
         const float fDistance = u * fSegmentLength;
+
         Asura_AVector3 xPos = xStartPos + xDir * Asura_Maths::Min<float>(fDistance, fLength);
         if (m_pxTemplate->m_bUseInitialOffset)
         {
@@ -126,34 +131,29 @@ void Asura_PFX_Trail::InitialiseFromRay(const Asura_AVector3 &xStartPos, const A
         }
         AddElement(xPos, Asura_Maths::ZeroAVector3);
     }
-    if (fLength > fSegmentLength) m_fReleaseTimer = 0.0f;
-    else m_fReleaseTimer = fLength / fSegmentLength;
-}
 
+    if (fLength > fSegmentLength)
+    {
+        m_fReleaseTimer = 0.0f;
+    }
+    else
+    {
+        m_fReleaseTimer = fLength / fSegmentLength;
+    }
+}
 // match: 0x01212830
 void Asura_PFX_Trail::Update(const bool bShouldAge)
 {
     if (bShouldAge && m_pxTemplate->m_fTrailDuration > 0.0f)
+
         m_fAge += Asura_Timers::GetGameTimeSlice() / m_pxTemplate->m_fTrailDuration;
+
 }
 // match: 0x012128C0
-bool Asura_PFX_Trail::IsFinished() const { return m_fAge > 1.0f; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool Asura_PFX_Trail::IsFinished() const
+{
+    return m_fAge > 1.0f;
+}
 // match: 0x01212930
 void Asura_PFX_Trail::UpdatePosition(const Asura_AVector3 &xPos, const Asura_Matrix_3x3 *pxOri)
 {
@@ -258,8 +258,22 @@ void Asura_PFX_Trail::UpdatePosition(const Asura_AVector3 &xPos, const Asura_Mat
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x012131B0
-// Asura_PFX_Trail::InsertElement
 void Asura_PFX_Trail::InsertElement(const Asura_AVector3 &xPos, const Asura_AVector3 &xDelta, const Asura_AVector3 &xDir, const Asura_AVector3 &xPrevDir, const float fProportion, const Asura_HermiteSpline *pxSpline)
 {
     Asura_AVector3 xSpawnPos;
@@ -291,8 +305,8 @@ void Asura_PFX_Trail::InsertElement(const Asura_AVector3 &xPos, const Asura_AVec
     m_xElements.Alloc_Overwrite();
 }
 
+
 // match: 0x012133B0
-// Asura_PFX_Trail::Reset
 void Asura_PFX_Trail::Reset(const Asura_AVector3 &xStartPos, const Asura_AVector3 &xDir)
 {
     m_fAge = 0.0f;
@@ -300,25 +314,11 @@ void Asura_PFX_Trail::Reset(const Asura_AVector3 &xStartPos, const Asura_AVector
     m_xElements.Reset();
     AddElement(xStartPos, xDir);
 }
-
 // match: 0x01213440
 void Asura_PFX_Trail::Restart()
 {
     m_fAge = 0.0f;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -488,31 +488,36 @@ void *Asura_PFX_Trail::PrepareRenderData(const unsigned int uCameraFlags, ASURA_
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01214110
-// Asura_PFX_Trail::AddElement
 void Asura_PFX_Trail::AddElement(const Asura_AVector3 &xPos, const Asura_AVector3 &xDir)
 {
     Asura_PFX_Trail_Element *pxNewElement = m_xElements.Alloc_Overwrite();
-    if (pxNewElement == NULL)
-    {
-        return;
-    }
+    if (pxNewElement == NULL) return;
+
     Asura_PFX_Trail_Element &xNewElement = *pxNewElement;
     xNewElement.m_xPosition = xPos;
     xNewElement.m_xDirection = xDir;
 }
-
 // match: 0x012141A0
-// Asura_PFX_Trail::GetLastElement
 Asura_PFX_Trail_Element *Asura_PFX_Trail::GetLastElement()
 {
     const unsigned int uNumElements = m_xElements.GetCount();
     Asura_PFX_Trail_Element *pxLastElement = (uNumElements != 0u) ? m_xElements.Peek(uNumElements - 1) : NULL;
     return pxLastElement;
 }
-
 // match: 0x01214240
-// Asura_PFX_Trail::Teleport
 void Asura_PFX_Trail::Teleport(const Asura_AVector3 &xDelta)
 {
     const unsigned int uNumElements = m_xElements.GetCount();
@@ -521,14 +526,9 @@ void Asura_PFX_Trail::Teleport(const Asura_AVector3 &xDelta)
         m_xElements.Peek(u)->m_xPosition += xDelta;
     }
 }
-
-
-
 // match: 0x012142E0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-// Asura_PFX_Trail::SetPath
-void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned int uNumPositions, const Asura_Vector_3 *pxDirections)
-{
+void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned int uNumPositions, const Asura_Vector_3 *pxDirections) {
     ASURA_ASSERT(uNumPositions <= m_xElements.GetCapacity(), "Too many positions passed to SetPath");
     const unsigned int uNumPositionsToCopy = Asura_Maths::Min<unsigned int>(uNumPositions, m_xElements.GetCapacity());
     m_xElements.Reset();
@@ -536,38 +536,48 @@ void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned 
     {
         AddElement(Asura_AVector3(pxPositions[u]), (pxDirections != NULL) ? Asura_AVector3(pxDirections[u]) : Asura_Maths::ZeroAVector3);
     }
+
     m_fReleaseTimer = 1.0f;
 }
 
 
-
 // match: 0x01214490
 Asura_PFX_Trail_Source::Asura_PFX_Trail_Source(Asura_PFX_Effect *pxEffect, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, unsigned int uTemplateNameHash)
-    : Asura_PFX_Source(pxEffect, xPosition, xDirection, uTemplateNameHash), m_ppxTrails(NULL), m_uNumTrails(0u), m_uNumActiveTrails(0u), m_bSpawningFromParticles(false), m_bSpawnedFromSpline(false), m_bSetExternally(false), m_pxTemplate(NULL)
+    : Asura_PFX_Source(pxEffect, xPosition, xDirection, uTemplateNameHash)
+    , m_ppxTrails(NULL)
+    , m_uNumTrails(0u)
+    , m_uNumActiveTrails(0u)
+    , m_bSpawningFromParticles(false)
+    , m_bSpawnedFromSpline(false)
+    , m_bSetExternally(false)
+    , m_pxTemplate(NULL)
+
+
 {
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(pxEffect, "No parent effect given for source");
     const Asura_PFX_Trail_Template *pxTemplate = Asura_PFX_TemplateStorage<Asura_PFX_Trail_Template, 6>::GetTemplateByHash(uTemplateNameHash, true);
 
 
     ASURA_ASSERTF(pxTemplate, "No template for source '0x%x'", uTemplateNameHash);
-    if (pxTemplate == NULL) return;
+
+    if (pxTemplate == NULL)
+    {
+        return;
+    }
+
     m_pxTemplate = pxTemplate;
+
+
+
     SetMaxTrails(1u);
     m_uNumActiveTrails = 1u;
     m_ppxTrails[0]->Reset(Asura_AVector3(xPosition), Asura_AVector3(xDirection.GetColumn1()));
 }
-
 // match: 0x012147B0
-Asura_PFX_Trail_Source::~Asura_PFX_Trail_Source() { DeleteTrails(); }
+Asura_PFX_Trail_Source::~Asura_PFX_Trail_Source()
+{
+    DeleteTrails();
+}
 
 // match: 0x01214820
 void Asura_PFX_Trail_Source::ClaimPlatformRenderdata(unsigned int uIndex)
@@ -575,37 +585,27 @@ void Asura_PFX_Trail_Source::ClaimPlatformRenderdata(unsigned int uIndex)
     const unsigned int uCameraFlags = m_pxEffect->GetCameraFlags();
     const Asura_RGBA &xLightColour = m_pxEffect->GetLightingColour();
     ASURA_PFX_RENDER_TYPE eRenderType = m_pxEffect->GetRenderType();
+
     Asura_PFX_Trail *pxTrail = m_ppxTrails[uIndex];
     if (pxTrail != NULL)
     {
         unsigned int uNumElements = pxTrail->GetElements().GetCount();
-        if (uNumElements <= 1u) { pxTrail->SetPlatformRenderData(NULL); return; }
-        if (uCameraFlags == 0u) { pxTrail->SetPlatformRenderData(NULL); return; }
+
+        if (uNumElements <= 1u)
+        {
+            pxTrail->SetPlatformRenderData(NULL);
+            return;
+        }
+
+        if (uCameraFlags == 0u)
+        {
+            pxTrail->SetPlatformRenderData(NULL);
+            return;
+        }
+
         pxTrail->Platform_PrepareRenderData(uCameraFlags, eRenderType, xLightColour);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x012149C0
 void Asura_PFX_Trail_Source::Update(bool bVisible, const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
@@ -625,15 +625,19 @@ void Asura_PFX_Trail_Source::Update(bool bVisible, const Asura_Spline<Asura_Vect
         }
         else if (pxTemplate->m_bInstant)
         {
+
+
             m_ppxTrails[0]->InitialiseFromRay(Asura_AVector3(m_xPosition), Asura_AVector3(m_xDirection.GetColumn2()), pxTemplate->m_fTotalLength);
             m_bSpawnedFromSpline = true;
         }
-        else if (m_uNumActiveTrails != 0u)
+        else
         {
-            m_ppxTrails[0]->UpdatePosition(Asura_AVector3(m_xPosition), &m_xDirection);
+            if (m_uNumActiveTrails != 0u)
+            {
+                m_ppxTrails[0]->UpdatePosition(Asura_AVector3(m_xPosition), &m_xDirection);
+            }
         }
     }
-
 
     for (unsigned int u = 0u; u < m_uNumActiveTrails; )
     {
@@ -658,9 +662,7 @@ void Asura_PFX_Trail_Source::Update(bool bVisible, const Asura_Spline<Asura_Vect
         }
     }
 }
-
 // match: 0x01214C90
-// Asura_PFX_Trail_Source::Render
 void Asura_PFX_Trail_Source::Render()
 {
     for (unsigned int u = 0u; u < m_uNumActiveTrails; ++u)
@@ -669,9 +671,7 @@ void Asura_PFX_Trail_Source::Render()
         m_ppxTrails[u]->SetPlatformRenderData(NULL);
     }
 }
-
 // match: 0x01214D40
-// Asura_PFX_Trail_Source::SetAlpha
 void Asura_PFX_Trail_Source::SetAlpha(float fAlpha)
 {
     for (unsigned int u = 0u; u < m_uNumActiveTrails; ++u)
@@ -773,37 +773,37 @@ void Asura_PFX_Trail_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB, co
     xSourceBB.Displace(m_xPosition);
     xOutputBB.Set(xSourceBB);
 }
-
 // match: 0x012153B0
-bool Asura_PFX_Trail_Source::IsRunning() const { return m_uNumActiveTrails > 0u; }
+bool Asura_PFX_Trail_Source::IsRunning() const
+{
+    return m_uNumActiveTrails > 0u;
+}
 // match: 0x01215400
-void Asura_PFX_Trail_Source::SetAge(const float fAgeInSeconds) {}
+void Asura_PFX_Trail_Source::SetAge(const float fAgeInSeconds)
+{
+
+}
 // match: 0x01215440
 void Asura_PFX_Trail_Source::SetPosAndOri(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 *pxOri, const bool bForceMoveParticles)
 {
-    if (!GetTrailTemplate()) return;
+    if (!GetTrailTemplate())
+    {
+        return;
+    }
     if (bForceMoveParticles)
     {
         Asura_AVector3 xDelta(xPos - m_xPosition);
-        for (unsigned int u = 0u; u < m_uNumActiveTrails; ++u) m_ppxTrails[u]->Teleport(xDelta);
+        for (unsigned int u = 0u; u < m_uNumActiveTrails; ++u)
+        {
+            m_ppxTrails[u]->Teleport(xDelta);
+        }
     }
     m_xPosition = xPos;
-    if (pxOri != NULL) m_xDirection = *pxOri;
+    if (pxOri != NULL)
+    {
+        m_xDirection = *pxOri;
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01215580
 void Asura_PFX_Trail_Source::SetMaxTrails(unsigned int uNumTrails)
 {
@@ -820,22 +820,22 @@ void Asura_PFX_Trail_Source::SetMaxTrails(unsigned int uNumTrails)
 // match: 0x012156E0
 void Asura_PFX_Trail_Source::DeleteTrails()
 {
-    for (unsigned int uTrail = 0u; uTrail < m_uNumTrails; ++uTrail) delete m_ppxTrails[uTrail];
+    for (unsigned int uTrail = 0u; uTrail < m_uNumTrails; ++uTrail)
+    {
+        delete m_ppxTrails[uTrail];
+    }
     delete[] m_ppxTrails;
     m_ppxTrails = NULL;
 }
 // match: 0x01215850
-const Asura_PFX_Trail_Template *Asura_PFX_Trail_Source::GetTrailTemplate() const { return m_pxTemplate; }
+const Asura_PFX_Trail_Template *Asura_PFX_Trail_Source::GetTrailTemplate() const
+{
 
 
 
+    return m_pxTemplate;
 
-
-
-
-
-
-
+}
 // match: 0x01215890
 void Asura_PFX_Trail_Source::AddTrail(const Asura_AVector3 &xPosition)
 {
@@ -845,6 +845,7 @@ void Asura_PFX_Trail_Source::AddTrail(const Asura_AVector3 &xPosition)
     pxNewTrail->Reset(xPosition, Asura_Maths::ZeroAVector3);
     ++m_uNumActiveTrails;
 }
+
 // match: 0x01215990
 void Asura_PFX_Trail_Source::RemoveTrail(unsigned int uTrailIndex)
 {
@@ -853,18 +854,17 @@ void Asura_PFX_Trail_Source::RemoveTrail(unsigned int uTrailIndex)
     Asura_Mem::Move(&m_ppxTrails[uTrailIndex], &m_ppxTrails[uTrailIndex + 1], (m_uNumActiveTrails - uTrailIndex) * sizeof(Asura_PFX_Trail *));
     m_ppxTrails[m_uNumActiveTrails] = pxTrailToRemove;
 }
+
+
+
+
+
+
 // match: 0x01215A50
-void Asura_PFX_Trail_Source::RemoveAllTrails() { m_uNumActiveTrails = 0u; }
-
-
-
-
-
-
-
-
-
-
+void Asura_PFX_Trail_Source::RemoveAllTrails()
+{
+    m_uNumActiveTrails = 0u;
+}
 // match: 0x01215AA0
 void Asura_PFX_Trail_Source::UpdateTrail(unsigned int uTrailIndex, const Asura_AVector3 &xPosition)
 {
@@ -878,7 +878,6 @@ void Asura_PFX_Trail_Source::UpdateTrail(unsigned int uTrailIndex, const Asura_A
 }
 
 // match: 0x01215B80
-// Asura_PFX_Trail_Source::GetRandomSpawnPosition
 bool Asura_PFX_Trail_Source::GetRandomSpawnPosition(Asura_Vector_3 &xPosition, float fTime) const
 {
     if (m_uNumActiveTrails == 0u)
@@ -921,18 +920,19 @@ bool Asura_PFX_Trail_Source::GetRandomSpawnPosition(Asura_Vector_3 &xPosition, f
     return true;
 }
 
+
 // match: 0x01215FB0
 unsigned int Asura_PFX_Trail_Source::GetRenderSortKey(const unsigned int uSourceIndex) const
 {
     const Asura_PFX_Trail_Template *pxTemplate = GetTrailTemplate();
-    if (pxTemplate == NULL) return 0u;
+    if (pxTemplate == NULL)
+    {
+        return 0u;
+    }
     ASURA_TRANSLUCENCY_MODE eTranslucency = pxTemplate->m_xTextureInfo.m_eTranslucency;
     const int iTexID = pxTemplate->m_xTextureInfo.m_iTextureHandle;
     return Asura_PFX_RenderQueue::CalculateSortKey(m_xPosition, eTranslucency, iTexID, false, uSourceIndex);
 }
-
-
-
 // match: 0x01216050
 void Asura_PFX_Trail_Source::SetPath(const Asura_Vector_3 *pxPositions, const unsigned int uNumPositions, const Asura_Vector_3 *pxDirections)
 {
@@ -942,9 +942,9 @@ void Asura_PFX_Trail_Source::SetPath(const Asura_Vector_3 *pxPositions, const un
         ASURA_ASSERT(!m_ppxTrails[0]->GetPlatformRenderData(), "Already calculated trail render data this frame");
         m_ppxTrails[0]->SetPath(pxPositions, uNumPositions, pxDirections);
     }
-    m_bSetExternally = true; }
+    m_bSetExternally = true;
+}
 // match: 0x01216390
-// Asura_PFX_Trail_Source::SetRay
 void Asura_PFX_Trail_Source::SetRay(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xPath)
 {
     ASURA_ASSERT(!m_bSpawningFromParticles, "Should not use SetRay if spawning from particles");

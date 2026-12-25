@@ -357,17 +357,36 @@ void Asura_Physics_Environment::AddPolyToCache(const unsigned int uPolyIndex, As
     ASURA_ASSERT(s_uTotalNumberOfPolys > uPolyIndex, "Code bug: invalid index");
 
     const Asura_Physics_Environment_Poly &xPoly = s_pxPolys[uPolyIndex];
-    const unsigned short usIgnoreFlags = pxCache->GetFlagsOfPolysToIgnore();
 
+
+
+
+
+
+
+
+
+
+    const unsigned short usIgnoreFlags = pxCache->GetFlagsOfPolysToIgnore();
     if (xPoly.GetPolyFlags() & usIgnoreFlags) return;
+
+
+
     if (Asura_MaterialResponse_System::GetCurrentPolygonFlags(xPoly.GetMaterialHash()) & usIgnoreFlags) return;
+
+
+
 
     if (pxCache->HasMatchingMaterialResponseID())
     {
-        if (pxCache->GetMatchingMaterialResponseID() != xPoly.GetMaterialHash()) return;
+        if (pxCache->GetMatchingMaterialResponseID() != xPoly.GetMaterialHash())
+        {
+            return;
+        }
     }
 
     bool bFaceAdded = false;
+
     unsigned int uFaceIndex = uPolyIndex << 1;
 
     if (DoesFaceIntersectAABB(uFaceIndex, pxCache->GetCacheBoundingBox()))
@@ -387,8 +406,14 @@ void Asura_Physics_Environment::AddPolyToCache(const unsigned int uPolyIndex, As
 
     if (!bFaceAdded || pxCache->GetFacesOnly()) return;
 
+
+
+
     const Asura_Physics_Environment_EdgeFlags &xEdgeFlags = s_pxEdgeFlags[uPolyIndex];
+
+
     if (xEdgeFlags.m_ucFlags == 0) return;
+
 
     const unsigned int uVertex0Index = xPoly.GetVertexID0();
     const unsigned int uVertex1Index = xPoly.GetVertexID1();
@@ -438,34 +463,6 @@ void Asura_Physics_Environment::AddPolyToCache(const unsigned int uPolyIndex, As
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010EFD90
 bool Asura_Physics_Environment::DoesFaceIntersectAABB(const unsigned int uFaceID, const Asura_Bounding_Box &xTestBB)
 {
@@ -473,42 +470,43 @@ bool Asura_Physics_Environment::DoesFaceIntersectAABB(const unsigned int uFaceID
     const Asura_AVector3 &xV1 = GetFaceVertex(uFaceID, 1);
     const Asura_AVector3 &xV2 = GetFaceVertex(uFaceID, 2);
 
+
+
     float fTriVerts[3][3];
-    fTriVerts[0][0] = xV0.GetX(); fTriVerts[0][1] = xV0.GetY(); fTriVerts[0][2] = xV0.GetZ();
-    fTriVerts[1][0] = xV1.GetX(); fTriVerts[1][1] = xV1.GetY(); fTriVerts[1][2] = xV1.GetZ();
-    fTriVerts[2][0] = xV2.GetX(); fTriVerts[2][1] = xV2.GetY(); fTriVerts[2][2] = xV2.GetZ();
+    fTriVerts[0][0] = xV0.GetX();
+    fTriVerts[0][1] = xV0.GetY();
+    fTriVerts[0][2] = xV0.GetZ();
 
-    float boxcenter[3];
-    boxcenter[0] = (xTestBB.MaxX + xTestBB.MinX) * 0.5f;
-    boxcenter[1] = (xTestBB.MaxY + xTestBB.MinY) * 0.5f;
-    boxcenter[2] = (xTestBB.MaxZ + xTestBB.MinZ) * 0.5f;
+    fTriVerts[1][0] = xV1.GetX();
+    fTriVerts[1][1] = xV1.GetY();
+    fTriVerts[1][2] = xV1.GetZ();
 
-    float boxhalfsize[3];
-    boxhalfsize[0] = (xTestBB.MaxX - xTestBB.MinX) * 0.5f;
-    boxhalfsize[1] = (xTestBB.MaxY - xTestBB.MinY) * 0.5f;
-    boxhalfsize[2] = (xTestBB.MaxZ - xTestBB.MinZ) * 0.5f;
+    fTriVerts[2][0] = xV2.GetX();
+    fTriVerts[2][1] = xV2.GetY();
+    fTriVerts[2][2] = xV2.GetZ();
+
+    float boxcenter[3] = { (xTestBB.MaxX + xTestBB.MinX) * 0.5f, (xTestBB.MaxY + xTestBB.MinY) * 0.5f, (xTestBB.MaxZ + xTestBB.MinZ) * 0.5f };
+    float boxhalfsize[3] = { (xTestBB.MaxX - xTestBB.MinX) * 0.5f, (xTestBB.MaxY - xTestBB.MinY) * 0.5f, (xTestBB.MaxZ - xTestBB.MinZ) * 0.5f };
 
     return triBoxOverlap(boxcenter, boxhalfsize, fTriVerts) != 0;
 }
 
-
-
-
 // match: 0x010F0000
 bool Asura_Physics_Environment::DoesFaceIntersectOBB(const unsigned int uFaceID, const Asura_Collision_Object &xTestObject, const Asura_Vector_3 &xObjectPosition, const Asura_Matrix_3x3 &xObjectOrientation)
 {
+
     Asura_AVector3 xV0 = GetFaceVertex(uFaceID, 0);
     Asura_AVector3 xV1 = GetFaceVertex(uFaceID, 1);
     Asura_AVector3 xV2 = GetFaceVertex(uFaceID, 2);
 
     Asura_AVector3 xCentre = (xV0 + xV1 + xV2) / 3.0f;
-
     xV0 -= xCentre;
     xV1 -= xCentre;
     xV2 -= xCentre;
 
     Asura_AVector3 xPos(xObjectPosition);
     xPos -= xCentre;
+
 
     Asura_AMatrix3x3 xTransposedOri;
     xTransposedOri.FromMat3(xObjectOrientation);
@@ -519,22 +517,24 @@ bool Asura_Physics_Environment::DoesFaceIntersectOBB(const unsigned int uFaceID,
     xV2 = xV2 * xTransposedOri;
     xPos = xPos * xTransposedOri;
 
+
     float fTriVerts[3][3];
-    fTriVerts[0][0] = xV0.GetX(); fTriVerts[0][1] = xV0.GetY(); fTriVerts[0][2] = xV0.GetZ();
-    fTriVerts[1][0] = xV1.GetX(); fTriVerts[1][1] = xV1.GetY(); fTriVerts[1][2] = xV1.GetZ();
-    fTriVerts[2][0] = xV2.GetX(); fTriVerts[2][1] = xV2.GetY(); fTriVerts[2][2] = xV2.GetZ();
+    fTriVerts[0][0] = xV0.GetX();
+    fTriVerts[0][1] = xV0.GetY();
+    fTriVerts[0][2] = xV0.GetZ();
+
+    fTriVerts[1][0] = xV1.GetX();
+    fTriVerts[1][1] = xV1.GetY();
+    fTriVerts[1][2] = xV1.GetZ();
+
+    fTriVerts[2][0] = xV2.GetX();
+    fTriVerts[2][1] = xV2.GetY();
+    fTriVerts[2][2] = xV2.GetZ();
 
     Asura_Bounding_Box xTestBB = xTestObject.GetBoundingBox();
 
-    float boxcenter[3];
-    boxcenter[0] = (xTestBB.MaxX + xTestBB.MinX) * 0.5f + xPos.GetX();
-    boxcenter[1] = (xTestBB.MaxY + xTestBB.MinY) * 0.5f + xPos.GetY();
-    boxcenter[2] = (xTestBB.MaxZ + xTestBB.MinZ) * 0.5f + xPos.GetZ();
-
-    float boxhalfsize[3];
-    boxhalfsize[0] = (xTestBB.MaxX - xTestBB.MinX) * 0.5f;
-    boxhalfsize[1] = (xTestBB.MaxY - xTestBB.MinY) * 0.5f;
-    boxhalfsize[2] = (xTestBB.MaxZ - xTestBB.MinZ) * 0.5f;
+    float boxcenter[3] = { (xTestBB.MaxX + xTestBB.MinX) * 0.5f + xPos.GetX(), (xTestBB.MaxY + xTestBB.MinY) * 0.5f + xPos.GetY(), (xTestBB.MaxZ + xTestBB.MinZ) * 0.5f + xPos.GetZ() };
+    float boxhalfsize[3] = { (xTestBB.MaxX - xTestBB.MinX) * 0.5f, (xTestBB.MaxY - xTestBB.MinY) * 0.5f, (xTestBB.MaxZ - xTestBB.MinZ) * 0.5f };
 
     return triBoxOverlap(boxcenter, boxhalfsize, fTriVerts) != 0;
 }
@@ -664,15 +664,21 @@ void Asura_Physics_Environment::TestPoly(const unsigned int uPolyIndex, T &tFunc
     ASURA_ASSERT(s_uTotalNumberOfPolys > uPolyIndex, "Code bug: invalid index");
 
     const Asura_Physics_Environment_Poly &xPoly = s_pxPolys[uPolyIndex];
+
     const unsigned short sFlags = xPoly.GetPolyFlags() | Asura_MaterialResponse_System::GetCurrentPolygonFlags(xPoly.GetMaterialHash());
+
+
+
+
     const Asura_LOS_InputData *pxInputData = tFunctor.GetInputData();
 
     unsigned int uPolyFlagsToTestFor = pxInputData->m_uPolyFlagsToTestFor;
-    if (uPolyFlagsToTestFor != 0xFFFFFFFF)
-    {
-        if (!(sFlags & uPolyFlagsToTestFor)) return;
-    }
+
+
+    if (uPolyFlagsToTestFor != 0xFFFFFFFF && !(sFlags & uPolyFlagsToTestFor)) return;
+
     if (sFlags & pxInputData->m_uPolyFlagsToIgnore) return;
+
 
     const unsigned int uVertex0Index = xPoly.GetVertexID0();
     const unsigned int uVertex1Index = xPoly.GetVertexID1();
@@ -680,12 +686,19 @@ void Asura_Physics_Environment::TestPoly(const unsigned int uPolyIndex, T &tFunc
 
     const bool bDoubleSided = (sFlags & 1) || pxInputData->GetIncludeBackfacingTris();
 
+
+
+
+
+
+
+
+
     bool bFacingToward;
     float fDistance = Asura_Maths::RayIntersectsTri(Asura_AVector3(tFunctor.GetRayOrigin()), Asura_AVector3(tFunctor.GetRayDirection()), s_pxVertices[uVertex0Index].GetPosition(), s_pxVertices[uVertex1Index].GetPosition(), s_pxVertices[uVertex2Index].GetPosition(), bFacingToward);
 
     const float fNearDistance = 0.0f;
     const float fFarDistance = tFunctor.GetCurrentMaxDistance();
-
     unsigned int uFaceIndex = uPolyIndex << 1;
 
     if (fDistance >= fNearDistance && fDistance < fFarDistance)
@@ -694,13 +707,22 @@ void Asura_Physics_Environment::TestPoly(const unsigned int uPolyIndex, T &tFunc
         {
             tFunctor.RegisterHit(uPolyIndex, uFaceIndex, fDistance);
         }
-        return;
     }
-
-    if (xPoly.IsQuad())
+    else if (xPoly.IsQuad())
     {
         const unsigned int uVertex3Index = xPoly.GetVertexID3();
+
+
+
+
+
+
+
+
+
+
         fDistance = Asura_Maths::RayIntersectsTri(Asura_AVector3(tFunctor.GetRayOrigin()), Asura_AVector3(tFunctor.GetRayDirection()), s_pxVertices[uVertex2Index].GetPosition(), s_pxVertices[uVertex3Index].GetPosition(), s_pxVertices[uVertex0Index].GetPosition(), bFacingToward);
+
         if (fDistance >= fNearDistance && fDistance < fFarDistance)
         {
             if (bFacingToward || bDoubleSided)
@@ -710,28 +732,6 @@ void Asura_Physics_Environment::TestPoly(const unsigned int uPolyIndex, T &tFunc
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -804,30 +804,30 @@ void Asura_Physics_Environment::FindALLPolysInLOSPenetration(const Asura_LOS_Inp
 
 
 
-
-
-
-
 // match: 0x010F0BB0
 bool Asura_Physics_Environment::DoesFaceIntersectAABB(const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, const Asura_AVector3 &xV2, const Asura_Bounding_Box &xTestBB)
 {
+
     float fTriVerts[3][3];
-    fTriVerts[0][0] = xV0.GetX(); fTriVerts[0][1] = xV0.GetY(); fTriVerts[0][2] = xV0.GetZ();
-    fTriVerts[1][0] = xV1.GetX(); fTriVerts[1][1] = xV1.GetY(); fTriVerts[1][2] = xV1.GetZ();
-    fTriVerts[2][0] = xV2.GetX(); fTriVerts[2][1] = xV2.GetY(); fTriVerts[2][2] = xV2.GetZ();
+    fTriVerts[0][0] = xV0.GetX();
+    fTriVerts[0][1] = xV0.GetY();
+    fTriVerts[0][2] = xV0.GetZ();
 
-    float boxcenter[3];
-    boxcenter[0] = (xTestBB.MaxX + xTestBB.MinX) * 0.5f;
-    boxcenter[1] = (xTestBB.MaxY + xTestBB.MinY) * 0.5f;
-    boxcenter[2] = (xTestBB.MaxZ + xTestBB.MinZ) * 0.5f;
+    fTriVerts[1][0] = xV1.GetX();
+    fTriVerts[1][1] = xV1.GetY();
+    fTriVerts[1][2] = xV1.GetZ();
 
-    float boxhalfsize[3];
-    boxhalfsize[0] = (xTestBB.MaxX - xTestBB.MinX) * 0.5f;
-    boxhalfsize[1] = (xTestBB.MaxY - xTestBB.MinY) * 0.5f;
-    boxhalfsize[2] = (xTestBB.MaxZ - xTestBB.MinZ) * 0.5f;
+    fTriVerts[2][0] = xV2.GetX();
+    fTriVerts[2][1] = xV2.GetY();
+    fTriVerts[2][2] = xV2.GetZ();
+
+    float boxcenter[3] = { (xTestBB.MaxX + xTestBB.MinX) * 0.5f, (xTestBB.MaxY + xTestBB.MinY) * 0.5f, (xTestBB.MaxZ + xTestBB.MinZ) * 0.5f };
+    float boxhalfsize[3] = { (xTestBB.MaxX - xTestBB.MinX) * 0.5f, (xTestBB.MaxY - xTestBB.MinY) * 0.5f, (xTestBB.MaxZ - xTestBB.MinZ) * 0.5f };
 
     return triBoxOverlap(boxcenter, boxhalfsize, fTriVerts) != 0;
 }
+
+
 
 
 // match: 0x010F0DE0

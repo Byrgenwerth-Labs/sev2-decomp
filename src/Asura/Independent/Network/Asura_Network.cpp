@@ -1006,189 +1006,189 @@ bool Asura_Network::ShouldMessageBeSentToClient(const Asura_Message *pxMessage, 
 // match: 0x01073410
 void Asura_Network::Update()
 {
-    if (!IsNetworkInitialised()) {
-        return;
-    }
-    Asura_CPUProfile_Renderer::SetName(40, "Network Messages");
-    Asura_CPUProfile_Renderer::StartProfile(40);
+
+    if (!IsNetworkInitialised()) return;
+
+    ASURA_CPU_PROFILE_START(40, "Network Messages");
+
+
+
+
+
+
+
+
     {
     s_fTimeSinceLastClientUpdates += Asura_Timers::GetFrameTime();
+
+
+
+
+
         const float fEpsilon = 0.01f;
         if (s_fTimeSinceLastClientUpdates >= fASURA_NETWORK_TIME_BETWEEN_ENTITY_UPDATES - fEpsilon) {
+
             s_bSendThisFrame = true;
         }
     }
+
+
     if (s_bExternalNetworkActive) {
+
         PlatformUpdate();
+
+
         if (IsServer()) {
+
             UpdateClientCreateMessageList();
         }
+
+
+
         {
             Platform_LockMessageQueue();
+
             unsigned int uNumberOfMessages = 0u;
+
+
+
+
+
+
+
+
             if (g_pxMessageQueue != NULL && !IsServer()) {
+
+
                 float fEarliest = LargeFloat;
                 Asura_Message_Node *pxMsgNode = g_pxMessageQueue;
                 while (pxMsgNode != NULL) {
+
                     const Asura_Message *pxMessage = pxMsgNode->Message;
-                    if ((s_pfnProjectHasAccurateSendTime == NULL || s_pfnProjectHasAccurateSendTime(pxMessage)) && (!pxMessage->IsUsingGuaranteedDelivery() || !Asura_Timers::HasServerAbsoluteTimeBeenSynchronised())) {
-                        if (pxMessage->GetSentTime() < fEarliest) {
-                            fEarliest = pxMessage->GetSentTime();
+
+
+
+
+
+                    if (s_pfnProjectHasAccurateSendTime == NULL || s_pfnProjectHasAccurateSendTime(pxMessage)) {
+
+                        if (!pxMessage->IsUsingGuaranteedDelivery() || !Asura_Timers::HasServerAbsoluteTimeBeenSynchronised()) {
+
+                            if (pxMessage->GetSentTime() < fEarliest) {
+
+                                fEarliest = pxMessage->GetSentTime();
+                            }
                         }
                     }
+
                     pxMsgNode = pxMsgNode->Next;
                 }
+
                 if (fEarliest != LargeFloat) {
+
                     Asura_Timers::UpdateServerAbsoluteTime(fEarliest, GetLatency(), false);
                 }
             }
+
             while (g_pxMessageQueue != NULL) {
+
                 Asura_Message_Node *pxNext = g_pxMessageQueue->Next;
+
+
+
                 Send(g_pxMessageQueue->Message, true, false);
+
                 delete g_pxMessageQueue;
+
                 g_pxMessageQueue = pxNext;
+
                 ++uNumberOfMessages;
             }
+
+
             g_pxMessageQueueLast = NULL;
+
+
+
+
+
+
+
             Platform_UnlockMessageQueue();
+
             if (uNumberOfMessages != 0u) {
+
                 s_uTimeOfLastMessageReceived = Asura_Timers::GetMSecsSinceStart();
             }
         }
     }
+
+
     s_uPeakNumberOfPlayers = Asura_Maths::Max<unsigned int>(s_uNumberOfPlayers, s_uPeakNumberOfPlayers);
+
     Asura_CPUProfile_Renderer::StopProfile(40);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x010736E0
 void Asura_Network::EndOfFrameUpdate()
 {
-    if (!IsNetworkInitialised()) {
-        return;
-    }
-    Asura_CPUProfile_Renderer::SetName(40, "Network Messages");
-    Asura_CPUProfile_Renderer::StartProfile(40);
+
+    if (!IsNetworkInitialised()) return;
+
+    ASURA_CPU_PROFILE_START(40, "Network Messages");
+
     if (s_bSendThisFrame) {
+
+
         s_fTimeSinceLastClientUpdates = 0.0f;
+
         if (s_bServer) {
+
+
             if (s_bExternalNetworkActive) {
+
                 Asura_NetMsg_System::BeginUpdate();
             }
+
+
+
             Asura_Entity_System::GetClientUpdates(true);
         }
+
         if (s_bExternalNetworkActive && s_bServer) {
+
+
+
             Asura_NetMsg_System::SendUpdate();
+
+
+
             Asura_CollisionFX_System::SendClientUpdateMessage();
         }
+
+
+
         FlushBufferedMessages();
+
         s_bSendThisFrame = false;
+
     } else if (s_bServer) {
+
+
         if (s_bExternalNetworkActive) {
+
             Asura_NetMsg_System::BeginUpdate();
         }
+
+
+
         Asura_Entity_System::GetClientUpdates(false);
     }
+
     Platform_EndOfFrame();
+
     Asura_CPUProfile_Renderer::StopProfile(40);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01073820
 void Asura_Network::StartServer()
 {
@@ -1249,13 +1249,13 @@ void Asura_Network::BufferMessageToServer(const Asura_Message *pxMessage)
 
 
 
-    if (!pxMessage->IsUsingGuaranteedDelivery() && Asura_NetMsg_System::AddAsuraMessage(pxMessage)) {
+    if (!pxMessage->IsUsingGuaranteedDelivery()) {
 
+        if (Asura_NetMsg_System::AddAsuraMessage(pxMessage)) {
 
-
-        return;
+            return;
+        }
     }
-
 
 
 
@@ -1825,26 +1825,26 @@ Asura_Message *Asura_Network::DuplicateMessage(const Asura_Message *pxSrcMsg, bo
 {
     const void *pvSrcData = pxSrcMsg->GetData();
     const unsigned int uDataSize = pxSrcMsg->GetDataSize();
+
+
+
+
     Asura_Message *pxNewMsg = CreateMessage(pxSrcMsg->GetMsgID(), uDataSize, pxSrcMsg->GetEntityClassification(), bPointToExistingData ? pvSrcData : NULL);
-    if (pxNewMsg == NULL) {
-        return NULL;
-    }
+
+    if (pxNewMsg == NULL) return NULL;
+
     pxNewMsg->To = pxSrcMsg->To;
     pxNewMsg->From = pxSrcMsg->From;
     pxNewMsg->SentTime = pxSrcMsg->SentTime;
     pxNewMsg->m_bGuaranteed = pxSrcMsg->m_bGuaranteed;
+
     if (uDataSize != 0u && !bPointToExistingData) {
+
         Asura_Mem::Copy(pxNewMsg->GetData(), pxSrcMsg->GetData(), uDataSize);
     }
+
     return pxNewMsg;
 }
-
-
-
-
-
-
-
 
 
 
@@ -1855,26 +1855,26 @@ Asura_Message *Asura_Network::DuplicateMessage(const Asura_Message *pxSrcMsg, bo
 void Asura_Network::Forward(const Asura_Message *pxMessage, unsigned int uTo, unsigned int uFrom, bool bForceUseGuaranteed, bool bSetSentTime)
 {
     ASURA_ASSERT(pxMessage, "ERROR - message pointer is invalid");
-    if (pxMessage == NULL) {
-        return;
-    }
+    if (pxMessage == NULL) return;
+
     Asura_Message *pxNewMessage = DuplicateMessage(pxMessage, false);
-    if (pxNewMessage == NULL) {
-        return;
-    }
+    if (pxNewMessage == NULL) return;
+
     pxNewMessage->To = uTo;
     pxNewMessage->SetAsForwarded();
+
     if (uFrom != ASURA_GUID_UNREGISTERED) {
+
         pxNewMessage->From = uFrom;
     }
+
     if (bForceUseGuaranteed) {
+
         pxNewMessage->m_bGuaranteed = bForceUseGuaranteed;
     }
+
     Send(pxNewMessage, true, bSetSentTime);
 }
-
-
-
 
 
 
@@ -2284,25 +2284,25 @@ bool Asura_Network::RemoveMachineFromGame(const int iHandle)
 void Asura_Network::AddPlayerToMachine(unsigned int uClientGuid, unsigned int uMachineNumber)
 {
     ASURA_ASSERT(IsServer(), "Shouldn't be called on a client machine");
-    if (!IsServer())
-        return;
+    if (!IsServer()) return;
+
     ASURA_ASSERT(uMachineNumber < s_uMaxNumberOfMachines, "Machine number too high");
-    if (uMachineNumber >= s_uMaxNumberOfMachines)
-        return;
+    if (uMachineNumber >= s_uMaxNumberOfMachines) return;
+
     ASURA_ASSERT(s_uNumberOfPlayers < s_uMaxNumberOfPlayers, "Too many players");
-    if (s_uNumberOfPlayers >= s_uMaxNumberOfPlayers)
-        return;
+    if (s_uNumberOfPlayers >= s_uMaxNumberOfPlayers) return;
+
     ASURA_ASSERT(IsNetworkInitialised(), "Network not initialised");
+
     s_pxClientMachineStatus[uMachineNumber].AddPlayer(uClientGuid);
+
+
     if (uClientGuid != ASURA_GUID_UNREGISTERED) {
-        s_pxPlayerInfo[s_uNumberOfPlayers].m_uGuid = uClientGuid;
-        ++s_uNumberOfPlayers;
+
+
+        s_pxPlayerInfo[s_uNumberOfPlayers++].m_uGuid = uClientGuid;
     }
 }
-
-
-
-
 // match: 0x01076BD0
 unsigned int Asura_Network::GetPlayerGuid(unsigned int uPlayerIndex)
 {
@@ -2373,8 +2373,8 @@ int Asura_Network::GetMachineForPlayer(unsigned int uPlayerGUID, bool bIncludeBo
     if (IsNetworkInitialised() && IsServer()) {
 
         Asura_Tracking_Handle_List_Iterator xIt = s_pxClientMachineHandleList->GetIterator();
-        xIt.Begin();
-        for (; !xIt.End(); xIt.Next()) {
+        for (xIt.Begin(); !xIt.End(); xIt.Next()) {
+
             const int iHandle = xIt.GetCurrentHandle();
             if (s_pxClientMachineStatus[iHandle].DoesMachineHavePlayer(uPlayerGUID)) {
 
@@ -2479,8 +2479,8 @@ bool Asura_Network::ConsoleCmd_ListPlayers(bool bHelp)
         if (IsDedicatedServer()) {
 
             Asura_Tracking_Handle_List_Iterator xIt = s_pxClientMachineHandleList->GetIterator();
-            xIt.Begin();
-            for (; !xIt.End(); xIt.Next()) {
+            for (xIt.Begin(); !xIt.End(); xIt.Next()) {
+
                 const Asura_Network_ClientMachineStatus &xMachineStatus = s_pxClientMachineStatus[xIt.GetCurrentHandle()];
                 for (unsigned int uPlayer = 0u; uPlayer < xMachineStatus.GetNumberOfPlayers(); ++uPlayer) {
 
@@ -2491,9 +2491,9 @@ bool Asura_Network::ConsoleCmd_ListPlayers(bool bHelp)
             }
 
             bAny |= Project_ListBotsInConsole();
-        } else {
-
-
+        }
+        else
+        {
             bAny |= Project_ListClientPlayersInConsole();
         }
 
@@ -2609,11 +2609,11 @@ unsigned int Asura_Network::Console_GetGUIDFromInput(const wchar_t *wszInput)
 
     {
         int iValue;
-        if (Asura_StringUtil::GetIntValue(bForceGUID ? (wszInput + 1) : wszInput, &iValue, false) && iValue >= 0) {
+        if (Asura_StringUtil::GetIntValue(bForceGUID ? (wszInput + 1) : wszInput, &iValue, false)) {
 
 
+            if (iValue >= 0 && GetPlayerName(iValue) != NULL) {
 
-            if (GetPlayerName(iValue) != NULL) {
                 uGUIDFromGUID = iValue;
             }
         }
@@ -2629,20 +2629,20 @@ unsigned int Asura_Network::Console_GetGUIDFromInput(const wchar_t *wszInput)
 
         Asura_CommandConsole::Printf(L"Invalid player name/ID.");
 
-
-
-    } else if (uGUIDFromGUID != ASURA_GUID_UNREGISTERED && uGUIDFromName != ASURA_GUID_UNREGISTERED && uGUIDFromGUID != uGUIDFromName) {
-
-
-
-        Asura_CommandConsole::Printf(L"There's both a name and an ID for '%s'. Use either ", wszInput);
-        Asura_CommandConsole::Printf(L"'RemovePlayer #%i' or 'RemovePlayer #%i' to resolve.", uGUIDFromGUID, uGUIDFromName);
-
     } else {
 
-        uFinalGUID = (uGUIDFromGUID == ASURA_GUID_UNREGISTERED) ? uGUIDFromName : uGUIDFromGUID;
-    }
+        if (uGUIDFromGUID != ASURA_GUID_UNREGISTERED && uGUIDFromName != ASURA_GUID_UNREGISTERED && uGUIDFromGUID != uGUIDFromName) {
 
+
+
+            Asura_CommandConsole::Printf(L"There's both a name and an ID for '%s'. Use either ", wszInput);
+            Asura_CommandConsole::Printf(L"'RemovePlayer #%i' or 'RemovePlayer #%i' to resolve.", uGUIDFromGUID, uGUIDFromName);
+
+        } else {
+
+            uFinalGUID = (uGUIDFromGUID == ASURA_GUID_UNREGISTERED) ? uGUIDFromName : uGUIDFromGUID;
+        }
+    }
 
     return uFinalGUID;
 }
@@ -3470,9 +3470,9 @@ void Asura_Network::UpdateClientCreateMessageList()
 {
     ASURA_ASSERT(IsServer(), "Only the server should be using the client creation lists.");
 
-    if (!s_xClientsAwaitingCreateMessages.Size() && !s_xClientsReceivingCreateMessages.Size()) {
-        return;
-    }
+    if (!s_xClientsAwaitingCreateMessages.Size() && !s_xClientsReceivingCreateMessages.Size()) { return; }
+
+
     while (s_xClientsAwaitingCreateMessages.Size() > 0 && s_xClientsReceivingCreateMessages.Size() < dbg_uMaxSimultaneousClientsReceivingCreateMessages) {
 
         Asura_ListElt<unsigned int> *pxElement = s_xClientsAwaitingCreateMessages.Front();
@@ -3742,71 +3742,71 @@ void Asura_Network_MessageBuffer::Flush()
     ASURA_ASSERT(m_uPosition <= ASURA_NETWORK_MESSAGE_BUFFER_SIZE, "sanity check");
     ASURA_ASSERT(!m_uPosition == !m_uMsgCount, "");
     if (m_uPosition > 0u) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         Asura_Message *pxMsg;
         if (m_uMsgCount > 1u) {
+
             pxMsg = Asura_Network::CreateMessage(154, m_uPosition, 0, m_pcBuffer);
             if (pxMsg != NULL) {
+
                 pxMsg->From = Asura_Network::IsServer() ? 0u : 1u;
             }
+
         } else {
+
+
+
             Asura_MessageHeader xMsgHdr;
             unsigned int uSizeOfPackedData = 0u;
+
             const void *pMsgData = Asura_MessagePacking::UnpackBufferToMessageHeader(m_pcBuffer, m_bGuaranteed, xMsgHdr, uSizeOfPackedData);
+
+
+
+
             pxMsg = Asura_Network::CreateMessage(xMsgHdr.m_usMsgID, (uSizeOfPackedData != 0u) ? uSizeOfPackedData : xMsgHdr.GetDataSize(), xMsgHdr.m_usEntityClassification, pMsgData);
+
             if (pxMsg != NULL) {
+
                 pxMsg->To = xMsgHdr.m_uToGuid;
                 pxMsg->From = xMsgHdr.m_uFromGuid;
                 pxMsg->SentTime = xMsgHdr.m_fSentTime;
             }
+
             if (dbg_bPrintAllBufferedMessages) {
+
+
                 ASURA_OUTPUT_TO_DEBUGGER("unbuffer Message ID = %d, From Guid %d, To Guid %d, Data Size = %d.\n", pxMsg->GetMsgID(), pxMsg->From, pxMsg->To, pxMsg->GetDataSize());
             }
         }
+
+
+
         if (pxMsg != NULL) {
-            if (m_bGuaranteed) {
-                pxMsg->UseGuaranteedDelivery();
-            }
+
+            if (m_bGuaranteed) pxMsg->UseGuaranteedDelivery();
+
             SendMessageToMyDestination(pxMsg);
             Asura_Network::DestroyMessage(pxMsg);
         }
+
         m_uPosition = 0u;
         m_uMsgCount = 0u;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x0107C8B0
 void Asura_Network_MessageBuffer::SendMessageToMyDestination(const Asura_Message *pxMessage)

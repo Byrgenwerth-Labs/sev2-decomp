@@ -53,22 +53,22 @@ const float fVERTICAL_BOUNDARY = 0.707106769f;
 
 // match: 0x010F4750
 Asura_Physics_MovementQuery::Asura_Physics_MovementQuery(const Asura_AVector3 &xStartPosition, const Asura_AVector3 &xDisplacement, const Asura_OBB &xOBB, Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY eCollisionProxy, unsigned short usFlagsToIgnore, bool bStopAtFirstCollision, bool bCollideWithStaticObjects, bool bCollideWithExternalControlObjects, bool bCollideWithActorObjects, bool bCollideWithEnvironment, bool bCollideWithDynamicObjects, unsigned int uCollisionGroups, unsigned int uCollisionGroupsToCollideWith)
-    : m_xStartPosition(xStartPosition), m_xDisplacement(xDisplacement), m_xOBB(xOBB) {
-    m_eCollisionProxy = eCollisionProxy;
-    m_iFirstHandleToIgnore = -1;
-    m_iSecondHandleToIgnore = -1;
-    m_usFlagsToIgnore = usFlagsToIgnore;
-    m_bStopAtFirstCollision = bStopAtFirstCollision;
-    m_bCollideWithStaticObjects = bCollideWithStaticObjects;
-    m_bCollideWithExternalControlObjects = bCollideWithExternalControlObjects;
-    m_bCollideWithActorObjects = bCollideWithActorObjects;
-    m_bCollideWithEnvironment = bCollideWithEnvironment;
-    m_bCollideWithDynamicObjects = bCollideWithDynamicObjects;
-    m_bAllowCollisionsWithRenderMesh = false;
-    m_bIgnoreInitialOverlapIfMovingAway = false;
-    m_uCollisionGroups = uCollisionGroups;
-    m_uCollisionGroupsToCollideWith = uCollisionGroupsToCollideWith;
+    : m_xStartPosition(xStartPosition), m_xDisplacement(xDisplacement), m_xOBB(xOBB), m_eCollisionProxy(eCollisionProxy), m_iFirstHandleToIgnore(-1), m_iSecondHandleToIgnore(-1), m_usFlagsToIgnore(usFlagsToIgnore), m_bStopAtFirstCollision(bStopAtFirstCollision), m_bCollideWithStaticObjects(bCollideWithStaticObjects), m_bCollideWithExternalControlObjects(bCollideWithExternalControlObjects), m_bCollideWithActorObjects(bCollideWithActorObjects), m_bCollideWithEnvironment(bCollideWithEnvironment), m_bCollideWithDynamicObjects(bCollideWithDynamicObjects), m_bAllowCollisionsWithRenderMesh(false), m_bIgnoreInitialOverlapIfMovingAway(false), m_uCollisionGroups(uCollisionGroups), m_uCollisionGroupsToCollideWith(uCollisionGroupsToCollideWith) {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x010F4970
 void Asura_Physics_MovementQuery::SetStartPosition(const Asura_AVector3 &xStartPosition) { m_xStartPosition = xStartPosition; }
@@ -224,40 +224,47 @@ unsigned int Asura_Physics_MovementQuery::GetCollisionGroupsToCollideWIth() cons
 
 
 // match: 0x010F53E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (39 bytes differ, all [ebp-0x808..-0x9d0] temp slots; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (39 bytes differ, all [ebp-0x808..-0x9d0] temp slots; same relocations, 0 structural line diffs)
 Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const Asura_Physics_MovementQuery &xInput)
 {
     Asura_AVector3 xDirection = xInput.GetDisplacement();
+
+
     float fDistanceLeftToTravel = 0.0f;
     if (!xDirection.ApproximatelyEquals(Asura_Maths::ZeroAVector3, 0.000001f))
     {
+
         fDistanceLeftToTravel = xDirection.NormaliseReturningMagnitude();
     }
+
 
     unsigned short usFlagsToIgnore = xInput.GetFlagsToIgnore();
 
 
 
-
-
-
-
     ASURA_ASSERT(usFlagsToIgnore != 0, "Code bug: flags to ignore is blank, which means all render and collision mesh is being tested.");
+
+
+
     if (!xInput.GetAllowCollisionsWithRenderMesh())
     {
 
 
 
-
-
-
         ASURA_ASSERT((usFlagsToIgnore & AsuraPolygonFlag_NoCollisions), "Code bug: testing against render mesh. If this is intentional you must explicitly call SetAllowCollisionsWithRenderMesh(). Note testing against render mesh is extremely slow and so should not be done lightly.");
+
         usFlagsToIgnore |= AsuraPolygonFlag_NoCollisions;
     }
 
+
+
+
+
     bool bCheckVelocityVsNormal = xInput.GetIgnoreInitialOverlapIfMovingAway();
+
     Asura_Physics_EnvironmentCache xEnvironmentCache;
     xEnvironmentCache.SetFlagsOfPolysToIgnore(usFlagsToIgnore);
+
 
     m_xEndPosition = xInput.GetStartPosition();
     m_xAllowedDisplacement.Zero();
@@ -266,28 +273,34 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
     m_uLastCollisionFaceFlags = 0;
 
     unsigned int uIterations = 0;
+
     const unsigned int uMAX_NUMBER_OF_ITERATIONS_FOR_ACTOR_MOVEMENT = 10;
+
     const bool bEnvironmentCollisions = xInput.GetCollideWithEnvironment();
     const bool bObjectCollisions = xInput.GetCollideWithStaticObjects() || xInput.GetCollideWithExternalControlObjects() || xInput.GetCollideWithActorObjects() || xInput.GetCollideWithDynamicObjects();
+
+
     const unsigned int uDebugInfoColourInput = 0x4F00FFFF;
     const unsigned int uDebugInfoColourOutput = 0xFFFF0000;
 
     if (Asura_Physics_System::GetDisplayMovementQueries())
     {
-        if (!Asura_Primitive_Render::IsActive())
-        {
-            ASURA_OUTPUT_TO_DEBUGGER("Physics.RenderMovementQueries: Primitive rendering is not enabled.\n");
-        }
+        if (!Asura_Primitive_Render::IsActive()) { ASURA_OUTPUT_TO_DEBUGGER("Physics.RenderMovementQueries: Primitive rendering is not enabled.\n"); }
+
         Asura_Primitive_Render::SetRenderParams(5.0f, 0xDDA266B0, true);
+
         Asura_OBB xDebugBB = xInput.GetOBB();
         xDebugBB.SetCentre(xInput.GetStartPosition() + xDebugBB.GetCentre());
         Asura_Primitive_Render::DrawOBBWorld(xDebugBB, uDebugInfoColourInput);
     }
 
+
     while (fDistanceLeftToTravel > 0.0f)
     {
-        uIterations++;
-        if (uIterations > uMAX_NUMBER_OF_ITERATIONS_FOR_ACTOR_MOVEMENT)
+
+
+
+        if (++uIterations > uMAX_NUMBER_OF_ITERATIONS_FOR_ACTOR_MOVEMENT)
         {
             break;
         }
@@ -297,13 +310,16 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
         bool bStuck = false;
 
         Asura_AVector3 xVelocity = xDirection * fDistanceLeftToTravel;
-        Asura_AVector3 xCentreEndPosition = m_xEndPosition + xInput.GetOBB().GetCentre();
 
+
+
+        Asura_AVector3 xCentreEndPosition = m_xEndPosition + xInput.GetOBB().GetCentre();
         Asura_Bounding_Box xBoundingBox;
         xBoundingBox.Reset();
         xBoundingBox.Set(Asura_Vector_3(xCentreEndPosition));
         xBoundingBox.Set(Asura_Vector_3(xCentreEndPosition + xVelocity));
         xBoundingBox.Grow(xInput.GetOBB().GetMaximumHalfExtent());
+
 
         if (Asura_Physics_System::GetDisplayMovementQueries())
         {
@@ -312,28 +328,42 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
             Asura_Primitive_Render::DrawBoundingBoxWorld(xBoundingBox, Asura_Maths::ZeroVector3, Asura_Maths::IdentityMatrix3x3, xColour.ToUIntARGB(true));
         }
 
+
         float fDistanceAllowed = fDistanceLeftToTravel;
+
         if (bEnvironmentCollisions)
         {
+
             xEnvironmentCache.Update(xBoundingBox, 0.0f);
+
             switch (xInput.GetCollisionProxy())
             {
             case Asura_Physics_MovementQuery::ASURA_PMQCP_OBB:
             default:
                 {
                     float fTimeToImpact = 1.0f;
+
                     if (xEnvironmentCache.GetFaceList() != NULL)
                     {
                         Asura_OBB xMovementOBB = xInput.GetOBB();
+
+
                         xMovementOBB.SetCentre(m_xEndPosition + xInput.GetOBB().GetCentre());
+
                         for (Asura_Physics_EnvironmentCache_Face *pxFace = xEnvironmentCache.GetFaceList(); pxFace != NULL; pxFace = pxFace->m_pxNext)
                         {
                             Asura_Physics_Tri xTri(pxFace->m_uFaceID);
+
                             Asura_AVector3 xNormal;
                             bool bHitEdge;
+
+
                             float fHitTime = Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsTri(xMovementOBB, xVelocity, xTri, xNormal, pxFace->m_uLastSeparationPlane, bHitEdge, bCheckVelocityVsNormal);
+
                             if (fHitTime < -0.1f)
                             {
+
+
                                 xTri.GetNormal(m_xLastCollisionNormal);
                                 uLastCollisionFaceID = pxFace->m_uFaceID;
                                 if (uLastCollisionFaceID != 0xFFFFFFFF)
@@ -342,37 +372,48 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                                 }
                                 return;
                             }
+
                             if (fHitTime < fTimeToImpact)
                             {
                                 fTimeToImpact = fHitTime;
                                 uLastCollisionFaceID = pxFace->m_uFaceID;
+
                                 m_xLastCollisionNormal = xNormal;
                             }
-                            if (fTimeToImpact == 0.0f)
-                            {
-                                break;
-                            }
+                            if (fTimeToImpact == 0.0f) break;
+
                         }
                     }
+
                     if (fTimeToImpact < 1.0f)
                     {
+
+
                         fDistanceAllowed = Asura_Maths::Max<float>(fTimeToImpact * fDistanceLeftToTravel - fAXIALLYALIGNED_DIST_THRESHOLD, 0.0f);
                     }
                     else
                     {
                         fDistanceAllowed = fDistanceLeftToTravel;
                     }
+
                     break;
                 }
-
             case Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE:
             case Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK:
                 {
                     Asura_OBB xMovementOBB = xInput.GetOBB();
+
+
                     xMovementOBB.SetCentre(m_xEndPosition + xInput.GetOBB().GetCentre());
+
                     bool bSphereStack = (xInput.GetCollisionProxy() == Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK);
+
                     Asura_Physics_SphereGroup xSphereStack(xMovementOBB, bSphereStack);
                     bool bHitEdge;
+
+
+
+
                     fDistanceAllowed = xSphereStack.SweptSpheresVsEnvironment(xDirection, fDistanceLeftToTravel, xEnvironmentCache, m_xLastCollisionNormal, uLastCollisionFaceID, bHitEdge);
                 }
                 break;
@@ -382,11 +423,16 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
         if (bObjectCollisions && fDistanceAllowed > 0.0f)
         {
             Asura_Physics_Broadphase_Query xBroadphaseQuery;
+
             xBroadphaseQuery.MakeQuery(xBoundingBox, xInput.GetCollideWithStaticObjects(), xInput.GetCollideWithExternalControlObjects(), xInput.GetCollideWithActorObjects(), xInput.GetCollideWithDynamicObjects());
 
             Asura_OBB xMovementOBB = xInput.GetOBB();
+
+
             xMovementOBB.SetCentre(m_xEndPosition + xInput.GetOBB().GetCentre());
+
             Asura_AVector3 xRelativeVelocity = xDirection * fDistanceAllowed;
+
             Asura_Physics_MPR_Body xBody1(xInput, xCentreEndPosition, xCentreEndPosition + xRelativeVelocity);
 
             float fTimeToImpact = 1.0f;
@@ -395,18 +441,18 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
             for (const Asura_Physics_Broadphase_Entry *pxEntry = xBroadphaseQuery.GetFirstEntry(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry())
             {
                 Asura_Physics_RigidBodyInstance *pxObstacle = pxEntry->GetInstance();
-                if ((xInput.GetCollisionGroupsToCollideWIth() & pxObstacle->GetCollisionGroups()) == 0)
-                {
-                    continue;
-                }
-                if ((xInput.GetCollisionGroups() & pxObstacle->GetCollisionGroupsToCollideWith()) == 0)
-                {
-                    continue;
-                }
+
+
+                if ((xInput.GetCollisionGroupsToCollideWIth() & pxObstacle->GetCollisionGroups()) == 0) continue;
+
+
+                if ((xInput.GetCollisionGroups() & pxObstacle->GetCollisionGroupsToCollideWith()) == 0) continue;
+
                 if (pxObstacle->GetHandle() == xInput.GetHandleToIgnore() || pxObstacle->GetHandle() == xInput.GetSecondHandleToIgnore())
                 {
                     continue;
                 }
+
                 if (pxObstacle->GetDefinition() == NULL)
                 {
                     continue;
@@ -416,11 +462,16 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                 {
                 default:
                     {
+
                         Asura_AVector3 xNormal;
                         if (xInput.GetCollisionProxy() == Asura_Physics_MovementQuery::ASURA_PMQCP_OBB)
                         {
                             Asura_OBB xObstacleOBB(pxObstacle->GetHalfExtents(), pxObstacle->GetCentreOfMass(), pxObstacle->GetOrientation());
+
+
+
                             float fNewTimeToImpact = fTimeToImpact;
+
                             if (Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsOBB(xMovementOBB, xObstacleOBB, xRelativeVelocity, fNewTimeToImpact, xNormal, false))
                             {
                                 if (!bCheckVelocityVsNormal || (xDirection * xNormal) <= 0.0f)
@@ -438,9 +489,12 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                         {
                             Asura_Physics_MPR_Body xBody2(pxObstacle, pxObstacle->GetCentreOfMass(), pxObstacle->GetCentreOfMass());
                             float fRewindTime;
+
                             bool bIntersect = Asura_Physics_CCD::Swept_MPR_Test_BinarySearch(xBody1, xBody2, xNormal, fRewindTime);
                             if (bIntersect)
                             {
+
+
                                 if (bCheckVelocityVsNormal && (xDirection * xNormal) > 0.0f)
                                 {
                                     bIntersect = false;
@@ -452,6 +506,7 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                                 else
                                 {
                                     float fTime = 1.0f - fRewindTime;
+
                                     if (fTime < fTimeToImpact)
                                     {
                                         fTimeToImpact = fTime;
@@ -462,6 +517,7 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                                     }
                                 }
                             }
+
                             if (bIntersect)
                             {
                                 uLastCollisionFaceID = 0xFFFFFFFF;
@@ -476,83 +532,36 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                 case Asura_Physics_RigidBodyInstance::COLLISION_PROXY_POLYGONAL:
                     {
                         const Asura_CollisionMesh *pxMesh = pxObstacle->GetDefinition()->GetCollisionMesh();
+
                         if (pxMesh == NULL)
                         {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                        ASURA_ASSERTF(false, "Polygonal Proxy\tobject has no collision\tmesh - associated Guid is %d", pxObstacle->GetAssociatedEntityGuid());
+                            ASURA_ASSERTF(false, "Polygonal Proxy\tobject has no collision\tmesh - associated Guid is %d", pxObstacle->GetAssociatedEntityGuid());
 
                             break;
                         }
+
                         unsigned short usFlagsOfHitPoly = 0;
+
                         Asura_Physics_CollisionMesh_Iterator xTriIterator(pxMesh);
                         Asura_Physics_Tri xTri;
                         for (xTriIterator.AccessFirstTri(); xTriIterator.GetCurrentTri(xTri); xTriIterator.AccessNextTri())
                         {
+
+
                             xTri.Transform(pxObstacle->GetOrientation(), pxObstacle->GetRenderingPosition());
+
                             unsigned int uFirstPlane = 0;
                             Asura_AVector3 xAxisUsed;
                             bool bHitEdge = false;
                             float fHitTime;
+
+
+
                             if (xInput.GetCollisionProxy() == Asura_Physics_MovementQuery::ASURA_PMQCP_OBB)
                             {
+
                                 fHitTime = Asura_Physics_CCD::FindTimeOfIntersection_SweptOBBVsTri(xMovementOBB, xRelativeVelocity, xTri, xAxisUsed, uFirstPlane, bHitEdge, bCheckVelocityVsNormal);
                             }
                             else
@@ -560,14 +569,20 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                                 Asura_Physics_MPR_Body xBody2(&xTri);
                                 float fRewindTime;
                                 float fPenetration;
+
                                 bool bIntersect = Asura_Physics_CCD::Swept_MPR_Test(xBody1, xBody2, xAxisUsed, fRewindTime, fPenetration);
+
                                 const float fEpsilon = -0.0001f;
+
+
+
                                 if (bIntersect && (!bCheckVelocityVsNormal || (xDirection * xAxisUsed) < fEpsilon))
                                 {
                                     fHitTime = 1.0f - fRewindTime;
                                 }
                                 else
                                 {
+
                                     fHitTime = 2.0f;
                                 }
                             }
@@ -577,12 +592,15 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                                 fTimeToImpact = -1.0f;
                                 bStuck = true;
                                 m_iLastCollidedObjectHandle = pxObstacle->GetHandle();
+
                                 xTri.GetNormal(m_xLastCollisionNormal);
                                 usFlagsOfHitPoly = xTriIterator.GetFlagsOfCurrentTri();
                                 break;
                             }
+
                             else if (fHitTime < fTimeToImpact || (fHitTime == fTimeToImpact && (xAxisUsed * xVelocity) < (m_xLastCollisionNormal * xVelocity)))
                             {
+
                                 fTimeToImpact = fHitTime;
                                 m_xLastCollisionNormal = xAxisUsed;
                                 usFlagsOfHitPoly = xTriIterator.GetFlagsOfCurrentTri();
@@ -590,13 +608,13 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
                                 m_iLastCollidedObjectHandle = pxObstacle->GetHandle();
                             }
                         }
+
                         m_uLastCollisionFaceFlags = usFlagsOfHitPoly;
 
                     }
                     break;
                 }
             }
-
             if (fTimeToImpact < 0.0f)
             {
                 fDistanceAllowed = 0.0f;
@@ -605,89 +623,71 @@ Asura_Physics_MovementQuery_Results::Asura_Physics_MovementQuery_Results(const A
             {
                 fDistanceAllowed = Asura_Maths::Max<float>(fTimeToImpact * fDistanceAllowed - fAXIALLYALIGNED_DIST_THRESHOLD, 0.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ASURA_ASSERT(pxObstacleHit, "Code bug:\tnull pointer");
+                ASURA_ASSERT(pxObstacleHit, "Code bug:\tnull pointer");
             }
+
 
             if (pxObstacleHit != NULL && Asura_Physics_System::GetDisplayMovementQueries())
             {
                 Asura_OBB xOBB(pxObstacleHit->GetHalfExtents(), pxObstacleHit->GetCentreOfMass(), pxObstacleHit->GetOrientation());
                 Asura_Primitive_Render::DrawOBBWorld(xOBB, uDebugInfoColourOutput);
             }
+
         }
 
-        if (bStuck)
-        {
-            break;
-        }
+        if (bStuck) break;
+
 
         if (fDistanceAllowed > 0.0f)
         {
             Asura_AVector3 xAllowedDisplacement = xDirection * fDistanceAllowed;
+
             m_xEndPosition += xAllowedDisplacement;
             m_xAllowedDisplacement += xAllowedDisplacement;
+
+
             fDistanceLeftToTravel -= fDistanceAllowed;
         }
+
+
 
         if (uLastCollisionFaceID != 0xFFFFFFFF)
         {
             m_uLastCollisionFaceFlags = Asura_Physics_Environment::GetFaceFlags(uLastCollisionFaceID);
         }
 
+
+
         if (xInput.GetStopAtFirstCollision())
         {
             break;
         }
 
-        if (fDistanceLeftToTravel < 0.0001f)
-        {
-            break;
-        }
+
+        if (fDistanceLeftToTravel < 0.0001f) break;
 
         bCheckVelocityVsNormal = true;
         const float fLastCollisionNormalY = m_xLastCollisionNormal.GetY();
-        if ((fLastCollisionNormalY < -fVERTICAL_BOUNDARY || (m_uLastCollisionFaceFlags & 0x10) != 0)
-            && xInput.GetDisplacement().GetX() == 0.0f && xInput.GetDisplacement().GetZ() == 0.0f)
+        if (fLastCollisionNormalY < -fVERTICAL_BOUNDARY || (m_uLastCollisionFaceFlags & 0x10) != 0)
         {
-            break;
+            if (xInput.GetDisplacement().GetX() == 0.0f && xInput.GetDisplacement().GetZ() == 0.0f) break;
         }
-
-        if (fLastCollisionNormalY < fVERTICAL_BOUNDARY && fLastCollisionNormalY > -fVERTICAL_BOUNDARY && (m_uLastCollisionFaceFlags & 0x10) != 0)
+        if (fLastCollisionNormalY < fVERTICAL_BOUNDARY && fLastCollisionNormalY > -fVERTICAL_BOUNDARY)
         {
-            xDirection.SetY(-30.0f);
-            xDirection.Normalise();
+            if ((m_uLastCollisionFaceFlags & 0x10) != 0)
+            {
+                xDirection.SetY(-30.0f);
+                xDirection.Normalise();
+            }
         }
-
         const float fDot = (-xDirection) * m_xLastCollisionNormal;
         if (fDot > 0.0f)
         {
             xDirection += m_xLastCollisionNormal * fDot * 1.01f;
         }
-
         const float fMagnitude = xDirection.NormaliseReturningMagnitude();
-        if (fMagnitude < 0.1f)
-        {
-            break;
-        }
+        if (fMagnitude < 0.1f) break;
     }
-
     if (Asura_Physics_System::GetDisplayMovementQueries())
     {
         Asura_Primitive_Render::DrawArrowWorld(Asura_Vector_3(xInput.GetStartPosition()), Asura_Vector_3(m_xEndPosition), uDebugInfoColourOutput, 0.125f, 0.125f);
@@ -772,7 +772,7 @@ void Asura_Physics_VehicleQuery::AdjustOrientation(Asura_AMatrix3x3 &xOrientatio
 
 
 // match: 0x010F7940
-// stop: VC9 -ZI temp layout ($T id mod 1024); also relocation CRC: ucIgnore scopes 91/127 vs ours 94/130 (-3) while 4 single-line ifs lack a 2nd line entry (+0x0166 IsActive, +0x03B9 break, +0x0626/+0x0641 continues); unbracing all 4 gives -4, so 3 unbraced + 1 single-line braced (e.g. IsActive or break) or 4 unbraced + 1 compiled-out scope both fit CRC 0x55FF1FD9
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; line shapes and relocation CRC exact)
 Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asura_Physics_VehicleQuery &xInput)
     : m_fDistanceAllowed(0.0f)
 {
@@ -796,10 +796,10 @@ Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asu
 
     if (Asura_Physics_System::GetDisplayVehicleQueries())
     {
-        if (!Asura_Primitive_Render::IsActive())
-        {
-            ASURA_OUTPUT_TO_DEBUGGER("Physics.RenderVehicleQueries: Primitive rendering is not enabled.\n");
-        }
+        if (!Asura_Primitive_Render::IsActive()) { ASURA_OUTPUT_TO_DEBUGGER("Physics.RenderVehicleQueries: Primitive rendering is not enabled.\n"); }
+
+
+
         Asura_Primitive_Render::SetRenderParams(1.0f, 0xDDA266B0, true);
         Asura_OBB xDebugBB = xInput.GetOBB();
         xDebugBB.SetCentre(xInput.GetStartPosition() + xDebugBB.GetCentre());
@@ -842,10 +842,10 @@ Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asu
                             uLastCollisionFaceID = pxFace->m_uFaceID;
                             m_xLastCollisionNormal = xNormal;
                         }
-                        if (fTimeToImpact == 0.0f)
-                        {
-                            break;
-                        }
+                        if (fTimeToImpact == 0.0f) break;
+
+
+
                     }
                 }
                 if (fTimeToImpact < 1.0f)
@@ -890,14 +890,14 @@ Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asu
         for (const Asura_Physics_Broadphase_Entry *pxEntry = xBroadphaseQuery.GetFirstEntry(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry())
         {
             Asura_Physics_RigidBodyInstance *pxObstacle = pxEntry->GetInstance();
-            if ((xInput.GetCollisionGroupsToCollideWIth() & pxObstacle->GetCollisionGroups()) == 0)
-            {
-                continue;
-            }
-            if ((xInput.GetCollisionGroups() & pxObstacle->GetCollisionGroupsToCollideWith()) == 0)
-            {
-                continue;
-            }
+            if ((xInput.GetCollisionGroupsToCollideWIth() & pxObstacle->GetCollisionGroups()) == 0) continue;
+
+
+
+            if ((xInput.GetCollisionGroups() & pxObstacle->GetCollisionGroupsToCollideWith()) == 0) continue;
+
+
+
             if (pxObstacle->GetHandle() == xInput.GetHandleToIgnore() || pxObstacle->GetHandle() == xInput.GetSecondHandleToIgnore())
             {
                 continue;

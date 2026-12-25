@@ -236,11 +236,12 @@ unsigned int Asura_GUIMenu_Widget_Base::ProcessNavigationInput(unsigned int uBut
         bNavigateChange = true;
     }
 
-    if (uHashExitID != 0 && uHashExitID != GetID()) {
-        Asura_GUIMenu_System::DispatchMessageA(uHashExitID, GetID(), 4, 0, uButtonsTrapped);
-        Asura_GUIMenu_System::DispatchMessageA(this, GetID(), 5, 0, 0);
+    if (uHashExitID != 0) {
+        if (uHashExitID != GetID()) {
+            Asura_GUIMenu_System::DispatchMessageA(uHashExitID, GetID(), 4, 0, uButtonsTrapped);
+            Asura_GUIMenu_System::DispatchMessageA(this, GetID(), 5, 0, 0);
+        }
     }
-
     if (bNavigateChange) {
         if (uHashExitID != 0) {
             const Asura_GUIMenu_Modifier *pxModifier = FindModifier(ASURA_GUIMENU_MODIFY_DISABLE_GLOBAL_AUDIO);
@@ -254,7 +255,6 @@ unsigned int Asura_GUIMenu_Widget_Base::ProcessNavigationInput(unsigned int uBut
             }
         }
     }
-
     return uButtonsTrapped;
 }
 
@@ -276,18 +276,18 @@ unsigned int Asura_GUIMenu_Widget_Base::ProcessInputActivity(const Asura_GUIMenu
         }
     }
 
-    if (xInput.m_bUseCursor && ContainsPos(xInput.m_xCursorPos) && (uButtonPresses & 0x40000000)) {
-        iActionButtonIndex = 0x40000000;
-        uButtonsTrapped |= 0x40000000;
+    if (xInput.m_bUseCursor && ContainsPos(xInput.m_xCursorPos)) {
+        if (uButtonPresses & 0x40000000) {
+            iActionButtonIndex = 0x40000000;
+            uButtonsTrapped |= 0x40000000;
+        }
     }
-
     if (iActionButtonIndex != -1) {
         if (Asura_GUIMenu_System::IsDoingTextInput()) {
             Asura_GUIMenu_System::EndTextInput(true);
         }
         Asura_GUIMenu_System::DispatchMessageA(this, GetID(), 3, GetType(), uButtonsTrapped);
     }
-
     return uButtonsTrapped;
 }
 
@@ -582,17 +582,17 @@ void Asura_GUIMenu_Widget_Base::SetNavExitIDs(unsigned int uHashUp, unsigned int
 // match: 0x00FC3A40
 Asura_GUIMenu_Widget_Base *Asura_GUIMenu_Widget_Base::FindSelectableWidgetAtPos(const Asura_Vector_2 &xPos)
 {
-    if (IsSelectable() && ContainsPos(xPos)) {
-        for (unsigned int u = 0; u < GetContainerCount(); ++u) {
-            if (m_ppxContainerParts[u]->ContainsPos(xPos)) {
-                return this;
+    if (IsSelectable()) {
+        if (ContainsPos(xPos)) {
+            for (unsigned int u = 0; u < GetContainerCount(); ++u) {
+                if (m_ppxContainerParts[u]->ContainsPos(xPos)) {
+                    return this;
+                }
             }
         }
     }
     return Asura_GUIMenu_Root::FindSelectableWidgetAtPos(xPos);
 }
-
-
 
 
 

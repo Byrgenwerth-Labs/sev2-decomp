@@ -1277,26 +1277,26 @@ bool Asura_CollisionMesh::LOSTestPolygons(const Asura_Vector_3 &xPosition, const
     float fDistance;
     Asura_Vector_3 xCentre = xPosition + m_xBoundingBox.CalculateCentre() * xOrient;
 
-    if (Asura_Maths::RayIntersectsSphere(pxInput->m_xOrigin, pxInput->m_xDirection, xCentre, m_fBoundingRadius, &fDistance, false))
+    if (Asura_Maths::RayIntersectsSphere(pxInput->m_xOrigin, pxInput->m_xDirection, xCentre, m_fBoundingRadius, &fDistance, false) && fDistance < pxOutput->m_fDistanceToIntersection)
     {
-        if (fDistance < pxOutput->m_fDistanceToIntersection)
+
+
+        Asura_Vector_3 xAlpha(pxInput->m_xOrigin);
+        Asura_Vector_3 xBeta(pxInput->m_xDirection);
+        xAlpha -= xPosition;
+
+        Asura_Matrix_3x3 xMat(xOrient);
+        xMat.Transpose();
+
+        xAlpha = xAlpha * xMat;
+        xBeta = xBeta * xMat;
+        if (Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, m_xBoundingBox, &fDistance, NULL, NULL, NULL))
         {
-            Asura_Vector_3 xAlpha(pxInput->m_xOrigin);
-            Asura_Vector_3 xBeta(pxInput->m_xDirection);
-            xAlpha -= xPosition;
 
-            Asura_Matrix_3x3 xMat(xOrient);
-            xMat.Transpose();
-
-            xAlpha = xAlpha * xMat;
-            xBeta = xBeta * xMat;
-            if (Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, m_xBoundingBox, &fDistance, NULL, NULL, NULL) && fDistance < pxOutput->m_fDistanceToIntersection)
-
-
-
-
-
+            if (fDistance < pxOutput->m_fDistanceToIntersection)
             {
+
+
                 float fLowest = pxOutput->m_fDistanceToIntersection;
 
                 PolyTree_TestRayFunctor xFunctor(*this, xAlpha, xBeta, uFlagsToIgnore, fLowest);
@@ -1350,15 +1350,15 @@ int Asura_CollisionMesh::FillPolyArray(int iMaxNumber, Asura_Collision_Poly *&px
 
     for (unsigned int uPoly = 0; uPoly < m_uNumberOfPolys; ++uPoly)
     {
-        if (iMaxNumber == iNumberAdded) break;
+        if (iMaxNumber == iNumberAdded)
+        {
+            break;
+        }
 
-
-
-
-        if (GetFlags(uPoly) & 4) continue;
-
-
-
+        if (GetFlags(uPoly) & 4)
+        {
+            continue;
+        }
 
 
         Asura_Vector_3 axVertex[4];
@@ -1392,10 +1392,10 @@ int Asura_CollisionMesh::FillPolyArray(int iMaxNumber, Asura_Collision_Poly *&px
 
         if (IsQuad(uPoly))
         {
-            if (iMaxNumber == iNumberAdded) break;
-
-
-
+            if (iMaxNumber == iNumberAdded)
+            {
+                break;
+            }
 
             pxPolyPtr->Vertex[0] = axVertex[2];
             pxPolyPtr->Vertex[1] = axVertex[3];

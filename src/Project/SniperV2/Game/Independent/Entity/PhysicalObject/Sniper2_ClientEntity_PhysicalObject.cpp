@@ -769,8 +769,8 @@ void Sniper2_DetailedLOS_Result::PruneIntersectionList()
             ASURA_ASSERT(uUnmatchedEntryCount > 0, "Bone exit without matching bone impact.");
             if (uUnmatchedEntryCount > 0)
             {
-                if (--uUnmatchedEntryCount)
-
+                uUnmatchedEntryCount--;
+                if (uUnmatchedEntryCount > 0)
                 {
                     bDeleteEntry = true;
                 }

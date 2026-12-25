@@ -778,27 +778,27 @@ bool Sniper2_Core::ConsoleCmd_Restart(bool bHelp)
 // match: 0x014E71C0
 bool Sniper2_Core::ConsoleCmd_StartGame(const char *szLevelName, bool bInterrogate, bool bHelp)
 {
-    if (bHelp) {
-
+    if (bHelp)
+    {
         Asura_CommandConsole::Printf(L"Starts a single player game from the front end, using the given level name");
-
     }
+    else
+    {
+        if (!bInterrogate)
+        {
+            if (Sniper2_Core::s_eGameState == SNIPER2_GAMESTATE_FRONT_END)
+            {
+                Asura_String xFullLevelName;
+                xFullLevelName = Sniper2_Core::GetLevelDir();
+                xFullLevelName += szLevelName;
+                xFullLevelName += Sniper2_Core::GetLevelExt();
+                Sniper2_Settings::SetLevelName(xFullLevelName.GetString());
+                Sniper2_Settings::SetIsServer(true);
 
-    else if (!bInterrogate) {
-
-        if (Sniper2_Core::s_eGameState == SNIPER2_GAMESTATE_FRONT_END) {
-
-            Asura_String xFullLevelName;
-            xFullLevelName = Sniper2_Core::GetLevelDir();
-            xFullLevelName += szLevelName;
-            xFullLevelName += Sniper2_Core::GetLevelExt();
-            Sniper2_Settings::SetLevelName(xFullLevelName.GetString());
-            Sniper2_Settings::SetIsServer(true);
-
-            Sniper2_Core::RequestState(SNIPER2_GAMESTATE_IN_GAME);
+                Sniper2_Core::RequestState(SNIPER2_GAMESTATE_IN_GAME);
+            }
         }
     }
-
     return true;
 }
 
@@ -1959,34 +1959,34 @@ void Sniper2_Core::ExitState_FrontEnd()
 void Sniper2_Core::EnterState_DedicatedLobby()
 {
     Asura_CommandConsole::Printf("Entering Dedicated Lobby");
-    if (!Sniper2_Core::GetGamestate()) {
-
+    if (!Sniper2_Core::GetGamestate())
+    {
 
         Sniper2_Core::s_eDedicatedLobbyState = DEDICATED_LOBBY_INIT_NETLINK;
         Asura_NetLinkManager::Connect(0);
-        return;
     }
-    if (!Asura_Lobby_System::GetState()) {
+    else if (!Asura_Lobby_System::GetState())
+    {
 
         Sniper2_Core::s_eDedicatedLobbyState = DEDICATED_LOBBY_RECREATE_GAMELOBBY;
-
-        return;
     }
+    else
+    {
 
-    if (Sniper2_FrontEnd_Lobby::IsInitialised()) {
+        if (Sniper2_FrontEnd_Lobby::IsInitialised())
+        {
+            Sniper2_FrontEnd_Lobby::SetupForReturnToLobby();
 
-        Sniper2_FrontEnd_Lobby::SetupForReturnToLobby();
+            Sniper2_MapRotation::RotateMap();
+            Sniper2_FrontEnd_Lobby::ResetCountdownTimer();
+        }
+        else
+        {
+            Sniper2_Core::s_bInitialiseLobby = true;
+        }
 
-        Sniper2_MapRotation::RotateMap();
-        Sniper2_FrontEnd_Lobby::ResetCountdownTimer();
-
-    } else {
-
-        Sniper2_Core::s_bInitialiseLobby = true;
+        Sniper2_Core::s_eDedicatedLobbyState = DEDICATED_LOBBY_GAMELOBBY;
     }
-
-    Sniper2_Core::s_eDedicatedLobbyState = DEDICATED_LOBBY_GAMELOBBY;
-
 }
 
 

@@ -614,7 +614,7 @@ static void OutputStr(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecI
 
     {
         const SRC_CHAR_TYPE *pxSrc = pxData;
-        if (!pxSrc) GetNullDescriptionString(&pxSrc);
+        if (!pxSrc) { GetNullDescriptionString(&pxSrc); }
 
         for (; uNumCharsToUse && uCharsLeft; --uNumCharsToUse, --uCharsLeft) {
 
@@ -1072,12 +1072,14 @@ bool Asura_StringUtil::GetBoolValue(const wchar_t *szToConvert, bool *pbValue)
 
     while (*szToConvert && iswspace(*szToConvert)) ++szToConvert;
 
+
     if (!wcsicmp(szToConvert, L"1") || !wcsicmp(szToConvert, L"true")) {
 
         *pbValue = true;
         return true;
 
-    } else if (!wcsicmp(szToConvert, L"0") || !wcsicmp(szToConvert, L"false")) {
+    } else
+    if (!wcsicmp(szToConvert, L"0") || !wcsicmp(szToConvert, L"false")) {
 
         *pbValue = false;
         return true;
@@ -1087,8 +1089,6 @@ bool Asura_StringUtil::GetBoolValue(const wchar_t *szToConvert, bool *pbValue)
         return false;
     }
 }
-
-
 // match: 0x00CE0670
 bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 {
@@ -1110,14 +1110,17 @@ bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 
     c = *nptr++;
     const wchar_t sign = c;
+
     if (c == '-' || c == '+') {
 
         c = *nptr++;
     }
 
-    if (!iswdigit(c) && c != '.') return false;
+    if (!iswdigit(c) && c != '.')
+        return false;
 
     while (iswdigit(c)) {
+
 
         total = 10.0f * total + (c - '0');
         c = *nptr++;
@@ -1134,6 +1137,7 @@ bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 
         c = *nptr++;
         while (iswdigit(c)) {
+
 
             total += (c - '0') * fOneOverDecimalPlace;
             fOneOverDecimalPlace *= ONE_TENTH;
@@ -1159,10 +1163,6 @@ bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 }
 
 
-
-
-
-
 // match: 0x00CE09B0
 bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, bool bForceHex)
 {
@@ -1184,6 +1184,7 @@ bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, boo
 
     c = *nptr++;
     const wchar_t sign = c;
+
     if (c == '-' || c == '+') {
 
         c = *nptr++;
@@ -1195,6 +1196,7 @@ bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, boo
 
         wchar_t c2 = *nptr;
         if (c2) {
+
 
             if (c2 == 'X' || c2 == 'x') {
 
@@ -1214,13 +1216,19 @@ bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, boo
 
         const wchar_t *pwcStartPosition = nptr;
 
+
+
+
+
         while (iswdigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+
 
             if (c >= 'a' && c <= 'f') {
 
                 total = (total << 4) + (c - 'a' + 10);
 
-            } else if (c >= 'A' && c <= 'F') {
+            } else
+            if (c >= 'A' && c <= 'F') {
 
                 total = (total << 4) + (c - 'A' + 10);
 
@@ -1255,14 +1263,6 @@ bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, boo
     *piValue = sign == '-' ? -total : total;
     return true;
 }
-
-
-
-
-
-
-
-
 // match: 0x00CE0D90
 void Asura_StringUtil::ToString(__int64 lValue, Asura_String &xString)
 {
@@ -2012,7 +2012,7 @@ bool Asura_StringUtil::Contains_CaseInsensitive(const wchar_t *wszString, const 
 // match: 0x00CE3210
 void Asura_StringUtil::MakeLowercase(char *szString)
 {
-    if (!szString) return;
+    if (!szString) { return; }
 
     for (;; ++szString) {
 
@@ -2020,14 +2020,14 @@ void Asura_StringUtil::MakeLowercase(char *szString)
 
         if (!cNext) break;
 
-        if (isupper(cNext)) *szString = static_cast<char>(tolower(cNext));
+        if (isupper(cNext)) { *szString = static_cast<char>(tolower(cNext)); }
     }
 }
 
 // match: 0x00CE32D0
 void Asura_StringUtil::MakeUppercase(char *szString)
 {
-    if (!szString) return;
+    if (!szString) { return; }
 
     for (;; ++szString) {
 
@@ -2035,7 +2035,7 @@ void Asura_StringUtil::MakeUppercase(char *szString)
 
         if (!cNext) break;
 
-        if (islower(cNext)) *szString = static_cast<char>(toupper(cNext));
+        if (islower(cNext)) { *szString = static_cast<char>(toupper(cNext)); }
     }
 }
 

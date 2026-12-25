@@ -559,15 +559,15 @@ Asura_Move *Sniper2_Move_VehiclePassengerDismount::Update()
 
     if (m_bShouldDrawWeapon) {
 
-        if (xActor.GetAnimation() &&
+        if (xActor.GetAnimation()) {
 
-            (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100)) {
+            if (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100) {
 
-            m_uSniperMoveFlags |= 0x400;
-            xActor.DrawWeaponFromMarkerPoint(false);
+                m_uSniperMoveFlags |= 0x400;
+                xActor.DrawWeaponFromMarkerPoint(false);
+            }
         }
     }
-
 
     return PARENT::Update();
 }
@@ -743,14 +743,14 @@ Asura_Move *Sniper2_Move_VehiclePassengerDismountLand::Update()
         pxAnimHandler->DisableIKSolver();
     }
 
-    if (xActor.GetAnimation() &&
+    if (xActor.GetAnimation()) {
 
-        (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100)) {
+        if (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100) {
 
-        m_uSniperMoveFlags |= 0x400;
-        xActor.DrawWeaponFromMarkerPoint(false);
+            m_uSniperMoveFlags |= 0x400;
+            xActor.DrawWeaponFromMarkerPoint(false);
+        }
     }
-
 
     return PARENT::Update();
 }
@@ -835,14 +835,14 @@ Asura_Move *Sniper2_Move_VehiclePassengerDismountLandSide::Update()
         pxAnimHandler->DisableIKSolver();
     }
 
-    if (xActor.GetAnimation() &&
+    if (xActor.GetAnimation()) {
 
-        (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100)) {
+        if (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100) {
 
-        m_uSniperMoveFlags |= 0x400;
-        xActor.DrawWeaponFromMarkerPoint(false);
+            m_uSniperMoveFlags |= 0x400;
+            xActor.DrawWeaponFromMarkerPoint(false);
+        }
     }
-
 
     return PARENT::Update();
 }

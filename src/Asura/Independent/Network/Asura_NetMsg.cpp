@@ -1521,28 +1521,28 @@ bool Asura_NetMsg_System::AreLODUpdatesAllowed()
 void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
 {
     ASURA_ASSERT(s_bLODUpdatesAllowed, "LOD updates are not allowed");
-    if (!Asura_NetMsg_System::s_bLODUpdatesAllowed) {
-        return;
-    }
-    if (Asura_NetMsg_System::s_bIsUsingLODUpdates != bEnable) {
+    if (!Asura_NetMsg_System::s_bLODUpdatesAllowed) return;
+
+    if (Asura_NetMsg_System::s_bIsUsingLODUpdates != bEnable)
+    {
+
+
         bool bInUpdate = Asura_NetMsg_System::s_bCanAddMessages;
-        if (bInUpdate) {
+        if (bInUpdate)
+        {
             Asura_NetMsg_System::SendUpdate();
         }
+
         Asura_NetMsg_System::s_bIsUsingLODUpdates = bEnable;
-        if (bInUpdate) {
+
+        if (bInUpdate)
+        {
             Asura_NetMsg_System::BeginUpdate();
         }
     }
 }
-
-
-
 // match: 0x01054B80
-// Asura_NetMsg_System::IsUsingLODUpdates
 bool Asura_NetMsg_System::IsUsingLODUpdates()
-
-
 {
     return Asura_NetMsg_System::s_bIsUsingLODUpdates;
 }
@@ -1556,18 +1556,18 @@ bool Asura_NetMsg_System::IsUsingLODUpdates()
 void Asura_NetMsg_System::SendFullUpdate(unsigned short usMsgID, unsigned short usEntityClassification, unsigned int uGuid)
 {
     ASURA_ASSERT(Asura_Network::IsServer(), "Should only call on server!");
-    if (!Asura_Network::IsServer()) {
-        return;
-    }
+    if (!Asura_Network::IsServer()) return;
+
     const Asura_NetMsg *pxNetMsg = Asura_NetMsg::FindNetMsgObject(usMsgID, usEntityClassification);
-    if (pxNetMsg != NULL) {
+    if (pxNetMsg != NULL)
+    {
         Asura_NetMsg_MasterInstance *pxMasterInstance = pxNetMsg->FindMasterInstance(uGuid);
-        if (pxMasterInstance != NULL) {
+        if (pxMasterInstance != NULL)
+        {
             pxMasterInstance->SendFullUpdate();
         }
     }
 }
-
 
 // match: 0x01054D20
 // Asura_NetMsg_System::GetNetMsgLodThreshold
@@ -1582,11 +1582,11 @@ float Asura_NetMsg_System::GetNetMsgLodThreshold(unsigned int uThreshold)
 void Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance(unsigned int uThreshold, float fDistance)
 {
     ASURA_ASSERT(uThreshold < uASURA_NETMSG_NUM_LOD_THRESHOLDS, "Invalid threshold");
-    if (uThreshold >= 4u) {
-        return;
-    }
+    if (uThreshold >= 4u) return;
     Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold] = fDistance * fDistance;
 }
+
+
 
 // match: 0x01054EA0
 Asura_NetMsg::Asura_NetMsg(unsigned short usMsgID, unsigned short usEntityClassification, unsigned char ucNumFields, unsigned short usDataSize)
@@ -2808,20 +2808,20 @@ bool Asura_NetMsg_Field::HasFloatChanged(const unsigned char *pucCurrentValue, u
     }
     else if (m_ucThresholdType == Asura_Threshold_ConstantValue || m_ucThresholdType == Asura_Threshold_NeverSent)
     { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
-
     }
-
-    else { ASURA_ASSERT(false, "unhandled threshold type"); }
-
+    else
+    {
+        ASURA_ASSERT(false, "unhandled threshold type");
+    }
 
     if (bChanged && bReplaceLastValue)
     {
         *reinterpret_cast<float *>(pucLastSentValue) = fCur; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
     }
+
     return bChanged;
 }
 // match: 0x0105B050
-// Asura_NetMsg_Field::HasVector3Changed
 bool Asura_NetMsg_Field::HasVector3Changed(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const
 {
     const Asura_Vector_3 &xCur = *reinterpret_cast<const Asura_Vector_3 *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
@@ -3393,12 +3393,9 @@ void Asura_NetMsg_MasterInstance::DoFieldUpdate(unsigned int uFieldIndex, bool b
     }
     else
     {
-        if (--m_pcFieldChangedLastSend[uFieldIndex] < 0)
-        {
-
-            m_pcFieldChangedLastSend[uFieldIndex] = 0;
-        }
+        if (--m_pcFieldChangedLastSend[uFieldIndex] < 0) m_pcFieldChangedLastSend[uFieldIndex] = 0;
     }
+
     if (bSendField || bIsFullUpdate)
     {
         if (!bIsFullUpdate)
@@ -3408,6 +3405,9 @@ void Asura_NetMsg_MasterInstance::DoFieldUpdate(unsigned int uFieldIndex, bool b
         xField.AddDataToMessage(pucCurrentValue, *Asura_NetMsg_System::s_pxRecipients);
     }
 }
+
+
+
 
 
 

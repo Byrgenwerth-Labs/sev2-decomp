@@ -1772,13 +1772,13 @@ void Asura_Dynamic_Music_System::Update_StopTrigger(const Asura_Dynamic_Music_St
     pxPrimaryTrack->SetAllLayerMaxVolume(fVolume);
 
 
-    if (!pxData->m_bJustOutro && pxData->NeedToPlayOutro() &&
-
-        s_pxCurrentTrigger->m_fTriggerTime > pxData->m_fBodyEndTime && pxData->m_fBodyEndTime > fOldTriggerTime) {
-
-        pxPrimaryTrack->ActivateSeek();
+    if (!pxData->m_bJustOutro && pxData->NeedToPlayOutro())
+    {
+        if (s_pxCurrentTrigger->m_fTriggerTime > pxData->m_fBodyEndTime && pxData->m_fBodyEndTime > fOldTriggerTime)
+        {
+            pxPrimaryTrack->ActivateSeek();
+        }
     }
-
 
     if (s_pxCurrentTrigger->m_fTriggerTime >= pxData->GetFinishTime()) {
 
@@ -2119,23 +2119,23 @@ void Asura_Dynamic_Music_System::Pause()
 // match: 0x011A52A0
 void Asura_Dynamic_Music_System::Unpause()
 {
-    if (s_iPaused == 0) {
-
+    if (s_iPaused == 0)
+    {
         return;
     }
 
-    if (--s_iPaused == 0) {
+    s_iPaused--;
 
-        for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
-
-            if (s_pxActiveTracks[iActiveTrack]) {
-
+    if (s_iPaused == 0)
+    {
+        for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++)
+        {
+            if (s_pxActiveTracks[iActiveTrack])
+            {
                 s_pxActiveTracks[iActiveTrack]->Unpause();
             }
         }
     }
-
-
 }
 
 // match: 0x011A5350
@@ -2570,11 +2570,11 @@ void Asura_Dynamic_Music_System::DeleteTrack(unsigned int uNameHash)
 bool Asura_Dynamic_Music_System::TrackIsPlaying(unsigned int uNameHash)
 {
 
-    for (int iTrack = 0; iTrack < 2; iTrack++) {
-        if (s_pxActiveTracks[iTrack] != NULL) {
-            if (s_pxActiveTracks[iTrack]->GetNameHash() == uNameHash) {
-                return s_pxActiveTracks[iTrack]->IsPlaying();
-            }
+    for (int iTrack = 0; iTrack < 2; iTrack++)
+    {
+        if (s_pxActiveTracks[iTrack] != NULL && s_pxActiveTracks[iTrack]->GetNameHash() == uNameHash)
+        {
+            return s_pxActiveTracks[iTrack]->IsPlaying();
         }
     }
     return false;
@@ -2583,13 +2583,13 @@ bool Asura_Dynamic_Music_System::TrackIsPlaying(unsigned int uNameHash)
 // match: 0x011A68B0
 float Asura_Dynamic_Music_System::GetTrackPlayTime(unsigned int uNameHash)
 {
-
-    for (int iTrack = 0; iTrack < 2; iTrack++) {
-        if (s_pxActiveTracks[iTrack] != NULL) {
-            if (s_pxActiveTracks[iTrack]->GetNameHash() == uNameHash) {
-                if (s_pxActiveTracks[iTrack]->IsPlaying()) {
-                    return s_pxActiveTracks[iTrack]->GetPlayTime();
-                }
+    for (int iTrack = 0; iTrack < 2; iTrack++)
+    {
+        if (s_pxActiveTracks[iTrack] != NULL && s_pxActiveTracks[iTrack]->GetNameHash() == uNameHash)
+        {
+            if (s_pxActiveTracks[iTrack]->IsPlaying())
+            {
+                return s_pxActiveTracks[iTrack]->GetPlayTime();
             }
         }
     }
