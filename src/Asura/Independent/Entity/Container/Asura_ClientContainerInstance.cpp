@@ -4227,9 +4227,9 @@ void Asura_ClientContainerInstance_Collection::RefreshCachedChildData()
     unsigned int uNumGraphs = 0;
     for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator(m_xChildCollection.BeginIteration()); xIterator.IsIterating(); xIterator.Next(), uIndex++) {
         const Asura_ClientContainerInstance *pxChild = Asura_ClientContainerInstance::ConvertChild(xIterator.GetData());
-        if (pxChild == NULL) {
-            continue;
-        }
+        if (pxChild == NULL) continue;
+
+
         const unsigned int uClassification = pxChild->GetClassification();
         if (uClassification == Asura_Container_GraphColour::s_uClassification) {
             if (uIndex > 255) {
