@@ -2065,15 +2065,17 @@ void Asura_ClientContainerInstance_Mesh::OnPositionChange(const Asura_Vector_3 &
     if (m_pxPhysicsObject == NULL) {
         xNewPos = xPosition;
         xNewOri = xOrientation;
-    } else if (GetFlag(2) && !GetFlag(0x40000)) {
-        xNewPos = m_pxPhysicsObject->GetPosition();
-        xNewOri = m_pxPhysicsObject->GetOrientation();
     } else {
-        if (!GetFlag(0x80000)) {
-            MovePhysics(xPosition, xOrientation);
+        if (GetFlag(2) && !GetFlag(0x40000)) {
+            xNewPos = m_pxPhysicsObject->GetPosition();
+            xNewOri = m_pxPhysicsObject->GetOrientation();
+        } else {
+            if (!GetFlag(0x80000)) {
+                MovePhysics(xPosition, xOrientation);
+            }
+            xNewPos = xPosition;
+            xNewOri = xOrientation;
         }
-        xNewPos = xPosition;
-        xNewOri = xOrientation;
     }
     if (m_pxAnimation == NULL) {
         m_bAABBValid = false;
@@ -2087,8 +2089,6 @@ void Asura_ClientContainerInstance_Mesh::OnPositionChange(const Asura_Vector_3 &
     }
     Asura_ClientContainerInstance::OnPositionChange(xNewPos, xNewOri, bInformParent);
 }
-
-
 
 
 
