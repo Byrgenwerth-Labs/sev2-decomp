@@ -8645,11 +8645,11 @@ void Asura_ClientContainerInstance_WaypointBlocker::Initialise(Asura_ClientConta
 // match: 0x00EBB7C0
 void Asura_ClientContainerInstance_WaypointBlocker::TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    if (!m_bVolumesNeedUpdate) {
-        if (HasPositionChanged(xPosition, xOrientation)) {
-            m_bVolumesNeedUpdate = true;
-        }
+    if (!m_bVolumesNeedUpdate && HasPositionChanged(xPosition, xOrientation)) {
+        m_bVolumesNeedUpdate = true;
     }
+
+
     Asura_ClientContainerInstance::TeleportAndInitialise(xPosition, xOrientation);
 }
 
