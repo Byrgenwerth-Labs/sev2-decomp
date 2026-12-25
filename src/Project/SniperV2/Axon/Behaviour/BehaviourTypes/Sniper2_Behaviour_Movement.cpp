@@ -841,119 +841,163 @@ void Sniper2_Behaviour_Movement::OnPathChanged()
     DoCollisionAvoidance();
 }
 // match: 0x0146C2F0
-// stop: temp layout: $T wrap (48 of 8490 bytes, all temporary [ebp-0x790..-0xa80] frame offsets)
+// stop: temp layout ($T wrap, 29 slots) and relocation CRC (ours 0x4B92EE55 vs target 0x2CED2860; 10 ucIgnore statics, 43 $LN labels, no solution in solver window); line table exact (293/293)
 void Sniper2_Behaviour_Movement::DoCollisionAvoidance()
 {
-    s_xDebugRenderList.Clear();
-    if (!GetCurrentPathPoint() || !GetPath().Front()) {
-        return;
-    }
-    if (!GetCurrentTraverser() || GetCurrentTraverser()->GetType() != 1u) {
-        return;
-    }
-    bool bValidPath = Asura_Navigation::ValidatePath(GetPath());
 
+    s_xDebugRenderList.Clear();
+
+
+    if (!GetCurrentPathPoint() || !GetPath().Front()) return;
+    if (!GetCurrentTraverser() || GetCurrentTraverser()->GetType() != 1u) return;
+
+
+    bool bValidPath = Asura_Navigation::ValidatePath(GetPath());
     ASURA_ASSERT(bValidPath, "Path not valid before collision avoidance begins; aborting.\n");
-    if (!bValidPath) {
-        return;
-    }
+    if (!bValidPath) return;
+
+
     ResetCollisionAvoidanceIfRequired();
     ASURA_ASSERT(Asura_Navigation::ValidatePath( GetPath() ), "Path invalidated by collision avoidance reset... this is probably bad!\n");
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Asura_OBB xCollisionOBB(GetActorBrain().GetActor().GetCollisionAvoidanceOBB());
+
     Asura_Bounding_Box xOurBB;
     GetActorBrain().GetBoundingBox(xOurBB);
+
     Asura_Vector_3 xOurPosition;
     GetActorBrain().GetPosition(xOurPosition, 0u);
+
     Asura_Vector_3 xOurVelocity;
     GetActorBrain().GetVelocity(xOurVelocity);
     xOurVelocity.Normalise();
+
     Asura_Bounding_Box xEnclosingAABB;
     xCollisionOBB.CalculateEnclosingAABB(xEnclosingAABB);
 
     Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> xThingsWeCareAbout(NULL);
+
+
+
     Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData>, Sniper2_CollisionAvoider::AvoidanceData, Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_CollisionAvoider::AvoidanceData> > xBestThingToAvoid(xThingsWeCareAbout.GetEnd());
     float fBestDistanceSq = LargeFloat;
+
     Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPointBeforeObstacle = NULL;
     Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPointAfterObstacle = NULL;
+
+
+
     Asura_OBB xPathOBB;
+
     Asura_Bounding_Box xCoarseTest;
     const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint = GetCurrentPathPoint();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     ASURA_ASSERT(Asura_Navigation::IsPointInPath( GetPath(), pxPathPoint ), "Current path point isn't a valid point in the path!\n");
-    if (pxPathPoint) {
-        pxPathPoint = pxPathPoint->Next();
-    }
+
+
+
+    if (pxPathPoint) pxPathPoint = pxPathPoint->Next();
     Asura_Vector_3 xStartPosition(xOurPosition);
     float fTotalDistanceTested = 0.0f;
+
     Asura_Vector_3 xDestination;
     GetDestinationPosition(xDestination);
+
     while (pxPathPoint && fTotalDistanceTested < dbg_fLengthOfPathToTestForCollisions) {
 
-
-
-
         ASURA_ASSERT(Asura_Navigation::IsPointInPath( GetPath(), pxPathPoint ), "Pathpoint we're testing for collision avoidance has somehow left the path!\n");
+
+
+
         MakeCollisionOBB(xStartPosition, pxPathPoint->Data().m_xPosition, xOurBB, xPathOBB);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         xPathOBB.CalculateEnclosingAABB(xCoarseTest);
+
+
         s_xDebugRenderList.PushBack(OBBAndColour(xPathOBB, 0xFF00FF00));
+
+
         Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData>, Sniper2_CollisionAvoider::AvoidanceData, Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_CollisionAvoider::AvoidanceData> > xPassiveIt(GetActorBrain().GetCollisionAvoider().GetPassiveAvoidanceList().BeginIteration());
         while (xPassiveIt.IsIterating()) {
+
             if (xPassiveIt.GetData().m_uEntity != GetActorBrain().GetOwnerGuid()) {
-                if (xPassiveIt.GetData().m_xAABB.Intersects(xCoarseTest)) {
-                    if (xPathOBB.Intersects(xPassiveIt.GetData().m_xOBB)) {
-                        bool bValid = true;
-                        if (xPassiveIt.GetData().m_bActor && xPassiveIt.GetData().m_bSphereStack && !GetActorBrain().GetKnowledgeOfActor(xPassiveIt.GetData().m_uEntity)) {
+
+                if (xPassiveIt.GetData().m_xAABB.Intersects(xCoarseTest) && xPathOBB.Intersects(xPassiveIt.GetData().m_xOBB)) {
+
+
+                    bool bValid = true;
+                    if (xPassiveIt.GetData().m_bActor && xPassiveIt.GetData().m_bSphereStack) {
+
+                        if (!GetActorBrain().GetKnowledgeOfActor(xPassiveIt.GetData().m_uEntity)) {
+
                             bValid = false;
                         }
-                        if (xPassiveIt.GetData().m_uEntity == GetActorBrain().GetTurretToMountGuid()) {
-                            bValid = false;
-                        }
-                        if (xPassiveIt.GetData().m_uEntity == GetActorBrain().GetActorToRescueGuid()) {
-                            bValid = false;
-                        }
-                        if (bValid) {
-                            xThingsWeCareAbout.PushBack(xPassiveIt.GetData());
-                            if (!pxPathPointBeforeObstacle) {
-                                pxPathPointBeforeObstacle = pxPathPoint->Prev();
-                            }
+                    }
+
+                    if (xPassiveIt.GetData().m_uEntity == GetActorBrain().GetTurretToMountGuid()) {
+
+                        bValid = false;
+                    }
+
+                    if (xPassiveIt.GetData().m_uEntity == GetActorBrain().GetActorToRescueGuid()) {
+
+                        bValid = false;
+                    }
+
+                    if (bValid) {
+
+                        xThingsWeCareAbout.PushBack(xPassiveIt.GetData());
+                        if (!pxPathPointBeforeObstacle) {
+
+                            pxPathPointBeforeObstacle = pxPathPoint->Prev();
                         }
                     }
                 }
             }
             xPassiveIt.Next();
         }
+
+
         if (pxPathPointBeforeObstacle) {
+
             break;
         }
+
         fTotalDistanceTested += xPathOBB.GetHalfExtentZ() * 2.0f;
         xStartPosition = pxPathPoint->Data().m_xPosition;
         pxPathPoint = pxPathPoint->Next();
@@ -961,12 +1005,18 @@ void Sniper2_Behaviour_Movement::DoCollisionAvoidance()
 
     Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData>, Sniper2_CollisionAvoider::AvoidanceData, Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_CollisionAvoider::AvoidanceData> > xIt(xThingsWeCareAbout.BeginIteration());
     while (xIt.IsIterating()) {
+
         if (!xBestThingToAvoid.IsValid()) {
+
             xBestThingToAvoid = xIt;
             fBestDistanceSq = (xOurPosition - xIt.GetData().m_xAABB.CalculateCentre()).MagnitudeSquared();
+
         } else {
+
+
             float fNewDistanceSq = (xOurPosition - xIt.GetData().m_xAABB.CalculateCentre()).MagnitudeSquared();
             if (fNewDistanceSq < fBestDistanceSq) {
+
                 xBestThingToAvoid = xIt;
                 fBestDistanceSq = (xOurPosition - xIt.GetData().m_xAABB.CalculateCentre()).MagnitudeSquared();
             }
@@ -974,459 +1024,410 @@ void Sniper2_Behaviour_Movement::DoCollisionAvoidance()
         xIt.Next();
     }
 
-    if (xBestThingToAvoid.IsValid()) {
-        if (m_uEntityBeingAvoided == xBestThingToAvoid.GetData().m_uEntity) {
-            if (xBestThingToAvoid.GetData().m_xVelocity.MagnitudeSquared() < dbg_fSpeedSquaredForReresolve) {
-                const Sniper2_LinkTraverser_Standard *pxTraverser = static_cast<const Sniper2_LinkTraverser_Standard *>(GetCurrentTraverser());
-                if (pxTraverser) {
-                    if (ActorAtPointInOBB(pxTraverser->GetFollowPoint(), xOurBB, xBestThingToAvoid.GetData().m_xOBB)) {
-                        if (!GetBrain().IsOnGamescene()) {
-                            StopPathTraversal();
-                            SetInError(true);
-                            SetFinished(true);
-                        }
-                    }
+    if (xBestThingToAvoid.IsValid() && m_uEntityBeingAvoided == xBestThingToAvoid.GetData().m_uEntity) {
+
+        if (xBestThingToAvoid.GetData().m_xVelocity.MagnitudeSquared() < dbg_fSpeedSquaredForReresolve) {
+
+
+            const Sniper2_LinkTraverser_Standard *pxTraverser = static_cast<const Sniper2_LinkTraverser_Standard *>(GetCurrentTraverser());
+            if (pxTraverser && ActorAtPointInOBB(pxTraverser->GetFollowPoint(), xOurBB, xBestThingToAvoid.GetData().m_xOBB)) {
+
+                if (!GetBrain().IsOnGamescene()) {
+
+                    StopPathTraversal();
+                    SetInError(true);
+                    SetFinished(true);
                 }
-                return;
             }
+            return;
         }
     }
 
     if (m_bAvoidingCollision && xBestThingToAvoid.IsValid() && m_uEntityBeingAvoided != xBestThingToAvoid.GetData().m_uEntity) {
+
         if (m_pxPathPointOfAvoidance) {
+
             if (GetCurrentPathPoint() == m_pxPathPointOfAvoidance) {
+
                 m_bCurrPathPointChanged = true;
                 m_pxCurrPathPointElt = m_pxPathPointOfAvoidance->Prev();
             }
+
             if (pxPathPointBeforeObstacle == m_pxPathPointOfAvoidance) {
+
                 pxPathPointBeforeObstacle = m_pxPathPointOfAvoidance->Prev();
             }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(Asura_Navigation::IsPointInPath( GetPath(), m_pxPathPointOfAvoidance ), "Trying to remove path-point of avoidance, but not in path!\n");
+
             GetPath().Remove(m_pxPathPointOfAvoidance);
             m_pxPathPointOfAvoidance = NULL;
         }
     }
 
+
+
+
+
+
+
+
+
+
     if (xBestThingToAvoid.IsValid()) {
+
+
         s_xDebugRenderList.PushBack(OBBAndColour(xBestThingToAvoid.GetData().m_xOBB, 0xFFFF0000));
         Asura_DebugLineRender_LineSet *pxLineSet = Asura_DebugLineRender::CreateTimedLineSet(16u, 0.5f, 0.5f);
-
-
-
-
-
-
-
-
-
-
-
-
 
         ASURA_ASSERT(pxPathPointBeforeObstacle != NULL, "Dodgy collision avoidance? Path points are screwed up!");
 
         ASURA_ASSERT(Asura_Navigation::ValidatePath( GetPath() ), "Bad path at start of insert.\n");
         ASURA_ASSERT(Asura_Navigation::IsPointInPath( GetPath(), pxPathPointBeforeObstacle ), "Path point before obstacle invalid at start of insert.\n");
 
+
+
         if (xBestThingToAvoid.GetData().m_xVelocity.MagnitudeSquared() > dbg_fSpeedSquaredForReresolve || (xBestThingToAvoid.GetData().m_bActor && !xBestThingToAvoid.GetData().m_bMoveAsVehicle)) {
+
             Sniper2_ServerEntity_Actor *pxActorToAvoid = Sniper2_ServerEntity_Actor::FindEntity(xBestThingToAvoid.GetData().m_uEntity);
             if (pxActorToAvoid && pxPathPointBeforeObstacle && pxPathPointBeforeObstacle->Next()) {
+
                 Asura_Vector_3 xActorCurrentVelocity(pxActorToAvoid->GetVelocity());
                 Asura_Vector_3 xActorNormalisedVelocity(xActorCurrentVelocity);
                 xActorNormalisedVelocity.Normalise();
+
                 Asura_Vector_3 xActorCurrentPosition(pxActorToAvoid->GetPosition());
+
+
+
                 if (xActorNormalisedVelocity * xOurVelocity < s_fCos45) {
+
+
                     Asura_Matrix_3x3 xActorCurrentOrientation(pxActorToAvoid->GetOrientation());
                     Asura_Vector_3 xOriRight = xActorCurrentOrientation.GetColumn0();
                     xOriRight.Normalise();
-                    Asura_Vector_3 axTentativePositionsToTest[2] = {
-                        xActorCurrentPosition + xOriRight,
-                        xActorCurrentPosition - xOriRight
-                    };
-                    Asura_Vector_3 axPositionsToTest[2] = {
-                        axTentativePositionsToTest[0],
-                        axTentativePositionsToTest[1]
-                    };
+                    Asura_Vector_3 axTentativePositionsToTest[2] = { xActorCurrentPosition + xOriRight, xActorCurrentPosition - xOriRight };
+                    Asura_Vector_3 axPositionsToTest[2] = { axTentativePositionsToTest[0], axTentativePositionsToTest[1] };
                     UpdateDestinationPositionForActor(axTentativePositionsToTest[0], axPositionsToTest[0]);
                     UpdateDestinationPositionForActor(axTentativePositionsToTest[1], axPositionsToTest[1]);
+
+
                     if (Axon_Project_System::GetRenderCollisionAvoidance()) {
+
                         pxLineSet->AddCross(axPositionsToTest[0], 0xFFFFFF00, 1.5f);
                         pxLineSet->AddCross(axPositionsToTest[1], 0xFFFFFF00, 1.5f);
                     }
+
                     bool bSuccess = true;
                     Asura_Vector_3 xNewPosition(Asura_Maths::ZeroVector3);
                     if (ValidatePoint(axPositionsToTest[0], xOurBB)) {
+
                         xNewPosition = axPositionsToTest[0];
+
                     } else if (ValidatePoint(axPositionsToTest[1], xOurBB)) {
+
                         xNewPosition = axPositionsToTest[1];
+
                     } else {
+
                         bSuccess = false;
                     }
+
                     if (bSuccess) {
+
                         if (m_pxPathPointOfAvoidance) {
+
                             m_pxPathPointOfAvoidance->Data().m_xPosition = xNewPosition;
+
                         } else {
+
                             Asura_Navigation::PathPoint xPoint;
                             xPoint.Initialise();
                             xPoint.m_xPosition = xNewPosition;
                             GetPath().Insert_After(pxPathPointBeforeObstacle, xPoint);
+
                             m_pxPathPointOfAvoidance = pxPathPointBeforeObstacle->Next();
                         }
+
                         m_bAvoidingCollision = true;
                         m_uEntityBeingAvoided = xBestThingToAvoid.GetData().m_uEntity;
-                    } else if (m_pxPathPointOfAvoidance) {
-                        if (GetCurrentPathPoint() == m_pxPathPointOfAvoidance) {
-                            m_bCurrPathPointChanged = true;
-                            m_pxCurrPathPointElt = m_pxPathPointOfAvoidance->Prev();
+                    }
+                    else
+                    {
+                        if (m_pxPathPointOfAvoidance) {
+
+                            if (GetCurrentPathPoint() == m_pxPathPointOfAvoidance) {
+
+                                m_bCurrPathPointChanged = true;
+                                m_pxCurrPathPointElt = m_pxPathPointOfAvoidance->Prev();
+                            }
+
+                            if (pxPathPointBeforeObstacle == m_pxPathPointOfAvoidance) {
+
+                                pxPathPointBeforeObstacle = m_pxPathPointOfAvoidance->Prev();
+                            }
+
+                            GetPath().Remove(m_pxPathPointOfAvoidance);
+                            m_pxPathPointOfAvoidance = NULL;
+                            m_bAvoidingCollision = false;
+                            m_uEntityBeingAvoided = 999u;
                         }
-                        if (pxPathPointBeforeObstacle == m_pxPathPointOfAvoidance) {
-                            pxPathPointBeforeObstacle = m_pxPathPointOfAvoidance->Prev();
-                        }
-                        GetPath().Remove(m_pxPathPointOfAvoidance);
-                        m_pxPathPointOfAvoidance = NULL;
-                        m_bAvoidingCollision = false;
-                        m_uEntityBeingAvoided = 999u;
                     }
                 }
             }
+
         } else {
+
+
+
             Asura_AMatrix3x3 xAMat = xBestThingToAvoid.GetData().m_xOBB.GetOrientation();
             Asura_Matrix_3x3 xOri;
             xAMat.ToMat3(xOri);
+
             Asura_Vector_3 xOBBRight(xOri.e11, xOri.e21, xOri.e31);
             xOBBRight.Normalise();
+
             Asura_Vector_3 xObjectAABBCenter = xBestThingToAvoid.GetData().m_xAABB.CalculateCentre();
 
             Asura_AVector3 axAvoidPositions[4];
             Asura_AVector3 *pxSupportPoints = axAvoidPositions;
+
             bool abValidPosition[4];
             const Asura_OBB &xOBBOfObjectToAvoid = xBestThingToAvoid.GetData().m_xOBB;
             unsigned int uNumberOfSupportPositions = xOBBOfObjectToAvoid.GetSupportFeature(pxSupportPoints, Asura_AVector3(0.0f, -1.0f, 0.0f));
-            if (uNumberOfSupportPositions <= 1u) {
-                return;
-            }
+
+
+            if (uNumberOfSupportPositions <= 1u) return;
+
+
             ExtrudeAvoidPositions(uNumberOfSupportPositions, pxSupportPoints);
 
             int iNumValidPositions = 0;
             for (int b = 0; b < static_cast<int>(uNumberOfSupportPositions); ++b) {
+
                 abValidPosition[b] = false;
                 Asura_Vector_3 xTentativePositionToTest(axAvoidPositions[b]);
                 Asura_Vector_3 xPositionToTest;
                 UpdateDestinationPositionForActor(xTentativePositionToTest, xPositionToTest);
+
                 if (ValidatePoint(xPositionToTest, xOurBB)) {
+
                     axAvoidPositions[b] = Asura_AVector3(xPositionToTest);
                     abValidPosition[b] = true;
                     ++iNumValidPositions;
+
                     if (Axon_Project_System::GetRenderCollisionAvoidance()) {
+
                         pxLineSet->AddCross(Asura_Vector_3(axAvoidPositions[b]), 0xFF00FFFF, 1.5f);
                     }
                 }
+
             }
 
+
             if (iNumValidPositions >= 2) {
+
                 Asura_AVector3 xUsToObjectCenter = xOBBOfObjectToAvoid.GetCentre() - Asura_AVector3(xOurPosition);
                 xUsToObjectCenter.Normalise();
                 Asura_AVector3 xUsToObjectCenterRight = xUsToObjectCenter ^ Asura_AVector3(0.0f, -1.0f, 0.0f);
+
 
                 int aiLeftPoints[4] = { -1, -1, -1, -1 };
                 int iLeftPointIndex = 0;
                 int aiRightPoints[4] = { -1, -1, -1, -1 };
                 int iRightPointIndex = 0;
+
                 float fDistanceSqToNearestPoint = LargeFloat;
                 for (int c = 0; c < static_cast<int>(uNumberOfSupportPositions); ++c) {
+
                     if (abValidPosition[c]) {
+
                         Asura_AVector3 xUsToPoint = axAvoidPositions[c] - Asura_AVector3(xOurPosition);
                         xUsToPoint.Normalise();
+
                         float fDot = xUsToPoint * xUsToObjectCenterRight;
                         if (fDot > 0.0f) {
+
                             aiRightPoints[iRightPointIndex++] = c;
+
                         } else {
+
                             aiLeftPoints[iLeftPointIndex++] = c;
                         }
                     }
+
                 }
 
                 bool bLeftValid = false;
                 if (iLeftPointIndex > 1) {
+
                     bLeftValid = true;
                 }
                 bool bRightValid = false;
                 if (iRightPointIndex > 1) {
+
                     bRightValid = true;
                 }
 
                 Asura_AVector3 xPositionToTestClosestTo(xOurPosition);
                 if (pxPathPointBeforeObstacle) {
+
                     xPositionToTestClosestTo = pxPathPointBeforeObstacle->Data().m_xPosition;
                 }
                 int iNearestValidPosition = -1;
                 if (bRightValid && bLeftValid) {
+
                     for (int c = 0; c < static_cast<int>(uNumberOfSupportPositions); ++c) {
+
                         if (abValidPosition[c]) {
+
                             float fNewDistanceSq = (xPositionToTestClosestTo - axAvoidPositions[c]).MagnitudeSquared();
                             if (fNewDistanceSq < fDistanceSqToNearestPoint) {
+
                                 iNearestValidPosition = c;
                                 fDistanceSqToNearestPoint = fNewDistanceSq;
                             }
                         }
                     }
+
                     if (iNearestValidPosition == aiRightPoints[0] || iNearestValidPosition == aiRightPoints[1] || iNearestValidPosition == aiRightPoints[2] || iNearestValidPosition == aiRightPoints[3]) {
+
                         bLeftValid = false;
                     }
                     if (iNearestValidPosition == aiLeftPoints[0] || iNearestValidPosition == aiLeftPoints[1] || iNearestValidPosition == aiLeftPoints[2] || iNearestValidPosition == aiLeftPoints[3]) {
+
                         bRightValid = false;
                     }
                 }
 
                 Asura_Vector_3 axSafeAvoidLocation[2] = { Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3 };
+
                 if (bRightValid) {
+
                     if (iNearestValidPosition == -1) {
+
                         for (int c = 0; c < 2; ++c) {
+
                             float fNewDistanceSq = (xPositionToTestClosestTo - axAvoidPositions[aiRightPoints[c]]).MagnitudeSquared();
                             if (fNewDistanceSq < fDistanceSqToNearestPoint) {
+
                                 iNearestValidPosition = aiRightPoints[c];
                                 fDistanceSqToNearestPoint = fNewDistanceSq;
                             }
                         }
                     }
+
                     if (iNearestValidPosition == aiRightPoints[0]) {
-                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[aiRightPoints[0]]);
+
+                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[iNearestValidPosition]);
                         axSafeAvoidLocation[1] = Asura_Vector_3(axAvoidPositions[aiRightPoints[1]]);
                         m_bAvoidingCollision = true;
+
                     } else if (iNearestValidPosition == aiRightPoints[1]) {
-                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[aiRightPoints[1]]);
+
+                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[iNearestValidPosition]);
                         axSafeAvoidLocation[1] = Asura_Vector_3(axAvoidPositions[aiRightPoints[0]]);
                         m_bAvoidingCollision = true;
+
                     }
                 } else if (bLeftValid) {
+
                     if (iNearestValidPosition == -1) {
+
                         for (int c = 0; c < 2; ++c) {
+
                             float fNewDistanceSq = (xPositionToTestClosestTo - axAvoidPositions[aiLeftPoints[c]]).MagnitudeSquared();
                             if (fNewDistanceSq < fDistanceSqToNearestPoint) {
+
                                 iNearestValidPosition = aiLeftPoints[c];
                                 fDistanceSqToNearestPoint = fNewDistanceSq;
                             }
                         }
                     }
+
                     if (iNearestValidPosition == aiLeftPoints[0]) {
-                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[aiLeftPoints[0]]);
+
+                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[iNearestValidPosition]);
                         axSafeAvoidLocation[1] = Asura_Vector_3(axAvoidPositions[aiLeftPoints[1]]);
                         m_bAvoidingCollision = true;
+
                     } else if (iNearestValidPosition == aiLeftPoints[1]) {
-                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[aiLeftPoints[1]]);
+
+                        axSafeAvoidLocation[0] = Asura_Vector_3(axAvoidPositions[iNearestValidPosition]);
                         axSafeAvoidLocation[1] = Asura_Vector_3(axAvoidPositions[aiLeftPoints[0]]);
                         m_bAvoidingCollision = true;
                     }
                 }
 
+
                 if (m_bAvoidingCollision) {
+
                     m_uEntityBeingAvoided = xBestThingToAvoid.GetData().m_uEntity;
                     m_xEntityPosition = xObjectAABBCenter;
-                    if (!pxPathPointBeforeObstacle && GetCurrentPathPoint()) {
-                        pxPathPointBeforeObstacle = GetPath().Front();
-                        while (pxPathPointBeforeObstacle && pxPathPointBeforeObstacle != GetCurrentPathPoint()) {
-                            pxPathPointBeforeObstacle = pxPathPointBeforeObstacle->Next();
-                        }
-                    }
-                    if (!pxPathPointAfterObstacle && pxPathPointBeforeObstacle) {
-                        pxPathPointAfterObstacle = pxPathPointBeforeObstacle->Next();
-                        while (pxPathPointAfterObstacle) {
-                            Asura_Vector_3 xPointToTest(pxPathPointAfterObstacle->Data().m_xPosition.x, pxPathPointAfterObstacle->Data().m_xPosition.y - 0.3f, pxPathPointAfterObstacle->Data().m_xPosition.z);
-                            if (ActorAtPointInOBB(xPointToTest, xOurBB, xBestThingToAvoid.GetData().m_xOBB)) {
-                                pxPathPointAfterObstacle = pxPathPointAfterObstacle->Next();
-                            } else {
-                                break;
+
+                    if (!pxPathPointBeforeObstacle) {
+
+                        if (GetCurrentPathPoint()) {
+
+                            pxPathPointBeforeObstacle = GetPath().Front();
+                            while (pxPathPointBeforeObstacle && pxPathPointBeforeObstacle != GetCurrentPathPoint()) {
+
+                                pxPathPointBeforeObstacle = pxPathPointBeforeObstacle->Next();
                             }
                         }
                     }
+
+                    if (!pxPathPointAfterObstacle) {
+
+                        if (pxPathPointBeforeObstacle) {
+
+                            pxPathPointAfterObstacle = pxPathPointBeforeObstacle->Next();
+                            while (pxPathPointAfterObstacle) {
+
+
+
+
+                                Asura_Vector_3 xPointToTest(pxPathPointAfterObstacle->Data().m_xPosition.x, pxPathPointAfterObstacle->Data().m_xPosition.y - 0.3f, pxPathPointAfterObstacle->Data().m_xPosition.z);
+                                if (ActorAtPointInOBB(xPointToTest, xOurBB, xBestThingToAvoid.GetData().m_xOBB)) {
+
+                                    pxPathPointAfterObstacle = pxPathPointAfterObstacle->Next();
+
+                                } else {
+
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+
+
+
+
+
+
+
+
+
+
+
+
                     if (pxPathPointBeforeObstacle && pxPathPointAfterObstacle) {
+
+
                         const Asura_ListElt<Asura_Navigation::PathPoint> *pxTestPoint = pxPathPointBeforeObstacle;
                         while (pxTestPoint && pxTestPoint != pxPathPointAfterObstacle) {
+
                             pxTestPoint = pxTestPoint->Next();
                         }
                         if (pxTestPoint && pxTestPoint == pxPathPointAfterObstacle && pxTestPoint != pxPathPointBeforeObstacle) {
+
+
                             Asura_ListElt<Asura_Navigation::PathPoint> *pxRemoveTestPoint = pxPathPointBeforeObstacle->Next();
                             while (pxRemoveTestPoint != pxPathPointAfterObstacle) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                          ASURA_ASSERT(pxRemoveTestPoint != GetCurrentPathPoint(), "Attempting to remove the current path point... this will probably be bad!");
+
                                 Asura_ListElt<Asura_Navigation::PathPoint> *pxThis = pxRemoveTestPoint;
                                 pxRemoveTestPoint = pxRemoveTestPoint->Next();
                                 GetPath().Remove(pxThis);
@@ -1437,53 +1438,52 @@ void Sniper2_Behaviour_Movement::DoCollisionAvoidance()
                         xNewPoint1.m_ucLinkIndex = 0xFF;
                         xNewPoint1.m_ucFlags = 1;
                         xNewPoint1.m_xPosition = axSafeAvoidLocation[0];
+
                         Asura_Navigation::PathPoint xNewPoint2;
                         xNewPoint2.m_usWPID = 0xFFFF;
                         xNewPoint2.m_ucLinkIndex = 0xFF;
                         xNewPoint2.m_ucFlags = 1;
                         xNewPoint2.m_xPosition = axSafeAvoidLocation[1];
+
+
+
                         GetPath().InsertAfter(pxPathPointBeforeObstacle, xNewPoint2);
                         GetPath().InsertAfter(pxPathPointBeforeObstacle, xNewPoint1);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                     } else {
+
                         m_bAvoidingCollision = false;
                     }
                 }
             }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             ASURA_ASSERT(Asura_Navigation::ValidatePath( GetPath() ), "Invalid path at end of collision avoidance\n");
         }
     }
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
 // match: 0x0146EE80
 void Sniper2_Behaviour_Movement::PerFrameUpdate(const float fTimeslice)
 {
