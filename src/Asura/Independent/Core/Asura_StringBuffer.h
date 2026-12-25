@@ -483,8 +483,7 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BU
     Asura_StringBuffer<BUFFER_SIZE> xWorkspace;
     xWorkspace = *this;
     int i = xWorkspace.GetLength();
-    for (; xWorkspace[i] != '.' && i != 0; --i) {
-    }
+    for (; xWorkspace[i] != '.' && i != 0; --i);
     if (xWorkspace[i] == '.') {
         xWorkspace[i] = '\0';
         if (pxExtension != NULL) {
@@ -494,8 +493,7 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BU
         pxExtension->MakeBlank();
     }
     i = xWorkspace.GetLength();
-    for (; xWorkspace[i] != '\\' && xWorkspace[i] != '/' && i != 0; --i) {
-    }
+    for (; xWorkspace[i] != '\\' && xWorkspace[i] != '/' && i != 0; --i);
     if (pxFilename != NULL) {
         if (i == 0 && xWorkspace[i] != '\\' && xWorkspace[i] != '/') {
             *pxFilename = &xWorkspace[0];
@@ -511,6 +509,8 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BU
     }
     return true;
 }
+
+
 
 
 
