@@ -1553,13 +1553,13 @@ inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const As
 {
     if (MaxX >= b.MinX + offset.x && b.MaxX + offset.x >= MinX &&
         MaxY >= b.MinY + offset.y && b.MaxY + offset.y >= MinY &&
-        MaxZ >= b.MinZ + offset.z && b.MaxZ + offset.z >= MinZ) {
-
+        MaxZ >= b.MinZ + offset.z && b.MaxZ + offset.z >= MinZ)
+    {
         return true;
-    } else {
-        return false;
     }
+    else return false;
 }
+
 // match: 0x00B3C050
 inline bool Asura_Bounding_Box::IntersectsSphere(const Asura_Vector_3 &centre, const float radius) const {
     if (MaxX >= centre.x - radius && centre.x + radius >= MinX &&
