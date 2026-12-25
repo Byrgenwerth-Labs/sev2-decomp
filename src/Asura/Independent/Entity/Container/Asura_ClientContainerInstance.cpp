@@ -5462,13 +5462,13 @@ const Asura_ClientContainerInstance *Asura_ClientContainerInstance_Attachment::G
 
 
         return pxParentCollectionSharedMesh;
-    } else {
-        if (m_pxParentMeshForMarker != NULL) {
-
-
-            return m_pxParentMeshForMarker;
-        }
     }
+    else if (m_pxParentMeshForMarker != NULL) {
+
+
+        return m_pxParentMeshForMarker;
+    }
+
 
     return NULL;
 }
