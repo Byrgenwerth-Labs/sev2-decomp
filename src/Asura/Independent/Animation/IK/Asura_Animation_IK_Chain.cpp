@@ -742,7 +742,7 @@ bool Asura_Animation_IK_Chain::SolveChildChains()
     return bOK;
 }
 // match: 0x00BD16D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe); also relocation CRC: ucIgnore scope 60, ours 54, and two $LN labels short, no line entry shows whose
+// stop: VC9 -ZI temp layout ($T wrap, 39 slots); also relocation CRC: ucIgnore scope 60 vs ours 54 (+6) and $LN base +2; 95/95 line entries 1:1, 0 &&/||/?:, all ifs braced, 0 raw logs, and remastered/avp/rw builds show same 90- and 73-line gaps with no executable code
 bool Asura_Animation_IK_Chain::SolveChain()
 {
     if (m_uNumLinks == 3) {
