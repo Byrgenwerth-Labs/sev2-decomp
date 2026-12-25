@@ -8504,14 +8504,14 @@ void Asura_ClientContainerInstance_TwoBodyConstraint::InitialiseConstraint(const
 // match: 0x00EBADA0
 void Asura_ClientContainerInstance_TwoBodyConstraint::CopyDataFromServerInstance(Asura_Physics_Constraint_TwoBody *pxConstraint)
 {
-    if (pxConstraint == NULL) {
+    if (pxConstraint == NULL) return;
 
-        return;
-    }
     const Asura_ServerEntity_Container *pxServerEntity = Asura_ServerEntity_Container::FindEntity(GetOwnerGuid(), true);
-    if (pxServerEntity == NULL) {
-        return;
-    }
+    if (pxServerEntity == NULL) return;
+
+
+
+
 
     const Asura_ServerContainerInstance *pxServerInstance = pxServerEntity->FindFromUniqueID(GetUniqueID());
 
