@@ -449,7 +449,7 @@ void Asura_PFX_Particle_Source::Restart()
 
 
 // match: 0x011FCC30
-// stop: temp layout: only temporary slots shift (frame -0x10); the relocations are equal
+// stop: VC9 -ZI temp layout only (no intra-function gap): 1 parse temp ($T67508 mod 948) wraps below 19 lowering temps (mod 25..49), shifting frame 0x3d8->0x3e8 and tv spills; 878 one-phase and 481,653 two-phase offsets fit (verified 20/20 $T + frame 0x3e8 + tv spills exact with +100 symbols before function); reloc CRC exact
 void Asura_PFX_Particle_Source::CreateParticle(float fReleaseTimer, bool bPlaySounds)
 {
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
