@@ -8672,11 +8672,11 @@ void Asura_ClientContainerInstance_WaypointBlocker::TeleportTo(const Asura_Vecto
 // match: 0x00EBB8E0
 void Asura_ClientContainerInstance_WaypointBlocker::OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformParent)
 {
-    if (!m_bVolumesNeedUpdate) {
-        if (HasPositionChanged(xPosition, xOrientation)) {
-            m_bVolumesNeedUpdate = true;
-        }
+    if (!m_bVolumesNeedUpdate && HasPositionChanged(xPosition, xOrientation)) {
+        m_bVolumesNeedUpdate = true;
     }
+
+
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
 
