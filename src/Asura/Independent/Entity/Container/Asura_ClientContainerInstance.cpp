@@ -5916,11 +5916,11 @@ void Asura_ClientContainerInstance_PFX::OnEffectFinished()
 // match: 0x00EB0060
 void Asura_ClientContainerInstance_PFX::OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformParent)
 {
-    if (!m_bTeleport) {
-        if (!HasPositionChanged(xPosition, xOrientation)) {
-            return;
-        }
+    if (!m_bTeleport && !HasPositionChanged(xPosition, xOrientation)) {
+        return;
     }
+
+
     if (IsAttachedToMarker()) {
         Asura_PFX_System::SetEffectPosition(m_uEffectID, xPosition, xOrientation, m_bTeleport);
     }
