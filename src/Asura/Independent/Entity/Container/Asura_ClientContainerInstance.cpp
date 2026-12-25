@@ -5851,13 +5851,13 @@ void Asura_ClientContainerInstance_PFX::SetStrobe(bool bStrobeOn)
     Asura_ClientContainerInstance::SetStrobe(bStrobeOn);
     if (m_uEffectID != 0u) {
         const Asura_Container_PFX &xContainer = GetContainer();
-        if (xContainer.IsUsingStrobe() && Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
-            Asura_PFX_System::SetEffectInvisibleByAttachment(m_uEffectID, bStrobeOn == false);
+        if (xContainer.IsUsingStrobe()) {
+            if (Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
+                Asura_PFX_System::SetEffectInvisibleByAttachment(m_uEffectID, bStrobeOn == false);
+            }
         }
     }
 }
-
-
 
 
 
