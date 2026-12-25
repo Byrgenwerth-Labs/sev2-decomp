@@ -63,7 +63,7 @@ bool Asura_Animation_IK_Chain_Tail::CalculateTarget()
 }
 
 // match: 0x00BD7B60
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) only; relocation CRC exact after merging nested if into && per line table (+0x00F4)
 // Asura_Animation_IK_Chain_Tail::SolveLoopFunction
 bool Asura_Animation_IK_Chain_Tail::SolveLoopFunction()
 {
@@ -80,54 +80,54 @@ bool Asura_Animation_IK_Chain_Tail::SolveLoopFunction()
             pxLink->IncPosition(xGravityEffect);
         }
         CollideNodes();
-        if (pxLink->GetNextLink())
+        if (pxLink->GetNextLink() && !pxLink->GetQuat().ApproximatelyEquals(pxLink->GetAnimQuat(), 1.0e-6f))
         {
-            if (!pxLink->GetQuat().ApproximatelyEquals(pxLink->GetAnimQuat(), 1.0e-6f))
+            Asura_Quat xPrevOri;
+            if (pxLink->GetPrevLink())
             {
-                Asura_Quat xPrevOri;
-                if (pxLink->GetPrevLink())
-                {
-                    xPrevOri = pxLink->GetPrevLink()->GetQuat();
-                }
-                else
-                {
-                    xPrevOri = m_xChainOri;
-                }
-                Asura_Quat xInvPrevOri = xPrevOri;
-                xInvPrevOri.Invert();
-                Asura_Quat xDeltaOri = pxLink->GetQuat();
+                xPrevOri = pxLink->GetPrevLink()->GetQuat();
+            }
+            else
+            {
+                xPrevOri = m_xChainOri;
+            }
+            Asura_Quat xInvPrevOri = xPrevOri;
+            xInvPrevOri.Invert();
+            Asura_Quat xDeltaOri = pxLink->GetQuat();
+            xDeltaOri.Invert();
+            xDeltaOri = pxLink->GetAnimQuat() * xDeltaOri;
+            xDeltaOri = xInvPrevOri * xDeltaOri * xPrevOri;
+            xDeltaOri = xDeltaOri.ScaleRotation(m_fSpringBack);
+            xDeltaOri = xPrevOri * xDeltaOri * xInvPrevOri;
+            xDeltaOri.Normalise();
+            if (dvs_bRenderDebugInfo)
+            {
+                Asura_AVector3 xRotVec = xDeltaOri.RotateVector(pxLink->GetNextLink()->GetPosition() - pxLink->GetPosition());
+                xRotVec += pxLink->GetPosition();
+                Asura_DebugLineRender::AddLine(pxLink->GetNextLink()->GetPosition(), xRotVec, 0xFF0000FF);
+            }
+            pxLink->IncQuat(xDeltaOri, true);
+            if (pxLink->GetPrevLink())
+            {
                 xDeltaOri.Invert();
-                xDeltaOri = pxLink->GetAnimQuat() * xDeltaOri;
-                xDeltaOri = xInvPrevOri * xDeltaOri * xPrevOri;
-                xDeltaOri = xDeltaOri.ScaleRotation(m_fSpringBack);
-                xDeltaOri = xPrevOri * xDeltaOri * xInvPrevOri;
+                xDeltaOri = xDeltaOri.ScaleRotation(m_fSpringShare);
                 xDeltaOri.Normalise();
                 if (dvs_bRenderDebugInfo)
                 {
-                    Asura_AVector3 xRotVec = xDeltaOri.RotateVector(pxLink->GetNextLink()->GetPosition() - pxLink->GetPosition());
-                    xRotVec += pxLink->GetPosition();
-                    Asura_DebugLineRender::AddLine(pxLink->GetNextLink()->GetPosition(), xRotVec, 0xFF0000FF);
+                    Asura_AVector3 xRotVec = xDeltaOri.RotateVector(pxLink->GetPosition() - pxLink->GetPrevLink()->GetPosition());
+                    xRotVec += pxLink->GetPrevLink()->GetPosition();
+                    Asura_DebugLineRender::AddLine(pxLink->GetPosition(), xRotVec, 0xFFFFFF00);
                 }
-                pxLink->IncQuat(xDeltaOri, true);
-                if (pxLink->GetPrevLink())
-                {
-                    xDeltaOri.Invert();
-                    xDeltaOri = xDeltaOri.ScaleRotation(m_fSpringShare);
-                    xDeltaOri.Normalise();
-                    if (dvs_bRenderDebugInfo)
-                    {
-                        Asura_AVector3 xRotVec = xDeltaOri.RotateVector(pxLink->GetPosition() - pxLink->GetPrevLink()->GetPosition());
-                        xRotVec += pxLink->GetPrevLink()->GetPosition();
-                        Asura_DebugLineRender::AddLine(pxLink->GetPosition(), xRotVec, 0xFFFFFF00);
-                    }
-                    pxLink->GetPrevLink()->IncQuat(xDeltaOri, true);
-                }
-                bDoneSomething = true;
+                pxLink->GetPrevLink()->IncQuat(xDeltaOri, true);
             }
+            bDoneSomething = true;
         }
     }
     return bDoneSomething;
 }
+
+
+
 
 
 // match: 0x00BD8240
