@@ -4474,9 +4474,9 @@ const Asura_Container_Blueprint *Asura_ClientContainerInstance_Collection::FindB
 // match: 0x00EABAE0
 Asura_ClientContainerInstance *Asura_ClientContainerInstance_Collection::FindFromRigidBodyHandle(int iHandle)
 {
-    if (iHandle == -1) {
-        return NULL;
-    }
+    if (iHandle == -1) return NULL;
+
+
     if (IsOff()) {
 
         return NULL;
