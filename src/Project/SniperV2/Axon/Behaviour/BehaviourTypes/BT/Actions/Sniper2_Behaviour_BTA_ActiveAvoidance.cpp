@@ -120,85 +120,85 @@ void Sniper2_Behaviour_BTA_ActiveAvoidance::Deactivate()
 void Sniper2_Behaviour_BTA_ActiveAvoidance::PerFrameUpdate(const float fTimeslice)
 {
     Axon_Behaviour::PerFrameUpdate(fTimeslice);
-    if (IsFinished()) {
-        return;
-    }
+
+    if (IsFinished()) return;
 
     bool bIncapacitated = GetProjectBrain().GetActor().GetStance() == SNIPER2_INCAPACITATED;
-    if (bIncapacitated) {
-        return;
-    }
+    if (bIncapacitated) return;
+
 
     const Sniper2_CollisionAvoider::AvoidanceData *pxData = GetProjectBrain().GetCollisionAvoider().GetActiveAvoidanceList().GetFront();
     unsigned int uEntityToAvoid = pxData != NULL ? pxData->m_uEntity : ASURA_GUID_UNREGISTERED;
     bool bOk = false;
-
-    if (uEntityToAvoid != ASURA_GUID_UNREGISTERED) {
+    if (uEntityToAvoid != ASURA_GUID_UNREGISTERED)
+    {
         Asura_Bounding_Box xBB;
         GetProjectBrain().GetBoundingBox(xBB);
         Asura_Vector_3 xPosition;
         GetProjectBrain().GetPosition(xPosition, 0u);
         xBB.Displace(xPosition);
+        if (!pxData->m_xOBB.Intersects(Asura_OBB(xBB)))
+        {
 
-        if (!pxData->m_xOBB.Intersects(Asura_OBB(xBB))) {
             GetProjectBrain().GetCollisionAvoider().AvoidanceComplete(uEntityToAvoid);
             Cleanup();
-        } else {
-            if (Sniper2_Maths::PointInOBB(m_xPositionToReach, pxData->m_xOBB)) {
-                Cleanup();
-                if (FindPositionToReach()) {
+        }
+        else if (Sniper2_Maths::PointInOBB(m_xPositionToReach, pxData->m_xOBB))
+        {
+
+            Cleanup();
+            if (FindPositionToReach())
+            {
+                GetProjectBrain().SetActiveAvoidance(true);
+                bOk = true;
+            }
+        }
+        else
+        {
+            Sniper2_Behaviour_Movement *pxMovement = static_cast<Sniper2_Behaviour_Movement *>(Axon_Behaviour::GetChildWithType(this, AXON_BEHAVIOUR_TYPE_MOVEMENT, false));
+            if (pxMovement == NULL)
+            {
+
+                if (FindPositionToReach())
+                {
                     GetProjectBrain().SetActiveAvoidance(true);
                     bOk = true;
                 }
-            } else {
-                Sniper2_Behaviour_Movement *pxMovement = static_cast<Sniper2_Behaviour_Movement *>(Axon_Behaviour::GetChildWithType(this, AXON_BEHAVIOUR_TYPE_MOVEMENT, false));
-                if (pxMovement == NULL) {
-                    if (FindPositionToReach()) {
-                        GetProjectBrain().SetActiveAvoidance(true);
-                        bOk = true;
-                    }
-                } else {
-                    bOk = true;
-                }
+            }
+            else
+            {
+                bOk = true;
             }
         }
-    } else {
+    }
+    else
+    {
         Cleanup();
     }
 
-    if (bOk) {
+    if (bOk)
+    {
         Run(fTimeslice);
     }
 
-    if (Axon_Project_System::GetRenderCollisionAvoidance()) {
+
+
+    if (Axon_Project_System::GetRenderCollisionAvoidance())
+    {
         const Sniper2_CollisionAvoider::AvoidanceData *pxRenderData = GetProjectBrain().GetCollisionAvoider().GetActiveAvoidanceList().GetFront();
-        if (pxRenderData != NULL) {
+        if (pxRenderData != NULL)
+        {
             Asura_DebugLineRender::AddOBB(pxRenderData->m_xOBB, 0xFFFF00FF);
             Asura_DebugLineRender::AddBoundingBox(pxRenderData->m_xAABB, Asura_Maths::ZeroVector3, Asura_Maths::IdentityMatrix3x3, 0xFF00FFFF);
-            if (!m_xPositionToReach.ApproximatelyEquals(Asura_Maths::ZeroVector3, 1e-6f)) {
+            if (!m_xPositionToReach.ApproximatelyEquals(Asura_Maths::ZeroVector3, 1e-6f))
+            {
                 Asura_DebugLineRender::AddCross(m_xPositionToReach, 0xFFFF00FF, 1.5f);
             }
         }
     }
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01480AE0
 Axon_Project_Brain &Sniper2_Behaviour_BTA_ActiveAvoidance::GetProjectBrain()
 {
@@ -428,12 +428,6 @@ void Sniper2_Behaviour_BTA_ActiveAvoidance::Cleanup()
     m_xPositionToReach = Asura_Maths::ZeroVector3;
     GetProjectBrain().SetActiveAvoidance(false);
     DestroyChildWithType(AXON_BEHAVIOUR_TYPE_MOVEMENT, true, false);
-    if (m_pxAStarFunctor != NULL) {
-        GetBrain().DestroyNavigationFunctor(m_pxAStarFunctor);
-        m_pxAStarFunctor = NULL;
-    }
-    if (m_pxRefineFunctor != NULL) {
-        GetBrain().DestroyNavigationFunctor(m_pxRefineFunctor);
-        m_pxRefineFunctor = NULL;
-    }
+    if (m_pxAStarFunctor != NULL) { GetBrain().DestroyNavigationFunctor(m_pxAStarFunctor); m_pxAStarFunctor = NULL; }
+    if (m_pxRefineFunctor != NULL) { GetBrain().DestroyNavigationFunctor(m_pxRefineFunctor); m_pxRefineFunctor = NULL; }
 }
