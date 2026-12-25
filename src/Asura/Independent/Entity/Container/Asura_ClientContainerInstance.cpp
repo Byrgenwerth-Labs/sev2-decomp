@@ -1761,12 +1761,12 @@ void Asura_ClientContainerInstance_Mesh::BlockLinks(const Asura_Container_Mesh &
 // match: 0x00EA24D0
 void Asura_ClientContainerInstance_Mesh::SetParamFromContainer(const Asura_Container_Mesh *pxContainer)
 {
-    if (m_pxAnimation == NULL) {
-        return;
-    }
-    if (pxContainer == NULL) {
-        return;
-    }
+    if (m_pxAnimation == NULL) return;
+    if (pxContainer == NULL) return;
+
+
+
+
     const float fAlpha = pxContainer->GetAlpha();
     if (fAlpha != 1.0f) {
         m_pxAnimation->SetAlpha(fAlpha, true);
