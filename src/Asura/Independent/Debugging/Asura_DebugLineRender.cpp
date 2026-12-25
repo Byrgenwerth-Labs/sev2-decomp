@@ -361,7 +361,7 @@ unsigned int Asura_DebugLineRender_LineSet::AddBoundingBox(const Asura_Bounding_
     const unsigned short ausIndices[24] = {
         0, 2, 2, 3, 3, 1, 1, 0,
         0, 4, 2, 6, 3, 7, 1, 5,
-        4, 6, 6, 7, 7, 5, 5, 4
+        4, 6, 6, 7, 7, 5, 5, 4,
     };
     unsigned int uNumLines = 0;
     Asura_Vector_3 axVertices[8];
