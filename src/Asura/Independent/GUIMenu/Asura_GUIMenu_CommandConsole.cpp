@@ -148,9 +148,9 @@ bool Asura_GUIMenu_ConsoleCmd::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 void Asura_GUIMenu_ConsoleCmd::Copy(const Asura_GUIMenu_ConsoleItem *pxItem)
 {
     ASURA_ASSERT(pxItem, "A null pointer is being passed into the copy function for Asura_GUIMenu_ConsoleCmd");
-    if (pxItem == NULL) {
-        return;
-    }
+
+    if (pxItem == NULL) return;
+
     PARENT::Copy(pxItem);
     m_xConsoleCmdArgs = static_cast<const Asura_GUIMenu_ConsoleCmd *>(pxItem)->m_xConsoleCmdArgs;
 }
@@ -215,11 +215,11 @@ Asura_GUIMenu_ConsoleVar::Asura_GUIMenu_ConsoleVar(const Asura_GUIMenu_ConsoleVa
 // Asura_GUIMenu_ConsoleVar::Asura_GUIMenu_ConsoleVar
 Asura_GUIMenu_ConsoleVar::Asura_GUIMenu_ConsoleVar(const Asura_String &xName)
     : PARENT(xName), m_uConsoleVarNameHash(0), m_eConsoleVarType(Asura_CommandConsole_VarRepository::Var::TYPE_INVALID), m_uVersionCount(0), m_pxConsoleVar(NULL)
-{ Update(); }
+{
 
-
+    Update();
+}
 // match: 0x00F79F30
-// Asura_GUIMenu_ConsoleVar::SetName
 void Asura_GUIMenu_ConsoleVar::SetName(const Asura_String &xName)
 {
     PARENT::SetName(xName);
@@ -600,34 +600,34 @@ bool Asura_GUIMenu_ConsoleVar::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 void Asura_GUIMenu_ConsoleVar::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << 0u;
-    if (m_xConsoleItemName.Compare(ASURA_GUIMENU_CONSOLEVAR_NONE, true) == 0) {
+    if (m_xConsoleItemName.Compare(ASURA_GUIMENU_CONSOLEVAR_NONE, true) == 0)
+    {
+
         Asura_String xEmpty("");
         xStream << xEmpty;
-    } else {
+    }
+    else
+    {
         xStream << m_xConsoleItemName;
     }
 }
-
-
-
 // match: 0x00F7B000
-// Asura_GUIMenu_ConsoleVar::GetChunkSize
 int Asura_GUIMenu_ConsoleVar::GetChunkSize() const
 {
     int iChunkSize = sizeof(unsigned int);
-    if (m_xConsoleItemName.Compare(ASURA_GUIMENU_CONSOLEVAR_NONE, true) == 0) {
+
+    if (m_xConsoleItemName.Compare(ASURA_GUIMENU_CONSOLEVAR_NONE, true) == 0)
+    {
         Asura_String xEmpty("");
         iChunkSize += xEmpty.GetSizeInInts() * sizeof(int);
-    } else {
+    }
+    else
+    {
         iChunkSize += m_xConsoleItemName.GetSizeInInts() * sizeof(int);
     }
+
     return iChunkSize;
 }
-
-
-
-
-
 
 
 
@@ -660,15 +660,15 @@ int Asura_GUIMenu_ConsoleVar::GetChunkSize() const
 void Asura_GUIMenu_ConsoleVar::Copy(const Asura_GUIMenu_ConsoleItem *pxItem)
 {
     ASURA_ASSERT(pxItem, "A null pointer is being passed into the copy function for Asura_GUIMenu_ConsoleVar");
-    if (pxItem == NULL) {
-        return;
-    }
+
+    if (pxItem == NULL) return;
+
     PARENT::Copy(pxItem);
+
     m_eConsoleVarType = static_cast<const Asura_GUIMenu_ConsoleVar *>(pxItem)->GetType();
     m_uConsoleVarNameHash = static_cast<const Asura_GUIMenu_ConsoleVar *>(pxItem)->GetHash();
 }
 // match: 0x00F7B1D0
-// Asura_GUIMenu_ConsoleVar::Update
 void Asura_GUIMenu_ConsoleVar::Update()
 {
     if (IsBlank()) {
@@ -712,24 +712,28 @@ Asura_String Asura_GUIMenu_ConsoleVar::BuildDebugStr() const
 {
     Asura_String xStr;
     UpdateConsoleVarPtr();
-    if (m_pxConsoleVar != NULL && !GetName().IsBlank()) {
+
+    if (m_pxConsoleVar != NULL && !GetName().IsBlank())
+    {
+
         xStr = GetName();
-        switch (m_pxConsoleVar->GetType()) {
+
+        switch (m_pxConsoleVar->GetType())
+        {
         case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
         {
             bool bVal;
             GetBoolValue(bVal);
-            if (bVal) {
-                xStr += " True";
-            } else {
-                xStr += " False";
-            }
+
+            if (bVal) xStr += " True";
+            else xStr += " False";
             break;
         }
         case Asura_CommandConsole_VarRepository::Var::TYPE_INT:
         {
             int iVal;
             GetIntValue(iVal);
+
             xStr += " " + iVal;
             break;
         }
@@ -737,36 +741,32 @@ Asura_String Asura_GUIMenu_ConsoleVar::BuildDebugStr() const
         {
             float fVal;
             GetFloatValue(fVal);
+
             xStr += " ";
             xStr += fVal;
             break;
         }
         case Asura_CommandConsole_VarRepository::Var::TYPE_STRING:
+
+
+
+
+
             break;
+
+
         case Asura_CommandConsole_VarRepository::Var::TYPE_INVALID:
             xStr += " Invalid Type";
             break;
         }
-    } else {
+    }
+    else
+    {
         xStr = "(Console Var Error)";
     }
+
     return xStr;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1234,10 +1234,10 @@ Asura_GUIMenu_ConditionVarManager::Asura_GUIMenu_ConditionVarManager()
 // match: 0x00F7C7F0
 // Asura_GUIMenu_ConditionVarManager::~Asura_GUIMenu_ConditionVarManager
 Asura_GUIMenu_ConditionVarManager::~Asura_GUIMenu_ConditionVarManager()
-{ delete[] m_pxConditionVars; }
-
+{
+    delete[] m_pxConditionVars;
+}
 // match: 0x00F7C890
-// Asura_GUIMenu_ConditionVarManager::IsConditionMet
 bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
 {
 
@@ -1325,23 +1325,22 @@ bool Asura_GUIMenu_ConditionVarManager::ReadFromChunkStream(Asura_Chunk_Stream &
 {
     unsigned int uVersion;
     xStream >> uVersion;
-    if (uVersion > 1) {
-
+    if (uVersion > 1)
+    {
 
         ASURA_ASSERTF(false, "GUIMenu condition var manager  version unknown (%u > %u)", uVersion, 1);
         return false;
     }
+
     unsigned int uOperator;
     xStream >> uOperator;
     m_eOperator = static_cast<Asura_GUIMenu_LogicalOperator>(uOperator);
     xStream >> m_uNumConditionVars;
-    if (m_uNumConditionVars != 0) {
-        m_pxConditionVars = new Asura_GUIMenu_ConditionVar[m_uNumConditionVars];
-    }
-    for (unsigned int i = 0; i < m_uNumConditionVars; ++i) {
-        if (!m_pxConditionVars[i].ReadFromChunkStream(xStream)) {
-            return false;
-        }
+    if (m_uNumConditionVars != 0) m_pxConditionVars = new Asura_GUIMenu_ConditionVar[m_uNumConditionVars];
+
+    for (unsigned int i = 0; i < m_uNumConditionVars; ++i)
+    {
+        if (!m_pxConditionVars[i].ReadFromChunkStream(xStream)) return false;
     }
     return true;
 }
