@@ -276,17 +276,17 @@ const Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::GetRagdol
 // match: 0x0110C570
 Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::CreateNewRagdollDescription(const Asura_String &xName)
 {
-    Asura_Physics_Ragdoll_Description *pxRagdollDescription;
-    pxRagdollDescription = Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.GetDataByHash(xName.GetHash(), true);
-    if (pxRagdollDescription != NULL) {
-        return NULL;
-    }
+    Asura_Physics_Ragdoll_Description *pxRagdollDescription = Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.GetDataByHash(xName.GetHash(), true);
+    if (pxRagdollDescription != NULL) return NULL;
+
     pxRagdollDescription = Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.AddNode(xName.GetHash());
-    if (pxRagdollDescription != NULL) {
+    if (pxRagdollDescription != NULL)
+    {
         pxRagdollDescription->SetName(xName);
     }
     return pxRagdollDescription;
 }
+
 
 // match: 0x0110C670
 int Asura_Physics_Ragdoll_System::CreateRagdoll(const Asura_Physics_Ragdoll_Description &xRagdollDesc, Asura_Animation *pxAnim, const Asura_Vector_3 &xAnimPos, const Asura_Matrix_3x3 &xAnimOri, float fTweenDuration)
