@@ -232,40 +232,40 @@ void Asura_Physics_System::Shutdown()
 void Asura_Physics_System::Update()
 {
     float fDeltaTime = Asura_Timers::GetGameTimeSlice();
+
+
+
+
+
+
     s_fGameTimeScale = Asura_Maths::Min<float>(Asura_Timers::GetGameTimeScale(), 1.0f);
+
+
     if (s_fGameTimeScale > 0.0f)
     {
         fDeltaTime /= s_fGameTimeScale;
     }
-    if (s_fGameTimeScale < 0.00001f)
-    {
-        return;
-    }
-    if (fDeltaTime < 0.00001f)
-    {
-        return;
-    }
 
-    Asura_CPUProfile_Renderer::SetName(25, "Physics Update");
-    Asura_CPUProfile_Renderer::StartProfile(25);
+
+    if (s_fGameTimeScale < 0.00001f) return;
+
+
+
+    if (fDeltaTime < 0.00001f) return;
+
+    ASURA_CPU_PROFILE_START(25, "Physics Update");
+
     g_fTimeLeft += fDeltaTime;
+
     s_fPreviousPhysicsTime = s_fPhysicsTime;
+
     s_fPhysicsTime = fASURA_PHYSICS_TIMESTEP;
     s_fTimeCorrectionScale = 1.0f;
+
     UpdateThread();
+
     Asura_CPUProfile_Renderer::StopProfile(25);
 }
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x010CF730
 float Asura_Physics_System::GetTimeLeft()
 {
@@ -344,16 +344,16 @@ void Asura_Physics_System::MoveDynamicObject(Asura_Physics_RigidBodyInstance *px
 void Asura_Physics_System::MoveActorIsland(Asura_Physics_Island *pxIsland)
 {
     Asura_Physics_Island_ObjectNode *pxNode = pxIsland->GetFirstObjectNode();
-    for (; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
+
+    for (; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
+    {
         Asura_Physics_RigidBodyInstance *pxActor = pxNode->m_pxData;
-        if (pxActor->IsMeshDefinitionInvalid())
-        {
-            continue;
-        }
-        if (pxActor->IsIgnore())
-        {
-            continue;
-        }
+
+
+
+        if (pxActor->IsMeshDefinitionInvalid()) continue;
+        if (pxActor->IsIgnore()) continue;
+
         pxActor->SetIsland(NULL);
         pxActor->MoveActor();
     }
@@ -1111,40 +1111,43 @@ bool Asura_Physics_System::DoesOBBIntersectDynamicObjects(const Asura_OBB &xOBB,
 // match: 0x010D2120
 void Asura_Physics_System::DebugRenderCanPlaceAtTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Collision_Object &xObject, bool bSuccess, const Asura_Physics_EnvironmentCache_Face *pxFace)
 {
+
     if (s_bDisplayDebugCanPlaceAtTests)
     {
-        if (!Asura_Primitive_Render::IsActive())
-        {
-            ASURA_OUTPUT_TO_DEBUGGER("Asura_Physics_System::DebugRenderCanPlaceAtTest: Primitive rendering is not enabled.\n");
-        }
+
+        if (!Asura_Primitive_Render::IsActive()) ASURA_OUTPUT_TO_DEBUGGER("Asura_Physics_System::DebugRenderCanPlaceAtTest: Primitive rendering is not enabled.\n");
+
         const unsigned int uColour = bSuccess ? 0xFF00FF00 : 0xFFFF0000;
+
         Asura_Primitive_Render::SetRenderParams(2.0f, 0xB7015590, true);
         Asura_Primitive_Render::DrawBoundingBoxWorld(xObject.GetBoundingBox(), xPosition, xOrientation, uColour);
+
         if (pxFace != NULL)
         {
             Asura_Primitive_Render::DrawLineWorld(Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 0), Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 1), uColour);
             Asura_Primitive_Render::DrawLineWorld(Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 1), Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 2), uColour);
             Asura_Primitive_Render::DrawLineWorld(Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 2), Asura_Physics_Environment::GetFaceVertex(pxFace->m_uFaceID, 0), uColour);
         }
+
         Asura_Primitive_Render::UseDefaultRenderParams();
+
+
+
+
     }
 }
-
-
-
-
-
-
-
 
 
 
 // match: 0x010D25B0
 bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, const Asura_Collision_Object &xObject, const unsigned short usFlagsOfPolysToIgnore, const int iHandleOfObjectToIgnore, const unsigned short usFlagsOfPolysToTestFor, bool bConsiderStaticObjects, bool bConsiderDynamicObjects)
 {
+
+
     if (bConsiderDynamicObjects || bConsiderStaticObjects)
     {
         Asura_OBB xOBB(xObject.GetBoundingBox(), Asura_AVector3(xPosition));
+
         if (bConsiderDynamicObjects)
         {
             if (DoesOBBIntersectDynamicObjects(xOBB, iHandleOfObjectToIgnore))
@@ -1163,21 +1166,26 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
         }
     }
 
+
     Asura_Physics_EnvironmentCache xCache;
+
     Asura_Bounding_Box xBB = xObject.GetBoundingBox();
+
     xBB.Displace(xPosition);
+
     xCache.SetFlagsOfPolysToIgnore(usFlagsOfPolysToIgnore);
     xCache.SetFacesOnly(true);
     xCache.Update(xBB, 0.0f);
+
+
+
+
 
     if (usFlagsOfPolysToTestFor != 0xFFFF)
     {
         for (const Asura_Physics_EnvironmentCache_Face *pxFace = xCache.GetFaceList(); pxFace != NULL; pxFace = pxFace->m_pxNext)
         {
-            if ((Asura_Physics_Environment::GetFaceFlags(pxFace->m_uFaceID) & usFlagsOfPolysToTestFor) == 0)
-            {
-                continue;
-            }
+            if ((Asura_Physics_Environment::GetFaceFlags(pxFace->m_uFaceID) & usFlagsOfPolysToTestFor) == 0) continue;
             if (Asura_Physics_Environment::DoesFaceIntersectAABB(pxFace->m_uFaceID, xBB))
             {
                 DebugRenderCanPlaceAtTest(xPosition, Asura_Maths::IdentityMatrix3x3, xObject, false, pxFace);
@@ -1206,22 +1214,18 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
 
 
 
-
-
-
-
-
-
-
-
 // match: 0x010D2AD0
 bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Collision_Object &xObject, const unsigned short usFlagsOfPolysToIgnore, const int iHandleOfObjectToIgnore, const unsigned short usFlagsOfPolysToTestFor, bool bConsiderStaticObjects, bool bConsiderDynamicObjects)
 {
+
     if (bConsiderDynamicObjects || bConsiderStaticObjects)
     {
         Asura_AMatrix3x3 xOrient;
+
         xOrient.FromMat3(xOrientation);
+
         Asura_OBB xOBB(xObject.GetBoundingBox(), Asura_AVector3(xPosition), xOrient);
+
         if (bConsiderDynamicObjects)
         {
             if (DoesOBBIntersectDynamicObjects(xOBB, iHandleOfObjectToIgnore))
@@ -1240,24 +1244,32 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
         }
     }
 
+
     Asura_Physics_EnvironmentCache xCache;
+
+
     Asura_Vector_3 xMin(LargeFloat, LargeFloat, LargeFloat);
     Asura_Vector_3 xMax(-LargeFloat, -LargeFloat, -LargeFloat);
+
+
     Asura_Bounding_Box xBB;
     xBB.FromOBB(xObject.GetBoundingBox(), xOrientation, false);
+
     xBB.Displace(xPosition);
+
     xCache.SetFlagsOfPolysToIgnore(usFlagsOfPolysToIgnore);
     xCache.SetFacesOnly(true);
     xCache.Update(xBB, 0.0f);
+
+
+
+
 
     if (usFlagsOfPolysToTestFor != 0xFFFF)
     {
         for (const Asura_Physics_EnvironmentCache_Face *pxFace = xCache.GetFaceList(); pxFace != NULL; pxFace = pxFace->m_pxNext)
         {
-            if ((Asura_Physics_Environment::GetFaceFlags(pxFace->m_uFaceID) & usFlagsOfPolysToTestFor) == 0)
-            {
-                continue;
-            }
+            if ((Asura_Physics_Environment::GetFaceFlags(pxFace->m_uFaceID) & usFlagsOfPolysToTestFor) == 0) continue;
             if (Asura_Physics_Environment::DoesFaceIntersectOBB(pxFace->m_uFaceID, xObject, xPosition, xOrientation))
             {
                 DebugRenderCanPlaceAtTest(xPosition, xOrientation, xObject, false, pxFace);
@@ -1280,18 +1292,6 @@ bool Asura_Physics_System::CanPlaceObjectAt(const Asura_Vector_3 &xPosition, con
     DebugRenderCanPlaceAtTest(xPosition, xOrientation, xObject, true, NULL);
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x010D2FB0
