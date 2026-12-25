@@ -295,7 +295,7 @@ void Asura_GUIMenu_Widget_DropDown::AddImageElementCallback(const wchar_t *wszPo
 
 
 // match: 0x00FC8B50
-// stop: relocation CRC: the PDB labels the last two cases $LN4 and $LN3, ours $LN2 and $LN1; with two more labels after them the CRC still needs 4 scopes and 1 label between the two assertions (PDB lines 391..427), form unknown
+// stop: relocation CRC: ucIgnore #2 scope 58, ours 54 (+4 scopes, 0 $LN diff in lines 359..427 after fixing 2nd switch from Button::Update); bracing all 3 cases TEXT/IMAGE/default reaches only 57, leaving 1 unaccounted scope (remastered also skips 392..406)
 void Asura_GUIMenu_Widget_DropDown::Update(float fElapsedTime)
 {
     Asura_GUIMenu_Widget_ListBox *pxListBox = GetListBox();
@@ -432,7 +432,7 @@ void Asura_GUIMenu_Widget_DropDown::Update(float fElapsedTime)
     }
 
     switch (GetCurrentState()) {
-        break; // RULE-EXCEPTION: R17, unreachable break before first case required by target's +0x381 jmp
+    case ASURA_GUIMENU_WIDGET_STATE_DEFAULT: break;
     case ASURA_GUIMENU_WIDGET_STATE_ROLL_ON:
         SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_HILIGHTED);
         break;
@@ -454,7 +454,7 @@ void Asura_GUIMenu_Widget_DropDown::Update(float fElapsedTime)
     case ASURA_GUIMENU_WIDGET_STATE_ROLL_OFF:
         SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_DEFAULT);
         ShowDropDown(false);
-        break;
+        break; case ASURA_GUIMENU_WIDGET_STATE_DISABLED: break; default: break;
     }
 }
 
