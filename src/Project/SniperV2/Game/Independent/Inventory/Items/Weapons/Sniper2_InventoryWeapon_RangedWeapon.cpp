@@ -2490,8 +2490,8 @@ float Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringTarget(const float fM
     return fRange;
 }
 
-
 // match: 0x016CDAB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringDataForCamera
 float Sniper2_InventoryWeapon_RangedWeapon::CalculateFiringDataForCamera(const float fMaxRange, Asura_Vector_3 &xFirePosition, Asura_Matrix_3x3 &xFireOrientation) const
 {
