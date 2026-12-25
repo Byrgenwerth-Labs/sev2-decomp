@@ -2618,14 +2618,14 @@ void Asura_ClientContainerInstance_Mesh::ApplyImpulse(const Asura_Vector_3 &xImp
 // match: 0x00EA4F40
 void Asura_ClientContainerInstance_Mesh::ApplyRotationalImpulse(const Asura_Euler_3 &xImpulse, bool bIgnoreMass)
 {
-    if (!Asura_Network::IsServer()) {
-        return;
+    if (!Asura_Network::IsServer()) return;
+
+    if (m_pxPhysicsObject != NULL && m_pxPhysicsObject->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
+        m_pxPhysicsObject->ApplyRotationalImpulse(xImpulse, bIgnoreMass);
     }
-    if (m_pxPhysicsObject != NULL) {
-        if (m_pxPhysicsObject->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
-            m_pxPhysicsObject->ApplyRotationalImpulse(xImpulse, bIgnoreMass);
-        }
-    }
+
+
+
 }
 
 
