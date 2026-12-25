@@ -1347,9 +1347,9 @@ void Asura_ClientContainerInstance_Mesh::CreateAnimation(const Asura_Container_M
 void Asura_ClientContainerInstance_Mesh::CreatePhysicsObject(const Asura_Container_Mesh *pxContainer)
 {
     if (pxContainer == NULL) return;
-    if (pxContainer->HasNoCollisions())
-        return;
+    if (pxContainer->HasNoCollisions()) return;
     DestroyPhysicsObject();
+
     ASURA_PHYSICS_OBJECT_TYPE eType = IsExternallyControlled() ? ASURA_PHYSICS_OBJECT_EXTERNALCONTROL : ASURA_PHYSICS_OBJECT_STATIC;
     if (IsAttachedToMarker() && pxContainer->ShouldDetachPhysicsFromAttachment()) {
         ResetFlag(1);
@@ -1391,9 +1391,9 @@ void Asura_ClientContainerInstance_Mesh::CreatePhysicsObject(const Asura_Contain
 
 
     ASURA_ASSERT(m_pxPhysicsObject, "Failed to create physics object.");
-    if (m_pxPhysicsObject == NULL) {
-        return;
-    }
+    if (m_pxPhysicsObject == NULL) return;
+
+
     Asura_Physics_Object::COLLISION_PROXY eCollisionProxy = static_cast<Asura_Physics_Object::COLLISION_PROXY>(pxContainer->GetCollisionProxy());
     m_pxPhysicsObject->SetCollisionProxy(eCollisionProxy);
     const unsigned int uCollisionGroupFlags = pxContainer->GetCollisionGroupFlags();
