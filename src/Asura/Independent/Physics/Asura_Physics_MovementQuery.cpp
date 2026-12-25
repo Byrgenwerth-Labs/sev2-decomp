@@ -772,7 +772,7 @@ void Asura_Physics_VehicleQuery::AdjustOrientation(Asura_AMatrix3x3 &xOrientatio
 
 
 // match: 0x010F7940
-// stop: VC9 -ZI temp layout ($T id mod 1024); also relocation CRC: ucIgnore scopes 91/127 vs ours 94/130 (-3) while 4 single-line ifs lack a 2nd line entry (+0x0166 IsActive, +0x03B9 break, +0x0626/+0x0641 continues); unbracing all 4 gives -4, so 3 unbraced + 1 single-line braced (e.g. IsActive or break) or 4 unbraced + 1 compiled-out scope both fit CRC 0x55FF1FD9
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; line shapes and relocation CRC exact)
 Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asura_Physics_VehicleQuery &xInput)
     : m_fDistanceAllowed(0.0f)
 {
@@ -796,10 +796,10 @@ Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asu
 
     if (Asura_Physics_System::GetDisplayVehicleQueries())
     {
-        if (!Asura_Primitive_Render::IsActive())
-        {
-            ASURA_OUTPUT_TO_DEBUGGER("Physics.RenderVehicleQueries: Primitive rendering is not enabled.\n");
-        }
+        if (!Asura_Primitive_Render::IsActive()) { ASURA_OUTPUT_TO_DEBUGGER("Physics.RenderVehicleQueries: Primitive rendering is not enabled.\n"); }
+
+
+
         Asura_Primitive_Render::SetRenderParams(1.0f, 0xDDA266B0, true);
         Asura_OBB xDebugBB = xInput.GetOBB();
         xDebugBB.SetCentre(xInput.GetStartPosition() + xDebugBB.GetCentre());
@@ -842,10 +842,10 @@ Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asu
                             uLastCollisionFaceID = pxFace->m_uFaceID;
                             m_xLastCollisionNormal = xNormal;
                         }
-                        if (fTimeToImpact == 0.0f)
-                        {
-                            break;
-                        }
+                        if (fTimeToImpact == 0.0f) break;
+
+
+
                     }
                 }
                 if (fTimeToImpact < 1.0f)
@@ -890,14 +890,14 @@ Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asu
         for (const Asura_Physics_Broadphase_Entry *pxEntry = xBroadphaseQuery.GetFirstEntry(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry())
         {
             Asura_Physics_RigidBodyInstance *pxObstacle = pxEntry->GetInstance();
-            if ((xInput.GetCollisionGroupsToCollideWIth() & pxObstacle->GetCollisionGroups()) == 0)
-            {
-                continue;
-            }
-            if ((xInput.GetCollisionGroups() & pxObstacle->GetCollisionGroupsToCollideWith()) == 0)
-            {
-                continue;
-            }
+            if ((xInput.GetCollisionGroupsToCollideWIth() & pxObstacle->GetCollisionGroups()) == 0) continue;
+
+
+
+            if ((xInput.GetCollisionGroups() & pxObstacle->GetCollisionGroupsToCollideWith()) == 0) continue;
+
+
+
             if (pxObstacle->GetHandle() == xInput.GetHandleToIgnore() || pxObstacle->GetHandle() == xInput.GetSecondHandleToIgnore())
             {
                 continue;
