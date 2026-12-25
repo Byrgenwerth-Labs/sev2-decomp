@@ -1522,8 +1522,8 @@ bool Asura_Physics_System::SmallestVectorBetweenTwoLines(const Asura_AVector3 &a
     return true;
 }
 
+
 // match: 0x010D4150
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AVector3 Asura_Physics_System::ClampToEdge(const Asura_AVector3 &xEdgePoint, const Asura_AVector3 &xEdgeV0, const Asura_AVector3 &xEdgeV1)
 {
     Asura_AVector3 xSide = xEdgeV1 - xEdgeV0;

@@ -51,8 +51,8 @@ public:
         Reset();
     }
     // match: 0x00CB4B80
-    ~Asura_Mempool()
-    {
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    ~Asura_Mempool() {
 
         delete[] m_pbAllocatedElement;
 

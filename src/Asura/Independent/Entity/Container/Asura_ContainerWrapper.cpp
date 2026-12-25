@@ -378,8 +378,8 @@ protected:
 
 
 
-
     // match: 0x00F14A30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void CreateAnimation(Asura_ClientContainerInstance_Mesh *pxInstance, const Asura_Container_Mesh *const pxMeshContainer, Asura_Animation *pxAnimation, unsigned int uAnim, float fTweenTime)
     {
         if (pxAnimation && pxMeshContainer)

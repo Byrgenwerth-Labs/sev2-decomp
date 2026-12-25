@@ -142,8 +142,8 @@ void Asura_AnimationController::ReplaceBlendToNextController(Asura_AnimationBlen
 
 
 
-
 // match: 0x00BA79A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AnimationController::ReplaceBlendToPreviousController(Asura_AnimationBlend *pxNewBlend)
 {
     if (m_pxBlendToPreviousController != NULL) {

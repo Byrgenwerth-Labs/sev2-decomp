@@ -109,8 +109,8 @@ void Asura_Profiling_BarRenderer_Data::SetNewFrameData(float fTotalFrameTime, co
     m_uNumTimers = uNumTimers;
 }
 
-
 // match: 0x00D644B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Profiling_BarRenderer::Render(Asura_Profiling_BarRenderer_Data &xData)
 {
     ASURA_ASSERT(xData.m_puBackgroundARGBs, "Background colours not set");

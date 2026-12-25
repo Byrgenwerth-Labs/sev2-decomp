@@ -464,8 +464,8 @@ Asura_Navigation::AStarData::AStarNode *Asura_Navigation::AStarData::GetOpenList
 
 
 
-
 // match: 0x00B5BB30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Navigation::AStarData &Asura_Navigation::AStarData::operator=(const Asura_Navigation::AStarData &xRHS)
 {
     if (this != &xRHS) {
