@@ -2687,7 +2687,7 @@ bool Asura_NetMsg_Field::HasIntegerChanged(const unsigned char *pucCurrentValue,
     return bChanged;
 }
 // match: 0x0105AB80
-// stop: relocation CRC: ucIgnore scope 10, ours 8; two of the three case bodies are braced, no PDB block or line entry shows which
+// stop: relocation CRC: ucIgnore scope 10, ours 8; 2 of 3 p2 arms braced (AnyChange + ConstantValue/NeverSent vs AnyChange + default:): 3 other braced switches in this class (1733, 2516, 3255) brace assert-only default:, so ConstantValue/NeverSent and default: compete
 bool Asura_NetMsg_Field::HasBitfieldChanged(const unsigned char *pucCurValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const {
 
     unsigned int uMask = 0xFFFFFFFF;
