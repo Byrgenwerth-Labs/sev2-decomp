@@ -249,8 +249,8 @@ void Asura_Animation_IK_Solver::DisableRootBoneMovement(const float fLerpTime)
     }
 }
 
+
 // match: 0x00BDA970
-// stop: VC9 -ZI temp layout ($T id mod 1024) only; relocation CRC exact after splitting IsActive && IsRootBoneMover into nested ifs per line table (+0x017C L282)
 void Asura_Animation_IK_Solver::UpdateBones(const Asura_Animation &xAnim, Asura_Hierarchy_Tween &xTweenStore) {
     UpdateRootBoneLerp();
 

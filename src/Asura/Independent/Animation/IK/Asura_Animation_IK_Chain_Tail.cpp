@@ -62,8 +62,8 @@ bool Asura_Animation_IK_Chain_Tail::CalculateTarget()
     return true;
 }
 
+
 // match: 0x00BD7B60
-// stop: VC9 -ZI temp layout ($T id mod 1024) only; relocation CRC exact after merging nested if into && per line table (+0x00F4)
 // Asura_Animation_IK_Chain_Tail::SolveLoopFunction
 bool Asura_Animation_IK_Chain_Tail::SolveLoopFunction()
 {

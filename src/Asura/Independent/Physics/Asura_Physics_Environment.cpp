@@ -734,8 +734,8 @@ void Asura_Physics_Environment::TestPoly(const unsigned int uPolyIndex, T &tFunc
 
 
 
+
 // match: 0x010F05A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) only; relocation CRC exact after splitting && into nested ifs per line table (+0x015F L777)
 bool Asura_Physics_Environment::FindPolyInLOS(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData)
 {
     if (!s_uTotalNumberOfPolys)
