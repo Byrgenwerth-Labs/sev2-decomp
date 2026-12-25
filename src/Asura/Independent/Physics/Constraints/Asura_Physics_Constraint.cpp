@@ -145,32 +145,32 @@ void Asura_Physics_Constraint_RigidBodyData::RemoveConstraint(const Asura_Physic
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0113C010
 Asura_Physics_Constraint::Asura_Physics_Constraint()
-{
-    m_fHealth = 0.0f;
-    m_fImpulseThreshold = 20.0f;
-    m_fLOSSphereRadius = 0.0f;
-    m_fSeparationLimit = 0.001f;
-    m_fSwingLimitX = Pi;
-    m_fSwingLimitY = Pi;
-    m_fTwistLimitZ = Pi;
-    m_uFlags = 0;
-    m_bDestroyed = 0;
-    m_bIsValid = 0;
-    m_bAsleep = 1;
-}
+    : m_fHealth(0.0f)
+    , m_fImpulseThreshold(20.0f)
+    , m_fLOSSphereRadius(0.0f)
+    , m_fSeparationLimit(0.001f)
+    , m_fSwingLimitX(Pi)
+    , m_fSwingLimitY(Pi)
+    , m_fTwistLimitZ(Pi)
+    , m_uFlags(0)
+    , m_bDestroyed(0)
+    , m_bIsValid(0)
+    , m_bAsleep(1)
+{}
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0113C120
 Asura_Physics_Constraint &Asura_Physics_Constraint::operator=(const Asura_Physics_Constraint &xOther)
 {
