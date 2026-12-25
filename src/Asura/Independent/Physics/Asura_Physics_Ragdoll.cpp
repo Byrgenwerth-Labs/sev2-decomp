@@ -385,22 +385,22 @@ void Asura_Physics_Ragdoll_System::DestroyRagdoll(const int iHandle)
 // match: 0x0110C960
 unsigned int Asura_Physics_Ragdoll_System::GetNumberOfActiveRagdolls()
 {
-    unsigned int uNumberActive;
-    uNumberActive = 0u;
+    unsigned int uNumberActive = 0u;
+
+
     Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = Asura_Physics_Ragdoll_System::s_xFactory.GetPool()->GetIterator();
 
 
 
-    for (xIterator.Begin(); !xIterator.End(); xIterator.Next()) {
+    for (xIterator.Begin(); !xIterator.End(); xIterator.Next())
+    {
         Asura_Physics_Ragdoll *pxRagdoll = xIterator.GetCurrentPointer();
 
-        if (!pxRagdoll->IsAsleep()) {
-            uNumberActive = uNumberActive + 1;
-        }
+        if (!pxRagdoll->IsAsleep()) uNumberActive = uNumberActive + 1;
     }
+
     return uNumberActive;
 }
-
 // match: 0x0110CA60
 unsigned int Asura_Physics_Ragdoll_System::GetNumberOfRagdolls()
 {
