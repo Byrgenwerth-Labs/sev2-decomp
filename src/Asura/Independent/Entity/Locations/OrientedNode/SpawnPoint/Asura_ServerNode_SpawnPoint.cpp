@@ -537,29 +537,29 @@ unsigned int Asura_ServerNode_SpawnPoint::GetInPlayGuid(const int iIndex) const
     return m_pxInPlayGuids[iIndex];
 }
 // match: 0x00DEC770
-// stop: relocation CRC: ucIgnore scope 11, ours 8; three more scopes before the assert, no PDB block or line entry shows whose
-bool Asura_ServerNode_SpawnPoint::CreateSpawnTypeSchemeFunctor() {
+bool Asura_ServerNode_SpawnPoint::CreateSpawnTypeSchemeFunctor()
+{
 
 
     if (m_pxSpawnTypeSchemeFunctor != NULL) { return true; }
 
     switch (m_iSpawnTypesScheme) {
     case Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_RANDOM:
-
+    {
 
         m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeRandomFunctor();
         return true;
-
+    }
     case Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_CD_RANDOM:
-
+    {
         m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeCDRandomFunctor(m_uNumSpawnTypes);
         return true;
-
+    }
     case Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_SEQUENTIAL:
-
+    {
         m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeSequentialFunctor();
         return true;
-
+    }
     default:
 
         ASURA_ASSERT(false, "Unable to Create SpawnTypeScheme Functor");
