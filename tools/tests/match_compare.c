@@ -496,6 +496,106 @@ static int test_local_statics(const char *base_dir) {
     return 0;
 }
 
+/* ---- uninitialised data reached through its section's symbol -------------------------------------------------- */
+
+/* WinMain: mov al, [.bss + 1] (by_name: mov al, [ucIgnore], at .bss + 1); ret. The module's .bss contribution is at
+ * 0x401800, 3 bytes. */
+static Status bss_place_status(const char *base_dir, const char *name, bool by_name, u32 field, u32 bss_size,
+                               const char *record) {
+    char *dir = path_join(base_dir, name);
+    if (!fs_mkdirs(dir)) return ST_COUNT;
+    static u8 code[6] = {0xA0, 1, 0, 0, 0, 0xC3};
+    code[1] = by_name ? 0 : 1;
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    memcpy(t, code, sizeof code);
+    put32(t + 1, field);
+    char contribs[256], globals[256];
+    snprintf(contribs, sizeof contribs,
+             "# va\tsize\tcharacteristics_hex\tmod\tdata_crc_hex\treloc_crc_hex\n"
+             "0x00401000\t6\t0x60500020\t0\t\t\n0x00401800\t%u\t0xC0100080\t0\t\t\n"
+             "0x00401900\t8\t0xC0100080\t1\t\t\n",
+             bss_size);
+    snprintf(globals, sizeof globals, "# va\tkind\tname\tmod\tfunc_va\tsize\tcontrib_mod\n%s", record);
+    if (!write_table(dir, "modules.tsv",
+                     "# mod\tobject\tsource\tcwd\tcmd\n0\tfoo.obj\tC:/foo.cpp\tC:/\t-Od\n"
+                     "1\tbar.obj\tC:/bar.cpp\tC:/\t-Od\n") ||
+        !write_table(dir, "functions.tsv",
+                     "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"
+                     "0x00401000\t6\t6\tgproc\tWinMain\t_WinMain@16\t0\tfoo.obj\n") ||
+        !write_table(dir, "publics.tsv", "# va\tname\n0x00401000\t_WinMain@16\n") ||
+        !write_table(dir, "globals.tsv", globals) ||
+        !write_table(dir, "locals.tsv",
+                     "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\n") ||
+        !write_table(dir, "contribs.tsv", contribs) || !write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n")) {
+        return ST_COUNT;
+    }
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    if (!pdbtab_load(&c.tabs, dir, PDBTAB_ALL) || !pe_parse(&c.pe, img, sizeof img, "bss_place.exe")) return ST_COUNT;
+    c.have_tabs = c.have_pe = true;
+    static u32 rels[1] = {0x1001};
+    c.relocs.rvas = rels;
+    c.relocs.count = 1;
+    c.dis = dis_open();
+    CoffReloc r_main[1] = {{1, by_name ? 2 : 1, COFF_REL_I386_DIR32}};
+    CoffSection secs[2];
+    memset(secs, 0, sizeof secs);
+    secs[0] = (CoffSection){.name = ".text",
+                            .raw_size = 6,
+                            .nrelocs = 1,
+                            .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT,
+                            .data = code,
+                            .relocs = r_main};
+    secs[1] = (CoffSection){.name = ".bss", .raw_size = 3, .characteristics = COFF_SCN_CNT_UNINIT_DATA};
+    CoffSymbol syms[3];
+    memset(syms, 0, sizeof syms);
+    syms[0] = (CoffSymbol){.name = "_WinMain@16", .section = 1, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL};
+    syms[1] = (CoffSymbol){.name = ".bss", .section = 2, .storage_class = COFF_CLASS_STATIC, .aux_kind = COFF_AUX_SECTION};
+    syms[2] = (CoffSymbol){.name = "?ucIgnore@?2??WinMain@@9@16@4EA",
+                           .value = 1,
+                           .section = 2,
+                           .storage_class = COFF_CLASS_STATIC};
+    Coff obj = {0};
+    obj.sections = secs;
+    obj.nsections = 2;
+    obj.symbols = syms;
+    obj.nsymbols = 3;
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    Status st = r.nfuncs == 1 ? r.funcs[0].status : ST_COUNT;
+    u32 val = 0;
+    if (st == ST_MATCH && !(reloc_linked_value(&c, &obj, 1, 0, 0x401000, &r.funcs[0].relocs[0], &val) && val == field)) {
+        st = ST_COUNT;
+    }
+    unit_result_free(&r);
+    dis_close(c.dis);
+    for (size_t i = 0; i < c.nlocal_statics; i++) free(c.local_statics[i].name);
+    free(c.local_statics);
+    umap_free(&c.local_statics_first);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(dir);
+    return st;
+}
+
+static int test_bss_place(const char *dir) {
+    const char *own = "0x00401801\tldata\tucIgnore\t0\t0x00401000\t1\t0\n";
+    const char *other = "0x00401801\tldata\tucIgnore\t0\t0x00401400\t1\t0\n";
+    const char *renamed = "0x00401801\tldata\tg_bOther\t0\t\t1\t0\n";
+    for (int by_name = 0; by_name < 2; by_name++) {
+        CHECK(bss_place_status(dir, "bss_unnamed", by_name, 0x401801, 3, "") == ST_MATCH);
+        CHECK(bss_place_status(dir, "bss_offset", by_name, 0x401802, 3, "") == ST_REFERENT);
+        CHECK(bss_place_status(dir, "bss_size", by_name, 0x401801, 4, "") == ST_MATCHQ);
+        CHECK(bss_place_status(dir, "bss_module", by_name, 0x401901, 3, "") == ST_MATCHQ);
+        CHECK(bss_place_status(dir, "bss_other_func", by_name, 0x401801, 3, other) == ST_REFERENT);
+        CHECK(bss_place_status(dir, "bss_other_name", by_name, 0x401801, 3, renamed) == ST_REFERENT);
+    }
+    CHECK(bss_place_status(dir, "bss_named", false, 0x401801, 3, own) == ST_MATCH);
+    return 0;
+}
+
 /* ---- the statics of a dropped static function ------------------------------------------------------------------ */
 
 /* Maths::Lerp is a static function the object does not define; cl kept its two initialised statics, which the PDB has
@@ -4962,6 +5062,7 @@ static int run_tests(int argc, char **argv) {
     coff_free(&obj);
 
     if (test_local_statics(dir)) return 1;
+    if (test_bss_place(dir)) return 1;
     if (test_dropped_statics(dir)) return 1;
     if (test_shared_static_helpers(dir)) return 1;
     if (test_purecall_vtable_gate(dir)) return 1;
