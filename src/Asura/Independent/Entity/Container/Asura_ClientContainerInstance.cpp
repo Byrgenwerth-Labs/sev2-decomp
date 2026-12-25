@@ -2882,13 +2882,13 @@ void Asura_ClientContainerInstance_SoundEvent::Initialise(Asura_ClientContainerI
 // match: 0x00EA6170
 void Asura_ClientContainerInstance_SoundEvent::OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformParent)
 {
-    if (m_iSoundEventHandle != -1) {
-        if (IsAttachedToMarker()) {
-            if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-                Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
-            }
-        }
+    if (m_iSoundEventHandle != -1 && IsAttachedToMarker() && Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+        Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
     }
+
+
+
+
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
 
