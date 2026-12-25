@@ -2860,13 +2860,13 @@ void Asura_ClientContainerInstance_SoundEvent::Initialise(Asura_ClientContainerI
         if (IsEnabled()) {
             RegisterEvent_OnTimerExpired(0.0f, 0x77B959A);
             RegisterEvent_OnTick();
-        } else {
-            if (xContainer.IsUsingStrobe()) {
-                if (xContainer.IsTriggerOnStrobe()) {
-                    RegisterEvent_OnTick();
-                }
-            }
+        } else if (xContainer.IsUsingStrobe() && xContainer.IsTriggerOnStrobe()) {
+            RegisterEvent_OnTick();
         }
+
+
+
+
     }
     EndInitialisation();
 }
