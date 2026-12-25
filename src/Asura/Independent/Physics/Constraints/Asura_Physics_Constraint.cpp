@@ -28,8 +28,8 @@ Asura_Physics_Constraint_RigidBodyData::Asura_Physics_Constraint_RigidBodyData()
     : m_xRelativeJointSpace(Asura_Maths::IdentityAMatrix3x3)
     , m_xRelativePosition(Asura_Maths::ZeroAVector3)
     , m_iHandle(-1)
-{
-}
+{}
+
 
 // match: 0x0113B9B0
 Asura_Physics_Constraint_RigidBodyData &Asura_Physics_Constraint_RigidBodyData::operator=(const Asura_Physics_Constraint_RigidBodyData &xOther)
