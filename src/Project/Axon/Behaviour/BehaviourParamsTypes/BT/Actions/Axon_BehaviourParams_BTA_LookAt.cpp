@@ -50,17 +50,16 @@ Axon_BehaviourParams_BTA_LookAt::Axon_BehaviourParams_BTA_LookAt(const unsigned 
 }
 
 
+
 // match: 0x0185D030
 // Axon_BehaviourParams_BTA_LookAt::IsBaseOrDerivativeOf
 bool Axon_BehaviourParams_BTA_LookAt::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
     return (uParamsType == AXON_BP_TYPE_BTA_LOOK_AT) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
-
 // match: 0x0185D0B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-// Axon_BehaviourParams_BTA_LookAt::ReadFromChunkStream
-void Axon_BehaviourParams_BTA_LookAt::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_BehaviourParams_BTA_LookAt::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -100,6 +99,7 @@ void Axon_BehaviourParams_BTA_LookAt::ReadFromChunkStream(Asura_Chunk_Stream &xS
         xStream.Skip(sizeof(bool));
     }
 }
+
 
 
 
