@@ -261,19 +261,16 @@ public:
     static void SetEntityToIgnore(unsigned int);
     static void SetNumberOfCameras(int);
     static void SetCameraActiveStatus(bool);
-    // guess: uncalled inline in the 258..290 gap, absent from Asura_Camera.cpp; assigns Asura_CameraData
-    // (synthesizing Asura_Frustum_Planes::operator=, whose 3 arrays consume $S1..$S3) and calls private HasChanged (0 binary xrefs)
+    // guess: uncalled inline in L258..290 gap (absent from Asura_Camera.cpp); assignment synthesizes
+    // Asura_Frustum_Planes::operator= ($S1..$S3); private HasChanged has 0 binary xrefs, sibling setters set s_bCameraHasChanged = true
     static void SetCameraData(unsigned int uCamIdx, const Asura_CameraData &xCameraData)
     {
-        ASURA_ASSERT(uCamIdx < static_cast<u_int>(s_iNumberOfCameras), "");
         if (s_axCameraStorage[uCamIdx].HasChanged(xCameraData)) {
-            if (uCamIdx == s_uCameraIndex) {
-                s_bCameraHasChanged = true;
-            }
+            s_bCameraHasChanged = true;
             s_axCameraStorage[uCamIdx] = xCameraData;
         }
     }
-    // guess: sibling uncalled inline to SetCameraData (lines 258..290 gap); sets current camera data via HasChanged + assignment
+    // guess: sibling uncalled inline to SetCameraData (L258..290 gap); HasChanged + assignment + s_bCameraHasChanged = true
     static void SetCurrentCameraData(const Asura_CameraData &xCameraData)
     {
         if (s_pxCurrentCamera->HasChanged(xCameraData)) {
@@ -281,6 +278,9 @@ public:
             *s_pxCurrentCamera = xCameraData;
         }
     }
+
+
+
 
 
 
@@ -297,14 +297,14 @@ public:
     static float GetFarClip() { return s_pxCurrentCamera->m_fFarClip; }
     // match: 0x00C11A10
     static float GetNearClip() { return s_pxCurrentCamera->m_fNearClip; }
-    static bool HasNearClipChanged(const float);
-    static bool HasFarClipChanged(const float);
+    static bool HasNearClipChanged(const float fNearClip) { return s_pxCurrentCamera->HasNearClipChanged(fNearClip); } // guess: delegates to Asura_CameraData::HasNearClipChanged like ResetNearFarClip (L298..301 gap)
+    static bool HasFarClipChanged(const float fFarClip) { return s_pxCurrentCamera->HasFarClipChanged(fFarClip); } // guess: delegates to Asura_CameraData::HasFarClipChanged like ResetNearFarClip (L298..301 gap)
     // match: 0x00F80BE0
     static float GetHorizontalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewX * 2.0f; }
     // match: 0x00B82960
     static float GetVerticalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewY * 2.0f; }
-    static float GetXOverYAspectRatio();
-    static float GetYOverXAspectRatio();
+    static float GetXOverYAspectRatio() { return s_pxCurrentCamera->m_fXOverYAspectRatio; } // guess: direct field getter like GetTanHalfFovX/GetFarClip (L304..309 gap)
+    static float GetYOverXAspectRatio() { return s_pxCurrentCamera->m_fYOverXAspectRatio; } // guess: direct field getter like GetTanHalfFovY/GetNearClip (L304..309 gap)
     // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
     // match: 0x01145570
@@ -365,8 +365,8 @@ public:
     }
     // match: 0x00B406B0
     static const Asura_CameraData &GetCameraData(unsigned int uCamIdx) { return s_axCameraStorage[uCamIdx]; }
-    static const Asura_CameraData &GetCurrentCameraData();
-    static unsigned int GetEntityToIgnore();
+    static const Asura_CameraData &GetCurrentCameraData() { return *s_pxCurrentCamera; } // guess: current-camera sibling to GetCameraData (L368..374 gap)
+    static unsigned int GetEntityToIgnore() { return s_pxCurrentCamera->m_uEntityToIgnore; } // guess: direct field getter matching SetEntityToIgnore (L368..374 gap)
     // match: 0x00CEB480
     static int GetNumberOfCameras() { return s_iNumberOfCameras; }
     static bool IsCameraActive(unsigned int);
@@ -465,15 +465,15 @@ public:
 
     }
 
-    static void GetUpVector(Asura_Vector_3 &);
+    // guess: sibling to GetForwardVector (e13/e23/e33) and GetRightVector (e11/e21/e31) in L467..508 gap; no bIgnoreUp parameter
+    static void GetUpVector(Asura_Vector_3 &xUpVec)
+    {
+        xUpVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e12;
+        xUpVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e22;
+        xUpVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e32;
+    }
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
     static void SetPhysicalScreenAspectRatio(float);
-
-
-
-
-
-
 
 
 
@@ -507,7 +507,7 @@ public:
     static float GetPhysicalScreenAspectRatio() { return s_fPhysicalScreenXOverYAspectRatio; }
     // match: 0x00F80D70
     static void ResetCameraChanged() { s_bCameraHasChanged = false; }
-    static void SetCameraChanged();
+    static void SetCameraChanged() { s_bCameraHasChanged = true; } // guess: 1-line slot L512 between ResetCameraChanged (L511) and HasCameraChanged (L513)
     // match: 0x00F80DB0
     static bool HasCameraChanged() { return s_bCameraHasChanged; }
     static float FindAdjustedMinDistSqdFromCam(const Asura_Vector_3 &, unsigned int);
@@ -587,24 +587,24 @@ inline bool Asura_Camera::IsSphereInFrustum(const Asura_Vector_3 &xCentre, const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: camera-index sibling to IsSphereInFrustum (L561..586) using GetCameraData(uCamera) like IsAABBInFrustumForCameraIndex (L679..697), in L587..617 gap
+inline bool Asura_Camera::IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &xCentre, const float fRadius, unsigned int uCamera)
+{
+    const Asura_CameraData &xCameraData = GetCameraData(uCamera);
+    Asura_Vector_3 xViewSpacePos = xCameraData.m_xOrientation.ApplyTranspose(xCentre - xCameraData.m_xPosition);
+    if (xViewSpacePos.z + fRadius >= 0.0f) {
+        const float fR = fRadius * xCameraData.m_fOneOverCosHalfFovX;
+        const float fZ = xViewSpacePos.z * xCameraData.m_fTanHalfFovX;
+        if (Asura_Maths::Abs(xViewSpacePos.x) <= fR + fZ) {
+            const float fZ2 = fZ * xCameraData.m_fYOverXAspectRatio;
+            const float fR2 = fRadius * xCameraData.m_fOneOverCosHalfFovY;
+            if (Asura_Maths::Abs(xViewSpacePos.y) <= fR2 + fZ2) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
 
 
