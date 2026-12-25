@@ -137,48 +137,77 @@ void Axon_Behaviour_BTC_LOFCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
 // match: 0x01839790
-// stop: relocation CRC: $LN base +2 ($LN17..$LN24 -> $LN19..$LN26); 21-line gap 169..189 inside waypoint null check (remastered identical), !(A&&B) vs !A||!B same $LN; multiple empty-branch shapes match
+// stop: relocation CRC: $LN base +2 ($LN17..$LN24 -> $LN19..$LN26); line table exact (28/28); 21-line gap 169..189 inside waypoint null check (remastered identical), !(A&&B) vs !A||!B same $LN; multiple empty-branch shapes match
 bool Axon_Behaviour_BTC_LOFCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
-    if (!Asura_AI_Navigation_System::GetLOFData()) {
-        return false;
-    }
+    if (!Asura_AI_Navigation_System::GetLOFData()) return false;
+
     const Axon_BehaviourParams &xBaseParams = GetParams();
-    if (!xBaseParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTC_LOF_CHECK)) {
-        return false;
-    }
+    if (!xBaseParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTC_LOF_CHECK)) return false;
     const Axon_BehaviourParams_BTC_LOFCheck &xParams = static_cast<const Axon_BehaviourParams_BTC_LOFCheck &>(xBaseParams);
+
 
     Asura_Any_Type xP1AnyType;
     Asura_Vector_3 xPositionFrom;
-    if (!xParams.m_xPositionFrom.ResolveToValue(*this, xP1AnyType, Asura_Any_Type::s_xEmpty) || !xP1AnyType.CopyTo<Asura_Vector_3>(xPositionFrom)) {
+    if (!xParams.m_xPositionFrom.ResolveToValue(*this, xP1AnyType, Asura_Any_Type::s_xEmpty) || !xP1AnyType.CopyTo<Asura_Vector_3>(xPositionFrom))
+    {
+
         return false;
     }
 
     Asura_Any_Type xP2AnyType;
     Asura_Vector_3 xPositionTo;
-    if (!xParams.m_xPositionTo.ResolveToValue(*this, xP2AnyType, Asura_Any_Type::s_xEmpty) || !xP2AnyType.CopyTo<Asura_Vector_3>(xPositionTo)) {
+    if (!xParams.m_xPositionTo.ResolveToValue(*this, xP2AnyType, Asura_Any_Type::s_xEmpty) || !xP2AnyType.CopyTo<Asura_Vector_3>(xPositionTo))
+    {
+
         return false;
     }
 
     Asura_AI_NavVertex *pxWaypointFrom = Asura_AI_Navigation_System::GetNearestWaypoint(xPositionFrom, Asura_Navigation::s_xDefaultTestParams);
     Asura_AI_NavVertex *pxWaypointTo = Asura_AI_Navigation_System::GetNearestWaypoint(xPositionTo, Asura_Navigation::s_xDefaultTestParams);
-    if (pxWaypointFrom == NULL || pxWaypointTo == NULL) {
+    if (pxWaypointFrom == NULL || pxWaypointTo == NULL)
+    {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         return false;
     }
 
     Asura_Any_Type xUseMinLOFAnyType;
     bool bUseMinLOFDistance;
-    if (!xParams.m_xUseMinLOFDistance.ResolveToValue(*this, xUseMinLOFAnyType, Asura_Any_Type::s_xEmpty) || !xUseMinLOFAnyType.CopyTo<bool>(bUseMinLOFDistance)) {
+    if (!xParams.m_xUseMinLOFDistance.ResolveToValue(*this, xUseMinLOFAnyType, Asura_Any_Type::s_xEmpty) || !xUseMinLOFAnyType.CopyTo<bool>(bUseMinLOFDistance))
+    {
+
         return false;
     }
 
-    if (bUseMinLOFDistance) {
+    if (bUseMinLOFDistance)
+    {
         const Asura_AI_LOFData *pxLOFData = Asura_AI_Navigation_System::GetLOFData();
         unsigned int uSector = Asura_AI_LOFData::GetSectorFromDirection(xPositionTo - xPositionFrom);
         float fMinDistance = pxLOFData->GetMaxLOFValue(pxWaypointFrom->GetID(), uSector);
         return (xPositionTo - xPositionFrom).Magnitude() < fMinDistance;
-    } else {
+    }
+    else
+    {
+
         return !Asura_AI_Navigation_System::GetLOFData()->HasCoverFrom(pxWaypointFrom->GetID(), pxWaypointTo->GetID());
     }
 }
