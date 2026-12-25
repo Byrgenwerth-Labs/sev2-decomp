@@ -1953,7 +1953,7 @@ const Asura_DynamicBVH<Asura_Entity_Renderable> &Asura_Entity_System::GetLineOfS
     return Asura_Entity_Renderable::GetLineOfSightBVH();
 }
 // match: 0x00D851F0
-// stop: relocation CRC: ucIgnore scopes 46 and 68, ours 45 and 65; some case bodies are braced, no PDB block or line entry shows which
+// stop: relocation CRC: ucIgnore scopes 46 and 68, ours 45 and 65; competing plain cases with 2+ spare lines: 2008/2019/2027 (+1 before assert #2) and 2080/2089/2104 (+2 before assert #3)
 bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage) {
 
     if (Asura_Network::IsServer() && !Asura_Network::IsExternalNetworkActive())
