@@ -1495,8 +1495,8 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::Create(unsigned int uType, const Asura
     return pxItem;
 }
 // match: 0x00FB3D80
-Asura_GUIMenu_Element_Text *Asura_GUIMenu_System::CreateTextElementArray(unsigned int uCount)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_GUIMenu_Element_Text *Asura_GUIMenu_System::CreateTextElementArray(unsigned int uCount) {
     Asura_GUIMenu_Element_Text *pxItems = new Asura_GUIMenu_Element_Text[uCount];
     Asura_Bounding_Rectangle xRect(0.0f, 0.0f, 0.0f, 0.0f);
     for (unsigned int u = 0u; u < uCount; u++) {
