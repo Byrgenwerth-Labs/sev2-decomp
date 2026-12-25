@@ -118,7 +118,7 @@ void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_V
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
 
-    if (!pxTemplate || !pxParticleTemplate || pxTemplate->m_fDuration == 0.0f) return;
+    if (!pxTemplate || !pxParticleTemplate || pxTemplate->m_fDuration == 0.0f) { return; }
 
 
     float fTimeSlice = Asura_Timers::GetGameTimeSlice();
@@ -415,8 +415,8 @@ void Asura_PFX_Particle_Source::Render()
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
 
-    if (!pxTemplate || !pxParticleTemplate) return;
-    if (m_uNumParticles == 0) return;
+    if (!pxTemplate || !pxParticleTemplate) { return; }
+    if (m_uNumParticles == 0) { return; }
 
     const Asura_RGBA &xColour = m_pxEffect->GetLightingColour();
     m_pxEffect->RenderParticles(m_pxParticles, m_uNumParticles, pxParticleTemplate, xColour, m_pPlatformRenderData);
