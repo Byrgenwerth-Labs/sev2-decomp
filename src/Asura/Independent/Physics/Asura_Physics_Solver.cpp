@@ -65,13 +65,12 @@ void Asura_Physics_Solver::EndFrame()
 
 
 // match: 0x01131EF0
-// stop: relocation CRC: last assert ucIgnore scope 189, ours 188 (+1 between L403 and L460); 0 structural line diffs and no extra S_BLOCK32 in L403..460, remastered matches L405..458 at +17 with the same empty gaps (L417..419, L446..451), 2008/2009 predate ragdolls
+// stop: relocation CRC: last assert ucIgnore scope 189, ours 188 (+1 between L403 and L460); 0 structural line diffs (168/168 exact lines) and no extra S_BLOCK32 in L403..460, remastered matches L405..458 at +17 with the same empty gaps (L417..419, L446..451), 2008/2009 predate ragdolls
 void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
 {
 
     ASURA_ASSERT(!( (pxIsland->m_pxPairingNode != 0) && (pxIsland->m_pxObjectNode == 0) ), "Code bug: pairing with objects?");
     if (pxIsland->m_pxObjectNode == NULL && pxIsland->GetFirstRagdollNode() == NULL) return;
-
 
 
     if (pxIsland->m_pxPairingNode == NULL && pxIsland->GetFirstRagdollNode() == NULL)
@@ -80,6 +79,7 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
         for (Asura_Physics_Island_ObjectNode *pxNode = pxIsland->m_pxObjectNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             const Asura_Physics_RigidBodyInstance *pxInstance = pxNode->m_pxData;
+
             if (!pxInstance->IsAsleep())
             {
                 bAllAsleep = false;
@@ -87,14 +87,22 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
             }
         }
         if (bAllAsleep) return;
-
-
-
-
     }
 
+
+
+
+
+
+
+
+
+
+
     Asura_Physics_Solver_Data *pxSolver = static_cast<Asura_Physics_Solver_Data *>(static_cast<void *>(Platform_GetSolverBuffer()));
+
     pxSolver->Reset();
+
 
     if (pxIsland->ShouldWakeAllObjects())
     {
@@ -105,18 +113,28 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
     }
 
     Asura_Physics_Solver_Body *const pxBodies = pxSolver->GetBodiesArray();
+
+
     for (Asura_Physics_Island_ObjectNode *pxNode = pxIsland->m_pxObjectNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
     {
         Asura_Physics_RigidBodyInstance *pxInstance = pxNode->m_pxData;
+
         Asura_Physics_Solver_Body &xBody = pxBodies[pxSolver->m_uNumberOfSolverBodies++];
+
         xBody.Initialise(pxInstance);
+
     }
+
+
+
+
 
     if (pxIsland->m_pxPairingNode != NULL)
     {
         for (Asura_Physics_Island_PairingNode *pxNode = pxIsland->m_pxPairingNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             Asura_Physics_Pairing *pxPairing = pxNode->m_pxData;
+
             if (pxPairing != NULL)
             {
                 pxSolver->FindSolverBody(pxPairing->GetInstanceA(), true);
@@ -125,11 +143,14 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
         }
     }
 
+
     if (pxIsland->m_pxSingleBodyConstraintNode != NULL)
     {
+
         for (Asura_Physics_Island_SingleBodyConstraintNode *pxConstraintNode = pxIsland->m_pxSingleBodyConstraintNode; pxConstraintNode != NULL; pxConstraintNode = pxConstraintNode->m_pxNextNode)
         {
             const Asura_Physics_Constraint_OneBody *const pxConstraint = pxConstraintNode->m_pxData;
+
             if (pxConstraint != NULL)
             {
                 pxSolver->FindSolverBody(pxConstraint->FindRigidBodyInstance(), true);
@@ -139,9 +160,11 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
 
     if (pxIsland->m_pxTwoBodyConstraintNode != NULL)
     {
+
         for (Asura_Physics_Island_TwoBodyConstraintNode *pxConstraintNode = pxIsland->m_pxTwoBodyConstraintNode; pxConstraintNode != NULL; pxConstraintNode = pxConstraintNode->m_pxNextNode)
         {
             const Asura_Physics_Constraint_TwoBody *const pxConstraint = pxConstraintNode->m_pxData;
+
             if (pxConstraint != NULL)
             {
                 pxSolver->FindSolverBody(pxConstraint->FindRigidBodyInstanceA(), true);
@@ -150,14 +173,23 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
         }
     }
 
+
+
+
+
+
+
+
     if (pxIsland->GetFirstRagdollNode() != NULL)
     {
         for (Asura_Physics_Island_RagdollNode *pxNode = pxIsland->GetFirstRagdollNode(); pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             Asura_Physics_Ragdoll *const pxRagdoll = pxNode->m_pxData;
+
             if (pxRagdoll != NULL)
             {
-                for (const Asura_Physics_Broadphase_Entry *pxEntry = pxRagdoll->GetCollisionList(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry())
+                for (const Asura_Physics_Broadphase_Entry *pxEntry = pxRagdoll->GetCollisionList();
+                     pxEntry != NULL; pxEntry = pxEntry->GetNextEntry())
                 {
                     if (pxEntry->GetInstance() != NULL)
                     {
@@ -175,60 +207,76 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
         for (Asura_Physics_Island_RagdollNode *pxNode = pxIsland->GetFirstRagdollNode(); pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             Asura_Physics_Ragdoll *const pxRagdoll = pxNode->m_pxData;
+
             if (pxRagdoll != NULL)
             {
                 const unsigned int uNumberOfCollisionObjects = pxRagdoll->GetNumberOfObjects();
+
                 for (unsigned int u = 0; u < uNumberOfCollisionObjects; u++)
                 {
                     Asura_Physics_Solver_Body &xBody = pxBodies[pxSolver->m_uNumberOfSolverBodies++];
                     xBody.Initialise(&pxRagdoll->m_pxCollisionObjects[u]);
+
                     unsigned int uBytes = pxSolver->GetDataSize();
                     if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) break;
-
-
-
                 }
             }
         }
     }
+
+
+
+
+
+
+
+
+
     { // PDB block +0x45E..+0x7AB, uBodyIndex
         if (pxIsland->m_pxPairingNode != NULL)
         {
             for (Asura_Physics_Island_PairingNode *pxNode = pxIsland->m_pxPairingNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
             {
                 Asura_Physics_Pairing *pxPairing = pxNode->m_pxData;
+
+
                 if (pxPairing != NULL)
                 {
                     pxPairing->Update(pxSolver);
                 }
+
                 unsigned int uBytes = pxSolver->GetDataSize();
                 if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) break;
-
-
-
             }
         }
 
+
         Asura_Physics_Ragdoll_System::FindRagdollContacts(pxIsland, pxSolver);
+
 
         if (pxIsland->GetFirstRagdollNode() != NULL)
         {
+
             Asura_Physics_Solver_Body *pxCurrentRagdollBodies = pxSolver->GetBodiesArray() + uFirstRagdollBodyIndex;
+
             for (Asura_Physics_Island_RagdollNode *pxNode = pxIsland->GetFirstRagdollNode(); pxNode != NULL; pxNode = pxNode->m_pxNextNode)
             {
                 Asura_Physics_Ragdoll *const pxRagdoll = pxNode->m_pxData;
+
                 if (pxRagdoll != NULL)
                 {
                     const unsigned int uNumberOfCollisionObjects = pxRagdoll->GetNumberOfObjects();
+
+
                     for (unsigned int u = 0; u < uNumberOfCollisionObjects; u++)
                     {
                         AddEnvironmentContacts(pxSolver, &pxRagdoll->m_pxCollisionObjects[u], &pxCurrentRagdollBodies[u]);
+
                         unsigned int uBytes = pxSolver->GetDataSize();
                         if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) break;
-
-
-
                     }
+
+
                     pxCurrentRagdollBodies += pxRagdoll->GetNumberOfObjects();
                 }
             }
@@ -237,202 +285,169 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         unsigned int uBodyIndex = 0;
         for (Asura_Physics_Island_ObjectNode *pxNode = pxIsland->m_pxObjectNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             Asura_Physics_RigidBodyInstance *pxInstance = pxNode->m_pxData;
+
             if (pxInstance->IsDynamic() && !pxInstance->IsAsleep())
             {
                 pxInstance->m_xContactClusterList.Reset();
+
+
                 pxInstance->TestForNewContacts();
+
                 { // PDB block +0x691..+0x757, pxCluster
                     for (const Asura_Physics_ContactCluster *pxCluster = pxInstance->m_xContactClusterList.GetFirstCluster(); pxCluster != NULL; pxCluster = pxCluster->GetNextCluster())
                     {
                         ASURA_ASSERT(pxInstance->GetBodyState() == pxBodies[uBodyIndex].m_pxParentBody, "Code bug: body mismatch");
                         AddEnvironmentContacts(pxSolver, pxInstance, &pxBodies[uBodyIndex], pxCluster);
                     } }
+
+
+
                 if (pxInstance->IsActor())
                 {
                     pxInstance->RelaxPositionConstraints();
                 }
             }
+
             uBodyIndex++;
+
             unsigned int uBytes = pxSolver->GetDataSize();
+
             if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) break;
-
-
-
         }
     }
+
     Asura_Physics_Solver_ConeTwistConstraint *const pxConeTwistConstraints = pxSolver->GetConeTwistConstraints();
+
+
     if (pxIsland->GetFirstRagdollNode() != NULL)
     {
+
         Asura_Physics_Solver_Body *pxRagdollBodies = pxSolver->GetBodiesArray() + uFirstRagdollBodyIndex;
+
         for (Asura_Physics_Island_RagdollNode *pxNode = pxIsland->GetFirstRagdollNode(); pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             Asura_Physics_Ragdoll *const pxRagdoll = pxNode->m_pxData;
+
             if (pxRagdoll != NULL)
             {
+
                 const unsigned int uNumberOfJoints = pxRagdoll->m_pxRagdollDesc->GetNumberOfJoints();
+
                 for (unsigned int u = 0; u < uNumberOfJoints; u++)
                 {
+
                     const Asura_Physics_Ragdoll_Desc_Joint &xJoint = pxRagdoll->m_pxRagdollDesc->GetJoint(u);
+
                     if (xJoint.IsValid())
                     {
                         Asura_Physics_Solver_ConeTwistConstraint &xContact = pxConeTwistConstraints[pxSolver->m_uNumberOfConeTwistConstraints++];
+
                         pxRagdoll->SetupConeTwist(xContact, xJoint, pxRagdollBodies);
                     }
+
+
                     unsigned int uBytes = pxSolver->GetDataSize();
                     if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) break;
-
-
-
                 }
+
+
                 pxRagdollBodies += pxRagdoll->GetNumberOfObjects();
             }
         }
     }
 
+
     if (pxIsland->m_pxTwoBodyConstraintNode != NULL)
     {
+
         for (Asura_Physics_Island_TwoBodyConstraintNode *pxConstraintNode = pxIsland->m_pxTwoBodyConstraintNode; pxConstraintNode != NULL; pxConstraintNode = pxConstraintNode->m_pxNextNode)
         {
             Asura_Physics_Constraint_TwoBody *const pxConstraint = pxConstraintNode->m_pxData;
+
             if (pxConstraint != NULL)
             {
                 Asura_Physics_Solver_ConeTwistConstraint &xContact = pxConeTwistConstraints[pxSolver->m_uNumberOfConeTwistConstraints];
+
                 const bool bValid = pxConstraint->SetupConeTwist(xContact, pxSolver);
                 if (bValid)
                 {
                     pxSolver->m_uNumberOfConeTwistConstraints++;
                 }
             }
+
             unsigned int uBytes = pxSolver->GetDataSize();
             if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) break;
-
-
-
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     Asura_Physics_Solver_SingleBodyConstraint *pxSingleBodyConstraints = pxSolver->GetSingleBodyConstraints();
+
     if (pxIsland->m_pxSingleBodyConstraintNode != NULL)
     {
+
         for (Asura_Physics_Island_SingleBodyConstraintNode *pxConstraintNode = pxIsland->m_pxSingleBodyConstraintNode; pxConstraintNode != NULL; pxConstraintNode = pxConstraintNode->m_pxNextNode)
         {
             Asura_Physics_Constraint_OneBody *const pxConstraint = pxConstraintNode->m_pxData;
+
             if (pxConstraint != NULL)
             {
                 Asura_Physics_Solver_SingleBodyConstraint &xContact = pxSingleBodyConstraints[pxSolver->m_uNumberOfSingleBodyConstraints];
+
                 Asura_Physics_Solver_Body *pxBody = pxSolver->FindSolverBody(pxConstraint->FindRigidBodyInstance(), false);
+
                 ASURA_ASSERT(pxBody, "Failed to find solver body referenced by constraint");
+
                 if (pxBody != NULL)
                 {
                     pxConstraint->SetupConeTwist(xContact, pxBody);
+
                     pxSolver->m_uNumberOfSingleBodyConstraints++;
                 }
             }
+
             unsigned int uBytes = pxSolver->GetDataSize();
             if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) break;
-
-
-
         }
     }
 
+
+
     if (pxIsland->GetFirstRagdollNode() != NULL)
     {
+
         Asura_Physics_Solver_Body *pxRagdollBodies = pxSolver->GetBodiesArray() + uFirstRagdollBodyIndex;
+
+
         for (Asura_Physics_Island_RagdollNode *pxNode = pxIsland->GetFirstRagdollNode(); pxNode != NULL; pxNode = pxNode->m_pxNextNode)
         {
             Asura_Physics_Ragdoll *const pxRagdoll = pxNode->m_pxData;
+
             if (pxRagdoll != NULL)
             {
                 for (Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *pxItr = pxRagdoll->GetFirstConstraint(); pxItr != NULL; pxItr = pxItr->GetNext())
                 {
                     Asura_Physics_Ragdoll_Constraint &xConstraint = pxItr->GetData();
+
                     Asura_Physics_Solver_SingleBodyConstraint &xSolverConstraint = pxSingleBodyConstraints[pxSolver->m_uNumberOfSingleBodyConstraints++];
+
                     pxRagdoll->SetupConstraint(xSolverConstraint, xConstraint, &pxRagdollBodies[pxItr->GetData().GetObjectIndex()]);
                 }
+
+
                 pxRagdollBodies += pxRagdoll->GetNumberOfObjects();
             }
         }
     }
+
+
+
+
+
 
     pxSolver->m_fAngularPositionCoefficient = Asura_Physics_Solver_ConeTwistConstraint::s_fAngularPositionCoefficient;
     pxSolver->m_fAngularVelocityCoefficient = Asura_Physics_Solver_ConeTwistConstraint::s_fAngularVelocityCoefficient;
@@ -440,31 +455,16 @@ void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
     pxSolver->m_fLinearVelocityCoefficient = Asura_Physics_Solver_ConeTwistConstraint::s_fLinearVelocityCoefficient;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     pxSolver->Finalise();
+
     ASURA_ASSERT(( pxSolver->GetDataSize() < Platform_GetSolverBufferSize() ), "Physics Solver Buffer full, expect broken behaviour");
 
     if (!Platform_SolveAllContacts(pxSolver))
     {
         Reference_SolveAllContacts(pxSolver);
     }
-}
 
+}
 // match: 0x011334B0
 void Asura_Physics_Solver::SolveRagdoll(Asura_Physics_Ragdoll *pxRagdoll)
 {
