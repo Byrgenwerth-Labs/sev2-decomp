@@ -471,9 +471,9 @@ void Asura_TiledTextureManagement::WriteResetGroupReport(unsigned int uGroup, As
         if (pxTile != NULL && pxTile->m_bInUse && pxTile->m_uResetGroup == uGroup) {
             Asura_PrintfToBfr(szLogBuffer, "TiledTexture:\t(0x%08x)\t%s\n", uLOGBUFFERSIZE, true, pxTile->m_uTileHashID, pxTile->m_xNameOfTextureUsed.GetString());
             xLog << szLogBuffer;
-            if (bFirst) {
-                bFirst = false;
-            }
+            if (bFirst) bFirst = false;
+
+
         }
     }
     if (bFirst) {
