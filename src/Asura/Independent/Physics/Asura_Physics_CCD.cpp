@@ -189,86 +189,86 @@ static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3
 static unsigned int ClipPolyToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, unsigned int uNumberOfClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
 
-
-    if (uNumberOfClipperVertices < 3) {
+    if (uNumberOfClipperVertices < 3)
+    {
         ASURA_ASSERT(false, "Too few verts in clipper poly");
         return 0;
     }
 
 
-
-    if (uNumberOfClippeeVertices < 3) {
+    if (uNumberOfClippeeVertices < 3)
+    {
         ASURA_ASSERT(false, "Too few verts in clippee poly");
         return 0;
     }
 
-
-
     Asura_AVector3 xClipperNormal = (pxClipperVertices[1] - pxClipperVertices[0]) ^ (pxClipperVertices[2] - pxClipperVertices[0]);
     float fMagnitude = xClipperNormal.NormaliseReturningMagnitude();
-    if (fMagnitude == 0.0f) {
+
+    if (fMagnitude == 0.0f)
+    {
         ASURA_ASSERT(false, "Clipper poly is degenerate");
         return 0;
     }
 
     unsigned int uNumberOfClippedVertices = uNumberOfClippeeVertices;
+
+
     Asura_Mem::Copy(pxClippedVertices, pxClippeeVertices, uNumberOfClippeeVertices * sizeof(Asura_AVector3));
+
     Asura_AVector3 axBuffer[10];
+
+
     unsigned int uStart = uNumberOfClipperVertices - 1;
+
     Asura_AVector3 xCentre = pxClipperVertices[0] + pxClipperVertices[1] + pxClipperVertices[2] + pxClipperVertices[3];
+
     xCentre *= 0.25f;
-    for (unsigned int uEnd = 0; uEnd < uNumberOfClipperVertices; uStart = uEnd++) {
+
+    for (unsigned int uEnd = 0; uEnd < uNumberOfClipperVertices; uStart = uEnd++)
+    {
         Asura_AVector3 xEdgeStart = pxClipperVertices[uStart];
         Asura_AVector3 xEdgeEnd = pxClipperVertices[uEnd];
+
         Asura_AVector3 xPlaneNormal = (xEdgeEnd - xEdgeStart) ^ xClipperNormal;
+
+
+
+
+
+
         float fPlaneNormalMagnitude = xPlaneNormal.NormaliseReturningMagnitude();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(fPlaneNormalMagnitude != 0, "edge parallel to normal!");
+
         float fPlaneConstant = (-xEdgeStart) * xPlaneNormal;
-        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f) {
+
+
+        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f)
+        {
             xPlaneNormal = -xPlaneNormal;
             fPlaneConstant = -fPlaneConstant;
         }
-        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f) {
+        if (((xCentre * xPlaneNormal) + fPlaneConstant) < 0.0f)
+        {
             return 0;
         }
+
         uNumberOfClippedVertices = ClipPolyToPlane(pxClippedVertices, uNumberOfClippedVertices, axBuffer, xPlaneNormal, fPlaneConstant);
-        if (uNumberOfClippedVertices > 8) {
+
+        if (uNumberOfClippedVertices > 8)
+        {
             return 0;
         }
+
+
         Asura_Mem::Copy(pxClippedVertices, axBuffer, uNumberOfClippedVertices * sizeof(Asura_AVector3));
-        if (uNumberOfClippedVertices == 0) {
-            return 0;
-        }
+
+        if (uNumberOfClippedVertices == 0) return 0;
     }
+
     return uNumberOfClippedVertices;
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x010DE910
 static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, Asura_AVector3 *pxClippedVertices)
 {
