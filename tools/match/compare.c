@@ -843,7 +843,9 @@ static RefState compare_bss_place(Cmp *m, const Place *fr, int secno, u32 start,
         char *local = NULL;
         if (s->is_aux || s->section != secno || s->value != start || is_section_symbol(s)) continue;
         if (!parse_local_static(s->name, &local, NULL)) continue;
-        bool same = g->has_func && g->func_va == fr->va && strcmp(local, g->name) == 0;
+        /* a guard word's number is the object's counter: its place is right, and the relocation CRC compares the name */
+        bool same = (g->has_func && g->func_va == fr->va && strcmp(local, g->name) == 0) ||
+                    (is_guard_name(local) && is_guard_name(g->name));
         free(local);
         if (same) return REF_OK;
     }

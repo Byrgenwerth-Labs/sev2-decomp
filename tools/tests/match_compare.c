@@ -500,7 +500,7 @@ static int test_local_statics(const char *base_dir) {
 
 /* WinMain: mov al, [.bss + 1] (by_name: mov al, [ucIgnore], at .bss + 1); ret. The module's .bss contribution is at
  * 0x401800, 3 bytes. */
-static Status bss_place_status(const char *base_dir, const char *name, bool by_name, u32 field, u32 bss_size,
+static Status bss_place_status(const char *base_dir, const char *name, const char *local, bool by_name, u32 field, u32 bss_size,
                                const char *record) {
     char *dir = path_join(base_dir, name);
     if (!fs_mkdirs(dir)) return ST_COUNT;
@@ -553,7 +553,9 @@ static Status bss_place_status(const char *base_dir, const char *name, bool by_n
     memset(syms, 0, sizeof syms);
     syms[0] = (CoffSymbol){.name = "_WinMain@16", .section = 1, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL};
     syms[1] = (CoffSymbol){.name = ".bss", .section = 2, .storage_class = COFF_CLASS_STATIC, .aux_kind = COFF_AUX_SECTION};
-    syms[2] = (CoffSymbol){.name = "?ucIgnore@?2??WinMain@@9@16@4EA",
+    char sym[64];
+    snprintf(sym, sizeof sym, "?%s@?2??WinMain@@9@16@4EA", local);
+    syms[2] = (CoffSymbol){.name = sym,
                            .value = 1,
                            .section = 2,
                            .storage_class = COFF_CLASS_STATIC};
@@ -585,14 +587,17 @@ static int test_bss_place(const char *dir) {
     const char *other = "0x00401801\tldata\tucIgnore\t0\t0x00401400\t1\t0\n";
     const char *renamed = "0x00401801\tldata\tg_bOther\t0\t\t1\t0\n";
     for (int by_name = 0; by_name < 2; by_name++) {
-        CHECK(bss_place_status(dir, "bss_unnamed", by_name, 0x401801, 3, "") == ST_MATCH);
-        CHECK(bss_place_status(dir, "bss_offset", by_name, 0x401802, 3, "") == ST_REFERENT);
-        CHECK(bss_place_status(dir, "bss_size", by_name, 0x401801, 4, "") == ST_MATCHQ);
-        CHECK(bss_place_status(dir, "bss_module", by_name, 0x401901, 3, "") == ST_MATCHQ);
-        CHECK(bss_place_status(dir, "bss_other_func", by_name, 0x401801, 3, other) == ST_REFERENT);
-        CHECK(bss_place_status(dir, "bss_other_name", by_name, 0x401801, 3, renamed) == ST_REFERENT);
+        CHECK(bss_place_status(dir, "bss_unnamed", "ucIgnore", by_name, 0x401801, 3, "") == ST_MATCH);
+        CHECK(bss_place_status(dir, "bss_offset", "ucIgnore", by_name, 0x401802, 3, "") == ST_REFERENT);
+        CHECK(bss_place_status(dir, "bss_size", "ucIgnore", by_name, 0x401801, 4, "") == ST_MATCHQ);
+        CHECK(bss_place_status(dir, "bss_module", "ucIgnore", by_name, 0x401901, 3, "") == ST_MATCHQ);
+        CHECK(bss_place_status(dir, "bss_other_func", "ucIgnore", by_name, 0x401801, 3, other) == ST_REFERENT);
+        CHECK(bss_place_status(dir, "bss_other_name", "ucIgnore", by_name, 0x401801, 3, renamed) == ST_REFERENT);
     }
-    CHECK(bss_place_status(dir, "bss_named", false, 0x401801, 3, own) == ST_MATCH);
+    CHECK(bss_place_status(dir, "bss_named", "ucIgnore", false, 0x401801, 3, own) == ST_MATCH);
+    /* $S1 where the PDB has $S4: the same guard word, another number */
+    CHECK(bss_place_status(dir, "bss_guard", "$S1", true, 0x401801, 3, "0x00401801\tldata\t$S4\t0\t\t1\t0\n") == ST_MATCH);
+    CHECK(bss_place_status(dir, "bss_guard_other", "$S1", true, 0x401801, 3, renamed) == ST_REFERENT);
     return 0;
 }
 
