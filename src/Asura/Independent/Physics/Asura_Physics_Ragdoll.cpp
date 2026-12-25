@@ -775,31 +775,31 @@ void Asura_Physics_Ragdoll::UnlinkFromRestFrame()
 // match: 0x0110E9E0
 void Asura_Physics_Ragdoll::MoveWithRestFrame()
 {
-    if (!m_pxRestFrame)
-    {
-        return;
-    }
+
+    if (!m_pxRestFrame) return;
+
     if (Asura_Physics_System::IsFirstUpdateThisFrame())
     {
         unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
+
         for (unsigned int u = 0; u < uNumberOfCollisionObjects; ++u)
         {
             Asura_Physics_Ragdoll_CollisionObject &xInstance = m_pxCollisionObjects[u];
+
             m_pxRestFrame->TransformPosition(xInstance.m_xBodyState.m_xCentreOfMass);
             m_pxRestFrame->TransformPosition(xInstance.m_xBodyState.m_xPreviousCentreOfMass);
+
             m_pxRestFrame->TransformOrientation(xInstance.m_xBodyState.m_xOrientation);
         }
     }
+
+
+
     if (!IsAsleep())
     {
         UnlinkFromRestFrame();
     }
 }
-
-
-
-
-
 // match: 0x0110EB10
 bool Asura_Physics_Ragdoll::ShouldIgnoreObject(const Asura_Physics_Ragdoll_CollisionObject *const pxObject, const Asura_Physics_Ragdoll *const pxParentRagdoll) const
 {
