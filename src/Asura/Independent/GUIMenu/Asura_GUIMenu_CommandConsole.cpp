@@ -781,7 +781,7 @@ Asura_GUIMenu_ConditionVar::Asura_GUIMenu_ConditionVar()
     m_eCondition = ASURA_GUIMENU_CONDITION_NONE;
 }
 // match: 0x00F7B730
-// stop: relocation CRC: by solving it, one more scope before the first assert and one in each of the bool, int and float cases; no PDB block or line entry shows whose. The default braces follow the other cases; a blank line 1058 would fit too
+// stop: relocation CRC: solved as +1 scope before assert #1 (842) and +1 in each of bool/int/float cases (0 $LN diff), 86/86 lines exact; all if/else/cases are braced, all calls ruled out by +0 deltas in cached-var/cmd branches, and none of 5 other builds has code in gaps 788..800/824..841/955..958/993..996/1039..1042
 // Asura_GUIMenu_ConditionVar::IsConditionMet
 bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 {
