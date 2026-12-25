@@ -1031,30 +1031,30 @@ void Asura_PFX_Particle_Source::Pregenerate(const float fEffectLifetime)
     UpdateTemplates();
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
-    if (!pxTemplate || !pxParticleTemplate) {
-        return;
-    }
-    if (!m_bInRange) {
-        return;
-    }
+
+    if (!pxTemplate || !pxParticleTemplate) { return; }
+    if (!m_bInRange) { return; }
 
     const float fSourceLifeTime = pxTemplate->m_fDuration;
     const float fParticleLifeTime = pxParticleTemplate->GetMaxLifetime();
-    if (fEffectLifetime > fSourceLifeTime) {
+
+    if (fEffectLifetime > fSourceLifeTime)
+    {
+
         float fTime = 0.0f;
-        while (fParticleLifeTime > fTime) {
+        while (fParticleLifeTime > fTime)
+        {
             Generate(fTime, fSourceLifeTime);
             fTime += fEffectLifetime;
         }
-    } else {
+    }
+    else
+    {
+
         Generate(0.0f, fParticleLifeTime);
     }
+
 }
-
-
-
-
-
 // match: 0x011FFEE0
 void Asura_PFX_Particle_Source::Generate(float fStart, float fDuration)
 {
