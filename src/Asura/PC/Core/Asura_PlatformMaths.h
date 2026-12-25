@@ -351,11 +351,10 @@ static inline float AngleToRange(float fAngle, float fMin, float fMax)
     return fReturnAngle;
 }
 // match: 0x00CFF120
-static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRange(fRadians, -Pi, Pi); }
-
+static inline float RadiansToZeroCentredRange(float fRadians)
+{
+    return AngleToRange(fRadians, -Pi, Pi);
 }
-
-namespace Asura_Maths {
 // match: 0x01307950
 static inline float RadiansToZeroMinimumRange(float fRadians)
 {
@@ -367,6 +366,7 @@ static inline bool IsNaN(const float fNum)
     return fNum != fNum;
 }
 }
+
 // match: 0x00B76120
 inline void Asura_Matrix_3x3::Transpose() {
     float t;
