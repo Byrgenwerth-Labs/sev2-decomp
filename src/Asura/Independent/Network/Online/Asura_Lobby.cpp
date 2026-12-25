@@ -1184,7 +1184,7 @@ void Asura_Lobby_System::UpdateDebugOutput()
 
 }
 // match: 0x0109C740
-// stop: relocation CRC: third ucIgnore scope 40, ours 39 (the later ones +1 too); one more scope since the second, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scopes 40/75/92, ours 39/74/91 (+1 between asserts at 1227 and 1263); 59/59 lines exact (rules out SetName/StartProfile at 1200 and nested else { if } at 1257), and remastered/avp0820 show no code in gaps 1230..1235 or 1243..1252
 void Asura_Lobby_System::Update() {
 
 
