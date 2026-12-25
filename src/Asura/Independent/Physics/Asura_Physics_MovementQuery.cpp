@@ -772,7 +772,7 @@ void Asura_Physics_VehicleQuery::AdjustOrientation(Asura_AMatrix3x3 &xOrientatio
 
 
 // match: 0x010F7940
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (16 bytes differ, all [ebp-0x764..-0x820] temp slots; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024); also relocation CRC: ucIgnore scopes 91/127 vs ours 94/130 (-3) while 4 single-line ifs lack a 2nd line entry (+0x0166 IsActive, +0x03B9 break, +0x0626/+0x0641 continues); unbracing all 4 gives -4, so 3 unbraced + 1 single-line braced (e.g. IsActive or break) or 4 unbraced + 1 compiled-out scope both fit CRC 0x55FF1FD9
 Asura_Physics_VehicleQuery_Results::Asura_Physics_VehicleQuery_Results(const Asura_Physics_VehicleQuery &xInput)
     : m_fDistanceAllowed(0.0f)
 {

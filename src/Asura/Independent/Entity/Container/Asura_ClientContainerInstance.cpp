@@ -442,14 +442,14 @@ bool Asura_ClientContainerInstance::GetGraphColourFromCollection(Asura_Container
 
             SetFlag(8u);
             return true;
-        } else {
-            if (GetFlag(8u)) {
-
-
-                ResetFlag(8u);
-                return true;
-            }
         }
+        else if (GetFlag(8u)) {
+
+
+            ResetFlag(8u);
+            return true;
+        }
+
     }
 
     return false;
@@ -767,13 +767,13 @@ bool Asura_ClientContainerInstance::ValidateBoundingBox(const Asura_Bounding_Box
 // match: 0x00E9E520
 bool Asura_ClientContainerInstance::GetGraphColourCurrentMinMaxFromCollection(Asura_Container_GraphColour_Output &xCurrent, Asura_Container_GraphColour_Output &xMin, Asura_Container_GraphColour_Output &xMax, bool bGetFinalStateMinMax) const
 {
-    if (GetFlag(8u) && m_pxParentCollection != NULL) {
-        return m_pxParentCollection->GetGraphColour(xCurrent, xMin, xMax, bGetFinalStateMinMax);
+    if (GetFlag(8u)) {
+        if (m_pxParentCollection != NULL) {
+            return m_pxParentCollection->GetGraphColour(xCurrent, xMin, xMax, bGetFinalStateMinMax);
+        }
     }
     return false;
 }
-
-
 
 
 
@@ -1068,14 +1068,16 @@ void Asura_ClientContainerInstance_Mesh::TeleportAndInitialise(const Asura_Vecto
     if (m_pxPhysicsObject == NULL) {
         xNewPos = xPosition;
         xNewOri = xOrientation;
-    } else if (GetFlag(0x10000)) {
-        xNewPos = m_pxPhysicsObject->GetPosition();
-        xNewOri = m_pxPhysicsObject->GetOrientation();
-        ResetFlag(0x10000);
     } else {
-        xNewPos = xPosition;
-        xNewOri = xOrientation;
-        MovePhysics(xPosition, xOrientation);
+        if (GetFlag(0x10000)) {
+            xNewPos = m_pxPhysicsObject->GetPosition();
+            xNewOri = m_pxPhysicsObject->GetOrientation();
+            ResetFlag(0x10000);
+        } else {
+            xNewPos = xPosition;
+            xNewOri = xOrientation;
+            MovePhysics(xPosition, xOrientation);
+        }
     }
     if (m_pxAnimation != NULL) {
         m_pxAnimation->SetPositionAndOrientation(xNewPos, xNewOri);
@@ -1086,8 +1088,6 @@ void Asura_ClientContainerInstance_Mesh::TeleportAndInitialise(const Asura_Vecto
         BlockLinks(xMeshContainer, true);
     }
 }
-
-
 
 
 
@@ -1347,9 +1347,9 @@ void Asura_ClientContainerInstance_Mesh::CreateAnimation(const Asura_Container_M
 void Asura_ClientContainerInstance_Mesh::CreatePhysicsObject(const Asura_Container_Mesh *pxContainer)
 {
     if (pxContainer == NULL) return;
-    if (pxContainer->HasNoCollisions())
-        return;
+    if (pxContainer->HasNoCollisions()) return;
     DestroyPhysicsObject();
+
     ASURA_PHYSICS_OBJECT_TYPE eType = IsExternallyControlled() ? ASURA_PHYSICS_OBJECT_EXTERNALCONTROL : ASURA_PHYSICS_OBJECT_STATIC;
     if (IsAttachedToMarker() && pxContainer->ShouldDetachPhysicsFromAttachment()) {
         ResetFlag(1);
@@ -1391,9 +1391,9 @@ void Asura_ClientContainerInstance_Mesh::CreatePhysicsObject(const Asura_Contain
 
 
     ASURA_ASSERT(m_pxPhysicsObject, "Failed to create physics object.");
-    if (m_pxPhysicsObject == NULL) {
-        return;
-    }
+    if (m_pxPhysicsObject == NULL) return;
+
+
     Asura_Physics_Object::COLLISION_PROXY eCollisionProxy = static_cast<Asura_Physics_Object::COLLISION_PROXY>(pxContainer->GetCollisionProxy());
     m_pxPhysicsObject->SetCollisionProxy(eCollisionProxy);
     const unsigned int uCollisionGroupFlags = pxContainer->GetCollisionGroupFlags();
@@ -1761,12 +1761,12 @@ void Asura_ClientContainerInstance_Mesh::BlockLinks(const Asura_Container_Mesh &
 // match: 0x00EA24D0
 void Asura_ClientContainerInstance_Mesh::SetParamFromContainer(const Asura_Container_Mesh *pxContainer)
 {
-    if (m_pxAnimation == NULL) {
-        return;
-    }
-    if (pxContainer == NULL) {
-        return;
-    }
+    if (m_pxAnimation == NULL) return;
+    if (pxContainer == NULL) return;
+
+
+
+
     const float fAlpha = pxContainer->GetAlpha();
     if (fAlpha != 1.0f) {
         m_pxAnimation->SetAlpha(fAlpha, true);
@@ -1866,9 +1866,9 @@ void Asura_ClientContainerInstance_Mesh::Render(unsigned int uOverallRenderFlags
 // match: 0x00EA29C0
 void Asura_ClientContainerInstance_Mesh::RegisterShadow(bool bShadowsDisabled, bool bCSMShadowsDisabled)
 {
-    if (m_pxAnimation == NULL) {
-        return;
-    }
+    if (m_pxAnimation == NULL) return;
+
+
     if (IsDisabled()) {
         return;
     }
@@ -2028,21 +2028,21 @@ bool Asura_ClientContainerInstance_Mesh::GetRenderAABB(Asura_Bounding_Box &xAABB
 // match: 0x00EA2FE0
 void Asura_ClientContainerInstance_Mesh::OnExternalMovement()
 {
-    if (m_pxPhysicsObject != NULL) {
-        if (GetFlag(2u)) {
-            if (!GetFlag(0x40000)) {
-                const Asura_Vector_3 &xPosition = m_pxPhysicsObject->GetPosition();
-                const Asura_Matrix_3x3 &xOrientation = m_pxPhysicsObject->GetOrientation();
-                if (HasPositionChanged(xPosition, xOrientation)) {
-                    OnPositionChange(xPosition, xOrientation, false);
-                    if (m_pxParentCollection != NULL) {
-                        m_pxParentCollection->OnChildExternalMovement(this);
-                        m_pxParentCollection->OnChildSpatialPropertiesChange();
-                    }
-                }
+    if (m_pxPhysicsObject != NULL && GetFlag(2u) && !GetFlag(0x40000)) {
+        const Asura_Vector_3 &xPosition = m_pxPhysicsObject->GetPosition();
+        const Asura_Matrix_3x3 &xOrientation = m_pxPhysicsObject->GetOrientation();
+        if (HasPositionChanged(xPosition, xOrientation)) {
+            OnPositionChange(xPosition, xOrientation, false);
+            if (m_pxParentCollection != NULL) {
+                m_pxParentCollection->OnChildExternalMovement(this);
+                m_pxParentCollection->OnChildSpatialPropertiesChange();
             }
         }
     }
+
+
+
+
 }
 
 
@@ -2065,15 +2065,17 @@ void Asura_ClientContainerInstance_Mesh::OnPositionChange(const Asura_Vector_3 &
     if (m_pxPhysicsObject == NULL) {
         xNewPos = xPosition;
         xNewOri = xOrientation;
-    } else if (GetFlag(2) && !GetFlag(0x40000)) {
-        xNewPos = m_pxPhysicsObject->GetPosition();
-        xNewOri = m_pxPhysicsObject->GetOrientation();
     } else {
-        if (!GetFlag(0x80000)) {
-            MovePhysics(xPosition, xOrientation);
+        if (GetFlag(2) && !GetFlag(0x40000)) {
+            xNewPos = m_pxPhysicsObject->GetPosition();
+            xNewOri = m_pxPhysicsObject->GetOrientation();
+        } else {
+            if (!GetFlag(0x80000)) {
+                MovePhysics(xPosition, xOrientation);
+            }
+            xNewPos = xPosition;
+            xNewOri = xOrientation;
         }
-        xNewPos = xPosition;
-        xNewOri = xOrientation;
     }
     if (m_pxAnimation == NULL) {
         m_bAABBValid = false;
@@ -2087,8 +2089,6 @@ void Asura_ClientContainerInstance_Mesh::OnPositionChange(const Asura_Vector_3 &
     }
     Asura_ClientContainerInstance::OnPositionChange(xNewPos, xNewOri, bInformParent);
 }
-
-
 
 
 
@@ -2205,10 +2205,10 @@ void Asura_ClientContainerInstance_Mesh::OnTick()
 // match: 0x00EA3A20
 void Asura_ClientContainerInstance_Mesh::UpdateFromGraphColour()
 {
-    if (m_pxAnimation == NULL) {
+    if (m_pxAnimation == NULL) return;
 
-        return;
-    }
+
+
     const Asura_Container_Mesh &xContainerMesh = GetContainer();
 
 
@@ -2575,10 +2575,10 @@ bool Asura_ClientContainerInstance_Mesh::GetCoarseBoundingSphere(float &fRadius,
 // match: 0x00EA4C80
 void Asura_ClientContainerInstance_Mesh::ApplyImpulse(const Asura_Vector_3 &xImpulse, const Asura_Vector_3 &xPosition, bool bIgnoreMass)
 {
-    if (!Asura_Network::IsServer()) {
+    if (!Asura_Network::IsServer()) return;
 
-        return;
-    }
+
+
 
     if (m_pxPhysicsObject != NULL && m_pxPhysicsObject->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
 
@@ -2618,25 +2618,25 @@ void Asura_ClientContainerInstance_Mesh::ApplyImpulse(const Asura_Vector_3 &xImp
 // match: 0x00EA4F40
 void Asura_ClientContainerInstance_Mesh::ApplyRotationalImpulse(const Asura_Euler_3 &xImpulse, bool bIgnoreMass)
 {
-    if (!Asura_Network::IsServer()) {
-        return;
+    if (!Asura_Network::IsServer()) return;
+
+    if (m_pxPhysicsObject != NULL && m_pxPhysicsObject->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
+        m_pxPhysicsObject->ApplyRotationalImpulse(xImpulse, bIgnoreMass);
     }
-    if (m_pxPhysicsObject != NULL) {
-        if (m_pxPhysicsObject->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
-            m_pxPhysicsObject->ApplyRotationalImpulse(xImpulse, bIgnoreMass);
-        }
-    }
+
+
+
 }
 
 
 // match: 0x00EA4FE0
 Asura_ClientContainerInstance *Asura_ClientContainerInstance_Mesh::FindFromRigidBodyHandle(int iHandle)
 {
-    if (m_pxPhysicsObject != NULL) {
-        if (m_pxPhysicsObject->GetHandle() == iHandle) {
-            return this;
-        }
+    if (m_pxPhysicsObject != NULL && m_pxPhysicsObject->GetHandle() == iHandle) {
+        return this;
     }
+
+
     return NULL;
 }
 
@@ -2722,11 +2722,11 @@ void Asura_ClientContainerInstance_Mesh::SetAnimTimer(float fAnimTimer)
 Asura_ClientContainerInstance_SoundEvent::Asura_ClientContainerInstance_SoundEvent(const Asura_Container_SoundEvent &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_iSoundEventHandle(-1)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 // match: 0x00EA5750
@@ -2771,13 +2771,13 @@ void Asura_ClientContainerInstance_SoundEvent::SetStrobe(bool bStrobeOn)
             ASURA_ASSERT(m_iSoundEventHandle == ASURA_INVALID_HANDLE, "Sound handle still in use!");
             CreateSound(false);
         }
-    } else if (IsEnabled() && Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-        const float fVolumeScale = bStrobeOn ? 1.0f : 0.0f;
-        Asura_Sound_Event_System::SetVolumeScale(m_iSoundEventHandle, fVolumeScale);
+    } else if (IsEnabled()) {
+        if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+            const float fVolumeScale = bStrobeOn ? 1.0f : 0.0f;
+            Asura_Sound_Event_System::SetVolumeScale(m_iSoundEventHandle, fVolumeScale);
+        }
     }
 }
-
-
 
 
 
@@ -2816,15 +2816,15 @@ void Asura_ClientContainerInstance_SoundEvent::CreateSound(bool bUpdateStrobe)
 // match: 0x00EA5F30
 void Asura_ClientContainerInstance_SoundEvent::TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    if (IsEnabled() && m_iSoundEventHandle != -1) {
-        if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-            Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
+    if (IsEnabled()) {
+        if (m_iSoundEventHandle != -1) {
+            if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+                Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
+            }
         }
     }
     Asura_ClientContainerInstance::TeleportAndInitialise(xPosition, xOrientation);
 }
-
-
 
 
 
@@ -2860,13 +2860,13 @@ void Asura_ClientContainerInstance_SoundEvent::Initialise(Asura_ClientContainerI
         if (IsEnabled()) {
             RegisterEvent_OnTimerExpired(0.0f, 0x77B959A);
             RegisterEvent_OnTick();
-        } else {
-            if (xContainer.IsUsingStrobe()) {
-                if (xContainer.IsTriggerOnStrobe()) {
-                    RegisterEvent_OnTick();
-                }
-            }
+        } else if (xContainer.IsUsingStrobe() && xContainer.IsTriggerOnStrobe()) {
+            RegisterEvent_OnTick();
         }
+
+
+
+
     }
     EndInitialisation();
 }
@@ -2882,13 +2882,13 @@ void Asura_ClientContainerInstance_SoundEvent::Initialise(Asura_ClientContainerI
 // match: 0x00EA6170
 void Asura_ClientContainerInstance_SoundEvent::OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformParent)
 {
-    if (m_iSoundEventHandle != -1) {
-        if (IsAttachedToMarker()) {
-            if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-                Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
-            }
-        }
+    if (m_iSoundEventHandle != -1 && IsAttachedToMarker() && Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+        Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
     }
+
+
+
+
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
 
@@ -2909,11 +2909,11 @@ void Asura_ClientContainerInstance_SoundEvent::OnEventFinished()
 // match: 0x00EA62A0
 void Asura_ClientContainerInstance_SoundEvent::OnTick()
 {
-    if (m_iSoundEventHandle != -1) {
-        if (!Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-            OnEventFinished();
-        }
+    if (m_iSoundEventHandle != -1 && !Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+        OnEventFinished();
     }
+
+
 }
 
 
@@ -3969,9 +3969,9 @@ bool Asura_ClientContainerInstance_Collection::FindMarkerPoint(Asura_ClientConta
         Asura_ClientContainerInstance *pxChildInstance = xIterator.GetData();
         if (pxChildInstance != NULL) {
             const bool bFound = pxChildInstance->FindMarkerPoint(pxAttachment);
-            if (bFound) {
-                return true;
-            }
+            if (bFound) return true;
+
+
         }
     }
     return false;
@@ -4227,9 +4227,9 @@ void Asura_ClientContainerInstance_Collection::RefreshCachedChildData()
     unsigned int uNumGraphs = 0;
     for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ClientContainerInstance *> > xIterator(m_xChildCollection.BeginIteration()); xIterator.IsIterating(); xIterator.Next(), uIndex++) {
         const Asura_ClientContainerInstance *pxChild = Asura_ClientContainerInstance::ConvertChild(xIterator.GetData());
-        if (pxChild == NULL) {
-            continue;
-        }
+        if (pxChild == NULL) continue;
+
+
         const unsigned int uClassification = pxChild->GetClassification();
         if (uClassification == Asura_Container_GraphColour::s_uClassification) {
             if (uIndex > 255) {
@@ -4474,9 +4474,9 @@ const Asura_Container_Blueprint *Asura_ClientContainerInstance_Collection::FindB
 // match: 0x00EABAE0
 Asura_ClientContainerInstance *Asura_ClientContainerInstance_Collection::FindFromRigidBodyHandle(int iHandle)
 {
-    if (iHandle == -1) {
-        return NULL;
-    }
+    if (iHandle == -1) return NULL;
+
+
     if (IsOff()) {
 
         return NULL;
@@ -5059,11 +5059,11 @@ void Asura_ClientContainerInstance_Attachment::DeleteChild()
     if (m_pxChild != NULL) {
         Asura_ClientContainerInstance *const pxToDestroy = m_pxChild;
         m_pxChild = NULL;
-        if (pxToDestroy != NULL) {
-            if (pxToDestroy->GetUniqueID() == -1) {
-                pxToDestroy->SetUniqueID(GetUniqueID());
-            }
+        if (pxToDestroy != NULL && pxToDestroy->GetUniqueID() == -1) {
+            pxToDestroy->SetUniqueID(GetUniqueID());
         }
+
+
         Asura_Container_System::DestroyClientInstance(pxToDestroy);
         RefreshTraversalFlags();
     }
@@ -5149,13 +5149,13 @@ void Asura_ClientContainerInstance_Attachment::TeleportTo(const Asura_Vector_3 &
 // match: 0x00EADE40
 void Asura_ClientContainerInstance_Attachment::Render(unsigned int uOverallRenderFlags, const Asura_ContainerTraversalFlags &xTraversalFlags)
 {
-    if (m_pxParentMeshForMarker == NULL) {
-        if (CanRender() && m_pxChild != NULL) {
-            if (m_pxChild->CanTraverse(xTraversalFlags)) {
-                m_pxChild->Render(uOverallRenderFlags, xTraversalFlags);
-            }
-        }
+    if (m_pxParentMeshForMarker == NULL && CanRender() && m_pxChild != NULL && m_pxChild->CanTraverse(xTraversalFlags)) {
+        m_pxChild->Render(uOverallRenderFlags, xTraversalFlags);
     }
+
+
+
+
 }
 
 
@@ -5462,13 +5462,13 @@ const Asura_ClientContainerInstance *Asura_ClientContainerInstance_Attachment::G
 
 
         return pxParentCollectionSharedMesh;
-    } else {
-        if (m_pxParentMeshForMarker != NULL) {
-
-
-            return m_pxParentMeshForMarker;
-        }
     }
+    else if (m_pxParentMeshForMarker != NULL) {
+
+
+        return m_pxParentMeshForMarker;
+    }
+
 
     return NULL;
 }
@@ -5716,11 +5716,11 @@ private:
 Asura_ClientContainerInstance_PFX::Asura_ClientContainerInstance_PFX(const Asura_Container_PFX &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_uEffectID(0u), m_bTeleport(true)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 // match: 0x00EAF700
@@ -5851,13 +5851,13 @@ void Asura_ClientContainerInstance_PFX::SetStrobe(bool bStrobeOn)
     Asura_ClientContainerInstance::SetStrobe(bStrobeOn);
     if (m_uEffectID != 0u) {
         const Asura_Container_PFX &xContainer = GetContainer();
-        if (xContainer.IsUsingStrobe() && Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
-            Asura_PFX_System::SetEffectInvisibleByAttachment(m_uEffectID, bStrobeOn == false);
+        if (xContainer.IsUsingStrobe()) {
+            if (Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
+                Asura_PFX_System::SetEffectInvisibleByAttachment(m_uEffectID, bStrobeOn == false);
+            }
         }
     }
 }
-
-
 
 
 
@@ -5916,11 +5916,11 @@ void Asura_ClientContainerInstance_PFX::OnEffectFinished()
 // match: 0x00EB0060
 void Asura_ClientContainerInstance_PFX::OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformParent)
 {
-    if (!m_bTeleport) {
-        if (!HasPositionChanged(xPosition, xOrientation)) {
-            return;
-        }
+    if (!m_bTeleport && !HasPositionChanged(xPosition, xOrientation)) {
+        return;
     }
+
+
     if (IsAttachedToMarker()) {
         Asura_PFX_System::SetEffectPosition(m_uEffectID, xPosition, xOrientation, m_bTeleport);
     }
@@ -5941,11 +5941,11 @@ void Asura_ClientContainerInstance_PFX::OnPositionChange(const Asura_Vector_3 &x
 // match: 0x00EB0130
 void Asura_ClientContainerInstance_PFX::OnTick()
 {
-    if (m_uEffectID != 0u) {
-        if (!Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
-            OnEffectFinished();
-        }
+    if (m_uEffectID != 0u && !Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
+        OnEffectFinished();
     }
+
+
 }
 
 
@@ -6245,9 +6245,9 @@ void Asura_ClientContainerInstance_Corona::TeleportTo(const Asura_Vector_3 &xPos
 // match: 0x00EB1960
 void Asura_ClientContainerInstance_Corona::UpdatePosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    if (m_iCoronaHandle == -1) {
-        return;
-    }
+    if (m_iCoronaHandle == -1) return;
+
+
     Asura_Vector_3 xForwards(xOrientation.e13, xOrientation.e23, xOrientation.e33);
     Asura_Corona_System::SetPosition(m_iCoronaHandle, xPosition);
     Asura_Corona_System::SetDirection(m_iCoronaHandle, xForwards);
@@ -6621,9 +6621,9 @@ Asura_ClientContainerInstance_Projector::~Asura_ClientContainerInstance_Projecto
 void Asura_ClientContainerInstance_Projector::SetStrobe(bool bStrobeOn)
 {
     Asura_ClientContainerInstance::SetStrobe(bStrobeOn);
-    if (m_pxProjector == NULL) {
-        return;
-    }
+    if (m_pxProjector == NULL) return;
+
+
     const Asura_Container_Projector_Param &xParam = GetParam();
     if (xParam.IsUsingStrobe()) {
         if (bStrobeOn) {
@@ -6989,11 +6989,11 @@ Asura_ClientContainerInstance_Photon::~Asura_ClientContainerInstance_Photon()
 void Asura_ClientContainerInstance_Photon::SetStrobe(bool bStrobeOn)
 {
     Asura_ClientContainerInstance::SetStrobe(bStrobeOn);
-    if (m_pxPhoton != NULL) {
-        if (GetParam().IsUsingStrobe()) {
-            m_pxPhoton->SetAsActive(bStrobeOn);
-        }
+    if (m_pxPhoton != NULL && GetParam().IsUsingStrobe()) {
+        m_pxPhoton->SetAsActive(bStrobeOn);
     }
+
+
 }
 
 
@@ -7542,9 +7542,9 @@ bool Asura_ClientContainerInstance_GraphColour::GetGraphColour(Asura_Container_G
 bool GetMinMaxValuesFromGraph(const Asura_Graph<Asura_RGBA> &xGraph, Asura_RGBA &xMin, Asura_RGBA &xMax, bool bGetFinalGraphValue)
 {
     const unsigned int uNum = xGraph.GetNumDiscreteSamples();
-    if (uNum == 0) {
-        return false;
-    }
+    if (uNum == 0) return false;
+
+
     const unsigned int uLastVal = uNum - 1;
     xMin = xGraph.GetDiscreteSample(uLastVal);
 
@@ -7652,10 +7652,10 @@ void Asura_ClientContainerInstance_GraphColour::DebugRender(const unsigned int u
 
 // match: 0x00EB72D0
 Asura_ClientContainerInstance_Health::Asura_ClientContainerInstance_Health(const Asura_Container_Health &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
-    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent)
+    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_fHealth(xContainer.GetInitialHealth())
 {
-    m_fHealth = xContainer.GetInitialHealth();
 }
+
 
 
 
@@ -7729,9 +7729,9 @@ float Asura_ClientContainerInstance_Health::GetMaxHealth() const
 // match: 0x00EB78D0
 bool Asura_ClientContainerInstance_Health::HasDamageOverrideChanged(float fOldHealthPercent, float fNewHealthPercent) const
 {
-    if (m_pxParentCollection == NULL) {
-        return false;
-    }
+    if (m_pxParentCollection == NULL) return false;
+
+
     return m_pxParentCollection->HasDamageOverrideChanged(fOldHealthPercent, fNewHealthPercent);
 }
 
@@ -7820,11 +7820,11 @@ void Asura_ClientContainerInstance_Blueprint::DebugRender(const unsigned int uDe
 Asura_ClientContainerInstance_RadialForce::Asura_ClientContainerInstance_RadialForce(const Asura_Container_RadialForce &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 
@@ -7832,13 +7832,13 @@ Asura_ClientContainerInstance_RadialForce::Asura_ClientContainerInstance_RadialF
 void Asura_ClientContainerInstance_RadialForce::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
 {
     BeginInitialisation(pxParentCollection, xData);
-    if (!GetFlag(256u)) {
-        if (Asura_Network::IsServer()) {
-            const Asura_Container_RadialForce &xContainer = GetContainer();
-            const float fDuration = xContainer.GetInitialDelay();
-            RegisterEvent_OnTimerExpired(fDuration, 0x8A547FE);
-        }
+    if (!GetFlag(256u) && Asura_Network::IsServer()) {
+        const Asura_Container_RadialForce &xContainer = GetContainer();
+        const float fDuration = xContainer.GetInitialDelay();
+        RegisterEvent_OnTimerExpired(fDuration, 0x8A547FE);
     }
+
+
     EndInitialisation();
 }
 
@@ -7966,11 +7966,11 @@ void Asura_ClientContainerInstance_RadialForce::DebugRender(const unsigned int u
 Asura_ClientContainerInstance_LinearForce::Asura_ClientContainerInstance_LinearForce(const Asura_Container_LinearForce &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_bVolumesNeedUpdate(true)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 
@@ -7978,13 +7978,13 @@ Asura_ClientContainerInstance_LinearForce::Asura_ClientContainerInstance_LinearF
 void Asura_ClientContainerInstance_LinearForce::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
 {
     BeginInitialisation(pxParentCollection, xData);
-    if (!GetFlag(256u)) {
-        if (Asura_Network::IsServer()) {
-            const Asura_Container_LinearForce &xContainer = GetContainer();
-            const float fDuration = xContainer.GetInitialDelay();
-            RegisterEvent_OnTimerExpired(fDuration, 0x666307F6);
-        }
+    if (!GetFlag(256u) && Asura_Network::IsServer()) {
+        const Asura_Container_LinearForce &xContainer = GetContainer();
+        const float fDuration = xContainer.GetInitialDelay();
+        RegisterEvent_OnTimerExpired(fDuration, 0x666307F6);
     }
+
+
     EndInitialisation();
 }
 
@@ -8031,54 +8031,90 @@ void Asura_ClientContainerInstance_LinearForce::OnPositionChange(const Asura_Vec
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
 // match: 0x00EB8AE0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations; 84/84 lines exact, only temp layout left)
 void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned int uContextHash) {
-    switch (uContextHash) {
-        case 0x666307F6: {
-            if (IsEnabled()) {
+    switch (uContextHash)
+    {
+    case 0x666307F6:
+        {
+            if (IsEnabled())
+            {
                 const Asura_Container_LinearForce &xContainer = GetContainer();
-                if (xContainer.GetRepeatInterval() <= 0.0f) {
+
+                if (xContainer.GetRepeatInterval() <= 0.0f)
+                {
                     DisableInstance();
-                } else {
+                }
+                else
+                {
                     const float fDuration = xContainer.GetRepeatInterval();
+
                     RegisterEvent_OnTimerExpired(fDuration, 0x666307F6);
                 }
-                if (xContainer.ShouldApplyToThisEntity() || xContainer.ShouldApplyToOtherEntities()) {
+
+                if (xContainer.ShouldApplyToThisEntity() || xContainer.ShouldApplyToOtherEntities())
+                {
+
                     const unsigned int uBlueprintHash = xContainer.GetBlueprintHash();
+
                     ApplyForceMsg_ImpulseData xImpulseData;
                     xImpulseData.FillFromBlueprint(uBlueprintHash);
+
                     bool bUsingVolumes = xContainer.GetUsingVolumeGroup();
-                    if (bUsingVolumes && m_bVolumesNeedUpdate) {
+
+
+                    if (bUsingVolumes && m_bVolumesNeedUpdate)
+                    {
                         m_xAbsoluteVolumeGroup.Clear();
                         m_xAbsoluteVolumeGroup.Copy(&xContainer.GetVolumeGroup());
                         m_xAbsoluteVolumeGroup.RotateVolumesAbout(Asura_Maths::ZeroVector3, m_xCachedOrientation);
                         m_xAbsoluteVolumeGroup.DisplaceVolumes(m_xCachedPosition);
                     }
                     m_bVolumesNeedUpdate = false;
+
                     float fSphereRadius = xContainer.GetSphereRadius();
+
+
                     Asura_Vector_3 xForward(m_xCachedOrientation.e13, m_xCachedOrientation.e23, m_xCachedOrientation.e33);
                     Asura_Bounding_Box xTestAABB;
-                    if (bUsingVolumes) {
+                    if (bUsingVolumes)
+                    {
                         m_xAbsoluteVolumeGroup.GetEncompassingAABB(xTestAABB);
-                    } else {
+                    }
+                    else
+                    {
                         xTestAABB.SetToPoint(m_xCachedPosition);
                         xTestAABB.Grow(fSphereRadius);
                     }
+
                     Asura_Physics_Broadphase_Query xQuery;
+
                     xQuery.MakeQuery(xTestAABB, false, false, true, true);
-                    for (const Asura_Physics_Broadphase_Entry *pxEntry = xQuery.GetFirstEntry(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry()) {
+
+
+                    for (const Asura_Physics_Broadphase_Entry *pxEntry = xQuery.GetFirstEntry(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry())
+                    {
                         Asura_Physics_RigidBodyInstance *pxBody = pxEntry->GetInstance();
+
+
                         unsigned int uBodyGuid = pxBody->GetAssociatedEntityGuid();
-                        if (!xContainer.ShouldApplyToThisEntity() && uBodyGuid == GetOwnerGuid()) {
+                        if (!xContainer.ShouldApplyToThisEntity() && uBodyGuid == GetOwnerGuid())
+                        {
                             continue;
                         }
-                        if (!xContainer.ShouldApplyToOtherEntities() && uBodyGuid != GetOwnerGuid()) {
+
+                        if (!xContainer.ShouldApplyToOtherEntities() && uBodyGuid != GetOwnerGuid())
+                        {
                             continue;
                         }
-                        if (bUsingVolumes) {
+
+
+
+
+                        if (bUsingVolumes)
+                        {
                             Asura_OBB xBodyOBB(pxBody->GetHalfExtents(), pxBody->GetCollisionMeshCentre(), pxBody->GetOrientation());
-                            Asura_VolumeGroup xAABBVolumeGroup;
-                            xAABBVolumeGroup.Copy(&m_xAbsoluteVolumeGroup);
+                            Asura_VolumeGroup xAABBVolumeGroup; xAABBVolumeGroup.Copy(&m_xAbsoluteVolumeGroup);
                             xAABBVolumeGroup.DisplaceVolumes(Asura_Vector_3(-xBodyOBB.GetCentre()));
                             Asura_Matrix_3x3 xTranposeOri;
                             xBodyOBB.GetOrientation().ToMat3(xTranposeOri);
@@ -8087,37 +8123,64 @@ void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned in
                             Asura_Bounding_Box xBodyAABB;
                             xBodyAABB.Zero();
                             xBodyAABB.Set(Asura_Vector_3(xBodyOBB.GetHalfExtents()));
-                            if (!xAABBVolumeGroup.Overlaps(xBodyAABB)) {
+                            if (!xAABBVolumeGroup.Overlaps(xBodyAABB))
+                            {
                                 continue;
                             }
-                        } else if ((Asura_Vector_3(pxBody->GetCollisionMeshCentre()) - m_xCachedPosition).MagnitudeSquared() > fSphereRadius * fSphereRadius) {
-                            continue;
                         }
+                        else
+                        {
+                            if ((Asura_Vector_3(pxBody->GetCollisionMeshCentre()) - m_xCachedPosition).MagnitudeSquared() > fSphereRadius * fSphereRadius)
+                            {
+                                continue;
+                            }
+                        }
+
+
                         Asura_ServerEntity_Container *pxContainer = Asura_ServerEntity_Container::FindEntity(uBodyGuid, true);
-                        if (pxContainer != NULL) {
+                        if (pxContainer != NULL)
+                        {
+
                             ApplyLinearImpulseToContainer(xImpulseData, xForward, pxContainer, pxBody);
                             continue;
                         }
+
                         Asura_ServerEntity_PhysicalObject *pxPhysObject = Asura_ServerEntity_PhysicalObject::FindEntity(uBodyGuid);
-                        if (pxPhysObject != NULL) {
+                        if (pxPhysObject != NULL)
+                        {
                             ApplyLinearImpulseToObject(xImpulseData, xForward, pxPhysObject, pxBody);
                         }
                     }
+
+
                     Asura_Ragdoll_Broadphase_Query xRagdollQuery;
                     xRagdollQuery.MakeQuery(xTestAABB);
-                    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Physics_Ragdoll *> > xIter = xRagdollQuery.GetIterator(); xIter.IsIterating(); xIter.Next()) {
+                    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Physics_Ragdoll *> > xIter = xRagdollQuery.GetIterator(); xIter.IsIterating(); xIter.Next())
+                    {
                         Asura_Physics_Ragdoll *pxRagdoll = xIter.GetData();
-                        if (pxRagdoll == NULL) {
+                        if (pxRagdoll == NULL)
+                        {
                             continue;
                         }
+
+
                         const Asura_Bounding_Box &xRagdollAABB = pxRagdoll->GetBoundingBox();
-                        if (bUsingVolumes) {
-                            if (!m_xAbsoluteVolumeGroup.Overlaps(xRagdollAABB)) {
+                        if (bUsingVolumes)
+                        {
+                            if (!m_xAbsoluteVolumeGroup.Overlaps(xRagdollAABB))
+                            {
                                 continue;
                             }
-                        } else if (!xRagdollAABB.IntersectsSphere(m_xCachedPosition, fSphereRadius)) {
-                            continue;
                         }
+                        else
+                        {
+
+                            if (!xRagdollAABB.IntersectsSphere(m_xCachedPosition, fSphereRadius))
+                            {
+                                continue;
+                            }
+                        }
+
                         Asura_Vector_3 xRagdollPosition;
                         pxRagdoll->GetRenderingPosition(xRagdollPosition);
                         Asura_Vector_3 xDirectionToCOM = Asura_Vector_3(xRagdollPosition) - m_xCachedPosition;
@@ -8128,78 +8191,15 @@ void Asura_ClientContainerInstance_LinearForce::OnTimerExpired(const unsigned in
                 }
             }
         } break;
-        default: {
+
+
+    default:
+        {
             Asura_ClientContainerInstance::OnTimerExpired(uContextHash);
         } break;
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -8504,14 +8504,14 @@ void Asura_ClientContainerInstance_TwoBodyConstraint::InitialiseConstraint(const
 // match: 0x00EBADA0
 void Asura_ClientContainerInstance_TwoBodyConstraint::CopyDataFromServerInstance(Asura_Physics_Constraint_TwoBody *pxConstraint)
 {
-    if (pxConstraint == NULL) {
+    if (pxConstraint == NULL) return;
 
-        return;
-    }
     const Asura_ServerEntity_Container *pxServerEntity = Asura_ServerEntity_Container::FindEntity(GetOwnerGuid(), true);
-    if (pxServerEntity == NULL) {
-        return;
-    }
+    if (pxServerEntity == NULL) return;
+
+
+
+
 
     const Asura_ServerContainerInstance *pxServerInstance = pxServerEntity->FindFromUniqueID(GetUniqueID());
 
@@ -8645,11 +8645,11 @@ void Asura_ClientContainerInstance_WaypointBlocker::Initialise(Asura_ClientConta
 // match: 0x00EBB7C0
 void Asura_ClientContainerInstance_WaypointBlocker::TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    if (!m_bVolumesNeedUpdate) {
-        if (HasPositionChanged(xPosition, xOrientation)) {
-            m_bVolumesNeedUpdate = true;
-        }
+    if (!m_bVolumesNeedUpdate && HasPositionChanged(xPosition, xOrientation)) {
+        m_bVolumesNeedUpdate = true;
     }
+
+
     Asura_ClientContainerInstance::TeleportAndInitialise(xPosition, xOrientation);
 }
 
@@ -8658,11 +8658,11 @@ void Asura_ClientContainerInstance_WaypointBlocker::TeleportAndInitialise(const 
 // match: 0x00EBB850
 void Asura_ClientContainerInstance_WaypointBlocker::TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    if (!m_bVolumesNeedUpdate) {
-        if (HasPositionChanged(xPosition, xOrientation)) {
-            m_bVolumesNeedUpdate = true;
-        }
+    if (!m_bVolumesNeedUpdate && HasPositionChanged(xPosition, xOrientation)) {
+        m_bVolumesNeedUpdate = true;
     }
+
+
     Asura_ClientContainerInstance::TeleportTo(xPosition, xOrientation);
 }
 
@@ -8672,11 +8672,11 @@ void Asura_ClientContainerInstance_WaypointBlocker::TeleportTo(const Asura_Vecto
 // match: 0x00EBB8E0
 void Asura_ClientContainerInstance_WaypointBlocker::OnPositionChange(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformParent)
 {
-    if (!m_bVolumesNeedUpdate) {
-        if (HasPositionChanged(xPosition, xOrientation)) {
-            m_bVolumesNeedUpdate = true;
-        }
+    if (!m_bVolumesNeedUpdate && HasPositionChanged(xPosition, xOrientation)) {
+        m_bVolumesNeedUpdate = true;
     }
+
+
     Asura_ClientContainerInstance::OnPositionChange(xPosition, xOrientation, bInformParent);
 }
 
@@ -8942,9 +8942,9 @@ void Asura_ContainerInterface_ClientInstance::HandleEvents(Asura_EventContextCol
 // match: 0x00EBC720
 void Asura_ContainerInterface_ClientInstance::InitialiseEventContext()
 {
-    if (m_pxEventContext != NULL) {
+    if (m_pxEventContext != NULL && m_pxEventContext->IsEmpty()) {
 
-        if (m_pxEventContext->IsEmpty() && m_pxClientEntity != NULL) {
+        if (m_pxClientEntity != NULL) {
 
             m_pxClientEntity->InitialiseEventContext();
         }

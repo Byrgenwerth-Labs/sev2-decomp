@@ -361,24 +361,24 @@ bool Asura_Animation_IK_Chain::GetBoneDataFromAnim(const Asura_Animation &xAnim,
 
 
 // match: 0x00BCF220
-// stop: temp layout: $T wrap shifts temporary slots (-0x380/-0x360 vs -0x330/-0x310)
+// stop: temp layout ($T wrap, 15 slots) and relocation CRC ($LN base +1: $LN21..$LN31 -> $LN22..$LN32); line table exact (49/49), no other build has code in L429..431/L433..436 gaps
 bool Asura_Animation_IK_Chain::PushBoneDataToAnim(const Asura_Animation &xAnim, Asura_Hierarchy_Tween &xTweenStore, const float fSolverLerp)
 {
-    if (IsActive()) {
-
-        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
-
+    if (IsActive())
+    {
+        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink())
+        {
 
             {
                 Asura_AVector3 xPos = pxLink->GetPosition();
-                if (g_bRenderDebugInfo) {
-
+                if (g_bRenderDebugInfo)
+                {
                     Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.0f, 0.0f, 0.03f), xPos + Asura_AVector3(0.0f, 0.0f, 0.03f), 0xFF800080);
                     Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.0f, 0.03f, 0.0f), xPos + Asura_AVector3(0.0f, 0.03f, 0.0f), 0xFF800080);
                     Asura_DebugLineRender::AddLine(xPos - Asura_AVector3(0.03f, 0.0f, 0.0f), xPos + Asura_AVector3(0.03f, 0.0f, 0.0f), 0xFF800080);
 
-                    if (pxLink->GetPrevLink()) {
-
+                    if (pxLink->GetPrevLink())
+                    {
                         Asura_DebugLineRender::AddLine(xPos, pxLink->GetPrevLink()->GetPosition(), 0xFF800080);
                     }
                 }
@@ -390,28 +390,28 @@ bool Asura_Animation_IK_Chain::PushBoneDataToAnim(const Asura_Animation &xAnim, 
             Asura_Quat xInvOldQuat = xBoneQuat;
             xInvOldQuat.Invert();
             Asura_Quat xNewQuat;
-            if (!xTweenStore.IsPositionDataInWorldspace()) {
-
-                if (pxLink->GetPrevLink()) {
-
+            if (!xTweenStore.IsPositionDataInWorldspace())
+            {
+                if (pxLink->GetPrevLink())
+                {
                     xNewQuat = pxLink->GetPrevLink()->GetQuat();
-
-                } else {
-
+                }
+                else
+                {
                     xNewQuat = m_xChainOri;
                 }
                 xNewQuat.Invert();
                 xNewQuat = xNewQuat * pxLink->GetQuat();
-
-            } else {
-
+            }
+            else
+            {
                 xNewQuat = pxLink->GetQuat();
             }
             xBoneQuat.Slerp(xNewQuat, GetCurrentLerp() * fSolverLerp);
             xTweenStore.GetBoneData(pxLink->GetBoneID()).SetOrientation(xBoneQuat);
             int iTwistBoneID = pxLink->GetTwistBoneID();
-            if (iTwistBoneID != -1) {
-
+            if (iTwistBoneID != -1)
+            {
                 Asura_Quat xTwistBoneQuat;
                 xTweenStore.GetBoneData(iTwistBoneID).GetOrientation(xTwistBoneQuat);
                 xTwistBoneQuat = xBoneQuat * xInvOldQuat * xTwistBoneQuat;
@@ -419,8 +419,8 @@ bool Asura_Animation_IK_Chain::PushBoneDataToAnim(const Asura_Animation &xAnim, 
             }
 
 
-            if (g_bRenderDebugInfo) {
-
+            if (g_bRenderDebugInfo)
+            {
                 Asura_Vector_3 xPos;
                 Asura_Vector_3 xTwistPos;
                 Asura_Matrix_3x3 xOri;
@@ -429,26 +429,26 @@ bool Asura_Animation_IK_Chain::PushBoneDataToAnim(const Asura_Animation &xAnim, 
 
 
 
-                if (pxLink->GetTwistBoneID() != -1) {
+                if (pxLink->GetTwistBoneID() != -1) xAnim.GetBoneLocation(pxLink->GetTwistBoneID(), &xTwistPos, &xTwistOri, true);
 
-                    xAnim.GetBoneLocation(pxLink->GetTwistBoneID(), &xTwistPos, &xTwistOri, true);
-                }
+
+
             }
 
         }
 
         bool bOK = true;
-        for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChildChain; pxChain != NULL; pxChain = pxChain->m_pxNextChain) {
-
-            if (!pxChain->PushBoneDataToAnim(xAnim, xTweenStore, fSolverLerp)) {
-
+        for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChildChain; pxChain != NULL; pxChain = pxChain->m_pxNextChain)
+        {
+            if (!pxChain->PushBoneDataToAnim(xAnim, xTweenStore, fSolverLerp))
+            {
                 bOK = false;
             }
         }
         return bOK;
-
-    } else {
-
+    }
+    else
+    {
         return false;
     }
 }
@@ -473,22 +473,26 @@ void Asura_Animation_IK_Chain::SetTargetLerp(float fLerp, bool bNow)
     }
 }
 // match: 0x00BCFEE0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: temp layout only ($T id mod 1024; same relocations, line table exact 28/28)
 void Asura_Animation_IK_Chain::MoveEverything(const Asura_AVector3 &xPosDelta, const Asura_Quat &xRotQuat, const Asura_AVector3 &xRotCentre)
 {
-    if (xRotQuat.ApproximatelyEquals(Asura_Maths::IdentityQuat, 0.01f)) {
+    if (xRotQuat.ApproximatelyEquals(Asura_Maths::IdentityQuat, 0.01f))
+    {
         m_xAnimPosition += xPosDelta;
-        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
+        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink())
+        {
             pxLink->SetPosition(pxLink->GetPosition() + xPosDelta, false);
             pxLink->SetAnimPosition(pxLink->GetAnimPosition() + xPosDelta);
         }
-    } else {
+    }
+    else
+    {
         m_xChainOri = xRotQuat * m_xChainOri;
         m_xAnimPosition += xPosDelta - xRotCentre;
         m_xAnimPosition = xRotQuat.RotateVector(m_xAnimPosition);
         m_xAnimPosition += xRotCentre;
-
-        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
+        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink())
+        {
             Asura_AVector3 xNewPos = pxLink->GetPosition() + xPosDelta - xRotCentre;
             xNewPos = xRotQuat.RotateVector(xNewPos);
             xNewPos += xRotCentre;
@@ -502,20 +506,16 @@ void Asura_Animation_IK_Chain::MoveEverything(const Asura_AVector3 &xPosDelta, c
             pxLink->SetAnimQuat(xRotQuat * pxLink->GetAnimQuat());
         }
     }
-
     SetNeedsTargetUpdate();
 
-    for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChildChain; pxChain != NULL; pxChain = pxChain->m_pxNextChain) {
+    for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChildChain; pxChain != NULL; pxChain = pxChain->m_pxNextChain)
+    {
         pxChain->MoveEverything(xPosDelta, xRotQuat, xRotCentre);
     }
 }
-
-
-
 // match: 0x00BD0450
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_Animation_IK_Chain::SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestPose)
-{
+void Asura_Animation_IK_Chain::SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestPose) {
     ASURA_ASSERT(pxRestPose != NULL, "No rest pose");
     if (pxRestPose != NULL) {
         Asura_AVector3 xBendAxis;
@@ -742,7 +742,7 @@ bool Asura_Animation_IK_Chain::SolveChildChains()
     return bOK;
 }
 // match: 0x00BD16D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe); also relocation CRC: ucIgnore scope 60, ours 54, and two $LN labels short, no line entry shows whose
+// stop: VC9 -ZI temp layout ($T wrap, 39 slots); also relocation CRC: ucIgnore scope 60 vs ours 54 (+6) and $LN base +2; 95/95 line entries 1:1, 0 &&/||/?:, all ifs braced, 0 raw logs, and remastered/avp/rw builds show same 90- and 73-line gaps with no executable code
 bool Asura_Animation_IK_Chain::SolveChain()
 {
     if (m_uNumLinks == 3) {

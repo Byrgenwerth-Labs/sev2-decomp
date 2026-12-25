@@ -20,9 +20,12 @@ public:
     {
         const T &xData1 = *static_cast<const T *>(pData1);
         const T &xData2 = *static_cast<const T *>(pData2);
-
-        if (xData1 < xData2) return -1;
-        if (xData1 > xData2) return 1;
+        if (xData1 < xData2) {
+            return -1;
+        }
+        if (xData1 > xData2) {
+            return 1;
+        }
         return 0;
     }
     // match: 0x00CD9530
@@ -55,7 +58,6 @@ public:
         const char *szTwo = *static_cast<const char *const *>(p2);
         return stricmp(szOne, szTwo);
     }
-
     // match: 0x00CD9450
     static int SortStringsCaseSensitive(const void *p1, const void *p2)
     {
@@ -76,7 +78,6 @@ public:
     static int SortAscendingUint(const void *pData1, const void *pData2);
     static int SortDescendingUint(const void *pData1, const void *pData2);
 };
-
 template <> int Asura_SortAndSearch::SortAscending<int>(const void *pData1, const void *pData2);
 template <> int Asura_SortAndSearch::SortDescending<int>(const void *pData1, const void *pData2);
 template <> int Asura_SortAndSearch::SortAscending<float>(const void *pData1, const void *pData2);
@@ -125,7 +126,6 @@ private:
     /* 0x0024 */ Asura_Collection_HashTable<Asura_ConstReferenceWrapper<T1>, AStarNode *, ConversionNodeHashFunctor> m_xNodeCollection;
     static Asura_ResizingMempool s_xAStarNodeMempool;
 };
-
 // guess: Asura_SortAndSearch_HashIDUnitTestClass: out-of-line functions in Asura_SortAndSearch.cpp (2)
 // pdbx: 0x211F4, 4 bytes
 class Asura_SortAndSearch_HashIDUnitTestClass {

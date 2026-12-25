@@ -1122,7 +1122,7 @@ void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xCl
 
 
 // match: 0x0170FF20
-// stop: temp layout, [ebp-X] displacements only: matches with 720, 790 or 840 more $T ids inside the function (0, 600, 900 do not); no start offset can match; what took the ids is not known
+// stop: VC9 -ZI two-phase temp layout only (no intra-function symbol gap): 2 parse temps (mod 607, 816) vs 27 lowering temps (mod 566..607) have 0 one-phase (dp==dl) solutions but 132,431 two-phase solutions (dl-dp mod 1024 in +42..+208, verified 29/29 $T + frame 0x678 + tv spills exact with +100 symbols after function); reloc CRC exact, 231/231 lines, Airlock template order exact
 void Sniper2_Actor_InputHandler::UpdateMovementInput(Sniper2_ClientEntity_Actor &xClient)
 {
     m_bRunningAtWall = 0;

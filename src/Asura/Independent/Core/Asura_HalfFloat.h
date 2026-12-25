@@ -149,13 +149,13 @@ inline Asura_HalfFloat::~Asura_HalfFloat() {}
 
 
 // match: 0x0135CD00
-inline Asura_HalfFloat &Asura_HalfFloat::operator=(const float fValue)
-{
-    uUIntFloat xUnion;
-    xUnion.f = fValue;
-    m_usBits = FloatToHalf(xUnion.u);
-    return *this;
-}
+inline Asura_HalfFloat &Asura_HalfFloat::operator=(const float fValue) { uUIntFloat xUnion; xUnion.f = fValue; m_usBits = FloatToHalf(xUnion.u); return *this; }
+
+
+
+
+
+
 
 
 

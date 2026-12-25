@@ -134,14 +134,14 @@ Asura_Cutscene_Event::Asura_Cutscene_Event(int iEventType, Asura_Cutscene *pxCut
 
 
 // match: 0x00D3A4D0
-// stop: temp layout: $T wrap shifts 30 new-temporary slots (-0x23c vs -0x11c)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout, 31 slots; lines and __LINE__ offsets exact)
 Asura_Cutscene_Event *Asura_Cutscene_Event::AllocateEvent(int iEventType, Asura_Cutscene *pxCutscene)
 {
-    // pdbx: partial lift (31 of 691 instructions unrecognised)
-    Asura_Cutscene_Event *pxEvent;
-    pxEvent = Asura_Cutscene_Event::Project_AllocateEvent(iEventType, pxCutscene);
+    Asura_Cutscene_Event *pxEvent = Asura_Cutscene_Event::Project_AllocateEvent(iEventType, pxCutscene);
     if (pxEvent == NULL) {
+
         switch (iEventType) {
+
         case ACET_AnimationChange:
             pxEvent = new Asura_Cutscene_Event_AnimationChange(pxCutscene);
             break;
@@ -243,6 +243,8 @@ Asura_Cutscene_Event *Asura_Cutscene_Event::AllocateEvent(int iEventType, Asura_
             pxEvent = new Asura_Cutscene_Event_HDRSettings(pxCutscene);
             break;
 
+
+
         case ACET_FacialAnimation:
             pxEvent = new Asura_Cutscene_Event_FacialAnimation(pxCutscene);
             break;
@@ -271,16 +273,14 @@ Asura_Cutscene_Event *Asura_Cutscene_Event::AllocateEvent(int iEventType, Asura_
             break;
 
 
+
         default:
             ASURA_ASSERT(0, "Unknown event type");
             break;
         }
     }
-
     return pxEvent;
 }
-
-
 // match: 0x00D3B500
 void Asura_Cutscene_Event::Initialise()
 {

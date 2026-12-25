@@ -405,7 +405,7 @@ void Asura_TiledTextureManagement::SetResetGroup(unsigned int uHash, unsigned in
 
 
 // match: 0x00CF10A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations; 0 structural line diffs, only temp layout left)
 int Asura_TiledTextureManagement::MakeTileIDList(unsigned int *puContainer, const int iSize)
 {
     int iID = 0;
@@ -440,6 +440,7 @@ int Asura_TiledTextureManagement::MakeTileIDList(unsigned int *puContainer, cons
                 xTextureBuckets.Insert(pxTile->m_uTextureHashID, pxTileInfo);
             }
         }
+
         xIter.Next();
     }
 
@@ -450,8 +451,7 @@ int Asura_TiledTextureManagement::MakeTileIDList(unsigned int *puContainer, cons
         for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > xGroupIter = pxTileInfo->xTileHashIDList.BeginIteration(); xGroupIter.IsIterating(); xGroupIter.Next()) {
             const unsigned int uTileHashID = xGroupIter.GetData();
             if (iID < iSize) {
-                puContainer[iID] = uTileHashID;
-                iID++;
+                puContainer[iID++] = uTileHashID;
             }
         }
         delete pxTileInfo;
@@ -471,9 +471,9 @@ void Asura_TiledTextureManagement::WriteResetGroupReport(unsigned int uGroup, As
         if (pxTile != NULL && pxTile->m_bInUse && pxTile->m_uResetGroup == uGroup) {
             Asura_PrintfToBfr(szLogBuffer, "TiledTexture:\t(0x%08x)\t%s\n", uLOGBUFFERSIZE, true, pxTile->m_uTileHashID, pxTile->m_xNameOfTextureUsed.GetString());
             xLog << szLogBuffer;
-            if (bFirst) {
-                bFirst = false;
-            }
+            if (bFirst) bFirst = false;
+
+
         }
     }
     if (bFirst) {
@@ -551,11 +551,11 @@ void Asura_TiledTextureManagement::DeleteTileInternal(Asura_Iterator_HashTable<A
     if (xIter.IsValid()) {
         Asura_InternalTiledTextureInfo *pxTile = xIter.GetData();
         pxTile->m_bInUse = false;
-        if (bDestroyUnusedTextures) {
-            if (!IsTextureUsedByAnyTile(pxTile->m_iIndexOfTextureUsed)) {
-                Asura_Texture_Management::DestroyTexture(pxTile->m_iIndexOfTextureUsed);
-            }
+        if (bDestroyUnusedTextures && !IsTextureUsedByAnyTile(pxTile->m_iIndexOfTextureUsed)) {
+            Asura_Texture_Management::DestroyTexture(pxTile->m_iIndexOfTextureUsed);
         }
+
+
         g_xTiles.Erase(xIter);
         delete pxTile;
     }

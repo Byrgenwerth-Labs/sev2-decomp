@@ -33,7 +33,7 @@ Sniper2_Move_MoveWithTargetPosAndOri::Sniper2_Move_MoveWithTargetPosAndOri(Asura
 
 
 // match: 0x015ACA10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count; $LN base -1 (match.exe: temp layout, 6 slots; reloc CRC differs)
+// stop: VC9 -ZI temp layout ($T id mod 1024, 6 slots) only; relocation CRC exact after merging nested if into && per line table (+0x03DD)
 bool Sniper2_Move_MoveWithTargetPosAndOri::Start(const Asura_Msg_Move *pxStartMsg)
 {
     const Sniper2_Msg_AIMoveStart_WithTargetPosAndOri *pxMsg = static_cast<const Sniper2_Msg_AIMoveStart_WithTargetPosAndOri *>(pxStartMsg);
@@ -79,22 +79,22 @@ bool Sniper2_Move_MoveWithTargetPosAndOri::Start(const Asura_Msg_Move *pxStartMs
         m_pxSniper2PositionInterpolation->SetDuration(fInterpolationDuration);
         m_pxSniper2PositionInterpolation->SetFinal(pxMsg->GetTargetPosition());
         m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(pxMsg->GetPosMovementType());
-        if (xActor.IsPlayer()) {
-
-            if (!GetAnimHash()) {
-                Asura_AVector3 xMove = m_pxSniper2PositionInterpolation->GetFinal() - m_pxSniper2PositionInterpolation->GetInitial();
-                float fTime = xMove.Magnitude();
-
-                if (xActor.IsStandUp()) {
-
-                    fTime /= dbg_fStandSpeed;
-                } else {
-                    fTime /= dbg_fCrouchSpeed;
-                }
-
-                m_pxSniper2PositionInterpolation->SetDuration(fTime);
+        if (xActor.IsPlayer() && !GetAnimHash())
+        {
+            Asura_AVector3 xMove = m_pxSniper2PositionInterpolation->GetFinal() - m_pxSniper2PositionInterpolation->GetInitial();
+            float fTime = xMove.Magnitude();
+            if (xActor.IsStandUp())
+            {
+                fTime /= dbg_fStandSpeed;
             }
+            else
+            {
+                fTime /= dbg_fCrouchSpeed;
+            }
+
+            m_pxSniper2PositionInterpolation->SetDuration(fTime);
         }
+
         SetLoopAtEnd(pxMsg->GetIsLooped());
     }
 

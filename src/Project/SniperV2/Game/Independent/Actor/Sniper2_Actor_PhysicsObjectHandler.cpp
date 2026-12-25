@@ -593,42 +593,74 @@ bool Sniper2_Actor_PhysicsObjectHandler::AdjustVelocityToFloor(const float fTime
 
 
 // match: 0x0173AF70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: temp layout only ($T id mod 1024; same relocations, line table exact 46/46)
 bool Sniper2_Actor_PhysicsObjectHandler::CanMoveWithoutIntersectingLocalPlayer(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, bool bApplyImpulseToLocalPlayer) const
 {
-    if (m_pxPhysicsObject == NULL) {
+    if (m_pxPhysicsObject == NULL)
+    {
         return true;
     }
+
     const Asura_Collision_Object *pxCollision = m_pxPhysicsObject->GetCollisionObject();
-    if (pxCollision == NULL) {
+    if (pxCollision == NULL)
+    {
         return true;
     }
+
     const Sniper2_Player *pxPlayer = Sniper2_Game_Core::GetPlayer();
-    if (pxPlayer == NULL) {
+    if (pxPlayer == NULL)
+    {
         return true;
     }
+
     const unsigned int uPuppetGuid = pxPlayer->GetPuppetGuid();
+
     const bool bIsThisOBB = (m_pxPhysicsObject->GetCollisionProxy() == Asura_Physics_Object::COLLISION_PROXY_OBB);
     Asura_Bounding_Box xAABB = pxCollision->GetBoundingBox();
     Asura_OBB xThisOBB(xAABB, Asura_AVector3(xPosition), Asura_AMatrix3x3(xOrientation));
     xAABB.Displace(xPosition);
+
+
+
+
+
+
+
+
+
+
+
     Asura_Physics_Broadphase_Query xQuery;
     xQuery.MakeQuery(xAABB, false, false, true, false);
-    for (const Asura_Physics_Broadphase_Entry *pxEntry = xQuery.GetFirstEntry(); pxEntry != NULL; pxEntry = pxEntry->GetNextEntry()) {
+
+    for (const Asura_Physics_Broadphase_Entry *pxEntry = xQuery.GetFirstEntry();
+         pxEntry != NULL;
+         pxEntry = pxEntry->GetNextEntry())
+    {
         Asura_Physics_RigidBodyInstance *pxRigidBody = pxEntry->GetInstance();
-        if (pxRigidBody == NULL || pxRigidBody->GetAssociatedEntityGuid() != uPuppetGuid) {
+
+        if (pxRigidBody == NULL || pxRigidBody->GetAssociatedEntityGuid() != uPuppetGuid)
+        {
             continue;
         }
-        if (pxRigidBody->GetHandleToIgnore() == m_pxPhysicsObject->GetHandle()) {
+
+        if (pxRigidBody->GetHandleToIgnore() == m_pxPhysicsObject->GetHandle())
+        {
             continue;
         }
-        if (m_pxPhysicsObject->GetHandleToIgnore() == pxRigidBody->GetHandle()) {
+
+        if (m_pxPhysicsObject->GetHandleToIgnore() == pxRigidBody->GetHandle())
+        {
             continue;
         }
-        if ((pxRigidBody->GetCollisionGroups() & m_pxPhysicsObject->GetCollisionGroupsToCollideWith()) == 0) {
+
+        if ((pxRigidBody->GetCollisionGroups() & m_pxPhysicsObject->GetCollisionGroupsToCollideWith()) == 0)
+        {
             continue;
         }
-        if ((m_pxPhysicsObject->GetCollisionGroups() & pxRigidBody->GetCollisionGroupsToCollideWith()) == 0) {
+
+        if ((m_pxPhysicsObject->GetCollisionGroups() & pxRigidBody->GetCollisionGroupsToCollideWith()) == 0)
+        {
             continue;
         }
 
@@ -636,89 +668,57 @@ bool Sniper2_Actor_PhysicsObjectHandler::CanMoveWithoutIntersectingLocalPlayer(c
         const Asura_AVector3 &xCentre = pxRigidBody->GetCentreOfMass();
         Asura_OBB xPlayerOBB(pxRigidBody->GetHalfExtents(), xCentre, pxRigidBody->GetOrientation());
 
+
+
+
+
+
+
+
+
         float fDistance = 0.0f;
         float fMinDistance = 1.0f;
         Asura_AVector3 xDirection;
         xDirection.Zero();
         bool bIntersect = false;
 
-        if (!bIsPlayerOBB && !bIsThisOBB) {
+        if (!bIsPlayerOBB && !bIsThisOBB)
+        {
+
+
             bIntersect = DoesIntersectCylinderCylinder(xThisOBB, xPlayerOBB, xDirection, fDistance, fMinDistance);
-        } else {
+        }
+        else
+        {
+
             bIntersect = DoesIntersectOBBOBB(xThisOBB, xPlayerOBB, xDirection, fDistance, fMinDistance);
         }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         return !bIntersect;
     }
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

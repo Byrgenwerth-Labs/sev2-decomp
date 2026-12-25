@@ -1151,8 +1151,8 @@ void Asura_UnitTest_Collection<CollectionType, KeyType>::TestSerialisation(Colle
         }
 
         ASURA_UNITTEST_CHECK(xIterator.IsDone() == xNewIterator.IsDone());
-
-    } else {
+    }
+    else {
 
         Asura_String axDataWritten[g_uTotalNumbers];
         Asura_String axDataRead[g_uTotalNumbers];

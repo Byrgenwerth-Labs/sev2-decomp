@@ -52,9 +52,9 @@ Asura_ServerEntity_MultiDamageVolume::Asura_ServerEntity_MultiDamageVolume(unsig
     s_xList.AddToList(this, true);
 }
 // match: 0x00E84130
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_ServerEntity_MultiDamageVolume::Asura_ServerEntity_MultiDamageVolume(unsigned short usClassification, Asura_Bounding_Box &xBox, bool bInitiallyActive)
-    : PARENT(usClassification, bInitiallyActive) {
+    : PARENT(usClassification, bInitiallyActive)
+{
     m_iListFlags = 0;
 
     m_pxVolumeGroup = new Asura_VolumeGroup;

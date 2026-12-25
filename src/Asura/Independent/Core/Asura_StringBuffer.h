@@ -483,8 +483,7 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BU
     Asura_StringBuffer<BUFFER_SIZE> xWorkspace;
     xWorkspace = *this;
     int i = xWorkspace.GetLength();
-    for (; xWorkspace[i] != '.' && i != 0; --i) {
-    }
+    for (; xWorkspace[i] != '.' && i != 0; --i);
     if (xWorkspace[i] == '.') {
         xWorkspace[i] = '\0';
         if (pxExtension != NULL) {
@@ -494,8 +493,7 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BU
         pxExtension->MakeBlank();
     }
     i = xWorkspace.GetLength();
-    for (; xWorkspace[i] != '\\' && xWorkspace[i] != '/' && i != 0; --i) {
-    }
+    for (; xWorkspace[i] != '\\' && xWorkspace[i] != '/' && i != 0; --i);
     if (pxFilename != NULL) {
         if (i == 0 && xWorkspace[i] != '\\' && xWorkspace[i] != '/') {
             *pxFilename = &xWorkspace[0];
@@ -511,6 +509,8 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BU
     }
     return true;
 }
+
+
 
 
 
@@ -722,7 +722,9 @@ inline void Asura_StringBuffer<BUFFER_SIZE>::Cat(const char *const szString)
 template <unsigned int BUFFER_SIZE>
 inline void Asura_StringBuffer<BUFFER_SIZE>::Cat(const char cChar)
 {
-    char szString[2] = { cChar, '\0' };
+    char szString[2];
+    szString[0] = cChar;
+    szString[1] = '\0';
     *this += szString;
 }
 
@@ -777,8 +779,6 @@ inline int Asura_StringBuffer<BUFFER_SIZE>::ReverseFindChar(const char cChar) co
     }
     return -1;
 }
-
-
 
 
 
@@ -896,14 +896,14 @@ inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_S
         int iZero = 0;
         xStream.Write(xStringBuffer.GetLength() + 1, xStringBuffer.GetString());
         const int iNumPadBytes = 4 - ((xStringBuffer.GetLength() + 1) % 4u);
-        if (iNumPadBytes < 4) {
-            xStream.Write(iNumPadBytes, &iZero);
-        }
+        if (iNumPadBytes < 4) xStream.Write(iNumPadBytes, &iZero);
     } else {
         return xStream << 0x00FFFF00;
     }
     return xStream;
 }
+
+
 
 // match: 0x013A2CB0
 template <unsigned int BUFFER_SIZE>
