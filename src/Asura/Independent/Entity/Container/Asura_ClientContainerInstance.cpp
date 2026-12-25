@@ -8942,9 +8942,9 @@ void Asura_ContainerInterface_ClientInstance::HandleEvents(Asura_EventContextCol
 // match: 0x00EBC720
 void Asura_ContainerInterface_ClientInstance::InitialiseEventContext()
 {
-    if (m_pxEventContext != NULL) {
+    if (m_pxEventContext != NULL && m_pxEventContext->IsEmpty()) {
 
-        if (m_pxEventContext->IsEmpty() && m_pxClientEntity != NULL) {
+        if (m_pxClientEntity != NULL) {
 
             m_pxClientEntity->InitialiseEventContext();
         }
