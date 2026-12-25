@@ -1866,9 +1866,9 @@ void Asura_ClientContainerInstance_Mesh::Render(unsigned int uOverallRenderFlags
 // match: 0x00EA29C0
 void Asura_ClientContainerInstance_Mesh::RegisterShadow(bool bShadowsDisabled, bool bCSMShadowsDisabled)
 {
-    if (m_pxAnimation == NULL) {
-        return;
-    }
+    if (m_pxAnimation == NULL) return;
+
+
     if (IsDisabled()) {
         return;
     }
