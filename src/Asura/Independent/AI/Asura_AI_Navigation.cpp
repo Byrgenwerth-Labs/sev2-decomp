@@ -205,8 +205,8 @@ void GS2WaypointData::DestroyGS2LookupData()
         delete pxToDelete;
     }
 }
+
 // match: 0x00B3F230
-// stop: static-local guard symbol index ($S1 vs $S4 from earlier headers; bytes identical)
 bool GS2WaypointData::CalculateGS2LookupData() {
     DestroyGS2LookupData();
 
