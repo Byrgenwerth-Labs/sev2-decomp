@@ -73,22 +73,22 @@ void Sniper2_PlayerMoveMsgRuntimeData::ReadFromChunkStream(Asura_Chunk_Stream &x
 // match: 0x01435B00
 bool Sniper2_PlayerMoveMsgRuntimeData::UpdateMessageData(Axon_Behaviour &xOwnerBehaviour, Asura_Msg_Move *pxMessageData)
 {
-    if (!Sniper2_MoveMsgRuntimeData::UpdateMessageData(xOwnerBehaviour, pxMessageData)) {
-        return false;
-    }
-    if (pxMessageData == NULL) {
-        return false;
-    }
+    if (!Sniper2_MoveMsgRuntimeData::UpdateMessageData(xOwnerBehaviour, pxMessageData)) return false;
+    if (pxMessageData == NULL) return false;
 
     Asura_Any_Type xValue;
     Asura_Vector_3 xDestinationPosition(Asura_Maths::ZeroVector3);
-    if (!m_xDestinationPosition.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Vector_3>(xDestinationPosition)) {
+    if (!m_xDestinationPosition.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Vector_3>(xDestinationPosition))
+    {
+
         return false;
     }
+
     Sniper2_Msg_MoveStart *pxSniperMessageData = static_cast<Sniper2_Msg_MoveStart *>(pxMessageData);
     pxSniperMessageData->SetTargetPosition(xDestinationPosition);
     return true;
 }
+
 
 
 
@@ -248,77 +248,120 @@ void Sniper2_AIMoveWithPosAndOriMsgRuntimeData::ReadFromChunkStream(Asura_Chunk_
 // match: 0x01436780
 bool Sniper2_AIMoveWithPosAndOriMsgRuntimeData::UpdateMessageData(Axon_Behaviour &xOwnerBehaviour, Asura_Msg_Move *pxMessageData)
 {
-    if (!Sniper2_MoveMsgRuntimeData::UpdateMessageData(xOwnerBehaviour, pxMessageData)) {
-        return false;
-    }
-    if (pxMessageData == NULL) {
-        return false;
-    }
+    if (!Sniper2_MoveMsgRuntimeData::UpdateMessageData(xOwnerBehaviour, pxMessageData)) return false;
+    if (pxMessageData == NULL) return false;
 
     Asura_Any_Type xValue;
     Asura_Vector_3 xDestinationPosition(Asura_Maths::ZeroVector3);
-    if (!m_xDestinationPosition.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Vector_3>(xDestinationPosition)) {
+    if (!m_xDestinationPosition.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Vector_3>(xDestinationPosition))
+    {
+
         return false;
     }
+
     Asura_Quat xDestinationOrientation;
-    if (!m_xDestinationOrientation.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Quat>(xDestinationOrientation)) {
+    if (!m_xDestinationOrientation.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Quat>(xDestinationOrientation))
+    {
+
         return false;
     }
+
     bool bLeaveAnimAtEnd;
-    if (!m_xLeaveAnimAtEnd.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bLeaveAnimAtEnd)) {
+    if (!m_xLeaveAnimAtEnd.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bLeaveAnimAtEnd))
+    {
+
         return false;
     }
+
     Asura_Enum_Wrapper ePosMoveMode(3, 0x7F4F7204u);
-    if (!m_xPosMovementMode.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(ePosMoveMode)) {
+    if (!m_xPosMovementMode.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(ePosMoveMode))
+    {
+
         return false;
     }
+
     Asura_Enum_Wrapper eOriMoveMode(2, 0xEB47FC16u);
-    if (!m_xOriMovementMode.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(eOriMoveMode)) {
+    if (!m_xOriMovementMode.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(eOriMoveMode))
+    {
+
         return false;
     }
+
     float fTweenInTime = 0.1f;
-    if (!m_xTweenInTime.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<float>(fTweenInTime)) {
+    if (!m_xTweenInTime.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<float>(fTweenInTime))
+    {
+
         return false;
     }
+
     float fTweenOutTime = 0.1f;
-    if (!m_xTweenOutTime.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<float>(fTweenOutTime)) {
+    if (!m_xTweenOutTime.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<float>(fTweenOutTime))
+    {
+
         return false;
     }
+
+
     bool bIsAnimatedTween = false;
-    if (!m_xIsAnimatedTween.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bIsAnimatedTween)) {
+    if (!m_xIsAnimatedTween.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bIsAnimatedTween))
+    {
+
         return false;
     }
+
     Asura_Hash_ID_Wrapper uAnimHashID(0u, ASURA_HASH_RT_ANIM);
-    if (!m_xAnimationHashID.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Hash_ID_Wrapper>(uAnimHashID)) {
+    if (!m_xAnimationHashID.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Hash_ID_Wrapper>(uAnimHashID))
+    {
+
         return false;
     }
+
     bool bIsLooped = false;
-    if (!m_xIsLooped.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bIsLooped)) {
+    if (!m_xIsLooped.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bIsLooped))
+    {
+
         return false;
     }
+
     Asura_Enum_Wrapper eMoveState(0, 0x5A30839Du);
-    if (!m_xMovementState.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(eMoveState)) {
+    if (!m_xMovementState.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(eMoveState))
+    {
+
         return false;
     }
+
     bool bPlayInMoveGroup = false;
-    if (!m_xPlayInMoveGroup.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bPlayInMoveGroup)) {
+    if (!m_xPlayInMoveGroup.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bPlayInMoveGroup))
+    {
+
         return false;
     }
+
     Asura_Enum_Wrapper eMoveSpeed(0, 0x5A2EBF53u);
-    if (!m_xMovementSpeed.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(eMoveSpeed)) {
+    if (!m_xMovementSpeed.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<Asura_Enum_Wrapper>(eMoveSpeed))
+    {
+
         return false;
     }
+
     bool bUseAnimDuration = false;
-    if (!m_xUseAnimDuration.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bUseAnimDuration)) {
+    if (!m_xUseAnimDuration.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<bool>(bUseAnimDuration))
+    {
+
         return false;
     }
+
     float fInterpolationDuration = 0.1f;
-    if (!m_xInterpolationDuration.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<float>(fInterpolationDuration)) {
+    if (!m_xInterpolationDuration.ResolveToValue(xOwnerBehaviour, xValue, Asura_Any_Type::s_xEmpty) || !xValue.CopyTo<float>(fInterpolationDuration))
+    {
+
         return false;
     }
 
     Sniper2_Msg_AIMoveStart_WithTargetPosAndOri *pxSniperMessageData = static_cast<Sniper2_Msg_AIMoveStart_WithTargetPosAndOri *>(pxMessageData);
+
     Asura_Matrix_3x3 xTargetOriMat;
+
     xDestinationOrientation.ToMatrix(xTargetOriMat);
 
     Asura_MoveData_PositionInterpolation::MovementOffsetOperation ePosMovementMode = static_cast<Asura_MoveData_PositionInterpolation::MovementOffsetOperation>(ePosMoveMode.GetValue());
@@ -341,53 +384,10 @@ bool Sniper2_AIMoveWithPosAndOriMsgRuntimeData::UpdateMessageData(Axon_Behaviour
     pxSniperMessageData->SetMovementSpeed(eMovementSpeed);
     pxSniperMessageData->SetUseAnimDuration(bUseAnimDuration);
     pxSniperMessageData->SetInterpolationDuration(fInterpolationDuration);
+
     return true;
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
