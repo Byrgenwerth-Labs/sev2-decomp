@@ -579,39 +579,39 @@ void Asura_Physics_Solver::AddEnvironmentContacts(Asura_Physics_Solver_Data *pxS
     ASURA_ASSERT(pxInstance->GetBodyState() == pxBody->m_pxParentBody, "Rigidbody - solver Body mismatch");
 
     Asura_AVector3 xCentreOfMass;
+
+
+
     if (pxInstance->IsActor() && pxInstance->GetActorMoveAsVehicle())
     {
+
         pxInstance->CalculateRenderingPosition();
         xCentreOfMass = pxInstance->m_xInstancePosition;
     }
     else
     {
+
         xCentreOfMass = pxInstance->m_xBodyState.m_xCentreOfMass;
     }
 
+
     const Asura_AVector3 &xNormal = pxCluster->GetContactNormal();
     const float fPenetration = pxCluster->GetPlanePenetrationConstant() - (pxInstance->m_xBodyState.m_xCentreOfMass * xNormal);
+
     const unsigned int uNumberOfContacts = pxCluster->GetNumberOfContacts();
 
     Asura_Physics_Solver_SingleBodyContact *pxSingleBodyContacts = pxSolver->GetSingleBodyContacts();
     for (unsigned int u = 0; u < uNumberOfContacts; u++)
     {
         Asura_AVector3 xRel = pxCluster->GetContactPosition(u) - xCentreOfMass;
+
         Asura_Physics_Solver_SingleBodyContact &xContact = pxSingleBodyContacts[pxSolver->m_uNumberOfSingleBodyContacts++];
         AddContact(xContact, pxBody, xRel, xNormal, fPenetration);
+
         const unsigned int uBytes = pxSolver->GetDataSize();
-        if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4)
-        {
-            return;
-        }
+        if (uBytes > (Platform_GetSolverBufferSize() * 3) / 4) return;
     }
 }
-
-
-
-
-
-
 // match: 0x01133F20
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Solver::AddContact(Asura_Physics_Solver_SingleBodyContact &xContact, Asura_Physics_Solver_Body *pxBody, const Asura_AVector3 &xRel, const Asura_AVector3 &xNormal, float fPenetration)
