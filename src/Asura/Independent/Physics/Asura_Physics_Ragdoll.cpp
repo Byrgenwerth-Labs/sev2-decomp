@@ -756,10 +756,10 @@ void Asura_Physics_Ragdoll::ZeroMomentum()
 // match: 0x0110E8E0
 void Asura_Physics_Ragdoll::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame)
 {
-    if (m_pxRestFrame == pxRestFrame) {
-        return;
-    }
+    if (m_pxRestFrame == pxRestFrame) return;
+
     UnlinkFromRestFrame();
+
     pxRestFrame->Link();
     m_pxRestFrame = pxRestFrame;
 }
