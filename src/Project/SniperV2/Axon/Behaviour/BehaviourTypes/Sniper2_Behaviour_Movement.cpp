@@ -1714,20 +1714,20 @@ Sniper2TestTreeFunctor::Sniper2TestTreeFunctor(const Asura_Vector_3 &xPos, const
     : m_xTestPosition(xPos)
     , m_xTestParams(xTestParams)
     , m_bValid(false) {}
-
-
 // match: 0x01472280
 void Sniper2TestTreeFunctor::VisitNode(const unsigned int uNodeIndex)
 {
     const Asura_AI_NavVertex *pxWaypoint = Asura_AI_Navigation_System::GetWaypoint(uNodeIndex);
-    if (pxWaypoint) {
-        if (pxWaypoint->Contains(m_xTestPosition, NULL)) {
-            if (m_xTestParams.IsValidWaypoint(*pxWaypoint)) {
-                m_bValid = true;
-            }
+    if (pxWaypoint && pxWaypoint->Contains(m_xTestPosition, NULL))
+    {
+        if (m_xTestParams.IsValidWaypoint(*pxWaypoint))
+        {
+            m_bValid = true;
         }
     }
 }
+
+
 
 
 
