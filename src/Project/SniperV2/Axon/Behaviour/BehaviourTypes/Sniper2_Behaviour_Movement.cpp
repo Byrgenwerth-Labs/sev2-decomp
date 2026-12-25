@@ -706,55 +706,55 @@ void Sniper2_Behaviour_Movement::ResetCollisionAvoidanceIfRequired()
 // match: 0x0146B6E0
 void Sniper2_Behaviour_Movement::ExtrudeAvoidPositions(unsigned int &uNumberOfAvoidPositions, Asura_AVector3 *pxPositions)
 {
-    if (uNumberOfAvoidPositions == 2u) {
+
+    if (uNumberOfAvoidPositions == 2u)
+    {
         Asura_AVector3 xBetweenPositions = pxPositions[0] - pxPositions[1];
         xBetweenPositions.Normalise();
         Asura_AVector3 xRight = xBetweenPositions ^ Asura_AVector3(0.0f, -1.0f, 0.0f);
+
         uNumberOfAvoidPositions = 4u;
         pxPositions[2] = pxPositions[0] - xRight + xBetweenPositions;
         pxPositions[3] = pxPositions[1] - xRight - xBetweenPositions;
         pxPositions[0] = pxPositions[0] + xRight + xBetweenPositions;
         pxPositions[1] = pxPositions[1] + xRight - xBetweenPositions;
-    } else if (uNumberOfAvoidPositions == 4u) {
+    }
+    else if (uNumberOfAvoidPositions == 4u)
+    {
         Asura_AVector3 axNewPositions[4];
-        for (unsigned int u = 0; u < uNumberOfAvoidPositions; ++u) {
+        for (unsigned int u = 0; u < uNumberOfAvoidPositions; ++u)
+        {
             Asura_AVector3 xVector1 = pxPositions[u] - pxPositions[(u + 1) % uNumberOfAvoidPositions];
             Asura_AVector3 xVector2 = pxPositions[u] - pxPositions[(u + 2) % uNumberOfAvoidPositions];
             Asura_AVector3 xVector3 = pxPositions[u] - pxPositions[(u + 3) % uNumberOfAvoidPositions];
-            Asura_AVector3 xPushVec1;
-            Asura_AVector3 xPushVec2;
+
+            Asura_AVector3 xPushVec1, xPushVec2;
+
             float fLength1 = xVector1.NormaliseReturningMagnitude();
             float fLength2 = xVector2.NormaliseReturningMagnitude();
             float fLength3 = xVector3.NormaliseReturningMagnitude();
+
             float fMax = Asura_Maths::Max(fLength1, Asura_Maths::Max(fLength2, fLength3));
             axNewPositions[u] = pxPositions[u];
-            if (fLength1 < fMax) {
+            if (fLength1 < fMax)
+            {
                 axNewPositions[u] += xVector1;
             }
-            if (fLength2 < fMax) {
+            if (fLength2 < fMax)
+            {
                 axNewPositions[u] += xVector2;
             }
-            if (fLength3 < fMax) {
+            if (fLength3 < fMax)
+            {
                 axNewPositions[u] += xVector3;
             }
         }
-        for (unsigned int v = 0; v < uNumberOfAvoidPositions; ++v) {
+        for (unsigned int v = 0; v < uNumberOfAvoidPositions; ++v)
+        {
             pxPositions[v] = axNewPositions[v];
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0146BCF0
 bool Sniper2_Behaviour_Movement::ValidatePoint(const Asura_Vector_3 &xPosition, const Asura_Bounding_Box &xActorBB)
 {
