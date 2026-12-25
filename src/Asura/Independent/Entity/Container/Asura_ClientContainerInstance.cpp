@@ -7978,13 +7978,13 @@ Asura_ClientContainerInstance_LinearForce::Asura_ClientContainerInstance_LinearF
 void Asura_ClientContainerInstance_LinearForce::Initialise(Asura_ClientContainerInstance_Collection *pxParentCollection, Asura_ContainerInstance_Properties &xData)
 {
     BeginInitialisation(pxParentCollection, xData);
-    if (!GetFlag(256u)) {
-        if (Asura_Network::IsServer()) {
-            const Asura_Container_LinearForce &xContainer = GetContainer();
-            const float fDuration = xContainer.GetInitialDelay();
-            RegisterEvent_OnTimerExpired(fDuration, 0x666307F6);
-        }
+    if (!GetFlag(256u) && Asura_Network::IsServer()) {
+        const Asura_Container_LinearForce &xContainer = GetContainer();
+        const float fDuration = xContainer.GetInitialDelay();
+        RegisterEvent_OnTimerExpired(fDuration, 0x666307F6);
     }
+
+
     EndInitialisation();
 }
 
