@@ -5941,11 +5941,11 @@ void Asura_ClientContainerInstance_PFX::OnPositionChange(const Asura_Vector_3 &x
 // match: 0x00EB0130
 void Asura_ClientContainerInstance_PFX::OnTick()
 {
-    if (m_uEffectID != 0u) {
-        if (!Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
-            OnEffectFinished();
-        }
+    if (m_uEffectID != 0u && !Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
+        OnEffectFinished();
     }
+
+
 }
 
 
