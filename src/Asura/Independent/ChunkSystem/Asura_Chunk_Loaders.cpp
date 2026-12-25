@@ -304,7 +304,7 @@ bool Asura_ChunkLoading_System::ProcessAsuraFileHeader(Asura_Chunk_File_Stream &
 
 
 // match: 0x00C37B40
-// stop: relocation CRC: the CRC is exact with three of the case bodies braced; no PDB block or line entry shows which
+// stop: relocation CRC: L347 ASURA_OUTPUT_TO_DEBUGGER leaves +1 before L390 (competing plain cases VISIBILITY L360 / ENTITY_NEXTGUID L386 and pre-switch gaps L310..316, L335..344) and +1 at ASURA_CHUNK_VOID L694
 bool Asura_ChunkLoading_System::ProcessChunk(Asura_Chunk_File_Stream &xStream)
 {
 
