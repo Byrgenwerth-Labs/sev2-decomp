@@ -7652,10 +7652,10 @@ void Asura_ClientContainerInstance_GraphColour::DebugRender(const unsigned int u
 
 // match: 0x00EB72D0
 Asura_ClientContainerInstance_Health::Asura_ClientContainerInstance_Health(const Asura_Container_Health &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
-    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent)
+    : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_fHealth(xContainer.GetInitialHealth())
 {
-    m_fHealth = xContainer.GetInitialHealth();
 }
+
 
 
 
