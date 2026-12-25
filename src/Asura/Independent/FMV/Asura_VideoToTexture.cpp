@@ -45,6 +45,16 @@ Asura_Mutex Asura_VideoToTexture::s_xVideoThreadWorkingMutex;
 // data: 0x01E5CBD0
 Asura_ProducerConsumerQueue Asura_VideoToTexture::s_xFMVWorkQueue(1, 1, ASURA_MULTITHREAD_STACK_SIZE_SMALL, "FMV");
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x013B7CC0
 Asura_VideoToTexture::Asura_VideoToTexture()
 {
@@ -60,7 +70,9 @@ Asura_VideoToTexture::Asura_VideoToTexture()
     m_xVideoQuad.Colour = 0xFFFFFFFF;
     m_xVideoQuad.TextureIndex = -1;
 
+
     Platform_Initialise();
+
 
     Asura_VideoToTexture_System::AddVideo(this);
 
@@ -77,8 +89,11 @@ Asura_VideoToTexture::Asura_VideoToTexture()
     m_bAutoPause = false;
     m_bPostOpenCalled = false;
 
+
     m_bSRGB = true;
+
     m_bAudioVideoSync = true;
+
     m_fSeekToTime = 0.0f;
 
     m_xVideoInfo.m_uWidth = 0;
@@ -98,29 +113,14 @@ Asura_VideoToTexture::Asura_VideoToTexture()
     m_uMixerPreset = 0x5C13D641;
     m_bMixerQueued = false;
 
+
+
+
+
     m_uStrippedFilenameHash = 0;
 
     s_uRefCount++;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -161,6 +161,17 @@ Asura_VideoToTexture::~Asura_VideoToTexture()
     s_uRefCount--;
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013B8310
 void Asura_VideoToTexture::Destroy(bool bForce)
 {
@@ -191,6 +202,26 @@ void Asura_VideoToTexture::Destroy(bool bForce)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013B8500
 bool Asura_VideoToTexture::Open(const char *szFilename, const int iTextureRTIndex, unsigned int uSoundTrackIndex)
 {
@@ -202,37 +233,6 @@ bool Asura_VideoToTexture::Open(void *pPreBufferedData, unsigned int uPreBuffere
 {
     return Open_Internal(NULL, pPreBufferedData, uPreBufferedDataSize, iTextureRTIndex, uSoundTrackIndex);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x013B85E0
 bool Asura_VideoToTexture::Open_Internal(const char *szFilename, void *pPreBufferedData, unsigned int uPreBufferedDataSize, const int iTextureRTIndex, unsigned int uSoundTrackIndex)
@@ -328,80 +328,85 @@ void Asura_VideoToTexture::PostOpen()
 {
     const VideoInfo *pxVidInfo = GetVideoInfo();
     ASURA_ASSERT(pxVidInfo, "Unable to get independent video info");
+
     QueueMixerPreset();
 
     if (pxVidInfo != NULL) {
+
+
         Asura_String xVideoStr;
         GetVideoInfoString(xVideoStr);
+
         Asura_String xAudioStr;
         GetAudioInfoString(xAudioStr);
-        __Asura_OutputToDebugger("FMV started: \"%s\", %s --- AUDIO: %s\n", m_xFileName.GetString(), xVideoStr.GetString(), xAudioStr.GetString());
+
+
+
+
+        ASURA_OUTPUT_TO_DEBUGGER("FMV started: \"%s\", %s --- AUDIO: %s\n", m_xFileName.GetString(), xVideoStr.GetString(), xAudioStr.GetString());
+
+
+
+
+
+
+
         m_xVideoQuad.SetRectXY(0.0f, 0.0f, static_cast<float>(pxVidInfo->m_uWidth), static_cast<float>(pxVidInfo->m_uHeight));
 
+
         if (m_iTextureRTIndex == -1) {
+
             float fViewportWidth = static_cast<float>(Asura_Viewport::GetWidth());
             float fViewportHeight = static_cast<float>(Asura_Viewport::GetHeight());
 
             if (m_eRenderOption == RENDER_OPTION_STRETCH_TO_FIT) {
+
                 m_xVideoQuad.SetRectXY(0.0f, 0.0f, fViewportWidth, fViewportHeight);
+
             } else {
+
+
                 float fInsetX;
                 float fInsetY;
+
                 float fMovieAspectRatio = static_cast<float>(pxVidInfo->m_uWidth) / static_cast<float>(pxVidInfo->m_uHeight);
                 float fScreenAspectRatio = Asura_Camera::GetPhysicalScreenAspectRatio();
+
                 float fQuadWidth = fViewportWidth;
                 float fQuadHeight = fViewportHeight;
 
+
                 if (fMovieAspectRatio > fScreenAspectRatio) {
+
+
+
+
                     if (m_eRenderOption == RENDER_OPTION_LETTERBOX || fScreenAspectRatio < (4.0f / 3.0f)) {
+
                         fQuadWidth = fViewportWidth;
                         fQuadHeight = (fScreenAspectRatio / fMovieAspectRatio) * fViewportHeight;
+
+                    } else if (m_eRenderOption == RENDER_OPTION_CROP) {
+
+                        fQuadWidth = static_cast<float>(pxVidInfo->m_uWidth) * (fViewportHeight / static_cast<float>(pxVidInfo->m_uHeight));
+                        fQuadHeight = fViewportHeight;
+
                     } else {
-                        if (m_eRenderOption == RENDER_OPTION_CROP) {
-                            fQuadWidth = static_cast<float>(pxVidInfo->m_uWidth) * (fViewportHeight / static_cast<float>(pxVidInfo->m_uHeight));
-                            fQuadHeight = fViewportHeight;
-                        } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                            ASURA_ASSERT(false, "Unknown RENDER_OPTION!");
-                        }
+                        ASURA_ASSERT(false, "Unknown RENDER_OPTION!");
                     }
+
+
                 } else {
+
                     if (fScreenAspectRatio >= s_fMinEyefinityAspectRatio) {
+
                         const float fAdjustedViewportWidth = fViewportWidth / 3.0f;
                         fQuadWidth = fAdjustedViewportWidth;
                         fQuadHeight = static_cast<float>(pxVidInfo->m_uHeight) * (fAdjustedViewportWidth / static_cast<float>(pxVidInfo->m_uWidth));
+
                     } else {
+
                         fQuadWidth = static_cast<float>(pxVidInfo->m_uWidth) * (fViewportHeight / static_cast<float>(pxVidInfo->m_uHeight));
                         fQuadHeight = fViewportHeight;
                     }
@@ -409,13 +414,26 @@ void Asura_VideoToTexture::PostOpen()
 
                 fInsetX = (fViewportWidth - fQuadWidth) * 0.5f;
                 fInsetY = (fViewportHeight - fQuadHeight) * 0.5f;
+
                 m_xVideoQuad.SetRectXY(fInsetX, fInsetY, fQuadWidth, fQuadHeight);
             }
         }
 
         Platform_PostOpen();
+
+
+
+
+
+
+
     }
 }
+
+
+
+
+
 
 // match: 0x013B9060
 bool Asura_VideoToTexture::SetPlayPosition(float fTime)
@@ -452,24 +470,6 @@ bool Asura_VideoToTexture::SetPlayPosition(float fTime)
     }
     return bSeeked;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -545,12 +545,36 @@ bool Asura_VideoToTexture::Play()
     return bRet;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013B93A0
 bool Asura_VideoToTexture::Play_Internal()
 {
     m_uRealTimeSincePlay = Asura_Timers::GetMSecsSinceStart_Continuous();
     return true;
 }
+
+
+
+
+
 
 // match: 0x013B9400
 bool Asura_VideoToTexture::Pause()
@@ -582,15 +606,51 @@ bool Asura_VideoToTexture::Pause()
     return bPaused;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013B9530
 bool Asura_VideoToTexture::SetPlaySpeed(float fSpeed)
 {
     bool bRet = Platform_SetPlaySpeed(fSpeed);
+
+
     if (bRet) {
+
         m_fPlayTimeScale = fSpeed;
     }
+
     return bRet;
 }
+
+
+
+
+
 
 // match: 0x013B95B0
 void Asura_VideoToTexture::Update()
@@ -656,14 +716,61 @@ void Asura_VideoToTexture::Update()
     Platform_Update();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013B98D0
 void Asura_VideoToTexture::Render()
 {
     if (GetPlayerState() == PLAYER_STATE_DESTROYING) {
+
         return;
     }
+
     Platform_Render();
 }
+
+
+
+
+
 
 // match: 0x013B9940
 void Asura_VideoToTexture::CreateSpeaker(SpeakerProperty &xSpeakerProperty)
@@ -671,124 +778,17 @@ void Asura_VideoToTexture::CreateSpeaker(SpeakerProperty &xSpeakerProperty)
     m_xSpeakerPropertyList.Push_Back(xSpeakerProperty);
 }
 
+
+
+
+
+
 // match: 0x013B99A0
 float Asura_VideoToTexture::GetMixerVolume()
 {
+
     return Asura_Sound_Mixer_System::GetMixerVolume(Asura_Sound_Mixer_System::FindChannel(m_uMixerChannel));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -853,25 +853,43 @@ bool Asura_VideoToTexture::CreateSubmixVoices()
     return true;
 }
 
+
+
+
+
 // match: 0x013B9EF0
 bool Asura_VideoToTexture::QueueMixerPreset()
 {
+
     if (GetMixerPreset() && GetMixerPreset() != 0x5C13D641) {
+
         m_bMixerQueued = Asura_Sound_Mixer_System::QueuePreset(GetMixerPreset(), -1.0f);
     }
+
     return m_bMixerQueued;
 }
+
+
+
 
 // match: 0x013B9FD0
 bool Asura_VideoToTexture::UnqueueMixerPreset()
 {
     bool bUnqueued = false;
+
     if (m_bMixerQueued && GetMixerPreset()) {
+
         bUnqueued = Asura_Sound_Mixer_System::UnqueuePreset(GetMixerPreset(), -1.0f);
         m_bMixerQueued = false;
     }
+
     return bUnqueued;
 }
+
+
+
+
+
 
 // match: 0x013BA070
 const Asura_String *Asura_VideoToTexture::GetFilename() const
@@ -889,6 +907,16 @@ const Asura_String *Asura_VideoToTexture::GetFilename() const
     return NULL;
 }
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x013BA0F0
 const Asura_VideoToTexture::VideoInfo *Asura_VideoToTexture::GetVideoInfo() const
 {
@@ -904,6 +932,15 @@ const Asura_VideoToTexture::VideoInfo *Asura_VideoToTexture::GetVideoInfo() cons
     return NULL;
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x013BA170
 const Asura_VideoToTexture::AudioInfo *Asura_VideoToTexture::GetAudioInfo() const
 {
@@ -918,6 +955,15 @@ const Asura_VideoToTexture::AudioInfo *Asura_VideoToTexture::GetAudioInfo() cons
     }
     return NULL;
 }
+
+
+
+
+
+
+
+
+
 
 // match: 0x013BA1F0
 void Asura_VideoToTexture::RenderDebugInfo()
@@ -960,6 +1006,24 @@ void Asura_VideoToTexture::RenderDebugInfo()
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013BA580
 void Asura_VideoToTexture::GetVideoInfoString(Asura_String &xVidStr) const
 {
@@ -986,6 +1050,21 @@ void Asura_VideoToTexture::GetVideoInfoString(Asura_String &xVidStr) const
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013BA840
 void Asura_VideoToTexture::GetAudioInfoString(Asura_String &xAudioStr) const
 {
@@ -1011,16 +1090,42 @@ void Asura_VideoToTexture::GetAudioInfoString(Asura_String &xAudioStr) const
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013BAA40
 unsigned int Asura_VideoToTexture::GetAudioDataRate() const
 {
     unsigned int uRate = 0;
     const AudioInfo *pxAudioInfo = GetAudioInfo();
+
     if (pxAudioInfo != NULL) {
+
         uRate = pxAudioInfo->m_uChannelsNum * pxAudioInfo->m_uSampleRate * (pxAudioInfo->m_uBitsPerSample >> 3);
     }
+
     return uRate;
 }
+
+
+
+
+
 
 // match: 0x013BAAD0
 void Asura_VideoToTexture::GetAudioBufferInfoString(Asura_String &xAudioStr)
@@ -1038,6 +1143,16 @@ void Asura_VideoToTexture::GetAudioBufferInfoString(Asura_String &xAudioStr)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x013BACA0
 void Asura_VideoToTexture::GetInfoStrings(Asura_String (&xInfoStrings)[3])
 {
@@ -1046,28 +1161,36 @@ void Asura_VideoToTexture::GetInfoStrings(Asura_String (&xInfoStrings)[3])
         case PLAYER_STATE_PLAYING:
         case PLAYER_STATE_PAUSED:
         case PLAYER_STATE_COMPLETE: {
-            xInfoStrings[0] = "Filename     : " + m_xFileName;
 
+
+            xInfoStrings[0] = "Filename     : " + m_xFileName;
             const unsigned int uOneMeg = 0x100000;
+
             const unsigned int uTempStrLen = 80;
             char szTempStr[uTempStrLen];
+
             if (s_uTotalMemUsed >= uOneMeg) {
+
                 const float fMeg = static_cast<float>(s_uTotalMemUsed) / 1048576.0f;
                 Asura_PrintfToBfr(szTempStr, "Sys Mem Used : %.2f MB", uTempStrLen, false, fMeg);
             } else {
                 const float fKilo = static_cast<float>(s_uTotalMemUsed) / 1024.0f;
+
                 Asura_PrintfToBfr(szTempStr, "Sys Mem Used : %.2f KB", uTempStrLen, false, fKilo);
             }
             xInfoStrings[1] = Asura_String(szTempStr);
-
             szTempStr[0] = '\0';
+
             const VideoInfo *pxVidInfo = GetVideoInfo();
             if (pxVidInfo != NULL) {
                 if (pxVidInfo->m_fDuration < 60.0f) {
+
                     Asura_PrintfToBfr(szTempStr, "VIDEO        : %dx%d, %.2f secs", uTempStrLen, false, pxVidInfo->m_uWidth, pxVidInfo->m_uHeight, pxVidInfo->m_fDuration);
                 } else {
                     const unsigned int uMins = static_cast<unsigned int>(pxVidInfo->m_fDuration / 60.0f);
+
                     const unsigned int uSecs = static_cast<unsigned int>(pxVidInfo->m_fDuration) % 60;
+
                     Asura_PrintfToBfr(szTempStr, "VIDEO        : %dx%d, %dm %ds", uTempStrLen, false, pxVidInfo->m_uWidth, pxVidInfo->m_uHeight, uMins, uSecs);
                 }
             }
@@ -1077,13 +1200,27 @@ void Asura_VideoToTexture::GetInfoStrings(Asura_String (&xInfoStrings)[3])
         default:
             break;
     }
+
+
+
+
+
 }
+
+
+
+
 
 // match: 0x013BB0A0
 void Asura_VideoToTexture::GetCodecVersionString(Asura_String &xCodecStr)
 {
     Platform_GetCodecVersionString(xCodecStr);
 }
+
+
+
+
+
 
 // match: 0x013BB0F0
 void Asura_VideoToTexture::ThreadFunc_DoWork(void *pContext, unsigned int /*uDataSize*/)
@@ -1118,143 +1255,6 @@ void Asura_VideoToTexture::ThreadFunc_DoWork(void *pContext, unsigned int /*uDat
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x013BB1C0
 bool Asura_VideoToTexture::VideoThreadQueueWork(Asura_VideoToTexture *pxWork)
 {
@@ -1271,23 +1271,36 @@ bool Asura_VideoToTexture::VideoThreadQueueWork(Asura_VideoToTexture *pxWork)
     return bQueued;
 }
 
+
+
+
+
+
+
 // match: 0x013BB2A0
 bool Asura_VideoToTexture::ObjectTestWorkingMutexLock(Asura_VideoToTexture *pxWorkTest)
 {
     bool bLocked = false;
+
     if (g_pxVideoToWorkOn == pxWorkTest) {
+
         s_xVideoThreadWorkingMutex.Lock();
         bLocked = true;
     }
+
     return bLocked;
 }
+
+
+
+
+
 
 // match: 0x013BB310
 void Asura_VideoToTexture::WorkingMutexUnlock()
 {
     s_xVideoThreadWorkingMutex.Unlock();
 }
-
 // match: 0x013BB360
 const Asura_String *Asura_VideoToTexture::GetTextureRTName() const
 {
