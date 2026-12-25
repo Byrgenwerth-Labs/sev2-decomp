@@ -946,13 +946,13 @@ void Asura_PFX_Particle_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB,
 // match: 0x011FF6A0
 void Asura_PFX_Particle_Source::ApplyGravity(Asura_Bounding_Box &xBB, const Asura_Vector_3 &xTravel) const
 {
-    if (xTravel.x > 0.0f) xBB.MaxX += xTravel.x; else xBB.MinX += xTravel.x;
-    if (xTravel.y > 0.0f) xBB.MaxY += xTravel.y; else xBB.MinY += xTravel.y;
-    if (xTravel.z > 0.0f) xBB.MaxZ += xTravel.z; else xBB.MinZ += xTravel.z;
+    if (xTravel.x > 0.0f) xBB.MaxX += xTravel.x;
+    else xBB.MinX += xTravel.x;
+    if (xTravel.y > 0.0f) xBB.MaxY += xTravel.y;
+    else xBB.MinY += xTravel.y;
+    if (xTravel.z > 0.0f) xBB.MaxZ += xTravel.z;
+    else xBB.MinZ += xTravel.z;
 }
-
-
-
 // match: 0x011FF7D0
 float Asura_PFX_Particle_Source::CalculateTravel(const float fGravity, const float fTimeToReachTerminal, const float fLifetime) const
 {
