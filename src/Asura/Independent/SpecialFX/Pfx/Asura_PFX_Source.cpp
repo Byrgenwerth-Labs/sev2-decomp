@@ -651,14 +651,14 @@ void Asura_PFX_Particle_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB,
 {
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
-    if (!pxTemplate || !pxParticleTemplate) {
-        return;
-    }
-    if (0.0f >= pxTemplate->m_fDuration) {
-        return;
-    }
+
+    if (!pxTemplate || !pxParticleTemplate) { return; }
+
+    if (0.0f >= pxTemplate->m_fDuration) { return; }
 
     const float fLifetimeProportion = Asura_Maths::Min(1.0f, fEffectLifeTime / pxTemplate->m_fDuration);
+
+
 
     Asura_Bounding_Box xSourceBB;
     Asura_Bounding_Box xTravelBB;
