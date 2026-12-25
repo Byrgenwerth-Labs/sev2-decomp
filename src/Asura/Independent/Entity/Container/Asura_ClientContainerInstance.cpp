@@ -5716,11 +5716,11 @@ private:
 Asura_ClientContainerInstance_PFX::Asura_ClientContainerInstance_PFX(const Asura_Container_PFX &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_uEffectID(0u), m_bTeleport(true)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 // match: 0x00EAF700
