@@ -767,13 +767,13 @@ bool Asura_ClientContainerInstance::ValidateBoundingBox(const Asura_Bounding_Box
 // match: 0x00E9E520
 bool Asura_ClientContainerInstance::GetGraphColourCurrentMinMaxFromCollection(Asura_Container_GraphColour_Output &xCurrent, Asura_Container_GraphColour_Output &xMin, Asura_Container_GraphColour_Output &xMax, bool bGetFinalStateMinMax) const
 {
-    if (GetFlag(8u) && m_pxParentCollection != NULL) {
-        return m_pxParentCollection->GetGraphColour(xCurrent, xMin, xMax, bGetFinalStateMinMax);
+    if (GetFlag(8u)) {
+        if (m_pxParentCollection != NULL) {
+            return m_pxParentCollection->GetGraphColour(xCurrent, xMin, xMax, bGetFinalStateMinMax);
+        }
     }
     return false;
 }
-
-
 
 
 
