@@ -896,14 +896,14 @@ inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_S
         int iZero = 0;
         xStream.Write(xStringBuffer.GetLength() + 1, xStringBuffer.GetString());
         const int iNumPadBytes = 4 - ((xStringBuffer.GetLength() + 1) % 4u);
-        if (iNumPadBytes < 4) {
-            xStream.Write(iNumPadBytes, &iZero);
-        }
+        if (iNumPadBytes < 4) xStream.Write(iNumPadBytes, &iZero);
     } else {
         return xStream << 0x00FFFF00;
     }
     return xStream;
 }
+
+
 
 // match: 0x013A2CB0
 template <unsigned int BUFFER_SIZE>
