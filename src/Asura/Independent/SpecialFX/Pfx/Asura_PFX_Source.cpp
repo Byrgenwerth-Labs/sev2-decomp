@@ -1058,28 +1058,28 @@ void Asura_PFX_Particle_Source::Pregenerate(const float fEffectLifetime)
 // match: 0x011FFEE0
 void Asura_PFX_Particle_Source::Generate(float fStart, float fDuration)
 {
+
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
-    const float fReleaseRate = pxTemplate->m_xReleaseRate.GetValueAtTime_Discrete(m_fAge) * m_pxEffect->GetReleaseRateScale();
-    if (0.0f >= fReleaseRate) {
-        return;
-    }
 
+    const float fReleaseRate = pxTemplate->m_xReleaseRate.GetValueAtTime_Discrete(m_fAge) * m_pxEffect->GetReleaseRateScale();
+    if (0.0f >= fReleaseRate) { return; }
     const float fTimeBetweenParticles = 1.0f / fReleaseRate;
+
+
     fDuration = Asura_Maths::Min(pxParticleTemplate->GetMaxLifetime(), fDuration);
+
     m_fParticleReleaseCounter = fReleaseRate * fDuration;
-    while (m_fParticleReleaseCounter >= 1.0f) {
+
+
+    while (m_fParticleReleaseCounter >= 1.0f)
+    {
         m_fParticleReleaseCounter -= 1.0f;
+
         const float fTimer = m_fParticleReleaseCounter * fTimeBetweenParticles;
         CreateParticle(fTimer + fStart, false);
     }
 }
-
-
-
-
-
-
 // match: 0x01200060
 bool Asura_PFX_Particle_Source::GetRandomSpawnPosition(Asura_Vector_3 &xPosition, float fTime) const
 {
