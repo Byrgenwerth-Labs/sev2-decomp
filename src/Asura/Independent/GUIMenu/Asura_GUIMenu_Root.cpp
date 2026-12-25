@@ -1747,7 +1747,7 @@ void Asura_GUIMenu_Root::SetScaledWorldBounds(const Asura_Bounding_Rectangle &xB
     }
 }
 // match: 0x00FAA230
-// stop: relocation CRC: ucIgnore scopes 32 and 53, ours 31 and 52; one more scope before the first assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scopes 32 and 53, ours 31 and 52 (+1 before assert #1 at line 1826), 72/72 lines exact; all if/else/for before 1826 are braced, helpers match in Translate/SetScaledWorldBounds, and none of 5 other builds has code in gap 1781..1785
 void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 {
 
@@ -3098,7 +3098,7 @@ unsigned int Asura_GUIMenu_Root::ReadLocalChunkHeader(Asura_Chunk_Stream &xStrea
     return uChunkVersion;
 }
 // match: 0x00FAC6A0
-// stop: relocation CRC: ucIgnore scope 10, ours 9; one more scope before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 10, ours 9 (+1 before assert at line 3129), 9/9 lines exact; both ifs are braced; all 4 X360 builds (avp0820/avp0802/rw126/avp1006) share the same 14-line gap 3115..3128 (unused iFileHandle) with no code there; remastered omits it
 // Asura_GUIMenu_Root::CheckVersionNumber
 bool Asura_GUIMenu_Root::CheckVersionNumber(const unsigned int uChunkVersion, Asura_GUIMenu_Root::Asura_GUIMenu_Object_Type eType, const int iFileHandle)
 {
