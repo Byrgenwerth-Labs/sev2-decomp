@@ -2745,7 +2745,7 @@ bool Asura_NetMsg_Field::HasBitfieldChanged(const unsigned char *pucCurValue, un
     return bChanged;
 }
 // match: 0x0105AD30
-// stop: relocation CRC: ucIgnore scope 7, ours 6; one more scope before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 7, ours 6 (+1 before line 2768); AnyChange is PDB-braced and both ConstantValue/NeverSent (p2) and default: (p2) qualify: 3 other braced switches in this class (1733, 2516, 3255) brace assert-only default:, so the two compete
 bool Asura_NetMsg_Field::HasStringChanged(const unsigned char *pucCurValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const {
 
     bool bChanged = false;
