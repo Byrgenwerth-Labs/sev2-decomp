@@ -7542,9 +7542,9 @@ bool Asura_ClientContainerInstance_GraphColour::GetGraphColour(Asura_Container_G
 bool GetMinMaxValuesFromGraph(const Asura_Graph<Asura_RGBA> &xGraph, Asura_RGBA &xMin, Asura_RGBA &xMax, bool bGetFinalGraphValue)
 {
     const unsigned int uNum = xGraph.GetNumDiscreteSamples();
-    if (uNum == 0) {
-        return false;
-    }
+    if (uNum == 0) return false;
+
+
     const unsigned int uLastVal = uNum - 1;
     xMin = xGraph.GetDiscreteSample(uLastVal);
 
