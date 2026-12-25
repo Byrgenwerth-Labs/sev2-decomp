@@ -722,7 +722,9 @@ inline void Asura_StringBuffer<BUFFER_SIZE>::Cat(const char *const szString)
 template <unsigned int BUFFER_SIZE>
 inline void Asura_StringBuffer<BUFFER_SIZE>::Cat(const char cChar)
 {
-    char szString[2] = { cChar, '\0' };
+    char szString[2];
+    szString[0] = cChar;
+    szString[1] = '\0';
     *this += szString;
 }
 
@@ -777,8 +779,6 @@ inline int Asura_StringBuffer<BUFFER_SIZE>::ReverseFindChar(const char cChar) co
     }
     return -1;
 }
-
-
 
 
 
