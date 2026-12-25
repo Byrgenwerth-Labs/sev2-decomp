@@ -2426,9 +2426,9 @@ Asura_AVector3 Asura_Physics_MPR_Body::GetSupportPoint(const Asura_AVector3 &xAx
 
 
                 xPoint = (xPoint * m_pxBody->GetOrientation()) + m_pxBody->GetRenderingPosition();
-
-            } else {
-
+            }
+            else
+            {
 
                 xPoint = m_pxBody->GetRenderingPosition();
 
