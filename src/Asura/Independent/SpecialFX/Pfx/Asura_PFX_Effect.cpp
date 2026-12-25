@@ -1805,8 +1805,8 @@ const Asura_Bounding_Box *Asura_PFX_Effect::GetThreadSafeBB() const
     return NULL;
 }
 
+
 // match: 0x011F1800
-// stop: CRC: the guard of xWhite is $S1 here, $S4 in the target: every module that reads Asura_Camera.h starts at $S4
 const Asura_RGBA &Asura_PFX_Effect::GetLightingColour() const
 {
     if (m_pxLighting != NULL) {
@@ -1815,7 +1815,7 @@ const Asura_RGBA &Asura_PFX_Effect::GetLightingColour() const
 
     } else {
 
-        static Asura_RGBA xWhite(1.0f, 1.0f, 1.0f, 1.0f);
+        static const Asura_RGBA xWhite(1.0f, 1.0f, 1.0f, 1.0f);
         return xWhite;
     }
 }
