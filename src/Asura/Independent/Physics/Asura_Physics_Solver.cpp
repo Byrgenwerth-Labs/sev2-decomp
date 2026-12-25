@@ -65,7 +65,7 @@ void Asura_Physics_Solver::EndFrame()
 
 
 // match: 0x01131EF0
-// stop: relocation CRC: the last assert's ucIgnore is scope 189, ours 188; one more scope between the last two asserts, no PDB block or line entry shows whose
+// stop: relocation CRC: last assert ucIgnore scope 189, ours 188 (+1 between L403 and L460); 0 structural line diffs and no extra S_BLOCK32 in L403..460, remastered matches L405..458 at +17 with the same empty gaps (L417..419, L446..451), 2008/2009 predate ragdolls
 void Asura_Physics_Solver::SolveIsland(Asura_Physics_Island *pxIsland)
 {
 
