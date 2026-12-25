@@ -331,7 +331,7 @@ void Asura_GUIMenu_System::AddConsoleCmdsAndVars()
 }
 
 // match: 0x00FB10E0
-// stop: byte-identical; relocation CRC differs only by $LN label base +1 (one more internal label in the original)
+// stop: relocation CRC: $LN base +1 ($LN7..$LN9 vs $LN8..$LN10), 11/11 lines exact; no other build has it, no room for an else after lines 364/368, and a constant-condition empty if in gap 346..360 or an empty else both match the CRC without evidence choosing
 void Asura_GUIMenu_System::CreateRenderTarget()
 {
     if (s_bNeedToUseRenderTarget == true) {
@@ -3381,7 +3381,7 @@ void Asura_GUIMenu_System::ProcessOpenEventRequest(Asura_GUIMenu_Menu_Page *pxPa
 
 
 // match: 0x00FB8EE0
-// stop: relocation CRC: ucIgnore scope 10, ours 9; one more scope before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 10, ours 9 (+1 before assert at line 3401), 12/12 lines exact; both ifs are braced and helpers match in siblings (ProcessOpen/Deactivate/CloseEventRequest); no other build has it, gap 3393..3400 has no evidence
 void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxPage);
