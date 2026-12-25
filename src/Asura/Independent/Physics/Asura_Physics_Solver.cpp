@@ -902,11 +902,11 @@ void Asura_Physics_Solver_Body::Initialise(Asura_Physics_Ragdoll_CollisionObject
 // match: 0x011392D0
 void Asura_Physics_Solver_Body::WriteBack()
 {
-    if (m_fInvMass == 0.0f)
-    {
-        return;
-    }
+
+    if (m_fInvMass == 0.0f) return;
+
     m_pxParentBody->m_xLinearVelocity = m_xLinearVelocity;
     m_pxParentBody->m_xAngularVelocity = m_xAngularVelocity;
+
     m_pxParentBody->Integrate(m_xSeparationLinearVelocity, m_xSeparationAngularVelocity);
 }
