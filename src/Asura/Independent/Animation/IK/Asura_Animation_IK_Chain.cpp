@@ -473,22 +473,26 @@ void Asura_Animation_IK_Chain::SetTargetLerp(float fLerp, bool bNow)
     }
 }
 // match: 0x00BCFEE0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: temp layout only ($T id mod 1024; same relocations, line table exact 28/28)
 void Asura_Animation_IK_Chain::MoveEverything(const Asura_AVector3 &xPosDelta, const Asura_Quat &xRotQuat, const Asura_AVector3 &xRotCentre)
 {
-    if (xRotQuat.ApproximatelyEquals(Asura_Maths::IdentityQuat, 0.01f)) {
+    if (xRotQuat.ApproximatelyEquals(Asura_Maths::IdentityQuat, 0.01f))
+    {
         m_xAnimPosition += xPosDelta;
-        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
+        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink())
+        {
             pxLink->SetPosition(pxLink->GetPosition() + xPosDelta, false);
             pxLink->SetAnimPosition(pxLink->GetAnimPosition() + xPosDelta);
         }
-    } else {
+    }
+    else
+    {
         m_xChainOri = xRotQuat * m_xChainOri;
         m_xAnimPosition += xPosDelta - xRotCentre;
         m_xAnimPosition = xRotQuat.RotateVector(m_xAnimPosition);
         m_xAnimPosition += xRotCentre;
-
-        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink()) {
+        for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink; pxLink != NULL; pxLink = pxLink->GetNextLink())
+        {
             Asura_AVector3 xNewPos = pxLink->GetPosition() + xPosDelta - xRotCentre;
             xNewPos = xRotQuat.RotateVector(xNewPos);
             xNewPos += xRotCentre;
@@ -502,20 +506,16 @@ void Asura_Animation_IK_Chain::MoveEverything(const Asura_AVector3 &xPosDelta, c
             pxLink->SetAnimQuat(xRotQuat * pxLink->GetAnimQuat());
         }
     }
-
     SetNeedsTargetUpdate();
 
-    for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChildChain; pxChain != NULL; pxChain = pxChain->m_pxNextChain) {
+    for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChildChain; pxChain != NULL; pxChain = pxChain->m_pxNextChain)
+    {
         pxChain->MoveEverything(xPosDelta, xRotQuat, xRotCentre);
     }
 }
-
-
-
 // match: 0x00BD0450
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-void Asura_Animation_IK_Chain::SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestPose)
-{
+void Asura_Animation_IK_Chain::SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestPose) {
     ASURA_ASSERT(pxRestPose != NULL, "No rest pose");
     if (pxRestPose != NULL) {
         Asura_AVector3 xBendAxis;
