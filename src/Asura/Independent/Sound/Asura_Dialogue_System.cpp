@@ -1761,8 +1761,8 @@ static void TruncateName(Asura_String &xName, unsigned int uLen)
 
 
 
+
 // match: 0x0119D190
-// stop: CRC: static-local guard $S1 vs $S4 (3 earlier header statics; bytes identical)
 // Asura_Dialogue_System::Debug_RenderInfo
 void Asura_Dialogue_System::Debug_RenderInfo(const Asura_Vector_2 &xTopLeft, const Asura_Vector_2 &xBottomRight)
 {

@@ -142,8 +142,8 @@ void Asura_RenderAnalysis::SetHeatRange(bool bAdaptive, float fMin, float fMax, 
     g_szHeatKeyHeading = szKeyHeading;
 }
 
+
 // match: 0x00D66240
-// stop: CRC: the guard of xCol is $S1 here, $S4 in the target: every module that reads Asura_Camera.h starts at $S4; xCol's scope is exact
 const Asura_RGBA &Asura_RenderAnalysis::GetHeatColour(float fValue)
 {
     if (g_bHeatAdaptive) {
@@ -169,8 +169,8 @@ const Asura_RGBA &Asura_RenderAnalysis::GetHeatColour(float fValue)
         return xCol;
     }
 }
+
 // match: 0x00D664E0
-// stop: CRC: the guard of xCol is $S2 here, $S5 in the target: every module that reads Asura_Camera.h starts at $S4
 const Asura_RGBA &Asura_RenderAnalysis::GetHeatPFXColour(bool bHeatHaze)
 {
 

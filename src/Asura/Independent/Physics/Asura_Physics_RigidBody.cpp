@@ -3228,8 +3228,8 @@ void Asura_Physics_RigidBodyInstance::TestForNewContacts_Edges() {
     }
 
 }
+
 // match: 0x011282A0
-// stop: 1-byte DIFF in the RTC descriptor: the lifetime-extended temporary is named $S1, the target's $S4
 void Asura_Physics_RigidBodyInstance::TestForNewContacts_EnvironmentVertices() {
 
 

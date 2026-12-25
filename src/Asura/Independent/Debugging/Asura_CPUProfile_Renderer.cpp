@@ -250,8 +250,8 @@ void Asura_CPUProfile_Renderer::SetName(int iProfileType, const char *szName)
     }
     g_aszProfileNames[iProfileType] = szName;
 }
+
 // match: 0x00D51B40
-// stop: static-local guard symbol index ($S1 vs $S4 from earlier headers; bytes identical)
 // Asura_CPUProfile_Renderer::Render
 void Asura_CPUProfile_Renderer::Render(bool bIncludeText, float fMinTimeInSeconds, unsigned int uX, unsigned int uY)
 {

@@ -4518,8 +4518,8 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_
     ASURA_ASSERT(bMenuPageFound, "Couldnt find the menu page entered as first focus in GetNextFocusedPageFromList");
     return NULL;
 }
+
 // match: 0x00FBC260
-// stop: CRC only: static ls_xInput guard is the undecorated file-level $S4 in the target, ours ?$S1@?P@??UpdateFromList@@ (code bytes identical)
 void Asura_GUIMenu_System::UpdateFromList(unsigned int uButtons)
 {
     float fTimeUpdate = GetFrameTime();

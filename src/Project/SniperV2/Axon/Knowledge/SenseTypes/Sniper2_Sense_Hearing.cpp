@@ -81,8 +81,8 @@ unsigned int GetMaxKnowledgeTypes()
 {
     return 11;
 }
+
 // match: 0x014C74E0
-// stop: relocation CRC only: the guard of ls_xUnknown is $S1 here, $S4 in the target: every module that reads Asura_Camera.h starts at $S4, the others at $S1
 const Asura_String &Sniper2_Sense_Hearing::GetTypeString(unsigned int uType) {
     static Asura_String ls_xUnknown("Unknown");
 
@@ -236,8 +236,8 @@ bool Sniper2_Sense_Hearing::HandleMessage(const Asura_Message *pxMessage)
 {
     return false;
 }
+
 // match: 0x014C7FE0
-// stop: 1 byte: the name of the xToSound temporary is $S2 here, $S5 in the target: every module that reads Asura_Camera.h starts at $S4, the others at $S1
 bool Sniper2_Sense_Hearing::ShouldCullSound(const Axon_Project_Sound_Registry::ProjectSoundEntry *pxEntry) {
     if (pxEntry == NULL) return true;
 

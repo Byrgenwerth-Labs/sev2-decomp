@@ -35,6 +35,7 @@ private:
 public:
     // match: 0x00C15950
     Asura_Attractor_Node_Data *GetNode(const int iIndex) { ASURA_ASSERT(( iIndex >= 0 ) && ( iIndex < 2 ), "GetNode index out of range 0-1"); return &m_axNodes[iIndex]; }
+    const Asura_Attractor_Node_Data *GetNode(const int iIndex) const { ASURA_ASSERT(( iIndex >= 0 ) && ( iIndex < 2 ), "GetNode index out of range 0-1"); return &m_axNodes[iIndex]; } // match: 0x017B59E0
 
 
 
@@ -42,9 +43,8 @@ public:
 
 
 
-    // match: 0x017B59E0
-    // stop: consecutive one-line functions using __LINE__ (line 37 and line 38; annotation occupies line 38)
-    const Asura_Attractor_Node_Data *GetNode(const int iIndex) const { ASURA_ASSERT(( iIndex >= 0 ) && ( iIndex < 2 ), "GetNode index out of range 0-1"); return &m_axNodes[iIndex]; }
+
+
 };
 
 
