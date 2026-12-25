@@ -996,12 +996,12 @@ void Asura_Physics_Ragdoll::UpdateAnimation()
     if (!m_bAsleep || (m_pxRestFrame && m_pxRestFrame->IsMoving()))
     {
         m_bHasUpdatedAnimOnceWhileAsleep = false;
-
     }
+    else
+    {
 
-
-    else if (m_bHasUpdatedAnimOnceWhileAsleep) { return; }
-
+        if (m_bHasUpdatedAnimOnceWhileAsleep) return;
+    }
 
 
 
