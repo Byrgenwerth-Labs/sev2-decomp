@@ -2586,26 +2586,26 @@ Asura_AVector3 Asura_Physics_CCD::GetInitialVector(const Asura_Physics_MPR_Body 
         fLambda = Asura_Maths::ClampToRange(fLambda, -fMagnitude, fMagnitude);
         xOffset *= fLambda;
         xV0 -= xOffset;
-    } else {
+    }
+    else
+    {
+
         xOffset = xBody1.GetLargestHalfExtent();
-
-
         fMagnitude = xOffset.NormaliseReturningMagnitude();
-        if (fMagnitude > fHalfExtentThreshold) {
+        if (fMagnitude > fHalfExtentThreshold)
+        {
+
             float fLambda = xV0 * xOffset;
-
-
             fMagnitude *= fMagnitudeFactor;
             fLambda = Asura_Maths::ClampToRange(fLambda, -fMagnitude, fMagnitude);
             xOffset *= fLambda;
             xV0 -= xOffset;
         }
     }
-    if (xV0 == Asura_Maths::ZeroAVector3) {
 
 
-        xV0 = Asura_AVector3(0.01f, 0.0f, 0.0f);
-    }
+    if (xV0 == Asura_Maths::ZeroAVector3) xV0 = Asura_AVector3(0.01f, 0.0f, 0.0f);
+
     return xV0;
 }
 
