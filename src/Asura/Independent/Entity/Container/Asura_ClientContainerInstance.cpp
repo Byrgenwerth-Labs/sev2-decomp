@@ -2632,11 +2632,11 @@ void Asura_ClientContainerInstance_Mesh::ApplyRotationalImpulse(const Asura_Eule
 // match: 0x00EA4FE0
 Asura_ClientContainerInstance *Asura_ClientContainerInstance_Mesh::FindFromRigidBodyHandle(int iHandle)
 {
-    if (m_pxPhysicsObject != NULL) {
-        if (m_pxPhysicsObject->GetHandle() == iHandle) {
-            return this;
-        }
+    if (m_pxPhysicsObject != NULL && m_pxPhysicsObject->GetHandle() == iHandle) {
+        return this;
     }
+
+
     return NULL;
 }
 
