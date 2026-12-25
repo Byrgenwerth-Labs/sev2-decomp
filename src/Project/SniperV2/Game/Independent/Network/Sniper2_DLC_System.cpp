@@ -17,8 +17,8 @@
 #include "Rendering/Asura_Colour.h"
 #include "Debugging/Asura_Logfile.h"
 #include "Core/Sniper2_Settings.h"
+
 // match: 0x01678D80
-// stop: relocation CRC differs at the static guard ($S1 vs target $S4), identical data CRC 0x702860A0.
 void Asura_DLC_System::Project_InitialiseAssetTypes()
 {
 
