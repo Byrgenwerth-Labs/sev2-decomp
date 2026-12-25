@@ -246,8 +246,8 @@ void Asura_Physics_Constraint::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 // match: 0x0113C830
 Asura_Physics_Constraint_OneBody::Asura_Physics_Constraint_OneBody()
-{
-}
+{}
+
 // match: 0x0113C8C0
 Asura_Physics_Constraint_OneBody::~Asura_Physics_Constraint_OneBody()
 {
