@@ -4,9 +4,9 @@
 
 static bool TryAndCreateDirForLogfile(const char *szLogfilePath);
 
-
-
-
+// guess: target calls _RTC_UninitUse on xLocalSystemModifiedTime in __Asura_Logfile_OverrideDir under -W4 -WX with no -wd4701 on cmdline;
+// VC9 c2.dll (15.0.30729.1) emits C4701 from the same uninit-use pass as _RTC_UninitUse, so C4701 must be disabled here.
+#pragma warning(disable : 4701)
 
 
 
@@ -149,8 +149,8 @@ bool Asura_Logfile_Manager::Platform_SeekFile(void *xFile, int iDistanceFromEnd)
     return SetFilePointer(xFile, iDistanceFromEnd, NULL, FILE_END) != INVALID_SET_FILE_POINTER;
 }
 
+
 // match: 0x013F0D70
-// stop: VC9 C4701 requires initializing xLocalSystemModifiedTime, target checks it via _RTC_UninitUse at line 203
 bool __Asura_Logfile_OverrideDir(const char *szDir, bool bArchiveExisting)
 {
     if (bArchiveExisting) {
@@ -161,7 +161,7 @@ bool __Asura_Logfile_OverrideDir(const char *szDir, bool bArchiveExisting)
         if (xDirHandle != INVALID_HANDLE_VALUE) {
 
             FILETIME xModifiedTime;
-            SYSTEMTIME xLocalSystemModifiedTime = {};
+            SYSTEMTIME xLocalSystemModifiedTime;
             bool bOK = false;
 
 
