@@ -2816,15 +2816,15 @@ void Asura_ClientContainerInstance_SoundEvent::CreateSound(bool bUpdateStrobe)
 // match: 0x00EA5F30
 void Asura_ClientContainerInstance_SoundEvent::TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    if (IsEnabled() && m_iSoundEventHandle != -1) {
-        if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-            Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
+    if (IsEnabled()) {
+        if (m_iSoundEventHandle != -1) {
+            if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+                Asura_Sound_Event_System::UpdatePosition(m_iSoundEventHandle, xPosition);
+            }
         }
     }
     Asura_ClientContainerInstance::TeleportAndInitialise(xPosition, xOrientation);
 }
-
-
 
 
 
