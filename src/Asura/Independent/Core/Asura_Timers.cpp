@@ -456,12 +456,12 @@ void Asura_Timers::UpdateServerAbsoluteTime(float fNewServerTime, float fCurrent
         g_fGlobalTimeSyncOffset = s_fServerAbsoluteTime - fEstimatedTimeOnServer;
 
         if (Asura_Maths::Abs(g_fGlobalTimeSyncOffset) > 1.0f) {
-            __Asura_OutputToDebugger("WARNING: time diff from server = %.3f. latency %.3f.\n",
+            ASURA_OUTPUT_TO_DEBUGGER("WARNING: time diff from server = %.3f. latency %.3f.\n",
                                      Asura_Maths::FtoD(g_fGlobalTimeSyncOffset), Asura_Maths::FtoD(fCurrentLatency));
 
             if (Asura_Maths::Abs(fMaxTimeEstimate - fMinTimeEstimate) < 0.1f) {
 
-                __Asura_OutputToDebugger("RECOVER: force timer sync\n");
+                ASURA_OUTPUT_TO_DEBUGGER("RECOVER: force timer sync\n");
                 s_fServerAbsoluteTime = fEstimatedTimeOnServer;
                 g_fGlobalTimeSyncOffset = 0.0f;
             }
@@ -479,7 +479,7 @@ void Asura_Timers::UpdateServerAbsoluteTime(float fNewServerTime, float fCurrent
             const unsigned int uIndex = (g_uCurGlobalTimeEntry + ASURA_NUM_GLOBAL_TIME_ENTRIES - u - 1) % ASURA_NUM_GLOBAL_TIME_ENTRIES;
             uPos += Asura_PrintfToBfr(&acBuffer[uPos], "%.3f, ", sizeof(acBuffer) - uPos, true, Asura_Maths::FtoD(g_afGlobalTimeTable[uIndex]), Asura_Maths::FtoD(fCurrentLatency));
         }
-        __Asura_OutputToDebugger("%s\n", acBuffer);
+        ASURA_OUTPUT_TO_DEBUGGER("%s\n", acBuffer);
     }
 
 

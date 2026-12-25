@@ -128,7 +128,7 @@ void Asura_TiledTextureManagement::Reset(unsigned int uResetGroup)
 // match: 0x00CEFFB0
 void Asura_TiledTextureManagement::ResetInternal(unsigned int uMinResetGroup, unsigned int uMaxResetGroup)
 {
-    __Asura_OutputToDebugger("Asura_TiledTextureManagement::Reset(): %u tiles at reset\n", CountTiles());
+    ASURA_OUTPUT_TO_DEBUGGER("Asura_TiledTextureManagement::Reset(): %u tiles at reset\n", CountTiles());
     Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int, Asura_InternalTiledTextureInfo *, Asura_Default_Hash<unsigned int> >, Asura_InternalTiledTextureInfo *, Asura_CollectionNode_HashTable<unsigned int, Asura_InternalTiledTextureInfo *> > xIter = g_xTiles.BeginIteration();
     while (!xIter.IsDone()) {
         Asura_InternalTiledTextureInfo *pxTile = xIter.GetData();

@@ -177,34 +177,34 @@ bool Asura_ChunkLoading_System::LoadAsuraFile(const char *szName, unsigned char 
 
     if (iHandle == ASURA_INVALID_HANDLE) {
         if (dbg_bLogFailedAsuraFileLoads) {
-            __Asura_LogfileOutput(FILELOADING_LOGFILE, "failed to load %s\n", szName);
+            ASURA_LOGFILE_OUTPUT(FILELOADING_LOGFILE, "failed to load %s\n", szName);
         }
         if (dbg_bPrintFailedAsuraFileLoads) {
-            __Asura_OutputToDebugger("failed to load %s\n", szName);
+            ASURA_OUTPUT_TO_DEBUGGER("failed to load %s\n", szName);
         }
 
         --s_iRecursionLevel;
         return false;
     } else {
         if (dbg_bLogSucessfulAsuraFileLoads) {
-            __Asura_LogfileOutput(FILELOADING_LOGFILE, "loaded %s\n", szName);
+            ASURA_LOGFILE_OUTPUT(FILELOADING_LOGFILE, "loaded %s\n", szName);
         }
         if (dbg_bPrintSuccessfulAsuraFileLoads) {
-            __Asura_OutputToDebugger("loaded %s\n", szName);
+            ASURA_OUTPUT_TO_DEBUGGER("loaded %s\n", szName);
         }
     }
 
     if (s_bDisplayDebugInfo) {
-        __Asura_OutputToDebugger("\nLoading Asura file \"%s\"...\n", szName);
+        ASURA_OUTPUT_TO_DEBUGGER("\nLoading Asura file \"%s\"...\n", szName);
     }
 
     bool bOkay = LoadAsuraFileMain(iHandle);
 
     if (s_bDisplayDebugInfo) {
         if (bOkay) {
-            __Asura_OutputToDebugger("...succeeded.\n\n");
+            ASURA_OUTPUT_TO_DEBUGGER("...succeeded.\n\n");
         } else {
-            __Asura_OutputToDebugger("...failed.\n\n");
+            ASURA_OUTPUT_TO_DEBUGGER("...failed.\n\n");
         }
     }
 
@@ -344,7 +344,7 @@ bool Asura_ChunkLoading_System::ProcessChunk(Asura_Chunk_File_Stream &xStream)
 
         if (s_bDisplayDebugInfo)
         {
-            __Asura_OutputToDebugger("- Chunk \"%c%c%c%c\", size = %d bytes\n", pxChunkHeader->TextID[0], pxChunkHeader->TextID[1], pxChunkHeader->TextID[2], pxChunkHeader->TextID[3], pxChunkHeader->Size);
+            ASURA_OUTPUT_TO_DEBUGGER("- Chunk \"%c%c%c%c\", size = %d bytes\n", pxChunkHeader->TextID[0], pxChunkHeader->TextID[1], pxChunkHeader->TextID[2], pxChunkHeader->TextID[3], pxChunkHeader->Size);
         }
 
 

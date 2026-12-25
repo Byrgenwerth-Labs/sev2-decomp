@@ -211,9 +211,9 @@ void Asura_AnimationController::PrintDebugInfo(unsigned int &uRow, unsigned int 
             }
         } else {
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Controller: Pri %d, Controller 0x%08x\n", m_uPriority, m_uControllerHash);
+            ASURA_LOGFILE_OUTPUT(szFilename, "Controller: Pri %d, Controller 0x%08x\n", m_uPriority, m_uControllerHash);
         }
     } else {
         if (szFilename == NULL) {
@@ -226,9 +226,9 @@ void Asura_AnimationController::PrintDebugInfo(unsigned int &uRow, unsigned int 
             }
         } else {
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Controller: Pri %d, Controller 0x%08x \"%s\"\n", m_uPriority, m_uControllerHash, m_szName);
+            ASURA_LOGFILE_OUTPUT(szFilename, "Controller: Pri %d, Controller 0x%08x \"%s\"\n", m_uPriority, m_uControllerHash, m_szName);
         }
     }
 }

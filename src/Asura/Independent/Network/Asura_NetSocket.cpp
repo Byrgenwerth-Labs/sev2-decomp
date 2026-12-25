@@ -153,8 +153,8 @@ void Asura_NetSocket::FatalError()
     API_Close();
 }
 
+
 // match: 0x01066640
-// stop: relocation CRC: fifth ucIgnore scope 147, ours 146; one more scope since the fourth, no PDB block or line entry shows whose
 bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort)
 {
     ASURA_ASSERT(pcMessage, "No message");
@@ -335,7 +335,7 @@ bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_Ne
                 return true;
             }
         } else {
-            __Asura_OutputToDebugger("rejecting connection - out of connection objects\n");
+            ASURA_OUTPUT_TO_DEBUGGER("rejecting connection - out of connection objects\n");
             RejectConnection(xAddress, usPort, 8);
             return true;
         }
@@ -441,11 +441,11 @@ bool Asura_NetSocket::Send(Asura_NetAddress xAddress, unsigned short usPort, con
 
     bool bSuccess = API_SendTo(&xMessageInfo);
     if (dbg_bDumpAllSentNetTraffic && bSuccess) {
-        __Asura_OutputToDebugger("sent to %s: ", Asura_NetTransport_System::GetStringFromAddress(xAddress, usPort));
+        ASURA_OUTPUT_TO_DEBUGGER("sent to %s: ", Asura_NetTransport_System::GetStringFromAddress(xAddress, usPort));
         for (int i = 0; i < iLength; ++i) {
-            __Asura_OutputToDebugger("%02x ", static_cast<unsigned char>(pcMessage[i]));
+            ASURA_OUTPUT_TO_DEBUGGER("%02x ", static_cast<unsigned char>(pcMessage[i]));
         }
-        __Asura_OutputToDebugger("\n");
+        ASURA_OUTPUT_TO_DEBUGGER("\n");
     }
     return bSuccess;
 }

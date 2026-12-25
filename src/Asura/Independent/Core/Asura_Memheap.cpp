@@ -1610,13 +1610,13 @@ void Asura_MemHeap::PrintMallocInfo() const
     if (m_xMallinfo.m_uSystemAllocated != 0u && m_xMallinfo.m_uTotalAllocated != 0u) {
         iUsedPercent = static_cast<int>((100.0f / static_cast<float>(m_xMallinfo.m_uSystemAllocated)) * static_cast<float>(m_xMallinfo.m_uTotalAllocated));
     }
-    __Asura_OutputToDebugger("Asura_Memheap snapshot\n");
-    __Asura_OutputToDebugger("Free chunks: %d\n", m_xMallinfo.m_uFreeChunks);
-    __Asura_OutputToDebugger("Fastbin blocks: %d\n", m_xMallinfo.m_uFastbinBlocks);
-    __Asura_OutputToDebugger("Space availible in freed fastbin blocks:%d\n", m_xMallinfo.m_uSpaceInFreeFast);
-    __Asura_OutputToDebugger("Total used space: %d of %d (%d percent)\n", m_xMallinfo.m_uTotalAllocated, m_xMallinfo.m_uSystemAllocated, iUsedPercent);
-    __Asura_OutputToDebugger("available free space: %d\n", m_xMallinfo.m_uTotalFree);
-    __Asura_OutputToDebugger("Topmost, releasable space: %d\n", m_xMallinfo.m_uKeepCost);
+    ASURA_OUTPUT_TO_DEBUGGER("Asura_Memheap snapshot\n");
+    ASURA_OUTPUT_TO_DEBUGGER("Free chunks: %d\n", m_xMallinfo.m_uFreeChunks);
+    ASURA_OUTPUT_TO_DEBUGGER("Fastbin blocks: %d\n", m_xMallinfo.m_uFastbinBlocks);
+    ASURA_OUTPUT_TO_DEBUGGER("Space availible in freed fastbin blocks:%d\n", m_xMallinfo.m_uSpaceInFreeFast);
+    ASURA_OUTPUT_TO_DEBUGGER("Total used space: %d of %d (%d percent)\n", m_xMallinfo.m_uTotalAllocated, m_xMallinfo.m_uSystemAllocated, iUsedPercent);
+    ASURA_OUTPUT_TO_DEBUGGER("available free space: %d\n", m_xMallinfo.m_uTotalFree);
+    ASURA_OUTPUT_TO_DEBUGGER("Topmost, releasable space: %d\n", m_xMallinfo.m_uKeepCost);
 
     MutexRelease();
 }

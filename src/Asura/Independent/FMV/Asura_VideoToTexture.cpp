@@ -176,7 +176,7 @@ Asura_VideoToTexture::~Asura_VideoToTexture()
 void Asura_VideoToTexture::Destroy(bool bForce)
 {
     if (m_xFileName.GetString()) {
-        __Asura_OutputToDebugger("FMV stopped: \"%s\"\n", m_xFileName.GetString());
+        ASURA_OUTPUT_TO_DEBUGGER("FMV stopped: \"%s\"\n", m_xFileName.GetString());
     }
 
     UnqueueMixerPreset();
@@ -193,11 +193,11 @@ void Asura_VideoToTexture::Destroy(bool bForce)
     m_ePlayerState = PLAYER_STATE_DESTROYING;
 
     if (this != g_pxVideoToWorkOn) {
-        __Asura_OutputToDebugger("[%d] Deleting now \"%s\"\n", Asura_Timers::GetMSecsSinceStart_Continuous(), m_xFileName.GetString());
+        ASURA_OUTPUT_TO_DEBUGGER("[%d] Deleting now \"%s\"\n", Asura_Timers::GetMSecsSinceStart_Continuous(), m_xFileName.GetString());
         delete this;
         return;
     } else {
-        __Asura_OutputToDebugger("[%d] Deleting later \"%s\"\n", Asura_Timers::GetMSecsSinceStart_Continuous(), m_xFileName.GetString());
+        ASURA_OUTPUT_TO_DEBUGGER("[%d] Deleting later \"%s\"\n", Asura_Timers::GetMSecsSinceStart_Continuous(), m_xFileName.GetString());
         Platform_Destroy();
     }
 }
@@ -657,7 +657,7 @@ void Asura_VideoToTexture::Update()
 {
     if (GetPlayerState() == PLAYER_STATE_DESTROYING) {
         if (this != g_pxVideoToWorkOn) {
-            __Asura_OutputToDebugger("[%d] Deleting now after work \"%s\"\n", Asura_Timers::GetMSecsSinceStart_Continuous(), m_xFileName.GetString());
+            ASURA_OUTPUT_TO_DEBUGGER("[%d] Deleting now after work \"%s\"\n", Asura_Timers::GetMSecsSinceStart_Continuous(), m_xFileName.GetString());
             delete this;
         }
         return;

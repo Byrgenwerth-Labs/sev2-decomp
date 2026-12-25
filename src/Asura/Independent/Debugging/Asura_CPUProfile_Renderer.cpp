@@ -371,15 +371,15 @@ void Asura_CPUProfile_Renderer::Render(bool bIncludeText, float fMinTimeInSecond
 
         if (s_bLogEnabled && !g_bLogHeaderWritten) {
             g_bLogHeaderWritten = true;
-            __Asura_LogfileOutput(g_szLogfilename, "Frame#, ");
+            ASURA_LOGFILE_OUTPUT(g_szLogfilename, "Frame#, ");
             for (int iSortItr = 0; iSortItr < ASURA_CPU_PROFILE__MAX_TIMERS; iSortItr++) {
-                __Asura_LogfileOutput(g_szLogfilename, "%d - %s, ", iSortItr, g_aszProfileNames[iSortItr] ? g_aszProfileNames[iSortItr] : "Unknown");
+                ASURA_LOGFILE_OUTPUT(g_szLogfilename, "%d - %s, ", iSortItr, g_aszProfileNames[iSortItr] ? g_aszProfileNames[iSortItr] : "Unknown");
             }
-            __Asura_LogfileOutput(g_szLogfilename, "%d - %s, Cam Pos x, Cam Pos y, Cam Pos z, Cam Fwd x, Cam Fwd y, Cam Fwd z\n", ASURA_CPU_PROFILE__MAX_TIMERS, "Unprofiled");
+            ASURA_LOGFILE_OUTPUT(g_szLogfilename, "%d - %s, Cam Pos x, Cam Pos y, Cam Pos z, Cam Fwd x, Cam Fwd y, Cam Fwd z\n", ASURA_CPU_PROFILE__MAX_TIMERS, "Unprofiled");
         }
 
         if (bDoLogfileOutput) {
-            __Asura_LogfileOutput(g_szLogfilename, "%d, ", Asura_Timers::GetFrameNumber());
+            ASURA_LOGFILE_OUTPUT(g_szLogfilename, "%d, ", Asura_Timers::GetFrameNumber());
         }
 
         SortedTimer axSortedTimer[ASURA_CPU_PROFILE__MAX_TIMERS];
@@ -397,13 +397,13 @@ void Asura_CPUProfile_Renderer::Render(bool bIncludeText, float fMinTimeInSecond
         }
 
         if (bDoLogfileOutput) {
-            __Asura_LogfileOutput(g_szLogfilename, "%d, ", Asura_Maths::FloatToInt(g_afRecentAvgTime[0] * 1000000.0f));
+            ASURA_LOGFILE_OUTPUT(g_szLogfilename, "%d, ", Asura_Maths::FloatToInt(g_afRecentAvgTime[0] * 1000000.0f));
         }
 
         for (int iTimerItr = 1; iTimerItr < ASURA_CPU_PROFILE__MAX_TIMERS; iTimerItr++) {
             int iCurrentTimer = iTimerItr;
             if (bDoLogfileOutput) {
-                __Asura_LogfileOutput(g_szLogfilename, "%d, ", Asura_Maths::FloatToInt(g_afRecentAvgTime[iCurrentTimer] * 1000000.0f));
+                ASURA_LOGFILE_OUTPUT(g_szLogfilename, "%d, ", Asura_Maths::FloatToInt(g_afRecentAvgTime[iCurrentTimer] * 1000000.0f));
             }
             if (s_bTextEnabled) {
                 if (s_bSortTextByRecentMaxTime || s_bSortTextByRecentMaxTime) {
@@ -499,7 +499,7 @@ void Asura_CPUProfile_Renderer::Render(bool bIncludeText, float fMinTimeInSecond
         }
 
         if (bDoLogfileOutput) {
-            __Asura_LogfileOutput(g_szLogfilename, "%d\n", Asura_Maths::FloatToInt(g_fRecentAvgUnprofiledTime * 1000000.0f));
+            ASURA_LOGFILE_OUTPUT(g_szLogfilename, "%d\n", Asura_Maths::FloatToInt(g_fRecentAvgUnprofiledTime * 1000000.0f));
         }
     }
 

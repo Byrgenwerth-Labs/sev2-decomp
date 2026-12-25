@@ -139,12 +139,12 @@ void Asura_PC_ConsoleWindowIO::AddOutput(const wchar_t *wszData) {
         const wchar_t *wszDateAndTime = Asura_Time_System::GetCurrentDateAndTimeString(ASURA_DATE_MINIMAL);
         if (wcscmp(wszDateAndTime, ls_awcLastDateAndTime) != 0) {
             Asura_PrintfToBfr(ls_awcLastDateAndTime, L"%s", 128, true, wszDateAndTime);
-            __Asura_LogfileOutput(DEDICATED_LOGFILE, "\nframe %u: %S\n", uCurFrame, wszDateAndTime);
+            ASURA_LOGFILE_OUTPUT(DEDICATED_LOGFILE, "\nframe %u: %S\n", uCurFrame, wszDateAndTime);
         } else {
-            __Asura_LogfileOutput(DEDICATED_LOGFILE, "\nframe %u\n", uCurFrame);
+            ASURA_LOGFILE_OUTPUT(DEDICATED_LOGFILE, "\nframe %u\n", uCurFrame);
         }
     }
-    __Asura_LogfileOutput(DEDICATED_LOGFILE, "  %S\n", wszData);
+    ASURA_LOGFILE_OUTPUT(DEDICATED_LOGFILE, "  %S\n", wszData);
     RefreshInputBfrDisplay(false, false);
 }
 

@@ -132,9 +132,9 @@ void Sniper2_AnimationBlend_TweenInUseGroup::PrintDebugInfo(unsigned int &uRow, 
             szType, Asura_Maths::FtoD(GetWeight()), g_aszTweenStateString[m_eState]);
     } else {
         for (unsigned int uItr = 0; uItr < uCol; uItr++) {
-            __Asura_LogfileOutput(szFilename, " ");
+            ASURA_LOGFILE_OUTPUT(szFilename, " ");
         }
-        __Asura_LogfileOutput(szFilename,
+        ASURA_LOGFILE_OUTPUT(szFilename,
             "> In Use Group Tween %s, Weight = %1.2f, State = %s\n",
             szType, Asura_Maths::FtoD(GetWeight()), g_aszTweenStateString[m_eState]);
     }

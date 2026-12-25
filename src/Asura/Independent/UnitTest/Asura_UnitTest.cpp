@@ -96,7 +96,7 @@ void Asura_UnitTest_TestResult::TestsStarted()
 {
 
 
-    __Asura_OutputToDebugger("Started running unit tests.\n");
+    ASURA_OUTPUT_TO_DEBUGGER("Started running unit tests.\n");
 
 }
 
@@ -105,7 +105,7 @@ void Asura_UnitTest_TestResult::AddFailure(const Asura_UnitTest_Failure &xFailur
 {
 
 
-    __Asura_OutputToDebugger("%s%s%s%s%s%s%ld%s%s\n",
+    ASURA_OUTPUT_TO_DEBUGGER("%s%s%s%s%s%s%ld%s%s\n",
         "Failure in test ",
         xFailure.m_xTestName.GetString(),
         ": \"",
@@ -126,16 +126,16 @@ void Asura_UnitTest_TestResult::TestsEnded(unsigned int uNumTestsRun)
 
 
 
-    __Asura_OutputToDebugger("Finished running %u unit tests.\n", uNumTestsRun);
+    ASURA_OUTPUT_TO_DEBUGGER("Finished running %u unit tests.\n", uNumTestsRun);
     if (m_iFailureCount > 0) {
 
-        for (unsigned int u = 8; u--; ) { __Asura_OutputToDebugger("********************************\n"); }
-        __Asura_OutputToDebugger("There were %d unit test failures\n", m_iFailureCount);
-        for (unsigned int u = 8; u--; ) { __Asura_OutputToDebugger("********************************\n"); }
+        for (unsigned int u = 8; u--; ) ASURA_OUTPUT_TO_DEBUGGER("********************************\n");
+        ASURA_OUTPUT_TO_DEBUGGER("There were %d unit test failures\n", m_iFailureCount);
+        for (unsigned int u = 8; u--; ) ASURA_OUTPUT_TO_DEBUGGER("********************************\n");
 
     } else {
 
-        __Asura_OutputToDebugger("There were no test failures\n");
+        ASURA_OUTPUT_TO_DEBUGGER("There were no test failures\n");
     }
 
 }

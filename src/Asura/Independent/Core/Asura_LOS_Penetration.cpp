@@ -594,7 +594,7 @@ void Asura_LOS_Penetration::TestAgainstEnvironment(const Asura_LOS_InputData *co
 // Asura_LOS_Penetration::Dump
 void Asura_LOS_Penetration::Dump()
 {
-    __Asura_OutputToDebugger("LOS: NumHits = %d  MaxDistance = %f\n", s_iNumHits, Asura_Maths::FtoD(s_fMaxDistance));
+    ASURA_OUTPUT_TO_DEBUGGER("LOS: NumHits = %d  MaxDistance = %f\n", s_iNumHits, Asura_Maths::FtoD(s_fMaxDistance));
     float fStop = 0.0f;
     for (int i = 0; i < s_iNumHits; i++) {
         const int iIndex = g_aiSortIndex[i];
@@ -602,9 +602,9 @@ void Asura_LOS_Penetration::Dump()
         const unsigned int uGuid = g_axOutputArray[iIndex].m_uHitEntity;
         fStop += g_afStoppingPower[iIndex];
         if (g_axOutputArray[iIndex].m_bHitEnvironment) {
-            __Asura_OutputToDebugger("%3d: (%d)  dist=%11.6f   stop=%.3f  total=%.3f\n", i, iIndex, Asura_Maths::FtoD(fDist), Asura_Maths::FtoD(g_afStoppingPower[iIndex]), Asura_Maths::FtoD(fStop));
+            ASURA_OUTPUT_TO_DEBUGGER("%3d: (%d)  dist=%11.6f   stop=%.3f  total=%.3f\n", i, iIndex, Asura_Maths::FtoD(fDist), Asura_Maths::FtoD(g_afStoppingPower[iIndex]), Asura_Maths::FtoD(fStop));
         } else {
-            __Asura_OutputToDebugger("%3d: (%d)  dist=%11.6f   stop=%.3f  total=%.3f  guid=%u\n", i, iIndex, Asura_Maths::FtoD(fDist), Asura_Maths::FtoD(g_afStoppingPower[iIndex]), Asura_Maths::FtoD(fStop), uGuid);
+            ASURA_OUTPUT_TO_DEBUGGER("%3d: (%d)  dist=%11.6f   stop=%.3f  total=%.3f  guid=%u\n", i, iIndex, Asura_Maths::FtoD(fDist), Asura_Maths::FtoD(g_afStoppingPower[iIndex]), Asura_Maths::FtoD(fStop), uGuid);
         }
     }
 }

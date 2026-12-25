@@ -300,7 +300,7 @@ Asura_Vector_3 Asura_AI_LOFData::GetLOFPosForWaypoint(const Asura_AI_NavVertex &
 // match: 0x00B3DCE0
 void Asura_AI_LOFData::PrintAllocations()
 {
-    __Asura_OutputToDebugger("Waypoint LOF data: %u bytes\n", m_uNumEntries * sizeof(WaypointLOFData));
+    ASURA_OUTPUT_TO_DEBUGGER("Waypoint LOF data: %u bytes\n", m_uNumEntries * sizeof(WaypointLOFData));
     Asura_CommandConsole::Printf("Waypoint LOF data: %u bytes", m_uNumEntries * sizeof(WaypointLOFData));
 }
 

@@ -103,65 +103,65 @@ void Sniper2_Asset_MetaData_Level::ClassifyLevels()
     }
 
     Asura_Collection_Map<Asura_String, Sniper2_Asset_MetaData_Level *>::ConstIterator xMapItr = s_xSPCampaignMissionList.BeginIteration();
-    __Asura_OutputToDebugger("\nCampaign levels (solo):");
+    ASURA_OUTPUT_TO_DEBUGGER("\nCampaign levels (solo):");
     while (!xMapItr.IsDone()) {
         Sniper2_Asset_MetaData_Level *pxLevel = xMapItr.GetData();
         if (pxLevel != NULL) {
             Asura_String xMissionName;
             pxLevel->GetMissionString(xMissionName);
-            __Asura_OutputToDebugger(" %s,", xMissionName.GetString());
+            ASURA_OUTPUT_TO_DEBUGGER(" %s,", xMissionName.GetString());
         }
         xMapItr.Next();
     }
 
     xMapItr = s_xCoopCampaignMissionList.BeginIteration();
-    __Asura_OutputToDebugger("\nCampaign levels (coop):");
+    ASURA_OUTPUT_TO_DEBUGGER("\nCampaign levels (coop):");
     while (!xMapItr.IsDone()) {
         Sniper2_Asset_MetaData_Level *pxLevel = xMapItr.GetData();
         if (pxLevel != NULL) {
             Asura_String xMissionName;
             pxLevel->GetMissionString(xMissionName);
-            __Asura_OutputToDebugger(" %s,", xMissionName.GetString());
+            ASURA_OUTPUT_TO_DEBUGGER(" %s,", xMissionName.GetString());
         }
         xMapItr.Next();
     }
 
     xMapItr = s_xCoopOverWatchMissionList.BeginIteration();
-    __Asura_OutputToDebugger("\nOverWatch levels (coop):");
+    ASURA_OUTPUT_TO_DEBUGGER("\nOverWatch levels (coop):");
     while (!xMapItr.IsDone()) {
         Sniper2_Asset_MetaData_Level *pxLevel = xMapItr.GetData();
         if (pxLevel != NULL) {
             Asura_String xMissionName;
             pxLevel->GetMissionString(xMissionName);
-            __Asura_OutputToDebugger(" %s,", xMissionName.GetString());
+            ASURA_OUTPUT_TO_DEBUGGER(" %s,", xMissionName.GetString());
         }
         xMapItr.Next();
     }
 
     xMapItr = s_xCoopKillTallyMissionList.BeginIteration();
-    __Asura_OutputToDebugger("\nKillTally levels (coop):");
+    ASURA_OUTPUT_TO_DEBUGGER("\nKillTally levels (coop):");
     while (!xMapItr.IsDone()) {
         Sniper2_Asset_MetaData_Level *pxLevel = xMapItr.GetData();
         if (pxLevel != NULL) {
             Asura_String xMissionName;
             pxLevel->GetMissionString(xMissionName);
-            __Asura_OutputToDebugger(" %s,", xMissionName.GetString());
+            ASURA_OUTPUT_TO_DEBUGGER(" %s,", xMissionName.GetString());
         }
         xMapItr.Next();
     }
 
     xMapItr = s_xCoopBombingRunMissionList.BeginIteration();
-    __Asura_OutputToDebugger("\nBombingRun levels (coop):");
+    ASURA_OUTPUT_TO_DEBUGGER("\nBombingRun levels (coop):");
     while (!xMapItr.IsDone()) {
         Sniper2_Asset_MetaData_Level *pxLevel = xMapItr.GetData();
         if (pxLevel != NULL) {
             Asura_String xMissionName;
             pxLevel->GetMissionString(xMissionName);
-            __Asura_OutputToDebugger(" %s,", xMissionName.GetString());
+            ASURA_OUTPUT_TO_DEBUGGER(" %s,", xMissionName.GetString());
         }
         xMapItr.Next();
     }
-    __Asura_OutputToDebugger("\n");
+    ASURA_OUTPUT_TO_DEBUGGER("\n");
 }
 
 

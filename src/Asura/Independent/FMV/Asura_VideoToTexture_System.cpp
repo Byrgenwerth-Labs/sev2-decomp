@@ -49,7 +49,7 @@ void Asura_VideoToTexture_System::Initialise()
 
     Asura_String xCodecStr("Unknown");
     Asura_VideoToTexture::GetCodecVersionString(xCodecStr);
-    __Asura_OutputToDebugger("FMV Codec: %s\n", xCodecStr.GetString());
+    ASURA_OUTPUT_TO_DEBUGGER("FMV Codec: %s\n", xCodecStr.GetString());
 }
 
 

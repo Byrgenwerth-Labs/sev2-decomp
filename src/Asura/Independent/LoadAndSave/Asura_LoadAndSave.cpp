@@ -113,7 +113,7 @@ bool Asura_LoadAndSave::SaveToBuffer(Asura_SaveBlock_Base &xSaveBlock)
 
     if (dbg_bLogSaveSummary) {
         __Asura_Logfile_Retail_Clear(SAVE_SUMMARY_LOGFILE);
-        __Asura_LogfileOutput(SAVE_SUMMARY_LOGFILE, "Class * Instances :  Bytes (name)\n");
+        ASURA_LOGFILE_OUTPUT(SAVE_SUMMARY_LOGFILE, "Class * Instances :  Bytes (name)\n");
         usCurrentClassification = 0;
         uClassificationCount = 0;
         uCumulativeSize = 0;
@@ -134,7 +134,7 @@ bool Asura_LoadAndSave::SaveToBuffer(Asura_SaveBlock_Base &xSaveBlock)
             if (usCurrentClassification != usClassification) {
                 const char *szBuffer = "";
                 Asura_Network::GetEntityClassificationDesc(usCurrentClassification, &szBuffer);
-                __Asura_LogfileOutput(SAVE_SUMMARY_LOGFILE, "%5u * %4u      : %6u (%s) \n", usCurrentClassification, uClassificationCount, uCumulativeSize, szBuffer);
+                ASURA_LOGFILE_OUTPUT(SAVE_SUMMARY_LOGFILE, "%5u * %4u      : %6u (%s) \n", usCurrentClassification, uClassificationCount, uCumulativeSize, szBuffer);
                 usCurrentClassification = usClassification;
                 uTotalEntitySize += uCumulativeSize;
                 uCumulativeSize = 0;
@@ -146,15 +146,15 @@ bool Asura_LoadAndSave::SaveToBuffer(Asura_SaveBlock_Base &xSaveBlock)
         if (dbg_bLogEntitySaveDetails) {
             const char *szBuffer = "";
             Asura_Network::GetEntityClassificationDesc(usClassification, &szBuffer);
-            __Asura_LogfileOutput(ENTITY_SAVE_LOGFILE, "Classification %s (%5hu) - size %d bytes\n", szBuffer, usClassification, iSize);
+            ASURA_LOGFILE_OUTPUT(ENTITY_SAVE_LOGFILE, "Classification %s (%5hu) - size %d bytes\n", szBuffer, usClassification, iSize);
         }
     }
 
     if (dbg_bLogSaveSummary) {
         const char *szBuffer = "";
         Asura_Network::GetEntityClassificationDesc(usCurrentClassification, &szBuffer);
-        __Asura_LogfileOutput(SAVE_SUMMARY_LOGFILE, "%5u * %4u      : %6u (%s) \n", usCurrentClassification, uClassificationCount, uCumulativeSize, szBuffer);
-        __Asura_LogfileOutput(SAVE_SUMMARY_LOGFILE, "Total size for all entities %d bytes\n", uTotalEntitySize);
+        ASURA_LOGFILE_OUTPUT(SAVE_SUMMARY_LOGFILE, "%5u * %4u      : %6u (%s) \n", usCurrentClassification, uClassificationCount, uCumulativeSize, szBuffer);
+        ASURA_LOGFILE_OUTPUT(SAVE_SUMMARY_LOGFILE, "Total size for all entities %d bytes\n", uTotalEntitySize);
         uSpaceUsed = xSaveBlock.GetSpaceUsed();
     }
 
@@ -166,7 +166,7 @@ bool Asura_LoadAndSave::SaveToBuffer(Asura_SaveBlock_Base &xSaveBlock)
 
     if (dbg_bLogSaveSummary) {
         const unsigned int uDiff = xSaveBlock.GetSpaceUsed() - uSpaceUsed;
-        __Asura_LogfileOutput(SAVE_SUMMARY_LOGFILE, "Total size for all misc chunks: %d bytes\n", uDiff);
+        ASURA_LOGFILE_OUTPUT(SAVE_SUMMARY_LOGFILE, "Total size for all misc chunks: %d bytes\n", uDiff);
         uSpaceUsed = xSaveBlock.GetSpaceUsed();
     }
 
@@ -176,7 +176,7 @@ bool Asura_LoadAndSave::SaveToBuffer(Asura_SaveBlock_Base &xSaveBlock)
 
     if (dbg_bLogSaveSummary) {
         const unsigned int uDiff = xSaveBlock.GetSpaceUsed() - uSpaceUsed;
-        __Asura_LogfileOutput(SAVE_SUMMARY_LOGFILE, "Total size for all project chunks: %d bytes\n", uDiff);
+        ASURA_LOGFILE_OUTPUT(SAVE_SUMMARY_LOGFILE, "Total size for all project chunks: %d bytes\n", uDiff);
     }
 
     xSaveBlock.AddAsuraTerminator();
@@ -595,7 +595,7 @@ void Asura_LoadAndSave::RunCompressedSaveBlockTests(Asura_CompressedSaveBlock &x
     unsigned int uBestWindowBits = 0;
     unsigned int uBestMemLevel = 0;
 
-    __Asura_OutputToDebugger("Mem\tWindow\tCompressed size\tTotal mem usage\n");
+    ASURA_OUTPUT_TO_DEBUGGER("Mem\tWindow\tCompressed size\tTotal mem usage\n");
 
     for (unsigned int uWindowBits = 8; uWindowBits <= 15; ++uWindowBits) {
         const unsigned int uWindowBufferSize = 1 << (uWindowBits + 2);
@@ -612,11 +612,11 @@ void Asura_LoadAndSave::RunCompressedSaveBlockTests(Asura_CompressedSaveBlock &x
                 uBestWindowBits = uWindowBits;
                 uBestMemLevel = uMemLevel;
             }
-            __Asura_OutputToDebugger("%2u\t%2u\t%3uKb\t%3uKb\n", uMemLevel, uWindowBits, uCompressedSize >> 10, uTotalMemUsed >> 10);
+            ASURA_OUTPUT_TO_DEBUGGER("%2u\t%2u\t%3uKb\t%3uKb\n", uMemLevel, uWindowBits, uCompressedSize >> 10, uTotalMemUsed >> 10);
         }
     }
 
-    __Asura_OutputToDebugger("Best result - mem level %u, window bits %u, total mem used %uKb\n", uBestMemLevel, uBestWindowBits, uMinTotalMemUsed >> 10);
+    ASURA_OUTPUT_TO_DEBUGGER("Best result - mem level %u, window bits %u, total mem used %uKb\n", uBestMemLevel, uBestWindowBits, uMinTotalMemUsed >> 10);
     Asura_CompressedSaveBlock::SetWindowBits(uBestWindowBits);
     Asura_CompressedSaveBlock::SetMemLevel(uBestMemLevel);
 }

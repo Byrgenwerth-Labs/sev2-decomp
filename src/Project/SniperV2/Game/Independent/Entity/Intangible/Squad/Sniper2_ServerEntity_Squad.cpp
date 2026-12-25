@@ -1727,7 +1727,7 @@ void Sniper2_ServerEntity_Squad::AddMember(const unsigned int uGuid)
     if (m_xMembers.GetSize() >= m_xMembers.GetCapacity()) {
 
 
-        __Asura_OutputToDebugger("Sniper2_ServerEntity_Squad::AddMember() capacity of %u has been reached, extending\n", m_xMembers.GetCapacity());
+        ASURA_OUTPUT_TO_DEBUGGER("Sniper2_ServerEntity_Squad::AddMember() capacity of %u has been reached, extending\n", m_xMembers.GetCapacity());
         m_xMembers.Reserve(m_xMembers.GetSize() + 8);
     }
 
@@ -1909,7 +1909,7 @@ void Sniper2_ServerEntity_Squad::AddTarget(const unsigned int uGuid)
     if (m_xTargets.GetSize() >= m_xTargets.GetCapacity()) {
 
 
-        __Asura_OutputToDebugger("Sniper2_ServerEntity_Squad::AddTarget() capacity of %u has been reached, extending\n", m_xTargets.GetCapacity());
+        ASURA_OUTPUT_TO_DEBUGGER("Sniper2_ServerEntity_Squad::AddTarget() capacity of %u has been reached, extending\n", m_xTargets.GetCapacity());
         m_xTargets.Reserve(m_xTargets.GetSize() + 8);
     }
 
@@ -2102,7 +2102,7 @@ void Sniper2_ServerEntity_Squad::AddTargetKnowledge(const Sniper2_Knowledge *pxK
     if (m_xTargets.GetSize() >= m_xTargets.GetCapacity()) {
 
 
-        __Asura_OutputToDebugger("Sniper2_ServerEntity_Squad::AddTarget() capacity of %u has been reached, extending\n", m_xTargets.GetCapacity());
+        ASURA_OUTPUT_TO_DEBUGGER("Sniper2_ServerEntity_Squad::AddTarget() capacity of %u has been reached, extending\n", m_xTargets.GetCapacity());
         m_xTargets.Reserve(m_xTargets.GetSize() + 8);
     }
     {

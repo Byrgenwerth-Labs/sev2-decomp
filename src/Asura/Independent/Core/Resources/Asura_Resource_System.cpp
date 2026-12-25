@@ -72,9 +72,9 @@ bool Asura_Resource_System::ConsoleCmd_OutputEfficiencyReport(bool bHelp)
     }
     else
     {
-        __Asura_OutputToDebugger("***************************************************************************************************************\n");
-        __Asura_OutputToDebugger("|                             |                 | Count of bucket sizes                    | Bucket Size      |\n");
-        __Asura_OutputToDebugger("| Resource Set Name           | #Nodes #Buckets | #Empty  #VLow  #Low   #Avg  #High #VHigh | Largest Smallest |\n");
+        ASURA_OUTPUT_TO_DEBUGGER("***************************************************************************************************************\n");
+        ASURA_OUTPUT_TO_DEBUGGER("|                             |                 | Count of bucket sizes                    | Bucket Size      |\n");
+        ASURA_OUTPUT_TO_DEBUGGER("| Resource Set Name           | #Nodes #Buckets | #Empty  #VLow  #Low   #Avg  #High #VHigh | Largest Smallest |\n");
         for (unsigned int uResourceSetIndex = 0; uResourceSetIndex < s_uNumResourceSets; uResourceSetIndex++)
         {
             Asura_ResourceSet_Base *pxSet = GetResourceSetByIndex(uResourceSetIndex);
@@ -82,7 +82,7 @@ bool Asura_Resource_System::ConsoleCmd_OutputEfficiencyReport(bool bHelp)
             pxSet->CreateEfficiencyReport(xReport);
             if (Asura_Maths::GetCeilLog2(pxSet->m_uNumResources) < xReport.m_uLargestBucketSize && xReport.m_uLargestBucketSize > 1)
             {
-                __Asura_OutputToDebugger("*%28s | %6d %8d | %6d %6d %5d %6d %6d %6d | %5d** %8d *\n",
+                ASURA_OUTPUT_TO_DEBUGGER("*%28s | %6d %8d | %6d %6d %5d %6d %6d %6d | %5d** %8d *\n",
                     pxSet->GetName().GetString(), pxSet->m_uNumResources, xReport.m_uNumBuckets,
                     xReport.m_uNumEmptyBuckets, xReport.m_uNumVeryLightBuckets, xReport.m_uNumLightBuckets,
                     xReport.m_uNumAvgBuckets, xReport.m_uNumHeavyBuckets, xReport.m_uNumVeryHeavyBuckets,
@@ -90,14 +90,14 @@ bool Asura_Resource_System::ConsoleCmd_OutputEfficiencyReport(bool bHelp)
             }
             else
             {
-                __Asura_OutputToDebugger("|%28s | %6d %8d | %6d %6d %5d %6d %6d %6d | %7d %8d |\n",
+                ASURA_OUTPUT_TO_DEBUGGER("|%28s | %6d %8d | %6d %6d %5d %6d %6d %6d | %7d %8d |\n",
                     pxSet->GetName().GetString(), pxSet->m_uNumResources, xReport.m_uNumBuckets,
                     xReport.m_uNumEmptyBuckets, xReport.m_uNumVeryLightBuckets, xReport.m_uNumLightBuckets,
                     xReport.m_uNumAvgBuckets, xReport.m_uNumHeavyBuckets, xReport.m_uNumVeryHeavyBuckets,
                     xReport.m_uLargestBucketSize, xReport.m_uSmallestBucketSize);
             }
         }
-        __Asura_OutputToDebugger("***************************************************************************************************************\n");
+        ASURA_OUTPUT_TO_DEBUGGER("***************************************************************************************************************\n");
     }
     return true;
 }
@@ -127,20 +127,20 @@ bool Asura_Resource_System::ConsoleCmd_ResourceSetOutputEfficencyReport(bool bHe
     {
         Asura_ResourceSet_EfficencyReport xReport;
         GetResourceSetByIndex(uResourceSetIndex)->CreateEfficiencyReport(xReport);
-        __Asura_OutputToDebugger("*************************************");
-        __Asura_OutputToDebugger("Efficiency Report for Resource Set %s\n", GetResourceSetByIndex(uResourceSetIndex)->GetName().GetString());
-        __Asura_OutputToDebugger("Contains %d nodes and %d buckets\n", xReport.m_uNumResources, xReport.m_uNumBuckets);
-        __Asura_OutputToDebugger("Contains %d empty buckets \n", xReport.m_uNumEmptyBuckets);
-        __Asura_OutputToDebugger("Contains %d very light buckets (n < (avg / 2) \n", xReport.m_uNumVeryLightBuckets);
-        __Asura_OutputToDebugger("Contains %d light buckets (n < avg) \n", xReport.m_uNumLightBuckets);
-        __Asura_OutputToDebugger("Contains %d average buckets (n == avg [%d]) \n", xReport.m_uNumAvgBuckets, xReport.m_uAvgBucketSize);
-        __Asura_OutputToDebugger("Contains %d heavy buckets (n > avg) \n", xReport.m_uNumHeavyBuckets);
-        __Asura_OutputToDebugger("Contains %d very heavy buckets (n > (avg * 2) \n", xReport.m_uNumVeryHeavyBuckets);
-        __Asura_OutputToDebugger("Largest bucket %d, smallest bucket %d\n", xReport.m_uLargestBucketSize, xReport.m_uSmallestBucketSize);
+        ASURA_OUTPUT_TO_DEBUGGER("*************************************");
+        ASURA_OUTPUT_TO_DEBUGGER("Efficiency Report for Resource Set %s\n", GetResourceSetByIndex(uResourceSetIndex)->GetName().GetString());
+        ASURA_OUTPUT_TO_DEBUGGER("Contains %d nodes and %d buckets\n", xReport.m_uNumResources, xReport.m_uNumBuckets);
+        ASURA_OUTPUT_TO_DEBUGGER("Contains %d empty buckets \n", xReport.m_uNumEmptyBuckets);
+        ASURA_OUTPUT_TO_DEBUGGER("Contains %d very light buckets (n < (avg / 2) \n", xReport.m_uNumVeryLightBuckets);
+        ASURA_OUTPUT_TO_DEBUGGER("Contains %d light buckets (n < avg) \n", xReport.m_uNumLightBuckets);
+        ASURA_OUTPUT_TO_DEBUGGER("Contains %d average buckets (n == avg [%d]) \n", xReport.m_uNumAvgBuckets, xReport.m_uAvgBucketSize);
+        ASURA_OUTPUT_TO_DEBUGGER("Contains %d heavy buckets (n > avg) \n", xReport.m_uNumHeavyBuckets);
+        ASURA_OUTPUT_TO_DEBUGGER("Contains %d very heavy buckets (n > (avg * 2) \n", xReport.m_uNumVeryHeavyBuckets);
+        ASURA_OUTPUT_TO_DEBUGGER("Largest bucket %d, smallest bucket %d\n", xReport.m_uLargestBucketSize, xReport.m_uSmallestBucketSize);
         unsigned int uLog2Nodes = Asura_Maths::GetCeilLog2(xReport.m_uNumResources);
         if (uLog2Nodes < xReport.m_uLargestBucketSize && xReport.m_uLargestBucketSize > 1)
         {
-            __Asura_OutputToDebugger("A Binary tree would be %d deep so be quicker to lookup in the worst case\n", uLog2Nodes);
+            ASURA_OUTPUT_TO_DEBUGGER("A Binary tree would be %d deep so be quicker to lookup in the worst case\n", uLog2Nodes);
         }
     }
     return true;

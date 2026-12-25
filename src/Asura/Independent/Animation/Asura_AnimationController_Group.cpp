@@ -1037,9 +1037,9 @@ void Asura_AnimationController_Group::PrintDebugInfo(unsigned int &uRow, unsigne
 
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash);
+            ASURA_LOGFILE_OUTPUT(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash);
         }
 
     } else {
@@ -1064,9 +1064,9 @@ void Asura_AnimationController_Group::PrintDebugInfo(unsigned int &uRow, unsigne
 
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x \"%s\"\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash, m_szName);
+            ASURA_LOGFILE_OUTPUT(szFilename, "Group: Pri = %d, Flags = %08X, Delta = %s, Group = 0x%08x \"%s\"\n", m_uPriority, m_uControllerFlags, AreAllBonesUsingDeltas() ? "true" : "false", m_uControllerHash, m_szName);
         }
     }
 

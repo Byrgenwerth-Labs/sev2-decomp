@@ -1507,7 +1507,7 @@ void Asura_ServerEntity_PhysicalObject::PreDestructionShutdown()
 
 
 
-            __Asura_OutputToDebugger("Could not remove ourselves (Guid:%u) from a SpawnController/SpawnPoint.\n", GetGuid());
+            ASURA_OUTPUT_TO_DEBUGGER("Could not remove ourselves (Guid:%u) from a SpawnController/SpawnPoint.\n", GetGuid());
             Asura_ServerNode_SpawnPoint::RemoveFromSpawnedList(this);
         }
         Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(GetGuid(), false);
@@ -1550,7 +1550,7 @@ void Asura_ServerEntity_PhysicalObject::MakeDead()
 
 
 
-            __Asura_OutputToDebugger("Could not remove ourselves (Guid:%u) from a SpawnController/SpawnPoint.\n", GetGuid());
+            ASURA_OUTPUT_TO_DEBUGGER("Could not remove ourselves (Guid:%u) from a SpawnController/SpawnPoint.\n", GetGuid());
             Asura_ServerNode_SpawnPoint::RemoveFromSpawnedList(this);
         }
         Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(GetGuid(), true);

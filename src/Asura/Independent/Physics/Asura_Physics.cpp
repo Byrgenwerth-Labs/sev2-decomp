@@ -1115,7 +1115,7 @@ void Asura_Physics_System::DebugRenderCanPlaceAtTest(const Asura_Vector_3 &xPosi
     {
         if (!Asura_Primitive_Render::IsActive())
         {
-            __Asura_OutputToDebugger("Asura_Physics_System::DebugRenderCanPlaceAtTest: Primitive rendering is not enabled.\n");
+            ASURA_OUTPUT_TO_DEBUGGER("Asura_Physics_System::DebugRenderCanPlaceAtTest: Primitive rendering is not enabled.\n");
         }
         const unsigned int uColour = bSuccess ? 0xFF00FF00 : 0xFFFF0000;
         Asura_Primitive_Render::SetRenderParams(2.0f, 0xB7015590, true);

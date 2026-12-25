@@ -131,7 +131,7 @@ bool Asura_EntityClass_Registry::RegisterEntityClass_Server(unsigned short usCla
         return true;
     }
     if (s_bWarnIfAlreadyRegistered) {
-        __Asura_OutputToDebugger("Server entity class '%s' (#%d) already registered with registry, ignoring.\n", szDescription, usClassification);
+        ASURA_OUTPUT_TO_DEBUGGER("Server entity class '%s' (#%d) already registered with registry, ignoring.\n", szDescription, usClassification);
     }
     return false;
 }
@@ -157,7 +157,7 @@ bool Asura_EntityClass_Registry::RegisterEntityClass_Client(unsigned short usCla
         return true;
     }
     if (s_bWarnIfAlreadyRegistered) {
-        __Asura_OutputToDebugger("Client entity class '%s' (#%d) already registered with registry, ignoring.\n", szDescription, usClassification);
+        ASURA_OUTPUT_TO_DEBUGGER("Client entity class '%s' (#%d) already registered with registry, ignoring.\n", szDescription, usClassification);
     }
     return false;
 }

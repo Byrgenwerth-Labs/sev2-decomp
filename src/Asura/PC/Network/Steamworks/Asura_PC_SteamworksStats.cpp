@@ -121,7 +121,7 @@ void Asura_PC_SteamworksStats::Callback_StatsReceived(const UserStatsReceived_t 
         if (pxParam->m_eResult == k_EResultOK) {
 
             s_bStatsReceived = true;
-            __Asura_OutputToDebugger("Steamworks callback : Stats received ok\n");
+            ASURA_OUTPUT_TO_DEBUGGER("Steamworks callback : Stats received ok\n");
         }
     }
 }
@@ -134,13 +134,13 @@ void Asura_PC_SteamworksStats::Callback_StatsStored(const UserStatsStored_t *con
 
         if (pxParam->m_eResult == k_EResultOK) {
 
-            __Asura_OutputToDebugger("Steamworks callback : Stats stored ok\n");
+            ASURA_OUTPUT_TO_DEBUGGER("Steamworks callback : Stats stored ok\n");
 
         } else if (pxParam->m_eResult == k_EResultInvalidParam) {
 
 
 
-            __Asura_OutputToDebugger("Steamworks callback : Stats bad param\n");
+            ASURA_OUTPUT_TO_DEBUGGER("Steamworks callback : Stats bad param\n");
 
             UserStatsReceived_t callback;
             callback.m_eResult = k_EResultOK;
@@ -149,7 +149,7 @@ void Asura_PC_SteamworksStats::Callback_StatsStored(const UserStatsStored_t *con
 
         } else {
 
-            __Asura_OutputToDebugger("Steamworks callback : Stats store failed\n");
+            ASURA_OUTPUT_TO_DEBUGGER("Steamworks callback : Stats store failed\n");
         }
     }
 }

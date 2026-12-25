@@ -474,13 +474,13 @@ void Asura_AI_Navigation_System::PrintAllocations()
 // match: 0x00B41450
 void Asura_AI_Navigation_System::ThisPrintAllocations()
 {
-    __Asura_OutputToDebugger("Num waypoints: %u (=%u bytes), num links: %u (=%u bytes)\n",
+    ASURA_OUTPUT_TO_DEBUGGER("Num waypoints: %u (=%u bytes), num links: %u (=%u bytes)\n",
         s_usNumWaypoints, s_usNumWaypoints * sizeof(Asura_AI_NavVertex), s_uNumConnections, s_uNumConnections * sizeof(Asura_AI_NavConnection));
 
 
     Asura_CommandConsole::Printf("Num waypoints: %u (=%u bytes), num links: %u (=%u bytes)", s_usNumWaypoints, s_usNumWaypoints * sizeof(Asura_AI_NavVertex), s_uNumConnections, s_uNumConnections * sizeof(Asura_AI_NavConnection));
 
-    __Asura_OutputToDebugger("Waypoint tree: %u bytes, waypoint weights: %u bytes\n",
+    ASURA_OUTPUT_TO_DEBUGGER("Waypoint tree: %u bytes, waypoint weights: %u bytes\n",
 
         s_xWaypointTree.GetNumberOfNodes() * sizeof(Asura_StaticBVH_Node), s_usNumWaypoints);
 
@@ -2053,7 +2053,7 @@ Asura_Navigation::NavigationFunctor::Status Asura_AI_Navigation_System::RestartF
         xSearch.m_uNumAttempts++;
         if (xSearch.m_uNumAttempts > 5)
         {
-            __Asura_OutputToDebugger("Asura_AI_Navigation_System::RestartFunctorIfNecessary - functor has been restarted many times\n");
+            ASURA_OUTPUT_TO_DEBUGGER("Asura_AI_Navigation_System::RestartFunctorIfNecessary - functor has been restarted many times\n");
         }
 
         Asura_Navigation::NavigationFunctor::Status eStatus = xSearch.GetFunctor().StopSearch();

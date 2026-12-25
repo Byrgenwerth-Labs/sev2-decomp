@@ -294,9 +294,9 @@ void Asura_AnimationBlend::PrintDebugInfo(unsigned int &uRow, unsigned int &uCol
         Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos, 0xFFF3D50D, "> %s, Weight = %1.2f", szType, Asura_Maths::FtoD(GetWeight()));
     } else {
         for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
-            __Asura_LogfileOutput(szFilename, " ");
+            ASURA_LOGFILE_OUTPUT(szFilename, " ");
         }
-        __Asura_LogfileOutput(szFilename, "> %s, Weight = %1.2f\n", szType, Asura_Maths::FtoD(GetWeight()));
+        ASURA_LOGFILE_OUTPUT(szFilename, "> %s, Weight = %1.2f\n", szType, Asura_Maths::FtoD(GetWeight()));
     }
 }
 
@@ -538,9 +538,9 @@ void Asura_AnimationBlend_Tween::PrintDebugInfo(unsigned int &uRow, unsigned int
             Asura_Interpolate::s_aszCurveTypeStrings[m_eTweenInCurveType], Asura_Interpolate::s_aszCurveTypeStrings[m_eTweenOutCurveType]);
     } else {
         for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
-            __Asura_LogfileOutput(szFilename, " ");
+            ASURA_LOGFILE_OUTPUT(szFilename, " ");
         }
-        __Asura_LogfileOutput(szFilename, "> Tween %s, Weight = %1.2f, State = %s\n", szType, Asura_Maths::FtoD(GetWeight()), s_aszTweenStateString[m_eState]);
+        ASURA_LOGFILE_OUTPUT(szFilename, "> Tween %s, Weight = %1.2f, State = %s\n", szType, Asura_Maths::FtoD(GetWeight()), s_aszTweenStateString[m_eState]);
     }
 }
 
@@ -793,9 +793,9 @@ void Asura_AnimationBlend_AnimatedTween::PrintDebugInfo(unsigned int &uRow, unsi
             Asura_Interpolate::s_aszCurveTypeStrings[m_eTweenInCurveType], Asura_Interpolate::s_aszCurveTypeStrings[m_eTweenOutCurveType]);
     } else {
         for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
-            __Asura_LogfileOutput(szFilename, " ");
+            ASURA_LOGFILE_OUTPUT(szFilename, " ");
         }
-        __Asura_LogfileOutput(szFilename, "> Animated Tween %s, Weight = %1.2f, State = %s\n", szType, Asura_Maths::FtoD(GetWeight()), s_aszTweenStateString[m_eState]);
+        ASURA_LOGFILE_OUTPUT(szFilename, "> Animated Tween %s, Weight = %1.2f, State = %s\n", szType, Asura_Maths::FtoD(GetWeight()), s_aszTweenStateString[m_eState]);
     }
 }
 
@@ -888,9 +888,9 @@ void Asura_AnimationBlend_TweenOut::PrintDebugInfo(unsigned int &uRow, unsigned 
             szType, Asura_Maths::FtoD(GetWeight()), m_fTimer, m_fDuration, Asura_Interpolate::s_aszCurveTypeStrings[m_eCurveType]);
     } else {
         for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
-            __Asura_LogfileOutput(szFilename, " ");
+            ASURA_LOGFILE_OUTPUT(szFilename, " ");
         }
-        __Asura_LogfileOutput(szFilename, "> Tween Out %s, Weight = %1.2f\n", szType, Asura_Maths::FtoD(GetWeight()));
+        ASURA_LOGFILE_OUTPUT(szFilename, "> Tween Out %s, Weight = %1.2f\n", szType, Asura_Maths::FtoD(GetWeight()));
     }
 }
 
@@ -966,9 +966,9 @@ void Asura_AnimationBlend_Secondary::PrintDebugInfo(unsigned int &uRow, unsigned
             Asura_Interpolate::s_aszCurveTypeStrings[m_eTweenInCurveType], Asura_Interpolate::s_aszCurveTypeStrings[m_eTweenOutCurveType]);
     } else {
         for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
-            __Asura_LogfileOutput(szFilename, " ");
+            ASURA_LOGFILE_OUTPUT(szFilename, " ");
         }
-        __Asura_LogfileOutput(szFilename, "> Secondary Tween %s, Weight = %1.2f, State = %s\n", szType, Asura_Maths::FtoD(GetWeight()), s_aszTweenStateString[m_eState]);
+        ASURA_LOGFILE_OUTPUT(szFilename, "> Secondary Tween %s, Weight = %1.2f, State = %s\n", szType, Asura_Maths::FtoD(GetWeight()), s_aszTweenStateString[m_eState]);
     }
 }
 
