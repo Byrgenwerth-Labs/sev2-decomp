@@ -5738,10 +5738,10 @@ Asura_ClientContainerInstance_PFX::~Asura_ClientContainerInstance_PFX()
 // match: 0x00EAFA60
 Asura_PFX_Effect_PostCreateFunctor_Container::Asura_PFX_Effect_PostCreateFunctor_Container(const Asura_Entity_PFX_Effect_Data &xData, const unsigned int uOwnerGuid)
     : m_xData(xData), m_uOwnerGuid(uOwnerGuid)
-{ }
-// match: 0x00EAFAE0
-void Asura_PFX_Effect_PostCreateFunctor_Container::PostCreate(Asura_PFX_Effect *pxEffect)
 {
+}
+// match: 0x00EAFAE0
+void Asura_PFX_Effect_PostCreateFunctor_Container::PostCreate(Asura_PFX_Effect *pxEffect) {
     const Asura_ClientEntity_Container *pxEntity = Asura_ClientEntity_Container::FindEntity(m_uOwnerGuid);
     if (pxEntity != NULL) {
 
