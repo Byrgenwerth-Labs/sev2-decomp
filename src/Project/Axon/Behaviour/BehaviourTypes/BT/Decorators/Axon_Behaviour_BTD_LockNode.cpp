@@ -49,53 +49,54 @@ Axon_Behaviour_BTD_LockNode::Axon_Behaviour_BTD_LockNode(Axon_Brain &xBrain)
 {
 }
 // match: 0x01845D80
-// Axon_Behaviour_BTD_LockNode::IsBaseOrDerivativeOf
 bool Axon_Behaviour_BTD_LockNode::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTD_LOCK_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01845E00
-// Axon_Behaviour_BTD_LockNode::Activate
 bool Axon_Behaviour_BTD_LockNode::Activate()
 {
-    if (!Axon_Behaviour::Activate()) {
+    if (!Axon_Behaviour::Activate())
+    {
         return false;
     }
 
-    if (GetNodeGuid()) {
+    if (GetNodeGuid())
+    {
         LockNode(true);
-    } else {
+    }
+    else
+    {
         SetFinished(true);
         SetInError(true);
         return false;
     }
 
-    if (!GetChild()) {
+    if (!GetChild())
+    {
         SetFinished(true);
         return true;
-    } else {
-        if (GetChild()->Activate()) {
-            SetFinished(GetChild()->IsFinished());
-            SetInError(GetChild()->IsInError());
-            return true;
-        } else {
-            SetFinished(true);
-            SetInError(true);
-            return false;
-        }
+    }
+    else if (GetChild()->Activate())
+    {
+        SetFinished(GetChild()->IsFinished());
+        SetInError(GetChild()->IsInError());
+        return true;
+    }
+    else
+    {
+        SetFinished(true);
+        SetInError(true);
+        return false;
     }
 }
-
-
 // match: 0x01845F90
-// Axon_Behaviour_BTD_LockNode::Deactivate
 void Axon_Behaviour_BTD_LockNode::Deactivate()
 {
     LockNode(false);
     Axon_Behaviour::Deactivate();
 }
 // match: 0x01845FF0
-// Axon_Behaviour_BTD_LockNode::LockNode
 void Axon_Behaviour_BTD_LockNode::LockNode(bool bLock)
 {
     if (m_uNodeGuid == ASURA_GUID_UNREGISTERED) {
@@ -107,7 +108,6 @@ void Axon_Behaviour_BTD_LockNode::LockNode(bool bLock)
         pxNode->SetIsOccupied(bLock);
     }
 }
-
 
 
 
@@ -134,7 +134,6 @@ void Axon_Behaviour_BTD_LockNode::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
         xStream >> m_uNodeGuid;
     }
 }
-
 // match: 0x018461E0
 // Axon_Behaviour_BTD_LockNode::WriteToChunkStream
 void Axon_Behaviour_BTD_LockNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
@@ -178,6 +177,8 @@ bool Axon_Behaviour_BTD_LockNode::GetNodeGuid()
 
 
 
+
+
 // match: 0x018463E0
 // Axon_Behaviour_BTD_LockNode::RenderDebugInfo
 void Axon_Behaviour_BTD_LockNode::RenderDebugInfo(Asura_Vector_2 &xTextPos)
@@ -186,6 +187,7 @@ void Axon_Behaviour_BTD_LockNode::RenderDebugInfo(Asura_Vector_2 &xTextPos)
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "D: %s: %u", GetParams().GetName(), m_uNodeGuid);
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
+
 
 
 
