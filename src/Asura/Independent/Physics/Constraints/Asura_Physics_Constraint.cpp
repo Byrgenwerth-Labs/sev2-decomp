@@ -687,8 +687,8 @@ Asura_Physics_Constraint_OneBody Asura_Physics_Constraint_OneBody::Create(Asura_
 
 // match: 0x0113EDD0
 Asura_Physics_Constraint_TwoBody::Asura_Physics_Constraint_TwoBody()
-{
-}
+{}
+
 
 
 // match: 0x0113EE50
