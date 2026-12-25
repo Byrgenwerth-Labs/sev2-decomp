@@ -1814,7 +1814,7 @@ void Axon_ChooseNode_ScoreItem_Direction::WriteToChunkStream(Asura_Chunk_Stream 
     m_xMaxAngle.WriteToChunkStream(xStream);
 }
 // match: 0x0182E640
-// stop: relocation CRC only: the target's $LN labels run one higher; only a branch without code adds one (an empty else, or an if on a constant), and neither the lines nor the block records show which or where
+// stop: relocation CRC: $LN base +1; any side-effect-free empty if or else gives 0 bytes and exact CRC across 7 gaps (incl. 1887..1896); remastered has same gaps, PDB shows neither place nor condition
 bool Axon_ChooseNode_ScoreItem_Direction::PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour) {
     if (!Axon_ChooseNode_ScoreItem::PreScoreInitialise(xOwnerBehaviour)) {
 

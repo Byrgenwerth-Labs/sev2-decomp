@@ -144,7 +144,7 @@ void Axon_Behaviour_BTD_LockNode::WriteToChunkStream(Asura_Chunk_Stream &xStream
     xStream << m_uNodeGuid;
 }
 // match: 0x01846260
-// stop: relocation CRC 0x332CBEC0 vs 0x7DA2C9CE (data CRC 0x8EE9B84B and all instructions/referents identical; $LN label numbering)
+// stop: relocation CRC: $LN base +1 ($LN6..$LN9 -> $LN7..$LN10); gaps 165..173 and 175..179 (remastered UpdateNodeGuid identical); both empty if and empty else give 0 bytes and exact CRC
 // Axon_Behaviour_BTD_LockNode::GetNodeGuid
 bool Axon_Behaviour_BTD_LockNode::GetNodeGuid()
 {

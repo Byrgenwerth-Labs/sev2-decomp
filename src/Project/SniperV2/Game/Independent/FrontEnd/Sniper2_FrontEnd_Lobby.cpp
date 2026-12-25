@@ -1209,7 +1209,7 @@ bool Sniper2_FrontEnd_Lobby::CreateLobby(bool bHelp)
 
 
 // match: 0x01662960
-// stop: relocation CRC: ucIgnore scope 26, ours 25; one more scope before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 26 vs 25 (+1 before L1268, +0 $LN); all ifs braced, +0 $LN and +1 count rule out empty if/else; remastered rewritten into two overloads; bare scope location unknown
 void Sniper2_FrontEnd_Lobby::CreateLobby()
 {
     Asura_Lobby_System::SetAllowJoinInProgress(Sniper2_FrontEnd_Lobby::s_bAllowJoinInProgress);

@@ -327,7 +327,7 @@ bool Sniper2_Behaviour_BTA_ActiveAvoidance::FindPositionToReach()
 
 
 // match: 0x014815B0
-// stop: relocation CRC 0x3BBD73A9 vs 0x03C76BBB (data CRC and all instructions/referents identical; $LN label numbering)
+// stop: relocation CRC: $LN base +1 ($LN21..$LN23 -> $LN22..$LN24); gaps incl. 412..419 after STATUS_OK (remastered +0 throughout), else{if} same $LN; empty else and empty if both give exact CRC
 void Sniper2_Behaviour_BTA_ActiveAvoidance::Run(float fTimeslice)
 {
     bool bOk = true;
