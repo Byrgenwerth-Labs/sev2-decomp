@@ -6245,9 +6245,9 @@ void Asura_ClientContainerInstance_Corona::TeleportTo(const Asura_Vector_3 &xPos
 // match: 0x00EB1960
 void Asura_ClientContainerInstance_Corona::UpdatePosition(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
-    if (m_iCoronaHandle == -1) {
-        return;
-    }
+    if (m_iCoronaHandle == -1) return;
+
+
     Asura_Vector_3 xForwards(xOrientation.e13, xOrientation.e23, xOrientation.e33);
     Asura_Corona_System::SetPosition(m_iCoronaHandle, xPosition);
     Asura_Corona_System::SetDirection(m_iCoronaHandle, xForwards);
