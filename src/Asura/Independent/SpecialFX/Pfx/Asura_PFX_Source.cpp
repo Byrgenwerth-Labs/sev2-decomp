@@ -1118,19 +1118,22 @@ void Asura_PFX_Particle_Source::SetPosAndOri(const Asura_Vector_3 &xPos, const A
     bool bMoveParticles = false;
     bool bRotateParticles = false;
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
-    if (pxTemplate != NULL) {
+    if (pxTemplate != NULL)
+    {
         bMoveParticles = pxTemplate->m_bMovePclesWithSource;
         bRotateParticles = pxTemplate->m_bRotatePclesWithSource;
     }
-
     bMoveParticles |= bForceMoveParticles;
 
     Asura_Matrix_3x3 xOldDirection(GetOrientation());
     Asura_Vector_3 xOldPosition(GetPosition());
 
-    if (bMoveParticles) {
-        if (pxOri != NULL && bRotateParticles) {
-            for (unsigned int i = 0; i < m_uNumParticles; i++) {
+    if (bMoveParticles)
+    {
+        if (pxOri != NULL && bRotateParticles)
+        {
+            for (unsigned int i = 0; i < m_uNumParticles; i++)
+            {
                 m_pxParticles[i].m_xPosition -= m_xPosition;
                 m_pxParticles[i].m_xPosition = m_xDirection.ApplyTranspose(m_pxParticles[i].m_xPosition);
                 m_pxParticles[i].m_xPosition = m_pxParticles[i].m_xPosition * (*pxOri);
@@ -1139,28 +1142,25 @@ void Asura_PFX_Particle_Source::SetPosAndOri(const Asura_Vector_3 &xPos, const A
                 m_pxParticles[i].m_xVelocity = xOldDirection.ApplyTranspose(m_pxParticles[i].m_xVelocity);
                 m_pxParticles[i].m_xVelocity = m_pxParticles[i].m_xVelocity * (*pxOri);
             }
-        } else {
+        }
+        else
+        {
             Asura_Vector_3 xDisplacement = xPos - m_xPosition;
-            for (unsigned int i = 0; i < m_uNumParticles; i++) {
+
+
+
+            for (unsigned int i = 0; i < m_uNumParticles; i++)
+            {
                 m_pxParticles[i].m_xPosition += xDisplacement;
             }
         }
     }
-
     m_xPosition = xPos;
-    if (pxOri != NULL) {
+    if (pxOri != NULL)
+    {
         m_xDirection = *pxOri;
     }
 }
-
-
-
-
-
-
-
-
-
 // match: 0x01200540
 const Asura_PFX_Source_Template *Asura_PFX_Particle_Source::GetSourceTemplate() const
 {
