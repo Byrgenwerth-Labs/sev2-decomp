@@ -1238,14 +1238,14 @@ void Asura_PFX_Particle_Source::UpdatePhotons(Asura_Collection_Vector<Asura_Phot
 void Asura_PFX_Particle_Source::SetTrailSource(Asura_PFX_Trail_Source *pxTrailSource)
 {
     const Asura_PFX_Source_Template *pxSourceTemplate = GetSourceTemplate();
-    if (pxSourceTemplate && pxTrailSource) {
-        if (pxTrailSource->GetTrailTemplate()) {
-            pxTrailSource->SetMaxTrails(pxSourceTemplate->m_uMaxParticles);
-            pxTrailSource->SetSpawningFromParticles(true);
-            m_pxTrailSource = pxTrailSource;
-        }
+    if (pxSourceTemplate && pxTrailSource && pxTrailSource->GetTrailTemplate())
+    {
+        pxTrailSource->SetMaxTrails(pxSourceTemplate->m_uMaxParticles);
+        pxTrailSource->SetSpawningFromParticles(true);
+        m_pxTrailSource = pxTrailSource;
     }
 }
+
 // match: 0x01200C10
 unsigned int Asura_PFX_Particle_Source::GetRenderSortKey(const unsigned int uSourceIndex) const
 {
