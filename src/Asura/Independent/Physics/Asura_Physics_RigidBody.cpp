@@ -967,11 +967,11 @@ void Asura_Physics_RigidBodyInstance::FlushCachedData()
 void Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances()
 {
     Asura_TrackingHandlePool_Iterator<Asura_Physics_RigidBodyInstance> xIt = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetIterator();
-    xIt.Begin();
-    for (; !xIt.End(); xIt.Next()) {
+    for (xIt.Begin(); !xIt.End(); xIt.Next())
+    {
         xIt.GetCurrentPointer()->FlushCachedData();
     }
-} // pdbx: the closing brace's line entry is line 974
+}
 // match: 0x0111EDD0
 Asura_AVector3 Asura_Physics_RigidBodyInstance::GetHalfExtents() const
 {
@@ -2539,55 +2539,55 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
         HandleOrientationConstraints();
 
         CalculateWorldInvInertiaTensor();
-
-    } else {
-
+    }
+    else
+    {
         SetCollisionTestAABB(false);
     }
 }
 // match: 0x01125760
 void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNewOrientation, bool bRotateAroundCentreOfMass)
 {
-    if (IsStatic()) {
+    if (IsStatic())
+    {
+
         Asura_Physics_Broadphase_System::NotifyOfChangeToStaticObjects();
-    } else {
-        if (IsExternallyControlled()) {
-            WakeUp();
-        }
     }
-    if (bRotateAroundCentreOfMass) {
+    else if (IsExternallyControlled())
+    {
+        WakeUp();
+    }
+
+    if (bRotateAroundCentreOfMass)
+    {
+
         m_xBodyState.m_xOrientation = xNewOrientation;
         CalculateRenderingPosition();
+
         CalculateWorldInvInertiaTensor();
-        if (m_pxDefinition == NULL) {
-            return;
-        }
-    } else {
+
+
+        if (m_pxDefinition == NULL) return;
+    }
+    else
+    {
+
         CalculateRenderingPosition();
         m_xBodyState.m_xOrientation = xNewOrientation;
+
         CalculateWorldInvInertiaTensor();
-        if (m_pxDefinition == NULL) {
-            return;
-        }
+
+
+        if (m_pxDefinition == NULL) return;
+
         Asura_AVector3 xOldOffset = m_xBodyState.m_xPreviousCentreOfMass - m_xBodyState.m_xCentreOfMass;
+
         m_xBodyState.m_xCentreOfMass = m_xInstancePosition + m_pxDefinition->GetOBBCentreOffset() * m_xBodyState.m_xOrientation;
         m_xBodyState.m_xPreviousCentreOfMass = xOldOffset + m_xBodyState.m_xCentreOfMass;
     }
+
     SetCollisionTestAABB(false);
-} // pdbx: the closing brace's line entry is line 2590
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 // match: 0x01125960
 void Asura_Physics_RigidBodyInstance::SetPosition(const Asura_AVector3 &xNewPosition) {
@@ -4467,23 +4467,23 @@ void Asura_Physics_RigidBodyInstance::SetUseAsRestFrame(bool bUseAsRestFrame) {
 }
 // match: 0x0112BEE0
 void Asura_Physics_RigidBodyInstance::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame) {
-    if (m_pxRestFrame == pxRestFrame) {
-        return;
-    }
+    if (m_pxRestFrame == pxRestFrame) return;
+
     UnlinkFromRestFrame();
+
     pxRestFrame->Link();
     m_pxRestFrame = pxRestFrame;
-} // pdbx: the closing brace's line entry is line 4476
+}
 // match: 0x0112BF60
 void Asura_Physics_RigidBodyInstance::UnlinkFromRestFrame()
 {
-    if (m_pxRestFrame != NULL) {
-        if (!HasOwnRestFrame()) {
-            m_pxRestFrame->Unlink();
-            m_pxRestFrame = NULL;
-        }
+    if (m_pxRestFrame != NULL && !HasOwnRestFrame())
+    {
+        m_pxRestFrame->Unlink();
+        m_pxRestFrame = NULL;
     }
-} // pdbx: the closing brace's line entry is line 4485
+}
+
 // match: 0x0112BFF0
 void Asura_Physics_RigidBodyInstance::MoveWithRestFrame() {
     if (m_pxRestFrame == NULL || HasOwnRestFrame()) {
@@ -4520,9 +4520,9 @@ bool Asura_Physics_RigidBodyInstance::HasRestFrameFrom(const Asura_Physics_Rigid
 
         return true;
     }
-    if (!m_bOwnsRestFrame && m_pxRestFrame != NULL && pxOtherInstance != NULL) {
+    if (!m_bOwnsRestFrame && m_pxRestFrame != NULL) {
 
-        if (pxOtherInstance->m_bOwnsRestFrame && pxOtherInstance->m_pxRestFrame == m_pxRestFrame) {
+        if (pxOtherInstance != NULL && pxOtherInstance->m_bOwnsRestFrame && pxOtherInstance->m_pxRestFrame == m_pxRestFrame) {
 
             return true;
         }
