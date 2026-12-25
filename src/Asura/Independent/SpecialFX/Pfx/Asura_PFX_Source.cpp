@@ -111,19 +111,19 @@ Asura_PFX_Particle_Source::~Asura_PFX_Particle_Source()
 
 
 // match: 0x011FB880
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations; 92/92 lines exact, only temp layout left)
 void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     UpdateTemplates();
-
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
-    if (!pxTemplate || !pxParticleTemplate || pxTemplate->m_fDuration == 0.0f) {
-        return;
-    }
+
+    if (!pxTemplate || !pxParticleTemplate || pxTemplate->m_fDuration == 0.0f) return;
+
 
     float fTimeSlice = Asura_Timers::GetGameTimeSlice();
-    if (pxTemplate->m_bUseTimeScale) {
+    if (pxTemplate->m_bUseTimeScale)
+    {
         fTimeSlice *= pxTemplate->m_fTimeScale;
     }
 
@@ -131,96 +131,152 @@ void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_V
 
     unsigned int uInitialNumParticles = m_uNumParticles;
 
-    if (pxTemplate->m_bUseRange) {
+
+
+    if (pxTemplate->m_bUseRange)
+    {
         bool bInRange = false;
-        for (int iCamera = 0; iCamera < Asura_Camera::GetNumberOfCameras(); iCamera++) {
+        for (int iCamera = 0; iCamera < Asura_Camera::GetNumberOfCameras(); iCamera++)
+        {
             Asura_CameraData xCameraData(Asura_Camera::GetCameraData(iCamera));
-            if (xCameraData.m_bIsActive) {
+            if (xCameraData.m_bIsActive)
+            {
                 const float fDistance = (xCameraData.m_xPosition - m_xPosition).Magnitude();
-                if (fDistance > pxTemplate->m_fRangeMin && pxTemplate->m_fRangeMax > fDistance) {
+                if (fDistance > pxTemplate->m_fRangeMin && pxTemplate->m_fRangeMax > fDistance)
+                {
                     bInRange = true;
                     break;
                 }
             }
         }
-
-        if (bInRange) {
+        if (bInRange)
+        {
             m_fRangeTimer += Asura_Timers::GetGameTimeSlice();
-        } else {
+        }
+        else
+        {
             m_fRangeTimer -= Asura_Timers::GetGameTimeSlice();
         }
-
-        if (m_bInRange) {
-            if (0.0f >= m_fRangeTimer) {
+        if (m_bInRange)
+        {
+            if (0.0f >= m_fRangeTimer)
+            {
                 m_bInRange = false;
             }
-        } else {
-            if (m_fRangeTimer > pxTemplate->m_fRangeDelayTime) {
+        }
+        else
+        {
+            if (m_fRangeTimer > pxTemplate->m_fRangeDelayTime)
+            {
                 m_bInRange = true;
             }
         }
-
         m_fRangeTimer = Asura_Maths::ClampToRange(m_fRangeTimer, 0.0f, pxTemplate->m_fRangeDelayTime);
     }
 
-    if (m_uNumParticles != 0) {
-        if (pxParticleTemplate->m_bRandomLifetime) {
-            unsigned int uParticle = 0;
-            while (uParticle < m_uNumParticles) {
+
+
+
+
+
+
+
+
+    if (m_uNumParticles != 0)
+    {
+        if (pxParticleTemplate->m_bRandomLifetime)
+        {
+            for (unsigned int uParticle = 0; uParticle < m_uNumParticles; )
+            {
+
                 float fLifeTime = pxParticleTemplate->GetLifetimeFromSeed(m_pxParticles[uParticle].m_fSeed);
                 m_pxParticles[uParticle].m_fAge += (fLifeTime > 0.0f) ? (fTimeSlice / fLifeTime) : 0.0f;
-                if (m_pxParticles[uParticle].m_fAge > 1.0f) {
-                    if (pxParticleTemplate->m_bLooped) {
+
+                if (m_pxParticles[uParticle].m_fAge > 1.0f)
+                {
+                    if (pxParticleTemplate->m_bLooped)
+                    {
                         m_pxParticles[uParticle].m_fAge = 0.0f;
                         uParticle++;
-                    } else {
+                    }
+                    else
+                    {
                         RemoveParticle(uParticle);
                     }
-                } else {
+                }
+                else
+                {
                     uParticle++;
                 }
             }
-        } else {
+        }
+        else
+        {
             float fLifeTime = pxParticleTemplate->m_fMinLifetime;
             const float fAgeIncrement = (fLifeTime > 0.0f) ? (fTimeSlice / fLifeTime) : 0.0f;
+            for (unsigned int uParticle = 0; uParticle < m_uNumParticles; )
+            {
 
-            for (unsigned int uParticle = 0; uParticle < m_uNumParticles; ) {
                 m_pxParticles[uParticle].m_fAge += fAgeIncrement;
-                if (m_pxParticles[uParticle].m_fAge > 1.0f) {
-                    if (pxParticleTemplate->m_bLooped && m_pxEffect->GetState() != ASURA_PFX_EFFECT_STOPPING) {
+
+                if (m_pxParticles[uParticle].m_fAge > 1.0f)
+                {
+                    if (pxParticleTemplate->m_bLooped && m_pxEffect->GetState() != ASURA_PFX_EFFECT_STOPPING)
+                    {
                         m_pxParticles[uParticle].m_fAge = 0.0f;
                         uParticle++;
-                    } else {
+                    }
+                    else
+                    {
                         RemoveParticle(uParticle);
                     }
-                } else {
+                }
+                else
+                {
                     uParticle++;
                 }
             }
         }
     }
 
-    unsigned int uNumParticlesToUpdate = m_uNumParticles;
 
-    if (1.0f > m_fAge && pxParticleTemplate != NULL && m_bInRange) {
-        if (bVisible || pxParticleTemplate->m_uSoundEvent != 0) {
-            if (pxTemplate->m_bBurst) {
-                if (!m_bHasDoneBurst) {
+
+
+    unsigned int uNumParticlesToUpdate = m_uNumParticles;
+    if (1.0f > m_fAge && pxParticleTemplate != NULL && m_bInRange)
+    {
+
+
+
+        if (bVisible || pxParticleTemplate->m_uSoundEvent != 0)
+        {
+            if (pxTemplate->m_bBurst)
+            {
+
+                if (!m_bHasDoneBurst)
+                {
                     m_bHasDoneBurst = true;
-                    for (unsigned int uParticle = m_uNumParticles; uParticle < pxTemplate->m_uMaxParticles; uParticle++) {
+                    for (unsigned int uParticle = m_uNumParticles; uParticle < pxTemplate->m_uMaxParticles; uParticle++)
+                    {
                         CreateParticle(fTimeSlice, true);
                     }
                 }
-            } else {
+            }
+            else
+            {
                 const float fReleaseRateScale = pxTemplate->m_bScaleReleaseRateWithSurfaceArea
                     ? m_xVolume.GetVolumeApproxSurfaceArea()
                     : (pxTemplate->m_bScaleReleaseRateWithVolume ? m_xVolume.GetVolumeSize() : 1.0f);
                 const float fReleaseRate = (pxTemplate->m_xReleaseRate.GetValueAtTime_Discrete(m_fAge) * fReleaseRateScale) * m_pxEffect->GetReleaseRateScale();
-                if (fReleaseRate > 0.0f) {
+                if (fReleaseRate > 0.0f)
+                {
                     m_fParticleReleaseCounter += fReleaseRate * fTimeSlice * m_fReleaseRate;
-                    while (m_fParticleReleaseCounter >= 1.0f) {
+
+                    while (m_fParticleReleaseCounter >= 1.0f)
+                    {
                         m_fParticleReleaseCounter -= 1.0f;
                         const float fTimeBetweenParticles = 1.0f / fReleaseRate;
+
                         const float fTimer = m_fParticleReleaseCounter * fTimeBetweenParticles;
                         CreateParticle(fTimer, true);
                     }
@@ -229,185 +285,129 @@ void Asura_PFX_Particle_Source::Update(bool bVisible, const Asura_Spline<Asura_V
         }
     }
 
-    if (bVisible && m_uNumParticles != 0) {
-        const Asura_Vector_3 &xAffectorVelocity = Asura_PFX_System::GetAffectorVelocity();
-        m_pxEffect->UpdateParticles(m_pxParticles, uNumParticlesToUpdate, pxTemplate, pxParticleTemplate, xAffectorVelocity, pxSpline);
 
-        if (m_pxTrailSource != NULL) {
-            for (unsigned int uParticle = 0; uParticle < m_uNumParticles; uParticle++) {
+
+    if (bVisible && m_uNumParticles != 0)
+    {
+        const Asura_Vector_3 &xAffectorVelocity = Asura_PFX_System::GetAffectorVelocity();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        m_pxEffect->UpdateParticles(m_pxParticles, uNumParticlesToUpdate, pxTemplate, pxParticleTemplate, xAffectorVelocity, pxSpline);
+        if (m_pxTrailSource != NULL)
+        {
+            for (unsigned int uParticle = 0; uParticle < m_uNumParticles; uParticle++)
+            {
                 Asura_PFX_Particle &xParticle = m_pxParticles[uParticle];
                 m_pxTrailSource->UpdateTrail(uParticle, Asura_AVector3(xParticle.m_xPosition));
             }
         }
-
         Platform_PrepareRenderData();
     }
 
-    if (m_pxParticles != NULL && m_uNumParticles == 0 && uInitialNumParticles == 0) {
+
+
+
+
+    if (m_pxParticles != NULL && m_uNumParticles == 0 && uInitialNumParticles == 0)
+    {
+
+
         delete[] m_pxParticles;
         m_pxParticles = NULL;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x011FCA50
 void Asura_PFX_Particle_Source::Render()
 {
