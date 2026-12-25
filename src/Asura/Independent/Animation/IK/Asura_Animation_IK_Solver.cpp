@@ -250,7 +250,7 @@ void Asura_Animation_IK_Solver::DisableRootBoneMovement(const float fLerpTime)
 }
 
 // match: 0x00BDA970
-// stop: VC9 -ZI temp layout ($T id mod 1024) wraps 16-byte-aligned Asura_AVector3 temp (+03BF: -0x1a0 vs -0x200), shifting frame size 0x218 vs 0x208; same relocations
+// stop: VC9 -ZI temp layout ($T id mod 1024) only; relocation CRC exact after splitting IsActive && IsRootBoneMover into nested ifs per line table (+0x017C L282)
 void Asura_Animation_IK_Solver::UpdateBones(const Asura_Animation &xAnim, Asura_Hierarchy_Tween &xTweenStore) {
     UpdateRootBoneLerp();
 
@@ -273,10 +273,12 @@ void Asura_Animation_IK_Solver::UpdateBones(const Asura_Animation &xAnim, Asura_
             for (Asura_Animation_IK_Chain *pxChain = m_pxFirstChain; pxChain != NULL; pxChain = pxChain->GetNextChain()) {
                 Asura_AVector3 xTargetPos;
                 if (pxChain->GetTarget(&xTargetPos, NULL, true)) {
-                    if (pxChain->IsActive() && pxChain->IsRootBoneMover()) {
-                        float fDist = xTargetPos.GetY() - pxChain->GetEndPosition().GetY();
-                        if (fDist > fMaxDist) {
-                            fMaxDist = fDist;
+                    if (pxChain->IsActive()) {
+                        if (pxChain->IsRootBoneMover()) {
+                            float fDist = xTargetPos.GetY() - pxChain->GetEndPosition().GetY();
+                            if (fDist > fMaxDist) {
+                                fMaxDist = fDist;
+                            }
                         }
                     }
                 } else {
@@ -323,8 +325,6 @@ void Asura_Animation_IK_Solver::UpdateBones(const Asura_Animation &xAnim, Asura_
         m_xRootBoneDisplacement.Zero();
     }
 }
-
-
 
 
 
