@@ -2205,10 +2205,10 @@ void Asura_ClientContainerInstance_Mesh::OnTick()
 // match: 0x00EA3A20
 void Asura_ClientContainerInstance_Mesh::UpdateFromGraphColour()
 {
-    if (m_pxAnimation == NULL) {
+    if (m_pxAnimation == NULL) return;
 
-        return;
-    }
+
+
     const Asura_Container_Mesh &xContainerMesh = GetContainer();
 
 
