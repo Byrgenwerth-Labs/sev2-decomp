@@ -677,13 +677,13 @@ void Asura_Physics_Ragdoll::Shutdown() {
 void Asura_Physics_Ragdoll::CheckSleepiness()
 {
 
-    if (IsAsleep())
+    if (IsAsleep()) return;
 
 
 
-    {
-        return;
-    }
+
+
+
     if (m_fTimeInContact > fTOTAL_TIME_IN_CONTACT_BEFORE_SLEEPING)
     {
         Sleep();
