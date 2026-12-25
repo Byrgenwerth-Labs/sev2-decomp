@@ -7729,9 +7729,9 @@ float Asura_ClientContainerInstance_Health::GetMaxHealth() const
 // match: 0x00EB78D0
 bool Asura_ClientContainerInstance_Health::HasDamageOverrideChanged(float fOldHealthPercent, float fNewHealthPercent) const
 {
-    if (m_pxParentCollection == NULL) {
-        return false;
-    }
+    if (m_pxParentCollection == NULL) return false;
+
+
     return m_pxParentCollection->HasDamageOverrideChanged(fOldHealthPercent, fNewHealthPercent);
 }
 
