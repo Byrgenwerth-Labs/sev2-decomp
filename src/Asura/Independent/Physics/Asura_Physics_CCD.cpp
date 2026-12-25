@@ -117,73 +117,73 @@ static unsigned int ClipPolyToPlane(Asura_AVector3 *pxInVertices, unsigned int u
 // match: 0x010DEE30
 static unsigned int ClipEdgeToPlane(Asura_AVector3 *pxInVertices, Asura_AVector3 *pxOutVertices, Asura_AVector3 &xPlaneNormal, float fPlaneConstant)
 {
+
+
     float fDot0 = (pxInVertices[0] * xPlaneNormal) + fPlaneConstant;
     float fDot1 = (pxInVertices[1] * xPlaneNormal) + fPlaneConstant;
+
     bool bVert0Behind = fDot0 < 0.0f;
     bool bVert1Behind = fDot1 < 0.0f;
-    if (bVert0Behind && bVert1Behind) {
+
+    if (bVert0Behind && bVert1Behind)
+    {
+
         return 0;
-    } else if (bVert0Behind) {
+    }
+    else if (bVert0Behind)
+    {
+
+
         Asura_AVector3 xEdge = pxInVertices[1] - pxInVertices[0];
+
+
+
+
+
+
         float f = Asura_Maths::Max(xEdge * xPlaneNormal, fCLIPPING_EPSILON);
         float fLambda = fDot1 / f;
-        if (fLambda < 0.0f) {
-            fLambda = 0.0f;
-        }
-        if (fLambda > 1.0f) {
-            fLambda = 1.0f;
-        }
+
+
+        if (fLambda < 0.0f) fLambda = 0.0f;
+        if (fLambda > 1.0f) fLambda = 1.0f;
+
         pxOutVertices[0] = pxInVertices[1] - (xEdge * fLambda);
+
         pxOutVertices[1] = pxInVertices[1];
+
         return 2;
-    } else if (bVert1Behind) {
+    }
+
+    else if (bVert1Behind)
+    {
         Asura_AVector3 xEdge = pxInVertices[0] - pxInVertices[1];
+
+
+
+
+
+
         float f = Asura_Maths::Max(xEdge * xPlaneNormal, fCLIPPING_EPSILON);
         float fLambda = fDot0 / f;
-        if (fLambda < 0.0f) {
-            fLambda = 0.0f;
-        }
-        if (fLambda > 1.0f) {
-            fLambda = 1.0f;
-        }
+
+
+        if (fLambda < 0.0f) fLambda = 0.0f;
+        if (fLambda > 1.0f) fLambda = 1.0f;
+
         pxOutVertices[0] = pxInVertices[0];
+
         pxOutVertices[1] = pxInVertices[0] - (xEdge * fLambda);
+
         return 2;
-    } else {
+    }
+    else
+    {
         pxOutVertices[0] = pxInVertices[0];
         pxOutVertices[1] = pxInVertices[1];
         return 2;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x010DF2C0
 static unsigned int ClipPolyToPoly(const Asura_AVector3 *pxClipperVertices, const unsigned int uNumberOfClipperVertices, const Asura_AVector3 *pxClippeeVertices, unsigned int uNumberOfClippeeVertices, Asura_AVector3 *pxClippedVertices)
