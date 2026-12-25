@@ -7966,11 +7966,11 @@ void Asura_ClientContainerInstance_RadialForce::DebugRender(const unsigned int u
 Asura_ClientContainerInstance_LinearForce::Asura_ClientContainerInstance_LinearForce(const Asura_Container_LinearForce &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_bVolumesNeedUpdate(true)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 
