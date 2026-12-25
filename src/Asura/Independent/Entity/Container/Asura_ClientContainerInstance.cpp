@@ -2771,13 +2771,13 @@ void Asura_ClientContainerInstance_SoundEvent::SetStrobe(bool bStrobeOn)
             ASURA_ASSERT(m_iSoundEventHandle == ASURA_INVALID_HANDLE, "Sound handle still in use!");
             CreateSound(false);
         }
-    } else if (IsEnabled() && Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-        const float fVolumeScale = bStrobeOn ? 1.0f : 0.0f;
-        Asura_Sound_Event_System::SetVolumeScale(m_iSoundEventHandle, fVolumeScale);
+    } else if (IsEnabled()) {
+        if (Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+            const float fVolumeScale = bStrobeOn ? 1.0f : 0.0f;
+            Asura_Sound_Event_System::SetVolumeScale(m_iSoundEventHandle, fVolumeScale);
+        }
     }
 }
-
-
 
 
 
