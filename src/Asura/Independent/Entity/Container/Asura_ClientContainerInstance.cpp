@@ -6989,11 +6989,11 @@ Asura_ClientContainerInstance_Photon::~Asura_ClientContainerInstance_Photon()
 void Asura_ClientContainerInstance_Photon::SetStrobe(bool bStrobeOn)
 {
     Asura_ClientContainerInstance::SetStrobe(bStrobeOn);
-    if (m_pxPhoton != NULL) {
-        if (GetParam().IsUsingStrobe()) {
-            m_pxPhoton->SetAsActive(bStrobeOn);
-        }
+    if (m_pxPhoton != NULL && GetParam().IsUsingStrobe()) {
+        m_pxPhoton->SetAsActive(bStrobeOn);
     }
+
+
 }
 
 
