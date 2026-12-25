@@ -53,22 +53,22 @@ const float fVERTICAL_BOUNDARY = 0.707106769f;
 
 // match: 0x010F4750
 Asura_Physics_MovementQuery::Asura_Physics_MovementQuery(const Asura_AVector3 &xStartPosition, const Asura_AVector3 &xDisplacement, const Asura_OBB &xOBB, Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY eCollisionProxy, unsigned short usFlagsToIgnore, bool bStopAtFirstCollision, bool bCollideWithStaticObjects, bool bCollideWithExternalControlObjects, bool bCollideWithActorObjects, bool bCollideWithEnvironment, bool bCollideWithDynamicObjects, unsigned int uCollisionGroups, unsigned int uCollisionGroupsToCollideWith)
-    : m_xStartPosition(xStartPosition), m_xDisplacement(xDisplacement), m_xOBB(xOBB) {
-    m_eCollisionProxy = eCollisionProxy;
-    m_iFirstHandleToIgnore = -1;
-    m_iSecondHandleToIgnore = -1;
-    m_usFlagsToIgnore = usFlagsToIgnore;
-    m_bStopAtFirstCollision = bStopAtFirstCollision;
-    m_bCollideWithStaticObjects = bCollideWithStaticObjects;
-    m_bCollideWithExternalControlObjects = bCollideWithExternalControlObjects;
-    m_bCollideWithActorObjects = bCollideWithActorObjects;
-    m_bCollideWithEnvironment = bCollideWithEnvironment;
-    m_bCollideWithDynamicObjects = bCollideWithDynamicObjects;
-    m_bAllowCollisionsWithRenderMesh = false;
-    m_bIgnoreInitialOverlapIfMovingAway = false;
-    m_uCollisionGroups = uCollisionGroups;
-    m_uCollisionGroupsToCollideWith = uCollisionGroupsToCollideWith;
+    : m_xStartPosition(xStartPosition), m_xDisplacement(xDisplacement), m_xOBB(xOBB), m_eCollisionProxy(eCollisionProxy), m_iFirstHandleToIgnore(-1), m_iSecondHandleToIgnore(-1), m_usFlagsToIgnore(usFlagsToIgnore), m_bStopAtFirstCollision(bStopAtFirstCollision), m_bCollideWithStaticObjects(bCollideWithStaticObjects), m_bCollideWithExternalControlObjects(bCollideWithExternalControlObjects), m_bCollideWithActorObjects(bCollideWithActorObjects), m_bCollideWithEnvironment(bCollideWithEnvironment), m_bCollideWithDynamicObjects(bCollideWithDynamicObjects), m_bAllowCollisionsWithRenderMesh(false), m_bIgnoreInitialOverlapIfMovingAway(false), m_uCollisionGroups(uCollisionGroups), m_uCollisionGroupsToCollideWith(uCollisionGroupsToCollideWith) {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x010F4970
 void Asura_Physics_MovementQuery::SetStartPosition(const Asura_AVector3 &xStartPosition) { m_xStartPosition = xStartPosition; }
