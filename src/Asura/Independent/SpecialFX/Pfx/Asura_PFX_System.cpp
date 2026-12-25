@@ -302,8 +302,8 @@ void Asura_PFX_System::UpdateDependencies()
 
         const char *szHeader = "ID\tGUID\tTemplate %s\tParticles\tMax particles\tState\tVisible\tUpdating\n";
 
-        __Asura_LogfileOutput(szPFX_EFFECT_STATS_LOGFILE, szHeader, "Name");
-        __Asura_LogfileOutput(szPFX_SOURCE_STATS_LOGFILE, szHeader, "Name");
+        ASURA_LOGFILE_OUTPUT(szPFX_EFFECT_STATS_LOGFILE, szHeader, "Name");
+        ASURA_LOGFILE_OUTPUT(szPFX_SOURCE_STATS_LOGFILE, szHeader, "Name");
 
 
 
@@ -317,7 +317,7 @@ void Asura_PFX_System::UpdateDependencies()
 
 
         const float fRatio = (g_uParticlesAllocatedInSources != 0u) ? (static_cast<float>(g_uParticlesUsedInSources) / static_cast<float>(g_uParticlesAllocatedInSources)) : 0.0f;
-        __Asura_LogfileOutput(szPFX_EFFECT_STATS_LOGFILE, "\ntotals: %u\t%u\t%.1f\n", g_uParticlesUsedInSources, g_uParticlesAllocatedInSources, Asura_Maths::FtoD(fRatio));
+        ASURA_LOGFILE_OUTPUT(szPFX_EFFECT_STATS_LOGFILE, "\ntotals: %u\t%u\t%.1f\n", g_uParticlesUsedInSources, g_uParticlesAllocatedInSources, Asura_Maths::FtoD(fRatio));
         g_bDumpPFXStats = false;
     }
     StopUpdateProfiling();

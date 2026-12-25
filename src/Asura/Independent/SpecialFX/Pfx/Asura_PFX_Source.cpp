@@ -645,8 +645,8 @@ void Asura_PFX_Particle_Source::RemoveAllParticles()
 }
 
 
+
 // match: 0x011FDDE0
-// stop: TU-wide $S counter offset: $S1/$S2 for the target's $S4/$S5 in _RTC_CheckStackVars; every other byte is equal
 void Asura_PFX_Particle_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB, const float fEffectLifeTime) const
 {
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
@@ -712,8 +712,10 @@ void Asura_PFX_Particle_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB,
         break;
     }
 
-    if (m_xVolume.m_bUseOrientation && (m_xVolume.m_eType == ASURA_PFX_VOLUME_SPHEROID || m_xVolume.m_eType == ASURA_PFX_VOLUME_CUBOID)) {
-        xSourceBB.FromOBB(xSourceBB, m_xDirection, false);
+    if (m_xVolume.m_bUseOrientation) {
+        if (m_xVolume.m_eType == ASURA_PFX_VOLUME_SPHEROID || m_xVolume.m_eType == ASURA_PFX_VOLUME_CUBOID) {
+            xSourceBB.FromOBB(xSourceBB, m_xDirection, false);
+        }
     }
 
     xSourceBB.Displace(m_xPosition);
@@ -941,8 +943,6 @@ void Asura_PFX_Particle_Source::ExpandBoundingBox(Asura_Bounding_Box &xOutputBB,
 
 
 
-
-
 // match: 0x011FF6A0
 void Asura_PFX_Particle_Source::ApplyGravity(Asura_Bounding_Box &xBB, const Asura_Vector_3 &xTravel) const
 {
@@ -1002,8 +1002,8 @@ float Asura_PFX_Particle_Source::GetEffectiveGraphProportion(const Asura_Graph<f
     const float fProportion = static_cast<float>(uStartOfZeroes) / static_cast<float>(uLastSample);
     return fProportion;
 }
+
 // match: 0x011FFC30
-// stop: TU-wide $S counter offset ($S3 vs $S6 in _RTC_CheckStackVars; 1 byte)
 float Asura_PFX_Particle_Source::GetEffectiveGraphProportion(const Asura_Graph<Asura_RGBA> &xGraph, const float fReferenceValue) const
 {
     const unsigned int uLastSample = xGraph.GetNumDiscreteSamples() - 1;

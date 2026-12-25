@@ -94,9 +94,9 @@ Sniper2_Behaviour_Movement &Sniper2_LinkTraverser_Standard::GetSniper2Movement()
 {
     return static_cast<Sniper2_Behaviour_Movement &>(GetMovement());
 }
+
 // match: 0x01468110
-void Sniper2_LinkTraverser_Standard::ApplyVelocity()
-{
+void Sniper2_LinkTraverser_Standard::ApplyVelocity() {
     Sniper2_Behaviour_Movement &xMovement = static_cast<Sniper2_Behaviour_Movement &>(GetMovement());
     Axon_Project_Brain &xProjBrain = static_cast<Axon_Project_Brain &>(GetBrain());
     Sniper2_MovementSpeed eMoveSpeed = GetSniper2Movement().GetActorBrain().GetActor().GetMovementSpeed();

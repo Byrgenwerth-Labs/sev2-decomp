@@ -812,6 +812,47 @@ static RefState compare_content(Cmp *m, int secno, u32 start, u32 exe_addr, char
     return REF_WRONG;
 }
 
+/* An uninitialised datum whose name finds no record in the PDB (a function-local static of an extern "C" function, or
+ * one the PDB leaves out): it has no content to compare, but its place proves it. The target's
+ * field must point at that offset of the .bss contribution of the function's own module, which must have our section's
+ * size, and a record the PDB has there must be that static of that function. */
+static RefState compare_bss_place(Cmp *m, const Place *fr, int secno, u32 start, u32 exe_addr, char **detail) {
+    const PdbTables *t = &m->c->tabs;
+    const CoffSection *sec = &m->obj->sections[secno - 1];
+    const PdbContrib *fc = pdbtab_contrib_containing(t, fr->va);
+    const PdbContrib *bc = pdbtab_contrib_containing(t, exe_addr);
+    if (!fc || !bc || bc->mod != fc->mod || !(bc->characteristics & COFF_SCN_CNT_UNINIT_DATA)) {
+        *detail = xprintf("%s+0x%X: uninitialised data with no PDB name, and the target's 0x%08X is not in the "
+                          "module's uninitialised data",
+                          sec->name, start, exe_addr);
+        return REF_UNRESOLVED;
+    }
+    if (bc->size != sec->raw_size) {
+        *detail = xprintf("%s+0x%X: uninitialised data with no PDB name (our section has %u bytes, the module's %u)",
+                          sec->name, start, sec->raw_size, bc->size);
+        return REF_UNRESOLVED;
+    }
+    if (bc->va + start != exe_addr) {
+        *detail = xprintf("%s: ours is at +0x%X, the target's at +0x%X", sec->name, start, exe_addr - bc->va);
+        return REF_WRONG;
+    }
+    const PdbGlobal *g = pdbtab_global_at(t, exe_addr);
+    if (!g || !*g->name) return REF_OK;
+    for (u32 i = 0; i < m->obj->nsymbols; i++) {
+        const CoffSymbol *s = &m->obj->symbols[i];
+        char *local = NULL;
+        if (s->is_aux || s->section != secno || s->value != start || is_section_symbol(s)) continue;
+        if (!parse_local_static(s->name, &local, NULL)) continue;
+        /* a guard word's number is the object's counter: its place is right, and the relocation CRC compares the name */
+        bool same = (g->has_func && g->func_va == fr->va && strcmp(local, g->name) == 0) ||
+                    (is_guard_name(local) && is_guard_name(g->name));
+        free(local);
+        if (same) return REF_OK;
+    }
+    *detail = xprintf("%s+0x%X: the PDB has %s there", sec->name, start, g->name);
+    return REF_WRONG;
+}
+
 /* ---- one relocation -------------------------------------------------------------------------------------------- */
 
 static void set_detail(RelocCheck *rc, RefState st, char *detail) {
@@ -902,7 +943,8 @@ static void check_reloc_as(Cmp *m, const Place *fr, const CoffReloc *rel, RelocC
             char *detail = NULL;
             rc->content = true;
             rc->target = exe_at;
-            RefState st = compare_content(m, sym->section, start, exe_at, &detail);
+            RefState st = dsec->data ? compare_content(m, sym->section, start, exe_at, &detail)
+                                     : compare_bss_place(m, fr, sym->section, start, exe_at, &detail);
             set_detail(rc, st, detail);
             return;
         }
@@ -964,7 +1006,9 @@ static void check_reloc_as(Cmp *m, const Place *fr, const CoffReloc *rel, RelocC
             char *detail = NULL;
             rc->content = true;
             rc->target = target_raw;
-            RefState st = compare_content(m, sym->section, sym->value, target_raw, &detail);
+            RefState st = dsec->data
+                              ? compare_content(m, sym->section, sym->value, target_raw, &detail)
+                              : compare_bss_place(m, fr, sym->section, sym->value, target_raw, &detail);
             set_detail(rc, st, detail);
             return;
         }

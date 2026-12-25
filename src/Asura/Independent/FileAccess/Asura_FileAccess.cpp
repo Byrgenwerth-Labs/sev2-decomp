@@ -214,14 +214,14 @@ void Asura_FileAccess::Shutdown() {
 void Asura_FileAccess::HandleExcessOpenFiles(const char *szFilenameAttemptedToOpen, bool bFailureHandledExternally)
 {
     ASURA_ASSERT(bFailureHandledExternally, "Too many files open");
-    __Asura_OutputToDebugger("Unable to open file '%s' (too many files open).\n", szFilenameAttemptedToOpen);
+    ASURA_OUTPUT_TO_DEBUGGER("Unable to open file '%s' (too many files open).\n", szFilenameAttemptedToOpen);
     const char *szLogfilePath = "Logfiles\\ExcessOpenFilesLog.txt";
-    __Asura_OutputToDebugger("See '%s' for details.\n", szLogfilePath);
-    __Asura_LogfileOutput(szLogfilePath, "Attempting to open '%s' at frame %u but %u files open already\nFiles already open:\n\n", szFilenameAttemptedToOpen, Asura_Timers::GetFrameNumber(), ASURA_FILEACCESS_MAX_OPEN_FILES);
+    ASURA_OUTPUT_TO_DEBUGGER("See '%s' for details.\n", szLogfilePath);
+    ASURA_LOGFILE_OUTPUT(szLogfilePath, "Attempting to open '%s' at frame %u but %u files open already\nFiles already open:\n\n", szFilenameAttemptedToOpen, Asura_Timers::GetFrameNumber(), ASURA_FILEACCESS_MAX_OPEN_FILES);
     for (unsigned int u = 0; u < ASURA_FILEACCESS_MAX_OPEN_FILES; ++u) {
-        __Asura_LogfileOutput(szLogfilePath, "%2u) %s\n", u, g_aszFilenames[u]);
+        ASURA_LOGFILE_OUTPUT(szLogfilePath, "%2u) %s\n", u, g_aszFilenames[u]);
     }
-    __Asura_LogfileOutput(szLogfilePath, "\n\n");
+    ASURA_LOGFILE_OUTPUT(szLogfilePath, "\n\n");
 }
 
 

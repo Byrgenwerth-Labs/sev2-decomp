@@ -469,7 +469,7 @@ void Sniper2_ServerEntity_Squad_Infantry::AddTurret(unsigned int uGuid)
     if (m_xTurrets.GetSize() >= m_xTurrets.GetCapacity()) {
 
 
-        __Asura_OutputToDebugger("Sniper2_ServerEntity_Squad_Infantry::AddTurret() capacity of %u has been reached, extending\n", m_xTurrets.GetCapacity());
+        ASURA_OUTPUT_TO_DEBUGGER("Sniper2_ServerEntity_Squad_Infantry::AddTurret() capacity of %u has been reached, extending\n", m_xTurrets.GetCapacity());
         m_xMembers.Reserve(m_xTurrets.GetSize() + 8);
 
 

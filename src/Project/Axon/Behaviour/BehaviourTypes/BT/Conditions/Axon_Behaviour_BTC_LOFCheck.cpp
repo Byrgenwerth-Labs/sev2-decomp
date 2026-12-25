@@ -137,7 +137,7 @@ void Axon_Behaviour_BTC_LOFCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
 // match: 0x01839790
-// stop: CRC relocation hash differs only on $LN17..$LN24 RTC descriptor labels (0 of 265 lines differ; byte-exact)
+// stop: relocation CRC: $LN base +2 ($LN17..$LN24 -> $LN19..$LN26); 21-line gap 169..189 inside waypoint null check (remastered identical), !(A&&B) vs !A||!B same $LN; multiple empty-branch shapes match
 bool Axon_Behaviour_BTC_LOFCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     if (!Asura_AI_Navigation_System::GetLOFData()) {

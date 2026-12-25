@@ -162,7 +162,7 @@ bool Asura_FileAccess::Platform_FileExists(const char *szFilename)
     return GetFileAttributesEx(szRealFilename, GetFileExInfoStandard, &xFileInfo) != 0;
 }
 // match: 0x013F25D0
-// stop: relocation CRC: ucIgnore scopes 10 and 20, ours 9 and 19; one more scope before the first assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scopes 10 and 20, ours 9 and 19 (+1 before line 194); 11/11 lines exact, both ifs braced, no S_BLOCK32 or raw log call; note sibling Platform_Open shares the identical Steamworks preamble and matched only via one-line { return false; } on L237
 unsigned int Asura_FileAccess::Platform_GetFileSize(const char *szFilename) {
     const char *szRealFilename = szFilename;
 

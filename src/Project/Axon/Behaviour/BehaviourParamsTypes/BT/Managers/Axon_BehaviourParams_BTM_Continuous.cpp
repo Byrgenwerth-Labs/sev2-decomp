@@ -63,7 +63,7 @@ void Axon_BehaviourParams_BTM_Continuous::ReadFromChunkStream(Asura_Chunk_Stream
 
     if (m_iExecutionPolicy != Axon_Behaviour_BTM_Base::EXECUTE_CONTINUOUSLY) {
         m_iExecutionPolicy = Axon_Behaviour_BTM_Base::EXECUTE_CONTINUOUSLY;
-        __Asura_OutputToDebugger("Changed Continuous manager '%s' to use EXECUTE_CONTINUOUSLY execution scheme.\n", GetName());
+        ASURA_OUTPUT_TO_DEBUGGER("Changed Continuous manager '%s' to use EXECUTE_CONTINUOUSLY execution scheme.\n", GetName());
     }
 
     if (uVersion == 0) {

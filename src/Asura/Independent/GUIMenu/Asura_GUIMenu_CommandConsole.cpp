@@ -781,7 +781,7 @@ Asura_GUIMenu_ConditionVar::Asura_GUIMenu_ConditionVar()
     m_eCondition = ASURA_GUIMENU_CONDITION_NONE;
 }
 // match: 0x00F7B730
-// stop: relocation CRC: by solving it, one more scope before the first assert and one in each of the bool, int and float cases; no PDB block or line entry shows whose. The default braces follow the other cases; a blank line 1058 would fit too
+// stop: relocation CRC: solved as +1 scope before assert #1 (842) and +1 in each of bool/int/float cases (0 $LN diff), 86/86 lines exact; all if/else/cases are braced, all calls ruled out by +0 deltas in cached-var/cmd branches, and none of 5 other builds has code in gaps 788..800/824..841/955..958/993..996/1039..1042
 // Asura_GUIMenu_ConditionVar::IsConditionMet
 bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 {
@@ -1235,77 +1235,77 @@ Asura_GUIMenu_ConditionVarManager::Asura_GUIMenu_ConditionVarManager()
 // Asura_GUIMenu_ConditionVarManager::~Asura_GUIMenu_ConditionVarManager
 Asura_GUIMenu_ConditionVarManager::~Asura_GUIMenu_ConditionVarManager()
 { delete[] m_pxConditionVars; }
+
 // match: 0x00F7C890
-// stop: relocation CRC: ucIgnore scope 31, ours 28; three more scopes before the assert, no PDB block or line entry shows whose
 // Asura_GUIMenu_ConditionVarManager::IsConditionMet
 bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
 {
-    if (m_bForcedHidden) {
+
+    if (m_bForcedHidden)
+    {
         return false;
     }
-    if (m_uNumConditionVars == 0) {
+
+
+    if (m_uNumConditionVars == 0)
+    {
         return true;
     }
-    bool bResult = true;
-    switch (m_eOperator) {
-    case ASURA_GUIMENU_LOGIC_AND:
 
-        for (unsigned int i = 0; i < m_uNumConditionVars; ++i) {
-            if (!m_pxConditionVars[i].IsConditionMet()) {
+    bool bResult = true;
+
+    switch (m_eOperator)
+    {
+    case ASURA_GUIMENU_LOGIC_AND:
+    {
+        for (unsigned int i = 0; i < m_uNumConditionVars; ++i)
+        {
+            if (!m_pxConditionVars[i].IsConditionMet())
+            {
                 bResult = false;
                 break;
             }
         }
         break;
-
+    }
     case ASURA_GUIMENU_LOGIC_OR:
-
+    {
         bResult = false;
-        for (unsigned int i = 0; i < m_uNumConditionVars; ++i) {
-            if (m_pxConditionVars[i].IsConditionMet()) {
+        for (unsigned int i = 0; i < m_uNumConditionVars; ++i)
+        {
+            if (m_pxConditionVars[i].IsConditionMet())
+            {
                 bResult = true;
                 break;
             }
         }
         break;
-
+    }
     case ASURA_GUIMENU_LOGIC_XOR:
-
+    {
         bResult = false;
-        for (unsigned int i = 0; i < m_uNumConditionVars; ++i) {
-            if (m_pxConditionVars[i].IsVarBlank() && m_pxConditionVars[i].IsCmdBlank())
-                continue;
-            if (m_pxConditionVars[i].IsConditionMet()) {
+        for (unsigned int i = 0; i < m_uNumConditionVars; ++i)
+        {
+
+            if (m_pxConditionVars[i].IsVarBlank() && m_pxConditionVars[i].IsCmdBlank()) continue;
+
+            if (m_pxConditionVars[i].IsConditionMet())
+            {
                 bResult = !bResult;
             }
         }
         break;
+    }
 
     default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(0, "Unknown logic type.");
         break;
     }
-    return bResult;
-}
 
+    return bResult;
+
+}
 // match: 0x00F7CBA0
-// Asura_GUIMenu_ConditionVarManager::Copy
 void Asura_GUIMenu_ConditionVarManager::Copy(const Asura_GUIMenu_ConditionVarManager *pxManager)
 {
     m_eOperator = pxManager->m_eOperator;

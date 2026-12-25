@@ -1345,7 +1345,7 @@ unsigned int Asura_GUIMenu_Menu_Page::GetMenuPageFlags() const
 
 
 // match: 0x00F9B620
-// stop: relocation CRC: the CRC is exact with the uChunkVersion >= 2 && <= 6 test as two ifs (more scopes and one more $LN label); no line entry shows two
+// stop: relocation CRC: $LN base +1 ($LN33..$LN43 vs $LN34..$LN44), 71/71 lines exact; both && tests have 1 line entry, none of 5 other builds (remastered/avp0820/avp0802/rw126/avp1006) has code in any gap, and multiple shapes (splitting either && or an empty else/const-if) match the CRC
 void Asura_GUIMenu_Menu_Page::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
 {
     unsigned int uStartupWidget;

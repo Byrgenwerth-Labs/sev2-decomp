@@ -811,7 +811,7 @@ void Asura_CommandConsole_IO_Default::DumpDVSTree()
     __Asura_Logfile_Retail_Clear(ASURA_DVS_LOGFILE);
     for (const Asura_DebugVariableSystem::DVS_Item *pxItem = Asura_DebugVariableSystem::RootItem();
          pxItem; pxItem = pxItem->m_pxNext) {
-        __Asura_LogfileOutput(ASURA_DVS_LOGFILE, "%S\n", pxItem->m_wszName);
+        ASURA_LOGFILE_OUTPUT(ASURA_DVS_LOGFILE, "%S\n", pxItem->m_wszName);
     }
 }
 // match: 0x0101CCA0

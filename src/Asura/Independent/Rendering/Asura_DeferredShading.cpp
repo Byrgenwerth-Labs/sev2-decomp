@@ -1177,8 +1177,8 @@ int Asura_RenderPhotonData::CalculateCubemapFrustaFlags(const Asura_Bounding_Box
 
 
 
+
 // match: 0x011484F0
-// stop: CRC: guard $S1 vs $S4 (3 earlier unreferenced function-local static guards in PCH/headers); bytes identical
 void Asura_RenderPhotonData::GetViewMatrixForFace(unsigned int uFace, Asura_AMatrix4x4 &xOut) const
 {
     static const Asura_Matrix_3x3 s_axCubeMapOrientations[6] = {

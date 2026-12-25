@@ -1184,7 +1184,7 @@ void Asura_Lobby_System::UpdateDebugOutput()
 
 }
 // match: 0x0109C740
-// stop: relocation CRC: third ucIgnore scope 40, ours 39 (the later ones +1 too); one more scope since the second, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scopes 40/75/92, ours 39/74/91 (+1 between asserts at 1227 and 1263); 59/59 lines exact (rules out SetName/StartProfile at 1200 and nested else { if } at 1257), and remastered/avp0820 show no code in gaps 1230..1235 or 1243..1252
 void Asura_Lobby_System::Update() {
 
 
@@ -3708,7 +3708,7 @@ void Asura_Lobby_System::ExecuteState_StartingGame()
     ChangeState(ASURA_LOBBY_STATE_PLAYING_GAME);
 }
 // match: 0x010A4C60
-// stop: relocation CRC: ucIgnore scope 8, ours 6; two more scopes before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 8, ours 6 (+2 before line 3724); 11/11 lines exact (rules out multi-line nested if), sibling EnterState_PreGame matches at scope 6 with single if (IsHost() && s_pxLobby != NULL), empty else { } fits gap 3719..3723 but all 4 other builds (remastered, avp0820, avp0802, rw126) have no code there
 void Asura_Lobby_System::EnterState_PlayingGame() {
     s_fUpdateMessageTimer = 0.0f;
 

@@ -428,13 +428,13 @@ bool Asura_AssertFired(const char *file, int line, const char *condition, const 
 
     AsuraAssert_LogClearLog();
 
-    __Asura_LogfileOutput(ASSERTION_LOGFILE_TXT, "--------------------------------------------------------------------------------\n\n");
-    __Asura_LogfileOutput(ASSERTION_LOGFILE_TXT, text);
-    __Asura_LogfileOutput(ASSERTION_LOGFILE_TXT, "\n--------------------------------------------------------------------------------\n\n\n");
+    ASURA_LOGFILE_OUTPUT(ASSERTION_LOGFILE_TXT, "--------------------------------------------------------------------------------\n\n");
+    ASURA_LOGFILE_OUTPUT(ASSERTION_LOGFILE_TXT, text);
+    ASURA_LOGFILE_OUTPUT(ASSERTION_LOGFILE_TXT, "\n--------------------------------------------------------------------------------\n\n\n");
 
-    __Asura_OutputToDebugger("------------------------------------------------------------------------------------------------\n");
-    __Asura_OutputToDebugger("Assertion failed: %s\n\n%s\n\n%s(%d)\n", condition, desc, file, line);
-    __Asura_OutputToDebugger("------------------------------------------------------------------------------------------------\n\n");
+    ASURA_OUTPUT_TO_DEBUGGER("------------------------------------------------------------------------------------------------\n");
+    ASURA_OUTPUT_TO_DEBUGGER("Assertion failed: %s\n\n%s\n\n%s(%d)\n", condition, desc, file, line);
+    ASURA_OUTPUT_TO_DEBUGGER("------------------------------------------------------------------------------------------------\n\n");
 
     int value;
     if (AsuraAssert_GetIgnoreAll()) {

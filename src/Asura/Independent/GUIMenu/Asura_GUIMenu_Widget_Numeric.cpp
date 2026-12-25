@@ -1424,7 +1424,7 @@ void Asura_GUIMenu_Widget_Numeric::ReadFromChunkStream(Asura_Chunk_Stream &xStre
         } else {
 
 
-            __Asura_OutputToDebugger("GUIMenu: no feedback text for numeric widget %s\n", GetNameAsChar());
+            ASURA_OUTPUT_TO_DEBUGGER("GUIMenu: no feedback text for numeric widget %s\n", GetNameAsChar());
         }
     }
 

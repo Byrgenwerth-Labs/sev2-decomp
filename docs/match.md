@@ -318,6 +318,10 @@ ahead of the one the main thread is on.
     object section's bytes from the symbol to the next symbol or the section's end (relocated fields left out),
     against the target's bytes at the referent. A string that holds a path (`__FILE__`) is equal when the target's,
     rewritten by `config/paths.tsv`, equals ours (case-insensitively).
+    Uninitialised data without a PDB record (a function-local static of an `extern "C"` function, or one the PDB leaves
+    out) has no content: it is resolved by its place. The target's address must be the same offset of the `.bss`
+    contribution of the function's own module, and that contribution must have our section's size (else `MATCH?`);
+    another offset, or a record of another datum at that address, is `REFERENT`.
   - Other relocation types in code are reported (`MATCH?`).
   - **`__LINE__Var` and the path hash.** Under `-ZI`, `__LINE__` inside a function is `__LINE__Var + n`, where
     `__LINE__Var` is a function-local static holding the function's first line, decorated

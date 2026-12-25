@@ -136,7 +136,7 @@ unsigned int Sniper2_Font_System::GetTileHashFromIndex(const wchar_t &wcChar, co
             static bool bIgnore = false;
             if (!bIgnore && ppuCharTiles != NULL) {
                 bIgnore = true;
-                __Asura_OutputToDebugger("No special chars set for font '%s'\n", pxFont ? pxFont->m_szFileName : "UNKNOWN");
+                ASURA_OUTPUT_TO_DEBUGGER("No special chars set for font '%s'\n", pxFont ? pxFont->m_szFileName : "UNKNOWN");
             }
         }
 

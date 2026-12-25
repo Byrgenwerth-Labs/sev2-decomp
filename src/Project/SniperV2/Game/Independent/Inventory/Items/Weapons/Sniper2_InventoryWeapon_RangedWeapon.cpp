@@ -457,8 +457,8 @@ void Sniper2_InventoryWeapon_RangedWeapon::OnStateChange(const unsigned int uOld
     }
 
 }
+
 // match: 0x016C6200
-// stop: relocation CRC: ucIgnore scope 237, ours 236; one more scope before the assert, no PDB block or line entry shows whose
 void Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState() {
     const Sniper2_Inventory_Item::State eCurrentState = GetCurrentState();
     const unsigned int uUsageType = GetCurrentUsageType();
@@ -829,6 +829,11 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState() {
                             }
                         }
                     }
+                    break;
+                }
+                default:
+                {
+                    break;
                 }
             }
             break;
@@ -838,11 +843,6 @@ void Sniper2_InventoryWeapon_RangedWeapon::UpdateClientState() {
             break;
         }
     }
-
-
-
-
-
 
 
 

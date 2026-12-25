@@ -365,10 +365,15 @@ static int CompareStrings(const Asura_String &xString0, const Asura_String &xStr
     return (xString0FilenameOnly < xString1FilenameOnly) ? -1 : 1;
 }
 // match: 0x0164F610
-// stop: relocation CRC: ucIgnore scope 115, ours 112; three more scopes before the assert, no PDB block or line entry shows whose
-void Sniper2_DevelopmentFrontEnd::Update() {
+void Sniper2_DevelopmentFrontEnd::Update()
+{
+
+
     if (Asura_NetLinkManager::IsInvitationPending()) {
+
+
         if (Asura_NetLinkManager::IsDisconnected()) {
+
             s_eCurrentGameMode = SNIPER2_DFE_GAMEMODE_MP_JOIN_NETWORK_GAME;
             s_eCurrentMPConnection = SNIPER2_DFE_MPCONNECTION_LOBBY;
             s_bMPConnectionChosen = true;
@@ -377,103 +382,123 @@ void Sniper2_DevelopmentFrontEnd::Update() {
             StartNetworkMode();
         }
     }
-
     if (Sniper2_DevelopmentFrontEnd_Lobby::IsRequestingLobby() && s_eMenuMode != SNIPER2_DFE_MENUMODE_LOBBY) {
+
         s_eCurrentGameMode = SNIPER2_DFE_GAMEMODE_MP_JOIN_NETWORK_GAME;
         if (IsOptionSelectable(SNIPER2_DFE_OPTION_ACCEPT)) {
+
             s_iNetworkSessionIndex = 0;
             OnAccept();
             s_eMenuMode = SNIPER2_DFE_MENUMODE_LOBBY;
         }
     }
 
+
     if (!s_bLevelNumberInitialised) {
+
         Asura_List<Asura_String> xFileNames;
         Asura_List<Asura_String> xFilteredFileNames;
+
+
         GetLevelFiles(xFileNames);
+
 
         unsigned int uNumEntries;
         for (int iInd = 0; iInd < 6; ++iInd) {
+
+
             uNumEntries = 0;
             for (Asura_List_It<Asura_String> xIt(&xFileNames); !xIt.Done(); xIt.Next()) {
+
                 if (MatchWithWildcard(xIt.GetCurrent()->GetString(), s_aszFileWildcards[iInd])) {
+
                     xFilteredFileNames.InsertInList(xIt.GetCurrent(), CompareStrings);
                     ++uNumEntries;
                 }
             }
 
+
             if (uNumEntries != 0) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 s_apxLevelNamesForEachWildcard[iInd] = new Asura_String[uNumEntries];
+
                 int iInd2 = 0;
                 for (Asura_List_ConstIt<Asura_String> xIt(&xFilteredFileNames); !xIt.Done(); xIt.Next()) {
+
                     const Asura_String *pxNextPath = xIt.GetCurrent();
                     Asura_String xNextFilename;
                     Asura_String xNextExtension;
                     pxNextPath->SplitFilename(NULL, &xNextFilename, &xNextExtension);
 
+
+
                     bool bCopy = true;
                     for (Asura_List_ConstIt<Asura_String> xIt2(&xFilteredFileNames); !xIt2.Done(); xIt2.Next()) {
+
                         if (xIt2.GetCurrent() == pxNextPath) {
+
                             continue;
                         }
+
                         Asura_String xOtherFilename;
                         Asura_String xOtherExtension;
                         xIt2.GetCurrent()->SplitFilename(NULL, &xOtherFilename, &xOtherExtension);
+
+
+
+
+
                         if (xOtherFilename.GetLength() > xNextFilename.GetLength() && xOtherExtension == xNextExtension && xOtherFilename.EndsWith(xNextFilename.GetString(), true)) {
+
                             bCopy = false;
                             break;
                         }
                     }
 
                     if (bCopy) {
+
                         s_apxLevelNamesForEachWildcard[iInd][iInd2++] = *pxNextPath;
                     }
                 }
                 s_aiNumFilesWithWildcards[iInd] = iInd2;
+
                 xFilteredFileNames.ClearList();
             }
         }
 
         for (Asura_List_It<Asura_String> xIt(&xFileNames); !xIt.Done(); xIt.Next()) {
+
             delete xIt.GetCurrent();
         }
         xFileNames.ClearList();
+
         s_bLevelNumberInitialised = true;
+
 
         {
         static bool bDoOnce = false;
         if (Asura_FileAccess::HasDefaultFileToLoad() && !bDoOnce) {
+
             for (int iInd = 5; iInd > -1; --iInd) {
+
                 for (int iInd2 = 0; iInd2 < s_aiNumFilesWithWildcards[iInd]; ++iInd2) {
+
                     if (s_apxLevelNamesForEachWildcard[iInd][iInd2].EndsWith(Asura_FileAccess::GetDefaultFileToLoad().GetString(), true)) {
+
                         s_aiCurrentFileWithWildcard[iInd] = iInd2;
                         s_iCurrentWildcardChosen = iInd;
                         break;
                     }
                 }
             }
-
             if (s_apxLevelNamesForEachWildcard[s_iCurrentWildcardChosen][s_aiCurrentFileWithWildcard[s_iCurrentWildcardChosen]].EndsWith(Asura_FileAccess::GetDefaultFileToLoad().GetString(), true)) {
+
                 Asura_FileAccess::SetCorrectFilePathFlag();
                 OnAccept();
+
             } else {
+
+
                 ASURA_OUTPUT_TO_DEBUGGER("Incorrect path entered on command line. Dropping back to Dev Front End.\n");
             }
         }
@@ -482,60 +507,101 @@ void Sniper2_DevelopmentFrontEnd::Update() {
     }
 
     switch (s_eMenuMode) {
+
     case SNIPER2_DFE_MENUMODE_GAMESETUP:
+    {
+
         if (s_eCurrentGameMode == SNIPER2_DFE_GAMEMODE_MP_JOIN_NETWORK_GAME) {
+
+
             if (s_eCurrentMPConnection == SNIPER2_DFE_MPCONNECTION_LOBBY) {
+
+
                 if (s_bANTSInitialised) {
+
                     Asura_Network_Session_System::Shutdown();
                     s_bANTSInitialised = false;
+
+
                     Sniper2_DevelopmentFrontEnd_Lobby::Browse_Init();
                 }
+
             } else {
+
                 if (Sniper2_DevelopmentFrontEnd_Lobby::Browse_IsRefreshing()) {
+
                     Sniper2_DevelopmentFrontEnd_Lobby::Browse_Cancel();
                 }
 
+
+
+
                 if (!s_bANTSInitialised || !Asura_Network_Session_System::IsInitialised()) {
+
                     Asura_Network_Session_System::Initialise(true);
                     s_bANTSInitialised = true;
                 }
                 Asura_Network_Session_System::Update();
             }
         }
+
+
         Update_KeyControls();
+
         Update_SelectedServer();
         Render();
         break;
+    }
+
 
     case SNIPER2_DFE_MENUMODE_CHOOSING_NETWORK:
+    {
         Update_KeyControls();
+
         if (s_bMPConnectionChosen) {
+
+
             if (s_eCurrentMPConnection == NUM_SNIPER2_DFE_MPCONNECTIONS) {
+
                 s_eCurrentGameMode = SNIPER2_DFE_GAMEMODE_SP_LOAD_LEVEL;
                 s_eMenuMode = SNIPER2_DFE_MENUMODE_GAMESETUP;
+
             } else {
+
                 StartNetworkMode();
                 s_eMenuMode = SNIPER2_DFE_MENUMODE_STARTING_NETWORK;
             }
         }
+
         RenderChoosingNetworkMode();
         break;
+    }
 
-    case SNIPER2_DFE_MENUMODE_STARTING_NETWORK: {
+    case SNIPER2_DFE_MENUMODE_STARTING_NETWORK:
+    {
         bool bFinished = UpdateStartingNetworkMode();
+
         if (bFinished) {
+
             if (NeedToStartNetworkMode()) {
+
+
                 if (Asura_NetLinkManager::HasConnectionDropped() || Asura_NetLinkManager::HasConnectionFailed()) {
+
                     Asura_NetLinkManager::ResetError(false);
                 }
+
                 s_eCurrentGameMode = SNIPER2_DFE_GAMEMODE_SP_LOAD_LEVEL;
                 s_eMenuMode = SNIPER2_DFE_MENUMODE_GAMESETUP;
+
             } else {
+
                 s_eMenuMode = SNIPER2_DFE_MENUMODE_GAMESETUP;
-                OnEnterMode(s_eCurrentGameMode);
-            }
+                OnEnterMode(s_eCurrentGameMode); }
         } else {
+
             if (Asura_NetLinkManager::ShouldShowPrompt()) {
+
                 Asura_NetLinkManager::SetPromptReply(Asura_NetLinkManager::REPLY_YES);
             }
         }
@@ -543,13 +609,21 @@ void Sniper2_DevelopmentFrontEnd::Update() {
         break;
     }
 
+
+
     case SNIPER2_DFE_MENUMODE_LOBBY:
+    {
         Sniper2_DevelopmentFrontEnd_Lobby::Render();
+
         if (!Sniper2_DevelopmentFrontEnd_Lobby::Update()) {
+
             if (Sniper2_DevelopmentFrontEnd_Lobby::IsRequestingGame()) {
+
                 s_bSetupComplete = true;
                 s_bQuitRequested = false;
+
             } else {
+
                 Sniper2_DevelopmentFrontEnd_Lobby::Shutdown();
                 s_eMenuMode = SNIPER2_DFE_MENUMODE_GAMESETUP;
                 s_eCurrentGameMode = SNIPER2_DFE_GAMEMODE_SP_LOAD_LEVEL;
@@ -558,139 +632,65 @@ void Sniper2_DevelopmentFrontEnd::Update() {
             }
         }
         break;
+    }
+
+
 
     default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         ASURA_ASSERT(false, "invalid mode");
         break;
     }
 
+
     Sniper2_PlayerProfileLoadAndSave::Update();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x016503A0
 void Sniper2_DevelopmentFrontEnd::Shutdown()

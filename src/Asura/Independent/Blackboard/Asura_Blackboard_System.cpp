@@ -176,9 +176,9 @@ Asura_Blackboard *Asura_Blackboard_System::GetBBTemplate(const unsigned int uBBT
     Asura_Blackboard **ppxBB = s_xBlackboardTemplateTree.GetDataByHash(uBBTemplateHashID);
     return ppxBB != NULL ? *ppxBB : NULL;
 }
+
 // match: 0x013D2300
-unsigned int Asura_Blackboard_System::CreateBBTemplate(const Asura_String &xRoot, const Asura_String &xName)
-{
+unsigned int Asura_Blackboard_System::CreateBBTemplate(const Asura_String &xRoot, const Asura_String &xName) {
     const unsigned int uBBHashID = (xRoot + "." + xName).GetHash();
     if (s_xBlackboardTemplateTree.GetDataByHash(uBBHashID)) {
 

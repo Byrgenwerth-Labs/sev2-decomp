@@ -1923,14 +1923,14 @@ void Asura_AnimationController_Animation::PrintDebugInfo(unsigned int &uRow, uns
 
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Anim-Controller: Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x, Current State = %s, Next State = %s\n", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
+            ASURA_LOGFILE_OUTPUT(szFilename, "Anim-Controller: Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x, Current State = %s, Next State = %s\n", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
             for (unsigned int uItr = 0; uItr < uCol + 2; ++uItr) {
 
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Anim: 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
+            ASURA_LOGFILE_OUTPUT(szFilename, "Anim: 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
         }
 
     } else {
@@ -1961,14 +1961,14 @@ void Asura_AnimationController_Animation::PrintDebugInfo(unsigned int &uRow, uns
 
             for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x: \"%s\", Current State = %s, Next State = %s\n", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, m_szName, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
+            ASURA_LOGFILE_OUTPUT(szFilename, "Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x: \"%s\", Current State = %s, Next State = %s\n", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, m_szName, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
             for (unsigned int uItr = 0; uItr < uCol + 2; ++uItr) {
 
-                __Asura_LogfileOutput(szFilename, " ");
+                ASURA_LOGFILE_OUTPUT(szFilename, " ");
             }
-            __Asura_LogfileOutput(szFilename, "Animation 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
+            ASURA_LOGFILE_OUTPUT(szFilename, "Animation 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
         }
     }
 
@@ -1993,7 +1993,7 @@ void Asura_AnimationController_Animation::PrintDebugInfo(unsigned int &uRow, uns
 
         } else {
 
-            __Asura_LogfileOutput(szFilename, ", Bones: ");
+            ASURA_LOGFILE_OUTPUT(szFilename, ", Bones: ");
         }
         uX += 9;
 
@@ -2038,7 +2038,7 @@ void Asura_AnimationController_Animation::PrintDebugInfo(unsigned int &uRow, uns
 
                 } else {
 
-                    __Asura_LogfileOutput(szFilename, "%s ", szTemp);
+                    ASURA_LOGFILE_OUTPUT(szFilename, "%s ", szTemp);
                 }
 
                 uX += Asura_StringUtil::GetLength(szTemp) + 1;
@@ -2052,7 +2052,7 @@ void Asura_AnimationController_Animation::PrintDebugInfo(unsigned int &uRow, uns
 
     } else {
 
-        __Asura_LogfileOutput(szFilename, "\n");
+        ASURA_LOGFILE_OUTPUT(szFilename, "\n");
     }
 }
 

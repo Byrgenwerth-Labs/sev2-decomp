@@ -1521,8 +1521,8 @@ void Sniper2_Bullet_Camera::Initialise(const Sniper2_BulletPathNode *pxPoints, c
         }
     }
 }
+
 // match: 0x01774000
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Bullet_Camera::Shutdown(bool bCompletedSuccessfully) {
     if (bCompletedSuccessfully && Sniper2_Settings::GetIsServer())
 

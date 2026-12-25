@@ -215,15 +215,15 @@ Sniper2_ServerProjectile_GenericProjectile *Sniper2_ServerProjectile_GenericProj
 
 
 
+
 // match: 0x015C5BA0
-// stop: relocation CRC only: xForcePos's guard is $S1 here, $S4 in the target; the units whose first guard is $S4 all read asura_camera.h, and no function the PDB records there has a guarded static
 void Sniper2_ServerProjectile_GenericProjectile::Launch(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xVelocity, const unsigned int uGuidToIgnore, float fDamageMultiplier, float fTimer)
 {
     Sniper2_ServerEntity_Projectile::Launch(xPosition, xOrientation, xVelocity, uGuidToIgnore, fDamageMultiplier, fTimer);
 
     if (!m_bOrientToVelocity && m_pxDynamicObject->GetRigidBodyInstance())
     {
-        static Asura_AVector3 xForcePos(0.0f, -0.01f, 0.0f);
+        static const Asura_AVector3 xForcePos(0.0f, -0.01f, 0.0f);
         Asura_Vector_3 xAngVelocity(((xForcePos ^ Asura_AVector3(xVelocity)) * m_pxDynamicObject->GetRigidBodyInstance()->GetInvInertiaTensorDiagonal()) / m_pxDynamicObject->GetInvMass(true));
 
         m_pxDynamicObject->SetAngVelocity(xAngVelocity);

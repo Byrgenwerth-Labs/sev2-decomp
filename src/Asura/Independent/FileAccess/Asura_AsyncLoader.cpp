@@ -374,7 +374,7 @@ void Asura_AsyncLoader::Reset()
 void Asura_AsyncLoader::Abort()
 {
     if (Asura_AsyncLoader::s_eState == ASURA_ASYNC_LOADING_ACTIVE) {
-        __Asura_OutputToDebugger("Asura_AsyncLoader: Aborting load on request\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Asura_AsyncLoader: Aborting load on request\n");
         Asura_AsyncLoader::s_bAbort = true;
         if (!Asura_ChunkLoading_System::IsTerminatingLoading()) {
             Asura_ChunkLoading_System::TerminateLoading();
@@ -562,19 +562,19 @@ void Asura_AsyncLoader::LoadAllFiles()
             }
         }
     }
-    __Asura_OutputToDebugger("Asura_AsyncLoader: Started processing queue @ %.4f\n", Asura_Timers::GetLocalUnscaledTime());
+    ASURA_OUTPUT_TO_DEBUGGER("Asura_AsyncLoader: Started processing queue @ %.4f\n", Asura_Timers::GetLocalUnscaledTime());
     const float fTotalFileSize = static_cast<float>(uTotalFileSize);
     unsigned int uBytesLoaded = 0u;
     Asura_AsyncLoader::s_fLastFileProgress = 0.0f;
     for (unsigned int uItem = 0u; uItem < Asura_AsyncLoader::s_uLoadQueueLen; ++uItem) {
         bool bSuccess = false;
         if (s_axLoadQueue[uItem].bIsCallback) {
-            __Asura_OutputToDebugger("Asura_AsyncLoader: [item %u] Executing callback...\n", uItem);
+            ASURA_OUTPUT_TO_DEBUGGER("Asura_AsyncLoader: [item %u] Executing callback...\n", uItem);
             s_axLoadQueue[uItem].xCallback.Execute();
             bSuccess = true;
         } else {
             const char *szFilename = s_axLoadQueue[uItem].xFileName.GetString();
-            __Asura_OutputToDebugger("Asura_AsyncLoader: [item %u] Loading file '%s'...\n", uItem, szFilename);
+            ASURA_OUTPUT_TO_DEBUGGER("Asura_AsyncLoader: [item %u] Loading file '%s'...\n", uItem, szFilename);
             const int iFileHandle = Asura_FileAccess::Open(szFilename, false, false);
             if (iFileHandle != -1) {
                 if (Asura_AsyncLoader::s_bLoadProgressWillBeRequired) {
@@ -602,7 +602,7 @@ void Asura_AsyncLoader::LoadAllFiles()
                 Asura_FileAccess::Close(iFileHandle, NULL, false);
             }
             if (!bSuccess) {
-                __Asura_OutputToDebugger("Asura_AsyncLoader: ERROR: Couldn't load file %s\n", szFilename);
+                ASURA_OUTPUT_TO_DEBUGGER("Asura_AsyncLoader: ERROR: Couldn't load file %s\n", szFilename);
 
 
 
@@ -657,12 +657,12 @@ void Asura_AsyncLoader::LoadAllFiles()
             }
         }
         if (Asura_AsyncLoader::s_bAbort) {
-            __Asura_OutputToDebugger("Asura_AsyncLoader: ERROR: load aborted during item %u\n", uItem);
+            ASURA_OUTPUT_TO_DEBUGGER("Asura_AsyncLoader: ERROR: load aborted during item %u\n", uItem);
             break;
         }
         s_axLoadQueue[uItem].bCompletedSuccessfully = bSuccess;
     }
-    __Asura_OutputToDebugger("Asura_AsyncLoader: Finished processing queue @ %.4f\n", Asura_Timers::GetLocalUnscaledTime());
+    ASURA_OUTPUT_TO_DEBUGGER("Asura_AsyncLoader: Finished processing queue @ %.4f\n", Asura_Timers::GetLocalUnscaledTime());
     Asura_AsyncLoader::s_bLoadComplete = true;
 } // pdbx: the closing brace's line entry is line 672
 // pdbx: overlap: the first line entry of Asura_AsyncLoader::UpdateLoadProgress is line 675, but line 679 is the first free one

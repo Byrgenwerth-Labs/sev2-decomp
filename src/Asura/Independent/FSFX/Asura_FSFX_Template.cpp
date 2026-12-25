@@ -188,7 +188,7 @@ void Asura_FSFX_Template::SetViewport(const float fX, const float fY, const floa
 
 
 // match: 0x00F6E0F0
-// stop: relocation CRC: ucIgnore scope 20, ours 19; one more scope before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 20, ours 19 (+1 before assert at line 259); all if/else/for are braced and all 3 calls match across FSFX; remastered/avp0820/avp0802/rw126 show only the #ifdef on m_xName/SkipString (200..212) and no code in any gap before 259
 void Asura_FSFX_Template::ReadFromChunkStream(Asura_Chunk_Stream &xStream, const int iVersion)
 {
     ClearComponentList();

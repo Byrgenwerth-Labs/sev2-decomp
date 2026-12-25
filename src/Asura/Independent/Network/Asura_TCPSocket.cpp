@@ -481,7 +481,7 @@ void Asura_TCPSocket_Listener::Disconnect(Asura_ReliableConnectionID xConnection
     ASURA_ASSERT(pxConnection, "No connection with that ID");
     if (pxConnection != NULL) {
         if (GetLoggingLevel() >= ASURA_TCP_LOG_EVENTS) {
-            __Asura_LogfileOutput(szASURA_TCP_LOGFILE, "Disconnect connection %u, reason %u\n", xConnectionID.AsInt(), eReason);
+            ASURA_LOGFILE_OUTPUT(szASURA_TCP_LOGFILE, "Disconnect connection %u, reason %u\n", xConnectionID.AsInt(), eReason);
         }
         pxConnection->Disconnect(false, eReason);
     }
@@ -508,7 +508,7 @@ void Asura_TCPSocket_Listener::AddStrike(const unsigned int uAddress)
 {
     Asura_NetAddress xAddress;
     xAddress = uAddress;
-    __Asura_OutputToDebugger("Added a suspicious connection strike for %s\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, 0));
+    ASURA_OUTPUT_TO_DEBUGGER("Added a suspicious connection strike for %s\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, 0));
     Asura_List_It<SuspiciousConnection> xIter(m_xSuspects);
     while (!xIter.Done()) {
         SuspiciousConnection *pxConnection = xIter.GetCurrent();

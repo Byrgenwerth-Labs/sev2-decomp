@@ -1113,8 +1113,8 @@ void Sniper2_ServerEntity_Actor::ProcessDismountFinished()
 
     SendMessagesForEvent(SNIPER2_ENTITY_EVENT_PASSENGER_HAS_DISMOUNTED);
 }
+
 // match: 0x0157C3C0
-// stop: relocation CRC 0xA7BBED37 vs 0x8BF0DFBF (data CRC and all instructions/referents identical; ucIgnore scope numbering)
 bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
     switch (pxMessage->GetMsgID()) {
 
@@ -1460,7 +1460,7 @@ bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
         case SNIPER2_MSGID_INVENTORY_ITEM_RELOAD:
         {
 
-            if (GetInventorySystem() != NULL) { GetInventorySystem()->HandleMessage(pxMessage); }
+            if (GetInventorySystem() != NULL) GetInventorySystem()->HandleMessage(pxMessage);
             Asura_Network::Forward(pxMessage, 2, GetGuid(), false, true);
             return true;
         }
@@ -1775,9 +1775,9 @@ bool Sniper2_ServerEntity_Actor::HandleMessage(const Asura_Message *pxMessage) {
 
             return true;
         }
+        default:
+            break;
     }
-
-
 
     return PARENT::HandleMessage(pxMessage);
 }
@@ -5119,8 +5119,8 @@ static ValueAndName s_xActorStanceTypes[4] = {
     { SNIPER2_STAND, "Standing" },
     { SNIPER2_INCAPACITATED, "Incapacitated" }
 };
+
 // match: 0x0158CA30
-// stop: CRC: static-local guard $S1 vs $S4 (3 earlier header statics; bytes identical)
 const Asura_String &Sniper2_ServerEntity_Actor::GetStanceTypeString(unsigned int uType) {
     static Asura_String ls_xUnknown("Unknown");
 

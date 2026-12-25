@@ -50,9 +50,9 @@ public:
 
         Reset();
     }
+
     // match: 0x00CB4B80
-    ~Asura_Mempool()
-    {
+    ~Asura_Mempool() {
 
         delete[] m_pbAllocatedElement;
 

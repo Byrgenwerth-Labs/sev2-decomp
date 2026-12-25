@@ -478,7 +478,7 @@ unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID(Asura_GUIMenu_Navigation_Ex
     return GetNavExitID_Internal(uExit, auHashIDs, 0);
 }
 // match: 0x00FC3640
-// stop: relocation CRC: second ucIgnore scope 22, ours 21; one more scope between the two asserts, no PDB block or line entry shows whose
+// stop: relocation CRC: second ucIgnore (line 509) scope 22, ours 21 (+1 after assert #1), 26/26 lines exact; all if/for between asserts are braced and FindWidgetObjectByID matches elsewhere; none of 5 other builds has code in gap 503..508
 unsigned int Asura_GUIMenu_Widget_Base::GetNavExitID_Internal(Asura_GUIMenu_Navigation_Exit uExit, unsigned int *puHashIds, unsigned int uCount) const
 {
     unsigned int uHashExitID = 0;

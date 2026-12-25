@@ -2411,7 +2411,7 @@ void Asura_Primitive_Render::Printf(const char *const szFmtText, ...)
     va_start(xArgs, szFmtText);
     xBuffer.VPrint(szFmtText, xArgs);
 
-    __Asura_OutputToDebugger("%s\n", xBuffer.GetString());
+    ASURA_OUTPUT_TO_DEBUGGER("%s\n", xBuffer.GetString());
 
 
 }

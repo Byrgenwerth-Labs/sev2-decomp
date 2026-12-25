@@ -521,7 +521,7 @@ void Sniper2_Vertebrate_AnimationHandler::Shutdown() {
     }
 }
 // match: 0x0174BF40
-// stop: relocation CRC: ucIgnore scope 16, ours 15; one more scope before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 16 vs 15 (+1 before L566); all ifs braced, ASURA_ASSERTF matches siblings, empty if/else add +3/+2 scopes; remastered shares exact 10-line gap 526..537 (+35)
 void Sniper2_Vertebrate_AnimationHandler::UpdateSkin()
 {
     {

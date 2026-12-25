@@ -115,7 +115,7 @@ void Axon_Behaviour_BTC_LOSCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
 // match: 0x0183AA50
-// stop: CRC relocation CRC only (data CRC 0x516442AE exact, 0 of 432 lines differ; RTC $LN label numbering)
+// stop: relocation CRC: $LN base +2 ($LN39..$LN48 -> $LN41..$LN50); two 6-line gaps 150..156 and 161..167 (remastered identical), !(A&&B)/!A||!B and else-if/else{if} same $LN; empty-branch shape unknown
 bool Axon_Behaviour_BTC_LOSCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xParams = GetParams();

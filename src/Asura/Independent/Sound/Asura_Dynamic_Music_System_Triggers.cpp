@@ -736,83 +736,83 @@ void Asura_Dynamic_Music_Trigger_Data::ReplaceTrackReferences(const unsigned int
 
 
 
+
 // match: 0x011AD790
-// stop: relocation CRC: ucIgnore scope 37, ours 36; one more scope before the assert, no PDB block or line entry shows whose
 void Asura_Dynamic_Music_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
     ASURA_ASSERT(iVersion <= CURRENT_DATA_VERSION, "Unknown dynamic music layer transition trigger chunk version, get new code");
 
-    if (iVersion == 1) {
+    if (iVersion == 1)
+    {
         Asura_String xIgnore;
         xStream >> xIgnore;
     }
 
     int iType = 0;
     xStream >> iType;
+
+
     xStream >> m_uHash;
 
-    if (iVersion >= 4) {
-        if (iVersion < 8) {
+    if (iVersion >= 4)
+    {
+        if (iVersion < 8)
+        {
             bool bJunk;
             xStream >> bJunk;
         }
         xStream >> m_xTriggerName;
     }
-    if (iVersion >= 5 && iVersion < 9) {
+
+
+
+
+
+
+
+
+
+    if (iVersion >= 5 && iVersion < 9)
+    {
         bool bGlobal;
         xStream >> bGlobal;
     }
-    if (iVersion >= 6) {
+
+    if (iVersion >= 6)
+    {
         xStream >> m_bQueue;
     }
-    if (iVersion >= 7) {
+
+    if (iVersion >= 7)
+    {
         xStream >> m_uMixerPresetToQueue;
         xStream >> m_fMixerQueueTime;
     }
-    if (iVersion >= 9) {
+
+    if (iVersion >= 9)
+    {
         xStream >> m_uMixerPresetToUnqueue;
     }
 
     SetTriggerType(static_cast<Asura_Dynamic_Music_TriggerTypes>(iType));
 
-    switch (m_eType) {
-    case DYNAMIC_MUSIC_TRIGGER_TRANSITION:
-        TriggerData.m_pxLayerTransition->ReadFromChunkStream(xStream);
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_PLAY:
-        TriggerData.m_pxPlay->ReadFromChunkStream(xStream);
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_STOP:
-        TriggerData.m_pxStop->ReadFromChunkStream(xStream);
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
-        TriggerData.m_pxJoinRelease->ReadFromChunkStream(xStream);
-        break;
+    switch (m_eType)
+    {
+    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: TriggerData.m_pxLayerTransition->ReadFromChunkStream(xStream); break;
+    case DYNAMIC_MUSIC_TRIGGER_PLAY: TriggerData.m_pxPlay->ReadFromChunkStream(xStream); break;
+    case DYNAMIC_MUSIC_TRIGGER_STOP: TriggerData.m_pxStop->ReadFromChunkStream(xStream); break;
+    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: TriggerData.m_pxJoinRelease->ReadFromChunkStream(xStream); break;
+
+
     default:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    {
         ASURA_ASSERT(false, "Unrecognised trigger type");
         break;
     }
+    }
 }
-
 // match: 0x011ADAF0
 void Asura_Dynamic_Music_Trigger_Data::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

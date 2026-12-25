@@ -881,7 +881,7 @@ void Sniper2_Core::ShutdownNetwork()
 
 
 // match: 0x014E77A0
-// stop: relocation CRC: ucIgnore scopes 17 and 30, ours 16 and 29; one more scope before the first assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scopes 17, 30 vs 16, 29 (+1 before L983, +0 $LN); CheckForStateChange matches same switch so +1 is in 886..918; +0 $LN rules out empty if/else; remastered has L1209 in 897..904
 bool Sniper2_Core::MainLoop()
 {
 
@@ -1395,7 +1395,7 @@ void Sniper2_Core::Startup_ThreadFunc_LoadLegalScreen(const void *__formal)
     g_bStartupLegalScreenIsLoaded = true;
 }
 // match: 0x014E8030
-// stop: ucIgnore scope index 3 below the target before every ASURA_ASSERT (bytes and lines identical); no code-bearing construct accounts for it
+// stop: relocation CRC: ucIgnore scopes 41, 51, 64 vs 38, 48, 61 (+3 before L1647, +0 $LN); +0 $LN on switch/RTC labels rules out empty if (+3/+1) and else (+2/+1); 3 bare scopes across 8 client-stripped gaps (remastered differs in 8 places before L1647)
 bool Sniper2_Core::Startup_Update()
 {
     do {

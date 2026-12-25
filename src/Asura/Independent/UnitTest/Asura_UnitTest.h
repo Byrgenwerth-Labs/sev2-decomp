@@ -89,24 +89,25 @@ Asura_String StringFrom(const Asura_Vector_3 &);
 
 #define ASURA_UNITTEST_TEST(group, name) ASURA_UNITTEST_TEST_DERIVED(Asura_UnitTest_Test, group, name)
 
-// guess: macro names from the test failure paths and the single-line expansions.
+// guess: macro names from the test failure paths and single-line expansions; outer { ... } matches CppUnitLite CHECK,
+// Asura statement-macro style (-W4 -WX rejects do/while(0)), MemHeap's +1 scope/check (0x01392170) and CrossProduct's c_p1=0 (0x01355570).
 #define ASURA_UNITTEST_CHECK(condition) \
-    if (!(condition)) { \
+    { if (!(condition)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, #condition)); \
         __debugbreak(); \
-    }
+    } }
 
 #define ASURA_UNITTEST_CHECK_EQUAL(expected, actual) \
-    if ((expected) != (actual)) { \
+    { if ((expected) != (actual)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, StringFrom(expected), StringFrom(actual))); \
         __debugbreak(); \
-    }
+    } }
 
 #define ASURA_UNITTEST_CHECK_HEX_EQUAL(expected, actual) \
-    if ((expected) != (actual)) { \
+    { if ((expected) != (actual)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, HexStringFrom(expected), HexStringFrom(actual))); \
         __debugbreak(); \
-    }
+    } }
 
 #define ASURA_UNITTEST_CHECK_FLOAT(expected, actual, tolerance) \
     { \
@@ -229,7 +230,6 @@ extern bool evilg_Asura_UnitTest_String;
 
 
 
-
 // match: 0x00CD99C0
 inline Asura_UnitTest_Test::~Asura_UnitTest_Test() { }
 // match: 0x012345F0
@@ -242,18 +242,18 @@ inline void Asura_UnitTest_Test::Run(Asura_UnitTest_TestResult &xResult)
     m_pxResult = NULL;
 }
 
-// guess: the equality checks differ only in their conversion or comparison.
+// guess: the equality checks differ only in their conversion or comparison; outer { ... } by symmetry with ASURA_UNITTEST_CHECK.
 #define ASURA_UNITTEST_CHECK_HEX(expected, actual) \
-    if ((expected) != (actual)) { \
+    { if ((expected) != (actual)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, HexStringFrom(expected), HexStringFrom(actual))); \
         __debugbreak(); \
-    }
+    } }
 
 #define ASURA_UNITTEST_CHECK_VECTOR3(expected, actual, tolerance) \
-    if (!(expected).ApproximatelyEquals((actual), (tolerance))) { \
+    { if (!(expected).ApproximatelyEquals((actual), (tolerance))) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, StringFrom(expected), StringFrom(actual))); \
         __debugbreak(); \
-    }
+    } }
 
 // guess: matching single-line expansions in the two random vector tests.
 #define ASURA_UNITTEST_CHECK_DISTRIBUTION(values, count) \

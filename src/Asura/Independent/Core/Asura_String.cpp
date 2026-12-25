@@ -211,7 +211,7 @@ static unsigned int StringCopy(wchar_t *pxDest, const char *pxSrc, unsigned int 
 
 
 // match: 0x00CE4C20
-// stop: Both relocation CRCs require scope 118 for the final ucIgnore. VC9 emits scope 105.
+// stop: relocation CRC: final ucIgnore scope 118, ours 105 (+13) in both instantiations; asserts #1-#3, 90/90 lines, and all $LN labels match (ruling out missing branches), all cases/ifs are braced, and avp1006/avp0820/remastered match L285..430 with no extra lines
 template<class CHAR_TYPE, class OTHER_CHAR_TYPE>
 static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFormat, unsigned int uMaxChars, bool bForceNul, va_list xArgs, bool bSuppressNumArgsCheck)
 {

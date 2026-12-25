@@ -215,7 +215,7 @@ void Asura_LanGameFinder::ProcessEnumHostsRequest(Asura_NetAddress xAddress, uns
         return;
     }
 
-    __Asura_OutputToDebugger("Received enum hosts request from %s with %i bytes of data.\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, usPort), uDataLength);
+    ASURA_OUTPUT_TO_DEBUGGER("Received enum hosts request from %s with %i bytes of data.\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, usPort), uDataLength);
     SendEnumHostsResponse(xAddress, usPort);
 }
 
@@ -327,7 +327,7 @@ void Asura_LanGameFinder::ProcessEnumHostsResponse(Asura_NetAddress xAddress, un
     Asura_NetAddress xOriginalAddress;
     Asura_Mem::Copy(&xOriginalAddress, pxHeader->m_acRequestingAddress, sizeof(Asura_NetAddress));
     if (xOriginalAddress == xAddress && pxHeader->m_usRequestingPort == usPort) {
-        __Asura_OutputToDebugger("Ignoring enum hosts response from %s since it seems to be from ourselves.\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, usPort));
+        ASURA_OUTPUT_TO_DEBUGGER("Ignoring enum hosts response from %s since it seems to be from ourselves.\n", Asura_NetTransport_System::GetStringFromAddress(xAddress, usPort));
         return;
     }
 

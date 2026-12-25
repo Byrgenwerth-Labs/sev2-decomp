@@ -1076,7 +1076,7 @@ bool Asura_Container_System::ConsoleCommand_DumpExternalMovementData(bool bHelp)
     } else {
 
         Asura_CommandConsole::Printf(L"Dumping client-instances registered for \"OnExternalMovement()\" event...");
-        __Asura_OutputToDebugger("\nDumping client-instances registered for \"OnExternalMovement()\" event...\n");
+        ASURA_OUTPUT_TO_DEBUGGER("\nDumping client-instances registered for \"OnExternalMovement()\" event...\n");
         {
             for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ContainerIdentifier_ClientInstance> > xIterator(s_xClientInstanceExternalMovements.GetBegin()); xIterator.IsIterating(); xIterator.Next()) {
 
@@ -1085,15 +1085,15 @@ bool Asura_Container_System::ConsoleCommand_DumpExternalMovementData(bool bHelp)
 
                 if (pxInstance == NULL) {
 
-                    __Asura_OutputToDebugger("- Interface %d, unique-ID %08X (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), xIdentifier.GetContextHash());
+                    ASURA_OUTPUT_TO_DEBUGGER("- Interface %d, unique-ID %08X (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), xIdentifier.GetContextHash());
 
                 } else {
 
-                    __Asura_OutputToDebugger("- Interface %d, unique-ID %08X, container %08X, classification %d (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), pxInstance->GetContainerHash(), pxInstance->GetClassification(), xIdentifier.GetContextHash());
+                    ASURA_OUTPUT_TO_DEBUGGER("- Interface %d, unique-ID %08X, container %08X, classification %d (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), pxInstance->GetContainerHash(), pxInstance->GetClassification(), xIdentifier.GetContextHash());
                 }
             }
         }
-        __Asura_OutputToDebugger("...done.\n\n");
+        ASURA_OUTPUT_TO_DEBUGGER("...done.\n\n");
         return true;
     }
 }
@@ -1108,7 +1108,7 @@ bool Asura_Container_System::ConsoleCommand_DumpTickData(bool bHelp)
     } else {
 
         Asura_CommandConsole::Printf(L"Dumping client-instances registered for \"OnTick()\" event...");
-        __Asura_OutputToDebugger("\nDumping client-instances registered for \"OnTick()\" event...\n");
+        ASURA_OUTPUT_TO_DEBUGGER("\nDumping client-instances registered for \"OnTick()\" event...\n");
         {
             for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ContainerIdentifier_ClientInstance> > xIterator(s_xClientInstanceTicks.GetBegin()); xIterator.IsIterating(); xIterator.Next()) {
 
@@ -1117,15 +1117,15 @@ bool Asura_Container_System::ConsoleCommand_DumpTickData(bool bHelp)
 
                 if (pxInstance == NULL) {
 
-                    __Asura_OutputToDebugger("- Interface %d, unique-ID %08X (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), xIdentifier.GetContextHash());
+                    ASURA_OUTPUT_TO_DEBUGGER("- Interface %d, unique-ID %08X (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), xIdentifier.GetContextHash());
 
                 } else {
 
-                    __Asura_OutputToDebugger("- Interface %d, unique-ID %08X, container %08X, classification %d (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), pxInstance->GetContainerHash(), pxInstance->GetClassification(), xIdentifier.GetContextHash());
+                    ASURA_OUTPUT_TO_DEBUGGER("- Interface %d, unique-ID %08X, container %08X, classification %d (context-hash = %08X)\n", xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), pxInstance->GetContainerHash(), pxInstance->GetClassification(), xIdentifier.GetContextHash());
                 }
             }
         }
-        __Asura_OutputToDebugger("...done.\n\n");
+        ASURA_OUTPUT_TO_DEBUGGER("...done.\n\n");
         return true;
     }
 }
@@ -1142,7 +1142,7 @@ bool Asura_Container_System::ConsoleCommand_DumpTimerData(bool bHelp)
         const float fCurrentTime = Asura_Timers::GetLocalScaledTime();
 
         Asura_CommandConsole::Printf(L"Dumping client-instances registered for \"OnTimerExpired()\" event...");
-        __Asura_OutputToDebugger("\nDumping client-instances registered for \"OnTimerExpired()\" event...\n");
+        ASURA_OUTPUT_TO_DEBUGGER("\nDumping client-instances registered for \"OnTimerExpired()\" event...\n");
         {
             for (Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<float,Asura_ContainerIdentifier_ClientInstance> > >,const Asura_ContainerIdentifier_ClientInstance> xIterator(s_xClientInstanceTimers.GetBegin()); xIterator.IsIterating(); xIterator.Next()) {
 
@@ -1153,15 +1153,15 @@ bool Asura_Container_System::ConsoleCommand_DumpTimerData(bool bHelp)
 
                 if (pxInstance == NULL) {
 
-                    __Asura_OutputToDebugger("- Expires in %.3fs, Interface %d, unique-ID %08X (context-hash = %08X)\n", fDuration, xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), xIdentifier.GetContextHash());
+                    ASURA_OUTPUT_TO_DEBUGGER("- Expires in %.3fs, Interface %d, unique-ID %08X (context-hash = %08X)\n", fDuration, xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), xIdentifier.GetContextHash());
 
                 } else {
 
-                    __Asura_OutputToDebugger("- Expires in %.3fs, Interface %d, unique-ID %08X, container %08X, classification %d (context-hash = %08X)\n", fDuration, xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), pxInstance->GetContainerHash(), pxInstance->GetClassification(), xIdentifier.GetContextHash());
+                    ASURA_OUTPUT_TO_DEBUGGER("- Expires in %.3fs, Interface %d, unique-ID %08X, container %08X, classification %d (context-hash = %08X)\n", fDuration, xIdentifier.GetHandle().GetValue(), xIdentifier.GetUniqueID(), pxInstance->GetContainerHash(), pxInstance->GetClassification(), xIdentifier.GetContextHash());
                 }
             }
         }
-        __Asura_OutputToDebugger("...done.\n\n");
+        ASURA_OUTPUT_TO_DEBUGGER("...done.\n\n");
         return true;
     }
 }

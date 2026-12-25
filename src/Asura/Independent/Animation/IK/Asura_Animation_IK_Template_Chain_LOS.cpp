@@ -33,7 +33,7 @@ Asura_Animation_IK_Chain *Asura_Animation_IK_Template_Chain_LOS::CreateChainFrom
 {
     Asura_AVector3 xLosDir(m_xLocalLOSDirection);
     if (xLosDir.MagnitudeSquared() == 0.0f) {
-        __Asura_OutputToDebugger("LOS chain with hash 0x%08X has invalid direction", GetHashID());
+        ASURA_OUTPUT_TO_DEBUGGER("LOS chain with hash 0x%08X has invalid direction", GetHashID());
     } else {
         xLosDir.Normalise();
     }

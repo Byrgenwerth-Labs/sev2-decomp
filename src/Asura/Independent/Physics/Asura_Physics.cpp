@@ -1115,7 +1115,7 @@ void Asura_Physics_System::DebugRenderCanPlaceAtTest(const Asura_Vector_3 &xPosi
     {
         if (!Asura_Primitive_Render::IsActive())
         {
-            __Asura_OutputToDebugger("Asura_Physics_System::DebugRenderCanPlaceAtTest: Primitive rendering is not enabled.\n");
+            ASURA_OUTPUT_TO_DEBUGGER("Asura_Physics_System::DebugRenderCanPlaceAtTest: Primitive rendering is not enabled.\n");
         }
         const unsigned int uColour = bSuccess ? 0xFF00FF00 : 0xFFFF0000;
         Asura_Primitive_Render::SetRenderParams(2.0f, 0xB7015590, true);
@@ -1548,8 +1548,8 @@ Asura_AVector3 Asura_Physics_System::ClampToEdge(const Asura_AVector3 &xEdgePoin
 
 
 
+
 // match: 0x010D43D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Physics_System::SweptSphereIntersectsTri(const Asura_AVector3 &xOrigin, const Asura_AVector3 &xDirection, const float fRadius, const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, const Asura_AVector3 &xV2, const Asura_AVector3 &xNormal, const Asura_Physics_EnvironmentCache *const pxEnvCache, const float fMaxAllowedDistance, bool &bFacingToward, float &fDistanceToIntersection, bool &bHitEdge, Asura_AVector3 &xContactNormal)
 {
     const float fEpsilon = 0.00001f;

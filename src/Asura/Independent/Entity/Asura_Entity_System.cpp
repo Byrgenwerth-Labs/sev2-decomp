@@ -671,8 +671,8 @@ void Asura_Entity_System::RegisterGameCreatedGuid(unsigned int guid)
 
 
 
+
 // match: 0x00D819D0
-// stop: relocation CRC: ucIgnore scope 13, ours 12; one more scope before the assert, no PDB block or line entry shows whose (else if gives 484 bytes vs 482)
 // Asura_Entity_System::DeliverMessageToClientEntity
 bool Asura_Entity_System::DeliverMessageToClientEntity(const Asura_Message *pxMessage)
 {
@@ -681,7 +681,7 @@ bool Asura_Entity_System::DeliverMessageToClientEntity(const Asura_Message *pxMe
     if (Asura_Entity_Client::HasRecentlyBeenDestroyed(pxMessage->From))
     {
 
-        __Asura_OutputToDebugger("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From);
+        ASURA_OUTPUT_TO_DEBUGGER("not delivering message %s for recently-destroyed %d.\n", Asura_Network::GetMsgIDDesc(pxMessage->GetMsgID()), pxMessage->From);
         return false;
     }
     if (g_uMessageRecursionCount > 20)
@@ -992,7 +992,7 @@ bool Asura_Entity_ProfileData_GUID::UpdateDVS(const char *szDVSVar)
 // match: 0x00D829A0
 void Asura_Entity_ProfileData_GUID::Log() const
 {
-    __Asura_OutputToDebugger("- GUID %d handling takes %.3fms\n", m_uGuid, m_fTimeTaken);
+    ASURA_OUTPUT_TO_DEBUGGER("- GUID %d handling takes %.3fms\n", m_uGuid, m_fTimeTaken);
 }
 
 
@@ -1171,7 +1171,7 @@ void Asura_Entity_ProfileData_Classification::Log() const
 {
     const char *szEntityName = Asura_Network::GetEntityClassificationDesc(m_usClassification);
 
-    __Asura_OutputToDebugger("- \"%s\" => %d/%d handling takes %.3fms\n", szEntityName, m_uNumHandled, m_uNumEntities, m_fTimeTaken);
+    ASURA_OUTPUT_TO_DEBUGGER("- \"%s\" => %d/%d handling takes %.3fms\n", szEntityName, m_uNumHandled, m_uNumEntities, m_fTimeTaken);
 }
 
 
@@ -1462,7 +1462,7 @@ void Asura_Entity_ProfileData::Log(const char *szTitle) const
 {
     const unsigned int uNumClassifications = m_xClassificationProfiles.GetSize();
 
-    __Asura_OutputToDebugger("%s - %d classifications %d/%d updating...\n\n", szTitle, uNumClassifications, m_uNumHandled, m_uNumEntities);
+    ASURA_OUTPUT_TO_DEBUGGER("%s - %d classifications %d/%d updating...\n\n", szTitle, uNumClassifications, m_uNumHandled, m_uNumEntities);
 
 
     for (ClassificationProfileCollection::ConstIterator xIterator = m_xClassificationProfiles.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
@@ -1953,7 +1953,7 @@ const Asura_DynamicBVH<Asura_Entity_Renderable> &Asura_Entity_System::GetLineOfS
     return Asura_Entity_Renderable::GetLineOfSightBVH();
 }
 // match: 0x00D851F0
-// stop: relocation CRC: ucIgnore scopes 46 and 68, ours 45 and 65; some case bodies are braced, no PDB block or line entry shows which
+// stop: relocation CRC: ucIgnore scopes 46 and 68, ours 45 and 65; competing plain cases with 2+ spare lines: 2008/2019/2027 (+1 before assert #2) and 2080/2089/2104 (+2 before assert #3)
 bool Asura_Entity_System::ClientCreateEntity(const Asura_Message *pxMessage) {
 
     if (Asura_Network::IsServer() && !Asura_Network::IsExternalNetworkActive())
@@ -2878,11 +2878,11 @@ bool Asura_Entity_System::ConsoleCmd_DeactivateDistantEntities(bool bHelp)
 // match: 0x00D86CF0
 void Asura_Entity_System::LogProfileData(const char *szTitle, const Asura_Entity_ProfileData &xProfileData)
 {
-    __Asura_OutputToDebugger("\n********************************************************************************\n");
+    ASURA_OUTPUT_TO_DEBUGGER("\n********************************************************************************\n");
 
     xProfileData.Log(szTitle);
 
-    __Asura_OutputToDebugger("********************************************************************************\n\n");
+    ASURA_OUTPUT_TO_DEBUGGER("********************************************************************************\n\n");
 }
 // match: 0x00D86D60
 bool Asura_Entity_System::ConsoleCmd_LogEntityProfiling(bool bHelp)

@@ -42,8 +42,8 @@ union Asura_NetSocket_BSD_AddressUnion {
 
 
 
+
 // match: 0x01067B60
-// stop: ucIgnore scope 87 in the second switch, ours 86: one more scope between lines 91 and 129, no PDB block or line entry shows whose
 bool Asura_NetSocket_BSD::API_Bind(Asura_NetAddress xInAddress, unsigned short &usPort)
 {
     Asura_NetSocket_BSD_AddressUnion xAddress;
@@ -122,10 +122,10 @@ bool Asura_NetSocket_BSD::API_Bind(Asura_NetAddress xInAddress, unsigned short &
 
 
 
-
                 case WSAEADDRINUSE:
+                {
                     break;
-
+                }
                 case WSAENETDOWN: ASURA_ASSERT(0, "Failed to create socket: WSAENETDOWN"); break;
                 case WSAEAFNOSUPPORT: ASURA_ASSERT(0, "Failed to create socket: WSAEAFNOSUPPORT"); break;
                 case WSAENOBUFS: ASURA_ASSERT(0, "Failed to create socket: WSAENOBUFS"); break;

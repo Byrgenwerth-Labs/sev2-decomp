@@ -7537,8 +7537,8 @@ bool Asura_ClientContainerInstance_GraphColour::GetGraphColour(Asura_Container_G
 
 
 
+
 // match: 0x00EB6CD0
-// stop: 1 byte: the name of the xMin/xMax temporary is $S1 here, $S4 in the target (the TU's $S counter, as in other units that read Asura_Camera.h)
 bool GetMinMaxValuesFromGraph(const Asura_Graph<Asura_RGBA> &xGraph, Asura_RGBA &xMin, Asura_RGBA &xMax, bool bGetFinalGraphValue)
 {
     const unsigned int uNum = xGraph.GetNumDiscreteSamples();
@@ -8710,8 +8710,8 @@ const Asura_VolumeGroup &Asura_ClientContainerInstance_WaypointBlocker::GetWorld
 }
 
 
+
 // match: 0x00EBBB30
-// stop: relocation CRC only: the guard of pxLineSet is $S2 here, $S5 in the target (the TU's $S counter, as in other units that read Asura_Camera.h)
 void Asura_ClientContainerInstance_WaypointBlocker::DebugRender(const unsigned int uDepthLeftToDisplay, Asura_Vector_2 &xTextPosition) const
 {
 

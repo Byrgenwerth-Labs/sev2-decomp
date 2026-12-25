@@ -307,7 +307,7 @@ void Axon_Behaviour_BTA_ExprSetVariable::WriteToChunkStream(Asura_Chunk_Stream &
     PARENT::WriteToChunkStream(xStream);
 }
 // match: 0x018212B0
-// stop: relocation CRC only ($LN base +1: one code-less label in the line gap 331-337; a constant-false if there gives the target's CRC, the original statement unknown)
+// stop: relocation CRC: $LN base +1; any side-effect-free empty if in gap 332..337 (same 6-line gap as BTD_ExprSetVariable) or empty else at 321..323 gives 0 bytes and exact CRC; remastered has same gap
 bool Axon_Behaviour_BTA_ExprSetVariable::Activate() {
     if (!Axon_Behaviour::Activate()) {
 

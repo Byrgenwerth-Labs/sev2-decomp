@@ -276,7 +276,7 @@ Asura_Audio_Voice *Asura_Dynamic_Music_ActiveTrack::GetLayerSeekVoice(const int 
 
 }
 // match: 0x0119F3A0
-// stop: relocation CRC 0xC1119BFA vs 0x30F51935 (data CRC and all bytes/referents match; ucIgnore scope numbering)
+// stop: relocation CRC: ucIgnore #3 (line 323) scope 40, ours 36 (+4 scopes, 0 $LN diff after line 289); 3 switch cases are 1-line each (0 spare lines, and only +3), loop/calls match in PrepareToSeekToPosition/CreateVoicesPostStateLoad, and remastered/avp0820/rw126 have no code in gaps 295..303 or 316..321
 void Asura_Dynamic_Music_ActiveTrack::SetTrackData(Asura_Dynamic_Music_TrackData *pxTrackData)
 {
     m_pxTrackData = pxTrackData;
@@ -1381,8 +1381,8 @@ void Asura_Dynamic_Music_System::Update_Resuming()
         }
     }
 }
+
 // match: 0x011A2FF0
-// stop: relocation CRC 0x3C60043D vs 0x9DDE9832 (data CRC and all bytes/referents match; ucIgnore scope numbering)
 void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data *pxData) {
     if (!pxData || !s_pxCurrentTrigger) {
 
@@ -1454,44 +1454,44 @@ void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Mu
         }
 
 
-        if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
-
+        if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY])
+        {
 
             if (pxData->m_bUseIntro)
-
+            {
                 s_pxCurrentTrigger->Activate(pxData->m_fNextIntroEndOffset - s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->GetIntroDuration());
-
+            }
             else
-
+            {
                 s_pxCurrentTrigger->Activate(pxData->m_fNextIntroEndOffset);
-        } else
-
-            if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekingToLoop() && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary()) {
-
-                if (pxData->NeedToPlayOutro()) {
-
-
-
-                    const float fPlayTimeWhenWeSeek = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() + pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME;
-                    const bool bOkayToStart = fPlayTimeWhenWeSeek < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetOutroTime() - fASURA_DMS_SEEK_PREPARE_TIME;
-                    const bool bWaitToReleaseFileHandles = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetBodyTime() + 0.5f;
+            }
+        }
+        else if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekingToLoop() && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary())
+        {
+            if (pxData->NeedToPlayOutro()) {
 
 
 
+                const float fPlayTimeWhenWeSeek = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() + pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME;
+                const bool bOkayToStart = fPlayTimeWhenWeSeek < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetOutroTime() - fASURA_DMS_SEEK_PREPARE_TIME;
+                const bool bWaitToReleaseFileHandles = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetBodyTime() + 0.5f;
 
-                    if (bOkayToStart && !bWaitToReleaseFileHandles) {
 
-                        s_pxCurrentTrigger->Activate(0.0f);
-                    }
-                } else {
-                    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary()) {
 
-                        s_pxCurrentTrigger->Activate(0.0f);
-                    }
+
+                if (bOkayToStart && !bWaitToReleaseFileHandles) {
+
+                    s_pxCurrentTrigger->Activate(0.0f);
                 }
             }
-    } else {
-
+            else if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary())
+            {
+                s_pxCurrentTrigger->Activate(0.0f);
+            }
+        }
+    }
+    else
+    {
 
         s_pxCurrentTrigger->m_fTriggerTime += Asura_Timers::GetFrameTime();
     }
@@ -2615,7 +2615,7 @@ void Asura_Dynamic_Music_System::SetLayerName(const int iIndex, Asura_String xSt
 
 }
 // match: 0x011A6A60
-// stop: relocation CRC 0xAF87241B vs 0x42A0EA3E (data CRC and all bytes/referents match; ucIgnore scope numbering)
+// stop: relocation CRC: ucIgnore #2 (line 2649) scope 20, ours 19 (+1 scope after assert #1); if is braced and GetTriggerDataByHash matches in 7 siblings; 18-line gap 2631..2648 and unused pxTriggeringEntity appeared after 2009 (avp0820/rw126), remastered has no code there
 bool Asura_Dynamic_Music_System::ActivateTrigger(unsigned int uTriggerHash, const Asura_ServerEntity_DynamicMusicTrigger *pxTriggeringEntity)
 {
     if (!s_bInitialised) {

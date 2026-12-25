@@ -747,7 +747,7 @@ void Asura_PC_SteamworksServer::Callback_ClientDeny(const GSClientDeny_t *const 
 // match: 0x0141CE90
 void Asura_PC_SteamworksServer::Callback_PolicyResponse(const GSPolicyResponse_t *const pxParam)
 {
-    __Asura_OutputToDebugger("[Steam server] Steam server is%s secure\n", pxParam->m_bSecure ? "" : " not");
+    ASURA_OUTPUT_TO_DEBUGGER("[Steam server] Steam server is%s secure\n", pxParam->m_bSecure ? "" : " not");
 }
 
 // match: 0x0141CF10

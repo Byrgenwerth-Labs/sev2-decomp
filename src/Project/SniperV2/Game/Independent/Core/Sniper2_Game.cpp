@@ -523,7 +523,7 @@ void Sniper2_Game::ExecuteStateLoading()
 
     if (!Asura_AsyncLoader::IsLoading() && !Sniper2_PlayerProfileLoadAndSave::IsActive())
     {
-        __Asura_OutputToDebugger("Loading finished.\n");
+        ASURA_OUTPUT_TO_DEBUGGER("Loading finished.\n");
         RequestState(SNIPER2_GAMESTATE_WAITFORGUID);
     }
     else

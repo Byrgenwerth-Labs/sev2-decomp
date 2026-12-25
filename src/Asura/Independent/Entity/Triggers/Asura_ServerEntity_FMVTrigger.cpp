@@ -91,8 +91,8 @@ void Asura_ServerEntity_FMVTrigger::WriteToChunkStream(Asura_Chunk_Stream &xStre
 }
 
 
+
 // match: 0x00E80A40
-// stop: 1-byte DIFF in RTC descriptor anonymous union name ($S1 vs $S4; TU-wide VC9 $S counter from header set; all code and relocations identical)
 void Asura_ServerEntity_FMVTrigger::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_ServerEntity_Trigger::ReadFromChunkStream(xStream);
