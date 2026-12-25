@@ -586,8 +586,8 @@ unsigned int Asura_Photon_System::GetLightsForAABB(const Asura_Bounding_Box &xAA
 
 
 
+
 // match: 0x01021BC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 
 void Asura_Photon::RenderLightVolume(unsigned int uColour, bool bShowText) const
 {

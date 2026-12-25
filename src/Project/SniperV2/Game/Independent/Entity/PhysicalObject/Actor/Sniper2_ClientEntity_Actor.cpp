@@ -7715,8 +7715,8 @@ unsigned int Sniper2_ClientEntity_Actor::GetDeathOrFlinchFacialAnim(bool bIsDeat
 
     return 0;
 }
+
 // match: 0x01569FB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_ClientEntity_Actor::GetDeathOrFlinchAnim
 unsigned int Sniper2_ClientEntity_Actor::GetDeathOrFlinchAnim(int iBone, const Asura_Vector_3 &xDir, bool bIsDeathAnim, bool bIsFall, bool bIsBlast, bool bLegsDoRandomPick) {
     if (m_pxAnimationHandler == NULL || GetCurrentAnimStateData() == NULL) {

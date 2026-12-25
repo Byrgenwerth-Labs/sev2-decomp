@@ -94,8 +94,8 @@ Sniper2_Behaviour_Movement &Sniper2_LinkTraverser_Standard::GetSniper2Movement()
 {
     return static_cast<Sniper2_Behaviour_Movement &>(GetMovement());
 }
+
 // match: 0x01468110
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_LinkTraverser_Standard::ApplyVelocity() {
     Sniper2_Behaviour_Movement &xMovement = static_cast<Sniper2_Behaviour_Movement &>(GetMovement());
     Axon_Project_Brain &xProjBrain = static_cast<Axon_Project_Brain &>(GetBrain());

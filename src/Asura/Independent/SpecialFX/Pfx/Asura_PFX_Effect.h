@@ -238,8 +238,8 @@ private:
 
 
 
+
 // match: 0x011F5310
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline float Asura_PFX_Effect::CalculateAirResistanceScale(const float fInputScale, const float fTimeSlice)
 {
     const float fIdealScaleFactor = Asura_Maths::Max<float>(0.0f, 1.0f - fInputScale * fASURA_PFX_PHYSICS_TIMESLICE);
