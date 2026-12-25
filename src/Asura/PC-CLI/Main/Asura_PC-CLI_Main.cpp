@@ -89,8 +89,8 @@ int __stdcall Asura_WinMain(HINSTANCE__ *hInstance, HINSTANCE__ *hPrevInstance, 
 
 
 
+
 // match: 0x013E7F50
-// stop: MATCH? extern "C" WinMain local static ucIgnore unresolved (tool gap)
 int __stdcall WinMain(HINSTANCE__ *hInstance, HINSTANCE__ *hPrevInstance, char *lpCmdLine, int nCmdShow)
 {
     int iError = 0;
