@@ -421,9 +421,6 @@ void Asura_PFX_Particle_Source::Render()
     const Asura_RGBA &xColour = m_pxEffect->GetLightingColour();
     m_pxEffect->RenderParticles(m_pxParticles, m_uNumParticles, pxParticleTemplate, xColour, m_pPlatformRenderData);
 }
-
-
-
 // match: 0x011FCB20
 void Asura_PFX_Particle_Source::Stop(bool bImmediate)
 {
@@ -437,6 +434,9 @@ void Asura_PFX_Particle_Source::Stop(bool bImmediate)
     }
 }
 
+
+
+
 // match: 0x011FCBB0
 void Asura_PFX_Particle_Source::Restart()
 {
@@ -449,93 +449,93 @@ void Asura_PFX_Particle_Source::Restart()
 
 
 // match: 0x011FCC30
-// stop: VC9 -ZI temp layout only (no intra-function gap): 1 parse temp ($T67508 mod 948) wraps below 19 lowering temps (mod 25..49), shifting frame 0x3d8->0x3e8 and tv spills; 878 one-phase and 481,653 two-phase offsets fit (verified 20/20 $T + frame 0x3e8 + tv spills exact with +100 symbols before function); reloc CRC exact
+// stop: VC9 -ZI temp layout only (no intra-function gap): 1 parse temp ($T67508 mod 948) wraps below 19 lowering temps (mod 25..49), shifting frame 0x3d8->0x3e8 and tv spills; 878 one-phase and 481,653 two-phase offsets fit (verified 20/20 $T + frame 0x3e8 + tv spills exact with +100 symbols before function); reloc CRC exact; 74/74 lines exact
 void Asura_PFX_Particle_Source::CreateParticle(float fReleaseTimer, bool bPlaySounds)
 {
     const Asura_PFX_Source_Template *pxTemplate = GetSourceTemplate();
     const Asura_PFX_Particle_Template *pxParticleTemplate = GetParticleTemplate();
-    if (m_pxEffect->GetState() != ASURA_PFX_EFFECT_RUNNING)
-        return;
-    if (!pxParticleTemplate)
-        return;
+
+
+    if (m_pxEffect->GetState() != ASURA_PFX_EFFECT_RUNNING) return;
+
+    if (!pxParticleTemplate) return;
 
     const float fProbability = pxTemplate->m_xReleaseRand.GetValueAtTime_Discrete(m_fAge);
-    if (GetRNG()->GetFloat() > fProbability)
-        return;
+    if (GetRNG()->GetFloat() > fProbability) return;
+
+
+
+
 
     const float fReleaseRateScale = pxTemplate->m_bScaleReleaseRateWithSurfaceArea
         ? m_xVolume.GetVolumeApproxSurfaceArea()
         : (pxTemplate->m_bScaleReleaseRateWithVolume ? m_xVolume.GetVolumeSize() : 1.0f);
     const unsigned int uMaxParticles = Asura_Maths::FloatToInt_Near(static_cast<float>(pxTemplate->m_uMaxParticles) * fReleaseRateScale);
-    if (m_uNumParticles >= uMaxParticles)
-        return;
+    if (m_uNumParticles >= uMaxParticles) return;
+
 
     float fTimeSlice = Asura_Timers::GetGameTimeSlice();
-    if (pxTemplate->m_bUseTimeScale) {
+    if (pxTemplate->m_bUseTimeScale)
+    {
         fTimeSlice *= pxTemplate->m_fTimeScale;
     }
-
     Asura_Vector_3 xEffectVelocity = (0.0f >= fTimeSlice) ? Asura_Vector_3(0.0f, 0.0f, 0.0f) : (m_pxEffect->GetDelta() / fTimeSlice);
 
+
     Asura_Vector_3 xSpawnPosition(m_xPosition);
-    if (pxTemplate->m_iSpawnSourceIndex != -1) {
+    if (pxTemplate->m_iSpawnSourceIndex != -1)
+    {
+
         const Asura_PFX_Source *pxSource = m_pxEffect->GetSource(pxTemplate->m_iSpawnSourceIndex);
-        if (pxSource != NULL) {
-            if (!pxSource->GetRandomSpawnPosition(xSpawnPosition, fReleaseTimer)) {
+        if (pxSource != NULL)
+        {
+            if (!pxSource->GetRandomSpawnPosition(xSpawnPosition, fReleaseTimer))
+            {
                 return;
             }
         }
     }
-
     const float fSourceAge = Asura_Maths::ClampToRange(m_fAge - fReleaseTimer / pxTemplate->m_fDuration, 0.0f, 1.0f);
 
 
+    if (m_pxParticles == NULL)
+    {
 
-
-
-
-
-
-
-
-
-
-    if (m_pxParticles == NULL) {
         m_pxParticles = new Asura_PFX_Particle[uMaxParticles];
         m_uMaxParticles = uMaxParticles;
     }
+    if (m_uNumParticles >= m_uMaxParticles) return;
 
-    if (m_uNumParticles >= m_uMaxParticles)
-        return;
+
 
     Asura_PFX_Particle *pxParticle = &m_pxParticles[m_uNumParticles];
     m_uNumParticles++;
+
     g_uParticlesUsedInSources++;
 
     pxParticle->m_xPosition = xSpawnPosition;
-    if (!pxTemplate->m_bMovePclesWithSource) {
+
+    if (!pxTemplate->m_bMovePclesWithSource)
+    {
         pxParticle->m_xPosition -= xEffectVelocity * fReleaseTimer;
     }
 
-    if (m_xVolume.m_bUseOrientation) {
+
+
+    if (m_xVolume.m_bUseOrientation)
+    {
         pxParticle->m_xPosition += m_xVolume.GeneratePointInVolume(GetRNG()) * m_xDirection;
-    } else {
+    }
+    else
+    {
         pxParticle->m_xPosition += m_xVolume.GeneratePointInVolume(GetRNG());
     }
+    if (pxParticleTemplate->m_uSoundEvent != 0 && bPlaySounds)
+    {
 
-    if (pxParticleTemplate->m_uSoundEvent != 0 && bPlaySounds) {
+
+
         bool bSuccess = Asura_PFX_System::QueueOneShotSoundEvent(pxParticleTemplate->m_uSoundEvent, pxParticle->m_xPosition);
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -548,24 +548,30 @@ void Asura_PFX_Particle_Source::CreateParticle(float fReleaseTimer, bool bPlaySo
     const float fSpeedSpread = pxTemplate->m_xSpeedSpread.GetValueAtTime_Discrete(fSourceAge);
     Asura_Vector_3 xAngleSpread = pxTemplate->m_xAngleSpread.GetValueAtTime_Discrete(fSourceAge);
 
+
     Asura_Vector_3 xVelocity(0.0f, 0.0f, (1.0f - (GetRNG()->GetFloat() * fSpeedSpread)) * fSpeed);
 
     const float fAirResistance = pxTemplate->m_fAirResistance;
-    if (fAirResistance > 0.0f) {
-        if (pxTemplate->m_bFixedAirResistance) {
+    if (fAirResistance > 0.0f)
+    {
+        if (pxTemplate->m_bFixedAirResistance)
+        {
             const float fScaleFactor = Asura_PFX_Effect::CalculateAirResistanceScale(fAirResistance, fReleaseTimer);
             xVelocity *= fScaleFactor;
-        } else if (pxTemplate->m_bARPTS) {
+        }
+        else if (pxTemplate->m_bARPTS)
+        {
             const float fSize = pxParticleTemplate->m_xSize.GetValueAtTime_Discrete(0.0f);
             const float fScaleFactor = Asura_PFX_Effect::CalculateAirResistanceScale(fSize * fAirResistance, fReleaseTimer);
             xVelocity *= fScaleFactor;
         }
     }
 
-    if (pxTemplate->m_bUseSpeedScale) {
+
+    if (pxTemplate->m_bUseSpeedScale)
+    {
         xVelocity *= m_pxEffect->GetSpeedScale();
     }
-
     Asura_Euler_3 xEuler(
         xTemplateAngle.x * Pi + GetRNG()->GetFloat(-1.0f * Pi, Pi) * xAngleSpread.x,
         xTemplateAngle.y * Pi + GetRNG()->GetFloat(-1.0f * Pi, Pi) * xAngleSpread.y,
@@ -574,46 +580,40 @@ void Asura_PFX_Particle_Source::CreateParticle(float fReleaseTimer, bool bPlaySo
 
     Asura_Euler_3 xRollEuler(0.0f, 0.0f, xTemplateAngle.z * Pi + GetRNG()->GetFloat(-1.0f * Pi, Pi) * xAngleSpread.z);
     Asura_Quat xRollQuat(xRollEuler);
-
     Asura_Quat xQuat = xRollQuat * xPitchYawQuat;
     xVelocity = xQuat.RotateVector(xVelocity);
-
     pxParticle->m_xVelocity = xVelocity * m_xDirection;
-    if (pxTemplate->m_bInheritVelocity) {
+    if (pxTemplate->m_bInheritVelocity)
+    {
         pxParticle->m_xVelocity += xEffectVelocity * pxTemplate->m_fVelocityInheritance;
     }
 
+
     pxParticle->m_fSeed = GetRNG()->GetFloat();
+
+
     const float fLifetime = pxParticleTemplate->GetLifetimeFromSeed(pxParticle->m_fSeed);
+
+
     pxParticle->m_fAge = (fLifetime > 0.0f) ? Asura_Maths::Min(1.0f, fReleaseTimer / fLifetime) : 0.0f;
 
-    if (m_pxTrailSource != NULL) {
+    if (m_pxTrailSource != NULL)
+    {
         m_pxTrailSource->AddTrail(Asura_AVector3(pxParticle->m_xPosition));
     }
 
-    if (!pxParticleTemplate->m_bLooped) {
+
+
+    if (!pxParticleTemplate->m_bLooped)
+    {
         pxParticle->m_xPosition += pxParticle->m_xVelocity * fReleaseTimer;
     }
-
-    if (pxTemplate->m_bDirectionalGravity) {
+    if (pxTemplate->m_bDirectionalGravity)
+    {
         const float fGravityStrength = pxTemplate->m_xGravityStrength.GetValueAtTime_Discrete(fSourceAge);
         pxParticle->m_xPosition += pxTemplate->m_xGravityVector * (fGravityStrength * 0.5f * fReleaseTimer * fReleaseTimer);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x011FDC80
 void Asura_PFX_Particle_Source::RemoveParticle(unsigned int uParticle)
 {
@@ -1245,7 +1245,6 @@ void Asura_PFX_Particle_Source::SetTrailSource(Asura_PFX_Trail_Source *pxTrailSo
         m_pxTrailSource = pxTrailSource;
     }
 }
-
 // match: 0x01200C10
 unsigned int Asura_PFX_Particle_Source::GetRenderSortKey(const unsigned int uSourceIndex) const
 {
