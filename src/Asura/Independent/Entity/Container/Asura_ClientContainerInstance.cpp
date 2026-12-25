@@ -5059,11 +5059,11 @@ void Asura_ClientContainerInstance_Attachment::DeleteChild()
     if (m_pxChild != NULL) {
         Asura_ClientContainerInstance *const pxToDestroy = m_pxChild;
         m_pxChild = NULL;
-        if (pxToDestroy != NULL) {
-            if (pxToDestroy->GetUniqueID() == -1) {
-                pxToDestroy->SetUniqueID(GetUniqueID());
-            }
+        if (pxToDestroy != NULL && pxToDestroy->GetUniqueID() == -1) {
+            pxToDestroy->SetUniqueID(GetUniqueID());
         }
+
+
         Asura_Container_System::DestroyClientInstance(pxToDestroy);
         RefreshTraversalFlags();
     }
