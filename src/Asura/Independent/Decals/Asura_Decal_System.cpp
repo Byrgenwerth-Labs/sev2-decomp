@@ -131,14 +131,13 @@ DecalDebugInstance::~DecalDebugInstance()
 
 
 
-
 // match: 0x013C7DF0
 Asura_Decal_Properties_Base::Asura_Decal_Properties_Base(const float fScale, const float fRotation, const unsigned int uMatchingMaterialID)
+    : m_fScale(fScale), m_fRotation(fRotation), m_uMatchingMaterialID(uMatchingMaterialID)
 {
-    m_fScale = fScale;
-    m_fRotation = fRotation;
-    m_uMatchingMaterialID = uMatchingMaterialID;
 }
+
+
 
 
 
@@ -150,11 +149,12 @@ Asura_Decal_Properties_Base::Asura_Decal_Properties_Base(const float fScale, con
 
 // match: 0x013C7E60
 Asura_Decal_Properties_Base::Asura_Decal_Properties_Base(const Asura_Decal_Properties_Base &xOther)
+    : m_fScale(xOther.m_fScale), m_fRotation(xOther.m_fRotation), m_uMatchingMaterialID(xOther.m_uMatchingMaterialID)
 {
-    m_fScale = xOther.m_fScale;
-    m_fRotation = xOther.m_fRotation;
-    m_uMatchingMaterialID = xOther.m_uMatchingMaterialID;
 }
+
+
+
 
 
 
@@ -702,11 +702,11 @@ bool Asura_Decal_CreationParams::InitialiseOrientation(const Asura_Decal_Templat
 
 // match: 0x013C9470
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xSurfaceNormal, const Asura_DecalTemplateID_Properties &xProperties)
-    : m_xPosition(xPosition)
+    : m_xPosition(xPosition), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
+
     if (!pxDecalTemplate || !InitialiseOrientation(*pxDecalTemplate, xSurfaceNormal, xProperties))
     {
         SetDataAsInvalid();
@@ -728,11 +728,14 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 // match: 0x013C9610
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xSurfaceNormal, const Asura_Vector_3 &xDecalTopDirection, const Asura_DecalTemplateID_Properties &xProperties)
-    : m_xPosition(xPosition)
+    : m_xPosition(xPosition), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
+
+
+
+
     if (!pxDecalTemplate || !InitialiseOrientation(*pxDecalTemplate, xSurfaceNormal, xDecalTopDirection, xProperties))
     {
         SetDataAsInvalid();
@@ -752,16 +755,12 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 
 
-
-
-
 // match: 0x013C96F0
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_DecalTemplateID_Properties &xProperties)
-    : m_xPosition(xPosition), m_xOrientation(xOrientation)
+    : m_xPosition(xPosition), m_xOrientation(xOrientation), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
     if (!pxDecalTemplate)
     {
         SetDataAsInvalid();
@@ -779,13 +778,14 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 
 
+
 // match: 0x013C97B0
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xSurfaceNormal, const Asura_DecalTemplate_Properties &xProperties)
-    : m_xPosition(xPosition)
+    : m_xPosition(xPosition), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
+
     if (!pxDecalTemplate || !InitialiseOrientation(*pxDecalTemplate, xSurfaceNormal, xProperties))
     {
         SetDataAsInvalid();
@@ -807,11 +807,14 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 // match: 0x013C9890
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xSurfaceNormal, const Asura_Vector_3 &xDecalTopDirection, const Asura_DecalTemplate_Properties &xProperties)
-    : m_xPosition(xPosition)
+    : m_xPosition(xPosition), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
+
+
+
+
     if (!pxDecalTemplate || !InitialiseOrientation(*pxDecalTemplate, xSurfaceNormal, xDecalTopDirection, xProperties))
     {
         SetDataAsInvalid();
@@ -831,16 +834,12 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 
 
-
-
-
 // match: 0x013C9970
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_DecalTemplate_Properties &xProperties)
-    : m_xPosition(xPosition), m_xOrientation(xOrientation)
+    : m_xPosition(xPosition), m_xOrientation(xOrientation), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
     if (!pxDecalTemplate)
     {
         SetDataAsInvalid();
@@ -860,13 +859,14 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 
 
+
 // match: 0x013C9A30
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xSurfaceNormal, const Asura_DecalSet_Properties &xProperties)
-    : m_xPosition(xPosition)
+    : m_xPosition(xPosition), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
+
     if (!pxDecalTemplate || !InitialiseOrientation(*pxDecalTemplate, xSurfaceNormal, xProperties))
     {
         SetDataAsInvalid();
@@ -888,11 +888,14 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 // match: 0x013C9B10
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xSurfaceNormal, const Asura_Vector_3 &xDecalTopDirection, const Asura_DecalSet_Properties &xProperties)
-    : m_xPosition(xPosition)
+    : m_xPosition(xPosition), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
+
+
+
+
     if (!pxDecalTemplate || !InitialiseOrientation(*pxDecalTemplate, xSurfaceNormal, xDecalTopDirection, xProperties))
     {
         SetDataAsInvalid();
@@ -912,16 +915,12 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 
 
-
-
-
 // match: 0x013C9BF0
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_DecalSet_Properties &xProperties)
-    : m_xPosition(xPosition), m_xOrientation(xOrientation)
+    : m_xPosition(xPosition), m_xOrientation(xOrientation), m_fScale(xProperties.GetScale()), m_uMatchingMaterialID(xProperties.GetMatchingMaterialID())
 {
-    m_fScale = xProperties.GetScale();
-    m_uMatchingMaterialID = xProperties.GetMatchingMaterialID();
     const Asura_Decal_Template *pxDecalTemplate = InitialiseDecalTemplate(xProperties);
+
     if (!pxDecalTemplate)
     {
         SetDataAsInvalid();
@@ -941,13 +940,14 @@ Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Vector_3 &xPo
 
 
 
+
 // match: 0x013C9CB0
 Asura_Decal_CreationParams::Asura_Decal_CreationParams(const Asura_Decal_CreationParams &xOther)
-    : m_pxDecalTemplate(xOther.m_pxDecalTemplate), m_xPosition(xOther.m_xPosition), m_xOrientation(xOther.m_xOrientation)
+    : m_pxDecalTemplate(xOther.m_pxDecalTemplate), m_xPosition(xOther.m_xPosition), m_xOrientation(xOther.m_xOrientation), m_fScale(xOther.m_fScale), m_uMatchingMaterialID(xOther.m_uMatchingMaterialID)
 {
-    m_fScale = xOther.m_fScale;
-    m_uMatchingMaterialID = xOther.m_uMatchingMaterialID;
 }
+
+
 
 
 
@@ -1659,7 +1659,7 @@ unsigned int Asura_Decal_System::ClipPolyToPlane(Asura_Decal_Vertex *pxInVertice
 
 
 // match: 0x013CD4C0
-// stop: VC9 -ZI temp layout ($T counter wrap, frame 0x968 vs 0x978, all instructions/calls/locals identical)
+// stop: VC9 -ZI temp layout ($T wrap, 68 slots; frame 0x978, relocation CRC, instructions/calls/locals identical)
 void Asura_Decal_System::RenderDebugInfo()
 {
     g_bRenderDebugInfoCalled = true;
@@ -1885,10 +1885,10 @@ void Asura_Decal_System::RenderDebugInfo()
 // match: 0x013CED60
 void Asura_Decal_System::Render()
 {
-    if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_DECALS)) { return; }
-
-
-
+    if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_DECALS))
+    {
+        return;
+    }
 
     if (dvs_bReAddLastDecal)
     {
