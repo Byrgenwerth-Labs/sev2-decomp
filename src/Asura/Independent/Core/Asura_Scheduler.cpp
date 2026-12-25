@@ -116,7 +116,7 @@ void Asura_Scheduler::ResetUpdateStatistics()
     m_xAvTasksPerFrame.Reset();
 }
 // match: 0x00CD49D0
-// stop: CRC: the two statics are 12 scopes short at their only line-table slot (269-273, before the third loop): compiled-out code; blocks per the PDB
+// stop: CRC: the two statics are 12 scopes short at L270-271 (31 vs 43); 92/92 lines and all 8 $LN labels match (ruling out compiled-out branches; +12 must be {} scopes, e.g. no-op log macro in L148 empty for and gaps), remastered matches at +0 with the same empty gaps
 void Asura_Scheduler::Update()
 {
     m_bMidUpdate = true;
