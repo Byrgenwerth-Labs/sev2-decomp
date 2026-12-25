@@ -687,9 +687,9 @@ Asura_Entity_Server::~Asura_Entity_Server()
         GetConstantClientUpdateList()->RemoveFromListIfPresent(this);
     }
 
-    if (m_pxEvents != NULL) {
-        delete[] m_pxEvents;
-    }
+    if (m_pxEvents != NULL) delete[] m_pxEvents;
+
+
     RemoveFromUpdateableList();
     RemoveFromList();
 
@@ -917,62 +917,72 @@ void Asura_Entity_Server::MakeClientUpdateMessage()
 void Asura_Entity_Server::SkipDataInChunkStream(Asura_Chunk_Stream &xStream, Asura_Entity_Server::SkippedServerData *pxSkippedServerData)
 {
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
+
     xReadHelper.ReadAndCheckVersion(CURRENT_CHUNK_VERSION, ~0u);
     int iVersion = xReadHelper.GetVersion();
+
     unsigned int uBlueprintHashID = 0u;
     unsigned int uBlueprintTypeHashID = 0u;
     Asura_Entity::Status xStatus(true, false);
     Asura_Entity::Status xTemplateStatus(true, false);
     bool bCanBeFrozen = true;
-    if (iVersion & 0) {
+
+
+
+    if (iVersion & 0)
+    {
         Asura_Entity::SkipDataInChunkStream(xStream);
     }
     iVersion &= ~0;
-    if (iVersion >= 5) {
+
+    if (iVersion >= 5)
+    {
+
         xReadHelper.Read(1u, uBlueprintHashID);
         xReadHelper.Read(1u, uBlueprintTypeHashID);
+
+
         xReadHelper.Read(5u, xStatus);
         xReadHelper.Read(5u, xTemplateStatus);
+
         xReadHelper.Read(6u, bCanBeFrozen);
+
+
         int iNumberOfEvents;
         xReadHelper.Read(0u, iNumberOfEvents);
-        if (pxSkippedServerData != NULL && pxSkippedServerData->m_bReadEvents) {
+        if (pxSkippedServerData != NULL && pxSkippedServerData->m_bReadEvents)
+        {
+
             pxSkippedServerData->m_iNumberOfEvents = iNumberOfEvents;
-            if (iNumberOfEvents != 0) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            if (iNumberOfEvents != 0)
+            {
                 pxSkippedServerData->m_pxEvents = new Asura_EventAndMessage[iNumberOfEvents];
-                for (int i = 0; i < iNumberOfEvents; ++i) {
+                for (int i = 0; i < iNumberOfEvents; ++i)
+                {
                     xReadHelper.Read(0u, pxSkippedServerData->m_pxEvents[i].m_usEventID);
                     pxSkippedServerData->m_pxEvents[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 4);
                 }
             }
-        } else {
-            for (int i = 0; i < iNumberOfEvents; ++i) {
+        }
+        else
+        {
+
+            for (int i = 0; i < iNumberOfEvents; ++i)
+            {
                 xStream.Skip(2u);
                 Asura_Entity_StaticMessageBlock::SkipInChunkStream(xStream, iVersion < 4);
             }
         }
-    } else if (iVersion >= 3) {
+    }
+    else if (iVersion >= 3)
+    {
+
+
+
+
         xStream >> uBlueprintHashID;
         xStream >> uBlueprintTypeHashID;
-
         bool bActive;
         bool bTemplateActive;
         xStream >> bActive;
@@ -985,53 +995,53 @@ void Asura_Entity_Server::SkipDataInChunkStream(Asura_Chunk_Stream &xStream, Asu
         xStream >> bUnused1;
         xStream >> bUnused2;
 
+
         int iNumberOfEvents;
         xStream >> iNumberOfEvents;
-        if (pxSkippedServerData != NULL && pxSkippedServerData->m_bReadEvents) {
+        if (pxSkippedServerData != NULL && pxSkippedServerData->m_bReadEvents)
+        {
+
             pxSkippedServerData->m_iNumberOfEvents = iNumberOfEvents;
-            if (iNumberOfEvents != 0) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            if (iNumberOfEvents != 0)
+            {
                 pxSkippedServerData->m_pxEvents = new Asura_EventAndMessage[iNumberOfEvents];
-                for (int i = 0; i < iNumberOfEvents; ++i) {
+                for (int i = 0; i < iNumberOfEvents; ++i)
+                {
                     xStream >> pxSkippedServerData->m_pxEvents[i].m_usEventID;
                     pxSkippedServerData->m_pxEvents[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 4);
                 }
             }
-        } else {
-            for (int i = 0; i < iNumberOfEvents; ++i) {
+        }
+        else
+        {
+
+            for (int i = 0; i < iNumberOfEvents; ++i)
+            {
                 xStream.Skip(2u);
                 Asura_Entity_StaticMessageBlock::SkipInChunkStream(xStream, iVersion < 4);
             }
         }
-    } else if (iVersion == 2) {
+    }
+    else if (iVersion == 2)
+    {
+
         xStream >> uBlueprintHashID;
         xStream >> uBlueprintTypeHashID;
+
 
         int iActive;
         xStream >> iActive;
         xStatus.SetActive(iActive != 0);
 
+
         int iNumberOfEvents;
         xStream >> iNumberOfEvents;
-        for (int i = 0; i < iNumberOfEvents; ++i) {
+        for (int i = 0; i < iNumberOfEvents; ++i)
+        {
             xStream.Skip(2u);
             Asura_Entity_StaticMessageBlock::SkipInChunkStream(xStream, iVersion < 4);
         }
-    } else {
 
 
 
@@ -1061,23 +1071,14 @@ void Asura_Entity_Server::SkipDataInChunkStream(Asura_Chunk_Stream &xStream, Asu
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Unknown chunk version %d for Asura_Entity_Server", iVersion);
     }
 
-    if (pxSkippedServerData != NULL) {
+    if (pxSkippedServerData != NULL)
+    {
         pxSkippedServerData->m_uBlueprintHashID = uBlueprintHashID;
         pxSkippedServerData->m_uBlueprintTypeHashID = uBlueprintTypeHashID;
         pxSkippedServerData->m_xStatus = xStatus;
@@ -1085,23 +1086,30 @@ void Asura_Entity_Server::SkipDataInChunkStream(Asura_Chunk_Stream &xStream, Asu
         pxSkippedServerData->m_bCanBeFrozen = bCanBeFrozen;
     }
 }
-
 // match: 0x00D71B50
 // Asura_Entity_Server::ReadFromChunkStream
 void Asura_Entity_Server::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
+
     xReadHelper.ReadAndCheckVersion(CURRENT_CHUNK_VERSION, ~0u);
     int iVersion = xReadHelper.GetVersion();
-    if (iVersion & 0) {
+
+    if (iVersion & 0)
+    {
         Asura_Entity::ReadFromChunkStream(xStream);
     }
     iVersion &= ~0;
-    if (iVersion >= 5) {
+
+    if (iVersion >= 5)
+    {
+
         unsigned int uHashID;
         xReadHelper.Read(1u, uHashID, 0u);
         SetBlueprintHashID(uHashID);
         xReadHelper.Read(1u, uHashID, 0u);
         SetBlueprintTypeHashID(uHashID);
+
+
 
         Asura_Entity::Status xStatus(false, false);
         xReadHelper.Read(5u, xStatus);
@@ -1113,99 +1121,96 @@ void Asura_Entity_Server::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
         xReadHelper.Read(6u, bCanBeFrozen);
         m_bCanBeFrozen = bCanBeFrozen;
 
-        if (Asura_LoadAndSave::IsLoadingFromBuffer()) {
+        if (Asura_LoadAndSave::IsLoadingFromBuffer())
+        {
+
+
+
+
+
             InitFromBlueprint();
         }
 
+
         xReadHelper.Read(0u, m_iNumberOfEvents);
-        if (m_iNumberOfEvents != 0) {
-            if (m_pxEvents != NULL) {
+        if (m_iNumberOfEvents != 0)
+        {
+
+
+            if (m_pxEvents != NULL)
+            {
                 delete[] m_pxEvents;
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             m_pxEvents = new Asura_EventAndMessage[m_iNumberOfEvents];
-            for (int i = 0; i < m_iNumberOfEvents; ++i) {
+            for (int i = 0; i < m_iNumberOfEvents; ++i)
+            {
                 xReadHelper.Read(0u, m_pxEvents[i].m_usEventID);
                 m_pxEvents[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 4);
             }
         }
-    } else if (iVersion >= 3) {
+    }
+    else if (iVersion >= 3)
+    {
+
         unsigned int uHashID;
         xStream >> uHashID;
         SetBlueprintHashID(uHashID);
         xStream >> uHashID;
         SetBlueprintTypeHashID(uHashID);
 
+
+
         bool bActive;
         xStream >> bActive;
         SetStatusFromLoad(Asura_Entity::Status(bActive, false));
+
         bool bTemplateActive;
         xStream >> bTemplateActive;
         SetTemplateInstanceStatusFromLoad(Asura_Entity::Status(bTemplateActive, false));
+
 
         bool bUnused1;
         bool bUnused2;
         xStream >> bUnused1;
         xStream >> bUnused2;
 
-        if (Asura_LoadAndSave::IsLoadingFromBuffer()) {
+        if (Asura_LoadAndSave::IsLoadingFromBuffer())
+        {
+
+
+
+
+
             InitFromBlueprint();
         }
 
+
         xStream >> m_iNumberOfEvents;
-        if (m_iNumberOfEvents != 0) {
-            if (m_pxEvents != NULL) {
+        if (m_iNumberOfEvents != 0)
+        {
+
+
+            if (m_pxEvents != NULL)
+            {
                 delete[] m_pxEvents;
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             m_pxEvents = new Asura_EventAndMessage[m_iNumberOfEvents];
-            for (int i = 0; i < m_iNumberOfEvents; ++i) {
+            for (int i = 0; i < m_iNumberOfEvents; ++i)
+            {
                 xStream >> m_pxEvents[i].m_usEventID;
                 m_pxEvents[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 4);
             }
         }
-    } else if (iVersion == 2) {
+    }
+    else if (iVersion == 2)
+    {
+
         unsigned int uHashID;
         xStream >> uHashID;
         SetBlueprintHashID(uHashID);
         xStream >> uHashID;
         SetBlueprintTypeHashID(uHashID);
+
 
         Asura_Entity::Status eStatus(false, false);
         int iActive;
@@ -1213,38 +1218,33 @@ void Asura_Entity_Server::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
         eStatus.SetActive(iActive != 0);
         SetStatusFromLoad(eStatus);
 
-        if (Asura_LoadAndSave::IsLoadingFromBuffer()) {
+        if (Asura_LoadAndSave::IsLoadingFromBuffer())
+        {
+
+
+
+
+
             InitFromBlueprint();
         }
 
+
         xStream >> m_iNumberOfEvents;
-        if (m_iNumberOfEvents != 0) {
-            if (m_pxEvents != NULL) {
+        if (m_iNumberOfEvents != 0)
+        {
+
+
+            if (m_pxEvents != NULL)
+            {
                 delete[] m_pxEvents;
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             m_pxEvents = new Asura_EventAndMessage[m_iNumberOfEvents];
-            for (int i = 0; i < m_iNumberOfEvents; ++i) {
+            for (int i = 0; i < m_iNumberOfEvents; ++i)
+            {
                 xStream >> m_pxEvents[i].m_usEventID;
                 m_pxEvents[i].m_xMessageBlock.ReadFromChunkStream(xStream, iVersion < 4);
             }
         }
-    } else {
 
 
 
@@ -1304,19 +1304,19 @@ void Asura_Entity_Server::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
 
 
 
-
-
-
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Unknown chunk version %d for Asura_Entity_Server", iVersion);
     }
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
 
 
 
