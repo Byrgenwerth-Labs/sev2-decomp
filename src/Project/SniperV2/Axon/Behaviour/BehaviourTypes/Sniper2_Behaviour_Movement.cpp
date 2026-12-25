@@ -1713,9 +1713,9 @@ Axon_Project_Brain &Sniper2_Behaviour_Movement::GetActorBrain() const
 Sniper2TestTreeFunctor::Sniper2TestTreeFunctor(const Asura_Vector_3 &xPos, const Asura_Navigation::TestParams &xTestParams)
     : m_xTestPosition(xPos)
     , m_xTestParams(xTestParams)
-    , m_bValid(false)
-{
-}
+    , m_bValid(false) {}
+
+
 // match: 0x01472280
 void Sniper2TestTreeFunctor::VisitNode(const unsigned int uNodeIndex)
 {
