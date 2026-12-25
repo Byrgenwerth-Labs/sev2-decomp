@@ -142,79 +142,117 @@ unsigned int Asura_PFX_Volume::GetChunkBufferSize() const
         return 0;
     }
 }
+
 // match: 0x01217CE0
-// stop: relocation CRC: ucIgnore scope 62, ours 61; one more scope before the assert, no PDB block or line entry shows whose
 Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *pxRNG) const {
-    switch (m_eType) {
+    switch (m_eType)
+    {
     case ASURA_PFX_VOLUME_POINT:
         return Asura_Maths::ZeroVector3;
 
     case ASURA_PFX_VOLUME_CUBOID:
+        {
+            if (m_bSpawnOnSurface)
+            {
 
-            if (m_bSpawnOnSurface) {
                 int iSide = Asura_Random::GetInt(0, 5);
+
                 Asura_Vector_3 xPos;
-                if (iSide == 0) {
+                if (iSide == 0)
+                {
                     xPos.x = m_xCuboidDesc.m_xBB.MinX;
-                } else if (iSide == 1) {
+                }
+                else if (iSide == 1)
+                {
                     xPos.x = m_xCuboidDesc.m_xBB.MaxX;
-                } else {
+                }
+                else
+                {
                     xPos.x = pxRNG->GetFloat(m_xCuboidDesc.m_xBB.MinX, m_xCuboidDesc.m_xBB.MaxX);
                 }
 
-                if (iSide == 2) {
+                if (iSide == 2)
+                {
                     xPos.y = m_xCuboidDesc.m_xBB.MinY;
-                } else if (iSide == 3) {
+                }
+                else if (iSide == 3)
+                {
                     xPos.y = m_xCuboidDesc.m_xBB.MaxY;
-                } else {
+                }
+                else
+                {
                     xPos.y = pxRNG->GetFloat(m_xCuboidDesc.m_xBB.MinY, m_xCuboidDesc.m_xBB.MaxY);
                 }
 
-                if (iSide == 4) {
+                if (iSide == 4)
+                {
                     xPos.z = m_xCuboidDesc.m_xBB.MinZ;
-                } else if (iSide == 5) {
+                }
+                else if (iSide == 5)
+                {
                     xPos.z = m_xCuboidDesc.m_xBB.MaxZ;
-                } else {
+                }
+                else
+                {
                     xPos.z = pxRNG->GetFloat(m_xCuboidDesc.m_xBB.MinZ, m_xCuboidDesc.m_xBB.MaxZ);
                 }
 
                 return xPos;
-            } else {
+            }
+
+            else
+            {
                 Asura_Vector_3 xPos;
                 xPos.x = pxRNG->GetFloat(m_xCuboidDesc.m_xBB.MinX, m_xCuboidDesc.m_xBB.MaxX);
                 xPos.y = pxRNG->GetFloat(m_xCuboidDesc.m_xBB.MinY, m_xCuboidDesc.m_xBB.MaxY);
                 xPos.z = pxRNG->GetFloat(m_xCuboidDesc.m_xBB.MinZ, m_xCuboidDesc.m_xBB.MaxZ);
+
                 return xPos;
             }
-
+        }
 
     case ASURA_PFX_VOLUME_SPHERE:
         {
             Asura_Vector_3 xPos;
-            if (m_bSpawnOnSurface) {
+            if (m_bSpawnOnSurface)
+            {
+
                 xPos.RandomDirection(pxRNG);
-            } else {
+            }
+            else
+            {
+
                 xPos.RandomVector(pxRNG);
             }
 
+
             xPos *= m_xSphereDesc.m_fRadius;
+
             return xPos;
         }
 
     case ASURA_PFX_VOLUME_SPHEROID:
         {
             Asura_Vector_3 xPos;
-            if (m_bSpawnOnSurface) {
+            if (m_bSpawnOnSurface)
+            {
+
                 xPos.RandomDirection(pxRNG);
-            } else {
+            }
+            else
+            {
+
                 xPos.RandomVector(pxRNG);
             }
+
 
             xPos.x *= m_xSpheroidDesc.m_fExtentX;
             xPos.y *= m_xSpheroidDesc.m_fExtentY;
             xPos.z *= m_xSpheroidDesc.m_fExtentZ;
+
             return xPos;
         }
+
 
     case ASURA_PFX_VOLUME_TORUS:
         {
@@ -223,9 +261,13 @@ Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *px
 
             Asura_Vector_3 xRingPerp(xVector2.x, xVector2.y, 0.0f);
 
-            if (m_bSpawnOnSurface) {
+
+            if (m_bSpawnOnSurface)
+            {
                 xVector2.RandomDirection();
-            } else {
+            }
+            else
+            {
                 xVector2.RandomVector();
             }
 
@@ -235,8 +277,11 @@ Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *px
             xOffset.z = xVector2.y;
 
             Asura_Vector_3 xPos = xRingPerp * m_xTorusDesc.m_fRingRadius + xOffset * m_xTorusDesc.m_fTubeRadius;
+
             return xPos;
         }
+
+
 
     case ASURA_PFX_VOLUME_TORUSOID:
         {
@@ -247,9 +292,13 @@ Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *px
             Asura_Vector_3 xRingPerp(xVector2.x * m_xTorusoidDesc.m_fRingHeight, xVector2.y * m_xTorusoidDesc.m_fRingWidth, 0.0f);
             xRingPerp.Normalise();
 
-            if (m_bSpawnOnSurface) {
+
+            if (m_bSpawnOnSurface)
+            {
                 xVector2.RandomDirection();
-            } else {
+            }
+            else
+            {
                 xVector2.RandomVector();
             }
 
@@ -259,65 +308,16 @@ Asura_Vector_3 Asura_PFX_Volume::GeneratePointInVolume(Asura_RandomGenerator *px
             xOffset.z = xVector2.y;
 
             Asura_Vector_3 xPos = xRingPos + xOffset * m_xTorusoidDesc.m_fTubeRadius;
+
             return xPos;
         }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     default:
-
-
-
-
-        ASURA_ASSERT(0, "Unknown volume type");
-        return Asura_Maths::ZeroVector3;
-    } }
+        ASURA_ASSERT(0, "Unknown volume type"); return Asura_Maths::ZeroVector3;
+    }
+}
 // match: 0x012185E0
 float Asura_PFX_Volume::GetVolumeSize() const
 {
