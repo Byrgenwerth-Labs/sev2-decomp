@@ -6621,9 +6621,9 @@ Asura_ClientContainerInstance_Projector::~Asura_ClientContainerInstance_Projecto
 void Asura_ClientContainerInstance_Projector::SetStrobe(bool bStrobeOn)
 {
     Asura_ClientContainerInstance::SetStrobe(bStrobeOn);
-    if (m_pxProjector == NULL) {
-        return;
-    }
+    if (m_pxProjector == NULL) return;
+
+
     const Asura_Container_Projector_Param &xParam = GetParam();
     if (xParam.IsUsingStrobe()) {
         if (bStrobeOn) {
