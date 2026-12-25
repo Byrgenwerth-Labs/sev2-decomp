@@ -32,39 +32,28 @@ static bool dvs_bRenderDebugInfo = false;
 
 
 
-
 // match: 0x00BD7860
-// Asura_Animation_IK_Chain_Tail::Asura_Animation_IK_Chain_Tail
 Asura_Animation_IK_Chain_Tail::Asura_Animation_IK_Chain_Tail(const int *piBoneIDs, const int *piTwistBoneIDs)
-    : PARENT(piBoneIDs, piTwistBoneIDs)
+    : PARENT(piBoneIDs, piTwistBoneIDs), m_fAnimAttraction(0.5f), m_fDrag(0.65f), m_fGravity(0.01f), m_fSpringBack(0.2f), m_fSpringShare(0.5f)
 {
-    m_fAnimAttraction = 0.5f;
-    m_fDrag = 0.65f;
-    m_fGravity = 0.01f;
-    m_fSpringBack = 0.2f;
-    m_fSpringShare = 0.5f;
+
     if (!Asura_CommandConsole::VarExists(L"Animation.IK.Tail.RenderDebugInfo"))
     {
+
         Asura_CommandConsole::AddVar(L"Animation.IK.Tail.RenderDebugInfo", &dvs_bRenderDebugInfo).SetRemoveType(Asura_CommandConsole::REMOVE_AT_RESET);
     }
-}
 
+}
 // match: 0x00BD7AC0
-// Asura_Animation_IK_Chain_Tail::~Asura_Animation_IK_Chain_Tail
 Asura_Animation_IK_Chain_Tail::~Asura_Animation_IK_Chain_Tail()
 {
 }
-
 // match: 0x00BD7B20
-// Asura_Animation_IK_Chain_Tail::CalculateTarget
 bool Asura_Animation_IK_Chain_Tail::CalculateTarget()
 {
     return true;
 }
-
-
 // match: 0x00BD7B60
-// Asura_Animation_IK_Chain_Tail::SolveLoopFunction
 bool Asura_Animation_IK_Chain_Tail::SolveLoopFunction()
 {
     bool bDoneSomething = false;
@@ -130,8 +119,13 @@ bool Asura_Animation_IK_Chain_Tail::SolveLoopFunction()
 
 
 
+
+
+
+
+
+
 // match: 0x00BD8240
-// Asura_Animation_IK_Chain_Tail::SolveEndFunction
 bool Asura_Animation_IK_Chain_Tail::SolveEndFunction()
 {
     for (Asura_Animation_IK_Link *pxLink = m_pxFirstLink ? m_pxFirstLink->GetNextLink() : NULL; pxLink != NULL; pxLink = pxLink->GetNextLink())
