@@ -2909,11 +2909,11 @@ void Asura_ClientContainerInstance_SoundEvent::OnEventFinished()
 // match: 0x00EA62A0
 void Asura_ClientContainerInstance_SoundEvent::OnTick()
 {
-    if (m_iSoundEventHandle != -1) {
-        if (!Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
-            OnEventFinished();
-        }
+    if (m_iSoundEventHandle != -1 && !Asura_Sound_Event_System::IsPlaying(m_iSoundEventHandle)) {
+        OnEventFinished();
     }
+
+
 }
 
 
