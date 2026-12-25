@@ -737,7 +737,8 @@ void Sniper2_Actor_InputHandler::UpdateInteractions(Sniper2_ClientEntity_Actor &
 
     if (!m_bInteractControlConsumed && !bUsingWeapon && (!bIsBlockingMove || xClient.IsPlayerOnGS2())) {
         for (Asura_Hashed_List_It<Sniper2_ClientEntity_InteractionTrigger> xInteractionIt(Sniper2_ClientEntity_InteractionTrigger::GetList(), true);
-             !xInteractionIt.Done() && !m_bInteractControlConsumed; xInteractionIt.Next()) {
+             !xInteractionIt.Done() && !m_bInteractControlConsumed;
+             xInteractionIt.Next()) {
             Sniper2_ClientEntity_InteractionTrigger *pxInteraction = xInteractionIt.GetCurrent();
             if (pxInteraction != NULL && pxInteraction->GetClassification() != 0x8020) {
                 if (pxInteraction->CanBeTriggered()) {
@@ -760,7 +761,6 @@ void Sniper2_Actor_InputHandler::UpdateInteractions(Sniper2_ClientEntity_Actor &
         }
     }
 }
-
 
 
 
@@ -1861,31 +1861,35 @@ void Sniper2_Actor_InputHandler::UpdateItems(Sniper2_ClientEntity_Actor &xClient
 
                 Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
                 Sniper2_Actor_HUDHandler::DisplayPreviousItemModifier(true);
-            } else if (GetControlMapValue(SELECT_GRENADE) != 0.0f && (pxCurrentItem == NULL || pxCurrentItem->GetWeaponType() != SNIPER2_WT_GRENADE)) {
-                unsigned int uNewItem = pxGroup->FindLowestPriorityItem();
-                do {
-                    pxNewItem = pxInventory->GetItem(uNewItem);
-                    if (pxNewItem != NULL && !pxNewItem->IsEmpty() && pxNewItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
-                        pxGroup->SetCurrentItem(uNewItem, false);
-                        Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
-                        break;
-                    }
-                    uNewItem = pxGroup->FindNextHighestPriorityItem(uNewItem);
-                } while (uNewItem != 0);
-            } else if (pxCurrentItem != NULL && pxCurrentItem->IsEmpty() && pxCurrentItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
-                unsigned int uNewItem = pxGroup->FindLowestPriorityItem();
-                do {
-                    pxNewItem = pxInventory->GetItem(uNewItem);
-                    if (uNewItem != pxCurrentItem->GetItemBlueprintHash() && pxNewItem != NULL && !pxNewItem->IsEmpty() && pxNewItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
-                        pxGroup->SetCurrentItem(uNewItem, false);
-                        Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
-                        break;
-                    }
-                    uNewItem = pxGroup->FindNextHighestPriorityItem(uNewItem);
-                } while (uNewItem != 0);
             } else {
-                Sniper2_Actor_HUDHandler::DisplayNextItemModifier(false);
-                Sniper2_Actor_HUDHandler::DisplayPreviousItemModifier(false);
+                if (GetControlMapValue(SELECT_GRENADE) != 0.0f && (pxCurrentItem == NULL || pxCurrentItem->GetWeaponType() != SNIPER2_WT_GRENADE)) {
+                    unsigned int uNewItem = pxGroup->FindLowestPriorityItem();
+                    do {
+                        pxNewItem = pxInventory->GetItem(uNewItem);
+                        if (pxNewItem != NULL && !pxNewItem->IsEmpty() && pxNewItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
+                            pxGroup->SetCurrentItem(uNewItem, false);
+                            Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
+                            break;
+                        }
+                        uNewItem = pxGroup->FindNextHighestPriorityItem(uNewItem);
+                    } while (uNewItem != 0);
+                } else {
+                    if (pxCurrentItem != NULL && pxCurrentItem->IsEmpty() && pxCurrentItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
+                        unsigned int uNewItem = pxGroup->FindLowestPriorityItem();
+                        do {
+                            pxNewItem = pxInventory->GetItem(uNewItem);
+                            if (uNewItem != pxCurrentItem->GetItemBlueprintHash() && pxNewItem != NULL && !pxNewItem->IsEmpty() && pxNewItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
+                                pxGroup->SetCurrentItem(uNewItem, false);
+                                Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
+                                break;
+                            }
+                            uNewItem = pxGroup->FindNextHighestPriorityItem(uNewItem);
+                        } while (uNewItem != 0);
+                    } else {
+                        Sniper2_Actor_HUDHandler::DisplayNextItemModifier(false);
+                        Sniper2_Actor_HUDHandler::DisplayPreviousItemModifier(false);
+                    }
+                }
             }
         }
     }
@@ -1906,47 +1910,43 @@ void Sniper2_Actor_InputHandler::UpdateItems(Sniper2_ClientEntity_Actor &xClient
     pxCurrentItem = xClient.GetCurrentItem();
     if (pxCurrentItem != NULL && GetControlMapValue(USE_ITEM_ONPRESS) > 0.0f) {
         if (pxCurrentItem->IsIdling(true)) {
-            if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsIdling(true) &&
-                !xClient.IsSwappingWeapon() && m_uCycledWeapon == 0 &&
-                m_eCurrentAim == AT_NOT_AIMING && m_eRequestedAim == AT_NOT_AIMING &&
-                (!xClient.IsMoveInProgress() || xClient.IsStanceTransitioning() || xClient.DoesMoveAllowWeaponUsage()) &&
-                xClient.GetMovementSpeed() != SNIPER2_MOVESPEED_FAST && pxCurrentItem->CanUse()) {
-                pxCurrentItem->RequestBeginUsage(pxCurrentItem->GetUsageType(), 0);
-                Sniper2_Actor_HUDPromptHandler::RemoveTutorialPrompt(HP_ID_USE_ITEM);
+            if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsIdling(true) && !xClient.IsSwappingWeapon() && m_uCycledWeapon == 0) {
+                if (m_eCurrentAim == AT_NOT_AIMING && m_eRequestedAim == AT_NOT_AIMING) {
+                    if (!xClient.IsMoveInProgress() || xClient.IsStanceTransitioning() || xClient.DoesMoveAllowWeaponUsage()) {
+                        if (xClient.GetMovementSpeed() != SNIPER2_MOVESPEED_FAST) {
+                            if (pxCurrentItem->CanUse()) {
+                                pxCurrentItem->RequestBeginUsage(pxCurrentItem->GetUsageType(), 0);
+                                Sniper2_Actor_HUDPromptHandler::RemoveTutorialPrompt(HP_ID_USE_ITEM);
+                            }
+                        }
+                    }
+                }
             }
-        } else if (pxCurrentItem->IsUsing(true) && pxCurrentItem->CanUse()) {
-            pxCurrentItem->RequestEndUsage(false, 0);
+        } else if (pxCurrentItem->IsUsing(true)) {
+            if (pxCurrentItem->CanUse()) {
+                pxCurrentItem->RequestEndUsage(false, 0);
+            }
         }
     }
 
-    if (pxCurrentItem != NULL && pxCurrentItem->IsUsing(false)) {
-        if (GetControlMapValue(USE_ITEM) <= 0.0f && pxCurrentItem->GetCanUseIdling(false, 1)) {
-            pxCurrentItem->RequestEndUsage(false, 1);
-        }
-
-        if (pxCurrentItem->IsUsing(true) && pxCurrentItem->CanCancelUsing()) {
-            if (Sniper2_Actor_HUDPromptHandler::CanRenderPromptForButtonPress(PRIMARY_ATTACK_ONPRESS)) {
-                Sniper2_Actor_HUDPromptHandler::AddPrompt(HP_TYPE_ACTION, HP_ID_CANCEL_USE_ITEM, NULL, ASURA_GUID_UNREGISTERED);
+    if (pxCurrentItem != NULL) {
+        if (pxCurrentItem->IsUsing(false)) {
+            if (GetControlMapValue(USE_ITEM) <= 0.0f && pxCurrentItem->GetCanUseIdling(false, 1)) {
+                pxCurrentItem->RequestEndUsage(false, 1);
             }
 
-            if (GetControlMapValue(PRIMARY_ATTACK_ONPRESS) > 0.0f) {
-                pxCurrentItem->RequestEndUsage(false, 2);
+            if (pxCurrentItem->IsUsing(true) && pxCurrentItem->CanCancelUsing()) {
+                if (Sniper2_Actor_HUDPromptHandler::CanRenderPromptForButtonPress(PRIMARY_ATTACK_ONPRESS)) {
+                    Sniper2_Actor_HUDPromptHandler::AddPrompt(HP_TYPE_ACTION, HP_ID_CANCEL_USE_ITEM, NULL, ASURA_GUID_UNREGISTERED);
+                }
+
+                if (GetControlMapValue(PRIMARY_ATTACK_ONPRESS) > 0.0f) {
+                    pxCurrentItem->RequestEndUsage(false, 2);
+                }
             }
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2041,36 +2041,38 @@ void Sniper2_Actor_InputHandler::UpdateZoom(Sniper2_ClientEntity_Actor &xClient)
 
         if (m_bLockZoom) {
             pxWeapon->HandleZoomChange(true, false);
-        } else if (bUseThreeStepZoom) {
-            bool bZoomIn = (GetControlMapValue(ZOOM_IN_TAP) > 0.0f);
-            bool bZoomOut = (GetControlMapValue(ZOOM_OUT_TAP) > 0.0f);
-
-            if (!bZoomIn && !bZoomOut) {
-                bZoomIn = (GetControlMapValue(ZOOM_IN) > 0.0f);
-                bZoomOut = (GetControlMapValue(ZOOM_OUT) > 0.0f);
-            }
-
-            bool bChanged = pxWeapon->HandleZoomChange(bZoomIn, bZoomOut);
-            if (bChanged) {
-                pxWeapon->PlayZoomSound(bZoomIn);
-                Sniper2_Actor_HUDHandler::SetRifleZoomToggled(true);
-            } else {
-                Sniper2_Actor_HUDHandler::SetRifleZoomToggled(false);
-            }
         } else {
-            float fZoomIO = GetControlMapValue(ZOOM_IO);
-            bool bChanged = false;
+            if (bUseThreeStepZoom) {
+                bool bZoomIn = (GetControlMapValue(ZOOM_IN_TAP) > 0.0f);
+                bool bZoomOut = (GetControlMapValue(ZOOM_OUT_TAP) > 0.0f);
 
-            if (fZoomIO == 0.0f) {
-                bool bZoomIn = (GetControlMapValue(ZOOM_IN) > 0.0f);
-                bool bZoomOut = (GetControlMapValue(ZOOM_OUT) > 0.0f);
-                bChanged = pxWeapon->HandleZoomChange(bZoomIn, bZoomOut);
+                if (!bZoomIn && !bZoomOut) {
+                    bZoomIn = (GetControlMapValue(ZOOM_IN) > 0.0f);
+                    bZoomOut = (GetControlMapValue(ZOOM_OUT) > 0.0f);
+                }
+
+                bool bChanged = pxWeapon->HandleZoomChange(bZoomIn, bZoomOut);
+                if (bChanged) {
+                    pxWeapon->PlayZoomSound(bZoomIn);
+                    Sniper2_Actor_HUDHandler::SetRifleZoomToggled(true);
+                } else {
+                    Sniper2_Actor_HUDHandler::SetRifleZoomToggled(false);
+                }
             } else {
-                bChanged = pxWeapon->HandleZoomChange(fZoomIO);
-            }
+                float fZoomIO = GetControlMapValue(ZOOM_IO);
+                bool bChanged = false;
 
-            if (bChanged) {
-                pxWeapon->PlayZoomSound(fZoomIO >= 0.0f);
+                if (fZoomIO == 0.0f) {
+                    bool bZoomIn = (GetControlMapValue(ZOOM_IN) > 0.0f);
+                    bool bZoomOut = (GetControlMapValue(ZOOM_OUT) > 0.0f);
+                    bChanged = pxWeapon->HandleZoomChange(bZoomIn, bZoomOut);
+                } else {
+                    bChanged = pxWeapon->HandleZoomChange(fZoomIO);
+                }
+
+                if (bChanged) {
+                    pxWeapon->PlayZoomSound(fZoomIO >= 0.0f);
+                }
             }
         }
 
@@ -2078,8 +2080,6 @@ void Sniper2_Actor_InputHandler::UpdateZoom(Sniper2_ClientEntity_Actor &xClient)
         pxCamera->SetZoomScale(m_fCurrentWeaponZoom, !(bUseThreeStepZoom && !m_bLockZoom));
     }
 }
-
-
 
 
 
@@ -2238,8 +2238,10 @@ void Sniper2_Actor_InputHandler::UpdateAiming(Sniper2_ClientEntity_Actor &xClien
 
     if (m_eRequestedAim == AT_SCOPE && m_eCurrentAim == AT_ADS && pxCamera->GetPreviousMode() == Sniper2_Actor_Camera::THIRD_PERSON_CAM && pxCamera->IsInTransition()) {
         bShouldWait = false;
-    } else if (m_eRequestedAim == AT_NOT_AIMING && m_eCurrentAim == AT_ADS && pxCamera->GetPreviousMode() == Sniper2_Actor_Camera::FIRST_PERSON_CAM && pxCamera->IsInTransition()) {
-        bShouldWait = false;
+    } else {
+        if (m_eRequestedAim == AT_NOT_AIMING && m_eCurrentAim == AT_ADS && pxCamera->GetPreviousMode() == Sniper2_Actor_Camera::FIRST_PERSON_CAM && pxCamera->IsInTransition()) {
+            bShouldWait = false;
+        }
     }
 
     bool bCanSwapWeapon = false;
@@ -2272,12 +2274,16 @@ void Sniper2_Actor_InputHandler::UpdateAiming(Sniper2_ClientEntity_Actor &xClien
         }
     }
 
-    if (eFinalAim == AT_SCOPE && pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() != SNIPER2_WT_RIFLE) {
-        eFinalAim = AT_ADS;
+    if (eFinalAim == AT_SCOPE) {
+        if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() != SNIPER2_WT_RIFLE) {
+            eFinalAim = AT_ADS;
+        }
     }
 
-    if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsReloading() && eFinalAim == AT_SCOPE) {
-        eFinalAim = AT_ADS;
+    if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsReloading()) {
+        if (eFinalAim == AT_SCOPE) {
+            eFinalAim = AT_ADS;
+        }
     }
 
     if (xClient.IsEmergedFromCover()) {
@@ -2334,12 +2340,6 @@ void Sniper2_Actor_InputHandler::UpdateAiming(Sniper2_ClientEntity_Actor &xClien
         }
     }
 }
-
-
-
-
-
-
 
 
 
@@ -2590,9 +2590,7 @@ void Sniper2_Actor_InputHandler::TriggerWeaponRecoil(float fRecoilStrength)
 // Sniper2_Actor_InputHandler::SetAimType
 void Sniper2_Actor_InputHandler::SetAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType)
 {
-    if (eType == m_eCurrentAim) {
-        return;
-    }
+    if (eType == m_eCurrentAim) { return; }
 
     if (eType == AT_SCOPE) {
         Asura_ServerEntity_ActionTrigger::TriggerAction(0xE2F3A466);
@@ -2611,14 +2609,16 @@ void Sniper2_Actor_InputHandler::SetAimType(Sniper2_Actor_InputHandler::AIMING_T
 
     Sniper2_ClientEntity_Actor *pxClient = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerPuppetGuid);
     Sniper2_Actor_Camera *pxCamera = (pxClient != NULL) ? pxClient->GetActorCamera() : NULL;
-    if (pxCamera == NULL) {
-        return;
-    }
+
+
+    if (pxCamera == NULL) { return; }
 
     AIMING_TYPE ePrevious = m_eCurrentAim;
 
     switch (eType) {
         default: {
+
+
 
 
 
@@ -2752,19 +2752,19 @@ void Sniper2_Actor_InputHandler::SetAimType(Sniper2_Actor_InputHandler::AIMING_T
 float Sniper2_Actor_InputHandler::GetZoomLookSpeedModifier(Sniper2_ClientEntity_Actor &xClient)
 {
     Sniper2_Actor_Camera *pxCamera = xClient.GetActorCamera();
-    if (pxCamera != NULL && pxCamera->GetCurrentMode() == Sniper2_Actor_Camera::FIRST_PERSON_CAM && pxCamera->GetDefaultCameraFOV() != 0.0f) {
-        return pxCamera->GetCameraFOV() / pxCamera->GetDefaultCameraFOV();
+    if (pxCamera != NULL && pxCamera->GetCurrentMode() == Sniper2_Actor_Camera::FIRST_PERSON_CAM)
+    {
+
+        if (pxCamera->GetDefaultCameraFOV() != 0.0f)
+        {
+
+            return pxCamera->GetCameraFOV() / pxCamera->GetDefaultCameraFOV();
+        }
     }
 
     return 1.0f;
 }
-
-
-
-
-
 // match: 0x01716150
-// Sniper2_Actor_InputHandler::CreatePlayerCommandMessageToServer
 Asura_Message *Sniper2_Actor_InputHandler::CreatePlayerCommandMessageToServer(const Sniper2_ClientEntity_Actor &xClient) const
 {
     bool bShouldCompressMessage = Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages();
@@ -2862,13 +2862,11 @@ bool Sniper2_Actor_InputHandler::GetIsControlDisabled(const unsigned int uMappin
     return false;
 }
 // match: 0x01716760
-// Sniper2_Actor_InputHandler::ResetControlMappings
 void Sniper2_Actor_InputHandler::ResetControlMappings()
 {
     m_xMapFirstPerson.DeleteMappings();
     m_xMapBulletCam.DeleteMappings();
     m_xMapCutscene.DeleteMappings();
-
     m_xMapFirstPerson.CreateMappings(NUM_INPUT_MAPPINGS);
     m_xMapBulletCam.CreateMappings(NUM_INPUT_MAPPINGS);
     m_xMapCutscene.CreateMappings(NUM_INPUT_MAPPINGS);
@@ -2877,7 +2875,6 @@ void Sniper2_Actor_InputHandler::ResetControlMappings()
     Platform_InitialiseControlMap();
 }
 // match: 0x01716820
-// Sniper2_Actor_InputHandler::RefreshBlueprintData
 void Sniper2_Actor_InputHandler::RefreshBlueprintData()
 {
     Asura_Blueprint *pxSprintBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xCA9D021A);
@@ -2926,6 +2923,9 @@ void Sniper2_Actor_InputHandler::RefreshBlueprintData()
 
 
 
+
+
+
 // match: 0x01716D40
 // Sniper2_Actor_InputHandler::PushControlsIfNecessary
 void Sniper2_Actor_InputHandler::PushControlsIfNecessary(Asura_ControlMap *pxControlMap)
@@ -2967,14 +2967,12 @@ void Sniper2_Actor_InputHandler::LockCamera(unsigned int uTarget, float fCone)
     m_fLockZoomCone = fCone;
 }
 // match: 0x01717070
-// Sniper2_Actor_InputHandler::UnlockCamera
 void Sniper2_Actor_InputHandler::UnlockCamera()
 {
     m_bLockZoom = false;
     m_bLockCamera = false;
 }
 // match: 0x017170C0
-// Sniper2_Actor_InputHandler::IsIdle
 bool Sniper2_Actor_InputHandler::IsIdle() const
 {
     bool bIdle = true;
