@@ -784,14 +784,16 @@ bool Sniper2_Behaviour_Movement::ActorAtPointInOBB(const Asura_Vector_3 &xPositi
 // match: 0x0146BF10
 void Sniper2_Behaviour_Movement::StringPull(Asura_ListElt<Asura_Navigation::PathPoint> *pxStartPoint, Asura_ListElt<Asura_Navigation::PathPoint> *pxEndPoint, const Asura_Bounding_Box &xActorBB)
 {
-    if (!pxStartPoint || !pxEndPoint) {
-        return;
-    }
+    if (!pxStartPoint || !pxEndPoint) return;
+
     Asura_ListElt<Asura_Navigation::PathPoint> *pxBeginningOfLink = pxStartPoint;
     Asura_ListElt<Asura_Navigation::PathPoint> *pxEndOfLink = pxStartPoint->Next();
-    while (pxEndOfLink && pxEndOfLink != pxEndPoint) {
-        if (pxEndOfLink->Next()) {
-            if (TestLink(pxBeginningOfLink->Data().m_xPosition, pxEndOfLink->Next()->Data().m_xPosition, xActorBB)) {
+    while (pxEndOfLink && pxEndOfLink != pxEndPoint)
+    {
+        if (pxEndOfLink->Next())
+        {
+            if (TestLink(pxBeginningOfLink->Data().m_xPosition, pxEndOfLink->Next()->Data().m_xPosition, xActorBB))
+            {
                 GetPath().Remove(pxEndOfLink);
                 pxEndOfLink = pxBeginningOfLink;
             }
@@ -800,8 +802,6 @@ void Sniper2_Behaviour_Movement::StringPull(Asura_ListElt<Asura_Navigation::Path
         pxEndOfLink = pxEndOfLink->Next();
     }
 }
-
-
 // match: 0x0146C020
 bool Sniper2_Behaviour_Movement::TestLink(const Asura_Vector_3 &xStartOfLink, const Asura_Vector_3 &xEndOfLink, const Asura_Bounding_Box &xActorBB)
 {
