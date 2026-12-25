@@ -3708,7 +3708,7 @@ void Asura_Lobby_System::ExecuteState_StartingGame()
     ChangeState(ASURA_LOBBY_STATE_PLAYING_GAME);
 }
 // match: 0x010A4C60
-// stop: relocation CRC: ucIgnore scope 8, ours 6; two more scopes before the assert, no PDB block or line entry shows whose
+// stop: relocation CRC: ucIgnore scope 8, ours 6 (+2 before line 3724); 11/11 lines exact (rules out multi-line nested if), sibling EnterState_PreGame matches at scope 6 with single if (IsHost() && s_pxLobby != NULL), empty else { } fits gap 3719..3723 but all 4 other builds (remastered, avp0820, avp0802, rw126) have no code there
 void Asura_Lobby_System::EnterState_PlayingGame() {
     s_fUpdateMessageTimer = 0.0f;
 
