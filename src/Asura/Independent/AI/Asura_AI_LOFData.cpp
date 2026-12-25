@@ -251,8 +251,8 @@ void Asura_AI_LOFData::GetMaxLOFDirection(const unsigned int uWaypointID, Asura_
     }
 }
 
+
 // match: 0x00B3D850
-// stop: static-local guard symbol index ($S1 vs $S4 from earlier headers; bytes identical)
 void Asura_AI_LOFData::GetSectorLimits(const unsigned int uSector, Asura_Vector_3 &xLimitOne, Asura_Vector_3 &xLimitTwo) const
 {
     static const float s_fCosSectorAngle = 0.707106781f;
@@ -349,8 +349,8 @@ unsigned int Asura_AI_LOFData::GetSectorFromDirection(const Asura_Vector_3 &xDir
     }
 }
 
+
 // match: 0x00B3E060
-// stop: static-local guard symbol index ($S2 vs $S5 from earlier headers; bytes identical)
 void Asura_AI_LOFData::CalcDirectionFromSector(const unsigned int uSector, Asura_Vector_3 &xDirection)
 {
     static const Asura_Vector_3 s_axSectorMidDirection[NUM_LOF_SECTORS] = {
