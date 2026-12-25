@@ -1434,7 +1434,7 @@ void Asura_Physics_RigidBodyInstance::PreMoveActor() {
     m_xBoundingBox.Grow(fDistanceLeftToTravel);
 }
 // match: 0x01121580
-// stop: temp layout: $T wrap (54 slots); the relocation CRC differs too, cause not found
+// stop: VC9 -ZI temp layout ($T wrap, 54 slots) only; relocation CRC 0x04FD4682 exact after changing braced else { if } at L1819 and L2003 to else if per sibling MovementQuery and line table
 void Asura_Physics_RigidBodyInstance::MoveActor() {
     ClearObstructionFlags();
 
@@ -1816,7 +1816,7 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
 
                                     bIntersect = false;
 
-                                } else {
+                                } else
 
                                     if (fRewindTime == 1.0f) {
 
@@ -1868,7 +1868,7 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
                                             bIntersect = false;
                                         }
                                     }
-                                }
+
                             }
                         }
 
@@ -2000,7 +2000,7 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
 
 
                                 fTimeToImpact = -1.0f; break;
-                            } else {
+                            } else
 
 
                                 if (fHitTime < fTimeToImpact || (fHitTime == fTimeToImpact && xAxisUsed * xDisp < axCollision[0].m_xNormal * xDisp)) {
@@ -2016,7 +2016,7 @@ void Asura_Physics_RigidBodyInstance::MoveActor() {
 
                                     pxObstacleHit = pxObstacle;
                                 }
-                            }
+
 
                         }
                     }
