@@ -36,8 +36,8 @@ const int Tools_LBAABB_Tree::iMIN_VALUE = -128;
 
 
 
+
 // match: 0x00CA4B00
-// stop: relocation CRC: second ucIgnore scope 48, ours 45; an else for each of the two returns gives the exact CRC, but the first fits the lines only as "} else" on the assert line 52
 Tools_LBAABB_Tree::Tools_LBAABB_Tree(const unsigned int uNumberOfLeaves, const Asura_Bounding_Box *pxLeafBBs, const Asura_Vector_3 *pxLeafCentres)
     : m_pxNodes(NULL)
     , m_uNumberOfNodes(uNumberOfLeaves - 1)
@@ -49,10 +49,10 @@ Tools_LBAABB_Tree::Tools_LBAABB_Tree(const unsigned int uNumberOfLeaves, const A
 
     if (uNumberOfLeaves == 0u)
     {
-        ASURA_ASSERT(false, "Trying to make a tree with zero leaves"); return;
+        ASURA_ASSERT(false, "Trying to make a tree with zero leaves");
     }
 
-    if (m_uNumberOfNodes == 0u)
+    else if (m_uNumberOfNodes == 0u)
     {
         m_xRootBoundingBox = pxLeafBBs[0];
 
@@ -64,123 +64,123 @@ Tools_LBAABB_Tree::Tools_LBAABB_Tree(const unsigned int uNumberOfLeaves, const A
         m_pxRunTimeTree->m_pxNodes = NULL;
         m_puLeafTranslationArray = new unsigned int[1];
         m_puLeafTranslationArray[0] = 0u;
-
-        return;
     }
-    m_pxNodes = new TreeNode[m_uNumberOfNodes];
-
-    for (unsigned int u = 0u; u < m_uNumberOfNodes; ++u)
+    else
     {
-        TreeNode &xNode = m_pxNodes[u];
+        m_pxNodes = new TreeNode[m_uNumberOfNodes];
 
-        const unsigned int uLeft = (u << 1) + 1u;
+        for (unsigned int u = 0u; u < m_uNumberOfNodes; ++u)
+        {
+            TreeNode &xNode = m_pxNodes[u];
 
-        if (uLeft >= m_uNumberOfNodes)
-        {
-            xNode.m_uLeftIndex = 0xFFFFFFFFu;
-            xNode.m_bLeftIsLeaf = true;
-        }
-        else
-        {
-            xNode.m_uLeftIndex = uLeft;
-            xNode.m_bLeftIsLeaf = false;
+            const unsigned int uLeft = (u << 1) + 1u;
+
+            if (uLeft >= m_uNumberOfNodes)
+            {
+                xNode.m_uLeftIndex = 0xFFFFFFFFu;
+                xNode.m_bLeftIsLeaf = true;
+            }
+            else
+            {
+                xNode.m_uLeftIndex = uLeft;
+                xNode.m_bLeftIsLeaf = false;
+            }
+
+            const unsigned int uRight = (u << 1) + 2u;
+
+            if (uRight >= m_uNumberOfNodes)
+            {
+                xNode.m_uRightIndex = 0xFFFFFFFFu;
+                xNode.m_bRightIsLeaf = true;
+            }
+            else
+            {
+                xNode.m_uRightIndex = uRight;
+                xNode.m_bRightIsLeaf = false;
+            }
         }
 
-        const unsigned int uRight = (u << 1) + 2u;
+        for (unsigned int u = m_uNumberOfNodes; u > 0u; --u)
+        {
+            TreeNode &xNode = m_pxNodes[u - 1u];
 
-        if (uRight >= m_uNumberOfNodes)
-        {
-            xNode.m_uRightIndex = 0xFFFFFFFFu;
-            xNode.m_bRightIsLeaf = true;
+            if (xNode.m_bLeftIsLeaf)
+            {
+                xNode.m_uNumberOfLeavesToLeft = 1u;
+            }
+            else
+            {
+                unsigned int uLeftNode = xNode.m_uLeftIndex;
+                xNode.m_uNumberOfLeavesToLeft = m_pxNodes[uLeftNode].m_uNumberOfLeavesToLeft + m_pxNodes[uLeftNode].m_uNumberOfLeavesToRight;
+            }
+
+
+            if (xNode.m_bRightIsLeaf)
+            {
+                xNode.m_uNumberOfLeavesToRight = 1u;
+            }
+            else
+            {
+                unsigned int uRightNode = xNode.m_uRightIndex;
+                xNode.m_uNumberOfLeavesToRight = m_pxNodes[uRightNode].m_uNumberOfLeavesToLeft + m_pxNodes[uRightNode].m_uNumberOfLeavesToRight;
+            }
         }
-        else
+
+        s_pxLeafBBs = pxLeafBBs;
+        s_pxLeafCentres = pxLeafCentres;
+
+        s_puLeafArraySortedInX = new unsigned int[uNumberOfLeaves];
+        s_puLeafArraySortedInY = new unsigned int[uNumberOfLeaves];
+        s_puLeafArraySortedInZ = new unsigned int[uNumberOfLeaves];
+
+        s_puLeafArray = new unsigned int[uNumberOfLeaves];
+
+        for (unsigned int u = 0u; u < uNumberOfLeaves; ++u)
         {
-            xNode.m_uRightIndex = uRight;
-            xNode.m_bRightIsLeaf = false;
+            s_puLeafArray[u] = u;
+
+            m_xRootBoundingBox.Set(s_pxLeafBBs[u]);
         }
+
+
+
+        m_pxRunTimeTree = new Asura_LBAABB_Tree;
+
+        m_pxRunTimeTree->m_uNumberOfNodes = m_uNumberOfNodes;
+        m_pxRunTimeTree->m_xRootBoundingBox = m_xRootBoundingBox;
+        ASURA_ASSERT(m_pxRunTimeTree->GetNumberOfDoubleNodes() != 0, "Should have already exitted this function");
+        m_pxRunTimeTree->m_pxNodes = (m_pxRunTimeTree->GetNumberOfDoubleNodes() > 0u) ? new Asura_LBAABB_Tree_Double_Node[m_pxRunTimeTree->GetNumberOfDoubleNodes()] : NULL;
+
+
+        SortNodes(0u, 0u, m_uNumberOfNodes, m_xRootBoundingBox);
+
+        delete[] s_puLeafArraySortedInX;
+        delete[] s_puLeafArraySortedInY;
+        delete[] s_puLeafArraySortedInZ;
+        delete[] s_puLeafArray;
+
+        m_puLeafTranslationArray = new unsigned int[uNumberOfLeaves];
+
+        for (unsigned int u = 0u; u < m_uNumberOfNodes; ++u)
+        {
+            TreeNode &xNode = m_pxNodes[u];
+
+            if (xNode.m_bLeftIsLeaf)
+            {
+                unsigned int uIndex = (u << 1) + 1u - m_uNumberOfNodes;
+
+                m_puLeafTranslationArray[uIndex] = xNode.m_uLeftIndex;
+            }
+            if (xNode.m_bRightIsLeaf)
+            {
+                unsigned int uIndex = (u << 1) + 2u - m_uNumberOfNodes;
+
+                m_puLeafTranslationArray[uIndex] = xNode.m_uRightIndex;
+            }
+        }
+        delete[] m_pxNodes;
+        m_pxNodes = NULL;
     }
-
-    for (unsigned int u = m_uNumberOfNodes; u > 0u; --u)
-    {
-        TreeNode &xNode = m_pxNodes[u - 1u];
-
-        if (xNode.m_bLeftIsLeaf)
-        {
-            xNode.m_uNumberOfLeavesToLeft = 1u;
-        }
-        else
-        {
-            unsigned int uLeftNode = xNode.m_uLeftIndex;
-            xNode.m_uNumberOfLeavesToLeft = m_pxNodes[uLeftNode].m_uNumberOfLeavesToLeft + m_pxNodes[uLeftNode].m_uNumberOfLeavesToRight;
-        }
-
-
-        if (xNode.m_bRightIsLeaf)
-        {
-            xNode.m_uNumberOfLeavesToRight = 1u;
-        }
-        else
-        {
-            unsigned int uRightNode = xNode.m_uRightIndex;
-            xNode.m_uNumberOfLeavesToRight = m_pxNodes[uRightNode].m_uNumberOfLeavesToLeft + m_pxNodes[uRightNode].m_uNumberOfLeavesToRight;
-        }
-    }
-
-    s_pxLeafBBs = pxLeafBBs;
-    s_pxLeafCentres = pxLeafCentres;
-
-    s_puLeafArraySortedInX = new unsigned int[uNumberOfLeaves];
-    s_puLeafArraySortedInY = new unsigned int[uNumberOfLeaves];
-    s_puLeafArraySortedInZ = new unsigned int[uNumberOfLeaves];
-
-    s_puLeafArray = new unsigned int[uNumberOfLeaves];
-
-    for (unsigned int u = 0u; u < uNumberOfLeaves; ++u)
-    {
-        s_puLeafArray[u] = u;
-
-        m_xRootBoundingBox.Set(s_pxLeafBBs[u]);
-    }
-
-
-
-    m_pxRunTimeTree = new Asura_LBAABB_Tree;
-
-    m_pxRunTimeTree->m_uNumberOfNodes = m_uNumberOfNodes;
-    m_pxRunTimeTree->m_xRootBoundingBox = m_xRootBoundingBox;
-    ASURA_ASSERT(m_pxRunTimeTree->GetNumberOfDoubleNodes() != 0, "Should have already exitted this function");
-    m_pxRunTimeTree->m_pxNodes = (m_pxRunTimeTree->GetNumberOfDoubleNodes() > 0u) ? new Asura_LBAABB_Tree_Double_Node[m_pxRunTimeTree->GetNumberOfDoubleNodes()] : NULL;
-
-
-    SortNodes(0u, 0u, m_uNumberOfNodes, m_xRootBoundingBox);
-
-    delete[] s_puLeafArraySortedInX;
-    delete[] s_puLeafArraySortedInY;
-    delete[] s_puLeafArraySortedInZ;
-    delete[] s_puLeafArray;
-
-    m_puLeafTranslationArray = new unsigned int[uNumberOfLeaves];
-
-    for (unsigned int u = 0u; u < m_uNumberOfNodes; ++u)
-    {
-        TreeNode &xNode = m_pxNodes[u];
-
-        if (xNode.m_bLeftIsLeaf)
-        {
-            unsigned int uIndex = (u << 1) + 1u - m_uNumberOfNodes;
-
-            m_puLeafTranslationArray[uIndex] = xNode.m_uLeftIndex;
-        }
-        if (xNode.m_bRightIsLeaf)
-        {
-            unsigned int uIndex = (u << 1) + 2u - m_uNumberOfNodes;
-
-            m_puLeafTranslationArray[uIndex] = xNode.m_uRightIndex;
-        }
-    }
-    delete[] m_pxNodes;
-    m_pxNodes = NULL;
-
 }
 // match: 0x00CA54E0
 Tools_LBAABB_Tree::~Tools_LBAABB_Tree()
