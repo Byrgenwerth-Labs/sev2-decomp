@@ -1381,8 +1381,8 @@ void Asura_Dynamic_Music_System::Update_Resuming()
         }
     }
 }
+
 // match: 0x011A2FF0
-// stop: relocation CRC 0x3C60043D vs 0x9DDE9832 (data CRC and all bytes/referents match; ucIgnore scope numbering)
 void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data *pxData) {
     if (!pxData || !s_pxCurrentTrigger) {
 
@@ -1454,44 +1454,44 @@ void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Mu
         }
 
 
-        if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
-
+        if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY])
+        {
 
             if (pxData->m_bUseIntro)
-
+            {
                 s_pxCurrentTrigger->Activate(pxData->m_fNextIntroEndOffset - s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->GetIntroDuration());
-
+            }
             else
-
+            {
                 s_pxCurrentTrigger->Activate(pxData->m_fNextIntroEndOffset);
-        } else
-
-            if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekingToLoop() && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary()) {
-
-                if (pxData->NeedToPlayOutro()) {
-
-
-
-                    const float fPlayTimeWhenWeSeek = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() + pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME;
-                    const bool bOkayToStart = fPlayTimeWhenWeSeek < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetOutroTime() - fASURA_DMS_SEEK_PREPARE_TIME;
-                    const bool bWaitToReleaseFileHandles = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetBodyTime() + 0.5f;
+            }
+        }
+        else if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekingToLoop() && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary())
+        {
+            if (pxData->NeedToPlayOutro()) {
 
 
 
+                const float fPlayTimeWhenWeSeek = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() + pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME;
+                const bool bOkayToStart = fPlayTimeWhenWeSeek < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetOutroTime() - fASURA_DMS_SEEK_PREPARE_TIME;
+                const bool bWaitToReleaseFileHandles = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetBodyTime() + 0.5f;
 
-                    if (bOkayToStart && !bWaitToReleaseFileHandles) {
 
-                        s_pxCurrentTrigger->Activate(0.0f);
-                    }
-                } else {
-                    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary()) {
 
-                        s_pxCurrentTrigger->Activate(0.0f);
-                    }
+
+                if (bOkayToStart && !bWaitToReleaseFileHandles) {
+
+                    s_pxCurrentTrigger->Activate(0.0f);
                 }
             }
-    } else {
-
+            else if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary())
+            {
+                s_pxCurrentTrigger->Activate(0.0f);
+            }
+        }
+    }
+    else
+    {
 
         s_pxCurrentTrigger->m_fTriggerTime += Asura_Timers::GetFrameTime();
     }
