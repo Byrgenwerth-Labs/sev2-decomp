@@ -50,36 +50,36 @@ Asura_ResourceSet<Asura_TextureAnimation, unsigned int, 10> Asura_TextureAnimati
 // match: 0x00BC8E70
 void Asura_TextureAnimation_Handler::Update()
 {
-    if (Asura_CPUProfile_Renderer::IsDetailedSpecialFX()) {
-        Asura_CPUProfile_Renderer::SetName(15, "SpecialFX - Texture Animation");
-        Asura_CPUProfile_Renderer::StartProfile(15);
+
+    if (Asura_CPUProfile_Renderer::IsDetailedSpecialFX())
+    {
+        ASURA_CPU_PROFILE_START(15, "SpecialFX - Texture Animation");
     }
+
+
     Asura_ResourceSet_Iterator<Asura_TextureAnimation, unsigned int, 10> xItr(s_xAnimSet);
-    while (!xItr.Done()) {
+    while (!xItr.Done())
+    {
         Asura_TextureAnimation *pxTexAnim = xItr.GetCurrent();
-        if (pxTexAnim != NULL) {
+        if (pxTexAnim != NULL)
+        {
             UpdateAnimationControllersCallback(xItr.GetCurrentHash(), pxTexAnim);
         }
         xItr.Next();
     }
-    if (Asura_CPUProfile_Renderer::IsDetailedSpecialFX()) {
+
+
+    if (Asura_CPUProfile_Renderer::IsDetailedSpecialFX())
+    {
         Asura_CPUProfile_Renderer::StopProfile(15);
     }
+
 }
 // match: 0x00BC8FE0
 void Asura_TextureAnimation_Handler::UpdateAnimationControllersCallback(unsigned int, Asura_TextureAnimation *pxAnim)
 {
     pxAnim->UpdateGlobalControllerTimer();
 }
-
-
-
-
-
-
-
-
-
 
 // match: 0x00BC9030
 bool Asura_TextureAnimation_Handler::NewAnimation(const char *pszName, Asura_TextureAnimation *&pxOutputAnim)
@@ -96,23 +96,35 @@ bool Asura_TextureAnimation_Handler::NewAnimation(const char *pszName, Asura_Tex
     }
     return false;
 }
+
+
 // match: 0x00BC9150
 Asura_TextureAnimation *Asura_TextureAnimation_Handler::GetAnimationByHash(unsigned int uHash)
 {
     return s_xAnimSet.GetResource(uHash);
 }
+
+
+
+
+
+
+
+
+
 // match: 0x00BC91B0
 int Asura_TextureAnimation_Handler::GetNumberOfAnimations()
 {
     return s_xAnimSet.GetNumResources();
 }
+
 // match: 0x00BC9210
 bool Asura_TextureAnimation_Handler::GetAnimationState(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, Asura_TextureAnimationOutput *pxOutput)
 {
-    if (uAnimHash == 0) {
-        return false;
-    }
-    if (UpdateCachedAnimationState(uAnimHash, pxController)) {
+    if (uAnimHash == 0) return false;
+
+    if (UpdateCachedAnimationState(uAnimHash, pxController))
+    {
         pxOutput->m_fUOffset = g_xCachedOutput.m_fUOffset;
         pxOutput->m_fVOffset = g_xCachedOutput.m_fVOffset;
         return true;
@@ -129,30 +141,33 @@ unsigned int Asura_TextureAnimation_Handler::GetMaterialFlags(unsigned int uAnim
     }
     return uInitialFlags;
 }
+
+
+
 // match: 0x00BC9340
 bool Asura_TextureAnimation_Handler::GetChangedMaterialFlags(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, unsigned int *puOutputAddedFlags, unsigned int *puOutputRemovedFlags)
 {
-    if (uAnimHash != 0) {
-        if (UpdateCachedAnimationState(uAnimHash, pxController)) {
-            if (puOutputAddedFlags != NULL) {
-                *puOutputAddedFlags = g_xCachedOutput.m_uAddedMaterialFlags;
-            }
-            if (puOutputRemovedFlags != NULL) {
-                *puOutputRemovedFlags = g_xCachedOutput.m_uRemovedMaterialFlags;
-            }
+    if (uAnimHash != 0)
+    {
+        if (UpdateCachedAnimationState(uAnimHash, pxController))
+        {
+            if (puOutputAddedFlags != NULL) *puOutputAddedFlags = g_xCachedOutput.m_uAddedMaterialFlags;
+            if (puOutputRemovedFlags != NULL) *puOutputRemovedFlags = g_xCachedOutput.m_uRemovedMaterialFlags;
             return true;
         }
     }
     return false;
 }
+
+
 // match: 0x00BC93E0
 void Asura_TextureAnimation_Handler::Update(const Asura_Message_EnvironmentTextureAnimation *pxData)
 {
-    if (pxData == NULL) {
-        return;
-    }
+    if (pxData == NULL) return;
+
     Asura_TextureAnimation *pxAnim = GetAnimationByHash(pxData->m_uAnimHash);
-    if (pxAnim != NULL) {
+    if (pxAnim != NULL)
+    {
         pxAnim->SetSequence(pxData->m_ucSequence);
         pxAnim->SetSpeed(static_cast<float>(pxData->m_sSpeed) / 100.0f);
     }
@@ -175,6 +190,52 @@ bool Asura_TextureAnimation_Handler::UpdateCachedAnimationState(unsigned int uAn
     g_uCachedFrameStamp = uFrameNumber;
     return g_bCachedReturnValue;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00BC9690
 void Asura_TextureAnimation_Handler::ResetAnimationControllers()
 {
@@ -187,15 +248,50 @@ void Asura_TextureAnimation_Handler::ResetAnimationControllers()
         xItr.Next();
     }
 }
+
+
 // match: 0x00BC9770
 void Asura_TextureAnimation_Handler::ResetAnimationControllersCallback(unsigned int, Asura_TextureAnimation *pxAnim)
 {
     pxAnim->ResetAnimationController();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00BC9820
 void Asura_TextureAnimation_System::Initialise()
 {
 }
+
 // match: 0x00BC9850
 void Asura_TextureAnimation_System::Shutdown()
 {
@@ -204,12 +300,20 @@ void Asura_TextureAnimation_System::Shutdown()
 void Asura_TextureAnimation_System::Reset()
 {
 }
+
+
+
+
+
 // match: 0x00BC98B0
 Asura_TextureAnimation::Asura_TextureAnimation()
 {
     m_uNumberOfSequences = 0;
     m_pxSequences = NULL;
 }
+
+
+
 // match: 0x00BC9930
 Asura_TextureAnimation::~Asura_TextureAnimation()
 {
@@ -221,110 +325,6 @@ void Asura_TextureAnimation::Initialise(const char *pszName)
 {
     m_xName = pszName;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -597,12 +597,12 @@ Asura_TextureAnimationSequence &Asura_TextureAnimationSequence::operator=(const 
 
 
 
+
 // match: 0x00BCA530
 void Asura_TextureAnimation::UpdateGlobalControllerTimer()
 {
     m_xAnimController.UpdateTimer(Asura_Timers::GetGameTimeSlice());
 }
-
 // match: 0x00BCA590
 void Asura_TextureAnimation_System::HandleMessage(const Asura_Message *pxMessage)
 {
@@ -623,6 +623,13 @@ void Asura_TextureAnimation_System::HandleMessage(const Asura_Message *pxMessage
         }
     }
 }
+
+
+
+
+
+
+
 // match: 0x00BCA700
 Asura_TextureAnimationSequence::Asura_TextureAnimationSequence()
 {
@@ -632,12 +639,131 @@ Asura_TextureAnimationSequence::Asura_TextureAnimationSequence()
     m_uFlags = 0;
     m_bLoop = 1;
 }
+
 // match: 0x00BCA790
 Asura_TextureAnimationSequence::~Asura_TextureAnimationSequence()
 {
     delete[] m_pxFrames;
     m_pxFrames = NULL;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00BCA810
 Asura_TextureAnimationController::Asura_TextureAnimationController()
     : m_pxSelfIllumination(NULL)
@@ -658,6 +784,10 @@ void Asura_TextureAnimationController::Reset()
     m_fSpeed = 1.0f;
     DeleteSelfIllumination();
 }
+
+
+
+
 // match: 0x00BCA950
 void Asura_TextureAnimationController::SetSequence(unsigned int uSequence)
 {
@@ -666,6 +796,8 @@ void Asura_TextureAnimationController::SetSequence(unsigned int uSequence)
         m_fTimer = 0.0f;
     }
 }
+
+
 // match: 0x00BCA9C0
 void Asura_TextureAnimationController::DeleteSelfIllumination()
 {
@@ -674,138 +806,6 @@ void Asura_TextureAnimationController::DeleteSelfIllumination()
         m_pxSelfIllumination = NULL;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00BCAAC0
 void Asura_TextureAnimationController::SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour)
@@ -823,6 +823,10 @@ void Asura_TextureAnimationController::SetSelfIlluminationEnable(bool bEnable)
         m_pxSelfIllumination->SetEnabled(bEnable);
     }
 }
+
+
+
+
 // match: 0x00BCACF0
 Asura_TextureAnimationController_SelfIllumination::Asura_TextureAnimationController_SelfIllumination()
 {
