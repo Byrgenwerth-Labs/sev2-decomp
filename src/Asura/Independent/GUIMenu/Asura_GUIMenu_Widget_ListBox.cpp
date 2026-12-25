@@ -558,7 +558,7 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 }
 
 // match: 0x00FD1DB0
-// stop: CRC: the default case's ucIgnore scope is one short (59 in the target, 58 here, no label); lines and blocks per the PDB do not show its place
+// stop: relocation CRC: default ucIgnore (line 752) scope 59, ours 58 (+1, 0 $LN diff), 80/80 lines exact; all if/else/for/4 cases before 752 are braced and helpers match elsewhere; none of 5 other builds has code in gaps 589..607, 632..662, or 747..751
 bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate) {
     char acBuffer[12];
 
