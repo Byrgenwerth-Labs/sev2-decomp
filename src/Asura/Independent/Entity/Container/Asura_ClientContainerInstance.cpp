@@ -2722,11 +2722,11 @@ void Asura_ClientContainerInstance_Mesh::SetAnimTimer(float fAnimTimer)
 Asura_ClientContainerInstance_SoundEvent::Asura_ClientContainerInstance_SoundEvent(const Asura_Container_SoundEvent &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     : Asura_ClientContainerInstance(xContainer, xInterface, pxParent), m_iSoundEventHandle(-1)
 {
-    if (Asura_Container_System::IsDoingCreateOrActivate()) {
-        if (xContainer.IsTransitionOnly()) {
-            DisableInstance();
-        }
+    if (Asura_Container_System::IsDoingCreateOrActivate() && xContainer.IsTransitionOnly()) {
+        DisableInstance();
     }
+
+
 }
 
 // match: 0x00EA5750
