@@ -785,61 +785,47 @@ void Asura_FlyCam_FileStorage::SetPosRot(int index, const Asura_Vector_3 &xPos, 
 // match: 0x00C13E60
 void Asura_FlyCam_FileStorage::Load(const char *szName)
 {
-    if (!Asura_FileAccess::FileExists(szName)) {
-        return;
-    }
+
+    if (!Asura_FileAccess::FileExists(szName)) return;
+
     int iHandle = Asura_FileAccess::Open(szName, false, true);
-    if (iHandle == -1) {
-        return;
-    }
+
+    if (iHandle == -1) return;
+
     char szLine[1024];
     while (Asura_FileAccess::ReadLine(iHandle, szLine, sizeof(szLine) - 1) > 0) {
         unsigned int uFrom, uLen;
-        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 0u, uFrom, uLen)) {
-            continue;
-        }
+
+        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 0u, uFrom, uLen)) continue;
         Asura_String xSubStr(&szLine[uFrom], uLen);
+
         int iIndex;
-        if (!Asura_StringUtil::GetIntValue(xSubStr.GetString(), &iIndex, false)) {
-            continue;
-        }
-        if (iIndex < 0 || iIndex >= c_iStorageCount) {
-            continue;
-        }
+        if (!Asura_StringUtil::GetIntValue(xSubStr.GetString(), &iIndex, false)) continue;
+
+        if (iIndex < 0 || iIndex >= c_iStorageCount) continue;
+
         Asura_Vector_3 xPos;
         Asura_Matrix_3x3 xRot;
-        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 1u, uFrom, uLen)) {
-            continue;
-        }
+
+        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 1u, uFrom, uLen)) continue;
         xSubStr = Asura_String(&szLine[uFrom], uLen);
-        if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xPos.x)) {
-            continue;
-        }
-        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 2u, uFrom, uLen)) {
-            continue;
-        }
+        if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xPos.x)) continue;
+        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 2u, uFrom, uLen)) continue;
         xSubStr = Asura_String(&szLine[uFrom], uLen);
-        if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xPos.y)) {
-            continue;
-        }
-        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 3u, uFrom, uLen)) {
-            continue;
-        }
+        if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xPos.y)) continue;
+        if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', 3u, uFrom, uLen)) continue;
         xSubStr = Asura_String(&szLine[uFrom], uLen);
-        if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xPos.z)) {
-            continue;
-        }
+        if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xPos.z)) continue;
+
         for (int j = 0; j < 9; j++) {
-            if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', j + 4, uFrom, uLen)) {
-                continue;
-            }
+
+            if (!Asura_StringUtil::FindStringPartByIndex(szLine, ' ', j + 4, uFrom, uLen)) continue;
             xSubStr = Asura_String(&szLine[uFrom], uLen);
-            if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xRot.Element[j / 3][j % 3])) {
-                continue;
-            }
+            if (!Asura_StringUtil::GetFloatValue(xSubStr.GetString(), &xRot.Element[j / 3][j % 3])) continue;
         }
         m_xSavedPosition[iIndex] = xPos;
         m_xSavedOrientation[iIndex] = xRot;
     }
+
     Asura_FileAccess::Close(iHandle, NULL, false);
 }
