@@ -92,11 +92,11 @@ Asura_Entity *Asura_ServerEntity_CutsceneController::Create(unsigned int uGuid)
 {
     return new Asura_ServerEntity_CutsceneController(3, uGuid);
 }
+
 // match: 0x00DAE510
-// stop: bytes identical; reloc CRC only (ucIgnore scope ordinals/LN labels), crcsolve: no solution in the window
 bool Asura_ServerEntity_CutsceneController::HandleMessage(const Asura_Message *pxMessage) {
     ASURA_ASSERT(pxMessage, "");
-    if (!pxMessage) { return false; }
+    if (!pxMessage) return false;
 
     switch (pxMessage->GetMsgID()) {
 
@@ -106,7 +106,7 @@ bool Asura_ServerEntity_CutsceneController::HandleMessage(const Asura_Message *p
             const unsigned int uCutsceneHash = Asura_GetHashID(CutsceneName.GetString());
             Asura_Cutscene *pxCutscene = Asura_Cutscene_System::GetCutsceneByHash(uCutsceneHash);
             ASURA_ASSERT(pxCutscene, "Failed to find cutscene");
-            if (pxCutscene == NULL) { break; }
+            if (pxCutscene == NULL) break;
 
 
             if (pxCutscene != NULL && pxCutscene->PlaysOnServer) {
@@ -245,11 +245,11 @@ bool Asura_ServerEntity_CutsceneController::HandleMessage(const Asura_Message *p
             }
             return true;
         }
+    default:
+        {
+            break;
+        }
     }
-
-
-
-
 
 
     ASURA_ASSERT(0, "Unhandled message");
